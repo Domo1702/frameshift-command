@@ -1,4 +1,4 @@
-# Known limitations — 0.1.23
+# Known limitations — 0.1.24
 
 The application covers the checked items in PROGRESS.md. It has not completed the full master specification. Native synthetic events and a large real historical import have been checked. Active gameplay, clean-machine installation, Windows 10 and physical multi-monitor QA remain untested. The installer is unsigned.
 

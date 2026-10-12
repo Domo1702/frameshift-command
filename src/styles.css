@@ -1822,9 +1822,7 @@ pre {
   object-position: 70% center;
 }
 .ship-slideshow-controls {
-  position: absolute;
-  right: 7px;
-  bottom: 7px;
+  position: static;
   display: flex;
   gap: 3px;
   padding: 3px;
@@ -1917,15 +1915,21 @@ pre {
   height: 100%;
 }
 .ship-view-label {
-  position: absolute;
-  bottom: 9px;
-  left: 12px;
+  position: static;
   pointer-events: none;
   color: #c5d8e5;
   font-size: calc(var(--ui-text) * 0.7);
   background: #09141de6;
   padding: 3px 7px;
   border-radius: 4px;
+}
+.ship-visual-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 0;
 }
 .ship-view-controls,
 .ship-import-controls {

@@ -1,0 +1,76 @@
+{
+  "version": "0.1.24",
+  "verifiedAt": "2026-10-12T20:53:36.018Z",
+  "localData": "Isolated synthetic journals, SQLite and WebView",
+  "provider": "Live public Spansh",
+  "measurements": [
+    {
+      "width": 1080,
+      "height": 1920,
+      "bodyFont": 19,
+      "copyFits": true,
+      "detailsBelowName": true,
+      "headerFont": 21.28,
+      "overflow": false,
+      "rangeFits": true,
+      "stacked": true,
+      "visibleDetails": true
+    },
+    {
+      "width": 900,
+      "height": 1600,
+      "bodyFont": 19,
+      "copyFits": true,
+      "detailsBelowName": true,
+      "headerFont": 21.28,
+      "overflow": false,
+      "rangeFits": true,
+      "stacked": true,
+      "visibleDetails": true
+    },
+    {
+      "width": 760,
+      "height": 1400,
+      "bodyFont": 19,
+      "copyFits": true,
+      "detailsBelowName": true,
+      "headerFont": 21.28,
+      "overflow": false,
+      "rangeFits": true,
+      "stacked": true,
+      "visibleDetails": true
+    },
+    {
+      "width": 560,
+      "height": 1000,
+      "bodyFont": 19,
+      "copyFits": true,
+      "detailsBelowName": true,
+      "headerFont": 21.28,
+      "overflow": false,
+      "rangeFits": true,
+      "stacked": true,
+      "visibleDetails": true
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "bodyFont": 15.3,
+      "copyFits": true,
+      "detailsBelowName": true,
+      "headerFont": 18.02,
+      "overflow": false,
+      "rangeFits": true,
+      "stacked": false,
+      "visibleDetails": true
+    }
+  ],
+  "assertions": [
+    "Always-visible system metadata under the name, with live jump changes",
+    "No repeated HGE origin text; saved range control fits every tested viewport",
+    "One stable portrait card stack with readable headings and rows",
+    "Actual candidate copy actions stay inside their rows",
+    "Full-width ship artwork with controls underneath",
+    "Material, engineer and desktop layouts retained"
+  ]
+}

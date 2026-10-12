@@ -19,7 +19,8 @@ import { errorText, formatNumber, formatTime, humanize } from '../lib/utils';
 import { useApp } from '../lib/store';
 import type { HgeCandidateScan } from '../lib/hge-candidates';
 import { PredictedHgeCandidates } from './PredictedHgeCandidates';
-import { Empty, Provenance } from './records';
+import { Empty } from './records';
+import { coordinates } from '../lib/routes';
 import { ShipVisual } from './ShipVisual';
 import { Button } from './ui/button';
 
@@ -28,15 +29,17 @@ function MiniPanel({
   page,
   children,
   note,
+  className = '',
 }: {
   title: string;
   page?: Page;
   children: ReactNode;
   note?: string;
+  className?: string;
 }) {
   const navigate = useApp((s) => s.setPage);
   return (
-    <section className="intelligence-panel">
+    <section className={`intelligence-panel ${className}`}>
       <div className="intelligence-heading">
         <h3>{title}</h3>
         {page && (
@@ -90,6 +93,7 @@ export function CommandSystem({
   hgeCandidates?: HgeCandidateScan;
 }) {
   const system = c?.system;
+  const position = coordinates(system?.StarPos);
   const hotspots = Object.values(c?.hotspots ?? {}).filter((h) => h.system === system?.StarSystem);
   const missions = Object.values(c?.missions ?? {}).filter((m) => m.status === 'Active');
   const controlling = (system?.Factions ?? []).find(
@@ -114,23 +118,51 @@ export function CommandSystem({
     <>
       {system?.StarSystem ? (
         <div className="command-system-banner">
-          <div className="command-system-identity">
-            <div className="orbit-graphic">
-              <Orbit size={35} strokeWidth={1} />
-            </div>
-            <div>
-              <h3 className="system-name">{system.StarSystem}</h3>
-              <div className="system-security">
-                {humanize(system.SystemAllegiance)} <span>·</span>{' '}
-                {system.SystemSecurity_Localised || humanize(system.SystemSecurity)}{' '}
-                {state && (
-                  <span className="system-state">
-                    <i />
-                    {humanize(state)}
-                  </span>
-                )}
+          <div className="command-system-summary">
+            <div className="command-system-identity">
+              <div className="orbit-graphic">
+                <Orbit size={35} strokeWidth={1} />
+              </div>
+              <div>
+                <h3 className="system-name">{system.StarSystem}</h3>
+                <div className="system-security">
+                  {humanize(system.SystemAllegiance)} <span>·</span>{' '}
+                  {system.SystemSecurity_Localised || humanize(system.SystemSecurity)}{' '}
+                  {state && (
+                    <span className="system-state">
+                      <i />
+                      {humanize(state)}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
+            <section
+              className="command-system-details"
+              aria-label="System details"
+              title={`Journal observation: ${formatTime(system.evidence?.observed_at)}${demo ? ' · Simulated replay' : ''}`}
+            >
+              <div className="data-lines">
+                <div>
+                  <span>Economy</span>
+                  <strong>
+                    {system.SystemEconomy_Localised || humanize(system.SystemEconomy)}
+                  </strong>
+                </div>
+                <div>
+                  <span>Population</span>
+                  <strong>{formatNumber(system.Population)}</strong>
+                </div>
+                <div>
+                  <span>Coordinates</span>
+                  <strong>{position?.map((n) => n.toFixed(2)).join(' / ') || 'Unknown'}</strong>
+                </div>
+                <div>
+                  <span>Controlling faction</span>
+                  <strong>{system.SystemFaction?.Name || 'Unknown'}</strong>
+                </div>
+              </div>
+            </section>
           </div>
           <div className="command-station">
             <div className="station-orbit">
@@ -154,7 +186,7 @@ export function CommandSystem({
         />
       )}
       <div className="system-intelligence-grid">
-        <MiniPanel title="Faction Influence" page="Live Galaxy">
+        <MiniPanel title="Faction Influence" page="Live Galaxy" className="intel-factions">
           {(system?.Factions ?? []).slice(0, 3).map((f: JournalRecord) => {
             const known =
               typeof f.Influence === 'number' &&
@@ -180,10 +212,15 @@ export function CommandSystem({
             <p className="intel-empty">No faction snapshot recorded.</p>
           )}
         </MiniPanel>
-        <MiniPanel title="Predicted HGE Candidates" page="HGE Finder" note="8 materials">
+        <MiniPanel
+          title="Predicted HGE Candidates"
+          page="HGE Finder"
+          note="8 materials"
+          className="intel-hge"
+        >
           <PredictedHgeCandidates scan={hgeCandidates} c={c} demo={demo} enabled={spanshEnabled} />
         </MiniPanel>
-        <MiniPanel title="Mining Hotspots" page="Mining" note="In system">
+        <MiniPanel title="Mining Hotspots" page="Mining" note="In system" className="intel-mining">
           {hotspots.length ? (
             hotspots
               .slice(0, 4)
@@ -210,6 +247,7 @@ export function CommandSystem({
           title="Active Missions"
           page="Missions"
           note="Accepted missions from your journal"
+          className="intel-missions"
         >
           {missionGroups.size ? (
             [...missionGroups]
@@ -222,33 +260,6 @@ export function CommandSystem({
           )}
         </MiniPanel>
       </div>
-      {system?.StarSystem && (
-        <details className="command-system-details">
-          <summary>System details</summary>
-          <div className="data-lines">
-            <div>
-              <span>Economy</span>
-              <strong>{system.SystemEconomy_Localised || humanize(system.SystemEconomy)}</strong>
-            </div>
-            <div>
-              <span>Population</span>
-              <strong>{formatNumber(system.Population)}</strong>
-            </div>
-            <div>
-              <span>Coordinates</span>
-              <strong>
-                {system.StarPos?.map((n: number) => n.toFixed(2)).join(' / ') || 'Unknown'}
-              </strong>
-            </div>
-            <div>
-              <span>Controlling faction</span>
-              <strong>{system.SystemFaction?.Name || 'Unknown'}</strong>
-            </div>
-          </div>
-          <small>Observed {formatTime(system.evidence?.observed_at)}</small>
-          <Provenance evidence={system.evidence} demo={demo} />
-        </details>
-      )}
     </>
   );
 }

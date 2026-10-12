@@ -70,6 +70,63 @@ test('reference command dashboard retains live controls in the intended panel la
   });
 });
 
+test('portrait dashboard stays readable at full-HD width with visible system details and fitted HGE controls', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1080, height: 1920 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try simulated replay' }).click();
+  const details = page.getByRole('region', { name: 'System details' });
+  await expect(details).toBeVisible();
+  await expect(details).toContainText('High Tech');
+  await expect(page.locator('details.command-system-details')).toHaveCount(0);
+  await expect(page.locator('.hge-candidate-context')).not.toContainText('Sol');
+  for (const [width, height] of [
+    [1080, 1920],
+    [900, 1600],
+    [760, 1400],
+    [560, 1000],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const geometry = await page.evaluate(() => {
+      const widgets = Array.from(document.querySelectorAll('.command-grid > .widget')).map((e) =>
+        e.getBoundingClientRect(),
+      );
+      const select = document
+        .querySelector('.hge-candidate-context select')!
+        .getBoundingClientRect();
+      const hge = document.querySelector('.intel-hge')!.getBoundingClientRect();
+      const name = document.querySelector('.system-name')!.getBoundingClientRect();
+      const details = document.querySelector('.command-system-details')!.getBoundingClientRect();
+      const header = document.querySelector('.widget-system .panel-heading h2')!;
+      const row = document.querySelector('.hge-candidate-summary strong')!;
+      return {
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        stacked: widgets.every((r, i) => i === 0 || r.top >= widgets[i - 1].bottom),
+        fitted: select.left >= hge.left && select.right <= hge.right,
+        detailsBelow: details.top >= name.bottom,
+        headerFont: parseFloat(getComputedStyle(header).fontSize),
+        bodyFont: parseFloat(getComputedStyle(row).fontSize),
+        hero: document.querySelector('.command-system-banner')!.getBoundingClientRect().height,
+      };
+    });
+    expect(geometry.overflow).toBe(false);
+    expect(geometry.stacked).toBe(true);
+    expect(geometry.fitted).toBe(true);
+    expect(geometry.detailsBelow).toBe(true);
+    expect(geometry.headerFont).toBeGreaterThanOrEqual(20);
+    expect(geometry.bodyFont).toBeGreaterThanOrEqual(16);
+    expect(geometry.hero).toBeGreaterThanOrEqual(230);
+    if (width === 1080 || width === 760)
+      await page.screenshot({ path: `docs/screenshots/dashboard-clean-portrait-${width}.png` });
+  }
+  await page.setViewportSize({ width: 1080, height: 1920 });
+  const ship = page.locator('.widget-ship');
+  await ship.getByRole('button', { name: 'Show matching ship photo' }).click();
+  await expect(ship.getByAltText('Python ship photo')).toBeVisible();
+  await ship.screenshot({ path: 'docs/screenshots/dashboard-clean-ship-card.png' });
+});
+
 test('existing preferences migrate to the reference layout while retaining their saved layout', async ({
   page,
 }) => {

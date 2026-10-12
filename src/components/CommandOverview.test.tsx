@@ -37,6 +37,9 @@ describe('Command dashboard observations and controls', () => {
     expect(screen.getByRole('heading', { name: 'Active Missions' })).toBeVisible();
     expect(screen.getByRole('region', { name: 'Predicted HGE Candidates' })).toBeVisible();
     expect(document.querySelectorAll('.hge-candidate-row')).toHaveLength(8);
+    expect(screen.getByRole('region', { name: 'System details' })).toBeVisible();
+    expect(document.querySelector('details.command-system-details')).toBeNull();
+    expect(document.querySelector('.hge-candidate-context')).not.toHaveTextContent('Sol');
     expect(screen.queryByRole('region', { name: 'Nearby Signal Sources' })).not.toBeInTheDocument();
   });
   it('does not treat a missing ship loadout as empty and opens the current hull in the planner', () => {

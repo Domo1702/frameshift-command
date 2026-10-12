@@ -140,6 +140,8 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
             }}
           />
         )}
+      </div>
+      <div className="ship-visual-caption">
         <span className="ship-view-label">
           {showPhoto && !photoFailed
             ? `Ship photo · ${photo && 'provider' in photo ? photo.provider : 'Frontier'}`

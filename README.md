@@ -2,11 +2,11 @@
 
 A local-first Windows desktop companion for Elite Dangerous: Odyssey, built with Tauri 2, Rust, SQLite, React, and TypeScript. Journal events drive the orange/cyan dashboard. The installed application needs no Node.js, Python, or separate server.
 
-Version **0.1.23** shows engineer distances from your current journal position and groups both the dashboard widget and Engineers tab nearest first. The widget scrolls through all recorded engineers. Ship visuals alternate every 30 seconds with matching local photos for 48 ship types, collected from public Frontier pages and Inara. Pause/select controls and existing imported 3D models are retained. Confirmed-only Tactical Beacon alerts remain available. See [feature status](docs/PROGRESS.md) and [known limitations](docs/KNOWN-LIMITATIONS.md).
+Version **0.1.24** makes the dashboard readable on vertical monitors, including 1080×1920: larger text and headings, a consistent card stack, full-size artwork and visible system details directly below the system name. The HGE range control has a fitted, labelled row without repeating the current system name. Engineer distance groups, 30-second ship photo rotation and confirmed-only Tactical Beacon alerts remain available. See [feature status](docs/PROGRESS.md) and [known limitations](docs/KNOWN-LIMITATIONS.md).
 
 ## Install and connect
 
-1. Download the installer from the [private 0.1.23 release](https://github.com/Domo1702/frameshift-command/releases/tag/v0.1.23), or run the local build at `src-tauri/target/release/bundle/nsis/FrameShift Command_0.1.23_x64-setup.exe`. This is an unsigned local build. Microsoft WebView2 is required; the installer can bootstrap it if absent, which needs internet access.
+1. Download the installer from the [private 0.1.24 release](https://github.com/Domo1702/frameshift-command/releases/tag/v0.1.24), or run the local build at `src-tauri/target/release/bundle/nsis/FrameShift Command_0.1.24_x64-setup.exe`. This is an unsigned local build. Microsoft WebView2 is required; the installer can bootstrap it if absent, which needs internet access.
 2. Open FrameShift Command. Connect the detected folder, or use **Settings → Browse → Import & watch**.
 3. The default folder is `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. The first import reads existing journals; subsequent events update the dashboard automatically.
 4. Select a commander in the top bar if multiple profiles are available. Live and Legacy identities are separated.
@@ -54,6 +54,8 @@ UI tests use installed Microsoft Edge. On a restricted filesystem, set `TEMP` an
 `node scripts/arrival-alerts-smoke.mjs` checks the five-second Tactical Beacon, journal-only HGEs, mapped pristine ring requirements, focus, portrait/wide placement, settings/replay and a live public exact-system Spansh report, using the same isolated native setup.
 
 `node scripts/engineer-distances-ships-smoke.mjs` checks both engineer lists, live distance reordering, all bundled ship photos, 30/60-second alternation, hull changes and portrait/wide layouts using isolated native data and no external runtime requests. `node scripts/sync-visual-references.mjs` is an explicit public-reference maintenance task, not an automatic runtime scrape.
+
+`node scripts/dashboard-portrait-smoke.mjs` checks the packaged dashboard at full-HD and smaller portrait widths, plus a wide window, using isolated journals and live public Spansh reports. It verifies fitted HGE controls, readable headings, visible system metadata after a jump and full-width ship imagery.
 
 `node scripts/materials-smoke.mjs` verifies journal-driven material cards, grade/type filters and read-only conversion planning in the release EXE, using the same prerequisites and isolated synthetic data.
 

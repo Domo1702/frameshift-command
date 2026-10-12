@@ -34,13 +34,16 @@ export function PredictedHgeCandidates({
     }));
   return (
     <>
-      <div className="hge-candidate-context">
-        <span
-          title={`Automatic scan from ${scan?.origin || 'unknown location'} within ${formatNumber(radius)} LY. Nearby matching systems with recent record dates are preferred.`}
-        >
-          {scan?.origin || 'No journal location'}
-        </span>
-        <SearchRadiusSelect kind="hge" label="Dashboard HGE search radius" />
+      <div
+        className="hge-candidate-context"
+        role="group"
+        aria-label="HGE search controls"
+        title={`Automatic scan from ${scan?.origin || 'unknown location'} within ${formatNumber(radius)} LY. Nearby matching systems with recent record dates are preferred.`}
+      >
+        <label className="hge-radius-label">
+          <span>Search range</span>
+          <SearchRadiusSelect kind="hge" label="Dashboard HGE search radius" />
+        </label>
         <Button
           variant="ghost"
           size="icon"

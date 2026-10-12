@@ -1,4 +1,4 @@
-# Implementation checklist — 0.1.23
+# Implementation checklist — 0.1.24
 
 Checked items have the bounded implementation and checks described in VERIFICATION.md. They do not imply exhaustive gameplay coverage or full calculation parity.
 
@@ -64,7 +64,7 @@ Checked items have the bounded implementation and checks described in VERIFICATI
 
 ## Display and ship models
 
-- [x] Portrait rail navigation, saved text scaling, stronger contrast and collapsible system details
+- [x] Portrait rail navigation, saved text scaling, stronger contrast and always-visible system details
 - [x] 48 hull illustrations and per-hull local GLB/STL viewer with rotation/zoom/reset
 - [x] Browser and native viewer checks
 - [x] Shared fitted/stored/catalog component naming, armour localization tokens, readable slots/engineering and journal ship aliases
@@ -164,3 +164,11 @@ Checked items have the bounded implementation and checks described in VERIFICATI
 - [x] Matching local photos for 48 ship types, original URLs/hashes/attribution retained.
 - [x] 30-second alternation with existing artwork/imported models, pause/manual selection, image-error fallback and per-hull reset.
 - [x] 79 frontend tests and five affected Edge browser flows passed, including the existing 3D viewer; native real-time, offline-image and portrait/wide verification recorded. Backend logic retains the previous 31-test result.
+
+### 0.1.24 — Vertical-monitor dashboard polish
+
+- [x] Full-HD portrait and smaller windows use a consistent card stack with larger text, headings and controls.
+- [x] Economy, population, coordinates and controlling faction remain visible directly below the system name and update on jumps.
+- [x] Full-width HGE panel with labelled range controls, no repeated origin, retained candidate names, distances, status and Copy.
+- [x] Full hero artwork and ship images, photo controls underneath, readable material tabs and engineer rows without overlapping badges.
+- [x] 79 frontend tests and seven affected Edge browser flows passed. Packaged native checks cover 1080×1920, 900×1600, 760×1400, 560×1000 and 1440×1000, actual Spansh candidates, range persistence and live jump details. Backend behavior retains the prior 31-test result.
