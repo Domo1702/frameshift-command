@@ -1,0 +1,333 @@
+use crate::{
+    db::{digest, Database, Result},
+    state::text,
+};
+use serde_json::Value;
+use std::{
+    fs::{self, File},
+    io::{BufRead, BufReader, Read, Seek, SeekFrom},
+    path::{Path, PathBuf},
+};
+
+pub fn default_directory() -> Option<PathBuf> {
+    std::env::var_os("USERPROFILE").map(PathBuf::from).map(|p| {
+        p.join("Saved Games")
+            .join("Frontier Developments")
+            .join("Elite Dangerous")
+    })
+}
+pub fn journal_files(dir: &Path) -> Result<Vec<PathBuf>> {
+    if !dir.is_dir() {
+        return Err(
+            "Journal directory does not exist. Choose your Elite Dangerous Saved Games folder."
+                .into(),
+        );
+    }
+    let mut files = Vec::new();
+    for entry in fs::read_dir(dir).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name.starts_with("Journal.") && name.ends_with(".log") && entry.path().is_file() {
+            files.push(entry.path());
+        }
+    }
+    files.sort();
+    Ok(files)
+}
+pub fn import_file(db: &mut Database, path: &Path, historical: bool) -> Result<usize> {
+    let source = path.to_string_lossy().to_string();
+    let mut file = File::open(path).map_err(|e| e.to_string())?;
+    let length = file.metadata().map_err(|e| e.to_string())?.len();
+    // A fixed prefix detects rewrites after checkpointing. Short prefixes change as files grow,
+    // so hash exactly the previously committed prefix length on comparison.
+    let (saved, previous) = db.checkpoint(&source)?;
+    let prefix_len = saved.min(256) as usize;
+    let mut prior_bytes = vec![0; prefix_len];
+    file.read_exact(&mut prior_bytes)
+        .or_else(|e| if length < saved { Ok(()) } else { Err(e) })
+        .map_err(|e| e.to_string())?;
+    let start = if length < saved || (saved > 0 && digest(&prior_bytes) != previous) {
+        0
+    } else {
+        saved
+    };
+    if start == length {
+        return Ok(0);
+    }
+    file.seek(SeekFrom::Start(start))
+        .map_err(|e| e.to_string())?;
+    let mut reader = BufReader::new(file);
+    let mut offset = start;
+    let mut total = 0;
+    loop {
+        let mut lines = Vec::new();
+        let mut errors = Vec::new();
+        let batch_start = offset;
+        loop {
+            let mut bytes = Vec::new();
+            let n = reader
+                .read_until(b'\n', &mut bytes)
+                .map_err(|e| e.to_string())?;
+            if n == 0 || !bytes.ends_with(b"\n") {
+                break;
+            }
+            let position = offset;
+            offset += n as u64;
+            // Complete malformed lines are quarantined; JSON-fragment tails wait for newline.
+            match serde_json::from_slice::<Value>(&bytes) {
+                Ok(v) if v.is_object() && v["event"].is_string() && v["timestamp"].is_string() => {
+                    lines.push((position, v))
+                }
+                Ok(_) => errors.push((position, "Missing journal event or timestamp".into())),
+                Err(e) => errors.push((position, format!("Malformed complete JSON line: {e}"))),
+            }
+            if offset - batch_start >= 1024 * 1024 {
+                break;
+            }
+        }
+        if offset == batch_start {
+            break;
+        }
+        let mut prefix_file = File::open(path).map_err(|e| e.to_string())?;
+        let mut prefix = vec![0; offset.min(256) as usize];
+        prefix_file
+            .read_exact(&mut prefix)
+            .map_err(|e| e.to_string())?;
+        total += db.ingest(
+            &source,
+            offset,
+            &digest(&prefix),
+            &lines,
+            &errors,
+            historical,
+        )?;
+    }
+    Ok(total)
+}
+pub fn scan(db: &mut Database, dir: &Path, historical: bool) -> Result<usize> {
+    let mut total = 0;
+    for file in journal_files(dir)? {
+        total += import_file(db, &file, historical)?;
+    }
+    Ok(total)
+}
+pub const COMPANION_FILES: &[&str] = &[
+    "Status.json",
+    "Market.json",
+    "Outfitting.json",
+    "Shipyard.json",
+    "Cargo.json",
+    "ModulesInfo.json",
+    "Backpack.json",
+    "ShipLocker.json",
+    "NavRoute.json",
+];
+pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
+    let Some(active) = db.state.active.clone() else {
+        return Ok(false);
+    };
+    let mut next = db.state.clone();
+    let mut changed = false;
+    let mut hashes = Vec::new();
+    for name in COMPANION_FILES {
+        let path = dir.join(name);
+        let Ok(bytes) = fs::read(&path) else { continue };
+        let Ok(event) = serde_json::from_slice::<Value>(&bytes) else {
+            continue;
+        };
+        let stamp = text(&event, "timestamp");
+        if stamp.is_empty() {
+            continue;
+        }
+        let c = &next.commanders[&active];
+        // Reject stale files left by another game session/commander. A journal session is
+        // the only available attribution because these files have no FID.
+        let last = c.last_event.as_deref().unwrap_or("");
+        let Ok(t) = chrono::DateTime::parse_from_rfc3339(&stamp) else {
+            continue;
+        };
+        let Ok(j) = chrono::DateTime::parse_from_rfc3339(last) else {
+            continue;
+        };
+        if t < j - chrono::Duration::seconds(5) {
+            continue;
+        }
+        let inventory = match *name {"Backpack.json" => Some(&c.backpack),"ShipLocker.json" => c.companion.get("ShipLocker"),_=>None};
+        if let Some(observed)=inventory.and_then(|v|v["evidence"]["observed_at"].as_str()).and_then(|s|chrono::DateTime::parse_from_rfc3339(s).ok()) {
+            if t < observed {continue;}
+        }
+        let key = format!("companion:{active}:{name}");
+        let hash = digest(&bytes);
+        if db.get_pref(&key)?.as_ref().and_then(Value::as_str) == Some(hash.as_str()) {
+            continue;
+        }
+        let historical =
+            t.with_timezone(&chrono::Utc) < chrono::Utc::now() - chrono::Duration::minutes(2);
+        next.apply(&event, &path.to_string_lossy(), historical);
+        hashes.push((key, serde_json::json!(hash)));
+        changed = true;
+    }
+    if changed {
+        db.save_state_and_prefs(next, &hashes)?;
+    }
+    Ok(changed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    fn event(name: &str, extra: &str) -> String {
+        format!("{{\"timestamp\":\"2026-10-11T00:00:00Z\",\"event\":\"{name}\"{extra}}}\n")
+    }
+    fn fixture() -> String {
+        event("LoadGame", ",\"FID\":\"F1\",\"Commander\":\"Test\"")
+            + &event("Materials", ",\"Raw\":[{\"Name\":\"iron\",\"Count\":10}]")
+    }
+    fn count(db: &Database) -> i64 {
+        db.state.commanders["F1:Live"].materials["iron"]["count"]
+            .as_i64()
+            .unwrap()
+    }
+    #[test]
+    fn failed_commit_rolls_back_events_state_and_offset() {
+        let mut db = Database::memory().unwrap();
+        db.connection.execute_batch("CREATE TRIGGER fail_projection BEFORE INSERT ON projection BEGIN SELECT RAISE(ABORT,'simulated interrupted import'); END;").unwrap();
+        let value = serde_json::json!({"event":"LoadGame","timestamp":"2026-10-11T12:00:00Z","FID":"F1","Commander":"Test"});
+        assert!(db
+            .ingest(
+                "Journal.1.log",
+                10,
+                "prefix",
+                &[(0, value.clone())],
+                &[],
+                true
+            )
+            .is_err());
+        assert_eq!(db.checkpoint("Journal.1.log").unwrap().0, 0);
+        assert_eq!(db.state.events_processed, 0);
+        let records: u64 = db
+            .connection
+            .query_row("SELECT COUNT(*) FROM journal_events", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(records, 0);
+        db.connection
+            .execute_batch("DROP TRIGGER fail_projection")
+            .unwrap();
+        assert_eq!(
+            db.ingest("Journal.1.log", 10, "prefix", &[(0, value)], &[], true)
+                .unwrap(),
+            1
+        );
+    }
+    #[test]
+    fn stale_companion_files_do_not_overwrite_newer_session() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("Journal.1.log"), fixture()).unwrap();
+        fs::write(dir.path().join("Cargo.json"),r#"{"event":"Cargo","timestamp":"2026-10-10T00:00:00Z","Inventory":[{"Name":"gold","Count":99}]}"#).unwrap();
+        let mut db = Database::memory().unwrap();
+        scan(&mut db, dir.path(), true).unwrap();
+        assert!(!reconcile_companions(&mut db, dir.path()).unwrap());
+        assert!(db.state.commanders["F1:Live"].cargo.is_null());
+    }
+    #[test]
+    fn incomplete_append_idempotence_and_restart() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Journal.1.log");
+        let db_path = dir.path().join("test.db");
+        fs::write(
+            &path,
+            fixture() + "{\"timestamp\":\"2026-10-11T00:00:01Z\",\"event\":\"MaterialCollected\"",
+        )
+        .unwrap();
+        let mut db = Database::open(&db_path).unwrap();
+        assert_eq!(scan(&mut db, dir.path(), true).unwrap(), 2);
+        assert_eq!(count(&db), 10);
+        File::options()
+            .append(true)
+            .open(&path)
+            .unwrap()
+            .write_all(b",\"Name\":\"iron\",\"Category\":\"Raw\",\"Count\":2}\n")
+            .unwrap();
+        assert_eq!(scan(&mut db, dir.path(), false).unwrap(), 1);
+        assert_eq!(count(&db), 12);
+        assert_eq!(scan(&mut db, dir.path(), false).unwrap(), 0);
+        drop(db);
+        let db = Database::open(&db_path).unwrap();
+        assert_eq!(count(&db), 12);
+    }
+    #[test]
+    fn rotation_and_truncation_do_not_double_count() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Journal.1.log");
+        fs::write(&path, fixture()).unwrap();
+        let mut db = Database::memory().unwrap();
+        scan(&mut db, dir.path(), true).unwrap();
+        let p2 = dir.path().join("Journal.2.log");
+        fs::write(
+            &p2,
+            event(
+                "MaterialCollected",
+                ",\"Name\":\"iron\",\"Category\":\"Raw\",\"Count\":3",
+            ),
+        )
+        .unwrap();
+        scan(&mut db, dir.path(), false).unwrap();
+        assert_eq!(count(&db), 13);
+        fs::write(&path, fixture()).unwrap();
+        scan(&mut db, dir.path(), true).unwrap();
+        assert_eq!(count(&db), 13);
+    }
+    #[test]
+    fn malformed_line_does_not_block_future_events() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(
+            dir.path().join("Journal.1.log"),
+            fixture()
+                + "invalid\n"
+                + &event(
+                    "MaterialCollected",
+                    ",\"Name\":\"iron\",\"Category\":\"Raw\",\"Count\":1",
+                ),
+        )
+        .unwrap();
+        let mut db = Database::memory().unwrap();
+        scan(&mut db, dir.path(), true).unwrap();
+        assert_eq!(count(&db), 11);
+        assert_eq!(db.diagnostics().unwrap().len(), 1);
+    }
+    #[test]
+    fn late_history_rebuilds_before_newer_snapshot() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("Journal.2.log"), fixture()).unwrap();
+        let mut db = Database::memory().unwrap();
+        scan(&mut db, dir.path(), true).unwrap();
+        fs::write(
+            dir.path().join("Journal.1.log"),
+            event("LoadGame", ",\"FID\":\"F1\",\"Commander\":\"Test\"")
+                + &event(
+                    "MaterialCollected",
+                    ",\"Name\":\"iron\",\"Category\":\"Raw\",\"Count\":99",
+                ),
+        )
+        .unwrap();
+        scan(&mut db, dir.path(), true).unwrap();
+        assert_eq!(count(&db), 10);
+    }
+    #[test]
+    fn identical_legitimate_events_at_distinct_offsets_both_count() {
+        let dir = tempfile::tempdir().unwrap();
+        let delta = event(
+            "MaterialCollected",
+            ",\"Name\":\"iron\",\"Category\":\"Raw\",\"Count\":1",
+        );
+        fs::write(
+            dir.path().join("Journal.1.log"),
+            fixture() + &delta + &delta,
+        )
+        .unwrap();
+        let mut db = Database::memory().unwrap();
+        scan(&mut db, dir.path(), true).unwrap();
+        assert_eq!(count(&db), 12);
+    }
+}

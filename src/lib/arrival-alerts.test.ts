@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest';
+import {
+  ArrivalTracker,
+  liveHgeSignals,
+  pristineCommunitySpots,
+  pristineJournalSpots,
+} from './arrival-alerts';
+import type { Commander, ProviderResult } from './types';
+
+import {
+  now,
+  iso,
+  evidence,
+  commander,
+  withHge,
+  withMining,
+  report,
+} from '../test/arrival-fixtures';
+describe('Confirmed arrival opportunities', () => {
+  it('requires an unexpired live journal HGE with its original observation and lifetime', () => {
+    const c = withHge(commander());
+    expect(liveHgeSignals(c, now)).toHaveLength(1);
+    for (const change of [
+      { classification: 'PREDICTED' },
+      { classification: 'CACHED' },
+      { provider: 'Spansh' },
+      { observed_at: undefined },
+      { observed_at: iso(1) },
+      { expires_at: undefined },
+      { expires_at: iso(0) },
+    ]) {
+      expect(
+        liveHgeSignals(
+          { ...c, signals: { hge: { ...c.signals.hge, evidence: { ...evidence, ...change } } } },
+          now,
+        ),
+      ).toEqual([]);
+    }
+    expect(
+      liveHgeSignals({ ...c, system: { StarSystem: 'Other', SystemAddress: 1 } }, now),
+    ).toEqual([]);
+    expect(liveHgeSignals({ ...c, system: { StarSystem: 'Sol', SystemAddress: 2 } }, now)).toEqual(
+      [],
+    );
+  });
+  it('joins pristine journal reserves with actual mapped signals on the same ring', () => {
+    const c = withMining(commander());
+    expect(pristineJournalSpots(c, now)).toHaveLength(1);
+    for (const change of [
+      { reserve_level: 'Major' },
+      { rings: [{ Name: 'Other Ring' }] },
+      { ring_evidence: null },
+      { system_address: 9 },
+    ]) {
+      expect(
+        pristineJournalSpots(
+          { ...c, surface_bodies: { body: { ...c.surface_bodies!.body, ...change } } },
+          now,
+        ),
+      ).toEqual([]);
+    }
+    expect(pristineJournalSpots({ ...c, hotspots: {} }, now)).toEqual([]);
+    expect(
+      pristineJournalSpots({ ...c, hotspots: { spot: { ...c.hotspots.spot, count: 0 } } }, now),
+    ).toEqual([]);
+  });
+  it('accepts only mapped current-system community reports, never composition or nearby predictions', () => {
+    const r = report();
+    expect(pristineCommunitySpots(r, 'Sirius', now)).toHaveLength(1);
+    expect(pristineCommunitySpots(r, 'Sol', now)).toEqual([]);
+    for (const change of [
+      { classification: 'PREDICTED' },
+      { provider: 'Unknown' },
+      { expires_at: iso(0) },
+    ]) {
+      expect(pristineCommunitySpots({ ...r, ...change }, 'Sirius', now)).toEqual([]);
+    }
+    for (const change of [
+      { distance: 0.2 },
+      { reserve_level: 'Major' },
+      { rings: [{ name: 'Test', type: 'Metallic' }] },
+      { rings: [{ name: 'Test', signals: [{ name: 'Platinum', count: 0 }] }] },
+    ]) {
+      expect(
+        pristineCommunitySpots(
+          { ...r, data: { results: [{ ...r.data.results[0], ...change }] } },
+          'Sirius',
+          now,
+        ),
+      ).toEqual([]);
+    }
+  });
+  it('keeps startup records quiet, then notifies once for a new live discovery', () => {
+    const tracker = new ArrivalTracker();
+    const old = withHge(commander());
+    expect(tracker.inspect(old, true, false, now).opportunity).toBeNull();
+    const fresh = {
+      ...old,
+      signals: {
+        ...old.signals,
+        new: { ...old.signals.hge, evidence: { ...evidence, source_id: 'live:2' } },
+      },
+    };
+    expect(tracker.inspect(fresh, true, false, now).opportunity?.hge).toBe(2);
+    expect(tracker.inspect(fresh, true, false, now + 2000).opportunity).toBeNull();
+  });
+  it('arms on a live jump and rejects stale-origin reports; merges local and community mappings', () => {
+    const tracker = new ArrivalTracker();
+    tracker.inspect(commander(), true, false, now);
+    const jumped = commander('Sirius', 'FSDJump');
+    expect(tracker.inspect(jumped, true, false, now, report('Sol')).opportunity).toBeNull();
+    expect(tracker.armed).toBe(true);
+    expect(
+      tracker.inspect(withMining(jumped), true, false, now, report()).opportunity?.spots,
+    ).toHaveLength(1);
+    expect(tracker.inspect(withMining(jumped), true, false, now, report()).opportunity).toBeNull();
+    expect(
+      tracker.inspect(withHge(withMining(jumped)), true, false, now, report()).opportunity?.hge,
+    ).toBe(1);
+  });
+  it('clears on replay, disabled alerts and profile changes without replaying imported records', () => {
+    for (const [enabled, demo] of [
+      [false, false],
+      [true, true],
+    ]) {
+      const tracker = new ArrivalTracker();
+      tracker.inspect(commander(), true, false, now);
+      expect(
+        tracker.inspect(withHge(commander('Sirius', 'FSDJump')), enabled, demo, now, report())
+          .opportunity,
+      ).toBeNull();
+      expect(tracker.armed).toBe(false);
+    }
+    const tracker = new ArrivalTracker();
+    tracker.inspect(commander(), true, false, now);
+    expect(
+      tracker.inspect(
+        { ...withHge(commander('Sirius', 'FSDJump')), id: 'F2:Live' },
+        true,
+        false,
+        now,
+        report(),
+      ).opportunity,
+    ).toBeNull();
+    expect(tracker.armed).toBe(false);
+  });
+});

@@ -1,0 +1,13 @@
+{
+  "verifiedAt": "2026-10-12T12:37:34.930Z",
+  "version": "0.1.17",
+  "externalProvider": "Live Spansh HGE candidate search from Sol within 100 LY",
+  "copiedSystem": "Barnard's Star",
+  "assertions": [
+    "Candidate rows expose individual copy buttons",
+    "Failure offers manual selection",
+    "Real button copies exactly the system name to Windows clipboard",
+    "Prior clipboard formats restored",
+    "Success feedback and portrait/wide visibility"
+  ]
+}

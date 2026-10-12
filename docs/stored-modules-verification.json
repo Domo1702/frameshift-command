@@ -1,0 +1,17 @@
+{
+  "verifiedAt": "2026-10-12T07:39:13.304Z",
+  "app": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\src-tauri\\target\\release\\frameshift-command.exe",
+  "assertions": [
+    "Journal snapshot renders stored modules",
+    "Module type filters cargo racks, standard/SCO FSDs, shields, armour and unknown types",
+    "Storage slot column removed",
+    "Size column removed; names consistently include class/rating without duplicated localized prefixes or fabricated armour designations",
+    "Type and size filters combine, with clear empty states and utility/unknown/hull-specific options",
+    "Transfer times show hours/minutes, with rounding carry and durations above 24h",
+    "Zero time stays zero; missing or negative estimates remain unknown",
+    "Regular cargo rack keeps its base name despite duplicate variant identifiers",
+    "Portrait layout has no horizontal page overflow",
+    "Live snapshots preserve a disappeared selection and offer All types recovery"
+  ],
+  "parseErrors": 0
+}

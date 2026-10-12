@@ -1,0 +1,103 @@
+{
+  "version": "0.1.22",
+  "verifiedAt": "2026-10-12T16:06:25.266Z",
+  "localData": "Isolated synthetic journals and application storage",
+  "provider": "Live public Spansh",
+  "results": [
+    {
+      "check": "Native HGE, exact centre, focus preserved across pages, once per visit",
+      "lifetimeMs": 5005,
+      "wide": {
+        "focus": "Existing focus",
+        "height": 366.890625,
+        "innerHeight": 1000,
+        "innerWidth": 1433,
+        "width": 460,
+        "x": 486.5,
+        "y": 316.546875
+      }
+    },
+    {
+      "check": "Mapped same-ring pristine hotspot; portrait fits and manual dismissal persists",
+      "portrait": {
+        "focus": "Existing focus",
+        "height": 388.28125,
+        "innerHeight": 1400,
+        "innerWidth": 753,
+        "width": 460,
+        "x": 146.5,
+        "y": 505.859375
+      }
+    },
+    {
+      "check": "Live public exact-system Spansh mapping; predictions silent; leaving cancels",
+      "report": {
+        "provider": "Spansh",
+        "retrieved_at": "2026-10-12T16:06:23.535645300+00:00",
+        "expires_at": "2026-10-12T17:06:23.535646700+00:00",
+        "classification": "COMMUNITY_REPORTED",
+        "source_id": "https://spansh.co.uk/api/bodies/search",
+        "data": {
+          "count": 1,
+          "page": 0,
+          "page_size": 50,
+          "reference": {
+            "id64": 2587474528619,
+            "name": "LAWD 26",
+            "x": 20.90625,
+            "y": -7.5,
+            "z": 3.75
+          },
+          "results": [
+            {
+              "distance": 0,
+              "distance_to_arrival": 10655.646443,
+              "gravity": 4.25198857958601,
+              "id": "720578527853807979",
+              "id64": 720578527853808000,
+              "is_landable": false,
+              "name": "LAWD 26 A 1",
+              "reserve_level": "Pristine",
+              "rings": [
+                {
+                  "inner_radius": 134900000,
+                  "mass": 2096200000000,
+                  "name": "LAWD 26 A 1 A Ring",
+                  "outer_radius": 292380000,
+                  "signal_count": 2,
+                  "signals": [
+                    {
+                      "count": 1,
+                      "name": "Rhodplumsite"
+                    },
+                    {
+                      "count": 1,
+                      "name": "Serendibite"
+                    }
+                  ],
+                  "signals_updated_at": "2026-10-06T17:45:31Z",
+                  "type": "Metal Rich"
+                }
+              ],
+              "signals": [
+                {
+                  "count": 8,
+                  "name": "Human"
+                }
+              ],
+              "signals_updated_at": "2022-08-14T10:16:31Z",
+              "subtype": "Class III gas giant",
+              "system_id64": 2587474528619,
+              "system_name": "LAWD 26",
+              "type": "Planet",
+              "updated_at": "2026-10-11T15:49:23Z"
+            }
+          ],
+          "scanned": 1
+        },
+        "warning": "Community reports can be incomplete. Observation dates belong to source records; retrieval does not establish current availability."
+      }
+    }
+  ],
+  "settings": "Master toggle persisted; replay and initial history are quiet"
+}

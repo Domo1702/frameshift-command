@@ -1,0 +1,28 @@
+{
+  "version": "0.1.19",
+  "verifiedAt": "2026-10-12T14:11:14.571Z",
+  "localData": "Isolated synthetic journals and application data",
+  "provider": "Live public Spansh",
+  "defaultRadius": 100,
+  "options": [
+    100,
+    250,
+    500,
+    1000,
+    5000
+  ],
+  "selectedHgeRadius": 500,
+  "selectedMiningRadius": 1000,
+  "hotspotRows": 52,
+  "marketRows": 9,
+  "assertions": [
+    "Default range generates six 100 LY automatic HGE queries",
+    "Range change generates six 500 LY queries and replaces dashboard results",
+    "HGE choices match distance and record-age ranking",
+    "Mining tab shares range across hotspot and selling searches",
+    "Hotspot rows match reported Platinum signals, radius bounds and signal-age ranking",
+    "Selling rows match positive demand/price, 24-hour observation filter and proximity-age ranking",
+    "Independent HGE and mining preferences survive reload",
+    "Portrait dashboard and Mining page contain horizontal overflow"
+  ]
+}

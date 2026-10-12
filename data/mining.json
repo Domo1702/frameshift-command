@@ -1,0 +1,668 @@
+{
+  "version": "2026-10-12.1",
+  "sources": [
+    "https://spansh.co.uk/api/bodies/field_values/ring_signals",
+    "https://spansh.co.uk/api/bodies/field_values/materials",
+    "https://spansh.co.uk/api/stations/field_values/marketplace",
+    "https://raw.githubusercontent.com/EDCD/FDevIDs/master/commodity.csv",
+    "https://www.elitedangerous.com/news/updates/4-4-1-0",
+    "https://newp.io/mining"
+  ],
+  "commodities": [
+    {
+      "name": "Alexandrite",
+      "hotspot": true,
+      "rings": [
+        "Icy",
+        "Rocky",
+        "Metal Rich"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Aluminium",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Bastnasite",
+      "hotspot": false,
+      "rings": [],
+      "planetary": true
+    },
+    {
+      "name": "Bauxite",
+      "hotspot": true,
+      "rings": [
+        "Rocky"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Benitoite",
+      "hotspot": true,
+      "rings": [
+        "Rocky"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Bertrandite",
+      "hotspot": true,
+      "rings": [
+        "Metallic",
+        "Metal Rich"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Beryllium",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Bismuth",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Bromellite",
+      "hotspot": true,
+      "rings": [
+        "Icy"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Cobalt",
+      "hotspot": true,
+      "rings": [
+        "Metallic",
+        "Metal Rich"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Coltan",
+      "hotspot": true,
+      "rings": [
+        "Rocky"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Copper",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Cryolite",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Deuterium",
+      "hotspot": false,
+      "rings": [],
+      "planetary": true
+    },
+    {
+      "name": "Diamond",
+      "hotspot": false,
+      "rings": [],
+      "planetary": true
+    },
+    {
+      "name": "Gallite",
+      "hotspot": true,
+      "rings": [
+        "Rocky"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Gallium",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Gold",
+      "hotspot": false,
+      "rings": [
+        "Metallic",
+        "Metal Rich"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Goslarite",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Grandidierite",
+      "hotspot": true,
+      "rings": [
+        "Icy"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Haematite",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Helium",
+      "hotspot": false,
+      "rings": [],
+      "planetary": true
+    },
+    {
+      "name": "Helium-3",
+      "hotspot": false,
+      "rings": [],
+      "planetary": true
+    },
+    {
+      "name": "Hydrogen Peroxide",
+      "hotspot": true,
+      "rings": [
+        "Icy"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Indite",
+      "hotspot": true,
+      "rings": [
+        "Rocky"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Indium",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Iridium",
+      "hotspot": false,
+      "rings": [],
+      "planetary": true
+    },
+    {
+      "name": "Jadeite",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Lanthanum",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Lepidolite",
+      "hotspot": true,
+      "rings": [
+        "Rocky"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Liquid oxygen",
+      "hotspot": true,
+      "rings": [
+        "Icy"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Lithium",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Lithium Hydroxide",
+      "hotspot": true,
+      "rings": [
+        "Icy"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Low Temperature Diamonds",
+      "hotspot": true,
+      "rings": [
+        "Icy"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Magnesite",
+      "hotspot": false,
+      "rings": [],
+      "planetary": true
+    },
+    {
+      "name": "Methane Clathrate",
+      "hotspot": true,
+      "rings": [
+        "Icy"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Methanol Monohydrate Crystals",
+      "hotspot": true,
+      "rings": [
+        "Icy"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Moissanite",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Monazite",
+      "hotspot": true,
+      "rings": [
+        "Metallic",
+        "Metal Rich"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Musgravite",
+      "hotspot": true,
+      "rings": [
+        "Rocky"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Olivine",
+      "hotspot": false,
+      "rings": [],
+      "planetary": true
+    },
+    {
+      "name": "Osmium",
+      "hotspot": false,
+      "rings": [
+        "Metallic",
+        "Metal Rich"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Painite",
+      "hotspot": true,
+      "rings": [
+        "Metallic",
+        "Metal Rich"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Palladium",
+      "hotspot": false,
+      "rings": [
+        "Metallic",
+        "Metal Rich"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Periclase Dunite",
+      "hotspot": false,
+      "rings": [],
+      "planetary": true
+    },
+    {
+      "name": "Platinum",
+      "hotspot": true,
+      "rings": [
+        "Metallic"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Praseodymium",
+      "hotspot": true,
+      "rings": [
+        "Metallic",
+        "Metal Rich"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Pyrophyllite",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Quartz Pyroxenite",
+      "hotspot": false,
+      "rings": [],
+      "planetary": true
+    },
+    {
+      "name": "Rhodplumsite",
+      "hotspot": true,
+      "rings": [
+        "Metallic",
+        "Metal Rich"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Ruby",
+      "hotspot": false,
+      "rings": [],
+      "planetary": true
+    },
+    {
+      "name": "Rutile",
+      "hotspot": true,
+      "rings": [
+        "Rocky"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Samarium",
+      "hotspot": true,
+      "rings": [
+        "Metallic",
+        "Metal Rich"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Sapphire",
+      "hotspot": false,
+      "rings": [],
+      "planetary": true
+    },
+    {
+      "name": "Serendibite",
+      "hotspot": true,
+      "rings": [
+        "Rocky",
+        "Metallic",
+        "Metal Rich"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Silver",
+      "hotspot": false,
+      "rings": [
+        "Metallic",
+        "Metal Rich"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Taaffeite",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Tantalum",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Thallium",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Thorium",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Thortveitite",
+      "hotspot": false,
+      "rings": [],
+      "planetary": true
+    },
+    {
+      "name": "Titanium",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Tritium",
+      "hotspot": true,
+      "rings": [
+        "Icy"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Uraninite",
+      "hotspot": true,
+      "rings": [
+        "Rocky"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Uranium",
+      "hotspot": false,
+      "rings": [],
+      "planetary": false
+    },
+    {
+      "name": "Void Opal",
+      "hotspot": true,
+      "rings": [
+        "Icy"
+      ],
+      "planetary": false
+    },
+    {
+      "name": "Water",
+      "hotspot": true,
+      "rings": [
+        "Icy"
+      ],
+      "planetary": false
+    }
+  ],
+  "raw": [
+    {
+      "name": "Antimony",
+      "symbol": "antimony",
+      "grade": 4,
+      "indexed": true
+    },
+    {
+      "name": "Arsenic",
+      "symbol": "arsenic",
+      "grade": 2,
+      "indexed": true
+    },
+    {
+      "name": "Boron",
+      "symbol": "boron",
+      "grade": 3,
+      "indexed": false
+    },
+    {
+      "name": "Cadmium",
+      "symbol": "cadmium",
+      "grade": 3,
+      "indexed": true
+    },
+    {
+      "name": "Carbon",
+      "symbol": "carbon",
+      "grade": 1,
+      "indexed": true
+    },
+    {
+      "name": "Chromium",
+      "symbol": "chromium",
+      "grade": 2,
+      "indexed": true
+    },
+    {
+      "name": "Germanium",
+      "symbol": "germanium",
+      "grade": 2,
+      "indexed": true
+    },
+    {
+      "name": "Iron",
+      "symbol": "iron",
+      "grade": 1,
+      "indexed": true
+    },
+    {
+      "name": "Lead",
+      "symbol": "lead",
+      "grade": 1,
+      "indexed": false
+    },
+    {
+      "name": "Manganese",
+      "symbol": "manganese",
+      "grade": 2,
+      "indexed": true
+    },
+    {
+      "name": "Mercury",
+      "symbol": "mercury",
+      "grade": 3,
+      "indexed": true
+    },
+    {
+      "name": "Molybdenum",
+      "symbol": "molybdenum",
+      "grade": 3,
+      "indexed": true
+    },
+    {
+      "name": "Nickel",
+      "symbol": "nickel",
+      "grade": 1,
+      "indexed": true
+    },
+    {
+      "name": "Niobium",
+      "symbol": "niobium",
+      "grade": 3,
+      "indexed": true
+    },
+    {
+      "name": "Phosphorus",
+      "symbol": "phosphorus",
+      "grade": 1,
+      "indexed": true
+    },
+    {
+      "name": "Polonium",
+      "symbol": "polonium",
+      "grade": 4,
+      "indexed": true
+    },
+    {
+      "name": "Rhenium",
+      "symbol": "rhenium",
+      "grade": 1,
+      "indexed": false
+    },
+    {
+      "name": "Ruthenium",
+      "symbol": "ruthenium",
+      "grade": 4,
+      "indexed": true
+    },
+    {
+      "name": "Selenium",
+      "symbol": "selenium",
+      "grade": 4,
+      "indexed": true
+    },
+    {
+      "name": "Sulphur",
+      "symbol": "sulphur",
+      "grade": 1,
+      "indexed": true
+    },
+    {
+      "name": "Technetium",
+      "symbol": "technetium",
+      "grade": 4,
+      "indexed": true
+    },
+    {
+      "name": "Tellurium",
+      "symbol": "tellurium",
+      "grade": 4,
+      "indexed": true
+    },
+    {
+      "name": "Tin",
+      "symbol": "tin",
+      "grade": 3,
+      "indexed": true
+    },
+    {
+      "name": "Tungsten",
+      "symbol": "tungsten",
+      "grade": 3,
+      "indexed": true
+    },
+    {
+      "name": "Vanadium",
+      "symbol": "vanadium",
+      "grade": 2,
+      "indexed": true
+    },
+    {
+      "name": "Yttrium",
+      "symbol": "yttrium",
+      "grade": 4,
+      "indexed": true
+    },
+    {
+      "name": "Zinc",
+      "symbol": "zinc",
+      "grade": 2,
+      "indexed": true
+    },
+    {
+      "name": "Zirconium",
+      "symbol": "zirconium",
+      "grade": 2,
+      "indexed": true
+    }
+  ]
+}

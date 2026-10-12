@@ -1,0 +1,15 @@
+{
+  "version": "0.1.23",
+  "builtAt": "2026-10-12T17:02:20.2047780Z",
+  "installer": {
+    "sha256": "23D6A9754314FEB1BBBE4BD18A7AC856B1DA5FC4684500E5C59DB1C88FDF55C8",
+    "bytes": 27992472,
+    "file": "FrameShift Command_0.1.23_x64-setup.exe"
+  },
+  "executable": {
+    "sha256": "67FCC8133BF09D245D1C6AB2D54B701BE13BA2367D8D5B3BC821628B5454DE1F",
+    "bytes": 39710720,
+    "file": "frameshift-command.exe"
+  },
+  "signed": false
+}

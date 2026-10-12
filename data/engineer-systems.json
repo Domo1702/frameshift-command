@@ -1,0 +1,462 @@
+{
+  "provider": "EDSM",
+  "retrieved": "2026-10-12T16:50:28.213Z",
+  "systems": [
+    {
+      "name": "Deciat",
+      "id": 1547,
+      "id64": 6681123623626,
+      "coords": {
+        "x": 122.625,
+        "y": -0.8125,
+        "z": -47.28125
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Deciat&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Khun",
+      "id": 7524,
+      "id64": 3107241104074,
+      "coords": {
+        "x": -171.59375,
+        "y": 19.96875,
+        "z": -56.96875
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Khun&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Wolf 397",
+      "id": 2987,
+      "id64": 3107576681170,
+      "coords": {
+        "x": 40,
+        "y": 79.21875,
+        "z": -10.40625
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Wolf+397&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Wyrd",
+      "id": 33,
+      "id64": 5031654888146,
+      "coords": {
+        "x": -11.625,
+        "y": 31.53125,
+        "z": -3.9375
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Wyrd&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Eurybia",
+      "id": 3013,
+      "id64": 1458309141194,
+      "coords": {
+        "x": 51.40625,
+        "y": -54.40625,
+        "z": -30.5
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Eurybia&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Giryak",
+      "id": 3475,
+      "id64": 4481899074282,
+      "coords": {
+        "x": 14.6875,
+        "y": 27.65625,
+        "z": 108.65625
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Giryak&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Sol",
+      "id": 27,
+      "id64": 10477373803,
+      "coords": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Sol&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Beta-3 Tucani",
+      "id": 11532,
+      "id64": 2827992680811,
+      "coords": {
+        "x": 32.25,
+        "y": -55.1875,
+        "z": 23.875
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Beta-3+Tucani&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Sirius",
+      "id": 19974,
+      "id64": 121569805492,
+      "coords": {
+        "x": 6.25,
+        "y": -1.28125,
+        "z": -5.75
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Sirius&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Shenve",
+      "id": 47637187,
+      "id64": 594676730147,
+      "coords": {
+        "x": 351.96875,
+        "y": -373.46875,
+        "z": -711.09375
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Shenve&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Arque",
+      "id": 7551,
+      "id64": 113573366131,
+      "coords": {
+        "x": 66.5,
+        "y": 38.0625,
+        "z": 61.125
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Arque&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Shinrarta Dezhra",
+      "id": 4345,
+      "id64": 3932277478106,
+      "coords": {
+        "x": 55.71875,
+        "y": 17.59375,
+        "z": 27.15625
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Shinrarta+Dezhra&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Laksak",
+      "id": 10020,
+      "id64": 4305444669811,
+      "coords": {
+        "x": -21.53125,
+        "y": -6.3125,
+        "z": 116.03125
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Laksak&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Meene",
+      "id": 16797,
+      "id64": 3790082132323,
+      "coords": {
+        "x": 118.78125,
+        "y": -56.4375,
+        "z": -97.1875
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Meene&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Kuk",
+      "id": 5301,
+      "id64": 24859942069665,
+      "coords": {
+        "x": -21.28125,
+        "y": 69.09375,
+        "z": -16.3125
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Kuk&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Alioth",
+      "id": 8218,
+      "id64": 1109989017963,
+      "coords": {
+        "x": -33.65625,
+        "y": 72.46875,
+        "z": -20.65625
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Alioth&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Leesti",
+      "id": 13814,
+      "id64": 3932277478114,
+      "coords": {
+        "x": 72.75,
+        "y": 48.75,
+        "z": 68.25
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Leesti&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Kuwemaki",
+      "id": 14813,
+      "id64": 1733321102034,
+      "coords": {
+        "x": 134.65625,
+        "y": -226.90625,
+        "z": -7.8125
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Kuwemaki&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Muang",
+      "id": 19928,
+      "id64": 4481966019282,
+      "coords": {
+        "x": 17.03125,
+        "y": -172.78125,
+        "z": -3.46875
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Muang&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Achenar",
+      "id": 12523,
+      "id64": 164098653,
+      "coords": {
+        "x": 67.5,
+        "y": -119.46875,
+        "z": 24.84375
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Achenar&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Yoru",
+      "id": 8918,
+      "id64": 6131367744226,
+      "coords": {
+        "x": 97.875,
+        "y": -86.90625,
+        "z": 64.125
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Yoru&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Luchtaine",
+      "id": 13734505,
+      "id64": 66038577537618,
+      "coords": {
+        "x": -9523.3125,
+        "y": -914.46875,
+        "z": 19825.90625
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Luchtaine&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Tir",
+      "id": 13741295,
+      "id64": 48996147307082,
+      "coords": {
+        "x": -9532.9375,
+        "y": -923.4375,
+        "z": 19799.125
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Tir&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Asura",
+      "id": 13729129,
+      "id64": 12274907287851,
+      "coords": {
+        "x": -9550.28125,
+        "y": -916.65625,
+        "z": 19816.1875
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Asura&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Los",
+      "id": 13728538,
+      "id64": 11887629902418,
+      "coords": {
+        "x": -9509.34375,
+        "y": -886.3125,
+        "z": 19820.125
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Los&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Orishis",
+      "id": 16131,
+      "id64": 5068464399785,
+      "coords": {
+        "x": -31,
+        "y": 93.96875,
+        "z": -3.5625
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Orishis&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Siris",
+      "id": 5058,
+      "id64": 7269634614689,
+      "coords": {
+        "x": 131.0625,
+        "y": -73.59375,
+        "z": -11.25
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Siris&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Aurai",
+      "id": 6567,
+      "id64": 7268024067513,
+      "coords": {
+        "x": 0.9375,
+        "y": -47.8125,
+        "z": 46.28125
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Aurai&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Capoya",
+      "id": 9551,
+      "id64": 2827975936355,
+      "coords": {
+        "x": -60.65625,
+        "y": 82.4375,
+        "z": -45.0625
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Capoya&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Bayan",
+      "id": 16209,
+      "id64": 670686455169,
+      "coords": {
+        "x": -19.96875,
+        "y": 117.625,
+        "z": -90.46875
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Bayan&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Shou Xing",
+      "id": 16970,
+      "id64": 3721329101171,
+      "coords": {
+        "x": -16.28125,
+        "y": -44.53125,
+        "z": 94.375
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Shou+Xing&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Candiaei",
+      "id": 3080,
+      "id64": 8879744226018,
+      "coords": {
+        "x": -113.5,
+        "y": -4.9375,
+        "z": 66.84375
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Candiaei&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Jolapa",
+      "id": 9147,
+      "id64": 2832832893634,
+      "coords": {
+        "x": 100.1875,
+        "y": -41.34375,
+        "z": -78
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Jolapa&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Xuane",
+      "id": 4610,
+      "id64": 16065190962585,
+      "coords": {
+        "x": 93.875,
+        "y": -9.25,
+        "z": -32.53125
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Xuane&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Desy",
+      "id": 13729374,
+      "id64": 38001031029322,
+      "coords": {
+        "x": -9534.21875,
+        "y": -912.21875,
+        "z": 19792.375
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Desy&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Kojeara",
+      "id": 13728162,
+      "id64": 59166629864010,
+      "coords": {
+        "x": -9513.09375,
+        "y": -908.84375,
+        "z": 19814.28125
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Kojeara&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Deriso",
+      "id": 13729662,
+      "id64": 71536135676490,
+      "coords": {
+        "x": -9520.3125,
+        "y": -909.5,
+        "z": 19808.75
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Deriso&showCoordinates=1&showId=1"
+    },
+    {
+      "name": "Einheriar",
+      "id": 13729264,
+      "id64": 13736779007129,
+      "coords": {
+        "x": -9557.8125,
+        "y": -880.1875,
+        "z": 19801.5625
+      },
+      "coordsLocked": true,
+      "source": "https://www.edsm.net/api-v1/system?systemName=Einheriar&showCoordinates=1&showId=1"
+    }
+  ]
+}

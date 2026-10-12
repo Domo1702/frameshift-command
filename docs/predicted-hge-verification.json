@@ -1,0 +1,50 @@
+{
+  "verifiedAt": "2026-10-12T13:24:39.195Z",
+  "version": "0.1.18",
+  "localData": "Isolated synthetic journals",
+  "provider": "Live public Spansh",
+  "radius": 5000,
+  "solCandidates": [
+    {
+      "material": "Imperial Shielding",
+      "system": "Ross 614"
+    },
+    {
+      "material": "Core Dynamics Composites",
+      "system": "Barnard's Star"
+    },
+    {
+      "material": "Proto Heat Radiators",
+      "system": "Alpha Centauri"
+    },
+    {
+      "material": "Proto Radiolic Alloys",
+      "system": "Alpha Centauri"
+    },
+    {
+      "material": "Improvised Components",
+      "system": "Barnard's Star"
+    },
+    {
+      "material": "Pharmaceutical Isolators",
+      "system": "Luyten's Star"
+    },
+    {
+      "material": "Military Grade Alloys",
+      "system": "Wolf 359"
+    },
+    {
+      "material": "Military Supercapacitors",
+      "system": "Wolf 359"
+    }
+  ],
+  "assertions": [
+    "Eight materials with exactly one nearest candidate each",
+    "Six shared canonical condition searches from live origin",
+    "Automatic background scan on FSDJump while Materials is open",
+    "New jump context replaces old location results",
+    "Real system copy button writes exact name; original clipboard restored",
+    "Scrollable panel in wide and portrait layouts",
+    "Consent revocation and simulated replay prevent searches"
+  ]
+}

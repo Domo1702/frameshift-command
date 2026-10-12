@@ -1,0 +1,17 @@
+{
+  "verifiedAt": "2026-10-12T06:56:38.776Z",
+  "app": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\src-tauri\\target\\release\\frameshift-command.exe",
+  "assertions": [
+    "Actual journal records render as grouped material cards",
+    "Overall summary cards removed",
+    "Grade 5 filter and combined Raw empty state",
+    "New journal delta updates displayed stock 128 to 130",
+    "Portrait rail without horizontal page overflow",
+    "Trade planner accessible in Materials",
+    "Trade calculation uses native stock and retains unknown target stock",
+    "Trade planning does not mutate inventory",
+    "Trade planner removed from Traders",
+    "Wide layout without horizontal page overflow"
+  ],
+  "parseErrors": 0
+}

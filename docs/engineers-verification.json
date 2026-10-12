@@ -1,0 +1,18 @@
+{
+  "verifiedAt": "2026-10-12T09:24:48.542Z",
+  "app": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\src-tauri\\target\\release\\frameshift-command.exe",
+  "localData": "Isolated synthetic journals",
+  "externalRequests": "None; portraits bundled locally",
+  "portraitCount": 38,
+  "assertions": [
+    "All 38 portraits decode inside the native app CSP",
+    "Journal EngineerProgress -> native SQLite -> invited donation/location display",
+    "Unknown engineer retains fallback portrait and unknown requirement",
+    "Odyssey unlock is distinct from onward referral donation",
+    "Portrait layout has no horizontal page overflow",
+    "Live EngineerProgress Unlocked removes invitation requirements",
+    "Dashboard shares local portraits and compact invited donation/location requirements",
+    "Dashboard portrait widget fits and updates to Unlocked while keeping its portrait"
+  ],
+  "parseErrors": 0
+}

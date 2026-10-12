@@ -1,0 +1,57 @@
+{
+  "verifiedAt": "2026-10-11T21:50:53.577Z",
+  "app": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\src-tauri\\target\\release\\frameshift-command.exe",
+  "assertions": [
+    "Native app startup",
+    "Historical journal import",
+    "Rust/SQLite event rendered in React",
+    "Incomplete append deferred",
+    "Completed append immediately ingested",
+    "File rotation and authoritative Materials snapshot",
+    "System jump rendered",
+    "Restart preserves state and checkpoints",
+    "Saved builds persist across restart and respect commander ownership",
+    "Simulated builds are isolated from saved real-profile builds",
+    "SQLite backup export",
+    "Replay separated from local inventory",
+    "Portrait layout without horizontal overflow",
+    "GLB rendering and auto rotation in native WebView",
+    "Local hull mesh survives native restart and can be removed",
+    "Armour, module, slot, engineering and ship alias names rendered from raw journal tokens",
+    "Stored module localization tokens rendered as proper component names"
+  ],
+  "eventsProcessed": 18,
+  "parseErrors": 0,
+  "providerProbe": {
+    "status": "passed",
+    "system": "Sol",
+    "checks": [
+      "Live Rust EDSM lookup",
+      "SQLite cache retrieval"
+    ]
+  },
+  "spanshProbe": {
+    "status": "passed",
+    "reference": "Sol",
+    "radius": 100,
+    "categories": [
+      "Raw traders with large pads",
+      "Outbreak with matching allegiance on the same faction",
+      "Reported Platinum ring signals",
+      "Positive-demand Platinum markets with large pads"
+    ],
+    "resultCounts": {
+      "traders": 50,
+      "states": 40,
+      "hotspots": 50,
+      "markets": 50
+    },
+    "checks": [
+      "SQLite cache retains retrieval time",
+      "Opt-out blocks cached access",
+      "Replay blocks external queries",
+      "Radius above 100 rejected",
+      "Live Rust response rendered by React form in portrait WebView"
+    ]
+  }
+}

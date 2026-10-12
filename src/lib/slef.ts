@@ -1,0 +1,184 @@
+import { catalog, moduleById } from './catalog';
+import {
+  newBuild,
+  slotsFor,
+  compatible,
+  validateBuild,
+  type Assignment,
+  type Build,
+} from './builder';
+import type { JournalRecord } from './types';
+const core = [
+  'PowerPlant',
+  'MainEngines',
+  'FrameShiftDrive',
+  'LifeSupport',
+  'PowerDistributor',
+  'Radar',
+  'FuelTank',
+];
+const sizeNames = ['Tiny', 'Small', 'Medium', 'Large', 'Huge'];
+const armourSuffixes = ['grade1', 'grade2', 'grade3', 'mirrored', 'reactive'];
+export function journalSlots(ship: string) {
+  const counters: Record<number, number> = {},
+    internals: Record<string, number> = {};
+  return new Map(
+    slotsFor(ship).map((s) => {
+      if (s.category === 'standard') return [core[Number(s.id.split(':')[1])].toLowerCase(), s.id];
+      if (s.category === 'hardpoints') {
+        counters[s.size] = (counters[s.size] ?? 0) + 1;
+        return [`${sizeNames[s.size]}Hardpoint${counters[s.size]}`.toLowerCase(), s.id];
+      }
+      const family = s.eligible?.hr ? 'military' : 'slot';
+      internals[family] = (internals[family] ?? 0) + 1;
+      const name =
+        family === 'military'
+          ? `Military${String(internals[family]).padStart(2, '0')}`
+          : `Slot${String(internals[family]).padStart(2, '0')}_Size${s.size}`;
+      return [name.toLowerCase(), s.id];
+    }),
+  );
+}
+export function exportSlef(build: Build) {
+  if (validateBuild(build).length || build.importWarnings?.length)
+    throw new Error('Resolve incomplete imported assignments before exporting SLEF');
+  const reverse = new Map([...journalSlots(build.ship)].map(([name, id]) => [id, name]));
+  const modules = Object.entries(build.modules).map(([slot, a]) => {
+    const module = moduleById.get(a.moduleId)!;
+    return {
+      Slot: reverse.get(slot),
+      Item: module.symbol,
+      On: a.enabled,
+      Priority: a.priority - 1,
+      ...(a.blueprint
+        ? {
+            Engineering: {
+              BlueprintName: a.blueprint,
+              Level: a.grade,
+              Quality: a.quality ?? 1,
+              ExperimentalEffect: a.experimental ?? '',
+            },
+          }
+        : {}),
+    };
+  });
+  return [
+    {
+      header: {
+        appName: 'FrameShift Command',
+        appVersion: '0.1.23',
+        appCustomProperties: { plannedFuel: build.fuel, plannedCargo: build.cargo },
+      },
+      data: {
+        Ship: build.ship,
+        ShipName: build.name,
+        Modules: [
+          {
+            Slot: 'Armour',
+            Item: `${build.ship}_armour_${armourSuffixes[build.bulkhead ?? 0]}`,
+            On: true,
+            Priority: 0,
+          },
+          ...modules,
+        ],
+      },
+    },
+  ];
+}
+export function importSlef(raw: unknown): Build[] {
+  if (!Array.isArray(raw) || !raw.length || raw.length > 50)
+    throw new Error('Expected 1–50 SLEF loadouts');
+  return raw.map((entry: JournalRecord) => {
+    if (
+      !entry ||
+      typeof entry.header?.appName !== 'string' ||
+      typeof entry.header?.appVersion !== 'string' ||
+      !Array.isArray(entry.data?.Modules)
+    )
+      throw new Error('Invalid SLEF envelope');
+    const ship = String(entry.data.Ship ?? '').toLowerCase();
+    if (!catalog.ships[ship]) throw new Error(`Unsupported hull: ${ship}`);
+    const build = newBuild(ship);
+    build.name = String(
+      entry.data.ShipName || `${catalog.ships[ship].properties.name} imported`,
+    ).slice(0, 200);
+    if (entry.header.appName === 'FrameShift Command') {
+      build.fuel = entry.header.appCustomProperties?.plannedFuel ?? 0;
+      build.cargo = entry.header.appCustomProperties?.plannedCargo ?? 0;
+    }
+    const mapping = journalSlots(ship),
+      warnings: string[] = [],
+      seen = new Set<string>();
+    for (const row of entry.data.Modules) {
+      if (!row || typeof row.Item !== 'string' || typeof row.Slot !== 'string')
+        throw new Error('SLEF modules require Slot and Item');
+      const slotName = row.Slot.toLowerCase();
+      if (seen.has(slotName)) throw new Error(`Duplicate SLEF slot: ${row.Slot}`);
+      seen.add(slotName);
+      if (slotName === 'cargohatch') {
+        if (row.On === false) warnings.push('Cargo hatch power setting is not modeled');
+        continue;
+      }
+      if (slotName === 'armour') {
+        const index = armourSuffixes.findIndex(
+          (v) => row.Item.toLowerCase() === `${ship}_armour_${v}`,
+        );
+        if (index < 0 || row.Engineering)
+          warnings.push(`Armour assignment or engineering not modeled: ${row.Item}`);
+        else build.bulkhead = index;
+        continue;
+      }
+      const id = mapping.get(slotName),
+        slot = slotsFor(ship).find((s) => s.id === id);
+      const module = slot
+        ? catalog.modules.find(
+            (m) => m.symbol.toLowerCase() === row.Item.toLowerCase() && compatible(slot, m),
+          )
+        : undefined;
+      if (!id || !module || !slot || !compatible(slot, module)) {
+        warnings.push(`Unsupported assignment: ${row.Slot} / ${row.Item}`);
+        continue;
+      }
+      const a: Assignment = {
+        moduleId: module.id,
+        enabled: row.On !== false,
+        priority: row.Priority == null ? 1 : Number(row.Priority) + 1,
+      };
+      if (row.Engineering) {
+        const e = row.Engineering;
+        if (
+          typeof e.BlueprintName !== 'string' ||
+          !Number.isInteger(e.Level) ||
+          typeof e.Quality !== 'number' ||
+          e.Quality < 0 ||
+          e.Quality > 1 ||
+          typeof e.ExperimentalEffect !== 'string'
+        )
+          throw new Error('Invalid SLEF Engineering fields');
+        a.blueprint = e.BlueprintName;
+        a.grade = e.Level;
+        a.quality = e.Quality;
+        a.experimental = e.ExperimentalEffect || undefined;
+        if (
+          !catalog.engineeringModules[module.group]?.blueprints?.[a.blueprint!]?.grades?.[
+            String(a.grade)
+          ] ||
+          (a.experimental &&
+            !catalog.engineeringModules[module.group]?.specials?.includes(a.experimental))
+        ) {
+          warnings.push(`Unsupported engineering: ${row.Slot}`);
+          continue;
+        }
+        if (e.Quality < 1)
+          warnings.push(
+            `Partial engineering quality preserved for ${row.Slot}; calculations require full grade quality`,
+          );
+      }
+      build.modules[id] = a;
+    }
+    build.importWarnings = warnings;
+    const errors = validateBuild(build);
+    if (errors.length) throw new Error(errors.join('; '));
+    return build;
+  });
+}

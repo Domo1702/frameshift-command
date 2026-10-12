@@ -1,0 +1,23 @@
+{
+  "verifiedAt": "2026-10-12T12:28:36.399Z",
+  "version": "0.1.16",
+  "source": "Read-only backup of user app database",
+  "sourceModified": false,
+  "originalSignalCount": 5,
+  "recoveredSignalCount": 5,
+  "system": "HIP 359",
+  "recoveredNames": [
+    "Nav Beacon",
+    "Stott City",
+    "Debris field",
+    "Rupert Landing",
+    "Aikin Relay"
+  ],
+  "assertions": [
+    "Recovered real discovery events reported before Location",
+    "Native dashboard renders recovered list",
+    "Materials and credits unchanged",
+    "Checkpoints unchanged",
+    "Source database and real journals unmodified"
+  ]
+}

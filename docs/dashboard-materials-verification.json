@@ -1,0 +1,15 @@
+{
+  "verifiedAt": "2026-10-12T08:18:32.786Z",
+  "app": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\src-tauri\\target\\release\\frameshift-command.exe",
+  "defaultThresholdPercent": 25,
+  "assertions": [
+    "Journal stock drives default low-stock list; sufficient stock is excluded",
+    "Selenium 24 requires 14 to reach 38; a journal collection to 38 removes the reminder",
+    "Raw, Manufactured and Encoded types switch with their own records",
+    "Changing target percentage recalculates quantities; G5 3/100 needs 22 at 25% and 47 at 50%",
+    "Type and threshold preferences survive WebView reload",
+    "Unknown capacities stay unassessed, remain visible in all-stock mode and do not imply zero",
+    "Portrait layout has no horizontal page overflow"
+  ],
+  "parseErrors": 0
+}

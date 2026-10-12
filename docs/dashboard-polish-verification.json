@@ -1,0 +1,30 @@
+{
+  "version": "0.1.21",
+  "verifiedAt": "2026-10-12T15:07:12.678Z",
+  "localData": "Isolated synthetic journals and application storage",
+  "provider": "Live public Spansh",
+  "pinpointed": [
+    {
+      "distance": "0 LY",
+      "material": "Imperial Shielding",
+      "system": "Ross 614",
+      "tooltip": "An unexpired HGE was observed in this system during the current visit. Its material is still predicted."
+    },
+    {
+      "distance": "0 LY",
+      "material": "Core Dynamics Composites",
+      "system": "Ross 614",
+      "tooltip": "An unexpired HGE was observed in this system during the current visit. Its material is still predicted."
+    }
+  ],
+  "assertions": [
+    "System/date/cache metadata absent from normal dashboard text and retained on hover/details",
+    "HGE rows retain material labels, exact system copy controls, distance and Predicted/Pinpointed status",
+    "Wide and portrait widget headers fit without overlapping actions",
+    "Trader category controls remain in the card body",
+    "Live candidate system with an active journal HGE becomes Pinpointed at 0 LY",
+    "Pinpointed tooltip keeps material outcome unconfirmed",
+    "Leaving the visit clears Pinpointed status",
+    "Dashboard range, material and engineer controls retained"
+  ]
+}

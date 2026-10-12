@@ -1,0 +1,70 @@
+// Journal records preserve extensible Frontier JSON fields. Typed projections wrap these records.
+export type JournalRecord = Record<string, any>;
+export type Evidence = {
+  provider: string;
+  source_id: string;
+  retrieved_at: string;
+  observed_at: string;
+  classification: 'LIVE_CONFIRMED' | 'COMMUNITY_REPORTED' | 'PREDICTED' | 'CACHED' | 'UNKNOWN';
+  expires_at?: string | null;
+};
+export type Commander = {
+  id: string;
+  name: string;
+  mode: string;
+  credits?: number | null;
+  assets?: number | null;
+  system: JournalRecord | null;
+  current_ship?: string | null;
+  materials: Record<string, JournalRecord>;
+  ships: Record<string, JournalRecord>;
+  stored_modules: JournalRecord[];
+  engineers: Record<string, JournalRecord>;
+  missions: Record<string, JournalRecord>;
+  signals: Record<string, JournalRecord>;
+  signal_scan?: JournalRecord | null;
+  signal_flight?: JournalRecord | null;
+  hotspots: Record<string, JournalRecord>;
+  surface_bodies?: Record<string, JournalRecord>;
+  cargo: JournalRecord | null;
+  backpack: JournalRecord | null;
+  ranks: JournalRecord | null;
+  reputation: JournalRecord | null;
+  companion: Record<string, JournalRecord>;
+  known_systems?: Record<string, JournalRecord>;
+  last_event?: string;
+  evidence?: Evidence;
+  warnings: string[];
+};
+export type Snapshot = {
+  state: {
+    commanders: Record<string, Commander>;
+    active: string | null;
+    events_processed: number;
+    last_source?: string;
+  };
+  demo: boolean;
+  connection: { status: string; directory?: string; message?: string; last_sync?: string };
+};
+export type ProviderResult = {
+  provider: string;
+  retrieved_at: string;
+  expires_at: string;
+  classification: string;
+  source_id: string;
+  data: JournalRecord;
+  warning?: string;
+};
+export type Page =
+  | 'Dashboard'
+  | 'Materials'
+  | 'Ships & Builds'
+  | 'Components'
+  | 'Traders'
+  | 'Engineers'
+  | 'Live Galaxy'
+  | 'HGE Finder'
+  | 'Mining'
+  | 'Missions'
+  | 'AI Search'
+  | 'Settings';

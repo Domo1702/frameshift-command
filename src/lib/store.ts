@@ -1,0 +1,202 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import type { Snapshot, Page } from './types';
+import type { MaterialCategory } from './replenishment';
+import { normalizeSearchRadius, type SearchRadius } from './search-preferences';
+export const widgetIds = [
+  'system',
+  'ship',
+  'commander',
+  'hge',
+  'mining',
+  'materials',
+  'engineers',
+  'traders',
+  'missions',
+  'ai',
+  'outlook',
+] as const;
+export type WidgetId = (typeof widgetIds)[number];
+type Layout = {
+  order: WidgetId[];
+  hidden: WidgetId[];
+  sizes: Partial<Record<WidgetId, 'normal' | 'wide' | 'tall'>>;
+};
+const defaultLayout = (): Layout => ({
+  order: [
+    'system',
+    'ship',
+    'materials',
+    'engineers',
+    'traders',
+    'ai',
+    'outlook',
+    'commander',
+    'hge',
+    'mining',
+    'missions',
+  ],
+  hidden: ['commander', 'hge', 'mining', 'missions'],
+  sizes: {},
+});
+type Store = {
+  arrivalAlerts: boolean;
+  setArrivalAlerts: (enabled: boolean) => void;
+  searchRadii: { hge: SearchRadius; mining: SearchRadius };
+  setSearchRadius: (kind: 'hge' | 'mining', radius: number) => void;
+  materialsWidget: { category: MaterialCategory; percent: number; lowOnly: boolean };
+  setMaterialsWidget: (changes: Partial<Store['materialsWidget']>) => void;
+  page: Page;
+  builderTab: string;
+  builderHull: string;
+  setBuilderTab: (tab: string) => void;
+  openBuildPlanner: (hull?: string) => void;
+  snapshot: Snapshot | null;
+  selected: string | null;
+  error: string | null;
+  compact: boolean;
+  textSize: 'standard' | 'large' | 'extra-large';
+  navigation: 'auto' | 'expanded' | 'rail';
+  layout: Layout;
+  savedLayout: Layout | null;
+  favorites: string[];
+  setPage: (page: Page) => void;
+  setSnapshot: (s: Snapshot) => void;
+  select: (id: string | null) => void;
+  setError: (error: string | null) => void;
+  setCompact: (v: boolean) => void;
+  setTextSize: (v: Store['textSize']) => void;
+  setNavigation: (v: Store['navigation']) => void;
+  move: (id: WidgetId, direction: number) => void;
+  hide: (id: WidgetId) => void;
+  resize: (id: WidgetId) => void;
+  resetLayout: () => void;
+  saveLayout: () => void;
+  restoreLayout: () => void;
+  favorite: (name: string) => void;
+};
+export const useApp = create<Store>()(
+  persist(
+    (set) => ({
+      page: 'Dashboard',
+      builderTab: 'Owned ships',
+      builderHull: 'python',
+      setBuilderTab: (builderTab) => set({ builderTab }),
+      openBuildPlanner: (builderHull = 'python') =>
+        set({ page: 'Ships & Builds', builderTab: 'Build planner', builderHull }),
+      snapshot: null,
+      selected: null,
+      error: null,
+      compact: false,
+      textSize: 'large',
+      navigation: 'auto',
+      layout: defaultLayout(),
+      savedLayout: null,
+      favorites: [],
+      materialsWidget: { category: 'Raw', percent: 25, lowOnly: true },
+      searchRadii: { hge: 100, mining: 100 },
+      arrivalAlerts: true,
+      setArrivalAlerts: (arrivalAlerts) => set({ arrivalAlerts }),
+      setSearchRadius: (kind, radius) =>
+        set((s) => ({ searchRadii: { ...s.searchRadii, [kind]: normalizeSearchRadius(radius) } })),
+      setMaterialsWidget: (changes) =>
+        set((s) => ({
+          materialsWidget: {
+            ...s.materialsWidget,
+            ...changes,
+            percent:
+              changes.percent == null || !Number.isFinite(changes.percent)
+                ? s.materialsWidget.percent
+                : Math.max(1, Math.min(100, Math.round(changes.percent))),
+          },
+        })),
+      setPage: (page) => set({ page }),
+      setSnapshot: (snapshot) => set({ snapshot }),
+      select: (selected) => set({ selected }),
+      setError: (error) => set({ error }),
+      setCompact: (compact) => set({ compact }),
+      setTextSize: (textSize) => set({ textSize }),
+      setNavigation: (navigation) => set({ navigation }),
+      move: (id, direction) =>
+        set((s) => {
+          const order = [...s.layout.order];
+          const i = order.indexOf(id),
+            j = Math.max(0, Math.min(order.length - 1, i + direction));
+          [order[i], order[j]] = [order[j], order[i]];
+          return { layout: { ...s.layout, order } };
+        }),
+      hide: (id) =>
+        set((s) => ({
+          layout: {
+            ...s.layout,
+            hidden: s.layout.hidden.includes(id)
+              ? s.layout.hidden.filter((x) => x !== id)
+              : [...s.layout.hidden, id],
+          },
+        })),
+      resize: (id) =>
+        set((s) => ({
+          layout: {
+            ...s.layout,
+            sizes: {
+              ...s.layout.sizes,
+              [id]:
+                s.layout.sizes[id] === 'wide'
+                  ? 'tall'
+                  : s.layout.sizes[id] === 'tall'
+                    ? 'normal'
+                    : 'wide',
+            },
+          },
+        })),
+      resetLayout: () => set({ layout: defaultLayout() }),
+      saveLayout: () => set((s) => ({ savedLayout: structuredClone(s.layout) })),
+      restoreLayout: () =>
+        set((s) => ({ layout: s.savedLayout ? structuredClone(s.savedLayout) : defaultLayout() })),
+      favorite: (name) =>
+        set((s) => ({
+          favorites: s.favorites.includes(name)
+            ? s.favorites.filter((x) => x !== name)
+            : [...s.favorites, name],
+        })),
+    }),
+    {
+      name: 'frameshift-ui-v1',
+      version: 2,
+      migrate: (persisted) => {
+        const previous = persisted as Partial<Store>;
+        return {
+          compact: previous.compact ?? false,
+          textSize: previous.textSize ?? 'large',
+          navigation: previous.navigation ?? 'auto',
+          favorites: previous.favorites ?? [],
+          selected: previous.selected ?? null,
+          arrivalAlerts: previous.arrivalAlerts ?? true,
+          materialsWidget: previous.materialsWidget ?? {
+            category: 'Raw',
+            percent: 25,
+            lowOnly: true,
+          },
+          searchRadii: {
+            hge: normalizeSearchRadius(previous.searchRadii?.hge),
+            mining: normalizeSearchRadius(previous.searchRadii?.mining),
+          },
+          layout: defaultLayout(),
+          savedLayout: previous.savedLayout ?? previous.layout ?? null,
+        };
+      },
+      partialize: (s) => ({
+        compact: s.compact,
+        textSize: s.textSize,
+        navigation: s.navigation,
+        layout: s.layout,
+        savedLayout: s.savedLayout,
+        favorites: s.favorites,
+        selected: s.selected,
+        materialsWidget: s.materialsWidget,
+        searchRadii: s.searchRadii,
+        arrivalAlerts: s.arrivalAlerts,
+      }),
+    },
+  ),
+);

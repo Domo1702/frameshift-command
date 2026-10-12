@@ -1,0 +1,11 @@
+#[cfg(feature = "desktop")]
+mod ai;
+pub mod db;
+pub mod ai_tools;
+#[cfg(feature = "desktop")]
+mod desktop;
+pub mod journal;
+pub mod providers;
+pub mod state;
+#[cfg(feature = "desktop")]
+pub use desktop::run;

@@ -1,0 +1,19 @@
+{
+  "verifiedAt": "2026-10-12T12:27:46.347Z",
+  "version": "0.1.16",
+  "app": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\src-tauri\\target\\release\\frameshift-command.exe",
+  "localData": "Isolated synthetic journals",
+  "externalRequests": 0,
+  "assertions": [
+    "All USS, station and carrier observations reported before Location survive startup and NavBeaconScan",
+    "Current-system address and original expiry respected",
+    "Fixed-height list scrolls with keyboard in wide and portrait layouts",
+    "HGE Finder shows only HGE observations",
+    "Supercruise after beacon auto-selects USS and merges later localized emission entries",
+    "All restores object observations; supercruise exit preserves the current visit and system metadata",
+    "Live watcher adds a signal and expiry removes it",
+    "Jump and return clear old observations and beacon marker",
+    "Zero parser errors"
+  ],
+  "parseErrors": 0
+}

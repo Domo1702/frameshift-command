@@ -1,0 +1,443 @@
+import { catalog, moduleById, type Module } from './catalog';
+export type Slot = {
+  id: string;
+  name: string;
+  category: Module['category'];
+  size: number;
+  group?: string;
+  eligible?: Record<string, number>;
+};
+export type Assignment = {
+  moduleId: string;
+  enabled: boolean;
+  priority: number;
+  blueprint?: string;
+  grade?: number;
+  rolls?: number;
+  experimental?: string;
+  quality?: number;
+  rollsByGrade?: Record<string, number>;
+};
+export type Build = {
+  schema: 1;
+  catalogVersion: string;
+  id: string;
+  name: string;
+  ship: string;
+  modules: Record<string, Assignment>;
+  cargo: number;
+  fuel: number;
+  commanderId?: string;
+  bulkhead?: number;
+  importWarnings?: string[];
+};
+const coreGroups = ['pp', 't', 'fsd', 'ls', 'pd', 's', 'ft'];
+const coreNames = [
+  'Power plant',
+  'Thrusters',
+  'Frame shift drive',
+  'Life support',
+  'Power distributor',
+  'Sensors',
+  'Fuel tank',
+];
+export function slotsFor(ship: string): Slot[] {
+  const s = catalog.ships[ship];
+  if (!s) return [];
+  return [
+    ...s.slots.standard.map((size, i) => ({
+      id: `core:${i}`,
+      name: coreNames[i],
+      category: 'standard' as const,
+      size,
+      group: coreGroups[i],
+    })),
+    ...s.slots.hardpoints.map((size, i) => ({
+      id: `hardpoint:${i}`,
+      name: size === 0 ? `Utility mount ${i + 1}` : `Hardpoint ${i + 1}`,
+      category: 'hardpoints' as const,
+      size,
+    })),
+    ...s.slots.internal.map((size, i) => ({
+      id: `internal:${i}`,
+      name: typeof size === 'number' ? `Optional internal ${i + 1}` : size.name,
+      category: 'internal' as const,
+      size: typeof size === 'number' ? size : size.class,
+      eligible: typeof size === 'number' ? undefined : size.eligible,
+    })),
+  ];
+}
+export function compatible(slot: Slot, m: Module) {
+  if (m.preEngineered) return false; // Combined factory engineering requires a separately validated modifier model.
+  if (slot.category !== m.category || m.class > slot.size) return false;
+  if (slot.category === 'hardpoints' && (slot.size === 0) !== (m.class === 0)) return false;
+  if (slot.group && m.group !== slot.group) return false;
+  if (slot.eligible && !slot.eligible[m.group]) return false;
+  if (!slot.eligible && ['pas', 'pcq'].includes(m.group)) return false; // Reserved approach suite and luxury cabins require an explicitly eligible slot.
+  return true;
+}
+export function newBuild(ship = 'python'): Build {
+  return {
+    schema: 1,
+    catalogVersion: catalog.version,
+    id: crypto.randomUUID(),
+    name: `${catalog.ships[ship]?.properties.name ?? ship} draft`,
+    ship,
+    modules: {},
+    cargo: 0,
+    fuel: 0,
+  };
+}
+export function validateBuild(build: Build): string[] {
+  const errors: string[] = [];
+  const slots = slotsFor(build.ship);
+  if (!slots.length) return ['Ship is not in the versioned catalog'];
+  const singleton = new Set<string>();
+  if (
+    build.bulkhead != null &&
+    (!Number.isInteger(build.bulkhead) || !catalog.ships[build.ship].bulkheads[build.bulkhead])
+  )
+    errors.push('Unknown bulkhead');
+  for (const [key, assignment] of Object.entries(build.modules)) {
+    const slot = slots.find((s) => s.id === key);
+    const module = moduleById.get(assignment.moduleId);
+    if (!slot || !module || !compatible(slot, module)) {
+      errors.push(`Incompatible or unknown module in ${key}`);
+      continue;
+    }
+    if (['sg', 'bsg', 'psg', 'gfsb', 'dc', 'sua', 'ss'].includes(module.group)) {
+      const family = ['sg', 'bsg', 'psg'].includes(module.group) ? 'shield' : module.group;
+      if (singleton.has(family)) errors.push(`Only one ${family} can be installed`);
+      singleton.add(family);
+    }
+    if (module.group === 'fh' && !catalog.ships[build.ship].properties.fighterHangar)
+      errors.push('Fighter hangar eligibility has not been validated for this ship');
+    if (
+      assignment.blueprint &&
+      !catalog.engineeringModules[module.group]?.blueprints?.[assignment.blueprint]?.grades?.[
+        String(assignment.grade)
+      ]
+    )
+      errors.push(`Unsupported blueprint or grade in ${slot.name}`);
+    if (
+      assignment.experimental &&
+      !catalog.engineeringModules[module.group]?.specials?.includes(assignment.experimental)
+    )
+      errors.push(`Unsupported experimental effect in ${slot.name}`);
+    if (
+      !Number.isInteger(assignment.priority) ||
+      assignment.priority < 1 ||
+      assignment.priority > 5
+    )
+      errors.push(`Invalid power priority in ${slot.name}`);
+    if (
+      assignment.rolls != null &&
+      (!Number.isInteger(assignment.rolls) || assignment.rolls < 1 || assignment.rolls > 100)
+    )
+      errors.push(`Invalid roll count in ${slot.name}`);
+    if (
+      assignment.quality != null &&
+      (!Number.isFinite(assignment.quality) || assignment.quality < 0 || assignment.quality > 1)
+    )
+      errors.push(`Invalid engineering quality in ${slot.name}`);
+    if (
+      assignment.rollsByGrade &&
+      (!assignment.blueprint ||
+        Object.entries(assignment.rollsByGrade).some(
+          ([g, n]) =>
+            !/^[1-5]$/.test(g) ||
+            Number(g) > (assignment.grade ?? 0) ||
+            !Number.isInteger(n) ||
+            n < 0 ||
+            n > 100 ||
+            !catalog.blueprints[assignment.blueprint!]?.grades?.[g],
+        ))
+    )
+      errors.push(`Invalid progression budget in ${slot.name}`);
+  }
+  if (
+    !Number.isFinite(build.cargo) ||
+    !Number.isFinite(build.fuel) ||
+    build.cargo < 0 ||
+    build.fuel < 0
+  )
+    errors.push('Cargo and fuel must be finite and nonnegative');
+  return errors;
+}
+export function engineered(module: Module, a: Assignment): Module {
+  const output = { ...module };
+  if (!a.blueprint) return output;
+  const grade = catalog.blueprints[a.blueprint]?.grades?.[String(a.grade)];
+  for (const [stat, bounds] of Object.entries(grade?.features ?? {})) {
+    // Only independently modeled multiplicative quantities enter derived statistics.
+    if (
+      !['mass', 'power', 'pgen', 'optmass', 'maxfuel'].includes(stat) ||
+      !Array.isArray(bounds) ||
+      typeof output[stat] !== 'number'
+    )
+      continue;
+    output[stat] *= 1 + Number(bounds[1]);
+  }
+  return output;
+}
+export function progressionBudget(target: number, completedGrade = 0): Record<string, number> {
+  if (
+    !Number.isInteger(target) ||
+    target < 1 ||
+    target > 5 ||
+    !Number.isInteger(completedGrade) ||
+    completedGrade < 0 ||
+    completedGrade > target
+  )
+    throw new Error('Invalid grade progression');
+  return Object.fromEntries(
+    Array.from({ length: target }, (_, i) => [String(i + 1), i + 1 > completedGrade ? i + 1 : 0]),
+  );
+}
+export function jumpRange(
+  fsd: { maxfuel: number; fuelmul: number; fuelpower: number; optmass: number },
+  mass: number,
+  fuel: number,
+  boost = 0,
+) {
+  if (
+    ![fsd.maxfuel, fsd.fuelmul, fsd.fuelpower, fsd.optmass, mass].every(
+      (n) => Number.isFinite(n) && n > 0,
+    ) ||
+    !Number.isFinite(fuel) ||
+    fuel <= 0
+  )
+    return 0;
+  return (
+    ((Math.min(fuel, fsd.maxfuel) / fsd.fuelmul) ** (1 / fsd.fuelpower) * fsd.optmass) / mass +
+    boost
+  );
+}
+export function evaluate(build: Build) {
+  const s = catalog.ships[build.ship];
+  const errors = validateBuild(build);
+  const requirements: Record<string, number> = {};
+  let mass = Number(s?.properties.hullMass ?? 0),
+    power = 0,
+    availablePower = 0,
+    cost = Number(s?.properties.hullCost ?? 0),
+    cargoCapacity = 0,
+    fuelCapacity = 0,
+    boost = 0;
+  let fsd: Module | undefined;
+  const priorities = [0, 0, 0, 0, 0];
+  const warnings: string[] = [...(build.importWarnings ?? [])];
+  const bulkhead = s?.bulkheads[build.bulkhead ?? 0];
+  mass += Number(bulkhead?.mass ?? 0);
+  cost += Number(bulkhead?.cost ?? 0);
+  for (const a of Object.values(build.modules)) {
+    const base = moduleById.get(a.moduleId);
+    if (!base) continue;
+    const m = engineered(base, a);
+    mass += Number(m.mass ?? 0);
+    cost += Number(m.cost ?? 0);
+    cargoCapacity += Number(m.cargo ?? 0);
+    fuelCapacity += Number(m.fuel ?? 0);
+    if (m.group === 'pp' && a.enabled) availablePower += Number(m.pgen ?? 0);
+    if (a.enabled) {
+      const draw = Number(m.power ?? 0);
+      power += draw;
+      if (a.priority >= 1 && a.priority <= 5) priorities[a.priority - 1] += draw;
+    }
+    if (m.group === 'fsd' && a.enabled) fsd = m;
+    if (m.group === 'gfsb' && a.enabled) boost += Number(m.jumpboost ?? 0);
+    if (a.blueprint) {
+      const rolls = a.rollsByGrade ?? { [String(a.grade)]: a.rolls ?? 1 };
+      for (const [grade, count] of Object.entries(rolls)) {
+        const recipe = catalog.blueprints[a.blueprint]?.grades?.[grade]?.components ?? {};
+        for (const [name, qty] of Object.entries(recipe))
+          requirements[name] = (requirements[name] ?? 0) + Number(qty) * count;
+      }
+    }
+    if (a.experimental) {
+      warnings.push(
+        'Experimental effects are included in the material plan; their statistic changes are not modeled.',
+      );
+      for (const [name, qty] of Object.entries(catalog.specials[a.experimental]?.components ?? {}))
+        requirements[name] = (requirements[name] ?? 0) + Number(qty);
+    }
+  }
+  const missingCore = slotsFor(build.ship).filter(
+    (s) => s.category === 'standard' && !build.modules[s.id],
+  );
+  if (missingCore.length)
+    warnings.push(`Incomplete core internals: ${missingCore.map((s) => s.name).join(', ')}`);
+  if (build.cargo > cargoCapacity) errors.push('Cargo exceeds fitted capacity');
+  if (build.fuel > fuelCapacity) errors.push('Fuel exceeds fitted capacity');
+  const reserve = Number(s?.properties.reserveFuelCapacity ?? 0);
+  const ladenMass = mass + build.cargo + build.fuel + reserve;
+  const range =
+    fsd &&
+    !errors.length &&
+    !missingCore.length &&
+    !Object.values(build.modules).some((a) => a.blueprint && a.quality != null && a.quality < 1) &&
+    !build.importWarnings?.length
+      ? jumpRange(fsd as unknown as Parameters<typeof jumpRange>[0], ladenMass, build.fuel, boost)
+      : null;
+  let cumulative = 0;
+  const poweredPriorities = priorities.map((draw, i) => {
+    cumulative += draw;
+    return { priority: i + 1, draw, cumulative, powered: cumulative <= availablePower };
+  });
+  return {
+    mass,
+    ladenMass,
+    power,
+    availablePower,
+    cost,
+    cargoCapacity,
+    fuelCapacity,
+    range,
+    requirements,
+    poweredPriorities,
+    errors,
+    warnings: [...new Set(warnings)],
+  };
+}
+export function importBuild(raw: unknown): Build {
+  if (!raw || typeof raw !== 'object') throw new Error('Invalid build file');
+  const b = raw as Build;
+  if (
+    b.schema !== 1 ||
+    typeof b.id !== 'string' ||
+    typeof b.name !== 'string' ||
+    !b.modules ||
+    !catalog.ships[b.ship]
+  )
+    throw new Error('Unsupported FrameShift build schema');
+  if (
+    b.importWarnings &&
+    (!Array.isArray(b.importWarnings) || b.importWarnings.some((w) => typeof w !== 'string'))
+  )
+    throw new Error('Invalid import warnings');
+  if (
+    Object.values(b.modules).some(
+      (a) => !a || typeof a.moduleId !== 'string' || typeof a.enabled !== 'boolean',
+    )
+  )
+    throw new Error('Malformed module assignment');
+  const errors = validateBuild(b);
+  if (errors.length) throw new Error(errors.join('; '));
+  return b;
+}
+
+export function optimizeJumpFit(build: Build, maxCost: number, minCargo: number) {
+  if (!Number.isFinite(maxCost) || maxCost <= 0 || !Number.isFinite(minCargo) || minCargo < 0)
+    throw new Error('Enter a positive budget and nonnegative cargo requirement');
+  const slots = slotsFor(build.ship),
+    fsdSlot = slots.find((s) => s.group === 'fsd')!,
+    plantSlot = slots.find((s) => s.group === 'pp')!;
+  const drives = catalog.modules.filter((m) => compatible(fsdSlot, m) && m.group === 'fsd'),
+    plants = catalog.modules.filter((m) => compatible(plantSlot, m) && m.group === 'pp');
+  let best: Build | null = null,
+    bestRange = -1,
+    bestCost = Infinity;
+  for (const fsd of drives)
+    for (const plant of plants) {
+      const candidate = {
+        ...build,
+        modules: {
+          ...build.modules,
+          [fsdSlot.id]: { moduleId: fsd.id, enabled: true, priority: 1 },
+          [plantSlot.id]: { moduleId: plant.id, enabled: true, priority: 1 },
+        },
+      };
+      const stats = evaluate(candidate);
+      if (
+        stats.errors.length ||
+        stats.range == null ||
+        stats.power > stats.availablePower ||
+        stats.cost > maxCost ||
+        stats.cargoCapacity < minCargo
+      )
+        continue;
+      if (stats.range > bestRange || (stats.range === bestRange && stats.cost < bestCost)) {
+        best = candidate;
+        bestRange = stats.range;
+        bestCost = stats.cost;
+      }
+    }
+  return best;
+}
+export function proposalDraft(value: unknown): Build {
+  if (!value || typeof value !== 'object') throw new Error('Invalid draft proposal');
+  const p = value as {
+    ship: string;
+    role: string;
+    name: string;
+    status: string;
+    requires_review: boolean;
+  };
+  if (
+    p.status !== 'PROPOSAL_ONLY' ||
+    p.requires_review !== true ||
+    !catalog.ships[p.ship] ||
+    ![
+      'Combat',
+      'Exploration',
+      'Trading',
+      'Laser mining',
+      'Core mining',
+      'Material farming',
+      'AX combat',
+      'General-purpose',
+    ].includes(p.role) ||
+    typeof p.name !== 'string' ||
+    !p.name.trim() ||
+    p.name.length > 200
+  )
+    throw new Error('Unsupported draft proposal');
+  const build = preset(newBuild(p.ship), p.role);
+  build.name = p.name;
+  return build;
+}
+export function preset(build: Build, role: string): Build {
+  const result = { ...build, modules: {} as Build['modules'] };
+  for (const slot of slotsFor(build.ship)) {
+    let group = slot.group;
+    if (slot.category === 'internal')
+      group = slot.eligible?.pas
+        ? 'pas'
+        : slot.eligible
+          ? 'hr'
+          : role === 'Exploration' && slot.id === 'internal:0'
+            ? 'fs'
+            : ['Combat', 'AX combat'].includes(role) && slot.id === 'internal:0'
+              ? 'sg'
+              : 'cr';
+    if (slot.category === 'hardpoints')
+      group =
+        slot.size === 0
+          ? 'hs'
+          : role === 'Laser mining'
+            ? 'ml'
+            : role === 'Core mining'
+              ? 'abl'
+              : role === 'AX combat'
+                ? 'axmce'
+                : 'mc';
+    const matches = catalog.modules.filter((m) => compatible(slot, m) && m.group === group);
+    const preferredRating = role === 'Exploration' && group !== 'fsd' ? 'D' : 'A';
+    const best = matches.sort(
+      (a, b) =>
+        b.class - a.class ||
+        Number(b.rating === preferredRating) - Number(a.rating === preferredRating) ||
+        Number(a.cost ?? 0) - Number(b.cost ?? 0) ||
+        a.id.localeCompare(b.id),
+    )[0];
+    if (best)
+      result.modules[slot.id] = {
+        moduleId: best.id,
+        enabled: true,
+        priority: slot.category === 'standard' ? 1 : 2,
+      };
+  }
+  result.fuel = evaluate({ ...result, fuel: 0, cargo: 0 }).fuelCapacity;
+  result.cargo = 0;
+  return result;
+}

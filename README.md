@@ -1,0 +1,82 @@
+# FrameShift Command
+
+A local-first Windows desktop companion for Elite Dangerous: Odyssey, built with Tauri 2, Rust, SQLite, React, and TypeScript. Journal events drive the orange/cyan dashboard. The installed application needs no Node.js, Python, or separate server.
+
+Version **0.1.23** shows engineer distances from your current journal position and groups both the dashboard widget and Engineers tab nearest first. The widget scrolls through all recorded engineers. Ship visuals alternate every 30 seconds with matching local photos for 48 ship types, collected from public Frontier pages and Inara. Pause/select controls and existing imported 3D models are retained. Confirmed-only Tactical Beacon alerts remain available. See [feature status](docs/PROGRESS.md) and [known limitations](docs/KNOWN-LIMITATIONS.md).
+
+## Install and connect
+
+1. Download the installer from the [private 0.1.23 release](https://github.com/Domo1702/frameshift-command/releases/tag/v0.1.23), or run the local build at `src-tauri/target/release/bundle/nsis/FrameShift Command_0.1.23_x64-setup.exe`. This is an unsigned local build. Microsoft WebView2 is required; the installer can bootstrap it if absent, which needs internet access.
+2. Open FrameShift Command. Connect the detected folder, or use **Settings → Browse → Import & watch**.
+3. The default folder is `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. The first import reads existing journals; subsequent events update the dashboard automatically.
+4. Select a commander in the top bar if multiple profiles are available. Live and Legacy identities are separated.
+
+Game files are opened read-only. EDSM, Spansh and AI sharing start disabled. Enable **Spansh nearby searches** in Settings for automatic HGE candidates and Mining tab searches at your selected range (100 LY by default, up to 5,000 LY); other community searches remain within 100 LY. No API key is needed for local tracking, planning or these public galaxy searches. **Try simulated replay** uses separate, visibly labeled demo data; reconnect your journal folder to return to real records.
+
+## Included
+
+- Five-second Tactical Beacon alerts across all pages, with no focus transfer or sound. Disable them in Settings; initial history and simulated replay stay quiet.
+- Historical import, live file notifications, append/rotation recovery, durable checkpoints, partial-line handling, transactional SQLite state, diagnostics and backups.
+- Recorded materials, cargo/backpack/ship locker, ships/loadouts/stored modules, engineer progress, ranks/reputation and accepted missions. Missing historical records remain unknown.
+- Readable fitted/stored/catalog component names, including armour, journal localization tokens, class/rating, weapon mounts and current ship aliases.
+- Catalog search; 47 hulls/970 module records; compatible fitting, mass/power/cargo/fuel/cost/jump and basic unengineered defense, editable progression budgets, saved builds/comparison, FrameShift JSON and SLEF import/export. A bounded FSD/power-plant optimizer respects cost, cargo and power constraints.
+- EDSM enrichment and opt-in Spansh nearby faction-state, trader, ring-hotspot and positive-demand market searches. Source dates, cache age and prediction uncertainty stay visible; local HGE timers retain original lifetimes.
+- Materials grouped into Raw/Manufactured/Encoded cards, with Grade 1–5/type/search/favorites filters, stock bars and planned shortages. Material conversion planning lives in **Materials → Trade planner**. Engineer references/pin plans and accepted mission stop ordering retain explicit unknowns.
+- Persisted dashboard order, widget sizes/visibility and saved layouts, compact mode, a resizable window and session always-on-top.
+- Portrait layouts with automatic navigation rail, saved text sizes and stronger contrast. 48 hull illustrations plus local, per-hull GLB/STL imports with interactive rotation and zoom.
+- Engineer distance groups update on journal position changes using bundled public EDSM home-system coordinates. Matching ship photos for 48 hull types alternate with the current visual every 30 seconds and work offline.
+- Optional on-demand Responses API with local/catalog/saved-draft/consented-cache tools and reviewed starter proposals. Windows Credential Manager stores the key. Paid execution remains untested.
+
+## Development
+
+Install Node.js 22.12+ (tested with 24), npm, stable Rust/MSVC, Visual Studio C++ Build Tools/Windows SDK and WebView2. See [Tauri Windows prerequisites](https://v2.tauri.app/start/prerequisites/).
+
+```powershell
+npm ci
+. .\scripts\rust-env.ps1
+npm run desktop:dev
+```
+
+`npm run dev` is a **simulated browser preview** without local journal/credential access.
+
+```powershell
+npm run check
+npm test
+npm run test:ui
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-rust.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-desktop.ps1
+```
+
+UI tests use installed Microsoft Edge. On a restricted filesystem, set `TEMP` and `TMP` to an existing writable project directory before Vitest. `scripts/rust-env.ps1` uses an installed Rust/MSVC environment or detects this workspace's existing local toolchain, with Cargo dependencies under ignored `.tools/cargo`.
+
+`node scripts/native-smoke.mjs` tests the release EXE through Tauri's documented WebDriver protocol. Install `tauri-driver` and matching Microsoft Edge WebDriver; set `TAURI_DRIVER` and `EDGE_DRIVER` to their paths if the script's local defaults do not apply. It writes only synthetic journals and isolated app data under `.tools`.
+
+`node scripts/arrival-alerts-smoke.mjs` checks the five-second Tactical Beacon, journal-only HGEs, mapped pristine ring requirements, focus, portrait/wide placement, settings/replay and a live public exact-system Spansh report, using the same isolated native setup.
+
+`node scripts/engineer-distances-ships-smoke.mjs` checks both engineer lists, live distance reordering, all bundled ship photos, 30/60-second alternation, hull changes and portrait/wide layouts using isolated native data and no external runtime requests. `node scripts/sync-visual-references.mjs` is an explicit public-reference maintenance task, not an automatic runtime scrape.
+
+`node scripts/materials-smoke.mjs` verifies journal-driven material cards, grade/type filters and read-only conversion planning in the release EXE, using the same prerequisites and isolated synthetic data.
+
+`node scripts/stored-modules-smoke.mjs` verifies stored-module type filtering, readable transfer estimates and live snapshot updates with isolated native data.
+
+`node scripts/dashboard-materials-smoke.mjs` checks dashboard replenishment reminders, live balance updates, material-type switching and saved target settings in the native app.
+
+## Local data and recovery
+
+**Settings → Read diagnostics** shows the actual database path, event count and recent parse warnings. The normal path is the Tauri application-data directory for `com.frameshift.command`; `FRAMESHIFT_DATA_DIR` overrides it for isolated tests.
+
+Use **Export SQLite backup** before replacing data. Choose a new filename; existing backups are not overwritten. Backups contain private journal records, but no API keys.
+
+For corruption recovery, close the app, preserve the complete application-data folder including WAL/SHM files, move the unhealthy database and sidecars aside, then reopen and reimport. Alternatively restore a known good exported backup as `frameshift.sqlite` while the app is closed. Retain the old files until recovery is verified. Reimport restores journal state; builds/cache/backend preferences need a backup. Dashboard layouts are stored separately in local WebView storage. Never edit game journals to repair the app.
+
+## Documentation
+
+- [User guide](docs/USER-GUIDE.md)
+- [API and privacy configuration](docs/API-CONFIGURATION.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Feature checklist](docs/PROGRESS.md)
+- [Known limitations](docs/KNOWN-LIMITATIONS.md)
+- [Verification evidence](docs/VERIFICATION.md)
+- [Data provenance and attribution](docs/DATA-SOURCES.md)
+
+Elite Dangerous and associated game data belong to Frontier Developments. This is an independent companion app. Original data terms are retained in [CORIOLIS-LICENSE.md](data/CORIOLIS-LICENSE.md).

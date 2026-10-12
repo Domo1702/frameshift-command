@@ -1,0 +1,257 @@
+{
+  "version": "0.1.23",
+  "verifiedAt": "2026-10-12T17:03:52.571Z",
+  "localData": "Isolated synthetic journals, SQLite and WebView storage",
+  "externalRequests": "None during runtime; bundled public reference coordinates/photos",
+  "evidence": [
+    "39 recorded engineers scroll in nearest-first groups; unknown last; all 38 reference locations grouped; real watcher jump resorts both views; portrait fits",
+    {
+      "check": "Native local photos decode; slideshow alternates at 30 seconds and back at 60 seconds",
+      "photos": 48,
+      "firstSwitchMs": 30070
+    }
+  ],
+  "decoded": [
+    {
+      "height": 1080,
+      "src": "/ships/photos/adder.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/alliancechallenger.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/alliancechieftain.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/alliancecrusader.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/anaconda.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/aspexplorer.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/aspscout.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/belugaliner.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/cobramkiii.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/cobramkv.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/diamondbackexplorer.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/diamondbackscout.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/dolphin.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/eagle.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/caspianexplorer.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/federalassaultship.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/federalcorvette.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/federaldropship.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/federalgunship.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/ferdelance.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/hauler.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/imperialclipper.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/corsair.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/imperialcourier.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/imperialcutter.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/imperialeagle.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/keelback.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/kestrelmkii.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/kraitmkii.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/kraitphantom.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/mamba.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/mandalay.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/orca.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/pantherclippermkii.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/python.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/pythonmkii.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/sidewinder.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/type10defender.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/type11prospector.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/type6transporter.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/type7transporter.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/type8transporter.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/type9heavy.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/vipermkiv.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/vulture.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/lynxhighliner.webp",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "src": "/ships/photos/viper.webp",
+      "width": 1920
+    },
+    {
+      "height": 400,
+      "src": "/ships/photos/cobramkiv.jpg",
+      "width": 400
+    }
+  ],
+  "parseErrors": 0
+}

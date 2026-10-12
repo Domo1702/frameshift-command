@@ -1,0 +1,84 @@
+[
+  {
+    "material": "Imperial Shielding",
+    "states": [
+      "None",
+      "Election"
+    ],
+    "allegiances": [
+      "Empire"
+    ]
+  },
+  {
+    "material": "Core Dynamics Composites",
+    "states": [
+      "None",
+      "Election"
+    ],
+    "allegiances": [
+      "Federation"
+    ]
+  },
+  {
+    "material": "Proto Heat Radiators",
+    "states": [
+      "Boom"
+    ],
+    "allegiances": [
+      "Independent",
+      "Alliance"
+    ]
+  },
+  {
+    "material": "Proto Radiolic Alloys",
+    "states": [
+      "Boom"
+    ],
+    "allegiances": [
+      "Independent",
+      "Alliance"
+    ]
+  },
+  {
+    "material": "Improvised Components",
+    "states": [
+      "Civil Unrest"
+    ],
+    "allegiances": [
+      "Independent",
+      "Alliance"
+    ]
+  },
+  {
+    "material": "Pharmaceutical Isolators",
+    "states": [
+      "Outbreak"
+    ],
+    "allegiances": [
+      "Independent",
+      "Alliance"
+    ]
+  },
+  {
+    "material": "Military Grade Alloys",
+    "states": [
+      "War",
+      "Civil War"
+    ],
+    "allegiances": [
+      "Independent",
+      "Alliance"
+    ]
+  },
+  {
+    "material": "Military Supercapacitors",
+    "states": [
+      "War",
+      "Civil War"
+    ],
+    "allegiances": [
+      "Independent",
+      "Alliance"
+    ]
+  }
+]

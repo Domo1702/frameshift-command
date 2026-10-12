@@ -1,0 +1,8 @@
+{
+  "file": "public/art/command-orbit.png",
+  "sha256": "26bd3f1c9ee94b6863e99d05c1af9b05c127c5f7ded340e08e793368986e2b22",
+  "bytes": 2249128,
+  "tool": "Built-in image generation",
+  "promptFile": "docs/COMMAND-DESIGN.md",
+  "usage": "Decorative station banner, sidebar and outlook panel"
+}

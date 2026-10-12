@@ -1,0 +1,21 @@
+{
+  "version": "0.1.20",
+  "verifiedAt": "2026-10-12T14:39:38.439Z",
+  "localData": "Isolated synthetic journals and application data",
+  "provider": "Live public Spansh",
+  "ringBodies": 50,
+  "rawBodies": 50,
+  "rhinoBodies": 50,
+  "iridiumMarketReports": 50,
+  "assertions": [
+    "Gold ring-type OR candidates include single-type bodies; no hotspot invented",
+    "All 28 raw materials and 13 Rhino commodities available; unindexed Lead search disabled",
+    "Reported Selenium share on landable bodies within 250 LY",
+    "Reported positive Planetary Mining Location counts and original signal dates",
+    "Site ore contents remain unknown",
+    "New Iridium selling query accepts canonical resource and keeps only exact commodity",
+    "Synthetic composition and mapped surface signals merge without becoming ring hotspots",
+    "Shared 100 LY default and 250 LY range applies to all mining modes",
+    "Portrait raw and Rhino pages keep horizontal overflow contained"
+  ]
+}

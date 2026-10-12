@@ -1,0 +1,119 @@
+# User guide
+
+## Connect your commander
+
+Connect the detected journal folder or browse in Settings. Wait for historical import to finish. The watcher reconnects to the saved folder after restart; disconnect retains cached records. Select the appropriate commander/Live/Legacy profile in the top bar.
+
+Missing telemetry stays unknown. Credits between authoritative `LoadGame` balances may be estimates because not every transaction is covered. Historical loadouts are last-known records, not a guarantee of current outfitting on stored ships.
+
+## Dashboard and replay
+
+The default dashboard follows the supplied command-display reference. **Current System** contains faction influence, Predicted HGE Candidates, local ring hotspots and accepted missions. Expand **System details** below the system panels for economy, coordinates and source details. Mission-board offers are not supplied by journals. The HGE pane contains all eight materials; scroll to see one preferred nearby candidate per material. The station/scenery artwork is decorative.
+
+The next row is **Ship Builder**, **Materials Inventory** and **Engineers**. Ship slot counts compare the recorded fit with the bounded hull catalog; missing loadouts remain unknown. Engineering rows show recorded modifiers. **Open Build Planner** opens the current supported hull in the planner. **3D model & viewer controls** expands the existing local mesh tools. The bottom row contains **Traders**, **AI Search** and the artwork panel. Encoded/Manufactured/Raw trader searches require the separate Spansh setting and use the current journal system within 100 LY, with original retrieval/cache dates. Jumps clear previous-origin trader results.
+
+Narrow and portrait windows rearrange the same panels and increase the main reading sizes. Upgrading migrates the active layout to this default while preserving the former layout as the saved layout when no saved layout exists. Extra commander/HGE/mining/mission panels can be enabled from Customize; your material targets, text size, favorites and navigation preferences remain.
+
+Choose **Customize** to move widgets, cycle their supported sizes and hide/show panels. Save/load a named layout or reset the default. Layout and compact mode persist. **Settings → Always on top** applies to this session. Resize/move the window with standard Windows controls.
+
+The dashboard **Materials Inventory** widget switches between Raw, Manufactured and Encoded. By default it shows recorded materials below **25% of capacity**, sorted by depletion. Targets are G1 75, G2 63, G3 50, G4 38 and G5 25. Each row shows stock, target and how many to collect. Adjust the percentage or turn off **Low stock only** to see other recorded stock; these preferences persist. A journal update that reaches the target removes the low-stock reminder. Missing quantities/capacities remain unassessed; missing materials are not assumed to be zero.
+
+**Try simulated replay** loads separate demo state. **Advance replay** changes system, materials and an HGE observation. A simulated banner remains visible. Reconnect the real journal folder to leave replay; demo inventory/builds are not merged into real records.
+
+## Confirmed opportunity alerts (0.1.22)
+
+**Tactical Beacon** appears in the centre of any page for five seconds. The countdown shows the remaining time; the X dismisses it early. It does not move focus, block other controls or play a sound. **Settings → Display, Replay & Window → Show confirmed opportunity alerts** is on by default and persists.
+
+**High Grade Emissions — Confirmed** requires a new live `FSSSignalDiscovered` observation in your current system, with a known original observation time and unexpired journal lifetime. Jumping to a promising faction-state candidate never triggers it. The notification can arrive after a scan when the journal reports the actual HGE; the app cannot discover unreported signals from the navigation panel. The material inside that signal remains unknown.
+
+**Pristine mining hotspots** requires an actual positive mapped hotspot count and pristine reserves on that ring's parent body. Local `Scan` ring/reserve metadata joins `SAASignalsFound` on the exact current system/address and ring name, labelled **Mapped**. With **Allow Spansh nearby searches** enabled, each live jump can also check actual current-system mapped reports, labelled **Reported**. Ring composition alone, neighbouring bodies and hypothetical mining candidates never trigger it. Provider lookup/scan latency can delay the notification.
+
+Each type alerts at most once per system visit. If the second type is confirmed later, a new five-second card can include both available types. Leaving, changing profile, disabling the feature or entering replay clears the card. Startup/history imports are quiet; already mapped local pristine rings can notify on a subsequent live arrival. This release recovers ring/reserve metadata from saved raw Scan events without reapplying inventory or credits.
+
+## Portrait monitors and ship viewer
+
+Narrow windows automatically use an icon navigation rail. The top-left button expands the menu; **Settings → Display, Replay & Window** saves Standard, Large or Extra large text and your navigation preference. Large is the default, with stronger contrast and larger key readings. Secondary system details expand on demand. The minimum window width is 560 pixels.
+
+The current ship card and **Ships & Builds → Owned ships → View ship model** show hull-specific artwork. **Import 3D mesh** opens a local GLB or STL file and remembers it for that hull across restart and ship changes. Drag to rotate, scroll to zoom, or use Auto rotate, Zoom and Reset view. Focus the viewer for arrow-key rotation, +/- zoom and Home to reset. Auto rotation pauses while the viewer is off screen or the application is hidden.
+
+The current visual now alternates with a matching ship photo every **30 seconds**. Photos for 48 ship types are bundled locally: 47 from Frontier's public ship pages and the Cobra Mk IV from Inara. **Hull** and **Photo** select either view; the pause button stops the slideshow and Play resumes it. Using an imported 3D model by dragging pauses the slideshow so it does not interrupt you. The imported model remains mounted while its photo is shown, preserving the camera view. Changing hull resets to that hull's current visual and matching image. Missing/failed images keep the current visual; photos show reference paint jobs, not your live customization.
+
+Use a complete hull STL or self-contained, uncompressed GLB with embedded textures, below 25 MB and 400,000 triangles. Imported meshes stay on this computer in WebView storage, separate from SQLite backups. Replace/remove affects only the selected hull. An STL uses a neutral material; the app does not infer your paint job or ship kit. Without a mesh, the card explicitly shows a **2D hull illustration**. No official 3D mesh download API is integrated; obtain a suitable file from its creator, for example [Kahnindustries' Anaconda fan model](https://cults3d.com/en/3d-model/game/anaconda-2-part-elite-dangerous), under that creator's terms.
+
+## Inventory and progression
+
+The Engineers dashboard widget and both progress/location lists in **Engineers** group records into **In this system**, **Within 100 LY**, **100–500 LY**, **500–1,000 LY** and **1,000+ LY**, sorted nearest first within each group. Unknown positions go into **Distance unavailable**. The widget scrolls through every recorded engineer. Each entry shows its distance and destination system; journal jumps recalculate and reorder immediately. Distances use your latest journal coordinates, known local system coordinates or the bundled public EDSM reference for the 38 home systems. They are straight-line system distances, not jump-route lengths or station arrival distances. Location knowledge does not establish access or permits; invited requirements remain visible.
+
+**Materials → Inventory** groups Raw, Manufactured and Encoded records into cards with grade markers, owned/capacity bars and planned shortages. Search, type, Grade 1–5 and favorites filters work together; **Clear filters** resets them. Source/freshness details expand on each card. The former overall summary squares are removed. Required/shortage quantities aggregate the selected commander's saved builds; they are planning requirements, not reserved inventory. Cargo, backpack and ship-locker disclosures show available snapshots.
+
+**Materials → Trade planner** contains the material conversion calculator. Choose a type, the material to give/receive and the requested quantity. Calculations use recorded quantities and preserve unknown stock; planning does not change inventory. The Traders page contains station searches.
+
+Ships displays observed ships, known loadouts and stored modules. Engineers combines journal access with sourced locations/requirements and partial rank checks. Pin plans are local planning preferences, independent of in-game pins. Reference requirements are not proof that you completed them.
+
+**Engineers** displays 38 local portraits beside names in both Commander Progress and the reference cards, sourced from the public Inara page. Images work offline without sharing commander information. An unknown engineer or failed image keeps a shield placeholder.
+
+The dashboard **Engineers** widget uses the same local portraits. Invited entries show a compact **To unlock** panel with the required donation/action and base/system; invitation conditions and onward referral details expand on demand. Live Unlocked updates remove the panel while retaining the portrait. The widget shows up to four engineers; its header arrow opens the full Engineers page.
+
+For **Invited** engineers, **To unlock** shows the required donation/action and base/system directly on the progress card. Elvira Martuuk, for example, needs 3 Soontill Relics at Long Sight Base in Khun. Expand invitation conditions for the prerequisite/reference details; use the Inara link for the engineer's page. Odyssey tasks and donations for referrals to other engineers are distinct. Partial donations, task counts and current supplies are not inferred; a journal **Unlocked** update removes the invitation requirement panel.
+
+Recorded and stored components use localized game names or the bundled display-name tables, with class/rating and weapon mount information when available. Armour, slot and engineering labels are readable even when the journal supplies localization tokens. The Components search accepts readable names and technical symbols.
+
+**Components** has a **Category** filter with functional groups such as **Frame Shift Drives** and **Cargo Racks**, plus **Size**, text search and **Clear filters**. **All Categories** restores all module groups. The Category table column is omitted. After enabling **Settings → Allow Spansh nearby searches**, press **Find nearest** on a component to search exact reported stock within 100 LY of your latest journal position. The seller column shows system, station, distance, stock observation date and retrieval date. **Copy** copies only the system name. Optional **Large landing pad only** restricts the search. A journal system/coordinate or commander change clears old nearest results; the filters remain. Narrow windows prioritize module and seller columns, with mass/power/base cost below the module name.
+
+These are community stock reports, not guaranteed availability or access. Unknown positions and replay disable searches. Pre-engineered rewards are not ordinary station stock. If the nearest 50 station reports contain only other variants, **Search next 50 reports** continues, up to 1,000 reports. Provider errors remain explicit, and stale cached results keep their original dates.
+
+**Ships & Builds → Stored modules** has **Module type** and **Size** filters that work together. Module names consistently include class/rating, such as **5A Frame Shift Drive** or **6C Shield Generator**, including localized journal names. Size and storage-slot columns are omitted. Utility modules use class 0; armour keeps its hull-specific finish name. Missing metadata is not invented. Standard/SCO drives share the FSD type filter. **Clear filters** restores the full snapshot. Transfer estimates use hours/minutes, rounded up to the next minute; missing/invalid estimates stay unknown.
+
+Missions displays accepted missions/history/progress. The stop planner orders up to 20 selected destinations with known coordinates. Missing destinations are listed, with optional EDSM coordinate lookup when opted in. Distances are straight-line legs; review jump range, fuel, permits, deadlines and station stops separately.
+
+## Draft builds
+
+Open **Ships & Builds → Build planner**, select a hull and start empty or choose a role preset. Presets are starting selections, not optimized complete fits. Choose compatible modules, priorities and supported engineering options. Supported deterministic statistics and unsupported effects are clearly distinguished.
+
+Save, duplicate, compare or export/import FrameShift JSON or SLEF loadouts. Multiple SLEF loadouts can be reviewed individually. Unsupported modules, engineering and partial quality remain flagged; incomplete imports do not claim a complete range. Saves belong to the selected commander; unassigned local drafts can be shared.
+
+Choose engineering and **Plan all grades** to populate remaining rolls from G1 through your target. Defaults assume G5 engineer reputation; adjust each grade for actual reputation and completed progress. Saved-build shortages use the selected budget. Experimental stat effects and advanced combat/thermal calculations remain incomplete.
+
+**Find jump fit** searches compatible base FSD/power-plant combinations under your cost/cargo constraints, with other choices held fixed. Review and apply a candidate to the draft, then save explicitly. Basic shield/hull figures cover unengineered models; unavailable figures indicate an unsupported fit or modifier.
+
+Compatible recorded stored modules can supply a base fitting choice. Review recorded engineering separately; this does not transfer a game module or change your inventory.
+
+## Galaxy, traders, HGE and mining
+
+Enable EDSM in Settings, then query the current or an entered system in Live Galaxy. Current-system enrichment refreshes on jumps when opted in. Cache/throttling and source labels are visible. A recent retrieval does not prove recent community observations; provider failure leaves local tracking operational.
+
+Enable **Spansh nearby searches** separately in Settings. Traders and Live Galaxy accept a reference system and radius up to 100 LY. HGE and Mining tab searches offer **100, 250, 500, 1,000 and 5,000 LY**, starting at **100 LY**. HGE shares its saved choice between the dashboard and manual candidate search; Mining shares a separate saved choice across hotspots, ring candidates, planetary raw searches, Rhino locations and selling markets. Manual searches have 50 source rows per page. Source/cached/retrieval labels remain visible. A record update is not necessarily a faction-specific observation.
+
+Traders searches Raw/Manufactured/Encoded categories with optional pad/planetary filters. Material conversion planning is in **Materials → Trade planner**, with whole exchange bundles, projected quantities and affordability from recorded inventory.
+
+HGE Finder displays discovered local signals. Countdown uses original event time plus reported lifetime, never resetting on restart. Missing lifetime stays unknown. **Candidate systems** selects a desired material and searches matching faction state/allegiance. These are predictions based on community conditions, without guaranteed drops or a claim that a signal exists.
+
+Mining has three views: **Asteroid mining**, **Planetary raw materials** and **Rhino surface mining**. Asteroid mining shows local scanned hotspots, all indexed ring-signal commodities, and ring-type candidates for 34 asteroid resources such as Gold and Osmium. Ring candidates require prospecting to confirm the selected commodity; they do not establish a hotspot. Composition alone does not establish a hotspot. Nearby selling markets show positive demand/price and a market observation within your age limit. Nearby recent reports are preferred within the nearest source page; move through pages for more matches. Hotspots use the ring signal date and markets use their market observation date. Changing the Mining range updates every mining search control; press Search nearby to run the new search. The dashboard Mining Hotspots pane continues to show local journal scans. Cargo estimates use listed price and capped demand, without bulk-sale effects, travel costs or a price guarantee.
+
+## Assistant and troubleshooting
+
+See `API-CONFIGURATION.md` for key/consent setup. AI is on demand and text-only, with bounded local/catalog/saved-draft/cached-report tools. Provider consent must be enabled for cached community reports. Run fresh searches from the galaxy screens. Starter proposals display local calculations for review; **Apply draft to planner** opens an editable draft, followed by an explicit save. Paid API behavior remains unverified.
+
+If state appears stale, inspect connection/diagnostics, verify the selected commander and reconnect the correct folder. Cached labels are expected for historical/disconnected observations. Export a backup before recovery; follow the README's preservation/restore procedure.
+
+In HGE Finder → Candidate systems, search nearby and click Copy beside a system name. Paste into the in-game galaxy-map search. Copied confirms success; if clipboard access is unavailable, select the name and use Ctrl+C. Only the system name is copied, without distance or faction details.
+
+### Automatic dashboard HGE candidates (0.1.19)
+
+Enable Allow Spansh nearby searches. The initial location and every FSDJump/CarrierJump scan all eight supported HGE materials within your selected range (100 LY by default), including while another tab is open. The dashboard shows one preferred nearby reported system per material, its distance, copy button and source record date. Scroll the pane for remaining materials. Use the pane’s range selector to choose 100, 250, 500, 1,000 or 5,000 LY; changing it immediately scans the new range. Refresh manually with the refresh icon if needed. Matching faction conditions are mandatory; distance and general system-record age determine the preference among the returned nearest records. Recent record does not prove a fresh HGE or faction-specific observation. Several materials can name the same system. No matching record or a provider failure is shown explicitly. The list resets to the new origin when you jump; replay stays offline. These are predicted faction conditions, not confirmed emissions or guaranteed drops. Journal-confirmed HGEs remain under HGE Finder → Confirmed local.
+
+### Planetary raw and Rhino mining (0.1.20)
+
+Choose **Planetary raw materials** to select any of the 28 raw engineering materials by name and grade. Searches return landable bodies with a positive reported material percentage, plus distance, arrival distance, gravity, volcanism and body-record date. The percentage is body composition, without claiming a drop probability or a precise deposit. Spansh currently indexes 25 of these materials; Boron, Lead and Rhenium remain selectable for recorded stock, with their unavailable planetary search clearly labelled.
+
+Choose **Rhino surface mining** to search landable bodies with reported Planetary Mining Location counts. The original signal observation date is shown independently of the body date. These records do not identify site-specific ore contents, density or coordinates. Map and inspect locations in game. The 13 new Rhino commodities and other metal/mineral resources are selectable in **Nearby Selling Markets**, which remains visible in all three modes. Its catalogue also includes traded/refined resources; a selling record alone does not establish a mining source.
+
+**Recorded Planetary Scans** combines journal Scan material percentages and SAASignalsFound mapped signals for the same body. Their separate original dates are retained, and old retained journals are backfilled once on upgrade. Planetary signals remain separate from ring hotspots. Journal files and recorded inventory are unchanged.
+
+Recorded planetary scans default to the current system, with All observed systems and a system/body/material search. At most 100 matching bodies render at once; refine the search to find a specific historical record.
+
+### Polished dashboard (0.1.21)
+
+HGE rows retain material labels for identification, followed by system, distance, Predicted/Pinpointed and Copy. **Predicted** means community faction conditions match. **Pinpointed** means the current visit contains a journal-confirmed HGE with a known, unexpired lifetime in that exact candidate system. It confirms a signal location, while its material remains predicted. Expiry or leaving the visit removes Pinpointed. Unknown lifetime, old observations, other systems and simulated replay cannot become Pinpointed.
+
+Dashboard record dates and cache/source states are available on row hover; HGE Finder keeps the detailed reports. Current-system evidence is inside the collapsed System details section. Header counts and navigation remain, while trader tabs sit below the header. Material replenishment controls, invited engineer requirements, ship viewer/planner, copy buttons and saved layouts remain available. Active Missions describes accepted journal missions.

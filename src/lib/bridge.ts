@@ -1,0 +1,289 @@
+import { invoke, isTauri } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
+import demoText from '../../fixtures/demo.jsonl?raw';
+import type { Commander, Snapshot, JournalRecord } from './types';
+type BuildRecord = { commanderId?: string };
+export const desktop = isTauri();
+const listeners = new Set<(s: Snapshot) => void>();
+let preview: Snapshot = {
+  demo: true,
+  state: { commanders: {}, active: null, events_processed: 0 },
+  connection: { status: 'Browser preview' },
+};
+function replay(): Snapshot {
+  const c: Commander = {
+    id: 'DEMO:Live',
+    name: '',
+    mode: 'Simulated',
+    materials: {},
+    ships: {},
+    stored_modules: [],
+    engineers: {},
+    missions: {},
+    signals: {},
+    hotspots: {},
+    surface_bodies: {},
+    system: null,
+    cargo: null,
+    backpack: null,
+    ranks: null,
+    reputation: null,
+    companion: {},
+    known_systems: {},
+    warnings: [],
+  };
+  const events: JournalRecord[] = demoText
+    .trim()
+    .split('\n')
+    .map((s) => JSON.parse(s));
+  let pendingSignals: Record<string, JournalRecord> = {};
+  const matchesLocation = (signal: JournalRecord, location: JournalRecord | null) =>
+    signal.SystemAddress != null && location?.SystemAddress != null
+      ? signal.SystemAddress === location.SystemAddress
+      : !!signal.system && signal.system === location?.StarSystem;
+  for (const e of events) {
+    const evidence = {
+      provider: 'Simulated',
+      source_id: 'Simulated replay fixture',
+      retrieved_at: e.timestamp,
+      observed_at: e.timestamp,
+      classification: 'CACHED' as const,
+    };
+    c.last_event = e.timestamp;
+    c.evidence = evidence;
+    switch (e.event) {
+      case 'LoadGame':
+        c.signals = {};
+        pendingSignals = {};
+        c.signal_scan = null;
+        c.signal_flight = null;
+        c.name = e.Commander;
+        c.credits = e.Credits;
+        c.current_ship = String(e.ShipID);
+        break;
+      case 'Location':
+      case 'FSDJump':
+      case 'CarrierJump':
+        c.signals = Object.fromEntries(
+          Object.entries({ ...(e.event === 'Location' ? c.signals : {}), ...pendingSignals })
+            .filter(([, row]) => matchesLocation(row, e))
+            .map(([key, row]) => [key, { ...row, system: e.StarSystem }]),
+        );
+        pendingSignals = {};
+        c.signal_scan = null;
+        c.signal_flight = null;
+        c.system = { ...e, evidence };
+        c.known_systems![e.StarSystem] = { name: e.StarSystem, coords: e.StarPos, evidence };
+        break;
+      case 'NavBeaconScan':
+        c.signal_scan = { ...e, system: c.system?.StarSystem, evidence };
+        break;
+      case 'SupercruiseEntry':
+      case 'SupercruiseExit':
+        if (matchesLocation({ ...e, system: e.StarSystem }, c.system)) {
+          c.signal_flight = {
+            ...e,
+            system: c.system?.StarSystem,
+            in_supercruise: e.event === 'SupercruiseEntry',
+            evidence,
+          };
+        }
+        break;
+      case 'FSSSignalDiscovered': {
+        const expires =
+          typeof e.TimeRemaining === 'number' &&
+          Number.isFinite(e.TimeRemaining) &&
+          e.TimeRemaining >= 0 &&
+          e.TimeRemaining <= 31_536_000
+            ? new Date(Date.parse(e.timestamp) + e.TimeRemaining * 1000).toISOString()
+            : null;
+        const key =
+          (e.IsStation || ['FleetCarrier', 'Station'].includes(e.SignalType)) && e.SignalName
+            ? `object:${e.SystemAddress ?? ''}:${e.SignalType ?? ''}:${e.SignalName}`
+            : `${e.timestamp}:${Object.keys(c.signals).length + Object.keys(pendingSignals).length}`;
+        const row = {
+          ...e,
+          system: c.system?.StarSystem,
+          evidence: { ...evidence, expires_at: expires },
+        };
+        if (matchesLocation(row, c.system)) c.signals[key] = row;
+        else pendingSignals[key] = { ...row, system: null };
+        break;
+      }
+      case 'Materials':
+        for (const category of ['Raw', 'Manufactured', 'Encoded'])
+          for (const m of e[category] ?? [])
+            c.materials[m.Name] = {
+              name: m.Name,
+              display_name: m.Name_Localised,
+              category,
+              count: m.Count,
+              evidence,
+            };
+        break;
+      case 'Loadout':
+        c.ships[String(e.ShipID)] = {
+          ...e,
+          evidence,
+          loadout_status: 'Simulated loadout',
+          StarSystem: c.system?.StarSystem,
+        };
+        break;
+      case 'StoredShips':
+        for (const s of e.ShipsRemote ?? [])
+          c.ships[String(s.ShipID)] = {
+            ...s,
+            Ship: s.ShipType,
+            evidence,
+            loadout_status: 'Stored; loadout unknown',
+          };
+        break;
+      case 'StoredModules':
+        c.stored_modules = e.Items;
+        break;
+      case 'EngineerProgress':
+        for (const r of e.Engineers) c.engineers[String(r.EngineerID)] = { ...r, evidence };
+        break;
+      case 'MissionAccepted':
+        c.missions[String(e.MissionID)] = { ...e, status: 'Active', evidence };
+        break;
+      case 'Scan': {
+        if (e.Materials || e.Landable != null || e.Rings || e.ReserveLevel) {
+          const key = `${e.SystemAddress ?? c.system?.SystemAddress}:${e.BodyName}`;
+          c.surface_bodies![key] = {
+            ...c.surface_bodies![key],
+            system: c.system?.StarSystem,
+            body: e.BodyName,
+            ...(e.Materials ? { materials: e.Materials, composition_evidence: evidence } : {}),
+            ...(e.Landable != null ? { landable: e.Landable } : {}),
+            system_address: e.SystemAddress ?? c.system?.SystemAddress,
+            ...(e.Rings ? { rings: e.Rings } : {}),
+            ...(e.ReserveLevel ? { reserve_level: e.ReserveLevel } : {}),
+            ...(e.Rings || e.ReserveLevel ? { ring_evidence: evidence } : {}),
+          };
+        }
+        break;
+      }
+      case 'SAASignalsFound':
+        if (!e.BodyName.toLowerCase().endsWith('ring')) {
+          const key = `${e.SystemAddress ?? c.system?.SystemAddress}:${e.BodyName}`;
+          c.surface_bodies![key] = {
+            ...c.surface_bodies![key],
+            system: c.system?.StarSystem,
+            body: e.BodyName,
+            signals: e.Signals,
+            signal_evidence: evidence,
+          };
+          break;
+        }
+        for (const s of e.Signals)
+          c.hotspots[`${e.BodyName}:${s.Type}`] = {
+            system: c.system?.StarSystem,
+            body: e.BodyName,
+            type: s.Type,
+            count: s.Count,
+            evidence,
+          };
+        break;
+      case 'Rank':
+        c.ranks = { Rank: e };
+        break;
+    }
+  }
+  return {
+    demo: true,
+    state: { commanders: { [c.id]: c }, active: c.id, events_processed: events.length },
+    connection: { status: 'Simulated', last_sync: c.last_event },
+  };
+}
+function notify() {
+  listeners.forEach((fn) => fn(structuredClone(preview)));
+}
+export async function command<T>(name: string, args: JournalRecord = {}): Promise<T> {
+  if (desktop) return invoke<T>(name, args);
+  switch (name) {
+    case 'get_snapshot':
+      return structuredClone(preview) as T;
+    case 'start_demo':
+      preview = replay();
+      notify();
+      return undefined as T;
+    case 'advance_demo': {
+      const c = preview.state.commanders['DEMO:Live'];
+      if (!c) throw new Error('Start simulated replay first');
+      c.materials.iron.count += 3;
+      const system = c.system?.StarSystem === 'Sol' ? 'Shinrarta Dezhra' : 'Sol';
+      const observed = new Date().toISOString();
+      const evidence = {
+        provider: 'Simulated',
+        source_id: 'Simulated replay step',
+        retrieved_at: observed,
+        observed_at: observed,
+        classification: 'LIVE_CONFIRMED' as const,
+        expires_at: new Date(Date.now() + 900_000).toISOString(),
+      };
+      c.system = { StarSystem: system, SystemAllegiance: 'Independent', evidence };
+      c.signals = {};
+      c.signal_scan = null;
+      c.signal_flight = null;
+      c.signals[observed] = {
+        SignalName: 'High Grade Emissions',
+        system,
+        ThreatLevel: 0,
+        evidence,
+      };
+      c.last_event = observed;
+      preview.state.events_processed += 3;
+      preview.connection.last_sync = observed;
+      notify();
+      return undefined as T;
+    }
+    case 'detect_directory':
+      return null as T;
+    case 'get_preference':
+      return JSON.parse(localStorage.getItem(`preview:${args.key}`) ?? 'null') as T;
+    case 'set_preference':
+      localStorage.setItem(`preview:${args.key}`, JSON.stringify(args.value));
+      return undefined as T;
+    case 'save_build': {
+      const saved = JSON.parse(localStorage.getItem('preview:builds') ?? '[]') as JournalRecord[];
+      localStorage.setItem(
+        'preview:builds',
+        JSON.stringify([args.build, ...saved.filter((x) => x.id !== args.build.id)]),
+      );
+      return undefined as T;
+    }
+    case 'list_builds':
+      return (JSON.parse(localStorage.getItem('preview:builds') ?? '[]') as BuildRecord[]).filter(
+        (b) => !args.commanderId || !b.commanderId || b.commanderId === args.commanderId,
+      ) as T;
+    case 'api_key_configured':
+      return false as T;
+    case 'diagnostics':
+      return {
+        mode: 'Browser preview; simulated data',
+        events_processed: preview.state.events_processed,
+        errors: [],
+        database_path: 'Native desktop only',
+      } as T;
+    case 'disconnect_journal':
+      preview = {
+        demo: true,
+        state: { commanders: {}, active: null, events_processed: 0 },
+        connection: { status: 'Browser preview' },
+      };
+      notify();
+      return undefined as T;
+    default:
+      throw new Error(
+        'This feature requires the installed Windows desktop app. Browser preview is simulated.',
+      );
+  }
+}
+export async function subscribe(fn: (s: Snapshot) => void): Promise<() => void> {
+  if (desktop) return listen<Snapshot>('commander-state', (e) => fn(e.payload));
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}

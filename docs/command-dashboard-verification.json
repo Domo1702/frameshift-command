@@ -1,0 +1,18 @@
+{
+  "verifiedAt": "2026-10-12T10:25:05.902Z",
+  "app": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\src-tauri\\target\\release\\frameshift-command.exe",
+  "localData": "Isolated synthetic journals",
+  "externalProvider": "Live public Spansh Encoded traders within 100 LY of Sol",
+  "traderRows": 50,
+  "assertions": [
+    "Reference seven-panel layout and four system insets",
+    "Journal faction bars, accepted missions, observed fitting counts and invited requirements",
+    "Current-hull build planner navigation",
+    "Native Spansh opt-in -> real nearest trader results -> cache",
+    "Local ship, portrait and orbital artwork decode under native CSP",
+    "Portrait/wide overflow checks",
+    "Live material replenishment removes low-stock reminder",
+    "FSDJump clears old factions and nearest trader reference"
+  ],
+  "parseErrors": 0
+}

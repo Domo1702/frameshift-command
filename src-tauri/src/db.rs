@@ -1,0 +1,289 @@
+use crate::state::GalaxyState;
+use chrono::Utc;
+use rusqlite::{params, Connection, OptionalExtension};
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use std::path::Path;
+
+pub type Result<T> = std::result::Result<T, String>;
+pub fn digest(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn upgrade_surface_scans_preserves_inventory_and_merges_separate_observations() {
+        let mut db = Database::memory().unwrap();
+        let events = vec![
+            json!({"event":"Fileheader","gameversion":"4.0"}),
+            json!({"event":"LoadGame","FID":"F1","Commander":"Test","Credits":500}),
+            json!({"event":"Location","StarSystem":"Sol","SystemAddress":1}),
+            json!({"event":"Materials","Raw":[{"Name":"selenium","Count":24}]}),
+            json!({"event":"SAASignalsFound","timestamp":"2026-10-12T12:00:00Z","SystemAddress":1,"BodyName":"Sol 1","Signals":[{"Type":"$SAA_SignalType_PlanetaryMining;","Type_Localised":"Planetary Mining Location","Count":4}]}),
+            json!({"event":"Scan","timestamp":"2026-10-12T12:01:00Z","SystemAddress":1,"BodyName":"Sol 1","Landable":true,"ReserveLevel":"PristineResources","Rings":[{"Name":"Sol 1 A Ring","RingClass":"eRingClass_MetalRich"}],"Materials":[{"Name":"selenium","Percent":2.4}]}),
+            json!({"event":"Scan","timestamp":"2026-10-12T12:02:00Z","SystemAddress":1,"BodyName":"Sol 1","Landable":true}),
+        ];
+        db.ingest("Journal.01.log",1000,"prefix",&events.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
+        assert!(db.state.commanders["F1:Live"].hotspots.is_empty());
+        let original_materials = db.state.commanders["F1:Live"].materials.clone();
+        let mut old = serde_json::to_value(&db.state).unwrap();
+        old["commanders"]["F1:Live"].as_object_mut().unwrap().remove("surface_bodies");
+        db.connection.execute("UPDATE projection SET data=? WHERE id=1",[old.to_string()]).unwrap();
+        db.set_pref("surface_projection_version",&json!(1)).unwrap();
+        let db = Database::from_connection(db.connection).unwrap();
+        let c = &db.state.commanders["F1:Live"];
+        assert_eq!(c.materials, original_materials);
+        assert_eq!(c.credits, Some(500));
+        assert_eq!(c.surface_bodies["1:Sol 1"]["reserve_level"], "PristineResources");
+        assert_eq!(c.surface_bodies["1:Sol 1"]["rings"][0]["Name"], "Sol 1 A Ring");
+        assert_eq!(c.surface_bodies["1:Sol 1"]["ring_evidence"]["observed_at"], "2026-10-12T12:01:00Z");
+        assert_eq!(db.get_pref("surface_projection_version").unwrap(), Some(json!(2)));
+        assert_eq!(c.surface_bodies["1:Sol 1"]["materials"][0]["Percent"], 2.4);
+        assert_eq!(c.surface_bodies["1:Sol 1"]["signals"][0]["Count"], 4);
+        assert_eq!(c.surface_bodies["1:Sol 1"]["composition_evidence"]["observed_at"], "2026-10-12T12:01:00Z");
+        assert_eq!(c.surface_bodies["1:Sol 1"]["signal_evidence"]["observed_at"], "2026-10-12T12:00:00Z");
+        assert_eq!(db.checkpoint("Journal.01.log").unwrap(),(1000,"prefix".into()));
+        let before = serde_json::to_value(&db.state).unwrap();
+        let db = Database::from_connection(db.connection).unwrap();
+        assert_eq!(serde_json::to_value(&db.state).unwrap(),before);
+    }
+    #[test]
+    fn upgrade_recovers_non_hge_signals_without_reapplying_inventory_or_checkpoints() {
+        let mut db = Database::memory().unwrap();
+        let events = vec![
+            json!({"event":"Fileheader","timestamp":"2026-10-12T12:00:00Z","gameversion":"4.0"}),
+            json!({"event":"LoadGame","timestamp":"2026-10-12T12:00:00Z","FID":"F1","Commander":"Test","Credits":500}),
+            json!({"event":"FSSSignalDiscovered","timestamp":"2026-10-12T12:00:02Z","SystemAddress":1,"SignalName":"Encoded Emissions","USSType":"$USS_Type_ValuableSalvage;","TimeRemaining":600}),
+            json!({"event":"FSSSignalDiscovered","timestamp":"2026-10-12T12:00:02Z","SystemAddress":1,"SignalName":"Galileo","IsStation":true}),
+            json!({"event":"Location","timestamp":"2026-10-12T12:00:02Z","StarSystem":"Sol","SystemAddress":1}),
+            json!({"event":"NavBeaconScan","timestamp":"2026-10-12T12:00:03Z","NumBodies":10}),
+        ];
+        db.ingest("Journal.01.log", 1000, "prefix", &events.into_iter().enumerate().map(|(i, e)| (i as u64, e)).collect::<Vec<_>>(), &[], true).unwrap();
+        db.state.commanders.get_mut("F1:Live").unwrap().credits = Some(1234);
+        let mut old = serde_json::to_value(&db.state).unwrap();
+        old["commanders"]["F1:Live"]["signals"] = json!({});
+        old["commanders"]["F1:Live"].as_object_mut().unwrap().remove("signal_scan");
+        old["commanders"]["F1:Live"].as_object_mut().unwrap().remove("pending_signals");
+        db.connection.execute("UPDATE projection SET data=? WHERE id=1", [old.to_string()]).unwrap();
+        db.set_pref("signal_projection_version", &json!(1)).unwrap();
+        db.set_pref("keep", &json!("my preference")).unwrap();
+        let db = Database::from_connection(db.connection).unwrap();
+        assert_eq!(db.state.commanders["F1:Live"].signals.len(), 2);
+        assert_eq!(db.state.commanders["F1:Live"].credits, Some(1234));
+        assert_eq!(db.state.commanders["F1:Live"].signal_scan["NumBodies"], 10);
+        assert_eq!(db.checkpoint("Journal.01.log").unwrap(), (1000, "prefix".into()));
+        assert_eq!(db.get_pref("keep").unwrap(), Some(json!("my preference")));
+        let before = serde_json::to_value(&db.state).unwrap();
+        let db = Database::from_connection(db.connection).unwrap();
+        assert_eq!(serde_json::to_value(&db.state).unwrap(), before);
+    }
+}
+pub struct Database {
+    pub connection: Connection,
+    pub state: GalaxyState,
+}
+impl Database {
+    pub fn open(path: &Path) -> Result<Self> {
+        Self::from_connection(Connection::open(path).map_err(|e| e.to_string())?)
+    }
+    pub fn memory() -> Result<Self> {
+        Self::from_connection(Connection::open_in_memory().map_err(|e| e.to_string())?)
+    }
+    fn from_connection(connection: Connection) -> Result<Self> {
+        connection
+            .busy_timeout(std::time::Duration::from_secs(5))
+            .map_err(|e| e.to_string())?;
+        let health: String=connection.query_row("PRAGMA quick_check",[],|r|r.get(0)).map_err(|e|format!("Database health check failed. Preserve database and reimport from journals: {e}"))?;
+        if health != "ok" {
+            return Err(format!("Database is unhealthy ({health}); original file preserved. Restore a backup or move it aside and reimport."));
+        }
+        connection
+            .execute_batch(include_str!("../migrations/001_initial.sql"))
+            .map_err(|e| e.to_string())?;
+        let raw: Option<String> = connection
+            .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
+            .optional()
+            .map_err(|e| e.to_string())?;
+        let state = match raw {
+            Some(s) => serde_json::from_str(&s)
+                .map_err(|e| format!("State projection is unreadable: {e}"))?,
+            None => GalaxyState::default(),
+        };
+        let mut db = Self { connection, state };
+        db.upgrade_signal_projection()?;
+        db.upgrade_surface_projection()?;
+        Ok(db)
+    }
+    fn upgrade_surface_projection(&mut self) -> Result<()> {
+        if self.get_pref("surface_projection_version")? == Some(serde_json::json!(2)) { return Ok(()); }
+        let mut surface = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','Scan','SAASignalsFound') ORDER BY source,position").map_err(|e| e.to_string())?;
+            let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, u64>(1)?, r.get::<_, String>(2)?))).map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source,position,raw) = row.map_err(|e| e.to_string())?;
+                surface.apply(&serde_json::from_str(&raw).map_err(|e| e.to_string())?, &format!("{source}:{position}"), true);
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, observations) in surface.commanders {
+            if let Some(c) = next.commanders.get_mut(&id) { c.surface_bodies = observations.surface_bodies; }
+        }
+        self.save_state_and_prefs(next, &[("surface_projection_version".into(),serde_json::json!(2))])
+    }
+    // Older versions retained only HGEs in the projection. Recover the wider signal
+    // list from retained raw events once, without replaying inventory or preferences.
+    fn upgrade_signal_projection(&mut self) -> Result<()> {
+        if self.get_pref("signal_projection_version")? == Some(serde_json::json!(3)) {
+            return Ok(());
+        }
+        let mut signals = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare(
+                "SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','NavBeaconScan','FSSSignalDiscovered','SupercruiseEntry','SupercruiseExit') ORDER BY source,position"
+            ).map_err(|e| e.to_string())?;
+            let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, u64>(1)?, r.get::<_, String>(2)?)))
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, position, raw) = row.map_err(|e| e.to_string())?;
+                let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+                signals.apply(&event, &format!("{source}:{position}"), true);
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, observations) in signals.commanders {
+            if let Some(c) = next.commanders.get_mut(&id) {
+                c.signals = observations.signals;
+                c.pending_signals = observations.pending_signals;
+                c.signal_scan = observations.signal_scan;
+                c.signal_flight = observations.signal_flight;
+            }
+        }
+        self.save_state_and_prefs(next, &[("signal_projection_version".into(), serde_json::json!(3))])
+    }
+    pub fn checkpoint(&self, source: &str) -> Result<(u64, String)> {
+        self.connection
+            .query_row(
+                "SELECT position,prefix FROM checkpoints WHERE source=?",
+                [source],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()
+            .map(|x| x.unwrap_or_default())
+            .map_err(|e| e.to_string())
+    }
+    pub fn ingest(
+        &mut self,
+        source: &str,
+        end: u64,
+        prefix: &str,
+        lines: &[(u64, Value)],
+        errors: &[(u64, String)],
+        historical: bool,
+    ) -> Result<usize> {
+        let tx = self.connection.transaction().map_err(|e| e.to_string())?;
+        let latest: Option<String> = tx
+            .query_row("SELECT MAX(source) FROM journal_events", [], |r| r.get(0))
+            .map_err(|e| e.to_string())?;
+        let mut next = self.state.clone();
+        let mut added = 0;
+        for (position, event) in lines {
+            let raw = event.to_string();
+            let n=tx.execute("INSERT OR IGNORE INTO journal_events(source,position,digest,timestamp,event,data) VALUES(?,?,?,?,?,?)",params![source,*position,digest(raw.as_bytes()),event["timestamp"].as_str().unwrap_or(""),event["event"].as_str().unwrap_or("Unknown"),raw]).map_err(|e|e.to_string())?;
+            if n > 0 {
+                next.apply(event, &format!("{source}:{position}"), historical);
+                added += 1;
+            }
+        }
+        // A previously missed historical file must be replayed in source order.
+        if added > 0 && latest.as_deref().is_some_and(|last| source < last) {
+            next = GalaxyState::default();
+            let mut stmt = tx
+                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
+                .map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (src, pos, raw) = row.map_err(|e| e.to_string())?;
+                let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+                next.apply(&event, &format!("{src}:{pos}"), true);
+            }
+        }
+        for (position, message) in errors {
+            tx.execute(
+                "INSERT INTO diagnostics(source,position,message,created) VALUES(?,?,?,?)",
+                params![source, *position, message, Utc::now().to_rfc3339()],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        tx.execute("INSERT INTO checkpoints(source,position,prefix) VALUES(?,?,?) ON CONFLICT(source) DO UPDATE SET position=excluded.position,prefix=excluded.prefix",params![source,end,prefix]).map_err(|e|e.to_string())?;
+        tx.execute("INSERT INTO projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",[serde_json::to_string(&next).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+        for (key, c) in &next.commanders {
+            tx.execute("INSERT INTO commander_profiles(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",params![key,serde_json::to_string(c).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+        }
+        tx.commit().map_err(|e| e.to_string())?;
+        self.state = next;
+        Ok(added)
+    }
+    pub fn save_state(&mut self, state: GalaxyState) -> Result<()> {
+        self.save_state_and_prefs(state, &[])
+    }
+    pub fn save_state_and_prefs(
+        &mut self,
+        state: GalaxyState,
+        preferences: &[(String, Value)],
+    ) -> Result<()> {
+        let tx = self.connection.transaction().map_err(|e| e.to_string())?;
+        tx.execute("INSERT INTO projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",[serde_json::to_string(&state).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+        for (id, c) in &state.commanders {
+            tx.execute("INSERT INTO commander_profiles(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",params![id,serde_json::to_string(c).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+        }
+        for (key, value) in preferences {
+            tx.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
+        }
+        tx.commit().map_err(|e| e.to_string())?;
+        self.state = state;
+        Ok(())
+    }
+    pub fn get_pref(&self, key: &str) -> Result<Option<Value>> {
+        let raw: Option<String> = self
+            .connection
+            .query_row("SELECT data FROM preferences WHERE key=?", [key], |r| {
+                r.get(0)
+            })
+            .optional()
+            .map_err(|e| e.to_string())?;
+        raw.map(|s| serde_json::from_str(&s).map_err(|e| e.to_string()))
+            .transpose()
+    }
+    pub fn set_pref(&self, key: &str, value: &Value) -> Result<()> {
+        self.connection.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
+        Ok(())
+    }
+    pub fn diagnostics(&self) -> Result<Vec<Value>> {
+        let mut stmt=self.connection.prepare("SELECT source,position,message,created FROM diagnostics ORDER BY id DESC LIMIT 100").map_err(|e|e.to_string())?;
+        let rows=stmt.query_map([],|r|Ok(serde_json::json!({"source":r.get::<_,String>(0)?,"position":r.get::<_,Option<u64>>(1)?,"message":r.get::<_,String>(2)?,"created":r.get::<_,String>(3)?}))).map_err(|e|e.to_string())?;
+        rows.collect::<std::result::Result<Vec<_>, _>>()
+            .map_err(|e| e.to_string())
+    }
+    pub fn backup(&self, path: &Path) -> Result<()> {
+        if path.exists() {
+            return Err(
+                "Choose a new backup filename; existing files are never overwritten.".into(),
+            );
+        }
+        self.connection
+            .backup("main", path, None)
+            .map_err(|e| e.to_string())
+    }
+}

@@ -1,0 +1,17 @@
+{
+  "retrievedAt": "2026-10-11T21:48:52.801Z",
+  "source": "https://github.com/EDCD/FDevIDs",
+  "purpose": "Display names only; does not expand fitting or calculation coverage",
+  "files": {
+    "outfitting.csv": {
+      "source": "https://raw.githubusercontent.com/EDCD/FDevIDs/master/outfitting.csv",
+      "rows": 1236,
+      "sha256": "ba1fe474737ea00fae7f55ffd335c444eb05fadd3699ddd91df54041e4d2a0ca"
+    },
+    "shipyard.csv": {
+      "source": "https://raw.githubusercontent.com/EDCD/FDevIDs/master/shipyard.csv",
+      "rows": 48,
+      "sha256": "58709260e930784f3f18b72a5fc107ce3b859f82f0177fc291019f52c78059c6"
+    }
+  }
+}

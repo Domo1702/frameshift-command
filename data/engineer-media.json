@@ -1,0 +1,387 @@
+{
+  "source": "https://inara.cz/elite/engineers/",
+  "retrieved": "2026-10-12T09:07:21.401Z",
+  "notice": "Engineer/game artwork belongs to its respective owners, including Frontier Developments. Retrieved from public Inara page assets for this personal local build; not represented as MIT-licensed.",
+  "portraits": [
+    {
+      "name": "Felicity Farseer",
+      "key": "felicityfarseer",
+      "inaraId": 1,
+      "source": "https://inara.cz/sites/elite/images/engineers/1g.jpg",
+      "profile": "https://inara.cz/elite/engineer/1/",
+      "local": "/engineers/1.jpg",
+      "bytes": 25981,
+      "sha256": "2672770799162513e19f9e2f4c9d3cf8aebb361d95ad155879912812d8b90d06"
+    },
+    {
+      "name": "Elvira Martuuk",
+      "key": "elviramartuuk",
+      "inaraId": 2,
+      "source": "https://inara.cz/sites/elite/images/engineers/2g.jpg",
+      "profile": "https://inara.cz/elite/engineer/2/",
+      "local": "/engineers/2.jpg",
+      "bytes": 21158,
+      "sha256": "1ddae40ecaf6170c1d2ef06de369bfdc2e2bca974e2e04005bb18214ce379d53"
+    },
+    {
+      "name": "Professor Palin",
+      "key": "professorpalin",
+      "inaraId": 3,
+      "source": "https://inara.cz/sites/elite/images/engineers/3g.jpg",
+      "profile": "https://inara.cz/elite/engineer/3/",
+      "local": "/engineers/3.jpg",
+      "bytes": 29481,
+      "sha256": "4d54992d1fc936568f5fe53b2c02a523ad93f96cb6b0ed60ab46f44db21f7633"
+    },
+    {
+      "name": "The Dweller",
+      "key": "thedweller",
+      "inaraId": 4,
+      "source": "https://inara.cz/sites/elite/images/engineers/4g.jpg",
+      "profile": "https://inara.cz/elite/engineer/4/",
+      "local": "/engineers/4.jpg",
+      "bytes": 25933,
+      "sha256": "77e4ea1b147a5ce4910ae9177e6171407ef02a37016a9aa51976f57cdc3c6877"
+    },
+    {
+      "name": "Liz Ryder",
+      "key": "lizryder",
+      "inaraId": 5,
+      "source": "https://inara.cz/sites/elite/images/engineers/5g.jpg",
+      "profile": "https://inara.cz/elite/engineer/5/",
+      "local": "/engineers/5.jpg",
+      "bytes": 26518,
+      "sha256": "ec898363fa695bcaabbf50be7d48027b64ea999b763cde34d2d1d00cd6282903"
+    },
+    {
+      "name": "Tod \"The Blaster\" McQuinn",
+      "key": "todtheblastermcquinn",
+      "inaraId": 6,
+      "source": "https://inara.cz/sites/elite/images/engineers/6g.jpg",
+      "profile": "https://inara.cz/elite/engineer/6/",
+      "local": "/engineers/6.jpg",
+      "bytes": 27548,
+      "sha256": "992328c643cfd585a1b16c680f9322f3836f1844abe42803e7079ce8bd329f74"
+    },
+    {
+      "name": "Marco Qwent",
+      "key": "marcoqwent",
+      "inaraId": 7,
+      "source": "https://inara.cz/sites/elite/images/engineers/7g.jpg",
+      "profile": "https://inara.cz/elite/engineer/7/",
+      "local": "/engineers/7.jpg",
+      "bytes": 19613,
+      "sha256": "513ddb5845f7fa2d07268a0815705e2172dd287c73a50d0b089cdb9bdc041dbe"
+    },
+    {
+      "name": "Selene Jean",
+      "key": "selenejean",
+      "inaraId": 8,
+      "source": "https://inara.cz/sites/elite/images/engineers/8g.jpg",
+      "profile": "https://inara.cz/elite/engineer/8/",
+      "local": "/engineers/8.jpg",
+      "bytes": 26475,
+      "sha256": "3011df9fef56dba0b959cb7ba5e7e077fe2b046c9dda07fe338a1d6dc62bb07d"
+    },
+    {
+      "name": "Zacariah Nemo",
+      "key": "zacariahnemo",
+      "inaraId": 9,
+      "source": "https://inara.cz/sites/elite/images/engineers/9g.jpg",
+      "profile": "https://inara.cz/elite/engineer/9/",
+      "local": "/engineers/9.jpg",
+      "bytes": 23066,
+      "sha256": "fe2e7c5fe9fdff46cc84e18d54fe0de190506b02272007a06094aa9bc88d4e16"
+    },
+    {
+      "name": "Lei Cheung",
+      "key": "leicheung",
+      "inaraId": 10,
+      "source": "https://inara.cz/sites/elite/images/engineers/10g.jpg",
+      "profile": "https://inara.cz/elite/engineer/10/",
+      "local": "/engineers/10.jpg",
+      "bytes": 22845,
+      "sha256": "8c2737a5f684a01f1c90d49c72639ee458d63078d7390d818da4e2c6688a59cc"
+    },
+    {
+      "name": "Didi Vatermann",
+      "key": "didivatermann",
+      "inaraId": 11,
+      "source": "https://inara.cz/sites/elite/images/engineers/11g.jpg",
+      "profile": "https://inara.cz/elite/engineer/11/",
+      "local": "/engineers/11.jpg",
+      "bytes": 31115,
+      "sha256": "4d9d030ddbe020b638c331c58e16cafd59d9e627a972d81c8374810ab3330c1c"
+    },
+    {
+      "name": "Hera Tani",
+      "key": "heratani",
+      "inaraId": 12,
+      "source": "https://inara.cz/sites/elite/images/engineers/12g.jpg",
+      "profile": "https://inara.cz/elite/engineer/12/",
+      "local": "/engineers/12.jpg",
+      "bytes": 20931,
+      "sha256": "5149f7a25049e0861b1684d76ac6ad543a3fb4a6cc1fe3ebaa643a053c84660a"
+    },
+    {
+      "name": "Juri Ishmaak",
+      "key": "juriishmaak",
+      "inaraId": 13,
+      "source": "https://inara.cz/sites/elite/images/engineers/13g.jpg",
+      "profile": "https://inara.cz/elite/engineer/13/",
+      "local": "/engineers/13.jpg",
+      "bytes": 24943,
+      "sha256": "d6865951b21cdbd8628a45ff3e15e51b2e374e4a9009d7479ad141f7b66f374f"
+    },
+    {
+      "name": "Colonel Bris Dekker",
+      "key": "colonelbrisdekker",
+      "inaraId": 14,
+      "source": "https://inara.cz/sites/elite/images/engineers/14g.jpg",
+      "profile": "https://inara.cz/elite/engineer/14/",
+      "local": "/engineers/14.jpg",
+      "bytes": 27580,
+      "sha256": "4c83513092740e769e5bcc0a057744e3504ad86da6d43d13eb9ee80ef101c5e9"
+    },
+    {
+      "name": "Broo Tarquin",
+      "key": "brootarquin",
+      "inaraId": 15,
+      "source": "https://inara.cz/sites/elite/images/engineers/15g.jpg",
+      "profile": "https://inara.cz/elite/engineer/15/",
+      "local": "/engineers/15.jpg",
+      "bytes": 26997,
+      "sha256": "004f0468dac44b9ead9e0f1f2d049b5c05a13a6209d366355c396caf4fec2efb"
+    },
+    {
+      "name": "Tiana Fortune",
+      "key": "tianafortune",
+      "inaraId": 16,
+      "source": "https://inara.cz/sites/elite/images/engineers/16g.jpg",
+      "profile": "https://inara.cz/elite/engineer/16/",
+      "local": "/engineers/16.jpg",
+      "bytes": 32966,
+      "sha256": "4aea7fd1e86d2f4b480bd30a5a9ed253b4527c1444b62b771de6d25dd7937cb0"
+    },
+    {
+      "name": "The Sarge",
+      "key": "thesarge",
+      "inaraId": 17,
+      "source": "https://inara.cz/sites/elite/images/engineers/17g.jpg",
+      "profile": "https://inara.cz/elite/engineer/17/",
+      "local": "/engineers/17.jpg",
+      "bytes": 29382,
+      "sha256": "a15a43c14d8885347b723bb8bb7c41c8c0e93b19a9beff270bd4a110aefca14a"
+    },
+    {
+      "name": "Ram Tah",
+      "key": "ramtah",
+      "inaraId": 18,
+      "source": "https://inara.cz/sites/elite/images/engineers/18g.jpg",
+      "profile": "https://inara.cz/elite/engineer/18/",
+      "local": "/engineers/18.jpg",
+      "bytes": 27615,
+      "sha256": "060c99c2cb4a1144cada3bbebbef0a401b28c28b83f1360e5de04df382457a0a"
+    },
+    {
+      "name": "Bill Turner",
+      "key": "billturner",
+      "inaraId": 19,
+      "source": "https://inara.cz/sites/elite/images/engineers/19g.jpg",
+      "profile": "https://inara.cz/elite/engineer/19/",
+      "local": "/engineers/19.jpg",
+      "bytes": 33575,
+      "sha256": "2b966afb69342c211b7ce910405f3a2ad4eb6a804a3b90a565f9d33449c5892f"
+    },
+    {
+      "name": "Lori Jameson",
+      "key": "lorijameson",
+      "inaraId": 20,
+      "source": "https://inara.cz/sites/elite/images/engineers/20g.jpg",
+      "profile": "https://inara.cz/elite/engineer/20/",
+      "local": "/engineers/20.jpg",
+      "bytes": 26045,
+      "sha256": "98fd71d1d5494a2124a6d8ac725564095244f93a3087b6f14f1b31e57bfbce76"
+    },
+    {
+      "name": "Marsha Hicks",
+      "key": "marshahicks",
+      "inaraId": 21,
+      "source": "https://inara.cz/sites/elite/images/engineers/21g.jpg",
+      "profile": "https://inara.cz/elite/engineer/21/",
+      "local": "/engineers/21.jpg",
+      "bytes": 22094,
+      "sha256": "d71cb5e37acc8781715a6a66df504b0cd6fed15034d58f7e32dfd6bb32dad7bd"
+    },
+    {
+      "name": "Mel Brandon",
+      "key": "melbrandon",
+      "inaraId": 22,
+      "source": "https://inara.cz/sites/elite/images/engineers/22g.jpg",
+      "profile": "https://inara.cz/elite/engineer/22/",
+      "local": "/engineers/22.jpg",
+      "bytes": 21296,
+      "sha256": "2f13a0772d2e9b4f505429260ef54fa339830565e88794a95521a72e730bae8e"
+    },
+    {
+      "name": "Etienne Dorn",
+      "key": "etiennedorn",
+      "inaraId": 23,
+      "source": "https://inara.cz/sites/elite/images/engineers/23g.jpg",
+      "profile": "https://inara.cz/elite/engineer/23/",
+      "local": "/engineers/23.jpg",
+      "bytes": 23129,
+      "sha256": "1c7974592926f7c2cfa32de1f94c87aec0e1cc496c530b12191cf5c1e45315af"
+    },
+    {
+      "name": "Petra Olmanova",
+      "key": "petraolmanova",
+      "inaraId": 24,
+      "source": "https://inara.cz/sites/elite/images/engineers/24g.jpg",
+      "profile": "https://inara.cz/elite/engineer/24/",
+      "local": "/engineers/24.jpg",
+      "bytes": 24862,
+      "sha256": "efb26d0f368573881bb7b472d2df894fd1290e3616aef31a44880de7d0f3bdd8"
+    },
+    {
+      "name": "Chloe Sedesi",
+      "key": "chloesedesi",
+      "inaraId": 25,
+      "source": "https://inara.cz/sites/elite/images/engineers/25g.jpg",
+      "profile": "https://inara.cz/elite/engineer/25/",
+      "local": "/engineers/25.jpg",
+      "bytes": 27451,
+      "sha256": "53cdec59f6bdb79f1403644092e56bcf86ee7726bf236e2dac086a80476205af"
+    },
+    {
+      "name": "Jude Navarro",
+      "key": "judenavarro",
+      "inaraId": 26,
+      "source": "https://inara.cz/sites/elite/images/engineers/26g.jpg",
+      "profile": "https://inara.cz/elite/engineer/26/",
+      "local": "/engineers/26.jpg",
+      "bytes": 23515,
+      "sha256": "cb6fa7c506fcccbb56a1a52a50bb88a38e5ac9ae201865cc1215797e76dfa309"
+    },
+    {
+      "name": "Domino Green",
+      "key": "dominogreen",
+      "inaraId": 27,
+      "source": "https://inara.cz/sites/elite/images/engineers/27g.jpg",
+      "profile": "https://inara.cz/elite/engineer/27/",
+      "local": "/engineers/27.jpg",
+      "bytes": 24955,
+      "sha256": "6caab0d4d3c3a9f4abcdd5c85640a98502a2d1db685f290358adba2ec20a3fdd"
+    },
+    {
+      "name": "Hero Ferrari",
+      "key": "heroferrari",
+      "inaraId": 28,
+      "source": "https://inara.cz/sites/elite/images/engineers/28g.jpg",
+      "profile": "https://inara.cz/elite/engineer/28/",
+      "local": "/engineers/28.jpg",
+      "bytes": 24325,
+      "sha256": "b5a6eb4eed70563e4563b0197c57b8d81516d1fd92f6975667dd35ca684a3612"
+    },
+    {
+      "name": "Kit Fowler",
+      "key": "kitfowler",
+      "inaraId": 29,
+      "source": "https://inara.cz/sites/elite/images/engineers/29g.jpg",
+      "profile": "https://inara.cz/elite/engineer/29/",
+      "local": "/engineers/29.jpg",
+      "bytes": 28993,
+      "sha256": "4989ab73ff84c0bed19d1f3e9310f3d31875f88879820e0aa938848329451561"
+    },
+    {
+      "name": "Wellington Beck",
+      "key": "wellingtonbeck",
+      "inaraId": 30,
+      "source": "https://inara.cz/sites/elite/images/engineers/30g.jpg",
+      "profile": "https://inara.cz/elite/engineer/30/",
+      "local": "/engineers/30.jpg",
+      "bytes": 28743,
+      "sha256": "e534b0a7dc3ca0a594dfbf6c70f7944d43b499c19807d96455ce773b0a41d3e8"
+    },
+    {
+      "name": "Terra Velasquez",
+      "key": "terravelasquez",
+      "inaraId": 31,
+      "source": "https://inara.cz/sites/elite/images/engineers/31g.jpg",
+      "profile": "https://inara.cz/elite/engineer/31/",
+      "local": "/engineers/31.jpg",
+      "bytes": 28356,
+      "sha256": "bdfde84d399d3a107a8530c759a9e6cf0fdf311d44a3036685e1c382114114e7"
+    },
+    {
+      "name": "Uma Laszlo",
+      "key": "umalaszlo",
+      "inaraId": 32,
+      "source": "https://inara.cz/sites/elite/images/engineers/32g.jpg",
+      "profile": "https://inara.cz/elite/engineer/32/",
+      "local": "/engineers/32.jpg",
+      "bytes": 28018,
+      "sha256": "e78341dbd9bbde99f9aaf71fc433c25a10272982cfeda6a088859abe912d17f0"
+    },
+    {
+      "name": "Yarden Bond",
+      "key": "yardenbond",
+      "inaraId": 33,
+      "source": "https://inara.cz/sites/elite/images/engineers/33g.jpg",
+      "profile": "https://inara.cz/elite/engineer/33/",
+      "local": "/engineers/33.jpg",
+      "bytes": 25928,
+      "sha256": "63e6910a1a9d0e55edade833d5d6f0550e5b646be66533a450e80de1ef5c25b7"
+    },
+    {
+      "name": "Oden Geiger",
+      "key": "odengeiger",
+      "inaraId": 34,
+      "source": "https://inara.cz/sites/elite/images/engineers/34g.jpg",
+      "profile": "https://inara.cz/elite/engineer/34/",
+      "local": "/engineers/34.jpg",
+      "bytes": 28622,
+      "sha256": "c2d804248d1571461a358f7eb48ce0f0ace6d53237b5df0eea0566914d37a39d"
+    },
+    {
+      "name": "Baltanos",
+      "key": "baltanos",
+      "inaraId": 35,
+      "source": "https://inara.cz/sites/elite/images/engineers/35g.jpg",
+      "profile": "https://inara.cz/elite/engineer/35/",
+      "local": "/engineers/35.jpg",
+      "bytes": 24802,
+      "sha256": "4ad39f486bd69e4d596591c0eaa14823a1af8ed3c9c145108f8a62f7e8750863"
+    },
+    {
+      "name": "Yi Shen",
+      "key": "yishen",
+      "inaraId": 36,
+      "source": "https://inara.cz/sites/elite/images/engineers/36g.jpg",
+      "profile": "https://inara.cz/elite/engineer/36/",
+      "local": "/engineers/36.jpg",
+      "bytes": 26358,
+      "sha256": "2d8035c33198641946207bd12683907aa937042ee6accc6f4c5998642bf6eead"
+    },
+    {
+      "name": "Rosa Dayette",
+      "key": "rosadayette",
+      "inaraId": 37,
+      "source": "https://inara.cz/sites/elite/images/engineers/37g.jpg",
+      "profile": "https://inara.cz/elite/engineer/37/",
+      "local": "/engineers/37.jpg",
+      "bytes": 23593,
+      "sha256": "80709c74adce1bb6aadf4f5d78eb7cc5a9c6cf2a4cb3723a22c7744aba182ddd"
+    },
+    {
+      "name": "Eleanor Bresa",
+      "key": "eleanorbresa",
+      "inaraId": 38,
+      "source": "https://inara.cz/sites/elite/images/engineers/38g.jpg",
+      "profile": "https://inara.cz/elite/engineer/38/",
+      "local": "/engineers/38.jpg",
+      "bytes": 27112,
+      "sha256": "072b51bd2e17956c1d9de23b075d012dac5136cdf8f3a3c2f440a453d33e5dda"
+    }
+  ]
+}
