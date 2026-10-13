@@ -132,7 +132,7 @@ test('portrait dashboard stays readable at full-HD width with visible system det
     expect(geometry.detailsBelow).toBe(true);
     expect(geometry.headerFont).toBeGreaterThanOrEqual(20);
     expect(geometry.bodyFont).toBeGreaterThanOrEqual(16);
-    expect(geometry.hero).toBeGreaterThanOrEqual(230);
+    expect(geometry.hero).toBeGreaterThanOrEqual(260);
     if (width === 1080 || width === 760)
       await page.screenshot({ path: `docs/screenshots/dashboard-clean-portrait-${width}.png` });
   }

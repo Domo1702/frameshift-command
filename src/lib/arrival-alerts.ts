@@ -1,4 +1,4 @@
-import { miningName, hotspotCommodities } from './intelligence';
+import { miningName, hotspotCommodities, hgeRules } from './intelligence';
 import { currentSignals, isHighGradeSignal } from './signals';
 import type { Commander, JournalRecord, ProviderResult } from './types';
 
@@ -132,10 +132,51 @@ export function pristineCommunitySpots(
     );
   });
 }
+// Arrival predictions use only the current journal's faction conditions. Pending
+// states and unrelated factions never combine to produce a match.
+export function potentialHgeMaterials(c?: Commander): string[] {
+  const system = c?.system;
+  if (!system) return [];
+  const factions =
+    Array.isArray(system.Factions) && system.Factions.length
+      ? system.Factions
+      : [
+          {
+            Allegiance: system.SystemAllegiance,
+            FactionState: system.SystemFaction?.FactionState ?? system.SystemState,
+          },
+        ];
+  const materials = hgeRules
+    .filter((rule) =>
+      factions.some((f: JournalRecord) => {
+        const states = [
+          f.FactionState,
+          ...(Array.isArray(f.ActiveStates)
+            ? f.ActiveStates.map((s: JournalRecord) => s.State)
+            : []),
+        ];
+        return (
+          rule.states.some((state) =>
+            states.some(
+              (v) =>
+                typeof v === 'string' &&
+                v.toLowerCase().replace(/[^a-z]/g, '') ===
+                  state.toLowerCase().replace(/[^a-z]/g, ''),
+            ),
+          ) &&
+          (!rule.allegiances.length || rule.allegiances.includes(f.Allegiance))
+        );
+      }),
+    )
+    .map((r) => r.material);
+  if (materials.includes('Core Dynamics Composites')) materials.push('Proprietary Composites');
+  return [...new Set(materials)];
+}
 export type ArrivalOpportunity = {
   visit: string;
   system: string;
   hge: number;
+  potential?: string[];
   spots: PristineSpot[];
 };
 // Stateful only for this app session. Historical imports, switching profiles and
@@ -163,14 +204,19 @@ export class ArrivalTracker {
       this.visit = '';
       this.commander = '';
       this.armed = false;
-      return { key, opportunity: null, current: { hge: 0, spots: [] as PristineSpot[] } };
+      return {
+        key,
+        opportunity: null,
+        current: { hge: 0, spots: [] as PristineSpot[], potential: [] as string[] },
+      };
     }
     if (key !== this.visit) {
       this.armed =
         this.commander === c!.id &&
         !!this.visit &&
         ['FSDJump', 'CarrierJump'].includes(c!.system!.event) &&
-        c!.system!.evidence?.classification === 'LIVE_CONFIRMED';
+        c!.system!.evidence?.classification === 'LIVE_CONFIRMED' &&
+        dateKnown(c!.system!.evidence?.observed_at, now);
       this.visit = key;
       this.commander = c!.id;
       this.announced.clear();
@@ -187,15 +233,28 @@ export class ArrivalTracker {
       : local.some((s) => s.freshLocal && !this.knownMining.has(s.key));
     hge.forEach((s) => this.knownHge.add(signature(s)));
     local.forEach((s) => this.knownMining.add(s.key));
+    const potential = this.armed ? potentialHgeMaterials(c) : [];
+    const newPotential = potential.length > 0 && !this.announced.has('potential');
+    if (newPotential) this.announced.add('potential');
     const notify =
-      (newHge && !this.announced.has('hge')) || (newMining && !this.announced.has('mining'));
+      newPotential ||
+      (newHge && !this.announced.has('hge')) ||
+      (newMining && !this.announced.has('mining'));
     if (newHge) this.announced.add('hge');
     if (newMining) this.announced.add('mining');
-    const current = { hge: hge.length, spots };
+    const current = { hge: hge.length, spots, potential };
     return {
       key,
       current,
-      opportunity: notify ? { visit: key, system: c!.system!.StarSystem, ...current } : null,
+      opportunity: notify
+        ? {
+            visit: key,
+            system: c!.system!.StarSystem,
+            hge: newHge ? hge.length : 0,
+            spots: newMining ? spots : [],
+            potential: newPotential ? potential : [],
+          }
+        : null,
     };
   }
 }

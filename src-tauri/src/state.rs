@@ -262,7 +262,13 @@ impl GalaxyState {
                 if let Some(ship_key) = &c.current_ship {
                     if let Some(s) = c.ships.get_mut(ship_key) {
                         s["StarSystem"] = v["StarSystem"].clone();
+                        s["fuel_reading_after"] = v["timestamp"].clone();
                     }
+                }
+            }
+            "FuelScoop" | "RefuelAll" | "RefuelPartial" => {
+                if let Some(ship) = c.current_ship.as_ref().and_then(|s| c.ships.get_mut(s)) {
+                    ship["fuel_reading_after"] = v["timestamp"].clone();
                 }
             }
             "Docked" => {
@@ -568,28 +574,52 @@ impl GalaxyState {
             "Reputation" => {
                 c.reputation = v.clone();
             }
-            "Status" | "Market" | "Outfitting" | "Shipyard" | "ModuleInfo" | "NavRoute" => {
+            "Status" => {
+                let mut status = v.clone();
+                status["frameshift_ship_id"] = json!(c.current_ship);
+                c.companion.insert(event.clone(), status);
+            }
+            "Market" | "Outfitting" | "Shipyard" | "ModuleInfo" | "NavRoute" => {
                 c.companion.insert(event.clone(), v.clone());
             }
             _ => {}
         }
-        // Credits are authoritative at LoadGame. Only documented direct credit changes are applied.
-        if let Some(credits) = c.credits.as_mut() {
-            let delta = match event.as_str() {
-                "MissionCompleted" => number(v, "Reward"),
-                "MarketBuy" => -number(v, "TotalCost"),
-                "MarketSell" => number(v, "TotalSale"),
-                "BuyMicroResources" | "BuySuit" | "BuyWeapon" => -number(v,"Price"),
-                "SellMicroResources" | "SellSuit" | "SellWeapon" => number(v,"Price"),
-                "UpgradeSuit" | "UpgradeWeapon" => -number(v,"Cost"),
-                "Repair" | "RepairAll" | "RefuelAll" | "RefuelPartial" | "RestockVehicle"
-                | "BuyDrones" | "BuyAmmo" | "ShipyardTransfer" | "ModuleTransfer" | "PayFines"
-                | "PayBounties" => -number(v, "Cost"),
-                "RedeemVoucher" => number(v, "Amount"),
-                _ => 0,
-            };
-            *credits += delta;
+        // Absolute journal balances reconcile the running ledger, including zero.
+        if event == "CarrierBankTransfer" {
+            if let Some(balance) = v["PlayerBalance"].as_i64().filter(|n| *n >= 0) { c.credits = Some(balance); }
+        } else if let Some(credits) = c.credits.as_mut() {
+            *credits = credits.saturating_add(credit_delta(&event, v));
         }
+    }
+}
+
+// Field mappings validated against the Frontier journal manual and EDMC's
+// monitor.py. Costs/receipts apply only once; fine assessments are not payments.
+fn credit_delta(event: &str, v: &Value) -> i64 {
+    let amount = |field: &str| v[field].as_i64().filter(|n| *n >= 0).unwrap_or(0);
+    match event {
+        "MissionCompleted" | "CommunityGoalReward" => amount("Reward"),
+        "MarketBuy" | "BuyDrones" => -amount("TotalCost"),
+        "MarketSell" | "SellDrones" => amount("TotalSale"),
+        "BuyMicroResources" | "BuySuit" | "BuyWeapon" | "CarrierBuy" => -amount("Price"),
+        "SellMicroResources" | "SellSuit" | "SellWeapon" => amount("Price"),
+        "ModuleBuy" => amount("SellPrice").saturating_sub(amount("BuyPrice")),
+        "ModuleSell" | "ModuleSellRemote" => amount("SellPrice"),
+        "ShipyardBuy" => amount("SellPrice").saturating_sub(amount("ShipPrice")),
+        "ShipyardSell" | "SellShipOnRebuy" => amount("ShipPrice"),
+        "ShipyardTransfer" => -amount("TransferPrice"),
+        "FetchRemoteModule" => -amount("TransferCost"),
+        "PayFines" | "PayBounties" | "PayLegacyFines" | "NPCcrewPaidWage" | "NPCCrewPaidWage" => -amount("Amount"),
+        "RedeemVoucher" | "PowerplaySalary" => amount("Amount"),
+        "SellExplorationData" | "MultiSellExplorationData" => amount("TotalEarnings"),
+        "SellOrganicData" => rows(v, "BioData").iter().fold(0i64, |total, row| total.saturating_add(number(row,"Value")).saturating_add(number(row,"Bonus"))),
+        "BookDropship" | "BookTaxi" => -amount("Cost"),
+        "CancelDropship" | "CancelTaxi" => amount("Refund"),
+        "UpgradeSuit" | "UpgradeWeapon" | "Repair" | "RepairAll" | "RefuelAll" | "RefuelPartial"
+        | "RestockVehicle" | "BuyAmmo" | "ModuleTransfer" | "ModuleRetrieve"
+        | "ModuleStore" | "BuyExplorationData" | "BuyTradeData" | "CrewHire" | "PowerplayFastTrack"
+        | "Resurrect" => -amount("Cost"),
+        _ => 0,
     }
 }
 
@@ -747,4 +777,28 @@ mod tests {
         s.apply(&json!({"event":"SAASignalsFound","BodyName":"Sol 1","Signals":[{"Type":"$SAA_SignalType_Geological;","Count":2}]}),"fixture",true);
         assert!(s.commanders["F1:Live"].hotspots.is_empty());
     }
+    #[test]
+    fn live_credit_ledger_handles_tradeins_receipts_payments_and_zero_balance() {
+        let mut s = state();
+        for event in [json!({"event":"ModuleBuy","BuyPrice":100,"SellPrice":40}),
+            json!({"event":"ModuleSell","SellPrice":20}),json!({"event":"BuyDrones","TotalCost":30}),
+            json!({"event":"ShipyardTransfer","TransferPrice":50}),json!({"event":"PayFines","Amount":10}),
+            json!({"event":"SellOrganicData","BioData":[{"Value":100,"Bonus":400}]}),
+            json!({"event":"MissionAbandoned","Fine":5000})] { s.apply(&event,"live",false); }
+        assert_eq!(s.commanders["F1:Live"].credits, Some(870));
+        s.apply(&json!({"event":"CarrierBankTransfer","PlayerBalance":0}),"live",false);
+        assert_eq!(s.commanders["F1:Live"].credits, Some(0));
+        s.apply(&json!({"event":"RedeemVoucher","Amount":100}),"live",false);
+        assert_eq!(s.commanders["F1:Live"].credits, Some(100));
+    }
+    #[test]
+    fn status_readings_are_tagged_with_current_ship() {
+        let mut s = state();
+        s.apply(&json!({"event":"Loadout","ShipID":1,"Ship":"sidewinder","Modules":[]}),"live",false);
+        s.apply(&json!({"event":"Status","Fuel":{"FuelMain":2},"Cargo":4}),"live",false);
+        assert_eq!(s.commanders["F1:Live"].companion["Status"]["frameshift_ship_id"],"1");
+        s.apply(&json!({"event":"ShipyardSwap","ShipID":2}),"live",false);
+        assert_eq!(s.commanders["F1:Live"].companion["Status"]["frameshift_ship_id"],"1");
+    }
+
 }

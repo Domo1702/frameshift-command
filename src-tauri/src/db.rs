@@ -80,6 +80,25 @@ mod tests {
         let db = Database::from_connection(db.connection).unwrap();
         assert_eq!(serde_json::to_value(&db.state).unwrap(), before);
     }
+    #[test]
+    fn credit_upgrade_rebuilds_only_balances_and_is_idempotent() {
+        let mut db = Database::memory().unwrap();
+        let events = [json!({"event":"LoadGame","FID":"F1","Commander":"Test","Credits":500}),
+            json!({"event":"Materials","Raw":[{"Name":"iron","Count":10}]}),
+            json!({"event":"ModuleBuy","BuyPrice":100,"SellPrice":40})];
+        db.ingest("Journal.01.log",1000,"prefix",&events.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
+        let mut old = db.state.clone(); old.commanders.get_mut("F1:Live").unwrap().credits=Some(500);
+        db.save_state_and_prefs(old,&[("credit_projection_version".into(),json!(0)),("keep".into(),json!("saved"))]).unwrap();
+        let db=Database::from_connection(db.connection).unwrap();
+        assert_eq!(db.state.commanders["F1:Live"].credits,Some(440));
+        assert_eq!(db.state.commanders["F1:Live"].materials["iron"]["count"],10);
+        assert_eq!(db.checkpoint("Journal.01.log").unwrap(),(1000,"prefix".into()));
+        assert_eq!(db.get_pref("keep").unwrap(),Some(json!("saved")));
+        let before=serde_json::to_value(&db.state).unwrap();
+        let db=Database::from_connection(db.connection).unwrap();
+        assert_eq!(serde_json::to_value(&db.state).unwrap(),before);
+    }
+
 }
 pub struct Database {
     pub connection: Connection,
@@ -115,7 +134,28 @@ impl Database {
         let mut db = Self { connection, state };
         db.upgrade_signal_projection()?;
         db.upgrade_surface_projection()?;
+        db.upgrade_credit_projection()?;
         Ok(db)
+    }
+    // Recalculate only credit balances from retained events once. Inventory,
+    // journal offsets and manually saved preferences remain untouched.
+    fn upgrade_credit_projection(&mut self) -> Result<()> {
+        if self.get_pref("credit_projection_version")? == Some(serde_json::json!(1)) { return Ok(()); }
+        let mut ledger = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events ORDER BY source,position").map_err(|e|e.to_string())?;
+            let rows = stmt.query_map([], |r| Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
+            for row in rows {
+                let (source, position, raw) = row.map_err(|e|e.to_string())?;
+                let event = serde_json::from_str(&raw).map_err(|e|e.to_string())?;
+                ledger.apply(&event, &format!("{source}:{position}"), true);
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, c) in &mut next.commanders {
+            if let Some(rebuilt) = ledger.commanders.get(id) { c.credits = rebuilt.credits; }
+        }
+        self.save_state_and_prefs(next, &[("credit_projection_version".into(),serde_json::json!(1))])
     }
     fn upgrade_surface_projection(&mut self) -> Result<()> {
         if self.get_pref("surface_projection_version")? == Some(serde_json::json!(2)) { return Ok(()); }

@@ -1,0 +1,84 @@
+import { expect, it } from 'vitest';
+import { shipReadings } from './ship-readings';
+import type { Commander } from './types';
+const c = (): Commander =>
+  ({
+    current_ship: '1',
+    ships: {
+      '1': {
+        Ship: 'sidewinder',
+        timestamp: '2026-10-13T12:00:00Z',
+        MaxJumpRange: 25.5,
+        UnladenMass: 50,
+        Modules: [
+          { Slot: 'SmallHardpoint1', Item: 'hpt_beamlaser_fixed_small', On: true },
+          { Slot: 'Slot01_Size1', Item: 'int_shieldgenerator_size1_class1', On: true },
+          { Slot: 'TinyHardpoint1', Item: 'hpt_shieldbooster_size0_class5', On: true },
+        ],
+      },
+    },
+    companion: {},
+  }) as unknown as Commander;
+it('uses actual engineered DPS and percent shield modifiers, with disabled modules excluded', () => {
+  const commander = c();
+  const modules = commander.ships['1'].Modules;
+  modules[0].Engineering = {
+    BlueprintName: 'Weapon_Efficient',
+    Level: 5,
+    Modifiers: [{ Label: 'DamagePerSecond', Value: 30.4 }],
+  };
+  modules[1].Engineering = {
+    BlueprintName: 'ShieldGenerator_Reinforced',
+    Level: 5,
+    ExperimentalEffect: 'special_shield_health',
+    Modifiers: [{ Label: 'ShieldGenStrength', Value: 120, OriginalValue: 80 }],
+  };
+  modules[2].Engineering = {
+    BlueprintName: 'ShieldBooster_Thermic',
+    Level: 5,
+    Modifiers: [{ Label: 'DefenceModifierShieldMultiplier', Value: 26 }],
+  };
+  expect(shipReadings(commander).dps).toBe(30.4);
+  expect(shipReadings(commander).shield).toBeCloseTo(60.48, 2);
+  modules[0].On = false;
+  modules[2].On = false;
+  expect(shipReadings(commander).dps).toBe(0);
+  expect(shipReadings(commander).shield).toBeCloseTo(48, 2);
+});
+it('keeps incomplete, stale, unknown weapon and unsupported engineering values unavailable', () => {
+  const commander = c();
+  commander.ships['1'].Modules[0].Item = 'unknown_weapon';
+  expect(shipReadings(commander).dps).toBeNull();
+  commander.ships['1'].Modules[1].Engineering = {
+    BlueprintName: 'ShieldGenerator_Reinforced',
+    Level: 5,
+  };
+  expect(shipReadings(commander).shield).toBeNull();
+  commander.ships['1'].loadout_status = 'Changed since last Loadout';
+  expect(shipReadings(commander).shield).toBeNull();
+  expect(shipReadings(commander).range).toBe(25.5);
+  delete commander.ships['1'].Modules;
+  expect(shipReadings(commander).dps).toBeNull();
+});
+it('uses current fuel/cargo only for a matching fresh main-ship status and otherwise labels the journal maximum', () => {
+  const commander = c();
+  commander.ships['1'].Modules.push({
+    Slot: 'FrameShiftDrive',
+    Item: 'int_hyperdrive_size2_class5',
+    On: true,
+  });
+  commander.companion.Status = {
+    frameshift_ship_id: '1',
+    timestamp: '2026-10-13T12:01:00Z',
+    Fuel: { FuelMain: 2, FuelReservoir: 0.1 },
+    Cargo: 0,
+    Flags: 1 << 24,
+  };
+  const light = shipReadings(commander);
+  expect(light.rangeBasis).toContain('Current unboosted');
+  commander.companion.Status.Cargo = 10;
+  expect(shipReadings(commander).range).toBeLessThan(light.range!);
+  commander.companion.Status.frameshift_ship_id = '2';
+  expect(shipReadings(commander).range).toBe(25.5);
+  expect(shipReadings(commander).rangeBasis).toContain('maximum');
+});

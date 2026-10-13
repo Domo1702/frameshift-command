@@ -199,12 +199,12 @@ export function Settings({
               checked={arrivalAlerts}
               onChange={(e) => setArrivalAlerts(e.target.checked)}
             />
-            Show confirmed opportunity alerts
+            Show system arrival alerts
           </label>
           <p className="subtle">
-            A centred five-second alert for active journal-confirmed HGEs and mapped hotspots in
-            pristine rings. HGE predictions never trigger it. Spansh opt-in adds known mapped mining
-            reports on arrival.
+            Small centred three-second notices for potential HGE materials on arrival, active
+            confirmed HGEs, and mapped hotspots in pristine rings. Spansh opt-in adds mapped mining
+            reports for the current system.
           </p>
           <label className="check">
             <input
@@ -390,7 +390,7 @@ export function Settings({
           <div className="data-lines">
             <div>
               <span>Application</span>
-              <strong>FrameShift Command 0.2.3</strong>
+              <strong>FrameShift Command 0.2.4</strong>
             </div>
             <div>
               <span>Runtime</span>

@@ -1,0 +1,7 @@
+FrameShift Command 0.2.4
+
+Immediate Potential HGE materials notices use current journal faction conditions without waiting for a scan. Pristine hotspot notices still require mapped hotspots plus pristine reserves.
+Each compact centred notice lasts three seconds. Simultaneous notices queue separately; focus is retained and repeat/history/replay alerts stay quiet.
+The current-system banner is about 25% shorter and shows commander name, recorded credit balance, jump range, fitted burst DPS and shield capacity below the ship.
+Current range uses fresh main-ship fuel/cargo when available; the last journal maximum is explicitly marked max otherwise. DPS and shield MJ use actual engineering modifiers and supported base data; unsupported or incomplete calculations show Unavailable.
+Credit transactions now cover additional payments and receipts, with a one-time cached-balance recovery from retained journals. Inventory, preferences and checkpoints are preserved.

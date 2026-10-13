@@ -8,7 +8,9 @@ Missing telemetry stays unknown. Credits between authoritative `LoadGame` balanc
 
 ## Dashboard and replay
 
-The default dashboard keeps three panels inside **Current System**: **Faction Influence**, **Predicted HGE Candidates**, and **Mining Hotspots**. Economy, population, coordinates and controlling faction stay visible below the system name. Station details remain beneath them. The banner shows a static **2D hull illustration**, hull type and recorded custom name for your current ship. It updates when the journal reports a ship change; unavailable hulls stay explicitly unavailable.
+The default dashboard keeps three panels inside **Current System**: **Faction Influence**, **Predicted HGE Candidates**, and **Mining Hotspots**. Economy, population, coordinates and controlling faction stay visible below the system name. Station details remain beneath them. The banner is approximately **25% shorter**. **CMDR name** and credits appear above the hull; credits update as recorded payments and receipts arrive. A one-time upgrade recalculates cached balances from retained journals, preserving other inventory and preferences. The banner shows a static **2D hull illustration**, hull type and recorded custom name for your current ship. It updates when the journal reports a ship change; unavailable hulls stay explicitly unavailable.
+
+Below the ship name, **Jump range**, **DPS** and **Shield MJ** use the recorded fit. Current unboosted range uses a matching main-ship Status with fresh fuel/cargo and Loadout mass; if unavailable, the last journal **maximum** is explicitly marked **max**. Temporary jet-cone/injection boosts are excluded. DPS is fitted weapon burst output from actual engineering modifiers or base catalog attributes, before target resistance, falloff, reloads or capacitor limits. Shield MJ is calculated maximum fitted capacity, including observed strength/booster modifiers, not live remaining shield health. Hover for the basis. Unsupported, stale or incomplete calculations show **Unavailable**, not invented values. Credits reconcile at authoritative LoadGame/PlayerBalance observations; other changes depend on journal transaction coverage.
 
 **Active Missions** is a separate full-width widget directly below Current System. It lists all recorded active missions, their destination system/station, reward and remaining hours/minutes. Long lists scroll. Missing rewards/deadlines remain unknown. A reported elapsed deadline does not complete a mission; journal completion, failure or abandonment removes it. **Open Missions** opens the full page. Mission-board offers are not supplied by journals.
 
@@ -22,15 +24,15 @@ The dashboard **Materials Inventory** widget switches between Raw, Manufactured 
 
 **Try simulated replay** loads separate demo state. **Advance replay** changes system, materials and an HGE observation. A simulated banner remains visible. Reconnect the real journal folder to leave replay; demo inventory/builds are not merged into real records.
 
-## Confirmed opportunity alerts (0.1.22)
+## System arrival notices
 
-**Tactical Beacon** appears in the centre of any page for five seconds. The countdown shows the remaining time; the X dismisses it early. It does not move focus, block other controls or play a sound. **Settings → Display, Replay & Window → Show confirmed opportunity alerts** is on by default and persists.
+Small centred notices appear on any page for **three seconds**, with a progress line and early-dismiss X. They keep keyboard focus and other controls available and play no sound. **Settings → Display, Replay & Window → Show system arrival alerts** controls all notices.
 
-**High Grade Emissions — Confirmed** requires a new live `FSSSignalDiscovered` observation in your current system, with a known original observation time and unexpired journal lifetime. Jumping to a promising faction-state candidate never triggers it. The notification can arrive after a scan when the journal reports the actual HGE; the app cannot discover unreported signals from the navigation panel. The material inside that signal remains unknown.
+**Potential HGE materials** appears immediately after a live jump when the current journal faction allegiance and active-state rules match. No Nav Beacon/FSS scan or network request is required. It is labelled **Predicted**, not a confirmed signal or guaranteed material. Pending states and missing conditions are not inferred. **High Grade Emissions confirmed** still requires an actual unexpired live journal signal with its original observation/lifetime.
 
-**Pristine mining hotspots** requires an actual positive mapped hotspot count and pristine reserves on that ring's parent body. Local `Scan` ring/reserve metadata joins `SAASignalsFound` on the exact current system/address and ring name, labelled **Mapped**. With **Allow Spansh nearby searches** enabled, each live jump can also check actual current-system mapped reports, labelled **Reported**. Ring composition alone, neighbouring bodies and hypothetical mining candidates never trigger it. Provider lookup/scan latency can delay the notification.
+**Pristine hotspot confirmed** requires positive mapped hotspot counts plus pristine reserves on the parent body, matched to the same current system/address and ring. Journal mapping is identified as Mapped; optional Spansh searches provide actual current-system Reported mappings with pristine reserves. Ring composition and nearby-system candidates alone never trigger it. Report or scan latency can delay this notice.
 
-Each type alerts at most once per system visit. If the second type is confirmed later, a new five-second card can include both available types. Leaving, changing profile, disabling the feature or entering replay clears the card. Startup/history imports are quiet; already mapped local pristine rings can notify on a subsequent live arrival. This release recovers ring/reserve metadata from saved raw Scan events without reapplying inventory or credits.
+Each kind notifies once per visit. If multiple notices arrive together, they queue and each receives its own three seconds. Leaving, switching profiles, disabling alerts or entering replay clears the queue. Startup/history imports remain quiet.
 
 ## Portrait monitors and ship viewer
 

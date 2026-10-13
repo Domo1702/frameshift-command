@@ -1,0 +1,68 @@
+{
+  "version": "0.2.4",
+  "verifiedAt": "2026-10-13T14:25:45.568Z",
+  "isolatedData": true,
+  "measurements": [
+    {
+      "width": 1440,
+      "height": 261,
+      "baseline": 347.828125,
+      "creditsVisible": true,
+      "nameVisible": true,
+      "overflow": false,
+      "statsFit": true
+    },
+    {
+      "width": 1080,
+      "height": 269,
+      "baseline": 358.015625,
+      "creditsVisible": true,
+      "nameVisible": true,
+      "overflow": false,
+      "statsFit": true
+    },
+    {
+      "width": 760,
+      "height": 469,
+      "baseline": 624.890625,
+      "creditsVisible": true,
+      "nameVisible": true,
+      "overflow": false,
+      "statsFit": true
+    },
+    {
+      "width": 560,
+      "height": 469,
+      "baseline": 624.890625,
+      "creditsVisible": true,
+      "nameVisible": true,
+      "overflow": false,
+      "statsFit": true
+    }
+  ],
+  "noticeHistory": [
+    {
+      "time": 1791901539011,
+      "title": "Potential HGE materials"
+    },
+    {
+      "time": 1791901542013,
+      "title": "Pristine hotspot confirmed"
+    },
+    {
+      "time": 1791901545020,
+      "title": ""
+    }
+  ],
+  "assertions": [
+    "Live credit increases/decreases and zero balance",
+    "Actual engineered DPS and shield modifiers",
+    "Current range responds to cargo",
+    "Approximately 25 percent shorter banner across orientations",
+    "Immediate journal-only HGE prediction without scan",
+    "Mapped pristine hotspot queues separately",
+    "Each notice closes after three seconds",
+    "No focus theft, repeat alert or startup replay",
+    "Credit balance survives reload"
+  ]
+}

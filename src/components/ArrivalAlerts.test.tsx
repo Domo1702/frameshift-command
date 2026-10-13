@@ -29,6 +29,29 @@ function mount() {
   return { ...render(tree()), tree, c };
 }
 describe('Tactical Beacon lifetime', () => {
+  it('predicts immediately without a scan or provider and queues a mapped pristine notice for its own three seconds', () => {
+    const { rerender, tree } = mount();
+    const jumped = withMining({
+      ...commander('Sirius', 'FSDJump'),
+      system: {
+        ...commander('Sirius', 'FSDJump').system,
+        Factions: [{ Name: 'Federal faction', Allegiance: 'Federation', FactionState: 'None' }],
+      },
+    });
+    rerender(tree(jumped));
+    expect(screen.getByRole('status')).toHaveTextContent('Potential HGE materials');
+    expect(screen.getByRole('status')).toHaveTextContent('Proprietary Composites');
+    expect(queuedSpansh).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(2999));
+    rerender(tree({ ...jumped }));
+    expect(screen.getByRole('status')).toHaveTextContent('Potential HGE materials');
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByRole('status')).toHaveTextContent('Pristine hotspot confirmed');
+    act(() => vi.advanceTimersByTime(2999));
+    expect(screen.getByRole('status')).toHaveTextContent('Confirmed');
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
   it('removes withdrawn community evidence even when another local ring remains eligible', async () => {
     const remote = report();
     remote.data.results[0].rings[0].name = 'Remote B Ring';
@@ -39,13 +62,13 @@ describe('Tactical Beacon lifetime', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(50);
     });
-    expect(screen.getByText('Reported', { selector: '.arrival-alert-badge' })).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent('Reported hotspot');
     rerender(tree(withMining(jumped), { spanshEnabled: true }));
     expect(screen.getByRole('status')).toBeVisible();
     rerender(tree(withMining(jumped), { spanshEnabled: false }));
     expect(screen.queryByRole('status')).toBeNull();
   });
-  it('appears for a live discovery, keeps focus and closes at exactly five seconds despite repeated snapshots', () => {
+  it('appears for a live discovery, keeps focus and closes at exactly three seconds despite repeated snapshots', () => {
     const { rerender, tree, c } = mount();
     expect(screen.queryByRole('status')).toBeNull();
     screen.getByRole('textbox').focus();
@@ -53,7 +76,7 @@ describe('Tactical Beacon lifetime', () => {
     rerender(tree(fresh));
     expect(screen.getByText('Confirmed', { selector: '.arrival-alert-badge' })).toBeVisible();
     expect(screen.getByRole('textbox')).toHaveFocus();
-    act(() => vi.advanceTimersByTime(4000));
+    act(() => vi.advanceTimersByTime(2000));
     rerender(tree({ ...fresh }));
     act(() => vi.advanceTimersByTime(999));
     expect(screen.getByRole('status')).toBeVisible();

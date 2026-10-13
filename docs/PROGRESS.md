@@ -1,4 +1,4 @@
-# Implementation checklist — 0.2.3
+# Implementation checklist — 0.2.4
 
 Checked items have the bounded implementation and checks described in VERIFICATION.md. They do not imply exhaustive gameplay coverage or full calculation parity.
 
@@ -206,3 +206,11 @@ Checked items have the bounded implementation and checks described in VERIFICATI
 - [x] Existing plans retained, per-profile/replay storage and failed-save/read protections.
 - [x] Engineering-type search and normalized journal aliases; unambiguous weapon module options.
 - [x] 108 frontend tests, nine affected Edge flows and native isolated persistence/layout checks passed; signed Windows build completed.
+
+### 0.2.4 - Compact commander banner and arrival notices
+
+- [x] Immediate journal-condition HGE prediction and mapped pristine mining notices, each three seconds with a queue.
+- [x] Approximately 25% shorter responsive banner with commander name, credit balance and ship readings.
+- [x] Current fuel/cargo range with explicit journal maximum fallback; observed engineered DPS and shield-capacity calculations.
+- [x] Expanded journal credit transactions and idempotent credit-only recovery preserving inventory/checkpoints/preferences.
+- [x] Unsupported stats stay unavailable; historical/profile/replay guards and notification focus retention remain.
