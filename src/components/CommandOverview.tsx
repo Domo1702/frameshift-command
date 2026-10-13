@@ -1,19 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import {
-  ArrowRight,
-  Boxes,
-  CircleDot,
-  Crosshair,
-  Globe2,
-  Orbit,
-  Radar,
-  Shield,
-  Ship,
-  Wrench,
-} from 'lucide-react';
+import { ArrowRight, CircleDot, Globe2, Orbit } from 'lucide-react';
 import type { Commander, JournalRecord, Page, ProviderResult } from '../lib/types';
-import { catalog, componentType, engineeringName, journalSymbol, shipName } from '../lib/catalog';
-import { slotsFor } from '../lib/builder';
 import { command } from '../lib/bridge';
 import { errorText, formatNumber, formatTime, humanize } from '../lib/utils';
 import { useApp } from '../lib/store';
@@ -23,7 +10,7 @@ import { NearbyMiningSpots } from './NearbyMiningSpots';
 import type { MiningSpotScan } from '../lib/mining-spots';
 import { Empty } from './records';
 import { coordinates } from '../lib/routes';
-import { ShipVisual } from './ShipVisual';
+import { CurrentShipBanner } from './CurrentShipBanner';
 import { Button } from './ui/button';
 
 function MiniPanel({
@@ -58,31 +45,6 @@ function MiniPanel({
     </section>
   );
 }
-function IntelRow({
-  icon: Icon,
-  label,
-  value,
-  page,
-  tone = 'cyan',
-  detail,
-}: {
-  icon: typeof Radar;
-  label: string;
-  value: ReactNode;
-  page: Page;
-  tone?: string;
-  detail?: string;
-}) {
-  const navigate = useApp((s) => s.setPage);
-  return (
-    <button className="intel-row" onClick={() => navigate(page)} title={detail}>
-      <Icon size={14} className={tone} />
-      <span>{label}</span>
-      <strong>{value}</strong>
-      <ArrowRight size={12} />
-    </button>
-  );
-}
 export function CommandSystem({
   c,
   demo,
@@ -98,25 +60,11 @@ export function CommandSystem({
 }) {
   const system = c?.system;
   const position = coordinates(system?.StarPos);
-  const missions = Object.values(c?.missions ?? {}).filter((m) => m.status === 'Active');
   const controlling = (system?.Factions ?? []).find(
     (f: JournalRecord) => f.Name === system?.SystemFaction?.Name,
   );
   const state =
     system?.SystemFaction?.FactionState ?? controlling?.FactionState ?? system?.SystemState;
-  const missionGroups = new Map<string, number>();
-  for (const mission of missions) {
-    const type = /delivery/i.test(mission.Name ?? '')
-      ? 'Delivery'
-      : /mining/i.test(mission.Name ?? '')
-        ? 'Mining'
-        : /courier|data/i.test(mission.Name ?? '')
-          ? 'Data Delivery'
-          : /massacre|assassination/i.test(mission.Name ?? '')
-            ? 'Combat'
-            : humanize(mission.Name?.replace('Mission_', ''));
-    missionGroups.set(type, (missionGroups.get(type) ?? 0) + 1);
-  }
   return (
     <>
       {system?.StarSystem ? (
@@ -166,20 +114,21 @@ export function CommandSystem({
                 </div>
               </div>
             </section>
-          </div>
-          <div className="command-station">
-            <div className="station-orbit">
-              <Orbit size={32} strokeWidth={1} />
+            <div className="command-station">
+              <div className="station-orbit">
+                <Orbit size={32} strokeWidth={1} />
+              </div>
+              <div>
+                <small>Station</small>
+                <strong>{system.StationName || 'In flight / unknown'}</strong>
+                {system.StationType && <span>{humanize(system.StationType)}</span>}
+              </div>
+              {system.DistFromStarLS != null && (
+                <small>{formatNumber(system.DistFromStarLS)} Ls</small>
+              )}
             </div>
-            <div>
-              <small>Station</small>
-              <strong>{system.StationName || 'In flight / unknown'}</strong>
-              {system.StationType && <span>{humanize(system.StationType)}</span>}
-            </div>
-            {system.DistFromStarLS != null && (
-              <small>{formatNumber(system.DistFromStarLS)} Ls</small>
-            )}
           </div>
+          <CurrentShipBanner c={c} />
         </div>
       ) : (
         <Empty
@@ -226,118 +175,6 @@ export function CommandSystem({
         <MiniPanel title="Mining Hotspots" page="Mining" className="intel-mining">
           <NearbyMiningSpots scan={miningSpots} c={c} demo={demo} enabled={spanshEnabled} />
         </MiniPanel>
-        <MiniPanel
-          title="Active Missions"
-          page="Missions"
-          note="Accepted missions from your journal"
-          className="intel-missions"
-        >
-          {missionGroups.size ? (
-            [...missionGroups]
-              .slice(0, 4)
-              .map(([name, count]) => (
-                <IntelRow key={name} icon={Globe2} label={name} value={count} page="Missions" />
-              ))
-          ) : (
-            <p className="intel-empty">No accepted missions recorded.</p>
-          )}
-        </MiniPanel>
-      </div>
-    </>
-  );
-}
-export function CommandShip({ c }: { c?: Commander }) {
-  const open = useApp((s) => s.openBuildPlanner);
-  const ship = c?.current_ship ? c.ships[c.current_ship] : null;
-  if (!ship) return <Empty text="No current ship recorded" />;
-  const hull = journalSymbol(ship.Ship),
-    slots = slotsFor(hull);
-  const modules = Array.isArray(ship.Modules) ? (ship.Modules as JournalRecord[]) : null;
-  const fitted = modules?.filter((m) => m.Item && !/^(?:null|empty|int_none)$/i.test(m.Item));
-  const core = new Set([
-    'powerplant',
-    'mainengines',
-    'frameshiftdrive',
-    'lifesupport',
-    'powerdistributor',
-    'radar',
-    'fueltank',
-  ]);
-  const groups = [
-    {
-      name: 'Hardpoints',
-      icon: Crosshair,
-      total: slots.filter((s) => s.category === 'hardpoints' && s.size > 0).length,
-      count: fitted?.filter((m) => /hardpoint/i.test(m.Slot) && !/^tiny/i.test(m.Slot)).length,
-    },
-    {
-      name: 'Core Internals',
-      icon: Shield,
-      total: slots.filter((s) => s.category === 'standard').length,
-      count: fitted?.filter((m) => core.has(String(m.Slot).toLowerCase())).length,
-    },
-    {
-      name: 'Optional Internals',
-      icon: Boxes,
-      total: slots.filter((s) => s.category === 'internal').length,
-      count: fitted?.filter((m) => /^slot\d+_size\d+/i.test(m.Slot)).length,
-    },
-    {
-      name: 'Utility Mounts',
-      icon: Wrench,
-      total: slots.filter((s) => s.category === 'hardpoints' && s.size === 0).length,
-      count: fitted?.filter((m) => /^tinyhardpoint|utility/i.test(m.Slot)).length,
-    },
-  ];
-  const engineered = fitted?.filter((m) => m.Engineering?.BlueprintName).slice(0, 3) ?? [];
-  return (
-    <>
-      <div className="command-ship-grid">
-        <ShipVisual key={ship.Ship} symbol={ship.Ship} compact />
-        <div className="command-ship-slots">
-          {groups.map((g) => (
-            <div key={g.name}>
-              <g.icon size={13} />
-              <span>{g.name}</span>
-              <strong>
-                {g.count == null ? 'Unknown' : `${g.count} / ${slots.length ? g.total : '?'}`}
-              </strong>
-            </div>
-          ))}
-          <div className="ship-range">
-            <span title="Last journal-reported jump range">Jump range</span>
-            <strong>
-              {ship.MaxJumpRange == null ? 'Unknown' : `${formatNumber(ship.MaxJumpRange)} LY`}
-            </strong>
-          </div>
-        </div>
-      </div>
-      <div className="command-engineering">
-        <strong>Engineering</strong>
-        {engineered.length ? (
-          engineered.map((m) => (
-            <div key={m.Slot}>
-              <CircleDot size={12} />
-              <span>
-                {componentType(m.Item).replace('Frame shift drives (FSD)', 'FSD')} —{' '}
-                {engineeringName(m.Engineering.BlueprintName)}
-                {m.Engineering.Level != null && ` (G${m.Engineering.Level})`}
-              </span>
-            </div>
-          ))
-        ) : (
-          <p className="subtle">No engineering recorded in this loadout.</p>
-        )}
-      </div>
-      <div className="command-ship-footer">
-        <span title={ship.loadout_status}>{ship.ShipName || shipName(ship.Ship)}</span>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => open(catalog.ships[hull] ? hull : undefined)}
-        >
-          Open Build Planner <ArrowRight size={13} />
-        </Button>
       </div>
     </>
   );

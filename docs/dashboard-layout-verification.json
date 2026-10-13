@@ -1,0 +1,72 @@
+{
+  "version": "0.2.2",
+  "verifiedAt": "2026-10-13T09:09:50.032Z",
+  "isolatedData": true,
+  "measurements": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "detailsBelow": true,
+      "fullWidth": true,
+      "heroHeight": 347.828125,
+      "hullLoaded": true,
+      "missionsBelow": true,
+      "overflow": false,
+      "scrollable": true
+    },
+    {
+      "width": 1250,
+      "height": 900,
+      "detailsBelow": true,
+      "fullWidth": true,
+      "heroHeight": 347.828125,
+      "hullLoaded": true,
+      "missionsBelow": true,
+      "overflow": false,
+      "scrollable": true
+    },
+    {
+      "width": 1080,
+      "height": 1920,
+      "detailsBelow": true,
+      "fullWidth": true,
+      "heroHeight": 358.015625,
+      "hullLoaded": true,
+      "missionsBelow": true,
+      "overflow": false,
+      "scrollable": true
+    },
+    {
+      "width": 760,
+      "height": 1400,
+      "detailsBelow": true,
+      "fullWidth": true,
+      "heroHeight": 624.890625,
+      "hullLoaded": true,
+      "missionsBelow": true,
+      "overflow": false,
+      "scrollable": true
+    },
+    {
+      "width": 560,
+      "height": 1000,
+      "detailsBelow": true,
+      "fullWidth": true,
+      "heroHeight": 624.890625,
+      "hullLoaded": true,
+      "missionsBelow": true,
+      "overflow": false,
+      "scrollable": true
+    }
+  ],
+  "assertions": [
+    "Exactly three system insets",
+    "Separate full-width missions directly below Current System",
+    "Static 2D hull and actual current ship update from watcher",
+    "All active missions, redirected destination and completed row removal",
+    "Unknown reward/deadline and elapsed deadline retained as active",
+    "Scrollable long mission list",
+    "Portrait/wide geometry and always visible system details",
+    "Missions navigation and retained Ships & Builds planner"
+  ]
+}

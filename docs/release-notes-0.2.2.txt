@@ -1,0 +1,6 @@
+FrameShift Command 0.2.2
+
+Active Missions now has its own full-width dashboard widget directly below Current System, with destinations, rewards, remaining time and a scrollable list.
+A static 2D illustration and name of the current ship now appear in the system banner. The dashboard Ship Builder widget is removed; the full Ships & Builds page retains its planner, photos and 3D viewer.
+Current System keeps Faction Influence, Predicted HGE Candidates and Mining Hotspots. Materials and Engineers use wider cards, with readable portrait stacking.
+Existing and saved layouts migrate while preserving other display, search and panel preferences.

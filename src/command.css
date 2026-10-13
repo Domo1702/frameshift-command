@@ -418,14 +418,11 @@
 .command-grid .widget-system {
   grid-column: 1 / -1;
 }
-.command-grid .widget-ship {
-  grid-column: span 9;
-}
 .command-grid .widget-materials {
-  grid-column: span 8;
+  grid-column: span 12;
 }
 .command-grid .widget-engineers {
-  grid-column: span 7;
+  grid-column: span 12;
 }
 .command-grid .widget-traders {
   grid-column: span 8;
@@ -439,6 +436,8 @@
 .command-grid .widget.size-wide {
   grid-column: span 16;
 }
+.command-grid .widget-missions,
+.command-grid .widget-missions.size-wide,
 .command-grid .widget-system.size-wide {
   grid-column: 1 / -1;
 }
@@ -681,7 +680,7 @@
 }
 .system-intelligence-grid {
   display: grid;
-  grid-template-columns: 1.05fr 1fr 1fr 1.08fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 .intelligence-panel {
@@ -1531,7 +1530,6 @@
   .command-console .dashboard-material-list td small {
     display: none;
   }
-  .command-grid .widget-ship:not(.size-tall) .panel-body,
   .command-grid .widget-materials:not(.size-tall) .panel-body,
   .command-grid .widget-engineers:not(.size-tall) .panel-body {
     min-height: 276px;
@@ -1549,7 +1547,6 @@
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
   .command-grid .widget,
-  .command-grid .widget-ship,
   .command-grid .widget-materials,
   .command-grid .widget-engineers,
   .command-grid .widget-traders,
@@ -1558,6 +1555,7 @@
     grid-column: span 6;
   }
   .command-grid .widget-system,
+  .command-grid .widget-missions,
   .command-grid .widget.size-wide {
     grid-column: 1/-1;
   }
@@ -1633,13 +1631,13 @@
     gap: 12px;
   }
   .command-grid .widget,
-  .command-grid .widget-ship,
   .command-grid .widget-materials,
   .command-grid .widget-engineers,
   .command-grid .widget-traders,
   .command-grid .widget-ai,
   .command-grid .widget-outlook,
   .command-grid .widget-system,
+  .command-grid .widget-missions,
   .command-grid .widget.size-wide {
     grid-column: 1;
   }
@@ -1948,14 +1946,12 @@
     order: 0;
   }
   .system-intelligence-grid .intel-factions {
+    grid-column: 1/-1;
     order: 2;
   }
   .system-intelligence-grid .intel-mining {
     grid-column: 1/-1;
     order: 1;
-  }
-  .system-intelligence-grid .intel-missions {
-    order: 3;
   }
   .intelligence-heading {
     padding: 14px 16px;
@@ -2113,4 +2109,137 @@
 }
 .mining-spot-ring .green {
   color: #62dfa6;
+}
+
+/* The ship illustration belongs to the system banner; model controls stay in Ships & Builds. */
+.current-ship-banner {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+}
+.current-ship-banner img {
+  width: 100%;
+  max-width: 380px;
+  height: 240px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 25px #050c15);
+}
+.current-ship-banner figcaption {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.current-ship-banner figcaption span {
+  display: block;
+  color: #9ab8ca;
+  font-size: var(--command-secondary);
+  margin-bottom: 5px;
+}
+.current-ship-banner figcaption strong {
+  color: #e0edf6;
+  font-size: var(--command-text);
+}
+.command-system-summary .command-station {
+  margin-top: 16px;
+  margin-left: 55px;
+  padding: 0;
+  border: 0;
+  background: none;
+  flex-wrap: wrap;
+}
+.command-system-summary .station-orbit {
+  display: none;
+}
+.command-system-summary .command-station > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 10px;
+}
+.command-system-summary .command-station strong {
+  overflow-wrap: anywhere;
+}
+.dashboard-mission-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+.dashboard-mission-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid #284351;
+  font-size: var(--command-text);
+}
+.dashboard-mission-row:first-child {
+  padding-top: 4px;
+}
+.dashboard-mission-row > svg {
+  color: #fd873a;
+}
+.dashboard-mission-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dashboard-mission-name strong {
+  display: block;
+  font-weight: 600;
+}
+.dashboard-mission-name > span {
+  display: block;
+  color: #a2becd;
+  font-size: var(--command-secondary);
+  margin-top: 6px;
+}
+.dashboard-mission-reward {
+  text-align: right;
+}
+.dashboard-mission-reward > strong {
+  display: block;
+  color: #ffa662;
+  font-weight: 600;
+}
+.dashboard-mission-reward > span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+  color: #a2becd;
+  font-size: var(--command-secondary);
+}
+.dashboard-mission-reward > .mission-deadline-elapsed {
+  color: #e2ab81;
+}
+@media (max-width: 1180px), (orientation: portrait) {
+  .current-ship-banner img {
+    max-width: 340px;
+  }
+}
+@media (max-width: 800px) {
+  .command-system-summary .command-station {
+    margin-left: 0;
+  }
+  .current-ship-banner img {
+    height: 210px;
+  }
+}
+@media (max-width: 650px) {
+  .dashboard-mission-row {
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .dashboard-mission-reward {
+    grid-column: 2;
+    text-align: left;
+  }
+  .dashboard-mission-reward > span {
+    justify-content: flex-start;
+  }
 }

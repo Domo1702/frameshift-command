@@ -1,4 +1,4 @@
-# Implementation checklist — 0.2.1
+# Implementation checklist — 0.2.2
 
 Checked items have the bounded implementation and checks described in VERIFICATION.md. They do not imply exhaustive gameplay coverage or full calculation parity.
 
@@ -190,3 +190,11 @@ Checked items have the bounded implementation and checks described in VERIFICATI
 - [x] Same functionality in the system inset and optional separate mining widget; full-width readable portrait panel.
 - [x] Prioritized pristine arrival checks, paced background requests and prompt cancellation of departed contexts.
 - [x] 101 frontend tests, 32 Rust tests and six affected Edge flows passed; native public-provider and isolated journal verification recorded.
+
+### 0.2.2 - Approved dashboard layout
+
+- [x] Separate full-width Active Missions widget below Current System, with scrollable destinations/rewards/deadlines.
+- [x] Static current-hull illustration and recorded name in the system banner; dashboard Ship Builder removed.
+- [x] Three remaining system insets; wider Materials/Engineers row and readable portrait stacking.
+- [x] Active/saved layout migration preserves other preferences; Ships & Builds retains its tools.
+- [x] 103 frontend tests, 11 affected Edge flows and isolated native journal/layout checks passed; signed Windows installer built.

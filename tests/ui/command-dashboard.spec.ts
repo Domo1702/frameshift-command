@@ -10,8 +10,16 @@ test('reference command dashboard retains live controls in the intended panel la
   const classes = await grid
     .locator(':scope > .widget')
     .evaluateAll((els) => els.map((el) => el.className.match(/widget-(\w+)/)?.[1]));
-  expect(classes).toEqual(['system', 'ship', 'materials', 'engineers', 'traders', 'ai', 'outlook']);
-  await expect(page.locator('.system-intelligence-grid > section')).toHaveCount(4);
+  expect(classes).toEqual([
+    'system',
+    'missions',
+    'materials',
+    'engineers',
+    'traders',
+    'ai',
+    'outlook',
+  ]);
+  await expect(page.locator('.system-intelligence-grid > section')).toHaveCount(3);
   await expect(page.getByRole('heading', { name: 'Sol', exact: true })).toBeVisible();
   await expect(page.locator('.command-faction')).toHaveCount(3);
   await expect(page.getByRole('heading', { name: 'Active Missions', exact: true })).toBeVisible();
@@ -34,16 +42,24 @@ test('reference command dashboard retains live controls in the intended panel la
   );
   expect(geometry[0].x).toBe(geometry[1].x);
   expect(geometry[0].right).toBeCloseTo(geometry[3].right, 0);
-  expect(geometry[1].y).toBe(geometry[2].y);
+  expect(geometry[1].right).toBeCloseTo(geometry[0].right, 0);
+  expect(geometry[1].y).toBeGreaterThanOrEqual(geometry[0].bottom);
+  expect(geometry[2].y).toBeGreaterThanOrEqual(geometry[1].bottom);
   expect(geometry[2].y).toBe(geometry[3].y);
   expect(geometry[4].y).toBe(geometry[5].y);
   expect(geometry[5].y).toBe(geometry[6].y);
   await page.screenshot({ path: 'docs/screenshots/command-dashboard-wide.png', fullPage: true });
+  await page.setViewportSize({ width: 1250, height: 900 });
+  const intermediate = await page.locator('.widget-missions').boundingBox();
+  const system = await page.locator('.widget-system').boundingBox();
+  expect(intermediate!.width).toBeCloseTo(system!.width, 0);
+  await page.setViewportSize({ width: 1440, height: 920 });
   await page
-    .locator('.widget-ship')
-    .getByRole('button', { name: 'Open Build Planner', exact: true })
+    .locator('.widget-missions')
+    .getByRole('button', { name: 'Open Missions', exact: true })
+    .last()
     .click();
-  await expect(page.getByLabel('Build hull')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Missions', exact: true })).toBeVisible();
   await page
     .getByRole('navigation')
     .getByRole('button', { name: 'Dashboard', exact: true })
@@ -121,10 +137,12 @@ test('portrait dashboard stays readable at full-HD width with visible system det
       await page.screenshot({ path: `docs/screenshots/dashboard-clean-portrait-${width}.png` });
   }
   await page.setViewportSize({ width: 1080, height: 1920 });
-  const ship = page.locator('.widget-ship');
-  await ship.getByRole('button', { name: 'Show matching ship photo' }).click();
-  await expect(ship.getByAltText('Python ship photo')).toBeVisible();
-  await ship.screenshot({ path: 'docs/screenshots/dashboard-clean-ship-card.png' });
+  const banner = page.locator('.command-system-banner');
+  await expect(banner.getByAltText('Python hull illustration')).toBeVisible();
+  await expect(page.locator('.widget-ship')).toHaveCount(0);
+  await expect(banner.locator('canvas')).toHaveCount(0);
+  await expect(banner.getByRole('button')).toHaveCount(0);
+  await banner.screenshot({ path: 'docs/screenshots/dashboard-current-ship-banner.png' });
 });
 
 test('existing preferences migrate to the reference layout while retaining their saved layout', async ({
@@ -166,11 +184,75 @@ test('existing preferences migrate to the reference layout while retaining their
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
   await expect(page.locator('.widget-outlook')).toBeVisible();
-  await expect(page.locator('.widget-ship')).toBeVisible();
+  await expect(page.locator('.widget-ship')).toHaveCount(0);
+  await expect(page.locator('.widget-missions')).toBeVisible();
   await expect(page.locator('.widget-materials').getByRole('spinbutton')).toHaveValue('50');
   const saved = await page.evaluate(
     () => JSON.parse(localStorage.getItem('frameshift-ui-v1')!).state.savedLayout,
   );
-  expect(saved.hidden).toContain('ship');
+  expect(saved.hidden).not.toContain('ship');
+  expect(saved.order.slice(0, 2)).toEqual(['system', 'missions']);
   expect(saved.sizes.materials).toBe('wide');
+});
+
+test('version 2 layouts keep custom preferences, reveal missions after system and migrate saved layouts', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('frameshift-ui-v1')) return;
+    const layout = {
+      order: [
+        'engineers',
+        'ship',
+        'system',
+        'materials',
+        'traders',
+        'ai',
+        'outlook',
+        'commander',
+        'hge',
+        'mining',
+        'missions',
+      ],
+      hidden: ['commander', 'hge', 'mining', 'missions'],
+      sizes: { engineers: 'tall' },
+    };
+    localStorage.setItem(
+      'frameshift-ui-v1',
+      JSON.stringify({
+        version: 2,
+        state: {
+          layout,
+          savedLayout: layout,
+          textSize: 'extra-large',
+          navigation: 'rail',
+          searchRadii: { hge: 250, mining: 500 },
+          favorites: ['iron'],
+        },
+      }),
+    );
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try simulated replay' }).click();
+  const state = await page.evaluate(() => JSON.parse(localStorage.getItem('frameshift-ui-v1')!));
+  expect(state.version).toBe(3);
+  expect(state.state.layout.order.slice(0, 4)).toEqual([
+    'engineers',
+    'system',
+    'missions',
+    'materials',
+  ]);
+  expect(state.state.layout.sizes.engineers).toBe('tall');
+  expect(state.state.savedLayout).toEqual(state.state.layout);
+  expect(state.state.searchRadii).toEqual({ hge: 250, mining: 500 });
+  expect(state.state.textSize).toBe('extra-large');
+  await page.getByRole('button', { name: 'Customize' }).click();
+  await page.getByRole('button', { name: 'Hide Active Missions', exact: true }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Try simulated replay' }).click();
+  await expect(page.locator('.widget-missions')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Customize' }).click();
+  await page.getByRole('button', { name: 'Load saved' }).click();
+  await expect(page.locator('.widget-missions')).toBeVisible();
+  await expect(page.locator('.widget-ship')).toHaveCount(0);
 });

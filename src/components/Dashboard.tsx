@@ -13,7 +13,6 @@ import {
   Radar,
   Settings2,
   Shield,
-  Ship,
   Sparkles,
   Users,
   X,
@@ -27,16 +26,16 @@ import { EngineerPortrait } from './EngineerPortrait';
 import { EngineerDistance } from './EngineerDistance';
 import { groupEngineers } from '../lib/engineer-distances';
 import { EngineerRequirements } from './EngineerRequirements';
-import { CommandSystem, CommandShip, CommandTraders } from './CommandOverview';
+import { CommandSystem, CommandTraders } from './CommandOverview';
 import { shipName } from '../lib/catalog';
 import { engineerSpecialties } from '../lib/engineers';
 import { Empty, MaterialsSummary, SignalRows } from './records';
 import type { HgeCandidateScan } from '../lib/hge-candidates';
 import type { MiningSpotScan } from '../lib/mining-spots';
 import { NearbyMiningSpots } from './NearbyMiningSpots';
+import { DashboardMissions } from './DashboardMissions';
 const titles: Record<WidgetId, string> = {
   system: 'Current System',
-  ship: 'Ship Builder',
   commander: 'Commander Summary',
   hge: 'HGE Signals',
   mining: 'Mining Hotspots',
@@ -49,7 +48,6 @@ const titles: Record<WidgetId, string> = {
 };
 const icons = {
   system: Orbit,
-  ship: Ship,
   commander: Users,
   hge: Radar,
   mining: Globe2,
@@ -62,7 +60,6 @@ const icons = {
 };
 const pages: Record<WidgetId, Page> = {
   system: 'Live Galaxy',
-  ship: 'Ships & Builds',
   commander: 'Materials',
   hge: 'HGE Finder',
   mining: 'Mining',
@@ -110,8 +107,6 @@ export function Dashboard({
             miningSpots={miningSpots}
           />
         );
-      case 'ship':
-        return <CommandShip c={c} />;
       case 'commander':
         return c ? (
           <>
@@ -162,27 +157,8 @@ export function Dashboard({
             enabled={spanshEnabled}
           />
         );
-      case 'missions': {
-        const missions = Object.values(c?.missions ?? {}).filter((m) => m.status === 'Active');
-        return missions.length ? (
-          <div className="data-lines">
-            {missions.slice(0, 4).map((m) => (
-              <div key={m.MissionID}>
-                <span>
-                  {m.LocalisedName || humanMission(m.Name)}
-                  <small>{m.DestinationSystem || 'Destination unknown'}</small>
-                </span>
-                <strong>{formatNumber(m.Reward)} Cr</strong>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <Empty
-            text="No active missions recorded"
-            detail="Accepted missions appear from journal events."
-          />
-        );
-      }
+      case 'missions':
+        return <DashboardMissions c={c} />;
       case 'ai':
         return (
           <>
@@ -302,9 +278,13 @@ export function Dashboard({
                     onClick={() => navigate(pages[id])}
                     aria-label={`Open ${pages[id]}`}
                   >
-                    {id === 'ship' && (
+                    {id === 'missions' && (
                       <span>
-                        {shipName(c?.current_ship ? c.ships[c.current_ship]?.Ship : null)}
+                        {
+                          Object.values(c?.missions ?? {}).filter((m) => m.status === 'Active')
+                            .length
+                        }{' '}
+                        active
                       </span>
                     )}
                     {id === 'engineers' && (
@@ -333,9 +313,6 @@ export function Dashboard({
       </div>
     </div>
   );
-}
-function humanMission(name?: string) {
-  return name?.replace('Mission_', '').replaceAll('_', ' ') || 'Mission';
 }
 export function EngineersSummary({ c }: { c?: Commander }) {
   const engineers = Object.values(c?.engineers ?? {});

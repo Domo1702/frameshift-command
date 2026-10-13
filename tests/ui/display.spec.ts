@@ -40,7 +40,7 @@ test('portrait dashboard is readable without horizontal overflow and preferences
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
   await expect(page.locator('.app-shell')).toHaveClass(/nav-rail/);
-  await expect(page.getByRole('heading', { name: 'Ship Builder', exact: true })).toBeVisible();
+  await expect(page.getByRole('figure', { name: 'Current ship' })).toBeVisible();
   await expect(page.getByAltText('Python hull illustration')).toBeVisible();
   await expect(page.getByAltText('Python hull illustration')).toHaveJSProperty('complete', true);
   await expect(page.getByAltText('Python hull illustration')).toHaveJSProperty(
@@ -90,6 +90,15 @@ test('3D model import renders, rotates, survives reload, and rejects invalid rep
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Ships & Builds', exact: true })
+    .click();
+  await page
+    .locator('.owned-ship-grid .panel')
+    .filter({ has: page.getByRole('heading', { name: 'Wayfarer', exact: true }) })
+    .getByRole('button', { name: 'View ship model', exact: true })
+    .click();
   const input = page.getByLabel('Import 3D model for Python', { exact: true });
   await input.setInputFiles({
     name: 'synthetic-loader-test.stl',
@@ -118,6 +127,15 @@ test('3D model import renders, rotates, survives reload, and rejects invalid rep
   await page.keyboard.press('Home');
   await page.reload();
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Ships & Builds', exact: true })
+    .click();
+  await page
+    .locator('.owned-ship-grid .panel')
+    .filter({ has: page.getByRole('heading', { name: 'Wayfarer', exact: true }) })
+    .getByRole('button', { name: 'View ship model', exact: true })
+    .click();
   await expect(page.locator('[data-model-status="ready"]')).toBeVisible();
   await page.getByLabel('Import 3D model for Python', { exact: true }).setInputFiles({
     name: 'bad.glb',
@@ -130,6 +148,15 @@ test('3D model import renders, rotates, survives reload, and rejects invalid rep
   await expect(page.getByAltText('Python hull illustration')).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Ships & Builds', exact: true })
+    .click();
+  await page
+    .locator('.owned-ship-grid .panel')
+    .filter({ has: page.getByRole('heading', { name: 'Wayfarer', exact: true }) })
+    .getByRole('button', { name: 'View ship model', exact: true })
+    .click();
   await expect(page.locator('.ship-model-canvas')).toHaveCount(0);
   await page.getByLabel('Import 3D model for Python', { exact: true }).setInputFiles({
     name: 'synthetic-loader-test.glb',

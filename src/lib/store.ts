@@ -5,7 +5,6 @@ import type { MaterialCategory } from './replenishment';
 import { normalizeSearchRadius, type SearchRadius } from './search-preferences';
 export const widgetIds = [
   'system',
-  'ship',
   'commander',
   'hge',
   'mining',
@@ -25,7 +24,7 @@ type Layout = {
 const defaultLayout = (): Layout => ({
   order: [
     'system',
-    'ship',
+    'missions',
     'materials',
     'engineers',
     'traders',
@@ -34,11 +33,32 @@ const defaultLayout = (): Layout => ({
     'commander',
     'hge',
     'mining',
-    'missions',
   ],
-  hidden: ['commander', 'hge', 'mining', 'missions'],
+  hidden: ['commander', 'hge', 'mining'],
   sizes: {},
 });
+// Upgrade existing and saved dashboards once, preserving other panel preferences.
+export function migrateDashboardLayout(value: unknown): Layout {
+  if (!value || typeof value !== 'object') return defaultLayout();
+  const old = value as Partial<Layout>;
+  const valid = (id: unknown): id is WidgetId => widgetIds.includes(id as WidgetId);
+  const order: WidgetId[] = [
+    ...new Set((Array.isArray(old.order) ? old.order : []).filter(valid)),
+  ].filter((id) => id !== 'missions');
+  for (const id of defaultLayout().order) {
+    if (id !== 'missions' && !order.includes(id)) order.push(id);
+  }
+  order.splice(order.indexOf('system') + 1, 0, 'missions');
+  const hidden = [...new Set((Array.isArray(old.hidden) ? old.hidden : []).filter(valid))].filter(
+    (id) => id !== 'missions',
+  );
+  const sizes: Layout['sizes'] = {};
+  for (const id of widgetIds) {
+    const size = old.sizes?.[id];
+    if (size === 'normal' || size === 'wide' || size === 'tall') sizes[id] = size;
+  }
+  return { order, hidden, sizes };
+}
 type Store = {
   arrivalAlerts: boolean;
   setArrivalAlerts: (enabled: boolean) => void;
@@ -162,8 +182,8 @@ export const useApp = create<Store>()(
     }),
     {
       name: 'frameshift-ui-v1',
-      version: 2,
-      migrate: (persisted) => {
+      version: 3,
+      migrate: (persisted, version) => {
         const previous = persisted as Partial<Store>;
         return {
           compact: previous.compact ?? false,
@@ -181,8 +201,11 @@ export const useApp = create<Store>()(
             hge: normalizeSearchRadius(previous.searchRadii?.hge),
             mining: normalizeSearchRadius(previous.searchRadii?.mining),
           },
-          layout: defaultLayout(),
-          savedLayout: previous.savedLayout ?? previous.layout ?? null,
+          layout: version < 2 ? defaultLayout() : migrateDashboardLayout(previous.layout),
+          savedLayout:
+            previous.savedLayout || previous.layout
+              ? migrateDashboardLayout(previous.savedLayout ?? previous.layout)
+              : null,
         };
       },
       partialize: (s) => ({

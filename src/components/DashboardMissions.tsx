@@ -1,0 +1,73 @@
+import { ArrowRight, ClipboardList, Clock } from 'lucide-react';
+import type { Commander } from '../lib/types';
+import { formatNumber, formatTime, formatTransferTime } from '../lib/utils';
+import { useApp } from '../lib/store';
+import { Empty, useNow } from './records';
+
+export function DashboardMissions({ c }: { c?: Commander }) {
+  const now = useNow();
+  const navigate = useApp((s) => s.setPage);
+  const missions = Object.values(c?.missions ?? {}).filter((m) => m.status === 'Active');
+  return (
+    <>
+      {missions.length ? (
+        <div className="dashboard-mission-list" role="list" aria-label="Active missions">
+          {missions.map((mission, index) => {
+            const expiry = typeof mission.Expiry === 'string' ? Date.parse(mission.Expiry) : NaN;
+            const expired = Number.isFinite(expiry) && expiry <= now;
+            const time = !Number.isFinite(expiry)
+              ? 'Deadline unknown'
+              : expired
+                ? 'Reported deadline elapsed'
+                : `${formatTransferTime((expiry - now) / 1000)} remaining`;
+            return (
+              <article
+                className="dashboard-mission-row"
+                role="listitem"
+                key={mission.MissionID ?? index}
+              >
+                <ClipboardList size={20} aria-hidden="true" />
+                <div className="dashboard-mission-name">
+                  <strong>
+                    {mission.LocalisedName ||
+                      mission.Name?.replace(/^\$?Mission_/, '')
+                        .replace(/;$/, '')
+                        .replaceAll('_', ' ') ||
+                      'Mission'}
+                  </strong>
+                  <span>
+                    {[mission.DestinationSystem, mission.DestinationStation]
+                      .filter(Boolean)
+                      .join(' · ') || 'Destination unknown'}
+                  </span>
+                </div>
+                <div className="dashboard-mission-reward">
+                  <strong>
+                    {typeof mission.Reward === 'number' && Number.isFinite(mission.Reward)
+                      ? `${formatNumber(mission.Reward)} Cr`
+                      : 'Reward unknown'}
+                  </strong>
+                  <span
+                    className={expired ? 'mission-deadline-elapsed' : ''}
+                    title={Number.isFinite(expiry) ? formatTime(mission.Expiry) : undefined}
+                  >
+                    <Clock size={13} aria-hidden="true" />
+                    {time}
+                  </span>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <Empty
+          text="No active missions recorded"
+          detail="Accepted missions appear from journal events."
+        />
+      )}
+      <button className="command-widget-link" onClick={() => navigate('Missions')}>
+        Open Missions <ArrowRight size={14} />
+      </button>
+    </>
+  );
+}
