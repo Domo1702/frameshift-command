@@ -1,6 +1,6 @@
 # Station strip artwork
 
-Asset: `public/art/station-strip.png`, used as a decorative background in the Current System station bar. It depicts a generic orbital station and does not claim to match the named station's architecture. The station name/type/distance are journal data rendered separately over the backdrop.
+Asset: `public/art/station-strip.png`, used as a decorative background in the Current System station bar. It depicts a generic orbital station and does not claim to match the named station's architecture. The station name and type are journal data rendered separately over the backdrop; known arrival distance is shown on hover.
 
 Created with the built-in imagegen tool on 2026-10-13. The original output is retained in the Codex generated-images directory; the consuming asset is saved in the project.
 

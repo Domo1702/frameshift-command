@@ -2065,6 +2065,8 @@
   font-size: var(--command-text);
 }
 .command-system-summary .command-station {
+  width: fit-content;
+  max-width: calc(100% - 55px);
   margin-top: 6px;
   margin-left: 55px;
   padding: 4px 10px;
@@ -2092,22 +2094,9 @@
   height: 23px;
 }
 .command-system-summary .command-station > div:not(.station-orbit) {
-  flex: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
-}
-.station-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
-}
-.command-system-summary .station-heading small {
-  color: #a3c0ce;
-  font-size: 11px;
-  line-height: 1.2;
+  flex: 0 1 auto;
+  display: grid;
+  gap: 1px;
 }
 .command-system-summary .command-station strong {
   color: #eef6fa;
@@ -2115,21 +2104,12 @@
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
-.command-system-summary .station-description > span {
+.command-system-summary .station-description > small {
   color: #b8d1de;
-  font-size: max(12px, calc(var(--command-secondary) * 0.85));
-  line-height: 1.2;
-  margin: 0;
-}
-.command-system-summary .command-station > small {
-  color: #cae5ef;
-  font-size: 12px;
-  text-align: right;
-  line-height: 1.2;
-  flex: 0 0 auto;
-  max-width: 25%;
+  font-size: max(11px, calc(var(--command-secondary) * 0.7));
+  line-height: 1.1;
   overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
+  margin: 0;
 }
 .dashboard-mission-list {
   max-height: 360px;
@@ -2193,6 +2173,7 @@
 @media (max-width: 800px) {
   .command-system-summary .command-station {
     margin-left: 0;
+    max-width: 100%;
   }
   .current-ship-banner img {
     height: 95px;

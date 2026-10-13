@@ -152,3 +152,9 @@ Two affected Edge dashboard flows pass, covering reference layout, visible syste
 The isolated native `scripts/arrival-banner-smoke.mjs` additionally checks the station strip's name/type, local background asset and bounds at 1440/1080/760/560 widths. Final banner heights remain 261/269/469/469 px, the same compact heights as 0.2.4. Commander credits, ship readings and both queued three-second notices retain their verified behavior. Evidence is in `arrival-banner-verification.json` and the updated compact-banner screenshots. The artwork is decorative; its generation prompt and local asset location are in `station-artwork.md`.
 
 The public 0.2.5 installer and anonymous update feed are verified. The older preserved app detects 0.2.5 and completes its signature-verified download after GitHub's initial cached previous manifest clears. The current package returns no update. No installation was invoked; see `app-updates-verification.json`.
+
+## 0.2.6 station name fit
+
+Two affected Edge dashboard flows pass. TypeScript, the production build and signed Windows packaging pass; backend behavior is unchanged. The isolated native banner script verifies that the station strip hugs its name, places type above the name and retains the station background at 1440/1080/760/560 widths, including the reported **i Sola Ring / Ocellus** case. Heights are 261/270.95/469/469 px, still approximately 25% shorter than the earlier banner, with no horizontal overflow. The same flow retains the credit/fit and independent three-second notice checks. Evidence is in `arrival-banner-verification.json` and the updated native banner screenshots.
+
+The published 0.2.6 update is detected by the preserved older app, with a signature-verified download. The current package correctly returns no update. No installation was invoked. See `app-updates-verification.json`.

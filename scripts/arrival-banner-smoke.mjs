@@ -118,7 +118,7 @@ try {
     'Credit decrease',
   );
   append({ event: 'CarrierBankTransfer', PlayerBalance: 0 });
-  append({ event: 'Docked', StationName: 'Galileo', StationType: 'Coriolis' });
+  append({ event: 'Docked', StationName: 'i Sola Ring', StationType: 'Ocellus' });
   await eventually(
     async () => (await text('.banner-commander span')) === '0 Cr',
     'Absolute zero balance',
@@ -197,7 +197,7 @@ try {
       'for(let el=document.querySelector(".command-system-banner");el;el=el.parentElement)el.scrollTop=0;window.scrollTo(0,0)',
     );
     const bounds = await execute(
-      'const b=document.querySelector(".command-system-banner"),r=b.getBoundingClientRect(),station=b.querySelector(".command-station"),s=station.getBoundingClientRect();return {height:r.height,overflow:document.documentElement.scrollWidth>innerWidth,statsFit:Array.from(b.querySelectorAll(".banner-ship-stats dd")).every(e=>{const s=e.getBoundingClientRect();return s.left>=r.left&&s.right<=r.right}),nameVisible:b.innerText.includes("CMDR HAJDEK"),creditsVisible:b.innerText.includes("0 Cr"),stationVisible:station.innerText.includes("Galileo")&&station.innerText.includes("Coriolis"),stationFits:s.left>=r.left&&s.right<=r.right&&s.bottom<=r.bottom,stationBackground:getComputedStyle(station).backgroundImage.includes("station-strip.png")};',
+      'const b=document.querySelector(".command-system-banner"),r=b.getBoundingClientRect(),station=b.querySelector(".command-station"),s=station.getBoundingClientRect();return {height:r.height,overflow:document.documentElement.scrollWidth>innerWidth,statsFit:Array.from(b.querySelectorAll(".banner-ship-stats dd")).every(e=>{const s=e.getBoundingClientRect();return s.left>=r.left&&s.right<=r.right}),nameVisible:b.innerText.includes("CMDR HAJDEK"),creditsVisible:b.innerText.includes("0 Cr"),stationVisible:station.innerText.includes("i Sola Ring")&&station.innerText.includes("Ocellus"),stationFits:s.left>=r.left&&s.right<=r.right&&s.bottom<=r.bottom,stationBackground:getComputedStyle(station).backgroundImage.includes("station-strip.png"),stationHugsName:s.width<=station.querySelector("strong").getBoundingClientRect().width+64,stationTypeAbove:station.querySelector("small").getBoundingClientRect().bottom<=station.querySelector("strong").getBoundingClientRect().top};',
     );
     assert.equal(bounds.overflow, false);
     assert.equal(bounds.statsFit, true);
@@ -206,6 +206,8 @@ try {
     assert.equal(bounds.stationVisible, true);
     assert.equal(bounds.stationFits, true);
     assert.equal(bounds.stationBackground, true);
+    assert.equal(bounds.stationHugsName, true);
+    assert.equal(bounds.stationTypeAbove, true);
     assert.ok(
       bounds.height / baseline <= 0.76,
       JSON.stringify({ width, height, baseline, ...bounds }),
@@ -283,7 +285,7 @@ try {
           'Actual engineered DPS and shield modifiers',
           'Current range responds to cargo',
           'Approximately 25 percent shorter banner across orientations',
-          'Framed station bar with local station artwork and visible station type',
+          'Station-name-sized bar with type above the name and retained station artwork',
           'Immediate journal-only HGE prediction without scan',
           'Mapped pristine hotspot queues separately',
           'Each notice closes after three seconds',

@@ -114,20 +114,26 @@ export function CommandSystem({
                 </div>
               </div>
             </section>
-            <section className="command-station" aria-label="Current station">
+            <section
+              className="command-station"
+              aria-label="Current station"
+              title={
+                system.StationName && system.DistFromStarLS != null
+                  ? `${formatNumber(system.DistFromStarLS)} Ls from the arrival star`
+                  : undefined
+              }
+            >
               <div className="station-orbit" aria-hidden="true">
                 <Orbit size={32} strokeWidth={1} />
               </div>
               <div className="station-description">
-                <div className="station-heading">
-                  <small>Station</small>
-                  <strong>{system.StationName || 'In flight / unknown'}</strong>
-                </div>
-                {system.StationType && <span>{humanize(system.StationType)}</span>}
+                <small>
+                  {system.StationName && system.StationType
+                    ? humanize(system.StationType)
+                    : 'Station'}
+                </small>
+                <strong>{system.StationName || 'In flight / unknown'}</strong>
               </div>
-              {system.DistFromStarLS != null && (
-                <small>{formatNumber(system.DistFromStarLS)} Ls</small>
-              )}
             </section>
           </div>
           <CurrentShipBanner c={c} />

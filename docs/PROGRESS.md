@@ -1,4 +1,9 @@
-# Implementation checklist — 0.2.5
+# Implementation checklist — 0.2.6
+
+### 0.2.6 - Station name fit
+
+- [x] Size the station bar to its name, with recorded station type above and known arrival distance on hover.
+- [x] Retain the background, narrow-window wrapping and compact overall banner.
 
 ### 0.2.5 - Station strip
 

@@ -1,0 +1,4 @@
+The Current System station bar now hugs the station name instead of stretching across the column.
+Station type appears above the name; known arrival distance is available on hover.
+Retains the station background, compact banner height, commander credits and ship readings.
+Long station names wrap within the available space on narrow windows.
