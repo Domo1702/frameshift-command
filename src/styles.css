@@ -2428,3 +2428,65 @@ pre {
 .dashboard-stock-note {
   margin-bottom: 0;
 }
+.app-update-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px;
+  margin-bottom: 20px;
+  border: 1px solid #f47722;
+  border-radius: 8px;
+  background: linear-gradient(120deg, #322017, #0b202a);
+  color: #eff8fc;
+}
+.app-update-banner > svg {
+  color: #ff8c36;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.update-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+.update-copy > strong {
+  font-size: max(18px, var(--ui-text));
+}
+.update-copy > span,
+.update-copy summary {
+  font-size: max(14px, var(--ui-text));
+}
+.update-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.release-notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.update-progress {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.update-progress progress {
+  width: 100%;
+  height: 10px;
+  accent-color: #ff8c36;
+}
+@media (max-width: 800px) {
+  .app-update-banner {
+    flex-wrap: wrap;
+  }
+  .update-copy {
+    flex-basis: calc(100% - 50px);
+  }
+  .update-actions {
+    margin-left: 38px;
+  }
+}

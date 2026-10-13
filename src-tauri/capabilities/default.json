@@ -1,1 +1,16 @@
-{"identifier":"main-capability","description":"Main window and explicit folder selection only","windows":["main"],"permissions":["core:default","dialog:allow-open","dialog:allow-save","core:window:allow-set-always-on-top"]}
+{
+  "identifier": "main-capability",
+  "description": "Main window, explicit file selection and signed application updates",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "dialog:allow-open",
+    "dialog:allow-save",
+    "core:window:allow-set-always-on-top",
+    "updater:allow-check",
+    "updater:allow-download",
+    "updater:allow-install"
+  ]
+}

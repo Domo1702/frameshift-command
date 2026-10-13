@@ -2,11 +2,11 @@
 
 A local-first Windows desktop companion for Elite Dangerous: Odyssey, built with Tauri 2, Rust, SQLite, React, and TypeScript. Journal events drive the orange/cyan dashboard. The installed application needs no Node.js, Python, or separate server.
 
-Version **0.1.24** makes the dashboard readable on vertical monitors, including 1080×1920: larger text and headings, a consistent card stack, full-size artwork and visible system details directly below the system name. The HGE range control has a fitted, labelled row without repeating the current system name. Engineer distance groups, 30-second ship photo rotation and confirmed-only Tactical Beacon alerts remain available. See [feature status](docs/PROGRESS.md) and [known limitations](docs/KNOWN-LIMITATIONS.md).
+Version **0.2.0** adds automatic checks for new app releases, an Update available notice with release notes and download progress, and signed in-app installation when you choose Update now. Settings includes manual checks and automatic-check preferences. Installers and the update feed are publicly downloadable while source remains private. The polished portrait dashboard, engineer distance groups, ship photos and confirmed arrival alerts remain available. See [updates](docs/UPDATES.md), [feature status](docs/PROGRESS.md) and [known limitations](docs/KNOWN-LIMITATIONS.md).
 
 ## Install and connect
 
-1. Download the installer from the [private 0.1.24 release](https://github.com/Domo1702/frameshift-command/releases/tag/v0.1.24), or run the local build at `src-tauri/target/release/bundle/nsis/FrameShift Command_0.1.24_x64-setup.exe`. This is an unsigned local build. Microsoft WebView2 is required; the installer can bootstrap it if absent, which needs internet access.
+1. Download the installer from the [public 0.2.0 release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.2.0), or run the local build at `src-tauri/target/release/bundle/nsis/FrameShift Command_0.2.0_x64-setup.exe`. Older builds through 0.1.24 require this manual installation once to enable future updates. Update signatures are configured; Windows Authenticode signing is not. Microsoft WebView2 is required; the installer can bootstrap it if absent, which needs internet access.
 2. Open FrameShift Command. Connect the detected folder, or use **Settings → Browse → Import & watch**.
 3. The default folder is `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. The first import reads existing journals; subsequent events update the dashboard automatically.
 4. Select a commander in the top bar if multiple profiles are available. Live and Legacy identities are separated.
@@ -16,6 +16,7 @@ Game files are opened read-only. EDSM, Spansh and AI sharing start disabled. Ena
 ## Included
 
 - Five-second Tactical Beacon alerts across all pages, with no focus transfer or sound. Disable them in Settings; initial history and simulated replay stay quiet.
+- Automatic release checks on startup and every six hours, with release notes, signed downloads, install-on-click and a persisted Settings toggle/manual check. No GitHub login is required.
 - Historical import, live file notifications, append/rotation recovery, durable checkpoints, partial-line handling, transactional SQLite state, diagnostics and backups.
 - Recorded materials, cargo/backpack/ship locker, ships/loadouts/stored modules, engineer progress, ranks/reputation and accepted missions. Missing historical records remain unknown.
 - Readable fitted/stored/catalog component names, including armour, journal localization tokens, class/rating, weapon mounts and current ship aliases.
@@ -29,7 +30,7 @@ Game files are opened read-only. EDSM, Spansh and AI sharing start disabled. Ena
 
 ## Development
 
-Install Node.js 22.12+ (tested with 24), npm, stable Rust/MSVC, Visual Studio C++ Build Tools/Windows SDK and WebView2. See [Tauri Windows prerequisites](https://v2.tauri.app/start/prerequisites/).
+Install Node.js 22.12+ (tested with 24), npm, Rust 1.90+ with MSVC, Visual Studio C++ Build Tools/Windows SDK and WebView2. See [Tauri Windows prerequisites](https://v2.tauri.app/start/prerequisites/). Release installers require the original updater signing key; see [building and publishing updates](docs/UPDATES.md). Development mode does not require signing a bundle.
 
 ```powershell
 npm ci
@@ -56,6 +57,8 @@ UI tests use installed Microsoft Edge. On a restricted filesystem, set `TEMP` an
 `node scripts/engineer-distances-ships-smoke.mjs` checks both engineer lists, live distance reordering, all bundled ship photos, 30/60-second alternation, hull changes and portrait/wide layouts using isolated native data and no external runtime requests. `node scripts/sync-visual-references.mjs` is an explicit public-reference maintenance task, not an automatic runtime scrape.
 
 `node scripts/dashboard-portrait-smoke.mjs` checks the packaged dashboard at full-HD and smaller portrait widths, plus a wide window, using isolated journals and live public Spansh reports. It verifies fitted HGE controls, readable headings, visible system metadata after a jump and full-width ship imagery.
+
+`node scripts/app-updates-smoke.mjs` checks the real public feed and signed download using a preserved older executable, synthetic journals and isolated app data. It never invokes installation. Set `UPDATE_TEST_APP` and add `--current` to verify the current release is up to date.
 
 `node scripts/materials-smoke.mjs` verifies journal-driven material cards, grade/type filters and read-only conversion planning in the release EXE, using the same prerequisites and isolated synthetic data.
 

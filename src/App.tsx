@@ -37,6 +37,8 @@ import { Assistant } from './components/Assistant';
 import { Settings, type Preferences } from './components/Settings';
 import { useHgeCandidates } from './lib/hge-candidates';
 import { ArrivalAlerts } from './components/ArrivalAlerts';
+import { UpdateBanner } from './components/AppUpdates';
+import { appUpdates } from './lib/updates';
 const navigation: { name: Page; icon: typeof Home; section?: string }[] = [
   { name: 'Dashboard', icon: Home, section: 'COMMAND' },
   { name: 'Materials', icon: Boxes },
@@ -52,6 +54,7 @@ const navigation: { name: Page; icon: typeof Home; section?: string }[] = [
   { name: 'Settings', icon: Settings2 },
 ];
 export default function App() {
+  useEffect(() => appUpdates.start(), []);
   const page = useApp((s) => s.page),
     setPage = useApp((s) => s.setPage),
     snapshot = useApp((s) => s.snapshot),
@@ -269,7 +272,7 @@ export default function App() {
           <span>
             FrameShift <b>Command</b>
           </span>
-          <small>0.1.24</small>
+          <small>0.2.0</small>
         </div>
         <div className="top-telemetry">
           <label className="commander-select">
@@ -394,6 +397,7 @@ export default function App() {
           </div>
         )}
         <main>
+          <UpdateBanner />
           {!c && page === 'Dashboard' && (
             <div className="onboarding">
               <div className="onboarding-icon">

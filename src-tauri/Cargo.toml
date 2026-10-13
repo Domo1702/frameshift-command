@@ -1,8 +1,8 @@
 [package]
 name = "frameshift-command"
-version = "0.1.24"
+version = "0.2.0"
 edition = "2021"
-rust-version = "1.85"
+rust-version = "1.90"
 
 [lib]
 name = "frameshift_command_core"
@@ -10,7 +10,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [features]
 default = []
-desktop = ["dep:tauri", "dep:tauri-plugin-dialog", "dep:keyring", "dep:tauri-build"]
+desktop = ["dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-updater", "dep:keyring", "dep:tauri-build"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [], optional = true }
@@ -26,6 +26,7 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "rus
 tauri = { version = "2", features = [], optional = true }
 tauri-plugin-dialog = { version = "2", optional = true }
 keyring = { version = "3", features = ["windows-native"], optional = true }
+tauri-plugin-updater = { version = "2.13.3", optional = true }
 
 [dev-dependencies]
 tempfile = "3"

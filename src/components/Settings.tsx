@@ -9,6 +9,7 @@ import { useApp } from '../lib/store';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
 import { ViewHeading } from './Inventory';
+import { UpdateSettings } from './AppUpdates';
 export type Preferences = {
   external: boolean;
   spansh: boolean;
@@ -389,7 +390,7 @@ export function Settings({
           <div className="data-lines">
             <div>
               <span>Application</span>
-              <strong>FrameShift Command 0.1.24</strong>
+              <strong>FrameShift Command 0.2.0</strong>
             </div>
             <div>
               <span>Runtime</span>
@@ -409,6 +410,7 @@ export function Settings({
             verification remain tracked in docs/PROGRESS.md.
           </p>
         </Panel>
+        <UpdateSettings />
       </div>
       {notice && (
         <div className="info-banner" role="status">

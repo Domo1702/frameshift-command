@@ -1,0 +1,9 @@
+Automatic app updates are now available in FrameShift Command 0.2.0.
+
+The installed app checks on startup and every six hours. When a newer version is released, an Update available notice shows the version, release notes and an Update now button with download progress.
+
+Settings includes Check for updates and a saved automatic-check toggle. Updates are verified using the app's signing key before installation. Choose when to install; settings, builds and journal data are retained.
+
+Install 0.2.0 manually once if you have 0.1.24 or earlier. Future updates use the public installer feed without requiring a GitHub account; source code remains private.
+
+Includes the polished vertical dashboard, visible system details, engineer distance groups, ship photo rotation, HGE and mining searches, and confirmed-only arrival alerts.

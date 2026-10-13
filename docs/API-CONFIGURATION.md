@@ -1,5 +1,9 @@
 # API configuration and privacy
 
+## Application updates
+
+Software update checks run on startup and every six hours by default, independently of galaxy/AI consent. Settings → Application Updates can disable automatic checks or run a manual check. Requests go to the public GitHub installer feed and download assets, without commander names, system locations, inventory, journals or credentials. No user GitHub token is required or bundled. Installing requires Update now; artifacts must pass native signature verification. See [update distribution and signing](UPDATES.md).
+
 ## EDSM
 
 Engineer distances use bundled public home-system coordinates in `data/engineer-systems.json`, with the current/known journal coordinates taking precedence. This calculation makes no runtime EDSM request and does not require the external lookup opt-in. Ship photos are also local assets; the 30-second slideshow never scrapes a site or shares ship/commander data during play. `scripts/sync-visual-references.mjs` is an explicit maintenance operation using public system names and public ship pages only.

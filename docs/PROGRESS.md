@@ -1,4 +1,4 @@
-# Implementation checklist — 0.1.24
+# Implementation checklist — 0.2.0
 
 Checked items have the bounded implementation and checks described in VERIFICATION.md. They do not imply exhaustive gameplay coverage or full calculation parity.
 
@@ -172,3 +172,12 @@ Checked items have the bounded implementation and checks described in VERIFICATI
 - [x] Full-width HGE panel with labelled range controls, no repeated origin, retained candidate names, distances, status and Copy.
 - [x] Full hero artwork and ship images, photo controls underneath, readable material tabs and engineer rows without overlapping badges.
 - [x] 79 frontend tests and seven affected Edge browser flows passed. Packaged native checks cover 1080×1920, 900×1600, 760×1400, 560×1000 and 1440×1000, actual Spansh candidates, range persistence and live jump details. Backend behavior retains the prior 31-test result.
+
+### 0.2.0 — Signed application updates
+
+- [x] Automatic startup/six-hour release checks, persistent notice with plain-text release notes and fitted portrait controls.
+- [x] Install-on-click, download progress, native signature validation, error/retry states and single-operation guards.
+- [x] Settings manual checks, last check time and saved automatic-check toggle; browser preview stays offline.
+- [x] Verified public installer-only GitHub repository and static HTTPS feed; source repository remains private.
+- [x] Protected local signing key/password, signed build helper and artifact-only publisher with checksum/ownership/monotonic-release checks.
+- [x] 89 frontend tests, 31 Rust tests and five affected Edge flows passed. Native real-feed detection and verified download checks use isolated data. See UPDATES.md for the earlier test's unintended installer execution and resulting verification limits.
