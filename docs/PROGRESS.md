@@ -1,4 +1,10 @@
-# Implementation checklist — 0.2.4
+# Implementation checklist — 0.2.5
+
+### 0.2.5 - Station strip
+
+- [x] Restore the framed station bar inside the compact system banner, with an orbit icon and local orbital-station artwork.
+- [x] Retain journal station name, recorded type and known distance while preserving the reduced banner height and portrait readability.
+
 
 Checked items have the bounded implementation and checks described in VERIFICATION.md. They do not imply exhaustive gameplay coverage or full calculation parity.
 

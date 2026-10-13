@@ -1,0 +1,4 @@
+Restores the compact station bar inside the Current System banner.
+Adds a dedicated orbital-station backdrop, orbit icon, station name, recorded station type and known arrival distance.
+Keeps the banner approximately 25 percent shorter with visible system details, commander credits and fitted ship readings.
+Retains three-second potential-HGE and confirmed pristine-hotspot notices.

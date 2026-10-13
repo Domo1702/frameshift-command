@@ -114,19 +114,21 @@ export function CommandSystem({
                 </div>
               </div>
             </section>
-            <div className="command-station">
-              <div className="station-orbit">
+            <section className="command-station" aria-label="Current station">
+              <div className="station-orbit" aria-hidden="true">
                 <Orbit size={32} strokeWidth={1} />
               </div>
-              <div>
-                <small>Station</small>
-                <strong>{system.StationName || 'In flight / unknown'}</strong>
+              <div className="station-description">
+                <div className="station-heading">
+                  <small>Station</small>
+                  <strong>{system.StationName || 'In flight / unknown'}</strong>
+                </div>
                 {system.StationType && <span>{humanize(system.StationType)}</span>}
               </div>
               {system.DistFromStarLS != null && (
                 <small>{formatNumber(system.DistFromStarLS)} Ls</small>
               )}
-            </div>
+            </section>
           </div>
           <CurrentShipBanner c={c} />
         </div>

@@ -144,3 +144,11 @@ Calculations use the observed fit. Frontier's [journal manual](https://hosting.z
 Final native measurements are 261 px at 1440 width, 269 px at 1080, and 469 px at 760/560, approximately 25% shorter than the previous banner at each size. Commander, credits and all three readings fit without horizontal overflow. The queued prediction and pristine notices remain visible for 3,002 ms and 3,007 ms respectively.
 
 The public installer-only v0.2.4 release and anonymous feed are verified. The preserved older app detects 0.2.4 and completes a signature-verified download; the current 0.2.4 executable returns no update. The initial post-publication check saw GitHub's previous cached manifest; a subsequent check passed after propagation. No installation was invoked. See `app-updates-verification.json`.
+
+## 0.2.5 station strip
+
+Two affected Edge dashboard flows pass, covering reference layout, visible system details and portrait widths. TypeScript, the production build and signed Windows packaging pass. No backend behavior changes in this release.
+
+The isolated native `scripts/arrival-banner-smoke.mjs` additionally checks the station strip's name/type, local background asset and bounds at 1440/1080/760/560 widths. Final banner heights remain 261/269/469/469 px, the same compact heights as 0.2.4. Commander credits, ship readings and both queued three-second notices retain their verified behavior. Evidence is in `arrival-banner-verification.json` and the updated compact-banner screenshots. The artwork is decorative; its generation prompt and local asset location are in `station-artwork.md`.
+
+The public 0.2.5 installer and anonymous update feed are verified. The older preserved app detects 0.2.5 and completes its signature-verified download after GitHub's initial cached previous manifest clears. The current package returns no update. No installation was invoked; see `app-updates-verification.json`.
