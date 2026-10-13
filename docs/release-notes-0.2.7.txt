@@ -1,0 +1,3 @@
+The station bar now ends at the right edge of the controlling faction name above it, rather than hugging the station name or filling the column.
+Alignment updates when the window, text size or controlling faction changes.
+Retains the station background, station type above the station name, compact banner and arrival-distance tooltip.

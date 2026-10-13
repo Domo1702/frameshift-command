@@ -1,4 +1,9 @@
-# Implementation checklist — 0.2.6
+# Implementation checklist — 0.2.7
+
+### 0.2.7 - Station bar alignment
+
+- [x] Align the station bar's right edge with the controlling faction name above, updating after font, window or faction changes.
+- [x] Retain the background, station type/name layout and compact banner height.
 
 ### 0.2.6 - Station name fit
 

@@ -2065,7 +2065,7 @@
   font-size: var(--command-text);
 }
 .command-system-summary .command-station {
-  width: fit-content;
+  width: var(--station-aligned-width, calc(100% - 55px));
   max-width: calc(100% - 55px);
   margin-top: 6px;
   margin-left: 55px;
@@ -2080,6 +2080,10 @@
   gap: 8px;
   min-height: 42px;
   flex-wrap: nowrap;
+}
+.command-system-details .controlling-faction-name {
+  width: fit-content;
+  max-width: 100%;
 }
 .command-system-summary .station-orbit {
   display: flex;

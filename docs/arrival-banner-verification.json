@@ -1,6 +1,6 @@
 {
-  "version": "0.2.6",
-  "verifiedAt": "2026-10-13T15:06:28.930Z",
+  "version": "0.2.7",
+  "verifiedAt": "2026-10-13T15:23:01.731Z",
   "isolatedData": true,
   "measurements": [
     {
@@ -10,9 +10,9 @@
       "creditsVisible": true,
       "nameVisible": true,
       "overflow": false,
+      "stationAlignedToFaction": true,
       "stationBackground": true,
       "stationFits": true,
-      "stationHugsName": true,
       "stationTypeAbove": true,
       "stationVisible": true,
       "statsFit": true
@@ -24,9 +24,9 @@
       "creditsVisible": true,
       "nameVisible": true,
       "overflow": false,
+      "stationAlignedToFaction": true,
       "stationBackground": true,
       "stationFits": true,
-      "stationHugsName": true,
       "stationTypeAbove": true,
       "stationVisible": true,
       "statsFit": true
@@ -38,9 +38,9 @@
       "creditsVisible": true,
       "nameVisible": true,
       "overflow": false,
+      "stationAlignedToFaction": true,
       "stationBackground": true,
       "stationFits": true,
-      "stationHugsName": true,
       "stationTypeAbove": true,
       "stationVisible": true,
       "statsFit": true
@@ -52,9 +52,9 @@
       "creditsVisible": true,
       "nameVisible": true,
       "overflow": false,
+      "stationAlignedToFaction": true,
       "stationBackground": true,
       "stationFits": true,
-      "stationHugsName": true,
       "stationTypeAbove": true,
       "stationVisible": true,
       "statsFit": true
@@ -62,15 +62,15 @@
   ],
   "noticeHistory": [
     {
-      "time": 1791903982333,
+      "time": 1791904975077,
       "title": "Potential HGE materials"
     },
     {
-      "time": 1791903985334,
+      "time": 1791904978084,
       "title": "Pristine hotspot confirmed"
     },
     {
-      "time": 1791903988336,
+      "time": 1791904981086,
       "title": ""
     }
   ],
@@ -79,7 +79,8 @@
     "Actual engineered DPS and shield modifiers",
     "Current range responds to cargo",
     "Approximately 25 percent shorter banner across orientations",
-    "Station-name-sized bar with type above the name and retained station artwork",
+    "Station bar ends at the controlling faction name with station type above and artwork retained",
+    "Station edge follows journal faction and font-size changes",
     "Immediate journal-only HGE prediction without scan",
     "Mapped pristine hotspot queues separately",
     "Each notice closes after three seconds",

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, CircleDot, Globe2, Orbit } from 'lucide-react';
 import type { Commander, JournalRecord, Page, ProviderResult } from '../lib/types';
 import { command } from '../lib/bridge';
@@ -59,6 +59,36 @@ export function CommandSystem({
   miningSpots?: MiningSpotScan;
 }) {
   const system = c?.system;
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const factionRef = useRef<HTMLElement>(null);
+  const stationRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const summary = summaryRef.current;
+    const faction = factionRef.current;
+    const station = stationRef.current;
+    if (!summary || !faction || !station) return;
+    let active = true;
+    const align = () => {
+      if (!active) return;
+      const width = faction.getBoundingClientRect().right - station.getBoundingClientRect().left;
+      if (width > 0) {
+        const value = `${width}px`;
+        if (station.style.getPropertyValue('--station-aligned-width') !== value)
+          station.style.setProperty('--station-aligned-width', value);
+      }
+    };
+    align();
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(align);
+    observer?.observe(summary);
+    observer?.observe(faction);
+    window.addEventListener('resize', align);
+    document.fonts?.ready.then(align);
+    return () => {
+      active = false;
+      observer?.disconnect();
+      window.removeEventListener('resize', align);
+    };
+  }, [system?.StarSystem, system?.SystemFaction?.Name]);
   const position = coordinates(system?.StarPos);
   const controlling = (system?.Factions ?? []).find(
     (f: JournalRecord) => f.Name === system?.SystemFaction?.Name,
@@ -69,7 +99,7 @@ export function CommandSystem({
     <>
       {system?.StarSystem ? (
         <div className="command-system-banner">
-          <div className="command-system-summary">
+          <div className="command-system-summary" ref={summaryRef}>
             <div className="command-system-identity">
               <div className="orbit-graphic">
                 <Orbit size={35} strokeWidth={1} />
@@ -110,12 +140,15 @@ export function CommandSystem({
                 </div>
                 <div>
                   <span>Controlling faction</span>
-                  <strong>{system.SystemFaction?.Name || 'Unknown'}</strong>
+                  <strong className="controlling-faction-name" ref={factionRef}>
+                    {system.SystemFaction?.Name || 'Unknown'}
+                  </strong>
                 </div>
               </div>
             </section>
             <section
               className="command-station"
+              ref={stationRef}
               aria-label="Current station"
               title={
                 system.StationName && system.DistFromStarLS != null
