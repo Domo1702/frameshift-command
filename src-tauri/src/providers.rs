@@ -184,7 +184,8 @@ pub fn normalize_spansh(q: &NearbySearch, data: Value) -> Result<Value> {
     let fields = ["id","id64","name","system_name","system_id64","distance","distance_to_arrival","material_trader","type","large_pads","medium_pads","is_planetary","updated_at","market_updated_at","outfitting_updated_at","needs_permit","population","allegiance","security","primary_economy","state","controlling_minor_faction","controlling_minor_faction_state","minor_faction_presences","rings","signals_updated_at","signals","materials","is_landable","gravity","subtype","volcanism_type","reserve_level"];
     let results: Vec<Value> = rows.iter().filter_map(|r| {
         if q.kind == "pristine" && (r["system_name"].as_str().is_none_or(|s| !s.eq_ignore_ascii_case(q.system.trim())) || r["distance"].as_f64().is_none_or(|d| d.abs() > 0.000001) || r["reserve_level"] != "Pristine") { return None; }
-        if matches!(q.kind.as_str(), "rings" | "raw" | "planetary") && r["system_name"].as_str().is_none_or(|s| s.trim().is_empty()) { return None; }
+        if matches!(q.kind.as_str(), "hotspots" | "rings" | "raw" | "planetary") && r["system_name"].as_str().is_none_or(|s| s.trim().is_empty()) { return None; }
+        if q.kind == "hotspots" && !r["rings"].as_array().is_some_and(|rings| rings.iter().any(|ring| ring["name"].as_str().is_some_and(|s| !s.trim().is_empty()) && ring["signals"].as_array().is_some_and(|signals| signals.iter().any(|s| s["name"] == q.mineral && s["count"].as_u64().is_some_and(|n| n > 0))))) { return None; }
         if q.kind == "raw" && (r["is_landable"] != true || !r["materials"].as_array().is_some_and(|a| a.iter().any(|m| m["name"] == q.mineral && m["share"].as_f64().is_some_and(|p| p > 0.0 && p <= 100.0)))) { return None; }
         if q.kind == "planetary" && (r["is_landable"] != true || !r["signals"].as_array().is_some_and(|a| a.iter().any(|s| s["name"] == "Planetary Mining Location" && s["count"].as_u64().is_some_and(|n| n > 0)))) { return None; }
         if q.kind == "rings" && !r["rings"].as_array().is_some_and(|a| a.iter().any(|ring| mining_resource(&q.mineral).ok().is_some_and(|m| m["rings"].as_array().unwrap().contains(&ring["type"])))) { return None; }
@@ -341,6 +342,18 @@ mod tests {
     }
     fn search(kind: &str) -> NearbySearch {
         serde_json::from_value(json!({"kind":kind,"system":"Sol","radius":100})).unwrap()
+    }
+    #[test]
+    fn hotspot_reports_require_a_real_matching_ring_signal_and_system() {
+        let mut q = search("hotspots"); q.mineral = "Platinum".into();
+        let valid = json!({"name":"Sol 1","system_name":"Sol","distance":0,"reserve_level":"Pristine","rings":[{"name":"Sol 1 A Ring","type":"Metallic","signals":[{"name":"Platinum","count":2}]}]});
+        let mut composition = valid.clone(); composition["rings"][0]["signals"] = json!([]);
+        let mut wrong = valid.clone(); wrong["rings"][0]["signals"][0]["name"] = json!("Painite");
+        let mut invalid = valid.clone(); invalid["rings"][0]["signals"][0]["count"] = json!("2");
+        let mut missing = valid.clone(); missing["system_name"] = json!("");
+        let normalized = normalize_spansh(&q,json!({"count":5,"results":[valid,composition,wrong,invalid,missing]})).unwrap();
+        assert_eq!(normalized["results"].as_array().unwrap().len(),1);
+        assert_eq!(normalized["results"][0]["reserve_level"],"Pristine");
     }
     #[test]
     fn pristine_arrivals_require_the_exact_system_and_reserves() {

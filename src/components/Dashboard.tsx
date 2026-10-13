@@ -30,8 +30,10 @@ import { EngineerRequirements } from './EngineerRequirements';
 import { CommandSystem, CommandShip, CommandTraders } from './CommandOverview';
 import { shipName } from '../lib/catalog';
 import { engineerSpecialties } from '../lib/engineers';
-import { Empty, MaterialsSummary, Provenance, SignalRows } from './records';
+import { Empty, MaterialsSummary, SignalRows } from './records';
 import type { HgeCandidateScan } from '../lib/hge-candidates';
+import type { MiningSpotScan } from '../lib/mining-spots';
+import { NearbyMiningSpots } from './NearbyMiningSpots';
 const titles: Record<WidgetId, string> = {
   system: 'Current System',
   ship: 'Ship Builder',
@@ -77,12 +79,14 @@ export function Dashboard({
   ask,
   spanshEnabled = false,
   hgeCandidates,
+  miningSpots,
 }: {
   c?: Commander;
   demo: boolean;
   ask: (q: string) => void;
   spanshEnabled?: boolean;
   hgeCandidates?: HgeCandidateScan;
+  miningSpots?: MiningSpotScan;
 }) {
   const [customize, setCustomize] = useState(false);
   const [query, setQuery] = useState('');
@@ -103,6 +107,7 @@ export function Dashboard({
             demo={demo}
             spanshEnabled={spanshEnabled}
             hgeCandidates={hgeCandidates}
+            miningSpots={miningSpots}
           />
         );
       case 'ship':
@@ -147,29 +152,7 @@ export function Dashboard({
       case 'engineers':
         return <EngineersSummary c={c} />;
       case 'mining':
-        return Object.values(c?.hotspots ?? {}).filter((h) => h.system === c?.system?.StarSystem)
-          .length ? (
-          <div className="data-lines">
-            {Object.values(c!.hotspots)
-              .filter((h) => h.system === c?.system?.StarSystem)
-              .map((h) => (
-                <div key={`${h.body}:${h.type}`}>
-                  <span>
-                    <span className="orange">◈</span> {h.type}
-                    <small>{h.body}</small>
-                  </span>
-                  <strong>
-                    {h.count} <Provenance evidence={h.evidence} demo={demo} />
-                  </strong>
-                </div>
-              ))}
-          </div>
-        ) : (
-          <Empty
-            text="No confirmed local hotspots"
-            detail="Scan a ring with the detailed surface scanner."
-          />
-        );
+        return <NearbyMiningSpots scan={miningSpots} c={c} demo={demo} enabled={spanshEnabled} />;
       case 'traders':
         return (
           <CommandTraders

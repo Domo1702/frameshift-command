@@ -1,4 +1,4 @@
-# Known limitations — 0.2.0
+# Known limitations — 0.2.1
 
 The application covers the checked items in PROGRESS.md. It has not completed the full master specification. Native synthetic events and a large real historical import have been checked. Active gameplay, clean-machine installation, Windows 10 and physical multi-monitor QA remain untested. The installer is unsigned.
 
@@ -32,3 +32,5 @@ Local tracking/planning requires no provider key. No game-file writes, memory ac
 - Dashboard Pinpointed indicates an active journal HGE in the candidate’s current system, without confirming its material contents. It requires a known lifetime; unknown/expired signals and previous visits do not qualify. A signal can change in game before its reported expiry. Source dates and cache states are moved to hover/detail views, preserving the original reports.
 
 - Installed versions through 0.1.24 cannot self-update; install 0.2.0 once. Update signature verification is enabled, but Windows Authenticode signing is not. The corrected native smoke verifies the real feed and signed download without launching an installer; a clean-machine installation/restart check of 0.2.0 remains outstanding. Preserve the original signing key/password for future releases; see UPDATES.md.
+
+- Automatic dashboard mining searches 30 supported ring-hotspot commodities with paced requests, so a complete scan can take over a minute and results arrive progressively. It ranks actual signals among the first 50 nearest body reports per commodity; missing source observations, unknown local coordinates and provider errors remain explicit. Mapped current-system rings have priority. Reports do not establish overlaps, asteroid yield or access. Planetary mining stays in its existing Mining tab modes.

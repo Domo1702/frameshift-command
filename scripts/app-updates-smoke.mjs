@@ -134,9 +134,10 @@ try {
     );
     evidence.automaticCheck = true;
     await execute('document.querySelector(".app-update-banner summary").click()');
-    assert.match(
+    const expectedNotes = readFileSync(`docs/release-notes-${version}.txt`, 'utf8').trim();
+    assert.equal(
       await execute('return document.querySelector(".release-notes").innerText'),
-      /Automatic app updates/,
+      expectedNotes,
     );
     for (const [width, height] of [
       [1080, 1920],

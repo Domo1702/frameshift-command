@@ -2,8 +2,16 @@ import { command } from './bridge';
 import type { JournalRecord, ProviderResult } from './types';
 import { errorText } from './utils';
 
-let tail: Promise<unknown> = Promise.resolve();
 let lastStart = 0;
+type Task = {
+  search: JournalRecord;
+  signal: AbortSignal;
+  resolve: (value: ProviderResult) => void;
+  reject: (reason: unknown) => void;
+  abort: () => void;
+};
+const pending: Task[] = [];
+let running = false;
 function wait(ms: number, signal: AbortSignal) {
   if (ms <= 0) return Promise.resolve();
   return new Promise<void>((resolve, reject) => {
@@ -19,25 +27,68 @@ function wait(ms: number, signal: AbortSignal) {
     if (signal.aborted) abort();
   });
 }
-// One paced queue for automatic candidate requests; aborted jump contexts skip work.
-export function queuedSpansh(search: JournalRecord, signal: AbortSignal) {
-  const task = tail
-    .catch(() => {})
-    .then(async () => {
-      signal.throwIfAborted();
-      await wait(Math.max(0, 1600 - (Date.now() - lastStart)), signal);
-      signal.throwIfAborted();
-      lastStart = Date.now();
+// One paced queue. Arrival checks take precedence over a full mining scan;
+// obsolete queued work is removed as soon as its jump context is abandoned.
+const priority = (search: JournalRecord) =>
+  search.kind === 'pristine' ? 0 : search.kind === 'hotspots' ? 2 : 1;
+async function drain() {
+  if (running) return;
+  running = true;
+  try {
+    while (pending.length) {
+      pending.sort((a, b) => priority(a.search) - priority(b.search));
+      const task = pending.shift()!;
+      task.signal.removeEventListener('abort', task.abort);
       try {
-        return await command<ProviderResult>('query_spansh', { search, refresh: true });
-      } catch (e) {
-        if (!/throttled/i.test(errorText(e))) throw e;
-        await wait(1600, signal);
-        signal.throwIfAborted();
+        task.signal.throwIfAborted();
+        await wait(Math.max(0, 1600 - (Date.now() - lastStart)), task.signal);
+        task.signal.throwIfAborted();
         lastStart = Date.now();
-        return command<ProviderResult>('query_spansh', { search, refresh: true });
+        let result: ProviderResult;
+        try {
+          result = await command<ProviderResult>('query_spansh', {
+            search: task.search,
+            refresh: true,
+          });
+        } catch (error) {
+          if (!/throttled/i.test(errorText(error))) throw error;
+          await wait(1600, task.signal);
+          task.signal.throwIfAborted();
+          lastStart = Date.now();
+          result = await command<ProviderResult>('query_spansh', {
+            search: task.search,
+            refresh: true,
+          });
+        }
+        task.signal.throwIfAborted();
+        task.resolve(result);
+      } catch (error) {
+        task.reject(error);
       }
-    });
-  tail = task;
-  return task;
+    }
+  } finally {
+    running = false;
+  }
+}
+export function queuedSpansh(search: JournalRecord, signal: AbortSignal): Promise<ProviderResult> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(signal.reason);
+      return;
+    }
+    const task: Task = {
+      search,
+      signal,
+      resolve,
+      reject,
+      abort: () => {
+        const index = pending.indexOf(task);
+        if (index >= 0) pending.splice(index, 1);
+        reject(signal.reason);
+      },
+    };
+    pending.push(task);
+    signal.addEventListener('abort', task.abort, { once: true });
+    void drain();
+  });
 }

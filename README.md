@@ -2,11 +2,11 @@
 
 A local-first Windows desktop companion for Elite Dangerous: Odyssey, built with Tauri 2, Rust, SQLite, React, and TypeScript. Journal events drive the orange/cyan dashboard. The installed application needs no Node.js, Python, or separate server.
 
-Version **0.2.0** adds automatic checks for new app releases, an Update available notice with release notes and download progress, and signed in-app installation when you choose Update now. Settings includes manual checks and automatic-check preferences. Installers and the update feed are publicly downloadable while source remains private. The polished portrait dashboard, engineer distance groups, ship photos and confirmed arrival alerts remain available. See [updates](docs/UPDATES.md), [feature status](docs/PROGRESS.md) and [known limitations](docs/KNOWN-LIMITATIONS.md).
+Version **0.2.1** brings automatic nearby searches to the dashboard Mining Hotspots widget: one preferred actual hotspot per supported commodity, with system Copy, distance, ring and Mapped/Reported labels. It shares the Mining tab's saved 100–5,000 LY presets and refreshes on jumps even on other pages. Signed in-app updates, the portrait dashboard, engineer distance groups, ship photos and confirmed arrival alerts are included. See [nearby mining](docs/NEARBY-MINING.md), [updates](docs/UPDATES.md), [feature status](docs/PROGRESS.md) and [known limitations](docs/KNOWN-LIMITATIONS.md).
 
 ## Install and connect
 
-1. Download the installer from the [public 0.2.0 release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.2.0), or run the local build at `src-tauri/target/release/bundle/nsis/FrameShift Command_0.2.0_x64-setup.exe`. Older builds through 0.1.24 require this manual installation once to enable future updates. Update signatures are configured; Windows Authenticode signing is not. Microsoft WebView2 is required; the installer can bootstrap it if absent, which needs internet access.
+1. Download the installer from the [public 0.2.1 release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.2.1), or run the local build at `src-tauri/target/release/bundle/nsis/FrameShift Command_0.2.1_x64-setup.exe`. Updater-enabled builds can install it through Settings → Check for updates. Older builds through 0.1.24 require this manual installation once. Update signatures are configured; Windows Authenticode signing is not. Microsoft WebView2 is required; the installer can bootstrap it if absent, which needs internet access.
 2. Open FrameShift Command. Connect the detected folder, or use **Settings → Browse → Import & watch**.
 3. The default folder is `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. The first import reads existing journals; subsequent events update the dashboard automatically.
 4. Select a commander in the top bar if multiple profiles are available. Live and Legacy identities are separated.
@@ -57,6 +57,8 @@ UI tests use installed Microsoft Edge. On a restricted filesystem, set `TEMP` an
 `node scripts/engineer-distances-ships-smoke.mjs` checks both engineer lists, live distance reordering, all bundled ship photos, 30/60-second alternation, hull changes and portrait/wide layouts using isolated native data and no external runtime requests. `node scripts/sync-visual-references.mjs` is an explicit public-reference maintenance task, not an automatic runtime scrape.
 
 `node scripts/dashboard-portrait-smoke.mjs` checks the packaged dashboard at full-HD and smaller portrait widths, plus a wide window, using isolated journals and live public Spansh reports. It verifies fitted HGE controls, readable headings, visible system metadata after a jump and full-width ship imagery.
+
+`node scripts/dashboard-mining-smoke.mjs` verifies automatic searches for all 30 indexed hotspot commodities with live public Spansh, plus local mapped rings, range/refresh persistence, background jumps and portrait controls. It uses isolated synthetic data and never runs an installer.
 
 `node scripts/app-updates-smoke.mjs` checks the real public feed and signed download using a preserved older executable, synthetic journals and isolated app data. It never invokes installation. Set `UPDATE_TEST_APP` and add `--current` to verify the current release is up to date.
 

@@ -1,4 +1,4 @@
-# Implementation checklist — 0.2.0
+# Implementation checklist — 0.2.1
 
 Checked items have the bounded implementation and checks described in VERIFICATION.md. They do not imply exhaustive gameplay coverage or full calculation parity.
 
@@ -181,3 +181,12 @@ Checked items have the bounded implementation and checks described in VERIFICATI
 - [x] Verified public installer-only GitHub repository and static HTTPS feed; source repository remains private.
 - [x] Protected local signing key/password, signed build helper and artifact-only publisher with checksum/ownership/monotonic-release checks.
 - [x] 89 frontend tests, 31 Rust tests and five affected Edge flows passed. Native real-feed detection and verified download checks use isolated data. See UPDATES.md for the earlier test's unintended installer execution and resulting verification limits.
+
+### 0.2.1 — Automatic nearby mining widget
+
+- [x] App-level jump/range scans for all 30 indexed ring-hotspot commodities, including on other pages.
+- [x] Shared Mining radius with HGE's five range choices; saved selection, scrollable rows, Refresh and system Copy.
+- [x] Immediate mapped local rings, one nearby report per commodity, real count/reserve validation and explicit unavailable states.
+- [x] Same functionality in the system inset and optional separate mining widget; full-width readable portrait panel.
+- [x] Prioritized pristine arrival checks, paced background requests and prompt cancellation of departed contexts.
+- [x] 101 frontend tests, 32 Rust tests and six affected Edge flows passed; native public-provider and isolated journal verification recorded.

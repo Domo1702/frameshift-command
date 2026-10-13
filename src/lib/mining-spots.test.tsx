@@ -1,0 +1,223 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState, type ReactNode } from 'react';
+import {
+  mappedMiningSpots,
+  miningTargets,
+  nearestMiningSpot,
+  useMiningSpots,
+} from './mining-spots';
+import { queuedSpansh } from './spansh-queue';
+import { useApp } from './store';
+import type { Commander, ProviderResult } from './types';
+vi.mock('./spansh-queue', () => ({ queuedSpansh: vi.fn() }));
+const now = Date.parse('2026-10-13T12:00:00Z');
+const c = {
+  id: 'TEST',
+  system: {
+    StarSystem: 'Sol',
+    SystemAddress: 1,
+    StarPos: [0, 0, 0],
+    evidence: { observed_at: '2026-10-13T11:00:00Z' },
+  },
+  hotspots: {},
+  known_systems: {},
+} as unknown as Commander;
+function report(mineral = 'Platinum', system = 'Nearby', ly = 10): ProviderResult {
+  return {
+    provider: 'Spansh',
+    classification: 'COMMUNITY_REPORTED',
+    source_id: 'test',
+    retrieved_at: '2026-10-13T12:00:00Z',
+    expires_at: '2099-01-01',
+    data: {
+      count: 1,
+      results: [
+        {
+          name: system + ' 1',
+          system_name: system,
+          distance: ly,
+          reserve_level: 'Pristine',
+          rings: [
+            {
+              name: system + ' 1 A Ring',
+              type: 'Metallic',
+              signals_updated_at: '2026-10-13T11:00:00Z',
+              signals: [{ name: mineral, count: 2 }],
+            },
+          ],
+        },
+      ],
+    },
+  };
+}
+function mapped(system = 'Sol', material = 'Platinum') {
+  return {
+    system,
+    system_address: system === 'Sol' ? 1 : 2,
+    body: system + ' 1 A Ring',
+    type: material,
+    count: 1,
+    evidence: { provider: 'Journal', observed_at: '2026-10-10T12:00:00Z' },
+  };
+}
+function wrapper({ children }: { children: ReactNode }) {
+  const [client] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+  );
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
+beforeEach(() => {
+  vi.mocked(queuedSpansh).mockReset();
+  useApp.setState({ searchRadii: { hge: 100, mining: 100 } });
+});
+afterEach(cleanup);
+describe('Nearby dashboard mining', () => {
+  it('covers all 30 indexed commodities without market-only or planetary guesses', () => {
+    expect(miningTargets).toHaveLength(30);
+    expect(new Set(miningTargets).size).toBe(30);
+    expect(miningTargets[0]).toBe('Platinum');
+    expect(miningTargets).not.toContain('Gold');
+    expect(miningTargets).not.toContain('Selenium');
+  });
+  it('selects one nearby recent actual ring signal and excludes composition, invalid counts and distances', () => {
+    const result = report();
+    const old = {
+      ...result.data.results[0],
+      system_name: 'Old',
+      distance: 1,
+      rings: [{ ...result.data.results[0].rings[0], signals_updated_at: '2020-01-01' }],
+    };
+    result.data.results.push(
+      old,
+      { ...old, system_name: 'Outside', distance: 101 },
+      { ...old, system_name: 'Negative', distance: -1 },
+      { ...old, system_name: 'Missing', distance: NaN },
+    );
+    expect(nearestMiningSpot(result, 'Platinum', c, 100, false, true, now)).toMatchObject({
+      system: 'Nearby',
+      ring: 'Nearby 1 A Ring',
+      source: 'Reported',
+      distance: 10,
+      count: 2,
+      reserve: 'Pristine',
+    });
+    expect(nearestMiningSpot(result, 'Painite', c, 100, false, true, now)).toBeUndefined();
+    result.data.results[0].rings[0].signals = [{ name: 'Platinum', count: '2' }];
+    result.data.results = result.data.results.slice(0, 1);
+    expect(nearestMiningSpot(result, 'Platinum', c, 100, false, true, now)).toBeUndefined();
+    result.data.results[0].rings[0].signals = [];
+    expect(nearestMiningSpot(result, 'Platinum', c, 100, false, true, now)).toBeUndefined();
+  });
+  it('prioritizes the current mapped ring offline, resolves recorded nearby systems and keeps unknown reserves unknown', () => {
+    const commander = {
+      ...c,
+      hotspots: {
+        here: mapped(),
+        near: mapped('Nearby', 'Painite'),
+        unknown: mapped('Unknown', 'Tritium'),
+      },
+      known_systems: { Nearby: { name: 'Nearby', coords: [3, 4, 0] } },
+    };
+    expect(
+      nearestMiningSpot(report(), 'Platinum', commander, 100, false, false, now),
+    ).toMatchObject({ system: 'Sol', distance: 0, source: 'Mapped' });
+    expect(
+      nearestMiningSpot(report(), 'Platinum', commander, 100, false, false, now)?.reserve,
+    ).toBeUndefined();
+    expect(mappedMiningSpots(commander, 'Painite', 100, false, now)[0].distance).toBe(5);
+    expect(mappedMiningSpots(commander, 'Tritium', 100, false, now)).toEqual([]);
+    expect(
+      mappedMiningSpots(
+        { ...commander, hotspots: { wrong: { ...mapped(), system_address: 999 } } },
+        'Platinum',
+        100,
+        false,
+        now,
+      ),
+    ).toEqual([]);
+  });
+  it('labels pristine only when parent ring metadata matches the system, ring and source', () => {
+    const commander = {
+      ...c,
+      hotspots: { here: mapped() },
+      surface_bodies: {
+        parent: {
+          system: 'Sol',
+          system_address: 1,
+          reserve_level: 'PristineResources',
+          rings: [{ Name: 'Sol 1 A Ring' }],
+          ring_evidence: { provider: 'Journal', observed_at: '2026-10-10T12:00:00Z' },
+        },
+      },
+    };
+    expect(mappedMiningSpots(commander, 'Platinum', 100, false, now)[0].reserve).toBe(
+      'PristineResources',
+    );
+    commander.surface_bodies.parent.system_address = 3;
+    expect(mappedMiningSpots(commander, 'Platinum', 100, false, now)[0].reserve).toBeUndefined();
+  });
+  it('makes no requests without consent, during replay or without a location and hides community data', async () => {
+    const view = renderHook(
+      ({ demo, enabled, commander }) => useMiningSpots(commander, demo, enabled),
+      { wrapper, initialProps: { demo: false, enabled: false, commander: c } },
+    );
+    view.rerender({ demo: true, enabled: true, commander: c });
+    view.rerender({ demo: false, enabled: true, commander: { ...c, system: null } });
+    expect(queuedSpansh).not.toHaveBeenCalled();
+    expect(nearestMiningSpot(report(), 'Platinum', c, 100, false, false, now)).toBeUndefined();
+    expect(nearestMiningSpot(report(), 'Platinum', c, 100, true, true, now)).toBeUndefined();
+  });
+  it('scans every material and rescans for each saved range without changing the HGE radius', async () => {
+    vi.mocked(queuedSpansh).mockImplementation(async (q) => report(q.mineral));
+    const view = renderHook(() => useMiningSpots(c, false, true), { wrapper });
+    await waitFor(() => expect(view.result.current.rows.every((row) => row.spot)).toBe(true));
+    expect(queuedSpansh).toHaveBeenCalledTimes(30);
+    for (const radius of [250, 500, 1000, 5000]) {
+      act(() => useApp.getState().setSearchRadius('mining', radius));
+      await waitFor(() => expect(view.result.current.rows.every((row) => row.queried)).toBe(true));
+      expect(view.result.current.radius).toBe(radius);
+      expect(
+        vi
+          .mocked(queuedSpansh)
+          .mock.calls.slice(-30)
+          .every(([q]) => q.radius === radius && q.system === 'Sol' && q.kind === 'hotspots'),
+      ).toBe(true);
+    }
+    expect(useApp.getState().searchRadii.hge).toBe(100);
+    act(() => view.result.current.refresh());
+    await waitFor(() => expect(queuedSpansh).toHaveBeenCalledTimes(180));
+  });
+  it('cancels old jump requests and never displays an old system after departure', async () => {
+    const old: Array<() => void> = [],
+      signals: AbortSignal[] = [];
+    vi.mocked(queuedSpansh).mockImplementation((q, signal) => {
+      signals.push(signal);
+      return q.system === 'Sol'
+        ? new Promise((resolve) => old.push(() => resolve(report(q.mineral, 'Old Sol'))))
+        : Promise.resolve(report(q.mineral, 'New Deciat'));
+    });
+    const view = renderHook(({ commander }) => useMiningSpots(commander, false, true), {
+      wrapper,
+      initialProps: { commander: c },
+    });
+    await waitFor(() => expect(old).toHaveLength(30));
+    view.rerender({
+      commander: {
+        ...c,
+        system: {
+          StarSystem: 'Deciat',
+          SystemAddress: 2,
+          evidence: { observed_at: '2026-10-13T12:10:00Z' },
+        },
+      },
+    });
+    await waitFor(() =>
+      expect(view.result.current.rows.every((row) => row.spot?.system === 'New Deciat')).toBe(true),
+    );
+    expect(signals.slice(0, 30).every((signal) => signal.aborted)).toBe(true);
+    old.forEach((resolve) => resolve());
+    expect(view.result.current.rows.every((row) => row.spot?.system === 'New Deciat')).toBe(true);
+  });
+});

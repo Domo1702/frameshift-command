@@ -19,6 +19,8 @@ import { errorText, formatNumber, formatTime, humanize } from '../lib/utils';
 import { useApp } from '../lib/store';
 import type { HgeCandidateScan } from '../lib/hge-candidates';
 import { PredictedHgeCandidates } from './PredictedHgeCandidates';
+import { NearbyMiningSpots } from './NearbyMiningSpots';
+import type { MiningSpotScan } from '../lib/mining-spots';
 import { Empty } from './records';
 import { coordinates } from '../lib/routes';
 import { ShipVisual } from './ShipVisual';
@@ -86,15 +88,16 @@ export function CommandSystem({
   demo,
   spanshEnabled = false,
   hgeCandidates,
+  miningSpots,
 }: {
   c?: Commander;
   demo: boolean;
   spanshEnabled?: boolean;
   hgeCandidates?: HgeCandidateScan;
+  miningSpots?: MiningSpotScan;
 }) {
   const system = c?.system;
   const position = coordinates(system?.StarPos);
-  const hotspots = Object.values(c?.hotspots ?? {}).filter((h) => h.system === system?.StarSystem);
   const missions = Object.values(c?.missions ?? {}).filter((m) => m.status === 'Active');
   const controlling = (system?.Factions ?? []).find(
     (f: JournalRecord) => f.Name === system?.SystemFaction?.Name,
@@ -220,28 +223,8 @@ export function CommandSystem({
         >
           <PredictedHgeCandidates scan={hgeCandidates} c={c} demo={demo} enabled={spanshEnabled} />
         </MiniPanel>
-        <MiniPanel title="Mining Hotspots" page="Mining" note="In system" className="intel-mining">
-          {hotspots.length ? (
-            hotspots
-              .slice(0, 4)
-              .map((h, i) => (
-                <IntelRow
-                  key={`${h.body}:${h.type}:${i}`}
-                  icon={Crosshair}
-                  label={humanize(h.type)}
-                  value={h.count ?? '—'}
-                  page="Mining"
-                  tone={i % 2 ? 'red' : 'orange'}
-                  detail={`${h.body} · observed ${formatTime(h.evidence?.observed_at)}`}
-                />
-              ))
-          ) : (
-            <p className="intel-empty">
-              No ring hotspot observations.
-              <br />
-              Scan a ring to record hotspots.
-            </p>
-          )}
+        <MiniPanel title="Mining Hotspots" page="Mining" className="intel-mining">
+          <NearbyMiningSpots scan={miningSpots} c={c} demo={demo} enabled={spanshEnabled} />
         </MiniPanel>
         <MiniPanel
           title="Active Missions"

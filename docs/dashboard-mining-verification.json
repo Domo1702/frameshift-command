@@ -1,0 +1,87 @@
+{
+  "version": "0.2.1",
+  "verifiedAt": "2026-10-13T08:22:32.579Z",
+  "provider": "Live public Spansh",
+  "isolatedData": true,
+  "initialReports": 30,
+  "materials": [
+    "Platinum",
+    "Painite",
+    "Low Temperature Diamonds",
+    "Tritium",
+    "Void Opal",
+    "Alexandrite",
+    "Bauxite",
+    "Benitoite",
+    "Bertrandite",
+    "Bromellite",
+    "Cobalt",
+    "Coltan",
+    "Gallite",
+    "Grandidierite",
+    "Hydrogen Peroxide",
+    "Indite",
+    "Lepidolite",
+    "Liquid oxygen",
+    "Lithium Hydroxide",
+    "Methane Clathrate",
+    "Methanol Monohydrate Crystals",
+    "Monazite",
+    "Musgravite",
+    "Praseodymium",
+    "Rhodplumsite",
+    "Rutile",
+    "Samarium",
+    "Serendibite",
+    "Uraninite",
+    "Water"
+  ],
+  "measurements": [
+    {
+      "width": 1080,
+      "height": 1920,
+      "copyFits": true,
+      "originRepeated": false,
+      "overflow": false,
+      "rangeFits": true,
+      "scrollable": true
+    },
+    {
+      "width": 760,
+      "height": 1400,
+      "copyFits": true,
+      "originRepeated": false,
+      "overflow": false,
+      "rangeFits": true,
+      "scrollable": true
+    },
+    {
+      "width": 560,
+      "height": 1000,
+      "copyFits": true,
+      "originRepeated": false,
+      "overflow": false,
+      "rangeFits": true,
+      "scrollable": true
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "copyFits": true,
+      "originRepeated": false,
+      "overflow": false,
+      "rangeFits": true,
+      "scrollable": true
+    }
+  ],
+  "assertions": [
+    "Mapped local hotspots without consent",
+    "Pristine requires matching ring metadata",
+    "All 30 commodities searched at startup on Settings",
+    "Real ring signals, systems and bounded distances",
+    "Fitted portrait/wide controls and scrollable rows",
+    "Manual refresh and saved Mining range",
+    "Jump rescan while Materials open",
+    "Consent withdrawal removes community rows; replay offline"
+  ]
+}

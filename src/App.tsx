@@ -39,6 +39,7 @@ import { useHgeCandidates } from './lib/hge-candidates';
 import { ArrivalAlerts } from './components/ArrivalAlerts';
 import { UpdateBanner } from './components/AppUpdates';
 import { appUpdates } from './lib/updates';
+import { useMiningSpots } from './lib/mining-spots';
 const navigation: { name: Page; icon: typeof Home; section?: string }[] = [
   { name: 'Dashboard', icon: Home, section: 'COMMAND' },
   { name: 'Materials', icon: Boxes },
@@ -93,6 +94,7 @@ export default function App() {
   const c = activeId ? snapshot?.state.commanders[activeId] : undefined;
   const demo = snapshot?.demo ?? !desktop;
   const hgeCandidates = useHgeCandidates(c, demo, preferences.spansh);
+  const miningSpots = useMiningSpots(c, demo, preferences.spansh);
   const arrivalAlerts = useApp((s) => s.arrivalAlerts);
   useEffect(() => {
     let disposed = false,
@@ -177,6 +179,7 @@ export default function App() {
             ask={ask}
             spanshEnabled={preferences.spansh}
             hgeCandidates={hgeCandidates}
+            miningSpots={miningSpots}
           />
         );
       case 'Materials':
@@ -272,7 +275,7 @@ export default function App() {
           <span>
             FrameShift <b>Command</b>
           </span>
-          <small>0.2.0</small>
+          <small>0.2.1</small>
         </div>
         <div className="top-telemetry">
           <label className="commander-select">

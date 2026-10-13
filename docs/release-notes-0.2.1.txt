@@ -1,0 +1,7 @@
+The dashboard Mining Hotspots widget now works like the nearby HGE widget.
+
+Choose 100, 250, 500, 1,000 or 5,000 LY. Searches run automatically from your current journal system at startup, after jumps and when the saved Mining range changes, including while another page is open.
+
+The scrollable list shows one preferred hotspot per supported commodity, with system, distance, ring and a Copy button. Journal scans are labelled Mapped and community reports are labelled Reported. Pristine appears only when actual reserve metadata confirms it. Locally recorded hotspots remain available offline.
+
+The widget and Mining tab share the Mining range. Background searches are paced, and arrival checks take priority over the mining backlog. Source dates remain available on hover.

@@ -390,7 +390,7 @@ export function Settings({
           <div className="data-lines">
             <div>
               <span>Application</span>
-              <strong>FrameShift Command 0.2.0</strong>
+              <strong>FrameShift Command 0.2.1</strong>
             </div>
             <div>
               <span>Runtime</span>
