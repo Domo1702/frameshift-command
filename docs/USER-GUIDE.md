@@ -14,7 +14,7 @@ The default dashboard keeps three panels inside **Current System**: **Faction In
 
 **Materials Inventory** and **Engineers** share the next row on wide screens and stack on portrait screens. **Traders**, **AI Search** and the artwork panel follow. The dashboard Ship Builder widget is removed; the complete **Ships & Builds** page retains its planner, stored modules, photos and local 3D viewer. Open an owned ship's **View ship model** to use that viewer.
 
-Portrait windows, including 1080�1920 monitors, use readable full-width cards. HGE, Mining and faction panels stack inside Current System. Search ranges and Copy buttons retain their functionality. Upgrading from version 0.2.1 removes the retired ship widget, places missions after Current System and reveals it in active and saved layouts, while retaining other panel choices and display/search preferences. Older version-1 layouts adopt the default, with a migrated saved copy. Subsequent Customize choices persist normally.
+Portrait windows, including 1080×1920 monitors, use readable full-width cards. HGE, Mining and faction panels stack inside Current System. Search ranges and Copy buttons retain their functionality. Upgrading from version 0.2.1 removes the retired ship widget, places missions after Current System and reveals it in active and saved layouts, while retaining other panel choices and display/search preferences. Older version-1 layouts adopt the default, with a migrated saved copy. Subsequent Customize choices persist normally.
 
 Choose **Customize** to move widgets, cycle their supported sizes and hide/show panels. Save/load a layout or reset the default. Layout and compact mode persist. **Settings → Always on top** applies to this session. Resize/move the window with standard Windows controls.
 
@@ -36,7 +36,7 @@ Each type alerts at most once per system visit. If the second type is confirmed 
 
 Narrow windows automatically use an icon navigation rail. The top-left button expands the menu; **Settings → Display, Replay & Window** saves Standard, Large or Extra large text and your navigation preference. Large is the default, with stronger contrast and larger key readings. System details stay visible under the system name. The minimum window width is 560 pixels.
 
-The current ship card and **Ships & Builds → Owned ships → View ship model** show hull-specific artwork. **Import 3D mesh** opens a local GLB or STL file and remembers it for that hull across restart and ship changes. Drag to rotate, scroll to zoom, or use Auto rotate, Zoom and Reset view. Focus the viewer for arrow-key rotation, +/- zoom and Home to reset. Auto rotation pauses while the viewer is off screen or the application is hidden.
+The viewer in **Ships & Builds → Owned ships → View ship model** show hull-specific artwork. **Import 3D mesh** opens a local GLB or STL file and remembers it for that hull across restart and ship changes. Drag to rotate, scroll to zoom, or use Auto rotate, Zoom and Reset view. Focus the viewer for arrow-key rotation, +/- zoom and Home to reset. Auto rotation pauses while the viewer is off screen or the application is hidden.
 
 The current visual now alternates with a matching ship photo every **30 seconds**. Photos for 48 ship types are bundled locally: 47 from Frontier's public ship pages and the Cobra Mk IV from Inara. **Hull** and **Photo** select either view; the pause button stops the slideshow and Play resumes it. Using an imported 3D model by dragging pauses the slideshow so it does not interrupt you. The imported model remains mounted while its photo is shown, preserving the camera view. Changing hull resets to that hull's current visual and matching image. Missing/failed images keep the current visual; photos show reference paint jobs, not your live customization.
 
@@ -50,7 +50,11 @@ The Engineers dashboard widget and both progress/location lists in **Engineers**
 
 **Materials → Trade planner** contains the material conversion calculator. Choose a type, the material to give/receive and the requested quantity. Calculations use recorded quantities and preserve unknown stock; planning does not change inventory. The Traders page contains station searches.
 
-Ships displays observed ships, known loadouts and stored modules. Engineers combines journal access with sourced locations/requirements and partial rank checks. Pin plans are local planning preferences, independent of in-game pins. Reference requirements are not proof that you completed them.
+Ships displays observed ships, known loadouts and stored modules. Engineers combines journal access with sourced locations/requirements and partial rank checks.
+
+**Engineers** shows **Engineering types** on both progress and reference cards, with maximum supported grades. Your recorded access grade is separate. Odyssey cards list their specific suit/weapon upgrades. Search accepts engineering types as well as names. Service facts were checked against [Inara](https://inara.cz/elite/engineers/) on 2026-10-13 and work offline.
+
+Use **Pinned blueprint (manual)** to record the blueprint you pinned in game. Choices include the module, readable blueprint and supported catalog grade. **Other / enter manually** saves a custom note; **None recorded** clears the app record. Both card lists stay synchronized. Existing plans are retained with missing module identity explicit until replaced. Records save per commander/Live/Legacy profile and separately for replay; the app does not read or change your in-game pin. Odyssey engineers use **Saved upgrade (manual)** for local notes. Failed saves retain the previous record and manual draft. Missing catalog recipes may be recorded manually, without creating planner recipes.
 
 **Engineers** displays 38 local portraits beside names in both Commander Progress and the reference cards, sourced from the public Inara page. Images work offline without sharing commander information. An unknown engineer or failed image keeps a shield placeholder.
 

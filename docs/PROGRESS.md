@@ -1,4 +1,4 @@
-# Implementation checklist — 0.2.2
+# Implementation checklist — 0.2.3
 
 Checked items have the bounded implementation and checks described in VERIFICATION.md. They do not imply exhaustive gameplay coverage or full calculation parity.
 
@@ -198,3 +198,11 @@ Checked items have the bounded implementation and checks described in VERIFICATI
 - [x] Three remaining system insets; wider Materials/Engineers row and readable portrait stacking.
 - [x] Active/saved layout migration preserves other preferences; Ships & Builds retains its tools.
 - [x] 103 frontend tests, 11 affected Edge flows and isolated native journal/layout checks passed; signed Windows installer built.
+
+### 0.2.3 - Engineer services and manual pins
+
+- [x] Visible engineering types and maximum grades on progress/reference cards; specific Odyssey upgrades.
+- [x] Manual module-specific pin records, custom notes, clear support and synchronized card lists.
+- [x] Existing plans retained, per-profile/replay storage and failed-save/read protections.
+- [x] Engineering-type search and normalized journal aliases; unambiguous weapon module options.
+- [x] 108 frontend tests, nine affected Edge flows and native isolated persistence/layout checks passed; signed Windows build completed.

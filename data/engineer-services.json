@@ -1,0 +1,279 @@
+{
+  "source": "https://inara.cz/elite/engineers/",
+  "verified": "2026-10-13",
+  "ship": {
+    "Bill Turner": {
+      "Detailed Surface Scanner": 5,
+      "Plasma Accelerator": 5,
+      "Sensors": 5,
+      "Cargo Rack": 4,
+      "Auto Field-Maintenance Unit": 3,
+      "Frame Shift Wake Scanner": 3,
+      "Fuel Scoop": 3,
+      "Kill Warrant Scanner": 3,
+      "Life Support": 3,
+      "Manifest Scanner": 3,
+      "Refinery": 3
+    },
+    "Broo Tarquin": { "Beam Laser": 5, "Burst Laser": 5, "Pulse Laser": 5 },
+    "Chloe Sedesi": { "Thrusters": 5, "Frame Shift Drive": 3 },
+    "Colonel Bris Dekker": { "Frame Shift Drive Interdictor": 4, "Frame Shift Drive": 3 },
+    "Didi Vatermann": { "Shield Booster": 5, "Shield Generator": 3 },
+    "Elvira Martuuk": {
+      "Frame Shift Drive": 5,
+      "Shield Generator": 3,
+      "Thrusters": 2,
+      "Shield Cell Bank": 1
+    },
+    "Etienne Dorn": {
+      "Detailed Surface Scanner": 5,
+      "Frame Shift Wake Scanner": 5,
+      "Kill Warrant Scanner": 5,
+      "Life Support": 5,
+      "Manifest Scanner": 5,
+      "Plasma Accelerator": 5,
+      "Power Distributor": 5,
+      "Power Plant": 5,
+      "Rail Gun": 5,
+      "Sensors": 5
+    },
+    "Felicity Farseer": {
+      "Frame Shift Drive": 5,
+      "Detailed Surface Scanner": 3,
+      "Sensors": 3,
+      "Thrusters": 3,
+      "Frame Shift Drive Interdictor": 1,
+      "Power Plant": 1,
+      "Shield Booster": 1
+    },
+    "Hera Tani": {
+      "Detailed Surface Scanner": 5,
+      "Power Plant": 5,
+      "Power Distributor": 3,
+      "Sensors": 3
+    },
+    "Juri Ishmaak": {
+      "Abrasion Blaster": 5,
+      "Detailed Surface Scanner": 5,
+      "Enzyme Missile Rack": 5,
+      "Mine Launcher": 5,
+      "Mining Laser": 5,
+      "Sensors": 5,
+      "Frame Shift Wake Scanner": 3,
+      "Kill Warrant Scanner": 3,
+      "Manifest Scanner": 3,
+      "Missile Rack": 3,
+      "Seeker Missile Rack": 3,
+      "Torpedo Pylon": 3
+    },
+    "Lei Cheung": {
+      "Detailed Surface Scanner": 5,
+      "Sensors": 5,
+      "Shield Generator": 5,
+      "Shield Booster": 3
+    },
+    "Liz Ryder": {
+      "Missile Rack": 5,
+      "Seeker Missile Rack": 5,
+      "Torpedo Pylon": 5,
+      "Abrasion Blaster": 3,
+      "Enzyme Missile Rack": 3,
+      "Mine Launcher": 3,
+      "Mining Laser": 3,
+      "Armour": 1,
+      "Hull Reinforcement Package": 1
+    },
+    "Lori Jameson": {
+      "Detailed Surface Scanner": 5,
+      "Sensors": 5,
+      "Auto Field-Maintenance Unit": 4,
+      "Fuel Scoop": 4,
+      "Life Support": 4,
+      "Refinery": 4,
+      "Frame Shift Wake Scanner": 3,
+      "Kill Warrant Scanner": 3,
+      "Manifest Scanner": 3,
+      "Shield Cell Bank": 3
+    },
+    "Marco Qwent": { "Power Plant": 4, "Power Distributor": 3 },
+    "Marsha Hicks": {
+      "Cannon": 5,
+      "Collector Limpet Controller": 5,
+      "Fragment Cannon": 5,
+      "Fuel Scoop": 5,
+      "Fuel Transfer Limpet Controller": 5,
+      "Hatch Breaker Limpet Controller": 5,
+      "Multi-cannon": 5,
+      "Prospector Limpet Controller": 5,
+      "Refinery": 5
+    },
+    "Mel Brandon": {
+      "Beam Laser": 5,
+      "Burst Laser": 5,
+      "Frame Shift Drive": 5,
+      "Frame Shift Drive Interdictor": 5,
+      "Pulse Laser": 5,
+      "Shield Booster": 5,
+      "Shield Generator": 5,
+      "Thrusters": 5,
+      "Shield Cell Bank": 4
+    },
+    "Petra Olmanova": {
+      "Armour": 5,
+      "Auto Field-Maintenance Unit": 5,
+      "Chaff Launcher": 5,
+      "Electronic Countermeasure": 5,
+      "Heat Sink Launcher": 5,
+      "Hull Reinforcement Package": 5,
+      "Mine Launcher": 5,
+      "Missile Rack": 5,
+      "Module Reinforcement Package": 5,
+      "Point Defence": 5,
+      "Seeker Missile Rack": 5,
+      "Torpedo Pylon": 5
+    },
+    "Professor Palin": { "Thrusters": 5, "Frame Shift Drive": 3 },
+    "Ram Tah": {
+      "Chaff Launcher": 5,
+      "Collector Limpet Controller": 5,
+      "Electronic Countermeasure": 5,
+      "Fuel Transfer Limpet Controller": 5,
+      "Heat Sink Launcher": 5,
+      "Point Defence": 5,
+      "Prospector Limpet Controller": 5,
+      "Cargo Rack": 4,
+      "Hatch Breaker Limpet Controller": 3,
+      "Guardian Gauss Cannon": 1,
+      "Guardian Plasma Charger": 1,
+      "Guardian Shard Cannon": 1
+    },
+    "Selene Jean": {
+      "Armour": 5,
+      "Hull Reinforcement Package": 5,
+      "Module Reinforcement Package": 5
+    },
+    "The Dweller": { "Power Distributor": 5, "Pulse Laser": 4, "Beam Laser": 3, "Burst Laser": 3 },
+    "The Sarge": {
+      "Cannon": 5,
+      "Collector Limpet Controller": 5,
+      "Fuel Transfer Limpet Controller": 5,
+      "Hatch Breaker Limpet Controller": 5,
+      "Prospector Limpet Controller": 5,
+      "Rail Gun": 3
+    },
+    "Tiana Fortune": {
+      "Collector Limpet Controller": 5,
+      "Frame Shift Wake Scanner": 5,
+      "Fuel Transfer Limpet Controller": 5,
+      "Hatch Breaker Limpet Controller": 5,
+      "Kill Warrant Scanner": 5,
+      "Manifest Scanner": 5,
+      "Prospector Limpet Controller": 5,
+      "Sensors": 5,
+      "Cargo Rack": 4,
+      "Detailed Surface Scanner": 3,
+      "Frame Shift Drive Interdictor": 3
+    },
+    "Tod \"The Blaster\" McQuinn": {
+      "Multi-cannon": 5,
+      "Rail Gun": 5,
+      "Fragment Cannon": 3,
+      "Cannon": 2
+    },
+    "Zacariah Nemo": { "Fragment Cannon": 5, "Multi-cannon": 3, "Plasma Accelerator": 2 }
+  },
+  "personal": {
+    "Baltanos": [
+      "Noise suppressor",
+      "Improved hip fire accuracy",
+      "Faster handling",
+      "Improved jump assist",
+      "Increased air reserves",
+      "Increased sprint duration",
+      "Combat movement speed"
+    ],
+    "Domino Green": [
+      "Greater range",
+      "Stability",
+      "Enhanced tracking",
+      "Extra backpack capacity",
+      "Reduced tool battery consumption"
+    ],
+    "Eleanor Bresa": [
+      "Magazine size",
+      "Reload speed",
+      "Stowed reloading",
+      "Added melee damage",
+      "Damage resistance",
+      "Extra ammo capacity",
+      "Faster shield regen"
+    ],
+    "Hero Ferrari": [
+      "Faster handling",
+      "Noise suppressor",
+      "Increased sprint duration",
+      "Improved jump assist",
+      "Increased air reserves"
+    ],
+    "Jude Navarro": [
+      "Reload speed",
+      "Magazine size",
+      "Extra ammo capacity",
+      "Damage resistance",
+      "Added melee damage"
+    ],
+    "Kit Fowler": [
+      "Stowed reloading",
+      "Magazine size",
+      "Added melee damage",
+      "Faster shield regen",
+      "Extra ammo capacity"
+    ],
+    "Oden Geiger": [
+      "Stability",
+      "Scope",
+      "Enhanced tracking",
+      "Improved battery capacity",
+      "Night vision"
+    ],
+    "Rosa Dayette": [
+      "Greater range",
+      "Scope",
+      "Stability",
+      "Extra backpack capacity",
+      "Enhanced tracking",
+      "Reduced tool battery consumption",
+      "Improved battery capacity"
+    ],
+    "Terra Velasquez": [
+      "Improved hip fire accuracy",
+      "Noise suppressor",
+      "Increased sprint duration",
+      "Combat movement speed",
+      "Increased air reserves"
+    ],
+    "Uma Laszlo": [
+      "Reload speed",
+      "Stowed reloading",
+      "Headshot damage",
+      "Damage resistance",
+      "Faster shield regen"
+    ],
+    "Wellington Beck": [
+      "Greater range",
+      "Scope",
+      "Reduced tool battery consumption",
+      "Improved battery capacity",
+      "Extra backpack capacity"
+    ],
+    "Yarden Bond": [
+      "Faster handling",
+      "Improved hip fire accuracy",
+      "Audio masking",
+      "Improved jump assist",
+      "Combat movement speed",
+      "Quieter footsteps"
+    ],
+    "Yi Shen": ["Audio masking", "Headshot damage", "Quieter footsteps", "Night vision"]
+  }
+}

@@ -1189,7 +1189,7 @@ pre {
 }
 .engineer-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   margin-top: 20px;
 }
@@ -2489,4 +2489,78 @@ pre {
   .update-actions {
     margin-left: 38px;
   }
+}
+
+.engineer-card {
+  min-width: 0;
+}
+.engineer-services {
+  margin: 18px 0;
+}
+.engineer-services h4 {
+  font-size: var(--ui-text);
+  color: #cee3ee;
+  margin: 0 0 10px;
+}
+.engineer-service-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.engineer-service-tags li {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  max-width: 100%;
+  padding: 6px 9px;
+  border: 1px solid #305262;
+  border-radius: 5px;
+  background: #071722;
+  font-size: calc(var(--ui-text) * 0.86);
+}
+.engineer-service-tags span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #c4d8e3;
+}
+.engineer-service-tags strong {
+  color: #53cce7;
+  white-space: nowrap;
+}
+.engineer-pin-record {
+  padding: 12px;
+  margin: 16px 0;
+  border: 1px solid #375967;
+  border-radius: 5px;
+  background: #071720;
+  min-width: 0;
+}
+.engineer-pin-record .field {
+  min-width: 0;
+}
+.engineer-pin-record select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.engineer-pin-current {
+  color: #8bd9ed;
+  margin: 10px 0 0;
+  font-size: calc(var(--ui-text) * 0.9);
+  overflow-wrap: anywhere;
+}
+.engineer-manual-pin {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.engineer-manual-pin input {
+  width: 100%;
+  min-width: 0;
+}
+.engineer-pin-help {
+  line-height: 1.7;
 }

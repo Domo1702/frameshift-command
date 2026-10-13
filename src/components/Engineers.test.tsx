@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Engineers } from './Inventory';
 import { EngineersSummary } from './Dashboard';
 import { command } from '../lib/bridge';
@@ -15,7 +15,10 @@ const commander = (name: string, progress = 'Invited') =>
     id: 'TEST',
     engineers: { '1': { Engineer: name, EngineerID: 1, Progress: progress, Rank: 0 } },
   }) as unknown as Commander;
-beforeEach(() => vi.mocked(command).mockResolvedValue(null));
+beforeEach(() => {
+  vi.mocked(command).mockReset();
+  vi.mocked(command).mockResolvedValue(null);
+});
 afterEach(cleanup);
 
 describe('Engineer portraits and invited unlock requirements', () => {
@@ -63,7 +66,9 @@ describe('Engineer portraits and invited unlock requirements', () => {
     expect(card).toHaveTextContent('Khun');
     view.rerender(<EngineersSummary c={commander('Elvira Martuuk', 'Unlocked')} />);
     expect(card).toHaveTextContent('Unlocked');
-    expect(within(card).queryByRole('region')).toBeNull();
+    expect(
+      within(card).queryByRole('region', { name: 'Unlock requirements for Elvira Martuuk' }),
+    ).toBeNull();
     expect(within(card).getByRole('img', { name: 'Elvira Martuuk portrait' })).toBeVisible();
   });
   it('maps all references and journal aliases to the corresponding local portrait', () => {
@@ -92,9 +97,11 @@ describe('Engineer portraits and invited unlock requirements', () => {
     expect(
       within(card).getByRole('img', { name: 'Portrait unavailable for Elvira Martuuk' }),
     ).toBeVisible();
-    await screen.findByLabelText('Pin plan for Felicity Farseer');
+    await screen.findByLabelText('Reference Pinned blueprint for Felicity Farseer');
     view.rerender(<Engineers c={commander('Elvira Martuuk', 'Unlocked')} demo={false} />);
-    expect(within(card).queryByRole('region')).toBeNull();
+    expect(
+      within(card).queryByRole('region', { name: 'Unlock requirements for Elvira Martuuk' }),
+    ).toBeNull();
   });
   it('separates personal-equipment unlock tasks from onward referral donations', () => {
     render(<Engineers c={commander('Domino Green')} demo={false} />);
@@ -113,5 +120,96 @@ describe('Engineer portraits and invited unlock requirements', () => {
     expect(
       within(card).getByRole('img', { name: 'Portrait unavailable for New unknown engineer' }),
     ).toBeVisible();
+  });
+
+  it('shows full engineering types and saves one manual blueprint per engineer in both card lists', async () => {
+    vi.mocked(command).mockImplementation(async (name) =>
+      name === 'get_preference'
+        ? { felicityfarseer: 'FSD_LongRange', thedweller: 'manual:Beam Laser / Efficient' }
+        : undefined,
+    );
+    render(<Engineers c={commander('Felicty Farseer', 'Unlocked')} demo={false} />);
+    const card = screen.getByRole('article', { name: 'Progress for Felicty Farseer' });
+    expect(
+      within(card).getByRole('region', { name: 'Engineering types for Felicty Farseer' }),
+    ).toHaveTextContent('Frame Shift DriveG5');
+    expect(card).toHaveTextContent('Thrusters');
+    const pin = within(card).getByRole('combobox', {
+      name: 'Pinned blueprint for Felicty Farseer',
+    });
+    await waitFor(() => expect(pin).toBeEnabled());
+    expect(pin).toHaveValue('FSD_LongRange');
+    fireEvent.change(pin, { target: { value: 'frameshiftdrive:FSD_LongRange' } });
+    await waitFor(() => expect(pin).toHaveValue('frameshiftdrive:FSD_LongRange'));
+    expect(command).toHaveBeenCalledWith('set_preference', {
+      key: 'engineer_plan:local:TEST',
+      value: {
+        felicityfarseer: 'frameshiftdrive:FSD_LongRange',
+        thedweller: 'manual:Beam Laser / Efficient',
+      },
+    });
+    expect(screen.getByLabelText('Reference Pinned blueprint for Felicity Farseer')).toHaveValue(
+      'frameshiftdrive:FSD_LongRange',
+    );
+    fireEvent.change(pin, { target: { value: '' } });
+    await waitFor(() => expect(pin).toHaveValue(''));
+    expect(command).toHaveBeenLastCalledWith('set_preference', {
+      key: 'engineer_plan:local:TEST',
+      value: {
+        thedweller: 'manual:Beam Laser / Efficient',
+      },
+    });
+  });
+
+  it('retains the current selection and manual draft when saving fails', async () => {
+    vi.mocked(command).mockImplementation(async (name) => {
+      if (name === 'get_preference') return { felicityfarseer: 'FSD_LongRange' };
+      throw new Error('Write failed');
+    });
+    render(<Engineers c={commander('Felicity Farseer', 'Unlocked')} demo={false} />);
+    const pin = screen.getByLabelText('Pinned blueprint for Felicity Farseer');
+    await waitFor(() => expect(pin).toBeEnabled());
+    fireEvent.change(pin, { target: { value: '__manual' } });
+    fireEvent.change(screen.getByLabelText('Manual blueprint for Felicity Farseer'), {
+      target: { value: 'FSD / Shielded' },
+    });
+    fireEvent.click(
+      within(screen.getByRole('article', { name: 'Progress for Felicity Farseer' })).getByRole(
+        'button',
+        { name: 'Save' },
+      ),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Write failed');
+    expect(screen.getByLabelText('Manual blueprint for Felicity Farseer')).toHaveValue(
+      'FSD / Shielded',
+    );
+    expect(screen.getByLabelText('Reference Pinned blueprint for Felicity Farseer')).toHaveValue(
+      'FSD_LongRange',
+    );
+  });
+
+  it('does not leak delayed pin reads into a different commander or replay profile', async () => {
+    let finish!: (value: unknown) => void;
+    vi.mocked(command).mockImplementation((name, args) => {
+      if (name !== 'get_preference') return Promise.resolve(undefined);
+      if (args?.key === 'engineer_plan:local:TEST')
+        return new Promise((resolve) => {
+          finish = resolve;
+        });
+      return Promise.resolve({ felicityfarseer: 'manual:Other commander pin' });
+    });
+    const view = render(<Engineers c={commander('Felicity Farseer')} demo={false} />);
+    const pin = () => screen.getByLabelText('Pinned blueprint for Felicity Farseer');
+    expect(pin()).toBeDisabled();
+    view.rerender(<Engineers c={{ ...commander('Felicity Farseer'), id: 'OTHER' }} demo={false} />);
+    await waitFor(() => expect(pin()).toHaveValue('manual:Other commander pin'));
+    await act(async () => finish({ felicityfarseer: 'manual:Old profile' }));
+    expect(pin()).toHaveValue('manual:Other commander pin');
+    view.rerender(<Engineers c={commander('Felicity Farseer')} demo />);
+    await waitFor(() =>
+      expect(command).toHaveBeenCalledWith('get_preference', {
+        key: 'engineer_plan:simulated:TEST',
+      }),
+    );
   });
 });

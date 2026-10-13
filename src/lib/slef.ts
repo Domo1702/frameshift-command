@@ -66,7 +66,7 @@ export function exportSlef(build: Build) {
     {
       header: {
         appName: 'FrameShift Command',
-        appVersion: '0.2.2',
+        appVersion: '0.2.3',
         appCustomProperties: { plannedFuel: build.fuel, plannedCargo: build.cargo },
       },
       data: {

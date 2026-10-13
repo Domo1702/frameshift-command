@@ -49,7 +49,12 @@ test('local engineer portraits load offline and invited cards show their require
     name: 'Progress for Felicity Farseer',
     exact: true,
   });
-  await expect(unlocked.getByRole('region')).toHaveCount(0);
+  await expect(
+    unlocked.getByRole('region', { name: 'Unlock requirements for Felicity Farseer' }),
+  ).toHaveCount(0);
+  await expect(
+    unlocked.getByRole('region', { name: 'Engineering types for Felicity Farseer' }),
+  ).toContainText('Frame Shift Drive');
   expect(await page.locator('.engineer-portrait[src]').count()).toBe(41);
   for (const width of [560, 760, 1440]) {
     await page.setViewportSize({ width, height: 1400 });

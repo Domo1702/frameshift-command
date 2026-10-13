@@ -1,0 +1,6 @@
+FrameShift Command 0.2.3
+
+Engineer progress and reference cards now show all supported engineering types and maximum grades. Odyssey engineers show their specific suit and weapon upgrades.
+Record one pinned blueprint manually for each ship engineer, with module-specific choices, a custom entry, and clear support. Existing local pin plans are retained and synchronized between both card lists.
+Selections persist per commander and stay separate from simulated replay. Personal-equipment engineers have saved upgrade notes.
+Search the Engineers tab by engineering type as well as engineer name. Distance sorting, portraits and invited unlock requirements remain available.

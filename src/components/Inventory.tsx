@@ -25,6 +25,14 @@ import { EngineerPortrait } from './EngineerPortrait';
 import { EngineerDistance } from './EngineerDistance';
 import { groupEngineers } from '../lib/engineer-distances';
 import { EngineerRequirements } from './EngineerRequirements';
+import { EngineerServices, EngineerPinnedBlueprint } from './EngineerServices';
+import {
+  engineerBlueprints,
+  engineerServices,
+  engineerServicesDate,
+  engineerServicesSource,
+} from '../lib/engineer-services';
+import { useEngineerPins, engineerPinPreference } from '../lib/use-engineer-pins';
 import { TradePlanner } from './TradePlanner';
 import { evaluate, type Build } from '../lib/builder';
 import { formatNumber, formatTime, humanize } from '../lib/utils';
@@ -299,9 +307,16 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
   );
 }
 export function Engineers({ c, demo }: { c?: Commander; demo: boolean }) {
+  return <EngineersContent key={engineerPinPreference(c?.id, demo)} c={c} demo={demo} />;
+}
+function EngineersContent({ c, demo }: { c?: Commander; demo: boolean }) {
+  const records = useEngineerPins(engineerPinPreference(c?.id, demo));
   const [query, setQuery] = useState('');
   const rows = Object.values(c?.engineers ?? {}).filter((e) =>
-    e.Engineer.toLowerCase().includes(query.toLowerCase()),
+    [e.Engineer, ...engineerServices(e.Engineer).map((s) => s.name)]
+      .join(' ')
+      .toLowerCase()
+      .includes(query.toLowerCase()),
   );
   return (
     <>
@@ -312,6 +327,30 @@ export function Engineers({ c, demo }: { c?: Commander; demo: boolean }) {
       />
       <Panel title="Commander Progress" icon={Shield}>
         <SearchInput value={query} onChange={setQuery} placeholder="Search engineers…" />
+        <p className="subtle engineer-pin-help">
+          Engineering types show each engineer's maximum supported grade; your access may be lower.{' '}
+          <a href={engineerServicesSource} target="_blank" rel="noreferrer">
+            Inara reference
+          </a>{' '}
+          · {engineerServicesDate}. Pinned blueprints are entered manually and saved per commander.
+          Set them to match your in-game pins. Personal-equipment entries are saved upgrade notes.
+        </p>
+        {records.error && (
+          <p className="error-line" role="alert">
+            {records.error}
+            {!records.ready && (
+              <Button size="sm" onClick={records.reload}>
+                Retry loading pins
+              </Button>
+            )}
+          </p>
+        )}
+        {records.saving && (
+          <p className="subtle" role="status">
+            Saving blueprint…
+          </p>
+        )}
+
         {rows.length ? (
           <div className="engineer-distance-groups">
             {groupEngineers(c, rows, (e) => e.Engineer).map((group) => (
@@ -323,23 +362,7 @@ export function Engineers({ c, demo }: { c?: Commander; demo: boolean }) {
                 <h3 className="engineer-group-heading">{group.label}</h3>
                 <div className="engineer-grid">
                   {group.rows.map(({ item: e, distance, system }) => {
-                    const specializations = Object.entries(catalog.engineeringModules).flatMap(
-                      ([group, data]) =>
-                        Object.entries((data as JournalRecord).blueprints ?? {}).flatMap(
-                          ([blueprint, b]) =>
-                            Object.entries((b as JournalRecord).grades ?? {})
-                              .filter(([, grade]) =>
-                                (grade as JournalRecord).engineers?.includes(e.Engineer),
-                              )
-                              .map(([grade]) => ({ group, blueprint, grade: Number(grade) })),
-                        ),
-                    );
-                    const maxByBlueprint = new Map<string, number>();
-                    for (const s of specializations)
-                      maxByBlueprint.set(
-                        s.blueprint,
-                        Math.max(maxByBlueprint.get(s.blueprint) ?? 0, s.grade),
-                      );
+                    const blueprints = engineerBlueprints(e.Engineer);
                     return (
                       <article
                         className="engineer-card"
@@ -356,6 +379,8 @@ export function Engineers({ c, demo }: { c?: Commander; demo: boolean }) {
                             </span>
                           </div>
                         </div>
+                        <EngineerServices name={e.Engineer} />
+                        <EngineerPinnedBlueprint name={e.Engineer} records={records} />
                         {e.Progress === 'Invited' && <EngineerRequirements name={e.Engineer} />}
                         <div className="data-lines">
                           <div>
@@ -368,17 +393,13 @@ export function Engineers({ c, demo }: { c?: Commander; demo: boolean }) {
                               {e.RankProgress != null ? `${e.RankProgress}%` : 'Unknown'}
                             </strong>
                           </div>
-                          <div>
-                            <span>Pinned blueprint</span>
-                            <strong>Not exposed by imported records</strong>
-                          </div>
                         </div>
                         <details>
-                          <summary>Cataloged blueprints ({maxByBlueprint.size})</summary>
+                          <summary>Cataloged blueprints ({blueprints.length})</summary>
                           <ul className="simple-list">
-                            {[...maxByBlueprint].map(([b, grade]) => (
-                              <li key={b}>
-                                {humanize(b)} <strong>G{grade}</strong>
+                            {blueprints.map((b) => (
+                              <li key={b.id}>
+                                {b.module} — {b.name} <strong>G{b.grade}</strong>
                               </li>
                             ))}
                           </ul>
@@ -398,7 +419,7 @@ export function Engineers({ c, demo }: { c?: Commander; demo: boolean }) {
           />
         )}
       </Panel>
-      <EngineerPlans c={c} demo={demo} />
+      <EngineerPlans c={c} records={records} />
       <Panel title="Progression Checklist" icon={Shield}>
         <p className="muted">
           Choose a module and blueprint in Ships & Builds to see material requirements and cataloged

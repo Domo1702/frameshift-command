@@ -275,7 +275,7 @@ export default function App() {
           <span>
             FrameShift <b>Command</b>
           </span>
-          <small>0.2.2</small>
+          <small>0.2.3</small>
         </div>
         <div className="top-telemetry">
           <label className="commander-select">

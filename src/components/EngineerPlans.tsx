@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pin } from 'lucide-react';
-import { catalog } from '../lib/catalog';
-import { command } from '../lib/bridge';
 import {
   engineerReferences,
   engineerKey,
@@ -10,43 +8,18 @@ import {
   engineerReferenceVersion,
 } from '../lib/engineers';
 import type { Commander } from '../lib/types';
-import { errorText, humanize } from '../lib/utils';
 import { Panel } from './ui/panel';
 import { SearchInput } from './Inventory';
 import { EngineerPortrait } from './EngineerPortrait';
 import { EngineerDistance } from './EngineerDistance';
 import { groupEngineers } from '../lib/engineer-distances';
-export function EngineerPlans({ c, demo }: { c?: Commander; demo: boolean }) {
-  const [query, setQuery] = useState(''),
-    [pins, setPins] = useState<Record<string, string>>({}),
-    [error, setError] = useState('');
-  const preference = `engineer_plan:${demo ? 'simulated' : 'local'}:${c?.id ?? 'local'}`;
-  useEffect(() => {
-    let cancelled = false;
-    setPins({});
-    void command<Record<string, string> | null>('get_preference', { key: preference })
-      .then((v) => {
-        if (!cancelled) setPins(v ?? {});
-      })
-      .catch((e) => {
-        if (!cancelled) setError(errorText(e));
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [preference]);
-  async function pin(name: string, blueprint: string) {
-    const next = { ...pins, [engineerKey(name)]: blueprint };
-    try {
-      await command('set_preference', { key: preference, value: next });
-      setPins(next);
-      setError('');
-    } catch (e) {
-      setError(errorText(e));
-    }
-  }
+import { EngineerServices, EngineerPinnedBlueprint } from './EngineerServices';
+import type { EngineerPins } from '../lib/use-engineer-pins';
+import { engineerServices } from '../lib/engineer-services';
+export function EngineerPlans({ c, records }: { c?: Commander; records: EngineerPins }) {
+  const [query, setQuery] = useState('');
   return (
-    <Panel title="Engineer Locations & Pin Plans" icon={Pin}>
+    <Panel title="Engineer Locations & Blueprints" icon={Pin}>
       <SearchInput
         value={query}
         onChange={setQuery}
@@ -57,15 +30,17 @@ export function EngineerPlans({ c, demo }: { c?: Commander; demo: boolean }) {
         <a href={engineerReferenceSource} target="_blank" rel="noreferrer">
           Inara engineer requirements
         </a>
-        . Referral grades are generally G3–G4; check the actual invitation. Local pin plans do not
-        read or change the game's pinned blueprint. Only EngineerProgress establishes actual access.
+        . Referral grades are generally G3–G4; check the actual invitation. Only EngineerProgress
+        establishes actual access.
       </p>
-      {error && <p className="error-line">{error}</p>}
       <div className="engineer-distance-groups">
         {groupEngineers(
           c,
           engineerReferences.filter((r) =>
-            Object.values(r).join(' ').toLowerCase().includes(query.toLowerCase()),
+            [...Object.values(r), ...engineerServices(r.name).map((s) => s.name)]
+              .join(' ')
+              .toLowerCase()
+              .includes(query.toLowerCase()),
           ),
           (r) => r.name,
         ).map((group) => (
@@ -80,21 +55,6 @@ export function EngineerPlans({ c, demo }: { c?: Commander; demo: boolean }) {
                 const observed = Object.values(c?.engineers ?? {}).find(
                   (e) => engineerKey(e.Engineer) === engineerKey(r.name),
                 );
-                const blueprints = [
-                  ...new Set(
-                    Object.values(catalog.engineeringModules).flatMap((m) =>
-                      Object.entries(m.blueprints ?? {})
-                        .filter(([, b]) =>
-                          Object.values(
-                            (b as { grades: Record<string, { engineers: string[] }> }).grades,
-                          ).some((g) =>
-                            g.engineers?.some((name) => engineerKey(name) === engineerKey(r.name)),
-                          ),
-                        )
-                        .map(([key]) => key),
-                    ),
-                  ),
-                ];
                 const rank = engineerRankCheck(c, r);
                 return (
                   <article
@@ -113,6 +73,8 @@ export function EngineerPlans({ c, demo }: { c?: Commander; demo: boolean }) {
                         </span>
                       </div>
                     </div>
+                    <EngineerServices name={r.name} />
+                    <EngineerPinnedBlueprint name={r.name} records={records} reference />
                     <p>
                       <strong>{r.base}</strong> · {r.system}
                     </p>
@@ -135,23 +97,6 @@ export function EngineerPlans({ c, demo }: { c?: Commander; demo: boolean }) {
                             ? 'Recorded rank meets this condition'
                             : 'Recorded rank below requirement'}
                       </p>
-                    )}
-                    {blueprints.length > 0 && (
-                      <label className="field">
-                        Local pin plan
-                        <select
-                          aria-label={`Pin plan for ${r.name}`}
-                          value={pins[engineerKey(r.name)] ?? ''}
-                          onChange={(e) => void pin(r.name, e.target.value)}
-                        >
-                          <option value="">No plan</option>
-                          {blueprints.map((b) => (
-                            <option key={b} value={b}>
-                              {humanize(b)}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
                     )}
                   </article>
                 );

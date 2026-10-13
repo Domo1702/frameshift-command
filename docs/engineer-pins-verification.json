@@ -1,0 +1,45 @@
+{
+  "version": "0.2.3",
+  "verifiedAt": "2026-10-13T10:15:48.071Z",
+  "isolatedData": true,
+  "measurements": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "cardFits": true,
+      "overflow": false,
+      "selectFits": true
+    },
+    {
+      "width": 1080,
+      "height": 1920,
+      "cardFits": true,
+      "overflow": false,
+      "selectFits": true
+    },
+    {
+      "width": 760,
+      "height": 1400,
+      "cardFits": true,
+      "overflow": false,
+      "selectFits": true
+    },
+    {
+      "width": 560,
+      "height": 1000,
+      "cardFits": true,
+      "overflow": false,
+      "selectFits": true
+    }
+  ],
+  "assertions": [
+    "Engineering types visible with grades",
+    "Legacy plan preserved without inferring module",
+    "Module-specific pin saved and synchronized",
+    "Other engineer pins retained and individual clear",
+    "Native SQLite preferences survive reload",
+    "Commander and replay isolation",
+    "Specific Odyssey upgrade note",
+    "Portrait and landscape controls fit"
+  ]
+}
