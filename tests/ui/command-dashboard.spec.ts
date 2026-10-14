@@ -31,7 +31,9 @@ test('reference command dashboard retains live controls in separate widgets', as
       return { x: r.x, y: r.y, right: r.right, bottom: r.bottom };
     }),
   );
-  for (const index of [1, 2, 3, 6]) expect(geometry[index].right).toBeCloseTo(geometry[0].right, 0);
+  for (const index of [1, 3, 6]) expect(geometry[index].right).toBeCloseTo(geometry[0].right, 0);
+  expect(geometry[2].y).toBe(geometry[3].y);
+  expect(geometry[3].x).toBeGreaterThanOrEqual(geometry[2].right);
   expect(geometry[4].y).toBe(geometry[5].y);
   expect(geometry[5].x).toBeGreaterThanOrEqual(geometry[4].right);
   expect(geometry[6].y).toBeGreaterThanOrEqual(Math.max(geometry[4].bottom, geometry[5].bottom));
