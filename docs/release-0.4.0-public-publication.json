@@ -1,0 +1,28 @@
+{
+  "version": "0.4.0",
+  "release": "https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.4.0",
+  "updateFeed": "https://github.com/Domo1702/frameshift-command-releases/releases/latest/download/latest.json",
+  "sourcePrivate": true,
+  "anonymousFeed": true,
+  "artifacts": [
+    {
+      "name": "FrameShift.Command_0.4.0_x64-setup.exe",
+      "bytes": 45546740,
+      "sha256": "28BA9A99B13534D0A90C98CE761AC86CDDB60A4E94AC33C53BC76D71F6978BE9",
+      "url": "https://github.com/Domo1702/frameshift-command-releases/releases/download/v0.4.0/FrameShift.Command_0.4.0_x64-setup.exe"
+    },
+    {
+      "name": "FrameShift.Command_0.4.0_x64-setup.exe.sig",
+      "bytes": 452,
+      "sha256": "2B93107188C429F2F6814DD37DE94A6061A0CB3AA05B0A4D7DEDE4284069F48E",
+      "url": "https://github.com/Domo1702/frameshift-command-releases/releases/download/v0.4.0/FrameShift.Command_0.4.0_x64-setup.exe.sig"
+    },
+    {
+      "name": "latest.json",
+      "bytes": 2154,
+      "sha256": "C4C6A0A1E5E876FCEF0BE9395656C5B4058C0493775BAE41B476401E4AA3B34D",
+      "url": "https://github.com/Domo1702/frameshift-command-releases/releases/download/v0.4.0/latest.json"
+    }
+  ],
+  "verifiedAt": "2026-10-14T20:53:39.507Z"
+}

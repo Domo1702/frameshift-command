@@ -22,7 +22,9 @@ Bundled offline artwork is shared by inventory tiles, details, dashboard and tra
 - Packaged production application passed native Windows Materials, modal, independent tracker, telemetry recovery, persistence and replay/profile isolation checks using synthetic data.
 - Eight native window sizes passed, including primary 1080 × 960 (actual client 1064 × 921) and minimum client 560 × 600. See [native evidence](release-0.4.0-materials-verification.json).
 - Production updater signature verified independently against the configured public key; tampering was rejected. No signing keys are included in source or downloads.
-- Release asset hashes and real production updater checks are recorded separately after publication.
+- Both stable releases are published. Exactly three allowlisted assets per repository (installer, updater signature and manifest) were verified against GitHub checksums. The source tag points to `101f0d661f11a837f8afb29519fc4e1d0d110d44`; `master` remains `5d66fd41227f5a891a32fca4990f2416e09df7a3`.
+- The previous production 0.3.2 executable detected the live update, displayed the exact notes, retained update preferences and completed a real signature-verified download. Installation was not executed during testing. The new 0.4.0 executable correctly reported up to date. See [native updater evidence](app-updates-verification.json).
+- [Public publication receipt](release-0.4.0-public-publication.json) and [private publication receipt](release-0.4.0-private-publication.json) include artifact hashes and destinations. Anonymous access to the source repository returned 404; the public feed returned 0.4.0 without authentication.
 
 ## Screenshots
 
