@@ -1,0 +1,25 @@
+{
+  "version": "0.4.0-preview.1",
+  "identity": "com.frameshift.command.materials-preview",
+  "branch": "codex/materials-surface-tracker",
+  "sourceCommit": "8190f02e09afa7e782f98240d9ddab08011b574e",
+  "productionFeedModified": false,
+  "updatesEnabled": false,
+  "authenticodeSigned": false,
+  "frontendTests": 290,
+  "rustTests": 39,
+  "browserTests": 32,
+  "nativeVerification": "materials-surface-native-verification.json",
+  "artifacts": [
+    {
+      "file": ".tools/materials-build/FrameShift Command Materials Preview_0.4.0-preview.1_x64-setup.exe",
+      "bytes": 43925784,
+      "sha256": "405BB2DDEB9439ADCEC896DA3B5500AB625AA2A29E772E6BEF133061600B7D6C"
+    },
+    {
+      "file": ".tools/materials-build/FrameShift-Command-Materials-Preview.exe",
+      "bytes": 55690240,
+      "sha256": "C758D51CEED5B99E68E46554A3A04E3A8D7313AA9D48C7BE5C28829F1D358D62"
+    }
+  ]
+}
