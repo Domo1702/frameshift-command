@@ -1,0 +1,29 @@
+{
+  "version": "0.3.0-preview.1",
+  "repository": "Domo1702/frameshift-command",
+  "private": true,
+  "branch": "feature/dashboard-redesign-preview",
+  "applicationCodeCommit": "b5a810da503ede4167041950a6880af9c0ca8ed9",
+  "identifier": "com.frameshift.command.preview",
+  "automaticUpdates": false,
+  "installer": {
+    "file": "FrameShift Command Preview_0.3.0-preview.1_x64-setup.exe",
+    "bytes": 43859123,
+    "sha256": "fd49d1e687a1c0e56b84905ad2590a0791b31442afbbbf612d833ba038776f39",
+    "platform": "Windows x64",
+    "format": "NSIS",
+    "authenticodeSigned": false
+  },
+  "tests": {
+    "frontend": 124,
+    "rust": 36,
+    "browserFlows": 15,
+    "nativeWindowSizes": 8,
+    "nativeDisplayScale": "100%",
+    "fixtures": "synthetic",
+    "restartPersistence": true,
+    "replayIsolation": true
+  },
+  "delivery": "https://github.com/Domo1702/frameshift-command/releases/tag/v0.3.0-preview.1",
+  "releaseGate": "User testing and explicit approval required before public delivery or production merge"
+}

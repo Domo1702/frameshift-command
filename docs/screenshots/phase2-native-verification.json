@@ -1,0 +1,292 @@
+{
+  "fixture": "Synthetic journal and provider reports; no user journal data",
+  "checks": [
+    "Preview identifier, data/WebView defaults and ignored production data override",
+    "No native updater plugin; Settings explicitly disables update installation",
+    "All eight native window sizes: no horizontal overflow, overlapping cards, clipped controls or covered banner text",
+    "System Copy writes the real Windows clipboard and the test restores its previous contents",
+    "Commodity filter, View All navigation, independent range settings and saved custom layout",
+    "Journal credit increases/decreases, profile selection, active hull art and unknown telemetry",
+    "Actual engineered burst DPS/shield capacity and fuel/cargo-dependent jump range update",
+    "Replay is memory-isolated; live credits/materials unchanged; journal hashes unchanged by reads",
+    "Actual native shutdown/restart preserves layouts, search radii and selected commander"
+  ],
+  "measurements": [
+    {
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 1041,
+        "width": 1904
+      },
+      "clippedControls": [],
+      "firstOpportunityBottom": 693.921875,
+      "hgeFont": 16,
+      "identityCovered": false,
+      "miningFont": 16,
+      "overflow": false,
+      "overlaps": false,
+      "rowOverflow": false,
+      "sideBySide": true,
+      "viewport": {
+        "dpr": 1,
+        "height": 1041,
+        "width": 1904
+      },
+      "screenshot": "phase2-native-1920x1080.png",
+      "windowScreenshot": "phase2-native-1920x1080-window.png"
+    },
+    {
+      "requestedOuter": {
+        "width": 1600,
+        "height": 900
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 1600,
+        "height": 900,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 861,
+        "width": 1584
+      },
+      "clippedControls": [],
+      "firstOpportunityBottom": 693.921875,
+      "hgeFont": 16,
+      "identityCovered": false,
+      "miningFont": 16,
+      "overflow": false,
+      "overlaps": false,
+      "rowOverflow": false,
+      "sideBySide": true,
+      "viewport": {
+        "dpr": 1,
+        "height": 861,
+        "width": 1584
+      },
+      "screenshot": "phase2-native-1600x900.png",
+      "windowScreenshot": "phase2-native-1600x900-window.png"
+    },
+    {
+      "requestedOuter": {
+        "width": 1366,
+        "height": 768
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 1366,
+        "height": 768,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 729,
+        "width": 1350
+      },
+      "clippedControls": [],
+      "firstOpportunityBottom": 779.421875,
+      "hgeFont": 16,
+      "identityCovered": false,
+      "miningFont": 16,
+      "overflow": false,
+      "overlaps": false,
+      "rowOverflow": false,
+      "sideBySide": true,
+      "viewport": {
+        "dpr": 1,
+        "height": 729,
+        "width": 1350
+      },
+      "screenshot": "phase2-native-1366x768.png",
+      "windowScreenshot": "phase2-native-1366x768-window.png"
+    },
+    {
+      "requestedOuter": {
+        "width": 1080,
+        "height": 1920
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 1080,
+        "height": 1920,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 1881,
+        "width": 1064
+      },
+      "clippedControls": [],
+      "firstOpportunityBottom": 1386,
+      "hgeFont": 16.34,
+      "identityCovered": false,
+      "miningFont": 16.34,
+      "overflow": false,
+      "overlaps": false,
+      "rowOverflow": false,
+      "sideBySide": false,
+      "viewport": {
+        "dpr": 1,
+        "height": 1881,
+        "width": 1064
+      },
+      "screenshot": "phase2-native-1080x1920.png",
+      "windowScreenshot": "phase2-native-1080x1920-window.png"
+    },
+    {
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 1080,
+        "height": 960,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 921,
+        "width": 1064
+      },
+      "clippedControls": [],
+      "firstOpportunityBottom": 799.984375,
+      "hgeFont": 16.34,
+      "identityCovered": false,
+      "miningFont": 16.34,
+      "overflow": false,
+      "overlaps": false,
+      "rowOverflow": false,
+      "sideBySide": true,
+      "viewport": {
+        "dpr": 1,
+        "height": 921,
+        "width": 1064
+      },
+      "screenshot": "phase2-native-1080x960.png",
+      "windowScreenshot": "phase2-native-1080x960-window.png"
+    },
+    {
+      "requestedOuter": {
+        "width": 900,
+        "height": 900
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 900,
+        "height": 900,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 861,
+        "width": 884
+      },
+      "clippedControls": [],
+      "firstOpportunityBottom": 1199.21875,
+      "hgeFont": 16.34,
+      "identityCovered": false,
+      "miningFont": 16.34,
+      "overflow": false,
+      "overlaps": false,
+      "rowOverflow": false,
+      "sideBySide": false,
+      "viewport": {
+        "dpr": 1,
+        "height": 861,
+        "width": 884
+      },
+      "screenshot": "phase2-native-900x900.png",
+      "windowScreenshot": "phase2-native-900x900-window.png"
+    },
+    {
+      "requestedOuter": {
+        "width": 760,
+        "height": 1000
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 760,
+        "height": 1000,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 961,
+        "width": 744
+      },
+      "clippedControls": [],
+      "firstOpportunityBottom": 1456.5625,
+      "hgeFont": 16.34,
+      "identityCovered": false,
+      "miningFont": 16.34,
+      "overflow": false,
+      "overlaps": false,
+      "rowOverflow": false,
+      "sideBySide": false,
+      "viewport": {
+        "dpr": 1,
+        "height": 961,
+        "width": 744
+      },
+      "screenshot": "phase2-native-760x1000.png",
+      "windowScreenshot": "phase2-native-760x1000-window.png"
+    },
+    {
+      "requestedOuter": {
+        "width": 576,
+        "height": 639
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 576,
+        "height": 639,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 600,
+        "width": 560
+      },
+      "clippedControls": [],
+      "firstOpportunityBottom": 1596.421875,
+      "hgeFont": 16.34,
+      "identityCovered": false,
+      "miningFont": 16.34,
+      "overflow": false,
+      "overlaps": false,
+      "rowOverflow": false,
+      "sideBySide": false,
+      "viewport": {
+        "dpr": 1,
+        "height": 600,
+        "width": 560
+      },
+      "screenshot": "phase2-native-576x639.png",
+      "windowScreenshot": "phase2-native-576x639-window.png"
+    }
+  ],
+  "build": {
+    "version": "0.3.0-preview.1",
+    "identifier": "com.frameshift.command.preview",
+    "preview": true,
+    "updatesEnabled": false,
+    "defaultDataDirectorySuffix": "com.frameshift.command.preview",
+    "webviewDataDirectorySuffix": "com.frameshift.command.preview"
+  },
+  "startupWindow": {
+    "client": {
+      "height": 921,
+      "width": 1064
+    },
+    "outer": {
+      "y": 52,
+      "width": 1080,
+      "height": 960,
+      "x": 52
+    }
+  }
+}
