@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import { Banknote, Crosshair, Gauge, MapPin, Shield, Ship } from 'lucide-react';
 import { shipName } from '../lib/catalog';
+import { hullKey } from '../lib/ship-models';
+import { shipPhoto } from '../lib/ship-photos';
 import type { Commander } from '../lib/types';
 import { shipReadings } from '../lib/ship-readings';
 import { formatNumber } from '../lib/utils';
@@ -11,14 +14,19 @@ const illustrations = new Set(
 );
 
 export function CurrentShipBanner({ c }: { c?: Commander }) {
-  const ship = c?.current_ship != null ? c.ships[c.current_ship] : undefined;
+  const ship = c?.current_ship != null ? c.ships?.[c.current_ship] : undefined;
   const symbol = typeof ship?.Ship === 'string' ? ship.Ship : '';
   return (
-    <HullPicture key={symbol.toLowerCase()} symbol={symbol} customName={ship?.ShipName} c={c} />
+    <CommanderBanner
+      key={`${c?.id ?? 'unknown'}:${c?.current_ship ?? 'unknown'}:${hullKey(symbol)}`}
+      symbol={symbol}
+      customName={typeof ship?.ShipName === 'string' ? ship.ShipName : undefined}
+      c={c}
+    />
   );
 }
 
-function HullPicture({
+function CommanderBanner({
   symbol,
   customName,
   c,
@@ -27,44 +35,88 @@ function HullPicture({
   customName?: string;
   c?: Commander;
 }) {
-  const [failed, setFailed] = useState(false);
-  const hull = symbol.toLowerCase().replace(/[^a-z0-9_]/g, '');
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const [hullFailed, setHullFailed] = useState(false);
+  const hull = hullKey(symbol);
   const name = shipName(symbol);
+  const photo = shipPhoto(symbol);
+  const artwork =
+    photo && !photoFailed
+      ? photo.local
+      : illustrations.has(hull) && !hullFailed
+        ? `/ships/${hull}.svg`
+        : undefined;
+  const photograph = !!photo && !photoFailed;
   const readings = shipReadings(c);
+  const credits = typeof c?.credits === 'number' && Number.isFinite(c.credits) ? c.credits : null;
   return (
-    <figure className="current-ship-banner" aria-label="Current ship">
-      <div className="banner-commander">
-        <strong>{c?.name ? `CMDR ${c.name.replace(/^CMDR\s+/i, '')}` : 'Commander unknown'}</strong>
-        <span
-          title="Balance reconciles at LoadGame and updates with recorded credit transactions"
-          aria-label="Commander credits"
-        >
-          {formatNumber(c?.credits)}
-          {c?.credits != null ? ' Cr' : ''}
-        </span>
-      </div>
-      {illustrations.has(hull) && !failed ? (
+    <figure
+      className="current-ship-banner commander-banner"
+      aria-label="Current ship"
+      data-hull={hull}
+    >
+      {artwork && (
         <img
-          src={`/ships/${hull}.svg`}
-          alt={`${name} hull illustration`}
-          onError={() => setFailed(true)}
+          className={`commander-artwork ${photograph ? 'photograph' : 'illustration'}`}
+          src={artwork}
+          alt={`${name} ${photograph ? 'ship artwork' : 'hull illustration'}`}
+          onError={() => (photograph ? setPhotoFailed(true) : setHullFailed(true))}
         />
-      ) : (
-        <p className="subtle">
-          {symbol ? 'Hull illustration unavailable' : 'No current ship recorded'}
+      )}
+      <div className="commander-text-shade" aria-hidden="true" />
+      <div className="commander-banner-identity">
+        <svg
+          className="commander-emblem"
+          viewBox="0 0 40 44"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M20 4 25 9 20 14 15 9Zm-16 0L18 17v23L5 28V13l10 10v-5L4 9Zm32 0L22 17v23l13-12V13L25 23v-5L36 9Z" />
+        </svg>
+        <div className="commander-banner-information">
+          <div className="banner-commander">
+            <strong>
+              {c?.name ? `CMDR ${c.name.replace(/^CMDR\s+/i, '')}` : 'Commander unknown'}
+            </strong>
+          </div>
+          <div
+            className="commander-credit"
+            title="Balance reconciles at LoadGame and updates with recorded credit transactions"
+            aria-label="Commander credits"
+          >
+            <Banknote size={17} aria-hidden="true" />
+            <span>{credits == null ? 'Credits unknown' : `${formatNumber(credits)} Cr`}</span>
+          </div>
+          <figcaption>
+            <Ship size={17} aria-hidden="true" />
+            <strong>
+              {symbol
+                ? `${name}${customName && customName !== name ? ` · ${customName}` : ''}`
+                : 'No current ship recorded'}
+            </strong>
+          </figcaption>
+          <div className="commander-location">
+            <MapPin size={17} aria-hidden="true" />
+            <span>{c?.system?.StarSystem || 'Location unknown'}</span>
+          </div>
+        </div>
+      </div>
+      {!artwork && (
+        <p className="commander-artwork-missing">
+          {symbol ? 'Ship artwork unavailable' : 'Awaiting ship telemetry'}
         </p>
       )}
-      <figcaption>
-        {symbol && (
-          <strong>
-            {name}
-            {customName && customName !== name ? ` · ${customName}` : ''}
-          </strong>
-        )}
-      </figcaption>
+      {photograph && (
+        <small className="commander-art-credit" title={photo!.profile}>
+          Artwork · {'provider' in photo! ? String(photo!.provider) : 'Frontier'}
+        </small>
+      )}
       <dl className="banner-ship-stats">
         <div title={readings.rangeBasis}>
-          <dt>Jump range</dt>
+          <dt>
+            <Gauge size={25} aria-hidden="true" />
+            <span>Jump Range</span>
+          </dt>
           <dd>
             {readings.range == null ? 'Unavailable' : `${formatNumber(readings.range)} LY`}
             {readings.rangeBasis.startsWith('Last') && readings.range != null && (
@@ -73,11 +125,17 @@ function HullPicture({
           </dd>
         </div>
         <div title="Fitted weapon burst DPS from actual engineering modifiers or base catalog stats, before target resistance, range falloff, reloads and capacitor limits">
-          <dt>DPS</dt>
+          <dt>
+            <Crosshair size={25} aria-hidden="true" />
+            <span>DPS (Burst)</span>
+          </dt>
           <dd>{readings.dps == null ? 'Unavailable' : formatNumber(readings.dps)}</dd>
         </div>
         <div title="Calculated maximum shield capacity from recorded fitted modules and engineering values, not remaining shield health">
-          <dt>Shield</dt>
+          <dt>
+            <Shield size={25} aria-hidden="true" />
+            <span>Shield Capacity</span>
+          </dt>
           <dd>{readings.shield == null ? 'Unavailable' : `${formatNumber(readings.shield)} MJ`}</dd>
         </div>
       </dl>

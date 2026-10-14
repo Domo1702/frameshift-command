@@ -36,10 +36,10 @@ beforeEach(() => {
 afterEach(cleanup);
 it('shows real hotspot details, pristine evidence, distance and a system-only copy button', async () => {
   render(<NearbyMiningSpots scan={scan} demo={false} enabled />);
-  expect(screen.getByText('Platinum')).toBeVisible();
+  expect(screen.getByText('Platinum', { selector: 'strong' })).toBeVisible();
   expect(screen.getByText('Reported')).toBeVisible();
   expect(screen.getByText('12.4 LY')).toBeVisible();
-  expect(screen.getByText(/Pristine/)).toBeVisible();
+  expect(screen.getByText('Pristine', { selector: '.mining-reserve' })).toBeVisible();
   await act(async () =>
     fireEvent.click(screen.getByRole('button', { name: 'Copy system Nearby System' })),
   );

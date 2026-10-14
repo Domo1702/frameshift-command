@@ -25,9 +25,13 @@ type Kind = 'systems' | 'traders' | 'hotspots' | 'markets';
 export function CandidateSystemName({
   name,
   compact = false,
+  showName = true,
+  heading = false,
 }: {
   name: string;
   compact?: boolean;
+  showName?: boolean;
+  heading?: boolean;
 }) {
   const [status, setStatus] = useState<'idle' | 'copying' | 'copied' | 'failed'>('idle');
   async function copy() {
@@ -42,7 +46,7 @@ export function CandidateSystemName({
   return (
     <>
       <div className="hge-system-name">
-        <span>{name}</span>
+        {showName && (heading ? <h3>{name}</h3> : <span>{name}</span>)}
         <Button
           type="button"
           size="sm"

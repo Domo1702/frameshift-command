@@ -1,4 +1,5 @@
-import { RefreshCw } from 'lucide-react';
+import { useState } from 'react';
+import { Gem, RefreshCw } from 'lucide-react';
 import {
   miningTargets,
   nearestMiningSpot,
@@ -24,6 +25,7 @@ export function NearbyMiningSpots({
   demo: boolean;
   enabled: boolean;
 }) {
+  const [commodity, setCommodity] = useState('All');
   const savedRadius = useApp((s) => normalizeSearchRadius(s.searchRadii.mining));
   const radius = scan?.radius ?? savedRadius;
   const rows =
@@ -49,6 +51,21 @@ export function NearbyMiningSpots({
           <span>Search range</span>
           <SearchRadiusSelect kind="mining" label="Dashboard mining search radius" />
         </label>
+        <label className="mining-commodity-label">
+          <span>Commodity</span>
+          <select
+            aria-label="Dashboard mining commodity"
+            value={commodity}
+            onChange={(event) => setCommodity(event.target.value)}
+          >
+            <option value="All">All commodities</option>
+            {miningTargets.map((material) => (
+              <option key={material} value={material}>
+                {material}
+              </option>
+            ))}
+          </select>
+        </label>
         <Button
           variant="ghost"
           size="icon"
@@ -66,68 +83,105 @@ export function NearbyMiningSpots({
         aria-busy={scan?.busy ?? false}
         tabIndex={0}
       >
-        {rows.map((row) => (
-          <div
-            className="mining-candidate-row"
-            key={row.material}
-            title={
-              row.spot
-                ? `${row.spot.source} hotspot · Observed ${formatTime(row.spot.observed)}${row.spot.reserve ? ` · Reserves ${row.spot.reserve}` : ''}${row.spot.source === 'Reported' && row.result ? ` · ${Date.parse(row.result.expires_at) < Date.now() ? 'Stale cached report' : row.result.classification === 'CACHED' ? 'Cached report' : 'Community report'} · Retrieved ${formatTime(row.result.retrieved_at)}` : ''}`
-                : ''
-            }
-          >
-            <div className="mining-candidate-summary">
-              <strong>{row.material}</strong>
-              {row.spot && (
-                <span
-                  className={`mining-candidate-state ${row.spot.source === 'Mapped' ? 'pinpointed' : ''}`}
-                >
-                  {demo ? 'Replay' : row.spot.source}
-                </span>
-              )}
-            </div>
-            {row.spot ? (
-              <>
-                <div className="mining-candidate-location">
-                  <div className="mining-candidate-name">
-                    <CandidateSystemName key={row.spot.system} name={row.spot.system} compact />
-                  </div>
-                  <span className="mining-candidate-distance">
-                    {formatNumber(row.spot.distance)} LY
-                  </span>
-                </div>
-                <small className="mining-spot-ring">
-                  {row.spot.ring} · {formatNumber(row.spot.count)}{' '}
-                  {row.spot.count === 1 ? 'hotspot' : 'hotspots'}
-                  {pristineReserve(row.spot.reserve) && <span className="green"> · Pristine</span>}
-                </small>
-              </>
-            ) : (
-              <small>
-                {demo ? (
-                  'Replay · Searches off'
-                ) : !enabled ? (
-                  'Enable Spansh searches'
-                ) : !origin ? (
-                  'Awaiting journal location'
-                ) : row.loading ? (
-                  'Searching…'
-                ) : row.error ? (
-                  <span title={row.error}>Search unavailable</span>
-                ) : row.queried ? (
-                  row.result?.data.count === 0 ? (
-                    `No indexed hotspot within ${formatNumber(radius)} LY`
-                  ) : (
-                    'No mapped hotspot in returned reports'
-                  )
-                ) : (
-                  'Waiting to search'
-                )}
-              </small>
-            )}
+        <div
+          role="table"
+          aria-label="Mining opportunities"
+          className="opportunity-table mining-table"
+        >
+          <div role="row" className="opportunity-columns">
+            <span role="columnheader">Commodity</span>
+            <span role="columnheader">Ring / system</span>
+            <span role="columnheader">Reserves</span>
+            <span role="columnheader">Source</span>
+            <span role="columnheader">Distance</span>
+            <span role="columnheader">Action</span>
           </div>
-        ))}
+          <div role="rowgroup">
+            {rows
+              .filter((row) => commodity === 'All' || row.material === commodity)
+              .map((row, index) => (
+                <div
+                  role="row"
+                  className="mining-candidate-row opportunity-row"
+                  key={row.material}
+                  title={
+                    row.spot
+                      ? `${row.spot.source} hotspot · Observed ${formatTime(row.spot.observed)}${row.spot.reserve ? ` · Reserves ${row.spot.reserve}` : ''}${row.spot.source === 'Reported' && row.result ? ` · ${Date.parse(row.result.expires_at) < Date.now() ? 'Stale cached report' : row.result.classification === 'CACHED' ? 'Cached report' : 'Community report'} · Retrieved ${formatTime(row.result.retrieved_at)}` : ''}`
+                      : ''
+                  }
+                >
+                  <div role="cell" className="mining-candidate-summary opportunity-material">
+                    <span className={`opportunity-icon tint-${index % 5}`}>
+                      <Gem size={18} aria-hidden="true" />
+                    </span>
+                    <strong>{row.material}</strong>
+                  </div>
+                  {row.spot ? (
+                    <>
+                      <div role="cell" className="mining-candidate-location">
+                        <span className="mining-spot-ring">{row.spot.ring}</span>
+                        <small className="mining-candidate-name">
+                          <span>{row.spot.system}</span> · {formatNumber(row.spot.count)}{' '}
+                          {row.spot.count === 1 ? 'hotspot' : 'hotspots'}
+                        </small>
+                      </div>
+                      <span
+                        role="cell"
+                        className={`mining-reserve ${pristineReserve(row.spot.reserve) ? 'green' : ''}`}
+                      >
+                        {row.spot.reserve || 'Unknown'}
+                      </span>
+                      <div role="cell">
+                        <span
+                          className={`mining-candidate-state ${row.spot.source === 'Mapped' ? 'pinpointed' : ''}`}
+                        >
+                          {demo ? 'Replay' : row.spot.source}
+                        </span>
+                      </div>
+                      <span role="cell" className="mining-candidate-distance">
+                        {formatNumber(row.spot.distance)} LY
+                      </span>
+                      <div role="cell" className="opportunity-copy">
+                        <CandidateSystemName
+                          key={row.spot.system}
+                          name={row.spot.system}
+                          compact
+                          showName={false}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <small role="cell" className="opportunity-empty">
+                      {demo ? (
+                        'Replay · Searches off'
+                      ) : !enabled ? (
+                        'Enable Spansh searches'
+                      ) : !origin ? (
+                        'Awaiting journal location'
+                      ) : row.loading ? (
+                        'Searching…'
+                      ) : row.error ? (
+                        <span title={row.error}>Search unavailable</span>
+                      ) : row.queried ? (
+                        row.result?.data.count === 0 ? (
+                          `No indexed hotspot within ${formatNumber(radius)} LY`
+                        ) : (
+                          'No mapped hotspot in returned reports'
+                        )
+                      ) : (
+                        'Waiting to search'
+                      )}
+                    </small>
+                  )}
+                </div>
+              ))}
+          </div>
+        </div>
       </div>
+      <p className="opportunity-explanation">
+        Mapped: journal observation · Reported: community data · Reserves stay unknown until
+        recorded.
+      </p>
       {scan?.busy && (
         <p className="intel-note" role="status">
           Updating nearby hotspots…

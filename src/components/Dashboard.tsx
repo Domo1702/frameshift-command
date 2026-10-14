@@ -7,6 +7,8 @@ import {
   ClipboardList,
   EyeOff,
   Globe2,
+  MapPin,
+  Pickaxe,
   LayoutDashboard,
   Maximize2,
   Orbit,
@@ -18,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp, type WidgetId } from '../lib/store';
-import type { Commander, Page } from '../lib/types';
+import type { Commander, JournalRecord, Page } from '../lib/types';
 import { formatNumber } from '../lib/utils';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
@@ -34,12 +36,18 @@ import type { HgeCandidateScan } from '../lib/hge-candidates';
 import type { MiningSpotScan } from '../lib/mining-spots';
 import { NearbyMiningSpots } from './NearbyMiningSpots';
 import { DashboardMissions } from './DashboardMissions';
+import { CurrentShipBanner } from './CurrentShipBanner';
+import { PredictedHgeCandidates } from './PredictedHgeCandidates';
+import { CandidateSystemName } from './Nearby';
 const titles: Record<WidgetId, string> = {
+  banner: 'Commander Banner',
+  candidates: 'Predicted HGE Candidates',
+  opportunities: 'Mining Opportunities',
   system: 'Current System',
   commander: 'Commander Summary',
   hge: 'HGE Signals',
   mining: 'Mining Hotspots',
-  materials: 'Materials Inventory',
+  materials: 'Materials Watchlist',
   engineers: 'Engineers',
   traders: 'Traders',
   missions: 'Active Missions',
@@ -47,7 +55,10 @@ const titles: Record<WidgetId, string> = {
   outlook: 'Galaxy Outlook',
 };
 const icons = {
-  system: Orbit,
+  banner: Users,
+  candidates: Radar,
+  opportunities: Pickaxe,
+  system: MapPin,
   commander: Users,
   hge: Radar,
   mining: Globe2,
@@ -59,6 +70,9 @@ const icons = {
   outlook: Globe2,
 };
 const pages: Record<WidgetId, Page> = {
+  banner: 'Ships & Builds',
+  candidates: 'HGE Finder',
+  opportunities: 'Mining',
   system: 'Live Galaxy',
   commander: 'Materials',
   hge: 'HGE Finder',
@@ -97,16 +111,16 @@ export function Dashboard({
     reset = useApp((s) => s.resetLayout);
   function content(id: WidgetId) {
     switch (id) {
-      case 'system':
+      case 'banner':
+        return <CurrentShipBanner c={c} />;
+      case 'candidates':
         return (
-          <CommandSystem
-            c={c}
-            demo={demo}
-            spanshEnabled={spanshEnabled}
-            hgeCandidates={hgeCandidates}
-            miningSpots={miningSpots}
-          />
+          <PredictedHgeCandidates scan={hgeCandidates} c={c} demo={demo} enabled={spanshEnabled} />
         );
+      case 'opportunities':
+        return <NearbyMiningSpots scan={miningSpots} c={c} demo={demo} enabled={spanshEnabled} />;
+      case 'system':
+        return <CommandSystem c={c} demo={demo} />;
       case 'commander':
         return c ? (
           <>
@@ -145,7 +159,7 @@ export function Dashboard({
       case 'hge':
         return <SignalRows c={c} demo={demo} />;
       case 'engineers':
-        return <EngineersSummary c={c} />;
+        return <EngineersSummary c={c} compact />;
       case 'mining':
         return <NearbyMiningSpots scan={miningSpots} c={c} demo={demo} enabled={spanshEnabled} />;
       case 'traders':
@@ -208,7 +222,7 @@ export function Dashboard({
     }
   }
   return (
-    <div className="command-console">
+    <div className="command-console dashboard-redesign">
       <div className="page-heading dashboard-heading">
         <div>
           <div className="eyebrow">COMMAND OVERVIEW</div>
@@ -216,6 +230,7 @@ export function Dashboard({
             Dashboard<span className="heading-slash"> / </span>
             <span className="muted heading-subtitle">Your galaxy. Organised.</span>
           </h1>
+          <p className="dashboard-intro">Your commander, local intelligence and next priorities.</p>
         </div>
         <Button variant="outline" onClick={() => setCustomize(!customize)}>
           <Settings2 size={15} />
@@ -264,88 +279,160 @@ export function Dashboard({
                   </button>
                 </div>
               )}
-              <Panel
-                title={titles[id]}
-                icon={icons[id]}
-                action={
-                  <button
-                    className="panel-link"
-                    title={
-                      id === 'engineers'
-                        ? 'Open engineers and unlock progress'
-                        : `Open ${pages[id]}`
-                    }
-                    onClick={() => navigate(pages[id])}
-                    aria-label={`Open ${pages[id]}`}
-                  >
-                    {id === 'missions' && (
-                      <span>
-                        {
-                          Object.values(c?.missions ?? {}).filter((m) => m.status === 'Active')
-                            .length
-                        }{' '}
-                        active
-                      </span>
-                    )}
-                    {id === 'engineers' && (
-                      <span>
-                        {
-                          Object.values(c?.engineers ?? {}).filter((e) => e.Progress === 'Unlocked')
-                            .length
-                        }{' '}
-                        / {Object.keys(c?.engineers ?? {}).length}
-                      </span>
-                    )}
-                    <ArrowRight size={14} />
-                  </button>
-                }
-              >
-                {content(id)}
-                {['materials', 'engineers'].includes(id) && (
-                  <button className="command-widget-link" onClick={() => navigate(pages[id])}>
-                    View All {id === 'materials' ? 'Materials' : 'Engineers'}{' '}
-                    <ArrowRight size={12} />
-                  </button>
-                )}
-              </Panel>
+              {id === 'banner' ? (
+                content(id)
+              ) : (
+                <Panel
+                  title={titles[id]}
+                  icon={icons[id]}
+                  action={
+                    <div className="dashboard-panel-actions">
+                      {id === 'system' && c?.system?.StarSystem && (
+                        <CandidateSystemName name={c.system.StarSystem} compact heading />
+                      )}
+                      <button
+                        className="panel-link"
+                        title={
+                          id === 'engineers'
+                            ? 'Open engineers and unlock progress'
+                            : `Open ${pages[id]}`
+                        }
+                        onClick={() => navigate(pages[id])}
+                        aria-label={`Open ${pages[id]}`}
+                      >
+                        {id === 'missions' && (
+                          <span>
+                            {
+                              Object.values(c?.missions ?? {}).filter((m) => m.status === 'Active')
+                                .length
+                            }{' '}
+                            active
+                          </span>
+                        )}
+                        {id === 'engineers' && (
+                          <span>
+                            {
+                              Object.values(c?.engineers ?? {}).filter(
+                                (e) => e.Progress === 'Unlocked',
+                              ).length
+                            }{' '}
+                            / {Object.keys(c?.engineers ?? {}).length}
+                          </span>
+                        )}
+                        <ArrowRight size={14} />
+                      </button>
+                    </div>
+                  }
+                >
+                  {id === 'candidates' && (
+                    <p className="dashboard-panel-description">
+                      Matching faction conditions and recent community reports.
+                    </p>
+                  )}
+                  {id === 'opportunities' && (
+                    <p className="dashboard-panel-description">
+                      Mapped observations and reported hotspots near your location.
+                    </p>
+                  )}
+                  {content(id)}
+                  {['materials', 'engineers', 'candidates', 'opportunities'].includes(id) && (
+                    <button className="command-widget-link" onClick={() => navigate(pages[id])}>
+                      View All{' '}
+                      {id === 'materials'
+                        ? 'Materials'
+                        : id === 'engineers'
+                          ? 'Engineers'
+                          : id === 'candidates'
+                            ? 'HGE Systems'
+                            : 'Mining Opportunities'}{' '}
+                      <ArrowRight size={12} />
+                    </button>
+                  )}
+                </Panel>
+              )}
             </div>
           ))}
       </div>
     </div>
   );
 }
-export function EngineersSummary({ c }: { c?: Commander }) {
+export function EngineersSummary({ c, compact = false }: { c?: Commander; compact?: boolean }) {
   const engineers = Object.values(c?.engineers ?? {});
   if (!engineers.length) return <Empty text="No engineer progress recorded" />;
+  const groups = groupEngineers(c, engineers, (e) => e.Engineer);
+  if (compact)
+    return (
+      <div
+        className="engineer-summary engineer-summary-compact"
+        role="region"
+        aria-label="Nearby engineers"
+        tabIndex={0}
+      >
+        {groups.flatMap((group) =>
+          group.rows.map(({ item, distance, system }) => (
+            <EngineerSummaryEntry
+              key={item.EngineerID ?? item.Engineer}
+              e={item}
+              distance={distance}
+              system={system}
+              band={group.label}
+            />
+          )),
+        )}
+      </div>
+    );
   return (
     <div className="engineer-summary">
-      {groupEngineers(c, engineers, (e) => e.Engineer).map((group) => (
+      {groups.map((group) => (
         <section className="engineer-distance-group" key={group.label} aria-label={group.label}>
           <h3 className="engineer-group-heading">{group.label}</h3>
-          {group.rows.map(({ item: e, distance, system }) => (
-            <article
-              className="engineer-summary-entry"
-              key={e.EngineerID}
-              aria-label={`Dashboard engineer ${e.Engineer}`}
-            >
-              <div className="engineer-summary-heading">
-                <EngineerPortrait name={e.Engineer} />
-                <div className="engineer-summary-name">
-                  <strong>{e.Engineer}</strong>
-                  <small title={`Access grade ${e.Rank ?? 'unknown'}`}>
-                    {engineerSpecialties(e.Engineer) || `Access grade ${e.Rank ?? 'unknown'}`}
-                  </small>
-                  <EngineerDistance distance={distance} system={system} />
-                  <span className={`evidence ${e.Progress === 'Unlocked' ? 'confirmed' : ''}`}>
-                    {e.Progress}
-                  </span>
-                </div>
-              </div>
-              {e.Progress === 'Invited' && <EngineerRequirements name={e.Engineer} compact />}
-            </article>
+          {group.rows.map(({ item, distance, system }) => (
+            <EngineerSummaryEntry
+              key={item.EngineerID ?? item.Engineer}
+              e={item}
+              distance={distance}
+              system={system}
+            />
           ))}
         </section>
       ))}
     </div>
+  );
+}
+
+function EngineerSummaryEntry({
+  e,
+  distance,
+  system,
+  band,
+}: {
+  e: JournalRecord;
+  distance: number | null;
+  system: string | undefined;
+  band?: string;
+}) {
+  return (
+    <article className="engineer-summary-entry" aria-label={`Dashboard engineer ${e.Engineer}`}>
+      <div className="engineer-summary-heading">
+        <EngineerPortrait name={e.Engineer} />
+        <div className="engineer-summary-name">
+          <strong>{e.Engineer}</strong>
+          <small title={`Access grade ${e.Rank ?? 'unknown'}`}>
+            {engineerSpecialties(e.Engineer) || `Access grade ${e.Rank ?? 'unknown'}`}
+          </small>
+          <EngineerDistance distance={distance} system={system} />
+          {band && <small className="engineer-summary-band">{band}</small>}
+          <span className={`evidence ${e.Progress === 'Unlocked' ? 'confirmed' : ''}`}>
+            {e.Progress}
+          </span>
+        </div>
+      </div>
+      {e.Progress === 'Invited' && (
+        <details className="dashboard-engineer-unlock">
+          <summary>Unlock requirements</summary>
+          <EngineerRequirements name={e.Engineer} compact />
+        </details>
+      )}
+    </article>
   );
 }

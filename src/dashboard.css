@@ -1,0 +1,1076 @@
+/* Dashboard-only preview theme. The application shell and full feature pages
+   retain their existing styles, consent boundaries and navigation. */
+.dashboard-redesign.command-console {
+  --dash-body: max(16px, calc(var(--ui-text) * 0.86));
+  --dash-small: max(13px, calc(var(--ui-text) * 0.74));
+  --dash-heading: max(21px, calc(var(--ui-text) * 1.18));
+  color: #e3edf4;
+}
+
+.dashboard-redesign.command-console .dashboard-heading {
+  margin-bottom: 18px;
+  align-items: center;
+}
+.dashboard-redesign.command-console .dashboard-intro {
+  margin: 6px 0 0;
+  color: #9fbed0;
+  font-size: var(--dash-body);
+}
+.dashboard-redesign.command-console .command-grid {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+}
+.dashboard-redesign.command-console .command-grid > .widget {
+  grid-column: span 4;
+  min-width: 0;
+}
+.dashboard-redesign.command-console .command-grid > .widget-missions,
+.dashboard-redesign.command-console .command-grid > .widget-materials {
+  grid-column: span 6;
+}
+.dashboard-redesign.command-console .command-grid > .widget-banner,
+.dashboard-redesign.command-console .command-grid > .widget-system,
+.dashboard-redesign.command-console .command-grid > .widget-candidates,
+.dashboard-redesign.command-console .command-grid > .widget-opportunities,
+.dashboard-redesign.command-console .command-grid > .widget-engineers,
+.dashboard-redesign.command-console .command-grid > .widget.size-wide {
+  grid-column: 1 / -1;
+}
+.dashboard-redesign.command-console .command-grid > .widget.size-tall {
+  min-height: 420px;
+}
+.dashboard-redesign.command-console .command-grid > .widget.size-tall .panel-body {
+  max-height: none;
+}
+.dashboard-redesign.command-console .panel {
+  height: 100%;
+  border: 1px solid #995622;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #071622f5, #030d15fa);
+  box-shadow:
+    inset 0 1px 0 #f8a8570c,
+    0 5px 20px #0003;
+}
+.dashboard-redesign.command-console .panel-heading {
+  min-height: 49px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #284352;
+  background: linear-gradient(90deg, #10263455, #06101b33);
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dashboard-redesign.command-console .panel-heading h2 {
+  font-size: var(--dash-heading);
+  line-height: 1.2;
+  font-weight: 600;
+  gap: 9px;
+}
+.dashboard-redesign.command-console .panel-heading h2 svg {
+  color: #ff8b29;
+  width: 23px;
+  height: 23px;
+}
+.dashboard-redesign.command-console .panel-body {
+  padding: 11px 14px;
+  max-height: none;
+  min-width: 0;
+}
+.dashboard-redesign.command-console .widget-system .panel-body {
+  padding: 12px;
+}
+.dashboard-redesign.command-console .dashboard-panel-actions {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-width: 0;
+  margin-left: auto;
+}
+.dashboard-redesign.command-console .dashboard-panel-actions .hge-system-name {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dashboard-redesign.command-console .dashboard-panel-actions h3 {
+  margin: 0;
+  color: #ebf4fa;
+  font-size: var(--dash-heading);
+  overflow-wrap: anywhere;
+}
+.dashboard-redesign.command-console .panel-link {
+  min-height: 28px;
+  padding: 0 3px;
+  font-size: var(--dash-small);
+}
+.dashboard-redesign.command-console .command-widget-link {
+  margin-top: 9px;
+  padding-top: 8px;
+  font-size: var(--dash-small);
+  border-top: 1px solid #203644;
+}
+.dashboard-redesign.command-console .dashboard-panel-description {
+  margin: 0 0 8px;
+  color: #9ebacd;
+  font-size: var(--dash-small);
+}
+.dashboard-redesign.command-console .button {
+  min-height: 30px;
+  font-size: var(--dash-small);
+  padding: 4px 8px;
+}
+
+/* Independent Commander banner; statistics retain the journal-fit basis. */
+.dashboard-redesign.command-console .commander-banner {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 238px;
+  margin: 0;
+  padding: 22px 20px 72px;
+  text-align: left;
+  border: 1px solid #b66a2f;
+  border-radius: 7px;
+  background: #06111b url('/art/command-orbit.png') center / cover no-repeat;
+  box-shadow:
+    0 5px 20px #0005,
+    inset 0 0 30px #07131b;
+}
+.dashboard-redesign.command-console .commander-banner .commander-artwork {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 78% 50%;
+  filter: none;
+}
+.dashboard-redesign.command-console .commander-banner .commander-artwork.illustration {
+  left: auto;
+  width: 62%;
+  object-fit: contain;
+  padding: 15px 35px 55px;
+}
+.dashboard-redesign.command-console .commander-text-shade {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #030b14f5 0%, #040d16e8 29%, #040d16a6 48%, #040d1633 76%),
+    linear-gradient(0deg, #020b15ed, #020b1500 65%);
+}
+.dashboard-redesign.command-console .commander-banner-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 65%;
+}
+.dashboard-redesign.command-console .commander-emblem {
+  width: 45px;
+  height: 51px;
+  flex: 0 0 45px;
+  color: #ff9639;
+  margin-top: 3px;
+  filter: drop-shadow(0 0 12px #d8692433);
+}
+.dashboard-redesign.command-console .commander-banner-information {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+.dashboard-redesign.command-console .banner-commander strong {
+  font-size: max(23px, calc(var(--ui-text) * 1.35));
+  line-height: 1.2;
+  font-weight: 550;
+}
+.dashboard-redesign.command-console .commander-credit,
+.dashboard-redesign.command-console .commander-location,
+.dashboard-redesign.command-console .commander-banner figcaption {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 0;
+  max-width: 100%;
+  color: #dceaf4;
+  font-size: var(--dash-body);
+}
+.dashboard-redesign.command-console .commander-banner figcaption strong {
+  font-size: var(--dash-body);
+  font-weight: 500;
+}
+.dashboard-redesign.command-console .commander-banner-information svg {
+  color: #8cbfd9;
+  flex: 0 0 auto;
+}
+.dashboard-redesign.command-console .commander-location span {
+  overflow-wrap: anywhere;
+}
+.dashboard-redesign.command-console .commander-artwork-missing {
+  position: absolute;
+  top: 45%;
+  right: 4%;
+  max-width: 30%;
+  color: #b4c8d8;
+  font-size: var(--dash-small);
+}
+.dashboard-redesign.command-console .commander-art-credit {
+  position: absolute;
+  right: 10px;
+  bottom: 7px;
+  color: #9fbdcc;
+  font-size: 10px;
+}
+.dashboard-redesign.command-console .banner-ship-stats {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(660px, 83%);
+  max-width: none;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid #325568;
+  background: #020c17e8;
+}
+.dashboard-redesign.command-console .banner-ship-stats > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 17px;
+  min-width: 0;
+  border-right: 1px solid #325568;
+}
+.dashboard-redesign.command-console .banner-ship-stats > div:last-child {
+  border-right: 0;
+}
+.dashboard-redesign.command-console .banner-ship-stats > div > svg {
+  color: #ff902c;
+  flex: 0 0 auto;
+}
+.dashboard-redesign.command-console .banner-ship-stats > div:nth-child(2) > svg {
+  color: #ff6237;
+}
+.dashboard-redesign.command-console .banner-ship-stats > div:nth-child(3) > svg {
+  color: #24c9ee;
+}
+.dashboard-redesign.command-console .banner-ship-stats dt {
+  color: #89b9d1;
+  font-size: var(--dash-small);
+  white-space: normal;
+}
+.dashboard-redesign.command-console .banner-ship-stats dd {
+  margin: 0 0 2px;
+  font-size: var(--dash-body);
+  font-weight: 550;
+  color: #e8f1f7;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Compact system data and station card, separated from Commander information. */
+.dashboard-redesign.command-console .system-overview {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1.25fr) minmax(210px, 0.9fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.dashboard-redesign.command-console .system-station-image {
+  position: relative;
+  overflow: hidden;
+  min-height: 140px;
+  border: 1px solid #385b73;
+  border-radius: 5px;
+  background: #081b29;
+}
+.dashboard-redesign.command-console .system-station-image img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: cover;
+  object-position: 76% center;
+}
+.dashboard-redesign.command-console .system-station-image span {
+  position: absolute;
+  inset: auto 0 0;
+  text-align: center;
+  padding: 5px;
+  background: #020c16bf;
+  color: #9ebbcf;
+  font-size: 11px;
+}
+.dashboard-redesign.command-console .command-system-details {
+  margin: 0;
+  padding: 1px 0;
+  min-width: 0;
+}
+.dashboard-redesign.command-console .system-facts {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.dashboard-redesign.command-console .system-facts > div {
+  display: grid;
+  grid-template-columns: minmax(125px, 0.9fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+.dashboard-redesign.command-console .system-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #91bbd2;
+  font-size: var(--dash-small);
+}
+.dashboard-redesign.command-console .system-facts dt svg {
+  align-self: center;
+  flex: 0 0 auto;
+}
+.dashboard-redesign.command-console .system-facts dd {
+  margin: 0;
+  color: #e8f1f6;
+  overflow-wrap: anywhere;
+  font-size: var(--dash-body);
+  line-height: 1.35;
+}
+.dashboard-redesign.command-console .system-station-card {
+  border: 1px solid #2a4b62;
+  border-left: 1px solid #3d6980;
+  border-radius: 5px;
+  padding: 10px 12px;
+  min-width: 0;
+  background: #05101b99;
+}
+.dashboard-redesign.command-console .station-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.dashboard-redesign.command-console .station-card-heading > svg {
+  padding: 6px;
+  border: 1px solid #426b84;
+  border-radius: 5px;
+  box-sizing: content-box;
+  color: #91c0da;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+}
+.dashboard-redesign.command-console .station-card-heading strong {
+  display: block;
+  font-size: var(--dash-body);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.dashboard-redesign.command-console .station-card-heading span {
+  display: block;
+  color: #8fbbd4;
+  font-size: var(--dash-small);
+  margin-top: 3px;
+}
+.dashboard-redesign.command-console .system-station-card > small {
+  color: #9fbed0;
+  display: block;
+  margin-top: 7px;
+  font-size: var(--dash-small);
+}
+.dashboard-redesign.command-console .station-services {
+  margin-top: 10px;
+}
+.dashboard-redesign.command-console .station-services h3 {
+  margin: 0 0 6px;
+  font-size: var(--dash-small);
+  color: #9abbd0;
+  font-weight: 500;
+}
+.dashboard-redesign.command-console .station-services p {
+  color: #7fa5bc;
+  font-size: var(--dash-small);
+  margin: 0;
+}
+.dashboard-redesign.command-console .station-services ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dashboard-redesign.command-console .station-services li {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: var(--dash-small);
+  color: #a8c9dd;
+}
+.dashboard-redesign.command-console .system-faction-details {
+  grid-column: 1 / -1;
+  color: #94b4c8;
+  font-size: var(--dash-small);
+}
+.dashboard-redesign.command-console .system-faction-details summary {
+  cursor: pointer;
+}
+.dashboard-redesign.command-console .system-faction-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+.dashboard-redesign.command-console .command-faction > div:first-child {
+  font-size: var(--dash-small);
+}
+
+/* Preserve scan/evidence logic; these classes control presentation only. */
+.dashboard-redesign.command-console .hge-candidate-context,
+.dashboard-redesign.command-console .mining-candidate-context {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 9px;
+  font-size: var(--dash-small);
+  padding: 0;
+}
+.dashboard-redesign.command-console .hge-radius-label,
+.dashboard-redesign.command-console .mining-radius-label,
+.dashboard-redesign.command-console .mining-commodity-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #a7c7db;
+  min-width: 0;
+}
+.dashboard-redesign.command-console .hge-candidate-context > .button,
+.dashboard-redesign.command-console .mining-candidate-context > .button {
+  margin-left: auto;
+}
+.dashboard-redesign.command-console .hge-candidate-context select,
+.dashboard-redesign.command-console .mining-candidate-context select {
+  min-height: 32px;
+  height: auto;
+  padding: 5px 26px 5px 10px;
+  border: 1px solid #355b72;
+  background: #04101ce8;
+  border-radius: 4px;
+  width: auto;
+  max-width: 100%;
+  min-width: 110px;
+  font-size: var(--dash-small);
+}
+.dashboard-redesign.command-console .mining-commodity-label select {
+  max-width: 250px;
+}
+.dashboard-redesign.command-console .hge-candidates-list {
+  max-height: 334px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.dashboard-redesign.command-console .mining-candidates-list {
+  max-height: 294px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.dashboard-redesign.command-console .opportunity-table {
+  font-size: var(--dash-body);
+  min-width: 0;
+}
+.dashboard-redesign.command-console .opportunity-columns,
+.dashboard-redesign.command-console .opportunity-row {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+}
+.dashboard-redesign.command-console .hge-table .opportunity-columns,
+.dashboard-redesign.command-console .hge-table .opportunity-row {
+  grid-template-columns: minmax(160px, 1.45fr) minmax(120px, 1.2fr) 80px 91px 73px;
+}
+.dashboard-redesign.command-console .mining-table .opportunity-columns,
+.dashboard-redesign.command-console .mining-table .opportunity-row {
+  grid-template-columns: minmax(120px, 1.05fr) minmax(145px, 1.6fr) 75px 83px 74px 68px;
+}
+.dashboard-redesign.command-console .opportunity-columns {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #05121e;
+  min-height: 28px;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #8cbcd7;
+  border-bottom: 1px solid #213e50;
+}
+.dashboard-redesign.command-console .opportunity-row {
+  min-height: 55px;
+  padding: 9px 0;
+  border-bottom: 1px solid #1e3849;
+}
+.dashboard-redesign.command-console .opportunity-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dashboard-redesign.command-console .hge-candidate-summary,
+.dashboard-redesign.command-console .mining-candidate-summary {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.dashboard-redesign.command-console .opportunity-material > div {
+  min-width: 0;
+}
+.dashboard-redesign.command-console .opportunity-material strong {
+  font-size: var(--dash-body);
+  font-weight: 500;
+}
+.dashboard-redesign.command-console .opportunity-material small {
+  display: block;
+  font-size: 11px;
+  color: #7dabc5;
+  margin-top: 2px;
+}
+.dashboard-redesign.command-console .opportunity-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.dashboard-redesign.command-console .tint-0 {
+  color: #ff8034;
+}
+.dashboard-redesign.command-console .tint-1 {
+  color: #25c6e8;
+}
+.dashboard-redesign.command-console .tint-2 {
+  color: #e9b541;
+}
+.dashboard-redesign.command-console .tint-3 {
+  color: #4fda9a;
+}
+.dashboard-redesign.command-console .tint-4 {
+  color: #4dbbae;
+}
+.dashboard-redesign.command-console .hge-candidate-location,
+.dashboard-redesign.command-console .mining-candidate-location {
+  display: block;
+  min-width: 0;
+  margin: 0;
+}
+.dashboard-redesign.command-console .hge-candidate-name {
+  display: block;
+  color: #31c9eb;
+}
+.dashboard-redesign.command-console .mining-candidate-name {
+  color: #83aac0;
+  font-size: var(--dash-small);
+  display: block;
+  margin-top: 2px;
+}
+.dashboard-redesign.command-console .mining-spot-ring {
+  margin: 0;
+  font-size: var(--dash-small);
+  color: #c1d8e7;
+  display: block;
+}
+.dashboard-redesign.command-console .hge-candidate-distance,
+.dashboard-redesign.command-console .mining-candidate-distance {
+  justify-self: start;
+  font-size: var(--dash-small);
+  color: #b9dcf0;
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-redesign.command-console .hge-candidate-state,
+.dashboard-redesign.command-console .mining-candidate-state {
+  display: inline-block;
+  margin: 0;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #23cbe7;
+  border: 1px solid #216c89;
+  background: #06304477;
+  white-space: nowrap;
+}
+.dashboard-redesign.command-console .hge-candidate-state.pinpointed,
+.dashboard-redesign.command-console .mining-candidate-state.pinpointed {
+  color: #52e7a0;
+  border-color: #228958;
+  background: #08392966;
+}
+.dashboard-redesign.command-console .mining-reserve {
+  font-size: var(--dash-small);
+  color: #b5cbd9;
+}
+.dashboard-redesign.command-console .mining-reserve.green {
+  color: #47d79b;
+}
+.dashboard-redesign.command-console .opportunity-copy .hge-system-name {
+  gap: 0;
+}
+.dashboard-redesign.command-console .opportunity-copy .button {
+  min-height: 28px;
+  height: auto;
+  font-size: 12px;
+  padding: 3px 6px;
+  gap: 5px;
+}
+.dashboard-redesign.command-console .opportunity-empty {
+  grid-column: 2 / -1;
+  color: #91adc0;
+  font-size: var(--dash-small);
+}
+.dashboard-redesign.command-console .opportunity-explanation {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #79a7c1;
+}
+
+/* Priorities: compact missions/watchlist, then a full-width engineer summary. */
+.dashboard-redesign.command-console .dashboard-mission-list {
+  max-height: 258px;
+}
+.dashboard-redesign.command-console .dashboard-mission-row {
+  grid-template-columns: 24px minmax(0, 1fr);
+  padding: 9px 0;
+  gap: 6px 9px;
+  font-size: var(--dash-body);
+}
+.dashboard-redesign.command-console .dashboard-mission-row > svg {
+  width: 22px;
+  height: 22px;
+  color: #ffa32e;
+}
+.dashboard-redesign.command-console .dashboard-mission-name strong {
+  font-weight: 500;
+}
+.dashboard-redesign.command-console .dashboard-mission-name > span {
+  font-size: var(--dash-small);
+  margin-top: 3px;
+  color: #7fabca;
+}
+.dashboard-redesign.command-console .dashboard-mission-reward {
+  grid-column: 2;
+  text-align: left;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.dashboard-redesign.command-console .dashboard-mission-reward strong {
+  font-size: var(--dash-small);
+  color: #eea34e;
+}
+.dashboard-redesign.command-console .dashboard-mission-reward > span {
+  font-size: 12px;
+  margin: 0;
+  justify-content: flex-start;
+  color: #8ebdd7;
+}
+.dashboard-redesign.command-console .dashboard-material-types {
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.dashboard-redesign.command-console .dashboard-material-types button {
+  font-size: var(--dash-small);
+  min-height: 28px;
+  padding: 3px 7px;
+}
+.dashboard-redesign.command-console .material-type-count {
+  font-size: 10px;
+}
+.dashboard-redesign.command-console .dashboard-material-options {
+  font-size: 12px;
+  display: flex;
+  gap: 6px 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0;
+}
+.dashboard-redesign.command-console .dashboard-stock-target {
+  gap: 5px;
+  flex-direction: row;
+}
+.dashboard-redesign.command-console .dashboard-stock-target input {
+  width: 48px;
+  min-height: 26px;
+  font-size: 12px;
+  padding: 3px;
+}
+.dashboard-redesign.command-console .dashboard-material-options .check {
+  font-size: 12px;
+}
+.dashboard-redesign.command-console .dashboard-stock-count {
+  font-size: 12px;
+  color: #88b7cf;
+  margin: 7px 0;
+}
+.dashboard-redesign.command-console .dashboard-material-list {
+  max-height: 226px;
+  overflow-y: auto;
+}
+.dashboard-redesign.command-console .dashboard-material-list table {
+  width: 100%;
+  min-width: 0;
+}
+.dashboard-redesign.command-console .dashboard-material-list th {
+  font-size: 11px;
+  padding: 5px 4px;
+  color: #8eb7cd;
+}
+.dashboard-redesign.command-console .dashboard-material-list td {
+  font-size: var(--dash-small);
+  padding: 6px 4px;
+  overflow-wrap: anywhere;
+}
+.dashboard-redesign.command-console .dashboard-material-list td small {
+  font-size: 11px;
+  margin-top: 2px;
+}
+.dashboard-redesign.command-console .dashboard-material-list .grade-dots {
+  display: none;
+}
+.dashboard-redesign.command-console .stock-track {
+  display: block;
+  width: 65px;
+  max-width: 100%;
+  height: 5px;
+  background: #03101a;
+  border: 1px solid #244a60;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.dashboard-redesign.command-console .stock-track i {
+  display: block;
+  height: 100%;
+  background: #e68936;
+}
+.dashboard-redesign.command-console .stock-low .stock-track i {
+  background: #ff7042;
+}
+.dashboard-redesign.command-console .engineer-summary {
+  display: flex;
+  gap: 14px;
+  max-height: 280px;
+  overflow: auto;
+  padding-bottom: 5px;
+  align-items: stretch;
+}
+.dashboard-redesign.command-console .engineer-distance-group {
+  margin: 0;
+  flex: 1 0 min(100%, 310px);
+  min-width: 0;
+}
+.dashboard-redesign.command-console .engineer-group-heading {
+  font-size: 11px;
+  color: #7cb2cc;
+  margin: 0 0 5px;
+}
+.dashboard-redesign.command-console .engineer-summary-entry {
+  padding: 8px;
+  border: 1px solid #2f556d;
+  border-radius: 5px;
+  margin-top: 5px;
+  background: #06121dbf;
+}
+.dashboard-redesign.command-console .engineer-summary-heading {
+  gap: 9px;
+}
+.dashboard-redesign.command-console .engineer-summary .engineer-portrait {
+  width: 48px;
+  height: 60px;
+  flex: 0 0 48px;
+}
+.dashboard-redesign.command-console .engineer-summary-name {
+  min-width: 0;
+}
+.dashboard-redesign.command-console .engineer-summary-name strong {
+  font-size: var(--dash-body);
+  font-weight: 500;
+}
+.dashboard-redesign.command-console .engineer-summary-name small,
+.dashboard-redesign.command-console .engineer-summary-name .engineer-distance {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.dashboard-redesign.command-console .engineer-summary-name .evidence {
+  font-size: 11px;
+  margin-top: 3px;
+}
+.dashboard-redesign.command-console .dashboard-engineer-unlock {
+  margin-top: 7px;
+  font-size: 12px;
+  color: #95bacf;
+}
+.dashboard-redesign.command-console .dashboard-engineer-unlock > summary {
+  cursor: pointer;
+}
+.dashboard-redesign.command-console .engineer-unlock-compact {
+  margin: 6px 0 0;
+  padding: 7px;
+  font-size: 12px;
+}
+.dashboard-redesign.command-console .empty-state {
+  padding: 15px 8px;
+  font-size: var(--dash-small);
+}
+
+@media (max-width: 1000px) {
+  .dashboard-redesign.command-console .system-overview {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+  .dashboard-redesign.command-console .system-station-image {
+    grid-row: 1 / span 2;
+  }
+  .dashboard-redesign.command-console .system-station-card {
+    grid-column: 2;
+  }
+  .dashboard-redesign.command-console .system-faction-details {
+    grid-column: 1 / -1;
+  }
+  .dashboard-redesign.command-console .commander-banner-identity {
+    max-width: 72%;
+  }
+}
+@media (max-width: 850px) {
+  .dashboard-redesign.command-console .opportunity-columns {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dashboard-redesign.command-console .hge-table .opportunity-row,
+  .dashboard-redesign.command-console .mining-table .opportunity-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) 73px;
+    gap: 5px 10px;
+  }
+  .dashboard-redesign.command-console .hge-candidate-summary,
+  .dashboard-redesign.command-console .mining-candidate-summary {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+  .dashboard-redesign.command-console .hge-candidate-distance,
+  .dashboard-redesign.command-console .mining-candidate-distance {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .dashboard-redesign.command-console .hge-candidate-location {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .dashboard-redesign.command-console .hge-candidate-row > div:nth-child(4) {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+  .dashboard-redesign.command-console .hge-candidate-row .opportunity-copy {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .dashboard-redesign.command-console .mining-candidate-location {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .dashboard-redesign.command-console .mining-reserve {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .dashboard-redesign.command-console .mining-candidate-row > div:nth-child(4) {
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: end;
+  }
+  .dashboard-redesign.command-console .mining-candidate-row .opportunity-copy {
+    grid-column: 3;
+    grid-row: 3;
+  }
+  .dashboard-redesign.command-console .opportunity-empty {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .dashboard-redesign.command-console .system-faction-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .dashboard-redesign.command-console .command-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-redesign.command-console .command-grid > .widget {
+    grid-column: 1 / -1;
+  }
+  .dashboard-redesign.command-console .commander-banner {
+    min-height: 268px;
+    padding: 17px 14px 83px;
+  }
+  .dashboard-redesign.command-console .commander-banner-identity {
+    gap: 10px;
+    max-width: 93%;
+  }
+  .dashboard-redesign.command-console .commander-emblem {
+    flex-basis: 30px;
+    width: 30px;
+    height: 38px;
+  }
+  .dashboard-redesign.command-console .commander-text-shade {
+    background: linear-gradient(90deg, #030b14f5, #040d16bf 60%, #040d1666);
+  }
+  .dashboard-redesign.command-console .banner-ship-stats {
+    width: 100%;
+  }
+  .dashboard-redesign.command-console .banner-ship-stats > div {
+    padding: 11px 8px;
+    gap: 6px;
+  }
+  .dashboard-redesign.command-console .banner-ship-stats > div > svg {
+    width: 18px;
+    height: 18px;
+  }
+  .dashboard-redesign.command-console .banner-ship-stats dd {
+    font-size: 14px;
+  }
+  .dashboard-redesign.command-console .banner-ship-stats dt {
+    font-size: 11px;
+  }
+  .dashboard-redesign.command-console .commander-art-credit {
+    bottom: 79px;
+  }
+  .dashboard-redesign.command-console .commander-artwork-missing {
+    position: relative;
+    display: block;
+    top: auto;
+    right: auto;
+    max-width: 100%;
+    margin: 8px 0 0 40px;
+  }
+  .dashboard-redesign.command-console .system-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-redesign.command-console .system-station-image {
+    min-height: 85px;
+    grid-row: auto;
+  }
+  .dashboard-redesign.command-console .system-station-card {
+    grid-column: 1;
+  }
+  .dashboard-redesign.command-console .system-facts > div {
+    grid-template-columns: minmax(125px, 0.85fr) minmax(0, 1fr);
+  }
+  .dashboard-redesign.command-console .panel-heading {
+    padding: 10px 12px;
+  }
+  .dashboard-redesign.command-console .dashboard-panel-actions {
+    gap: 5px;
+  }
+  .dashboard-redesign.command-console .dashboard-panel-actions h3 {
+    font-size: var(--dash-body);
+  }
+  .dashboard-redesign.command-console .engineer-distance-group {
+    flex-basis: 90%;
+  }
+}
+
+/* Keep definition-list semantics while placing values above their labels. */
+.dashboard-redesign.command-console .banner-ship-stats > div {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 1px 10px;
+}
+.dashboard-redesign.command-console .banner-ship-stats dt {
+  display: contents;
+}
+.dashboard-redesign.command-console .banner-ship-stats dt > svg {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
+  color: #ff902c;
+}
+.dashboard-redesign.command-console .banner-ship-stats > div:nth-child(2) dt > svg {
+  color: #ff6237;
+}
+.dashboard-redesign.command-console .banner-ship-stats > div:nth-child(3) dt > svg {
+  color: #24c9ee;
+}
+.dashboard-redesign.command-console .banner-ship-stats dt > span {
+  grid-column: 2;
+  grid-row: 2;
+  color: #89b9d1;
+  font-size: var(--dash-small);
+}
+.dashboard-redesign.command-console .banner-ship-stats dd {
+  grid-column: 2;
+  grid-row: 1;
+}
+.dashboard-redesign.command-console .widget-materials:not(.size-tall) .panel-body,
+.dashboard-redesign.command-console .widget-engineers:not(.size-tall) .panel-body {
+  min-height: 0;
+}
+.dashboard-redesign.command-console .engineer-summary-compact {
+  display: flex;
+  flex-wrap: nowrap;
+  max-height: 220px;
+}
+.dashboard-redesign.command-console .engineer-summary-compact .engineer-summary-entry {
+  margin: 0;
+  flex: 1 0 255px;
+  min-width: 0;
+}
+.dashboard-redesign.command-console .engineer-summary-band {
+  color: #789cb1;
+  font-size: 11px;
+}
+
+@media (min-width: 1001px) {
+  .dashboard-redesign.command-console .widget-candidates > .panel,
+  .dashboard-redesign.command-console .widget-opportunities > .panel {
+    position: relative;
+  }
+  .dashboard-redesign.command-console .hge-candidate-context,
+  .dashboard-redesign.command-console .mining-candidate-context {
+    position: absolute;
+    top: 8px;
+    right: 43px;
+    margin: 0;
+    gap: 8px;
+  }
+  .dashboard-redesign.command-console .hge-radius-label > span,
+  .dashboard-redesign.command-console .mining-radius-label > span,
+  .dashboard-redesign.command-console .mining-commodity-label > span {
+    display: none;
+  }
+  .dashboard-redesign.command-console .mining-commodity-label select {
+    max-width: 190px;
+  }
+  .dashboard-redesign.command-console .widget-candidates .panel-heading h2 {
+    max-width: calc(100% - 200px);
+  }
+  .dashboard-redesign.command-console .widget-opportunities .panel-heading h2 {
+    max-width: calc(100% - 360px);
+  }
+}
+@media (max-width: 700px) {
+  .dashboard-redesign.command-console .banner-ship-stats dt > svg {
+    width: 18px;
+    height: 18px;
+  }
+  .dashboard-redesign.command-console .banner-ship-stats > div {
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 1px 6px;
+  }
+  .dashboard-redesign.command-console .banner-ship-stats dt > span {
+    font-size: 11px;
+  }
+}

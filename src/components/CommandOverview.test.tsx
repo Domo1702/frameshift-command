@@ -26,21 +26,23 @@ const c = {
 beforeEach(() => vi.mocked(command).mockReset());
 afterEach(cleanup);
 describe('Command dashboard observations and controls', () => {
-  it('preserves unknown faction influence and shows the predicted HGE panel', () => {
+  it('separates system details from the commander and retains faction details without invented stats', () => {
     render(<CommandSystem c={c} demo={false} />);
+    fireEvent.click(screen.getByText('Faction influence (3)'));
     expect(screen.getByText('68%')).toBeVisible();
     expect(
       [...document.querySelectorAll('.command-faction strong')].map((el) => el.textContent),
     ).toEqual(['68%', 'Unknown', 'Unknown']);
     expect(document.querySelectorAll('.command-faction .track')).toHaveLength(1);
     expect(screen.queryByRole('heading', { name: 'Active Missions' })).not.toBeInTheDocument();
-    expect(document.querySelectorAll('.system-intelligence-grid > section')).toHaveLength(3);
-    expect(screen.getByAltText('Anaconda hull illustration')).toBeVisible();
-    expect(screen.getByRole('region', { name: 'Predicted HGE Candidates' })).toBeVisible();
-    expect(document.querySelectorAll('.hge-candidate-row')).toHaveLength(8);
+    expect(document.querySelectorAll('.system-intelligence-grid > section')).toHaveLength(0);
+    expect(screen.queryByRole('figure', { name: 'Current ship' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Predicted HGE Candidates' })).toBeNull();
+    expect(document.querySelectorAll('.hge-candidate-row')).toHaveLength(0);
+    expect(screen.getByText('Services not recorded')).toBeVisible();
     expect(screen.getByRole('region', { name: 'System details' })).toBeVisible();
     expect(document.querySelector('details.command-system-details')).toBeNull();
-    expect(document.querySelector('.hge-candidate-context')).not.toHaveTextContent('Sol');
+    expect(document.querySelector('.hge-candidate-context')).toBeNull();
     expect(screen.queryByRole('region', { name: 'Nearby Signal Sources' })).not.toBeInTheDocument();
   });
   it('requires consent and a real journal origin before searching traders', () => {

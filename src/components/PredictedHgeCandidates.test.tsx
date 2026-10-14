@@ -76,7 +76,7 @@ describe('Polished dashboard HGE rows', () => {
     vi.useFakeTimers();
     vi.setSystemTime(now);
     render(<PredictedHgeCandidates scan={scan} demo={false} enabled />);
-    expect(screen.getByText('Sol', { selector: '.hge-system-name span' })).toBeVisible();
+    expect(screen.getByText('Sol', { selector: '.hge-candidate-name' })).toBeVisible();
     expect(screen.getByText('0 LY')).toBeVisible();
     expect(screen.getByText('Predicted', { selector: '.hge-candidate-state' })).toBeVisible();
     expect(document.querySelector('.hge-candidate-date')).toBeNull();
@@ -104,6 +104,8 @@ describe('Polished dashboard HGE rows', () => {
     expect(await screen.findByText('Copied')).toBeVisible();
     expect(write).toHaveBeenCalledWith('Sol');
     expect(screen.getByText('System name copied')).toHaveClass('sr-only');
-    expect(document.querySelector('.hge-candidate-location')?.children).toHaveLength(2);
+    expect(document.querySelector('.opportunity-copy')).toContainElement(
+      screen.getByRole('button', { name: 'Copy system Sol' }),
+    );
   });
 });

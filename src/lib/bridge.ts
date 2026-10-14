@@ -73,7 +73,32 @@ function replay(): Snapshot {
         c.signal_scan = null;
         c.signal_flight = null;
         c.system = { ...e, evidence };
+        if (typeof e.StationName === 'string') {
+          c.system.station_services_name = e.StationName;
+          c.system.station_evidence = evidence;
+        }
         c.known_systems![e.StarSystem] = { name: e.StarSystem, coords: e.StarPos, evidence };
+        break;
+      case 'Docked':
+        if (c.system)
+          c.system = {
+            ...c.system,
+            StationName: e.StationName,
+            StationType: e.StationType,
+            StationServices: e.StationServices,
+            station_services_name: e.StationName,
+            station_evidence: evidence,
+          };
+        break;
+      case 'Undocked':
+        if (c.system)
+          for (const field of [
+            'StationName',
+            'StationServices',
+            'station_services_name',
+            'station_evidence',
+          ])
+            delete c.system[field];
         break;
       case 'NavBeaconScan':
         c.signal_scan = { ...e, system: c.system?.StarSystem, evidence };

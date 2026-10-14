@@ -256,6 +256,10 @@ impl GalaxyState {
                 c.signal_flight = Value::Null;
                 c.system = v.clone();
                 c.system["evidence"] = json!(evidence);
+                if v["StationName"].is_string() {
+                    c.system["station_services_name"] = v["StationName"].clone();
+                    c.system["station_evidence"] = json!(evidence);
+                }
                 if !text(v,"StarSystem").is_empty() && v["StarPos"].as_array().is_some_and(|a| a.len() == 3 && a.iter().all(|x|x.is_number())) {
                     c.known_systems.insert(text(v,"StarSystem"),json!({"name":v["StarSystem"],"coords":v["StarPos"],"evidence":evidence}));
                 }
@@ -274,10 +278,18 @@ impl GalaxyState {
             "Docked" => {
                 c.system["StationName"] = v["StationName"].clone();
                 c.system["StationType"] = v["StationType"].clone();
+                // Replace missing services as unknown; never carry another
+                // station's services across a dock or claim an inferred list.
+                c.system["StationServices"] = v["StationServices"].clone();
+                c.system["station_services_name"] = v["StationName"].clone();
+                c.system["station_evidence"] = json!(evidence);
             }
             "Undocked" => {
                 if let Some(o) = c.system.as_object_mut() {
                     o.remove("StationName");
+                    o.remove("StationServices");
+                    o.remove("station_services_name");
+                    o.remove("station_evidence");
                 }
             }
             "Materials" => {
@@ -799,6 +811,24 @@ mod tests {
         assert_eq!(s.commanders["F1:Live"].companion["Status"]["frameshift_ship_id"],"1");
         s.apply(&json!({"event":"ShipyardSwap","ShipID":2}),"live",false);
         assert_eq!(s.commanders["F1:Live"].companion["Status"]["frameshift_ship_id"],"1");
+    }
+
+    #[test]
+    fn station_services_are_scoped_to_observed_station_and_clear_on_departure() {
+        let mut s = state();
+        s.apply(&json!({"event":"Location","StarSystem":"Sol","StationName":"Galileo","StationServices":["Repair"],"timestamp":"2026-10-14T00:00:00Z"}),"live",false);
+        assert_eq!(s.commanders["F1:Live"].system["station_services_name"],"Galileo");
+        assert_eq!(s.commanders["F1:Live"].system["station_evidence"]["provider"],"Journal");
+        s.apply(&json!({"event":"Docked","StationName":"Other station","StationType":"Coriolis","timestamp":"2026-10-14T00:01:00Z"}),"live",false);
+        assert!(s.commanders["F1:Live"].system["StationServices"].is_null());
+        assert_eq!(s.commanders["F1:Live"].system["station_services_name"],"Other station");
+        s.apply(&json!({"event":"Docked","StationName":"Other station","StationServices":["Refuel"],"timestamp":"2026-10-14T00:02:00Z"}),"live",false);
+        assert_eq!(s.commanders["F1:Live"].system["StationServices"],json!(["Refuel"]));
+        s.apply(&json!({"event":"Undocked"}),"live",false);
+        assert!(s.commanders["F1:Live"].system.get("StationServices").is_none());
+        assert!(s.commanders["F1:Live"].system.get("station_evidence").is_none());
+        s.apply(&json!({"event":"FSDJump","StarSystem":"Sirius"}),"live",false);
+        assert!(s.commanders["F1:Live"].system.get("station_services_name").is_none());
     }
 
 }

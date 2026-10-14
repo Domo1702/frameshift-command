@@ -270,6 +270,11 @@ export function MaterialsSummary({ c }: { c?: Commander }) {
                   >
                     {formatNumber(m.count)}
                     {m.capacity != null && <small>/ {m.capacity}</small>}
+                    {m.count != null && m.capacity != null && (
+                      <span className="stock-track" aria-hidden="true">
+                        <i style={{ width: `${Math.min(100, (100 * m.count) / m.capacity)}%` }} />
+                      </span>
+                    )}
                   </td>
                   <td className={m.low ? 'orange' : 'cyan'}>
                     {m.needed == null
