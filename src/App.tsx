@@ -199,7 +199,18 @@ export default function App() {
       case 'Components':
         return <Components c={c} demo={demo} enabled={preferences.spansh} />;
       case 'Engineers':
-        return <Engineers c={c} demo={demo} />;
+        return (
+          <Engineers
+            c={c}
+            demo={demo}
+            builds={builds}
+            openBuild={(build) => {
+              setAiDraft(structuredClone(build));
+              useApp.getState().setBuilderTab('Build planner');
+              useApp.getState().setPage('Ships & Builds');
+            }}
+          />
+        );
       case 'Missions':
         return <Missions c={c} demo={demo} enabled={preferences.external} />;
       case 'Live Galaxy':

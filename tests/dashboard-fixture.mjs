@@ -157,8 +157,16 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
         return;
       }
       if (name === 'get_snapshot') return structuredClone(current);
-      if (name === 'get_preference') return args.key === 'spansh_opt_in' ? true : null;
-      if (name === 'set_preference') return;
+      if (name === 'get_preference') {
+        if (args.key.startsWith('engineering_goals:') || args.key.startsWith('engineer_plan:'))
+          return JSON.parse(localStorage.getItem('qa:preference:' + args.key) || 'null');
+        return args.key === 'spansh_opt_in' ? true : null;
+      }
+      if (name === 'set_preference') {
+        if (args.key.startsWith('engineering_goals:') || args.key.startsWith('engineer_plan:'))
+          localStorage.setItem('qa:preference:' + args.key, JSON.stringify(args.value));
+        return;
+      }
       if (name === 'api_key_configured') return false;
       if (name === 'detect_directory') return null;
       if (name === 'list_builds') return [];

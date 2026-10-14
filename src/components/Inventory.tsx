@@ -21,6 +21,7 @@ import {
 } from '../lib/catalog';
 import { MissionRoute } from './MissionRoute';
 import { EngineerPlans } from './EngineerPlans';
+import { EngineeringWorkbench } from './EngineeringWorkbench';
 import { EngineerPortrait } from './EngineerPortrait';
 import { EngineerDistance } from './EngineerDistance';
 import { groupEngineers } from '../lib/engineer-distances';
@@ -306,11 +307,59 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
     </>
   );
 }
-export function Engineers({ c, demo }: { c?: Commander; demo: boolean }) {
-  return <EngineersContent key={engineerPinPreference(c?.id, demo)} c={c} demo={demo} />;
+export function Engineers({
+  c,
+  demo,
+  builds = [],
+  openBuild,
+}: {
+  c?: Commander;
+  demo: boolean;
+  builds?: Build[];
+  openBuild?: (build: Build) => void;
+}) {
+  return (
+    <EngineersContent
+      key={engineerPinPreference(c?.id, demo)}
+      c={c}
+      demo={demo}
+      builds={builds}
+      openBuild={openBuild}
+    />
+  );
 }
-function EngineersContent({ c, demo }: { c?: Commander; demo: boolean }) {
+function EngineersContent({
+  c,
+  demo,
+  builds,
+  openBuild,
+}: {
+  c?: Commander;
+  demo: boolean;
+  builds: Build[];
+  openBuild?: (build: Build) => void;
+}) {
   const records = useEngineerPins(engineerPinPreference(c?.id, demo));
+  return (
+    <EngineeringWorkbench
+      c={c}
+      demo={demo}
+      records={records}
+      builds={builds}
+      openBuild={openBuild}
+      overview={<EngineersOverview c={c} demo={demo} records={records} />}
+    />
+  );
+}
+function EngineersOverview({
+  c,
+  demo,
+  records,
+}: {
+  c?: Commander;
+  demo: boolean;
+  records: ReturnType<typeof useEngineerPins>;
+}) {
   const [query, setQuery] = useState('');
   const rows = Object.values(c?.engineers ?? {}).filter((e) =>
     [e.Engineer, ...engineerServices(e.Engineer).map((s) => s.name)]
