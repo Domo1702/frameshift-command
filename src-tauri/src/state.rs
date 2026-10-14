@@ -341,6 +341,10 @@ impl GalaxyState {
                     );
                 }
                 if event == "EngineerCraft" {
+                    if let (Some(ship_id), Some(slot)) = (c.current_ship.as_ref(), v["Slot"].as_str()) {
+                        let mut row = v.clone(); row["frameshift_ship_id"] = json!(ship_id); row["evidence"] = json!(evidence);
+                        c.companion.insert(format!("EngineerCraft:{ship_id}:{slot}"), row);
+                    }
                     if let Some(ship) = c.current_ship.as_ref().and_then(|s| c.ships.get_mut(s)) {
                         ship["loadout_status"] = json!("Changed since last Loadout; cached");
                     }
@@ -407,9 +411,27 @@ impl GalaxyState {
                     vec![v.clone()]
                 };
                 for mut row in engineers {
+                    let key = id(&row, "EngineerID");
+                    // Rank-only updates omit Progress. Retain the last explicit access state.
+                    let mut merged = c.engineers.get(&key).and_then(Value::as_object).cloned().unwrap_or_default();
+                    for (field, value) in row.as_object().unwrap() { merged.insert(field.clone(), value.clone()); }
+                    row = Value::Object(merged);
                     row["evidence"] = json!(evidence);
-                    c.engineers.insert(id(&row, "EngineerID"), row);
+                    c.engineers.insert(key, row);
                 }
+            }
+            "EngineerContribution" => {
+                // TotalQuantity is an absolute game counter, not an additive history delta.
+                if v["TotalQuantity"].as_u64().is_some() {
+                    let key = format!("EngineerContribution:{}:{}:{}:{}:{}", id(v,"EngineerID"), text(v,"Type"), text(v,"Commodity").to_lowercase(),text(v,"Material").to_lowercase(),text(v,"Faction").to_lowercase());
+                    let mut row = v.clone();
+                    row["evidence"] = json!(evidence);
+                    c.companion.insert(key, row);
+                }
+            }
+            "Statistics" => {
+                let mut row = v.clone(); row["evidence"] = json!(evidence);
+                c.companion.insert(event.clone(), row);
             }
             "MissionAccepted" => {
                 let mut row = v.clone();
@@ -646,6 +668,23 @@ mod tests {
             true,
         );
         s
+    }
+    #[test]
+    fn engineering_evidence_keeps_access_and_absolute_contributions() {
+        let mut s = state();
+        s.apply(&json!({"event":"EngineerProgress","EngineerID":1,"Engineer":"Felicity Farseer","Progress":"Unlocked","Rank":3}),"synthetic",false);
+        s.apply(&json!({"event":"EngineerProgress","EngineerID":1,"Engineer":"Felicity Farseer","Rank":4,"RankProgress":20}),"synthetic",false);
+        assert_eq!(s.commanders["F1:Live"].engineers["1"]["Progress"],"Unlocked");
+        assert_eq!(s.commanders["F1:Live"].engineers["1"]["Rank"],4);
+        for total in [1,2,2] { s.apply(&json!({"event":"EngineerContribution","EngineerID":2,"Engineer":"Elvira Martuuk","Type":"Commodity","Commodity":"SoontillRelics","Quantity":1,"TotalQuantity":total}),"synthetic",false); }
+        let rows:Vec<_>=s.commanders["F1:Live"].companion.values().filter(|v| v["event"]=="EngineerContribution").collect();
+        assert_eq!(rows.len(),1);assert_eq!(rows[0]["TotalQuantity"],2);
+        s.apply(&json!({"event":"Statistics","Exploration":{"Greatest_Distance_From_Start":1200}}),"synthetic",false);
+        assert_eq!(s.commanders["F1:Live"].companion["Statistics"]["Exploration"]["Greatest_Distance_From_Start"],1200);
+        s.apply(&json!({"event":"EngineerProgress","EngineerID":1,"Progress":"Barred"}),"synthetic",false);
+        assert_eq!(s.commanders["F1:Live"].engineers["1"]["Progress"],"Barred");
+        s.apply(&json!({"event":"LoadGame","Commander":"Other","FID":"F2"}),"synthetic",false);
+        assert!(s.commanders["F2:Live"].companion.is_empty());
     }
     #[test]
     fn snapshot_replaces_deltas() {

@@ -15,6 +15,19 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn engineering_upgrade_preserves_inventory_goals_profiles_and_offsets() {
+        let mut db=Database::memory().unwrap();
+        let events=[json!({"event":"LoadGame","FID":"F1","Commander":"QA","Credits":500}),json!({"event":"Materials","Raw":[{"Name":"iron","Count":10}]}),json!({"event":"EngineerProgress","EngineerID":1,"Engineer":"Felicity Farseer","Progress":"Unlocked","Rank":3}),json!({"event":"EngineerProgress","EngineerID":1,"Engineer":"Felicity Farseer","Rank":4}),json!({"event":"EngineerContribution","EngineerID":1,"Engineer":"Felicity Farseer","Type":"Commodity","Commodity":"metaalloy","TotalQuantity":1}),json!({"event":"Statistics","Mining":{"Quantity_Mined":250}})];
+        db.ingest("Journal.QA.log",1000,"unchanged",&events.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
+        let before_inventory=db.state.commanders["F1:Live"].materials.clone();
+        let mut old=db.state.clone();old.commanders.get_mut("F1:Live").unwrap().companion.clear();old.commanders.get_mut("F1:Live").unwrap().engineers.get_mut("1").unwrap().as_object_mut().unwrap().remove("Progress");
+        db.save_state_and_prefs(old,&[("engineering_projection_version".into(),json!(0)),("engineering_goals:local:F1:Live".into(),json!({"manual":"keep"})),("engineer_plan:local:F1:Live".into(),json!({"pin":"keep"}))]).unwrap();
+        let db=Database::from_connection(db.connection).unwrap();let c=&db.state.commanders["F1:Live"];
+        assert_eq!(c.materials,before_inventory);assert_eq!(c.credits,Some(500));assert_eq!(c.engineers["1"]["Progress"],"Unlocked");assert_eq!(c.companion["Statistics"]["Mining"]["Quantity_Mined"],250);
+        assert_eq!(db.checkpoint("Journal.QA.log").unwrap(),(1000,"unchanged".into()));assert_eq!(db.get_pref("engineering_goals:local:F1:Live").unwrap(),Some(json!({"manual":"keep"})));assert_eq!(db.get_pref("engineer_plan:local:F1:Live").unwrap(),Some(json!({"pin":"keep"})));
+        let snapshot=serde_json::to_value(&db.state).unwrap();let db=Database::from_connection(db.connection).unwrap();assert_eq!(serde_json::to_value(&db.state).unwrap(),snapshot);
+    }
+    #[test]
     fn upgrade_surface_scans_preserves_inventory_and_merges_separate_observations() {
         let mut db = Database::memory().unwrap();
         let events = vec![
@@ -135,7 +148,32 @@ impl Database {
         db.upgrade_signal_projection()?;
         db.upgrade_surface_projection()?;
         db.upgrade_credit_projection()?;
+        db.upgrade_engineering_projection()?;
         Ok(db)
+    }
+    // Backfill only engineering evidence. Do not replay material consumption or touch
+    // builds, manual goals, preferences, journal checkpoints or other projections.
+    fn upgrade_engineering_projection(&mut self) -> Result<()> {
+        if self.get_pref("engineering_projection_version")? == Some(serde_json::json!(2)) { return Ok(()); }
+        let mut history = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Loadout','ShipyardSwap','ShipyardNew','EngineerProgress','EngineerContribution','EngineerCraft','Statistics') ORDER BY source,position").map_err(|e| e.to_string())?;
+            let rows = stmt.query_map([], |r| Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, position, raw) = row.map_err(|e| e.to_string())?;
+                history.apply(&serde_json::from_str(&raw).map_err(|e|e.to_string())?, &format!("{source}:{position}"), true);
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, observed) in history.commanders {
+            if let Some(c) = next.commanders.get_mut(&id) {
+                for (key, value) in observed.companion {
+                    if key == "Statistics" || key.starts_with("EngineerContribution:") || key.starts_with("EngineerCraft:") { c.companion.insert(key,value); }
+                }
+                for (key,value) in observed.engineers { c.engineers.insert(key,value); }
+            }
+        }
+        self.save_state_and_prefs(next, &[("engineering_projection_version".into(),serde_json::json!(2))])
     }
     // Recalculate only credit balances from retained events once. Inventory,
     // journal offsets and manually saved preferences remain untouched.

@@ -30,7 +30,7 @@ export const engineerServices = (name: string): readonly EngineerService[] =>
 export const personalEngineer = (name: string) =>
   engineerServices(name).some((s) => s.grade === null);
 
-const moduleNames: Record<string, string> = {
+export const moduleNames: Record<string, string> = {
   am: 'Auto Field-Maintenance Unit',
   bh: 'Armour',
   bl: 'Beam Laser',

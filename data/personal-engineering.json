@@ -1,0 +1,3226 @@
+{
+  "verified": "2026-10-14",
+  "source": "https://inara.cz/elite/blueprints/",
+  "recipes": [
+    {
+      "equipment": "Maverick Suit",
+      "name": "Maverick Suit - Grade 2",
+      "grade": 2,
+      "components": {
+        "Suit Schematic": 1,
+        "Health Monitor": 1,
+        "Manufacturing Instructions": 1,
+        "Carbon Fibre Plating": 2,
+        "Graphene": 2
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Maverick Suit - Grade 3",
+      "grade": 3,
+      "components": {
+        "Suit Schematic": 2,
+        "Health Monitor": 2,
+        "Manufacturing Instructions": 2,
+        "Carbon Fibre Plating": 5,
+        "Graphene": 5
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Maverick Suit - Grade 4",
+      "grade": 4,
+      "components": {
+        "Suit Schematic": 4,
+        "Health Monitor": 4,
+        "Manufacturing Instructions": 4,
+        "Carbon Fibre Plating": 9,
+        "Graphene": 9
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Maverick Suit - Grade 5",
+      "grade": 5,
+      "components": {
+        "Suit Schematic": 5,
+        "Health Monitor": 5,
+        "Manufacturing Instructions": 5,
+        "Carbon Fibre Plating": 12,
+        "Graphene": 12
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Added Melee Damage",
+      "grade": null,
+      "components": {
+        "Combat Training Material": 5,
+        "Combatant Performance": 5,
+        "Epinephrine": 5,
+        "Micro Thrusters": 8
+      },
+      "credits": 500000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Combat Movement Speed",
+      "grade": null,
+      "components": {
+        "Evacuation Protocols": 5,
+        "Genetic Research": 3,
+        "Epinephrine": 5,
+        "pH Neutraliser": 8
+      },
+      "credits": 750000,
+      "engineers": ["Terra Velasquez", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Damage Resistance",
+      "grade": null,
+      "components": {
+        "Weapon Inventory": 5,
+        "Ballistics Data": 5,
+        "Titanium Plating": 3,
+        "Carbon Fibre Plating": 3,
+        "Epoxy Adhesive": 8
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Enhanced Tracking",
+      "grade": null,
+      "components": {
+        "Topographical Surveys": 5,
+        "Stellar Activity Logs": 5,
+        "Spectral Analysis Data": 5,
+        "Transmitter": 3,
+        "Circuit Board": 3
+      },
+      "credits": 750000,
+      "engineers": ["Domino Green", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Extra Ammo Capacity",
+      "grade": null,
+      "components": {
+        "Recycling Logs": 8,
+        "Weapon Test Data": 5,
+        "Production Reports": 5,
+        "Weapon Component": 3
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Extra Backpack Capacity",
+      "grade": null,
+      "components": {
+        "Weapon Inventory": 5,
+        "Chemical Inventory": 5,
+        "Digital Designs": 5,
+        "Epoxy Adhesive": 5,
+        "Memory Chip": 3
+      },
+      "credits": 750000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Faster Shield Regen",
+      "grade": null,
+      "components": {
+        "Reactor Output Review": 5,
+        "Ion Battery": 3,
+        "Micro Transformer": 8,
+        "Electrical Wiring": 8
+      },
+      "credits": 750000,
+      "engineers": ["Kit Fowler", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Improved Battery Capacity",
+      "grade": null,
+      "components": {
+        "Reactor Output Review": 5,
+        "Maintenance Logs": 8,
+        "Ion Battery": 3,
+        "Micro Supercapacitor": 5,
+        "Electrical Wiring": 5
+      },
+      "credits": 750000,
+      "engineers": ["Wellington Beck", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Improved Jump Assist",
+      "grade": null,
+      "components": {
+        "G-Meds": 5,
+        "Topographical Surveys": 5,
+        "Micro Thrusters": 3,
+        "Motor": 5
+      },
+      "credits": 750000,
+      "engineers": ["Hero Ferrari", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Increased Air Reserves",
+      "grade": null,
+      "components": {
+        "Pharmaceutical Patents": 3,
+        "Air Quality Reports": 8,
+        "Oxygenic Bacteria": 5,
+        "pH Neutraliser": 8
+      },
+      "credits": 750000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Increased Sprint Duration",
+      "grade": null,
+      "components": {
+        "Troop Deployment Records": 3,
+        "Gene Sequencing Data": 3,
+        "Clinical Trial Records": 3,
+        "Oxygenic Bacteria": 5,
+        "Chemical Catalyst": 8
+      },
+      "credits": 750000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Night Vision",
+      "grade": null,
+      "components": {
+        "Surveillance Equipment": 5,
+        "Surveillance Logs": 3,
+        "Radioactivity Data": 3,
+        "NOC Data": 3,
+        "Circuit Switch": 5
+      },
+      "credits": 1000000,
+      "engineers": ["Oden Geiger", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Quieter Footsteps",
+      "grade": null,
+      "components": {
+        "Settlement Assault Plans": 3,
+        "Tactical Plans": 5,
+        "Patrol Routes": 5,
+        "Micro Hydraulics": 3,
+        "Viscoelastic Polymer": 8
+      },
+      "credits": 1000000,
+      "engineers": ["Yarden Bond", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Maverick Suit",
+      "name": "Reduced Tool Battery Consumption",
+      "grade": null,
+      "components": {
+        "Reactor Output Review": 5,
+        "Electrical Fuse": 3,
+        "Micro Transformer": 5,
+        "Electrical Wiring": 8
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/2/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Manticore Tormentor - Grade 2",
+      "grade": 2,
+      "components": {
+        "Weapon Schematic": 1,
+        "Ionised Gas": 1,
+        "Manufacturing Instructions": 1,
+        "Chemical Superbase": 2,
+        "Microelectrode": 2
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Manticore Tormentor - Grade 3",
+      "grade": 3,
+      "components": {
+        "Weapon Schematic": 2,
+        "Ionised Gas": 2,
+        "Manufacturing Instructions": 2,
+        "Chemical Superbase": 5,
+        "Microelectrode": 5
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Manticore Tormentor - Grade 4",
+      "grade": 4,
+      "components": {
+        "Weapon Schematic": 4,
+        "Ionised Gas": 4,
+        "Manufacturing Instructions": 4,
+        "Chemical Superbase": 9,
+        "Microelectrode": 9
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Manticore Tormentor - Grade 5",
+      "grade": 5,
+      "components": {
+        "Weapon Schematic": 5,
+        "Ionised Gas": 5,
+        "Manufacturing Instructions": 5,
+        "Chemical Superbase": 12,
+        "Microelectrode": 12
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Audio Masking",
+      "grade": null,
+      "components": {
+        "Audio Logs": 3,
+        "Patrol Routes": 5,
+        "Scrambler": 5,
+        "Transmitter": 8,
+        "Circuit Board": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Yarden Bond", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Faster Handling",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Combatant Performance": 5,
+        "Combat Training Material": 5,
+        "Viscoelastic Polymer": 3
+      },
+      "credits": 500000,
+      "engineers": ["Hero Ferrari", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Greater Range",
+      "grade": null,
+      "components": {
+        "Chemical Formulae": 10,
+        "Mineral Survey": 15,
+        "Motor": 10,
+        "Electromagnet": 10,
+        "Electrical Fuse": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Headshot damage",
+      "grade": null,
+      "components": {
+        "Chemical Experiment Data": 10,
+        "Blood Test Results": 5,
+        "Ion Battery": 10,
+        "Electromagnet": 10,
+        "Micro Supercapacitor": 15
+      },
+      "credits": 500000,
+      "engineers": ["Uma Laszlo", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Improved Hip Fire Accuracy",
+      "grade": null,
+      "components": {
+        "Chemical Patents": 5,
+        "Combatant Performance": 10,
+        "Chemical Catalyst": 10,
+        "Electromagnet": 10,
+        "Metal Coil": 10
+      },
+      "credits": 500000,
+      "engineers": ["Terra Velasquez", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Magazine Size",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 5,
+        "Security Expenses": 3,
+        "Weapon Component": 3,
+        "Tungsten Carbide": 3,
+        "Metal Coil": 5
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Noise Suppressor",
+      "grade": null,
+      "components": {
+        "Atmospheric Data": 5,
+        "Mining Analytics": 5,
+        "Viscoelastic Polymer": 8,
+        "Weapon Component": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Reload Speed",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Production Reports": 5,
+        "Combat Training Material": 5,
+        "Micro Hydraulics": 5,
+        "Electromagnet": 5
+      },
+      "credits": 500000,
+      "engineers": ["Jude Navarro", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Scope",
+      "grade": null,
+      "components": {
+        "Spectral Analysis Data": 5,
+        "Biometric Data": 3,
+        "Optical Lens": 5,
+        "Optical Fibre": 3
+      },
+      "credits": 500000,
+      "engineers": ["Wellington Beck", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Stability",
+      "grade": null,
+      "components": {
+        "Mining Analytics": 5,
+        "Risk Assessments": 8,
+        "Viscoelastic Polymer": 5,
+        "Micro Hydraulics": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Manticore Tormentor",
+      "name": "Stowed reloading",
+      "grade": null,
+      "components": {
+        "Digital Designs": 5,
+        "Operational Manual": 5,
+        "Production Schedule": 5,
+        "Circuit Board": 3,
+        "Encrypted Memory Chip": 8
+      },
+      "credits": 1000000,
+      "engineers": ["Kit Fowler", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/15/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Artemis Suit - Grade 2",
+      "grade": 2,
+      "components": {
+        "Suit Schematic": 1,
+        "Health Monitor": 1,
+        "Manufacturing Instructions": 1,
+        "Aerogel": 2,
+        "Graphene": 2
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Artemis Suit - Grade 3",
+      "grade": 3,
+      "components": {
+        "Suit Schematic": 2,
+        "Health Monitor": 2,
+        "Manufacturing Instructions": 2,
+        "Aerogel": 5,
+        "Graphene": 5
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Artemis Suit - Grade 4",
+      "grade": 4,
+      "components": {
+        "Suit Schematic": 4,
+        "Health Monitor": 4,
+        "Manufacturing Instructions": 4,
+        "Aerogel": 9,
+        "Graphene": 9
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Artemis Suit - Grade 5",
+      "grade": 5,
+      "components": {
+        "Suit Schematic": 5,
+        "Health Monitor": 5,
+        "Manufacturing Instructions": 5,
+        "Aerogel": 12,
+        "Graphene": 12
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Added Melee Damage",
+      "grade": null,
+      "components": {
+        "Combat Training Material": 5,
+        "Combatant Performance": 5,
+        "Epinephrine": 5,
+        "Micro Thrusters": 8
+      },
+      "credits": 500000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Combat Movement Speed",
+      "grade": null,
+      "components": {
+        "Evacuation Protocols": 5,
+        "Genetic Research": 3,
+        "Epinephrine": 5,
+        "pH Neutraliser": 8
+      },
+      "credits": 750000,
+      "engineers": ["Terra Velasquez", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Damage Resistance",
+      "grade": null,
+      "components": {
+        "Weapon Inventory": 5,
+        "Ballistics Data": 5,
+        "Titanium Plating": 3,
+        "Carbon Fibre Plating": 3,
+        "Epoxy Adhesive": 8
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Enhanced Tracking",
+      "grade": null,
+      "components": {
+        "Topographical Surveys": 5,
+        "Stellar Activity Logs": 5,
+        "Spectral Analysis Data": 5,
+        "Transmitter": 3,
+        "Circuit Board": 3
+      },
+      "credits": 750000,
+      "engineers": ["Domino Green", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Extra Ammo Capacity",
+      "grade": null,
+      "components": {
+        "Recycling Logs": 8,
+        "Weapon Test Data": 5,
+        "Production Reports": 5,
+        "Weapon Component": 3
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Extra Backpack Capacity",
+      "grade": null,
+      "components": {
+        "Weapon Inventory": 5,
+        "Chemical Inventory": 5,
+        "Digital Designs": 5,
+        "Epoxy Adhesive": 5,
+        "Memory Chip": 3
+      },
+      "credits": 750000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Faster Shield Regen",
+      "grade": null,
+      "components": {
+        "Reactor Output Review": 5,
+        "Ion Battery": 3,
+        "Micro Transformer": 8,
+        "Electrical Wiring": 8
+      },
+      "credits": 750000,
+      "engineers": ["Kit Fowler", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Improved Battery Capacity",
+      "grade": null,
+      "components": {
+        "Reactor Output Review": 5,
+        "Maintenance Logs": 8,
+        "Ion Battery": 3,
+        "Micro Supercapacitor": 5,
+        "Electrical Wiring": 5
+      },
+      "credits": 750000,
+      "engineers": ["Wellington Beck", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Improved Jump Assist",
+      "grade": null,
+      "components": {
+        "G-Meds": 5,
+        "Topographical Surveys": 5,
+        "Micro Thrusters": 3,
+        "Motor": 5
+      },
+      "credits": 750000,
+      "engineers": ["Hero Ferrari", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Increased Air Reserves",
+      "grade": null,
+      "components": {
+        "Pharmaceutical Patents": 3,
+        "Air Quality Reports": 8,
+        "Oxygenic Bacteria": 5,
+        "pH Neutraliser": 8
+      },
+      "credits": 750000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Increased Sprint Duration",
+      "grade": null,
+      "components": {
+        "Troop Deployment Records": 3,
+        "Gene Sequencing Data": 3,
+        "Clinical Trial Records": 3,
+        "Oxygenic Bacteria": 5,
+        "Chemical Catalyst": 8
+      },
+      "credits": 750000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Night Vision",
+      "grade": null,
+      "components": {
+        "Surveillance Equipment": 5,
+        "Surveillance Logs": 3,
+        "Radioactivity Data": 3,
+        "NOC Data": 3,
+        "Circuit Switch": 5
+      },
+      "credits": 1000000,
+      "engineers": ["Oden Geiger", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Quieter Footsteps",
+      "grade": null,
+      "components": {
+        "Settlement Assault Plans": 3,
+        "Tactical Plans": 5,
+        "Patrol Routes": 5,
+        "Micro Hydraulics": 3,
+        "Viscoelastic Polymer": 8
+      },
+      "credits": 1000000,
+      "engineers": ["Yarden Bond", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Artemis Suit",
+      "name": "Reduced Tool Battery Consumption",
+      "grade": null,
+      "components": {
+        "Reactor Output Review": 5,
+        "Electrical Fuse": 3,
+        "Micro Transformer": 5,
+        "Electrical Wiring": 8
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/4/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Dominator Suit - Grade 2",
+      "grade": 2,
+      "components": {
+        "Suit Schematic": 1,
+        "Health Monitor": 1,
+        "Manufacturing Instructions": 1,
+        "Titanium Plating": 2,
+        "Graphene": 2
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Dominator Suit - Grade 3",
+      "grade": 3,
+      "components": {
+        "Suit Schematic": 2,
+        "Health Monitor": 2,
+        "Manufacturing Instructions": 2,
+        "Titanium Plating": 5,
+        "Graphene": 5
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Dominator Suit - Grade 4",
+      "grade": 4,
+      "components": {
+        "Suit Schematic": 4,
+        "Health Monitor": 4,
+        "Manufacturing Instructions": 4,
+        "Titanium Plating": 9,
+        "Graphene": 9
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Dominator Suit - Grade 5",
+      "grade": 5,
+      "components": {
+        "Suit Schematic": 5,
+        "Health Monitor": 5,
+        "Manufacturing Instructions": 5,
+        "Titanium Plating": 12,
+        "Graphene": 12
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Added Melee Damage",
+      "grade": null,
+      "components": {
+        "Combat Training Material": 5,
+        "Combatant Performance": 5,
+        "Epinephrine": 5,
+        "Micro Thrusters": 8
+      },
+      "credits": 500000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Combat Movement Speed",
+      "grade": null,
+      "components": {
+        "Evacuation Protocols": 5,
+        "Genetic Research": 3,
+        "Epinephrine": 5,
+        "pH Neutraliser": 8
+      },
+      "credits": 750000,
+      "engineers": ["Terra Velasquez", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Damage Resistance",
+      "grade": null,
+      "components": {
+        "Weapon Inventory": 5,
+        "Ballistics Data": 5,
+        "Titanium Plating": 3,
+        "Carbon Fibre Plating": 3,
+        "Epoxy Adhesive": 8
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Enhanced Tracking",
+      "grade": null,
+      "components": {
+        "Topographical Surveys": 5,
+        "Stellar Activity Logs": 5,
+        "Spectral Analysis Data": 5,
+        "Transmitter": 3,
+        "Circuit Board": 3
+      },
+      "credits": 750000,
+      "engineers": ["Domino Green", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Extra Ammo Capacity",
+      "grade": null,
+      "components": {
+        "Recycling Logs": 8,
+        "Weapon Test Data": 5,
+        "Production Reports": 5,
+        "Weapon Component": 3
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Extra Backpack Capacity",
+      "grade": null,
+      "components": {
+        "Weapon Inventory": 5,
+        "Chemical Inventory": 5,
+        "Digital Designs": 5,
+        "Epoxy Adhesive": 5,
+        "Memory Chip": 3
+      },
+      "credits": 750000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Faster Shield Regen",
+      "grade": null,
+      "components": {
+        "Reactor Output Review": 5,
+        "Ion Battery": 3,
+        "Micro Transformer": 8,
+        "Electrical Wiring": 8
+      },
+      "credits": 750000,
+      "engineers": ["Kit Fowler", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Improved Battery Capacity",
+      "grade": null,
+      "components": {
+        "Reactor Output Review": 5,
+        "Maintenance Logs": 8,
+        "Ion Battery": 3,
+        "Micro Supercapacitor": 5,
+        "Electrical Wiring": 5
+      },
+      "credits": 750000,
+      "engineers": ["Wellington Beck", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Improved Jump Assist",
+      "grade": null,
+      "components": {
+        "G-Meds": 5,
+        "Topographical Surveys": 5,
+        "Micro Thrusters": 3,
+        "Motor": 5
+      },
+      "credits": 750000,
+      "engineers": ["Hero Ferrari", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Increased Air Reserves",
+      "grade": null,
+      "components": {
+        "Pharmaceutical Patents": 3,
+        "Air Quality Reports": 8,
+        "Oxygenic Bacteria": 5,
+        "pH Neutraliser": 8
+      },
+      "credits": 750000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Increased Sprint Duration",
+      "grade": null,
+      "components": {
+        "Troop Deployment Records": 3,
+        "Gene Sequencing Data": 3,
+        "Clinical Trial Records": 3,
+        "Oxygenic Bacteria": 5,
+        "Chemical Catalyst": 8
+      },
+      "credits": 750000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Night Vision",
+      "grade": null,
+      "components": {
+        "Surveillance Equipment": 5,
+        "Surveillance Logs": 3,
+        "Radioactivity Data": 3,
+        "NOC Data": 3,
+        "Circuit Switch": 5
+      },
+      "credits": 1000000,
+      "engineers": ["Oden Geiger", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Quieter Footsteps",
+      "grade": null,
+      "components": {
+        "Settlement Assault Plans": 3,
+        "Tactical Plans": 5,
+        "Patrol Routes": 5,
+        "Micro Hydraulics": 3,
+        "Viscoelastic Polymer": 8
+      },
+      "credits": 1000000,
+      "engineers": ["Yarden Bond", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Dominator Suit",
+      "name": "Reduced Tool Battery Consumption",
+      "grade": null,
+      "components": {
+        "Reactor Output Review": 5,
+        "Electrical Fuse": 3,
+        "Micro Transformer": 5,
+        "Electrical Wiring": 8
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/3/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Karma P-15 - Grade 2",
+      "grade": 2,
+      "components": {
+        "Weapon Schematic": 1,
+        "Compression-Liquefied Gas": 1,
+        "Manufacturing Instructions": 1,
+        "Tungsten Carbide": 2,
+        "Weapon Component": 2
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Karma P-15 - Grade 3",
+      "grade": 3,
+      "components": {
+        "Weapon Schematic": 2,
+        "Compression-Liquefied Gas": 2,
+        "Manufacturing Instructions": 2,
+        "Tungsten Carbide": 5,
+        "Weapon Component": 5
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Karma P-15 - Grade 4",
+      "grade": 4,
+      "components": {
+        "Weapon Schematic": 4,
+        "Compression-Liquefied Gas": 4,
+        "Manufacturing Instructions": 4,
+        "Tungsten Carbide": 9,
+        "Weapon Component": 9
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Karma P-15 - Grade 5",
+      "grade": 5,
+      "components": {
+        "Weapon Schematic": 5,
+        "Compression-Liquefied Gas": 5,
+        "Manufacturing Instructions": 5,
+        "Tungsten Carbide": 12,
+        "Weapon Component": 12
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Audio Masking",
+      "grade": null,
+      "components": {
+        "Audio Logs": 3,
+        "Patrol Routes": 5,
+        "Scrambler": 5,
+        "Transmitter": 8,
+        "Circuit Board": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Yarden Bond", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Faster Handling",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Combatant Performance": 5,
+        "Combat Training Material": 5,
+        "Viscoelastic Polymer": 3
+      },
+      "credits": 500000,
+      "engineers": ["Hero Ferrari", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Greater Range",
+      "grade": null,
+      "components": {
+        "Ballistics Data": 10,
+        "Topographical Surveys": 10,
+        "Metal Coil": 10,
+        "RDX": 10,
+        "Weapon Component": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Headshot damage",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 10,
+        "Medical Records": 5,
+        "Chemical Catalyst": 10,
+        "RDX": 15,
+        "Weapon Component": 5
+      },
+      "credits": 500000,
+      "engineers": ["Uma Laszlo", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Improved Hip Fire Accuracy",
+      "grade": null,
+      "components": {
+        "Extraction Yield Data": 10,
+        "Biometric Data": 5,
+        "Combatant Performance": 10,
+        "Viscoelastic Polymer": 10,
+        "RDX": 10
+      },
+      "credits": 500000,
+      "engineers": ["Terra Velasquez", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Magazine Size",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 5,
+        "Security Expenses": 3,
+        "Weapon Component": 3,
+        "Tungsten Carbide": 3,
+        "Metal Coil": 5
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Noise Suppressor",
+      "grade": null,
+      "components": {
+        "Atmospheric Data": 5,
+        "Mining Analytics": 5,
+        "Viscoelastic Polymer": 8,
+        "Weapon Component": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Reload Speed",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Production Reports": 5,
+        "Combat Training Material": 5,
+        "Micro Hydraulics": 5,
+        "Electromagnet": 5
+      },
+      "credits": 500000,
+      "engineers": ["Jude Navarro", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Scope",
+      "grade": null,
+      "components": {
+        "Spectral Analysis Data": 5,
+        "Biometric Data": 3,
+        "Optical Lens": 5,
+        "Optical Fibre": 3
+      },
+      "credits": 500000,
+      "engineers": ["Wellington Beck", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Stability",
+      "grade": null,
+      "components": {
+        "Mining Analytics": 5,
+        "Risk Assessments": 8,
+        "Viscoelastic Polymer": 5,
+        "Micro Hydraulics": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "Karma P-15",
+      "name": "Stowed reloading",
+      "grade": null,
+      "components": {
+        "Digital Designs": 5,
+        "Operational Manual": 5,
+        "Production Schedule": 5,
+        "Circuit Board": 3,
+        "Encrypted Memory Chip": 8
+      },
+      "credits": 1000000,
+      "engineers": ["Kit Fowler", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/8/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "TK Zenith - Grade 2",
+      "grade": 2,
+      "components": {
+        "Weapon Schematic": 1,
+        "Ionised Gas": 1,
+        "Manufacturing Instructions": 1,
+        "Microelectrode": 2,
+        "Optical Fibre": 2
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "TK Zenith - Grade 3",
+      "grade": 3,
+      "components": {
+        "Weapon Schematic": 2,
+        "Ionised Gas": 2,
+        "Manufacturing Instructions": 2,
+        "Microelectrode": 5,
+        "Optical Fibre": 5
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "TK Zenith - Grade 4",
+      "grade": 4,
+      "components": {
+        "Weapon Schematic": 4,
+        "Ionised Gas": 4,
+        "Manufacturing Instructions": 4,
+        "Microelectrode": 9,
+        "Optical Fibre": 9
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "TK Zenith - Grade 5",
+      "grade": 5,
+      "components": {
+        "Weapon Schematic": 5,
+        "Ionised Gas": 5,
+        "Manufacturing Instructions": 5,
+        "Microelectrode": 12,
+        "Optical Fibre": 12
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "Audio Masking",
+      "grade": null,
+      "components": {
+        "Audio Logs": 3,
+        "Patrol Routes": 5,
+        "Scrambler": 5,
+        "Transmitter": 8,
+        "Circuit Board": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Yarden Bond", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "Faster Handling",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Combatant Performance": 5,
+        "Combat Training Material": 5,
+        "Viscoelastic Polymer": 3
+      },
+      "credits": 500000,
+      "engineers": ["Hero Ferrari", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "Greater Range",
+      "grade": null,
+      "components": {
+        "Stellar Activity Logs": 5,
+        "Risk Assessments": 8,
+        "Micro Transformer": 8,
+        "Optical Lens": 3,
+        "Circuit Board": 3
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "Headshot damage",
+      "grade": null,
+      "components": {
+        "Spectral Analysis Data": 5,
+        "Biometric Data": 3,
+        "Ion Battery": 5,
+        "Optical Lens": 3,
+        "Scrambler": 5
+      },
+      "credits": 750000,
+      "engineers": ["Uma Laszlo", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "Improved Hip Fire Accuracy",
+      "grade": null,
+      "components": {
+        "Radioactivity Data": 3,
+        "Combatant Performance": 5,
+        "Metal Coil": 5,
+        "Optical Lens": 3,
+        "Electrical Wiring": 8
+      },
+      "credits": 500000,
+      "engineers": ["Terra Velasquez", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "Magazine Size",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 5,
+        "Security Expenses": 3,
+        "Weapon Component": 3,
+        "Tungsten Carbide": 3,
+        "Metal Coil": 5
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "Noise Suppressor",
+      "grade": null,
+      "components": {
+        "Atmospheric Data": 5,
+        "Mining Analytics": 5,
+        "Viscoelastic Polymer": 8,
+        "Weapon Component": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "Reload Speed",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Production Reports": 5,
+        "Combat Training Material": 5,
+        "Micro Hydraulics": 5,
+        "Electromagnet": 5
+      },
+      "credits": 500000,
+      "engineers": ["Jude Navarro", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "Scope",
+      "grade": null,
+      "components": {
+        "Spectral Analysis Data": 5,
+        "Biometric Data": 3,
+        "Optical Lens": 5,
+        "Optical Fibre": 3
+      },
+      "credits": 500000,
+      "engineers": ["Wellington Beck", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "Stability",
+      "grade": null,
+      "components": {
+        "Mining Analytics": 5,
+        "Risk Assessments": 8,
+        "Viscoelastic Polymer": 5,
+        "Micro Hydraulics": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "TK Zenith",
+      "name": "Stowed reloading",
+      "grade": null,
+      "components": {
+        "Digital Designs": 5,
+        "Operational Manual": 5,
+        "Production Schedule": 5,
+        "Circuit Board": 3,
+        "Encrypted Memory Chip": 8
+      },
+      "credits": 1000000,
+      "engineers": ["Kit Fowler", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/11/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Karma AR-50 - Grade 2",
+      "grade": 2,
+      "components": {
+        "Weapon Schematic": 1,
+        "Compression-Liquefied Gas": 1,
+        "Manufacturing Instructions": 1,
+        "Tungsten Carbide": 2,
+        "Weapon Component": 2
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Karma AR-50 - Grade 3",
+      "grade": 3,
+      "components": {
+        "Weapon Schematic": 2,
+        "Compression-Liquefied Gas": 2,
+        "Manufacturing Instructions": 2,
+        "Tungsten Carbide": 5,
+        "Weapon Component": 5
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Karma AR-50 - Grade 4",
+      "grade": 4,
+      "components": {
+        "Weapon Schematic": 4,
+        "Compression-Liquefied Gas": 4,
+        "Manufacturing Instructions": 4,
+        "Tungsten Carbide": 9,
+        "Weapon Component": 9
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Karma AR-50 - Grade 5",
+      "grade": 5,
+      "components": {
+        "Weapon Schematic": 5,
+        "Compression-Liquefied Gas": 5,
+        "Manufacturing Instructions": 5,
+        "Tungsten Carbide": 12,
+        "Weapon Component": 12
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Audio Masking",
+      "grade": null,
+      "components": {
+        "Audio Logs": 3,
+        "Patrol Routes": 5,
+        "Scrambler": 5,
+        "Transmitter": 8,
+        "Circuit Board": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Yarden Bond", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Faster Handling",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Combatant Performance": 5,
+        "Combat Training Material": 5,
+        "Viscoelastic Polymer": 3
+      },
+      "credits": 500000,
+      "engineers": ["Hero Ferrari", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Greater Range",
+      "grade": null,
+      "components": {
+        "Ballistics Data": 10,
+        "Topographical Surveys": 10,
+        "Metal Coil": 10,
+        "RDX": 10,
+        "Weapon Component": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Headshot damage",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 10,
+        "Medical Records": 5,
+        "Chemical Catalyst": 10,
+        "RDX": 15,
+        "Weapon Component": 5
+      },
+      "credits": 500000,
+      "engineers": ["Uma Laszlo", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Improved Hip Fire Accuracy",
+      "grade": null,
+      "components": {
+        "Extraction Yield Data": 10,
+        "Biometric Data": 5,
+        "Combatant Performance": 10,
+        "Viscoelastic Polymer": 10,
+        "RDX": 10
+      },
+      "credits": 500000,
+      "engineers": ["Terra Velasquez", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Magazine Size",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 5,
+        "Security Expenses": 3,
+        "Weapon Component": 3,
+        "Tungsten Carbide": 3,
+        "Metal Coil": 5
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Noise Suppressor",
+      "grade": null,
+      "components": {
+        "Atmospheric Data": 5,
+        "Mining Analytics": 5,
+        "Viscoelastic Polymer": 8,
+        "Weapon Component": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Reload Speed",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Production Reports": 5,
+        "Combat Training Material": 5,
+        "Micro Hydraulics": 5,
+        "Electromagnet": 5
+      },
+      "credits": 500000,
+      "engineers": ["Jude Navarro", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Scope",
+      "grade": null,
+      "components": {
+        "Spectral Analysis Data": 5,
+        "Biometric Data": 3,
+        "Optical Lens": 5,
+        "Optical Fibre": 3
+      },
+      "credits": 500000,
+      "engineers": ["Wellington Beck", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Stability",
+      "grade": null,
+      "components": {
+        "Mining Analytics": 5,
+        "Risk Assessments": 8,
+        "Viscoelastic Polymer": 5,
+        "Micro Hydraulics": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma AR-50",
+      "name": "Stowed reloading",
+      "grade": null,
+      "components": {
+        "Digital Designs": 5,
+        "Operational Manual": 5,
+        "Production Schedule": 5,
+        "Circuit Board": 3,
+        "Encrypted Memory Chip": 8
+      },
+      "credits": 1000000,
+      "engineers": ["Kit Fowler", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/6/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Karma C-44 - Grade 2",
+      "grade": 2,
+      "components": {
+        "Weapon Schematic": 1,
+        "Compression-Liquefied Gas": 1,
+        "Manufacturing Instructions": 1,
+        "Tungsten Carbide": 2,
+        "Weapon Component": 2
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Karma C-44 - Grade 3",
+      "grade": 3,
+      "components": {
+        "Weapon Schematic": 2,
+        "Compression-Liquefied Gas": 2,
+        "Manufacturing Instructions": 2,
+        "Tungsten Carbide": 5,
+        "Weapon Component": 5
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Karma C-44 - Grade 4",
+      "grade": 4,
+      "components": {
+        "Weapon Schematic": 4,
+        "Compression-Liquefied Gas": 4,
+        "Manufacturing Instructions": 4,
+        "Tungsten Carbide": 9,
+        "Weapon Component": 9
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Karma C-44 - Grade 5",
+      "grade": 5,
+      "components": {
+        "Weapon Schematic": 5,
+        "Compression-Liquefied Gas": 5,
+        "Manufacturing Instructions": 5,
+        "Tungsten Carbide": 12,
+        "Weapon Component": 12
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Audio Masking",
+      "grade": null,
+      "components": {
+        "Audio Logs": 3,
+        "Patrol Routes": 5,
+        "Scrambler": 5,
+        "Transmitter": 8,
+        "Circuit Board": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Yarden Bond", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Faster Handling",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Combatant Performance": 5,
+        "Combat Training Material": 5,
+        "Viscoelastic Polymer": 3
+      },
+      "credits": 500000,
+      "engineers": ["Hero Ferrari", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Greater Range",
+      "grade": null,
+      "components": {
+        "Ballistics Data": 10,
+        "Topographical Surveys": 10,
+        "Metal Coil": 10,
+        "RDX": 10,
+        "Weapon Component": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Headshot damage",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 10,
+        "Medical Records": 5,
+        "Chemical Catalyst": 10,
+        "RDX": 15,
+        "Weapon Component": 5
+      },
+      "credits": 500000,
+      "engineers": ["Uma Laszlo", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Improved Hip Fire Accuracy",
+      "grade": null,
+      "components": {
+        "Extraction Yield Data": 10,
+        "Biometric Data": 5,
+        "Combatant Performance": 10,
+        "Viscoelastic Polymer": 10,
+        "RDX": 10
+      },
+      "credits": 500000,
+      "engineers": ["Terra Velasquez", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Magazine Size",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 5,
+        "Security Expenses": 3,
+        "Weapon Component": 3,
+        "Tungsten Carbide": 3,
+        "Metal Coil": 5
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Noise Suppressor",
+      "grade": null,
+      "components": {
+        "Atmospheric Data": 5,
+        "Mining Analytics": 5,
+        "Viscoelastic Polymer": 8,
+        "Weapon Component": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Reload Speed",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Production Reports": 5,
+        "Combat Training Material": 5,
+        "Micro Hydraulics": 5,
+        "Electromagnet": 5
+      },
+      "credits": 500000,
+      "engineers": ["Jude Navarro", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Scope",
+      "grade": null,
+      "components": {
+        "Spectral Analysis Data": 5,
+        "Biometric Data": 3,
+        "Optical Lens": 5,
+        "Optical Fibre": 3
+      },
+      "credits": 500000,
+      "engineers": ["Wellington Beck", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Stability",
+      "grade": null,
+      "components": {
+        "Mining Analytics": 5,
+        "Risk Assessments": 8,
+        "Viscoelastic Polymer": 5,
+        "Micro Hydraulics": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma C-44",
+      "name": "Stowed reloading",
+      "grade": null,
+      "components": {
+        "Digital Designs": 5,
+        "Operational Manual": 5,
+        "Production Schedule": 5,
+        "Circuit Board": 3,
+        "Encrypted Memory Chip": 8
+      },
+      "credits": 1000000,
+      "engineers": ["Kit Fowler", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/7/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Karma L-6 - Grade 2",
+      "grade": 2,
+      "components": {
+        "Weapon Schematic": 1,
+        "Compression-Liquefied Gas": 1,
+        "Manufacturing Instructions": 1,
+        "Tungsten Carbide": 2,
+        "Weapon Component": 2
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Karma L-6 - Grade 3",
+      "grade": 3,
+      "components": {
+        "Weapon Schematic": 2,
+        "Compression-Liquefied Gas": 2,
+        "Manufacturing Instructions": 2,
+        "Tungsten Carbide": 5,
+        "Weapon Component": 5
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Karma L-6 - Grade 4",
+      "grade": 4,
+      "components": {
+        "Weapon Schematic": 4,
+        "Compression-Liquefied Gas": 4,
+        "Manufacturing Instructions": 4,
+        "Tungsten Carbide": 9,
+        "Weapon Component": 9
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Karma L-6 - Grade 5",
+      "grade": 5,
+      "components": {
+        "Weapon Schematic": 5,
+        "Compression-Liquefied Gas": 5,
+        "Manufacturing Instructions": 5,
+        "Tungsten Carbide": 12,
+        "Weapon Component": 12
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Audio Masking",
+      "grade": null,
+      "components": {
+        "Audio Logs": 3,
+        "Patrol Routes": 5,
+        "Scrambler": 5,
+        "Transmitter": 8,
+        "Circuit Board": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Yarden Bond", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Faster Handling",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Combatant Performance": 5,
+        "Combat Training Material": 5,
+        "Viscoelastic Polymer": 3
+      },
+      "credits": 500000,
+      "engineers": ["Hero Ferrari", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Greater Range",
+      "grade": null,
+      "components": {
+        "Ballistics Data": 10,
+        "Topographical Surveys": 10,
+        "Metal Coil": 10,
+        "RDX": 10,
+        "Weapon Component": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Headshot damage",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 10,
+        "Medical Records": 5,
+        "Chemical Catalyst": 10,
+        "RDX": 15,
+        "Weapon Component": 5
+      },
+      "credits": 500000,
+      "engineers": ["Uma Laszlo", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Improved Hip Fire Accuracy",
+      "grade": null,
+      "components": {
+        "Extraction Yield Data": 10,
+        "Biometric Data": 5,
+        "Combatant Performance": 10,
+        "Viscoelastic Polymer": 10,
+        "RDX": 10
+      },
+      "credits": 500000,
+      "engineers": ["Terra Velasquez", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Magazine Size",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 5,
+        "Security Expenses": 3,
+        "Weapon Component": 3,
+        "Tungsten Carbide": 3,
+        "Metal Coil": 5
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Noise Suppressor",
+      "grade": null,
+      "components": {
+        "Atmospheric Data": 5,
+        "Mining Analytics": 5,
+        "Viscoelastic Polymer": 8,
+        "Weapon Component": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Reload Speed",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Production Reports": 5,
+        "Combat Training Material": 5,
+        "Micro Hydraulics": 5,
+        "Electromagnet": 5
+      },
+      "credits": 500000,
+      "engineers": ["Jude Navarro", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Scope",
+      "grade": null,
+      "components": {
+        "Spectral Analysis Data": 5,
+        "Biometric Data": 3,
+        "Optical Lens": 5,
+        "Optical Fibre": 3
+      },
+      "credits": 500000,
+      "engineers": ["Wellington Beck", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Stability",
+      "grade": null,
+      "components": {
+        "Mining Analytics": 5,
+        "Risk Assessments": 8,
+        "Viscoelastic Polymer": 5,
+        "Micro Hydraulics": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Karma L-6",
+      "name": "Stowed reloading",
+      "grade": null,
+      "components": {
+        "Digital Designs": 5,
+        "Operational Manual": 5,
+        "Production Schedule": 5,
+        "Circuit Board": 3,
+        "Encrypted Memory Chip": 8
+      },
+      "credits": 1000000,
+      "engineers": ["Kit Fowler", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/5/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Manticore Executioner - Grade 2",
+      "grade": 2,
+      "components": {
+        "Weapon Schematic": 1,
+        "Ionised Gas": 1,
+        "Manufacturing Instructions": 1,
+        "Chemical Superbase": 2,
+        "Microelectrode": 2
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Manticore Executioner - Grade 3",
+      "grade": 3,
+      "components": {
+        "Weapon Schematic": 2,
+        "Ionised Gas": 2,
+        "Manufacturing Instructions": 2,
+        "Chemical Superbase": 5,
+        "Microelectrode": 5
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Manticore Executioner - Grade 4",
+      "grade": 4,
+      "components": {
+        "Weapon Schematic": 4,
+        "Ionised Gas": 4,
+        "Manufacturing Instructions": 4,
+        "Chemical Superbase": 9,
+        "Microelectrode": 9
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Manticore Executioner - Grade 5",
+      "grade": 5,
+      "components": {
+        "Weapon Schematic": 5,
+        "Ionised Gas": 5,
+        "Manufacturing Instructions": 5,
+        "Chemical Superbase": 12,
+        "Microelectrode": 12
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Audio Masking",
+      "grade": null,
+      "components": {
+        "Audio Logs": 3,
+        "Patrol Routes": 5,
+        "Scrambler": 5,
+        "Transmitter": 8,
+        "Circuit Board": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Yarden Bond", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Faster Handling",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Combatant Performance": 5,
+        "Combat Training Material": 5,
+        "Viscoelastic Polymer": 3
+      },
+      "credits": 500000,
+      "engineers": ["Hero Ferrari", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Greater Range",
+      "grade": null,
+      "components": {
+        "Chemical Formulae": 10,
+        "Mineral Survey": 15,
+        "Motor": 10,
+        "Electromagnet": 10,
+        "Electrical Fuse": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Headshot damage",
+      "grade": null,
+      "components": {
+        "Chemical Experiment Data": 10,
+        "Blood Test Results": 5,
+        "Ion Battery": 10,
+        "Electromagnet": 10,
+        "Micro Supercapacitor": 15
+      },
+      "credits": 500000,
+      "engineers": ["Uma Laszlo", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Improved Hip Fire Accuracy",
+      "grade": null,
+      "components": {
+        "Chemical Patents": 5,
+        "Combatant Performance": 10,
+        "Chemical Catalyst": 10,
+        "Electromagnet": 10,
+        "Metal Coil": 10
+      },
+      "credits": 500000,
+      "engineers": ["Terra Velasquez", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Magazine Size",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 5,
+        "Security Expenses": 3,
+        "Weapon Component": 3,
+        "Tungsten Carbide": 3,
+        "Metal Coil": 5
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Noise Suppressor",
+      "grade": null,
+      "components": {
+        "Atmospheric Data": 5,
+        "Mining Analytics": 5,
+        "Viscoelastic Polymer": 8,
+        "Weapon Component": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Reload Speed",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Production Reports": 5,
+        "Combat Training Material": 5,
+        "Micro Hydraulics": 5,
+        "Electromagnet": 5
+      },
+      "credits": 500000,
+      "engineers": ["Jude Navarro", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Scope",
+      "grade": null,
+      "components": {
+        "Spectral Analysis Data": 5,
+        "Biometric Data": 3,
+        "Optical Lens": 5,
+        "Optical Fibre": 3
+      },
+      "credits": 500000,
+      "engineers": ["Wellington Beck", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Stability",
+      "grade": null,
+      "components": {
+        "Mining Analytics": 5,
+        "Risk Assessments": 8,
+        "Viscoelastic Polymer": 5,
+        "Micro Hydraulics": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Executioner",
+      "name": "Stowed reloading",
+      "grade": null,
+      "components": {
+        "Digital Designs": 5,
+        "Operational Manual": 5,
+        "Production Schedule": 5,
+        "Circuit Board": 3,
+        "Encrypted Memory Chip": 8
+      },
+      "credits": 1000000,
+      "engineers": ["Kit Fowler", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/12/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Manticore Intimidator - Grade 2",
+      "grade": 2,
+      "components": {
+        "Weapon Schematic": 1,
+        "Ionised Gas": 1,
+        "Manufacturing Instructions": 1,
+        "Chemical Superbase": 2,
+        "Microelectrode": 2
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Manticore Intimidator - Grade 3",
+      "grade": 3,
+      "components": {
+        "Weapon Schematic": 2,
+        "Ionised Gas": 2,
+        "Manufacturing Instructions": 2,
+        "Chemical Superbase": 5,
+        "Microelectrode": 5
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Manticore Intimidator - Grade 4",
+      "grade": 4,
+      "components": {
+        "Weapon Schematic": 4,
+        "Ionised Gas": 4,
+        "Manufacturing Instructions": 4,
+        "Chemical Superbase": 9,
+        "Microelectrode": 9
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Manticore Intimidator - Grade 5",
+      "grade": 5,
+      "components": {
+        "Weapon Schematic": 5,
+        "Ionised Gas": 5,
+        "Manufacturing Instructions": 5,
+        "Chemical Superbase": 12,
+        "Microelectrode": 12
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Audio Masking",
+      "grade": null,
+      "components": {
+        "Audio Logs": 3,
+        "Patrol Routes": 5,
+        "Scrambler": 5,
+        "Transmitter": 8,
+        "Circuit Board": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Yarden Bond", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Faster Handling",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Combatant Performance": 5,
+        "Combat Training Material": 5,
+        "Viscoelastic Polymer": 3
+      },
+      "credits": 500000,
+      "engineers": ["Hero Ferrari", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Greater Range",
+      "grade": null,
+      "components": {
+        "Chemical Formulae": 10,
+        "Mineral Survey": 15,
+        "Motor": 10,
+        "Electromagnet": 10,
+        "Electrical Fuse": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Headshot damage",
+      "grade": null,
+      "components": {
+        "Chemical Experiment Data": 10,
+        "Blood Test Results": 5,
+        "Ion Battery": 10,
+        "Electromagnet": 10,
+        "Micro Supercapacitor": 15
+      },
+      "credits": 500000,
+      "engineers": ["Uma Laszlo", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Improved Hip Fire Accuracy",
+      "grade": null,
+      "components": {
+        "Chemical Patents": 5,
+        "Combatant Performance": 10,
+        "Chemical Catalyst": 10,
+        "Electromagnet": 10,
+        "Metal Coil": 10
+      },
+      "credits": 500000,
+      "engineers": ["Terra Velasquez", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Magazine Size",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 5,
+        "Security Expenses": 3,
+        "Weapon Component": 3,
+        "Tungsten Carbide": 3,
+        "Metal Coil": 5
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Noise Suppressor",
+      "grade": null,
+      "components": {
+        "Atmospheric Data": 5,
+        "Mining Analytics": 5,
+        "Viscoelastic Polymer": 8,
+        "Weapon Component": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Reload Speed",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Production Reports": 5,
+        "Combat Training Material": 5,
+        "Micro Hydraulics": 5,
+        "Electromagnet": 5
+      },
+      "credits": 500000,
+      "engineers": ["Jude Navarro", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Scope",
+      "grade": null,
+      "components": {
+        "Spectral Analysis Data": 5,
+        "Biometric Data": 3,
+        "Optical Lens": 5,
+        "Optical Fibre": 3
+      },
+      "credits": 500000,
+      "engineers": ["Wellington Beck", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Stability",
+      "grade": null,
+      "components": {
+        "Mining Analytics": 5,
+        "Risk Assessments": 8,
+        "Viscoelastic Polymer": 5,
+        "Micro Hydraulics": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Intimidator",
+      "name": "Stowed reloading",
+      "grade": null,
+      "components": {
+        "Digital Designs": 5,
+        "Operational Manual": 5,
+        "Production Schedule": 5,
+        "Circuit Board": 3,
+        "Encrypted Memory Chip": 8
+      },
+      "credits": 1000000,
+      "engineers": ["Kit Fowler", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/13/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Manticore Oppressor - Grade 2",
+      "grade": 2,
+      "components": {
+        "Weapon Schematic": 1,
+        "Ionised Gas": 1,
+        "Manufacturing Instructions": 1,
+        "Chemical Superbase": 2,
+        "Microelectrode": 2
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Manticore Oppressor - Grade 3",
+      "grade": 3,
+      "components": {
+        "Weapon Schematic": 2,
+        "Ionised Gas": 2,
+        "Manufacturing Instructions": 2,
+        "Chemical Superbase": 5,
+        "Microelectrode": 5
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Manticore Oppressor - Grade 4",
+      "grade": 4,
+      "components": {
+        "Weapon Schematic": 4,
+        "Ionised Gas": 4,
+        "Manufacturing Instructions": 4,
+        "Chemical Superbase": 9,
+        "Microelectrode": 9
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Manticore Oppressor - Grade 5",
+      "grade": 5,
+      "components": {
+        "Weapon Schematic": 5,
+        "Ionised Gas": 5,
+        "Manufacturing Instructions": 5,
+        "Chemical Superbase": 12,
+        "Microelectrode": 12
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Audio Masking",
+      "grade": null,
+      "components": {
+        "Audio Logs": 3,
+        "Patrol Routes": 5,
+        "Scrambler": 5,
+        "Transmitter": 8,
+        "Circuit Board": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Yarden Bond", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Faster Handling",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Combatant Performance": 5,
+        "Combat Training Material": 5,
+        "Viscoelastic Polymer": 3
+      },
+      "credits": 500000,
+      "engineers": ["Hero Ferrari", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Greater Range",
+      "grade": null,
+      "components": {
+        "Chemical Formulae": 10,
+        "Mineral Survey": 15,
+        "Motor": 10,
+        "Electromagnet": 10,
+        "Electrical Fuse": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Headshot damage",
+      "grade": null,
+      "components": {
+        "Chemical Experiment Data": 10,
+        "Blood Test Results": 5,
+        "Ion Battery": 10,
+        "Electromagnet": 10,
+        "Micro Supercapacitor": 15
+      },
+      "credits": 500000,
+      "engineers": ["Uma Laszlo", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Improved Hip Fire Accuracy",
+      "grade": null,
+      "components": {
+        "Chemical Patents": 5,
+        "Combatant Performance": 10,
+        "Chemical Catalyst": 10,
+        "Electromagnet": 10,
+        "Metal Coil": 10
+      },
+      "credits": 500000,
+      "engineers": ["Terra Velasquez", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Magazine Size",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 5,
+        "Security Expenses": 3,
+        "Weapon Component": 3,
+        "Tungsten Carbide": 3,
+        "Metal Coil": 5
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Noise Suppressor",
+      "grade": null,
+      "components": {
+        "Atmospheric Data": 5,
+        "Mining Analytics": 5,
+        "Viscoelastic Polymer": 8,
+        "Weapon Component": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Reload Speed",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Production Reports": 5,
+        "Combat Training Material": 5,
+        "Micro Hydraulics": 5,
+        "Electromagnet": 5
+      },
+      "credits": 500000,
+      "engineers": ["Jude Navarro", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Scope",
+      "grade": null,
+      "components": {
+        "Spectral Analysis Data": 5,
+        "Biometric Data": 3,
+        "Optical Lens": 5,
+        "Optical Fibre": 3
+      },
+      "credits": 500000,
+      "engineers": ["Wellington Beck", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Stability",
+      "grade": null,
+      "components": {
+        "Mining Analytics": 5,
+        "Risk Assessments": 8,
+        "Viscoelastic Polymer": 5,
+        "Micro Hydraulics": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "Manticore Oppressor",
+      "name": "Stowed reloading",
+      "grade": null,
+      "components": {
+        "Digital Designs": 5,
+        "Operational Manual": 5,
+        "Production Schedule": 5,
+        "Circuit Board": 3,
+        "Encrypted Memory Chip": 8
+      },
+      "credits": 1000000,
+      "engineers": ["Kit Fowler", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/14/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "TK Aphelion - Grade 2",
+      "grade": 2,
+      "components": {
+        "Weapon Schematic": 1,
+        "Ionised Gas": 1,
+        "Manufacturing Instructions": 1,
+        "Microelectrode": 2,
+        "Optical Fibre": 2
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "TK Aphelion - Grade 3",
+      "grade": 3,
+      "components": {
+        "Weapon Schematic": 2,
+        "Ionised Gas": 2,
+        "Manufacturing Instructions": 2,
+        "Microelectrode": 5,
+        "Optical Fibre": 5
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "TK Aphelion - Grade 4",
+      "grade": 4,
+      "components": {
+        "Weapon Schematic": 4,
+        "Ionised Gas": 4,
+        "Manufacturing Instructions": 4,
+        "Microelectrode": 9,
+        "Optical Fibre": 9
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "TK Aphelion - Grade 5",
+      "grade": 5,
+      "components": {
+        "Weapon Schematic": 5,
+        "Ionised Gas": 5,
+        "Manufacturing Instructions": 5,
+        "Microelectrode": 12,
+        "Optical Fibre": 12
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "Audio Masking",
+      "grade": null,
+      "components": {
+        "Audio Logs": 3,
+        "Patrol Routes": 5,
+        "Scrambler": 5,
+        "Transmitter": 8,
+        "Circuit Board": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Yarden Bond", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "Faster Handling",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Combatant Performance": 5,
+        "Combat Training Material": 5,
+        "Viscoelastic Polymer": 3
+      },
+      "credits": 500000,
+      "engineers": ["Hero Ferrari", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "Greater Range",
+      "grade": null,
+      "components": {
+        "Stellar Activity Logs": 5,
+        "Risk Assessments": 8,
+        "Micro Transformer": 8,
+        "Optical Lens": 3,
+        "Circuit Board": 3
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "Headshot damage",
+      "grade": null,
+      "components": {
+        "Spectral Analysis Data": 5,
+        "Biometric Data": 3,
+        "Ion Battery": 5,
+        "Optical Lens": 3,
+        "Scrambler": 5
+      },
+      "credits": 750000,
+      "engineers": ["Uma Laszlo", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "Improved Hip Fire Accuracy",
+      "grade": null,
+      "components": {
+        "Radioactivity Data": 3,
+        "Combatant Performance": 5,
+        "Metal Coil": 5,
+        "Optical Lens": 3,
+        "Electrical Wiring": 8
+      },
+      "credits": 500000,
+      "engineers": ["Terra Velasquez", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "Magazine Size",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 5,
+        "Security Expenses": 3,
+        "Weapon Component": 3,
+        "Tungsten Carbide": 3,
+        "Metal Coil": 5
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "Noise Suppressor",
+      "grade": null,
+      "components": {
+        "Atmospheric Data": 5,
+        "Mining Analytics": 5,
+        "Viscoelastic Polymer": 8,
+        "Weapon Component": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "Reload Speed",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Production Reports": 5,
+        "Combat Training Material": 5,
+        "Micro Hydraulics": 5,
+        "Electromagnet": 5
+      },
+      "credits": 500000,
+      "engineers": ["Jude Navarro", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "Scope",
+      "grade": null,
+      "components": {
+        "Spectral Analysis Data": 5,
+        "Biometric Data": 3,
+        "Optical Lens": 5,
+        "Optical Fibre": 3
+      },
+      "credits": 500000,
+      "engineers": ["Wellington Beck", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "Stability",
+      "grade": null,
+      "components": {
+        "Mining Analytics": 5,
+        "Risk Assessments": 8,
+        "Viscoelastic Polymer": 5,
+        "Micro Hydraulics": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Aphelion",
+      "name": "Stowed reloading",
+      "grade": null,
+      "components": {
+        "Digital Designs": 5,
+        "Operational Manual": 5,
+        "Production Schedule": 5,
+        "Circuit Board": 3,
+        "Encrypted Memory Chip": 8
+      },
+      "credits": 1000000,
+      "engineers": ["Kit Fowler", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/9/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "TK Eclipse - Grade 2",
+      "grade": 2,
+      "components": {
+        "Weapon Schematic": 1,
+        "Ionised Gas": 1,
+        "Manufacturing Instructions": 1,
+        "Microelectrode": 2,
+        "Optical Fibre": 2
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "TK Eclipse - Grade 3",
+      "grade": 3,
+      "components": {
+        "Weapon Schematic": 2,
+        "Ionised Gas": 2,
+        "Manufacturing Instructions": 2,
+        "Microelectrode": 5,
+        "Optical Fibre": 5
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "TK Eclipse - Grade 4",
+      "grade": 4,
+      "components": {
+        "Weapon Schematic": 4,
+        "Ionised Gas": 4,
+        "Manufacturing Instructions": 4,
+        "Microelectrode": 9,
+        "Optical Fibre": 9
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "TK Eclipse - Grade 5",
+      "grade": 5,
+      "components": {
+        "Weapon Schematic": 5,
+        "Ionised Gas": 5,
+        "Manufacturing Instructions": 5,
+        "Microelectrode": 12,
+        "Optical Fibre": 12
+      },
+      "credits": 0,
+      "engineers": [],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "Audio Masking",
+      "grade": null,
+      "components": {
+        "Audio Logs": 3,
+        "Patrol Routes": 5,
+        "Scrambler": 5,
+        "Transmitter": 8,
+        "Circuit Board": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Yarden Bond", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "Faster Handling",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Combatant Performance": 5,
+        "Combat Training Material": 5,
+        "Viscoelastic Polymer": 3
+      },
+      "credits": 500000,
+      "engineers": ["Hero Ferrari", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "Greater Range",
+      "grade": null,
+      "components": {
+        "Stellar Activity Logs": 5,
+        "Risk Assessments": 8,
+        "Micro Transformer": 8,
+        "Optical Lens": 3,
+        "Circuit Board": 3
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Wellington Beck", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "Headshot damage",
+      "grade": null,
+      "components": {
+        "Spectral Analysis Data": 5,
+        "Biometric Data": 3,
+        "Ion Battery": 5,
+        "Optical Lens": 3,
+        "Scrambler": 5
+      },
+      "credits": 750000,
+      "engineers": ["Uma Laszlo", "Yi Shen"],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "Improved Hip Fire Accuracy",
+      "grade": null,
+      "components": {
+        "Radioactivity Data": 3,
+        "Combatant Performance": 5,
+        "Metal Coil": 5,
+        "Optical Lens": 3,
+        "Electrical Wiring": 8
+      },
+      "credits": 500000,
+      "engineers": ["Terra Velasquez", "Yarden Bond", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "Magazine Size",
+      "grade": null,
+      "components": {
+        "Weapon Test Data": 5,
+        "Security Expenses": 3,
+        "Weapon Component": 3,
+        "Tungsten Carbide": 3,
+        "Metal Coil": 5
+      },
+      "credits": 750000,
+      "engineers": ["Jude Navarro", "Kit Fowler", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "Noise Suppressor",
+      "grade": null,
+      "components": {
+        "Atmospheric Data": 5,
+        "Mining Analytics": 5,
+        "Viscoelastic Polymer": 8,
+        "Weapon Component": 3
+      },
+      "credits": 1000000,
+      "engineers": ["Hero Ferrari", "Terra Velasquez", "Baltanos"],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "Reload Speed",
+      "grade": null,
+      "components": {
+        "Operational Manual": 5,
+        "Production Reports": 5,
+        "Combat Training Material": 5,
+        "Micro Hydraulics": 5,
+        "Electromagnet": 5
+      },
+      "credits": 500000,
+      "engineers": ["Jude Navarro", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "Scope",
+      "grade": null,
+      "components": {
+        "Spectral Analysis Data": 5,
+        "Biometric Data": 3,
+        "Optical Lens": 5,
+        "Optical Fibre": 3
+      },
+      "credits": 500000,
+      "engineers": ["Wellington Beck", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "Stability",
+      "grade": null,
+      "components": {
+        "Mining Analytics": 5,
+        "Risk Assessments": 8,
+        "Viscoelastic Polymer": 5,
+        "Micro Hydraulics": 5
+      },
+      "credits": 500000,
+      "engineers": ["Domino Green", "Oden Geiger", "Rosa Dayette"],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    },
+    {
+      "equipment": "TK Eclipse",
+      "name": "Stowed reloading",
+      "grade": null,
+      "components": {
+        "Digital Designs": 5,
+        "Operational Manual": 5,
+        "Production Schedule": 5,
+        "Circuit Board": 3,
+        "Encrypted Memory Chip": 8
+      },
+      "credits": 1000000,
+      "engineers": ["Kit Fowler", "Uma Laszlo", "Eleanor Bresa"],
+      "source": "https://inara.cz/elite/equipment-blueprint/10/"
+    }
+  ]
+}

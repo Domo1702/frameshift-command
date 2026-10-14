@@ -213,6 +213,28 @@ export function jumpRange(
     boost
   );
 }
+// One recipe calculation for both ship builds and individual upgrade goals.
+export function engineeringRequirements(a: Assignment) {
+  const requirements: Record<string, number> = {};
+  if (a.blueprint) {
+    const rolls = a.rollsByGrade ?? { [String(a.grade)]: a.rolls ?? 1 };
+    for (const [grade, count] of Object.entries(rolls)) {
+      if (!Number.isInteger(count) || count < 0 || count > 100)
+        throw new Error('Invalid remaining roll budget');
+      if (!catalog.blueprints[a.blueprint]?.grades?.[grade]) throw new Error('Recipe unavailable');
+      for (const [name, qty] of Object.entries(
+        catalog.blueprints[a.blueprint].grades[grade].components ?? {},
+      ))
+        requirements[name] = (requirements[name] ?? 0) + Number(qty) * count;
+    }
+  }
+  if (a.experimental) {
+    if (!catalog.specials[a.experimental]) throw new Error('Experimental recipe unavailable');
+    for (const [name, qty] of Object.entries(catalog.specials[a.experimental].components ?? {}))
+      requirements[name] = (requirements[name] ?? 0) + Number(qty);
+  }
+  return requirements;
+}
 export function evaluate(build: Build) {
   const s = catalog.ships[build.ship];
   const errors = validateBuild(build);
@@ -246,20 +268,19 @@ export function evaluate(build: Build) {
     }
     if (m.group === 'fsd' && a.enabled) fsd = m;
     if (m.group === 'gfsb' && a.enabled) boost += Number(m.jumpboost ?? 0);
-    if (a.blueprint) {
-      const rolls = a.rollsByGrade ?? { [String(a.grade)]: a.rolls ?? 1 };
-      for (const [grade, count] of Object.entries(rolls)) {
-        const recipe = catalog.blueprints[a.blueprint]?.grades?.[grade]?.components ?? {};
-        for (const [name, qty] of Object.entries(recipe))
-          requirements[name] = (requirements[name] ?? 0) + Number(qty) * count;
+    // Invalid imported assignments are reported by validateBuild; keep evaluation safe.
+    if (a.blueprint || a.experimental) {
+      try {
+        for (const [name, qty] of Object.entries(engineeringRequirements(a)))
+          requirements[name] = (requirements[name] ?? 0) + qty;
+      } catch {
+        warnings.push('An engineering recipe or remaining roll budget is unavailable.');
       }
     }
     if (a.experimental) {
       warnings.push(
         'Experimental effects are included in the material plan; their statistic changes are not modeled.',
       );
-      for (const [name, qty] of Object.entries(catalog.specials[a.experimental]?.components ?? {}))
-        requirements[name] = (requirements[name] ?? 0) + Number(qty);
     }
   }
   const missingCore = slotsFor(build.ship).filter(

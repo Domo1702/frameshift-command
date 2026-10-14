@@ -167,7 +167,21 @@ function replay(): Snapshot {
         c.stored_modules = e.Items;
         break;
       case 'EngineerProgress':
-        for (const r of e.Engineers) c.engineers[String(r.EngineerID)] = { ...r, evidence };
+        for (const r of e.Engineers ?? [e])
+          c.engineers[String(r.EngineerID)] = {
+            ...c.engineers[String(r.EngineerID)],
+            ...r,
+            evidence,
+          };
+        break;
+      case 'EngineerContribution':
+        if (Number.isInteger(e.TotalQuantity) && e.TotalQuantity >= 0)
+          c.companion[
+            `EngineerContribution:${e.EngineerID}:${e.Type}:${String(e.Commodity ?? '').toLowerCase()}:${String(e.Material ?? '').toLowerCase()}:${String(e.Faction ?? '').toLowerCase()}`
+          ] = { ...e, evidence };
+        break;
+      case 'Statistics':
+        c.companion.Statistics = { ...e, evidence };
         break;
       case 'MissionAccepted':
         c.missions[String(e.MissionID)] = { ...e, status: 'Active', evidence };
