@@ -1,0 +1,11 @@
+FrameShift Command 0.4.0
+
+Redesigned Materials inventory with Raw, Manufactured and Encoded tabs, trader-family and grade layouts, search, grade/family filters, watchlists and an integrated material trade planner.
+
+Material details now show owned stock, build and engineering-goal requirements, acquisition guidance, reported resource locations, source dates and confidence, personal locations and copy actions. Unknown or outdated information stays clearly marked; reported sites and HGE conditions are not guarantees.
+
+Added an independent Surface Tracker window with live journal/Status.json navigation, target bearing, planetary distance, compact mode, always-on-top, saved window placement and optional restore on startup. Guidance requires matching system/body telemetry and a real planetary radius for distance; journals are read without modification.
+
+Added bundled offline material artwork, including 50 individual standard manufactured-material illustrations matching the approved industrial style. The inventory, details, dashboard watchlist and Surface Tracker use consistent images.
+
+Your existing Commander profiles, history, layouts, ship builds, engineering plans and replay isolation are preserved. This stable update uses the existing production application identity, data directory and updater signing key. The separately installed Materials Preview remains a separate application.

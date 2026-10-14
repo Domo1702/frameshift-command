@@ -11,11 +11,27 @@ import {
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
-const app = resolve('.tools/materials-build/FrameShift-Command-Materials-Preview.exe');
+const stable = process.env.MATERIALS_TEST_STABLE === '1';
+const config = JSON.parse(
+  readFileSync(
+    stable ? 'src-tauri/tauri.conf.json' : 'src-tauri/tauri.materials-preview.conf.json',
+    'utf8',
+  ),
+);
+const app = resolve(
+  process.env.MATERIALS_TEST_APP ||
+    (stable
+      ? 'src-tauri/target/release/frameshift-command.exe'
+      : '.tools/materials-build/FrameShift-Command-Materials-Preview.exe'),
+);
 const root = resolve('.tools/materials-native-' + Date.now()),
   journals = resolve(root, 'journals'),
   webview = resolve(root, 'webview');
-const screenshots = resolve('docs/screenshots/materials-surface-native');
+const screenshots = resolve(
+  stable
+    ? `docs/screenshots/release-${config.version}/materials`
+    : 'docs/screenshots/materials-surface-native',
+);
 mkdirSync(journals, { recursive: true });
 mkdirSync(screenshots, { recursive: true });
 const journal = resolve(journals, 'Journal.2026-10-14T180000.01.log'),
@@ -58,8 +74,8 @@ const driver = spawn(
     windowsHide: true,
     env: {
       ...process.env,
-      FRAMESHIFT_PREVIEW_DATA_DIR: root,
-      FRAMESHIFT_DATA_DIR: resolve(root, 'production-must-not-be-used'),
+      FRAMESHIFT_PREVIEW_DATA_DIR: stable ? resolve(root, 'production-must-not-be-used') : root,
+      FRAMESHIFT_DATA_DIR: stable ? root : resolve(root, 'production-must-not-be-used'),
     },
   },
 );
@@ -155,7 +171,7 @@ function telemetry(values = {}) {
   renameSync(resolve(journals, 'Status.tmp'), statusFile);
 }
 const report = {
-  version: JSON.parse(readFileSync('src-tauri/tauri.materials-preview.conf.json', 'utf8')).version,
+  version: config.version,
   fixture: 'Synthetic journals and Status.json only',
   checks: [],
   measurements: [],
@@ -165,8 +181,12 @@ try {
   await start();
   const info = await invoke('get_build_info');
   assert.equal(info.version, report.version);
-  assert.equal(info.identifier, 'com.frameshift.command.materials-preview');
-  assert.equal(info.updatesEnabled, false);
+  assert.equal(
+    info.identifier,
+    stable ? 'com.frameshift.command' : 'com.frameshift.command.materials-preview',
+  );
+  assert.equal(info.preview, !stable);
+  assert.equal(info.updatesEnabled, stable);
   assert.equal(
     (await invoke('diagnostics')).database_path.toLowerCase(),
     resolve(root, 'frameshift.sqlite').toLowerCase(),
@@ -196,7 +216,7 @@ try {
       ),
     'Individual manufactured artwork in native WebView',
   );
-  await screen('manufactured-1080x960.png');
+  await screen(stable ? 'manufactured-startup.png' : 'manufactured-1080x960.png');
   report.checks.push(
     'All 64 manufactured materials load bundled illustrations, with 50 distinct standard item images',
   );
@@ -399,7 +419,9 @@ try {
     false,
   );
   report.checks.push(
-    'Isolated preview identity/storage; updater disabled',
+    stable
+      ? 'Production identity with isolated synthetic test storage; updater enabled'
+      : 'Isolated preview identity/storage; updater disabled',
     'All eight native window sizes; no horizontal page overflow',
     'Actual Materials → modal → saved target → independent native tracker',
     'Wrong system/body, missing heading/radius, live heading change, arrival, missing Status.json and recovery',
@@ -410,7 +432,9 @@ try {
   );
   report.verifiedAt = new Date().toISOString();
   writeFileSync(
-    'docs/materials-surface-native-verification.json',
+    stable
+      ? `docs/release-${config.version}-materials-verification.json`
+      : 'docs/materials-surface-native-verification.json',
     JSON.stringify(report, null, 2) + '\n',
   );
   console.log(

@@ -79,7 +79,7 @@ async function screenshot(file) {
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
 const evidence = {
   version,
-  fromVersion: '0.1.25',
+  fromVersion: process.env.UPDATE_TEST_FROM_VERSION || '0.1.25',
   isolatedData: true,
   realPublicFeed: true,
   installerExecuted: false,
