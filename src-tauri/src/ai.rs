@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 
 fn entry() -> Result<keyring::Entry> {
     let service = if cfg!(feature = "preview") {
-        "com.frameshift.command.preview"
+        "com.frameshift.command.engineering-preview"
     } else {
         "com.frameshift.command"
     };
