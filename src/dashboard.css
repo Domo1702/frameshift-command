@@ -151,6 +151,10 @@
   object-fit: contain;
   padding: 15px 35px 55px;
 }
+.dashboard-redesign.command-console .commander-banner .commander-artwork.cinematic {
+  object-fit: contain;
+  object-position: right center;
+}
 .dashboard-redesign.command-console .commander-text-shade {
   position: absolute;
   z-index: -1;

@@ -1,4 +1,55 @@
 import { test, expect } from '@playwright/test';
+import artwork from '../../data/ship-artwork-index.json' with { type: 'json' };
+
+test('all cinematic ship backgrounds load locally and preserve banner readings across hull changes', async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  const externalRequests: string[] = [];
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return route.continue();
+    externalRequests.push(url.hostname);
+    return route.abort();
+  });
+  await page.setViewportSize({ width: 1200, height: 960 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try simulated replay' }).click();
+  const banner = page.locator('.widget-banner');
+  const credits = await banner.getByLabel('Commander credits').textContent();
+  for (const entry of artwork) {
+    await page.evaluate(async (symbol) => {
+      const path = '/src/lib/store.ts';
+      const { useApp } = await import(path);
+      const snapshot = structuredClone(useApp.getState().snapshot);
+      const c = snapshot.state.commanders[snapshot.state.active];
+      c.current_ship = 'ARTWORK:TEST';
+      c.ships['ARTWORK:TEST'] = { Ship: symbol, ShipName: 'Simulated artwork check' };
+      useApp.setState({ snapshot });
+    }, entry.symbols[0]);
+    const image = banner.locator('img.cinematic');
+    await expect(image).toHaveAttribute('src', entry.local);
+    await image.evaluate((img: HTMLImageElement) => img.decode());
+    await expect(image).toHaveJSProperty('naturalWidth', entry.width);
+    await expect(banner.getByLabel('Commander credits')).toHaveText(credits!);
+    await expect(banner.getByText('AI artwork · Frontier ship design')).toBeVisible();
+    expect(await image.evaluate((img) => getComputedStyle(img).objectFit)).toBe('contain');
+    if (['Federal Corvette', 'Anaconda', 'Mandalay'].includes(entry.name)) {
+      await banner.screenshot({
+        path: `docs/screenshots/cinematic-${entry.local.split('/').pop()!.replace('.webp', '')}-banner.png`,
+      });
+    }
+  }
+  for (const width of [1440, 1080, 760, 560]) {
+    await page.setViewportSize({ width, height: width > 1100 ? 1000 : 1920 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await expect(banner.locator('.banner-ship-stats')).toBeVisible();
+    await banner.screenshot({ path: `docs/screenshots/cinematic-banner-${width}.png` });
+  }
+  expect(externalRequests).toEqual([]);
+});
 
 test('commander and system cards follow profile snapshots, ship identity and recorded services', async ({
   page,
@@ -21,7 +72,7 @@ test('commander and system cards follow profile snapshots, ship identity and rec
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
   const banner = page.locator('.widget-banner');
-  await expect(banner.getByAltText('Python ship artwork')).toBeVisible();
+  await expect(banner.getByAltText('Python cinematic artwork')).toBeVisible();
   await page.evaluate(async () => {
     const path = '/src/lib/store.ts';
     const { useApp } = await import(path);
@@ -55,8 +106,8 @@ test('commander and system cards follow profile snapshots, ship identity and rec
   await page.getByLabel('Commander profile').selectOption('SECOND:Live');
   await expect(banner).toContainText('CMDR Second Test Commander');
   await expect(banner.getByLabel('Commander credits')).toContainText('0 Cr');
-  const photo = banner.getByAltText('Anaconda ship artwork');
-  await expect(photo).toHaveAttribute('src', '/ships/photos/anaconda.webp');
+  const photo = banner.getByAltText('Anaconda cinematic artwork');
+  await expect(photo).toHaveAttribute('src', '/ships/artwork/anaconda.webp');
   await photo.evaluate((img: HTMLImageElement) => img.decode());
   await expect(banner).toContainText('Anaconda · Recorded Explorer');
   await expect(banner.getByText('Unavailable')).toHaveCount(3);
@@ -83,7 +134,7 @@ test('commander and system cards follow profile snapshots, ship identity and rec
   await expect(system).toContainText('Services not recorded');
   await expect(system.getByText('Refuel', { exact: true })).toHaveCount(0);
   await page.getByLabel('Commander profile').selectOption('DEMO:Live');
-  await expect(banner.getByAltText('Python ship artwork')).toBeVisible();
+  await expect(banner.getByAltText('Python cinematic artwork')).toBeVisible();
   await expect(banner).toContainText('CMDR Replay Commander');
   expect(errors).toEqual([]);
 });
@@ -91,6 +142,7 @@ test('commander and system cards follow profile snapshots, ship identity and rec
 test('artwork failure falls back to the matching hull and unsupported ships stay explicit', async ({
   page,
 }) => {
+  await page.route('**/ships/artwork/python.webp', (route) => route.abort());
   await page.route('**/ships/photos/python.webp', (route) => route.abort());
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();

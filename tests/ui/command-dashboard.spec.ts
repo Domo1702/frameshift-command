@@ -72,7 +72,7 @@ test('portrait dashboard keeps details and controls readable at full and half-sc
   await expect(details).toContainText('High Tech');
   await expect(page.locator('details.command-system-details')).toHaveCount(0);
   const banner = page.locator('.commander-banner');
-  const image = banner.getByAltText('Python ship artwork');
+  const image = banner.getByAltText('Python cinematic artwork');
   await expect(image).toHaveJSProperty('complete', true);
   await image.evaluate((img: HTMLImageElement) => img.decode());
   await expect(banner.locator('canvas')).toHaveCount(0);

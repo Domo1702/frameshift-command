@@ -3,6 +3,7 @@ import { Banknote, Crosshair, Gauge, MapPin, Shield, Ship } from 'lucide-react';
 import { shipName } from '../lib/catalog';
 import { hullKey } from '../lib/ship-models';
 import { shipPhoto } from '../lib/ship-photos';
+import { shipArtwork } from '../lib/ship-artwork';
 import type { Commander } from '../lib/types';
 import { shipReadings } from '../lib/ship-readings';
 import { formatNumber } from '../lib/utils';
@@ -36,31 +37,39 @@ function CommanderBanner({
   c?: Commander;
 }) {
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [cinematicFailed, setCinematicFailed] = useState(false);
   const [hullFailed, setHullFailed] = useState(false);
   const hull = hullKey(symbol);
   const name = shipName(symbol);
   const photo = shipPhoto(symbol);
-  const artwork =
-    photo && !photoFailed
+  const cinematic = shipArtwork(symbol);
+  const cinematicVisible = !!cinematic && !cinematicFailed;
+  const artwork = cinematicVisible
+    ? cinematic.local
+    : photo && !photoFailed
       ? photo.local
       : illustrations.has(hull) && !hullFailed
         ? `/ships/${hull}.svg`
         : undefined;
-  const photograph = !!photo && !photoFailed;
+  const photograph = !cinematicVisible && !!photo && !photoFailed;
   const readings = shipReadings(c);
   const credits = typeof c?.credits === 'number' && Number.isFinite(c.credits) ? c.credits : null;
   return (
     <figure
-      className="current-ship-banner commander-banner"
+      className={`current-ship-banner commander-banner${cinematicVisible ? ' cinematic-banner' : ''}`}
       aria-label="Current ship"
       data-hull={hull}
     >
       {artwork && (
         <img
-          className={`commander-artwork ${photograph ? 'photograph' : 'illustration'}`}
+          className={`commander-artwork ${cinematicVisible ? 'cinematic' : photograph ? 'photograph' : 'illustration'}`}
           src={artwork}
-          alt={`${name} ${photograph ? 'ship artwork' : 'hull illustration'}`}
-          onError={() => (photograph ? setPhotoFailed(true) : setHullFailed(true))}
+          alt={`${name} ${cinematicVisible ? 'cinematic artwork' : photograph ? 'ship artwork' : 'hull illustration'}`}
+          onError={() => {
+            if (cinematicVisible) setCinematicFailed(true);
+            else if (photograph) setPhotoFailed(true);
+            else setHullFailed(true);
+          }}
         />
       )}
       <div className="commander-text-shade" aria-hidden="true" />
@@ -105,6 +114,14 @@ function CommanderBanner({
         <p className="commander-artwork-missing">
           {symbol ? 'Ship artwork unavailable' : 'Awaiting ship telemetry'}
         </p>
+      )}
+      {cinematicVisible && (
+        <small
+          className="commander-art-credit"
+          title="AI artwork based on the real ship reference; Elite Dangerous ship design by Frontier Developments"
+        >
+          AI artwork · Frontier ship design
+        </small>
       )}
       {photograph && (
         <small className="commander-art-credit" title={photo!.profile}>

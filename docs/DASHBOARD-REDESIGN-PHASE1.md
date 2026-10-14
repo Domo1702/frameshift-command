@@ -47,3 +47,5 @@ Full-page screenshots can be taller than the viewport; the half-screen image is 
 ## Remaining for Phase 2
 
 Review the preview on the intended physical portrait monitor and approve any spacing/art changes. Packaged Windows WebView and live-journal QA of the redesigned UI have not been performed in this phase; browser, projection and unit checks do not substitute for those checks. Expanded art coverage/crop direction and rights review for any new distributable artwork can follow approval. Missing ship computations remain unavailable; no new calculation model is introduced. The commodity display filter is per mounted widget, while search radii and layout preferences retain their existing persistence. Installer/version/release work is intentionally outside this preview.
+
+Subsequent pre-Phase-2 artwork work adds cinematic backgrounds for all 48 bundled ship types. See [SHIP-ARTWORK.md](SHIP-ARTWORK.md) for the current storage, selection and validation details; the original Phase 1 implementation notes above describe the preceding photo-only baseline.

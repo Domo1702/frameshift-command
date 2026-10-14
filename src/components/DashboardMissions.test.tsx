@@ -61,6 +61,11 @@ it('changes the banner with the current ship and recovers from an illustration e
   } as unknown as Commander;
   const view = render(<CurrentShipBanner c={c} />);
   expect(screen.getByText('Python · Wayfarer')).toBeVisible();
+  expect(screen.getByAltText('Python cinematic artwork')).toHaveAttribute(
+    'src',
+    '/ships/artwork/python.webp',
+  );
+  fireEvent.error(screen.getByAltText('Python cinematic artwork'));
   expect(screen.getByAltText('Python ship artwork')).toHaveAttribute(
     'src',
     '/ships/photos/python.webp',
@@ -70,7 +75,7 @@ it('changes the banner with the current ship and recovers from an illustration e
   fireEvent.error(screen.getByAltText('Python hull illustration'));
   expect(screen.getByText('Ship artwork unavailable')).toBeVisible();
   view.rerender(<CurrentShipBanner c={{ ...c, current_ship: '1' }} />);
-  expect(screen.getByAltText('Anaconda ship artwork')).toBeVisible();
+  expect(screen.getByAltText('Anaconda cinematic artwork')).toBeVisible();
   expect(screen.getByText('Anaconda · Explorer')).toBeVisible();
   view.rerender(<CurrentShipBanner c={{ ...c, current_ship: 'missing' }} />);
   expect(screen.getByText('No current ship recorded')).toBeVisible();
