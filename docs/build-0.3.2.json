@@ -1,0 +1,17 @@
+{
+  "version": "0.3.2",
+  "builtAt": "2026-10-14T15:34:06.090Z",
+  "delivery": "Local Windows installer; not published",
+  "installer": {
+    "file": "src-tauri/target/release/bundle/nsis/FrameShift Command_0.3.2_x64-setup.exe",
+    "bytes": 44177502,
+    "sha256": "D17982605138A84A446D158C6B7CED5009B6F535B8369F2CD722311F29892473"
+  },
+  "updaterSignatureVerified": true,
+  "tamperingRejected": true,
+  "authenticodeSigned": false,
+  "sourceBranch": "codex/fix-ship-identifiers",
+  "functionalFixCommit": "ad2fd9c",
+  "frontendTestsPassed": 281,
+  "browserTestsPassed": 7
+}

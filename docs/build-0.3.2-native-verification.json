@@ -1,0 +1,254 @@
+{
+  "version": "0.3.2",
+  "fixture": "Synthetic journals only",
+  "checks": [
+    "Packaged production identity and isolated SQLite/WebView",
+    "All 48 journal ship identities switched through the native watcher: 47 shield capacities, Lynx explicitly unavailable",
+    "Kestrel resistance engineering plus Fast Charge shows the unchanged-capacity calculation",
+    "1080x960 native half-screen portrait has no horizontal page overflow",
+    "Native restart preserves ship loadout; test journals are not modified by application"
+  ],
+  "ships": [
+    {
+      "symbol": "SideWinder",
+      "catalogHull": "sidewinder",
+      "displayedShield": "68 MJ"
+    },
+    {
+      "symbol": "Eagle",
+      "catalogHull": "eagle",
+      "displayedShield": "102 MJ"
+    },
+    {
+      "symbol": "Hauler",
+      "catalogHull": "hauler",
+      "displayedShield": "85 MJ"
+    },
+    {
+      "symbol": "Adder",
+      "catalogHull": "adder",
+      "displayedShield": "102 MJ"
+    },
+    {
+      "symbol": "Viper",
+      "catalogHull": "viper",
+      "displayedShield": "178.5 MJ"
+    },
+    {
+      "symbol": "CobraMkIII",
+      "catalogHull": "cobra_mk_iii",
+      "displayedShield": "124 MJ"
+    },
+    {
+      "symbol": "Type6",
+      "catalogHull": "type_6_transporter",
+      "displayedShield": "153 MJ"
+    },
+    {
+      "symbol": "Dolphin",
+      "catalogHull": "dolphin",
+      "displayedShield": "187 MJ"
+    },
+    {
+      "symbol": "Type7",
+      "catalogHull": "type_7_transport",
+      "displayedShield": "237.3 MJ"
+    },
+    {
+      "symbol": "Asp",
+      "catalogHull": "asp",
+      "displayedShield": "234.9 MJ"
+    },
+    {
+      "symbol": "Vulture",
+      "catalogHull": "vulture",
+      "displayedShield": "389.1 MJ"
+    },
+    {
+      "symbol": "Empire_Trader",
+      "catalogHull": "imperial_clipper",
+      "displayedShield": "306 MJ"
+    },
+    {
+      "symbol": "Federation_Dropship",
+      "catalogHull": "federal_dropship",
+      "displayedShield": "228.5 MJ"
+    },
+    {
+      "symbol": "Orca",
+      "catalogHull": "orca",
+      "displayedShield": "364.3 MJ"
+    },
+    {
+      "symbol": "Type9",
+      "catalogHull": "type_9_heavy",
+      "displayedShield": "408 MJ"
+    },
+    {
+      "symbol": "Python",
+      "catalogHull": "python",
+      "displayedShield": "398 MJ"
+    },
+    {
+      "symbol": "BelugaLiner",
+      "catalogHull": "beluga",
+      "displayedShield": "221.6 MJ"
+    },
+    {
+      "symbol": "FerDeLance",
+      "catalogHull": "fer_de_lance",
+      "displayedShield": "469.7 MJ"
+    },
+    {
+      "symbol": "Anaconda",
+      "catalogHull": "anaconda",
+      "displayedShield": "595 MJ"
+    },
+    {
+      "symbol": "Federation_Corvette",
+      "catalogHull": "federal_corvette",
+      "displayedShield": "738.1 MJ"
+    },
+    {
+      "symbol": "Cutter",
+      "catalogHull": "imperial_cutter",
+      "displayedShield": "942.8 MJ"
+    },
+    {
+      "symbol": "DiamondBack",
+      "catalogHull": "diamondback",
+      "displayedShield": "141.1 MJ"
+    },
+    {
+      "symbol": "Empire_Courier",
+      "catalogHull": "imperial_courier",
+      "displayedShield": "340 MJ"
+    },
+    {
+      "symbol": "DiamondBackXL",
+      "catalogHull": "diamondback_explorer",
+      "displayedShield": "191 MJ"
+    },
+    {
+      "symbol": "Empire_Eagle",
+      "catalogHull": "imperial_eagle",
+      "displayedShield": "136 MJ"
+    },
+    {
+      "symbol": "Federation_Dropship_MkII",
+      "catalogHull": "federal_assault_ship",
+      "displayedShield": "212.8 MJ"
+    },
+    {
+      "symbol": "Federation_Gunship",
+      "catalogHull": "federal_gunship",
+      "displayedShield": "285.6 MJ"
+    },
+    {
+      "symbol": "Viper_MkIV",
+      "catalogHull": "viper_mk_iv",
+      "displayedShield": "226.8 MJ"
+    },
+    {
+      "symbol": "CobraMkIV",
+      "catalogHull": "cobra_mk_iv",
+      "displayedShield": "172.7 MJ"
+    },
+    {
+      "symbol": "Independant_Trader",
+      "catalogHull": "keelback",
+      "displayedShield": "229.5 MJ"
+    },
+    {
+      "symbol": "Asp_Scout",
+      "catalogHull": "asp_scout",
+      "displayedShield": "204 MJ"
+    },
+    {
+      "symbol": "Type9_Military",
+      "catalogHull": "type_10_defender",
+      "displayedShield": "483.5 MJ"
+    },
+    {
+      "symbol": "Krait_MkII",
+      "catalogHull": "krait_mkii",
+      "displayedShield": "350.3 MJ"
+    },
+    {
+      "symbol": "TypeX",
+      "catalogHull": "alliance_chieftain",
+      "displayedShield": "286.8 MJ"
+    },
+    {
+      "symbol": "TypeX_2",
+      "catalogHull": "alliance_crusader",
+      "displayedShield": "252.3 MJ"
+    },
+    {
+      "symbol": "TypeX_3",
+      "catalogHull": "alliance_challenger",
+      "displayedShield": "295.8 MJ"
+    },
+    {
+      "symbol": "Krait_Light",
+      "catalogHull": "krait_phantom",
+      "displayedShield": "340 MJ"
+    },
+    {
+      "symbol": "Mamba",
+      "catalogHull": "mamba",
+      "displayedShield": "422.7 MJ"
+    },
+    {
+      "symbol": "Python_NX",
+      "catalogHull": "python_nx",
+      "displayedShield": "450.4 MJ"
+    },
+    {
+      "symbol": "Type8",
+      "catalogHull": "type_8_transport",
+      "displayedShield": "387.6 MJ"
+    },
+    {
+      "symbol": "Mandalay",
+      "catalogHull": "mandalay",
+      "displayedShield": "374 MJ"
+    },
+    {
+      "symbol": "CobraMkV",
+      "catalogHull": "cobramkv",
+      "displayedShield": "272 MJ"
+    },
+    {
+      "symbol": "Corsair",
+      "catalogHull": "imperial_corsair",
+      "displayedShield": "399.5 MJ"
+    },
+    {
+      "symbol": "PantherMkII",
+      "catalogHull": "panthermkii",
+      "displayedShield": "528.8 MJ"
+    },
+    {
+      "symbol": "LakonMiner",
+      "catalogHull": "type_11_prospector",
+      "displayedShield": "437.8 MJ"
+    },
+    {
+      "symbol": "Explorer_NX",
+      "catalogHull": "explorer_nx",
+      "displayedShield": "643.7 MJ"
+    },
+    {
+      "symbol": "SmallCombat01_NX",
+      "catalogHull": "kestrel",
+      "displayedShield": "382.5 MJ"
+    },
+    {
+      "symbol": "MediumTransport01",
+      "catalogHull": null,
+      "displayedShield": "Unavailable"
+    }
+  ],
+  "verifiedAt": "2026-10-14T15:34:55.358Z"
+}
