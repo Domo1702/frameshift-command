@@ -17,7 +17,7 @@ test('dashboard mining mirrors HGE controls and keeps mapped rings usable in por
   });
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
-  const panel = page.locator('.intel-mining');
+  const panel = page.locator('.widget-opportunities');
   const region = panel.getByRole('region', { name: 'Nearby Mining Hotspots' });
   await expect(region.locator('.mining-candidate-row')).toHaveCount(30);
   const platinum = region

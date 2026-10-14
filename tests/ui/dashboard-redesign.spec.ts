@@ -1,0 +1,186 @@
+import { test, expect } from '@playwright/test';
+
+test('commander and system cards follow profile snapshots, ship identity and recorded services', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    let copied = '';
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => {
+          copied = value;
+        },
+        readText: async () => copied,
+      },
+    });
+  });
+  await page.setViewportSize({ width: 1200, height: 1920 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try simulated replay' }).click();
+  const banner = page.locator('.widget-banner');
+  await expect(banner.getByAltText('Python ship artwork')).toBeVisible();
+  await page.evaluate(async () => {
+    const path = '/src/lib/store.ts';
+    const { useApp } = await import(path);
+    const snapshot = structuredClone(useApp.getState().snapshot);
+    const current = snapshot.state.commanders[snapshot.state.active];
+    const second = structuredClone(current);
+    second.id = 'SECOND:Live';
+    second.name = 'Second Test Commander';
+    second.credits = 0;
+    second.current_ship = '99';
+    second.ships = { '99': { Ship: 'anaconda', ShipName: 'Recorded Explorer' } };
+    second.system = {
+      StarSystem: 'Sirius',
+      StarPos: [8, -2, 3],
+      SystemFaction: { Name: 'Recorded faction' },
+      SystemGovernment: '$government_Democracy;',
+      SystemEconomy_Localised: 'Industrial',
+      Population: 1234,
+      StationName: 'Recorded Station',
+      StationType: 'Coriolis',
+      StationServices: ['Refuel', 'Repair'],
+      station_services_name: 'Recorded Station',
+      station_evidence: { provider: 'Simulated', observed_at: new Date().toISOString() },
+    };
+    second.hotspots = {};
+    second.signals = {};
+    snapshot.state.commanders[second.id] = second;
+    useApp.setState({ snapshot });
+    useApp.getState().setNavigation('expanded');
+  });
+  await page.getByLabel('Commander profile').selectOption('SECOND:Live');
+  await expect(banner).toContainText('CMDR Second Test Commander');
+  await expect(banner.getByLabel('Commander credits')).toContainText('0 Cr');
+  const photo = banner.getByAltText('Anaconda ship artwork');
+  await expect(photo).toHaveAttribute('src', '/ships/photos/anaconda.webp');
+  await photo.evaluate((img: HTMLImageElement) => img.decode());
+  await expect(banner).toContainText('Anaconda · Recorded Explorer');
+  await expect(banner.getByText('Unavailable')).toHaveCount(3);
+  const system = page.locator('.widget-system');
+  await expect(system).toContainText('Recorded faction');
+  await expect(system).toContainText('Democracy');
+  await expect(system).toContainText('Recorded Station');
+  await expect(system).toContainText('Refuel');
+  await system.getByRole('button', { name: 'Copy system Sirius' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Sirius');
+  await page.screenshot({
+    path: 'docs/screenshots/dashboard-redesign-expanded-1200.png',
+    fullPage: true,
+  });
+  await page.evaluate(async () => {
+    const path = '/src/lib/store.ts';
+    const { useApp } = await import(path);
+    const snapshot = structuredClone(useApp.getState().snapshot);
+    snapshot.state.commanders['SECOND:Live'].credits = 500;
+    snapshot.state.commanders['SECOND:Live'].system.StationName = 'Another Station';
+    useApp.setState({ snapshot });
+  });
+  await expect(banner.getByLabel('Commander credits')).toContainText('500 Cr');
+  await expect(system).toContainText('Services not recorded');
+  await expect(system.getByText('Refuel', { exact: true })).toHaveCount(0);
+  await page.getByLabel('Commander profile').selectOption('DEMO:Live');
+  await expect(banner.getByAltText('Python ship artwork')).toBeVisible();
+  await expect(banner).toContainText('CMDR Replay Commander');
+  expect(errors).toEqual([]);
+});
+
+test('artwork failure falls back to the matching hull and unsupported ships stay explicit', async ({
+  page,
+}) => {
+  await page.route('**/ships/photos/python.webp', (route) => route.abort());
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try simulated replay' }).click();
+  const banner = page.locator('.widget-banner');
+  const hull = banner.getByAltText('Python hull illustration');
+  await expect(hull).toBeVisible();
+  await hull.evaluate((img: HTMLImageElement) => img.decode());
+  await page.evaluate(async () => {
+    const path = '/src/lib/store.ts';
+    const { useApp } = await import(path);
+    const snapshot = structuredClone(useApp.getState().snapshot);
+    const c = snapshot.state.commanders[snapshot.state.active];
+    c.current_ship = '987';
+    c.ships['987'] = { Ship: 'unknown_hull', ShipName: 'Recorded new hull' };
+    useApp.setState({ snapshot });
+  });
+  await expect(banner.getByText('Ship artwork unavailable')).toBeVisible();
+  await expect(banner.getByRole('img')).toHaveCount(0);
+  await page.setViewportSize({ width: 560, height: 1000 });
+  await expect(banner.getByText('Ship artwork unavailable')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('version 3 layouts split system contents while preserving saved and hidden preferences', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('frameshift-ui-v1')) return;
+    const layout = {
+      order: [
+        'materials',
+        'system',
+        'missions',
+        'engineers',
+        'traders',
+        'ai',
+        'outlook',
+        'commander',
+        'hge',
+        'mining',
+      ],
+      hidden: ['system', 'commander', 'hge', 'mining', 'ai'],
+      sizes: { materials: 'wide', engineers: 'tall' },
+    };
+    localStorage.setItem(
+      'frameshift-ui-v1',
+      JSON.stringify({
+        version: 3,
+        state: {
+          layout,
+          savedLayout: layout,
+          searchRadii: { hge: 250, mining: 500 },
+          materialsWidget: { category: 'Encoded', percent: 50, lowOnly: false },
+          arrivalAlerts: false,
+        },
+      }),
+    );
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try simulated replay' }).click();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('frameshift-ui-v1')!));
+  expect(saved.version).toBe(4);
+  expect(saved.state.layout.order.slice(0, 6)).toEqual([
+    'materials',
+    'banner',
+    'system',
+    'candidates',
+    'opportunities',
+    'missions',
+  ]);
+  expect(saved.state.layout.hidden).toEqual([
+    'system',
+    'commander',
+    'hge',
+    'mining',
+    'ai',
+    'banner',
+    'candidates',
+    'opportunities',
+  ]);
+  expect(saved.state.savedLayout).toEqual(saved.state.layout);
+  expect(saved.state.searchRadii).toEqual({ hge: 250, mining: 500 });
+  expect(saved.state.arrivalAlerts).toBe(false);
+  await expect(page.locator('.widget-banner')).toHaveCount(0);
+  await expect(page.locator('.widget-system')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Customize' }).click();
+  await page.getByRole('button', { name: 'Show Commander Banner' }).click();
+  await expect(page.locator('.widget-banner')).toBeVisible();
+  await page.getByRole('button', { name: 'Save layout', exact: true }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Try simulated replay' }).click();
+  await expect(page.locator('.widget-banner')).toBeVisible();
+});

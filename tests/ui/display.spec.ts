@@ -41,22 +41,23 @@ test('portrait dashboard is readable without horizontal overflow and preferences
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
   await expect(page.locator('.app-shell')).toHaveClass(/nav-rail/);
   await expect(page.getByRole('figure', { name: 'Current ship' })).toBeVisible();
-  await expect(page.getByAltText('Python hull illustration')).toBeVisible();
-  await expect(page.getByAltText('Python hull illustration')).toHaveJSProperty('complete', true);
-  await expect(page.getByAltText('Python hull illustration')).toHaveJSProperty(
-    'naturalWidth',
-    1200,
-  );
+  await expect(page.getByAltText('Python ship artwork')).toBeVisible();
+  await expect(page.getByAltText('Python ship artwork')).toHaveJSProperty('complete', true);
+  expect(
+    await page
+      .getByAltText('Python ship artwork')
+      .evaluate((img: HTMLImageElement) => img.naturalWidth),
+  ).toBeGreaterThan(0);
   await page
-    .getByAltText('Python hull illustration')
+    .getByAltText('Python ship artwork')
     .evaluate((image: HTMLImageElement) => image.decode());
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(
     await page
-      .locator('.data-lines strong')
+      .locator('.system-facts dd')
       .first()
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
-  ).toBeGreaterThanOrEqual(17);
+  ).toBeGreaterThanOrEqual(16);
   await page.screenshot({ path: 'docs/screenshots/portrait-dashboard.png', fullPage: true });
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByLabel('Interface text size').selectOption('extra-large');

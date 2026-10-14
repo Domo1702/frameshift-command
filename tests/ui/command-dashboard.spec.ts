@@ -1,9 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-test('reference command dashboard retains live controls in the intended panel layout', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 920 });
+test('reference command dashboard retains live controls in separate widgets', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
   const grid = page.locator('.command-grid');
@@ -11,49 +9,33 @@ test('reference command dashboard retains live controls in the intended panel la
     .locator(':scope > .widget')
     .evaluateAll((els) => els.map((el) => el.className.match(/widget-(\w+)/)?.[1]));
   expect(classes).toEqual([
+    'banner',
     'system',
+    'candidates',
+    'opportunities',
     'missions',
     'materials',
     'engineers',
-    'traders',
-    'ai',
-    'outlook',
   ]);
-  await expect(page.locator('.system-intelligence-grid > section')).toHaveCount(3);
+  await expect(page.locator('.widget-banner .commander-banner')).toBeVisible();
+  await expect(page.locator('.widget-system .current-ship-banner')).toHaveCount(0);
+  await expect(page.locator('.widget-system .hge-candidates-list')).toHaveCount(0);
+  await expect(page.locator('.widget-system .mining-candidates-list')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Sol', exact: true })).toBeVisible();
   await expect(page.locator('.command-faction')).toHaveCount(3);
   await expect(page.getByRole('heading', { name: 'Active Missions', exact: true })).toBeVisible();
-  await expect(page.getByText('Mission-board offers are not in journals.')).toHaveCount(0);
-  await expect(page.locator('.hge-candidate-date')).toHaveCount(0);
-  await expect(page.locator('.command-trader-tabs')).toBeVisible();
-  const headerClean = await page.locator('.widget-traders .panel-heading').evaluate((header) => {
-    const tabs = document.querySelector('.command-trader-tabs')!.getBoundingClientRect();
-    return tabs.top >= header.getBoundingClientRect().bottom;
-  });
-  expect(headerClean).toBe(true);
-  await expect(
-    page.locator('.widget-traders').getByRole('button', { name: 'Find Nearest', exact: true }),
-  ).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Track|View in Galaxy Map/i })).toHaveCount(0);
   const geometry = await grid.locator(':scope > .widget').evaluateAll((els) =>
     els.map((el) => {
       const r = el.getBoundingClientRect();
       return { x: r.x, y: r.y, right: r.right, bottom: r.bottom };
     }),
   );
-  expect(geometry[0].x).toBe(geometry[1].x);
-  expect(geometry[0].right).toBeCloseTo(geometry[3].right, 0);
-  expect(geometry[1].right).toBeCloseTo(geometry[0].right, 0);
-  expect(geometry[1].y).toBeGreaterThanOrEqual(geometry[0].bottom);
-  expect(geometry[2].y).toBeGreaterThanOrEqual(geometry[1].bottom);
-  expect(geometry[2].y).toBe(geometry[3].y);
+  for (const index of [1, 2, 3, 6]) expect(geometry[index].right).toBeCloseTo(geometry[0].right, 0);
   expect(geometry[4].y).toBe(geometry[5].y);
-  expect(geometry[5].y).toBe(geometry[6].y);
-  await page.screenshot({ path: 'docs/screenshots/command-dashboard-wide.png', fullPage: true });
-  await page.setViewportSize({ width: 1250, height: 900 });
-  const intermediate = await page.locator('.widget-missions').boundingBox();
-  const system = await page.locator('.widget-system').boundingBox();
-  expect(intermediate!.width).toBeCloseTo(system!.width, 0);
-  await page.setViewportSize({ width: 1440, height: 920 });
+  expect(geometry[5].x).toBeGreaterThanOrEqual(geometry[4].right);
+  expect(geometry[6].y).toBeGreaterThanOrEqual(Math.max(geometry[4].bottom, geometry[5].bottom));
+  await page.screenshot({ path: 'docs/screenshots/dashboard-redesign-1440.png', fullPage: true });
   await page
     .locator('.widget-missions')
     .getByRole('button', { name: 'Open Missions', exact: true })
@@ -64,40 +46,40 @@ test('reference command dashboard retains live controls in the intended panel la
     .getByRole('navigation')
     .getByRole('button', { name: 'Dashboard', exact: true })
     .click();
+  await page.getByRole('button', { name: 'Customize', exact: true }).click();
+  await page.getByRole('button', { name: 'Show Traders', exact: true }).click();
+  await page.getByRole('button', { name: 'Show AI Search', exact: true }).click();
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(page.locator('.command-trader-tabs')).toBeVisible();
+  await expect(
+    page.locator('.widget-traders').getByRole('button', { name: 'Find Nearest', exact: true }),
+  ).toBeDisabled();
   await page
     .locator('.widget-ai')
     .getByRole('button', { name: 'Need Selenium', exact: true })
     .click();
   await expect(page.getByRole('heading', { name: 'AI Search', exact: true })).toBeVisible();
-  await page
-    .getByRole('navigation')
-    .getByRole('button', { name: 'Dashboard', exact: true })
-    .click();
-  for (const width of [560, 760, 1080]) {
-    await page.setViewportSize({ width, height: 1400 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-      true,
-    );
-  }
-  await page.setViewportSize({ width: 760, height: 1400 });
-  await page.screenshot({
-    path: 'docs/screenshots/command-dashboard-portrait.png',
-    fullPage: true,
-  });
 });
 
-test('portrait dashboard stays readable at full-HD width with visible system details and fitted HGE controls', async ({
+test('portrait dashboard keeps details and controls readable at full and half-screen heights', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1080, height: 1920 });
+  await page.setViewportSize({ width: 1200, height: 1920 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
   const details = page.getByRole('region', { name: 'System details' });
   await expect(details).toBeVisible();
   await expect(details).toContainText('High Tech');
   await expect(page.locator('details.command-system-details')).toHaveCount(0);
-  await expect(page.locator('.hge-candidate-context')).not.toContainText('Sol');
+  const banner = page.locator('.commander-banner');
+  const image = banner.getByAltText('Python ship artwork');
+  await expect(image).toHaveJSProperty('complete', true);
+  await image.evaluate((img: HTMLImageElement) => img.decode());
+  await expect(banner.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('.widget-ship')).toHaveCount(0);
   for (const [width, height] of [
+    [1200, 1920],
+    [1200, 960],
     [1080, 1920],
     [900, 1600],
     [760, 1400],
@@ -108,41 +90,46 @@ test('portrait dashboard stays readable at full-HD width with visible system det
       const widgets = Array.from(document.querySelectorAll('.command-grid > .widget')).map((e) =>
         e.getBoundingClientRect(),
       );
-      const select = document
-        .querySelector('.hge-candidate-context select')!
-        .getBoundingClientRect();
-      const hge = document.querySelector('.intel-hge')!.getBoundingClientRect();
-      const name = document.querySelector('.system-name')!.getBoundingClientRect();
-      const details = document.querySelector('.command-system-details')!.getBoundingClientRect();
-      const header = document.querySelector('.widget-system .panel-heading h2')!;
-      const row = document.querySelector('.hge-candidate-summary strong')!;
+      const controls = Array.from(
+        document.querySelectorAll('.widget-candidates select,.widget-opportunities select'),
+      ).map((e) => {
+        const r = e.getBoundingClientRect(),
+          panel = e.closest('.widget')!.getBoundingClientRect();
+        return r.left >= panel.left && r.right <= panel.right;
+      });
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
-        stacked: widgets.every((r, i) => i === 0 || r.top >= widgets[i - 1].bottom),
-        fitted: select.left >= hge.left && select.right <= hge.right,
-        detailsBelow: details.top >= name.bottom,
-        headerFont: parseFloat(getComputedStyle(header).fontSize),
-        bodyFont: parseFloat(getComputedStyle(row).fontSize),
-        hero: document.querySelector('.command-system-banner')!.getBoundingClientRect().height,
+        overlap: widgets.some((a, i) =>
+          widgets
+            .slice(i + 1)
+            .some(
+              (b) =>
+                Math.min(a.right, b.right) > Math.max(a.left, b.left) + 1 &&
+                Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top) + 1,
+            ),
+        ),
+        controls: controls.every(Boolean),
+        headerFont: parseFloat(
+          getComputedStyle(document.querySelector('.widget-system .panel-heading h2')!).fontSize,
+        ),
+        bodyFont: parseFloat(
+          getComputedStyle(document.querySelector('.hge-candidate-summary strong')!).fontSize,
+        ),
       };
     });
     expect(geometry.overflow).toBe(false);
-    expect(geometry.stacked).toBe(true);
-    expect(geometry.fitted).toBe(true);
-    expect(geometry.detailsBelow).toBe(true);
+    expect(geometry.overlap).toBe(false);
+    expect(geometry.controls).toBe(true);
     expect(geometry.headerFont).toBeGreaterThanOrEqual(20);
     expect(geometry.bodyFont).toBeGreaterThanOrEqual(16);
-    expect(geometry.hero).toBeGreaterThanOrEqual(260);
-    if (width === 1080 || width === 760)
-      await page.screenshot({ path: `docs/screenshots/dashboard-clean-portrait-${width}.png` });
+    if (width === 1200)
+      await page.screenshot({
+        path: `docs/screenshots/dashboard-redesign-${width}x${height}.png`,
+        fullPage: height === 1920,
+      });
   }
   await page.setViewportSize({ width: 1080, height: 1920 });
-  const banner = page.locator('.command-system-banner');
-  await expect(banner.getByAltText('Python hull illustration')).toBeVisible();
-  await expect(page.locator('.widget-ship')).toHaveCount(0);
-  await expect(banner.locator('canvas')).toHaveCount(0);
-  await expect(banner.getByRole('button')).toHaveCount(0);
-  await banner.screenshot({ path: 'docs/screenshots/dashboard-current-ship-banner.png' });
+  await banner.screenshot({ path: 'docs/screenshots/dashboard-redesign-commander.png' });
 });
 
 test('existing preferences migrate to the reference layout while retaining their saved layout', async ({
@@ -191,7 +178,13 @@ test('existing preferences migrate to the reference layout while retaining their
     () => JSON.parse(localStorage.getItem('frameshift-ui-v1')!).state.savedLayout,
   );
   expect(saved.hidden).not.toContain('ship');
-  expect(saved.order.slice(0, 2)).toEqual(['system', 'missions']);
+  expect(saved.order.slice(0, 5)).toEqual([
+    'banner',
+    'system',
+    'candidates',
+    'opportunities',
+    'missions',
+  ]);
   expect(saved.sizes.materials).toBe('wide');
 });
 
@@ -235,10 +228,13 @@ test('version 2 layouts keep custom preferences, reveal missions after system an
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
   const state = await page.evaluate(() => JSON.parse(localStorage.getItem('frameshift-ui-v1')!));
-  expect(state.version).toBe(3);
-  expect(state.state.layout.order.slice(0, 4)).toEqual([
+  expect(state.version).toBe(4);
+  expect(state.state.layout.order.slice(0, 7)).toEqual([
     'engineers',
+    'banner',
     'system',
+    'candidates',
+    'opportunities',
     'missions',
     'materials',
   ]);
