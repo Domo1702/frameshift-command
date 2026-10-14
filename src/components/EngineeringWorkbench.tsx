@@ -769,7 +769,7 @@ function UpgradePlanner({
     if (!supported) return;
     const desired = personal
       ? `${recipe.name} · ${recipe.equipment}`
-      : `${chosen!.name} G${grade}${experimental ? ` + ${engineeringName(experimental)}` : ''} · ${module!.name}`;
+      : `${chosen!.name} G${grade}${experimental ? ` + ${engineeringName(experimental)}` : ''} · ${componentName(module!.symbol)}`;
     const goal: EngineeringGoal = {
       id: editing?.id ?? crypto.randomUUID(),
       created: editing?.created ?? new Date().toISOString(),
@@ -1023,7 +1023,12 @@ function UpgradePlanner({
               size="sm"
               variant="outline"
               disabled={!records.ready || records.saving}
-              onClick={() => void records.pin(name, `personal:${recipe.name}`)}
+              onClick={() =>
+                void records.pin(
+                  name,
+                  `personal:${engineerServices(name).find((s) => s.name.toLowerCase() === recipe.name.toLowerCase())?.name ?? recipe.name}`,
+                )
+              }
             >
               Save manual upgrade note
             </Button>

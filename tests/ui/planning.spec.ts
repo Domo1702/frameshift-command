@@ -63,14 +63,20 @@ test('engineer pin plans persist and new screens fit a portrait viewport', async
     .getByRole('navigation')
     .getByRole('button', { name: 'Engineers', exact: true })
     .click();
-  await page.getByLabel('Pin plan for Felicity Farseer').selectOption('FSD_LongRange');
+  await page.getByRole('button', { name: 'Pinned Blueprints', exact: true }).click();
+  await page
+    .getByLabel('Reference Pinned blueprint for Felicity Farseer')
+    .selectOption('frameshiftdrive:FSD_LongRange');
   await page.reload();
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
   await page
     .getByRole('navigation')
     .getByRole('button', { name: 'Engineers', exact: true })
     .click();
-  await expect(page.getByLabel('Pin plan for Felicity Farseer')).toHaveValue('FSD_LongRange');
+  await page.getByRole('button', { name: 'Pinned Blueprints', exact: true }).click();
+  await expect(page.getByLabel('Reference Pinned blueprint for Felicity Farseer')).toHaveValue(
+    'frameshiftdrive:FSD_LongRange',
+  );
   for (const name of ['Traders', 'Mining', 'Missions']) {
     await page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
