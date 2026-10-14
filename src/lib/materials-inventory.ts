@@ -1,0 +1,179 @@
+import { catalog, materialByName, normalize, type Material } from './catalog';
+import { evaluate, engineeringRequirements, type Build } from './builder';
+import { personalRecipes, type EngineeringGoal } from './engineer-planner';
+import type { Commander } from './types';
+export const materialCategories = ['Raw', 'Manufactured', 'Encoded'] as const;
+export type MaterialCategory = (typeof materialCategories)[number];
+export type InventoryMaterial = Material & {
+  owned: number | null;
+  required: number;
+  missing: number | null;
+};
+export type MaterialFilters = {
+  query: string;
+  grade: number | null;
+  owned: boolean;
+  missing: boolean;
+  favorites: boolean;
+  family: string;
+  sort: 'trader' | 'alphabetical';
+};
+export const defaultMaterialFilters = (): MaterialFilters => ({
+  query: '',
+  grade: null,
+  owned: false,
+  missing: false,
+  favorites: false,
+  family: 'All',
+  sort: 'trader',
+});
+export function parseMaterialView(raw: unknown) {
+  const saved = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const category: MaterialCategory = materialCategories.includes(saved.category as MaterialCategory)
+    ? (saved.category as MaterialCategory)
+    : 'Raw';
+  const f =
+    saved.filter && typeof saved.filter === 'object'
+      ? (saved.filter as Record<string, unknown>)
+      : {};
+  const filter = defaultMaterialFilters();
+  if (typeof f.query === 'string') filter.query = f.query.slice(0, 200);
+  if (
+    typeof f.grade === 'number' &&
+    Number.isInteger(f.grade) &&
+    f.grade >= 1 &&
+    f.grade <= (category === 'Raw' ? 4 : 5)
+  )
+    filter.grade = f.grade;
+  for (const key of ['owned', 'missing', 'favorites'] as const) filter[key] = f[key] === true;
+  if (
+    typeof f.family === 'string' &&
+    (f.family === 'All' || materialFamilies(category).includes(f.family))
+  )
+    filter.family = f.family;
+  if (f.sort === 'alphabetical') filter.sort = 'alphabetical';
+  return { category, filter };
+}
+const families: Record<MaterialCategory, string[]> = {
+  Raw: ['1', '2', '3', '4', '5', '6', '7'],
+  Manufactured: [
+    'Chemical',
+    'Thermic',
+    'Heat',
+    'Conductive',
+    'Mechanical Components',
+    'Capacitors',
+    'Shielding',
+    'Composite',
+    'Crystals',
+    'Alloys',
+  ],
+  Encoded: [
+    'Emission Data',
+    'Wake Scans',
+    'Shield Data',
+    'Encryption Files',
+    'Data Archives',
+    'Encoded Firmware',
+  ],
+};
+export const familyName = (category: string, family: string) =>
+  category === 'Raw'
+    ? ({
+        '1': 'Carbon',
+        '2': 'Phosphorus',
+        '3': 'Sulphur',
+        '4': 'Iron',
+        '5': 'Nickel',
+        '6': 'Rhenium',
+        '7': 'Lead',
+      }[family] ?? family)
+    : family === 'None' || family === '0'
+      ? 'Special / non-tradable'
+      : family;
+export function materialDemand(builds: Build[], goals: EngineeringGoal[] = []) {
+  const rows: { materialId: string; required: number; source: string }[] = [];
+  const add = (cost: Record<string, number>, source: string) => {
+    for (const [name, qty] of Object.entries(cost)) {
+      const m = materialByName.get(normalize(name));
+      if (m && qty > 0) rows.push({ materialId: m.symbol, required: qty, source });
+    }
+  };
+  for (const build of builds) add(evaluate(build).requirements, build.name);
+  for (const goal of goals.filter(
+    (g) => g.state === 'active' && !builds.some((b) => b.id === g.buildId),
+  )) {
+    const cost =
+      goal.personalRecipe != null
+        ? personalRecipes[goal.personalRecipe]?.components
+        : goal.assignment
+          ? engineeringRequirements(goal.assignment)
+          : {};
+    add(cost ?? {}, `Goal: ${goal.name}`);
+  }
+  return rows;
+}
+export function materialInventory(
+  c: Commander | undefined,
+  builds: Build[],
+  goals: EngineeringGoal[] = [],
+): InventoryMaterial[] {
+  const required: Record<string, number> = {};
+  const records = new Map(
+    Object.values(c?.materials ?? {}).map((r) => [normalize(r.name ?? ''), r]),
+  );
+  for (const row of materialDemand(builds, goals))
+    required[row.materialId] = (required[row.materialId] ?? 0) + row.required;
+  return catalog.materials.map((m) => {
+    const record = records.get(normalize(m.symbol));
+    const owned =
+      typeof record?.count === 'number' && Number.isFinite(record.count) && record.count >= 0
+        ? record.count
+        : c?.companion.MaterialsSnapshot?.categories?.includes(m.category)
+          ? 0
+          : null;
+    return {
+      ...m,
+      capacity: m.family === 'None' || m.family === '0' ? null : m.capacity,
+      owned,
+      required: required[m.symbol] ?? 0,
+      missing: owned == null ? null : Math.max(0, (required[m.symbol] ?? 0) - owned),
+    };
+  });
+}
+export function materialRows(
+  items: InventoryMaterial[],
+  category: MaterialCategory,
+  filter: MaterialFilters,
+  favorites: string[],
+) {
+  const rows = items.filter(
+    (m) =>
+      m.category === category &&
+      (filter.grade == null || m.grade === filter.grade) &&
+      (!filter.owned || (m.owned ?? 0) > 0) &&
+      (!filter.missing || (m.required > 0 && (m.owned == null || m.missing! > 0))) &&
+      (!filter.favorites || favorites.includes(m.symbol)) &&
+      (filter.family === 'All' || m.family === filter.family) &&
+      normalize(m.name + ' ' + m.symbol).includes(normalize(filter.query)),
+  );
+  const order = families[category];
+  rows.sort((a, b) =>
+    filter.sort === 'alphabetical'
+      ? a.name.localeCompare(b.name)
+      : (order.includes(a.family) ? order.indexOf(a.family) : 99) -
+          (order.includes(b.family) ? order.indexOf(b.family) : 99) ||
+        a.grade - b.grade ||
+        a.name.localeCompare(b.name),
+  );
+  return rows;
+}
+export function materialFamilies(category: MaterialCategory) {
+  return [
+    ...new Set(catalog.materials.filter((m) => m.category === category).map((m) => m.family)),
+  ].sort(
+    (a, b) =>
+      (families[category].indexOf(a) < 0 ? 99 : families[category].indexOf(a)) -
+      (families[category].indexOf(b) < 0 ? 99 : families[category].indexOf(b)),
+  );
+}

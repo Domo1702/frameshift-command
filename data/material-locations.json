@@ -1,0 +1,183 @@
+{
+  "version": "2026-10-14.1",
+  "reviewedAt": "2026-10-14",
+  "notice": "Small independently curated factual reference, not a scraped database. Report dates are separate from editorial review dates. No current in-game verification is claimed. Community coordinates describe areas, not guaranteed deposits. Website text and imagery are not redistributed.",
+  "sources": [
+    {
+      "id": "polonium-shards-a",
+      "materials": ["polonium"],
+      "systemName": "HIP 36601",
+      "bodyName": "C 1 A",
+      "latitude": -57.4599,
+      "longitude": 126.9543,
+      "sourceType": "Crystal Shards",
+      "siteName": "Reported crystalline shard field",
+      "notes": "Live terrain report. Use the DSS biological overlay and an SRV; locate crystalline clusters near the reported area.",
+      "compatibility": "Live 4.0 / Odyssey terrain",
+      "confidence": "Community Reported",
+      "observedAt": "2023-01-21",
+      "referenceUrl": "https://www.reddit.com/r/EliteDangerous/comments/10huxqq/"
+    },
+    {
+      "id": "polonium-shards-b",
+      "materials": ["polonium"],
+      "systemName": "HIP 36601",
+      "bodyName": "C 1 A",
+      "latitude": -28.25,
+      "longitude": -2.54,
+      "sourceType": "Crystal Shards",
+      "siteName": "Alternative reported shard field",
+      "notes": "A second community-reported area on the same moon. Terrain and deposit availability should be checked on arrival.",
+      "compatibility": "Live 4.0 / Odyssey terrain",
+      "confidence": "Community Reported",
+      "observedAt": "2022-12-18",
+      "referenceUrl": "https://www.reddit.com/r/EliteDangerous/comments/zp36kd/"
+    },
+    {
+      "id": "ruthenium-shards",
+      "materials": ["ruthenium"],
+      "systemName": "HIP 36601",
+      "bodyName": "C 1 D",
+      "latitude": -24.6,
+      "longitude": 105.35,
+      "sourceType": "Crystal Shards",
+      "siteName": "Reported crystalline shard field",
+      "notes": "Reported mountain-area field. Approach carefully and survey the nearby biological overlay.",
+      "compatibility": "Live 4.0 / Odyssey terrain",
+      "confidence": "Community Reported",
+      "observedAt": "2022-12-18",
+      "referenceUrl": "https://www.reddit.com/r/EliteDangerous/comments/zp36kd/"
+    },
+    {
+      "id": "tellurium-shards",
+      "materials": ["tellurium"],
+      "systemName": "HIP 36601",
+      "bodyName": "C 3 B",
+      "latitude": 67,
+      "longitude": 131.75,
+      "sourceType": "Crystal Shards",
+      "siteName": "Reported crystalline shard field",
+      "notes": "Community surface report; use an SRV to collect fragments from crystalline structures.",
+      "compatibility": "Live 4.0 / Odyssey terrain",
+      "confidence": "Community Reported",
+      "observedAt": "2022-12-18",
+      "referenceUrl": "https://www.reddit.com/r/EliteDangerous/comments/zp36kd/"
+    },
+    {
+      "id": "technetium-shards",
+      "materials": ["technetium"],
+      "systemName": "HIP 36601",
+      "bodyName": "C 5 A",
+      "latitude": 3.746,
+      "longitude": 78.68,
+      "sourceType": "Crystal Shards",
+      "siteName": "Reported crystalline shard field",
+      "notes": "Survey the biological overlay near the reported coordinates; individual resources are not guaranteed.",
+      "compatibility": "Live 4.0 / Odyssey terrain",
+      "confidence": "Community Reported",
+      "observedAt": "2022-12-18",
+      "referenceUrl": "https://www.reddit.com/r/EliteDangerous/comments/zp36kd/"
+    },
+    {
+      "id": "yttrium-shards",
+      "materials": ["yttrium"],
+      "systemName": "Outotz LS-K d8-3",
+      "bodyName": "B 5 A",
+      "latitude": -1.9216,
+      "longitude": -145.7013,
+      "sourceType": "Crystal Shards",
+      "siteName": "Reported crystalline shard field",
+      "notes": "A distant moon with a documented shard area. Check current terrain and biological distribution.",
+      "compatibility": "Live 4.0 / Odyssey terrain",
+      "confidence": "Community Reported",
+      "observedAt": "2022-12-18",
+      "referenceUrl": "https://www.reddit.com/r/EliteDangerous/comments/zp36kd/"
+    },
+    {
+      "id": "antimony-shards",
+      "materials": ["antimony"],
+      "systemName": "Outotz LS-K d8-3",
+      "bodyName": "B 5 C",
+      "latitude": -62.4905,
+      "longitude": 80.2426,
+      "sourceType": "Crystal Shards",
+      "siteName": "Reported crystalline shard field",
+      "notes": "Use the Live terrain report rather than Legacy numbered biological POIs.",
+      "compatibility": "Live 4.0 / Odyssey terrain",
+      "confidence": "Community Reported",
+      "observedAt": "2022-12-18",
+      "referenceUrl": "https://www.reddit.com/r/EliteDangerous/comments/zp36kd/"
+    },
+    {
+      "id": "selenium-trees",
+      "materials": ["selenium"],
+      "systemName": "HR 3230",
+      "bodyName": "3 A A",
+      "latitude": 45.66,
+      "longitude": -30.49,
+      "sourceType": "Brain Trees",
+      "siteName": "Reported brain-tree grove",
+      "notes": "Look for the appropriate growths and check collected materials. This is a tree report, not a crystalline shard site.",
+      "compatibility": "Live 4.0 / Odyssey terrain",
+      "confidence": "Community Reported",
+      "observedAt": "2022-12-18",
+      "referenceUrl": "https://www.reddit.com/r/EliteDangerous/comments/zp36kd/"
+    },
+    {
+      "id": "jameson-data",
+      "materials": ["adaptiveencryptors", "encryptionarchives"],
+      "systemName": "HIP 12099",
+      "bodyName": "1 B",
+      "latitude": -54.3803,
+      "longitude": -50.3575,
+      "sourceType": "Crashed ship",
+      "siteName": "Jameson's Crash Site",
+      "notes": "Scan the site's communications beacons for encoded data. Trade resulting data within the Encoded category; this site is not a source of raw or manufactured materials.",
+      "compatibility": "Live / Legacy: verify current site marker",
+      "confidence": "Known Fixed Site",
+      "observedAt": null,
+      "referenceUrl": "https://newp.io/engineeringguide"
+    },
+    {
+      "id": "mission-high-grade",
+      "materials": ["biotechconductors", "exquisitefocuscrystals"],
+      "sourceType": "Mission rewards",
+      "siteName": "Eligible mission reward choices",
+      "notes": "Check the actual reward options before accepting a mission. These materials are not guaranteed HGE drops.",
+      "compatibility": "Live",
+      "confidence": "Known acquisition method",
+      "observedAt": null,
+      "referenceUrl": "https://elitecheatsheet.com/engineering-materials"
+    }
+  ],
+  "systems": [
+    {
+      "name": "HIP 36601",
+      "coords": [337.8125, 562.96875, -1457.84375],
+      "reviewedAt": "2026-10-14",
+      "provider": "EDSM public API",
+      "referenceUrl": "https://www.edsm.net/api-v1/system?systemName=HIP%2036601&showCoordinates=1"
+    },
+    {
+      "name": "Outotz LS-K d8-3",
+      "coords": [526.3125, 238.46875, -1613.75],
+      "reviewedAt": "2026-10-14",
+      "provider": "EDSM public API",
+      "referenceUrl": "https://www.edsm.net/api-v1/system?systemName=Outotz%20LS-K%20d8-3&showCoordinates=1"
+    },
+    {
+      "name": "HR 3230",
+      "coords": [394.15625, 19.25, -152.375],
+      "reviewedAt": "2026-10-14",
+      "provider": "EDSM public API",
+      "referenceUrl": "https://www.edsm.net/api-v1/system?systemName=HR%203230&showCoordinates=1"
+    },
+    {
+      "name": "HIP 12099",
+      "coords": [-101.90625, -95.46875, -165.59375],
+      "reviewedAt": "2026-10-14",
+      "provider": "EDSM public API",
+      "referenceUrl": "https://www.edsm.net/api-v1/system?systemName=HIP%2012099&showCoordinates=1"
+    }
+  ]
+}
