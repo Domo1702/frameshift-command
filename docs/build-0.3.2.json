@@ -1,7 +1,7 @@
 {
   "version": "0.3.2",
   "builtAt": "2026-10-14T15:34:06.090Z",
-  "delivery": "Local Windows installer; not published",
+  "delivery": "Published signed Windows automatic update",
   "installer": {
     "file": "src-tauri/target/release/bundle/nsis/FrameShift Command_0.3.2_x64-setup.exe",
     "bytes": 44177502,
@@ -13,5 +13,7 @@
   "sourceBranch": "codex/fix-ship-identifiers",
   "functionalFixCommit": "ad2fd9c",
   "frontendTestsPassed": 281,
-  "browserTestsPassed": 7
+  "browserTestsPassed": 7,
+  "publicRelease": "https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.3.2",
+  "publicationVerification": "release-0.3.2-publication-verification.json"
 }

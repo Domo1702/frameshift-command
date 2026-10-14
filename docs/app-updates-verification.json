@@ -1,6 +1,6 @@
 {
-  "version": "0.3.1",
-  "fromVersion": "0.1.25",
+  "version": "0.3.2",
+  "fromVersion": "0.3.1",
   "isolatedData": true,
   "realPublicFeed": true,
   "installerExecuted": false,
@@ -31,9 +31,9 @@
   "preferencePersisted": true,
   "signedDownloadVerified": true,
   "journalStateUnchanged": true,
-  "verifiedAt": "2026-10-14T14:34:52.827Z",
+  "verifiedAt": "2026-10-14T15:40:12.404Z",
   "currentVersionCheck": {
-    "version": "0.3.1",
+    "version": "0.3.2",
     "nativeCheckNull": true,
     "noBanner": true
   }
