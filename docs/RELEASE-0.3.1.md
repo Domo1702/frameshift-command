@@ -18,6 +18,7 @@ The user approved promoting the tested dashboard and engineering preview to both
 - Packaged production 0.3.1 tested using isolated synthetic SQLite/journals/WebView at eight outer-window sizes, including 1080 × 960 and the supported minimum. Copy, journal updates, actual profile/Live/Legacy/replay isolation and native process restart passed. [Native report](release-0.3.1-native-verification.json).
 - The installer’s updater signature was verified offline against the production public key using the updater’s Minisign verification library. A modified installer buffer was rejected. The existing key was reused, not rotated.
 - Publication uploads verify artifact sizes and SHA-256 digests; the public feed is checked anonymously after publishing. Public delivery includes installer artifacts only; private source stays in `Domo1702/frameshift-command`.
+- Post-publication native verification: an older updater-enabled client detected 0.3.1, displayed its release notes and verified the downloaded installer signature without invoking installation. [Updater verification](app-updates-verification.json).
 
 ## Delivery
 
