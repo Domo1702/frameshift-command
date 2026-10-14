@@ -1,16 +1,5 @@
 [
   {
-    "id": "alloys",
-    "local": "/materials/artwork/alloys.webp",
-    "symbols": [
-      "galvanisingalloys",
-      "phasealloys",
-      "protolightalloys",
-      "protoradiolicalloys",
-      "salvagedalloys"
-    ]
-  },
-  {
     "id": "archives",
     "local": "/materials/artwork/archives.webp",
     "symbols": [
@@ -19,50 +8,6 @@
       "encodedscandata",
       "scanarchives",
       "scandatabanks"
-    ]
-  },
-  {
-    "id": "capacitors",
-    "local": "/materials/artwork/capacitors.webp",
-    "symbols": [
-      "electrochemicalarrays",
-      "gridresistors",
-      "hybridcapacitors",
-      "militarysupercapacitors",
-      "polymercapacitors"
-    ]
-  },
-  {
-    "id": "chemical",
-    "local": "/materials/artwork/chemical.webp",
-    "symbols": [
-      "chemicaldistillery",
-      "chemicalmanipulators",
-      "chemicalprocessors",
-      "chemicalstorageunits",
-      "pharmaceuticalisolators"
-    ]
-  },
-  {
-    "id": "composite",
-    "local": "/materials/artwork/composite.webp",
-    "symbols": [
-      "compactcomposites",
-      "fedcorecomposites",
-      "fedproprietarycomposites",
-      "filamentcomposites",
-      "highdensitycomposites"
-    ]
-  },
-  {
-    "id": "conductive",
-    "local": "/materials/artwork/conductive.webp",
-    "symbols": [
-      "basicconductors",
-      "biotechconductors",
-      "conductiveceramics",
-      "conductivecomponents",
-      "conductivepolymers"
     ]
   },
   {
@@ -124,25 +69,353 @@
     ]
   },
   {
-    "id": "heat",
-    "local": "/materials/artwork/heat.webp",
+    "id": "manufactured-basicconductors",
+    "local": "/materials/artwork/manufactured-basicconductors.webp",
     "symbols": [
-      "heatconductionwiring",
-      "heatdispersionplate",
-      "heatexchangers",
-      "heatvanes",
+      "basicconductors"
+    ]
+  },
+  {
+    "id": "manufactured-biotechconductors",
+    "local": "/materials/artwork/manufactured-biotechconductors.webp",
+    "symbols": [
+      "biotechconductors"
+    ]
+  },
+  {
+    "id": "manufactured-chemicaldistillery",
+    "local": "/materials/artwork/manufactured-chemicaldistillery.webp",
+    "symbols": [
+      "chemicaldistillery"
+    ]
+  },
+  {
+    "id": "manufactured-chemicalmanipulators",
+    "local": "/materials/artwork/manufactured-chemicalmanipulators.webp",
+    "symbols": [
+      "chemicalmanipulators"
+    ]
+  },
+  {
+    "id": "manufactured-chemicalprocessors",
+    "local": "/materials/artwork/manufactured-chemicalprocessors.webp",
+    "symbols": [
+      "chemicalprocessors"
+    ]
+  },
+  {
+    "id": "manufactured-chemicalstorageunits",
+    "local": "/materials/artwork/manufactured-chemicalstorageunits.webp",
+    "symbols": [
+      "chemicalstorageunits"
+    ]
+  },
+  {
+    "id": "manufactured-compactcomposites",
+    "local": "/materials/artwork/manufactured-compactcomposites.webp",
+    "symbols": [
+      "compactcomposites"
+    ]
+  },
+  {
+    "id": "manufactured-compoundshielding",
+    "local": "/materials/artwork/manufactured-compoundshielding.webp",
+    "symbols": [
+      "compoundshielding"
+    ]
+  },
+  {
+    "id": "manufactured-conductiveceramics",
+    "local": "/materials/artwork/manufactured-conductiveceramics.webp",
+    "symbols": [
+      "conductiveceramics"
+    ]
+  },
+  {
+    "id": "manufactured-conductivecomponents",
+    "local": "/materials/artwork/manufactured-conductivecomponents.webp",
+    "symbols": [
+      "conductivecomponents"
+    ]
+  },
+  {
+    "id": "manufactured-conductivepolymers",
+    "local": "/materials/artwork/manufactured-conductivepolymers.webp",
+    "symbols": [
+      "conductivepolymers"
+    ]
+  },
+  {
+    "id": "manufactured-configurablecomponents",
+    "local": "/materials/artwork/manufactured-configurablecomponents.webp",
+    "symbols": [
+      "configurablecomponents"
+    ]
+  },
+  {
+    "id": "manufactured-crystalshards",
+    "local": "/materials/artwork/manufactured-crystalshards.webp",
+    "symbols": [
+      "crystalshards"
+    ]
+  },
+  {
+    "id": "manufactured-electrochemicalarrays",
+    "local": "/materials/artwork/manufactured-electrochemicalarrays.webp",
+    "symbols": [
+      "electrochemicalarrays"
+    ]
+  },
+  {
+    "id": "manufactured-exquisitefocuscrystals",
+    "local": "/materials/artwork/manufactured-exquisitefocuscrystals.webp",
+    "symbols": [
+      "exquisitefocuscrystals"
+    ]
+  },
+  {
+    "id": "manufactured-fedcorecomposites",
+    "local": "/materials/artwork/manufactured-fedcorecomposites.webp",
+    "symbols": [
+      "fedcorecomposites"
+    ]
+  },
+  {
+    "id": "manufactured-fedproprietarycomposites",
+    "local": "/materials/artwork/manufactured-fedproprietarycomposites.webp",
+    "symbols": [
+      "fedproprietarycomposites"
+    ]
+  },
+  {
+    "id": "manufactured-filamentcomposites",
+    "local": "/materials/artwork/manufactured-filamentcomposites.webp",
+    "symbols": [
+      "filamentcomposites"
+    ]
+  },
+  {
+    "id": "manufactured-focuscrystals",
+    "local": "/materials/artwork/manufactured-focuscrystals.webp",
+    "symbols": [
+      "focuscrystals"
+    ]
+  },
+  {
+    "id": "manufactured-galvanisingalloys",
+    "local": "/materials/artwork/manufactured-galvanisingalloys.webp",
+    "symbols": [
+      "galvanisingalloys"
+    ]
+  },
+  {
+    "id": "manufactured-gridresistors",
+    "local": "/materials/artwork/manufactured-gridresistors.webp",
+    "symbols": [
+      "gridresistors"
+    ]
+  },
+  {
+    "id": "manufactured-heatconductionwiring",
+    "local": "/materials/artwork/manufactured-heatconductionwiring.webp",
+    "symbols": [
+      "heatconductionwiring"
+    ]
+  },
+  {
+    "id": "manufactured-heatdispersionplate",
+    "local": "/materials/artwork/manufactured-heatdispersionplate.webp",
+    "symbols": [
+      "heatdispersionplate"
+    ]
+  },
+  {
+    "id": "manufactured-heatexchangers",
+    "local": "/materials/artwork/manufactured-heatexchangers.webp",
+    "symbols": [
+      "heatexchangers"
+    ]
+  },
+  {
+    "id": "manufactured-heatresistantceramics",
+    "local": "/materials/artwork/manufactured-heatresistantceramics.webp",
+    "symbols": [
+      "heatresistantceramics"
+    ]
+  },
+  {
+    "id": "manufactured-heatvanes",
+    "local": "/materials/artwork/manufactured-heatvanes.webp",
+    "symbols": [
+      "heatvanes"
+    ]
+  },
+  {
+    "id": "manufactured-highdensitycomposites",
+    "local": "/materials/artwork/manufactured-highdensitycomposites.webp",
+    "symbols": [
+      "highdensitycomposites"
+    ]
+  },
+  {
+    "id": "manufactured-hybridcapacitors",
+    "local": "/materials/artwork/manufactured-hybridcapacitors.webp",
+    "symbols": [
+      "hybridcapacitors"
+    ]
+  },
+  {
+    "id": "manufactured-imperialshielding",
+    "local": "/materials/artwork/manufactured-imperialshielding.webp",
+    "symbols": [
+      "imperialshielding"
+    ]
+  },
+  {
+    "id": "manufactured-improvisedcomponents",
+    "local": "/materials/artwork/manufactured-improvisedcomponents.webp",
+    "symbols": [
+      "improvisedcomponents"
+    ]
+  },
+  {
+    "id": "manufactured-mechanicalcomponents",
+    "local": "/materials/artwork/manufactured-mechanicalcomponents.webp",
+    "symbols": [
+      "mechanicalcomponents"
+    ]
+  },
+  {
+    "id": "manufactured-mechanicalequipment",
+    "local": "/materials/artwork/manufactured-mechanicalequipment.webp",
+    "symbols": [
+      "mechanicalequipment"
+    ]
+  },
+  {
+    "id": "manufactured-mechanicalscrap",
+    "local": "/materials/artwork/manufactured-mechanicalscrap.webp",
+    "symbols": [
+      "mechanicalscrap"
+    ]
+  },
+  {
+    "id": "manufactured-militarygradealloys",
+    "local": "/materials/artwork/manufactured-militarygradealloys.webp",
+    "symbols": [
+      "militarygradealloys"
+    ]
+  },
+  {
+    "id": "manufactured-militarysupercapacitors",
+    "local": "/materials/artwork/manufactured-militarysupercapacitors.webp",
+    "symbols": [
+      "militarysupercapacitors"
+    ]
+  },
+  {
+    "id": "manufactured-pharmaceuticalisolators",
+    "local": "/materials/artwork/manufactured-pharmaceuticalisolators.webp",
+    "symbols": [
+      "pharmaceuticalisolators"
+    ]
+  },
+  {
+    "id": "manufactured-phasealloys",
+    "local": "/materials/artwork/manufactured-phasealloys.webp",
+    "symbols": [
+      "phasealloys"
+    ]
+  },
+  {
+    "id": "manufactured-polymercapacitors",
+    "local": "/materials/artwork/manufactured-polymercapacitors.webp",
+    "symbols": [
+      "polymercapacitors"
+    ]
+  },
+  {
+    "id": "manufactured-precipitatedalloys",
+    "local": "/materials/artwork/manufactured-precipitatedalloys.webp",
+    "symbols": [
+      "precipitatedalloys"
+    ]
+  },
+  {
+    "id": "manufactured-protoheatradiators",
+    "local": "/materials/artwork/manufactured-protoheatradiators.webp",
+    "symbols": [
       "protoheatradiators"
     ]
   },
   {
-    "id": "mechanical",
-    "local": "/materials/artwork/mechanical.webp",
+    "id": "manufactured-protolightalloys",
+    "local": "/materials/artwork/manufactured-protolightalloys.webp",
     "symbols": [
-      "configurablecomponents",
-      "improvisedcomponents",
-      "mechanicalcomponents",
-      "mechanicalequipment",
-      "mechanicalscrap"
+      "protolightalloys"
+    ]
+  },
+  {
+    "id": "manufactured-protoradiolicalloys",
+    "local": "/materials/artwork/manufactured-protoradiolicalloys.webp",
+    "symbols": [
+      "protoradiolicalloys"
+    ]
+  },
+  {
+    "id": "manufactured-refinedfocuscrystals",
+    "local": "/materials/artwork/manufactured-refinedfocuscrystals.webp",
+    "symbols": [
+      "refinedfocuscrystals"
+    ]
+  },
+  {
+    "id": "manufactured-salvagedalloys",
+    "local": "/materials/artwork/manufactured-salvagedalloys.webp",
+    "symbols": [
+      "salvagedalloys"
+    ]
+  },
+  {
+    "id": "manufactured-shieldemitters",
+    "local": "/materials/artwork/manufactured-shieldemitters.webp",
+    "symbols": [
+      "shieldemitters"
+    ]
+  },
+  {
+    "id": "manufactured-shieldingsensors",
+    "local": "/materials/artwork/manufactured-shieldingsensors.webp",
+    "symbols": [
+      "shieldingsensors"
+    ]
+  },
+  {
+    "id": "manufactured-temperedalloys",
+    "local": "/materials/artwork/manufactured-temperedalloys.webp",
+    "symbols": [
+      "temperedalloys"
+    ]
+  },
+  {
+    "id": "manufactured-thermicalloys",
+    "local": "/materials/artwork/manufactured-thermicalloys.webp",
+    "symbols": [
+      "thermicalloys"
+    ]
+  },
+  {
+    "id": "manufactured-uncutfocuscrystals",
+    "local": "/materials/artwork/manufactured-uncutfocuscrystals.webp",
+    "symbols": [
+      "uncutfocuscrystals"
+    ]
+  },
+  {
+    "id": "manufactured-wornshieldemitters",
+    "local": "/materials/artwork/manufactured-wornshieldemitters.webp",
+    "symbols": [
+      "wornshieldemitters"
     ]
   },
   {
@@ -203,14 +476,9 @@
     "id": "raw-violet",
     "local": "/materials/artwork/raw-violet.webp",
     "symbols": [
-      "crystalshards",
-      "exquisitefocuscrystals",
-      "focuscrystals",
       "manganese",
-      "refinedfocuscrystals",
       "ruthenium",
       "technetium",
-      "uncutfocuscrystals",
       "yttrium"
     ]
   },
@@ -223,17 +491,6 @@
       "shieldfrequencydata",
       "shieldpatternanalysis",
       "shieldsoakanalysis"
-    ]
-  },
-  {
-    "id": "shielding",
-    "local": "/materials/artwork/shielding.webp",
-    "symbols": [
-      "compoundshielding",
-      "imperialshielding",
-      "shieldemitters",
-      "shieldingsensors",
-      "wornshieldemitters"
     ]
   },
   {
@@ -262,17 +519,6 @@
       "tg_structuraldata",
       "unknownshipsignature",
       "unknownwakedata"
-    ]
-  },
-  {
-    "id": "thermic",
-    "local": "/materials/artwork/thermic.webp",
-    "symbols": [
-      "heatresistantceramics",
-      "militarygradealloys",
-      "precipitatedalloys",
-      "temperedalloys",
-      "thermicalloys"
     ]
   },
   {

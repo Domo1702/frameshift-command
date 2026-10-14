@@ -27,7 +27,7 @@ Settings default to a 100m arrival threshold (configurable 10–1,000m) and no a
 
 Build: `scripts/build-materials-preview.ps1`.
 
-Preview version: `0.4.0-preview.2`; identity: `com.frameshift.command.materials-preview`.
+Preview version: `0.4.0-preview.3`; identity: `com.frameshift.command.materials-preview`.
 
 Install the **FrameShift Command Materials Preview** installer from `.tools/materials-build/`. It can run beside production and the earlier engineering preview. It uses a separate SQLite database, WebView namespace and settings. No signing key is loaded and its updater plugin is disabled. It does not replace the production installation or publish a production feed.
 
@@ -41,17 +41,17 @@ To roll back, close/uninstall the separately named preview and open the existing
 
 ## Verification
 
-- 295 frontend tests cover inventory/families/limits, filters, build/goal budgets, source validation, spherical calculations, telemetry states, wrap/poles/antipodes, missing radius, freshness and recovery, plus complete bundled-artwork coverage and fallback behavior.
+- 296 frontend tests cover inventory/families/limits, filters, build/goal budgets, source validation, spherical calculations, telemetry states, wrap/poles/antipodes, missing radius, freshness and recovery, plus complete bundled-artwork coverage, 50 individual manufactured item images and fallback behavior.
 - 39 Rust tests pass, including Status.json overwrite/partial write/removal/recovery and session isolation, alongside the existing inventory/history/replay regressions.
 - Browser coverage includes all requested resolutions plus the supported minimum, modal focus and width, exact clipboard content/failure behavior, personal sites and the correct HGE handoff. Existing navigation, planner, dashboard, mining, engineering, stored-module and model flows are retained.
-- All 37 browser checks pass in the artwork update's full run, including every material illustration, three artwork viewports and failed-image recovery. The existing Materials checks still cover every supported viewport.
+- All 38 browser checks pass in the artwork update's full run, including every material illustration, individual manufactured images in tiles and details, three artwork viewports and failed-image recovery. The existing Materials checks still cover every supported viewport.
 - The production frontend builds successfully. The isolated Windows NSIS preview is built and exercised with synthetic journals and Status.json only.
 - [Native verification](materials-surface-native-verification.json) records actual outer/client dimensions, floating-window behavior and restart/isolation checks. Screenshots are in `docs/screenshots/materials-surface-native/` and the `materials-trader-*` / `materials-surface-dialog-*` images.
 - [Preview artifact metadata](materials-preview-build.json) records the exact source commit, installer/executable SHA-256 hashes and separate application identity. Core commits: `f8d9c6f` (reference/navigation model) and `8190f02` (UI/native integration).
 
 Regenerated screenshots for unrelated regression flows were preserved in a local Git stash named `Preserve regenerated regression screenshots from Materials feature QA`; the feature commits include only the new Materials and tracker screenshots.
 
-The artwork update also preserves unrelated regenerated outputs in a recoverable stash named `Preserve regenerated unrelated screenshots from material artwork QA`. [Artwork documentation](MATERIAL-ARTWORK.md) records the 25 family illustrations covering all 137 materials, local storage, prompt provenance and image validation.
+The artwork updates preserve unrelated regenerated outputs in recoverable stashes named `Preserve regenerated unrelated screenshots from material artwork QA` and `Preserve unrelated regression screenshots from individual manufactured artwork QA`. [Artwork documentation](MATERIAL-ARTWORK.md) records the 66 illustrations covering all 137 materials, including 50 individual standard manufactured items, local storage, prompt provenance and image validation.
 
 ## Known limitations
 

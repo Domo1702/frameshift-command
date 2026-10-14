@@ -38,4 +38,20 @@ describe('bundled material artwork', () => {
     expect(materialArtwork('future_material')).toBeUndefined();
     expect(materialArtwork('')).toBeUndefined();
   });
+  it('gives each standard manufactured material its own artwork while retaining catalog categories', () => {
+    const materials = catalog.materials.filter(
+      (m) => m.category === 'Manufactured' && m.family !== 'None',
+    );
+    expect(materials).toHaveLength(50);
+    const paths = materials.map((m) => materialArtwork(m.symbol));
+    expect(new Set(paths).size).toBe(materials.length);
+    for (const m of materials) {
+      expect(materialArtwork(m.symbol)).toBe(`/materials/artwork/manufactured-${m.symbol}.webp`);
+    }
+    expect(materialArtwork('pharmaceuticalisolators')).not.toBe(
+      materialArtwork('chemicalstorageunits'),
+    );
+    expect(materialArtwork('focuscrystals')).not.toBe(materialArtwork('polonium'));
+    expect(materialArtwork('dataminedwake')).toBe('/materials/artwork/wake.webp');
+  });
 });

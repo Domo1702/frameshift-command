@@ -1,26 +1,14 @@
 {
-  "version": 1,
+  "version": 2,
   "created": "2026-10-14",
   "generator": "Built-in image_gen",
-  "notice": "Original AI-generated inventory illustrations matching the user-supplied mock-up style. Related materials share family artwork. These are illustrative UI assets, not official Elite Dangerous icons or scientific depictions. Material identities and grades remain catalog-derived.",
+  "manufactured_reference": {
+    "file": "docs/artwork-previews/materials/manufactured-reference.png",
+    "sha256": "37d85fba0fa143f76ea9191a571b942569013a4fb218c5831844cb85fe145a0b",
+    "role": "User-provided style and item appearance reference only; mock-up data and categories are not authoritative."
+  },
+  "notice": "Original AI-generated inventory illustrations matching the user-supplied mock-ups. The 50 standard manufactured materials have individual industrial-part artwork. Raw, encoded and special alien materials retain shared related-family artwork. These are illustrative UI assets, not official Elite Dangerous icons or scientific depictions. Material identities and grades remain catalog-derived.",
   "artworks": [
-    {
-      "id": "alloys",
-      "local": "/materials/artwork/alloys.webp",
-      "symbols": [
-        "galvanisingalloys",
-        "phasealloys",
-        "protolightalloys",
-        "protoradiolicalloys",
-        "salvagedalloys"
-      ],
-      "width": 256,
-      "height": 256,
-      "bytes": 23192,
-      "sha256": "90de5d10735cc85c06c258026f5b8e0da17892db4e841c32c99637a5a69f4afd",
-      "original_sha256": "c658b30b55db580c42829d7fdc7bff93efea909f498fdf0b5eaa69c3cf56b9c0",
-      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact spacecraft alloy sample: a pair of short irregular silver titanium metal billets with faceted cut surfaces and dark machined ribs, subtle copper flecks, heavy industrial object. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
-    },
     {
       "id": "archives",
       "local": "/materials/artwork/archives.webp",
@@ -37,74 +25,6 @@
       "sha256": "de1444114dea6e9be0463c008714f9bbd3f6909ad48c22690a46c18db20cf29a",
       "original_sha256": "2940cd18f6ea27e4533a6a03b81af327c43faed7de95ed5ec3cebc721bdeb76b",
       "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact futuristic data archive: three short stacked silver and gunmetal memory cartridges with blue translucent end caps and cyan illuminated interface strips. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
-    },
-    {
-      "id": "capacitors",
-      "local": "/materials/artwork/capacitors.webp",
-      "symbols": [
-        "electrochemicalarrays",
-        "gridresistors",
-        "hybridcapacitors",
-        "militarysupercapacitors",
-        "polymercapacitors"
-      ],
-      "width": 256,
-      "height": 256,
-      "bytes": 22188,
-      "sha256": "8f9a826aed0601e3dd2be0779e803b0db5e2aa1fe1b6393f625e1535078a7fc1",
-      "original_sha256": "4d6f0576c0cbec9f304f3b8d9e85ccd54fc7b12572fff3a50b5de4b634c64548",
-      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact futuristic supercapacitor assembly: three black ceramic cylinders with copper contacts on a gunmetal mounting plate, tiny cyan charge indicator strips, strong industrial silhouette. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
-    },
-    {
-      "id": "chemical",
-      "local": "/materials/artwork/chemical.webp",
-      "symbols": [
-        "chemicaldistillery",
-        "chemicalmanipulators",
-        "chemicalprocessors",
-        "chemicalstorageunits",
-        "pharmaceuticalisolators"
-      ],
-      "width": 256,
-      "height": 256,
-      "bytes": 22274,
-      "sha256": "18573bf691a57a9ca64b030af7762dc8c952e93a5cf4219b81eddd448f91d948",
-      "original_sha256": "2020e638013bfa8ace564c22ac1353ba91efd9d89ef3ca186c9febcfa08f9c6e",
-      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact spacecraft chemical processor: two transparent amber reagent cylinders secured in a dark titanium cage, short silver connector pipes and tiny cyan status accents, no lettering or hazard symbols. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
-    },
-    {
-      "id": "composite",
-      "local": "/materials/artwork/composite.webp",
-      "symbols": [
-        "compactcomposites",
-        "fedcorecomposites",
-        "fedproprietarycomposites",
-        "filamentcomposites",
-        "highdensitycomposites"
-      ],
-      "width": 256,
-      "height": 256,
-      "bytes": 21266,
-      "sha256": "916146be529365bcf2b95fc8833d2b13505cc16195b5b627749d0787d896cf32",
-      "original_sha256": "42be25dbdd286b7a812daa8be6733fc3bd2f3127b9d39b0f7a84a40995ce71b8",
-      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact spacecraft composite sample: three offset laminated carbon-fibre and titanium panels with silver honeycomb exposed edges, dark woven carbon surface, crisp angular silhouette. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
-    },
-    {
-      "id": "conductive",
-      "local": "/materials/artwork/conductive.webp",
-      "symbols": [
-        "basicconductors",
-        "biotechconductors",
-        "conductiveceramics",
-        "conductivecomponents",
-        "conductivepolymers"
-      ],
-      "width": 256,
-      "height": 256,
-      "bytes": 26718,
-      "sha256": "53af2096bfbc2eece70cd8717456db5be1b4078eaac27f7be11df8d9211a1e29",
-      "original_sha256": "8e048493b8ef933a0cf273a71335dc60b5e7015eefc33e5f3c8874fe9ed89470",
-      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact intricate conductive engineering component: gold copper conductive loops connected to layered dark ceramic circuit strips, machined silver connectors with small cyan accents. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
     },
     {
       "id": "emission",
@@ -195,38 +115,654 @@
       "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: An original alien data relic inspired by ancient geometric sci-fi engineering: three floating-looking interlocked slate triangular crystal plates joined as one compact physical object with blue glowing facets and bronze edges, no copied game asset or readable writing. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
     },
     {
-      "id": "heat",
-      "local": "/materials/artwork/heat.webp",
+      "id": "manufactured-basicconductors",
+      "local": "/materials/artwork/manufactured-basicconductors.webp",
       "symbols": [
-        "heatconductionwiring",
-        "heatdispersionplate",
-        "heatexchangers",
-        "heatvanes",
-        "protoheatradiators"
+        "basicconductors"
       ],
       "width": 256,
       "height": 256,
-      "bytes": 24122,
-      "sha256": "ee0275f1efc5a142ab2629d3756b10274ced6450bf157e0b5bd2d4e318bbc05a",
-      "original_sha256": "4d400f1af570c520bd7534515d7a1f8b58b2f2bca3d17a2135fbac2fbb0c5060",
-      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact spacecraft heat radiator: folded parallel titanium cooling fins with copper heat pipes, dark mounting plate, amber warm highlights and cyan reflections, no glowing flames. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+      "bytes": 16298,
+      "sha256": "583bc8fed98ee890f785516360884f36532be07771c4c5e0734ed9951b52527c",
+      "original_sha256": "6e22654c3e6e5faf85e697c6c5503e347a18e9017f9b98cddd3fa1a9f5feae40",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Basic Conductors (Grade 1), using this subject: A compact bundle of exposed copper conductors with short silver terminal crimps, simple industrial wire part.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
     },
     {
-      "id": "mechanical",
-      "local": "/materials/artwork/mechanical.webp",
+      "id": "manufactured-biotechconductors",
+      "local": "/materials/artwork/manufactured-biotechconductors.webp",
       "symbols": [
-        "configurablecomponents",
-        "improvisedcomponents",
-        "mechanicalcomponents",
-        "mechanicalequipment",
+        "biotechconductors"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 18106,
+      "sha256": "55c930cdc69e171ace46943d34052b2b34c44b19da84620d37e3274040ae39f4",
+      "original_sha256": "2f8c77253d4e70fbb4a7715fb100f7fb731cf625375b4465572be833abe73121",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Biotech Conductors (Grade 5), using this subject: A small intricate golden biotech conductor module, branching fine copper filaments around pale ceramic micro-cells.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-chemicaldistillery",
+      "local": "/materials/artwork/manufactured-chemicaldistillery.webp",
+      "symbols": [
+        "chemicaldistillery"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 15598,
+      "sha256": "2c2775f5057dec8ac53924a496e2bfe335d2f7187afe0380ea1881b1e12c2d77",
+      "original_sha256": "1b8398bc037177c553cd290ffd6ee21a3aac99ee71002d19b7dd3c7f46f6134b",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Chemical Distillery (Grade 3), using this subject: A short horizontal bronze and silver distillation cartridge, dark rectangular casing, two small amber reagent windows.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-chemicalmanipulators",
+      "local": "/materials/artwork/manufactured-chemicalmanipulators.webp",
+      "symbols": [
+        "chemicalmanipulators"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 13276,
+      "sha256": "14ec27aac4e69ab30167e9161eb060e182cb16ec14b3a3f256295b9b8e07dbee",
+      "original_sha256": "6abcb37ca668353e5f037f9b08a66ac1b4551f91c245a725e5f361f6ba668afe",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Chemical Manipulators (Grade 4), using this subject: A small angled red glass injector cylinder with dark silver end caps and a slim mechanical clamp.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-chemicalprocessors",
+      "local": "/materials/artwork/manufactured-chemicalprocessors.webp",
+      "symbols": [
+        "chemicalprocessors"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 20050,
+      "sha256": "5167386328a9cd31b791abccd24aca2f6eef98c4d7d5ee252549d83580e59517",
+      "original_sha256": "2dd2b23f03efbe5c54e16fe268420abcd2b025243e95b6c8eec0242063f12e9d",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Chemical Processors (Grade 2), using this subject: A small gold and charcoal industrial processing cube, open machined corners and a silver round connector.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-chemicalstorageunits",
+      "local": "/materials/artwork/manufactured-chemicalstorageunits.webp",
+      "symbols": [
+        "chemicalstorageunits"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 21642,
+      "sha256": "f878d9780613501c32936481dc9afdb4fe7f2af7e8b23e7d53f3bac3f29937d4",
+      "original_sha256": "82d4b0b541f9ebfd3ee720d04e67544d48dec2fdc15d08677a42689aac219871",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Chemical Storage Units (Grade 1), using this subject: A small upright dark blue industrial chemical storage crate, square metal cage, silver corner rails, a few blue reagent chambers.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-compactcomposites",
+      "local": "/materials/artwork/manufactured-compactcomposites.webp",
+      "symbols": [
+        "compactcomposites"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 19290,
+      "sha256": "3dd6cd8a72ffd2507cb25f2128b3243fcd0e12925a98cebd5851726bde8443ae",
+      "original_sha256": "9ff3a9fd7ab849d63a739950a85bf96cb750acfae5cf7ca7027651a0245a3ce0",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Compact Composites (Grade 1), using this subject: A compact white silver and dark grey composite cube with copper inset corner joints.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-compoundshielding",
+      "local": "/materials/artwork/manufactured-compoundshielding.webp",
+      "symbols": [
+        "compoundshielding"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 20482,
+      "sha256": "0333bf793f51f855bd698d3c750602cf74365de106874125f4de5ec384df01b2",
+      "original_sha256": "4cbacb3d2e98b8b2adec9e38d062c41fb3ddf103b7528fc06daafca2e8185a35",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Compound Shielding (Grade 4), using this subject: A small layered icy blue and silver shielding block, offset translucent plates with dark connector rails.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-conductiveceramics",
+      "local": "/materials/artwork/manufactured-conductiveceramics.webp",
+      "symbols": [
+        "conductiveceramics"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 15972,
+      "sha256": "a9aaa76cd6a443b0a6c6adcd052fb079bbfe508c40fe898bb5628e0464139e80",
+      "original_sha256": "6d2f1a91a0dbff8f02e7b36a647e79e0bf77c2727f0c6f11f2397d45271f0314",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Conductive Ceramics (Grade 3), using this subject: A small angled rectangular silver conductive ceramic component with pale ceramic centre and gold connector pins.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-conductivecomponents",
+      "local": "/materials/artwork/manufactured-conductivecomponents.webp",
+      "symbols": [
+        "conductivecomponents"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 18138,
+      "sha256": "f0f52d31fcecf6594906553e97e9f6ee5f3e9decf47efce844a75e46642fab17",
+      "original_sha256": "998cf512dcb79df8c3ed311bba246fa0c767326edd24d1d3719d8841b1ff560b",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Conductive Components (Grade 2), using this subject: A small silver and copper conductive electronics plate with open busbar connectors and dark ceramic supports.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-conductivepolymers",
+      "local": "/materials/artwork/manufactured-conductivepolymers.webp",
+      "symbols": [
+        "conductivepolymers"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 16468,
+      "sha256": "cf253ddbd08ec1be98fa1e9f5e3d7b723cd47116892422ec44e0c9fd8f8740fd",
+      "original_sha256": "662ce6f3ca4040e96f274097163dfb4dba7b16576a0e1d64e660edc36b23302c",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Conductive Polymers (Grade 4), using this subject: Two dark blue conductive polymer strips with fine copper contacts, flexible layered industrial part.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-configurablecomponents",
+      "local": "/materials/artwork/manufactured-configurablecomponents.webp",
+      "symbols": [
+        "configurablecomponents"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 14902,
+      "sha256": "55284364f9fba64e6d722c8d96e05433675f3a765a7a0020c170aa6df884e434",
+      "original_sha256": "7d0c678c73336ef578c704842d31387744d2d2681623d6eb36189e2e54182faf",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Configurable Components (Grade 4), using this subject: A small flat grey configurable module cube with a bevelled silver top panel and one round central adjustment fitting.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-crystalshards",
+      "local": "/materials/artwork/manufactured-crystalshards.webp",
+      "symbols": [
+        "crystalshards"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 20280,
+      "sha256": "8e9032dfe48f571ef1bfd6335c1e9771eee87fd2e8270f2b1d8f78d9820254d2",
+      "original_sha256": "500ae9eeeac37ad6ae494e586c816a1b6da1b632146b1992f3ca1c65e040e77d",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Crystal Shards (Grade 1), using this subject: Three small sharp amber-orange crystal shard splinters joined at a dark mineral base, slender forked silhouette rather than a large ore cluster.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-electrochemicalarrays",
+      "local": "/materials/artwork/manufactured-electrochemicalarrays.webp",
+      "symbols": [
+        "electrochemicalarrays"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 19394,
+      "sha256": "24f53d669ff925fc3291977dbe62bef2c459790e9f3f87f307da72549a81ed62",
+      "original_sha256": "08fa79f94d2169bae7468e916cb367ff17c59ece327431d490cec2a360ac5d21",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Electrochemical Arrays (Grade 3), using this subject: Two narrow pale silver electrochemical circuit strips with inset blue cells, held side by side at a slight diagonal.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-exquisitefocuscrystals",
+      "local": "/materials/artwork/manufactured-exquisitefocuscrystals.webp",
+      "symbols": [
+        "exquisitefocuscrystals"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 19698,
+      "sha256": "e3247005a1dca8c8de1a1719cdcad30ba41f6f4866f78bcee66f99da2ab45f02",
+      "original_sha256": "ef7b00c1e5c771ed037cea62ebf194c2c95737ad4578e8ee4b6487ae67435c2e",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Exquisite Focus Crystals (Grade 5), using this subject: Three small exquisite violet focus crystal blades with magenta reflective tips and narrow prismatic facets.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-fedcorecomposites",
+      "local": "/materials/artwork/manufactured-fedcorecomposites.webp",
+      "symbols": [
+        "fedcorecomposites"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 18260,
+      "sha256": "00690cdd39dbacad5d45f3750f915f7e775cd0157252dc522b833317e4ce5ec4",
+      "original_sha256": "9913ce6a231c60c4041dc33e62a68d589f246057e51c77c6dc229690b79f0a04",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Core Dynamics Composites (Grade 5), using this subject: A short charcoal and silver composite block with copper-gold braided reinforcing strips and exposed layered ends.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-fedproprietarycomposites",
+      "local": "/materials/artwork/manufactured-fedproprietarycomposites.webp",
+      "symbols": [
+        "fedproprietarycomposites"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 15700,
+      "sha256": "01ea41fbd8cf3b503ee81c9ae98f8523ae9bf05423138cdeda1dfe77c61cd356",
+      "original_sha256": "39ed7e34b492b7da819f1b363f852cb527096d2883d14ac0b90afbe2cc6f6fb6",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Proprietary Composites (Grade 4), using this subject: A small dark graphite industrial cube with broad flat grey top face and subtle copper corner fasteners.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-filamentcomposites",
+      "local": "/materials/artwork/manufactured-filamentcomposites.webp",
+      "symbols": [
+        "filamentcomposites"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 20644,
+      "sha256": "5a0a64bb8226808249a01eda05647d7f288df65ebd584dc101903a8874e51885",
+      "original_sha256": "df7623c39d77468aae06c41b9a4ae7658ded64ea305f59a2807a65b96616eef8",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Filament Composites (Grade 2), using this subject: A small irregular white and silver filament composite assembly with exposed lattice ribs.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-focuscrystals",
+      "local": "/materials/artwork/manufactured-focuscrystals.webp",
+      "symbols": [
+        "focuscrystals"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 18872,
+      "sha256": "8bc3cf2b085c93da0314bb873cc48170c35aed18a3aa68fa1c33491bb3e8bc8b",
+      "original_sha256": "ddc974056dd5db611dbd00fff8cbe69b98e314ee9623fae227df04c15c92d386",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Focus Crystals (Grade 3), using this subject: Two slender sharp blue focus crystals with bright polished blue-white facets, parallel slanted spear-like shapes.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-galvanisingalloys",
+      "local": "/materials/artwork/manufactured-galvanisingalloys.webp",
+      "symbols": [
+        "galvanisingalloys"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 18934,
+      "sha256": "cebd798c6f4f337606e4af0ccaf1e8ae52f074a4e4ae7cacddd7d70f300a5df7",
+      "original_sha256": "fd336438d4642ea91a7bf1e448c977dfc298493f901173d732412eef36cce72e",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Galvanising Alloys (Grade 2), using this subject: A small bright galvanised silver alloy block with crisp reflective zinc-like coating and dark lower seam.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-gridresistors",
+      "local": "/materials/artwork/manufactured-gridresistors.webp",
+      "symbols": [
+        "gridresistors"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 15280,
+      "sha256": "1284bb61f9b0aad4c445f6ce128cf71d38a133826cea404984a4820f95f6d9c7",
+      "original_sha256": "3353c7c3e6cbccb96b09f3e5a9fad13ffba80d4f03907f0af773e5ec44765c47",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Grid Resistors (Grade 1), using this subject: A short grey electronics strip carrying five small orange copper cylindrical resistors with exposed silver contacts.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-heatconductionwiring",
+      "local": "/materials/artwork/manufactured-heatconductionwiring.webp",
+      "symbols": [
+        "heatconductionwiring"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 17132,
+      "sha256": "9011110f30dc526913c29ad0dc9fe645cbe8bc920678df0eed8abf637876d415",
+      "original_sha256": "50ef5305edf8ca7f6ea95cf6a972ea0d81e39a91fb5373f9ccce3cabc5212b09",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Heat Conduction Wiring (Grade 1), using this subject: A neat bundle of parallel thin copper heat conduction wires, bound by dark metal ends, diagonal comb-like silhouette.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-heatdispersionplate",
+      "local": "/materials/artwork/manufactured-heatdispersionplate.webp",
+      "symbols": [
+        "heatdispersionplate"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 22158,
+      "sha256": "680123860bbabc0d6d9db01f40467f65e67182d5ee1bad37d91b3dce7e902b93",
+      "original_sha256": "09bfec273030e18bdc2387a6cac31ea2a6ab78942524fead9555759434170c71",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Heat Dispersion Plate (Grade 2), using this subject: A small copper-coloured heat dispersion cube with silver gridded side plates and circular sockets.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-heatexchangers",
+      "local": "/materials/artwork/manufactured-heatexchangers.webp",
+      "symbols": [
+        "heatexchangers"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 21394,
+      "sha256": "578ff9d800642acaccc9bc87309c5edac8f61d37257da551a7269ef14a1cc910",
+      "original_sha256": "3eb3679aff078f339ae9d0e5d87d0e04b0d2c30532891d0e8db0e60332031003",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Heat Exchangers (Grade 3), using this subject: A compact pair of silver rectangular heat exchange rails joined by short dark crosspieces, open elongated industrial shape.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-heatresistantceramics",
+      "local": "/materials/artwork/manufactured-heatresistantceramics.webp",
+      "symbols": [
+        "heatresistantceramics"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 19802,
+      "sha256": "c6a4f51bbf64c7e49d65f4f5ea50c042420706d6517112db172126364a1ee2a5",
+      "original_sha256": "71bb083ded36888d551f4b95cb8b926c61b4edc12d2b2010da3d44f7bf91d163",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Heat Resistant Ceramics (Grade 2), using this subject: Three compact tan-brown heat-resistant ceramic tiles with pale honeycomb edges and dark industrial mounting clips.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-heatvanes",
+      "local": "/materials/artwork/manufactured-heatvanes.webp",
+      "symbols": [
+        "heatvanes"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 13496,
+      "sha256": "138f5f70ce17d84c82dfd73e700f2d819eb9e01804055cbd173d741c28f42f2c",
+      "original_sha256": "df63bd3244a997acf64db0c3e2d001e3f4ffd412987f6aa43be39d47550848d1",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Heat Vanes (Grade 4), using this subject: A single short polished silver heat vane cylinder with black inset strips, angled vertically.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-highdensitycomposites",
+      "local": "/materials/artwork/manufactured-highdensitycomposites.webp",
+      "symbols": [
+        "highdensitycomposites"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 20610,
+      "sha256": "8d450bdf64dec4faa4d97e5610fcd696993186d1987a1ad907b328a4bbf5237f",
+      "original_sha256": "f009e0769e8bac891e7295f56c3435c2658b211426777c2a1901fed402fd6943",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing High Density Composites (Grade 3), using this subject: A compact gold and charcoal high density composite framework, dense angular interlocking metal pieces.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-hybridcapacitors",
+      "local": "/materials/artwork/manufactured-hybridcapacitors.webp",
+      "symbols": [
+        "hybridcapacitors"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 16318,
+      "sha256": "1a5f9e4175d794548413b30de75003217ef118cf15cc11d8907ea438105a0948",
+      "original_sha256": "cad754d1f4780f93e3dfae10efac27682341a69b90889b5cf05b23353e41ce59",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Hybrid Capacitors (Grade 2), using this subject: A compact pair of silver cylindrical hybrid capacitors on a tiny dark rectangular circuit plate, small copper terminals.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-imperialshielding",
+      "local": "/materials/artwork/manufactured-imperialshielding.webp",
+      "symbols": [
+        "imperialshielding"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 23710,
+      "sha256": "68e6a26be85b7a3c894d8e35cdd73e3e52c67fc1d2a7f9b4e9363de3cd209e2c",
+      "original_sha256": "5ebaeabc9067e1c3cba5dc0813e2549a4241bb171b2fcfcf6d29e5024dd59d4b",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Imperial Shielding (Grade 5), using this subject: A small magenta-pink metallic shielding cage, geometric open rectangular frame with a dark internal core.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-improvisedcomponents",
+      "local": "/materials/artwork/manufactured-improvisedcomponents.webp",
+      "symbols": [
+        "improvisedcomponents"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 21430,
+      "sha256": "38b6403205390585cfc2b18ee18bc65718088603ab5f40d02b2660fa5675664f",
+      "original_sha256": "557012721cbbed9bce0622a2b35ee3eb27ac496d5f7faf17cf028969fdbe890a",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Improvised Components (Grade 5), using this subject: A compact improvised spacecraft component: mismatched dark metal brackets, a copper wire loop, a small silver actuator, visibly assembled salvage.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-mechanicalcomponents",
+      "local": "/materials/artwork/manufactured-mechanicalcomponents.webp",
+      "symbols": [
+        "mechanicalcomponents"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 20266,
+      "sha256": "5b318dbc69bbb0ac080bc0d0b356ed2fe5613fe9f2c78d7d127107ff3252adef",
+      "original_sha256": "9577a1b264756fa4b97e9be23241a912418d7f90be7429ef22e6096d1dceec13",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Mechanical Components (Grade 3), using this subject: A small machined bronze-gold mechanical cube with recessed panels, silver corner joints and tiny sockets.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-mechanicalequipment",
+      "local": "/materials/artwork/manufactured-mechanicalequipment.webp",
+      "symbols": [
+        "mechanicalequipment"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 20414,
+      "sha256": "c8b5b817de2c69bb4d0673c2048d4064fbaa4fac737cf37cfeec528020df6162",
+      "original_sha256": "4e6ae10682081f725d1bbceab8b368b586b88eeb4a336125263ff49058675d12",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Mechanical Equipment (Grade 2), using this subject: A small closed silver industrial equipment cube with black side panels and circular fasteners.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-mechanicalscrap",
+      "local": "/materials/artwork/manufactured-mechanicalscrap.webp",
+      "symbols": [
         "mechanicalscrap"
       ],
       "width": 256,
       "height": 256,
-      "bytes": 25200,
-      "sha256": "3ea5eb4981436f45bc692eb628604a679f4d309066515a3a53110afd6e06dcdd",
-      "original_sha256": "48304fa4131ac2e134cbb33b6d067e2e9d78795913f135766da29d4c855ed243",
-      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A single compact spacecraft mechanical assembly: interlocking titanium gears, a short piston and a machined alloy bracket, used but polished industrial details, subtle amber accents. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+      "bytes": 19588,
+      "sha256": "2093df64afa2490a7cd3d0d60fe98deb0d8cad5514f48120d9c50bbb4edce163",
+      "original_sha256": "1206315933827f1f6946a2adc74fdd3129473ed4dc6f9568d424682d5bcf7e0a",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Mechanical Scrap (Grade 1), using this subject: A small fragment of worn grey mechanical scrap: a bent rectangular bracket, a short gear segment and exposed copper joint.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-militarygradealloys",
+      "local": "/materials/artwork/manufactured-militarygradealloys.webp",
+      "symbols": [
+        "militarygradealloys"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 18822,
+      "sha256": "b887283d6a79f88e8c0d66685538dc7e8d15f5d0aa8342aaa230f2c73743dfbd",
+      "original_sha256": "cc6a516b20172eace9711641ed6c78c6892602e01dc2cb841aa0041fbf8000ca",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Military Grade Alloys (Grade 5), using this subject: A small compact military alloy block with layered khaki-grey titanium plates and silver fastening strips.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-militarysupercapacitors",
+      "local": "/materials/artwork/manufactured-militarysupercapacitors.webp",
+      "symbols": [
+        "militarysupercapacitors"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 19684,
+      "sha256": "69095b0ef80337bca2f609d4182bd9e1fb017ecc91e2bb262a312d96ffe6d6be",
+      "original_sha256": "9e51e0006a69d6c9c40242afff96f8d2167988cf7a0dd63446a0046ea85f2c70",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Military Supercapacitors (Grade 5), using this subject: Three compact rugged dark grey supercapacitor cylinders with silver protective bands and small amber charging cells.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-pharmaceuticalisolators",
+      "local": "/materials/artwork/manufactured-pharmaceuticalisolators.webp",
+      "symbols": [
+        "pharmaceuticalisolators"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 14164,
+      "sha256": "1fee42f2f14ca0a08722e44aa55fe1467437135d8ebdb69e57d8d975cabdb691",
+      "original_sha256": "b140bca8700430b2f88de44b86e23a297aee5c7a6500ffe5fc9784f94cc89af7",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Pharmaceutical Isolators (Grade 5), using this subject: A single sleek red translucent pharmaceutical isolator canister with robust dark silver circular end caps. Closely match the large red canister displayed in the reference's right-hand details area.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-phasealloys",
+      "local": "/materials/artwork/manufactured-phasealloys.webp",
+      "symbols": [
+        "phasealloys"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 17516,
+      "sha256": "e04bc403566c7f0972e683af18316b813c53ac3a6ac58517214c7c5d12f0b402",
+      "original_sha256": "1e20191fdc7c1b4fe3a4f6f27fc2030395d6846e5b7684dbfe31673408b7dd37",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Phase Alloys (Grade 3), using this subject: A compact silver phase alloy specimen with faceted interlocking angular plates, subtle blue-violet metallic reflections.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-polymercapacitors",
+      "local": "/materials/artwork/manufactured-polymercapacitors.webp",
+      "symbols": [
+        "polymercapacitors"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 17666,
+      "sha256": "d091a33c5edea19b55f12a69d8e7b987bd5368dbafabdd3066eb4df2e41f37ef",
+      "original_sha256": "81230c7611ff534ab9387b74bd5e6471e57c858bec2fd50fb1de34ed9d341118",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Polymer Capacitors (Grade 4), using this subject: A compact bank of black polymer capacitor cells, rectangular ribbed casing and gold electrical contact strips.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-precipitatedalloys",
+      "local": "/materials/artwork/manufactured-precipitatedalloys.webp",
+      "symbols": [
+        "precipitatedalloys"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 17060,
+      "sha256": "baa59e080ca96f1c7b3462ca9543156f8d9b649cef2934ef0ab8fabc85a71499",
+      "original_sha256": "42b4b9590525fa76fb9f90d828fff159c69bdbf3362a1911ce4fbf67b9e86bfd",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Precipitated Alloys (Grade 3), using this subject: A compact angular silver alloy ingot with fine copper-gold inclusions and a dark sawn side face.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-protoheatradiators",
+      "local": "/materials/artwork/manufactured-protoheatradiators.webp",
+      "symbols": [
+        "protoheatradiators"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 16320,
+      "sha256": "28a6c14a46863dfbbd2da595b4fe81c7ea6ced836bc2722bcfe62cfadc91f659",
+      "original_sha256": "8235371eebaf479cc5004eefaee9b0d6ed332da6ca34b5638ff01e059f8b2fe3",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Proto Heat Radiators (Grade 5), using this subject: A small horizontal radiator made of tightly spaced silver metal fins on dark cooling tubes, open comb silhouette.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-protolightalloys",
+      "local": "/materials/artwork/manufactured-protolightalloys.webp",
+      "symbols": [
+        "protolightalloys"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 23152,
+      "sha256": "7864c0bb073ee290fb78f0c795cf96080463cd044372a8468a7c7f5d1445b71f",
+      "original_sha256": "076b8d991a82a7d6feface66ae6c847e945d0a47ae32fb07d849ed4a94e8a9d9",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Proto Light Alloys (Grade 4), using this subject: A small light silver alloy lattice frame with very thin hollow ribs and bright machined edges.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-protoradiolicalloys",
+      "local": "/materials/artwork/manufactured-protoradiolicalloys.webp",
+      "symbols": [
+        "protoradiolicalloys"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 19706,
+      "sha256": "0062f65e94dceda58859d2fb38cc5430b8329de836ad6893b2d46468e03d167d",
+      "original_sha256": "e0b9300a56bc6ace26c5a3fdcb9905a808b165e9a66a3f55fa7eae0fb47a663b",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Proto Radiolic Alloys (Grade 5), using this subject: A compact dark silver and bronze alloy composite assembly with tightly braided metallic layers and a strong rectangular silhouette.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-refinedfocuscrystals",
+      "local": "/materials/artwork/manufactured-refinedfocuscrystals.webp",
+      "symbols": [
+        "refinedfocuscrystals"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 20394,
+      "sha256": "133bc848bcbe581a4aff85388991853c1bb527b65064d72e966682e119826c99",
+      "original_sha256": "23c60c3b8016705040db13b0fbab0abf71026a26232364d7f304354821ca293b",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Refined Focus Crystals (Grade 4), using this subject: Two slim translucent icy blue refined crystal blades with silver-blue reflective facets, clean narrow angular shapes.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-salvagedalloys",
+      "local": "/materials/artwork/manufactured-salvagedalloys.webp",
+      "symbols": [
+        "salvagedalloys"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 18020,
+      "sha256": "df9cc64662493114444655d9e364c6c85baaaeb9eecd16a529f7ef6ccb2b970b",
+      "original_sha256": "cef4f25c12ea26bcb0c275716b81259296d8dffaa38b7bd72e7ea0832a501d42",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Salvaged Alloys (Grade 1), using this subject: A small angular collection of salvaged dull silver alloy pieces, chipped metal edges and exposed darker core.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-shieldemitters",
+      "local": "/materials/artwork/manufactured-shieldemitters.webp",
+      "symbols": [
+        "shieldemitters"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 21248,
+      "sha256": "81c507c904bd714dbab2871f9019934151b05341973f11088b81f25957aad4c8",
+      "original_sha256": "27b0c2b4cd62eea3763f2e339e00668ec39331a6eac3bd43e55b006630f6dc0a",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Shield Emitters (Grade 2), using this subject: A blue translucent cube enclosed in a thin silver industrial emitter frame.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-shieldingsensors",
+      "local": "/materials/artwork/manufactured-shieldingsensors.webp",
+      "symbols": [
+        "shieldingsensors"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 18416,
+      "sha256": "efe45b9a5131d0504a371e6e178b362d4503f652918c181557e500dbf97892cb",
+      "original_sha256": "4130f9e9d8f1d8f68209c42cf3258d7f857af79eee2e86595f736539a4926965",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Shielding Sensors (Grade 3), using this subject: A small black and silver sensor cube with multiple tiny copper sensor ports and uneven protruding connectors.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-temperedalloys",
+      "local": "/materials/artwork/manufactured-temperedalloys.webp",
+      "symbols": [
+        "temperedalloys"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 16542,
+      "sha256": "21edeb095d6db72ee845d47150944eccaffdfa48835973b67ad1f93db89d20e0",
+      "original_sha256": "fe97e10903b5249e56e2c813580a6834f19a5f5392133a7d42567ba8ceed726a",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Tempered Alloys (Grade 1), using this subject: A small stack of three tempered silver alloy plates with rough edges and dark heat-treated sides.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-thermicalloys",
+      "local": "/materials/artwork/manufactured-thermicalloys.webp",
+      "symbols": [
+        "thermicalloys"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 18134,
+      "sha256": "8682c66b0db859552be7f1fc4e4aa5e5d3a25f60fb96bb9445ee102bd94e4f57",
+      "original_sha256": "7d62a3d40820051aa92a9fd032e86155c57ca76be30b405db0c7951a2eb0eaed",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Thermic Alloys (Grade 4), using this subject: Two short dark gunmetal thermic alloy bars with restrained copper-red heat-resistant edges, solid metal rather than glowing lava.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-uncutfocuscrystals",
+      "local": "/materials/artwork/manufactured-uncutfocuscrystals.webp",
+      "symbols": [
+        "uncutfocuscrystals"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 19654,
+      "sha256": "73d47b66248d90a2637a4e69e3ee4bbcf4e82c5b3c93b9fa2caea0eb014e06f2",
+      "original_sha256": "60ce5ded8e59bad99c5b09986521af8bd66ea52998a680d4fa8c4066a0001720",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Flawed Focus Crystals (Grade 2), using this subject: Two irregular rough silver-grey uncut focus crystal fragments with chipped facets.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
+    },
+    {
+      "id": "manufactured-wornshieldemitters",
+      "local": "/materials/artwork/manufactured-wornshieldemitters.webp",
+      "symbols": [
+        "wornshieldemitters"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 21668,
+      "sha256": "c38d9f2872aae35bf170529fb582d0d204ee5442246b41f261ff1c0178aa4a8d",
+      "original_sha256": "1868f8ea08a88d1e7a8869f273e8aa09b03c72184f68cb97222458bab651a19f",
+      "prompt": "Use case: stylized-concept. Asset type: individual manufactured engineering material inventory icon for FrameShift Command.\nInput image: user-supplied Manufactured materials UI mock-up, STYLE AND ITEM APPEARANCE REFERENCE ONLY, not an edit target.\nPrimary request: a faithful clean standalone recreation of the little industrial item illustration representing Worn Shield Emitters (Grade 1), using this subject: A small worn bronze rectangular shield emitter cage with dark core and exposed round upper terminals.\nClosely follow the supplied mock-up's small isometric industrial inventory item style: restrained realistic gunmetal, silver and brass surfaces, crisp painted 3D edges, clear simple silhouette at 48px, controlled coloured glass only where specified. Slight top/front three-quarter view. Bright soft upper-left highlight. It must read as a salvaged spacecraft part rather than jewellery or a big decorative sci-fi power core. Keep the object's identity and distinctive shape; no unnecessary coils, neon embellishment, or additional props.\nSquare composition, item centred, complete object with 12% clear margin on every side, item occupies about 76% of frame. Actual transparent background with clean alpha edges. No black rectangle, floor, shadow beyond object, UI panel, labels, grade badges, numbers, text, logos or watermark. No screenshot background, no mineral cluster unless the subject explicitly calls for focus crystal shards."
     },
     {
       "id": "raw-cyan",
@@ -316,14 +852,9 @@
       "id": "raw-violet",
       "local": "/materials/artwork/raw-violet.webp",
       "symbols": [
-        "crystalshards",
-        "exquisitefocuscrystals",
-        "focuscrystals",
         "manganese",
-        "refinedfocuscrystals",
         "ruthenium",
         "technetium",
-        "uncutfocuscrystals",
         "yttrium"
       ],
       "width": 256,
@@ -349,23 +880,6 @@
       "sha256": "bff4b279f8f9967fc60e953657820564947f53adf951bf3a984acaa3c483b0ac",
       "original_sha256": "fd1f2f3d509952fbf6e7bdd2ff9ee03b7c58e7f7cb6673cf67aacb68c67d84f5",
       "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact futuristic shield telemetry data module: a bevelled dark blue rectangular data cartridge with concentric cyan wave traces etched into a blue glass face and silver connector pins, no shield logo. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
-    },
-    {
-      "id": "shielding",
-      "local": "/materials/artwork/shielding.webp",
-      "symbols": [
-        "compoundshielding",
-        "imperialshielding",
-        "shieldemitters",
-        "shieldingsensors",
-        "wornshieldemitters"
-      ],
-      "width": 256,
-      "height": 256,
-      "bytes": 24190,
-      "sha256": "3db86332ce821c1942b5381263b2d260c4564630f10e0fd4ef94f63687b02426",
-      "original_sha256": "0f8ab263b7ad9ebe5a4ed6bb48bf475352a8004eb878d45d1822492a966146fb",
-      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact spacecraft shield emitter component: sturdy gunmetal hexagonal housing around a blue translucent core, three copper coupling terminals, machined silver protective rings. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
     },
     {
       "id": "thargoid-component",
@@ -406,23 +920,6 @@
       "sha256": "c702aac597fd74c17e899546beba1e26c4df2bc769c64fa04c28f613723479fc",
       "original_sha256": "3186dba5c1affc4d36108a947a1346720b73e3c779108c3d2ba72d7df56c6b1e",
       "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: An original alien encoded data node: dark organic hexagonal carapace capsule with an emerald green translucent lattice core and branching lime bioluminescent traces, compact sinister biomechanical artifact, no copied game asset or readable writing. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
-    },
-    {
-      "id": "thermic",
-      "local": "/materials/artwork/thermic.webp",
-      "symbols": [
-        "heatresistantceramics",
-        "militarygradealloys",
-        "precipitatedalloys",
-        "temperedalloys",
-        "thermicalloys"
-      ],
-      "width": 256,
-      "height": 256,
-      "bytes": 22172,
-      "sha256": "2c11e4c96d0bb8f11b1873d8abe20f71e97392bc12e8075833519b1fec71494d",
-      "original_sha256": "a5851493c99e54a23aee2a289d77814b76ba883dc2a1783ed1d594a55b8871aa",
-      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact spacecraft thermic alloy sample: layered heat resistant black ceramic plates fused to a silver angular metal ingot, restrained ember-orange seams, machined industrial edges. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
     },
     {
       "id": "wake",

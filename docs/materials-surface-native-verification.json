@@ -1,8 +1,9 @@
 {
-  "version": "0.4.0-preview.2",
+  "version": "0.4.0-preview.3",
   "fixture": "Synthetic journals and Status.json only",
   "checks": [
     "All 28 raw illustrations load from bundled assets in the native WebView",
+    "All 64 manufactured materials load bundled illustrations, with 50 distinct standard item images",
     "Isolated preview identity/storage; updater disabled",
     "All eight native window sizes; no horizontal page overflow",
     "Actual Materials → modal → saved target → independent native tracker",
@@ -198,5 +199,5 @@
       }
     }
   ],
-  "verifiedAt": "2026-10-14T19:43:40.440Z"
+  "verifiedAt": "2026-10-14T20:28:32.723Z"
 }

@@ -19,11 +19,8 @@ raw_groups = {
     'raw-green': 'selenium cadmium niobium antimony',
     'raw-gold': 'sulphur polonium tellurium boron',
 }
-families = {
-    'Capacitors': 'capacitors', 'Crystals': 'raw-violet', 'Thermic': 'thermic',
-    'Conductive': 'conductive', 'Mechanical Components': 'mechanical',
-    'Heat': 'heat', 'Shielding': 'shielding', 'Composite': 'composite',
-    'Alloys': 'alloys', 'Chemical': 'chemical', 'Encoded Firmware': 'firmware',
+encoded_families = {
+    'Encoded Firmware': 'firmware',
     'Encryption Files': 'encryption', 'Data Archives': 'archives',
     'Wake Scans': 'wake', 'Emission Data': 'emission', 'Shield Data': 'shield-data',
 }
@@ -31,8 +28,11 @@ assignments = {symbol: key for key, symbols in raw_groups.items() for symbol in 
 for m in catalog:
     if m['category'] == 'Raw':
         continue
+    if m['category'] == 'Manufactured' and m['family'] != 'None':
+        assignments[m['symbol']] = 'manufactured-' + m['symbol']
+        continue
     if m['family'] != 'None':
-        assignments[m['symbol']] = families[m['family']]
+        assignments[m['symbol']] = encoded_families[m['family']]
     else:
         guardian = m['symbol'].startswith(('guardian_', 'ancient'))
         assignments[m['symbol']] = ('guardian' if guardian else 'thargoid') + ('-data' if m['category'] == 'Encoded' else '-component')
@@ -40,11 +40,13 @@ for m in catalog:
 assert set(assignments) == {m['symbol'] for m in catalog}, 'All catalog symbols must have an assignment'
 assert len(progress) == len({p['id'] for p in progress}), 'Duplicate generation output'
 outputs = {p['id']: p for p in progress}
-assert set(assignments.values()) == set(outputs), 'Missing or unused generated artwork'
+needed = set(assignments.values())
+assert needed.issubset(outputs), 'Missing generated artwork: ' + ', '.join(sorted(needed - outputs.keys()))
 destination = ROOT / 'public/materials/artwork'
 destination.mkdir(parents=True, exist_ok=True)
 entries = []
-for key, output in sorted(outputs.items()):
+for key in sorted(needed):
+    output = outputs[key]
     source = Path(output['generated'])
     target = destination / f'{key}.webp'
     with Image.open(source) as original:
@@ -65,8 +67,13 @@ for key, output in sorted(outputs.items()):
         'prompt': output['prompt'],
     })
 manifest = {
-    'version': 1, 'created': '2026-10-14', 'generator': 'Built-in image_gen',
-    'notice': 'Original AI-generated inventory illustrations matching the user-supplied mock-up style. Related materials share family artwork. These are illustrative UI assets, not official Elite Dangerous icons or scientific depictions. Material identities and grades remain catalog-derived.',
+    'version': 2, 'created': '2026-10-14', 'generator': 'Built-in image_gen',
+    'manufactured_reference': {
+        'file': 'docs/artwork-previews/materials/manufactured-reference.png',
+        'sha256': hashlib.sha256((ROOT / 'docs/artwork-previews/materials/manufactured-reference.png').read_bytes()).hexdigest(),
+        'role': 'User-provided style and item appearance reference only; mock-up data and categories are not authoritative.',
+    },
+    'notice': 'Original AI-generated inventory illustrations matching the user-supplied mock-ups. The 50 standard manufactured materials have individual industrial-part artwork. Raw, encoded and special alien materials retain shared related-family artwork. These are illustrative UI assets, not official Elite Dangerous icons or scientific depictions. Material identities and grades remain catalog-derived.',
     'artworks': entries,
 }
 (ROOT / 'data/material-artwork.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
@@ -74,17 +81,27 @@ manifest = {
     {k: entry[k] for k in ('id', 'local', 'symbols')} for entry in entries
 ], indent=2) + '\n', encoding='utf-8')
 
-# QA contact sheet only; the packaged artwork is not composited or recoloured.
-sheet = Image.new('RGB', (1000, ((len(entries) + 4) // 5) * 188), '#06151d')
-draw = ImageDraw.Draw(sheet)
-for i, entry in enumerate(entries):
-    x, y = (i % 5) * 200, (i // 5) * 188
-    with Image.open(ROOT / 'public' / entry['local'].lstrip('/')) as img:
-        thumb = ImageOps.contain(img, (150, 150))
-        sheet.paste(thumb, (x + (200 - thumb.width) // 2, y + 4), thumb)
-    draw.text((x + 10, y + 158), entry['id'], fill='#d4e7f0')
-    draw.text((x + 10, y + 173), str(len(entry['symbols'])) + ' materials', fill='#73bacf')
+# QA contact sheets only; packaged artwork is not composited or recoloured.
+import textwrap
+names = {m['symbol']: m['name'].strip() for m in catalog}
+def contact_sheet(items, target):
+    sheet = Image.new('RGB', (1000, ((len(items) + 4) // 5) * 200), '#06151d')
+    draw = ImageDraw.Draw(sheet)
+    for i, entry in enumerate(items):
+        x, y = (i % 5) * 200, (i // 5) * 200
+        with Image.open(ROOT / 'public' / entry['local'].lstrip('/')) as img:
+            thumb = ImageOps.contain(img, (150, 150))
+            sheet.paste(thumb, (x + (200 - thumb.width) // 2, y + 4), thumb)
+        label = names[entry['symbols'][0]] if len(entry['symbols']) == 1 else entry['id']
+        for line, value in enumerate(textwrap.wrap(label, width=28)):
+            draw.text((x + 10, y + 156 + line * 12), value, fill='#d4e7f0')
+        if len(entry['symbols']) > 1:
+            draw.text((x + 10, y + 180), str(len(entry['symbols'])) + ' materials', fill='#73bacf')
+    sheet.save(target, quality=92)
 qa = ROOT / 'docs/artwork-previews/materials'
 qa.mkdir(parents=True, exist_ok=True)
-sheet.save(qa / 'contact-sheet.jpg', quality=92)
+contact_sheet(entries, qa / 'contact-sheet.jpg')
+standard = [e for e in entries if e['id'].startswith('manufactured-')]
+ordered = sorted(standard, key=lambda e: next((m['family'], m['grade']) for m in catalog if m['symbol'] == e['symbols'][0]))
+contact_sheet(ordered, qa / 'manufactured-contact-sheet.jpg')
 print(json.dumps({'artworks': len(entries), 'materials': len(assignments), 'bytes': sum(e['bytes'] for e in entries)}))

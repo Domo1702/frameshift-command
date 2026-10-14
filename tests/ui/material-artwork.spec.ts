@@ -45,6 +45,50 @@ test('all 137 material illustrations load across the three inventory categories'
   }
   expect(total).toBe(137);
 });
+test('manufactured items use individual industrial parts in both tiles and details', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1064, height: 921 });
+  await open(page);
+  await page.getByRole('tab', { name: 'MANUFACTURED', exact: true }).click();
+  await loaded(page);
+  const sources = await page
+    .locator('.material-card .material-artwork img')
+    .evaluateAll((imgs) => imgs.map((img) => img.getAttribute('src')!));
+  const individual = sources.filter((src) => src.includes('/manufactured-'));
+  expect(individual).toHaveLength(50);
+  expect(new Set(individual).size).toBe(50);
+  await page
+    .getByRole('combobox', { name: 'Material family', exact: true })
+    .selectOption('Chemical');
+  await expect(page.locator('.material-card')).toHaveCount(5);
+  const tile = page.getByRole('article', { name: 'Pharmaceutical Isolators', exact: true });
+  await expect(tile.locator('.material-artwork img')).toHaveAttribute(
+    'src',
+    '/materials/artwork/manufactured-pharmaceuticalisolators.webp',
+  );
+  await page.screenshot({
+    path: 'docs/artwork-previews/materials/manufactured-chemical-family.png',
+  });
+  await tile
+    .getByRole('button', { name: 'Details for Pharmaceutical Isolators', exact: true })
+    .click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('.material-artwork img')).toHaveAttribute(
+    'src',
+    '/materials/artwork/manufactured-pharmaceuticalisolators.webp',
+  );
+  await expect
+    .poll(() =>
+      dialog
+        .locator('.material-artwork img')
+        .evaluate((img) => (img as HTMLImageElement).naturalWidth),
+    )
+    .toBe(256);
+  await page.screenshot({
+    path: 'docs/artwork-previews/materials/pharmaceutical-isolators-details.png',
+  });
+});
 for (const [width, height] of [
   [1064, 921],
   [1584, 861],

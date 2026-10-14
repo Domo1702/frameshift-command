@@ -185,6 +185,22 @@ try {
     'Bundled raw artwork in native WebView',
   );
   report.checks.push('All 28 raw illustrations load from bundled assets in the native WebView');
+  await click('MANUFACTURED');
+  await execute(
+    'document.querySelectorAll(".material-artwork img").forEach(img=>img.loading="eager");return true',
+  );
+  await eventually(
+    () =>
+      execute(
+        'const imgs=Array.from(document.querySelectorAll(".material-card .material-artwork img"));return imgs.length===64&&imgs.every(img=>img.complete&&img.naturalWidth===256)&&new Set(imgs.map(img=>img.getAttribute("src")).filter(src=>src.includes("/manufactured-"))).size===50',
+      ),
+    'Individual manufactured artwork in native WebView',
+  );
+  await screen('manufactured-1080x960.png');
+  report.checks.push(
+    'All 64 manufactured materials load bundled illustrations, with 50 distinct standard item images',
+  );
+  await click('RAW');
   const main = (await request('GET', `/session/${session}/window/handles`))[0];
   for (const [width, height] of [
     [1920, 1080],
