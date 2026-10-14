@@ -167,6 +167,10 @@ try {
   );
   try {
     await eventually(() => Promise.resolve(existsSync(ready)), 'Clipboard guard');
+    await execute(
+      'document.querySelector(".engineering-detail-panel .hge-system-name button").scrollIntoView({block:"center"});',
+    );
+    await pause(150);
     const el = await request('POST', `/session/${session}/element`, {
       using: 'css selector',
       value: '.engineering-detail-panel button[aria-label="Copy system Deciat"]',

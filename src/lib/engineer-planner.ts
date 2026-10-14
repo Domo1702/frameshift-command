@@ -589,6 +589,46 @@ export function goalModuleProgress(c: Commander | undefined, goal: EngineeringGo
     met: complete ? true : undefined,
   };
 }
+export function goalNextAction(
+  c: Commander | undefined,
+  goal: EngineeringGoal,
+  checks: PlannerRecord['checks'],
+  build?: Build,
+) {
+  const names = new Set(goal.engineers);
+  const visit = (name: string) => {
+    for (const parent of prerequisites(name))
+      if (!names.has(parent)) {
+        names.add(parent);
+        visit(parent);
+      }
+  };
+  goal.engineers.forEach(visit);
+  const order = suggestedOrder(
+    c,
+    engineerReferences.filter((r) => names.has(r.name)),
+    checks,
+  );
+  const unavailable = order.find((r) => accessStatus(c, r.name) !== 'Unlocked');
+  if (unavailable) return nextAction(c, unavailable.name, checks);
+  if (goal.assignment) {
+    const observed = engineerObservation(c, goal.engineers[0]);
+    if (typeof observed?.Rank === 'number' && observed.Rank < goal.assignment.grade!)
+      return `Improve ${goal.engineers[0]} workshop access from G${observed.Rank} to G${goal.assignment.grade}.`;
+  }
+  const materials = materialPlan(c, goal.assignment, goal.personalRecipe, build),
+    missing = materials.find((r) => r.missing != null && r.missing > 0),
+    unknown = materials.find((r) => r.owned == null);
+  if (missing)
+    return `Acquire ${missing.missing} ${missing.name}.${missing.trades[0] ? ` Possible recorded-stock trade: ${missing.trades[0]}.` : ' Open Materials or Traders to plan sourcing.'}`;
+  if (unknown)
+    return `Verify ${unknown.name} inventory before applying this goal; recorded stock is unknown.`;
+  if (goalModuleProgress(c, goal)?.met)
+    return 'The matching journal event establishes the module target at that time. Review the remaining roll budget and mark the local goal complete when satisfied.';
+  if (goal.buildId && !build)
+    return 'Restore or select the linked build; its current material budget is unavailable.';
+  return nextAction(c, goal.engineers[0], checks);
+}
 export function validatePlanner(raw: unknown): PlannerRecord {
   if (raw == null) return emptyPlanner();
   if (typeof raw !== 'object' || Array.isArray(raw))

@@ -14,6 +14,7 @@ import {
   suggestedOrder,
   validatePlanner,
   goalModuleProgress,
+  goalNextAction,
 } from './engineer-planner';
 import { engineerReferences } from './engineers';
 import { catalog } from './catalog';
@@ -180,6 +181,15 @@ describe('engineering recipe and storage safety', () => {
     };
     expect(goalModuleProgress(c, goal)?.met).toBe(true);
     expect(goal.state).toBe('active');
+    c.engineers = { one: { Engineer: 'Felicity Farseer', Progress: 'Unlocked', Rank: 5 } };
+    expect(goalNextAction(c, goal, {})).toContain('recorded stock is unknown');
+    const ingredients = engineeringRequirements(goal.assignment);
+    const ingredient = Object.keys(ingredients)[0],
+      material = catalog.materials.find((m) => m.name === ingredient)!;
+    c.materials[material.symbol] = { count: 0 };
+    expect(goalNextAction(c, goal, {})).toContain(
+      `Acquire ${ingredients[ingredient]} ${ingredient}`,
+    );
   });
   it('shares the exact remaining roll and fixed experiment calculation with ship builds', () => {
     const module = catalog.modules.find((m) => m.group === 'fsd' && !m.preEngineered)!;

@@ -19,6 +19,7 @@ import {
   focuses,
   materialPlan,
   goalModuleProgress,
+  goalNextAction,
   nextAction,
   personalRecipes,
   plannerPreference,
@@ -303,7 +304,16 @@ export function EngineeringWorkbench({
               <div className="panel-body">
                 <div className="engineering-next">
                   <span className="eyebrow">NEXT BEST ACTION</span>
-                  <p>{nextAction(c, name, planner.value.checks)}</p>
+                  <p>
+                    {editing
+                      ? goalNextAction(
+                          c,
+                          editing,
+                          planner.value.checks,
+                          builds.find((b) => b.id === editing.buildId),
+                        )
+                      : nextAction(c, name, planner.value.checks)}
+                  </p>
                 </div>
                 <div className="engineering-actions">
                   <Button
@@ -1230,9 +1240,6 @@ function GoalCard({
     engineerReferences.filter((r) => names.has(r.name)),
     planner.value.checks,
   );
-  const next =
-    order.find((r) => accessStatus(c, r.name) !== 'Unlocked') ??
-    order.find((r) => goal.engineers.includes(r.name));
   const rows = materialPlan(c, goal.assignment, goal.personalRecipe, build);
   const moduleProgress = goalModuleProgress(c, goal);
   const update = (changes: Partial<EngineeringGoal>) =>
@@ -1265,9 +1272,9 @@ function GoalCard({
           </li>
         ))}
       </ul>
-      {next && (
-        <p className="engineering-next">Next: {nextAction(c, next.name, planner.value.checks)}</p>
-      )}
+      <p className="engineering-next">
+        Next: {goalNextAction(c, goal, planner.value.checks, build)}
+      </p>
       {goal.assignment || goal.personalRecipe != null || goal.buildId ? (
         <details>
           <summary>Remaining material budget ({rows.length} types)</summary>
