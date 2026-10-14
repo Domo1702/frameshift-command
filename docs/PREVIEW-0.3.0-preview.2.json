@@ -1,0 +1,29 @@
+{
+  "version": "0.3.0-preview.2",
+  "repository": "Domo1702/frameshift-command",
+  "private": true,
+  "branch": "feature/engineer-unlock-planner-preview",
+  "applicationCodeCommit": "817d941fdea1b177559ce27d4c805d07d2294ee5",
+  "identifier": "com.frameshift.command.engineering-preview",
+  "automaticUpdates": false,
+  "installer": {
+    "file": "FrameShift Command Engineering Preview_0.3.0-preview.2_x64-setup.exe",
+    "bytes": 43875369,
+    "sha256": "401e47b21cce8441367f040dbe52845d49cf778d18b63990dfeb28fe7bdb32f4",
+    "platform": "Windows x64",
+    "format": "NSIS",
+    "authenticodeSigned": false
+  },
+  "tests": {
+    "frontend": 136,
+    "rust": 38,
+    "browserFlows": 13,
+    "nativeWindowSizes": 8,
+    "nativeDisplayScale": "100%",
+    "fixtures": "synthetic",
+    "restartPersistence": true,
+    "replayIsolation": true
+  },
+  "delivery": "https://github.com/Domo1702/frameshift-command/releases/tag/v0.3.0-preview.2",
+  "releaseGate": "User testing and explicit approval required before any public delivery or production merge"
+}
