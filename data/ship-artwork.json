@@ -1,0 +1,900 @@
+{
+  "version": 1,
+  "created": "2026-10-14",
+  "generator": "Built-in image_gen",
+  "notice": "AI artwork based on bundled Elite Dangerous ship references. Elite Dangerous ship designs and original reference artwork belong to Frontier Developments; source notices remain applicable. These images are not official in-game renders.",
+  "artworks": [
+    {
+      "name": "Adder",
+      "symbols": [
+        "adder"
+      ],
+      "local": "/ships/artwork/adder.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 257240,
+      "sha256": "7970a8874194d39349f9a2ac380d4cebb47d81a12f6b062a6c85ec78d6400ae8",
+      "original_sha256": "c0e6e68ff47460d3d1981f166e08d3760bd78c40208ac4b8b6ddf014771f072e",
+      "reference": "/ships/photos/adder.webp",
+      "reference_sha256": "5aa523a7206267aa3c126c22380986a634a17ae36a977d97fcc0688e1226b2ba",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/adder",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTAzL2VkX2FkZGVyX3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Adder reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Adder. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Alliance Challenger",
+      "symbols": [
+        "alliance_challenger",
+        "typex_3"
+      ],
+      "local": "/ships/artwork/alliancechallenger.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 246488,
+      "sha256": "cafdaeb28d49d74afc99e9f110ec9bbb77359cab9819a7e18963e4677b6ae2a9",
+      "original_sha256": "f3f612b876d0abdccfb8139b5fd0c860526765e042d12e913157710c226a5a67",
+      "reference": "/ships/photos/alliancechallenger.webp",
+      "reference_sha256": "4f50041c88b4e9587ec3f67c895c5825b5bbc921c6d7b2a15f3fdc025b1a9797",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/alliance-challenger",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2NoYWxsZW5nZXJfc2hpcHlhcmQuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Alliance Challenger reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Alliance Challenger. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Alliance Chieftain",
+      "symbols": [
+        "alliance_chieftain",
+        "typex"
+      ],
+      "local": "/ships/artwork/alliancechieftain.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 297904,
+      "sha256": "009c21c58e10c80f7bde4b561847ab08b023cf53c09c7c91cbc2ad2ec5fe5994",
+      "original_sha256": "96cbe14cbdd87556ad0750c3ab95a9c14f58457044e77fbb81b4e84e280b93cb",
+      "reference": "/ships/photos/alliancechieftain.webp",
+      "reference_sha256": "69116bcf94fb38720a2550ddec73a75e51b458e7a37977534f93a2e491c25c4b",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/alliance-chieftain",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTAzL2VkX2NoaWVmdGFuX3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Alliance Chieftain reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Alliance Chieftain. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Alliance Crusader",
+      "symbols": [
+        "alliance_crusader",
+        "typex_2"
+      ],
+      "local": "/ships/artwork/alliancecrusader.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 304772,
+      "sha256": "65711bda64ebefb307a9e6c915168ae1bcd2ebc18c6fd4e3a7ba8efbdab65bc7",
+      "original_sha256": "541810c3e7109b1f84380dd0c6e13a6f48b3ddf533d0ac1927376c1d30fa66d8",
+      "reference": "/ships/photos/alliancecrusader.webp",
+      "reference_sha256": "03176c041cc015a7e1848e409dfa13ab13c41728d5c93659fb1347c49f862e4a",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/alliance-crusader",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2NydXNhZGVyX3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Alliance Crusader reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Alliance Crusader. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Anaconda",
+      "symbols": [
+        "anaconda"
+      ],
+      "local": "/ships/artwork/anaconda.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 296546,
+      "sha256": "6e5267d70b1c245f55925f5242485e6d4765ecb2b3df436a6b601ad38c129007",
+      "original_sha256": "020470bc54426a71a7e13d457d67e21b475393af3f8abda5de693233b36e96c6",
+      "reference": "/ships/photos/anaconda.webp",
+      "reference_sha256": "0d5a78797d71c6040954e26fdab21501c25017b2e1524db1ffe34ff588acf261",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/anaconda",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2FuYWNvbmRhX3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Anaconda reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Anaconda. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Asp Explorer",
+      "symbols": [
+        "asp"
+      ],
+      "local": "/ships/artwork/aspexplorer.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 261912,
+      "sha256": "5c3cefa94be5fddbbc039c27e2a0b7e08034f9da39f2927113915f61cdc7d27d",
+      "original_sha256": "669fb3f0ff91ec569d6e8eca2cf78dd3d2fb6a1912236bd002166434434038ea",
+      "reference": "/ships/photos/aspexplorer.webp",
+      "reference_sha256": "2166d39ab04b0735b475a28638bf978b4659be77f80c3725878ea3dc38089adf",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/asp-explorer",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2FzcF9zaGlweWFyZC5qcGciLCJlZGl0cyI6eyJ3ZWJwIjp7InF1YWxpdHkiOjg1fSwidG9Gb3JtYXQiOiJ3ZWJwIiwicmVzaXplIjp7ImZpdCI6ImNvbnRhaW4ifX19",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Asp Explorer reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Asp Explorer. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Asp Scout",
+      "symbols": [
+        "asp_scout"
+      ],
+      "local": "/ships/artwork/aspscout.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 304680,
+      "sha256": "f25d060d4bbf41c64dc55c68c9a0dccb03c35e40e8d99da1720ac155608e765d",
+      "original_sha256": "0cd0c789cdfff20998e865424a9786738136a4f5f17dbafcef84f25bbb779ddf",
+      "reference": "/ships/photos/aspscout.webp",
+      "reference_sha256": "4f1f879caa205c645b5f27b37cf7967683d2a569baaa091b730cd573b8fe1181",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/asp-scout",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2FzcHNjb3V0X3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Asp Scout reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Asp Scout. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Beluga Liner",
+      "symbols": [
+        "beluga",
+        "belugaliner"
+      ],
+      "local": "/ships/artwork/belugaliner.webp",
+      "width": 2167,
+      "height": 726,
+      "bytes": 266362,
+      "sha256": "a015bda18596e613bf17f9f0130736971c7582ee8d636ac18a1d5a2ec28d4582",
+      "original_sha256": "07e7ef80849b5c7beaa76cb8398ea37db4bc35a533b9c981ec626f7bce2076c9",
+      "reference": "/ships/photos/belugaliner.webp",
+      "reference_sha256": "6548d66e0002a2a6ebd84fa5f706527d5841de8da6f91e7717004aff49dd4bb4",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/beluga-liner",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2JlbHVnYV9zaGlweWFyZC5qcGciLCJlZGl0cyI6eyJ3ZWJwIjp7InF1YWxpdHkiOjg1fSwidG9Gb3JtYXQiOiJ3ZWJwIiwicmVzaXplIjp7ImZpdCI6ImNvbnRhaW4ifX19",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Beluga Liner reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Beluga Liner. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Caspian Explorer",
+      "symbols": [
+        "explorer_nx"
+      ],
+      "local": "/ships/artwork/caspianexplorer.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 287634,
+      "sha256": "376beb8e9ef709c9cd0011b50358f05db1efa56c03f7d8dfa30e09eb66f68e56",
+      "original_sha256": "b16c7cc6bf4e3a5d8a9830853334a66b042596b78e82c755af09603cc565ce71",
+      "reference": "/ships/photos/caspianexplorer.webp",
+      "reference_sha256": "6f8739282ae088f4dbb2b13f4ba49b9978dc9790b1291d0377b254a1148a7f97",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/caspian-explorer",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI1LTExL2VkLWNhc3BpYW4tZG9jay1pbWFnZS0xOTIweDEwODAuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Caspian Explorer reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Caspian Explorer. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Cobra Mk III",
+      "symbols": [
+        "cobra_mk_iii",
+        "cobramkiii"
+      ],
+      "local": "/ships/artwork/cobramkiii.webp",
+      "width": 2158,
+      "height": 729,
+      "bytes": 280392,
+      "sha256": "6eabf4185320a1efe2cbbdcbdca15297fb2d7a0bee6db40895b1ace2767f3433",
+      "original_sha256": "84f1bcc7b5ab947eb911a4614f7a898c570a21882ecc93c1c82ce89876dc5e36",
+      "reference": "/ships/photos/cobramkiii.webp",
+      "reference_sha256": "23684ac595381c78e988afeb2b506f1acb20e243e68f18076eb0a94c338a10d3",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/cobra-mk-iii",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2NvYnJhbWszX3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Cobra Mk III reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Cobra Mk III. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Cobra Mk IV",
+      "symbols": [
+        "cobra_mk_iv",
+        "cobramkiv"
+      ],
+      "local": "/ships/artwork/cobramkiv.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 262712,
+      "sha256": "18345f193fde7293a66e0873843f169eae139f885cf75a552de87162e483e825",
+      "original_sha256": "d9ff877dc85b458d1450fc55b9625f1eea33ea8b6f176f6e4ae37acb6e1827a8",
+      "reference": "/ships/photos/cobramkiv.jpg",
+      "reference_sha256": "eee51180b9c69febccf3e0b10e5189158d159484435407b36d035ceff7d38d17",
+      "reference_profile": "https://inara.cz/elite/ship/26/",
+      "reference_source": "https://inara.cz/images/ships/10c.jpg",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Cobra Mk IV reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 3 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Cobra Mk IV. Photorealistic game-key-art quality, opaque background. Leave at least 6% empty canvas margin around all ship extremities; the complete ship must occupy no more than 80% of the image height.\nImage 2 is the bundled full-hull Cobra Mk IV illustration: use it to preserve the complete wing outline, fin configuration and panel features missing from the cropped photo. Use the real red ship's materials from image 1, and the FULL Cobra Mk IV silhouette from image 2. Do not invent missing extremities or confuse this with a Cobra Mk III.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render.",
+      "supporting_reference": "public/ships/cobramkiv.svg"
+    },
+    {
+      "name": "Cobra Mk V",
+      "symbols": [
+        "cobramkv"
+      ],
+      "local": "/ships/artwork/cobramkv.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 258178,
+      "sha256": "7a694353584c3b9729943150f66ec8b4038ce4f3a61e46f8aad57885357eee51",
+      "original_sha256": "1c3c4003c393f05445d4bd537cfeb06affa1f3024da5176167a774e74afec78b",
+      "reference": "/ships/photos/cobramkv.webp",
+      "reference_sha256": "51eb331644d5d1807f081b56ab65b20c696a4435f1089cc207f849cb00ff5f99",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/cobra-mk-v",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTExL2VkLWNvYnJhLW1rLXYuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Cobra Mk V reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Cobra Mk V. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Corsair",
+      "symbols": [
+        "imperial_corsair",
+        "corsair"
+      ],
+      "local": "/ships/artwork/corsair.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 288564,
+      "sha256": "e1cc51b202fb93d3c37ab680f00462521b1723f6265a25eae568059a3a71e172",
+      "original_sha256": "b77374915e815e9ded38c4a5f9604df38d048df1f3f7379bc20c7b70749485e2",
+      "reference": "/ships/photos/corsair.webp",
+      "reference_sha256": "beb6be0d98553a6490acff41675ebab6493a908792de2e757d186b48428956ec",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/corsair",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI1LTA0L2VkLWNvcnNhaXJfdjIuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Corsair reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Corsair. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Diamondback Explorer",
+      "symbols": [
+        "diamondback_explorer",
+        "diamondbackxl"
+      ],
+      "local": "/ships/artwork/diamondbackexplorer.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 282514,
+      "sha256": "520ecf48bd76cd3059709e3367ef00e0030fc9c9b0d36d7e5cefc388bc3537c1",
+      "original_sha256": "196e65458f788ba9684e8960c1c99050193990d369bc40755f9e428ed7ac2773",
+      "reference": "/ships/photos/diamondbackexplorer.webp",
+      "reference_sha256": "de236959266c528e45f1b1da7519392f02801aed5941e2908d48ba695d39a0c4",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/diamondback-explorer",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2RpYW1vbmRiYWNreGxfc2hpcHlhcmQuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Diamondback Explorer reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Diamondback Explorer. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Diamondback Scout",
+      "symbols": [
+        "diamondback"
+      ],
+      "local": "/ships/artwork/diamondbackscout.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 317580,
+      "sha256": "f8b136a04843245ef06efd75227132135e3d574bb513af17f560675b31c21c88",
+      "original_sha256": "8e0f9260a359f69c97010d8107a8aa7172297dff3219bc5e75e6557521a5828b",
+      "reference": "/ships/photos/diamondbackscout.webp",
+      "reference_sha256": "1f5cd6a0113f7d84da64c2d2da10378dfb144cf099a2fb9b80b3ba8bdd9e6bd3",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/diamondback-scout",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2RpYW1vbmRiYWNrX3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Diamondback Scout reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Diamondback Scout. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Dolphin",
+      "symbols": [
+        "dolphin"
+      ],
+      "local": "/ships/artwork/dolphin.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 255958,
+      "sha256": "07dd7900ab12a4c00b38ff3196df31f99ed7857e2e91e9ab1cf2d3c052536337",
+      "original_sha256": "634420f6596d3724b2579d22f5ae715c7c20a5de86e35dd61fa2f3d20c9b2841",
+      "reference": "/ships/photos/dolphin.webp",
+      "reference_sha256": "a1660e1b12213e4e2ecf65faa0c9001ad1fb29ce056d87fd6bd85005d8d83b9d",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/dolphin",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2RvbHBoaW5fc2hpcHlhcmQuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Dolphin reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Dolphin. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Eagle",
+      "symbols": [
+        "eagle"
+      ],
+      "local": "/ships/artwork/eagle.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 278566,
+      "sha256": "13aa25c65d03dbef6213b1e33cc51f447b3963827e83e0454a8e7cc053d73f46",
+      "original_sha256": "8bcf72b8099ee4b7e2bae8442881cfac7bec71dcf8c1365cb8e8fbe6ae41c8d4",
+      "reference": "/ships/photos/eagle.webp",
+      "reference_sha256": "826cc94b3ddfc7b278e7eb9dd3c69b0263742a57f8a7f7b184c8dec0b176fa82",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/eagle",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTAzL2VkX2VhZ2xlX3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Eagle reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Eagle. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Federal Assault Ship",
+      "symbols": [
+        "federal_assault_ship",
+        "federation_dropship_mkii"
+      ],
+      "local": "/ships/artwork/federalassaultship.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 276274,
+      "sha256": "fceaab9339a779f377e26ac69605be08d6c35368516334749fec713d9cc03cf7",
+      "original_sha256": "47c56df7ed92ea97fe00cf449354f567f20eb0137cd266f0430637189417f72b",
+      "reference": "/ships/photos/federalassaultship.webp",
+      "reference_sha256": "56d50bd667d708747ae41429edddcceabdeeafaefa3fff0744840f99495cddec",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/federal-assault-ship",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2ZlZGFzc2F1bHRfc2hpcHlhcmQuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Federal Assault Ship reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Federal Assault Ship. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Federal Corvette",
+      "symbols": [
+        "federal_corvette",
+        "federation_corvette"
+      ],
+      "local": "/ships/artwork/federalcorvette.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 301680,
+      "sha256": "8a4661a4bd4e1af494562de42ec1f1373d6f0c3d7e36b655ee8f3c7a0ef3dd48",
+      "original_sha256": "9378a24155f93412cf317a505b2186e40a27b8fe734a2f04d7fc3f8e886c2f54",
+      "reference": "/ships/photos/federalcorvette.webp",
+      "reference_sha256": "a39a876a8d65a1a684185d894469326508e9154afa53e996a91c86125d5f312f",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/federal-corvette",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2ZlZGNvcnZldHRlX3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: stylized-concept.\nAsset type: cinematic background artwork ONLY for the FrameShift Command Commander banner, a very wide landscape composition approximately 3:1.\nReference image 1 is the official Frontier Federal Corvette: it is the ONLY authority for the ship's identity, hull geometry, proportions, armor panels, central recessed spine, distinctive split angular nose, rear shoulders, raised rear twin structures, cockpit and blue running lights. Reproduce this actual ship faithfully; do not design a new spacecraft.\nReference image 2 is a STYLE AND LAYOUT reference only, depicting another ship with UI text. Borrow its cinematic dark hangar, warm orange practical lights and glossy floor reflections. Do NOT copy its Anaconda hull, text, numbers, icons or UI borders.\nPrimary request: produce a beautiful high fidelity Federal Corvette artwork suitable as a premium app banner. Ship sits prominently in the right 65% with the whole hull inside the frame and modest breathing room. Prefer an elevated front three-quarter view with the long nose pointing toward lower-left and stern upper-right, while keeping the official shape of image 1 recognizably intact. Make it read horizontally across the banner; avoid turning it into the flat wedge shape of image 2.\nLighting: restrained amber hangar rim lights tracing true panel edges, subtle blue ship running lights, cool steel armor and black recessed mechanical details, realistic fine material texture. Imposing scale, sharp believable details and cinematic atmosphere, no excessive glowing trim.\nComposition: left 30% remains almost-black navy with low-detail ambient hangar shadows for real text overlay; lower-left and bottom 18% remain dark enough for real live stats overlay. More detail and light toward right. Long, low hangar with modest reflective floor, atmospheric depth; no people or other hero ships.\nConstraints: keep the Corvette's exact recognizable silhouette, segment proportions and structural features. Enhance environment and lighting, not hull design. No additional fins, wings or invented weapons. No UI elements, text, symbols, logos, numbers or watermark. All commander data will be rendered separately by the app. This is an artwork sample, not an app screenshot. Opaque background.",
+      "review": "Main silhouette, split nose, recessed spine and rear structures follow official reference."
+    },
+    {
+      "name": "Federal Dropship",
+      "symbols": [
+        "federal_dropship",
+        "federation_dropship"
+      ],
+      "local": "/ships/artwork/federaldropship.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 282006,
+      "sha256": "61ba45008f163d06346dbc55127ef9d7cdd1e714872d6810fac94cffbc339ba5",
+      "original_sha256": "5519d04223c2b425cdd6d72d300c0d3e5524f5c93bf7baeea1746c1825531388",
+      "reference": "/ships/photos/federaldropship.webp",
+      "reference_sha256": "dcb5b7594f088cb92b4965c830a72ac62a3883f55b036f9fdb2b3fdc757127ad",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/federal-dropship",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2ZlZGRyb3Bfc2hpcHlhcmQuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Federal Dropship reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Federal Dropship. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Federal Gunship",
+      "symbols": [
+        "federal_gunship",
+        "federation_gunship"
+      ],
+      "local": "/ships/artwork/federalgunship.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 266502,
+      "sha256": "686a9ec72177a694e299d330e42f7cae3acb3a7d258f1eaf4228bdc2c1b6d78b",
+      "original_sha256": "5e954dd49b13db45b1fc73f66447585bb94ae9746551f05e761b700a1f51d063",
+      "reference": "/ships/photos/federalgunship.webp",
+      "reference_sha256": "4ed09df20d169b8d0656743bdc4fa9e101c9690cbe27533eecbf1a6e23fd08fc",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/federal-gunship",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2ZlZGd1bl9zaGlweWFyZC5qcGciLCJlZGl0cyI6eyJ3ZWJwIjp7InF1YWxpdHkiOjg1fSwidG9Gb3JtYXQiOiJ3ZWJwIiwicmVzaXplIjp7ImZpdCI6ImNvbnRhaW4ifX19",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Federal Gunship reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Federal Gunship. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Fer-de-Lance",
+      "symbols": [
+        "fer_de_lance",
+        "ferdelance"
+      ],
+      "local": "/ships/artwork/ferdelance.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 315484,
+      "sha256": "da77b0c4ef83ee015a721de51ce70b079b6ad7f04ed6f967e2f0201c78e88c42",
+      "original_sha256": "8da10f2378b52a198410ab5ee47b3cff4489229672bc867462ec10ef38407df4",
+      "reference": "/ships/photos/ferdelance.webp",
+      "reference_sha256": "70d32a92d18d1306d2748af56b42d81fa98f614a84f9327e03b824ae062a4542",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/fer-de-lance",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2ZlcmRlbGFuY2Vfc2hpcHlhcmQuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Fer-de-Lance reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Fer-de-Lance. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Hauler",
+      "symbols": [
+        "hauler"
+      ],
+      "local": "/ships/artwork/hauler.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 280458,
+      "sha256": "540153c0a738a7f32b6b93d66420e52e7df37311c9d354b0a0f3d254127dd6c5",
+      "original_sha256": "0098d264f3a91e087ca75a12456ed3dfd681d099b3eddd07fe8e0c2ab407c912",
+      "reference": "/ships/photos/hauler.webp",
+      "reference_sha256": "51dc2d4718f2b0433cfab7e9bfa742cc1fb69d4c953cd45e8dbde8f21f96785c",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/hauler",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2hhdWxlcl9zaGlweWFyZC5qcGciLCJlZGl0cyI6eyJ3ZWJwIjp7InF1YWxpdHkiOjg1fSwidG9Gb3JtYXQiOiJ3ZWJwIiwicmVzaXplIjp7ImZpdCI6ImNvbnRhaW4ifX19",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Hauler reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Hauler. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Imperial Clipper",
+      "symbols": [
+        "imperial_clipper",
+        "empire_trader"
+      ],
+      "local": "/ships/artwork/imperialclipper.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 282942,
+      "sha256": "d2016479d6b730f5b59fb8cd086ea81c8798e3b5525382eab951156cb22c635e",
+      "original_sha256": "94e8e86c6a2c4d6a9e7d07d9a024f64f50bd48c9931abb1148f555aa2403ccc7",
+      "reference": "/ships/photos/imperialclipper.webp",
+      "reference_sha256": "1a7a48c1b9b6c99d9cbc5cddb6ba20355073af749ae35dffc48e963218336d55",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/imperial-clipper",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2NsaXBwZXJfc2hpcHlhcmQuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Imperial Clipper reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Imperial Clipper. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Imperial Courier",
+      "symbols": [
+        "imperial_courier",
+        "empire_courier"
+      ],
+      "local": "/ships/artwork/imperialcourier.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 295586,
+      "sha256": "c2dd950b2a76153dc0d983bec3d1d6c12354732ce457a850f9b98db5c0219733",
+      "original_sha256": "b6a426805c602c6ee148d390ef30ae8d6973eb699e9ae8f064b92a639e59fb96",
+      "reference": "/ships/photos/imperialcourier.webp",
+      "reference_sha256": "31cdfc2b76207c43bd891c2693cf77f7613c4952d282996162d92ef6ef13d9df",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/imperial-courier",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2NvdXJpZXJfc2hpcHlhcmQuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Imperial Courier reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Imperial Courier. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Imperial Cutter",
+      "symbols": [
+        "imperial_cutter",
+        "cutter"
+      ],
+      "local": "/ships/artwork/imperialcutter.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 282948,
+      "sha256": "35b23c931c380a2954cca634ca0bc8ba4ef7c14464841c97d1ecee966bd177c5",
+      "original_sha256": "159e63956d1d9e6af0ce569233d190ae33359a5ead43fca35a3bf90d449955f2",
+      "reference": "/ships/photos/imperialcutter.webp",
+      "reference_sha256": "8a48de6845e356bd4fb1917c7ea4eb8ebf07b11c48ffde1d57a8f89693bca113",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/imperial-cutter",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTAzL2VkX2N1dHRlcl9zaGlweWFyZC5qcGciLCJlZGl0cyI6eyJ3ZWJwIjp7InF1YWxpdHkiOjg1fSwidG9Gb3JtYXQiOiJ3ZWJwIiwicmVzaXplIjp7ImZpdCI6ImNvbnRhaW4ifX19",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Imperial Cutter reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Imperial Cutter. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Imperial Eagle",
+      "symbols": [
+        "imperial_eagle",
+        "empire_eagle"
+      ],
+      "local": "/ships/artwork/imperialeagle.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 262456,
+      "sha256": "c1daa9304c06b348dfb349fa5a49ca7bc2cebbbd8b1884e5c1b88ed5a651bf33",
+      "original_sha256": "404587118419c5382fb5ead57ec7183a87556625c3ea5e504c05e0a570747a9a",
+      "reference": "/ships/photos/imperialeagle.webp",
+      "reference_sha256": "9f9472d6adfda6819f181ee3dc930a49f14b79303c8be814bb173ca67f9cd0b0",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/imperial-eagle",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2ltcGVyaWFsX2VhZ2xlX3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Imperial Eagle reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Imperial Eagle. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Keelback",
+      "symbols": [
+        "keelback",
+        "independant_trader"
+      ],
+      "local": "/ships/artwork/keelback.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 245160,
+      "sha256": "607779689d31b47d87b000c8bd5ab0e65409509a7fe8fcad418834dff2477583",
+      "original_sha256": "20399dbaf6fd00650403f7b7815b7c2951dcda2600a22322b044a99284b4b465",
+      "reference": "/ships/photos/keelback.webp",
+      "reference_sha256": "43c734f2eb42a4583ee742b61ab94a532b53df791e1ac94c87af5ff40f06cf49",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/keelback",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2tlZWxiYWNrX3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Keelback reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Keelback. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Kestrel Mk II",
+      "symbols": [
+        "kestrel",
+        "smallcombat01_nx"
+      ],
+      "local": "/ships/artwork/kestrelmkii.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 295934,
+      "sha256": "b98f8ff5d2c7dcb525228eddbd9642d4effb7627ce9a85f06b8e1aa6c6a7f347",
+      "original_sha256": "385de5431379bde6a8445cc88117b20f514415981f368aca8531134575c74bd4",
+      "reference": "/ships/photos/kestrelmkii.webp",
+      "reference_sha256": "a4029e249fa6db881b0cfc33b329d0e6a2c4386daa1b6d5d9f754c980e42f505",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/kestrel-mk-ii",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI2LTAyL2tlc3RyZWwtbWstaWktc2hpcHlhcmQtMTkyMHgxMDgwLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Kestrel Mk II reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Kestrel Mk II. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Krait Mk II",
+      "symbols": [
+        "krait_mkii"
+      ],
+      "local": "/ships/artwork/kraitmkii.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 284628,
+      "sha256": "7c735952c0352908186c9ca8c062ddf8b91c88d99371bbfe1e44dc57e4ed05d2",
+      "original_sha256": "a52051c6eecea2d01be523d3a32843843b6112801fb055f865291f59e1beeaa3",
+      "reference": "/ships/photos/kraitmkii.webp",
+      "reference_sha256": "2792afee5c31f59d1e6eee90573d4752bff43d3f9648d79de5aeb8f8c04f8869",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/krait-mk-ii",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2tyYWl0bWsyX3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Krait Mk II reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Krait Mk II. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Krait Phantom",
+      "symbols": [
+        "krait_phantom",
+        "krait_light"
+      ],
+      "local": "/ships/artwork/kraitphantom.webp",
+      "width": 2160,
+      "height": 728,
+      "bytes": 303920,
+      "sha256": "95bce165a41079ea11b6d3803bfcab920ca3df14b9da5be73cd64cf9063d52a0",
+      "original_sha256": "1a614d675dce111654a917003e3865a51e1ded1b68e7519ddcd47b67aeba3115",
+      "reference": "/ships/photos/kraitphantom.webp",
+      "reference_sha256": "e1ffa99a7bb3296e2c49b313981200f98a88595439e9c3df4bbf98f98d75b396",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/krait-phantom",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX2tyYWl0cGhhbnRvbV9zaGlweWFyZC5qcGciLCJlZGl0cyI6eyJ3ZWJwIjp7InF1YWxpdHkiOjg1fSwidG9Gb3JtYXQiOiJ3ZWJwIiwicmVzaXplIjp7ImZpdCI6ImNvbnRhaW4ifX19",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Krait Phantom reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Krait Phantom. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Lynx Highliner",
+      "symbols": [
+        "mediumtransport01"
+      ],
+      "local": "/ships/artwork/lynxhighliner.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 271140,
+      "sha256": "de5c4be3149b266eb5380dfe81a54d3e4da7a3ed9f6648be70f83215cfe07695",
+      "original_sha256": "eaf0b06da5ac0ffbe2a871379278ae20c74bbfa4b82ca8794848c7403e72535e",
+      "reference": "/ships/photos/lynxhighliner.webp",
+      "reference_sha256": "da6046a27a2dca99a4a9f8963efc8d5799adedbb6b3d6fff6f94f9c71569cceb",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/lynx-highliner",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI2LTA0L2VkLWx5bnhoaWdobGluZXItbGFuZGluZy1wYWQtMTkyMHgxMDgwLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Lynx Highliner reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Lynx Highliner. Photorealistic game-key-art quality, opaque background. Leave at least 6% empty canvas margin around all ship extremities; the complete ship must occupy no more than 80% of the image height.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Mamba",
+      "symbols": [
+        "mamba"
+      ],
+      "local": "/ships/artwork/mamba.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 282188,
+      "sha256": "e3d01562f43ffeec78765b26020b5f1d75591cffb4fdf455a0c0ee5b974f02c5",
+      "original_sha256": "ca908ef932862eb713a6321949e09b574d5ddf62ecbe3953ac8b7cf501a4f417",
+      "reference": "/ships/photos/mamba.webp",
+      "reference_sha256": "125c2f1d0e804df9d42142711e55a0af028679651d24c435de35fecf974f88c5",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/mamba",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX21hbWJhX3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Mamba reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Mamba. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Mandalay",
+      "symbols": [
+        "mandalay"
+      ],
+      "local": "/ships/artwork/mandalay.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 297332,
+      "sha256": "fa67bc23f478c59e8d08f6902384d4f936fdafe1414b692c4929e5b081846112",
+      "original_sha256": "0641e9402cb2134143bddb9dc9a794ef02529db7a002381901dcabc04d010d5f",
+      "reference": "/ships/photos/mandalay.webp",
+      "reference_sha256": "ee105e766e07402d549f84b6b3a963c9dd41109eb09a82b679a3437b9ab93af3",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/mandalay",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTEwL2VkLW1hbmRhbGF5LmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Mandalay reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Mandalay. Photorealistic game-key-art quality, opaque background.\n\nFraming refinement: Use case: precise-object-edit. Image 1 is the current cinematic Mandalay artwork to refine. Image 2 is the real ship reference for preserving anatomy. Make exactly one composition correction: reduce the ship's apparent scale by approximately 25% and move it slightly upward, so its COMPLETE wings, nose, engines, hull extensions and landing gear fit well inside the 3:1 canvas, with at least 8% empty margin to top, bottom and right edges. Preserve the same ship silhouette, all real proportions, perspective, paint, cockpit and panel features. Do not redesign, rotate or add components. Maintain the beautiful dark industrial hangar, orange practical lighting, metallic highlights, reflections and dark left text-safe space. Extend/reconstruct only the surrounding floor/background needed by the smaller ship. Ship occupies right half; all extremities fully visible, nothing intersects the image boundary. Same panoramic size and no text, UI or watermarks.",
+      "review": "Reference and generated output visually compared; refined framing to preserve complete extremities inside the canvas."
+    },
+    {
+      "name": "Orca",
+      "symbols": [
+        "orca"
+      ],
+      "local": "/ships/artwork/orca.webp",
+      "width": 2167,
+      "height": 725,
+      "bytes": 244396,
+      "sha256": "4cbabf5f9e918f7dcda9203ceb59aa25927cdc7bffcd2017f7a21a15e4b933d1",
+      "original_sha256": "173c7401239a57471706ba8133688eeba6397ac4beed9c93d08a7bf2953e09a5",
+      "reference": "/ships/photos/orca.webp",
+      "reference_sha256": "39fc665a3e624947f6814b3aa8f1b8b4611993b160cb00af2dbc317b6ee2daab",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/orca",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTAzL2VkX29yY2Ffc2hpcHlhcmQuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Orca reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Orca. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Panther Clipper Mk II",
+      "symbols": [
+        "panthermkii"
+      ],
+      "local": "/ships/artwork/pantherclippermkii.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 309498,
+      "sha256": "8c438abe4824bee305bda9960319c3425fa921aa21b0c3c507e43a514b062220",
+      "original_sha256": "475cd03ed10ec6352202c85b7f9237623814719e76a0f0c9e416781b134b0c4e",
+      "reference": "/ships/photos/pantherclippermkii.webp",
+      "reference_sha256": "2da5e5a0738c618f864cbc0491bc0dc54bef7d59b409cfaa8e422f2a73181642",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/panther-clipper-mk-ii",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI1LTA3L2VkX3BhbnRoZXJfY2xpcHBlcl9ta19paV9zaGlwX3N0YXRzXzE5MjB4MTA4MC5qcGciLCJlZGl0cyI6eyJ3ZWJwIjp7InF1YWxpdHkiOjg1fSwidG9Gb3JtYXQiOiJ3ZWJwIiwicmVzaXplIjp7ImZpdCI6ImNvbnRhaW4ifX19",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Panther Clipper Mk II reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Panther Clipper Mk II. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Python",
+      "symbols": [
+        "python"
+      ],
+      "local": "/ships/artwork/python.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 269314,
+      "sha256": "fb5f6f628db3a87b8a60bc68f1363a0a5b1856c7343d87953c0cd109ef738c37",
+      "original_sha256": "db82c8edf3901fd7b633b7475c6dd7b383970edbce7f158ac7335e51fbe59c95",
+      "reference": "/ships/photos/python.webp",
+      "reference_sha256": "2dd3d45c2aa3bb8e188a336ecbce38754ab94e831de2f9182cd474f6b0ad705a",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/python",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTAzL2VkX3B5dGhvbl9zaGlweWFyZC5qcGciLCJlZGl0cyI6eyJ3ZWJwIjp7InF1YWxpdHkiOjg1fSwidG9Gb3JtYXQiOiJ3ZWJwIiwicmVzaXplIjp7ImZpdCI6ImNvbnRhaW4ifX19",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Python reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Python. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Python Mk II",
+      "symbols": [
+        "python_nx"
+      ],
+      "local": "/ships/artwork/pythonmkii.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 297738,
+      "sha256": "8e47e26d65300a598f5114b6cdd4b74728780adf03b4862600ab39ab06cf3808",
+      "original_sha256": "c219cf2e74afbe7d57c8f401cbfa91e12870e28f94e1e4f9b8d681285f5deae3",
+      "reference": "/ships/photos/pythonmkii.webp",
+      "reference_sha256": "1bae11259d649ce90523a764357fe99ef42e84ec68fa6b38e926325325f51a50",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/python-mk-ii",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX3B5dGhvbi1tay1paV9zaGlweWFyZC5qcGciLCJlZGl0cyI6eyJ3ZWJwIjp7InF1YWxpdHkiOjg1fSwidG9Gb3JtYXQiOiJ3ZWJwIiwicmVzaXplIjp7ImZpdCI6ImNvbnRhaW4ifX19",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Python Mk II reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Python Mk II. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Sidewinder",
+      "symbols": [
+        "sidewinder"
+      ],
+      "local": "/ships/artwork/sidewinder.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 253754,
+      "sha256": "a16751b814531798854db7d51107c0400a5ae1ff861fab434297b42ad35f3615",
+      "original_sha256": "cb9ef2143c7cbbda7b6d1c89a4a916a3f0b9721e2ecb11154f68109c643e96c6",
+      "reference": "/ships/photos/sidewinder.webp",
+      "reference_sha256": "a10f50a32072d6b11692a188b0cdba0a6db7179ad9b7b1252b40358475798e1d",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/sidewinder",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX3NpZGV3aW5kZXJfc2hpcHlhcmQuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Sidewinder reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Sidewinder. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Type-10 Defender",
+      "symbols": [
+        "type_10_defender",
+        "type9_military"
+      ],
+      "local": "/ships/artwork/type10defender.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 299612,
+      "sha256": "2a725fa04b11301aafb658a1d0155133d9480e3a596f6a1c00fde5f8897c7cc7",
+      "original_sha256": "3d972a6465057680cc537d2a874f2c4be3b87c03cd133f39d0ee162a5ebc16ae",
+      "reference": "/ships/photos/type10defender.webp",
+      "reference_sha256": "193d6444a64f2b07624e1192c7f11b8b882dba9d96be72faf3df6728c434b247",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/type-10-defender",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX3R5cGUxMF9zaGlweWFyZC5qcGciLCJlZGl0cyI6eyJ3ZWJwIjp7InF1YWxpdHkiOjg1fSwidG9Gb3JtYXQiOiJ3ZWJwIiwicmVzaXplIjp7ImZpdCI6ImNvbnRhaW4ifX19",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Type-10 Defender reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Type-10 Defender. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Type-11 Prospector",
+      "symbols": [
+        "type_11_prospector",
+        "lakonminer"
+      ],
+      "local": "/ships/artwork/type11prospector.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 301982,
+      "sha256": "95f3853adfe19c8297ede054fb70f797387bffbfbc6eaef4fd025f018bd708dc",
+      "original_sha256": "a272a37213d8ce194c6bab6205f91120a8ce94e3c89e85ddc2f931d167c35280",
+      "reference": "/ships/photos/type11prospector.webp",
+      "reference_sha256": "ecd9c4794b73980d21dabdd853d93407ca691f216ec5cc67602aca41881fbc61",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/type-11-prospector",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI1LTA5L2xha29uLXNwYWNld2F5cy10eXBlLTExLXByb3NwZWN0b3Itc2hpcHlhcmRfMTkyMHgxMDgwLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Type-11 Prospector reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Type-11 Prospector. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Type-6 Transporter",
+      "symbols": [
+        "type_6_transporter",
+        "type6"
+      ],
+      "local": "/ships/artwork/type6transporter.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 264562,
+      "sha256": "9352fd130f53659eb82fc5fd7d96d50640494cc4200b51889d2720b1a35a1f49",
+      "original_sha256": "493abc759eb0925e935ac152396df450c98aab0a0ca00695556b44a94b1e752e",
+      "reference": "/ships/photos/type6transporter.webp",
+      "reference_sha256": "3395737d30406a5203c922d092a32db1243fdb29253abb31161e32ef22bb9506",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/type-6-transporter",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX3R5cGU2X3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Type-6 Transporter reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Type-6 Transporter. Photorealistic game-key-art quality, opaque background.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Type-7 Transporter",
+      "symbols": [
+        "type_7_transport",
+        "type7"
+      ],
+      "local": "/ships/artwork/type7transporter.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 266678,
+      "sha256": "3440cee03206b4b25aa99250269ed6ea40c12c239a79b89b9a117eb0b79e2fad",
+      "original_sha256": "aa896fb9c068feb3b4e9d1553d7352935ff97096fd4c4fecedb8962ec6cff84f",
+      "reference": "/ships/photos/type7transporter.webp",
+      "reference_sha256": "479e07d9c0c4ac442ad910706f9ea27587560f76a5cf8d4f8dde455de3ccc3a5",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/type-7-transporter",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX3R5cGU3X3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Type-7 Transporter reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Type-7 Transporter. Photorealistic game-key-art quality, opaque background.\n\nFraming refinement: Use case: precise-object-edit. Image 1 is the current cinematic Type-7 Transporter artwork to refine. Image 2 is the real ship reference for preserving anatomy. Make exactly one composition correction: reduce the ship's apparent scale by approximately 25% and move it slightly upward, so its COMPLETE wings, nose, engines, hull extensions and landing gear fit well inside the 3:1 canvas, with at least 8% empty margin to top, bottom and right edges. Preserve the same ship silhouette, all real proportions, perspective, paint, cockpit and panel features. Do not redesign, rotate or add components. Maintain the beautiful dark industrial hangar, orange practical lighting, metallic highlights, reflections and dark left text-safe space. Extend/reconstruct only the surrounding floor/background needed by the smaller ship. Ship occupies right half; all extremities fully visible, nothing intersects the image boundary. Same panoramic size and no text, UI or watermarks.",
+      "review": "Reference and generated output visually compared; refined framing to preserve complete extremities inside the canvas."
+    },
+    {
+      "name": "Type-8 Transporter",
+      "symbols": [
+        "type_8_transport",
+        "type8"
+      ],
+      "local": "/ships/artwork/type8transporter.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 299142,
+      "sha256": "37ebeba75dd7ffd41f42170467c1e9652a2485de4b3ed8d81083f7fc59a158a2",
+      "original_sha256": "39fa34fde85333d745ae80f62108a749697f35c0e09d9c40c602f4f1d7151315",
+      "reference": "/ships/photos/type8transporter.webp",
+      "reference_sha256": "d1ffa6a7d2e6c4dfd25bc671de8a1fc1b87e97e4843d9fd660437728743c8e49",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/type-8-transporter",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA3L2VkX3R5cGUtOF9zaGlweWFyZC5qcGciLCJlZGl0cyI6eyJ3ZWJwIjp7InF1YWxpdHkiOjg1fSwidG9Gb3JtYXQiOiJ3ZWJwIiwicmVzaXplIjp7ImZpdCI6ImNvbnRhaW4ifX19",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Type-8 Transporter reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Type-8 Transporter. Photorealistic game-key-art quality, opaque background. Leave at least 6% empty canvas margin around all ship extremities; the complete ship must occupy no more than 80% of the image height.\n\nFraming refinement: Use case: precise-object-edit. Image 1 is the current cinematic Type-8 Transporter artwork to refine. Image 2 is the real ship reference for preserving anatomy. Make exactly one composition correction: reduce the ship's apparent scale by approximately 25% and move it slightly upward, so its COMPLETE wings, nose, engines, hull extensions and landing gear fit well inside the 3:1 canvas, with at least 8% empty margin to top, bottom and right edges. Preserve the same ship silhouette, all real proportions, perspective, paint, cockpit and panel features. Do not redesign, rotate or add components. Maintain the beautiful dark industrial hangar, orange practical lighting, metallic highlights, reflections and dark left text-safe space. Extend/reconstruct only the surrounding floor/background needed by the smaller ship. Ship occupies right half; all extremities fully visible, nothing intersects the image boundary. Same panoramic size and no text, UI or watermarks.",
+      "review": "Reference and generated output visually compared; refined framing to preserve complete extremities inside the canvas."
+    },
+    {
+      "name": "Type-9 Heavy",
+      "symbols": [
+        "type_9_heavy",
+        "type9"
+      ],
+      "local": "/ships/artwork/type9heavy.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 292158,
+      "sha256": "885c51f79a14503f4fa34f490b9a8cb0d6be1ac76d553fbd71d83b6be9ced3e2",
+      "original_sha256": "f6ac7c7dbe1c8079e8842d9202625eb33ff78e278fbd38889855b91bda9764ff",
+      "reference": "/ships/photos/type9heavy.webp",
+      "reference_sha256": "e8b30ecce5cebbda3f92253bb06b0c9a5bd3e8e5ee0400bbc1a3ec9ddc1c2200",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/type-9-heavy",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX3R5cGU5X3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Type-9 Heavy reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Type-9 Heavy. Photorealistic game-key-art quality, opaque background. Leave at least 6% empty canvas margin around all ship extremities; the complete ship must occupy no more than 80% of the image height.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Viper",
+      "symbols": [
+        "viper"
+      ],
+      "local": "/ships/artwork/viper.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 270066,
+      "sha256": "9ac9ad86fb8ad72f77104d920480c0d5e1b5e25699738613c6b6883913612a35",
+      "original_sha256": "5151adb808a042e9c0dd19b0941b51f971601314a0314b6692a6b4ce12e15428",
+      "reference": "/ships/photos/viper.webp",
+      "reference_sha256": "685bd9e4fe134ebb4b0d6ea636d4089efc3cf0ba0dbeb792e7dafdafe9692ecb",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/viper-mk-iii",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX3ZpcGVybWszX3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Viper reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Viper. Photorealistic game-key-art quality, opaque background. Leave at least 6% empty canvas margin around all ship extremities; the complete ship must occupy no more than 80% of the image height.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Viper Mk IV",
+      "symbols": [
+        "viper_mk_iv",
+        "viper_mkiv"
+      ],
+      "local": "/ships/artwork/vipermkiv.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 282600,
+      "sha256": "e9e4c5b0bc3117047b21395ea8f77e6bc28e11db3373f491a4523c49a660530d",
+      "original_sha256": "62e5534b95a7e24c80ef65f27488286e1c2409bbb559f2268714398fd19e9587",
+      "reference": "/ships/photos/vipermkiv.webp",
+      "reference_sha256": "5a400af317dbe3651a02f915b7571e0f703eeaace3950687dfa979b4ff42457d",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/viper-mk-iv",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX3ZpcGVybWs0X3NoaXB5YXJkLmpwZyIsImVkaXRzIjp7IndlYnAiOnsicXVhbGl0eSI6ODV9LCJ0b0Zvcm1hdCI6IndlYnAiLCJyZXNpemUiOnsiZml0IjoiY29udGFpbiJ9fX0=",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Viper Mk IV reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Viper Mk IV. Photorealistic game-key-art quality, opaque background. Leave at least 6% empty canvas margin around all ship extremities; the complete ship must occupy no more than 80% of the image height.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Vulture",
+      "symbols": [
+        "vulture"
+      ],
+      "local": "/ships/artwork/vulture.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 269506,
+      "sha256": "a4e0cfc5de7d5125b019b5e99f629fd1ae186a1c98dde4680379cbafac491dd7",
+      "original_sha256": "f5599770e8e4d301ca76a4c0312e4f80780d5a3d281ef9d6fa15a43a3ca5ccc5",
+      "reference": "/ships/photos/vulture.webp",
+      "reference_sha256": "c786f5dc7c763334df6b76cb890b5af3d18852e165eeb48274d1ec66676f9ce7",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/vulture",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX3Z1bHR1cmVfc2hpcHlhcmQuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Vulture reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Vulture. Photorealistic game-key-art quality, opaque background. Leave at least 6% empty canvas margin around all ship extremities; the complete ship must occupy no more than 80% of the image height.",
+      "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    }
+  ]
+}

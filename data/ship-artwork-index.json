@@ -1,0 +1,461 @@
+[
+  {
+    "name": "Adder",
+    "symbols": [
+      "adder"
+    ],
+    "local": "/ships/artwork/adder.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Alliance Challenger",
+    "symbols": [
+      "alliance_challenger",
+      "typex_3"
+    ],
+    "local": "/ships/artwork/alliancechallenger.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Alliance Chieftain",
+    "symbols": [
+      "alliance_chieftain",
+      "typex"
+    ],
+    "local": "/ships/artwork/alliancechieftain.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Alliance Crusader",
+    "symbols": [
+      "alliance_crusader",
+      "typex_2"
+    ],
+    "local": "/ships/artwork/alliancecrusader.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Anaconda",
+    "symbols": [
+      "anaconda"
+    ],
+    "local": "/ships/artwork/anaconda.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Asp Explorer",
+    "symbols": [
+      "asp"
+    ],
+    "local": "/ships/artwork/aspexplorer.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Asp Scout",
+    "symbols": [
+      "asp_scout"
+    ],
+    "local": "/ships/artwork/aspscout.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Beluga Liner",
+    "symbols": [
+      "beluga",
+      "belugaliner"
+    ],
+    "local": "/ships/artwork/belugaliner.webp",
+    "width": 2167,
+    "height": 726
+  },
+  {
+    "name": "Caspian Explorer",
+    "symbols": [
+      "explorer_nx"
+    ],
+    "local": "/ships/artwork/caspianexplorer.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Cobra Mk III",
+    "symbols": [
+      "cobra_mk_iii",
+      "cobramkiii"
+    ],
+    "local": "/ships/artwork/cobramkiii.webp",
+    "width": 2158,
+    "height": 729
+  },
+  {
+    "name": "Cobra Mk IV",
+    "symbols": [
+      "cobra_mk_iv",
+      "cobramkiv"
+    ],
+    "local": "/ships/artwork/cobramkiv.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Cobra Mk V",
+    "symbols": [
+      "cobramkv"
+    ],
+    "local": "/ships/artwork/cobramkv.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Corsair",
+    "symbols": [
+      "imperial_corsair",
+      "corsair"
+    ],
+    "local": "/ships/artwork/corsair.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Diamondback Explorer",
+    "symbols": [
+      "diamondback_explorer",
+      "diamondbackxl"
+    ],
+    "local": "/ships/artwork/diamondbackexplorer.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Diamondback Scout",
+    "symbols": [
+      "diamondback"
+    ],
+    "local": "/ships/artwork/diamondbackscout.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Dolphin",
+    "symbols": [
+      "dolphin"
+    ],
+    "local": "/ships/artwork/dolphin.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Eagle",
+    "symbols": [
+      "eagle"
+    ],
+    "local": "/ships/artwork/eagle.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Federal Assault Ship",
+    "symbols": [
+      "federal_assault_ship",
+      "federation_dropship_mkii"
+    ],
+    "local": "/ships/artwork/federalassaultship.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Federal Corvette",
+    "symbols": [
+      "federal_corvette",
+      "federation_corvette"
+    ],
+    "local": "/ships/artwork/federalcorvette.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Federal Dropship",
+    "symbols": [
+      "federal_dropship",
+      "federation_dropship"
+    ],
+    "local": "/ships/artwork/federaldropship.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Federal Gunship",
+    "symbols": [
+      "federal_gunship",
+      "federation_gunship"
+    ],
+    "local": "/ships/artwork/federalgunship.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Fer-de-Lance",
+    "symbols": [
+      "fer_de_lance",
+      "ferdelance"
+    ],
+    "local": "/ships/artwork/ferdelance.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Hauler",
+    "symbols": [
+      "hauler"
+    ],
+    "local": "/ships/artwork/hauler.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Imperial Clipper",
+    "symbols": [
+      "imperial_clipper",
+      "empire_trader"
+    ],
+    "local": "/ships/artwork/imperialclipper.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Imperial Courier",
+    "symbols": [
+      "imperial_courier",
+      "empire_courier"
+    ],
+    "local": "/ships/artwork/imperialcourier.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Imperial Cutter",
+    "symbols": [
+      "imperial_cutter",
+      "cutter"
+    ],
+    "local": "/ships/artwork/imperialcutter.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Imperial Eagle",
+    "symbols": [
+      "imperial_eagle",
+      "empire_eagle"
+    ],
+    "local": "/ships/artwork/imperialeagle.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Keelback",
+    "symbols": [
+      "keelback",
+      "independant_trader"
+    ],
+    "local": "/ships/artwork/keelback.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Kestrel Mk II",
+    "symbols": [
+      "kestrel",
+      "smallcombat01_nx"
+    ],
+    "local": "/ships/artwork/kestrelmkii.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Krait Mk II",
+    "symbols": [
+      "krait_mkii"
+    ],
+    "local": "/ships/artwork/kraitmkii.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Krait Phantom",
+    "symbols": [
+      "krait_phantom",
+      "krait_light"
+    ],
+    "local": "/ships/artwork/kraitphantom.webp",
+    "width": 2160,
+    "height": 728
+  },
+  {
+    "name": "Lynx Highliner",
+    "symbols": [
+      "mediumtransport01"
+    ],
+    "local": "/ships/artwork/lynxhighliner.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Mamba",
+    "symbols": [
+      "mamba"
+    ],
+    "local": "/ships/artwork/mamba.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Mandalay",
+    "symbols": [
+      "mandalay"
+    ],
+    "local": "/ships/artwork/mandalay.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Orca",
+    "symbols": [
+      "orca"
+    ],
+    "local": "/ships/artwork/orca.webp",
+    "width": 2167,
+    "height": 725
+  },
+  {
+    "name": "Panther Clipper Mk II",
+    "symbols": [
+      "panthermkii"
+    ],
+    "local": "/ships/artwork/pantherclippermkii.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Python",
+    "symbols": [
+      "python"
+    ],
+    "local": "/ships/artwork/python.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Python Mk II",
+    "symbols": [
+      "python_nx"
+    ],
+    "local": "/ships/artwork/pythonmkii.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Sidewinder",
+    "symbols": [
+      "sidewinder"
+    ],
+    "local": "/ships/artwork/sidewinder.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Type-10 Defender",
+    "symbols": [
+      "type_10_defender",
+      "type9_military"
+    ],
+    "local": "/ships/artwork/type10defender.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Type-11 Prospector",
+    "symbols": [
+      "type_11_prospector",
+      "lakonminer"
+    ],
+    "local": "/ships/artwork/type11prospector.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Type-6 Transporter",
+    "symbols": [
+      "type_6_transporter",
+      "type6"
+    ],
+    "local": "/ships/artwork/type6transporter.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Type-7 Transporter",
+    "symbols": [
+      "type_7_transport",
+      "type7"
+    ],
+    "local": "/ships/artwork/type7transporter.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Type-8 Transporter",
+    "symbols": [
+      "type_8_transport",
+      "type8"
+    ],
+    "local": "/ships/artwork/type8transporter.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Type-9 Heavy",
+    "symbols": [
+      "type_9_heavy",
+      "type9"
+    ],
+    "local": "/ships/artwork/type9heavy.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Viper",
+    "symbols": [
+      "viper"
+    ],
+    "local": "/ships/artwork/viper.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Viper Mk IV",
+    "symbols": [
+      "viper_mk_iv",
+      "viper_mkiv"
+    ],
+    "local": "/ships/artwork/vipermkiv.webp",
+    "width": 2172,
+    "height": 724
+  },
+  {
+    "name": "Vulture",
+    "symbols": [
+      "vulture"
+    ],
+    "local": "/ships/artwork/vulture.webp",
+    "width": 2172,
+    "height": 724
+  }
+]
