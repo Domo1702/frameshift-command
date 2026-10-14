@@ -34,6 +34,31 @@ beforeEach(() => {
   });
 });
 afterEach(cleanup);
+it('uses readable journal reserve labels and keeps missing reserves unknown', () => {
+  const mapped: MiningSpotScan = {
+    ...scan,
+    rows: [
+      {
+        ...scan.rows[0],
+        spot: { ...scan.rows[0].spot!, reserve: 'PristineResources', source: 'Mapped' },
+      },
+    ],
+  };
+  const view = render(<NearbyMiningSpots scan={mapped} demo={false} enabled />);
+  expect(screen.getByText('Pristine', { selector: '.mining-reserve' })).toBeVisible();
+  expect(screen.getByText('Mapped')).toBeVisible();
+  view.rerender(
+    <NearbyMiningSpots
+      scan={{
+        ...mapped,
+        rows: [{ ...mapped.rows[0], spot: { ...mapped.rows[0].spot!, reserve: undefined } }],
+      }}
+      demo={false}
+      enabled
+    />,
+  );
+  expect(screen.getByText('Unknown', { selector: '.mining-reserve' })).toBeVisible();
+});
 it('shows real hotspot details, pristine evidence, distance and a system-only copy button', async () => {
   render(<NearbyMiningSpots scan={scan} demo={false} enabled />);
   expect(screen.getByText('Platinum', { selector: 'strong' })).toBeVisible();

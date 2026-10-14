@@ -14,6 +14,14 @@ import { CandidateSystemName } from './Nearby';
 import { SearchRadiusSelect } from './SearchRadiusSelect';
 import { Button } from './ui/button';
 
+const reserveLabels: Record<string, string> = {
+  PristineResources: 'Pristine',
+  MajorResources: 'Major',
+  CommonResources: 'Common',
+  LowResources: 'Low',
+  DepletedResources: 'Depleted',
+};
+
 export function NearbyMiningSpots({
   scan,
   c,
@@ -129,7 +137,9 @@ export function NearbyMiningSpots({
                         role="cell"
                         className={`mining-reserve ${pristineReserve(row.spot.reserve) ? 'green' : ''}`}
                       >
-                        {row.spot.reserve || 'Unknown'}
+                        {(row.spot.reserve &&
+                          (reserveLabels[row.spot.reserve] ?? row.spot.reserve)) ||
+                          'Unknown'}
                       </span>
                       <div role="cell">
                         <span

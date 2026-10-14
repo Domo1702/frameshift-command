@@ -444,7 +444,10 @@ try {
     'Commodity filter',
   );
   await click('View All Mining Opportunities');
-  assert.ok((await text('main')).includes('Mining'));
+  await eventually(
+    () => execute('return document.querySelector("main h1")?.textContent.trim()==="Mining"'),
+    'View All opens the Mining page',
+  );
   await click('Dashboard');
   await click('Customize');
   await click('Hide Engineers');
