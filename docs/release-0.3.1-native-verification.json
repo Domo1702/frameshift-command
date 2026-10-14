@@ -1,0 +1,208 @@
+{
+  "fixture": "Synthetic journals only; no user journal data",
+  "version": "0.3.1",
+  "checks": [
+    "Production identity with isolated synthetic SQLite/WebView and ignored preview override",
+    "Production updater available and correctly reports no newer public version",
+    "All 8 native sizes: no horizontal page overflow, overlapping columns or clipped controls",
+    "Native SQLite goal, existing manual pins and real Windows Copy; clipboard restored",
+    "Manual evidence preserved, contradictions exposed, contribution and rank-only live updates, goal module activity",
+    "Multiple profiles, Live/Legacy and same-ID replay have independent goals",
+    "Actual native shutdown/restart preserves goals, manual checks and pins; test journal bytes unchanged"
+  ],
+  "measurements": [
+    {
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 1041,
+        "width": 1904
+      },
+      "clipped": [],
+      "overflow": false,
+      "overlap": false,
+      "viewport": {
+        "dpr": 1,
+        "height": 1041,
+        "width": 1904
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 1600,
+        "height": 900
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 1600,
+        "height": 900,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 861,
+        "width": 1584
+      },
+      "clipped": [],
+      "overflow": false,
+      "overlap": false,
+      "viewport": {
+        "dpr": 1,
+        "height": 861,
+        "width": 1584
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 1366,
+        "height": 768
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 1366,
+        "height": 768,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 729,
+        "width": 1350
+      },
+      "clipped": [],
+      "overflow": false,
+      "overlap": false,
+      "viewport": {
+        "dpr": 1,
+        "height": 729,
+        "width": 1350
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 1080,
+        "height": 1920
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 1080,
+        "height": 1920,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 1881,
+        "width": 1064
+      },
+      "clipped": [],
+      "overflow": false,
+      "overlap": false,
+      "viewport": {
+        "dpr": 1,
+        "height": 1881,
+        "width": 1064
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 1080,
+        "height": 960,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 921,
+        "width": 1064
+      },
+      "clipped": [],
+      "overflow": false,
+      "overlap": false,
+      "viewport": {
+        "dpr": 1,
+        "height": 921,
+        "width": 1064
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 900,
+        "height": 900
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 900,
+        "height": 900,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 861,
+        "width": 884
+      },
+      "clipped": [],
+      "overflow": false,
+      "overlap": false,
+      "viewport": {
+        "dpr": 1,
+        "height": 861,
+        "width": 884
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 760,
+        "height": 1000
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 760,
+        "height": 1000,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 961,
+        "width": 744
+      },
+      "clipped": [],
+      "overflow": false,
+      "overlap": false,
+      "viewport": {
+        "dpr": 1,
+        "height": 961,
+        "width": 744
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 576,
+        "height": 639
+      },
+      "actualOuter": {
+        "y": 0,
+        "width": 576,
+        "height": 639,
+        "x": 0
+      },
+      "actualClient": {
+        "height": 600,
+        "width": 560
+      },
+      "clipped": [],
+      "overflow": false,
+      "overlap": false,
+      "viewport": {
+        "dpr": 1,
+        "height": 600,
+        "width": 560
+      }
+    }
+  ],
+  "verifiedAt": "2026-10-14T14:26:29.133Z"
+}

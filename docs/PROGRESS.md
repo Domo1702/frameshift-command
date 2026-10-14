@@ -230,3 +230,11 @@ Checked items have the bounded implementation and checks described in VERIFICATI
 - [x] Current fuel/cargo range with explicit journal maximum fallback; observed engineered DPS and shield-capacity calculations.
 - [x] Expanded journal credit transactions and idempotent credit-only recovery preserving inventory/checkpoints/preferences.
 - [x] Unsupported stats stay unavailable; historical/profile/replay guards and notification focus retention remain.
+
+### 0.3.1 — Approved dashboard and engineering release
+
+- [x] Promote the reviewed cinematic dashboard and responsive half-portrait layouts.
+- [x] Ship/Odyssey unlock graphs, evidence-aware requirements, shared blueprint budgets and persistent engineering goals.
+- [x] Production identity/storage and the existing updater key retained; preview identities remain separate.
+- [x] 136 frontend tests, 38 Rust tests, 13 Edge flows and eight production native window sizes passed with isolated synthetic data.
+- [x] Updater installer signature verified offline with tampering rejected; artifact-only public publication and private source retention.
