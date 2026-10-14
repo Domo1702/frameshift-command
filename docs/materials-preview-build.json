@@ -1,32 +1,33 @@
 {
-  "version": "0.4.0-preview.2",
+  "version": "0.4.0-preview.3",
   "identity": "com.frameshift.command.materials-preview",
   "branch": "codex/materials-surface-tracker",
-  "sourceCommit": "fe2d7e997eb7f9308099856db0fded660dd56d61",
+  "sourceCommit": "b9644f953c7389c3c3b3dc817f9f2879fc9ceaf2",
   "productionFeedModified": false,
   "updatesEnabled": false,
   "authenticodeSigned": false,
-  "frontendTests": 295,
+  "frontendTests": 296,
   "rustTests": 39,
   "rustTestsRunForArtworkUpdate": false,
-  "browserTests": 37,
+  "browserTests": 38,
   "artwork": {
-    "illustrations": 25,
+    "illustrations": 66,
+    "individualStandardManufacturedIllustrations": 50,
     "materialsCovered": 137,
-    "packagedBytes": 600856,
+    "packagedBytes": 1321302,
     "provenance": "../data/material-artwork.json"
   },
   "nativeVerification": "materials-surface-native-verification.json",
   "artifacts": [
     {
-      "file": ".tools/materials-build/FrameShift Command Materials Preview_0.4.0-preview.2_x64-setup.exe",
-      "bytes": 44529614,
-      "sha256": "39D7D6C2451C0D7A19F31B585C5D1DB72391353CAAB98EE9354BF6F848D41DC3"
+      "file": ".tools/materials-build/FrameShift Command Materials Preview_0.4.0-preview.3_x64-setup.exe",
+      "bytes": 45253837,
+      "sha256": "CB37B22FB6FD5B3711C3955D64F6A1C708BE6C4F500D678BF021E33485107A04"
     },
     {
       "file": ".tools/materials-build/FrameShift-Command-Materials-Preview.exe",
-      "bytes": 56296448,
-      "sha256": "37B452CAE3A995C3C766ED89E3536861A7B8934CEA7BC3060A9D389A2D44EDC3"
+      "bytes": 57021952,
+      "sha256": "07FAC06A84F2A611102B4E129938FF49C36C207D6FACFE7858F9A179CB839CB5"
     }
   ]
 }
