@@ -128,7 +128,7 @@ if (response.status === 404)
       name: `FrameShift Command ${version}`,
       draft: true,
       prerelease: false,
-      body: `${notes}\n\nWindows x64 test build. Install this version manually once to enable future in-app updates.\n\nUpdater artifacts are cryptographically signed. Windows Authenticode signing is not configured. Your settings, builds and journal data are preserved. No GitHub sign-in is needed to download.\n\nSHA-256: ${installer.sha256}`,
+      body: `${notes}\n\nWindows x64 release. Existing updater-enabled installations can update in-app; the manual installer is also available below.\n\nUpdater artifacts are cryptographically signed. Windows Authenticode signing is not configured. Your settings, builds and journal data are preserved. No GitHub sign-in is needed to download.\n\nSHA-256: ${installer.sha256}`,
     }),
   );
 if (!response.ok) throw new Error('Release preparation failed: ' + response.status);

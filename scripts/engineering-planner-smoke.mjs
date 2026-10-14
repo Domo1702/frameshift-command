@@ -3,7 +3,17 @@ import { mkdirSync, readFileSync, writeFileSync, appendFileSync, existsSync } fr
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
-const app = resolve('.tools/engineering-build/FrameShift-Command-Engineering-Preview.exe');
+const stable = process.env.ENGINEERING_TEST_STABLE === '1';
+const testVersion = stable
+  ? JSON.parse(readFileSync('package.json', 'utf8')).version
+  : '0.3.0-preview.2';
+const screenshots = stable
+  ? `docs/screenshots/release-${testVersion}`
+  : 'docs/screenshots/engineering';
+const app = resolve(
+  process.env.ENGINEERING_TEST_APP ||
+    '.tools/engineering-build/FrameShift-Command-Engineering-Preview.exe',
+);
 assert.ok(existsSync(app), 'Build the engineering preview first');
 const dataDir = resolve('.tools/engineering-native-' + Date.now()),
   journals = resolve(dataDir, 'journals'),
@@ -11,7 +21,7 @@ const dataDir = resolve('.tools/engineering-native-' + Date.now()),
   sentinel = resolve(dataDir, 'production-override-must-be-ignored');
 mkdirSync(journals, { recursive: true });
 mkdirSync(sentinel);
-mkdirSync('docs/screenshots/engineering', { recursive: true });
+mkdirSync(screenshots, { recursive: true });
 const journal = resolve(journals, 'Journal.2026-10-14T140000.01.log');
 writeFileSync(journal, readFileSync('fixtures/demo.jsonl'));
 const digest = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -48,7 +58,11 @@ const driver = spawn(
   ],
   {
     windowsHide: true,
-    env: { ...process.env, FRAMESHIFT_PREVIEW_DATA_DIR: dataDir, FRAMESHIFT_DATA_DIR: sentinel },
+    env: {
+      ...process.env,
+      FRAMESHIFT_PREVIEW_DATA_DIR: stable ? sentinel : dataDir,
+      FRAMESHIFT_DATA_DIR: stable ? dataDir : sentinel,
+    },
   },
 );
 let session,
@@ -136,7 +150,7 @@ function nativeWindow(width, height, screenshot) {
     app,
   ];
   if (width) args.push('-Width', String(width), '-Height', String(height));
-  if (screenshot) args.push('-Screenshot', resolve('docs/screenshots/engineering', screenshot));
+  if (screenshot) args.push('-Screenshot', resolve(screenshots, screenshot));
   const result = spawnSync('powershell.exe', args, {
     windowsHide: true,
     encoding: 'utf8',
@@ -185,7 +199,7 @@ try {
 }
 const report = {
   fixture: 'Synthetic journals only; no user journal data',
-  version: '0.3.0-preview.2',
+  version: testVersion,
   checks: [],
   measurements: [],
 };
@@ -194,23 +208,39 @@ try {
   await start();
   const info = await invoke('get_build_info');
   assert.equal(info.version, report.version);
-  assert.equal(info.identifier, 'com.frameshift.command.engineering-preview');
-  assert.equal(info.preview, true);
-  assert.equal(info.updatesEnabled, false);
+  assert.equal(
+    info.identifier,
+    stable ? 'com.frameshift.command' : 'com.frameshift.command.engineering-preview',
+  );
+  assert.equal(info.preview, !stable);
+  assert.equal(info.updatesEnabled, stable);
   assert.ok(info.defaultDataDirectory.endsWith(info.identifier));
   assert.ok(info.webviewDataDirectory.endsWith(info.identifier));
   assert.equal(existsSync(resolve(sentinel, 'frameshift.sqlite')), false);
-  report.checks.push(
-    'Engineering preview identity, data/WebView isolation, ignored production override',
+  assert.equal(
+    (await invoke('diagnostics')).database_path.toLowerCase(),
+    resolve(dataDir, 'frameshift.sqlite').toLowerCase(),
   );
-  let updater = false;
-  try {
-    await invoke('plugin:updater|check');
-  } catch {
-    updater = true;
+  report.checks.push(
+    stable
+      ? 'Production identity with isolated synthetic SQLite/WebView and ignored preview override'
+      : 'Engineering preview identity, data/WebView isolation, ignored production override',
+  );
+  if (stable) {
+    assert.equal(await invoke('plugin:updater|check', { timeout: 30000 }), null);
+    report.checks.push(
+      'Production updater available and correctly reports no newer public version',
+    );
+  } else {
+    let updater = false;
+    try {
+      await invoke('plugin:updater|check');
+    } catch {
+      updater = true;
+    }
+    assert.equal(updater, true);
+    report.checks.push('Updater plugin unavailable');
   }
-  assert.equal(updater, true);
-  report.checks.push('Updater plugin unavailable');
   await invoke('connect_journal', { directory: journals });
   await click('Engineers', 'nav button');
   await click('Engineering Planner', '.engineering-tabs button');
@@ -459,7 +489,9 @@ try {
   );
   report.verifiedAt = new Date().toISOString();
   writeFileSync(
-    'docs/engineering-native-verification.json',
+    stable
+      ? `docs/release-${testVersion}-native-verification.json`
+      : 'docs/engineering-native-verification.json',
     JSON.stringify(report, null, 2) + '\n',
   );
   console.log(

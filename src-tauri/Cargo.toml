@@ -1,6 +1,6 @@
 [package]
 name = "frameshift-command"
-version = "0.2.7"
+version = "0.3.1"
 edition = "2021"
 rust-version = "1.90"
 

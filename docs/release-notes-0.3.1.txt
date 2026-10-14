@@ -1,0 +1,11 @@
+FrameShift Command 0.3.1
+
+Redesigned dashboard with a cinematic Commander banner, separate Current System details and clearer HGE, mining, mission, materials and engineer summaries. Responsive layouts support landscape, full portrait and the 1080 x 960 half-screen portrait window.
+
+New Engineers tabs: Engineering Planner, Unlock Tree and Pinned Blueprints. Explore verified ship and Odyssey referral paths, inspect unlock requirements and distinguish journal evidence, manual records and unknown conditions.
+
+Plan compatible ship engineering and fixed-cost Odyssey modifications, compare material budgets with recorded stock, inspect possible trader conversions and save multiple engineering goals. Goals, manual checks and pins remain separate per Commander, Live/Legacy and simulated replay.
+
+Matching ship/slot engineering events update recorded goal progress. Rank-only EngineerProgress events preserve actual access. Historical evidence recovery preserves inventories, builds, preferences and journal checkpoints.
+
+Existing profile selection, journal updates, replay, layout preferences and signed in-app updates are retained. Unknown requirements and stock remain unknown; manual checklist completion does not unlock an engineer in game. Journal files are read without modification.
