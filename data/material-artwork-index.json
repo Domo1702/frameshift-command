@@ -1,0 +1,289 @@
+[
+  {
+    "id": "alloys",
+    "local": "/materials/artwork/alloys.webp",
+    "symbols": [
+      "galvanisingalloys",
+      "phasealloys",
+      "protolightalloys",
+      "protoradiolicalloys",
+      "salvagedalloys"
+    ]
+  },
+  {
+    "id": "archives",
+    "local": "/materials/artwork/archives.webp",
+    "symbols": [
+      "bulkscandata",
+      "classifiedscandata",
+      "encodedscandata",
+      "scanarchives",
+      "scandatabanks"
+    ]
+  },
+  {
+    "id": "capacitors",
+    "local": "/materials/artwork/capacitors.webp",
+    "symbols": [
+      "electrochemicalarrays",
+      "gridresistors",
+      "hybridcapacitors",
+      "militarysupercapacitors",
+      "polymercapacitors"
+    ]
+  },
+  {
+    "id": "chemical",
+    "local": "/materials/artwork/chemical.webp",
+    "symbols": [
+      "chemicaldistillery",
+      "chemicalmanipulators",
+      "chemicalprocessors",
+      "chemicalstorageunits",
+      "pharmaceuticalisolators"
+    ]
+  },
+  {
+    "id": "composite",
+    "local": "/materials/artwork/composite.webp",
+    "symbols": [
+      "compactcomposites",
+      "fedcorecomposites",
+      "fedproprietarycomposites",
+      "filamentcomposites",
+      "highdensitycomposites"
+    ]
+  },
+  {
+    "id": "conductive",
+    "local": "/materials/artwork/conductive.webp",
+    "symbols": [
+      "basicconductors",
+      "biotechconductors",
+      "conductiveceramics",
+      "conductivecomponents",
+      "conductivepolymers"
+    ]
+  },
+  {
+    "id": "emission",
+    "local": "/materials/artwork/emission.webp",
+    "symbols": [
+      "archivedemissiondata",
+      "compactemissionsdata",
+      "decodedemissiondata",
+      "emissiondata",
+      "scrambledemissiondata"
+    ]
+  },
+  {
+    "id": "encryption",
+    "local": "/materials/artwork/encryption.webp",
+    "symbols": [
+      "adaptiveencryptors",
+      "encryptedfiles",
+      "encryptionarchives",
+      "encryptioncodes",
+      "symmetrickeys"
+    ]
+  },
+  {
+    "id": "firmware",
+    "local": "/materials/artwork/firmware.webp",
+    "symbols": [
+      "consumerfirmware",
+      "embeddedfirmware",
+      "industrialfirmware",
+      "legacyfirmware",
+      "securityfirmware"
+    ]
+  },
+  {
+    "id": "guardian-component",
+    "local": "/materials/artwork/guardian-component.webp",
+    "symbols": [
+      "guardian_powercell",
+      "guardian_powerconduit",
+      "guardian_sentinel_weaponparts",
+      "guardian_sentinel_wreckagecomponents",
+      "guardian_techcomponent"
+    ]
+  },
+  {
+    "id": "guardian-data",
+    "local": "/materials/artwork/guardian-data.webp",
+    "symbols": [
+      "ancientbiologicaldata",
+      "ancientculturaldata",
+      "ancienthistoricaldata",
+      "ancientlanguagedata",
+      "ancienttechnologicaldata",
+      "guardian_moduleblueprint",
+      "guardian_vesselblueprint",
+      "guardian_weaponblueprint"
+    ]
+  },
+  {
+    "id": "heat",
+    "local": "/materials/artwork/heat.webp",
+    "symbols": [
+      "heatconductionwiring",
+      "heatdispersionplate",
+      "heatexchangers",
+      "heatvanes",
+      "protoheatradiators"
+    ]
+  },
+  {
+    "id": "mechanical",
+    "local": "/materials/artwork/mechanical.webp",
+    "symbols": [
+      "configurablecomponents",
+      "improvisedcomponents",
+      "mechanicalcomponents",
+      "mechanicalequipment",
+      "mechanicalscrap"
+    ]
+  },
+  {
+    "id": "raw-cyan",
+    "local": "/materials/artwork/raw-cyan.webp",
+    "symbols": [
+      "germanium",
+      "phosphorus",
+      "vanadium",
+      "zirconium"
+    ]
+  },
+  {
+    "id": "raw-gold",
+    "local": "/materials/artwork/raw-gold.webp",
+    "symbols": [
+      "boron",
+      "polonium",
+      "sulphur",
+      "tellurium"
+    ]
+  },
+  {
+    "id": "raw-green",
+    "local": "/materials/artwork/raw-green.webp",
+    "symbols": [
+      "antimony",
+      "cadmium",
+      "niobium",
+      "selenium"
+    ]
+  },
+  {
+    "id": "raw-metal",
+    "local": "/materials/artwork/raw-metal.webp",
+    "symbols": [
+      "chromium",
+      "iron",
+      "lead",
+      "molybdenum",
+      "nickel",
+      "tin",
+      "tungsten",
+      "zinc"
+    ]
+  },
+  {
+    "id": "raw-red",
+    "local": "/materials/artwork/raw-red.webp",
+    "symbols": [
+      "arsenic",
+      "carbon",
+      "mercury",
+      "rhenium"
+    ]
+  },
+  {
+    "id": "raw-violet",
+    "local": "/materials/artwork/raw-violet.webp",
+    "symbols": [
+      "crystalshards",
+      "exquisitefocuscrystals",
+      "focuscrystals",
+      "manganese",
+      "refinedfocuscrystals",
+      "ruthenium",
+      "technetium",
+      "uncutfocuscrystals",
+      "yttrium"
+    ]
+  },
+  {
+    "id": "shield-data",
+    "local": "/materials/artwork/shield-data.webp",
+    "symbols": [
+      "shieldcyclerecordings",
+      "shielddensityreports",
+      "shieldfrequencydata",
+      "shieldpatternanalysis",
+      "shieldsoakanalysis"
+    ]
+  },
+  {
+    "id": "shielding",
+    "local": "/materials/artwork/shielding.webp",
+    "symbols": [
+      "compoundshielding",
+      "imperialshielding",
+      "shieldemitters",
+      "shieldingsensors",
+      "wornshieldemitters"
+    ]
+  },
+  {
+    "id": "thargoid-component",
+    "local": "/materials/artwork/thargoid-component.webp",
+    "symbols": [
+      "tg_biomechanicalconduits",
+      "tg_propulsionelement",
+      "tg_weaponparts",
+      "tg_wreckagecomponents",
+      "unknowncarapace",
+      "unknownenergycell",
+      "unknownenergysource",
+      "unknownorganiccircuitry",
+      "unknowntechnologycomponents"
+    ]
+  },
+  {
+    "id": "thargoid-data",
+    "local": "/materials/artwork/thargoid-data.webp",
+    "symbols": [
+      "tg_compositiondata",
+      "tg_residuedata",
+      "tg_shipflightdata",
+      "tg_shipsystemsdata",
+      "tg_structuraldata",
+      "unknownshipsignature",
+      "unknownwakedata"
+    ]
+  },
+  {
+    "id": "thermic",
+    "local": "/materials/artwork/thermic.webp",
+    "symbols": [
+      "heatresistantceramics",
+      "militarygradealloys",
+      "precipitatedalloys",
+      "temperedalloys",
+      "thermicalloys"
+    ]
+  },
+  {
+    "id": "wake",
+    "local": "/materials/artwork/wake.webp",
+    "symbols": [
+      "dataminedwake",
+      "disruptedwakeechoes",
+      "fsdtelemetry",
+      "hyperspacetrajectories",
+      "wakesolutions"
+    ]
+  }
+]

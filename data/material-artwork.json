@@ -1,0 +1,445 @@
+{
+  "version": 1,
+  "created": "2026-10-14",
+  "generator": "Built-in image_gen",
+  "notice": "Original AI-generated inventory illustrations matching the user-supplied mock-up style. Related materials share family artwork. These are illustrative UI assets, not official Elite Dangerous icons or scientific depictions. Material identities and grades remain catalog-derived.",
+  "artworks": [
+    {
+      "id": "alloys",
+      "local": "/materials/artwork/alloys.webp",
+      "symbols": [
+        "galvanisingalloys",
+        "phasealloys",
+        "protolightalloys",
+        "protoradiolicalloys",
+        "salvagedalloys"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 23192,
+      "sha256": "90de5d10735cc85c06c258026f5b8e0da17892db4e841c32c99637a5a69f4afd",
+      "original_sha256": "c658b30b55db580c42829d7fdc7bff93efea909f498fdf0b5eaa69c3cf56b9c0",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact spacecraft alloy sample: a pair of short irregular silver titanium metal billets with faceted cut surfaces and dark machined ribs, subtle copper flecks, heavy industrial object. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "archives",
+      "local": "/materials/artwork/archives.webp",
+      "symbols": [
+        "bulkscandata",
+        "classifiedscandata",
+        "encodedscandata",
+        "scanarchives",
+        "scandatabanks"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 27134,
+      "sha256": "de1444114dea6e9be0463c008714f9bbd3f6909ad48c22690a46c18db20cf29a",
+      "original_sha256": "2940cd18f6ea27e4533a6a03b81af327c43faed7de95ed5ec3cebc721bdeb76b",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact futuristic data archive: three short stacked silver and gunmetal memory cartridges with blue translucent end caps and cyan illuminated interface strips. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "capacitors",
+      "local": "/materials/artwork/capacitors.webp",
+      "symbols": [
+        "electrochemicalarrays",
+        "gridresistors",
+        "hybridcapacitors",
+        "militarysupercapacitors",
+        "polymercapacitors"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 22188,
+      "sha256": "8f9a826aed0601e3dd2be0779e803b0db5e2aa1fe1b6393f625e1535078a7fc1",
+      "original_sha256": "4d6f0576c0cbec9f304f3b8d9e85ccd54fc7b12572fff3a50b5de4b634c64548",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact futuristic supercapacitor assembly: three black ceramic cylinders with copper contacts on a gunmetal mounting plate, tiny cyan charge indicator strips, strong industrial silhouette. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "chemical",
+      "local": "/materials/artwork/chemical.webp",
+      "symbols": [
+        "chemicaldistillery",
+        "chemicalmanipulators",
+        "chemicalprocessors",
+        "chemicalstorageunits",
+        "pharmaceuticalisolators"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 22274,
+      "sha256": "18573bf691a57a9ca64b030af7762dc8c952e93a5cf4219b81eddd448f91d948",
+      "original_sha256": "2020e638013bfa8ace564c22ac1353ba91efd9d89ef3ca186c9febcfa08f9c6e",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact spacecraft chemical processor: two transparent amber reagent cylinders secured in a dark titanium cage, short silver connector pipes and tiny cyan status accents, no lettering or hazard symbols. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "composite",
+      "local": "/materials/artwork/composite.webp",
+      "symbols": [
+        "compactcomposites",
+        "fedcorecomposites",
+        "fedproprietarycomposites",
+        "filamentcomposites",
+        "highdensitycomposites"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 21266,
+      "sha256": "916146be529365bcf2b95fc8833d2b13505cc16195b5b627749d0787d896cf32",
+      "original_sha256": "42be25dbdd286b7a812daa8be6733fc3bd2f3127b9d39b0f7a84a40995ce71b8",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact spacecraft composite sample: three offset laminated carbon-fibre and titanium panels with silver honeycomb exposed edges, dark woven carbon surface, crisp angular silhouette. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "conductive",
+      "local": "/materials/artwork/conductive.webp",
+      "symbols": [
+        "basicconductors",
+        "biotechconductors",
+        "conductiveceramics",
+        "conductivecomponents",
+        "conductivepolymers"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 26718,
+      "sha256": "53af2096bfbc2eece70cd8717456db5be1b4078eaac27f7be11df8d9211a1e29",
+      "original_sha256": "8e048493b8ef933a0cf273a71335dc60b5e7015eefc33e5f3c8874fe9ed89470",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact intricate conductive engineering component: gold copper conductive loops connected to layered dark ceramic circuit strips, machined silver connectors with small cyan accents. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "emission",
+      "local": "/materials/artwork/emission.webp",
+      "symbols": [
+        "archivedemissiondata",
+        "compactemissionsdata",
+        "decodedemissiondata",
+        "emissiondata",
+        "scrambledemissiondata"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 19070,
+      "sha256": "c2141c944acc86e851d000eb0f92e5200a2d48036c2887110039b74893bcb2c6",
+      "original_sha256": "b09005ed8aaea255dd808e4823cd2814c34e8122e97ce1aff01d64218803645d",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact futuristic emission data recorder: a gunmetal cylindrical sensor pod with amber transparent centre, three small copper antenna fins and glowing cyan scan traces inset in the body. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "encryption",
+      "local": "/materials/artwork/encryption.webp",
+      "symbols": [
+        "adaptiveencryptors",
+        "encryptedfiles",
+        "encryptionarchives",
+        "encryptioncodes",
+        "symmetrickeys"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 22666,
+      "sha256": "965beaaa3a99ce7b8fcb7385b3479046c6152f4e479cbb83bc095f9728d652b5",
+      "original_sha256": "253314f9d836395859223fbaa70b4fdfa05814cd0d05964d65b9658b69d9c008",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact futuristic encryption data key: a faceted dark titanium hexagonal chip cartridge with a crystalline purple core and gold connector contacts, no lock icon or writing. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "firmware",
+      "local": "/materials/artwork/firmware.webp",
+      "symbols": [
+        "consumerfirmware",
+        "embeddedfirmware",
+        "industrialfirmware",
+        "legacyfirmware",
+        "securityfirmware"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 21908,
+      "sha256": "ee2e3d34a066aea1ed127592f5f374e64451a91397c577867524f066a96fe46c",
+      "original_sha256": "9b82382dba5c5b08494471127a760ad081794800ec74ab781780dee00de8cb0e",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact futuristic firmware module, a dark rectangular microchip board with golden edge connectors, layered square central processor and luminous cyan circuit traces, chunky readable hardware. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "guardian-component",
+      "local": "/materials/artwork/guardian-component.webp",
+      "symbols": [
+        "guardian_powercell",
+        "guardian_powerconduit",
+        "guardian_sentinel_weaponparts",
+        "guardian_sentinel_wreckagecomponents",
+        "guardian_techcomponent"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 23112,
+      "sha256": "6fe85125b61379563aaa32f5b99aea38e004f05967bf02a2236c1b1211df131d",
+      "original_sha256": "858e16d06def40207d466bd40874c425687eeb8cbf3a6ae85aa4c09e1b0b0f77",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: An original alien technology component inspired by ancient geometric sci-fi engineering: a triangular weathered slate-grey ceramic power cell with machined bronze bevels and bright cyan-blue luminous seams, no copied game asset or insignia. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "guardian-data",
+      "local": "/materials/artwork/guardian-data.webp",
+      "symbols": [
+        "ancientbiologicaldata",
+        "ancientculturaldata",
+        "ancienthistoricaldata",
+        "ancientlanguagedata",
+        "ancienttechnologicaldata",
+        "guardian_moduleblueprint",
+        "guardian_vesselblueprint",
+        "guardian_weaponblueprint"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 22328,
+      "sha256": "4e45c833ab082bec98c47e1da36dc53fcfc80127e930eae96ebb60c647c029c0",
+      "original_sha256": "e381c88a6869f242fe9aa1e91792ba0e9bc09776cabd52b1607c03c23f43a4e2",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: An original alien data relic inspired by ancient geometric sci-fi engineering: three floating-looking interlocked slate triangular crystal plates joined as one compact physical object with blue glowing facets and bronze edges, no copied game asset or readable writing. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "heat",
+      "local": "/materials/artwork/heat.webp",
+      "symbols": [
+        "heatconductionwiring",
+        "heatdispersionplate",
+        "heatexchangers",
+        "heatvanes",
+        "protoheatradiators"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 24122,
+      "sha256": "ee0275f1efc5a142ab2629d3756b10274ced6450bf157e0b5bd2d4e318bbc05a",
+      "original_sha256": "4d400f1af570c520bd7534515d7a1f8b58b2f2bca3d17a2135fbac2fbb0c5060",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact spacecraft heat radiator: folded parallel titanium cooling fins with copper heat pipes, dark mounting plate, amber warm highlights and cyan reflections, no glowing flames. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "mechanical",
+      "local": "/materials/artwork/mechanical.webp",
+      "symbols": [
+        "configurablecomponents",
+        "improvisedcomponents",
+        "mechanicalcomponents",
+        "mechanicalequipment",
+        "mechanicalscrap"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 25200,
+      "sha256": "3ea5eb4981436f45bc692eb628604a679f4d309066515a3a53110afd6e06dcdd",
+      "original_sha256": "48304fa4131ac2e134cbb33b6d067e2e9d78795913f135766da29d4c855ed243",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A single compact spacecraft mechanical assembly: interlocking titanium gears, a short piston and a machined alloy bracket, used but polished industrial details, subtle amber accents. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "raw-cyan",
+      "local": "/materials/artwork/raw-cyan.webp",
+      "symbols": [
+        "germanium",
+        "phosphorus",
+        "vanadium",
+        "zirconium"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 25560,
+      "sha256": "12f239c6ac89346b40b5c631c9e7972d2a3d485407e14346f37612c72b2b3b31",
+      "original_sha256": "fccbaf0aa07aef385e36e7b35e07c1b3a1fd4cba61ae7dfb995f5c23cdef6b19",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A single elegant icy cyan-blue mineral crystal cluster: three slender translucent angular crystals on a rough mineral base, exquisite reflective facets. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "raw-gold",
+      "local": "/materials/artwork/raw-gold.webp",
+      "symbols": [
+        "boron",
+        "polonium",
+        "sulphur",
+        "tellurium"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 25780,
+      "sha256": "a358f0580deda17f3186d4e2665e3f904446be9b2dbaaa560e25e8aaf206a6a2",
+      "original_sha256": "46989ccd70d966d7888aadf8ef9f7303adb276e9fb7d0ffe66ca087c9269026b",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A single gold mineral crystal cluster, tall jagged translucent amber gold shards with bright white and warm specular facets, compact rough golden mineral base. Closely match the beautiful gold Polonium inventory illustration in the supplied UI mockup, without copying any UI. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed faceted surfaces, isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, soft cyan edge light. Composition: square with 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadows outside object, no halo, no vignette, no text, symbols, labels, UI, border or watermark. Reference is a style reference only. This is an illustrative game material asset, not a scientific specimen claim."
+    },
+    {
+      "id": "raw-green",
+      "local": "/materials/artwork/raw-green.webp",
+      "symbols": [
+        "antimony",
+        "cadmium",
+        "niobium",
+        "selenium"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 28552,
+      "sha256": "c78e19118191f50b91df621b03cb70ee0ed6dd00d928ea5caeaece352d79448a",
+      "original_sha256": "22b033129b981daba99c1f6605030c6d865ad7173768124a9e6a5c621b03c899",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A single emerald and turquoise mineral specimen, compact jagged green crystal cluster with bright translucent facets on a rough grey ore base. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "raw-metal",
+      "local": "/materials/artwork/raw-metal.webp",
+      "symbols": [
+        "chromium",
+        "iron",
+        "lead",
+        "molybdenum",
+        "nickel",
+        "tin",
+        "tungsten",
+        "zinc"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 25180,
+      "sha256": "13bcf3ebdce6420ff9721c368898d7d925d52ab47ffac6fb7bef2a91e3e0f7a5",
+      "original_sha256": "13b62b984fd9ffd8df4b9aec701eb92347af8828d20ceaa4b61c68de504726f6",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A single mineral specimen: jagged iron-rich metallic crystalline ore cluster with steel silver facets, subtly oxidised dark grey mineral base, readable angular silhouette. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed faceted surfaces, isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, soft cyan edge light. Composition: square with 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadows outside object, no halo, no vignette, no text, symbols, labels, UI, border or watermark. Reference is a style reference only. This is an illustrative game material asset, not a scientific specimen claim."
+    },
+    {
+      "id": "raw-red",
+      "local": "/materials/artwork/raw-red.webp",
+      "symbols": [
+        "arsenic",
+        "carbon",
+        "mercury",
+        "rhenium"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 27066,
+      "sha256": "14c1757367c13cf9f2bff5a7ffb39039ffd5b373f409459be21fb42b1618ff4d",
+      "original_sha256": "d242853ec8897954e2530d8de93542fa3f4259420a7f14c8d19827b10732e38f",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A single deep ruby-red mineral specimen, compact jagged crimson crystal cluster on rough grey ore base, bright contrasting reflective facets. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "raw-violet",
+      "local": "/materials/artwork/raw-violet.webp",
+      "symbols": [
+        "crystalshards",
+        "exquisitefocuscrystals",
+        "focuscrystals",
+        "manganese",
+        "refinedfocuscrystals",
+        "ruthenium",
+        "technetium",
+        "uncutfocuscrystals",
+        "yttrium"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 27460,
+      "sha256": "b08e74139c411551ebbfbe2cb7130287cd354a49cf64c5fadbb9f64e3c591376",
+      "original_sha256": "0b3b14c8f767f871e8bce55ad0bbd8db0668d8e944daede3fabaabfb08216820",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A single vivid amethyst violet mineral crystal cluster: tall hexagonal point surrounded by shorter jagged crystals on a rough dark base, exquisite faceted reflections. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "shield-data",
+      "local": "/materials/artwork/shield-data.webp",
+      "symbols": [
+        "shieldcyclerecordings",
+        "shielddensityreports",
+        "shieldfrequencydata",
+        "shieldpatternanalysis",
+        "shieldsoakanalysis"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 20018,
+      "sha256": "bff4b279f8f9967fc60e953657820564947f53adf951bf3a984acaa3c483b0ac",
+      "original_sha256": "fd1f2f3d509952fbf6e7bdd2ff9ee03b7c58e7f7cb6673cf67aacb68c67d84f5",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact futuristic shield telemetry data module: a bevelled dark blue rectangular data cartridge with concentric cyan wave traces etched into a blue glass face and silver connector pins, no shield logo. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "shielding",
+      "local": "/materials/artwork/shielding.webp",
+      "symbols": [
+        "compoundshielding",
+        "imperialshielding",
+        "shieldemitters",
+        "shieldingsensors",
+        "wornshieldemitters"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 24190,
+      "sha256": "3db86332ce821c1942b5381263b2d260c4564630f10e0fd4ef94f63687b02426",
+      "original_sha256": "0f8ab263b7ad9ebe5a4ed6bb48bf475352a8004eb878d45d1822492a966146fb",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact spacecraft shield emitter component: sturdy gunmetal hexagonal housing around a blue translucent core, three copper coupling terminals, machined silver protective rings. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "thargoid-component",
+      "local": "/materials/artwork/thargoid-component.webp",
+      "symbols": [
+        "tg_biomechanicalconduits",
+        "tg_propulsionelement",
+        "tg_weaponparts",
+        "tg_wreckagecomponents",
+        "unknowncarapace",
+        "unknownenergycell",
+        "unknownenergysource",
+        "unknownorganiccircuitry",
+        "unknowntechnologycomponents"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 24898,
+      "sha256": "71f935449d21f60c97315908c129b7cc1edb209c780ddb8547e1bc1ad0483a67",
+      "original_sha256": "6408892903551a0c9854e3a5480c9fdf98d6daa0f4164359bae67c567810442d",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: An original alien biomechanical component: compact dark olive chitinous technology fragment with curved ribbed organic shells, amber-green translucent energy core and subtle luminous yellow-green veins, no copied game asset or insignia. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "thargoid-data",
+      "local": "/materials/artwork/thargoid-data.webp",
+      "symbols": [
+        "tg_compositiondata",
+        "tg_residuedata",
+        "tg_shipflightdata",
+        "tg_shipsystemsdata",
+        "tg_structuraldata",
+        "unknownshipsignature",
+        "unknownwakedata"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 25688,
+      "sha256": "c702aac597fd74c17e899546beba1e26c4df2bc769c64fa04c28f613723479fc",
+      "original_sha256": "3186dba5c1affc4d36108a947a1346720b73e3c779108c3d2ba72d7df56c6b1e",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: An original alien encoded data node: dark organic hexagonal carapace capsule with an emerald green translucent lattice core and branching lime bioluminescent traces, compact sinister biomechanical artifact, no copied game asset or readable writing. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "thermic",
+      "local": "/materials/artwork/thermic.webp",
+      "symbols": [
+        "heatresistantceramics",
+        "militarygradealloys",
+        "precipitatedalloys",
+        "temperedalloys",
+        "thermicalloys"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 22172,
+      "sha256": "2c11e4c96d0bb8f11b1873d8abe20f71e97392bc12e8075833519b1fec71494d",
+      "original_sha256": "a5851493c99e54a23aee2a289d77814b76ba883dc2a1783ed1d594a55b8871aa",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact spacecraft thermic alloy sample: layered heat resistant black ceramic plates fused to a silver angular metal ingot, restrained ember-orange seams, machined industrial edges. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    },
+    {
+      "id": "wake",
+      "local": "/materials/artwork/wake.webp",
+      "symbols": [
+        "dataminedwake",
+        "disruptedwakeechoes",
+        "fsdtelemetry",
+        "hyperspacetrajectories",
+        "wakesolutions"
+      ],
+      "width": 256,
+      "height": 256,
+      "bytes": 23114,
+      "sha256": "0a357d80321d2f2b7a29a43579edb7dd5d59b770224157e053265ec9eeeefcb3",
+      "original_sha256": "d57353449565056d742677d61a4fc0303944531d891e8947f17782242944d08a",
+      "prompt": "Use case: stylized-concept. Asset type: FrameShift Command material inventory illustration. Subject: A compact futuristic wake telemetry recorder: a titanium triangular sensor cartridge with a blue translucent holographic wave disc inset in its centre, golden edge contacts, a single physical device. Style: premium realistic 3D painted game inventory item, polished cinematic sci-fi HUD artwork, detailed hard surfaces and glossy facets. Isolated object centered at three-quarter view, clean large silhouette readable at 48px. Lighting: bright top-left studio highlights, restrained cyan rim light. Composition: square, 12% empty margin; object occupies 76% of frame. Actual transparent background, no floor, no shadow outside object, no halo, vignette, text, symbols, labels, UI, border or watermark. Artistic material illustration, not a scientific specimen claim."
+    }
+  ]
+}

@@ -25,12 +25,12 @@ import { useEngineeringPlanner } from '../lib/use-engineering-planner';
 import { plannerPreference } from '../lib/engineer-planner';
 import { SurfaceTracker } from './SurfaceTracker';
 import { useSurfaceState, surfaceWindow } from '../lib/surface-client';
+import { MaterialArtwork } from './MaterialArtwork';
 
 const categoryIcons = { Raw: Gem, Manufactured: Wrench, Encoded: Database };
 function MaterialTile({ m, onSelect }: { m: InventoryMaterial; onSelect: () => void }) {
   const favorites = useApp((s) => s.favorites),
     toggle = useApp((s) => s.favorite);
-  const MaterialIcon = categoryIcons[m.category as MaterialCategory] ?? Boxes;
   return (
     <article
       className={`trader-material material-card ${m.required > 0 ? (m.missing! > 0 ? 'stock-short' : 'stock-planned') : ''}`}
@@ -38,7 +38,7 @@ function MaterialTile({ m, onSelect }: { m: InventoryMaterial; onSelect: () => v
       data-grade={m.grade}
     >
       <button className="material-open" onClick={onSelect} aria-label={`Details for ${m.name}`}>
-        <MaterialIcon className="material-gem" size={25} aria-hidden="true" />
+        <MaterialArtwork symbol={m.symbol} category={m.category} />
         <span className="material-tile-content">
           <strong>{m.name}</strong>
           <span className="material-tile-grade">G{m.grade}</span>

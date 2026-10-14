@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Copy, Gem, Database, Wrench, MapPin, Navigation, Star, X, Plus } from 'lucide-react';
+import { Copy, MapPin, Navigation, Star, X, Plus } from 'lucide-react';
 import { catalog, normalize } from '../lib/catalog';
 import { evaluate, type Build } from '../lib/builder';
 import type { Commander, ProviderResult } from '../lib/types';
@@ -20,6 +20,7 @@ import { command, desktop } from '../lib/bridge';
 import { trackSurface, surfaceWindow } from '../lib/surface-client';
 import { useApp } from '../lib/store';
 import { formatNumber } from '../lib/utils';
+import { MaterialArtwork } from './MaterialArtwork';
 
 const tabs = ['Best locations', 'Details', 'Used in', 'Traders', 'Notes'];
 export function MaterialDetails({
@@ -82,7 +83,6 @@ export function MaterialDetails({
     };
   }, [scope]);
   const sources = materialSources(m, personal);
-  const MaterialIcon = m.category === 'Raw' ? Gem : m.category === 'Encoded' ? Database : Wrench;
   const displayed = sources
     .filter((s) => filter === 'All' || sourceGroup(s) === filter)
     .sort((a, b) => (sourceDistance(c, a) ?? Infinity) - (sourceDistance(c, b) ?? Infinity));
@@ -198,7 +198,7 @@ export function MaterialDetails({
     >
       <header className="material-detail-header">
         <div className="material-detail-art">
-          <MaterialIcon size={70} />
+          <MaterialArtwork symbol={m.symbol} category={m.category} eager />
           <small>G{m.grade}</small>
         </div>
         <div>

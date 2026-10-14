@@ -1,7 +1,8 @@
 {
-  "version": "0.4.0-preview.1",
+  "version": "0.4.0-preview.2",
   "fixture": "Synthetic journals and Status.json only",
   "checks": [
+    "All 28 raw illustrations load from bundled assets in the native WebView",
     "Isolated preview identity/storage; updater disabled",
     "All eight native window sizes; no horizontal page overflow",
     "Actual Materials → modal → saved target → independent native tracker",
@@ -197,5 +198,5 @@
       }
     }
   ],
-  "verifiedAt": "2026-10-14T18:59:47.108Z"
+  "verifiedAt": "2026-10-14T19:43:40.440Z"
 }

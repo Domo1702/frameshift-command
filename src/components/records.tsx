@@ -8,6 +8,7 @@ import { Button } from './ui/button';
 import { ShipVisual } from './ShipVisual';
 import { materialCategories, replenishmentRows } from '../lib/replenishment';
 import { currentSignals, isHighGradeSignal } from '../lib/signals';
+import { MaterialArtwork } from './MaterialArtwork';
 export function Empty({ text, detail, page }: { text: string; detail?: string; page?: Page }) {
   const navigate = useApp((s) => s.setPage);
   return (
@@ -247,6 +248,11 @@ export function MaterialsSummary({ c }: { c?: Commander }) {
               {rows.map((m) => (
                 <tr key={m.symbol} className={m.low ? 'stock-low' : ''}>
                   <td>
+                    <MaterialArtwork
+                      symbol={m.symbol}
+                      category={category}
+                      className="material-summary-art"
+                    />
                     {m.name}
                     <span
                       className="grade-dots"

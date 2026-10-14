@@ -10,6 +10,7 @@ import {
 import { surfaceNavigation } from '../lib/surface-navigation';
 import { desktop } from '../lib/bridge';
 import { formatNumber } from '../lib/utils';
+import { MaterialArtwork } from './MaterialArtwork';
 
 export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
   const state = useSurfaceState(),
@@ -27,6 +28,7 @@ export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
     connected: state.snapshot?.demo || state.snapshot?.connection.status === 'Watching',
   });
   const live = nav.status === 'active' || nav.status === 'arrived';
+  const material = materialBySymbol.get(state.target?.materialId ?? '');
   const action = (fn: () => Promise<unknown>) => void fn().catch((e) => setError(String(e)));
   return (
     <section
@@ -72,13 +74,16 @@ export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
         <p className="surface-demo">SIMULATED REPLAY · no live navigation</p>
       )}
       <div className="surface-target">
-        <strong>
-          {materialBySymbol.get(state.target?.materialId ?? '')?.name ?? 'No tracked material'}
-        </strong>
-        <span>{state.target?.systemName ?? 'Select a location in Materials'}</span>
-        <span>
-          {state.target?.bodyName} {state.target?.siteName && `· ${state.target.siteName}`}
-        </span>
+        {material && (
+          <MaterialArtwork symbol={material.symbol} category={material.category} eager />
+        )}
+        <div className="surface-target-details">
+          <strong>{material?.name ?? 'No tracked material'}</strong>
+          <span>{state.target?.systemName ?? 'Select a location in Materials'}</span>
+          <span>
+            {state.target?.bodyName} {state.target?.siteName && `· ${state.target.siteName}`}
+          </span>
+        </div>
       </div>
       <p className={`surface-status status-${nav.status}`} role="status">
         {nav.message}

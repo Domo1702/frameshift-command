@@ -155,7 +155,7 @@ function telemetry(values = {}) {
   renameSync(resolve(journals, 'Status.tmp'), statusFile);
 }
 const report = {
-  version: '0.4.0-preview.1',
+  version: JSON.parse(readFileSync('src-tauri/tauri.materials-preview.conf.json', 'utf8')).version,
   fixture: 'Synthetic journals and Status.json only',
   checks: [],
   measurements: [],
@@ -174,6 +174,17 @@ try {
   await invoke('connect_journal', { directory: journals });
   await click('Materials');
   await eventually(() => body().then((t) => t.includes('17 / 300')), 'Live material quantity');
+  await execute(
+    'document.querySelectorAll(".material-artwork img").forEach(img=>img.loading="eager");return true',
+  );
+  await eventually(
+    () =>
+      execute(
+        'return document.querySelectorAll(".material-card .material-artwork img").length===28 && Array.from(document.querySelectorAll(".material-card .material-artwork img")).every(img=>img.complete&&img.naturalWidth===256)',
+      ),
+    'Bundled raw artwork in native WebView',
+  );
+  report.checks.push('All 28 raw illustrations load from bundled assets in the native WebView');
   const main = (await request('GET', `/session/${session}/window/handles`))[0];
   for (const [width, height] of [
     [1920, 1080],
