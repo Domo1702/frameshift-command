@@ -462,14 +462,41 @@ async fn ask_ai(
     };
     ai::ask(question, model, commander, builds, reports).await
 }
+#[tauri::command]
+fn get_build_info(app: tauri::AppHandle) -> Value {
+    json!({
+        "version": app.package_info().version.to_string(),
+        "identifier": app.config().identifier,
+        "preview": cfg!(feature = "preview"),
+        "updatesEnabled": !cfg!(feature = "preview"),
+        "defaultDataDirectory": app.path().app_data_dir().ok(),
+        "webviewDataDirectory": app.path().app_local_data_dir().ok()
+    })
+}
+
 pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
+    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+    #[cfg(not(feature = "preview"))]
+    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    builder
         .setup(|app| {
-            let dir = std::env::var_os("FRAMESHIFT_DATA_DIR")
+            if cfg!(feature = "preview") && app.config().identifier != "com.frameshift.command.preview" {
+                return Err(std::io::Error::other("Preview requires its isolated application identifier").into());
+            }
+            let override_key = if cfg!(feature = "preview") { "FRAMESHIFT_PREVIEW_DATA_DIR" } else { "FRAMESHIFT_DATA_DIR" };
+            let dir = std::env::var_os(override_key)
                 .map(PathBuf::from)
                 .unwrap_or(app.path().app_data_dir()?);
+            // Window config uses client dimensions. Start the preview at a 1080×960 outer
+            // window, including the native title bar, for the primary half-monitor layout.
+            #[cfg(feature = "preview")]
+            if let Some(window) = app.get_webview_window("main") {
+                if let (Ok(outer), Ok(inner)) = (window.outer_size(), window.inner_size()) {
+                    let width = 1080_u32.saturating_sub(outer.width.saturating_sub(inner.width));
+                    let height = 960_u32.saturating_sub(outer.height.saturating_sub(inner.height));
+                    window.set_size(tauri::PhysicalSize::new(width, height))?;
+                }
+            }
             std::fs::create_dir_all(&dir)?;
             let database_path = dir.join("frameshift.sqlite");
             let database = Database::open(&database_path).map_err(std::io::Error::other)?;
@@ -495,6 +522,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            get_build_info,
             get_snapshot,
             detect_directory,
             connect_journal,

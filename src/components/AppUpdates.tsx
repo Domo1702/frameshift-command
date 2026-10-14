@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { Download, RefreshCw, X } from 'lucide-react';
 import { appUpdates } from '../lib/updates';
+import { previewBuild } from '../lib/build-info';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
 
@@ -67,13 +68,15 @@ export function UpdateSettings() {
   return (
     <Panel title="Application Updates" icon={Download}>
       <p className="subtle">
-        Checks on startup and every six hours. Installation starts when you choose Update now.
+        {previewBuild
+          ? 'This private test build uses separate app storage. Install later previews separately.'
+          : 'Checks on startup and every six hours. Installation starts when you choose Update now.'}
       </p>
       <label className="check">
         <input
           type="checkbox"
           disabled={!appUpdates.supported}
-          checked={state.automatic}
+          checked={appUpdates.supported && state.automatic}
           onChange={(event) => appUpdates.setAutomatic(event.target.checked)}
         />
         Automatically check for updates
@@ -95,7 +98,9 @@ export function UpdateSettings() {
       </div>
       <p role="status" className="subtle">
         {!appUpdates.supported
-          ? 'Updates are available in the installed Windows app.'
+          ? previewBuild
+            ? 'Private preview: automatic updates and update installation are disabled.'
+            : 'Updates are available in the installed Windows app.'
           : state.phase === 'current'
             ? 'You’re up to date.'
             : state.available

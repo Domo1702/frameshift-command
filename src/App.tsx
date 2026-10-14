@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { command, desktop, subscribe } from './lib/bridge';
+import { applicationVersion, previewBuild } from './lib/build-info';
 import { useApp } from './lib/store';
 import type { Page, Snapshot } from './lib/types';
 import type { Build } from './lib/builder';
@@ -275,7 +276,12 @@ export default function App() {
           <span>
             FrameShift <b>Command</b>
           </span>
-          <small>0.2.7</small>
+          <small>{applicationVersion}</small>
+          {previewBuild && (
+            <span className="preview-build-tag">
+              PREVIEW <small>{applicationVersion}</small>
+            </span>
+          )}
         </div>
         <div className="top-telemetry">
           <label className="commander-select">

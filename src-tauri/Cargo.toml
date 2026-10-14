@@ -9,6 +9,7 @@ name = "frameshift_command_core"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [features]
+preview = ["desktop"]
 default = []
 desktop = ["dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-updater", "dep:keyring", "dep:tauri-build"]
 

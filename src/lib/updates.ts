@@ -1,5 +1,6 @@
 import type { DownloadEvent } from '@tauri-apps/plugin-updater';
 import { desktop } from './bridge';
+import { previewBuild } from './build-info';
 import { errorText } from './utils';
 
 export type UpdatePackage = {
@@ -152,6 +153,6 @@ export const appUpdates = createUpdateController(
     const { check } = await import('@tauri-apps/plugin-updater');
     return check({ timeout: 30_000 });
   },
-  desktop,
+  desktop && !previewBuild,
   window.localStorage,
 );

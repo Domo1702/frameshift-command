@@ -2,7 +2,12 @@ use crate::{db::Result, state::Commander};
 use serde_json::{json, Value};
 
 fn entry() -> Result<keyring::Entry> {
-    keyring::Entry::new("com.frameshift.command", "OpenAI")
+    let service = if cfg!(feature = "preview") {
+        "com.frameshift.command.preview"
+    } else {
+        "com.frameshift.command"
+    };
+    keyring::Entry::new(service, "OpenAI")
         .map_err(|_| "Windows credential storage is unavailable".into())
 }
 pub fn save_key(key: &str) -> Result<()> {
