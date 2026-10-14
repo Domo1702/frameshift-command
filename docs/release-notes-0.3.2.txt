@@ -1,0 +1,11 @@
+FrameShift Command 0.3.2
+
+Fixed missing shield capacity on Federal Corvette, Kestrel Mk II and other ships whose Elite Dangerous journal identifiers differ from the fitting catalogue. All 48 listed ship identifiers have been audited; the 47 hulls with catalogue statistics now resolve correctly.
+
+Fixed Kestrel shield calculations with resistance engineering and Fast Charge. Experiments that do not change capacity now retain the correct base strength. Missing required engineering values remain unavailable rather than being guessed.
+
+Ship hull drafts and SLEF loadout imports/exports use the same correct identifiers. Previously saved FrameShift SLEF armour identifiers remain supported.
+
+Lynx Highliner is recognised by name, but shield capacity remains unavailable because the bundled catalogue lacks its hull statistics.
+
+Your existing Commander data, journal history, layouts, builds and engineering plans are preserved. The installer uses the existing production identity and updater signing key.
