@@ -40,7 +40,7 @@ test('replay changes system and material balances; layout and favorites persist'
     .getByRole('navigation')
     .getByRole('button', { name: 'Materials', exact: true })
     .click();
-  await page.getByRole('textbox', { name: 'Search materials…' }).fill('iron');
+  await page.getByRole('textbox', { name: 'Search materials' }).fill('iron');
   await expect(page.locator('.material-card')).toHaveCount(1);
   await expect(page.locator('.material-card')).toContainText('131');
   await page.getByRole('button', { name: 'Favorite iron' }).click();

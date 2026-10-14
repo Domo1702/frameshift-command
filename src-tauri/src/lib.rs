@@ -4,6 +4,8 @@ pub mod db;
 pub mod ai_tools;
 #[cfg(feature = "desktop")]
 mod desktop;
+#[cfg(feature = "desktop")]
+mod surface;
 pub mod journal;
 pub mod providers;
 pub mod state;

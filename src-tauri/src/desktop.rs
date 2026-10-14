@@ -28,14 +28,14 @@ pub struct Runtime {
     pub database_path: PathBuf,
 }
 impl Runtime {
-    fn db(&self) -> Arc<Mutex<Database>> {
+    pub(crate) fn db(&self) -> Arc<Mutex<Database>> {
         if self.simulated.load(Ordering::SeqCst) {
             self.demo.clone()
         } else {
             self.live.clone()
         }
     }
-    fn snapshot(&self) -> Result<Value> {
+    pub(crate) fn snapshot(&self) -> Result<Value> {
         let db = self.db();
         let db = db.lock().map_err(|_| "Database lock failed")?;
         Ok(
@@ -55,6 +55,7 @@ fn publish(app: &tauri::AppHandle) {
     if let Ok(snapshot) = runtime.snapshot() {
         let _ = app.emit("commander-state", snapshot);
     }
+    crate::surface::publish(app);
 }
 fn connection(app: &tauri::AppHandle, value: Value) {
     let runtime = app.state::<Runtime>();
@@ -180,6 +181,9 @@ fn select_commander(app: tauri::AppHandle, id: String) -> Result<()> {
     }
     // Selected display profile is separate from ingestion attribution.
     db.set_pref("selected_commander", &json!(id))?;
+    drop(db);
+    runtime.live.lock().map_err(|_|"Preferences lock failed")?.set_pref("surface_selected",&json!(id))?;
+    crate::surface::publish(&app);
     Ok(())
 }
 #[tauri::command]
@@ -480,7 +484,7 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     builder
         .setup(|app| {
-            if cfg!(feature = "preview") && app.config().identifier != "com.frameshift.command.engineering-preview" {
+            if cfg!(feature = "preview") && !["com.frameshift.command.engineering-preview","com.frameshift.command.materials-preview"].contains(&app.config().identifier.as_str()) {
                 return Err(std::io::Error::other("Preview requires its isolated application identifier").into());
             }
             let override_key = if cfg!(feature = "preview") { "FRAMESHIFT_PREVIEW_DATA_DIR" } else { "FRAMESHIFT_DATA_DIR" };
@@ -522,6 +526,10 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            crate::surface::get_surface_state,
+            crate::surface::set_surface_target,
+            crate::surface::surface_window,
+            crate::surface::set_surface_settings,
             get_build_info,
             get_snapshot,
             detect_directory,

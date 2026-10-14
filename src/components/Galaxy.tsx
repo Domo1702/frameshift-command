@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useApp } from '../lib/store';
 import { useQuery } from '@tanstack/react-query';
 import { Globe2, Orbit, Radar, RefreshCw, ScanLine } from 'lucide-react';
 import type { Commander, JournalRecord, ProviderResult } from '../lib/types';
@@ -243,7 +244,8 @@ export function Hge({
   enabled: boolean;
   spanshEnabled: boolean;
 }) {
-  const [mode, setMode] = useState('Confirmed local'),
+  const requestedMaterial = useApp((s) => s.hgeMaterial);
+  const [mode, setMode] = useState(requestedMaterial ? 'Candidate systems' : 'Confirmed local'),
     [expired, setExpired] = useState(false);
   return (
     <>

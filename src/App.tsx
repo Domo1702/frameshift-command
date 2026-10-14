@@ -40,6 +40,7 @@ import { useHgeCandidates } from './lib/hge-candidates';
 import { ArrivalAlerts } from './components/ArrivalAlerts';
 import { UpdateBanner } from './components/AppUpdates';
 import { appUpdates } from './lib/updates';
+import { SurfaceTrackerLauncher } from './components/SurfaceTracker';
 import { useMiningSpots } from './lib/mining-spots';
 const navigation: { name: Page; icon: typeof Home; section?: string }[] = [
   { name: 'Dashboard', icon: Home, section: 'COMMAND' },
@@ -94,6 +95,10 @@ export default function App() {
     selected && snapshot?.state.commanders[selected] ? selected : snapshot?.state.active;
   const c = activeId ? snapshot?.state.commanders[activeId] : undefined;
   const demo = snapshot?.demo ?? !desktop;
+  useEffect(() => {
+    if (desktop && c?.id)
+      void command('select_commander', { id: c.id }).catch((e) => setError(errorText(e)));
+  }, [c?.id, demo, setError]);
   const hgeCandidates = useHgeCandidates(c, demo, preferences.spansh);
   const miningSpots = useMiningSpots(c, demo, preferences.spansh);
   const arrivalAlerts = useApp((s) => s.arrivalAlerts);
@@ -447,6 +452,7 @@ export default function App() {
               </div>
             </div>
           )}
+          <SurfaceTrackerLauncher />
           {content()}
         </main>
         <footer className="status-footer">

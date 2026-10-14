@@ -86,13 +86,16 @@ export function Nearby({
   kind: Kind;
   hge?: boolean;
 }) {
+  const requestedMaterial = useApp((s) => s.hgeMaterial);
+  const requestedRule = hgeRules.findIndex((r) => r.material === requestedMaterial);
+  const initialRule = requestedRule < 0 ? 5 : requestedRule;
   const [system, setSystem] = useState(''),
     [ordinaryRadius, setRadius] = useState(100),
     [category, setCategory] = useState('All'),
     [state, setState] = useState('All'),
     [mineral, setMineral] = useState('Platinum'),
-    [ruleIndex, setRuleIndex] = useState(5),
-    [ruleState, setRuleState] = useState('Outbreak'),
+    [ruleIndex, setRuleIndex] = useState(initialRule),
+    [ruleState, setRuleState] = useState(hgeRules[initialRule].states[0]),
     [largePad, setLargePad] = useState(false),
     [excludePlanetary, setExcludePlanetary] = useState(false),
     [excludePermit, setExcludePermit] = useState(true),

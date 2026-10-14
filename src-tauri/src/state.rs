@@ -218,6 +218,8 @@ impl GalaxyState {
         c.evidence = Some(evidence.clone());
         match event.as_str() {
             "LoadGame" => {
+                c.companion.remove("Status");
+                c.companion.insert("SurfaceSession".into(),json!({"timestamp":timestamp}));
                 c.signals.clear();
                 c.pending_signals.clear();
                 c.signal_scan = Value::Null;
@@ -293,6 +295,8 @@ impl GalaxyState {
                 }
             }
             "Materials" => {
+                let categories:Vec<_>=["Raw","Manufactured","Encoded"].into_iter().filter(|k|v[*k].is_array()).collect();
+                c.companion.insert("MaterialsSnapshot".into(),json!({"timestamp":timestamp,"categories":categories}));
                 c.materials.clear();
                 c.warnings.retain(|x| !x.starts_with("Material changes"));
                 for category in ["Raw", "Manufactured", "Encoded"] {
@@ -611,6 +615,9 @@ impl GalaxyState {
             "Status" => {
                 let mut status = v.clone();
                 status["frameshift_ship_id"] = json!(c.current_ship);
+                status["frameshift_commander_id"] = json!(key);
+                status["frameshift_system"] = c.system["StarSystem"].clone();
+                status["frameshift_available"] = json!(true);
                 c.companion.insert(event.clone(), status);
             }
             "Market" | "Outfitting" | "Shipyard" | "ModuleInfo" | "NavRoute" => {
@@ -684,7 +691,7 @@ mod tests {
         s.apply(&json!({"event":"EngineerProgress","EngineerID":1,"Progress":"Barred"}),"synthetic",false);
         assert_eq!(s.commanders["F1:Live"].engineers["1"]["Progress"],"Barred");
         s.apply(&json!({"event":"LoadGame","Commander":"Other","FID":"F2"}),"synthetic",false);
-        assert!(s.commanders["F2:Live"].companion.is_empty());
+        assert!(s.commanders["F2:Live"].companion.keys().all(|key|key=="SurfaceSession"));
     }
     #[test]
     fn snapshot_replaces_deltas() {

@@ -131,7 +131,14 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
     let mut hashes = Vec::new();
     for name in COMPANION_FILES {
         let path = dir.join(name);
-        let Ok(bytes) = fs::read(&path) else { continue };
+        let Ok(bytes) = fs::read(&path) else {
+            if *name == "Status.json" {
+                if let Some(status)=next.commanders.get_mut(&active).and_then(|c|c.companion.get_mut("Status")) {
+                    if status["frameshift_available"] != serde_json::json!(false) { status["frameshift_available"]=serde_json::json!(false); changed=true; }
+                }
+            }
+            continue
+        };
         let Ok(event) = serde_json::from_slice::<Value>(&bytes) else {
             continue;
         };
@@ -152,13 +159,15 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
         if t < j - chrono::Duration::seconds(5) {
             continue;
         }
+        if *name=="Status.json" && c.companion.get("SurfaceSession").and_then(|s|s["timestamp"].as_str()).and_then(|s|chrono::DateTime::parse_from_rfc3339(s).ok()).is_some_and(|session|t<session){continue;}
         let inventory = match *name {"Backpack.json" => Some(&c.backpack),"ShipLocker.json" => c.companion.get("ShipLocker"),_=>None};
         if let Some(observed)=inventory.and_then(|v|v["evidence"]["observed_at"].as_str()).and_then(|s|chrono::DateTime::parse_from_rfc3339(s).ok()) {
             if t < observed {continue;}
         }
         let key = format!("companion:{active}:{name}");
         let hash = digest(&bytes);
-        if db.get_pref(&key)?.as_ref().and_then(Value::as_str) == Some(hash.as_str()) {
+        if db.get_pref(&key)?.as_ref().and_then(Value::as_str) == Some(hash.as_str())
+            && !(*name=="Status.json" && c.companion.get("Status").is_some_and(|s|s["frameshift_available"]==serde_json::json!(false))) {
             continue;
         }
         let historical =
@@ -177,6 +186,28 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
 mod tests {
     use super::*;
     use std::io::Write;
+    #[test]
+    fn surface_status_replacement_partial_write_removal_recovery_and_sessions() {
+        let dir=tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("Journal.1.log"),fixture()+&event("Location",",\"StarSystem\":\"HIP 36601\"" )).unwrap();
+        let mut db=Database::memory().unwrap();scan(&mut db,dir.path(),true).unwrap();
+        let path=dir.path().join("Status.json");
+        let status=serde_json::json!({"timestamp":"2026-10-11T00:00:01Z","event":"Status","BodyName":"HIP 36601 C 1 A","Latitude":1.0,"Longitude":2.0,"Heading":90,"PlanetRadius":1000000,"Flags":2097152});
+        fs::write(&path,status.to_string()).unwrap();assert!(reconcile_companions(&mut db,dir.path()).unwrap());
+        assert_eq!(db.state.commanders["F1:Live"].companion["Status"]["frameshift_system"],"HIP 36601");
+        assert!(!reconcile_companions(&mut db,dir.path()).unwrap());
+        fs::write(&path,"{\"timestamp\":").unwrap();assert!(!reconcile_companions(&mut db,dir.path()).unwrap());
+        assert_eq!(db.state.commanders["F1:Live"].companion["Status"]["Heading"],90);
+        fs::remove_file(&path).unwrap();assert!(reconcile_companions(&mut db,dir.path()).unwrap());
+        assert_eq!(db.state.commanders["F1:Live"].companion["Status"]["frameshift_available"],false);
+        fs::write(&path,status.to_string()).unwrap();assert!(reconcile_companions(&mut db,dir.path()).unwrap());
+        assert_eq!(db.state.commanders["F1:Live"].companion["Status"]["frameshift_available"],true);
+        let mut updated=status.clone();updated["Heading"]=serde_json::json!(180);updated["timestamp"]=serde_json::json!("2026-10-11T00:00:02Z");
+        let temp=dir.path().join("Status.tmp");fs::write(&temp,updated.to_string()).unwrap();fs::remove_file(&path).unwrap();fs::rename(&temp,&path).unwrap();
+        assert!(reconcile_companions(&mut db,dir.path()).unwrap());assert_eq!(db.state.commanders["F1:Live"].companion["Status"]["Heading"],180);
+        db.state.apply(&serde_json::json!({"event":"LoadGame","FID":"F2","Commander":"Second","timestamp":"2026-10-11T00:00:03Z"}),"live",false);
+        assert!(!reconcile_companions(&mut db,dir.path()).unwrap());assert!(!db.state.commanders["F2:Live"].companion.contains_key("Status"));
+    }
     fn event(name: &str, extra: &str) -> String {
         format!("{{\"timestamp\":\"2026-10-11T00:00:00Z\",\"event\":\"{name}\"{extra}}}\n")
     }

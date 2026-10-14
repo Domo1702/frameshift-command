@@ -136,6 +136,7 @@ function replay(): Snapshot {
         break;
       }
       case 'Materials':
+        c.companion.MaterialsSnapshot = {timestamp:e.timestamp,categories:['Raw','Manufactured','Encoded'].filter(k=>Array.isArray(e[k]))};
         for (const category of ['Raw', 'Manufactured', 'Encoded'])
           for (const m of e[category] ?? [])
             c.materials[m.Name] = {

@@ -113,6 +113,7 @@ export function migrateRedesignedDashboardLayout(value: unknown): Layout {
   return { order, hidden, sizes };
 }
 type Store = {
+  hgeMaterial?: string;
   arrivalAlerts: boolean;
   setArrivalAlerts: (enabled: boolean) => void;
   searchRadii: { hge: SearchRadius; mining: SearchRadius };
