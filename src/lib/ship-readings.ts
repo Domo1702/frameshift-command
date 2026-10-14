@@ -1,4 +1,4 @@
-import { catalog, journalSymbol, moduleBySymbol, type Module } from './catalog';
+import { catalog, journalSymbol, shipCatalogKey, moduleBySymbol, type Module } from './catalog';
 import { jumpRange } from './builder';
 import { shieldAtMass } from './defense';
 import type { Commander, JournalRecord } from './types';
@@ -23,6 +23,13 @@ function changed(r: JournalRecord, key: string) {
   const unrelated =
     effect === 'special_mass' ||
     (key === 'maxfuel' && effect === 'special_fsd_heavy') ||
+    (key === 'optmul' &&
+      [
+        'special_shield_regenerative',
+        'special_shield_resistive',
+        'special_shield_toughened',
+        'special_shield_lightweight',
+      ].includes(effect)) ||
     (key === 'optmass' &&
       typeof effect === 'string' &&
       effect.startsWith('special_shield_') &&
@@ -120,7 +127,8 @@ export function shipReadings(c?: Commander) {
   );
   const dps = weapons.map(({ r, m }) => weaponDps(r, m));
   if (dps.every((n) => n != null)) result.dps = dps.reduce<number>((sum, n) => sum + n!, 0);
-  const hull = catalog.ships[journalSymbol(ship.Ship)];
+  const hullKey = shipCatalogKey(ship.Ship);
+  const hull = hullKey ? catalog.ships[hullKey] : undefined;
   const unknownShield = fitted.some(
     ({ r, m }) => !m && /shield|guardian.*reinforcement/i.test(r.Item),
   );

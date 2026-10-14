@@ -60,6 +60,32 @@ it('keeps incomplete, stale, unknown weapon and unsupported engineering values u
   delete commander.ships['1'].Modules;
   expect(shipReadings(commander).dps).toBeNull();
 });
+it('uses unchanged shield strength for resistance engineering with Fast Charge, while requiring strength-changing modifiers', () => {
+  const commander = c();
+  commander.ships['1'].Ship = 'smallcombat01_nx';
+  const shield = commander.ships['1'].Modules[1];
+  shield.Item = 'int_shieldgenerator_size5_class3_fast';
+  shield.Engineering = {
+    BlueprintName: 'ShieldGenerator_Thermic',
+    Level: 3,
+    ExperimentalEffect: 'special_shield_regenerative',
+    Modifiers: [{ Label: 'RegenRate', Value: 2.5 }],
+  };
+  expect(shipReadings(commander).shield).toBeCloseTo(225 * 1.4 * 1.2);
+  for (const effect of [
+    'special_shield_health',
+    'special_shield_efficient',
+    'special_shield_thermic',
+    'special_shield_kinetic',
+    'unknown_future_experimental',
+  ]) {
+    shield.Engineering.ExperimentalEffect = effect;
+    expect(shipReadings(commander).shield).toBeNull();
+  }
+  shield.Engineering.ExperimentalEffect = 'special_shield_regenerative';
+  shield.Engineering.BlueprintName = 'ShieldGenerator_Reinforced';
+  expect(shipReadings(commander).shield).toBeNull();
+});
 it('uses current fuel/cargo only for a matching fresh main-ship status and otherwise labels the journal maximum', () => {
   const commander = c();
   commander.ships['1'].Modules.push({

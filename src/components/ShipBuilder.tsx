@@ -6,6 +6,7 @@ import {
   materialByName,
   normalize,
   shipName,
+  shipCatalogKey,
   componentName,
   componentType,
   componentSize,
@@ -217,8 +218,9 @@ export function ShipBuilder({
               <Button
                 variant="outline"
                 onClick={() => {
-                  if (catalog.ships[s.Ship]) {
-                    setBuild(newBuild(s.Ship));
+                  const hull = shipCatalogKey(s.Ship);
+                  if (hull) {
+                    setBuild(newBuild(hull));
                     setTab('Build planner');
                     setNotice(
                       'New empty draft. Cached or missing loadout modules have not been inferred.',

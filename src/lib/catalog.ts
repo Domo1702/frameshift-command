@@ -89,7 +89,35 @@ for (const row of csvRows(outfittingText)) {
   if (!previous || (previous[2] === 'mercgear' && row[2] !== 'mercgear'))
     componentNames.set(key, row);
 }
-const shipNames = new Map(csvRows(shipyardText).map((r) => [r[1].toLowerCase(), r[2]]));
+const shipyardRows = csvRows(shipyardText);
+const shipNames = new Map(shipyardRows.map((r) => [journalSymbol(r[1]), r[2]]));
+// FDevIDs journal identifiers differ from Coriolis hull keys. Resolve only exact
+// identities/names; keep unknown ships unsupported rather than guessing a hull.
+const hullsByName = new Map(
+  Object.entries(catalog.ships).map(([key, hull]) => [normalize(hull.properties.name), key]),
+);
+// Coriolis calls this hull "Type-7 Transport", FDevIDs "Type-7 Transporter".
+const shipKeyOverrides: Record<string, string> = { type7: 'type_7_transport' };
+const shipKeys = new Map<string, string>();
+const journalShips = new Map<string, string>();
+for (const [, symbol, name] of shipyardRows) {
+  const journal = journalSymbol(symbol);
+  const key = Object.hasOwn(catalog.ships, journal)
+    ? journal
+    : (shipKeyOverrides[journal] ?? hullsByName.get(normalize(name)));
+  if (key && catalog.ships[key]) {
+    shipKeys.set(journal, key);
+    journalShips.set(key, journal);
+  }
+}
+export function shipCatalogKey(value: unknown): string | null {
+  const key = journalSymbol(value);
+  return Object.hasOwn(catalog.ships, key) ? key : (shipKeys.get(key) ?? null);
+}
+export function shipJournalSymbol(value: unknown): string {
+  const key = shipCatalogKey(value);
+  return (key && journalShips.get(key)) || journalSymbol(value);
+}
 const outfittingIds = new Map(csvRows(outfittingText).map((r) => [Number(r[0]), r]));
 export function hasOutfittingIdentity(module: Module): boolean {
   const reference = outfittingIds.get(module.edID);
@@ -229,8 +257,11 @@ export const componentSizeLabel = (size: ReturnType<typeof componentSize>) =>
         : String(size);
 export const shipName = (symbol?: string) => {
   const key = journalSymbol(symbol);
+  const hull = shipCatalogKey(symbol);
   return key
-    ? (catalog.ships[key]?.properties.name ?? shipNames.get(key) ?? readableIdentifier(symbol!))
+    ? ((hull && catalog.ships[hull].properties.name) ??
+        shipNames.get(key) ??
+        readableIdentifier(symbol!))
     : 'Unknown ship';
 };
 export function journalSlotName(value: unknown): string {

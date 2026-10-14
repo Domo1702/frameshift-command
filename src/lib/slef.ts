@@ -1,4 +1,4 @@
-import { catalog, moduleById } from './catalog';
+import { catalog, moduleById, journalSymbol, shipCatalogKey, shipJournalSymbol } from './catalog';
 import {
   newBuild,
   slotsFor,
@@ -70,12 +70,12 @@ export function exportSlef(build: Build) {
         appCustomProperties: { plannedFuel: build.fuel, plannedCargo: build.cargo },
       },
       data: {
-        Ship: build.ship,
+        Ship: shipJournalSymbol(build.ship),
         ShipName: build.name,
         Modules: [
           {
             Slot: 'Armour',
-            Item: `${build.ship}_armour_${armourSuffixes[build.bulkhead ?? 0]}`,
+            Item: `${shipJournalSymbol(build.ship)}_armour_${armourSuffixes[build.bulkhead ?? 0]}`,
             On: true,
             Priority: 0,
           },
@@ -96,8 +96,8 @@ export function importSlef(raw: unknown): Build[] {
       !Array.isArray(entry.data?.Modules)
     )
       throw new Error('Invalid SLEF envelope');
-    const ship = String(entry.data.Ship ?? '').toLowerCase();
-    if (!catalog.ships[ship]) throw new Error(`Unsupported hull: ${ship}`);
+    const ship = shipCatalogKey(entry.data.Ship);
+    if (!ship) throw new Error(`Unsupported hull: ${journalSymbol(entry.data.Ship)}`);
     const build = newBuild(ship);
     build.name = String(
       entry.data.ShipName || `${catalog.ships[ship].properties.name} imported`,
@@ -120,8 +120,10 @@ export function importSlef(raw: unknown): Build[] {
         continue;
       }
       if (slotName === 'armour') {
+        const item = journalSymbol(row.Item);
         const index = armourSuffixes.findIndex(
-          (v) => row.Item.toLowerCase() === `${ship}_armour_${v}`,
+          (v) =>
+            item === `${ship}_armour_${v}` || item === `${shipJournalSymbol(ship)}_armour_${v}`,
         );
         if (index < 0 || row.Engineering)
           warnings.push(`Armour assignment or engineering not modeled: ${row.Item}`);
