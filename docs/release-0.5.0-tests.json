@@ -1,0 +1,48 @@
+{
+  "version": "0.5.0",
+  "validation": {
+    "typescript": "passed",
+    "frontend": {
+      "files": 43,
+      "tests": 313,
+      "passed": 313
+    },
+    "rust": {
+      "tests": 43,
+      "passed": 43
+    },
+    "browser": {
+      "tests": 43,
+      "passed": 43,
+      "workers": 2
+    },
+    "nativeConsole": {
+      "sizes": 9,
+      "report": "release-0.5.0-console-verification.json"
+    },
+    "nativeMaterials": {
+      "sizes": 8,
+      "report": "release-0.5.0-materials-verification.json"
+    },
+    "updaterSignature": "verified; tampered installer rejected",
+    "originalAssets": {
+      "public": 257,
+      "references": 186,
+      "unchanged": true
+    }
+  },
+  "build": {
+    "command": "scripts/build-desktop.ps1",
+    "version": "0.5.0",
+    "productionIdentity": "com.frameshift.command",
+    "automaticUpdatesEnabled": true,
+    "authenticodeSigned": false,
+    "updaterSigned": true
+  },
+  "dataSafety": {
+    "syntheticNativeDataOnly": true,
+    "readOnlyJournals": true,
+    "noProductionInstallDuringQA": true
+  },
+  "checkedAt": "2026-10-15T15:53:48.846Z"
+}

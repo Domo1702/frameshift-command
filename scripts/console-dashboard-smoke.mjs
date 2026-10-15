@@ -5,14 +5,15 @@ import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
 // Native acceptance against synthetic journals only. No production app/database is opened.
-const config = JSON.parse(readFileSync('src-tauri/tauri.console-preview.conf.json', 'utf8'));
+const stable = process.env.CONSOLE_TEST_STABLE === '1';
+const config = JSON.parse(readFileSync(stable ? 'src-tauri/tauri.conf.json' : 'src-tauri/tauri.console-preview.conf.json', 'utf8'));
 const app = resolve(
-  process.env.CONSOLE_TEST_APP || '.tools/console-preview/FrameShift-Command-Console-Preview.exe',
+  process.env.CONSOLE_TEST_APP || (stable ? 'src-tauri/target/release/frameshift-command.exe' : '.tools/console-preview/FrameShift-Command-Console-Preview.exe'),
 );
 const root = resolve('.tools/console-native-' + Date.now()),
   journals = resolve(root, 'journals'),
   webview = resolve(root, 'webview');
-const shots = resolve('docs/screenshots/notification-history/native');
+const shots = resolve(stable ? `docs/screenshots/release-${config.version}/console` : 'docs/screenshots/notification-history/native');
 mkdirSync(journals, { recursive: true });
 mkdirSync(shots, { recursive: true });
 const journal = resolve(journals, 'Journal.2026-10-15T080000.01.log');
@@ -129,8 +130,8 @@ const driver = spawn(
     windowsHide: true,
     env: {
       ...process.env,
-      FRAMESHIFT_PREVIEW_DATA_DIR: root,
-      FRAMESHIFT_DATA_DIR: resolve(root, 'production-must-not-be-used'),
+      FRAMESHIFT_PREVIEW_DATA_DIR: stable ? resolve(root, 'production-must-not-be-used') : root,
+      FRAMESHIFT_DATA_DIR: stable ? root : resolve(root, 'production-must-not-be-used'),
     },
   },
 );
@@ -277,8 +278,8 @@ try {
   const info = await invoke('get_build_info');
   assert.equal(info.identifier, config.identifier);
   assert.equal(info.version, config.version);
-  assert.equal(info.preview, true);
-  assert.equal(info.updatesEnabled, false);
+  assert.equal(info.preview, !stable);
+  assert.equal(info.updatesEnabled, stable);
   assert.equal(
     (await invoke('diagnostics')).database_path.toLowerCase(),
     resolve(root, 'frameshift.sqlite').toLowerCase(),
@@ -316,7 +317,7 @@ try {
   await eventually(() => body().then(t => t.includes('Synthetic Test Squadron') && t.includes('20 BODIES') && t.includes('192 T')), 'Commander membership, loadout and surveyed body total');
   assert.equal(await execute('return document.querySelectorAll(".arrival-alert-layer .arrival-alert-card").length'), 0);
   report.checks.push(
-    'Separate preview identity/storage and updater disabled; historical import quiet; all four sections and offline artwork present',
+    `${stable ? 'Production identity with isolated synthetic test storage and updater enabled' : 'Separate preview identity/storage and updater disabled'}; historical import quiet; all four sections and offline artwork present`,
   );
   for (const [width, height] of [
     [1920, 1080],
@@ -647,7 +648,7 @@ try {
   report.liveStateBytes = liveBefore.length;
   report.verifiedAt = new Date().toISOString();
   writeFileSync(
-    'docs/dashboard-notification-history-native-verification.json',
+    stable ? `docs/release-${config.version}-console-verification.json` : 'docs/dashboard-notification-history-native-verification.json',
     JSON.stringify(report, null, 2) + '\n',
   );
   console.log(

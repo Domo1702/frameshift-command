@@ -1,0 +1,203 @@
+{
+  "version": "0.5.0",
+  "fixture": "Synthetic journals and Status.json only",
+  "checks": [
+    "All 28 raw illustrations load from bundled assets in the native WebView",
+    "All 64 manufactured materials load bundled illustrations, with 50 distinct standard item images",
+    "Production identity with isolated synthetic test storage; updater enabled",
+    "All eight native window sizes; no horizontal page overflow",
+    "Actual Materials → modal → saved target → independent native tracker",
+    "Wrong system/body, missing heading/radius, live heading change, arrival, missing Status.json and recovery",
+    "Native tracker independent of page, minimize/restore, close/reopen, compact and actual always-on-top",
+    "Window dimensions restore; off-screen geometry validated against monitor work areas",
+    "Restart retains target; window stays closed by default and restores only after opt-in",
+    "Replay and live targets stay isolated; test journals unchanged"
+  ],
+  "measurements": [
+    {
+      "requested": {
+        "width": 1920,
+        "height": 1080
+      },
+      "actual": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "viewport": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "requested": {
+        "width": 1600,
+        "height": 900
+      },
+      "actual": {
+        "client": {
+          "height": 861,
+          "width": 1584
+        },
+        "outer": {
+          "y": 0,
+          "width": 1600,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "viewport": {
+        "height": 861,
+        "overflow": false,
+        "width": 1584
+      }
+    },
+    {
+      "requested": {
+        "width": 1366,
+        "height": 768
+      },
+      "actual": {
+        "client": {
+          "height": 729,
+          "width": 1350
+        },
+        "outer": {
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "x": 0
+        }
+      },
+      "viewport": {
+        "height": 729,
+        "overflow": false,
+        "width": 1350
+      }
+    },
+    {
+      "requested": {
+        "width": 1080,
+        "height": 1920
+      },
+      "actual": {
+        "client": {
+          "height": 1881,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 1920,
+          "x": 0
+        }
+      },
+      "viewport": {
+        "height": 1881,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "requested": {
+        "width": 1080,
+        "height": 960
+      },
+      "actual": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "viewport": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "requested": {
+        "width": 900,
+        "height": 900
+      },
+      "actual": {
+        "client": {
+          "height": 861,
+          "width": 884
+        },
+        "outer": {
+          "y": 0,
+          "width": 900,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "viewport": {
+        "height": 861,
+        "overflow": false,
+        "width": 884
+      }
+    },
+    {
+      "requested": {
+        "width": 760,
+        "height": 1000
+      },
+      "actual": {
+        "client": {
+          "height": 961,
+          "width": 744
+        },
+        "outer": {
+          "y": 0,
+          "width": 760,
+          "height": 1000,
+          "x": 0
+        }
+      },
+      "viewport": {
+        "height": 961,
+        "overflow": false,
+        "width": 744
+      }
+    },
+    {
+      "requested": {
+        "width": 576,
+        "height": 639
+      },
+      "actual": {
+        "client": {
+          "height": 600,
+          "width": 560
+        },
+        "outer": {
+          "y": 0,
+          "width": 576,
+          "height": 639,
+          "x": 0
+        }
+      },
+      "viewport": {
+        "height": 600,
+        "overflow": false,
+        "width": 560
+      }
+    }
+  ],
+  "verifiedAt": "2026-10-15T15:52:50.398Z"
+}

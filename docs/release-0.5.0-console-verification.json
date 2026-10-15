@@ -1,0 +1,249 @@
+{
+  "version": "0.5.0",
+  "fixture": "Isolated synthetic journal data; no real journals or production database",
+  "checks": [
+    "Production identity with isolated synthetic test storage and updater enabled; historical import quiet; all four sections and offline artwork present",
+    "All nine native sizes without clipping/overflow; AI accessible through vertical scrolling; exact copy action; live credits and real hull switch; art stable on ordinary refresh and changed only with system",
+    "Actual appended FSS detection produces red HGE notice; distinct later HGE still notifies; three-second centre popup to below-AI history; ordinary hotspot amber; reserve alone not promoted; matching Pristine + hotspot red; all banners navigate with context",
+    "Orbital/surface type-safe artwork; taxi and on-foot transitions; two Commander profiles; persisted artwork/spacing and saved-layout reset/restore after restart; historical alerts quiet; replay does not expose live docked details or alter live balances/stock; journals unchanged"
+  ],
+  "measurements": [
+    {
+      "requested": {
+        "width": 1920,
+        "height": 1080
+      },
+      "actual": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "geometry": {
+        "aiBottom": 1079.890625,
+        "clipped": [],
+        "height": 1041,
+        "ordered": true,
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "requested": {
+        "width": 1600,
+        "height": 900
+      },
+      "actual": {
+        "client": {
+          "height": 861,
+          "width": 1584
+        },
+        "outer": {
+          "y": 0,
+          "width": 1600,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "geometry": {
+        "aiBottom": 1079.890625,
+        "clipped": [],
+        "height": 861,
+        "ordered": true,
+        "overflow": false,
+        "width": 1584
+      }
+    },
+    {
+      "requested": {
+        "width": 1366,
+        "height": 768
+      },
+      "actual": {
+        "client": {
+          "height": 729,
+          "width": 1350
+        },
+        "outer": {
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "x": 0
+        }
+      },
+      "geometry": {
+        "aiBottom": 1079.890625,
+        "clipped": [],
+        "height": 729,
+        "ordered": true,
+        "overflow": false,
+        "width": 1350
+      }
+    },
+    {
+      "requested": {
+        "width": 1200,
+        "height": 960
+      },
+      "actual": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "geometry": {
+        "aiBottom": 1079.890625,
+        "clipped": [],
+        "height": 921,
+        "ordered": true,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "requested": {
+        "width": 1080,
+        "height": 960
+      },
+      "actual": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "geometry": {
+        "aiBottom": 1170.890625,
+        "clipped": [],
+        "height": 921,
+        "ordered": true,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "requested": {
+        "width": 900,
+        "height": 900
+      },
+      "actual": {
+        "client": {
+          "height": 861,
+          "width": 884
+        },
+        "outer": {
+          "y": 0,
+          "width": 900,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "geometry": {
+        "aiBottom": 1314.46875,
+        "clipped": [],
+        "height": 861,
+        "ordered": true,
+        "overflow": false,
+        "width": 884
+      }
+    },
+    {
+      "requested": {
+        "width": 760,
+        "height": 1000
+      },
+      "actual": {
+        "client": {
+          "height": 961,
+          "width": 744
+        },
+        "outer": {
+          "y": 0,
+          "width": 760,
+          "height": 1000,
+          "x": 0
+        }
+      },
+      "geometry": {
+        "aiBottom": 1416.609375,
+        "clipped": [],
+        "height": 961,
+        "ordered": true,
+        "overflow": false,
+        "width": 744
+      }
+    },
+    {
+      "requested": {
+        "width": 1080,
+        "height": 1920
+      },
+      "actual": {
+        "client": {
+          "height": 1881,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 1920,
+          "x": 0
+        }
+      },
+      "geometry": {
+        "aiBottom": 1239.0625,
+        "clipped": [],
+        "height": 1881,
+        "ordered": true,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "requested": {
+        "width": 576,
+        "height": 639
+      },
+      "actual": {
+        "client": {
+          "height": 600,
+          "width": 560
+        },
+        "outer": {
+          "y": 0,
+          "width": 576,
+          "height": 639,
+          "x": 0
+        }
+      },
+      "geometry": {
+        "aiBottom": 1890.5625,
+        "clipped": [],
+        "height": 600,
+        "ordered": true,
+        "overflow": false,
+        "width": 560
+      }
+    }
+  ],
+  "journalSha256": "4a081d4c7aea3a3dfc29ba98f54691752e9f61a05a004fb273ff25cab1ecc6a0",
+  "liveStateBytes": 16793,
+  "verifiedAt": "2026-10-15T15:52:04.289Z"
+}

@@ -2,11 +2,11 @@
 
 A local-first Windows desktop companion for Elite Dangerous: Odyssey, built with Tauri 2, Rust, SQLite, React, and TypeScript. Journal events drive the orange/cyan dashboard. The installed application needs no Node.js, Python, or separate server.
 
-Version **0.2.7** aligns the station bar's right edge with the end of the controlling faction name above it, recalculating when the window or faction changes. The station background, compact banner, station type and arrival-distance tooltip remain. Existing commander credits, fitted ship readings, arrival notices, engineer pins, nearby searches and signed updates remain available. See [user guide](docs/USER-GUIDE.md), [updates](docs/UPDATES.md) and [feature status](docs/PROGRESS.md).
+Version **0.5.0** introduces the approved cinematic Commander/Ship, Current System and Station panels, with a compact AI assistant below. Arrival notices appear at the centre for three seconds, then remain below AI until the next system jump. Existing Materials, Surface Tracker, engineering, nearby searches, profile/replay isolation and signed updates remain available. See [release report](docs/RELEASE-0.5.0.md), [user guide](docs/USER-GUIDE.md) and [updates](docs/UPDATES.md).
 
 ## Install and connect
 
-1. Download the installer from the [public 0.2.7 release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.2.7), or run the local build at `src-tauri/target/release/bundle/nsis/FrameShift Command_0.2.7_x64-setup.exe`. Updater-enabled builds can install it through Settings → Check for updates. Older builds through 0.1.24 require this manual installation once. Update signatures are configured; Windows Authenticode signing is not. Microsoft WebView2 is required; the installer can bootstrap it if absent, which needs internet access.
+1. Download the installer from the [public 0.5.0 release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.5.0), or run the local build at `src-tauri/target/release/bundle/nsis/FrameShift Command_0.5.0_x64-setup.exe`. Updater-enabled builds can install it through Settings → Check for updates. Older builds through 0.1.24 require this manual installation once. Update signatures are configured; Windows Authenticode signing is not. Microsoft WebView2 is required; the installer can bootstrap it if absent, which needs internet access.
 2. Open FrameShift Command. Connect the detected folder, or use **Settings → Browse → Import & watch**.
 3. The default folder is `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. The first import reads existing journals; subsequent events update the dashboard automatically.
 4. Select a commander in the top bar if multiple profiles are available. Live and Legacy identities are separated.
@@ -15,7 +15,7 @@ Game files are opened read-only. EDSM, Spansh and AI sharing start disabled. Ena
 
 ## Included
 
-- Five-second Tactical Beacon alerts across all pages, with no focus transfer or sound. Disable them in Settings; initial history and simulated replay stay quiet.
+- Centred three-second arrival alerts across all pages, with no focus transfer or sound. Afterwards, the system notice history remains below AI until the next jump. Disable alerts in Settings; initial history and simulated replay stay quiet.
 - Automatic release checks on startup and every six hours, with release notes, signed downloads, install-on-click and a persisted Settings toggle/manual check. No GitHub login is required.
 - Historical import, live file notifications, append/rotation recovery, durable checkpoints, partial-line handling, transactional SQLite state, diagnostics and backups.
 - Recorded materials, cargo/backpack/ship locker, ships/loadouts/stored modules, engineer progress, ranks/reputation and accepted missions. Missing historical records remain unknown.
@@ -23,7 +23,7 @@ Game files are opened read-only. EDSM, Spansh and AI sharing start disabled. Ena
 - Catalog search; 47 hulls/970 module records; compatible fitting, mass/power/cargo/fuel/cost/jump and basic unengineered defense, editable progression budgets, saved builds/comparison, FrameShift JSON and SLEF import/export. A bounded FSD/power-plant optimizer respects cost, cargo and power constraints.
 - EDSM enrichment and opt-in Spansh nearby faction-state, trader, ring-hotspot and positive-demand market searches. Source dates, cache age and prediction uncertainty stay visible; local HGE timers retain original lifetimes.
 - Materials grouped into Raw/Manufactured/Encoded cards, with Grade 1–5/type/search/favorites filters, stock bars and planned shortages. Material conversion planning lives in **Materials → Trade planner**. Engineer references/pin plans and accepted mission stop ordering retain explicit unknowns.
-- Persisted dashboard order, widget sizes/visibility and saved layouts, compact mode, a resizable window and session always-on-top.
+- Four-section console dashboard with 30 bundled space/station backgrounds and a generic illustrated Commander portrait. The new layout archives earlier layouts; saved preferences remain available. A resizable window, text-size preferences, compact mode and session always-on-top are retained.
 - Portrait layouts with automatic navigation rail, saved text sizes and stronger contrast. 48 hull illustrations plus local, per-hull GLB/STL imports with interactive rotation and zoom.
 - Engineer distance groups update on journal position changes using bundled public EDSM home-system coordinates. Matching ship photos for 48 hull types alternate with the current visual every 30 seconds and work offline.
 - Optional on-demand Responses API with local/catalog/saved-draft/consented-cache tools and reviewed starter proposals. Windows Credential Manager stores the key. Paid execution remains untested.
@@ -52,7 +52,7 @@ UI tests use installed Microsoft Edge. On a restricted filesystem, set `TEMP` an
 
 `node scripts/native-smoke.mjs` tests the release EXE through Tauri's documented WebDriver protocol. Install `tauri-driver` and matching Microsoft Edge WebDriver; set `TAURI_DRIVER` and `EDGE_DRIVER` to their paths if the script's local defaults do not apply. It writes only synthetic journals and isolated app data under `.tools`.
 
-`node scripts/arrival-alerts-smoke.mjs` checks the five-second Tactical Beacon, journal-only HGEs, mapped pristine ring requirements, focus, portrait/wide placement, settings/replay and a live public exact-system Spansh report, using the same isolated native setup.
+`node scripts/arrival-alerts-smoke.mjs` checks the legacy Tactical Beacon, journal-only HGEs, mapped pristine ring requirements, focus, portrait/wide placement, settings/replay and a live public exact-system Spansh report, using the same isolated native setup.
 
 `node scripts/engineer-distances-ships-smoke.mjs` checks both engineer lists, live distance reordering, all bundled ship photos, 30/60-second alternation, hull changes and portrait/wide layouts using isolated native data and no external runtime requests. `node scripts/sync-visual-references.mjs` is an explicit public-reference maintenance task, not an automatic runtime scrape.
 
@@ -67,6 +67,8 @@ UI tests use installed Microsoft Edge. On a restricted filesystem, set `TEMP` an
 `node scripts/stored-modules-smoke.mjs` verifies stored-module type filtering, readable transfer estimates and live snapshot updates with isolated native data.
 
 `node scripts/dashboard-materials-smoke.mjs` checks dashboard replenishment reminders, live balance updates, material-type switching and saved target settings in the native app.
+
+`CONSOLE_TEST_STABLE=1` with `node scripts/console-dashboard-smoke.mjs` verifies the production console at nine native window sizes using isolated synthetic journals, including panel data, ship/profile changes, station transitions, centred alerts, retained history, restart and replay. See [console documentation](docs/DASHBOARD-CONSOLE.md).
 
 ## Local data and recovery
 

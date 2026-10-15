@@ -1,0 +1,9 @@
+FrameShift Command 0.5.0
+
+- New cinematic console dashboard: distinct Commander/Ship, Current System and Station panels, with an AI assistant below.
+- Commander and ship details use live journal records, matching hull imagery, available telemetry and truthful unknown states.
+- System survey summaries and station services follow recorded evidence. Orbital/surface artwork follows the actual station type.
+- Thirty bundled space/station backgrounds and a generic illustrated Commander portrait work offline.
+- Arrival alerts appear in the centre for three seconds, then remain below AI while you stay in the system. The next system jump clears the history.
+- Existing Materials inventory, Surface Tracker, Engineering Planner, profiles, replay isolation and signed updates remain available.
+- Earlier dashboard layouts are archived during the console layout migration; original artwork is preserved.
