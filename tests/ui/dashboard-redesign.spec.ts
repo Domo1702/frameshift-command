@@ -37,7 +37,7 @@ test('all cinematic ship backgrounds load locally and preserve banner readings a
     expect(await image.evaluate((img) => getComputedStyle(img).objectFit)).toBe('contain');
     if (['Federal Corvette', 'Anaconda', 'Mandalay'].includes(entry.name)) {
       await banner.screenshot({
-        path: `docs/screenshots/cinematic-${entry.local.split('/').pop()!.replace('.webp', '')}-banner.png`,
+        path: `docs/screenshots/panel-reference/cinematic-${entry.local.split('/').pop()!.replace('.webp', '')}-banner.png`,
       });
     }
   }
@@ -47,7 +47,7 @@ test('all cinematic ship backgrounds load locally and preserve banner readings a
       true,
     );
     await expect(banner.locator('.banner-ship-stats')).toBeVisible();
-    await banner.screenshot({ path: `docs/screenshots/cinematic-banner-${width}.png` });
+    await banner.screenshot({ path: `docs/screenshots/panel-reference/cinematic-banner-${width}.png` });
   }
   expect(externalRequests).toEqual([]);
 });
@@ -99,6 +99,11 @@ test('commander and system cards follow profile snapshots, ship identity and rec
       station_services_name: 'Recorded Station',
       station_evidence: { provider: 'Simulated', observed_at: new Date().toISOString() },
     };
+    second.companion.StationLocation = {
+      ...second.system,
+      Docked: true,
+      evidence: second.system.station_evidence,
+    };
     second.hotspots = {};
     second.signals = {};
     snapshot.state.commanders[second.id] = second;
@@ -112,16 +117,17 @@ test('commander and system cards follow profile snapshots, ship identity and rec
   await expect(photo).toHaveAttribute('src', '/ships/artwork/anaconda.webp');
   await photo.evaluate((img: HTMLImageElement) => img.decode());
   await expect(banner).toContainText('Anaconda · Recorded Explorer');
-  await expect(banner.getByText('Unavailable')).toHaveCount(3);
+  await expect(banner.getByText('Unavailable', { exact: true })).toHaveCount(6);
   const system = page.locator('.widget-system');
   await expect(system).toContainText('Recorded faction');
   await expect(system).toContainText('Democracy');
-  await expect(system).toContainText('Recorded Station');
-  await expect(system).toContainText('Refuel');
+  const station = page.locator('.widget-station');
+  await expect(station).toContainText('Recorded Station');
+  await expect(station).toContainText('Refuel');
   await system.getByRole('button', { name: 'Copy system Sirius' }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Sirius');
   await page.screenshot({
-    path: 'docs/screenshots/dashboard-redesign-expanded-1200.png',
+    path: 'docs/screenshots/panel-reference/dashboard-expanded-1200.png',
     fullPage: true,
   });
   await page.evaluate(async () => {
@@ -130,11 +136,14 @@ test('commander and system cards follow profile snapshots, ship identity and rec
     const snapshot = structuredClone(useApp.getState().snapshot);
     snapshot.state.commanders['SECOND:Live'].credits = 500;
     snapshot.state.commanders['SECOND:Live'].system.StationName = 'Another Station';
+    snapshot.state.commanders['SECOND:Live'].companion.StationLocation.StationName =
+      'Another Station';
+    delete snapshot.state.commanders['SECOND:Live'].companion.StationLocation.StationServices;
     useApp.setState({ snapshot });
   });
   await expect(banner.getByLabel('Commander credits')).toContainText('500 Cr');
-  await expect(system).toContainText('Services not recorded');
-  await expect(system.getByText('Refuel', { exact: true })).toHaveCount(0);
+  await expect(station).toContainText('No verified service list available');
+  await expect(station.getByText('Refuel', { exact: true })).toHaveCount(0);
   await page.getByLabel('Commander profile').selectOption('DEMO:Live');
   await expect(banner.getByAltText('Python cinematic artwork')).toBeVisible();
   await expect(banner).toContainText('CMDR Replay Commander');

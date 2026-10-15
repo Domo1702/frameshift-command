@@ -222,6 +222,43 @@ function replay(): Snapshot {
       case 'Rank':
         c.ranks = { Rank: e };
         break;
+      case 'Powerplay':
+      case 'PowerplayJoin':
+      case 'PowerplayDefect':
+      case 'PowerplayLeave':
+        c.companion.Powerplay = {
+          ...e,
+          Power:
+            e.event === 'PowerplayLeave'
+              ? null
+              : e.event === 'PowerplayDefect'
+                ? e.ToPower
+                : e.Power,
+          evidence,
+        };
+        break;
+      case 'SquadronStartup':
+      case 'SquadronCreated':
+      case 'JoinedSquadron':
+      case 'LeftSquadron':
+      case 'KickedFromSquadron':
+      case 'DisbandedSquadron':
+        c.companion.Squadron = {
+          ...e,
+          SquadronName: ['LeftSquadron', 'KickedFromSquadron', 'DisbandedSquadron'].includes(
+            e.event,
+          )
+            ? null
+            : e.SquadronName,
+          evidence,
+        };
+        break;
+      case 'FSSDiscoveryScan':
+        (c.companion.SystemSurvey ??= {})[String(e.SystemAddress ?? c.system?.SystemAddress)] = {
+          ...e,
+          evidence,
+        };
+        break;
     }
   }
   return {

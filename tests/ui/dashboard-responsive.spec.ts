@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 import { consoleSnapshot, installConsoleOptions } from '../console-fixture.mjs';
 
-test('populated console stays readable at all supported client sizes and fits both half-screen targets', async ({
+test('reference console stays readable at all supported client sizes with accessible vertical scrolling', async ({
   page,
 }) => {
   await page.addInitScript(installFixtureBridge, {
@@ -11,7 +11,7 @@ test('populated console stays readable at all supported client sizes and fits bo
   });
   await page.addInitScript(installConsoleOptions, {});
   await page.goto('/');
-  await expect(page.locator('.docked-services')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Station services', exact: true })).toBeVisible();
   for (const [width, height] of [
     [1904, 1041],
     [1584, 861],
@@ -50,7 +50,9 @@ test('populated console stays readable at all supported client sizes and fits bo
         overflow: document.documentElement.scrollWidth > innerWidth,
         controls,
         ordered: panels.every((r, i) => !i || r.top >= panels[i - 1].bottom),
-        telemetryBelow: telemetry.every((r) => r.top >= identity.bottom),
+        telemetrySeparate: telemetry.every(
+          (r) => r.left >= identity.right || r.top >= identity.bottom,
+        ),
         aiBottom: ai.bottom,
         font: parseFloat(getComputedStyle(document.querySelector('.system-facts dd')!).fontSize),
       };
@@ -58,12 +60,13 @@ test('populated console stays readable at all supported client sizes and fits bo
     expect(geometry.overflow, width + 'px').toBe(false);
     expect(geometry.controls, width + 'px').toEqual([]);
     expect(geometry.ordered).toBe(true);
-    expect(geometry.telemetryBelow).toBe(true);
+    expect(geometry.telemetrySeparate).toBe(true);
     expect(geometry.font).toBeGreaterThanOrEqual(15);
-    if ([1184, 1064].includes(width) && height === 921)
-      expect(geometry.aiBottom).toBeLessThanOrEqual(height);
+    await page.getByRole('textbox', { name: 'AI quick search' }).scrollIntoViewIfNeeded();
+    await expect(page.getByRole('textbox', { name: 'AI quick search' })).toBeInViewport();
+    await page.evaluate(() => {let n: HTMLElement | null = document.querySelector('.widget-banner'); while(n){n.scrollTop=0;n=n.parentElement;}window.scrollTo(0,0);});
     await page.screenshot({
-      path: 'docs/screenshots/console/browser-client-' + width + 'x' + height + '.png',
+      path: 'docs/screenshots/panel-reference/browser-client-' + width + 'x' + height + '.png',
       fullPage: true,
     });
   }

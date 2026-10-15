@@ -163,6 +163,10 @@ type Store = {
   layout: Layout;
   savedLayout: Layout | null;
   favorites: string[];
+  favoriteSystems: string[];
+  toggleFavoriteSystem: (name: string) => void;
+  favoriteStations: string[];
+  toggleFavoriteStation: (name: string) => void;
   setPage: (page: Page) => void;
   setSnapshot: (s: Snapshot) => void;
   select: (id: string | null) => void;
@@ -203,6 +207,20 @@ export const useApp = create<Store>()(
       setShowUnavailableServices: (showUnavailableServices) => set({ showUnavailableServices }),
       savedLayout: null,
       favorites: [],
+      favoriteSystems: [],
+      favoriteStations: [],
+      toggleFavoriteStation: (name) =>
+        set((s) => ({
+          favoriteStations: s.favoriteStations.includes(name)
+            ? s.favoriteStations.filter((v) => v !== name)
+            : [...s.favoriteStations, name],
+        })),
+      toggleFavoriteSystem: (name) =>
+        set((s) => ({
+          favoriteSystems: s.favoriteSystems.includes(name)
+            ? s.favoriteSystems.filter((v) => v !== name)
+            : [...s.favoriteSystems, name],
+        })),
       materialsWidget: { category: 'Raw', percent: 25, lowOnly: true },
       searchRadii: { hge: 100, mining: 100 },
       arrivalAlerts: true,
@@ -298,6 +316,8 @@ export const useApp = create<Store>()(
           textSize: previous.textSize ?? 'large',
           navigation: previous.navigation ?? 'auto',
           favorites: previous.favorites ?? [],
+          favoriteSystems: previous.favoriteSystems ?? [],
+          favoriteStations: previous.favoriteStations ?? [],
           selected: previous.selected ?? null,
           previousDashboardLayout: previous.previousDashboardLayout ?? previous.layout ?? null,
           previousSavedDashboardLayout:
@@ -347,6 +367,8 @@ export const useApp = create<Store>()(
         layout: s.layout,
         savedLayout: s.savedLayout,
         favorites: s.favorites,
+        favoriteSystems: s.favoriteSystems,
+        favoriteStations: s.favoriteStations,
         selected: s.selected,
         materialsWidget: s.materialsWidget,
         searchRadii: s.searchRadii,

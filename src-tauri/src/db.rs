@@ -188,10 +188,10 @@ impl Database {
     // Recover only location/artwork metadata from retained history. Never apply
     // inventory deltas, credit transactions, goals, plans or journal checkpoints.
     fn upgrade_console_projection(&mut self) -> Result<()> {
-        if self.get_pref("console_projection_version")? == Some(serde_json::json!(1)) { return Ok(()); }
+        if self.get_pref("console_projection_version")? == Some(serde_json::json!(2)) { return Ok(()); }
         let mut history = GalaxyState::default();
         {
-            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','Docked','Undocked','Disembark','Embark','ApproachSettlement','Loadout','ShipyardSwap','ShipyardNew') ORDER BY source,position").map_err(|e| e.to_string())?;
+            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','Docked','Undocked','Disembark','Embark','ApproachSettlement','Loadout','ShipyardSwap','ShipyardNew','Powerplay','PowerplayJoin','PowerplayLeave','PowerplayDefect','SquadronStartup','SquadronCreated','JoinedSquadron','LeftSquadron','KickedFromSquadron','DisbandedSquadron','FSSDiscoveryScan') ORDER BY source,position").map_err(|e| e.to_string())?;
             let rows = stmt.query_map([], |r| Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
             for row in rows {
                 let (source,position,raw)=row.map_err(|e|e.to_string())?;
@@ -201,9 +201,16 @@ impl Database {
         let mut next = self.state.clone();
         for (id,observed) in history.commanders {
             if let Some(c)=next.commanders.get_mut(&id) {
+                for key in ["Powerplay","Squadron","SystemSurvey"] {
+                    if let Some(value)=observed.companion.get(key) { c.companion.insert(key.into(),value.clone()); }
+                }
                 if c.system["StarSystem"] == observed.system["StarSystem"] && c.system["SystemAddress"] == observed.system["SystemAddress"] {
                     for key in ["StationLocation","LastDockedLocation","DashboardArtwork","NearbySettlement"] {
-                        if let Some(value)=observed.companion.get(key) { c.companion.insert(key.into(),value.clone()); } else { c.companion.remove(key); }
+                        if let Some(value)=observed.companion.get(key) {
+                            // Existing persisted selections win for the same current identity.
+                            if key == "DashboardArtwork" && c.companion.get(key).is_some_and(|old| old["systemKey"] == value["systemKey"]) { continue; }
+                            c.companion.insert(key.into(),value.clone());
+                        } else { c.companion.remove(key); }
                     }
                     if let Some(system)=c.system.as_object_mut() {
                         for field in crate::state::STATION_FIELDS.iter().copied().chain(std::iter::once("Docked")) {
@@ -218,7 +225,7 @@ impl Database {
                 }
             }
         }
-        self.save_state_and_prefs(next,&[("console_projection_version".into(),serde_json::json!(1))])
+        self.save_state_and_prefs(next,&[("console_projection_version".into(),serde_json::json!(2))])
     }
     // Backfill only engineering evidence. Do not replay material consumption or touch
     // builds, manual goals, preferences, journal checkpoints or other projections.

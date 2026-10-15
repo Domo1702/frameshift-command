@@ -7,8 +7,8 @@ import type { MiningSpotScan } from '../lib/mining-spots';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
 import { CurrentShipBanner } from './CurrentShipBanner';
-import { CommandSystem } from './CommandOverview';
-import { CandidateSystemName } from './Nearby';
+import { ConsoleSystem, ConsoleSystemCounts } from './ConsoleSystem';
+import { ConsoleArtworkStatus } from './ConsoleArtworkStatus';
 import { DockedLocation } from './DockedLocation';
 export { EngineersSummary } from './EngineersSummary';
 
@@ -129,39 +129,14 @@ export function Dashboard({
           <Panel
             title="COMMANDER / SHIP"
             icon={Users}
-            action={
-              <button
-                className="panel-link"
-                aria-label="Open Ships & Builds"
-                onClick={() => navigate('Ships & Builds')}
-              >
-                <ArrowRight size={16} aria-hidden="true" />
-              </button>
-            }
+            action={<ConsoleArtworkStatus kind="system" />}
           >
-            <CurrentShipBanner c={c} />
+            <CurrentShipBanner c={c} reference />
           </Panel>
         </div>
         <div className={style('system')}>
-          <Panel
-            title="CURRENT SYSTEM"
-            icon={MapPin}
-            action={
-              <div className="dashboard-panel-actions">
-                {c?.system?.StarSystem && (
-                  <CandidateSystemName name={c.system.StarSystem} compact heading />
-                )}
-                <button
-                  className="panel-link"
-                  aria-label="Open Live Galaxy"
-                  onClick={() => navigate('Live Galaxy')}
-                >
-                  <ArrowRight size={16} aria-hidden="true" />
-                </button>
-              </div>
-            }
-          >
-            <CommandSystem c={c} demo={demo} />
+          <Panel title="CURRENT SYSTEM" icon={MapPin} action={<ConsoleSystemCounts c={c} />}>
+            <ConsoleSystem c={c} demo={demo} />
           </Panel>
         </div>
         <div className={style('station')}>

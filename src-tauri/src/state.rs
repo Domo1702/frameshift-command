@@ -686,6 +686,24 @@ impl GalaxyState {
                 }
                 c.ranks[&event] = v.clone();
             }
+            "Powerplay" | "PowerplayJoin" | "PowerplayDefect" | "PowerplayLeave" => {
+                let mut row=v.clone();
+                if event == "PowerplayLeave" { row["Power"]=Value::Null; }
+                if event == "PowerplayDefect" { row["Power"]=v["ToPower"].clone(); }
+                row["evidence"]=json!(evidence); c.companion.insert("Powerplay".into(),row);
+            }
+            "SquadronStartup" | "SquadronCreated" | "JoinedSquadron" | "LeftSquadron" | "KickedFromSquadron" | "DisbandedSquadron" => {
+                let mut row=v.clone();
+                if ["LeftSquadron","KickedFromSquadron","DisbandedSquadron"].contains(&event.as_str()) { row["SquadronName"]=Value::Null; }
+                row["evidence"]=json!(evidence); c.companion.insert("Squadron".into(),row);
+            }
+            "FSSDiscoveryScan" => {
+                let address=v.get("SystemAddress").unwrap_or(&c.system["SystemAddress"]);
+                if !address.is_null() {
+                    let survey=c.companion.entry("SystemSurvey".into()).or_insert(json!({}));
+                    let mut row=v.clone();row["evidence"]=json!(evidence);survey[address.to_string()]=row;
+                }
+            }
             "Reputation" => {
                 c.reputation = v.clone();
             }
@@ -743,6 +761,20 @@ fn credit_delta(event: &str, v: &Value) -> i64 {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn console_profile_and_survey_observations_clear_memberships_and_isolate_systems() {
+        use serde_json::json;
+        let mut s=super::GalaxyState::default();
+        for v in [json!({"event":"LoadGame","FID":"F1","Commander":"QA"}),json!({"event":"Location","StarSystem":"Sol","SystemAddress":1}),json!({"event":"PowerplayJoin","Power":"Aisling Duval"}),json!({"event":"SquadronStartup","SquadronName":"Actual Squadron"}),json!({"event":"FSSDiscoveryScan","SystemAddress":1,"BodyCount":20})] { s.apply(&v,"synthetic",false); }
+        assert_eq!(s.commanders["F1:Live"].companion["Powerplay"]["Power"],"Aisling Duval");
+        assert_eq!(s.commanders["F1:Live"].companion["SystemSurvey"]["1"]["BodyCount"],20);
+        s.apply(&json!({"event":"PowerplayLeave","Power":"Aisling Duval"}),"synthetic",false);
+        s.apply(&json!({"event":"LeftSquadron","SquadronName":"Actual Squadron"}),"synthetic",false);
+        assert!(s.commanders["F1:Live"].companion["Powerplay"]["Power"].is_null());
+        assert!(s.commanders["F1:Live"].companion["Squadron"]["SquadronName"].is_null());
+        s.apply(&json!({"event":"LoadGame","FID":"F2","Commander":"Second"}),"synthetic",false);
+        assert!(!s.commanders["F2:Live"].companion.contains_key("Powerplay"));
+    }
     use super::*;
     fn state() -> GalaxyState {
         let mut s = GalaxyState::default();

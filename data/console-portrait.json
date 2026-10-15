@@ -1,0 +1,13 @@
+{
+  "filename": "/art/console/commander-helmet.webp",
+  "category": "generic-commander-illustration",
+  "generator": "Built-in image_gen",
+  "source": "exec-28f5a7c3-6955-419c-a67c-53fab4a8a55f.png",
+  "prompt": "Use case: stylized-concept. Asset: generic helmeted commander portrait for a dark Elite Dangerous companion console, a single vertical head-and-shoulders portrait, no UI. Cinematic photoreal science-fiction pilot wearing a black graphite flight helmet with an opaque glossy visor, two tiny warm amber instrument reflections near eye level, detailed brushed black metal, subtle blue-gray rim light, dark spacecraft interior. Face fully concealed, no identifiable human, no rank or badges. Helmet fills the frame, portrait 3:4 composition, front three-quarter view looking slightly right. Match premium realistic spacecraft art with restrained orange and cyan accents. No text, no watermark, no logos, no baked-in frames or controls.",
+  "width": 390,
+  "height": 520,
+  "bytes": 33142,
+  "sha256": "b036311ad91b6b0276ae99b49b10bc7276c6c5eec76a0cd90392e745f88b00f1",
+  "intendedUse": "Generic themed portrait in the reference Commander panel; never presented as an actual Commander photograph",
+  "rights": "Original generated artwork, no downloaded third-party portrait. All prior assets retained."
+}

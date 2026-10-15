@@ -25,6 +25,7 @@ import {
   Ship,
   Users,
   Wrench,
+  Star,
   type LucideIcon,
 } from 'lucide-react';
 import type { Commander, Page, ProviderResult } from '../lib/types';
@@ -36,6 +37,7 @@ import { formatNumber, formatTime, humanize } from '../lib/utils';
 import { useApp } from '../lib/store';
 import { Panel } from './ui/panel';
 import { LocationArtwork } from './LocationArtwork';
+import { ConsoleArtworkStatus } from './ConsoleArtworkStatus';
 
 const serviceIcons: Record<string, LucideIcon> = {
   repair: Wrench,
@@ -57,6 +59,48 @@ const label = (value: unknown) =>
   typeof value === 'string' && value.trim()
     ? humanize(value.replace(/^\$(?:government|economy)_/i, ''))
     : 'Unknown';
+function StationServiceTile({
+  service,
+}: {
+  service: { id: string; label: string; icon: string; available: boolean; page?: string };
+}) {
+  const navigate = useApp((s) => s.setPage);
+  const Icon = service.label.startsWith('Raw Material')
+    ? Gem
+    : service.label.startsWith('Manufactured Material')
+      ? Boxes
+      : service.label.startsWith('Encoded Material')
+        ? Binary
+        : service.label.startsWith('Guardian Technology')
+          ? Hexagon
+          : (serviceIcons[service.icon] ?? CircleHelp);
+  const content = (
+    <>
+      <Icon size={23} aria-hidden="true" />
+      <span>{service.label}</span>
+    </>
+  );
+  return (
+    <li data-service={service.id} className={service.available ? 'available' : 'not-listed'}>
+      {service.available && service.page ? (
+        <button onClick={() => navigate(service.page as Page)} title={`Open ${service.page}`}>
+          {content}
+        </button>
+      ) : (
+        <span
+          title={
+            service.available
+              ? service.label
+              : 'Not listed in the available observation; availability is unknown'
+          }
+        >
+          {content}
+          {!service.available && <small>Not listed</small>}
+        </span>
+      )}
+    </li>
+  );
+}
 export function DockedLocation({
   c,
   demo,
@@ -67,7 +111,8 @@ export function DockedLocation({
   externalEnabled: boolean;
 }) {
   const station = currentStation(c, demo),
-    navigate = useApp((s) => s.setPage),
+    favoriteStations = useApp((s) => s.favoriteStations),
+    toggleFavorite = useApp((s) => s.toggleFavoriteStation),
     showUnavailable = useApp((s) => s.showUnavailableServices);
   const system = station?.StarSystem ?? '';
   const reports = useQuery({
@@ -141,16 +186,43 @@ export function DockedLocation({
     ],
   ];
   const pads = station.LandingPads;
+  const stationFavoriteKey = `${station.StarSystem}:${station.MarketID ?? station.StationName}`;
+  const traderServices = services.primary.filter((s) =>
+    ['materialtrader', 'techbroker'].includes(s.id),
+  );
+  const regular = services.primary.filter((s) => !['materialtrader', 'techbroker'].includes(s.id));
+  const tradersTile = {
+    id: 'traders',
+    label: 'Traders',
+    icon: 'trader',
+    page: 'Traders',
+    available: traderServices.some((s) => s.available),
+  };
+  const serviceOrder = [
+    'repair',
+    'refuel',
+    'rearm',
+    'outfitting',
+    'shipyard',
+    'commodities',
+    'missions',
+    'contacts',
+    'traders',
+    'exploration',
+    'crewlounge',
+    'facilitator',
+  ];
+  const mainServices = [...regular, tradersTile].sort(
+    (a, b) =>
+      (serviceOrder.includes(a.id) ? serviceOrder.indexOf(a.id) : 100) -
+      (serviceOrder.includes(b.id) ? serviceOrder.indexOf(b.id) : 100),
+  );
   return (
     <Panel
       title={station.OnFoot === true ? 'CURRENT LOCATION — ON FOOT' : 'STATION DOCKED AT'}
       icon={Building2}
       className="docked-location-panel"
-      action={
-        <span className="station-observation-status">
-          {demo ? 'Simulated journal' : 'Journal observation'}
-        </span>
-      }
+      action={<ConsoleArtworkStatus kind="station" />}
     >
       <div
         className={`docked-location-content location-${type}`}
@@ -167,7 +239,20 @@ export function DockedLocation({
               <StationIcon size={29} aria-hidden="true" />
             </span>
             <div>
-              <h3>{station.StationName}</h3>
+              <div className="reference-station-title">
+                <h3>{station.StationName}</h3>
+                <button
+                  className="system-favorite"
+                  aria-label={`${favoriteStations.includes(stationFavoriteKey) ? 'Unstar' : 'Star'} station ${station.StationName}`}
+                  aria-pressed={favoriteStations.includes(stationFavoriteKey)}
+                  onClick={() => toggleFavorite(stationFavoriteKey)}
+                >
+                  <Star
+                    size={17}
+                    fill={favoriteStations.includes(stationFavoriteKey) ? 'currentColor' : 'none'}
+                  />
+                </button>
+              </div>
               <p
                 title={
                   !station.StationType && report
@@ -175,8 +260,18 @@ export function DockedLocation({
                     : 'Station type from journal'
                 }
               >
-                {label(stationType)}
-                <span> · {station.StarSystem}</span>
+                <strong>
+                  {['coriolis', 'orbis', 'ocellus'].includes(stationTypeKey(stationType))
+                    ? `${label(stationTypeKey(stationType))} Starport`
+                    : label(stationType)}
+                </strong>
+                <span>
+                  {' '}
+                  |{' '}
+                  {station.Body && station.Body !== station.StationName
+                    ? `${type === 'surface' ? 'On' : 'Orbiting'} ${station.Body}`
+                    : station.StarSystem}
+                </span>
               </p>
             </div>
             <div className="station-arrival-distance">
@@ -192,19 +287,19 @@ export function DockedLocation({
           </div>
           <dl className="docked-station-facts">
             {facts.map(([key, value]) => (
-              <div key={key}>
+              <div key={key} className={key === 'Economy' ? 'station-extra-fact' : undefined}>
                 <dt>{key}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
             {station.StationState && (
-              <div>
+              <div className="station-extra-fact">
                 <dt>Station state</dt>
                 <dd>{label(station.StationState)}</dd>
               </div>
             )}
             {pads && (
-              <div>
+              <div className="station-extra-fact">
                 <dt>Landing pads</dt>
                 <dd>
                   {['Small', 'Medium', 'Large']
@@ -220,7 +315,7 @@ export function DockedLocation({
               </div>
             )}
             {station.Taxi === true && (
-              <div>
+              <div className="station-extra-fact">
                 <dt>Transport</dt>
                 <dd>Taxi arrival</dd>
               </div>
@@ -239,57 +334,34 @@ export function DockedLocation({
             </small>
           </div>
           {services.known ? (
-            <ul className="docked-services" aria-label="Station services">
-              {services.primary
-                .filter((s) => s.available || showUnavailable)
-                .map((service) => {
-                  const Icon = service.label.startsWith('Raw Material')
-                    ? Gem
-                    : service.label.startsWith('Manufactured Material')
-                      ? Boxes
-                      : service.label.startsWith('Encoded Material')
-                        ? Binary
-                        : service.label.startsWith('Guardian Technology')
-                          ? Hexagon
-                          : (serviceIcons[service.icon] ?? CircleHelp);
-                  const page = 'page' in service ? (service.page as Page) : undefined;
-                  const content = (
-                    <>
-                      <Icon size={18} aria-hidden="true" />
-                      <span>{service.label}</span>
-                    </>
-                  );
-                  return (
-                    <li key={service.id} className={service.available ? 'available' : 'not-listed'}>
-                      {service.available && page ? (
-                        <button onClick={() => navigate(page)} title={`Open ${page}`}>
-                          {content}
-                          <ArrowRight size={12} />
-                        </button>
-                      ) : (
-                        <span
-                          title={
-                            service.available
-                              ? service.label
-                              : 'Not listed in the available observation; availability is unknown'
-                          }
-                        >
-                          {content}
-                          {!service.available && <small>Not listed</small>}
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              {services.other.map((service) => (
-                <li key={service.id} className="available other-service">
-                  <span>
-                    <CircleHelp size={18} aria-hidden="true" />
-                    {service.label}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="docked-services" aria-label="Station services">
+                {mainServices
+                  .filter((s) => s.available || showUnavailable)
+                  .map((service) => (
+                    <StationServiceTile key={service.id} service={service} />
+                  ))}
+              </ul>
+              <h4 className="reference-traders-heading">Available Traders &amp; Services</h4>
+              <ul
+                className="docked-services reference-trader-services"
+                aria-label="Available traders and services"
+              >
+                {traderServices
+                  .filter((s) => s.available || showUnavailable)
+                  .map((service) => (
+                    <StationServiceTile key={service.id} service={service} />
+                  ))}
+                {services.other.map((service) => (
+                  <StationServiceTile key={service.id} service={{ ...service, icon: 'other' }} />
+                ))}
+                {!traderServices.some((s) => s.available) && !services.other.length && (
+                  <li className="station-traders-unknown">
+                    <span>No trader service recorded</span>
+                  </li>
+                )}
+              </ul>
+            </>
           ) : (
             <p className="station-services-unknown">
               No verified service list available. Facilities are not inferred from station type.

@@ -34,7 +34,10 @@ test('console retains exactly four ordered sections, fits primary windows and ke
       .locator('.console-grid > .widget')
       .evaluateAll((els) => els.map((el) => el.className.match(/widget-(\w+)/)?.[1])),
   ).toEqual(['banner', 'system', 'station', 'ai']);
-  await page.screenshot({ path: 'docs/screenshots/console/browser-1200x960.png', fullPage: true });
+  await page.screenshot({
+    path: 'docs/screenshots/panel-reference/browser-1200x960.png',
+    fullPage: true,
+  });
   const geometry = await page.evaluate(() => ({
     overflow: document.documentElement.scrollWidth > innerWidth,
     aiBottom: document.querySelector('.widget-ai')!.getBoundingClientRect().bottom,
@@ -42,7 +45,20 @@ test('console retains exactly four ordered sections, fits primary windows and ke
     contentHeight: document.querySelector('.ship-console')!.getBoundingClientRect().height,
   }));
   expect(geometry.overflow).toBe(false);
-  expect(geometry.aiBottom).toBeLessThanOrEqual(geometry.height);
+  await page.getByRole('textbox', { name: 'AI quick search' }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole('textbox', { name: 'AI quick search' })).toBeInViewport();
+  await page.getByRole('button', { name: 'Star system Karama' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Unstar system Karama' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const artwork = await page.locator('.commander-system-background').getAttribute('src');
+  await page.getByRole('button', { name: 'Refresh system journal snapshot' }).click();
+  await expect(page.locator('.commander-system-background')).toHaveAttribute('src', artwork!);
+  await page.getByRole('button', { name: 'Star station i Sola Ring' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Unstar station i Sola Ring' })).toHaveAttribute('aria-pressed','true');
   await page.getByRole('button', { name: 'Copy system Karama' }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Karama');
   await page

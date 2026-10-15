@@ -7,6 +7,7 @@ import './styles.css';
 import './command.css';
 import './dashboard.css';
 import './console.css';
+import './reference-console.css';
 import './engineering.css';
 import './materials.css';
 const queryClient = new QueryClient({

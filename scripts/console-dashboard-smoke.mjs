@@ -12,7 +12,7 @@ const app = resolve(
 const root = resolve('.tools/console-native-' + Date.now()),
   journals = resolve(root, 'journals'),
   webview = resolve(root, 'webview');
-const shots = resolve('docs/screenshots/console/native');
+const shots = resolve('docs/screenshots/panel-reference/native');
 mkdirSync(journals, { recursive: true });
 mkdirSync(shots, { recursive: true });
 const journal = resolve(journals, 'Journal.2026-10-15T080000.01.log');
@@ -85,6 +85,10 @@ append({
   ShipID: 1,
   ShipName: 'Test Hull A',
   MaxJumpRange: 34.2,
+  CargoCapacity: 192,
+  FuelCapacity: { Main: 32, Reserve: 1 },
+  HullHealth: 0.95,
+  Rebuy: 1200000,
   Modules: [{ Slot: 'Slot01_Size7', Item: 'int_shieldgenerator_size7_class5' }],
 });
 append({
@@ -239,6 +243,7 @@ async function resize(width, height, capture = false) {
       ]),
     'Native viewport resize',
   );
+  await execute('let n=document.querySelector(".widget-banner");while(n){n.scrollTop=0;n=n.parentElement;}window.scrollTo(0,0);');
   if (capture) {
     await pause(200);
     const captured = spawnSync(
@@ -304,6 +309,11 @@ try {
     station.StationFaction.Name,
   );
   assert.ok((await body()).includes('Material Trader — type unknown'));
+  append({event:'Rank', Combat:8});
+  append({event:'PowerplayJoin',Power:'Synthetic Test Power'});
+  append({event:'SquadronStartup',SquadronName:'Synthetic Test Squadron'});
+  append({event:'FSSDiscoveryScan',SystemAddress:1,BodyCount:20});
+  await eventually(() => body().then(t => t.includes('Synthetic Test Squadron') && t.includes('20 BODIES') && t.includes('192 T')), 'Commander membership, loadout and surveyed body total');
   assert.equal(await execute('return document.querySelectorAll(".arrival-alert-card").length'), 0);
   report.checks.push(
     'Separate preview identity/storage and updater disabled; historical import quiet; all four sections and offline artwork present',
@@ -333,8 +343,9 @@ try {
     assert.equal(geometry.overflow, false);
     assert.equal(geometry.ordered, true);
     assert.deepEqual(geometry.clipped, []);
-    if ((width === 1200 || width === 1080) && height === 960)
-      assert.ok(geometry.aiBottom <= geometry.height, JSON.stringify(geometry));
+    await execute('document.querySelector(".widget-ai input").scrollIntoView({block: "center"});');
+    assert.ok(await execute('const r=document.querySelector(".widget-ai input").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;'));
+    await execute('let n=document.querySelector(".widget-banner");while(n){n.scrollTop=0;n=n.parentElement;}window.scrollTo(0,0);');
     report.measurements.push({ requested: { width, height }, actual, geometry });
     await screen('client-' + width + 'x' + height + '.png');
   }
@@ -381,7 +392,7 @@ try {
   assert.equal((await commander()).credits, 499975);
   assert.equal(await art(), jumpedArt);
   report.checks.push(
-    'All nine native sizes without clipping/overflow; primary AI visible; exact copy action; live credits and real hull switch; art stable on ordinary refresh and changed only with system',
+    'All nine native sizes without clipping/overflow; AI accessible through vertical scrolling; exact copy action; live credits and real hull switch; art stable on ordinary refresh and changed only with system',
   );
   append({
     event: 'FSSSignalDiscovered',
@@ -631,7 +642,7 @@ try {
   report.liveStateBytes = liveBefore.length;
   report.verifiedAt = new Date().toISOString();
   writeFileSync(
-    'docs/dashboard-console-native-verification.json',
+    'docs/dashboard-panel-reference-native-verification.json',
     JSON.stringify(report, null, 2) + '\n',
   );
   console.log(

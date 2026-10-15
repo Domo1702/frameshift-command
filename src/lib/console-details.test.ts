@@ -1,0 +1,65 @@
+import { expect, it } from 'vitest';
+import { commanderDetails, systemCounts } from './console-details';
+import { commander } from '../test/arrival-fixtures';
+
+it('uses observed Commander and loadout values without confusing local system allegiance with personal affiliation', () => {
+  const c = commander();
+  c.companion = {};
+  c.current_ship = '7';
+  c.ships = {
+    '7': {
+      Ship: 'python',
+      CargoCapacity: 192,
+      FuelCapacity: { Main: 32 },
+      HullHealth: 0.95,
+      Rebuy: 1234,
+    },
+  };
+  c.ranks = {
+    Rank: { Combat: 8, timestamp: '2026-10-15T08:00:00Z' },
+    Promotion: { Combat: 7, timestamp: '2026-10-14T08:00:00Z' },
+  };
+  c.companion.Powerplay = { event: 'PowerplayLeave', Power: null };
+  c.companion.Squadron = { SquadronName: 'Actual Squadron' };
+  expect(commanderDetails(c)).toMatchObject({
+    rank: 'Elite',
+    allegiance: 'Unknown',
+    power: 'None',
+    squadron: 'Actual Squadron',
+    cargo: '192 T',
+    fuel: '32 T',
+    hull: '95%',
+    rebuy: '1,234 Cr',
+  });
+  c.ships['7'].loadout_status = 'Loadout changed; incomplete';
+  expect(commanderDetails(c).cargo).toBe('Unavailable');
+  c.current_ship = 'unknown';
+  expect(commanderDetails(c)).toMatchObject({
+    cargo: 'Unavailable',
+    hull: 'Unavailable',
+    rebuy: 'Unavailable',
+  });
+});
+it('retains unknown states and never invents full hull or shield health from missing telemetry', () => {
+  const row = commanderDetails();
+  expect(row.hull).toBe('Unavailable');
+  expect(row.power).toBe('Unknown');
+  expect(row.rank).toBe('Rank unknown');
+});
+it('scopes survey totals and observed ringed/station counts to the active system', () => {
+  const c = commander();
+  c.companion = {};
+  c.system = { StarSystem: 'Sol', SystemAddress: 1 };
+  c.companion.SystemSurvey = { '1': { BodyCount: 20 }, '2': { BodyCount: 99 } };
+  c.surface_bodies = {
+    a: { system_address: 1, rings: [{}] },
+    b: { system_address: 2, rings: [{}] },
+  };
+  c.signals = {
+    a: { system: 'Sol', SignalName: 'A', IsStation: true },
+    b: { system: 'Elsewhere', SignalName: 'B', IsStation: true },
+  };
+  expect(systemCounts(c)).toEqual({ bodies: '20 BODIES', ringed: 1, stations: 1 });
+  c.system = { StarSystem: 'Unknown' };
+  expect(systemCounts(c)).toEqual({ bodies: 'BODIES UNKNOWN', ringed: 0, stations: 0 });
+});
