@@ -27,7 +27,9 @@ Existing Materials inventory, Surface Tracker, Engineering Planner, ship builds,
 - The updater signature verified independently against the existing production public key; a modified installer was rejected. [Signature report](release-0.5.0-signature-verification.json).
 - All 257 original public assets and 186 original reference images remained byte-for-byte unchanged. Test-generated replacements were preserved recoverably outside the release tree.
 
-Publication and live updater results are recorded after the release in the private/public publication receipts and updater evidence.
+Both stable releases are published with exactly three allowlisted assets each: installer, signature and manifest. GitHub asset sizes and SHA-256 hashes match the local artifacts. The private source tag points to 70df8bcc825ecf6498e509dd4927abc540d000b2; master remains 5d66fd41227f5a891a32fca4990f2416e09df7a3. Anonymous source access returns 404 and the public update feed returns 0.5.0.
+
+The previous production 0.4.0 executable detected 0.5.0, showed the exact release notes, preserved update preferences and completed a real signature-verified download without installing. The new 0.5.0 executable correctly reported up to date. See [updater evidence](release-0.5.0-updates-verification.json), [private publication receipt](release-0.5.0-private-publication.json) and [public publication receipt](release-0.5.0-public-publication.json).
 
 ## Actual Windows screenshots
 
