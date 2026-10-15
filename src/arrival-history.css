@@ -1,0 +1,99 @@
+/* Discovery popups are centred in the app; completed cards stay below AI Search. */
+.console-alert-layer.arrival-alert-layer,
+.nav-rail .console-alert-layer.arrival-alert-layer {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  padding: 2px;
+}
+.console-alert-layer.arrival-alert-layer .console-notice {
+  flex: none;
+  pointer-events: auto;
+  animation: notice-centre-in 0.18s ease-out both;
+}
+.system-notification-history {
+  margin-top: 12px;
+  min-width: 0;
+}
+.system-notification-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+.ship-console .system-notification-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 550;
+  color: #c4dce9;
+}
+.system-notification-heading > span {
+  color: #8cb0c3;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.arrival-history-layer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.arrival-history-layer .console-notice.arrival-alert-card {
+  padding: 0;
+  min-width: 0;
+  box-shadow: none;
+  animation: notice-history-in 0.2s ease-out both;
+}
+.arrival-history-layer .arrival-notice-open {
+  padding: 10px 12px;
+  min-height: 82px;
+}
+.arrival-history-layer .arrival-compact-content {
+  min-width: 0;
+}
+.arrival-history-layer .arrival-notice-open > svg:last-child {
+  margin-left: auto;
+}
+.arrival-history-layer .arrival-compact-content small {
+  line-height: 1.4;
+}
+@keyframes notice-centre-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes notice-history-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 900px) {
+  .arrival-history-layer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .console-alert-layer.arrival-alert-layer .console-notice,
+  .arrival-history-layer .console-notice.arrival-alert-card {
+    animation: none;
+  }
+}

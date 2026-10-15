@@ -4,34 +4,46 @@ import { ArrowRight, Gem, Pickaxe, Radar, ShieldCheck, X } from 'lucide-react';
 import {
   ArrivalTracker,
   arrivalVisitKey,
+  arrivalSystemKey,
   pristineCommunitySpots,
   type ArrivalOpportunity,
+  type SystemNotification,
 } from '../lib/arrival-alerts';
 import { queuedSpansh } from '../lib/spansh-queue';
 import type { Commander, ProviderResult } from '../lib/types';
 import type { MiningSpotScan } from '../lib/mining-spots';
 import { useApp } from '../lib/store';
 import { useNow } from './records';
+import { formatTime } from '../lib/utils';
 
-type Notice = ArrivalOpportunity & { id: number; until: number; remaining?: number };
+type Notice = SystemNotification & {
+  until: number;
+  remaining?: number;
+  phase: 'queued' | 'popup' | 'history';
+};
 const priority = (notice: ArrivalOpportunity) =>
   notice.hge > 0 || notice.spots.length > 0 ? 0 : 1;
 function promote(queue: Notice[], visible: boolean, now: number): Notice[] {
-  const valid = queue.filter((n) => !n.until || n.until > now);
-  const displayed = valid.filter((n) => n.until > 0);
-  const pending = valid
-    .filter((n) => !n.until)
+  const history = queue
+    .filter((n) => n.phase === 'history' || (n.phase === 'popup' && n.until > 0 && n.until <= now))
+    .map((n) => (n.phase === 'history' ? n : { ...n, phase: 'history' as const, until: 0 }));
+  const displayed = queue.filter((n) => n.phase === 'popup' && (!n.until || n.until > now));
+  const pending = queue
+    .filter((n) => n.phase === 'queued')
     .sort((a, b) => priority(a) - priority(b) || a.id - b.id);
   const ordered = [...displayed, ...pending].slice(0, 64);
-  return ordered.map((n, i) =>
-    visible
-      ? i < 2 && !n.until
-        ? { ...n, until: now + (n.remaining ?? 3000) }
-        : n
-      : n.until
-        ? { ...n, remaining: n.until - now, until: 0 }
-        : n,
-  );
+  return [
+    ...history,
+    ...ordered.map((n, i): Notice =>
+      visible
+        ? i < 2 && !n.until
+          ? { ...n, phase: 'popup', until: now + (n.remaining ?? 3000) }
+          : n
+        : n.until
+          ? { ...n, remaining: n.until - now, until: 0 }
+          : n,
+    ),
+  ];
 }
 export function ArrivalAlerts({
   c,
@@ -55,6 +67,7 @@ export function ArrivalAlerts({
   const [visible, setVisible] = useState(() => document.visibilityState !== 'hidden');
   const now = useNow(),
     key = arrivalVisitKey(c),
+    scope = arrivalSystemKey(c),
     active = enabled && watching && !demo;
   useEffect(() => {
     const update = () => setVisible(document.visibilityState !== 'hidden');
@@ -111,6 +124,9 @@ export function ArrivalAlerts({
         visit: opportunity.visit,
         system: opportunity.system,
         until: 0,
+        phase: 'queued' as const,
+        scope,
+        observedAt: Date.now(),
         hge: 0,
         spots: [],
         potential: [],
@@ -135,10 +151,17 @@ export function ArrivalAlerts({
         });
     }
     setNotices((old) => {
-      if (!active) return old.length ? [] : old;
+      if (!enabled || demo || !scope) return old.length ? [] : old;
+      if (!watching) {
+        const kept = old
+          .filter((n) => n.scope === scope)
+          .map((n) => (n.phase === 'history' ? n : { ...n, phase: 'history' as const, until: 0 }));
+        return JSON.stringify(old) === JSON.stringify(kept) ? old : kept;
+      }
       const valid = old
-        .filter((n) => n.visit === result.key)
+        .filter((n) => n.scope === scope)
         .flatMap((n) => {
+          if (n.phase === 'history') return [n];
           const hge = result.current.hge ? n.hge : 0;
           const spots = n.spots.filter((s) =>
             result.current.spots.some((v) => v.ring === s.ring && v.mineral === s.mineral),
@@ -151,14 +174,46 @@ export function ArrivalAlerts({
           const potential = (n.potential ?? []).filter((m) => result.current.potential.includes(m));
           return hge || spots.length || informationSpots.length || potential.length
             ? [{ ...n, hge, spots, informationSpots, potential }]
-            : [];
+            : n.phase === 'popup'
+              ? [{ ...n, phase: 'history' as const, until: 0 }]
+              : [];
         });
-      const next = promote([...valid, ...incoming], visible, Date.now());
+      const identity = (n: Notice) =>
+        JSON.stringify([
+          n.eventIds ?? [],
+          n.potential ?? [],
+          n.spots.map((s) => s.key),
+          n.informationSpots?.map((s) => s.key) ?? [],
+        ]);
+      const fresh = incoming.filter((n) => !valid.some((v) => identity(v) === identity(n)));
+      const next = promote([...valid, ...fresh], visible, Date.now());
       return JSON.stringify(old) === JSON.stringify(next) ? old : next;
     });
-  }, [c, active, demo, spanshEnabled, mining.data, miningSpots, now, visible]);
+  }, [
+    c,
+    active,
+    enabled,
+    watching,
+    scope,
+    demo,
+    spanshEnabled,
+    mining.data,
+    miningSpots,
+    now,
+    visible,
+  ]);
   useEffect(() => {
-    const deadlines = notices.filter((n) => n.until).map((n) => n.until);
+    const history =
+      enabled && !demo
+        ? notices
+            .filter((n) => n.scope === scope && n.phase === 'history')
+            .map(({ phase: _phase, until: _until, remaining: _remaining, ...notice }) => notice)
+        : [];
+    useApp.setState({ systemNotifications: history });
+  }, [notices, scope, enabled, demo]);
+  useEffect(() => () => { useApp.setState({ systemNotifications: [] }); }, []);
+  useEffect(() => {
+    const deadlines = notices.filter((n) => n.phase === 'popup' && n.until).map((n) => n.until);
     if (!active || !visible || !deadlines.length) return;
     const timer = setTimeout(
       () => setNotices((old) => promote(old, true, Date.now())),
@@ -166,12 +221,14 @@ export function ArrivalAlerts({
     );
     return () => clearTimeout(timer);
   }, [notices, active, visible]);
-  const displayed = notices.filter((n) => n.until > 0 && n.visit === key).slice(0, 2);
+  const displayed = notices
+    .filter((n) => n.phase === 'popup' && n.until > 0 && n.scope === scope)
+    .slice(0, 2);
   if (!active || !visible || !displayed.length) return null;
   function dismiss(id: number) {
     setNotices((old) =>
       promote(
-        old.filter((n) => n.id !== id),
+        old.map((n) => (n.id === id ? { ...n, phase: 'history' as const, until: 0 } : n)),
         visible,
         Date.now(),
       ),
@@ -194,14 +251,45 @@ export function ArrivalAlerts({
   );
 }
 
+export function SystemNotifications({ c, demo }: { c?: Commander; demo: boolean }) {
+  const history = useApp((s) => s.systemNotifications),
+    enabled = useApp((s) => s.arrivalAlerts);
+  const scope = arrivalSystemKey(c);
+  const records = enabled && !demo ? history.filter((n) => n.scope === scope) : [];
+  if (!records.length) return null;
+  return (
+    <section className="system-notification-history" aria-label="Current system notifications">
+      <div className="system-notification-heading">
+        <h2>System notifications</h2>
+        <span>{c?.system?.StarSystem} · Until your next system jump</span>
+      </div>
+      <div className="console-alert-layer arrival-history-layer">
+        {[...records].reverse().map((notice) => (
+          <ArrivalAlertCard
+            key={notice.id}
+            opportunity={notice}
+            observedAt={notice.observedAt}
+            persistent
+            dismiss={() => {}}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function ArrivalAlertCard({
   opportunity,
   seconds,
   dismiss,
+  persistent = false,
+  observedAt,
 }: {
   opportunity: ArrivalOpportunity;
-  seconds: number;
+  seconds?: number;
   dismiss: () => void;
+  persistent?: boolean;
+  observedAt?: number;
 }) {
   const navigate = useApp((s) => s.setPage);
   const predicted = !!opportunity.potential?.length,
@@ -225,13 +313,13 @@ export function ArrivalAlertCard({
   const description = predicted
     ? opportunity.potential!.join(' · ')
     : hge
-      ? `${opportunity.hge} active journal-confirmed ${opportunity.hge === 1 ? 'signal' : 'signals'}`
+      ? `${opportunity.hge} ${persistent ? 'journal-confirmed' : 'active journal-confirmed'} ${opportunity.hge === 1 ? 'signal' : 'signals'}${persistent ? ' observed' : ''}`
       : `${[...new Set(spots.map((s) => s.mineral))].slice(0, 3).join(' · ')} · ${spots[0]?.ring ?? 'Current system'}`;
   return (
     <section
       className={`arrival-alert-card arrival-compact console-notice ${confirmed ? 'arrival-confirmed' : 'arrival-predicted'}`}
-      role="status"
-      aria-live="polite"
+      role={persistent ? 'article' : 'status'}
+      aria-live={persistent ? 'off' : 'polite'}
       aria-atomic="true"
       aria-label={title}
       data-alert-kind={
@@ -269,6 +357,9 @@ export function ArrivalAlertCard({
           <span>{description}</span>
           <small>
             {opportunity.system} · {classification}
+            {persistent
+              ? ` · Recorded ${formatTime(observedAt ? new Date(observedAt).toISOString() : undefined)}${hge ? ' · Signals may expire' : ''}`
+              : ''}
             {confirmed && !hge
               ? ' · Pristine reserves + known hotspot'
               : !predicted && !hge
@@ -278,20 +369,24 @@ export function ArrivalAlertCard({
         </span>
         <ArrowRight size={16} aria-hidden="true" />
       </button>
-      <span className="arrival-compact-seconds" aria-hidden="true">
-        {seconds}s
-      </span>
-      <button
-        className="arrival-alert-close"
-        type="button"
-        aria-label="Dismiss arrival alert"
-        onClick={dismiss}
-      >
-        <X size={16} />
-      </button>
-      <div className="arrival-compact-progress" aria-hidden="true">
-        <i />
-      </div>
+      {!persistent && (
+        <>
+          <span className="arrival-compact-seconds" aria-hidden="true">
+            {seconds}s
+          </span>
+          <button
+            className="arrival-alert-close"
+            type="button"
+            aria-label="Dismiss arrival alert"
+            onClick={dismiss}
+          >
+            <X size={16} />
+          </button>
+          <div className="arrival-compact-progress" aria-hidden="true">
+            <i />
+          </div>
+        </>
+      )}
     </section>
   );
 }

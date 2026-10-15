@@ -202,9 +202,10 @@ export function Settings({
             Show system arrival alerts
           </label>
           <p className="subtle">
-            Three-second banners for potential HGE materials and known hotspots in the current
-            system. Red banners require live HGE detections or both Pristine reserves and a known
-            hotspot. Spansh opt-in adds clearly labelled community reports.
+            Discoveries appear in the centre for three seconds, then stay below dashboard AI Search
+            until your next system jump. Amber identifies predicted or ordinary discoveries; red
+            requires a journal-confirmed HGE or validated Pristine hotspot. Recorded signals may
+            expire. Spansh opt-in adds clearly labelled community reports.
           </p>
           <label className="check">
             <input

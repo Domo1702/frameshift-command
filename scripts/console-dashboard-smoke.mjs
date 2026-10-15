@@ -12,7 +12,7 @@ const app = resolve(
 const root = resolve('.tools/console-native-' + Date.now()),
   journals = resolve(root, 'journals'),
   webview = resolve(root, 'webview');
-const shots = resolve('docs/screenshots/panel-reference/native');
+const shots = resolve('docs/screenshots/notification-history/native');
 mkdirSync(journals, { recursive: true });
 mkdirSync(shots, { recursive: true });
 const journal = resolve(journals, 'Journal.2026-10-15T080000.01.log');
@@ -314,7 +314,7 @@ try {
   append({event:'SquadronStartup',SquadronName:'Synthetic Test Squadron'});
   append({event:'FSSDiscoveryScan',SystemAddress:1,BodyCount:20});
   await eventually(() => body().then(t => t.includes('Synthetic Test Squadron') && t.includes('20 BODIES') && t.includes('192 T')), 'Commander membership, loadout and surveyed body total');
-  assert.equal(await execute('return document.querySelectorAll(".arrival-alert-card").length'), 0);
+  assert.equal(await execute('return document.querySelectorAll(".arrival-alert-layer .arrival-alert-card").length'), 0);
   report.checks.push(
     'Separate preview identity/storage and updater disabled; historical import quiet; all four sections and offline artwork present',
   );
@@ -402,13 +402,14 @@ try {
     TimeRemaining: 600,
   });
   await eventually(
-    () => execute('return !!document.querySelector("[data-alert-kind=hge-confirmed]")'),
+    () => execute('return !!document.querySelector(".arrival-alert-layer [data-alert-kind=hge-confirmed]")'),
     'Confirmed HGE banner',
   );
   assert.ok((await body()).includes('Journal Confirmed'));
+  assert.ok(await execute('const r=document.querySelector(".arrival-alert-layer").getBoundingClientRect();return Math.abs(r.left+r.width/2-innerWidth/2)<2&&Math.abs(r.top+r.height/2-innerHeight/2)<2;'));
   await screen('hge-confirmed.png');
   await execute(
-    'document.querySelector("[data-alert-kind=hge-confirmed] .arrival-notice-open").click()',
+    'document.querySelector(".arrival-alert-layer [data-alert-kind=hge-confirmed] .arrival-notice-open").click()',
   );
   await eventually(
     () => execute('return document.querySelector("h1")?.innerText==="HGE Finder"'),
@@ -424,13 +425,17 @@ try {
     TimeRemaining: 700,
   });
   await eventually(
-    () => execute('return !!document.querySelector("[data-alert-kind=hge-confirmed]")'),
+    () => execute('return !!document.querySelector(".arrival-alert-layer [data-alert-kind=hge-confirmed]")'),
     'Distinct second HGE same category',
   );
   const opened = Date.now();
   await pause(3100);
-  assert.equal(await execute('return document.querySelectorAll(".arrival-alert-card").length'), 0);
+  assert.equal(await execute('return document.querySelectorAll(".arrival-alert-layer .arrival-alert-card").length'), 0);
   assert.ok(Date.now() - opened >= 3000);
+  assert.ok(await execute('return document.querySelectorAll(".system-notification-history [role=article]").length>=2'));
+  assert.ok(await execute('return document.querySelector(".system-notification-history").getBoundingClientRect().top>=document.querySelector(".widget-ai").getBoundingClientRect().bottom'));
+  await execute('document.querySelector(".system-notification-history").scrollIntoView({block:"center"})');
+  await screen('below-ai-history.png');
   append({
     event: 'Scan',
     SystemAddress: 2,
@@ -446,7 +451,7 @@ try {
     'Reserve-only observation',
   );
   assert.equal(
-    await execute('return document.querySelectorAll("[data-alert-kind=mining-pristine]").length'),
+    await execute('return document.querySelectorAll(".arrival-alert-layer [data-alert-kind=mining-pristine]").length'),
     0,
   );
   append({
@@ -463,11 +468,11 @@ try {
     Signals: [{ Type: 'Platinum', Count: 2 }],
   });
   await eventually(
-    () => execute('return !!document.querySelector("[data-alert-kind=mining-info]")'),
+    () => execute('return !!document.querySelector(".arrival-alert-layer [data-alert-kind=mining-info]")'),
     'Ordinary hotspot amber',
   );
   assert.equal(
-    await execute('return document.querySelectorAll("[data-alert-kind=mining-pristine]").length'),
+    await execute('return document.querySelectorAll(".arrival-alert-layer [data-alert-kind=mining-pristine]").length'),
     0,
   );
   await screen('mining-information.png');
@@ -480,12 +485,12 @@ try {
     Rings: [{ Name: 'Sirius 1 A Ring', RingClass: 'eRingClass_Metallic' }],
   });
   await eventually(
-    () => execute('return !!document.querySelector("[data-alert-kind=mining-pristine]")'),
+    () => execute('return !!document.querySelector(".arrival-alert-layer [data-alert-kind=mining-pristine]")'),
     'Validated pristine reserve + known hotspot red',
   );
   await screen('mining-pristine.png');
   await execute(
-    'document.querySelector("[data-alert-kind=mining-pristine] .arrival-notice-open").click()',
+    'document.querySelector(".arrival-alert-layer [data-alert-kind=mining-pristine] .arrival-notice-open").click()',
   );
   await eventually(
     () => execute('return document.querySelector("h1")?.innerText==="Mining"'),
@@ -502,12 +507,12 @@ try {
     ],
   });
   await eventually(
-    () => execute('return !!document.querySelector("[data-alert-kind=hge-info]")'),
+    () => execute('return !!document.querySelector(".arrival-alert-layer [data-alert-kind=hge-info]")'),
     'Predicted HGE amber',
   );
   await screen('hge-predicted.png');
   await execute(
-    'document.querySelector("[data-alert-kind=hge-info] .arrival-notice-open").click()',
+    'document.querySelector(".arrival-alert-layer [data-alert-kind=hge-info] .arrival-notice-open").click()',
   );
   await eventually(
     () =>
@@ -518,7 +523,7 @@ try {
   );
   await click('Dashboard');
   report.checks.push(
-    'Actual appended FSS detection produces red HGE notice; distinct later HGE still notifies; three-second dismissal; ordinary hotspot amber; reserve alone not promoted; matching Pristine + hotspot red; all banners navigate with context',
+    'Actual appended FSS detection produces red HGE notice; distinct later HGE still notifies; three-second centre popup to below-AI history; ordinary hotspot amber; reserve alone not promoted; matching Pristine + hotspot red; all banners navigate with context',
   );
   append({
     event: 'Docked',
@@ -599,7 +604,7 @@ try {
     ),
     true,
   );
-  assert.equal(await execute('return document.querySelectorAll(".arrival-alert-card").length'), 0);
+  assert.equal(await execute('return document.querySelectorAll(".arrival-alert-layer .arrival-alert-card").length'), 0);
   await click('Customize');
   await click('Reset default');
   await click('Load saved');
@@ -617,7 +622,7 @@ try {
     () => body().then((t) => t.includes('CMDR Replay Commander')),
     'Replay isolation',
   );
-  assert.equal(await execute('return !!document.querySelector(".arrival-alert-card")'), false);
+  assert.equal(await execute('return !!document.querySelector(".arrival-alert-layer .arrival-alert-card")'), false);
   assert.equal(
     await execute(
       'return document.querySelector(".widget-station").innerText.includes("Synthetic Surface Base")',
@@ -642,7 +647,7 @@ try {
   report.liveStateBytes = liveBefore.length;
   report.verifiedAt = new Date().toISOString();
   writeFileSync(
-    'docs/dashboard-panel-reference-native-verification.json',
+    'docs/dashboard-notification-history-native-verification.json',
     JSON.stringify(report, null, 2) + '\n',
   );
   console.log(

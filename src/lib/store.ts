@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Snapshot, Page } from './types';
 import type { MaterialCategory } from './replenishment';
+import type { SystemNotification } from './arrival-alerts';
 import { normalizeSearchRadius, type SearchRadius } from './search-preferences';
 export const widgetIds = [
   'banner',
@@ -144,6 +145,7 @@ type Store = {
   setShowUnavailableServices: (show: boolean) => void;
   hgeMaterial?: string;
   arrivalAlerts: boolean;
+  systemNotifications: SystemNotification[];
   setArrivalAlerts: (enabled: boolean) => void;
   searchRadii: { hge: SearchRadius; mining: SearchRadius };
   setSearchRadius: (kind: 'hge' | 'mining', radius: number) => void;
@@ -224,6 +226,7 @@ export const useApp = create<Store>()(
       materialsWidget: { category: 'Raw', percent: 25, lowOnly: true },
       searchRadii: { hge: 100, mining: 100 },
       arrivalAlerts: true,
+      systemNotifications: [],
       setArrivalAlerts: (arrivalAlerts) => set({ arrivalAlerts }),
       setSearchRadius: (kind, radius) =>
         set((s) => ({ searchRadii: { ...s.searchRadii, [kind]: normalizeSearchRadius(radius) } })),

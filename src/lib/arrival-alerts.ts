@@ -27,6 +27,12 @@ export function arrivalVisitKey(c?: Commander) {
     ? `${c.id}:${c.system.StarSystem}:${c.system.SystemAddress ?? ''}:${c.system.evidence?.observed_at ?? ''}:${c.companion?.SurfaceSession?.timestamp ?? ''}`
     : '';
 }
+// History belongs to the location, not to each Location snapshot or scan refresh.
+export function arrivalSystemKey(c?: Commander) {
+  return c?.system?.StarSystem
+    ? JSON.stringify([c.id, c.system.StarSystem.trim().toLowerCase(), c.system.SystemAddress == null ? null : String(c.system.SystemAddress)])
+    : '';
+}
 export function liveHgeSignals(c: Commander | undefined, now: number) {
   return currentSignals(c, now).filter(
     (s) =>
@@ -181,6 +187,11 @@ export type ArrivalOpportunity = {
   spots: PristineSpot[];
   informationSpots?: PristineSpot[];
   eventIds?: string[];
+};
+export type SystemNotification = ArrivalOpportunity & {
+  id: number;
+  scope: string;
+  observedAt: number;
 };
 // Stateful only for this app session. Historical imports, switching profiles and
 // repeated snapshots do not replay notifications. Each type notifies once per visit.
