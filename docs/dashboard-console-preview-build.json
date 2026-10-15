@@ -1,0 +1,58 @@
+{
+  "version": "0.5.0-preview.1",
+  "sourceBranch": "codex/dashboard-ship-console",
+  "sourceCommit": "54511f7d2f47d39f3aba33b7b4c1eb3b4083901f",
+  "baselineCommit": "af21022087517b47229e644587437957cdfcf6b4",
+  "privateRepository": "Domo1702/frameshift-command",
+  "appIdentifier": "com.frameshift.command.console-preview",
+  "config": "src-tauri/tauri.console-preview.conf.json",
+  "buildScript": "scripts/build-console-preview.ps1",
+  "build": "Passed: TypeScript, Vite preview, optimized Windows x64 Tauri/Rust, NSIS",
+  "productionVersionUnchanged": "0.4.0",
+  "productionUpdaterEnabledInPreview": false,
+  "updaterArtifactsCreated": false,
+  "publicReleasePublished": false,
+  "mergedIntoMaster": false,
+  "artifacts": [
+    {
+      "path": ".tools/console-preview/FrameShift Command Console Preview_0.5.0-preview.1_x64-setup.exe",
+      "bytes": 48864027,
+      "sha256": "7477a0d7ee261ea4d2f5d3e7dd6f996e53a35a8ec0ca0b1934ea09a082f549bb",
+      "modifiedAt": "2026-10-15T08:51:01.3970814Z"
+    },
+    {
+      "path": ".tools/console-preview/FrameShift-Command-Console-Preview.exe",
+      "bytes": 60614656,
+      "sha256": "b2d32b7b164017a0e8b8097e18ce1d20a22dbcbc1b9841ceae03d422b4f243b1",
+      "modifiedAt": "2026-10-15T08:51:01.6451408Z"
+    }
+  ],
+  "tests": {
+    "frontendTestsPassed": 308,
+    "frontendFiles": 42,
+    "rustTestsPassed": 42,
+    "browserTestsPassed": 42,
+    "browserFiles": 17,
+    "browserLastRun": {
+      "status": "passed",
+      "failedTests": []
+    },
+    "native": "docs/dashboard-console-native-verification.json",
+    "nativeSizesPassed": 9,
+    "originalPublicAssetsUnchanged": 257,
+    "originalReferenceImagesUnchanged": 186,
+    "distinctNewBackgrounds": 30
+  },
+  "evidence": [
+    "docs/DASHBOARD-CONSOLE.md",
+    "docs/DASHBOARD-CONSOLE-AUDIT.md",
+    "docs/screenshots/console/",
+    "data/dashboard-backgrounds.json"
+  ],
+  "limitations": [
+    "Unsigned test installer; production automatic update installation disabled",
+    "Physical multi-monitor/DPI variants beyond the tested environment require user acceptance",
+    "Live external EDSM/Spansh and paid AI calls not exercised; existing integrations and contract fixtures used"
+  ],
+  "recordedAt": "2026-10-15T09:03:08.0244243Z"
+}
