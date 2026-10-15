@@ -1,0 +1,46 @@
+{
+  "version": "0.5.0-preview.3",
+  "sourceBranch": "codex/dashboard-ship-console",
+  "sourceCommit": "56cf4e00a478030337751e993c84d582264b8a16",
+  "appIdentifier": "com.frameshift.command.console-preview",
+  "productionVersionUnchanged": "0.4.0",
+  "productionUpdaterEnabled": false,
+  "publicReleasePublished": false,
+  "mergedIntoMaster": false,
+  "build": "Passed: TypeScript, Vite, optimized Windows Tauri/Rust, NSIS",
+  "artifacts": [
+    {
+      "path": ".tools/console-preview/FrameShift Command Console Preview_0.5.0-preview.3_x64-setup.exe",
+      "bytes": 48906958,
+      "sha256": "5d3b5ed454ade99f98db8f9463edad7fc8fdb689cb56a5924a824cb91a937b5c"
+    },
+    {
+      "path": ".tools/console-preview/FrameShift-Command-Console-Preview-0.5.0-preview.3.exe",
+      "bytes": 60724736,
+      "sha256": "4464602ec8cb05ec3723d0f1ef894271664e32fee4f5afd66373d29746e6a1fd"
+    }
+  ],
+  "tests": {
+    "frontendPassed": 313,
+    "frontendFiles": 43,
+    "existingConsoleResponsiveBrowserPassed": 5,
+    "newNotificationLifecycleBrowserPassed": 1,
+    "nativeWindowSizesPassed": 9,
+    "nativeEvidence": "docs/dashboard-notification-history-native-verification.json",
+    "originalPublicAssetsUnchanged": 257,
+    "originalReferenceImagesUnchanged": 186
+  },
+  "behavior": [
+    "Centre of application viewport for three seconds",
+    "Then retained below dashboard AI Search",
+    "Survives navigation and same-system Location updates",
+    "Clears on next system, profile change, replay or alerts disabled",
+    "Recorded observations remain honest about expiring signals",
+    "Session-only history is excluded from saved preferences"
+  ],
+  "limitations": [
+    "Unsigned isolated preview",
+    "Actual external-provider and paid AI responses not exercised"
+  ],
+  "verifiedAt": "2026-10-15T13:29:46.5924240Z"
+}
