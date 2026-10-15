@@ -1,0 +1,49 @@
+{
+  "version": "0.5.0-preview.2",
+  "sourceBranch": "codex/dashboard-ship-console",
+  "sourceCommit": "a6c6b99385cfd48e064aef09b0896006805ac7b0",
+  "previousPreviewCommit": "955df36",
+  "privateRepository": "Domo1702/frameshift-command",
+  "appIdentifier": "com.frameshift.command.console-preview",
+  "productionVersionUnchanged": "0.4.0",
+  "build": "Passed: TypeScript, optimized Vite frontend, Windows x64 Rust/Tauri, NSIS",
+  "productionUpdaterEnabled": false,
+  "publicReleasePublished": false,
+  "mergedIntoMaster": false,
+  "artifacts": [
+    {
+      "path": ".tools/console-preview/FrameShift Command Console Preview_0.5.0-preview.2_x64-setup.exe",
+      "bytes": 48909326,
+      "sha256": "f83bf44de23da731493b4fccbbb104fa7d800142ba5403168a95c2737dec92c3"
+    },
+    {
+      "path": ".tools/console-preview/FrameShift-Command-Console-Preview-0.5.0-preview.2.exe",
+      "bytes": 60724736,
+      "sha256": "2e783066baf80b109d4fa0738fd2e90b58f526ed2a90a37975c3aefcc9cba87c"
+    }
+  ],
+  "tests": {
+    "frontendPassed": 311,
+    "frontendFiles": 43,
+    "backendPassed": 43,
+    "fullBrowserSuitePassed": 42,
+    "focusedRefreshFavoriteResponsivePassed": 5,
+    "nativeWindowSizesPassed": 9,
+    "nativeEvidence": "docs/dashboard-panel-reference-native-verification.json",
+    "originalPublicAssetsUnchanged": 257,
+    "originalReferenceImagesUnchanged": 186
+  },
+  "intentionalLayoutChange": "Attachment-style expanded panels use safe vertical scrolling in half-screen windows; all controls and AI input remain accessible",
+  "evidence": [
+    "docs/DASHBOARD-PANEL-REFERENCE.md",
+    "docs/screenshots/panel-reference/implemented-panels.png",
+    "docs/screenshots/panel-reference/native/"
+  ],
+  "limitations": [
+    "Actual data and existing artwork differ from sample reference values and illustrations",
+    "No fictional full hull hit-point pair, remaining shield MJ, service subtypes or complete system census",
+    "Generic helmet illustration is not the actual Commander character portrait",
+    "Unsigned isolated preview; actual external API and paid AI responses not exercised"
+  ],
+  "verifiedAt": "2026-10-15T09:42:04.2773728Z"
+}
