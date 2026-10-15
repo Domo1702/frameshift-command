@@ -154,6 +154,47 @@ fn signal_matches_location(row: &Value, location: &Value) -> bool {
         !text(row, "system").is_empty() && row["system"] == location["StarSystem"]
     }
 }
+pub(crate) const STATION_FIELDS: &[&str] = &[
+    "StationName", "StationType", "StationServices", "StationFaction", "StationAllegiance",
+    "StationGovernment", "StationGovernment_Localised", "StationEconomy", "StationEconomy_Localised",
+    "StationEconomies", "StationState", "DistFromStarLS", "LandingPads", "MarketID",
+    "station_services_name", "station_evidence",
+];
+fn leave_station(c: &mut Commander) {
+    if let Some(previous) = c.companion.remove("StationLocation") {
+        c.companion.insert("LastDockedLocation".into(), previous);
+    }
+    if let Some(system) = c.system.as_object_mut() {
+        for field in STATION_FIELDS { system.remove(*field); }
+        system.insert("Docked".into(), json!(false));
+    }
+}
+fn rotate_console_art(c: &mut Commander, kind: &str, key: String) {
+    let state = c.companion.entry("DashboardArtwork".into()).or_insert(json!({}));
+    let key_field = format!("{kind}Key");
+    let index_field = format!("{kind}Index");
+    if state[&key_field].as_str() != Some(&key) {
+        let next = if state[&key_field].is_string() { state[&index_field].as_u64().unwrap_or(0).saturating_add(1) } else { 0 };
+        state[&key_field] = json!(key);
+        state[&index_field] = json!(next);
+    }
+}
+fn observe_station(c: &mut Commander, event: &Value, evidence: &Evidence, docked: bool) {
+    let mut station = event.clone();
+    station["Docked"] = json!(docked);
+    station["evidence"] = json!(evidence);
+    if station["services_evidence"].is_null() && event["StationServices"].is_array() { station["services_evidence"] = json!(evidence); }
+    if station["StarSystem"].is_null() { station["StarSystem"] = c.system["StarSystem"].clone(); }
+    if station["SystemAddress"].is_null() { station["SystemAddress"] = c.system["SystemAddress"].clone(); }
+    rotate_console_art(c, "station", format!("{}:{}", text(&station,"StarSystem"), if station["MarketID"].is_number() { station["MarketID"].to_string() } else { text(&station,"StationName").to_lowercase() }));
+    c.companion.insert("StationLocation".into(), station);
+    for field in STATION_FIELDS {
+        if !field.starts_with("station_") { c.system[*field] = event[*field].clone(); }
+    }
+    c.system["Docked"] = json!(docked);
+    c.system["station_services_name"] = event["StationName"].clone();
+    c.system["station_evidence"] = json!(evidence);
+}
 impl GalaxyState {
     pub fn apply(&mut self, v: &Value, source: &str, historical: bool) {
         let event = text(v, "event");
@@ -218,6 +259,8 @@ impl GalaxyState {
         c.evidence = Some(evidence.clone());
         match event.as_str() {
             "LoadGame" => {
+                leave_station(c);
+                c.system["Docked"] = Value::Null;
                 c.companion.remove("Status");
                 c.companion.insert("SurfaceSession".into(),json!({"timestamp":timestamp}));
                 c.signals.clear();
@@ -238,6 +281,9 @@ impl GalaxyState {
                 }
             }
             "Location" | "FSDJump" | "CarrierJump" => {
+                if !text(v, "StarSystem").is_empty() {
+                    rotate_console_art(c, "system", text(v, "StarSystem").to_lowercase());
+                }
                 // The game can emit discovery records before its Location record.
                 // Preserve this session's matching records; real jumps clear the old visit.
                 if event == "Location" {
@@ -262,6 +308,11 @@ impl GalaxyState {
                     c.system["station_services_name"] = v["StationName"].clone();
                     c.system["station_evidence"] = json!(evidence);
                 }
+                if (v["Docked"] == true || v["OnFoot"] == true) && v["StationName"].is_string() {
+                    observe_station(c, v, &evidence, v["Docked"] == true);
+                } else {
+                    c.companion.remove("StationLocation");
+                }
                 if !text(v,"StarSystem").is_empty() && v["StarPos"].as_array().is_some_and(|a| a.len() == 3 && a.iter().all(|x|x.is_number())) {
                     c.known_systems.insert(text(v,"StarSystem"),json!({"name":v["StarSystem"],"coords":v["StarPos"],"evidence":evidence}));
                 }
@@ -278,21 +329,40 @@ impl GalaxyState {
                 }
             }
             "Docked" => {
-                c.system["StationName"] = v["StationName"].clone();
-                c.system["StationType"] = v["StationType"].clone();
-                // Replace missing services as unknown; never carry another
-                // station's services across a dock or claim an inferred list.
-                c.system["StationServices"] = v["StationServices"].clone();
-                c.system["station_services_name"] = v["StationName"].clone();
-                c.system["station_evidence"] = json!(evidence);
+                // Taxi travel may deliver Docked before a complete system record.
+                if v["StarSystem"].is_string() && v["StarSystem"] != c.system["StarSystem"] {
+                    rotate_console_art(c, "system", text(v, "StarSystem").to_lowercase());
+                    c.system = json!({"StarSystem":v["StarSystem"],"SystemAddress":v["SystemAddress"],"evidence":evidence});
+                    c.signals.clear();
+                }
+                observe_station(c, v, &evidence, true);
             }
             "Undocked" => {
-                if let Some(o) = c.system.as_object_mut() {
-                    o.remove("StationName");
-                    o.remove("StationServices");
-                    o.remove("station_services_name");
-                    o.remove("station_evidence");
-                }
+                leave_station(c);
+            }
+            "Disembark" => {
+                if v["StationName"].is_string() && (v["OnStation"] == true || v["OnPlanet"] == true) {
+                    let old = c.companion.get("StationLocation").cloned().unwrap_or(Value::Null);
+                    let same = old["StationName"] == v["StationName"] && (v["MarketID"].is_null() || old["MarketID"] == v["MarketID"]);
+                    let mut location = if same { old } else { json!({}) };
+                    if let (Some(target), Some(source)) = (location.as_object_mut(), v.as_object()) { target.extend(source.clone()); }
+                    location["OnFoot"] = json!(true);
+                    observe_station(c, &location, &evidence, false);
+                } else { leave_station(c); }
+            }
+            "Embark" => {
+                if v["OnStation"] == true {
+                    if let Some(mut location) = c.companion.get("StationLocation").cloned() {
+                        if v["MarketID"].is_null() || location["MarketID"] == v["MarketID"] {
+                            location["OnFoot"] = json!(false);
+                            observe_station(c, &location, &evidence, true);
+                        } else { leave_station(c); }
+                    }
+                } else { leave_station(c); }
+            }
+            "ApproachSettlement" => {
+                let mut nearby = v.clone(); nearby["evidence"] = json!(evidence);
+                c.companion.insert("NearbySettlement".into(), nearby);
             }
             "Materials" => {
                 let categories:Vec<_>=["Raw","Manufactured","Encoded"].into_iter().filter(|k|v[*k].is_array()).collect();
@@ -369,7 +439,14 @@ impl GalaxyState {
                 c.ships.insert(key, ship);
             }
             "ShipyardSwap" | "ShipyardNew" => {
-                c.current_ship = Some(id(v, "ShipID"));
+                let ship_key = id(v, "ShipID");
+                c.current_ship = Some(ship_key.clone());
+                if v["ShipType"].is_string() {
+                    let ship = c.ships.entry(ship_key).or_insert(json!({}));
+                    ship["Ship"] = v["ShipType"].clone();
+                    ship["ShipID"] = v["ShipID"].clone();
+                    ship["evidence"] = json!(evidence);
+                }
             }
             "ShipyardSell" => {
                 c.ships.remove(&id(v, "SellShipID"));
@@ -875,6 +952,34 @@ mod tests {
         assert!(s.commanders["F1:Live"].system.get("station_evidence").is_none());
         s.apply(&json!({"event":"FSDJump","StarSystem":"Sirius"}),"live",false);
         assert!(s.commanders["F1:Live"].system.get("station_services_name").is_none());
+    }
+    #[test]
+    fn console_location_handles_taxi_onfoot_departures_and_artwork_persistence() {
+        let mut s = state();
+        s.apply(&json!({"event":"Location","StarSystem":"Sol","SystemAddress":1,"Docked":true,"StationName":"Galileo","StationType":"Coriolis","StationServices":["refuel"],"StationFaction":{"Name":"Faction"},"StationState":"UnderRepairs","DistFromStarLS":123.4,"LandingPads":{"Small":1},"MarketID":42,"timestamp":"2026-10-15T08:00:00Z"}),"fixture:1",true);
+        assert_eq!(s.commanders["F1:Live"].companion["StationLocation"]["StationFaction"]["Name"],"Faction");
+        assert_eq!(s.commanders["F1:Live"].companion["DashboardArtwork"]["systemIndex"],0);
+        s.apply(&json!({"event":"Docked","StationName":"New Port","StationType":"OnFootSettlement","StarSystem":"Sirius","SystemAddress":2,"MarketID":43,"Taxi":true,"timestamp":"2026-10-15T08:01:00Z"}),"fixture:2",false);
+        let c=&s.commanders["F1:Live"];
+        assert_eq!(c.system["StarSystem"],"Sirius"); assert!(c.system["StationServices"].is_null());
+        assert_eq!(c.companion["StationLocation"]["Taxi"],true);
+        s.apply(&json!({"event":"Disembark","OnPlanet":true,"StationName":"New Port","MarketID":43,"timestamp":"2026-10-15T08:01:01Z"}),"fixture:3",false);
+        assert_eq!(s.commanders["F1:Live"].companion["StationLocation"]["OnFoot"],true);
+        assert_eq!(s.commanders["F1:Live"].companion["StationLocation"]["Docked"],false);
+        s.apply(&json!({"event":"Location","StarSystem":"Sirius","SystemAddress":2,"OnFoot":true,"StationName":"New Port","StationType":"OnFootSettlement","timestamp":"2026-10-15T08:02:00Z"}),"fixture:4",true);
+        assert_eq!(s.commanders["F1:Live"].companion["DashboardArtwork"]["systemIndex"],1);
+        s.apply(&json!({"event":"Location","StarSystem":"Sirius","SystemAddress":2,"Docked":false}),"fixture:5",false);
+        assert!(!s.commanders["F1:Live"].companion.contains_key("StationLocation"));
+        s.apply(&json!({"event":"FSDJump","StarSystem":"Sirius","SystemAddress":2}),"fixture:6",false);
+        assert_eq!(s.commanders["F1:Live"].companion["DashboardArtwork"]["systemIndex"],1);
+        let mut restored:GalaxyState=serde_json::from_value(serde_json::to_value(s).unwrap()).unwrap();
+        restored.apply(&json!({"event":"LoadGame","FID":"F1","Commander":"Test"}),"fixture:7",true);
+        restored.apply(&json!({"event":"Location","StarSystem":"Sirius","SystemAddress":2,"Docked":false}),"fixture:8",true);
+        assert_eq!(restored.commanders["F1:Live"].companion["DashboardArtwork"]["systemIndex"],1);
+        restored.apply(&json!({"event":"ShipyardSwap","ShipID":99,"ShipType":"federation_corvette"}),"fixture:9",false);
+        assert_eq!(restored.commanders["F1:Live"].ships["99"]["Ship"],"federation_corvette");
+        restored.apply(&json!({"event":"FSDJump","StarSystem":"Sol","SystemAddress":1}),"fixture:10",false);
+        assert_eq!(restored.commanders["F1:Live"].companion["DashboardArtwork"]["systemIndex"],2);
     }
 
 }

@@ -49,11 +49,11 @@ test('replay changes system and material balances; layout and favorites persist'
     .getByRole('button', { name: 'Dashboard', exact: true })
     .click();
   await page.getByRole('button', { name: 'Customize' }).click();
-  await page.getByRole('button', { name: 'Hide Active Missions', exact: true }).click();
+  await page.getByLabel('Dashboard spacing').selectOption('comfortable');
   await page.getByRole('button', { name: 'Save layout' }).click();
   await page.reload();
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
-  await expect(page.getByRole('heading', { name: 'Active Missions', exact: true })).toHaveCount(0);
+  await expect(page.locator('.ship-console')).toHaveClass(/density-comfortable/);
   await page
     .getByRole('navigation')
     .getByRole('button', { name: 'Materials', exact: true })

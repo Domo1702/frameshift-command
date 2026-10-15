@@ -11,26 +11,11 @@ test('local engineer portraits load offline and invited cards show their require
   await page.setViewportSize({ width: 760, height: 1400 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
-  const widget = page.locator('.widget-engineers');
-  const dashboardInvited = widget.getByRole('article', {
-    name: 'Dashboard engineer Elvira Martuuk',
-  });
-  await expect(dashboardInvited).toContainText('Provide 3 Soontill Relics');
-  await expect(dashboardInvited).toContainText('Long Sight Base');
-  const dashboardPhoto = dashboardInvited.getByRole('img', { name: 'Elvira Martuuk portrait' });
-  await dashboardPhoto.scrollIntoViewIfNeeded();
-  await expect
-    .poll(() =>
-      dashboardPhoto.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
-    )
-    .toBe(true);
-  for (const width of [560, 760, 1440]) {
-    await page.setViewportSize({ width, height: 1400 });
-    expect(await widget.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-  }
-  await page.setViewportSize({ width: 760, height: 1400 });
-  await widget.screenshot({ path: 'docs/screenshots/dashboard-engineer-portraits.png' });
-  await widget.getByRole('button', { name: 'Open Engineers', exact: true }).click();
+  await expect(page.locator('.widget-engineers')).toHaveCount(0);
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Engineers', exact: true })
+    .click();
   const invited = page.getByRole('article', { name: 'Progress for Elvira Martuuk', exact: true });
   await expect(invited).toContainText('Provide 3 Soontill Relics');
   await expect(invited).toContainText('Long Sight Base');

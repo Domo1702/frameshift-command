@@ -1,172 +1,114 @@
 import { test, expect } from '@playwright/test';
-import { fixtureSnapshot, fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { consoleSnapshot, installConsoleOptions } from '../console-fixture.mjs';
 
-test('responsive populated dashboard preserves readable cards and actions at all target client sizes', async ({
+test('populated console stays readable at all supported client sizes and fits both half-screen targets', async ({
   page,
 }) => {
-  test.setTimeout(120000);
   await page.addInitScript(installFixtureBridge, {
-    snapshot: fixtureSnapshot(),
+    snapshot: consoleSnapshot(),
     reportFunction: fixtureReport.toString(),
   });
-  await page.clock.install();
+  await page.addInitScript(installConsoleOptions, {});
   await page.goto('/');
-  await expect(page.locator('.widget-banner')).toContainText('CMDR Preview Test Commander');
-  await page.clock.runFor(65000);
-  await expect(page.locator('.hge-candidate-location')).toHaveCount(8);
-  await expect(page.locator('.mining-candidate-location')).toHaveCount(30);
+  await expect(page.locator('.docked-services')).toBeVisible();
   for (const [width, height] of [
-    [1920, 1080],
-    [1600, 900],
-    [1366, 768],
-    [1080, 1920],
-    [1080, 960],
-    [900, 900],
-    [760, 1000],
+    [1904, 1041],
+    [1584, 861],
+    [1350, 729],
+    [1184, 921],
+    [1064, 921],
+    [884, 861],
+    [744, 961],
+    [1064, 1881],
     [560, 600],
   ]) {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => window.scrollTo(0, 0));
     const geometry = await page.evaluate(() => {
-      const widgets = [...document.querySelectorAll('.command-grid > .widget')].map((el) =>
-        el.getBoundingClientRect(),
+      const panels = [...document.querySelectorAll('.console-grid > .widget')].map((e) =>
+        e.getBoundingClientRect(),
       );
-      const clipped = [...document.querySelectorAll('.command-grid button,.command-grid select')]
-        .filter((el) => {
-          const r = el.getBoundingClientRect(),
-            panel = el.closest('.widget')!.getBoundingClientRect();
+      const controls = [...document.querySelectorAll('.console-grid button,.console-grid input')]
+        .filter((e) => {
+          const r = e.getBoundingClientRect(),
+            p = e.closest('.widget')!.getBoundingClientRect();
           return (
             r.width &&
-            (r.left < panel.left - 1 ||
-              r.right > panel.right + 1 ||
-              el.scrollWidth > el.clientWidth + 2)
+            (r.left < p.left - 1 || r.right > p.right + 1 || e.scrollWidth > e.clientWidth + 2)
           );
         })
-        .map((el) => el.getAttribute('aria-label') || el.textContent);
-      const overlaps = widgets.some((a, i) =>
-        widgets
-          .slice(i + 1)
-          .some(
-            (b) =>
-              Math.min(a.right, b.right) > Math.max(a.left, b.left) + 1 &&
-              Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top) + 1,
-          ),
-      );
-      const rowOverflow = [...document.querySelectorAll('.opportunity-row')].some(
-        (el) => el.scrollWidth > el.clientWidth + 2,
+        .map((e) => e.getAttribute('aria-label') || e.textContent);
+      const telemetry = [...document.querySelectorAll('.banner-ship-stats dd')].map((e) =>
+        e.getBoundingClientRect(),
       );
       const identity = document
-        .querySelector('.commander-banner-information')!
+        .querySelector('.commander-banner-identity')!
         .getBoundingClientRect();
-      const telemetry = document.querySelector('.banner-ship-stats')!.getBoundingClientRect();
+      const ai = document.querySelector('.widget-ai')!.getBoundingClientRect();
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
-        overlaps,
-        clipped,
-        rowOverflow,
-        hgeFont: parseFloat(
-          getComputedStyle(document.querySelector('.hge-candidate-location')!).fontSize,
-        ),
-        miningFont: parseFloat(
-          getComputedStyle(document.querySelector('.mining-candidate-location')!).fontSize,
-        ),
-        intelligence: widgets[2].y === widgets[3].y,
-        bannerHeight: widgets[0].height,
-        identityCovered: identity.bottom > telemetry.top,
+        controls,
+        ordered: panels.every((r, i) => !i || r.top >= panels[i - 1].bottom),
+        telemetryBelow: telemetry.every((r) => r.top >= identity.bottom),
+        aiBottom: ai.bottom,
+        font: parseFloat(getComputedStyle(document.querySelector('.system-facts dd')!).fontSize),
       };
     });
-    expect(geometry, `${width}×${height}`).toMatchObject({
-      overflow: false,
-      overlaps: false,
-      clipped: [],
-      rowOverflow: false,
-      identityCovered: false,
+    expect(geometry.overflow, width + 'px').toBe(false);
+    expect(geometry.controls, width + 'px').toEqual([]);
+    expect(geometry.ordered).toBe(true);
+    expect(geometry.telemetryBelow).toBe(true);
+    expect(geometry.font).toBeGreaterThanOrEqual(15);
+    if ([1184, 1064].includes(width) && height === 921)
+      expect(geometry.aiBottom).toBeLessThanOrEqual(height);
+    await page.screenshot({
+      path: 'docs/screenshots/console/browser-client-' + width + 'x' + height + '.png',
+      fullPage: true,
     });
-    expect(geometry.hgeFont).toBeGreaterThanOrEqual(14);
-    expect(geometry.miningFont).toBeGreaterThanOrEqual(14);
-    if (width === 1080 && height === 960) {
-      expect(geometry.intelligence).toBe(true);
-      expect(geometry.bannerHeight).toBeLessThan(220);
-    }
-    await page.screenshot({ path: `docs/screenshots/phase2-browser-${width}x${height}.png` });
   }
-  await page.setViewportSize({ width: 1080, height: 960 });
-  const hge = page.locator('.widget-candidates'),
-    mining = page.locator('.widget-opportunities');
-  await hge.getByRole('button', { name: 'Copy system Shui Wei Sector UJ-Q b5-5' }).first().click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    'Shui Wei Sector UJ-Q b5-5',
-  );
-  await mining.getByLabel('Dashboard mining commodity').selectOption('Platinum');
-  await expect(mining.locator('.mining-candidate-row')).toHaveCount(1);
-  await mining.getByRole('button', { name: 'Copy system Col 285 Sector CC-K a38-2' }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    'Col 285 Sector CC-K a38-2',
-  );
-  await hge.getByLabel('Dashboard HGE search radius').selectOption('250');
-  await mining.getByLabel('Dashboard mining search radius').selectOption('500');
-  await page.clock.runFor(65000);
-  await expect(hge.getByRole('button', { name: 'Refresh HGE candidates' })).toBeEnabled();
-  await hge.getByRole('button', { name: 'Refresh HGE candidates' }).click();
-  await page.clock.runFor(65000);
-  await mining.getByRole('button', { name: 'Refresh mining hotspots' }).click();
-  await page.clock.runFor(65000);
-  await page.getByRole('button', { name: 'Customize', exact: true }).click();
-  await page.getByRole('button', { name: 'Hide Engineers', exact: true }).click();
-  await page.getByRole('button', { name: 'Resize Predicted HGE Candidates', exact: true }).click();
-  await expect(hge).toHaveClass(/size-wide/);
-  const widths = await page.evaluate(() =>
-    [document.querySelector('.widget-banner')!, document.querySelector('.widget-candidates')!].map(
-      (el) => el.getBoundingClientRect().width,
-    ),
-  );
-  expect(widths[0]).toBeCloseTo(widths[1], 0);
-  await page.getByRole('button', { name: 'Save layout', exact: true }).click();
-  await page.reload();
-  await expect(page.locator('.widget-engineers')).toHaveCount(0);
-  await expect(hge).toHaveClass(/size-wide/);
-  await expect(page.getByLabel('Dashboard HGE search radius')).toHaveValue('250');
-  await expect(page.getByLabel('Dashboard mining search radius')).toHaveValue('500');
-  await page.getByRole('button', { name: 'View All HGE Systems' }).click();
-  await expect(page.getByRole('heading', { name: 'HGE Finder', exact: true })).toBeVisible();
 });
 
-test('long identities, large text, unknown data and provider failure keep controls inside cards', async ({
+test('long identities, missing data, failed artwork and optional provider errors keep the four-section console usable', async ({
   page,
 }) => {
-  test.setTimeout(120000);
-  const snapshot = fixtureSnapshot();
-  const c = snapshot.state.commanders[snapshot.state.active];
-  c.name = 'Commander With A Long Recorded Name';
-  c.system.StarSystem = 'Blu Thua AI-A c14-10';
-  c.system.SystemFaction.Name = 'The Long Named Independent Expeditionary Coalition';
-  delete c.system.StationServices;
-  delete c.system.Population;
-  c.ships['20'].ShipName = 'A ship with a particularly long custom name';
+  const snapshot = consoleSnapshot(),
+    c = snapshot.state.commanders[snapshot.state.active];
+  c.name = 'Synthetic long Commander identity for responsive verification';
+  c.system.SystemFaction = {
+    Name: 'A very long controlling faction identity with spaces and descriptive information',
+  };
+  c.companion.StationLocation.StationName =
+    'Synthetic Extremely Long Settlement Name for Responsive Verification';
+  c.companion.StationLocation.StationServices = undefined;
+  c.companion.StationLocation.StationType = 'OnFootSettlement';
+  c.ships[20] = { Ship: 'unsupported_test_hull' };
   await page.addInitScript(installFixtureBridge, {
     snapshot,
     reportFunction: fixtureReport.toString(),
   });
+  await page.addInitScript(installConsoleOptions, { external: true });
+  await page.addInitScript(() => {
+    (window as any).__dashboardFixture.failStationReport = true;
+  });
   await page.setViewportSize({ width: 560, height: 600 });
   await page.goto('/');
+  await expect(page.locator('.docked-location-panel')).toContainText('Community data unavailable');
+  await expect(page.locator('.docked-location-panel')).toContainText(
+    'No verified service list available',
+  );
+  await expect(page.locator('.widget-banner')).toContainText('Ship artwork unavailable');
+  await expect(page.locator('.commander-artwork')).toHaveCount(0);
   await page.evaluate(async () => {
-    const path = '/src/lib/store.ts';
-    const { useApp } = await import(path);
+    const p = '/src/lib/store.ts';
+    const { useApp } = await import(p);
     useApp.getState().setTextSize('extra-large');
   });
-  await expect(page.locator('.widget-system')).toContainText('Services not recorded');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const overlap = await page.locator('.commander-banner').evaluate((el) => {
-    const identity = el.querySelector('.commander-banner-information')!.getBoundingClientRect();
-    const stats = el.querySelector('.banner-ship-stats')!.getBoundingClientRect();
-    return identity.bottom > stats.top;
-  });
-  expect(overlap).toBe(false);
-  await expect(page.locator('.hge-candidates-list')).toContainText('Searching…');
-  await page.evaluate(() => {
-    (window as any).__dashboardFixture.failSearch = true;
-  });
-  await expect(page.locator('.hge-candidates-list')).toContainText('Search unavailable', {
-    timeout: 20000,
-  });
+  for (const width of [560, 744, 1064]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await expect(page.getByRole('textbox', { name: 'AI quick search' })).toBeVisible();
+  }
 });

@@ -15,6 +15,7 @@ test('all cinematic ship backgrounds load locally and preserve banner readings a
   await page.setViewportSize({ width: 1200, height: 960 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
+  await expect(page.getByText('CMDR Replay Commander', { exact: true })).toBeVisible();
   const banner = page.locator('.widget-banner');
   const credits = await banner.getByLabel('Commander credits').textContent();
   for (const entry of artwork) {
@@ -71,6 +72,7 @@ test('commander and system cards follow profile snapshots, ship identity and rec
   await page.setViewportSize({ width: 1200, height: 1920 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
+  await expect(page.getByText('CMDR Replay Commander', { exact: true })).toBeVisible();
   const banner = page.locator('.widget-banner');
   await expect(banner.getByAltText('Python cinematic artwork')).toBeVisible();
   await page.evaluate(async () => {
@@ -146,6 +148,7 @@ test('artwork failure falls back to the matching hull and unsupported ships stay
   await page.route('**/ships/photos/python.webp', (route) => route.abort());
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
+  await expect(page.getByText('CMDR Replay Commander', { exact: true })).toBeVisible();
   const banner = page.locator('.widget-banner');
   const hull = banner.getByAltText('Python hull illustration');
   await expect(hull).toBeVisible();
@@ -166,73 +169,39 @@ test('artwork failure falls back to the matching hull and unsupported ships stay
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('version 3 layouts split system contents while preserving saved and hidden preferences', async ({
+test('version 3 layouts retain their archived preferences while the console remains complete', async ({
   page,
 }) => {
   await page.addInitScript(() => {
-    if (localStorage.getItem('frameshift-ui-v1')) return;
-    const layout = {
-      order: [
-        'materials',
-        'system',
-        'missions',
-        'engineers',
-        'traders',
-        'ai',
-        'outlook',
-        'commander',
-        'hge',
-        'mining',
-      ],
-      hidden: ['system', 'commander', 'hge', 'mining', 'ai'],
-      sizes: { materials: 'wide', engineers: 'tall' },
-    };
-    localStorage.setItem(
-      'frameshift-ui-v1',
-      JSON.stringify({
-        version: 3,
-        state: {
-          layout,
-          savedLayout: layout,
-          searchRadii: { hge: 250, mining: 500 },
-          materialsWidget: { category: 'Encoded', percent: 50, lowOnly: false },
-          arrivalAlerts: false,
-        },
-      }),
-    );
+    if (!localStorage.getItem('frameshift-ui-v1'))
+      localStorage.setItem(
+        'frameshift-ui-v1',
+        JSON.stringify({
+          version: 3,
+          state: {
+            layout: {
+              order: ['materials', 'system', 'ai'],
+              hidden: ['system', 'ai'],
+              sizes: { materials: 'wide' },
+            },
+            savedLayout: { order: ['system', 'materials'], hidden: [], sizes: {} },
+            searchRadii: { hge: 250, mining: 500 },
+            arrivalAlerts: false,
+          },
+        }),
+      );
   });
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('frameshift-ui-v1')!));
-  expect(saved.version).toBe(4);
-  expect(saved.state.layout.order.slice(0, 6)).toEqual([
-    'materials',
-    'banner',
-    'system',
-    'candidates',
-    'opportunities',
-    'missions',
-  ]);
-  expect(saved.state.layout.hidden).toEqual([
-    'system',
-    'commander',
-    'hge',
-    'mining',
-    'ai',
-    'banner',
-    'candidates',
-    'opportunities',
-  ]);
-  expect(saved.state.savedLayout).toEqual(saved.state.layout);
+  expect(saved.version).toBe(5);
+  expect(saved.state.layout.order).toEqual(['banner', 'system', 'station', 'ai']);
+  expect(saved.state.previousDashboardLayout.hidden).toEqual(['system', 'ai']);
+  expect(saved.state.previousSavedDashboardLayout.order).toEqual(['system', 'materials']);
   expect(saved.state.searchRadii).toEqual({ hge: 250, mining: 500 });
   expect(saved.state.arrivalAlerts).toBe(false);
-  await expect(page.locator('.widget-banner')).toHaveCount(0);
-  await expect(page.locator('.widget-system')).toHaveCount(0);
+  await expect(page.locator('.widget-banner')).toBeVisible();
+  await expect(page.locator('.widget-system')).toBeVisible();
   await page.getByRole('button', { name: 'Customize' }).click();
-  await page.getByRole('button', { name: 'Show Commander Banner' }).click();
-  await expect(page.locator('.widget-banner')).toBeVisible();
-  await page.getByRole('button', { name: 'Save layout', exact: true }).click();
-  await page.reload();
-  await page.getByRole('button', { name: 'Try simulated replay' }).click();
-  await expect(page.locator('.widget-banner')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Export previous layout' })).toBeVisible();
 });

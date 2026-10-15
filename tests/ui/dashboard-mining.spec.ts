@@ -1,74 +1,23 @@
 import { test, expect } from '@playwright/test';
-
-test('dashboard mining mirrors HGE controls and keeps mapped rings usable in portrait mode', async ({
+test('mining observations and filters remain in the Mining tab after dashboard summaries retire', async ({
   page,
 }) => {
-  await page.addInitScript(() => {
-    let copied = '';
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: {
-        writeText: async (text: string) => {
-          copied = text;
-        },
-        readText: async () => copied,
-      },
-    });
-  });
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
-  const panel = page.locator('.widget-opportunities');
-  const region = panel.getByRole('region', { name: 'Nearby Mining Hotspots' });
-  await expect(region.locator('.mining-candidate-row')).toHaveCount(30);
-  const platinum = region
-    .locator('.mining-candidate-row')
-    .filter({ has: page.locator('strong', { hasText: /^Platinum$/ }) });
-  await expect(platinum.getByText('Sol', { exact: true })).toBeVisible();
-  await expect(platinum.getByText('0 LY', { exact: true })).toBeVisible();
-  await platinum.getByRole('button', { name: 'Copy system Sol' }).click();
-  await expect(platinum.getByRole('button', { name: 'Copy system Sol' })).toHaveText('Copied');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Sol');
-  const range = panel.getByRole('combobox', { name: 'Dashboard mining search radius' });
-  for (const radius of [100, 250, 500, 1000, 5000]) {
-    await range.selectOption(String(radius));
-    await expect(range).toHaveValue(String(radius));
+  await expect(page.locator('.widget-opportunities')).toHaveCount(0);
+  await page.getByRole('navigation').getByRole('button', { name: 'Mining', exact: true }).click();
+  const panel = page
+    .locator('.panel')
+    .filter({ has: page.getByRole('heading', { name: 'Recorded Mining Hotspots', exact: true }) });
+  await expect(panel).toContainText('Sol 6 A Ring');
+  await page.getByLabel('Mining target', { exact: true }).selectOption('Platinum');
+  await expect(panel.locator('tbody')).toContainText('Platinum');
+  await page.getByLabel('Nearby Reported Hotspots radius').selectOption('5000');
+  await expect(page.getByLabel('Nearby Selling Markets radius')).toHaveValue('5000');
+  for (const width of [560, 760, 1440]) {
+    await page.setViewportSize({ width, height: 1100 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
   }
-  await expect(page.getByRole('combobox', { name: 'Dashboard HGE search radius' })).toHaveValue(
-    '100',
-  );
-  await page.reload();
-  await page.getByRole('button', { name: 'Try simulated replay' }).click();
-  await expect(range).toHaveValue('5000');
-  for (const [width, height] of [
-    [1080, 1920],
-    [760, 1400],
-    [560, 1000],
-    [1440, 1000],
-  ]) {
-    await page.setViewportSize({ width, height });
-    const geometry = await panel.evaluate((el) => {
-      const bounds = el.getBoundingClientRect();
-      const select = el.querySelector('select')!.getBoundingClientRect();
-      const list = el.querySelector('.mining-candidates-list')!;
-      return {
-        overflow: document.documentElement.scrollWidth > innerWidth,
-        rangeFits: select.left >= bounds.left && select.right <= bounds.right,
-        scrollable: list.scrollHeight > list.clientHeight,
-        copyFits: Array.from(el.querySelectorAll('.mining-candidate-row button')).every((b) => {
-          const row = b.closest('.mining-candidate-row')!.getBoundingClientRect(),
-            r = b.getBoundingClientRect();
-          return r.right <= row.right && r.left >= row.left;
-        }),
-      };
-    });
-    expect(geometry).toEqual({
-      overflow: false,
-      rangeFits: true,
-      scrollable: true,
-      copyFits: true,
-    });
-    if (width === 1080 || width === 1440)
-      await panel.screenshot({ path: `docs/screenshots/dashboard-nearby-mining-${width}.png` });
-  }
-  await expect(panel.getByRole('button', { name: 'Refresh mining hotspots' })).toBeDisabled();
 });

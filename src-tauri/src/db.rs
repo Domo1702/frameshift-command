@@ -15,6 +15,39 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn late_history_does_not_rotate_the_existing_console_art_for_the_same_location() {
+        let mut db=Database::memory().unwrap();
+        let latest=[json!({"event":"LoadGame","FID":"F1","Commander":"QA"}),json!({"event":"Location","StarSystem":"Sol","SystemAddress":1,"Docked":true,"StationName":"Galileo","MarketID":42})];
+        db.ingest("Journal.02.log",200,"latest",&latest.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
+        let art=db.state.commanders["F1:Live"].companion["DashboardArtwork"].clone();
+        let older=[json!({"event":"LoadGame","FID":"F1","Commander":"QA"}),json!({"event":"Location","StarSystem":"Lave","SystemAddress":2}),json!({"event":"Docked","StationName":"Lave Port","MarketID":1}),json!({"event":"FSDJump","StarSystem":"Sirius","SystemAddress":3}),json!({"event":"Docked","StationName":"Sirius Port","MarketID":2})];
+        db.ingest("Journal.01.log",200,"older",&older.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
+        assert_eq!(db.state.commanders["F1:Live"].companion["DashboardArtwork"],art);
+        db.ingest("Journal.02.log",400,"latest2",&[(300,json!({"event":"FSDJump","StarSystem":"Achenar","SystemAddress":4}))],&[],false).unwrap();
+        assert_eq!(db.state.commanders["F1:Live"].companion["DashboardArtwork"]["systemIndex"],1);
+    }
+    #[test]
+    fn console_upgrade_recovers_station_without_reapplying_balances_stock_or_goals() {
+        let mut db=Database::memory().unwrap();
+        let events=[json!({"event":"LoadGame","FID":"F1","Commander":"QA","Credits":500}),json!({"event":"Location","StarSystem":"Sol","SystemAddress":1}),json!({"event":"Materials","Raw":[{"Name":"iron","Count":20}]}),json!({"event":"ModuleBuy","BuyPrice":50}),json!({"event":"Docked","StationName":"Galileo","StationType":"Coriolis","StationServices":["refuel","repair"],"StationGovernment":"Democracy","MarketID":42,"timestamp":"2026-10-15T08:00:00Z"})];
+        db.ingest("Journal.Console.log",1000,"keep-offset",&events.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
+        let stock=db.state.commanders["F1:Live"].materials.clone();
+        let mut old=db.state.clone();let c=old.commanders.get_mut("F1:Live").unwrap();
+        c.companion.remove("StationLocation");c.companion.remove("DashboardArtwork");c.system.as_object_mut().unwrap().remove("StationGovernment");
+        c.credits=Some(777);
+        db.save_state_and_prefs(old,&[("console_projection_version".into(),json!(0)),("engineering_goals:local:F1:Live".into(),json!({"goal":"keep"}))]).unwrap();
+        let db=Database::from_connection(db.connection).unwrap();let c=&db.state.commanders["F1:Live"];
+        assert_eq!(c.credits,Some(777));assert_eq!(c.materials,stock);
+        assert_eq!(c.companion["StationLocation"]["MarketID"],42);
+        assert_eq!(c.companion["StationLocation"]["StationGovernment"],"Democracy");
+        assert_eq!(c.companion["StationLocation"]["evidence"]["classification"],"CACHED");
+        assert_eq!(c.companion["DashboardArtwork"]["systemIndex"],0);
+        assert_eq!(db.checkpoint("Journal.Console.log").unwrap(),(1000,"keep-offset".into()));
+        assert_eq!(db.get_pref("engineering_goals:local:F1:Live").unwrap(),Some(json!({"goal":"keep"})));
+        let before=serde_json::to_value(&db.state).unwrap();let db=Database::from_connection(db.connection).unwrap();
+        assert_eq!(serde_json::to_value(&db.state).unwrap(),before);
+    }
+    #[test]
     fn engineering_upgrade_preserves_inventory_goals_profiles_and_offsets() {
         let mut db=Database::memory().unwrap();
         let events=[json!({"event":"LoadGame","FID":"F1","Commander":"QA","Credits":500}),json!({"event":"Materials","Raw":[{"Name":"iron","Count":10}]}),json!({"event":"EngineerProgress","EngineerID":1,"Engineer":"Felicity Farseer","Progress":"Unlocked","Rank":3}),json!({"event":"EngineerProgress","EngineerID":1,"Engineer":"Felicity Farseer","Rank":4}),json!({"event":"EngineerContribution","EngineerID":1,"Engineer":"Felicity Farseer","Type":"Commodity","Commodity":"metaalloy","TotalQuantity":1}),json!({"event":"Statistics","Mining":{"Quantity_Mined":250}})];
@@ -149,7 +182,43 @@ impl Database {
         db.upgrade_surface_projection()?;
         db.upgrade_credit_projection()?;
         db.upgrade_engineering_projection()?;
+        db.upgrade_console_projection()?;
         Ok(db)
+    }
+    // Recover only location/artwork metadata from retained history. Never apply
+    // inventory deltas, credit transactions, goals, plans or journal checkpoints.
+    fn upgrade_console_projection(&mut self) -> Result<()> {
+        if self.get_pref("console_projection_version")? == Some(serde_json::json!(1)) { return Ok(()); }
+        let mut history = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','Docked','Undocked','Disembark','Embark','ApproachSettlement','Loadout','ShipyardSwap','ShipyardNew') ORDER BY source,position").map_err(|e| e.to_string())?;
+            let rows = stmt.query_map([], |r| Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
+            for row in rows {
+                let (source,position,raw)=row.map_err(|e|e.to_string())?;
+                history.apply(&serde_json::from_str(&raw).map_err(|e|e.to_string())?,&format!("{source}:{position}"),true);
+            }
+        }
+        let mut next = self.state.clone();
+        for (id,observed) in history.commanders {
+            if let Some(c)=next.commanders.get_mut(&id) {
+                if c.system["StarSystem"] == observed.system["StarSystem"] && c.system["SystemAddress"] == observed.system["SystemAddress"] {
+                    for key in ["StationLocation","LastDockedLocation","DashboardArtwork","NearbySettlement"] {
+                        if let Some(value)=observed.companion.get(key) { c.companion.insert(key.into(),value.clone()); } else { c.companion.remove(key); }
+                    }
+                    if let Some(system)=c.system.as_object_mut() {
+                        for field in crate::state::STATION_FIELDS.iter().copied().chain(std::iter::once("Docked")) {
+                            if observed.system[field].is_null() { system.remove(field); } else { system.insert(field.into(),observed.system[field].clone()); }
+                        }
+                    }
+                }
+                for (ship_id,identity) in observed.ships {
+                    if let Some(ship)=c.ships.get_mut(&ship_id) {
+                        if ship["Ship"].is_null() && identity["Ship"].is_string() { ship["Ship"]=identity["Ship"].clone(); }
+                    }
+                }
+            }
+        }
+        self.save_state_and_prefs(next,&[("console_projection_version".into(),serde_json::json!(1))])
     }
     // Backfill only engineering evidence. Do not replay material consumption or touch
     // builds, manual goals, preferences, journal checkpoints or other projections.
@@ -295,6 +364,17 @@ impl Database {
                 let (src, pos, raw) = row.map_err(|e| e.to_string())?;
                 let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
                 next.apply(&event, &format!("{src}:{pos}"), true);
+            }
+            // Late history can add old jumps without changing the current location.
+            // Preserve the displayed selection for that same identity; the next
+            // actual transition still advances normally from this persisted index.
+            for (id, commander) in &mut next.commanders {
+                if let (Some(previous), Some(art)) = (self.state.commanders.get(id).and_then(|c|c.companion.get("DashboardArtwork")), commander.companion.get_mut("DashboardArtwork")) {
+                    for kind in ["system", "station"] {
+                        let key = format!("{kind}Key"); let index = format!("{kind}Index");
+                        if previous[&key].is_string() && previous[&key] == art[&key] && previous[&index].is_u64() { art[&index] = previous[&index].clone(); }
+                    }
+                }
             }
         }
         for (position, message) in errors {

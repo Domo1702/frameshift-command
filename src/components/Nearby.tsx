@@ -88,12 +88,20 @@ export function Nearby({
 }) {
   const requestedMaterial = useApp((s) => s.hgeMaterial);
   const requestedRule = hgeRules.findIndex((r) => r.material === requestedMaterial);
+  const discovery = useApp((s) => s.discoveryRequest);
   const initialRule = requestedRule < 0 ? 5 : requestedRule;
   const [system, setSystem] = useState(''),
     [ordinaryRadius, setRadius] = useState(100),
     [category, setCategory] = useState('All'),
     [state, setState] = useState('All'),
-    [mineral, setMineral] = useState('Platinum'),
+    [mineral, setMineral] = useState(
+      kind === 'hotspots' &&
+        discovery?.page === 'Mining' &&
+        discovery.material &&
+        hotspotCommodities.includes(discovery.material)
+        ? discovery.material
+        : 'Platinum',
+    ),
     [ruleIndex, setRuleIndex] = useState(initialRule),
     [ruleState, setRuleState] = useState(hgeRules[initialRule].states[0]),
     [largePad, setLargePad] = useState(false),

@@ -2,6 +2,7 @@ import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import demoText from '../../fixtures/demo.jsonl?raw';
 import type { Commander, Snapshot, JournalRecord } from './types';
+import { leaveStation, observeStation, rotateConsoleArtwork } from './station-location';
 type BuildRecord = { commanderId?: string };
 export const desktop = isTauri();
 const listeners = new Set<(s: Snapshot) => void>();
@@ -53,6 +54,7 @@ function replay(): Snapshot {
     c.evidence = evidence;
     switch (e.event) {
       case 'LoadGame':
+        leaveStation(c);
         c.signals = {};
         pendingSignals = {};
         c.signal_scan = null;
@@ -73,6 +75,10 @@ function replay(): Snapshot {
         c.signal_scan = null;
         c.signal_flight = null;
         c.system = { ...e, evidence };
+        rotateConsoleArtwork(c, 'system', String(e.StarSystem).toLowerCase());
+        if ((e.Docked === true || e.OnFoot === true) && e.StationName)
+          observeStation(c, e, evidence, e.Docked === true);
+        else delete c.companion.StationLocation;
         if (typeof e.StationName === 'string') {
           c.system.station_services_name = e.StationName;
           c.system.station_evidence = evidence;
@@ -80,25 +86,10 @@ function replay(): Snapshot {
         c.known_systems![e.StarSystem] = { name: e.StarSystem, coords: e.StarPos, evidence };
         break;
       case 'Docked':
-        if (c.system)
-          c.system = {
-            ...c.system,
-            StationName: e.StationName,
-            StationType: e.StationType,
-            StationServices: e.StationServices,
-            station_services_name: e.StationName,
-            station_evidence: evidence,
-          };
+        observeStation(c, e, evidence, true);
         break;
       case 'Undocked':
-        if (c.system)
-          for (const field of [
-            'StationName',
-            'StationServices',
-            'station_services_name',
-            'station_evidence',
-          ])
-            delete c.system[field];
+        leaveStation(c);
         break;
       case 'NavBeaconScan':
         c.signal_scan = { ...e, system: c.system?.StarSystem, evidence };
@@ -136,7 +127,10 @@ function replay(): Snapshot {
         break;
       }
       case 'Materials':
-        c.companion.MaterialsSnapshot = {timestamp:e.timestamp,categories:['Raw','Manufactured','Encoded'].filter(k=>Array.isArray(e[k]))};
+        c.companion.MaterialsSnapshot = {
+          timestamp: e.timestamp,
+          categories: ['Raw', 'Manufactured', 'Encoded'].filter((k) => Array.isArray(e[k])),
+        };
         for (const category of ['Raw', 'Manufactured', 'Encoded'])
           for (const m of e[category] ?? [])
             c.materials[m.Name] = {

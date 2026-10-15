@@ -6,6 +6,7 @@ import { SurfaceTracker } from './components/SurfaceTracker';
 import './styles.css';
 import './command.css';
 import './dashboard.css';
+import './console.css';
 import './engineering.css';
 import './materials.css';
 const queryClient = new QueryClient({

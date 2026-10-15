@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Gem, Radar, X } from 'lucide-react';
+import { ArrowRight, Gem, Pickaxe, Radar, ShieldCheck, X } from 'lucide-react';
 import {
   ArrivalTracker,
   arrivalVisitKey,
@@ -9,37 +9,65 @@ import {
 } from '../lib/arrival-alerts';
 import { queuedSpansh } from '../lib/spansh-queue';
 import type { Commander, ProviderResult } from '../lib/types';
+import type { MiningSpotScan } from '../lib/mining-spots';
+import { useApp } from '../lib/store';
 import { useNow } from './records';
 
+type Notice = ArrivalOpportunity & { id: number; until: number; remaining?: number };
+const priority = (notice: ArrivalOpportunity) =>
+  notice.hge > 0 || notice.spots.length > 0 ? 0 : 1;
+function promote(queue: Notice[], visible: boolean, now: number): Notice[] {
+  const valid = queue.filter((n) => !n.until || n.until > now);
+  const displayed = valid.filter((n) => n.until > 0);
+  const pending = valid
+    .filter((n) => !n.until)
+    .sort((a, b) => priority(a) - priority(b) || a.id - b.id);
+  const ordered = [...displayed, ...pending].slice(0, 64);
+  return ordered.map((n, i) =>
+    visible
+      ? i < 2 && !n.until
+        ? { ...n, until: now + (n.remaining ?? 3000) }
+        : n
+      : n.until
+        ? { ...n, remaining: n.until - now, until: 0 }
+        : n,
+  );
+}
 export function ArrivalAlerts({
   c,
   demo,
   watching,
   enabled,
   spanshEnabled,
+  miningSpots,
 }: {
   c?: Commander;
   demo: boolean;
   watching: boolean;
   enabled: boolean;
   spanshEnabled: boolean;
+  miningSpots?: MiningSpotScan;
 }) {
-  const tracker = useRef(new ArrivalTracker());
+  const tracker = useRef(new ArrivalTracker()),
+    sequence = useRef(0);
   const [armedVisit, setArmedVisit] = useState('');
-  const [notices, setNotices] = useState<(ArrivalOpportunity & { id: number; until: number })[]>(
-    [],
-  );
-  const sequence = useRef(0);
-  const now = useNow();
-  const key = arrivalVisitKey(c);
-  const active = enabled && watching && !demo;
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const [visible, setVisible] = useState(() => document.visibilityState !== 'hidden');
+  const now = useNow(),
+    key = arrivalVisitKey(c),
+    active = enabled && watching && !demo;
+  useEffect(() => {
+    const update = () => setVisible(document.visibilityState !== 'hidden');
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, []);
+  // Reuse the app's consent-gated mining searches. The fallback supports standalone consumers.
   const mining = useQuery({
     queryKey: ['arrival-pristine', key, spanshEnabled, active],
-    enabled: active && spanshEnabled && !!key && armedVisit === key,
+    enabled: active && spanshEnabled && !miningSpots && !!key && armedVisit === key,
     queryFn: async ({ signal }) => {
       let first: ProviderResult | undefined;
       const bodies: unknown[] = [];
-      // Existing page bounds; stop as soon as the arrival has a mapped opportunity.
       for (let page = 0; page < 20; page++) {
         const result = await queuedSpansh(
           { kind: 'pristine', system: c!.system!.StarSystem, radius: 100, page },
@@ -63,36 +91,48 @@ export function ArrivalAlerts({
     refetchOnReconnect: false,
   });
   useEffect(() => {
+    const reports =
+      spanshEnabled && miningSpots && miningSpots.origin === c?.system?.StarSystem
+        ? miningSpots.rows.flatMap((row) => (row.result ? [row.result] : []))
+        : [];
     const result = tracker.current.inspect(
       c,
       active,
       demo,
       Date.now(),
-      spanshEnabled ? mining.data : undefined,
+      spanshEnabled && !miningSpots ? mining.data : undefined,
+      reports,
     );
     setArmedVisit(tracker.current.armed ? result.key : '');
-    const incoming: (ArrivalOpportunity & { id: number; until: number; potential: string[] })[] =
-      [];
-    const opportunity = result.opportunity;
+    const incoming: Notice[] = [],
+      opportunity = result.opportunity;
     if (opportunity) {
       const base = {
         visit: opportunity.visit,
         system: opportunity.system,
         until: 0,
-        potential: [] as string[],
+        hge: 0,
+        spots: [],
+        potential: [],
+        informationSpots: [],
       };
-      if (opportunity.potential?.length)
+      if (opportunity.hge)
         incoming.push({
           ...base,
           id: ++sequence.current,
-          potential: opportunity.potential,
-          hge: 0,
-          spots: [],
+          hge: opportunity.hge,
+          eventIds: opportunity.eventIds,
         });
-      if (opportunity.hge)
-        incoming.push({ ...base, id: ++sequence.current, hge: opportunity.hge, spots: [] });
       if (opportunity.spots.length)
-        incoming.push({ ...base, id: ++sequence.current, hge: 0, spots: opportunity.spots });
+        incoming.push({ ...base, id: ++sequence.current, spots: opportunity.spots });
+      if (opportunity.potential?.length)
+        incoming.push({ ...base, id: ++sequence.current, potential: opportunity.potential });
+      if (opportunity.informationSpots?.length)
+        incoming.push({
+          ...base,
+          id: ++sequence.current,
+          informationSpots: opportunity.informationSpots,
+        });
     }
     setNotices((old) => {
       if (!active) return old.length ? [] : old;
@@ -103,55 +143,54 @@ export function ArrivalAlerts({
           const spots = n.spots.filter((s) =>
             result.current.spots.some((v) => v.ring === s.ring && v.mineral === s.mineral),
           );
-          const potential = (n.potential ?? []).filter((m) =>
-            (result.current.potential ?? []).includes(m),
+          const informationSpots = (n.informationSpots ?? []).filter((s) =>
+            result.current.informationSpots?.some(
+              (v) => v.ring === s.ring && v.mineral === s.mineral,
+            ),
           );
-          return hge || spots.length || potential.length ? [{ ...n, hge, spots, potential }] : [];
+          const potential = (n.potential ?? []).filter((m) => result.current.potential.includes(m));
+          return hge || spots.length || informationSpots.length || potential.length
+            ? [{ ...n, hge, spots, informationSpots, potential }]
+            : [];
         });
-      valid.push(...incoming);
-      if (valid[0] && !valid[0].until) valid[0] = { ...valid[0], until: Date.now() + 3000 };
-      return valid.length === old.length &&
-        valid.every(
-          (n, i) =>
-            n.id === old[i].id &&
-            n.until === old[i].until &&
-            n.hge === old[i].hge &&
-            n.spots.length === old[i].spots.length &&
-            n.potential?.length === old[i].potential?.length,
-        )
-        ? old
-        : valid;
+      const next = promote([...valid, ...incoming], visible, Date.now());
+      return JSON.stringify(old) === JSON.stringify(next) ? old : next;
     });
-  }, [c, active, demo, spanshEnabled, mining.data, now]);
-  const notice = notices[0];
+  }, [c, active, demo, spanshEnabled, mining.data, miningSpots, now, visible]);
   useEffect(() => {
-    if (!notice) return;
+    const deadlines = notices.filter((n) => n.until).map((n) => n.until);
+    if (!active || !visible || !deadlines.length) return;
     const timer = setTimeout(
-      () =>
-        setNotices((current) => {
-          if (current[0]?.id !== notice.id) return current;
-          const next = current.slice(1);
-          if (next[0]) next[0] = { ...next[0], until: Date.now() + 3000 };
-          return next;
-        }),
-      Math.max(0, notice.until - Date.now()),
+      () => setNotices((old) => promote(old, true, Date.now())),
+      Math.max(0, Math.min(...deadlines) - Date.now()),
     );
     return () => clearTimeout(timer);
-  }, [notice?.id]);
-  if (!notice || !active || notice.visit !== key) return null;
+  }, [notices, active, visible]);
+  const displayed = notices.filter((n) => n.until > 0 && n.visit === key).slice(0, 2);
+  if (!active || !visible || !displayed.length) return null;
+  function dismiss(id: number) {
+    setNotices((old) =>
+      promote(
+        old.filter((n) => n.id !== id),
+        visible,
+        Date.now(),
+      ),
+    );
+  }
   return (
-    <ArrivalAlertCard
-      key={notice.id}
-      opportunity={notice}
-      seconds={Math.max(1, Math.min(3, Math.ceil((notice.until - now) / 1000)))}
-      dismiss={() =>
-        setNotices((old) => {
-          const next = old.slice(1);
-          if (next[0]) next[0] = { ...next[0], until: Date.now() + 3000 };
-          return next;
-        })
-      }
-    />
+    <div
+      className="arrival-alert-layer console-alert-layer"
+      aria-label="System discovery notifications"
+    >
+      {displayed.map((notice) => (
+        <ArrivalAlertCard
+          key={notice.id}
+          opportunity={notice}
+          seconds={Math.max(1, Math.min(3, Math.ceil((notice.until - now) / 1000)))}
+          dismiss={() => dismiss(notice.id)}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -164,62 +203,95 @@ export function ArrivalAlertCard({
   seconds: number;
   dismiss: () => void;
 }) {
-  const predicted = !!opportunity.potential?.length;
-  const hge = opportunity.hge > 0;
-  const minerals = [...new Set(opportunity.spots.map((s) => s.mineral))];
+  const navigate = useApp((s) => s.setPage);
+  const predicted = !!opportunity.potential?.length,
+    hge = opportunity.hge > 0;
+  const confirmed = hge || opportunity.spots.length > 0;
+  const spots = opportunity.spots.length ? opportunity.spots : (opportunity.informationSpots ?? []);
   const title = predicted
     ? 'Potential HGE materials'
     : hge
       ? 'High Grade Emissions confirmed'
-      : 'Pristine hotspot confirmed';
+      : confirmed
+        ? 'Pristine mining hotspot identified'
+        : 'Mining hotspot detected';
+  const classification = predicted
+    ? 'Predicted'
+    : hge || spots.some((s) => s.source === 'Mapped')
+      ? 'Journal Confirmed'
+      : 'Community Reported';
+  const Icon = predicted ? Radar : hge ? ShieldCheck : confirmed ? Gem : Pickaxe;
+  const page = predicted || hge ? 'HGE Finder' : 'Mining';
+  const description = predicted
+    ? opportunity.potential!.join(' · ')
+    : hge
+      ? `${opportunity.hge} active journal-confirmed ${opportunity.hge === 1 ? 'signal' : 'signals'}`
+      : `${[...new Set(spots.map((s) => s.mineral))].slice(0, 3).join(' · ')} · ${spots[0]?.ring ?? 'Current system'}`;
   return (
-    <div className="arrival-alert-layer">
-      <section
-        className={`arrival-alert-card arrival-compact ${predicted ? 'arrival-predicted' : 'arrival-confirmed'}`}
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        aria-label={title}
+    <section
+      className={`arrival-alert-card arrival-compact console-notice ${confirmed ? 'arrival-confirmed' : 'arrival-predicted'}`}
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      aria-label={title}
+      data-alert-kind={
+        hge
+          ? 'hge-confirmed'
+          : predicted
+            ? 'hge-info'
+            : confirmed
+              ? 'mining-pristine'
+              : 'mining-info'
+      }
+    >
+      <button
+        className="arrival-notice-open"
+        onClick={() => {
+          const material = predicted ? opportunity.potential?.[0] : spots[0]?.mineral;
+          useApp.setState((s) => ({
+            discoveryRequest: {
+              serial: (s.discoveryRequest?.serial ?? 0) + 1,
+              page,
+              system: opportunity.system,
+              material,
+              confirmed,
+            },
+            ...(page === 'HGE Finder' ? { hgeMaterial: predicted ? material : undefined } : {}),
+          }));
+          navigate(page);
+          dismiss();
+        }}
+        title={`Open ${page} for ${opportunity.system}`}
       >
-        <div className="arrival-compact-icon" aria-hidden="true">
-          {predicted || hge ? <Radar size={30} /> : <Gem size={30} />}
-        </div>
-        <div className="arrival-compact-content">
-          <h2>{title}</h2>
-          <p>
-            {predicted
-              ? opportunity.potential!.join(' · ')
-              : hge
-                ? `${opportunity.hge} active journal-confirmed ${opportunity.hge === 1 ? 'signal' : 'signals'}`
-                : `${minerals.slice(0, 3).join(' · ')}${minerals.length > 3 ? ` +${minerals.length - 3}` : ''} · ${opportunity.spots[0].ring}`}
-          </p>
+        <Icon className="arrival-compact-icon" size={26} aria-hidden="true" />
+        <span className="arrival-compact-content">
+          <strong>{title}</strong>
+          <span>{description}</span>
           <small>
-            {opportunity.system} ·{' '}
-            {predicted
-              ? 'Based on system conditions'
-              : hge
-                ? 'Live journal evidence'
-                : opportunity.spots.some((s) => s.source === 'Mapped')
-                  ? 'Mapped hotspot and pristine reserves'
-                  : 'Reported hotspot and pristine reserves'}
+            {opportunity.system} · {classification}
+            {confirmed && !hge
+              ? ' · Pristine reserves + known hotspot'
+              : !predicted && !hge
+                ? ' · Pristine reserves not established'
+                : ''}
           </small>
-        </div>
-        <span className="arrival-alert-badge">{predicted ? 'Predicted' : 'Confirmed'}</span>
-        <span className="arrival-compact-seconds" aria-live="off">
-          {seconds}s
         </span>
-        <button
-          className="arrival-alert-close"
-          type="button"
-          aria-label="Dismiss arrival alert"
-          onClick={dismiss}
-        >
-          <X size={16} />
-        </button>
-        <div className="arrival-compact-progress" aria-hidden="true">
-          <i />
-        </div>
-      </section>
-    </div>
+        <ArrowRight size={16} aria-hidden="true" />
+      </button>
+      <span className="arrival-compact-seconds" aria-hidden="true">
+        {seconds}s
+      </span>
+      <button
+        className="arrival-alert-close"
+        type="button"
+        aria-label="Dismiss arrival alert"
+        onClick={dismiss}
+      >
+        <X size={16} />
+      </button>
+      <div className="arrival-compact-progress" aria-hidden="true">
+        <i />
+      </div>
+    </section>
   );
 }

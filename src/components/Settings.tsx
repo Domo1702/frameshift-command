@@ -202,9 +202,9 @@ export function Settings({
             Show system arrival alerts
           </label>
           <p className="subtle">
-            Small centred three-second notices for potential HGE materials on arrival, active
-            confirmed HGEs, and mapped hotspots in pristine rings. Spansh opt-in adds mapped mining
-            reports for the current system.
+            Three-second banners for potential HGE materials and known hotspots in the current
+            system. Red banners require live HGE detections or both Pristine reserves and a known
+            hotspot. Spansh opt-in adds clearly labelled community reports.
           </p>
           <label className="check">
             <input

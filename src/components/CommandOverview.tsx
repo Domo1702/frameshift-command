@@ -87,6 +87,20 @@ export function CommandSystem({ c, demo }: { c?: Commander; demo: boolean }) {
         aria-label="System details"
         title={`Journal observation: ${formatTime(system.evidence?.observed_at)}${demo ? ' · Simulated replay' : ''}`}
       >
+        <div className="system-security-band">
+          <span>
+            Allegiance <strong>{label(system.SystemAllegiance)}</strong>
+          </span>
+          <span>
+            Security{' '}
+            <strong>
+              {label(
+                system.SystemSecurity_Localised ||
+                  system.SystemSecurity?.replace(/^\$SYSTEM_SECURITY_/i, ''),
+              )}
+            </strong>
+          </span>
+        </div>
         <dl className="system-facts">
           {facts.map(({ name, value, icon: Icon }) => (
             <div key={name}>

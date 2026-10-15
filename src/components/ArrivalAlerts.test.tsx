@@ -16,6 +16,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 function mount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -29,7 +30,52 @@ function mount() {
   return { ...render(tree()), tree, c };
 }
 describe('Tactical Beacon lifetime', () => {
-  it('predicts immediately without a scan or provider and queues a mapped pristine notice for its own three seconds', () => {
+  it('gives queued banners their own full visible lifetime and navigates to current-system research', () => {
+    const { rerender, tree } = mount();
+    const jumped = withHge(commander('Sirius', 'FSDJump'));
+    jumped.system!.Factions = [{ Allegiance: 'Independent', FactionState: 'Outbreak' }];
+    rerender(tree(jumped));
+    expect(screen.getAllByRole('status')).toHaveLength(2);
+    const ordinary = withMining(jumped);
+    delete ordinary.surface_bodies!.body.reserve_level;
+    rerender(tree(ordinary));
+    expect(screen.queryByText('Mining hotspot detected')).toBeNull();
+    act(() => vi.advanceTimersByTime(3000));
+    expect(screen.getByRole('status')).toHaveTextContent('Mining hotspot detected');
+    expect(screen.getByRole('status')).toHaveClass('arrival-predicted');
+    act(() => vi.advanceTimersByTime(2999));
+    expect(screen.getByRole('status')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: /Mining hotspot detected/ }));
+    expect(useApp.getState().page).toBe('Mining');
+    expect(screen.queryByRole('status')).toBeNull();
+    rerender(tree({ ...ordinary }));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+  it('pauses the visible lifetime while the application is hidden', () => {
+    let visibility = 'visible';
+    vi.spyOn(document, 'visibilityState', 'get').mockImplementation(
+      () => visibility as DocumentVisibilityState,
+    );
+    const { rerender, tree, c } = mount();
+    rerender(tree(withHge(c)));
+    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      visibility = 'hidden';
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(screen.queryByRole('status')).toBeNull();
+    act(() => vi.advanceTimersByTime(10000));
+    act(() => {
+      visibility = 'visible';
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(screen.getByRole('status')).toBeVisible();
+    act(() => vi.advanceTimersByTime(1999));
+    expect(screen.getByRole('status')).toBeVisible();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+  it('shows at most two banners with priority first, each for three seconds without a scan or provider', () => {
     const { rerender, tree } = mount();
     const jumped = withMining({
       ...commander('Sirius', 'FSDJump'),
@@ -39,16 +85,15 @@ describe('Tactical Beacon lifetime', () => {
       },
     });
     rerender(tree(jumped));
-    expect(screen.getByRole('status')).toHaveTextContent('Potential HGE materials');
-    expect(screen.getByRole('status')).toHaveTextContent('Proprietary Composites');
+    expect(screen.getAllByRole('status')).toHaveLength(2);
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent(
+      'Pristine mining hotspot identified',
+    );
+    expect(screen.getAllByRole('status')[1]).toHaveTextContent('Proprietary Composites');
     expect(queuedSpansh).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(2999));
     rerender(tree({ ...jumped }));
-    expect(screen.getByRole('status')).toHaveTextContent('Potential HGE materials');
-    act(() => vi.advanceTimersByTime(1));
-    expect(screen.getByRole('status')).toHaveTextContent('Pristine hotspot confirmed');
-    act(() => vi.advanceTimersByTime(2999));
-    expect(screen.getByRole('status')).toHaveTextContent('Confirmed');
+    expect(screen.getAllByRole('status')).toHaveLength(2);
     act(() => vi.advanceTimersByTime(1));
     expect(screen.queryByRole('status')).toBeNull();
   });
@@ -62,11 +107,11 @@ describe('Tactical Beacon lifetime', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(50);
     });
-    expect(screen.getByRole('status')).toHaveTextContent('Reported hotspot');
+    expect(screen.getByRole('status')).toHaveTextContent('Community Reported');
     rerender(tree(withMining(jumped), { spanshEnabled: true }));
-    expect(screen.getByRole('status')).toBeVisible();
+    expect(screen.getAllByRole('status')).toHaveLength(2);
     rerender(tree(withMining(jumped), { spanshEnabled: false }));
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Journal Confirmed');
   });
   it('appears for a live discovery, keeps focus and closes at exactly three seconds despite repeated snapshots', () => {
     const { rerender, tree, c } = mount();
@@ -74,7 +119,7 @@ describe('Tactical Beacon lifetime', () => {
     screen.getByRole('textbox').focus();
     const fresh = withHge(c);
     rerender(tree(fresh));
-    expect(screen.getByText('Confirmed', { selector: '.arrival-alert-badge' })).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent('Journal Confirmed');
     expect(screen.getByRole('textbox')).toHaveFocus();
     act(() => vi.advanceTimersByTime(2000));
     rerender(tree({ ...fresh }));

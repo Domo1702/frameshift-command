@@ -1,0 +1,16 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FrameShift Command Console Preview",
+  "version": "0.5.0-preview.1",
+  "identifier": "com.frameshift.command.console-preview",
+  "build": { "beforeBuildCommand": "npm run build:preview", "frontendDist": "../dist-preview" },
+  "app": {
+    "windows": [{ "label": "main", "title": "FrameShift Command Console Preview — 0.5.0-preview.1", "width": 1200, "height": 960, "minWidth": 560, "minHeight": 600, "resizable": true }],
+    "security": { "capabilities": [
+      { "identifier": "console-preview-main", "windows": ["main"], "permissions": ["core:default", "dialog:allow-open", "dialog:allow-save", "core:window:allow-set-always-on-top"] },
+      { "identifier": "console-preview-tracker", "windows": ["surface-tracker"], "permissions": ["core:default"] }
+    ] }
+  },
+  "bundle": { "targets": ["nsis"], "createUpdaterArtifacts": false },
+  "plugins": { "updater": null }
+}

@@ -1,0 +1,145 @@
+import { describe, expect, it } from 'vitest';
+import {
+  currentStation,
+  leaveStation,
+  observeStation,
+  rotateConsoleArtwork,
+  stationKind,
+} from './station-location';
+import { matchStationReport, stationServices } from './station-services';
+import {
+  systemBackground,
+  stationBackground,
+  systemBackgrounds,
+  surfaceBackgrounds,
+} from './console-artwork';
+import { commander as fixtureCommander, evidence, now, iso } from '../test/arrival-fixtures';
+import type { ProviderResult } from './types';
+const commander = () => ({ ...fixtureCommander(), companion: {} as Record<string, any> });
+const stationEvidence = {
+  ...evidence,
+  retrieved_at: iso(0),
+  classification: 'LIVE_CONFIRMED' as const,
+};
+
+const station = {
+  event: 'Docked',
+  Docked: true,
+  StationName: 'Galileo',
+  StationType: 'Coriolis',
+  StarSystem: 'Sol',
+  MarketID: 42,
+  StationServices: [
+    'refuel',
+    'Repair',
+    'SearchAndRescue',
+    'Exploration',
+    'Facilitator',
+    'MaterialTrader',
+    'TechBroker',
+  ],
+  evidence,
+};
+const report = (): ProviderResult => ({
+  provider: 'EDSM',
+  classification: 'COMMUNITY_REPORTED',
+  retrieved_at: iso(0),
+  expires_at: iso(3600),
+  source_id: 'Synthetic test',
+  data: {
+    name: 'Sol',
+    stations: [
+      {
+        name: 'Galileo',
+        marketId: 42,
+        materialTraderType: 'Raw',
+        technologyBrokerType: 'Guardian',
+        otherServices: ['Refuel'],
+      },
+    ],
+  },
+});
+describe('Docked location evidence', () => {
+  it('requires explicit current station evidence and clears all station fields on departure', () => {
+    const c = commander();
+    c.system!.StationName = 'Stale name';
+    expect(currentStation(c, false)).toBeNull();
+    observeStation(c, station, stationEvidence, true);
+    expect(currentStation(c, false)?.StationName).toBe('Galileo');
+    expect(currentStation(c, true)).toBeNull();
+    const simulated = structuredClone(c);
+    simulated.companion.StationLocation.evidence.source_id = 'Simulated replay fixture';
+    expect(currentStation(simulated, true)?.StationName).toBe('Galileo');
+    expect(currentStation(simulated, false)).toBeNull();
+    expect(currentStation({ ...c, system: { StarSystem: 'Sirius' } }, false)).toBeNull();
+    const wrong = structuredClone(c);
+    wrong.companion.StationLocation.SystemAddress = 2;
+    expect(currentStation(wrong, false)).toBeNull();
+    leaveStation(c);
+    expect(c.system!.StationName).toBeUndefined();
+    expect(c.system!.StationType).toBeUndefined();
+    expect(currentStation(c, false)).toBeNull();
+    expect(c.companion.LastDockedLocation.StationName).toBe('Galileo');
+  });
+  it('uses service identifiers and preserves unknown trader subtypes without guessing from economy', () => {
+    const data = stationServices({ ...station, StationEconomy: 'High Tech' });
+    expect(data.primary.find((s) => s.id === 'materialtrader')).toMatchObject({
+      available: true,
+      label: 'Material Trader — type unknown',
+    });
+    expect(data.primary.find((s) => s.id === 'techbroker')).toMatchObject({
+      available: true,
+      label: 'Technology Broker — type unknown',
+    });
+    for (const id of ['refuel', 'repair', 'searchrescue', 'exploration', 'facilitator'])
+      expect(data.primary.find((s) => s.id === id)?.available).toBe(true);
+    expect(data.primary.find((s) => s.id === 'shipyard')?.available).toBe(false);
+    expect(
+      stationServices({
+        ...station,
+        StationServices: ['genomics', 'technologybroker', 'searchrescue'],
+      }).primary.find((s) => s.id === 'genomics')?.available,
+    ).toBe(true);
+  });
+  it('accepts explicit matching community subtype evidence and rejects stale or mismatched records', () => {
+    const data = report();
+    const matched = matchStationReport(data, station, now);
+    expect(matched).not.toBeNull();
+    const services = stationServices(station, matched);
+    expect(services.primary.find((s) => s.id === 'materialtrader')?.label).toBe(
+      'Raw Material Trader',
+    );
+    expect(services.primary.find((s) => s.id === 'techbroker')?.label).toBe(
+      'Guardian Technology Broker',
+    );
+    expect(matchStationReport({ ...data, expires_at: iso(-1) }, station, now)).toBeNull();
+    expect(matchStationReport({ ...data, classification: 'PREDICTED' }, station, now)).toBeNull();
+    expect(
+      matchStationReport({ ...data, data: { ...data.data, name: 'Sirius' } }, station, now),
+    ).toBeNull();
+    expect(matchStationReport(data, { ...station, MarketID: 99 }, now)).toBeNull();
+    expect(matchStationReport(data, { ...station, StationName: 'Other' }, now)).toBeNull();
+    // An empty journal list is authoritative; a community list cannot invent services.
+    expect(
+      stationServices({ ...station, StationServices: [] }, matched).primary.every(
+        (s) => !s.available,
+      ),
+    ).toBe(true);
+  });
+  it('rotates only on a different system and survives serialization, while surface art stays separate', () => {
+    const c = commander();
+    rotateConsoleArtwork(c, 'system', 'sol');
+    const first = systemBackground(c);
+    rotateConsoleArtwork(c, 'system', 'sol');
+    expect(systemBackground(c)).toBe(first);
+    rotateConsoleArtwork(c, 'system', 'sirius');
+    expect(systemBackground(c)).toBe(systemBackgrounds[1]);
+    expect(systemBackground(JSON.parse(JSON.stringify(c)))).toBe(systemBackgrounds[1]);
+    for (const type of ['OnFootSettlement', 'CraterPort', 'CraterOutpost', 'PlanetaryPort']) {
+      expect(stationKind(type)).toBe('surface');
+      expect(surfaceBackgrounds).toContain(stationBackground(c, { StationType: type }));
+    }
+    expect(stationBackground(c, { StationType: 'Coriolis' })).toContain('/orbital-coriolis.');
+    expect(stationBackground(c, { StationType: 'Future unknown' })).toBeUndefined();
+  });
+});

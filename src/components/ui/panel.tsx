@@ -17,7 +17,7 @@ export function Panel({
     <section className={`panel ${className}`}>
       <div className="panel-heading">
         <h2>
-          {Icon && <Icon size={17} />} {title}
+          {Icon && <Icon size={17} aria-hidden="true" />} {title}
         </h2>
         {action}
       </div>

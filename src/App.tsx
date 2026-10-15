@@ -183,6 +183,8 @@ export default function App() {
             c={c}
             demo={demo}
             ask={ask}
+            externalEnabled={preferences.external}
+            aiAvailable={preferences.ai && preferences.keyConfigured && desktop}
             spanshEnabled={preferences.spansh}
             hgeCandidates={hgeCandidates}
             miningSpots={miningSpots}
@@ -471,6 +473,7 @@ export default function App() {
         watching={snapshot?.connection.status === 'Watching'}
         enabled={arrivalAlerts}
         spanshEnabled={preferences.spansh}
+        miningSpots={miningSpots}
       />
       {error && (
         <div className="error-toast" role="alert">

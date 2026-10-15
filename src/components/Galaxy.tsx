@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../lib/store';
 import { useQuery } from '@tanstack/react-query';
 import { Globe2, Orbit, Radar, RefreshCw, ScanLine } from 'lucide-react';
@@ -245,8 +245,13 @@ export function Hge({
   spanshEnabled: boolean;
 }) {
   const requestedMaterial = useApp((s) => s.hgeMaterial);
+  const discovery = useApp((s) => s.discoveryRequest);
   const [mode, setMode] = useState(requestedMaterial ? 'Candidate systems' : 'Confirmed local'),
     [expired, setExpired] = useState(false);
+  useEffect(() => {
+    if (discovery?.page === 'HGE Finder')
+      setMode(discovery.confirmed ? 'Confirmed local' : 'Candidate systems');
+  }, [discovery?.serial]);
   return (
     <>
       <ViewHeading
@@ -272,7 +277,14 @@ export function Hge({
           </p>
         </Panel>
       ) : (
-        <Nearby c={c} demo={demo} enabled={spanshEnabled} kind="systems" hge />
+        <Nearby
+          key={discovery?.page === 'HGE Finder' ? discovery.serial : 'default'}
+          c={c}
+          demo={demo}
+          enabled={spanshEnabled}
+          kind="systems"
+          hge
+        />
       )}
     </>
   );
@@ -290,6 +302,14 @@ export function Mining({
     [target, setTarget] = useState('All'),
     [search, setSearch] = useState(''),
     [miningMode, setMiningMode] = useState('Asteroid mining');
+  const discovery = useApp((s) => s.discoveryRequest);
+  useEffect(() => {
+    if (discovery?.page === 'Mining') {
+      setMiningMode('Asteroid mining');
+      setScope('Current system');
+      setTarget(discovery.material ?? 'All');
+    }
+  }, [discovery?.serial]);
   const rows = Object.values(c?.hotspots ?? {}).filter(
     (h) =>
       (scope === 'All observed systems' || h.system === c?.system?.StarSystem) &&
@@ -315,7 +335,13 @@ export function Mining({
         onChange={setMiningMode}
       />
       <div hidden={miningMode !== 'Asteroid mining'}>
-        <Nearby c={c} demo={demo} enabled={spanshEnabled} kind="hotspots" />
+        <Nearby
+          key={discovery?.page === 'Mining' ? discovery.serial : 'default'}
+          c={c}
+          demo={demo}
+          enabled={spanshEnabled}
+          kind="hotspots"
+        />
         <MiningLocations c={c} demo={demo} enabled={spanshEnabled} kind="rings" />
         <Panel title="Recorded Mining Hotspots" icon={ScanLine}>
           <div className="filter-toolbar">

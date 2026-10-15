@@ -17,6 +17,7 @@ export const widgetIds = [
   'missions',
   'ai',
   'outlook',
+  'station',
 ] as const;
 export type WidgetId = (typeof widgetIds)[number];
 type Layout = {
@@ -62,7 +63,7 @@ export function migrateDashboardLayout(value: unknown): Layout {
   }
   return { order, hidden, sizes };
 }
-const defaultLayout = (): Layout => ({
+const referenceLayout = (): Layout => ({
   order: [
     'banner',
     'system',
@@ -84,7 +85,7 @@ const defaultLayout = (): Layout => ({
 // Split the old system panel in place. Keep optional widgets, hidden choices,
 // custom order, sizes and saved layouts; version 4 layouts are idempotent.
 export function migrateRedesignedDashboardLayout(value: unknown): Layout {
-  if (!value || typeof value !== 'object') return defaultLayout();
+  if (!value || typeof value !== 'object') return referenceLayout();
   const old = value as Partial<Layout>;
   const valid = (id: unknown): id is WidgetId => widgetIds.includes(id as WidgetId);
   const order = [...new Set((Array.isArray(old.order) ? old.order : []).filter(valid))];
@@ -102,7 +103,7 @@ export function migrateRedesignedDashboardLayout(value: unknown): Layout {
     order.splice(order.indexOf('candidates') + 1, 0, 'opportunities');
     added.push('opportunities');
   }
-  for (const id of defaultLayout().order) if (!order.includes(id)) order.push(id);
+  for (const id of referenceLayout().order) if (!order.includes(id)) order.push(id);
   const hidden = [...new Set((Array.isArray(old.hidden) ? old.hidden : []).filter(valid))];
   if (hidden.includes('system')) for (const id of added) if (!hidden.includes(id)) hidden.push(id);
   const sizes: Layout['sizes'] = {};
@@ -112,7 +113,35 @@ export function migrateRedesignedDashboardLayout(value: unknown): Layout {
   }
   return { order, hidden, sizes };
 }
+export const consoleWidgetIds = ['banner', 'system', 'station', 'ai'] as const;
+const defaultLayout = (): Layout => ({ order: [...consoleWidgetIds], hidden: [], sizes: {} });
+export function migrateConsoleDashboardLayout(value: unknown): Layout {
+  const previous = (value && typeof value === 'object' ? value : {}) as Partial<Layout>;
+  const sizes: Layout['sizes'] = {};
+  for (const id of consoleWidgetIds) {
+    const size = previous.sizes?.[id];
+    if (size === 'normal' || size === 'wide' || size === 'tall') sizes[id] = size;
+  }
+  return { ...defaultLayout(), sizes };
+}
 type Store = {
+  discoveryRequest?: {
+    serial: number;
+    page: 'HGE Finder' | 'Mining';
+    system: string;
+    material?: string;
+    confirmed: boolean;
+  };
+  previousDashboardLayout: unknown;
+  previousSavedDashboardLayout: unknown;
+  savedConsolePreferences: {
+    density: 'compact' | 'comfortable';
+    showUnavailableServices: boolean;
+  } | null;
+  consoleDensity: 'compact' | 'comfortable';
+  showUnavailableServices: boolean;
+  setConsoleDensity: (density: 'compact' | 'comfortable') => void;
+  setShowUnavailableServices: (show: boolean) => void;
   hgeMaterial?: string;
   arrivalAlerts: boolean;
   setArrivalAlerts: (enabled: boolean) => void;
@@ -165,6 +194,13 @@ export const useApp = create<Store>()(
       textSize: 'large',
       navigation: 'auto',
       layout: defaultLayout(),
+      previousDashboardLayout: null,
+      previousSavedDashboardLayout: null,
+      savedConsolePreferences: null,
+      consoleDensity: 'compact',
+      showUnavailableServices: false,
+      setConsoleDensity: (consoleDensity) => set({ consoleDensity }),
+      setShowUnavailableServices: (showUnavailableServices) => set({ showUnavailableServices }),
       savedLayout: null,
       favorites: [],
       materialsWidget: { category: 'Raw', percent: 25, lowOnly: true },
@@ -223,10 +259,28 @@ export const useApp = create<Store>()(
             },
           },
         })),
-      resetLayout: () => set({ layout: defaultLayout() }),
-      saveLayout: () => set((s) => ({ savedLayout: structuredClone(s.layout) })),
+      resetLayout: () =>
+        set({ layout: defaultLayout(), consoleDensity: 'compact', showUnavailableServices: false }),
+      saveLayout: () =>
+        set((s) => ({
+          savedLayout: structuredClone(s.layout),
+          savedConsolePreferences: {
+            density: s.consoleDensity,
+            showUnavailableServices: s.showUnavailableServices,
+          },
+        })),
       restoreLayout: () =>
-        set((s) => ({ layout: s.savedLayout ? structuredClone(s.savedLayout) : defaultLayout() })),
+        set((s) => ({
+          layout: s.savedLayout
+            ? migrateConsoleDashboardLayout(structuredClone(s.savedLayout))
+            : defaultLayout(),
+          ...(s.savedConsolePreferences
+            ? {
+                consoleDensity: s.savedConsolePreferences.density,
+                showUnavailableServices: s.savedConsolePreferences.showUnavailableServices,
+              }
+            : {}),
+        })),
       favorite: (name) =>
         set((s) => ({
           favorites: s.favorites.includes(name)
@@ -236,7 +290,7 @@ export const useApp = create<Store>()(
     }),
     {
       name: 'frameshift-ui-v1',
-      version: 4,
+      version: 5,
       migrate: (persisted, version) => {
         const previous = persisted as Partial<Store>;
         return {
@@ -245,6 +299,12 @@ export const useApp = create<Store>()(
           navigation: previous.navigation ?? 'auto',
           favorites: previous.favorites ?? [],
           selected: previous.selected ?? null,
+          previousDashboardLayout: previous.previousDashboardLayout ?? previous.layout ?? null,
+          previousSavedDashboardLayout:
+            previous.previousSavedDashboardLayout ?? previous.savedLayout ?? null,
+          savedConsolePreferences: previous.savedConsolePreferences ?? null,
+          consoleDensity: previous.consoleDensity ?? 'compact',
+          showUnavailableServices: previous.showUnavailableServices ?? false,
           arrivalAlerts: previous.arrivalAlerts ?? true,
           materialsWidget: previous.materialsWidget ?? {
             category: 'Raw',
@@ -255,22 +315,28 @@ export const useApp = create<Store>()(
             hge: normalizeSearchRadius(previous.searchRadii?.hge),
             mining: normalizeSearchRadius(previous.searchRadii?.mining),
           },
-          layout: migrateRedesignedDashboardLayout(
-            version < 2
-              ? legacyDefaultLayout()
-              : version < 3
-                ? migrateDashboardLayout(previous.layout)
-                : previous.layout,
+          layout: migrateConsoleDashboardLayout(
+            migrateRedesignedDashboardLayout(
+              version < 2
+                ? legacyDefaultLayout()
+                : version < 3
+                  ? migrateDashboardLayout(previous.layout)
+                  : previous.layout,
+            ),
           ),
           savedLayout:
             version < 3
               ? previous.savedLayout || previous.layout
-                ? migrateRedesignedDashboardLayout(
-                    migrateDashboardLayout(previous.savedLayout ?? previous.layout),
+                ? migrateConsoleDashboardLayout(
+                    migrateRedesignedDashboardLayout(
+                      migrateDashboardLayout(previous.savedLayout ?? previous.layout),
+                    ),
                   )
                 : null
               : previous.savedLayout
-                ? migrateRedesignedDashboardLayout(previous.savedLayout)
+                ? migrateConsoleDashboardLayout(
+                    migrateRedesignedDashboardLayout(previous.savedLayout),
+                  )
                 : null,
         };
       },
@@ -285,6 +351,11 @@ export const useApp = create<Store>()(
         materialsWidget: s.materialsWidget,
         searchRadii: s.searchRadii,
         arrivalAlerts: s.arrivalAlerts,
+        previousDashboardLayout: s.previousDashboardLayout,
+        previousSavedDashboardLayout: s.previousSavedDashboardLayout,
+        savedConsolePreferences: s.savedConsolePreferences,
+        consoleDensity: s.consoleDensity,
+        showUnavailableServices: s.showUnavailableServices,
       }),
     },
   ),

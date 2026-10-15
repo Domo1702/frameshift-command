@@ -17,6 +17,53 @@ import {
   report,
 } from '../test/arrival-fixtures';
 describe('Confirmed arrival opportunities', () => {
+  it('does not treat a new game session in the same cached jump location as a fresh arrival', () => {
+    const tracker = new ArrivalTracker();
+    const initial = { ...commander(), companion: { SurfaceSession: { timestamp: iso(-10000) } } };
+    tracker.inspect(initial, true, false, now);
+    const jumped = { ...commander('Sirius', 'FSDJump'), companion: initial.companion };
+    tracker.inspect(jumped, true, false, now);
+    expect(tracker.armed).toBe(true);
+    const rejoined = { ...jumped, companion: { SurfaceSession: { timestamp: iso(0) } } };
+    expect(tracker.inspect(rejoined, true, false, now, report()).opportunity).toBeNull();
+    expect(tracker.armed).toBe(false);
+    expect(tracker.inspect(withHge(rejoined), true, false, now).opportunity?.hge).toBe(1);
+  });
+  it('does not suppress a distinct later HGE or hotspot merely because its category already appeared', () => {
+    const tracker = new ArrivalTracker(),
+      c = commander();
+    tracker.inspect(c, true, false, now);
+    const first = withHge(c);
+    expect(tracker.inspect(first, true, false, now).opportunity?.hge).toBe(1);
+    const second = structuredClone(first);
+    second.signals.newSignal = {
+      ...second.signals.hge,
+      TimeRemaining: 700,
+      evidence: { ...evidence, source_id: 'Journal:distinct-offset' },
+    };
+    expect(tracker.inspect(second, true, false, now).opportunity?.hge).toBe(2);
+    expect(tracker.inspect(second, true, false, now).opportunity).toBeNull();
+    const mining = withMining(second);
+    expect(tracker.inspect(mining, true, false, now).opportunity?.spots).toHaveLength(1);
+    const next = structuredClone(mining);
+    next.hotspots.other = { ...next.hotspots.spot, body: 'Other B Ring' };
+    next.surface_bodies!.body.rings.push({ Name: 'Other B Ring' });
+    expect(tracker.inspect(next, true, false, now).opportunity?.spots).toHaveLength(1);
+  });
+  it('reports ordinary scanned hotspots as informational and never upgrades unknown reserves to Pristine', () => {
+    const tracker = new ArrivalTracker(),
+      c = commander();
+    tracker.inspect(c, true, false, now);
+    const data = withMining(c);
+    delete data.surface_bodies!.body.reserve_level;
+    const result = tracker.inspect(data, true, false, now).opportunity;
+    expect(result?.spots).toHaveLength(0);
+    expect(result?.informationSpots).toHaveLength(1);
+    expect(tracker.inspect(data, true, false, now).opportunity).toBeNull();
+    const reserveOnly = commander();
+    reserveOnly.surface_bodies = withMining(c).surface_bodies;
+    expect(new ArrivalTracker().inspect(reserveOnly, true, false, now).opportunity).toBeNull();
+  });
   it('requires an unexpired live journal HGE with its original observation and lifetime', () => {
     const c = withHge(commander());
     expect(liveHgeSignals(c, now)).toHaveLength(1);

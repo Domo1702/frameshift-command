@@ -1,0 +1,744 @@
+/* Additive console theme: original dashboard/ship/system artwork stays intact. */
+.ship-console.dashboard-redesign.command-console {
+  --dash-body: max(15px, calc(var(--ui-text) * 0.84));
+  --dash-small: max(12px, calc(var(--ui-text) * 0.7));
+  --dash-heading: max(16px, calc(var(--ui-text) * 0.92));
+  container-type: inline-size;
+}
+.ship-console .console-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  min-height: 24px;
+}
+.ship-console .console-toolbar > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+.ship-console .console-toolbar .eyebrow {
+  margin: 0;
+  font-size: 11px;
+  color: #e29a53;
+}
+.ship-console .console-context {
+  color: #8cafc1;
+  font-size: 13px;
+}
+.ship-console .console-preferences {
+  margin-bottom: 10px;
+  padding: 10px;
+  border: 1px solid #365568;
+  border-radius: 5px;
+}
+.ship-console .console-preferences label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.ship-console .console-preferences select {
+  min-width: 140px;
+  min-height: 30px;
+}
+.dashboard-redesign.command-console.ship-console .console-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.dashboard-redesign.command-console.ship-console .console-grid > .widget {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+.dashboard-redesign.command-console.ship-console .panel-heading {
+  min-height: 33px;
+  padding: 4px 12px;
+  flex-wrap: nowrap;
+}
+.dashboard-redesign.command-console.ship-console .panel-link {
+  min-height: 22px;
+  height: 22px;
+}
+.dashboard-redesign.command-console.ship-console
+  .widget-system
+  .panel-heading
+  .hge-system-name
+  button {
+  min-height: 26px;
+  line-height: 16px;
+  padding: 3px 7px;
+}
+.dashboard-redesign.command-console.ship-console .panel-heading h2 {
+  letter-spacing: 0.06em;
+  font-size: var(--dash-heading);
+  min-width: 0;
+}
+.dashboard-redesign.command-console.ship-console .panel-heading h2 svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.dashboard-redesign.command-console.ship-console .panel-body {
+  padding: 9px 12px;
+}
+.dashboard-redesign.command-console.ship-console .widget-banner .panel-body {
+  padding: 0;
+}
+.dashboard-redesign.command-console.ship-console .commander-banner {
+  display: flex;
+  flex-direction: column;
+  min-height: 180px;
+  border: 0;
+  border-radius: 0 0 7px 7px;
+  padding: 12px 15px 0;
+  box-shadow: none;
+}
+.dashboard-redesign.command-console.ship-console .commander-system-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  filter: none;
+  z-index: -3;
+  transform: scaleX(-1);
+  animation: console-art-appear 0.25s ease-out both;
+}
+.dashboard-redesign.command-console.ship-console .commander-artwork.cinematic {
+  mask-image: linear-gradient(90deg, transparent 20%, #000 47%);
+}
+.dashboard-redesign.command-console.ship-console .commander-banner-identity {
+  gap: 13px;
+  max-width: 65%;
+}
+.dashboard-redesign.command-console.ship-console .commander-emblem {
+  width: 37px;
+  height: 42px;
+  flex-basis: 37px;
+}
+.dashboard-redesign.command-console.ship-console .banner-commander strong {
+  font-size: max(21px, calc(var(--ui-text) * 1.15));
+}
+.dashboard-redesign.command-console.ship-console .commander-banner-information {
+  gap: 5px;
+}
+.dashboard-redesign.command-console.ship-console .banner-ship-stats {
+  position: relative;
+  margin: 10px 0 0 -15px;
+  width: min(620px, 80%);
+}
+.dashboard-redesign.command-console.ship-console .banner-ship-stats > div {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  padding: 7px 12px;
+  gap: 1px 9px;
+}
+.dashboard-redesign.command-console.ship-console .banner-ship-stats dt {
+  display: contents;
+}
+.dashboard-redesign.command-console.ship-console .banner-ship-stats dt svg {
+  height: 21px;
+  width: 21px;
+  flex: none;
+}
+.dashboard-redesign.command-console.ship-console .banner-ship-stats dd {
+  margin: 2px 0 0;
+}
+.dashboard-redesign.command-console.ship-console .widget-system .panel-body {
+  padding: 8px 10px;
+}
+.dashboard-redesign.command-console.ship-console .system-overview {
+  position: relative;
+  grid-template-columns: 110px minmax(0, 1fr) minmax(230px, 1fr);
+  gap: 10px;
+}
+.dashboard-redesign.command-console.ship-console .system-station-image {
+  min-height: 135px;
+}
+.dashboard-redesign.command-console.ship-console .command-system-details {
+  margin: 0;
+}
+.dashboard-redesign.command-console.ship-console .system-facts {
+  margin: 0;
+}
+.dashboard-redesign.command-console.ship-console .system-facts {
+  gap: 0;
+}
+.dashboard-redesign.command-console.ship-console .system-facts > div {
+  padding: 1px 0;
+  gap: 8px;
+  min-height: 23px;
+}
+.dashboard-redesign.command-console.ship-console .system-facts dt {
+  font-size: var(--dash-small);
+  gap: 6px;
+}
+.dashboard-redesign.command-console.ship-console .system-facts dd {
+  font-size: 16px;
+  line-height: 1.35;
+}
+.ship-console .system-security-band {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding-bottom: 5px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid #284352;
+  font-size: 11px;
+  color: #91b4c6;
+}
+.ship-console .system-security-band strong {
+  font-weight: 500;
+  color: #d0e5f1;
+  margin-left: 5px;
+}
+.dashboard-redesign.command-console.ship-console .system-station-card {
+  padding: 6px;
+}
+.dashboard-redesign.command-console.ship-console .station-card-heading {
+  gap: 8px;
+}
+.dashboard-redesign.command-console.ship-console .station-card-heading > svg {
+  box-sizing: border-box;
+  flex-basis: 34px;
+  padding: 5px;
+  width: 34px;
+  height: 34px;
+}
+.dashboard-redesign.command-console.ship-console .station-card-heading strong {
+  font-size: var(--dash-body);
+  line-height: 1.25;
+}
+.dashboard-redesign.command-console.ship-console .station-card-heading span {
+  font-size: var(--dash-small);
+  line-height: 1.25;
+  margin-top: 2px;
+}
+.dashboard-redesign.command-console.ship-console .system-station-card > small {
+  margin-top: 3px;
+}
+.dashboard-redesign.command-console.ship-console .station-services h3 {
+  font-size: 12px;
+  margin: 4px 0;
+}
+.dashboard-redesign.command-console.ship-console .station-services li {
+  font-size: 11px;
+  padding: 2px 4px;
+}
+.dashboard-redesign.command-console.ship-console .station-services ul {
+  gap: 2px 6px;
+}
+.dashboard-redesign.command-console.ship-console .station-services li {
+  padding: 1px 2px;
+  line-height: 1.2;
+  gap: 3px;
+}
+.dashboard-redesign.command-console.ship-console .station-services li svg {
+  width: 12px;
+  height: 12px;
+}
+.dashboard-redesign.command-console.ship-console .system-faction-details {
+  margin: 0;
+  padding-top: 3px;
+}
+.dashboard-redesign.command-console.ship-console .system-faction-details:not([open]) {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 110px;
+  padding: 5px;
+  background: #06131af2;
+  border: 1px solid #31576a;
+  border-radius: 0 0 4px 4px;
+  z-index: 1;
+}
+.dashboard-redesign.command-console.ship-console .system-faction-details:not([open]) summary {
+  font-size: 11px;
+  line-height: 1.3;
+}
+.dashboard-redesign.command-console.ship-console .system-station-image span {
+  inset: 0 0 auto;
+  padding: 3px;
+  font-size: 10px;
+}
+.ship-console .widget-station .panel-body {
+  padding: 0 !important;
+}
+.ship-console .station-observation-status {
+  color: #8cb3c8;
+  font-size: 11px;
+}
+.ship-console .docked-location-content {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 0 7px 7px;
+}
+.ship-console .docked-location-art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  opacity: 0.82;
+}
+.ship-console .docked-location-content::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #020c14f5 0%, #020c14eb 45%, #020c1466 100%),
+    linear-gradient(0deg, #020c14b0, transparent);
+}
+.location-artwork-neutral {
+  background: radial-gradient(ellipse at right, #184358, #06121b 65%);
+}
+.ship-console .docked-location-foreground {
+  padding: 10px 12px 7px;
+}
+.ship-console .docked-station-heading {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.ship-console .station-type-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 43px;
+  height: 43px;
+  border: 1px solid #176e87;
+  border-radius: 5px;
+  background: #06304366;
+  color: #39d4ed;
+}
+.ship-console .docked-station-heading > div {
+  min-width: 0;
+}
+.ship-console .docked-station-heading h3 {
+  margin: 0;
+  color: #65e5f4;
+  font-size: 18px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.ship-console .docked-station-heading p {
+  margin: 3px 0 0;
+  color: #aec9d8;
+  font-size: 12px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.ship-console .station-arrival-distance {
+  display: grid;
+  gap: 4px;
+  margin-left: auto;
+  text-align: right;
+  flex: none;
+}
+.ship-console .station-arrival-distance span {
+  font-size: 11px;
+  color: #8fb2c7;
+}
+.ship-console .station-arrival-distance strong {
+  font-size: 14px;
+  font-weight: 550;
+}
+.ship-console .docked-station-facts {
+  display: flex;
+  gap: 5px 18px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+  padding: 4px 0;
+  border-block: 1px solid #274858;
+}
+.ship-console .docked-station-facts > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.ship-console .docked-station-facts dt {
+  color: #93b3c6;
+  font-size: 12px;
+}
+.ship-console .docked-station-facts dd {
+  margin: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.ship-console .docked-services-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ship-console .docked-services-heading h4 {
+  font-weight: 500;
+  color: #d8e9f3;
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+.ship-console .docked-services-heading small {
+  color: #7eb1c5;
+  font-size: 11px;
+}
+.ship-console .docked-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.ship-console .docked-services li {
+  flex: 0 1 auto;
+  max-width: 100%;
+  border: 1px solid #284a5b;
+  border-radius: 4px;
+  min-width: 0;
+  background: #03111cd6;
+}
+.ship-console .docked-services li > span,
+.ship-console .docked-services li > button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 31px;
+  padding: 4px 8px;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: left;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #d9eaf3;
+}
+.ship-console .docked-services li > button:hover {
+  background: #104052;
+}
+.ship-console .docked-services li > button > svg:last-child {
+  margin-left: auto;
+}
+.ship-console .docked-services svg {
+  color: #54d6ee;
+  flex: none;
+}
+.ship-console .docked-services li span {
+  overflow-wrap: anywhere;
+}
+.ship-console .docked-services .not-listed {
+  opacity: 0.58;
+}
+.ship-console .docked-services .not-listed small {
+  font-size: 10px;
+  margin-left: auto;
+}
+.ship-console .station-evidence {
+  display: flex;
+  gap: 3px 12px;
+  flex-wrap: wrap;
+  color: #9cb9c9;
+  font-size: 10px;
+  margin-top: 7px;
+}
+.ship-console .station-artwork-caption {
+  margin-left: auto;
+}
+.ship-console .station-services-unknown {
+  font-size: 13px;
+  color: #a2bfcd;
+  margin: 6px 0;
+}
+.ship-console .undocked-location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #8fb4c6;
+  padding: 7px 12px;
+}
+.ship-console .console-ai-status {
+  font-size: 11px;
+  color: #8db3c5;
+}
+.ship-console .console-ai-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.ship-console .console-ai-content .search-form {
+  min-width: 0;
+  margin: 0;
+  display: flex;
+}
+.dashboard-redesign.command-console.ship-console .console-ai-content input {
+  min-width: 0;
+  font-size: 14px;
+  min-height: 38px;
+  height: 38px;
+}
+.dashboard-redesign.command-console.ship-console .console-ai-content .search-form button {
+  min-height: 38px;
+  height: 38px;
+  width: 38px;
+}
+.ship-console .console-toolbar .button {
+  min-height: 26px;
+  height: 26px;
+}
+.ship-console .console-ai-content .quick-prompts {
+  margin: 0;
+  gap: 5px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ship-console .console-ai-content .quick-prompts button {
+  text-align: left;
+  min-width: 0;
+  white-space: normal;
+  font-size: 11px;
+  line-height: 1.25;
+  padding: 3px 7px;
+  min-height: 23px;
+}
+.dashboard-redesign.command-console.ship-console.density-comfortable .console-grid {
+  gap: 15px;
+}
+.dashboard-redesign.command-console.ship-console.density-comfortable .panel-heading {
+  padding-block: 10px;
+}
+.dashboard-redesign.command-console.ship-console.density-comfortable .commander-banner {
+  min-height: 235px;
+  padding-top: 22px;
+}
+.dashboard-redesign.command-console.ship-console .widget.size-tall .commander-banner {
+  min-height: 265px;
+}
+.console-alert-layer.arrival-alert-layer {
+  inset: auto 16px auto 192px;
+  top: calc(var(--header-height) + 46px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 9px;
+  padding: 0;
+  z-index: 110;
+}
+.nav-rail .console-alert-layer.arrival-alert-layer {
+  left: 80px;
+}
+.console-alert-layer .console-notice.arrival-alert-card {
+  --notice-color: #ffc04a;
+  padding: 0 28px 9px 0;
+  width: 100%;
+  border-radius: 5px;
+  background:
+    url('/art/console/alert-amber.svg') right center / auto 100% no-repeat,
+    linear-gradient(115deg, #442807f5, #10100cf7);
+  box-shadow: 0 8px 24px #0008;
+  display: block;
+}
+.console-alert-layer .console-notice.arrival-confirmed {
+  --notice-color: #ff4d65;
+  background:
+    url('/art/console/alert-red.svg') right center / auto 100% no-repeat,
+    linear-gradient(115deg, #450b1bf5, #160b15f7);
+}
+.console-alert-layer .arrival-notice-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 11px 12px 7px;
+  width: 100%;
+  text-align: left;
+  min-height: 75px;
+}
+.console-alert-layer .arrival-notice-open > svg {
+  flex: none;
+}
+.console-alert-layer .arrival-compact-content {
+  display: grid;
+  gap: 3px;
+}
+.console-alert-layer .arrival-compact-content strong {
+  font-size: 15px;
+  color: var(--notice-color);
+  font-weight: 650;
+  line-height: 1.25;
+}
+.console-alert-layer .arrival-compact-content > span {
+  font-size: 12px;
+  color: #e4d9ca;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.console-alert-layer .arrival-compact-content small {
+  font-size: 11px;
+  color: #cbbdba;
+  margin: 0;
+  line-height: 1.3;
+}
+.console-alert-layer .arrival-compact-seconds {
+  right: 8px;
+  top: auto;
+  bottom: 8px;
+}
+.console-alert-layer .arrival-compact-progress {
+  left: 12px;
+  right: 34px;
+  bottom: 5px;
+  height: 2px;
+  background: #ffffff20;
+}
+.console-alert-layer button:focus-visible {
+  outline: 2px solid #fff2b0;
+  outline-offset: -3px;
+}
+@container (max-width: 750px) {
+  .ship-console .console-ai-content {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-redesign.command-console.ship-console .system-overview {
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 0.75fr);
+  }
+  .ship-console .system-station-image {
+    display: none;
+  }
+  .dashboard-redesign.command-console.ship-console .system-faction-details:not([open]) {
+    position: static;
+    width: auto;
+    grid-column: 1 / -1;
+    background: transparent;
+    border: 0;
+  }
+  .ship-console .docked-station-facts {
+    gap: 6px 13px;
+  }
+}
+@container (max-width: 560px) {
+  .ship-console .console-context {
+    display: none;
+  }
+  .dashboard-redesign.command-console.ship-console .commander-banner {
+    min-height: 210px;
+    padding: 12px 10px 0;
+  }
+  .dashboard-redesign.command-console.ship-console .commander-banner-identity {
+    max-width: 100%;
+    gap: 8px;
+  }
+  .dashboard-redesign.command-console.ship-console .commander-emblem {
+    width: 28px;
+    flex-basis: 28px;
+  }
+  .dashboard-redesign.command-console.ship-console .commander-text-shade {
+    background:
+      linear-gradient(90deg, #030b14eb, #030b14b3 50%, #030b1455),
+      linear-gradient(0deg, #020b15ed, transparent);
+  }
+  .dashboard-redesign.command-console.ship-console .banner-ship-stats {
+    width: calc(100% + 20px);
+    margin-left: -10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dashboard-redesign.command-console.ship-console .banner-ship-stats > div {
+    grid-template-columns: 16px minmax(0, 1fr);
+    padding: 7px;
+    gap: 1px 6px;
+  }
+  .dashboard-redesign.command-console.ship-console .banner-ship-stats dt {
+    font-size: 11px;
+  }
+  .dashboard-redesign.command-console.ship-console .banner-ship-stats dd {
+    font-size: 14px;
+    text-align: left;
+  }
+  .dashboard-redesign.command-console.ship-console .banner-ship-stats dt svg {
+    width: 16px;
+    height: 16px;
+  }
+  .dashboard-redesign.command-console.ship-console .banner-commander strong {
+    font-size: 20px;
+  }
+  .dashboard-redesign.command-console.ship-console .system-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-redesign.command-console.ship-console .system-station-card {
+    display: block;
+  }
+  .ship-console .station-arrival-distance {
+    flex: 0 1 90px;
+  }
+  .ship-console .station-arrival-distance span {
+    font-size: 10px;
+  }
+  .ship-console .docked-station-heading h3 {
+    font-size: 17px;
+  }
+  .ship-console .station-type-icon {
+    flex-basis: 32px;
+    height: 34px;
+  }
+  .ship-console .station-type-icon svg {
+    width: 23px;
+  }
+  .ship-console .station-observation-status,
+  .ship-console .console-ai-status {
+    display: none;
+  }
+  .ship-console .docked-services {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ship-console .station-evidence {
+    font-size: 10px;
+  }
+  .ship-console .station-artwork-caption {
+    margin-left: 0;
+  }
+}
+@media (max-width: 900px) {
+  .console-alert-layer.arrival-alert-layer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .console-alert-layer .arrival-notice-open {
+    min-height: 70px;
+  }
+}
+@media (min-width: 951px) and (max-height: 1050px) {
+  .dashboard-redesign.command-console.ship-console.density-compact .commander-banner {
+    min-height: 168px;
+  }
+  .dashboard-redesign.command-console.ship-console.density-compact .console-grid {
+    gap: 6px;
+  }
+}
+@keyframes console-art-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .console-alert-layer .arrival-compact-progress i {
+    animation: none;
+  }
+  .ship-console .commander-system-background {
+    animation: none;
+  }
+}

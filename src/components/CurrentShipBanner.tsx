@@ -7,6 +7,8 @@ import { shipArtwork } from '../lib/ship-artwork';
 import type { Commander } from '../lib/types';
 import { shipReadings } from '../lib/ship-readings';
 import { formatNumber } from '../lib/utils';
+import { systemBackground } from '../lib/console-artwork';
+import { LocationArtwork } from './LocationArtwork';
 
 const illustrations = new Set(
   Object.keys(import.meta.glob('/public/ships/*.svg')).map((path) =>
@@ -60,6 +62,7 @@ function CommanderBanner({
       aria-label="Current ship"
       data-hull={hull}
     >
+      <LocationArtwork src={systemBackground(c)} className="commander-system-background" />
       {artwork && (
         <img
           className={`commander-artwork ${cinematicVisible ? 'cinematic' : photograph ? 'photograph' : 'illustration'}`}

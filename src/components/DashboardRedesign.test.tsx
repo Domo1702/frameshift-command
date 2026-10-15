@@ -4,6 +4,7 @@ import { Dashboard } from './Dashboard';
 import { CommandSystem } from './CommandOverview';
 import { CurrentShipBanner } from './CurrentShipBanner';
 import { NearbyMiningSpots } from './NearbyMiningSpots';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useApp } from '../lib/store';
 import type { Commander } from '../lib/types';
 import type { MiningSpotScan } from '../lib/mining-spots';
@@ -44,29 +45,26 @@ beforeEach(() => {
 afterEach(cleanup);
 
 it('uses separate reference widgets without fictional actions or mockup commander values', () => {
-  const view = render(<Dashboard c={commander} demo={false} ask={vi.fn()} />);
+  const view = render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Dashboard c={commander} demo={false} ask={vi.fn()} />
+    </QueryClientProvider>,
+  );
   expect(
     [...view.container.querySelectorAll('.command-grid > .widget')].map(
       (el) => el.className.match(/widget-(\w+)/)?.[1],
     ),
-  ).toEqual([
-    'banner',
-    'system',
-    'candidates',
-    'opportunities',
-    'missions',
-    'materials',
-    'engineers',
-  ]);
+  ).toEqual(['banner', 'system', 'station', 'ai']);
   expect(screen.getByText('CMDR Test Commander')).toBeVisible();
   expect(screen.getByLabelText('Commander credits')).toHaveTextContent('0 Cr');
   expect(screen.getByText('Python · Actual ship')).toBeVisible();
   expect(view.container.querySelector('.widget-system .current-ship-banner')).toBeNull();
-  expect(screen.getByRole('heading', { name: 'Materials Watchlist' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'AI SEARCH / ASSISTANT' })).toBeVisible();
+  expect(screen.queryByRole('heading', { name: 'Materials Watchlist' })).toBeNull();
   expect(screen.queryByRole('button', { name: /Track|Galaxy Map/i })).toBeNull();
   expect(screen.queryByText(/ALEX RYDER|785 MJ|412\.0/)).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'View All HGE Systems' }));
-  expect(useApp.getState().page).toBe('HGE Finder');
+  fireEvent.click(screen.getByRole('button', { name: 'Open Live Galaxy' }));
+  expect(useApp.getState().page).toBe('Live Galaxy');
 });
 
 it('renders only recorded government, station and services and withdraws stale station information', () => {
