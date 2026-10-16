@@ -1,0 +1,817 @@
+{
+  "version": "0.8.0-preview.1",
+  "identity": "com.frameshift.command.ships-preview",
+  "verifiedAt": "2026-10-16T17:43:20.454Z",
+  "checks": [
+    "Centered scrollable module modal with visible Apply/Cancel",
+    "Fleet selection, twelve stored modules with combined filters, draft engineering, saved SQLite builds and comparison",
+    "Draft and saved build persistence after native restart; eight native window sizes without page overflow",
+    "Delete cancellation preserves builds; confirmed deletion removes only the chosen saved plan",
+    "Synthetic journal bytes unchanged, isolated SQLite and WebView data, production updater disabled"
+  ],
+  "measurements": [
+    {
+      "view": "my-fleet",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "my-fleet",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "my-fleet",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "stored-modules",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "stored-modules",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "stored-modules",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "build-planner",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "build-planner",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "build-planner",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "module-configuration",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "module-configuration",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "module-configuration",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "module-engineering-materials",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "module-engineering-materials",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "module-engineering-materials",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "saved-builds",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "saved-builds",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "saved-builds",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "build-comparison",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "build-comparison",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "build-comparison",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 1600,
+        "height": 900
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 861,
+          "width": 1584
+        },
+        "outer": {
+          "y": 0,
+          "width": 1600,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 1584
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 1366,
+        "height": 768
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 729,
+          "width": 1350
+        },
+        "outer": {
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 729,
+        "overflow": false,
+        "width": 1350
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 900,
+        "height": 900
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 861,
+          "width": 884
+        },
+        "outer": {
+          "y": 0,
+          "width": 900,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 884
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 760,
+        "height": 1000
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 961,
+          "width": 744
+        },
+        "outer": {
+          "y": 0,
+          "width": 760,
+          "height": 1000,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 961,
+        "overflow": false,
+        "width": 744
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 560,
+        "height": 600
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 561,
+          "width": 544
+        },
+        "outer": {
+          "y": 0,
+          "width": 560,
+          "height": 600,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 561,
+        "overflow": false,
+        "width": 544
+      }
+    },
+    {
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    }
+  ]
+}

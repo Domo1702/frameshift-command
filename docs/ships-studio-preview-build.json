@@ -1,0 +1,160 @@
+{
+  "version": "0.8.0-preview.1",
+  "identity": "com.frameshift.command.ships-preview",
+  "branch": "codex/ships-builds-studio-redesign",
+  "auditCommit": "3050e6c",
+  "implementationCommit": "9bf6030",
+  "sourceCommit": "9649d357ff842d93b5a70779b0fd193345fb89a5",
+  "productionMaster": "6430522ea7f0d212649be6d7b4936d4dceae1216",
+  "installer": {
+    "path": ".tools/ships-preview/FrameShift Command Ships Preview_0.8.0-preview.1_x64-setup.exe",
+    "bytes": 48991956,
+    "sha256": "42ED92EB363327CA1DA9E70F9FCC3D1679CD6DB307B0939147755642D6BA9049",
+    "authenticode": "NotSigned",
+    "executed": false
+  },
+  "executable": {
+    "path": ".tools/ships-preview/FrameShift-Command-Ships-Preview.exe",
+    "sha256": "6B5C04CDCD7FA649F9298B2F83DF9593BCD3B7F8D151E2618EC2903C5A962234",
+    "nativeTested": true
+  },
+  "validation": {
+    "typescript": true,
+    "optimizedPreviewBuild": true,
+    "frontend": {
+      "files": 46,
+      "passed": 344
+    },
+    "rust": {
+      "passed": 54
+    },
+    "browser": {
+      "fullRegressionPassed": 64,
+      "focusedAfterMaterialBudgetFix": 13,
+      "finalShipsStudioPassed": 8,
+      "notes": "Overlapping suites; full regression preceded final budget/count edge-case corrections, which received focused coverage."
+    },
+    "native": {
+      "passed": true,
+      "verifiedAt": "2026-10-16T17:43:20.454Z",
+      "sizes": [
+        {
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          },
+          "client": {
+            "height": 921,
+            "width": 1184
+          }
+        },
+        {
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          },
+          "client": {
+            "height": 921,
+            "width": 1064
+          }
+        },
+        {
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          },
+          "client": {
+            "height": 1041,
+            "width": 1904
+          }
+        },
+        {
+          "outer": {
+            "y": 0,
+            "width": 1600,
+            "height": 900,
+            "x": 0
+          },
+          "client": {
+            "height": 861,
+            "width": 1584
+          }
+        },
+        {
+          "outer": {
+            "y": 0,
+            "width": 1366,
+            "height": 768,
+            "x": 0
+          },
+          "client": {
+            "height": 729,
+            "width": 1350
+          }
+        },
+        {
+          "outer": {
+            "y": 0,
+            "width": 900,
+            "height": 900,
+            "x": 0
+          },
+          "client": {
+            "height": 861,
+            "width": 884
+          }
+        },
+        {
+          "outer": {
+            "y": 0,
+            "width": 760,
+            "height": 1000,
+            "x": 0
+          },
+          "client": {
+            "height": 961,
+            "width": 744
+          }
+        },
+        {
+          "outer": {
+            "y": 0,
+            "width": 560,
+            "height": 600,
+            "x": 0
+          },
+          "client": {
+            "height": 561,
+            "width": 544
+          }
+        }
+      ],
+      "screenshotCount": 21,
+      "receipt": "docs/ships-studio-native-verification.json"
+    },
+    "preservedAssets": {
+      "public": 257,
+      "referenceImages": 186,
+      "byteIdentical": true
+    }
+  },
+  "isolation": {
+    "separateSQLite": true,
+    "separateWebView": true,
+    "productionUpdateInstallation": false,
+    "journalsReadOnly": true
+  },
+  "publication": {
+    "sourcePushed": false,
+    "merged": false,
+    "publicRelease": false,
+    "publicFeedChanged": false
+  },
+  "builtAt": "2026-10-16T17:44:15.917Z"
+}
