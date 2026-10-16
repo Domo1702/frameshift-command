@@ -1,0 +1,6 @@
+FrameShift Command 0.6.1
+
+- Fixes Commander Power Allegiance to use the superpower associated with your pledged Power, independently of the current system and squadron.
+- Aisling Duval now correctly displays Empire. Current Powers and historical Zachary Hudson journals are supported.
+- Changing or leaving Powers updates the Power and its allegiance together. Missing and unrecognised information remains explicitly Unknown.
+- Renames the banner field to Power Allegiance to make its meaning clear.

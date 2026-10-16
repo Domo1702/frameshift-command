@@ -1,0 +1,76 @@
+{
+  "version": "0.6.1",
+  "isolatedSyntheticData": true,
+  "measurements": [
+    {
+      "requested": {
+        "width": 1448,
+        "height": 1086
+      },
+      "client": {
+        "height": 1047,
+        "width": 1432
+      },
+      "outer": {
+        "y": 0,
+        "width": 1448,
+        "height": 1086,
+        "x": 0
+      },
+      "layout": {
+        "height": 1047,
+        "overflow": false,
+        "overlap": false,
+        "width": 1432
+      }
+    },
+    {
+      "requested": {
+        "width": 1080,
+        "height": 960
+      },
+      "client": {
+        "height": 921,
+        "width": 1064
+      },
+      "outer": {
+        "y": 0,
+        "width": 1080,
+        "height": 960,
+        "x": 0
+      },
+      "layout": {
+        "height": 921,
+        "overflow": false,
+        "overlap": false,
+        "width": 1064
+      }
+    },
+    {
+      "requested": {
+        "width": 576,
+        "height": 639
+      },
+      "client": {
+        "height": 600,
+        "width": 560
+      },
+      "outer": {
+        "y": 0,
+        "width": 576,
+        "height": 639,
+        "x": 0
+      },
+      "layout": {
+        "height": 600,
+        "overflow": false,
+        "overlap": false,
+        "width": 560
+      }
+    }
+  ],
+  "checks": [
+    "Production identity/version/updater enabled; isolated data directory; Aisling Duval pledge displays Empire in a Federation system; label has no overlap or horizontal overflow at three native sizes; journal-driven defect/leave/join updates; allegiance persists after native restart; synthetic source files unchanged beyond explicit fixture appends"
+  ],
+  "verifiedAt": "2026-10-16T12:49:30.723Z"
+}
