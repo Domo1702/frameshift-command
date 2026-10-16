@@ -3,6 +3,7 @@ import { Database, FolderOpen, Play, RefreshCw, Settings2, ShieldCheck } from 'l
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { command, desktop } from '../lib/bridge';
+import { applicationVersion } from '../lib/build-info';
 import type { JournalRecord, Snapshot } from '../lib/types';
 import { errorText } from '../lib/utils';
 import { useApp } from '../lib/store';
@@ -356,7 +357,7 @@ export function Settings({
             <div className="data-lines">
               <div>
                 <span>Application</span>
-                <strong>FrameShift Command 0.2.7</strong>
+                <strong>FrameShift Command {applicationVersion}</strong>
               </div>
               <div>
                 <span>Runtime</span>

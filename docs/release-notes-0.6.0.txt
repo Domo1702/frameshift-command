@@ -1,0 +1,10 @@
+FrameShift Command 0.6.0
+
+- Adds Commodity Market Search with Buy, Sell, Trade Routes and My Cargo views.
+- Adds nearby market filters, cargo-aware route estimates, docked station commodities, mining-to-market links and market questions using shared sourced results.
+- Adds Commander-specific saved routes and market alerts with configurable checks while the app is open.
+- Uses a consistent sidebar across all pages with the requested Galaxy Intelligence, Operations and Utilities order.
+- Moves Galaxy Map into Utilities and local Data, backups and full diagnostics into Settings.
+- Preserves journal tracking, profiles, replay isolation, dashboard preferences and signed automatic updates.
+
+External searches require provider consent. Community market reports can be incomplete or stale; cargo costs, station access and route estimates remain explicitly unknown where not supported. Journals are read without modification.

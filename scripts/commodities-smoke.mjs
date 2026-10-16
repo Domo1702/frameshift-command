@@ -3,13 +3,20 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } fr
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
-// Native acceptance uses only synthetic journals and isolated preview storage.
+// Native acceptance uses only synthetic journals and isolated test storage.
+const stable = process.argv.includes('--stable');
+const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
 const app = resolve(
-  process.env.MARKET_TEST_APP || '.tools/trading-preview/FrameShift-Trading-Preview.exe',
+  process.env.MARKET_TEST_APP ||
+    (stable
+      ? 'src-tauri/target/release/frameshift-command.exe'
+      : '.tools/trading-preview/FrameShift-Trading-Preview.exe'),
 );
 const root = resolve('.tools/commodities-native-' + Date.now()),
   journals = resolve(root, 'journals'),
-  shots = resolve('docs/screenshots/commodities/native');
+  shots = resolve(
+    stable ? `docs/screenshots/release-${version}/native` : 'docs/screenshots/commodities/native',
+  );
 mkdirSync(journals, { recursive: true });
 mkdirSync(shots, { recursive: true });
 const journal = resolve(journals, 'Journal.SyntheticTrading.log');
@@ -93,7 +100,7 @@ const driver = spawn(
     env: {
       ...process.env,
       FRAMESHIFT_PREVIEW_DATA_DIR: root,
-      FRAMESHIFT_DATA_DIR: resolve(root, 'production-must-not-be-used'),
+      FRAMESHIFT_DATA_DIR: stable ? root : resolve(root, 'production-must-not-be-used'),
     },
   },
 );
@@ -225,9 +232,11 @@ async function idle() {
   );
 }
 const report = {
-  version: '0.6.0-preview.1',
+  version: stable
+    ? version
+    : JSON.parse(readFileSync('src-tauri/tauri.trading-preview.conf.json', 'utf8')).version,
   fixture:
-    'Synthetic journals and isolated preview SQLite/WebView data; external prices are independently sourced community reports',
+    'Synthetic journals and isolated test SQLite/WebView data; external prices are independently sourced community reports',
   checks: [],
   measurements: [],
   liveProvider: null,
@@ -236,9 +245,12 @@ try {
   await eventually(() => fetch('http://127.0.0.1:4455/status').then((r) => r.ok), 'Driver');
   await start();
   const info = await invoke('get_build_info');
-  assert.equal(info.identifier, 'com.frameshift.command.trading-preview');
-  assert.equal(info.preview, true);
-  assert.equal(info.updatesEnabled, false);
+  assert.equal(
+    info.identifier,
+    stable ? 'com.frameshift.command' : 'com.frameshift.command.trading-preview',
+  );
+  assert.equal(info.preview, !stable);
+  assert.equal(info.updatesEnabled, stable);
   assert.ok(
     (await invoke('diagnostics')).database_path.toLowerCase().startsWith(root.toLowerCase()),
   );
@@ -291,12 +303,12 @@ try {
   assert.equal(cached.data.results[0].observedAt, provider.data.results[0].observedAt);
   // Anchor the throttle window explicitly: a slow provider response may itself
   // take longer than the two-second throttle period.
-  await invoke('set_preference',{key:'market_last_request',value:Date.now()});
+  await invoke('set_preference', { key: 'market_last_request', value: Date.now() });
   const throttled = await invoke('query_markets', { search: q, refresh: true });
   assert.equal(throttled.classification, 'CACHED');
   assert.match(throttled.warning, /throttled/);
   report.checks.push(
-    'Preview identity/updater disabled and isolated storage; explicit provider consent; real Spansh normalization; bounded radius/pads/planet restrictions; SQLite cache freshness preserved; refresh throttling',
+    `${stable ? 'Production identity/updater enabled' : 'Preview identity/updater disabled'} and isolated test storage; explicit provider consent; real Spansh normalization; bounded radius/pads/planet restrictions; SQLite cache freshness preserved; refresh throttling`,
   );
   await value('Search commodities', 'Gold');
   await value('Max market age', 720);
@@ -384,8 +396,10 @@ try {
   await screenshot('assistant');
   await execute('document.querySelector(".market-lower-grid").scrollIntoView({block:"start"})');
   await screenshot('lower-panels');
-  await click('Buy','[role=tab]');
-  await execute('let e=document.querySelector(".commodities-page");while(e){e.scrollTop=0;e=e.parentElement;}window.scrollTo(0,0)');
+  await click('Buy', '[role=tab]');
+  await execute(
+    'let e=document.querySelector(".commodities-page");while(e){e.scrollTop=0;e=e.parentElement;}window.scrollTo(0,0)',
+  );
   await screenshot('populated-reference-1448x1086');
   await execute('document.querySelector(".market-provider-options").open=true');
   await click('Save search alert');
@@ -450,7 +464,9 @@ try {
   );
   report.verifiedAt = new Date().toISOString();
   writeFileSync(
-    'docs/commodities-native-verification.json',
+    stable
+      ? `docs/release-${version}-native-verification.json`
+      : 'docs/commodities-native-verification.json',
     JSON.stringify(report, null, 2) + '\n',
   );
   console.log(
