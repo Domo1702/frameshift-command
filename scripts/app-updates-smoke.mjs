@@ -24,7 +24,14 @@ const driver = spawn(
     '--native-driver',
     process.env.EDGE_DRIVER || 'F:\\AI Tools\\Creator\\.tools\\edgedriver\\msedgedriver.exe',
   ],
-  { windowsHide: true, env: { ...process.env, FRAMESHIFT_DATA_DIR: dataDir } },
+  {
+    windowsHide: true,
+    env: {
+      ...process.env,
+      FRAMESHIFT_DATA_DIR: dataDir,
+      WEBVIEW2_USER_DATA_FOLDER: resolve(dataDir, 'webview'),
+    },
+  },
 );
 let session,
   output = '';

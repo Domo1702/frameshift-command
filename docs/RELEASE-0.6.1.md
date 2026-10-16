@@ -14,7 +14,7 @@ The Commander banner previously read squadron allegiance from a field absent in 
 - Original bundled assets and reference images remain byte-for-byte unchanged.
 - Rust application logic is unchanged from 0.6.0, whose 51 Rust tests, 50 browser regressions and nine-size native market checks passed. Those full suites were not all rerun for this display-only correction.
 
-See [native verification](release-0.6.1-native-verification.json), [signature verification](release-0.6.1-signature-verification.json), [build receipt](release.json) and [native screenshots](screenshots/release-0.6.1/native). Publication and automatic update verification records are added after publishing.
+See [native verification](release-0.6.1-native-verification.json), [signature verification](release-0.6.1-signature-verification.json), [build receipt](release.json) and [native screenshots](screenshots/release-0.6.1/native). Both releases, all three asset checksums and the anonymous update feed were verified. A production 0.6.0 native app automatically detected 0.6.1, displayed the release notes, retained its preferences after restart and signature-verified the installer download without executing it. The current 0.6.1 app reports up to date. See [private publication](release-0.6.1-private-publication.json), [public publication](release-0.6.1-public-publication.json) and [native updater verification](release-0.6.1-updater-verification.json). An initial updater test timed out; its rerun with explicitly isolated WebView storage passed, and the reusable updater harness now sets that isolation.
 
 ## Install and rollback
 
