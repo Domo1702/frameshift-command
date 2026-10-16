@@ -1,0 +1,63 @@
+{
+  "version": "0.6.0-preview.2",
+  "checks": [
+    "Packaged preview version; exact sidebar ordering; Settings Data diagnostics and full details; isolated database; native wide/half-portrait/minimum layouts without body overflow; rail preference after native restart; read-only synthetic journal and Market.json"
+  ],
+  "windows": [
+    {
+      "requested": {
+        "width": 1448,
+        "height": 1086
+      },
+      "client": {
+        "height": 1047,
+        "width": 1432
+      },
+      "outer": {
+        "y": 0,
+        "width": 1448,
+        "height": 1086,
+        "x": 0
+      },
+      "overflow": false,
+      "sidebar": 154
+    },
+    {
+      "requested": {
+        "width": 1080,
+        "height": 960
+      },
+      "client": {
+        "height": 921,
+        "width": 1064
+      },
+      "outer": {
+        "y": 0,
+        "width": 1080,
+        "height": 960,
+        "x": 0
+      },
+      "overflow": false,
+      "sidebar": 66
+    },
+    {
+      "requested": {
+        "width": 560,
+        "height": 600
+      },
+      "client": {
+        "height": 561,
+        "width": 544
+      },
+      "outer": {
+        "y": 0,
+        "width": 560,
+        "height": 600,
+        "x": 0
+      },
+      "overflow": false,
+      "sidebar": 66
+    }
+  ],
+  "verifiedAt": "2026-10-16T09:03:43.619Z"
+}

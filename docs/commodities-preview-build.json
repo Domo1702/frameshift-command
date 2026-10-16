@@ -1,42 +1,42 @@
 {
-  "version": "0.6.0-preview.1",
+  "version": "0.6.0-preview.2",
   "identifier": "com.frameshift.command.trading-preview",
   "sourceBranch": "codex/commodities-market-integration",
-  "sourceCommit": "fb5747f0e2564f4b174ed5289ebdc8c5fe17c1ed",
+  "sourceCommit": "17ba2ceaeaa1b04a20602a0efa0097bc35be6806",
+  "sidebarCommit": "9ac2070",
   "productionVersion": "0.5.0",
   "preview": true,
   "updatesEnabled": false,
   "authenticodeSigned": false,
   "installer": {
-    "path": ".tools/trading-preview/FrameShift Command Trading Preview_0.6.0-preview.1_x64-setup.exe",
-    "bytes": 48959184,
-    "sha256": "9EC6CF1C64344149532AEF6D19C452CF4F0091E1FFD50CFCE90F094401D35F98"
+    "path": ".tools/trading-preview/FrameShift Command Trading Preview_0.6.0-preview.2_x64-setup.exe",
+    "bytes": 48959711,
+    "sha256": "3534153A038047AD3CF04206FE980BA79D8F14A751E881653A20AE9B60C9CFF5"
   },
   "executable": {
     "path": ".tools/trading-preview/FrameShift-Trading-Preview.exe",
     "bytes": 60860928,
-    "sha256": "F4DA8D3053E223D1D023C90DCBA01374F587542DBED6DCE034D3328C3AEFE2FF"
+    "sha256": "030DC5D4EC558E0EB1CFA75A5D2BBDB4A90E78920C1547BADDE05B89C92E99A4"
   },
   "validation": {
-    "typescript": "passed",
-    "frontendTests": 328,
-    "rustTests": 51,
-    "browserTests": 48,
-    "focusedCommodityTests": 5,
-    "nativeReport": "commodities-native-verification.json",
-    "referenceComparison": "commodities-reference-comparison.json"
+    "typescript": "passed during optimized preview build",
+    "windowsBuild": "passed",
+    "relevantBrowserTests": 10,
+    "nativeReport": "navigation-preview2-native-verification.json",
+    "nativeWindowSizes": 3,
+    "priorFullRegression": {
+      "build": "0.6.0-preview.1",
+      "frontendTests": 328,
+      "rustTests": 51,
+      "browserTests": 48,
+      "report": "commodities-native-verification.json",
+      "rerunForSidebarChange": false
+    }
   },
   "productionMaster": "45e3e6d944d6e6c779b03d7e933de0886be71daf",
   "publicLatest": "v0.5.0",
   "publicReleaseCreated": false,
   "productionFeedChanged": false,
-  "createdAt": "2026-10-16T08:12:07.468Z",
-  "nativeVerifiedAt": "2026-10-16T08:12:02.939Z",
-  "nativeWindowSizes": 9,
-  "originalAssets": {
-    "public": 257,
-    "references": 186,
-    "unchanged": true
-  },
-  "validatedAt": "2026-10-16T08:12:55.324Z"
+  "createdAt": "2026-10-16T09:04:32.825Z",
+  "nativeVerifiedAt": "2026-10-16T09:03:43.619Z"
 }

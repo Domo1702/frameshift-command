@@ -39,9 +39,17 @@ The comparison report explicitly does not claim pixel equivalence. Actual native
 
 Automated validation: TypeScript/optimized preview build, 328 frontend tests, 51 Rust tests and 48 browser tests passed, followed by focused acceptance checks for later assistant links/category icons. Native evidence and build hashes are recorded in [native verification](commodities-native-verification.json) and the [build receipt](commodities-preview-build.json). A parallel artwork test initially timed out; its sequential rerun and the full sequential suite passed.
 
+## Preview 0.6.0-preview.2 update
+
+The sidebar now uses the same artwork, widths, group headings and row styling across all pages. Galaxy Intelligence contains System Search, HGE Finder, Missions, Traders, Materials and Commodities. Operations contains Engineering, Ships & Builds, Mining, Components and Fleet Carrier. Utilities contains AI Search, Market Alerts, Galaxy Map and Settings. Dashboard remains first. Data and the full read-only diagnostics/backup controls are inside Settings.
+
+The update passed TypeScript/optimized Windows packaging, 10 relevant browser checks, and packaged Windows checks at 1448 × 1086, 1080 × 960 and the 560 × 600 minimum. The native checks confirm exact ordering, Data diagnostics, no body overflow, isolated database, unchanged source journals and rail persistence after restarting. See [native preview verification](navigation-preview2-native-verification.json) and [native screenshots](screenshots/navigation/native-preview2). The full 328/51/48 regressions above describe the preceding preview; they were not all rerun for this navigation change.
+
+Private download: [0.6.0-preview.2](https://github.com/Domo1702/frameshift-command/releases/tag/v0.6.0-preview.2). GitHub repository access is required.
+
 ## Private test build and rollback
 
-Installer: .tools/trading-preview/FrameShift Command Trading Preview_0.6.0-preview.1_x64-setup.exe.
+Installer: .tools/trading-preview/FrameShift Command Trading Preview_0.6.0-preview.2_x64-setup.exe.
 
 The preview uses com.frameshift.command.trading-preview and its own SQLite/WebView directories. Production update installation is disabled. No signing key or credential is needed for the preview build; Windows Authenticode signing is not configured. Build with scripts/build-trading-preview.ps1. Run scripts/commodities-smoke.mjs against isolated synthetic fixtures.
 
