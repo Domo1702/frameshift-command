@@ -43,6 +43,7 @@ export function StoredModulesView({
   const types = [...new Set(rows.map(componentType))].sort();
   const sizes = [...new Set(rows.map((m) => String(componentSize(m) ?? 'unknown')))].sort();
   const locations = [...new Set(rows.map((m) => m.StarSystem || 'Unknown'))].sort();
+  const knownLocationCount = locations.filter(location => location !== 'Unknown').length;
   const filtered = rows
     .map((m, i) => ({ m, i }))
     .filter(
@@ -84,14 +85,14 @@ export function StoredModulesView({
     <>
       <div className="studio-summary-strip">
         {[
-          [Boxes, 'Total Stored Modules', rows.length, `${locations.length} recorded systems`],
+          [Boxes, 'Total Stored Modules', rows.length, `${knownLocationCount} known systems`],
           [
             Wrench,
             'Engineered Modules',
             rows.filter((m) => storedEngineering(m).engineered).length,
             'Recorded engineering',
           ],
-          [MapPin, 'Storage Locations', locations.length, 'Systems in snapshot'],
+          [MapPin, 'Storage Locations', knownLocationCount, 'Known systems in snapshot'],
           [
             Clock,
             'Fastest Transfer',

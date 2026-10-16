@@ -78,6 +78,13 @@ test('stored inventory combines filters, leaves unknown estimates unknown and re
   await expect(
     page.getByRole('dialog', { name: 'Plan Transfer — Information Only' }),
   ).toContainText('Arrange any transfer inside Elite Dangerous');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    const b = (window as any).__dashboardFixture, s = b.snapshot();
+    s.state.commanders[s.state.active].stored_modules.forEach((m: any) => delete m.StarSystem);
+    b.update(s);
+  });
+  await expect(page.locator('.studio-summary-strip')).toContainText('0 known systems');
 });
 test('module configuration is transactional, restricts grades and carries contextual engineering and material links', async ({
   page,
