@@ -2,6 +2,33 @@ import type { Commander, JournalRecord } from './types';
 import { moduleBySymbol, journalSymbol } from './catalog';
 import { formatNumber, humanize } from './utils';
 
+// The pledged Power's superpower, independent of squadron and current-system allegiance.
+// Includes Hudson for historical/Legacy journals.
+const powerAllegiances = new Map(
+  [
+    ['Aisling Duval', 'Empire'],
+    ['Arissa Lavigny-Duval', 'Empire'],
+    ['Denton Patreus', 'Empire'],
+    ['Zemina Torval', 'Empire'],
+    ['Felicia Winters', 'Federation'],
+    ['Jerome Archer', 'Federation'],
+    ['Zachary Hudson', 'Federation'],
+    ['Edmund Mahon', 'Alliance'],
+    ['Nakato Kaine', 'Alliance'],
+    ['Archon Delaine', 'Independent'],
+    ['Li Yong-Rui', 'Independent'],
+    ['Pranav Antal', 'Independent'],
+    ['Yuri Grom', 'Independent'],
+  ].map(([name, allegiance]) => [name.toLowerCase().replace(/[\s-]+/g, ''), allegiance] as const),
+);
+
+function pledgedPower(record?: JournalRecord) {
+  if (record?.event === 'PowerplayLeave') return 'None';
+  const name =
+    record?.event === 'PowerplayDefect' ? (record.ToPower ?? record.Power) : record?.Power;
+  return typeof name === 'string' ? name.trim() || 'None' : 'Unknown';
+}
+
 export const knownNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0;
 export function consoleLabel(value: unknown) {
@@ -33,7 +60,7 @@ export function commanderDetails(c?: Commander) {
     'Elite IV',
     'Elite V',
   ];
-  const power = c?.companion?.Powerplay;
+  const power = pledgedPower(c?.companion?.Powerplay);
   const squadron = c?.companion?.Squadron;
   const faction = c?.system?.Factions?.find(
     (f: JournalRecord) => f.Name === c.system?.SystemFaction?.Name,
@@ -56,13 +83,11 @@ export function commanderDetails(c?: Commander) {
       Number.isInteger(combat) && combat >= 0
         ? (combatNames[combat] ?? `Combat rank ${combat}`)
         : 'Rank unknown',
-    allegiance: consoleLabel(squadron?.Allegiance),
-    power:
-      typeof power?.Power === 'string' && power.Power.trim()
-        ? power.Power
-        : power?.event === 'PowerplayLeave' || power?.Power === ''
-          ? 'None'
-          : 'Unknown',
+    powerAllegiance:
+      power === 'None'
+        ? 'None'
+        : (powerAllegiances.get(power.toLowerCase().replace(/[\s-]+/g, '')) ?? 'Unknown'),
+    power,
     squadron:
       typeof squadron?.SquadronName === 'string' && squadron.SquadronName.trim()
         ? squadron.SquadronName

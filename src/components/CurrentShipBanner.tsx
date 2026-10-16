@@ -104,9 +104,9 @@ function CommanderBanner({
                 {details.rank}
               </div>
               <dl className="reference-profile-facts">
-                <div>
-                  <dt>Allegiance</dt>
-                  <dd>{details.allegiance}</dd>
+                <div title="Superpower associated with your pledged Power; separate from system or squadron allegiance">
+                  <dt>Power Allegiance</dt>
+                  <dd>{details.powerAllegiance}</dd>
                 </div>
                 <div>
                   <dt>Power</dt>

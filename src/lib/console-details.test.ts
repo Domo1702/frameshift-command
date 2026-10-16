@@ -23,7 +23,7 @@ it('uses observed Commander and loadout values without confusing local system al
   c.companion.Squadron = { SquadronName: 'Actual Squadron' };
   expect(commanderDetails(c)).toMatchObject({
     rank: 'Elite',
-    allegiance: 'Unknown',
+    powerAllegiance: 'None',
     power: 'None',
     squadron: 'Actual Squadron',
     cargo: '192 T',
@@ -44,7 +44,47 @@ it('retains unknown states and never invents full hull or shield health from mis
   const row = commanderDetails();
   expect(row.hull).toBe('Unavailable');
   expect(row.power).toBe('Unknown');
+  expect(row.powerAllegiance).toBe('Unknown');
   expect(row.rank).toBe('Rank unknown');
+});
+it('derives the pledged Power allegiance without borrowing the local system or squadron allegiance', () => {
+  const c = commander();
+  c.system = { SystemAllegiance: 'Federation' };
+  c.companion = {
+    Powerplay: { event: 'Powerplay', Power: 'Aisling Duval', Rank: 35 },
+    Squadron: { SquadronName: 'Actual Squadron', Allegiance: 'Alliance' },
+  };
+  expect(commanderDetails(c)).toMatchObject({ power: 'Aisling Duval', powerAllegiance: 'Empire' });
+  c.companion.Powerplay = { event: 'Powerplay', Power: 'New Unrecognised Power' };
+  expect(commanderDetails(c)).toMatchObject({
+    power: 'New Unrecognised Power',
+    powerAllegiance: 'Unknown',
+  });
+});
+it('updates the Power and its allegiance together when joining, defecting or leaving', () => {
+  const c = commander();
+  c.companion = { Powerplay: { event: 'PowerplayJoin', Power: 'Nakato Kaine' } };
+  expect(commanderDetails(c)).toMatchObject({ power: 'Nakato Kaine', powerAllegiance: 'Alliance' });
+  c.companion.Powerplay = {
+    event: 'PowerplayDefect',
+    FromPower: 'Nakato Kaine',
+    ToPower: 'Jerome Archer',
+  };
+  expect(commanderDetails(c)).toMatchObject({
+    power: 'Jerome Archer',
+    powerAllegiance: 'Federation',
+  });
+  c.companion.Powerplay = { event: 'PowerplayLeave', Power: 'Jerome Archer' };
+  expect(commanderDetails(c)).toMatchObject({ power: 'None', powerAllegiance: 'None' });
+  c.companion.Powerplay = { event: 'Powerplay', Power: '' };
+  expect(commanderDetails(c)).toMatchObject({ power: 'None', powerAllegiance: 'None' });
+});
+it('supports independent Powers, historical Powers and journal name whitespace', () => {
+  const c = commander();
+  c.companion = { Powerplay: { event: 'Powerplay', Power: ' Yuri Grom ' } };
+  expect(commanderDetails(c)).toMatchObject({ power: 'Yuri Grom', powerAllegiance: 'Independent' });
+  c.companion.Powerplay = { event: 'Powerplay', Power: 'Zachary Hudson' };
+  expect(commanderDetails(c).powerAllegiance).toBe('Federation');
 });
 it('scopes survey totals and observed ringed/station counts to the active system', () => {
   const c = commander();
