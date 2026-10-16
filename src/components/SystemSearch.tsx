@@ -36,7 +36,7 @@ import {
   filterSystems,
   filterServiceSystems,
   localIntelligence,
-  localSystems,
+  localIntelligenceIndex,
   mergeIntelligence,
   mergeStations,
   originOf,
@@ -208,16 +208,24 @@ export function SystemSearch({
   const busy = pending === context;
   const reference = filters.reference.trim() || c?.system?.StarSystem || '';
   const referenceUsed = session.lastSearch?.reference || reference;
+  const localIndex = useMemo(() => localIntelligenceIndex(c), [c]);
+  const local = useMemo(() => [...localIndex.values()], [localIndex]);
   const origin =
-    localSystems(c).find((s) => systemKey(s.name) === systemKey(referenceUsed))?.coords ??
+    localIndex.get(systemKey(referenceUsed))?.coords ??
     session.details[systemKey(referenceUsed)]?.coords ??
     null;
-  const local = useMemo(() => localSystems(c).map((s) => localIntelligence(c, s.name) ?? s), [c]);
-  const initialRows = filterSystems(
-    local,
-    { ...defaultSearchFilters(), radius: filters.radius },
-    reference,
-    localSystems(c).find((s) => systemKey(s.name) === systemKey(reference))?.coords ?? null,
+  const hasSearch = !!session.lastSearch;
+  const initialRows = useMemo(
+    () =>
+      hasSearch
+        ? []
+        : filterSystems(
+            local,
+            { ...defaultSearchFilters(), radius: filters.radius },
+            reference,
+            localIndex.get(systemKey(reference))?.coords ?? null,
+          ),
+    [hasSearch, local, localIndex, filters.radius, reference],
   );
   const rows = session.lastSearch ? session.results : initialRows;
   const selectedName = session.lastSearch
@@ -368,9 +376,7 @@ export function SystemSearch({
       let count = 0;
       let coverage = 'Local journal and saved workspace records only';
       let point =
-        localSystems(c).find((s) => systemKey(s.name) === systemKey(ref))?.coords ??
-        session.details[systemKey(ref)]?.coords ??
-        null;
+        localIndex.get(systemKey(ref))?.coords ?? session.details[systemKey(ref)]?.coords ?? null;
       const external = !demo && !f.localOnly;
       if (external && f.name.trim() && enabled && mode === 'Systems') {
         const exact = await command<ProviderResult>('query_galaxy', {
@@ -592,9 +598,7 @@ export function SystemSearch({
             .map((r) => ({ ...r, origin: { ...r.origin, cached: true } })),
         ];
         const point =
-          localSystems(c).find((r) => systemKey(r.name) === systemKey(ref))?.coords ??
-          session.details[systemKey(ref)]?.coords ??
-          null;
+          localIndex.get(systemKey(ref))?.coords ?? session.details[systemKey(ref)]?.coords ?? null;
         const results =
           mode === 'Stations & Services'
             ? filterServiceSystems(fallback, f, ref, point)

@@ -32,6 +32,13 @@ append({
   Ship: 'Krait_MkII',
   Credits: 100000000,
 });
+for (let i = 0; i < 1000; i++)
+  append({
+    event: 'FSDJump',
+    StarSystem: `Synthetic History ${i}`,
+    StarPos: [(i % 50) + 1, Math.floor(i / 50), 0],
+    SystemAddress: 10000 + i,
+  });
 append({ ...c.system, event: 'Location', Docked: false });
 for (const ship of Object.values(c.ships)) append({ ...ship, event: 'Loadout' });
 append({ ...c.ships['20'], event: 'Loadout' });
@@ -117,6 +124,7 @@ const value = (label, value) =>
   );
 const mode = (name) => value('System Search workflow', name);
 const checks = [],
+  tabSwitches = [],
   measurements = [];
 async function start() {
   session = (
@@ -287,7 +295,10 @@ try {
   await start();
   const info = await invoke('get_build_info');
   assert.equal(info.identifier, 'com.frameshift.command.system-preview');
-  assert.equal(info.version, '0.9.0-preview.1');
+  assert.equal(
+    info.version,
+    JSON.parse(readFileSync('src-tauri/tauri.system-preview.conf.json')).version,
+  );
   assert.equal(info.preview, true);
   assert.equal(info.updatesEnabled, false);
   await invoke('connect_journal', { directory: journals });
@@ -300,6 +311,15 @@ try {
   await eventually(() => has(c.name), 'Restarted import');
   await click('Live Galaxy', '.sidebar button');
   await eventually(() => has('Karama 1'), 'Cached body details');
+  for (const destination of ['Dashboard', 'Materials', 'Ships & Builds']) {
+    await click(destination, '.sidebar button');
+    const elapsed = await request('POST', `/session/${session}/execute/async`, {
+      script: `const done=arguments[arguments.length-1],start=performance.now();document.querySelector('.sidebar button[aria-label="Live Galaxy"]').click();requestAnimationFrame(()=>requestAnimationFrame(()=>done(performance.now()-start)));`,
+      args: [],
+    });
+    assert.ok(elapsed < 1000, `${destination} → System Search exceeded 1s: ${elapsed}ms`);
+    tabSwitches.push({ from: destination, milliseconds: Math.round(elapsed) });
+  }
   await capture('main-page');
   await click('Search Systems');
   await eventually(
@@ -459,6 +479,8 @@ try {
         identity: info.identifier,
         verifiedAt: new Date().toISOString(),
         cacheOnlyAcceptance: true,
+        historySize: 1000,
+        tabSwitches,
         checks,
         measurements,
       },

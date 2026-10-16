@@ -5,6 +5,8 @@ import {
   defaultSearchFilters,
   filterSystems,
   filterServiceSystems,
+  localIntelligence,
+  localIntelligenceIndex,
   mergeIntelligence,
   sourceDescription,
   stationIntel,
@@ -39,6 +41,50 @@ const sol = () =>
     report('Sol', {}),
   )!;
 describe('system intelligence evidence boundaries', () => {
+  it('indexes large journal histories once and refreshes changed observations without crossing profiles', () => {
+    const c = {
+      known_systems: Object.fromEntries(
+        Array.from({ length: 1000 }, (_, i) => [
+          `Visited ${i}`,
+          { name: `Visited ${i}`, coords: [i, 0, 0] },
+        ]),
+      ),
+      system: { StarSystem: 'Sol', StarPos: [0, 0, 0], SystemAddress: 1, Population: 100 },
+      surface_bodies: {
+        sol: { body: 'Sol 1', system: 'Sol', landable: true },
+        elsewhere: { body: 'Visited 1 A', system: 'Visited 1', landable: false },
+      },
+      companion: {
+        StationLocation: { StarSystem: 'Sol', StationName: 'Sol Port' },
+        SystemSurvey: { '1': { BodyCount: 4 } },
+      },
+    } as unknown as Commander;
+    const first = localIntelligenceIndex(c);
+    expect(first.size).toBe(1001);
+    expect(localIntelligenceIndex(c)).toBe(first);
+    expect(localIntelligence(c, 'SOL')?.stations[0].name).toBe('Sol Port');
+    expect(localIntelligence(c, 'Sol')?.bodies.map((b) => b.name)).toEqual(['Sol 1']);
+    expect(localIntelligence(c, 'Visited 1')?.bodies.map((b) => b.name)).toEqual(['Visited 1 A']);
+    expect(localIntelligence(c, 'Sol')?.surveyCount).toBe(4);
+    c.system = { ...c.system, Population: 200 };
+    expect(localIntelligenceIndex(c)).not.toBe(first);
+    expect(localIntelligence(c, 'Sol')?.facts.Population.value).toBe(200);
+    c.surface_bodies = {};
+    c.companion = { StationLocation: { StarSystem: 'Visited 1', StationName: 'Other Port' } };
+    expect(localIntelligence(c, 'Sol')?.bodies).toEqual([]);
+    expect(localIntelligence(c, 'Sol')?.stations).toEqual([]);
+    expect(localIntelligence(c, 'Visited 1')?.stations[0].name).toBe('Other Port');
+    const other = {
+      ...c,
+      known_systems: {},
+      system: { StarSystem: 'Sirius' },
+      companion: {},
+    } as Commander;
+    expect(localIntelligence(other, 'Sol')).toBeNull();
+    expect(localIntelligence(c, 'Sol')).not.toBeNull();
+    const nextSnapshot = { ...c, system: { StarSystem: 'Sol', Population: 300 } } as Commander;
+    expect(localIntelligence(nextSnapshot, 'Sol')?.facts.Population.value).toBe(300);
+  });
   it('retains body-specific journal evidence and community scan fields with separate origins', () => {
     const external = sol();
     external.bodies = [

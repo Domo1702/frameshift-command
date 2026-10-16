@@ -7,9 +7,16 @@ import {
   installSystemFixture,
 } from '../system-fixture.mjs';
 import { mkdir } from 'node:fs/promises';
-async function start(page: Page, options = { spansh: false, external: true }) {
+async function start(page: Page, options = { spansh: false, external: true }, historySize = 0) {
+  const snapshot = systemSnapshot();
+  const commander = snapshot.state.commanders[snapshot.state.active];
+  for (let i = 0; i < historySize; i++)
+    commander.known_systems[`Visited ${i}`] = {
+      name: `Visited ${i}`,
+      coords: [i % 50, Math.floor(i / 50), 0],
+    };
   await page.addInitScript(installFixtureBridge, {
-    snapshot: systemSnapshot(),
+    snapshot,
     reportFunction: fixtureReport.toString(),
   });
   await page.addInitScript(installSystemFixture, {
@@ -83,6 +90,36 @@ test('exact lookup renders source-aware intelligence, scoped station/body/factio
     'Requested body: Karama 1',
   );
   expect(errors).toEqual([]);
+});
+
+test('large visited-system histories keep repeated tab switches responsive and still accept live updates', async ({
+  page,
+}) => {
+  await start(page, { spansh: false, external: true }, 1000);
+  for (const destination of ['Dashboard', 'Materials', 'Ships & Builds']) {
+    await page.locator('.sidebar').getByRole('button', { name: destination, exact: true }).click();
+    const elapsed = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const start = performance.now();
+          (
+            document.querySelector('.sidebar button[aria-label="Live Galaxy"]') as HTMLButtonElement
+          ).click();
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => resolve(performance.now() - start)),
+          );
+        }),
+    );
+    expect(elapsed, `${destination} → System Search with 1,000 visited systems`).toBeLessThan(1000);
+    await expect(page.locator('.sys-selected-banner')).toContainText('Karama');
+  }
+  await page.evaluate(() => {
+    const fixture = (window as any).__dashboardFixture;
+    const snapshot = structuredClone(fixture.snapshot());
+    snapshot.state.commanders[snapshot.state.active].system.Population = 999999;
+    fixture.update(snapshot);
+  });
+  await expect(page.locator('.sys-selected-banner')).toContainText('999,999');
 });
 test('advanced filters are sent to the supported backend and newer journal facts cannot pass an older report filter', async ({
   page,

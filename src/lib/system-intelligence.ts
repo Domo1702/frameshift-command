@@ -354,25 +354,60 @@ export function localSystems(c?: Commander): SystemIntel[] {
   if (current) map.set(systemKey(current.name), current);
   return [...map.values()];
 }
-export function localIntelligence(c: Commander | undefined, name: string) {
-  const base = localSystems(c).find((s) => systemKey(s.name) === systemKey(name));
-  if (!base) return null;
+const journalIndexes = new WeakMap<
+  Commander,
+  { sources: unknown[]; systems: Map<string, SystemIntel> }
+>();
+const emptyJournalIndex: ReadonlyMap<string, SystemIntel> = new Map();
+
+// Snapshots replace journal records. Reuse their index across tab mounts while
+// invalidating it whenever any of the relevant journal sources changes.
+export function localIntelligenceIndex(c?: Commander): ReadonlyMap<string, SystemIntel> {
+  if (!c) return emptyJournalIndex;
+  const sources = [
+    c.known_systems,
+    c.system,
+    c.surface_bodies,
+    c.companion?.LastDockedLocation,
+    c.companion?.StationLocation,
+    c.companion?.SystemSurvey,
+  ];
+  const cached = journalIndexes.get(c);
+  if (cached && sources.every((source, i) => source === cached.sources[i])) return cached.systems;
+  const systems = new Map(
+    localSystems(c).map((s) => [
+      systemKey(s.name),
+      {
+        ...s,
+        bodies: [] as BodyIntel[],
+        coverage: 'Known journal observations; incomplete survey',
+      },
+    ]),
+  );
   for (const row of [c?.companion?.LastDockedLocation, c?.companion?.StationLocation, c?.system]) {
-    if (!row || systemKey(row.StarSystem ?? '') !== systemKey(name) || !row.StationName) continue;
-    const station = stationIntel({ ...row, evidence: row.station_evidence ?? row.evidence }, name);
+    if (!row || !row.StationName) continue;
+    const base = systems.get(systemKey(row.StarSystem ?? ''));
+    if (!base) continue;
+    const station = stationIntel(
+      { ...row, evidence: row.station_evidence ?? row.evidence },
+      base.name,
+    );
     if (station) base.stations = mergeStations(base.stations, [station]);
   }
-  base.bodies = Object.values(c?.surface_bodies ?? {})
-    .filter((b) => systemKey(b.system ?? '') === systemKey(name))
-    .flatMap((b) => {
-      const body = bodyIntel(b);
-      return body ? [body] : [];
-    });
+  for (const row of Object.values(c.surface_bodies ?? {})) {
+    const base = systems.get(systemKey(row.system ?? ''));
+    if (!base) continue;
+    const body = bodyIntel(row);
+    if (body) base.bodies.push(body);
+  }
   const survey = c?.companion?.SystemSurvey?.[String(c?.system?.SystemAddress)];
-  if (systemKey(c?.system?.StarSystem ?? '') === systemKey(name) && knownNumber(survey?.BodyCount))
-    base.surveyCount = survey.BodyCount;
-  base.coverage = 'Known journal observations; incomplete survey';
-  return base;
+  const current = systems.get(systemKey(c.system?.StarSystem ?? ''));
+  if (current && knownNumber(survey?.BodyCount)) current.surveyCount = survey.BodyCount;
+  journalIndexes.set(c, { sources, systems });
+  return systems;
+}
+export function localIntelligence(c: Commander | undefined, name: string) {
+  return localIntelligenceIndex(c).get(systemKey(name)) ?? null;
 }
 export function mergeStations(a: StationIntel[], b: StationIntel[]) {
   const result = [...a];
