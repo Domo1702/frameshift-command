@@ -122,7 +122,8 @@ export function Commodities({
     if (workspace.ready && loaded.current !== scope) {
       loaded.current = scope;
       if (workspace.value.query) setQuery(workspace.value.query);
-      if (workspace.value.quantity) setQuantity(workspace.value.quantity);
+      if (typeof workspace.value.quantity === 'number' && workspace.value.quantity >= 0)
+        setQuantity(workspace.value.quantity);
     }
   }, [workspace.ready, scope, workspace.value.query, workspace.value.quantity]);
   useEffect(() => {
@@ -153,7 +154,7 @@ export function Commodities({
     }));
     if (request.system) manualSystem.current = true;
     const cargo = cargoRows(c).find((r) => r.name === request.commodity);
-    if (cargo) setQuantity(cargo.quantity);
+    if (request.commodity) setQuantity(cargo?.quantity ?? 0);
     setError('');
     useMarkets.setState({ request: undefined });
   }, [request?.serial, workspace.ready]);
@@ -462,11 +463,11 @@ export function Commodities({
             <input
               aria-label="Market cargo amount"
               type="number"
-              min={1}
+              min={0}
               max={1000000}
               value={quantity}
               onChange={(e) =>
-                setQuantity(Math.min(1000000, Math.max(1, Math.floor(Number(e.target.value)))))
+                setQuantity(Math.min(1000000, Math.max(0, Math.floor(Number(e.target.value)))))
               }
             />
           </label>
