@@ -1,0 +1,187 @@
+{
+  "version": "0.6.0-preview.1",
+  "fixture": "Synthetic journals and isolated preview SQLite/WebView data; external prices are independently sourced community reports",
+  "checks": [
+    "Preview identity/updater disabled and isolated storage; explicit provider consent; real Spansh normalization; bounded radius/pads/planet restrictions; SQLite cache freshness preserved; refresh throttling",
+    "All four UI views; nine native sizes; local Market.json and Cargo journal data; Buy/Sell handoffs; constrained routes and saved planner; factual market questions; saved alert restart; undocking clears current market; Commander separation; replay blocks external queries; source journals/Market.json unchanged except explicit synthetic fixture appends"
+  ],
+  "measurements": [
+    {
+      "requested": {
+        "width": 1448,
+        "height": 1086
+      },
+      "client": {
+        "brokenImages": [],
+        "height": 1047,
+        "mainColumns": "375.219px 386.484px 465.297px",
+        "overflow": false,
+        "width": 1432
+      }
+    },
+    {
+      "requested": {
+        "width": 1200,
+        "height": 960
+      },
+      "client": {
+        "brokenImages": [],
+        "height": 921,
+        "mainColumns": "312.688px 312.703px 359.594px",
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "requested": {
+        "width": 1080,
+        "height": 960
+      },
+      "client": {
+        "brokenImages": [],
+        "height": 921,
+        "mainColumns": "302.531px 302.547px 347.906px",
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "requested": {
+        "width": 1920,
+        "height": 1080
+      },
+      "client": {
+        "brokenImages": [],
+        "height": 1041,
+        "mainColumns": "519.562px 535.156px 644.266px",
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "requested": {
+        "width": 1600,
+        "height": 900
+      },
+      "client": {
+        "brokenImages": [],
+        "height": 861,
+        "mainColumns": "421.703px 434.359px 522.938px",
+        "overflow": false,
+        "width": 1584
+      }
+    },
+    {
+      "requested": {
+        "width": 1366,
+        "height": 768
+      },
+      "client": {
+        "brokenImages": [],
+        "height": 729,
+        "mainColumns": "350.141px 360.656px 434.188px",
+        "overflow": false,
+        "width": 1350
+      }
+    },
+    {
+      "requested": {
+        "width": 900,
+        "height": 900
+      },
+      "client": {
+        "brokenImages": [],
+        "height": 861,
+        "mainColumns": "390px 390px",
+        "overflow": false,
+        "width": 884
+      }
+    },
+    {
+      "requested": {
+        "width": 760,
+        "height": 1000
+      },
+      "client": {
+        "brokenImages": [],
+        "height": 961,
+        "mainColumns": "655px",
+        "overflow": false,
+        "width": 744
+      }
+    },
+    {
+      "requested": {
+        "width": 576,
+        "height": 639
+      },
+      "client": {
+        "brokenImages": [],
+        "height": 600,
+        "mainColumns": "471px",
+        "overflow": false,
+        "width": 560
+      }
+    }
+  ],
+  "liveProvider": {
+    "provider": "Spansh",
+    "source": "https://spansh.co.uk/api/stations/search",
+    "rows": 100,
+    "retrieved": "2026-10-16T08:11:16.649699800+00:00",
+    "sourceTimesSeparate": true,
+    "sample": [
+      {
+        "arrival": 503.825523,
+        "buy": 45673,
+        "commodity": "Gold",
+        "coordinates": [
+          0,
+          0,
+          0
+        ],
+        "demand": 1,
+        "distance": 0,
+        "id": "Spansh:128016640:Gold",
+        "marketId": 128016640,
+        "observedAt": "2026-10-16T07:16:29+00:00",
+        "pad": "L",
+        "permit": null,
+        "planetary": false,
+        "retrievedAt": "2026-10-16T08:11:16.630386400+00:00",
+        "sell": 44707,
+        "source": "Spansh",
+        "station": "Galileo",
+        "stationType": "Ocellus Starport",
+        "supply": 30323,
+        "system": "Sol"
+      },
+      {
+        "arrival": 225.848632,
+        "buy": 45673,
+        "commodity": "Gold",
+        "coordinates": [
+          0,
+          0,
+          0
+        ],
+        "demand": 1,
+        "distance": 0,
+        "id": "Spansh:128016384:Gold",
+        "marketId": 128016384,
+        "observedAt": "2026-10-16T07:23:05+00:00",
+        "pad": "L",
+        "permit": null,
+        "planetary": false,
+        "retrievedAt": "2026-10-16T08:11:16.630386400+00:00",
+        "sell": 44707,
+        "source": "Spansh",
+        "station": "Daedalus",
+        "stationType": "Orbis Starport",
+        "supply": 864,
+        "system": "Sol"
+      }
+    ]
+  },
+  "verifiedAt": "2026-10-16T08:12:02.939Z"
+}

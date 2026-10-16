@@ -1,0 +1,42 @@
+{
+  "version": "0.6.0-preview.1",
+  "identifier": "com.frameshift.command.trading-preview",
+  "sourceBranch": "codex/commodities-market-integration",
+  "sourceCommit": "fb5747f0e2564f4b174ed5289ebdc8c5fe17c1ed",
+  "productionVersion": "0.5.0",
+  "preview": true,
+  "updatesEnabled": false,
+  "authenticodeSigned": false,
+  "installer": {
+    "path": ".tools/trading-preview/FrameShift Command Trading Preview_0.6.0-preview.1_x64-setup.exe",
+    "bytes": 48959184,
+    "sha256": "9EC6CF1C64344149532AEF6D19C452CF4F0091E1FFD50CFCE90F094401D35F98"
+  },
+  "executable": {
+    "path": ".tools/trading-preview/FrameShift-Trading-Preview.exe",
+    "bytes": 60860928,
+    "sha256": "F4DA8D3053E223D1D023C90DCBA01374F587542DBED6DCE034D3328C3AEFE2FF"
+  },
+  "validation": {
+    "typescript": "passed",
+    "frontendTests": 328,
+    "rustTests": 51,
+    "browserTests": 48,
+    "focusedCommodityTests": 5,
+    "nativeReport": "commodities-native-verification.json",
+    "referenceComparison": "commodities-reference-comparison.json"
+  },
+  "productionMaster": "45e3e6d944d6e6c779b03d7e933de0886be71daf",
+  "publicLatest": "v0.5.0",
+  "publicReleaseCreated": false,
+  "productionFeedChanged": false,
+  "createdAt": "2026-10-16T08:12:07.468Z",
+  "nativeVerifiedAt": "2026-10-16T08:12:02.939Z",
+  "nativeWindowSizes": 9,
+  "originalAssets": {
+    "public": 257,
+    "references": 186,
+    "unchanged": true
+  },
+  "validatedAt": "2026-10-16T08:12:55.324Z"
+}

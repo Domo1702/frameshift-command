@@ -21,21 +21,23 @@ Implemented on codex/commodities-market-integration from verified 0.5.0 master (
 
 See commodities-native-verification.json for actual Windows provider/cache, docking, cargo, route, assistant, alert restart, profile/replay and nine-size checks. Native captures account for the title bar; 1200 × 960 yields client 1184 × 921, and 1080 × 960 yields 1064 × 921.
 
-- [Reference size](screenshots/commodities/native/buy-1448x1086.png)
+- [Populated reference size](screenshots/commodities/native/populated-reference-1448x1086.png)
+- [Reference-size initial Buy](screenshots/commodities/native/buy-1448x1086.png)
 - [Primary 1200 × 960](screenshots/commodities/native/buy-1200x960.png)
 - [1080 × 960](screenshots/commodities/native/buy-1080x960.png)
 - [Landscape](screenshots/commodities/native/buy-1920x1080.png)
 - [Sell](screenshots/commodities/native/sell.png)
 - [Trade Routes](screenshots/commodities/native/routes.png)
 - [My Cargo](screenshots/commodities/native/cargo.png)
-- [Assistant and lower panels](screenshots/commodities/native/assistant.png)
+- [Assistant](screenshots/commodities/native/assistant.png)
+- [Populated three lower panels](screenshots/commodities/native/lower-panels.png)
 - [Market Alerts](screenshots/commodities/native/alerts.png)
 - [Reference comparison](screenshots/commodities/comparison/side-by-side.jpg)
 - [50% diagnostic overlay](screenshots/commodities/comparison/overlay-50-percent.png)
 
 The comparison report explicitly does not claim pixel equivalence. Actual native screenshot pixels are retained; resizing is applied only to the labelled diagnostic comparison. Differences include source-driven text, native chrome, existing artwork, factual labels and source/pagination controls. At small sizes, vertical scrolling and an internal horizontally scrollable table retain readable controls; the body has no unintended horizontal overflow.
 
-Automated validation: TypeScript/optimized preview build, 328 frontend tests, 51 Rust tests and 48 browser tests passed, followed by focused acceptance checks for later assistant links/category icons. Native evidence and build hashes are recorded separately. A parallel artwork test initially timed out; its sequential rerun and the full sequential suite passed.
+Automated validation: TypeScript/optimized preview build, 328 frontend tests, 51 Rust tests and 48 browser tests passed, followed by focused acceptance checks for later assistant links/category icons. Native evidence and build hashes are recorded in [native verification](commodities-native-verification.json) and the [build receipt](commodities-preview-build.json). A parallel artwork test initially timed out; its sequential rerun and the full sequential suite passed.
 
 ## Private test build and rollback
 

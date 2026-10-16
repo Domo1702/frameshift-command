@@ -1,0 +1,48 @@
+{
+  "referenceSize": [
+    1448,
+    1086
+  ],
+  "actualClientSize": [
+    1432,
+    1047
+  ],
+  "requestedOuterWindow": [
+    1448,
+    1086
+  ],
+  "diagnosticResizingOnly": true,
+  "pixelEquivalent": false,
+  "meanAbsoluteRgbDifference": [
+    29.03009803323057,
+    26.29851869092315,
+    26.95313215408565
+  ],
+  "assessment": {
+    "preserved": [
+      "Orange bordered workspace",
+      "Cinematic right-side header artwork",
+      "Four horizontal trading tabs",
+      "Unified search toolbar",
+      "Dominant eight-row results table",
+      "Station/system dual-line cells and copy controls",
+      "Three lower columns and AI below the right-hand planner",
+      "Grouped collapsible sidebar"
+    ],
+    "intentionalDifferences": [
+      "Existing native Windows title bar and preview identity",
+      "Real sourced prices and truthful unknowns",
+      "Buy uses supply; Sell uses demand",
+      "Provider/consent/offline settings are in a compact disclosure",
+      "Pagination and freshness/source labels",
+      "Reused bundled illustrative artwork instead of reproducing fictional station images",
+      "Current-system and ship telemetry instead of mock-up Commander data",
+      "Unknown plotted jumps; lower bounds only with known unboosted range"
+    ],
+    "limits": [
+      "Dynamic source text is not a pixel-comparison acceptance target",
+      "Full docked/mining/AI content may require vertical scrolling, especially at 1200x960",
+      "No 100% pixel-fidelity claim"
+    ]
+  }
+}
