@@ -11,6 +11,7 @@ import './reference-console.css';
 import './arrival-history.css';
 import './engineering.css';
 import './materials.css';
+import './commodities.css';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: { retry: false, staleTime: 6 * 60 * 60 * 1000, refetchOnWindowFocus: false },

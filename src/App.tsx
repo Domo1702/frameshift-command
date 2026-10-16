@@ -20,6 +20,9 @@ import {
   Wifi,
   Wrench,
   X,
+  Bell,
+  Box,
+  Database,
 } from 'lucide-react';
 import { command, desktop, subscribe } from './lib/bridge';
 import { applicationVersion, previewBuild } from './lib/build-info';
@@ -42,18 +45,26 @@ import { UpdateBanner } from './components/AppUpdates';
 import { appUpdates } from './lib/updates';
 import { SurfaceTrackerLauncher } from './components/SurfaceTracker';
 import { useMiningSpots } from './lib/mining-spots';
-const navigation: { name: Page; icon: typeof Home; section?: string }[] = [
-  { name: 'Dashboard', icon: Home, section: 'COMMAND' },
-  { name: 'Materials', icon: Boxes },
-  { name: 'Ships & Builds', icon: Ship },
-  { name: 'Components', icon: Wrench },
-  { name: 'Traders', icon: Users, section: 'GALAXY INTELLIGENCE' },
-  { name: 'Engineers', icon: Shield },
-  { name: 'Live Galaxy', icon: Globe2 },
+import { Commodities } from './components/Commodities';
+import { MarketAlerts, MarketAlertMonitor } from './components/MarketAlerts';
+import { MarketUtilities } from './components/MarketUtilities';
+const navigation: { name: Page; label?: string; icon: typeof Home; section?: string }[] = [
+  { name: 'Dashboard', icon: Home },
+  { name: 'Galaxy Map', icon: Globe2, section: 'GALAXY INTELLIGENCE' },
+  { name: 'Live Galaxy', label: 'System Search', icon: Search },
   { name: 'HGE Finder', icon: Radar },
+  { name: 'Commodities', icon: Box },
+  { name: 'Market Alerts', icon: Bell },
+  { name: 'Ships & Builds', icon: Ship, section: 'OPERATIONS' },
+  { name: 'Engineers', label: 'Engineering', icon: Shield },
   { name: 'Mining', icon: Orbit },
   { name: 'Missions', icon: ClipboardList },
-  { name: 'AI Search', icon: Sparkles, section: 'TOOLS' },
+  { name: 'Traders', icon: Users },
+  { name: 'AI Search', icon: Sparkles },
+  { name: 'Materials', icon: Boxes, section: 'UTILITIES' },
+  { name: 'Components', icon: Wrench },
+  { name: 'Data', icon: Database },
+  { name: 'Fleet Carrier', icon: Ship },
   { name: 'Settings', icon: Settings2 },
 ];
 export default function App() {
@@ -177,6 +188,23 @@ export default function App() {
   const currentShip = c?.current_ship ? c.ships[c.current_ship] : null;
   function content() {
     switch (page) {
+      case 'Commodities':
+        return (
+          <Commodities
+            key={`${c?.id}:${demo}`}
+            c={c}
+            demo={demo}
+            spanshEnabled={preferences.spansh}
+            aiReady={preferences.ai && preferences.keyConfigured && desktop && !demo}
+            model={preferences.model}
+          />
+        );
+      case 'Market Alerts':
+        return <MarketAlerts c={c} demo={demo} />;
+      case 'Galaxy Map':
+      case 'Data':
+      case 'Fleet Carrier':
+        return <MarketUtilities page={page} c={c} />;
       case 'Dashboard':
         return (
           <Dashboard
@@ -277,7 +305,7 @@ export default function App() {
   }
   return (
     <div
-      className={`app-shell command-skin ${compact ? 'compact' : ''} text-${textSize} ${rail ? 'nav-rail' : 'nav-expanded'} ${page === 'Dashboard' ? 'dashboard-active' : ''}`}
+      className={`app-shell command-skin ${compact ? 'compact' : ''} text-${textSize} ${rail ? 'nav-rail' : 'nav-expanded'} ${page === 'Dashboard' ? 'dashboard-active' : ''} ${['Commodities', 'Market Alerts'].includes(page) ? 'market-active' : ''}`}
     >
       <header className="topbar">
         <button
@@ -328,11 +356,20 @@ export default function App() {
             <Orbit size={13} />
             {c?.system?.StarSystem || 'Location unknown'}
           </span>
+          {['Commodities', 'Market Alerts'].includes(page) && (
+            <span
+              className="market-header-journal"
+              title={`Last sync: ${formatTime(snapshot?.connection.last_sync)}`}
+            >
+              <Activity size={12} />
+              Journal · {demo ? 'Simulated' : (snapshot?.connection.status ?? 'Starting')}
+            </span>
+          )}
         </div>
       </header>
       <aside className="sidebar">
         <nav aria-label="Main navigation">
-          {navigation.map(({ name, icon: Icon, section }) => (
+          {navigation.map(({ name, label, icon: Icon, section }) => (
             <div key={name}>
               {section && <div className="nav-section">{section}</div>}
               <button
@@ -343,7 +380,7 @@ export default function App() {
                 onClick={() => setPage(name)}
               >
                 <Icon size={18} />
-                <span>{name}</span>
+                <span>{label ?? name}</span>
                 {name === 'AI Search' && <span className="optional-tag">AI</span>}
               </button>
             </div>
@@ -475,6 +512,7 @@ export default function App() {
         spanshEnabled={preferences.spansh}
         miningSpots={miningSpots}
       />
+      <MarketAlertMonitor c={c} demo={demo} />
       {error && (
         <div className="error-toast" role="alert">
           <span>{error}</span>

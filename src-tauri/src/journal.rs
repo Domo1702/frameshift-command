@@ -159,7 +159,7 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
         if t < j - chrono::Duration::seconds(5) {
             continue;
         }
-        if *name=="Status.json" && c.companion.get("SurfaceSession").and_then(|s|s["timestamp"].as_str()).and_then(|s|chrono::DateTime::parse_from_rfc3339(s).ok()).is_some_and(|session|t<session){continue;}
+        if ["Status.json","Cargo.json","Market.json"].contains(name) && c.companion.get("SurfaceSession").and_then(|s|s["timestamp"].as_str()).and_then(|s|chrono::DateTime::parse_from_rfc3339(s).ok()).is_some_and(|session|t<session){continue;}
         let inventory = match *name {"Backpack.json" => Some(&c.backpack),"ShipLocker.json" => c.companion.get("ShipLocker"),_=>None};
         if let Some(observed)=inventory.and_then(|v|v["evidence"]["observed_at"].as_str()).and_then(|s|chrono::DateTime::parse_from_rfc3339(s).ok()) {
             if t < observed {continue;}
@@ -360,5 +360,25 @@ mod tests {
         let mut db = Database::memory().unwrap();
         scan(&mut db, dir.path(), true).unwrap();
         assert_eq!(count(&db), 12);
+    }
+}
+
+#[cfg(test)]
+mod market_companion_tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn cargo_and_market_files_cannot_cross_a_commander_session_boundary() {
+        let dir=tempfile::tempdir().unwrap();
+        let mut db=Database::memory().unwrap();
+        db.state.apply(&json!({"event":"LoadGame","FID":"FIRST","Commander":"First","ShipID":1,"timestamp":"2026-10-16T08:00:00Z"}),"synthetic",false);
+        fs::write(dir.path().join("Cargo.json"),json!({"event":"Cargo","Vessel":"Ship","timestamp":"2026-10-16T08:00:01Z","Inventory":[{"Name":"gold","Count":10}]}).to_string()).unwrap();
+        fs::write(dir.path().join("Market.json"),json!({"event":"Market","timestamp":"2026-10-16T08:00:01Z","MarketID":42,"Items":[{"Name":"gold","BuyPrice":100}]}).to_string()).unwrap();
+        reconcile_companions(&mut db,dir.path()).unwrap();
+        assert_eq!(db.state.commanders["FIRST:Live"].cargo["Inventory"][0]["Count"],10);
+        db.state.apply(&json!({"event":"LoadGame","FID":"SECOND","Commander":"Second","ShipID":2,"timestamp":"2026-10-16T08:00:02Z"}),"synthetic",false);
+        reconcile_companions(&mut db,dir.path()).unwrap();
+        assert!(db.state.commanders["SECOND:Live"].cargo.is_null());
+        assert!(!db.state.commanders["SECOND:Live"].companion.contains_key("Market"));
     }
 }

@@ -12,7 +12,7 @@ export const serviceDefinitions = [
   { id: 'rearm', label: 'Rearm', icon: 'rearm' },
   { id: 'outfitting', label: 'Outfitting', icon: 'outfitting', page: 'Components' },
   { id: 'shipyard', label: 'Shipyard', icon: 'ship', page: 'Ships & Builds' },
-  { id: 'commodities', label: 'Commodities Market', icon: 'market' },
+  { id: 'commodities', label: 'Commodities Market', icon: 'market', page: 'Commodities' },
   { id: 'missions', label: 'Mission Board', icon: 'missions', page: 'Missions' },
   { id: 'contacts', label: 'Contacts', icon: 'contacts' },
   { id: 'exploration', label: 'Universal Cartographics', icon: 'map' },

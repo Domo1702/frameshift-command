@@ -19,6 +19,7 @@ import { Empty } from './records';
 import { Source } from './Galaxy';
 import { SearchRadiusSelect } from './SearchRadiusSelect';
 import { useApp } from '../lib/store';
+import { openCommodities } from '../lib/market-workspace';
 import { normalizeSearchRadius, compareNearbyReports } from '../lib/search-preferences';
 
 type Kind = 'systems' | 'traders' | 'hotspots' | 'markets';
@@ -357,6 +358,9 @@ export function Nearby({
       )}
       {kind === 'markets' && (
         <div className="nearby-controls">
+          <Button onClick={() => openCommodities('Sell', mineral, c?.system?.StarSystem)}>
+            Open {mineral} in Commodities
+          </Button>
           <label className="field">
             Maximum observation age (hours)
             <input

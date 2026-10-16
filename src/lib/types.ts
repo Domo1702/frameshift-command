@@ -56,6 +56,11 @@ export type ProviderResult = {
   warning?: string;
 };
 export type Page =
+  | 'Commodities'
+  | 'Market Alerts'
+  | 'Galaxy Map'
+  | 'Data'
+  | 'Fleet Carrier'
   | 'Dashboard'
   | 'Materials'
   | 'Ships & Builds'

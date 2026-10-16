@@ -1,0 +1,232 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Commander } from '../lib/types';
+import { alertMatches, filterMarkets, searchMarkets, type MarketAlert } from '../lib/markets';
+import { useMarkets, useMarketWorkspace, openCommodities } from '../lib/market-workspace';
+import { useApp } from '../lib/store';
+
+const running = new Set<string>();
+export async function checkMarketAlert(
+  scope: string,
+  alert: MarketAlert,
+  demo: boolean,
+  notify: boolean,
+) {
+  if (running.has(scope)) return;
+  running.add(scope);
+  try {
+    const report = await searchMarkets(alert.query, demo);
+    const rows = filterMarkets(report.data.results, alert.query, 'price', alert.volume);
+    const matches = alertMatches(alert, rows);
+    const signature = matches
+      .map((r) => `${r.id}:${r.observedAt}:${r[alert.query.side]}`)
+      .sort()
+      .join('|');
+    const entry = useMarkets.getState().entries[scope];
+    const current = entry?.value.alerts.find((a) => a.id === alert.id);
+    if (!current) return;
+    const changed = signature && signature !== current.lastSignature;
+    const next = {
+      ...current,
+      lastChecked: new Date().toISOString(),
+      lastMatch: matches.length
+        ? `${matches.length} matching reported markets`
+        : 'No matching reports',
+      lastSignature: signature,
+      error: undefined,
+    };
+    useMarkets
+      .getState()
+      .save(scope, { alerts: entry.value.alerts.map((a) => (a.id === alert.id ? next : a)) });
+    if (
+      notify &&
+      changed &&
+      current.enabled &&
+      useMarkets.getState().activeScope === scope &&
+      useApp.getState().arrivalAlerts
+    )
+      useMarkets.setState({
+        notice: `Market report: ${alert.name} · ${matches[0].station}, ${matches[0].system}. Reported price ${matches[0][alert.query.side]} Cr/t; verify in game.`,
+      });
+  } catch (e) {
+    const entry = useMarkets.getState().entries[scope];
+    if (entry)
+      useMarkets.getState().save(scope, {
+        alerts: entry.value.alerts.map((a) =>
+          a.id === alert.id ? { ...a, lastChecked: new Date().toISOString(), error: String(e) } : a,
+        ),
+      });
+  } finally {
+    running.delete(scope);
+  }
+}
+export function MarketAlertMonitor({ c, demo }: { c?: Commander; demo: boolean }) {
+  const { scope, ready } = useMarketWorkspace(c, demo),
+    enabled = useApp((s) => s.arrivalAlerts),
+    notice = useMarkets((s) => s.notice);
+  const current = useRef(scope);
+  current.current = scope;
+  useEffect(() => {
+    useMarkets.setState({ notice: undefined, activeScope: scope });
+    if (!ready || demo) return;
+    const timer = setInterval(() => {
+      const alerts = useMarkets.getState().entries[scope]?.value.alerts ?? [];
+      const due = alerts.find(
+        (a) =>
+          a.enabled &&
+          Date.now() - Date.parse(a.lastChecked ?? '1970-01-01') >= Math.max(5, a.interval) * 60000,
+      );
+      if (due && current.current === scope) void checkMarketAlert(scope, due, false, enabled);
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [scope, ready, demo, enabled]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => useMarkets.setState({ notice: undefined }), 3000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+  return notice && enabled ? (
+    <div className="market-alert-popup" role="status">
+      <strong>New market report</strong>
+      <p>{notice}</p>
+      <button
+        onClick={() => {
+          useApp.getState().setPage('Market Alerts');
+          useMarkets.setState({ notice: undefined });
+        }}
+      >
+        View saved alerts
+      </button>
+      <button
+        aria-label="Dismiss market notice"
+        onClick={() => useMarkets.setState({ notice: undefined })}
+      >
+        ×
+      </button>
+    </div>
+  ) : null;
+}
+export function MarketAlerts({ c, demo }: { c?: Commander; demo: boolean }) {
+  const workspace = useMarketWorkspace(c, demo);
+  const [checking, setChecking] = useState('');
+  function update(id: string, changes: Partial<MarketAlert>) {
+    workspace.save({
+      alerts: workspace.value.alerts.map((a) => (a.id === id ? { ...a, ...changes } : a)),
+    });
+  }
+  return (
+    <div className="commodities-page">
+      <section className="market-panel">
+        <header>
+          <h1>Market Alerts</h1>
+          <button onClick={() => openCommodities()}>Create from Commodities search</button>
+        </header>
+        <p className="market-message">
+          Checks run locally while FrameShift is open, at most one every 30 seconds. Each alert has
+          a minimum five-minute interval. Reports may be delayed; a match is not a guaranteed
+          current price. Popup notices follow Settings → Arrival alerts.
+        </p>
+        {workspace.value.alerts.map((a) => (
+          <article className="market-alert-editor" key={a.id}>
+            <label>
+              Name
+              <input
+                value={a.name}
+                onChange={(e) => update(a.id, { name: e.target.value.slice(0, 100) })}
+              />
+            </label>
+            <strong>
+              {a.query.commodity} ·{' '}
+              {a.query.side === 'sell' ? 'Sell at or above' : 'Buy at or below'} · {a.query.system}{' '}
+              · {a.query.radius} LY
+            </strong>
+            <label>
+              Price Cr/t
+              <input
+                type="number"
+                min={0}
+                value={a.price}
+                onChange={(e) => update(a.id, { price: Math.max(0, Number(e.target.value)) })}
+              />
+            </label>
+            <label>
+              Minimum {a.query.side === 'sell' ? 'demand' : 'supply'} t
+              <input
+                type="number"
+                min={1}
+                value={a.volume}
+                onChange={(e) => update(a.id, { volume: Math.max(1, Number(e.target.value)) })}
+              />
+            </label>
+            <label>
+              Check interval
+              <select
+                value={a.interval}
+                onChange={(e) => update(a.id, { interval: Number(e.target.value) })}
+              >
+                {[5, 15, 30, 60].map((n) => (
+                  <option key={n} value={n}>
+                    {n} minutes
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={a.enabled}
+                onChange={(e) => update(a.id, { enabled: e.target.checked })}
+              />
+              Scheduled checks
+            </label>
+            <small>
+              Last checked: {a.lastChecked ? new Date(a.lastChecked).toLocaleString() : 'Never'} ·{' '}
+              {a.lastMatch ?? 'No check yet'}
+            </small>
+            {a.error && (
+              <small role="status" className="red">
+                {a.error}
+              </small>
+            )}
+            <div className="market-actions">
+              <button
+                disabled={!!checking || !workspace.ready}
+                onClick={() => {
+                  setChecking(a.id);
+                  void checkMarketAlert(workspace.scope, a, demo, false).finally(() =>
+                    setChecking(''),
+                  );
+                }}
+              >
+                {checking === a.id ? 'Checking…' : 'Check now'}
+              </button>
+              <button
+                onClick={() =>
+                  openCommodities(
+                    a.query.side === 'buy' ? 'Buy' : 'Sell',
+                    a.query.commodity,
+                    a.query.system,
+                  )
+                }
+              >
+                Open search
+              </button>
+              <button
+                onClick={() =>
+                  workspace.save({ alerts: workspace.value.alerts.filter((v) => v.id !== a.id) })
+                }
+              >
+                Remove
+              </button>
+            </div>
+          </article>
+        ))}
+        {!workspace.value.alerts.length && (
+          <p className="market-empty">
+            No saved alerts for this Commander. Save a search from Commodities to set its price and
+            volume conditions.
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}
