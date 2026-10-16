@@ -1,0 +1,171 @@
+{
+  "version": "0.9.0-preview.1",
+  "identity": "com.frameshift.command.system-preview",
+  "branch": "codex/system-search-intelligence-redesign",
+  "auditCommit": "350bddd",
+  "implementationCommit": "14ec3abf84b4c303c8e0f570a232b13a901f7199",
+  "productionMaster": "0cb96237578c8a234153c3a329079065eea869ec",
+  "installer": {
+    "path": ".tools/system-preview/FrameShift Command System Preview_0.9.0-preview.1_x64-setup.exe",
+    "bytes": 49013059,
+    "sha256": "2B0D44533B882C03A28DD9F9BB624E7D24D51B638CBF6F300743798D52F22131",
+    "authenticode": "NotSigned",
+    "executed": false
+  },
+  "executable": {
+    "path": ".tools/system-preview/FrameShift-Command-System-Preview.exe",
+    "bytes": 60993024,
+    "sha256": "0115D5E3898FDB7E5A887D5853DEAA599C0670CE89E84A07E7CAF48DF160B1A7",
+    "nativeTested": true
+  },
+  "validation": {
+    "typescript": true,
+    "optimizedPreviewBuild": true,
+    "frontend": {
+      "files": 47,
+      "passed": 354
+    },
+    "rust": {
+      "passed": 56
+    },
+    "browser": {
+      "distinctChecksPassed": 71,
+      "fullRegressionPassed": 70,
+      "correctedFocusedHandoffPassed": 1,
+      "otherFocusedSystemSearchPassed": 6,
+      "notes": "Full run had one new test selector failure; corrected accessible tab-role/name assertion and reran successfully. No product-code change after full run."
+    },
+    "native": {
+      "passed": true,
+      "verifiedAt": "2026-10-16T22:38:56.059Z",
+      "sizes": [
+        {
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          },
+          "client": {
+            "height": 921,
+            "overflow": false,
+            "width": 1184
+          }
+        },
+        {
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          },
+          "client": {
+            "height": 921,
+            "overflow": false,
+            "width": 1064
+          }
+        },
+        {
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          },
+          "client": {
+            "height": 1041,
+            "overflow": false,
+            "width": 1904
+          }
+        },
+        {
+          "outer": {
+            "y": 0,
+            "width": 1600,
+            "height": 900,
+            "x": 0
+          },
+          "client": {
+            "height": 861,
+            "overflow": false,
+            "width": 1584
+          }
+        },
+        {
+          "outer": {
+            "y": 0,
+            "width": 1366,
+            "height": 768,
+            "x": 0
+          },
+          "client": {
+            "height": 729,
+            "overflow": false,
+            "width": 1350
+          }
+        },
+        {
+          "outer": {
+            "y": 0,
+            "width": 900,
+            "height": 900,
+            "x": 0
+          },
+          "client": {
+            "height": 861,
+            "overflow": false,
+            "width": 884
+          }
+        },
+        {
+          "outer": {
+            "y": 0,
+            "width": 760,
+            "height": 1000,
+            "x": 0
+          },
+          "client": {
+            "height": 961,
+            "overflow": false,
+            "width": 744
+          }
+        },
+        {
+          "outer": {
+            "y": 0,
+            "width": 560,
+            "height": 600,
+            "x": 0
+          },
+          "client": {
+            "height": 561,
+            "overflow": false,
+            "width": 544
+          }
+        }
+      ],
+      "screenshotCount": 30,
+      "receipt": "docs/system-search-native-verification.json"
+    },
+    "preservedAssets": {
+      "public": 290,
+      "referenceImages": 453,
+      "unchanged": true
+    }
+  },
+  "isolation": {
+    "separateSQLite": true,
+    "separateWebView": true,
+    "productionUpdateInstallation": false,
+    "journalsReadOnly": true
+  },
+  "publication": {
+    "sourcePushed": false,
+    "merged": false,
+    "publicRelease": false,
+    "publicFeedChanged": false,
+    "remoteStable": "v0.8.0"
+  },
+  "builtAt": "2026-10-16T21:14:09.343Z",
+  "verifiedAt": "2026-10-16T22:46:15.473Z"
+}
