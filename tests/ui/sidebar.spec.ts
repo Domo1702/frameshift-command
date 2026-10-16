@@ -5,13 +5,11 @@ const entries = [
   ['Live Galaxy', 'System Search'],
   ['HGE Finder', 'HGE Finder'],
   ['Missions', 'Missions'],
-  ['Traders', 'Traders'],
   ['Materials', 'Materials'],
   ['Commodities', 'Commodities'],
   ['Engineers', 'Engineering'],
   ['Ships & Builds', 'Ships & Builds'],
   ['Mining', 'Mining'],
-  ['Components', 'Components'],
   ['Fleet Carrier', 'Fleet Carrier'],
   ['AI Search AI', 'AI Search'],
   ['Market Alerts', 'Market Alerts'],
@@ -38,7 +36,7 @@ test('sidebar groups, order and presentation remain identical on every page', as
     }),
   ).toEqual(
     entries.map(([, label], i) => [
-      i === 0 ? 'Dashboard' : i < 7 ? 'GALAXY INTELLIGENCE' : i < 12 ? 'OPERATIONS' : 'UTILITIES',
+      i === 0 ? 'Dashboard' : i < 6 ? 'GALAXY INTELLIGENCE' : i < 10 ? 'OPERATIONS' : 'UTILITIES',
       label,
     ]),
   );
@@ -61,6 +59,8 @@ test('sidebar groups, order and presentation remain identical on every page', as
     expect(style.width).toBe(154);
   }
   await expect(nav.getByRole('button', { name: 'Data', exact: true })).toHaveCount(0);
+  await expect(nav.getByRole('button', { name: 'Traders', exact: true })).toHaveCount(0);
+  await expect(nav.getByRole('button', { name: 'Components', exact: true })).toHaveCount(0);
   await page.screenshot({ path: 'docs/screenshots/navigation/settings-1448x1086.png' });
   expect(errors).toEqual([]);
 });

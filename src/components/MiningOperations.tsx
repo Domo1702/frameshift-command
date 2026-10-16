@@ -19,6 +19,7 @@ import {
 import type { Commander, ProviderResult } from '../lib/types';
 import { command } from '../lib/bridge';
 import { useApp } from '../lib/store';
+import { systemScope } from '../lib/system-workspace';
 import { miningCatalogue } from '../lib/intelligence';
 import {
   asteroidResources,
@@ -127,20 +128,29 @@ export function MiningOperations({
   const radius = useApp((s) => s.searchRadii.mining);
   const discovery = useApp((s) => s.discoveryRequest);
   useEffect(() => {
-    if (discovery?.page !== 'Mining') return;
+    if (
+      discovery?.page !== 'Mining' ||
+      (discovery.scope && discovery.scope !== systemScope(c, demo))
+    )
+      return;
+    useMiningWorkspace.getState().update(scope, {
+      mode: 'Asteroid Mining',
+      search: discovery.prospect ? 'Prospect Locations' : 'Reported Sites',
+    });
     useMiningWorkspace
       .getState()
-      .update(scope, { mode: 'Asteroid Mining', search: 'Reported Sites' });
-    useMiningWorkspace
-      .getState()
-      .filter(scope, miningView('Asteroid Mining', 'Reported Sites'), {
-        resource: asteroidResources.some((r) => r.name === discovery.material)
-          ? discovery.material
-          : 'Platinum',
-        reference: '',
-        currentOnly: true,
-        source: 'all',
-      });
+      .filter(
+        scope,
+        miningView('Asteroid Mining', discovery.prospect ? 'Prospect Locations' : 'Reported Sites'),
+        {
+          resource: asteroidResources.some((r) => r.name === discovery.material)
+            ? discovery.material
+            : 'Platinum',
+          reference: discovery.scope ? discovery.system : '',
+          currentOnly: !discovery.scope || discovery.system === c?.system?.StarSystem,
+          source: 'all',
+        },
+      );
   }, [discovery?.serial, scope]);
   const reference = filters.reference.trim() || c?.system?.StarSystem || '';
   const asteroid = mode === 'Asteroid Mining';
@@ -295,6 +305,12 @@ export function MiningOperations({
           icons={[<Pickaxe key="asteroid" />, <Truck key="rhino" />]}
         />
       </header>
+      {discovery?.body && discovery.scope === systemScope(c, demo) && (
+        <p className="info-banner">
+          Requested body: {discovery.body} · {discovery.system}. The search uses reported data or
+          composition candidates; this does not confirm a hotspot.
+        </p>
+      )}
       <section className="mining-search-panel" aria-label="Mining location search">
         <ModeTabs
           values={miningSearches}

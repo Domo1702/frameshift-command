@@ -4,8 +4,12 @@ test('nearby tools respect replay privacy and trade planner uses recorded quanti
 }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
-  await page.getByRole('navigation').getByRole('button', { name: 'Traders', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Search nearby', exact: true })).toBeDisabled();
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Live Galaxy', exact: true })
+    .click();
+  await page.getByLabel('System Search workflow').selectOption('Stations & Services');
+  await expect(page.locator('.sys-console')).toContainText('external searches are disabled');
   await expect(
     page.getByRole('heading', { name: 'Material Trade Planner', exact: true }),
   ).toHaveCount(0);
@@ -80,7 +84,7 @@ test('engineer pin plans persist and new screens fit a portrait viewport', async
   await expect(page.getByLabel('Reference Pinned blueprint for Felicity Farseer')).toHaveValue(
     'frameshiftdrive:FSD_LongRange',
   );
-  for (const name of ['Traders', 'Mining', 'Missions']) {
+  for (const name of ['Live Galaxy', 'Mining', 'Missions']) {
     await page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,

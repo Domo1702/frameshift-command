@@ -10,8 +10,6 @@ test('all sidebar navigation works and missing telemetry is explicit', async ({ 
   for (const name of [
     'Materials',
     'Ships & Builds',
-    'Components',
-    'Traders',
     'Engineers',
     'Live Galaxy',
     'HGE Finder',
@@ -25,7 +23,7 @@ test('all sidebar navigation works and missing telemetry is explicit', async ({ 
       .getByRole('button', { name, exact: name !== 'AI Search' })
       .click();
     await expect(page.locator('h1')).toContainText(
-      name === 'Traders' ? 'Material Traders' : name === 'Mining' ? 'Mining Operations' : name,
+      name === 'Live Galaxy' ? 'System Search' : name === 'Mining' ? 'Mining Operations' : name,
     );
   }
   expect(errors).toEqual([]);

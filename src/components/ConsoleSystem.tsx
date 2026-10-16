@@ -14,6 +14,7 @@ import { consoleLabel, systemCounts } from '../lib/console-details';
 import { systemBackground } from '../lib/console-artwork';
 import { formatNumber, formatTime } from '../lib/utils';
 import { useApp } from '../lib/store';
+import { openSystemSearch } from '../lib/system-workspace';
 import { LocationArtwork } from './LocationArtwork';
 import { CandidateSystemName } from './Nearby';
 
@@ -152,7 +153,7 @@ export function ConsoleSystem({ c, demo }: { c?: Commander; demo: boolean }) {
       <button
         className="reference-system-details"
         aria-label="Open Live Galaxy"
-        onClick={() => useApp.getState().setPage('Live Galaxy')}
+        onClick={() => openSystemSearch({ system: system?.StarSystem })}
       >
         View System Details <ArrowRight size={19} aria-hidden="true" />
       </button>

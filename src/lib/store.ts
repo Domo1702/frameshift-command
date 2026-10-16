@@ -127,6 +127,9 @@ export function migrateConsoleDashboardLayout(value: unknown): Layout {
 }
 type Store = {
   discoveryRequest?: {
+    scope?: string;
+    body?: string;
+    prospect?: boolean;
     serial: number;
     page: 'HGE Finder' | 'Mining';
     system: string;

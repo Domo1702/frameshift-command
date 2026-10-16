@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { useApp } from './store';
 import type { Assignment } from './builder';
 import type { Page } from './types';
+import { openSystemSearch } from './system-workspace';
 
 type Request = {
   serial: number;
@@ -20,6 +21,14 @@ export function openStudioFeature(
   demo: boolean,
   context: Partial<Request> = {},
 ) {
+  if (page === 'Components') {
+    openSystemSearch({
+      mode: 'Outfitting',
+      moduleId: context.moduleId,
+      returnTo: 'Ships & Builds',
+    });
+    return;
+  }
   useStudioNavigation.setState({ request: { ...context, serial: Date.now(), page, owner, demo } });
   useApp.getState().setPage(page);
 }

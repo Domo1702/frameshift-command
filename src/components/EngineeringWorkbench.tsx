@@ -5,6 +5,7 @@ import { engineerBlueprints, engineerServices, moduleNames } from '../lib/engine
 import { catalog, componentName, moduleById, engineeringName } from '../lib/catalog';
 import { progressionBudget, type Assignment, type Build } from '../lib/builder';
 import { useApp } from '../lib/store';
+import { openSystemSearch } from '../lib/system-workspace';
 import type { Commander } from '../lib/types';
 import type { EngineerPins } from '../lib/use-engineer-pins';
 import {
@@ -355,14 +356,22 @@ export function EngineeringWorkbench({
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => useApp.getState().setPage('Traders')}
+                    onClick={() =>
+                      openSystemSearch({
+                        mode: 'Stations & Services',
+                        services: ['materialtrader'],
+                        returnTo: 'Engineers',
+                      })
+                    }
                   >
                     Find traders
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => useApp.getState().setPage('Live Galaxy')}
+                    onClick={() =>
+                      openSystemSearch({ system: reference?.system, returnTo: 'Engineers' })
+                    }
                   >
                     Galaxy information
                   </Button>

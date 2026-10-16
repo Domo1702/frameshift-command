@@ -21,6 +21,7 @@ import { SearchRadiusSelect } from './SearchRadiusSelect';
 import { useApp } from '../lib/store';
 import { openCommodities } from '../lib/market-workspace';
 import { normalizeSearchRadius, compareNearbyReports } from '../lib/search-preferences';
+import { systemScope } from '../lib/system-workspace';
 
 type Kind = 'systems' | 'traders' | 'hotspots' | 'markets';
 export function CandidateSystemName({
@@ -91,7 +92,13 @@ export function Nearby({
   const requestedRule = hgeRules.findIndex((r) => r.material === requestedMaterial);
   const discovery = useApp((s) => s.discoveryRequest);
   const initialRule = requestedRule < 0 ? 5 : requestedRule;
-  const [system, setSystem] = useState(''),
+  const [system, setSystem] = useState(
+      hge &&
+        discovery?.page === 'HGE Finder' &&
+        (!discovery.scope || discovery.scope === systemScope(c, demo))
+        ? discovery.system
+        : '',
+    ),
     [ordinaryRadius, setRadius] = useState(100),
     [category, setCategory] = useState('All'),
     [state, setState] = useState('All'),

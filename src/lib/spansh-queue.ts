@@ -5,6 +5,7 @@ import { errorText } from './utils';
 let lastStart = 0;
 type Task = {
   search: JournalRecord;
+  refresh: boolean;
   signal: AbortSignal;
   resolve: (value: ProviderResult) => void;
   reject: (reason: unknown) => void;
@@ -30,7 +31,13 @@ function wait(ms: number, signal: AbortSignal) {
 // One paced queue. Arrival checks take precedence over a full mining scan;
 // obsolete queued work is removed as soon as its jump context is abandoned.
 const priority = (search: JournalRecord) =>
-  search.kind === 'pristine' ? 0 : search.kind === 'hotspots' ? 2 : 1;
+  ['intelligence', 'services', 'outfitting'].includes(search.kind)
+    ? -1
+    : search.kind === 'pristine'
+      ? 0
+      : search.kind === 'hotspots'
+        ? 2
+        : 1;
 async function drain() {
   if (running) return;
   running = true;
@@ -48,7 +55,7 @@ async function drain() {
         try {
           result = await command<ProviderResult>('query_spansh', {
             search: task.search,
-            refresh: true,
+            refresh: task.refresh,
           });
         } catch (error) {
           if (!/throttled/i.test(errorText(error))) throw error;
@@ -57,7 +64,7 @@ async function drain() {
           lastStart = Date.now();
           result = await command<ProviderResult>('query_spansh', {
             search: task.search,
-            refresh: true,
+            refresh: task.refresh,
           });
         }
         task.signal.throwIfAborted();
@@ -70,7 +77,11 @@ async function drain() {
     running = false;
   }
 }
-export function queuedSpansh(search: JournalRecord, signal: AbortSignal): Promise<ProviderResult> {
+export function queuedSpansh(
+  search: JournalRecord,
+  signal: AbortSignal,
+  refresh = true,
+): Promise<ProviderResult> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) {
       reject(signal.reason);
@@ -78,6 +89,7 @@ export function queuedSpansh(search: JournalRecord, signal: AbortSignal): Promis
     }
     const task: Task = {
       search,
+      refresh,
       signal,
       resolve,
       reject,

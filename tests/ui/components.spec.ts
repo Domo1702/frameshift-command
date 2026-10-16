@@ -7,8 +7,9 @@ test('components use module type/size filters and keep portrait overflow inside 
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
   await page
     .getByRole('navigation')
-    .getByRole('button', { name: 'Components', exact: true })
+    .getByRole('button', { name: 'Live Galaxy', exact: true })
     .click();
+  await page.getByLabel('System Search workflow').selectOption('Outfitting');
   await page.getByLabel('Component category').selectOption('Frame shift drives (FSD)');
   await page.getByLabel('Component module size').selectOption('5');
   const rows = page.locator('tbody tr');

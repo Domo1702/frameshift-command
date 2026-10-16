@@ -394,7 +394,7 @@ export function ModuleConfiguration({
               openStudioFeature('Components', c?.id ?? '', demo, { moduleId: module.id })
             }
           >
-            View Component Search
+            Find Where To Buy
           </Button>
         </>
       )}

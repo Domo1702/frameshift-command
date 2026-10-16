@@ -18,6 +18,18 @@ pub struct NearbySearch {
     #[serde(default)] pub exclude_permit: bool,
     #[serde(default)] pub page: u32,
     #[serde(default, skip_serializing_if = "String::is_empty")] pub module_id: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub name: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub allegiance: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub economy: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub government: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub security: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub power: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")] pub services: Vec<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub service_match: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub pad: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub population_min: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub population_max: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub permit: Option<bool>,
 }
 // Only bundled regular modules can form outfitting queries. FDevIDs supplies
 // Spansh's display name; the returned ed_symbol proves the exact variant.
@@ -79,6 +91,8 @@ pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
             filters["material_trader"] = json!({"value":categories});
             "stations"
         }
+        "services" => "stations",
+        "intelligence" => "systems",
         "hge" => {
             let (states, allegiances) = hge_conditions(q)?;
             filters["minor_faction_presences"] = json!([{"state":{"value":states},"allegiance":{"value":allegiances}}]);
@@ -137,7 +151,56 @@ pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
         if q.large_pad { filters["has_large_pad"] = json!({"value":true}); }
         if q.exclude_planetary { filters["is_planetary"] = json!({"value":false}); }
     }
+    if matches!(q.kind.as_str(), "intelligence" | "services") {
+        intelligence_filters(q, &mut filters)?;
+    }
     Ok((endpoint, json!({"filters":filters,"reference_system":q.system.trim(),"sort":[{"distance":{"direction":"asc"}}],"size":50,"page":q.page})))
+}
+// Verified against Spansh's public searchable_fields/field_values metadata.
+// ANY service matching is deliberately a bounded post-filter; no undocumented OR payload.
+fn service_name(id: &str) -> Option<&'static str> {
+    match id {
+        "repair"=>Some("Repair"), "refuel"=>Some("Refuel"), "rearm"=>Some("Restock"),
+        "outfitting"=>Some("Outfitting"), "shipyard"=>Some("Shipyard"), "commodities"=>Some("Market"),
+        "materialtrader"|"raw"|"manufactured"|"encoded"=>Some("Material Trader"),
+        "techbroker"=>Some("Technology Broker"), "facilitator"=>Some("Interstellar Factors Contact"),
+        "exploration"=>Some("Universal Cartographics"), "missions"=>Some("Missions"), _=>None,
+    }
+}
+fn intelligence_filters(q: &NearbySearch, filters: &mut Value) -> Result<()> {
+    if q.services.len()>12 || q.services.iter().any(|s|service_name(s).is_none()) || !["","all","any"].contains(&q.service_match.as_str()) || !["","Any","S","M","L"].contains(&q.pad.as_str()) { return Err("Unsupported service or landing-pad filter".into()); }
+    if q.name.len()>200 || [&q.allegiance,&q.economy,&q.government,&q.security].iter().any(|s|s.len()>100) || q.population_min.zip(q.population_max).is_some_and(|(a,b)|a>b) {return Err("Invalid system filters".into());}
+    let system = q.kind == "intelligence";
+    if !q.name.trim().is_empty() { filters[if system {"name"} else {"system_name"}] = json!({"value":q.name.trim()}); }
+    for (field,value) in [("allegiance",&q.allegiance),("primary_economy",&q.economy),("government",&q.government)] {
+        if !value.is_empty() && value!="Any" {filters[field]=json!({"value":[value]});}
+    }
+    if !q.security.is_empty() && q.security!="Any" {if !system{return Err("Security search is supported in Systems mode only".into());} filters["security"]=json!({"value":[q.security]});}
+    if q.power.len()>100{return Err("Invalid system Power filter".into());}
+    if !q.power.is_empty() && q.power!="Any" {filters[if system {"power"} else {"system_power"}]=json!({"value":[q.power]});}
+    if q.population_min.is_some() || q.population_max.is_some() {filters[if system {"population"} else {"system_population"}]=json!({"comparison":"<=>","value":[q.population_min.unwrap_or(0),q.population_max.unwrap_or(u64::MAX)]});}
+    if let Some(value)=q.permit {if !system{return Err("Permit search is supported in Systems mode only".into());} filters["needs_permit"]=json!({"value":value});}
+    if !q.state.is_empty() && q.state!="All" {
+        if !system{return Err("Faction-state search is supported in Systems mode only".into());}
+        filters["minor_faction_presences"]=json!([{"state":{"value":[q.state]}}]);
+    }
+    let mut station=json!({});
+    if q.service_match!="any" {
+        let names:Vec<_>=q.services.iter().filter_map(|s|service_name(s)).collect();
+        if !names.is_empty() {
+            if system {station["services"]=json!({"value":names});}
+            else {filters["services"]=json!(names.iter().map(|name|json!({"name":{"value":[name]}})).collect::<Vec<_>>());}
+        }
+        let subtypes:Vec<_>=q.services.iter().filter(|s|["raw","manufactured","encoded"].contains(&s.as_str())).map(|s| match s.as_str(){"raw"=>"Raw","manufactured"=>"Manufactured",_=>"Encoded"}).collect();
+        if !subtypes.is_empty() {if system{return Err("Trader subtype search requires Stations & Services mode".into());} filters["material_trader"]=json!({"value":subtypes});}
+    }
+    if !q.pad.is_empty() && q.pad!="Any" {
+        if system && q.pad=="L" {station["large_pads"]=json!({"comparison":"<=>","value":[1,10000]});}
+        else if q.pad=="L" {filters["has_large_pad"]=json!({"value":true});}
+        // M/S are inclusive compatibility post-filters, so a larger pad remains eligible.
+    }
+    if system && !station.as_object().unwrap().is_empty() {filters["stations"]=json!([station]);}
+    Ok(())
 }
 fn mining_catalog() -> &'static Value {
     static CATALOG: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
@@ -181,8 +244,16 @@ pub fn normalize_spansh(q: &NearbySearch, data: Value) -> Result<Value> {
     if outfitting.is_some() && (rows.windows(2).any(|w| w[0]["distance"].as_f64() > w[1]["distance"].as_f64()) || rows.iter().any(|r| r["system_name"].as_str().is_none_or(|s| s.trim().is_empty()) || !r["modules"].is_array())) {
         return Err("Unrecognized outfitting response; nearest seller cannot be established".into());
     }
-    let fields = ["id","id64","name","system_name","system_id64","distance","distance_to_arrival","material_trader","type","large_pads","medium_pads","is_planetary","updated_at","market_updated_at","outfitting_updated_at","needs_permit","population","allegiance","security","primary_economy","state","controlling_minor_faction","controlling_minor_faction_state","minor_faction_presences","rings","signals_updated_at","signals","materials","is_landable","gravity","subtype","volcanism_type","reserve_level"];
+    let fields = ["id","id64","name","system_name","system_id64","distance","distance_to_arrival","material_trader","type","large_pads","medium_pads","is_planetary","updated_at","market_updated_at","outfitting_updated_at","needs_permit","population","allegiance","security","primary_economy","state","controlling_minor_faction","controlling_minor_faction_state","minor_faction_presences","rings","signals_updated_at","signals","materials","is_landable","gravity","subtype","volcanism_type","reserve_level","services","stations","government","secondary_economy","technology_broker","small_pads","has_market","has_outfitting","has_shipyard","market_id","x","y","z","system_population","system_primary_economy","system_secondary_economy","system_power","body_name","body_count","bodies"];
     let results: Vec<Value> = rows.iter().filter_map(|r| {
+        if matches!(q.kind.as_str(), "services" | "intelligence") {
+            let eligible = if q.kind=="services" { station_search_match(q,r) }
+            else if q.services.is_empty() && ["","Any"].contains(&q.pad.as_str()) {true}
+            else {r["stations"].as_array().is_some_and(|a|a.iter().any(|s|station_search_match(q,s)))};
+            if !eligible {return None;}
+        }
+        if matches!(q.kind.as_str(), "services" | "outfitting") && r["system_name"].as_str().is_none_or(|s| s.trim().is_empty()) { return None; }
+        if q.kind=="outfitting" && !["","Any"].contains(&q.pad.as_str()) && !station_search_match(q,r) {return None;}
         if q.kind == "pristine" && (r["system_name"].as_str().is_none_or(|s| !s.eq_ignore_ascii_case(q.system.trim())) || r["distance"].as_f64().is_none_or(|d| d.abs() > 0.000001) || r["reserve_level"] != "Pristine") { return None; }
         if matches!(q.kind.as_str(), "hotspots" | "rings" | "raw" | "planetary") && r["system_name"].as_str().is_none_or(|s| s.trim().is_empty()) { return None; }
         if q.kind == "hotspots" && !r["rings"].as_array().is_some_and(|rings| rings.iter().any(|ring| ring["name"].as_str().is_some_and(|s| !s.trim().is_empty()) && ring["signals"].as_array().is_some_and(|signals| signals.iter().any(|s| s["name"] == q.mineral && s["count"].as_u64().is_some_and(|n| n > 0))))) { return None; }
@@ -199,12 +270,29 @@ pub fn normalize_spansh(q: &NearbySearch, data: Value) -> Result<Value> {
             row.insert("module".into(), json!({"ed_symbol":symbol,"class":exact["class"],"rating":rating,"price":exact["price"]}));
         }
         for field in fields { if let Some(value) = r.get(field) { row.insert(field.into(),value.clone()); } }
+        for field in ["power","has_large_pad"] {if let Some(value)=r.get(field){row.insert(field.into(),value.clone());}}
         if q.kind == "markets" {
             row.insert("market".into(), json!(r["market"].as_array().map(|a| a.iter().filter(|m| m["commodity"] == q.mineral).cloned().collect::<Vec<_>>()).unwrap_or_default()));
         }
         Some(Value::Object(row))
     }).collect();
     Ok(json!({"results":results,"count":data["count"],"reference":data["reference"],"page":q.page,"page_size":50,"scanned":rows.len()}))
+}
+
+fn station_search_match(q: &NearbySearch, row: &Value) -> bool {
+    let count=|key:&str|row[key].as_u64().unwrap_or(0)>0;
+    let large=count("large_pads")||row["has_large_pad"]==true;
+    let pad=match q.pad.as_str(){"L"=>large,"M"=>count("medium_pads")||large,"S"=>count("small_pads")||count("medium_pads")||large,_=>true};
+    if !pad || (q.exclude_planetary && row["is_planetary"]!=false) {return false;}
+    let matches=|id:&String| {
+        if ["raw","manufactured","encoded"].contains(&id.as_str()) {return row["material_trader"].as_str().is_some_and(|s|s.eq_ignore_ascii_case(id));}
+        if id=="materialtrader" && row["material_trader"].as_str().is_some_and(|s|["Raw","Manufactured","Encoded"].contains(&s)) {return true;}
+        if id=="techbroker" && row["technology_broker"].as_str().is_some_and(|s|["Human","Guardian"].contains(&s)) {return true;}
+        let flag=match id.as_str(){"outfitting"=>"has_outfitting","shipyard"=>"has_shipyard","commodities"=>"has_market",_=>""};
+        if !flag.is_empty() && row[flag]==true {return true;}
+        row["services"].as_array().is_some_and(|a|a.iter().any(|s|s.as_str().or_else(||s["name"].as_str())==service_name(id)))
+    };
+    q.services.is_empty() || if q.service_match=="any" {q.services.iter().any(matches)} else {q.services.iter().all(matches)}
 }
 
 pub async fn spansh(q: &NearbySearch) -> Result<ProviderResult> {
@@ -342,6 +430,35 @@ mod tests {
     }
     fn search(kind: &str) -> NearbySearch {
         serde_json::from_value(json!({"kind":kind,"system":"Sol","radius":100})).unwrap()
+    }
+    #[test]
+    fn intelligence_filters_keep_system_fields_separate_and_reject_unsupported_conditions() {
+        let mut q=search("intelligence");q.allegiance="Federation".into();q.economy="High Tech".into();q.security="High".into();q.government="Democracy".into();q.power="Aisling Duval".into();q.population_min=Some(1_000);q.permit=Some(false);q.services=vec!["repair".into(),"refuel".into()];q.pad="L".into();
+        let (endpoint,payload)=spansh_payload(&q).unwrap();assert_eq!(endpoint,"systems");
+        assert_eq!(payload["filters"]["allegiance"]["value"],json!(["Federation"]));
+        assert_eq!(payload["filters"]["stations"][0]["large_pads"]["value"][0],1);
+        assert_eq!(payload["filters"]["needs_permit"]["value"],false);
+        assert_eq!(payload["filters"]["power"]["value"],json!(["Aisling Duval"]));
+        assert!(payload["filters"].get("minor_faction_presences").is_none());
+        q.services=vec!["combat-trader".into()];assert!(spansh_payload(&q).is_err());
+        q.services=vec!["raw".into()];assert!(spansh_payload(&q).is_err());
+        q.kind="services".into();assert!(spansh_payload(&q).is_err()); // security cannot silently become a station filter
+        q.security.clear();q.permit=None;assert!(spansh_payload(&q).is_ok());
+        q.population_max=Some(10);assert!(spansh_payload(&q).is_err());
+    }
+    #[test]
+    fn service_search_requires_all_at_one_station_and_preserves_subtype_uncertainty() {
+        let mut q=search("services");q.services=vec!["raw".into(),"repair".into()];q.service_match="all".into();q.pad="M".into();
+        let raw=json!({"name":"Raw Port","system_name":"Sol","distance":0,"large_pads":1,"material_trader":"Raw","services":[{"name":"Repair"}],"updated_at":"2026-10-01T00:00:00Z"});
+        let generic=json!({"name":"Unknown Trader","system_name":"Sol","distance":1,"large_pads":1,"services":[{"name":"Material Trader"},{"name":"Repair"}]});
+        let other=json!({"name":"Other","system_name":"Other","distance":2,"medium_pads":1,"material_trader":"Encoded","services":[{"name":"Repair"}]});
+        let data=json!({"count":3,"results":[raw.clone(),generic.clone(),other]});
+        let result=normalize_spansh(&q,data.clone()).unwrap();assert_eq!(result["results"].as_array().unwrap().len(),1);assert_eq!(result["results"][0]["material_trader"],"Raw");assert_eq!(result["results"][0]["updated_at"],"2026-10-01T00:00:00Z");
+        q.service_match="any".into();assert_eq!(normalize_spansh(&q,data).unwrap()["results"].as_array().unwrap().len(),3);
+        let (_,payload)=spansh_payload(&q).unwrap();assert!(payload["filters"].get("services").is_none());
+        let mut systems=search("intelligence");systems.services=vec!["repair".into(),"refuel".into()];
+        let split=json!({"name":"Split","distance":1,"stations":[{"name":"A","services":[{"name":"Repair"}]},{"name":"B","services":[{"name":"Refuel"}]}]});
+        assert_eq!(normalize_spansh(&systems,json!({"count":1,"results":[split]})).unwrap()["results"],json!([]));
     }
     #[test]
     fn hotspot_reports_require_a_real_matching_ring_signal_and_system() {

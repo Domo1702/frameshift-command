@@ -19,6 +19,7 @@ import {
 import { command, desktop } from '../lib/bridge';
 import { trackSurface, surfaceWindow } from '../lib/surface-client';
 import { useApp } from '../lib/store';
+import { openSystemSearch } from '../lib/system-workspace';
 import { formatNumber } from '../lib/utils';
 import { MaterialArtwork } from './MaterialArtwork';
 
@@ -488,7 +489,11 @@ export function MaterialDetails({
             <button
               onClick={() => {
                 close();
-                setPage('Traders');
+                openSystemSearch({
+                  mode: 'Stations & Services',
+                  services: [m.category.toLowerCase()],
+                  returnTo: 'Materials',
+                });
               }}
             >
               Find nearby material traders

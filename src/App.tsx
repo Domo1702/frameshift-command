@@ -34,6 +34,7 @@ import { Button } from './components/ui/button';
 import { Dashboard } from './components/Dashboard';
 import { Materials, Engineers, Missions } from './components/Inventory';
 import { Components } from './components/Components';
+import { SystemSearch } from './components/SystemSearch';
 import { ShipBuilder } from './components/ShipBuilder';
 import { Galaxy, Hge, Mining } from './components/Galaxy';
 import { Assistant } from './components/Assistant';
@@ -52,13 +53,11 @@ const navigation: { name: Page; label?: string; icon: typeof Home; section?: str
   { name: 'Live Galaxy', label: 'System Search', icon: Search, section: 'GALAXY INTELLIGENCE' },
   { name: 'HGE Finder', icon: Radar },
   { name: 'Missions', icon: ClipboardList },
-  { name: 'Traders', icon: Users },
   { name: 'Materials', icon: Boxes },
   { name: 'Commodities', icon: Box },
   { name: 'Engineers', label: 'Engineering', icon: Shield, section: 'OPERATIONS' },
   { name: 'Ships & Builds', icon: Ship },
   { name: 'Mining', icon: Orbit },
-  { name: 'Components', icon: Wrench },
   { name: 'Fleet Carrier', icon: Ship },
   { name: 'AI Search', icon: Sparkles, section: 'UTILITIES' },
   { name: 'Market Alerts', icon: Bell },
@@ -234,8 +233,6 @@ export default function App() {
             consumeDraft={() => setAiDraft(null)}
           />
         );
-      case 'Components':
-        return <Components c={c} demo={demo} enabled={preferences.spansh} />;
       case 'Engineers':
         return (
           <Engineers
@@ -252,22 +249,22 @@ export default function App() {
       case 'Missions':
         return <Missions c={c} demo={demo} enabled={preferences.external} />;
       case 'Live Galaxy':
-        return (
-          <Galaxy
-            c={c}
-            demo={demo}
-            enabled={preferences.external}
-            spanshEnabled={preferences.spansh}
-          />
-        );
+      case 'Components':
       case 'Traders':
         return (
-          <Galaxy
+          <SystemSearch
+            key={`${c?.id}:${demo}`}
             c={c}
             demo={demo}
             enabled={preferences.external}
             spanshEnabled={preferences.spansh}
-            traders
+            legacyMode={
+              page === 'Components'
+                ? 'Outfitting'
+                : page === 'Traders'
+                  ? 'Stations & Services'
+                  : undefined
+            }
           />
         );
       case 'HGE Finder':
@@ -379,7 +376,7 @@ export default function App() {
             <div key={name}>
               {section && <div className="nav-section">{section}</div>}
               <button
-                className={`nav-item ${page === name || (page === 'Data' && name === 'Settings') ? 'active' : ''}`}
+                className={`nav-item ${page === name || (['Components', 'Traders'].includes(page) && name === 'Live Galaxy') || (page === 'Data' && name === 'Settings') ? 'active' : ''}`}
                 aria-current={
                   page === name || (page === 'Data' && name === 'Settings') ? 'page' : undefined
                 }
