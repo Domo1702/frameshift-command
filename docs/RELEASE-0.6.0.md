@@ -20,7 +20,7 @@ Approved for stable publication by the user after testing the private Trading Pr
 - Installer updater signature, production public key match, trusted comment and tamper rejection: passed.
 - Existing public artwork and reference assets preserved byte-for-byte.
 
-See [native verification](release-0.6.0-native-verification.json), [signature verification](release-0.6.0-signature-verification.json), [build receipt](release.json), and [native screenshots](screenshots/release-0.6.0/native). Publication and native update detection/download verification receipts are recorded after publishing.
+See [native verification](release-0.6.0-native-verification.json), [signature verification](release-0.6.0-signature-verification.json), [build receipt](release.json), and [native screenshots](screenshots/release-0.6.0/native). Both private/public releases and the anonymous update feed were verified. All three uploaded asset checksums match. An isolated 0.5.0 native app automatically detected 0.6.0, displayed the release notes, preserved update preferences after restart, and downloaded/verified the signed installer without executing it. The 0.6.0 app correctly reports up to date. See [private publication](release-0.6.0-private-publication.json), [public publication](release-0.6.0-public-publication.json), and [native updater verification](release-0.6.0-updater-verification.json).
 
 ## Install and rollback
 
