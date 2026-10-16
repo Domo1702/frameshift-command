@@ -1,0 +1,9 @@
+FrameShift Command 0.8.0
+
+Ships & Builds now includes My Fleet, Stored Modules, Build Planner and Saved Builds in a consistent workspace. Browse your recorded fleet and loadouts, filter stored modules, configure compatible modules and engineering in a draft, save builds and compare them side by side. Drafts and view preferences remain scoped to the selected Commander and live/demo context.
+
+Mining Operations has a compact console for reported sites and prospect searches, readable location details and cargo-aware handoffs to Commodities Sell. Engineering surface materials remain available through Materials. Reported data, unknown conditions and unsupported searches retain clear labels.
+
+Current ship readings now remain available when an engineering event affects an unrelated module. Calculations with insufficient information continue to show their limitations.
+
+Existing journal updates, replay isolation, artwork, interactive ship models, engineering goals and production automatic updates are retained. Planner actions do not transfer modules or apply engineering in the game.

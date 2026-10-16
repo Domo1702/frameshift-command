@@ -1,5 +1,7 @@
 # Mining Operations — compact console acceptance preview
 
+Historical preview acceptance record. The user subsequently approved production publication and the master update; see [v0.8.0 release report](RELEASE-0.8.0.md).
+
 Baseline: verified private production master 6430522ea7f0d212649be6d7b4936d4dceae1216, stable v0.6.1. GitHub latest release and remote master were checked before implementation. Work is local on codex/mining-compact-console. No merge, remote publication, public release or production-feed update has been performed.
 
 ## Implemented

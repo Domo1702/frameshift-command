@@ -1,5 +1,7 @@
 # Ships & Builds Studio — Private Preview
 
+Historical preview acceptance record. The user subsequently approved production publication and the master update; see [v0.8.0 release report](RELEASE-0.8.0.md).
+
 This upgrade keeps the existing ship catalog, fitting and engineering models, saved-build schema, journal projection and local model viewer. It replaces the three-tab interface with four views matching the supplied fleet, stored-module, build-planner and saved-build compositions.
 
 Baseline: v0.6.1 production plus the local Mining Console and current-ship freshness fix. Branch: `codex/ships-builds-studio-redesign`. Nothing is merged into master or published. See [preservation audit](SHIPS-STUDIO-AUDIT.md).
