@@ -22,7 +22,6 @@ import {
   X,
   Bell,
   Box,
-  Database,
 } from 'lucide-react';
 import { command, desktop, subscribe } from './lib/bridge';
 import { applicationVersion, previewBuild } from './lib/build-info';
@@ -50,21 +49,20 @@ import { MarketAlerts, MarketAlertMonitor } from './components/MarketAlerts';
 import { MarketUtilities } from './components/MarketUtilities';
 const navigation: { name: Page; label?: string; icon: typeof Home; section?: string }[] = [
   { name: 'Dashboard', icon: Home },
-  { name: 'Galaxy Map', icon: Globe2, section: 'GALAXY INTELLIGENCE' },
-  { name: 'Live Galaxy', label: 'System Search', icon: Search },
+  { name: 'Live Galaxy', label: 'System Search', icon: Search, section: 'GALAXY INTELLIGENCE' },
   { name: 'HGE Finder', icon: Radar },
-  { name: 'Commodities', icon: Box },
-  { name: 'Market Alerts', icon: Bell },
-  { name: 'Ships & Builds', icon: Ship, section: 'OPERATIONS' },
-  { name: 'Engineers', label: 'Engineering', icon: Shield },
-  { name: 'Mining', icon: Orbit },
   { name: 'Missions', icon: ClipboardList },
   { name: 'Traders', icon: Users },
-  { name: 'AI Search', icon: Sparkles },
-  { name: 'Materials', icon: Boxes, section: 'UTILITIES' },
+  { name: 'Materials', icon: Boxes },
+  { name: 'Commodities', icon: Box },
+  { name: 'Engineers', label: 'Engineering', icon: Shield, section: 'OPERATIONS' },
+  { name: 'Ships & Builds', icon: Ship },
+  { name: 'Mining', icon: Orbit },
   { name: 'Components', icon: Wrench },
-  { name: 'Data', icon: Database },
   { name: 'Fleet Carrier', icon: Ship },
+  { name: 'AI Search', icon: Sparkles, section: 'UTILITIES' },
+  { name: 'Market Alerts', icon: Bell },
+  { name: 'Galaxy Map', icon: Globe2 },
   { name: 'Settings', icon: Settings2 },
 ];
 export default function App() {
@@ -202,7 +200,6 @@ export default function App() {
       case 'Market Alerts':
         return <MarketAlerts c={c} demo={demo} />;
       case 'Galaxy Map':
-      case 'Data':
       case 'Fleet Carrier':
         return <MarketUtilities page={page} c={c} />;
       case 'Dashboard':
@@ -293,9 +290,12 @@ export default function App() {
             }}
           />
         );
+      case 'Data':
       case 'Settings':
         return (
           <Settings
+            key={page}
+            initialSection={page === 'Data' ? 'Data' : 'Settings'}
             snapshot={snapshot}
             preferences={preferences}
             update={(p) => setPreferences((prev) => ({ ...prev, ...p }))}
@@ -373,10 +373,12 @@ export default function App() {
             <div key={name}>
               {section && <div className="nav-section">{section}</div>}
               <button
-                className={`nav-item ${page === name ? 'active' : ''}`}
-                aria-current={page === name ? 'page' : undefined}
+                className={`nav-item ${page === name || (page === 'Data' && name === 'Settings') ? 'active' : ''}`}
+                aria-current={
+                  page === name || (page === 'Data' && name === 'Settings') ? 'page' : undefined
+                }
                 aria-label={name === 'AI Search' ? 'AI Search AI' : name}
-                title={name}
+                title={label ?? name}
                 onClick={() => setPage(name)}
               >
                 <Icon size={18} />

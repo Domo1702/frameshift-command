@@ -1,0 +1,54 @@
+/* Shared reference sidebar: identical navigation on every feature page. */
+.app-shell.command-skin {
+  grid-template-columns: 154px minmax(0, 1fr);
+}
+.app-shell.command-skin.nav-rail {
+  grid-template-columns: 66px minmax(0, 1fr);
+}
+.command-skin .sidebar {
+  background-image:
+    linear-gradient(#010b12f2 0%, #010b12d8 45%, #010b1240 100%),
+    url('/art/console/orbital-commercial.webp');
+  background-size: cover;
+  background-position: 65% bottom;
+}
+.command-skin .sidebar .nav-section {
+  display: block;
+  margin: 8px 0 0;
+  padding: 8px 8px 3px;
+  font-size: 10px;
+  letter-spacing: 0;
+  color: #8bb4cb;
+}
+.command-skin.nav-rail .sidebar .nav-section {
+  display: none;
+}
+.command-skin .sidebar .nav-item {
+  min-height: 32px;
+  padding: 6px 9px;
+  gap: 9px;
+  font-size: max(13px, calc(var(--ui-text) * 0.8));
+}
+.command-skin .sidebar .nav-item svg {
+  flex-shrink: 0;
+}
+.command-skin .sidebar .nav-item > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.command-skin .sidebar .nav-item .optional-tag {
+  display: none;
+}
+.command-skin.nav-rail .sidebar .nav-item {
+  min-height: 36px;
+  padding: 7px 0;
+}
+.command-skin .sidebar-footer {
+  background: none;
+}
+.settings-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}

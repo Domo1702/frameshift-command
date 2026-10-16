@@ -16,23 +16,8 @@
   min-height: 26px;
   padding-block: 3px;
 }
-.market-active .sidebar .nav-item {
-  min-height: 34px;
-  padding: 6px 9px;
-  font-size: 13px;
-}
-.market-active .nav-section {
-  padding: 9px 10px 3px;
-  font-size: 10px;
-}
 .market-active .topbar {
   min-height: 48px;
-}
-.market-active .sidebar {
-  background-image:
-    linear-gradient(#010b12cc, #010b1255), url('/art/console/orbital-commercial.webp');
-  background-size: cover;
-  background-position: 65% bottom;
 }
 .market-panel {
   min-width: 0;
@@ -983,33 +968,12 @@
   }
 }
 
-/* Preserve the reference proportions without altering the existing dashboard shell. */
+/* Commodity-specific header and content proportions. Navigation is shared across pages. */
 .app-shell.market-active {
   --header-height: 48px;
-  grid-template-columns: 154px minmax(0, 1fr);
-}
-.app-shell.market-active.nav-rail {
-  grid-template-columns: 66px minmax(0, 1fr);
 }
 .market-active .connection-bar {
   display: none;
-}
-.market-active .sidebar .nav-section {
-  display: block;
-  font-size: 10px;
-  padding: 8px 8px 3px;
-  color: #8bb4cb;
-}
-.market-active.nav-rail .sidebar .nav-section {
-  display: none;
-}
-.market-active .sidebar .nav-item {
-  min-height: 32px;
-}
-.market-active .sidebar {
-  background-image:
-    linear-gradient(#010b12f2 0%, #010b12d8 45%, #010b1240 100%),
-    url('/art/console/orbital-commercial.webp');
 }
 .market-active .market-hero {
   min-height: 94px;

@@ -1,48 +1,14 @@
-import { useEffect, useState } from 'react';
-import type { Commander, JournalRecord } from '../lib/types';
-import { command } from '../lib/bridge';
+import type { Commander } from '../lib/types';
 import { formatNumber as n } from '../lib/utils';
 import { CopyButton } from './MarketResults';
-import { useApp } from '../lib/store';
 import { openCommodities } from '../lib/market-workspace';
 export function MarketUtilities({
   page,
   c,
 }: {
-  page: 'Galaxy Map' | 'Data' | 'Fleet Carrier';
+  page: 'Galaxy Map' | 'Fleet Carrier';
   c?: Commander;
 }) {
-  const [diagnostics, setDiagnostics] = useState<JournalRecord>(),
-    [error, setError] = useState('');
-  useEffect(() => {
-    setDiagnostics(undefined);
-    setError('');
-  }, [page, c?.id]);
-  if (page === 'Data')
-    return (
-      <section className="market-panel">
-        <header>
-          <h1>Local Data</h1>
-        </header>
-        <p>
-          Read-only diagnostics for the active journal database. Backups and connection settings
-          remain in Settings.
-        </p>
-        <button
-          onClick={() =>
-            void command<JournalRecord>('diagnostics').then(setDiagnostics, (e) =>
-              setError(String(e)),
-            )
-          }
-        >
-          Read diagnostics
-        </button>
-        <button onClick={() => useApp.getState().setPage('Settings')}>
-          Open backup and connection settings
-        </button>
-        <pre>{diagnostics ? JSON.stringify(diagnostics, null, 2) : error}</pre>
-      </section>
-    );
   if (page === 'Fleet Carrier') {
     const records = Object.values(c?.companion ?? {}).filter((r) =>
       String(r.event).startsWith('Carrier'),
