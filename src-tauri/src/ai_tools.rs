@@ -11,6 +11,7 @@ pub fn definitions() -> Vec<Value> {
         json!({"type":"function","name":"search_catalog","description":"Read up to 20 matching modules and 10 hulls from the bounded versioned catalog. Query is a name or symbol fragment; stock and unlocks are not implied.","strict":true,"parameters":query}),
         json!({"type":"function","name":"get_saved_builds","description":"Read matching local saved build definitions. No derived range, heat or combat calculations are supplied; use the planner for those. Query can be empty to list the latest drafts.","strict":true,"parameters":query}),
         json!({"type":"function","name":"get_cached_galaxy_reports","description":"Read matching cached EDSM/Spansh reports, only for consented providers. Query is a system or commodity fragment. Never treat retrieval or cached faction conditions as a live signal or current quote. Searches must first be run from galaxy screens.","strict":true,"parameters":query}),
+        json!({"type":"function","name":"get_market_reports","description":"Read validated commodity market reports previously retrieved by the shared Commodities search. Query by commodity, station or system. buy is the commander purchase price and sell is sale price. Supply/demand and observation timestamps constrain any estimates. Cached data never guarantees a current quote. This read-only tool performs no network request or trade.","strict":true,"parameters":query}),
         json!({"type":"function","name":"propose_build","description":"Propose a starter draft for human review. No build, inventory or game state is changed. The UI constructs and validates the fit and shows calculations before manual application.","strict":true,"parameters":{"type":"object","properties":{"ship":{"type":"string"},"role":{"type":"string","enum":["Combat","Exploration","Trading","Laser mining","Core mining","Material farming","AX combat","General-purpose"]},"name":{"type":"string"}},"required":["ship","role","name"],"additionalProperties":false}}),
     ]
 }
@@ -38,6 +39,7 @@ pub fn execute(name: &str, args: &Value, builds: &[Value], reports: &[Value]) ->
             json!({"catalog_version":c["version"],"source":c["source"],"retrieved":c["retrieved"],"modules":modules,"ships":ships,"note":"Catalog facts only; bounded matches, no stock or ownership assertion."})
         }
         "get_saved_builds" => json!({"drafts":builds.iter().filter(|b|b["name"].as_str().unwrap_or("").to_lowercase().contains(&query)).take(5).collect::<Vec<_>>(),"calculated_statistics":"Not supplied; use the deterministic planner. A draft does not establish ownership."}),
+        "get_market_reports" => json!({"reports":reports.iter().filter(|r|r["data"]["results"].as_array().is_some_and(|a|a.iter().any(|r|r.get("buy").is_some()&&r.get("observedAt").is_some())) && r.to_string().to_lowercase().contains(&query)).take(3).collect::<Vec<_>>(),"note":"Source observations only, not guaranteed current quotes. buy=commander buys, sell=commander sells. Unknown costs stay unknown. Gross revenue is not net profit; bulk-sale effects and operating costs are not known."}),
         "get_cached_galaxy_reports" => json!({"reports":reports.iter().filter(|r|r.to_string().to_lowercase().contains(&query)).take(3).collect::<Vec<_>>(),"note":"Cached reports only. Missing matches do not establish absence. Source observation times and expiry must be respected."}),
         _ => json!({"error":"Tool unavailable"}),
     }
@@ -46,6 +48,15 @@ pub fn execute(name: &str, args: &Value, builds: &[Value], reports: &[Value]) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn market_tools_keep_prices_sourced_and_costs_unknown() {
+        let report=json!({"provider":"Spansh","retrieved_at":"2026-10-16T10:00:00Z","data":{"results":[{"commodity":"Gold","buy":100,"sell":90,"supply":20,"demand":10,"observedAt":"2026-10-16T09:00:00Z"}]}});
+        let result=execute("get_market_reports",&json!({"query":"Gold"}),&[],&[report]);
+        assert_eq!(result["reports"][0]["data"]["results"][0]["sell"],90);
+        assert!(result["note"].as_str().unwrap().contains("Unknown costs stay unknown"));
+        assert_eq!(execute("get_market_reports",&json!({"query":"Missing"}),&[],&[])["reports"],json!([]));
+        assert!(execute("get_market_reports",&json!({"query":"Gold","invent":true}),&[],&[]).get("error").is_some());
+    }
     #[test]
     fn factual_tools_keep_unknown_and_drafts_explicit() {
         let result=execute("search_catalog",&json!({"query":"Python"}),&[],&[]);

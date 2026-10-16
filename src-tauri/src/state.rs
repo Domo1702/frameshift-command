@@ -281,6 +281,7 @@ impl GalaxyState {
                 }
             }
             "Location" | "FSDJump" | "CarrierJump" => {
+                if event=="CarrierJump" {let mut row=v.clone();row["evidence"]=json!(evidence);c.companion.insert(event.clone(),row);}
                 if !text(v, "StarSystem").is_empty() {
                     rotate_console_art(c, "system", text(v, "StarSystem").to_lowercase());
                 }
@@ -660,8 +661,38 @@ impl GalaxyState {
             }
             "Cargo" => {
                 if v["Inventory"].is_array() {
-                    c.cargo = v.clone();
-                    c.cargo["evidence"] = json!(evidence);
+                    if v["Vessel"].as_str().is_none_or(|s|s=="Ship") {
+                        c.cargo = v.clone();
+                        c.cargo["evidence"] = json!(evidence);
+                        c.cargo["frameshift_ship_id"]=json!(c.current_ship);
+                        if let Some(ledger)=c.companion.get_mut("CargoCosts").and_then(Value::as_object_mut) {
+                            for (name,basis) in ledger {
+                                let count=v["Inventory"].as_array().unwrap().iter().find(|r|text(r,"Name").eq_ignore_ascii_case(name)).and_then(|r|r["Count"].as_u64()).unwrap_or(0);
+                                if basis["quantity"].as_u64()!=Some(count){basis["cost"]=Value::Null;basis["quantity"]=json!(count);}
+                            }
+                        }
+                    }
+                }
+            }
+            "MarketBuy" | "MarketSell" | "CollectCargo" | "EjectCargo" | "MiningRefined" => {
+                let name=text(v,"Type").to_lowercase();
+                if !name.is_empty() {
+                    let count=v["Count"].as_u64().unwrap_or(if event=="MiningRefined"{1}else{0});
+                    let owned=if c.cargo["frameshift_ship_id"]==json!(c.current_ship){c.cargo["Inventory"].as_array().map(|a|a.iter().find(|r|text(r,"Name").eq_ignore_ascii_case(&name)).and_then(|r|r["Count"].as_u64()).unwrap_or(0))}else{None};
+                    let ledger=c.companion.entry("CargoCosts".into()).or_insert(json!({}));
+                    let basis=if ledger[&name]["ship"]==json!(c.current_ship){ledger[&name].clone()}else{Value::Null};
+                    let previous=basis["quantity"].as_u64().or(owned);
+                    let remove=event=="MarketSell"||event=="EjectCargo";
+                    let quantity=previous.map(|n|if remove{n.saturating_sub(count)}else{n.saturating_add(count)});
+                    let cost=if event=="MarketBuy" && previous==Some(0) {v["TotalCost"].as_f64()}
+                        else if event=="MarketBuy" && basis["quantity"].as_u64()==previous {basis["cost"].as_f64().zip(v["TotalCost"].as_f64()).map(|(a,b)|a+b)}
+                        else if remove && previous.is_some_and(|n|n>=count&&n>0) {basis["cost"].as_f64().map(|n|n*quantity.unwrap() as f64/previous.unwrap() as f64)}else{None};
+                    ledger[&name]=json!({"quantity":quantity,"cost":cost,"timestamp":timestamp,"ship":c.current_ship});
+                    if let Some(inventory)=c.cargo["Inventory"].as_array_mut(){
+                        if let Some(row)=inventory.iter_mut().find(|r|text(r,"Name").eq_ignore_ascii_case(&name)){if let Some(n)=quantity{row["Count"]=json!(n);}}
+                        else if !remove {inventory.push(json!({"Name":name,"Count":count}));}
+                        c.cargo["timestamp"]=json!(timestamp);c.cargo["evidence"]=json!(evidence);
+                    }
                 }
             }
             "Backpack" | "BackpackMaterials" | "Resupply" => {
@@ -715,8 +746,10 @@ impl GalaxyState {
                 status["frameshift_available"] = json!(true);
                 c.companion.insert(event.clone(), status);
             }
-            "Market" | "Outfitting" | "Shipyard" | "ModuleInfo" | "NavRoute" => {
-                c.companion.insert(event.clone(), v.clone());
+            "Market" | "Outfitting" | "Shipyard" | "ModuleInfo" | "NavRoute" | "CarrierStats" | "CarrierTradeOrder" | "CarrierBuy" => {
+                if event!="Market" || v["Items"].is_array() {
+                    let mut row=v.clone();row["evidence"]=json!(evidence);c.companion.insert(event.clone(), row);
+                }
             }
             _ => {}
         }
@@ -1014,4 +1047,39 @@ mod tests {
         assert_eq!(restored.commanders["F1:Live"].companion["DashboardArtwork"]["systemIndex"],2);
     }
 
+}
+
+#[cfg(test)]
+mod trading_tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn cargo_snapshots_costs_and_ship_switches_remain_truthful() {
+        let mut s=GalaxyState::default();
+        for e in [
+            json!({"event":"LoadGame","FID":"T1","Commander":"Synthetic","ShipID":1,"Ship":"Anaconda"}),
+            json!({"event":"Cargo","Vessel":"Ship","Inventory":[]}),
+            json!({"event":"MarketBuy","Type":"gold","Count":10,"TotalCost":1000}),
+        ]{s.apply(&e,"synthetic",false);}
+        let c=&s.commanders["T1:Live"];assert_eq!(c.cargo["Inventory"][0]["Count"],10);assert_eq!(c.companion["CargoCosts"]["gold"]["cost"],1000.0);
+        s.apply(&json!({"event":"MarketSell","Type":"gold","Count":4,"TotalSale":800}),"synthetic",false);
+        assert_eq!(s.commanders["T1:Live"].companion["CargoCosts"]["gold"]["cost"],600.0);
+        s.apply(&json!({"event":"Cargo","Vessel":"Ship","Inventory":[{"Name":"gold","Count":8}]}),"synthetic",false);
+        assert!(s.commanders["T1:Live"].companion["CargoCosts"]["gold"]["cost"].is_null());
+        s.apply(&json!({"event":"Cargo","Vessel":"SRV","Inventory":[{"Name":"gold","Count":1}]}),"synthetic",false);
+        assert_eq!(s.commanders["T1:Live"].cargo["Inventory"][0]["Count"],8);
+        s.apply(&json!({"event":"ShipyardSwap","ShipID":2,"ShipType":"Mamba"}),"synthetic",false);
+        s.apply(&json!({"event":"MarketBuy","Type":"gold","Count":2,"TotalCost":200}),"synthetic",false);
+        assert!(s.commanders["T1:Live"].companion["CargoCosts"]["gold"]["cost"].is_null());
+    }
+    #[test]
+    fn market_journal_pointer_never_overwrites_authoritative_items() {
+        let mut s=GalaxyState::default();
+        s.apply(&json!({"event":"LoadGame","FID":"T1","Commander":"Synthetic"}),"synthetic",false);
+        s.apply(&json!({"event":"Market","MarketID":42,"Items":[{"Name":"gold","BuyPrice":100}]}),"synthetic",false);
+        s.apply(&json!({"event":"Market","MarketID":42}),"synthetic",false);
+        assert_eq!(s.commanders["T1:Live"].companion["Market"]["Items"][0]["BuyPrice"],100);
+        s.apply(&json!({"event":"LoadGame","FID":"T2","Commander":"Second"}),"synthetic",false);
+        assert!(!s.commanders["T2:Live"].companion.contains_key("Market"));
+    }
 }

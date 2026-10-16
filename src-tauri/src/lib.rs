@@ -8,6 +8,7 @@ mod desktop;
 mod surface;
 pub mod journal;
 pub mod providers;
+pub mod markets;
 pub mod state;
 #[cfg(feature = "desktop")]
 pub use desktop::run;

@@ -1,0 +1,106 @@
+//! Read-only commodity providers. Prices use the commander's viewpoint.
+use crate::{db::Result, providers::ProviderResult};
+use chrono::{Duration, Utc};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarketSearch {
+    pub system: String,
+    pub commodity: String,
+    pub side: String,
+    pub radius: u32,
+    #[serde(default)] pub large_pad: bool,
+    #[serde(default)] pub planetary: bool,
+    #[serde(default = "default_age")] pub max_age: u32,
+    #[serde(default)] pub min_volume: u32,
+    #[serde(default)] pub page: u32,
+    #[serde(default)] pub provider: String,
+}
+fn default_age() -> u32 { 24 }
+pub fn validate(q: &MarketSearch) -> Result<()> {
+    if q.system.trim().is_empty() || q.system.len()>200 || ![25,50,100,250,500].contains(&q.radius)
+        || !["buy","sell"].contains(&q.side.as_str()) || q.page>19 || ![1,6,24,72,168,720].contains(&q.max_age)
+        || !["","auto","Spansh","EDData"].contains(&q.provider.as_str()) {
+        return Err("Invalid market filters".into());
+    }
+    if commodity(&q.commodity).is_none() { return Err("Choose a commodity from the catalog".into()); }
+    Ok(())
+}
+pub fn commodity(name: &str) -> Option<Value> {
+    static C: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+    let c=C.get_or_init(||serde_json::from_str(include_str!("../../data/commodities.json")).expect("Commodity catalog"));
+    c.as_array()?.iter().find(|r| r["name"].as_str().is_some_and(|s|s.eq_ignore_ascii_case(name)) || r["symbol"].as_str().is_some_and(|s|s.eq_ignore_ascii_case(name))).cloned()
+}
+pub fn payload(q: &MarketSearch) -> Result<Value> {
+    validate(q)?;
+    let mut filters=json!({"distance":{"min":0,"max":q.radius},"type":{"value":["Coriolis Starport","Ocellus Starport","Orbis Starport","Outpost","Planetary Port","Planetary Outpost","Asteroid Base","Mega ship"]}});
+    let price=if q.side=="buy" {"buy_price"}else{"sell_price"};
+    let volume=if q.side=="buy" {"supply"}else{"demand"};
+    filters["marketplace"]=json!([{"commodity":{"value":[commodity(&q.commodity).unwrap()["name"]]},price:{"comparison":"<=>","value":[1,1_000_000_000]},volume:{"comparison":"<=>","value":[q.min_volume.max(1),1_000_000_000]}}]);
+    if q.large_pad {filters["has_large_pad"]=json!({"value":true});}
+    if !q.planetary {filters["is_planetary"]=json!({"value":false});}
+    Ok(json!({"filters":filters,"reference_system":q.system.trim(),"sort":[{"distance":{"direction":"asc"}}],"size":100,"page":q.page}))
+}
+fn num(r: &Value,k:&str)->Value {r[k].as_f64().filter(|n|n.is_finite()&&*n>=0.0).map_or(Value::Null,|n|json!(n))}
+fn stamp(v:&Value)->Value {v.as_str().and_then(|s|chrono::DateTime::parse_from_rfc3339(s).ok()).map_or(Value::Null,|t|json!(t.to_rfc3339()))}
+pub fn normalize(q:&MarketSearch, raw:Value, provider:&str)->Result<Value> {
+    validate(q)?;
+    let rows=if provider=="Spansh" {raw["results"].as_array()}else{raw.as_array()}.ok_or("Unrecognized market response")?;
+    let catalog=commodity(&q.commodity).unwrap();
+    let target=catalog["name"].as_str().unwrap();
+    let symbol=catalog["symbol"].as_str().unwrap();
+    let retrieved=Utc::now().to_rfc3339();
+    let mut output=Vec::new();
+    for r in rows.iter().take(2000) {
+        let (station,system,market,observed,mut row)=if provider=="Spansh" {
+            let Some(m)=r["market"].as_array().and_then(|a|a.iter().find(|m|m["commodity"].as_str().is_some_and(|s|s.eq_ignore_ascii_case(target))))else{continue};
+            (&r["name"],&r["system_name"],&r["market_id"],stamp(&r["market_updated_at"]),json!({"buy":num(m,"buy_price"),"sell":num(m,"sell_price"),"supply":num(m,"supply"),"demand":num(m,"demand"),"distance":num(r,"distance"),"arrival":num(r,"distance_to_arrival"),"pad":if r["has_large_pad"]==true {"L"}else if r["medium_pads"].as_u64().unwrap_or(0)>0 {"M"}else{"Unknown"},"planetary":r["is_planetary"],"stationType":r["type"],"coordinates":[r["system_x"],r["system_y"],r["system_z"]],"permit":r["needs_permit"]}))
+        }else{
+            if !r["commodityName"].as_str().is_some_and(|s|s.eq_ignore_ascii_case(symbol)||s.eq_ignore_ascii_case(target)){continue;}
+            // EDData source sorts imports by sellPrice and exports by buyPrice:
+            // both fields already use the commander's viewpoint, like Spansh.
+            let planetary=r["isPlanetary"].as_bool().or_else(||r["stationType"].as_str().and_then(|t|if t.contains("Planetary")||t.contains("Settlement"){Some(true)}else if ["Coriolis","Orbis","Ocellus","Outpost","Asteroid","Mega"].iter().any(|k|t.contains(k)){Some(false)}else{None}));
+            (&r["stationName"],&r["systemName"],&r["marketId"],stamp(&r["updatedAt"]),json!({"buy":num(r,"buyPrice"),"sell":num(r,"sellPrice"),"supply":num(r,"stock"),"demand":num(r,"demand"),"distance":num(r,"distance"),"arrival":num(r,"distanceToArrival"),"pad":r["maxLandingPadSize"],"planetary":planetary,"stationType":r["stationType"],"coordinates":[r["systemX"],r["systemY"],r["systemZ"]],"permit":r["needsPermit"]}))
+        };
+        if !station.as_str().is_some_and(|s|!s.is_empty()) || !system.as_str().is_some_and(|s|!s.is_empty()){continue;}
+        if row["stationType"].as_str().is_some_and(|s|s.to_lowercase().contains("carrier")){continue;}
+        let price=if q.side=="buy" {"buy"}else{"sell"};let volume=if q.side=="buy"{"supply"}else{"demand"};
+        if row[price].as_f64().unwrap_or(0.0)<=0.0 || row[volume].as_f64().unwrap_or(0.0)<q.min_volume.max(1) as f64 {continue;}
+        if let Some(d)=row["distance"].as_f64(){if d>q.radius as f64{continue;}}
+        if q.large_pad && row["pad"]!="L" {continue;}
+        if !q.planetary && row["planetary"]!=false && provider=="Spansh" {continue;}
+        row["id"]=json!(format!("{provider}:{market}:{symbol}"));row["station"]=station.clone();row["system"]=system.clone();row["marketId"]=market.clone();row["commodity"]=json!(target);
+        row["observedAt"]=observed;row["retrievedAt"]=json!(retrieved);row["source"]=json!(provider);
+        output.push(row);
+    }
+    Ok(json!({"results":output,"reportedCount":raw["count"],"page":q.page,"hasMore":provider=="Spansh"&&rows.len()==100,"reference":raw["reference"],"coverage":"Bounded community reports, not a complete current market census"}))
+}
+pub async fn fetch(q:&MarketSearch,provider:&str)->Result<ProviderResult>{
+    validate(q)?;
+    let client=reqwest::Client::builder().timeout(std::time::Duration::from_secs(25)).user_agent("FrameShiftCommand/0.5 (read-only commodity search)").build().map_err(|e|e.to_string())?;
+    let (url,response)=if provider=="Spansh" {
+        let url="https://spansh.co.uk/api/stations/search".to_string();let r=client.post(&url).json(&payload(q)?).send().await;(url,r)
+    }else{
+        let mut url=reqwest::Url::parse("https://api.eddata.dev/v2/system/name/").map_err(|e|e.to_string())?;
+        url.path_segments_mut().map_err(|_|"Invalid provider URL")?.pop_if_empty().push(q.system.trim()).extend(["commodity","name"]).push(commodity(&q.commodity).unwrap()["symbol"].as_str().unwrap()).extend(["nearby",if q.side=="sell"{"imports"}else{"exports"}]);
+        url.query_pairs_mut().append_pair("maxDistance",&q.radius.to_string()).append_pair("maxDaysAgo",&((q.max_age as f64/24.0).ceil() as u32).to_string()).append_pair("fleetCarriers","false").append_pair("minVolume",&q.min_volume.max(1).to_string());
+        let r=client.get(url.clone()).send().await;(url.to_string(),r)
+    };
+    let mut response=response.map_err(|_|format!("{provider} is unavailable; local journal data remains available"))?;
+    if !response.status().is_success(){return Err(format!("{provider} returned HTTP {}",response.status().as_u16()));}
+    let mut bytes=Vec::new();while let Some(chunk)=response.chunk().await.map_err(|_|"Incomplete market response")? {if bytes.len()+chunk.len()>12_000_000{return Err("Market response exceeds size limit".into());}bytes.extend_from_slice(&chunk);}
+    let raw:Value=serde_json::from_slice(&bytes).map_err(|_|"Invalid market JSON")?;
+    let data=normalize(q,raw,provider)?;
+    Ok(ProviderResult{provider:provider.into(),retrieved_at:Utc::now().to_rfc3339(),expires_at:(Utc::now()+Duration::minutes(10)).to_rfc3339(),classification:"COMMUNITY_REPORTED".into(),source_id:url,data,warning:Some("Reported prices can change. Check freshness, demand, bulk-sale effects, permits and station access in game. Distances are straight-line, not plotted routes.".into())})
+}
+
+#[cfg(test)]mod tests{
+    use super::*;
+    fn query()->MarketSearch{serde_json::from_value(json!({"system":"Sol","commodity":"Platinum","side":"sell","radius":100})).unwrap()}
+    #[test]fn payload_filters_the_correct_price_and_quantity(){let mut q=query();let p=payload(&q).unwrap();assert!(p["filters"]["marketplace"][0].get("sell_price").is_some());assert!(p["filters"]["marketplace"][0].get("demand").is_some());q.side="buy".into();let p=payload(&q).unwrap();assert!(p["filters"]["marketplace"][0].get("buy_price").is_some());assert!(p["filters"]["marketplace"][0].get("supply").is_some());}
+    #[test]fn buy_sell_and_unknown_schema(){let mut q=query();let r=json!({"name":"Port","system_name":"Sol","market_id":1,"distance":0,"is_planetary":false,"has_large_pad":true,"market_updated_at":"2026-10-16T10:00:00Z","market":[{"commodity":"Platinum","buy_price":200,"sell_price":180,"supply":50,"demand":20}]});let n=normalize(&q,json!({"results":[r.clone()]}),"Spansh").unwrap();assert_eq!(n["results"][0]["sell"],180.0);assert_eq!(n["results"][0]["buy"],200.0);q.side="buy".into();assert_eq!(normalize(&q,json!({"results":[r]}),"Spansh").unwrap()["results"][0]["supply"],50.0);assert!(normalize(&q,json!({}),"Spansh").is_err());}
+    #[test]fn rejects_radius_identity_and_filters(){let mut q=query();q.radius=5000;assert!(payload(&q).is_err());q.radius=100;q.commodity="fake".into();assert!(payload(&q).is_err());q.commodity="Gold".into();q.large_pad=true;let n=normalize(&q,json!({"results":[{"name":"Port","system_name":"Sol","distance":501,"market":[{"commodity":"Gold","sell_price":10,"demand":50}]}]}),"Spansh").unwrap();assert!(n["results"].as_array().unwrap().is_empty());}
+    #[test]fn eddata_uses_commander_viewpoint(){let q=query();let n=normalize(&q,json!([{"commodityName":"platinum","stationName":"Port","systemName":"Sol","marketId":1,"buyPrice":180,"sellPrice":200,"demand":10,"stock":20,"updatedAt":"2026-10-16T10:00:00Z"}]),"EDData").unwrap();assert_eq!(n["results"][0]["sell"],200.0);assert_eq!(n["results"][0]["buy"],180.0);}
+}

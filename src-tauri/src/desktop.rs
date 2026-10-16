@@ -342,6 +342,45 @@ async fn query_galaxy(
     }
 }
 #[tauri::command]
+async fn query_markets(runtime: State<'_, Runtime>, search: crate::markets::MarketSearch, refresh: bool) -> Result<ProviderResult> {
+    crate::markets::validate(&search)?;
+    if runtime.simulated.load(Ordering::SeqCst) {return Err("External market searches are disabled during replay".into());}
+    let key=format!("Markets:{}",serde_json::to_string(&search).map_err(|e|e.to_string())?);
+    let (cached,spansh,eddata)={
+        let db=runtime.live.lock().map_err(|_|"Database lock failed")?;
+        let spansh=db.get_pref("spansh_opt_in")?==Some(json!(true));
+        let eddata=db.get_pref("eddata_opt_in")?==Some(json!(true));
+        let raw:Option<String>=db.connection.query_row("SELECT data FROM external_cache WHERE key=?",[&key],|r|r.get(0)).optional().map_err(|e|e.to_string())?;
+        (raw.and_then(|s|serde_json::from_str::<ProviderResult>(&s).ok()),spansh,eddata)
+    };
+    let allowed=|p:&str|if p=="Spansh"{spansh}else{eddata};
+    let cached=cached.filter(|c|allowed(&c.provider));
+    if !refresh {if let Some(mut c)=cached.clone().filter(|c|c.expires_at>Utc::now().to_rfc3339()){c.classification="CACHED".into();return Ok(c);}}
+    let providers:Vec<&str>=if search.provider=="Spansh"||search.provider=="EDData" {vec![search.provider.as_str()]}else{vec!["Spansh","EDData"]}.into_iter().filter(|p|allowed(p)).collect();
+    if providers.is_empty(){return Err("Enable Spansh in Settings or grant EDData consent in Commodities. Only search filters are sent.".into());}
+    {
+        let db=runtime.live.lock().map_err(|_|"Database lock failed")?;
+        let now=Utc::now().timestamp_millis();
+        let previous=db.get_pref("market_last_request")?.and_then(|v|v.as_i64()).unwrap_or(0);
+        if now-previous<2000 {if let Some(mut c)=cached.clone(){c.classification="CACHED".into();c.warning=Some("Market refresh throttled; cached observations shown".into());return Ok(c);}return Err("Market searches are throttled. Wait two seconds.".into());}
+        db.set_pref("market_last_request",&json!(now))?;
+    }
+    let mut errors=Vec::new();
+    for provider in providers {
+        match crate::markets::fetch(&search,provider).await {
+            Ok(mut result)=>{
+                if !errors.is_empty(){result.warning=Some(format!("{}; fallback to {provider}. {}",errors.join("; "),result.warning.unwrap_or_default()));}
+                let db=runtime.live.lock().map_err(|_|"Database lock failed")?;
+                if db.get_pref(if provider=="Spansh"{"spansh_opt_in"}else{"eddata_opt_in"})?!=Some(json!(true)) || runtime.simulated.load(Ordering::SeqCst) {return Err("Market consent or replay state changed".into());}
+                db.connection.execute("INSERT INTO external_cache(key,provider,retrieved,expires,data) VALUES(?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET provider=excluded.provider,retrieved=excluded.retrieved,expires=excluded.expires,data=excluded.data",params![key,result.provider,result.retrieved_at,result.expires_at,serde_json::to_string(&result).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+                return Ok(result);
+            },Err(e)=>errors.push(e),
+        }
+    }
+    if let Some(mut c)=cached{c.classification="CACHED".into();c.warning=Some(format!("{}; stale cache shown. Observation times are unchanged.",errors.join("; ")));return Ok(c);}
+    Err(errors.join("; "))
+}
+#[tauri::command]
 async fn query_spansh(runtime: State<'_, Runtime>, search: providers::NearbySearch, refresh: bool) -> Result<ProviderResult> {
     providers::spansh_payload(&search)?;
     if runtime.simulated.load(Ordering::SeqCst) { return Err("External searches are disabled during simulated replay".into()); }
@@ -455,9 +494,10 @@ async fn ask_ai(
         let db=runtime.live.lock().map_err(|_|"Database lock failed")?;
         let edsm=db.get_pref("external_opt_in")? == Some(json!(true));
         let spansh=db.get_pref("spansh_opt_in")? == Some(json!(true));
+        let eddata=db.get_pref("eddata_opt_in")? == Some(json!(true));
         let mut statement=db.connection.prepare("SELECT provider,data FROM external_cache ORDER BY retrieved DESC LIMIT 30").map_err(|e|e.to_string())?;
         let rows=statement.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?))).map_err(|e|e.to_string())?;
-        let reports:Vec<Value>=rows.filter_map(|r|r.ok()).filter(|(p,_)|!runtime.simulated.load(Ordering::SeqCst) && ((p=="EDSM" && edsm)||(p=="Spansh" && spansh))).filter_map(|(_,s)|serde_json::from_str::<ProviderResult>(&s).ok()).take(6).map(|mut r| {
+        let reports:Vec<Value>=rows.filter_map(|r|r.ok()).filter(|(p,_)|!runtime.simulated.load(Ordering::SeqCst) && ((p=="EDSM" && edsm)||(p=="Spansh" && spansh)||(p=="EDData"&&eddata))).filter_map(|(_,s)|serde_json::from_str::<ProviderResult>(&s).ok()).take(6).map(|mut r| {
             r.classification="CACHED".into();
             if let Some(rows)=r.data["results"].as_array_mut() {rows.truncate(10);}
             json!(r)
@@ -484,7 +524,7 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     builder
         .setup(|app| {
-            if cfg!(feature = "preview") && !["com.frameshift.command.engineering-preview","com.frameshift.command.materials-preview","com.frameshift.command.console-preview"].contains(&app.config().identifier.as_str()) {
+            if cfg!(feature = "preview") && !["com.frameshift.command.engineering-preview","com.frameshift.command.materials-preview","com.frameshift.command.console-preview","com.frameshift.command.trading-preview"].contains(&app.config().identifier.as_str()) {
                 return Err(std::io::Error::other("Preview requires its isolated application identifier").into());
             }
             let override_key = if cfg!(feature = "preview") { "FRAMESHIFT_PREVIEW_DATA_DIR" } else { "FRAMESHIFT_DATA_DIR" };
@@ -496,7 +536,7 @@ pub fn run() {
             #[cfg(feature = "preview")]
             if let Some(window) = app.get_webview_window("main") {
                 if let (Ok(outer), Ok(inner)) = (window.outer_size(), window.inner_size()) {
-                    let target_width = if app.config().identifier == "com.frameshift.command.console-preview" { 1200_u32 } else { 1080_u32 };
+                    let target_width = if ["com.frameshift.command.console-preview","com.frameshift.command.trading-preview"].contains(&app.config().identifier.as_str()) { 1200_u32 } else { 1080_u32 };
                     let width = target_width.saturating_sub(outer.width.saturating_sub(inner.width));
                     let height = 960_u32.saturating_sub(outer.height.saturating_sub(inner.height));
                     window.set_size(tauri::PhysicalSize::new(width, height))?;
@@ -545,6 +585,7 @@ pub fn run() {
             advance_demo,
             query_galaxy,
             query_spansh,
+            query_markets,
             save_build,
             list_builds,
             set_api_key,
