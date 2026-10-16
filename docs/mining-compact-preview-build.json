@@ -1,0 +1,34 @@
+{
+  "version": "0.7.0-preview.1",
+  "productionBaseline": "0.6.1",
+  "productionCommit": "6430522ea7f0d212649be6d7b4936d4dceae1216",
+  "branch": "codex/mining-compact-console",
+  "identifier": "com.frameshift.command.mining-preview",
+  "preview": true,
+  "updatesEnabled": false,
+  "authenticodeSigned": false,
+  "installer": {
+    "path": ".tools/mining-preview/FrameShift Command Mining Preview_0.7.0-preview.1_x64-setup.exe",
+    "bytes": 48959862,
+    "sha256": "F4D259E7DA81E8269B0B6152398DDDEC9181D590154299A488DF66FE7E828093"
+  },
+  "executable": {
+    "path": ".tools/mining-preview/FrameShift-Command-Mining-Preview.exe",
+    "bytes": 60865024,
+    "sha256": "06864AAA287064701F6253EA301AFFAAD28E6E28F852D64A848916CD2FAF895F"
+  },
+  "validation": {
+    "typescript": "passed",
+    "frontendTests": 335,
+    "rustTests": 51,
+    "browserFullRegression": 54,
+    "finalFocusedMiningTests": 6,
+    "nativeReport": "mining-compact-native-verification.json"
+  },
+  "published": false,
+  "merged": false,
+  "createdAt": "2026-10-16T15:05:05.268Z",
+  "sourceCommit": "a882c82eba81fbdca2218432f7e1d123d3b5b910",
+  "nativeVerifiedAt": "2026-10-16T15:04:40.048Z",
+  "validatedAt": "2026-10-16T15:09:17.941Z"
+}

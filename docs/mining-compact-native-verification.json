@@ -1,0 +1,142 @@
+{
+  "version": "0.7.0-preview.1",
+  "fixture": "Synthetic journals only; live provider probe is separately sourced",
+  "checks": [
+    "Isolated Mining Preview identity and updater disabled; eight journal hotspots; five native outer sizes without body overflow; centered popup; copy feedback and Favorites; asteroid ring prospects; Rhino reported unknown ore; unavailable Rhino prospect mode; commodity and recorded cargo Sell handoff; radius/Favorites after restart; Materials shortcut; live Spansh ring-candidate backend probe; journal and companion bytes unchanged"
+  ],
+  "measurements": [
+    {
+      "requested": {
+        "width": 1200,
+        "height": 960
+      },
+      "client": {
+        "height": 921,
+        "width": 1184
+      },
+      "outer": {
+        "y": 0,
+        "width": 1200,
+        "height": 960,
+        "x": 0
+      },
+      "clientLayout": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "requested": {
+        "width": 1080,
+        "height": 960
+      },
+      "client": {
+        "height": 921,
+        "width": 1064
+      },
+      "outer": {
+        "y": 0,
+        "width": 1080,
+        "height": 960,
+        "x": 0
+      },
+      "clientLayout": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "requested": {
+        "width": 1366,
+        "height": 768
+      },
+      "client": {
+        "height": 729,
+        "width": 1350
+      },
+      "outer": {
+        "y": 0,
+        "width": 1366,
+        "height": 768,
+        "x": 0
+      },
+      "clientLayout": {
+        "height": 729,
+        "overflow": false,
+        "width": 1350
+      }
+    },
+    {
+      "requested": {
+        "width": 1600,
+        "height": 900
+      },
+      "client": {
+        "height": 861,
+        "width": 1584
+      },
+      "outer": {
+        "y": 0,
+        "width": 1600,
+        "height": 900,
+        "x": 0
+      },
+      "clientLayout": {
+        "height": 861,
+        "overflow": false,
+        "width": 1584
+      }
+    },
+    {
+      "requested": {
+        "width": 1920,
+        "height": 1080
+      },
+      "client": {
+        "height": 1041,
+        "width": 1904
+      },
+      "outer": {
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "x": 0
+      },
+      "clientLayout": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "requested": {
+        "width": 1200,
+        "height": 960
+      },
+      "client": {
+        "height": 921,
+        "width": 1184
+      },
+      "outer": {
+        "y": 0,
+        "width": 1200,
+        "height": 960,
+        "x": 0
+      },
+      "clientLayout": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    }
+  ],
+  "liveProvider": {
+    "kind": "rings",
+    "classification": "COMMUNITY_REPORTED",
+    "count": 2203,
+    "loaded": 50
+  },
+  "verifiedAt": "2026-10-16T15:04:40.048Z"
+}
