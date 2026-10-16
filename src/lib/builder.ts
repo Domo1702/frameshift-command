@@ -15,6 +15,8 @@ export type Assignment = {
   grade?: number;
   rolls?: number;
   experimental?: string;
+  // Only journal-imported drafts can carry evidence of an already fitted effect.
+  appliedExperimental?: string;
   quality?: number;
   rollsByGrade?: Record<string, number>;
 };
@@ -30,6 +32,11 @@ export type Build = {
   commanderId?: string;
   bulkhead?: number;
   importWarnings?: string[];
+  updatedAt?: string;
+  createdAt?: string;
+  role?: string;
+  notes?: string;
+  recordedSource?: Record<string, unknown>;
 };
 const coreGroups = ['pp', 't', 'fsd', 'ls', 'pd', 's', 'ft'];
 const coreNames = [
@@ -42,6 +49,7 @@ const coreNames = [
   'Fuel tank',
 ];
 export function slotsFor(ship: string): Slot[] {
+  if (!Object.hasOwn(catalog.ships, ship)) return [];
   const s = catalog.ships[ship];
   if (!s) return [];
   return [
@@ -222,13 +230,14 @@ export function engineeringRequirements(a: Assignment) {
       if (!Number.isInteger(count) || count < 0 || count > 100)
         throw new Error('Invalid remaining roll budget');
       if (!catalog.blueprints[a.blueprint]?.grades?.[grade]) throw new Error('Recipe unavailable');
+      if (count === 0) continue;
       for (const [name, qty] of Object.entries(
         catalog.blueprints[a.blueprint].grades[grade].components ?? {},
       ))
         requirements[name] = (requirements[name] ?? 0) + Number(qty) * count;
     }
   }
-  if (a.experimental) {
+  if (a.experimental && a.experimental !== a.appliedExperimental) {
     if (!catalog.specials[a.experimental]) throw new Error('Experimental recipe unavailable');
     for (const [name, qty] of Object.entries(catalog.specials[a.experimental].components ?? {}))
       requirements[name] = (requirements[name] ?? 0) + Number(qty);
@@ -328,9 +337,14 @@ export function importBuild(raw: unknown): Build {
     typeof b.id !== 'string' ||
     typeof b.name !== 'string' ||
     !b.modules ||
-    !catalog.ships[b.ship]
+    !Object.hasOwn(catalog.ships, b.ship) ||
+    typeof b.catalogVersion !== 'string'
   )
     throw new Error('Unsupported FrameShift build schema');
+  for (const key of ['updatedAt', 'createdAt', 'role', 'notes', 'commanderId'] as const) {
+    if (b[key] != null && (typeof b[key] !== 'string' || b[key]!.length > 2000))
+      throw new Error(`Invalid build metadata: ${key}`);
+  }
   if (
     b.importWarnings &&
     (!Array.isArray(b.importWarnings) || b.importWarnings.some((w) => typeof w !== 'string'))

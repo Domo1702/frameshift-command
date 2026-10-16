@@ -40,12 +40,15 @@ test('progression budget, SLEF import and fit proposal work through UI', async (
     .getByRole('navigation')
     .getByRole('button', { name: 'Ships & Builds', exact: true })
     .click();
-  await page.getByRole('button', { name: 'Build planner', exact: true }).click();
+  await page.getByRole('button', { name: 'Build Planner', exact: true }).click();
   await page.getByLabel('Build preset').selectOption('Trading');
+  await page.getByRole('button', { name: 'Configure Frame shift drive', exact: true }).click();
   await page.getByLabel('Engineering blueprint').selectOption('FSD_LongRange');
   await page.getByLabel('Engineering grade').selectOption('5');
   await page.getByRole('button', { name: 'Plan all grades', exact: false }).click();
   await expect(page.getByLabel('G5 remaining rolls')).toHaveValue('5');
+  await page.getByRole('button', { name: 'Apply to Draft', exact: true }).click();
+  await page.getByText('Constrained Jump Fit Search', { exact: true }).click();
   await page.getByRole('button', { name: 'Find jump fit', exact: true }).click();
   await expect(
     page.getByRole('button', { name: 'Apply candidate to draft', exact: true }),

@@ -13,6 +13,23 @@ pub fn digest(bytes: &[u8]) -> String {
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn saved_build_mutations_enforce_owner_and_never_change_recorded_ship_state() {
+        let mut db=Database::memory().unwrap();
+        db.state.apply(&json!({"event":"LoadGame","FID":"F1","Commander":"QA"}),"test",true);
+        db.state.apply(&json!({"event":"LoadGame","FID":"F2","Commander":"Second"}),"test",true);
+        let before=serde_json::to_value(&db.state).unwrap();
+        let b=json!({"id":"build-1","name":"QA draft","schema":1});
+        db.save_build(&b,"F1:Live").unwrap();
+        assert!(db.save_build(&b,"F2:Live").is_err());
+        assert!(db.delete_build("build-1","F2:Live").is_err());
+        db.save_build(&json!({"id":"local-1"}),"local").unwrap();
+        assert!(db.save_build(&json!({"id":"local-1"}),"F1:Live").is_err());
+        db.delete_build("local-1","F1:Live").unwrap();
+        db.delete_build("build-1","F1:Live").unwrap();
+        assert!(db.delete_build("build-1","F1:Live").is_err());
+        assert_eq!(serde_json::to_value(&db.state).unwrap(),before);
+    }
 
     #[test]
     fn ship_readings_upgrade_repairs_cached_heat_sink_craft_without_replaying_inventory() {
@@ -484,6 +501,21 @@ impl Database {
             .map_err(|e| e.to_string())?;
         raw.map(|s| serde_json::from_str(&s).map_err(|e| e.to_string()))
             .transpose()
+    }
+    pub fn save_build(&self, build: &Value, owner: &str) -> Result<()> {
+        let id = build["id"].as_str().filter(|s| !s.is_empty()).ok_or("Build must have an ID")?;
+        if build.to_string().len() > 500_000 { return Err("Build exceeds size limit".into()); }
+        if owner != "local" && !self.state.commanders.contains_key(owner) { return Err("Unknown build owner".into()); }
+        let existing: Option<String> = self.connection.query_row("SELECT commander FROM saved_builds WHERE id=?", [id], |r| r.get(0)).optional().map_err(|e|e.to_string())?;
+        if existing.as_deref().is_some_and(|previous| previous != owner) { return Err("Build belongs to a different owner; duplicate it before saving".into()); }
+        self.connection.execute("INSERT INTO saved_builds(id,commander,data,updated) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,updated=excluded.updated",params![id,owner,build.to_string(),Utc::now().to_rfc3339()]).map_err(|e|e.to_string())?;
+        Ok(())
+    }
+    pub fn delete_build(&self, id: &str, owner: &str) -> Result<()> {
+        if owner != "local" && !self.state.commanders.contains_key(owner) { return Err("Unknown build owner".into()); }
+        let count = self.connection.execute("DELETE FROM saved_builds WHERE id=? AND (commander=? OR commander='local')",params![id,owner]).map_err(|e|e.to_string())?;
+        if count == 0 { return Err("Build not found for this Commander".into()); }
+        Ok(())
     }
     pub fn set_pref(&self, key: &str, value: &Value) -> Result<()> {
         self.connection.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;

@@ -95,11 +95,8 @@ test('3D model import renders, rotates, survives reload, and rejects invalid rep
     .getByRole('navigation')
     .getByRole('button', { name: 'Ships & Builds', exact: true })
     .click();
-  await page
-    .locator('.owned-ship-grid .panel')
-    .filter({ has: page.getByRole('heading', { name: 'Wayfarer', exact: true }) })
-    .getByRole('button', { name: 'View ship model', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'My Fleet', exact: true }).click();
+  await page.getByRole('button', { name: 'View Ship Model', exact: true }).click();
   const input = page.getByLabel('Import 3D model for Python', { exact: true });
   await input.setInputFiles({
     name: 'synthetic-loader-test.stl',
@@ -132,11 +129,8 @@ test('3D model import renders, rotates, survives reload, and rejects invalid rep
     .getByRole('navigation')
     .getByRole('button', { name: 'Ships & Builds', exact: true })
     .click();
-  await page
-    .locator('.owned-ship-grid .panel')
-    .filter({ has: page.getByRole('heading', { name: 'Wayfarer', exact: true }) })
-    .getByRole('button', { name: 'View ship model', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'My Fleet', exact: true }).click();
+  await page.getByRole('button', { name: 'View Ship Model', exact: true }).click();
   await expect(page.locator('[data-model-status="ready"]')).toBeVisible();
   await page.getByLabel('Import 3D model for Python', { exact: true }).setInputFiles({
     name: 'bad.glb',
@@ -153,11 +147,8 @@ test('3D model import renders, rotates, survives reload, and rejects invalid rep
     .getByRole('navigation')
     .getByRole('button', { name: 'Ships & Builds', exact: true })
     .click();
-  await page
-    .locator('.owned-ship-grid .panel')
-    .filter({ has: page.getByRole('heading', { name: 'Wayfarer', exact: true }) })
-    .getByRole('button', { name: 'View ship model', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'My Fleet', exact: true }).click();
+  await page.getByRole('button', { name: 'View Ship Model', exact: true }).click();
   await expect(page.locator('.ship-model-canvas')).toHaveCount(0);
   await page.getByLabel('Import 3D model for Python', { exact: true }).setInputFiles({
     name: 'synthetic-loader-test.glb',

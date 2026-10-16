@@ -42,6 +42,7 @@ import { EngineerDistance } from './EngineerDistance';
 import { CandidateSystemName } from './Nearby';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
+import { useStudioNavigation } from '../lib/studio-navigation';
 
 const tabs = ['Overview', 'Engineering Planner', 'Unlock Tree', 'Pinned Blueprints'];
 function Status({ c, name }: { c?: Commander; name: string }) {
@@ -83,6 +84,33 @@ export function EngineeringWorkbench({
     [selected, setSelected] = useState('Felicity Farseer'),
     [editing, setEditing] = useState<EngineeringGoal | null>(null);
   const [guidanceOpen, setGuidanceOpen] = useState(() => window.innerWidth > 1120);
+  const studioRequest = useStudioNavigation((s) => s.request);
+  useEffect(() => {
+    if (
+      studioRequest?.page !== 'Engineers' ||
+      studioRequest.owner !== (c?.id ?? '') ||
+      studioRequest.demo !== demo ||
+      !engineerReference(studioRequest.engineer ?? '')
+    )
+      return;
+    setTab('Engineering Planner');
+    setKind('ship');
+    setFocus('All Engineers');
+    setSelected(studioRequest.engineer!);
+    if (studioRequest.assignment)
+      setEditing({
+        id: crypto.randomUUID(),
+        name: 'Ship build upgrade',
+        desired: 'Upgrade the selected draft module',
+        state: 'active',
+        engineers: [studioRequest.engineer!],
+        created: new Date().toISOString(),
+        notes: '',
+        assignment: structuredClone(studioRequest.assignment),
+        moduleSource: 'Ships & Builds draft',
+      });
+    useStudioNavigation.setState({ request: undefined });
+  }, [studioRequest, c?.id, demo]);
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
     const media = window.matchMedia('(max-width:1120px)');
@@ -109,13 +137,14 @@ export function EngineeringWorkbench({
   async function saveGoal(goal: EngineeringGoal) {
     const saved = await planner.update((value) => ({
       ...value,
-      goals: editing
-        ? value.goals.map((g) =>
-            g.id === editing.id
-              ? { ...goal, id: g.id, created: g.created, state: g.state, notes: g.notes }
-              : g,
-          )
-        : [...value.goals, goal],
+      goals:
+        editing && value.goals.some((g) => g.id === editing.id)
+          ? value.goals.map((g) =>
+              g.id === editing.id
+                ? { ...goal, id: g.id, created: g.created, state: g.state, notes: g.notes }
+                : g,
+            )
+          : [...value.goals, goal],
     }));
     if (saved) setEditing(null);
     return saved;

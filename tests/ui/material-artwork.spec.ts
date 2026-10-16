@@ -16,14 +16,17 @@ async function loaded(page: Page) {
     .evaluateAll((imgs) => imgs.forEach((img) => ((img as HTMLImageElement).loading = 'eager')));
   await expect
     .poll(() =>
-      page
-        .locator('.material-card .material-artwork img')
-        .evaluateAll((imgs) =>
+      page.locator('.material-card .material-artwork img').evaluateAll((imgs) => {
+        // Category updates may replace offscreen lazy images after the click.
+        imgs.forEach((img) => ((img as HTMLImageElement).loading = 'eager'));
+        return (
+          imgs.length > 0 &&
           imgs.every(
             (img) =>
               (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth === 256,
-          ),
-        ),
+          )
+        );
+      }),
     )
     .toBe(true);
 }

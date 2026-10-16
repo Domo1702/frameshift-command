@@ -157,6 +157,7 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
         return;
       }
       if (name === 'get_snapshot') return structuredClone(current);
+      if (name === 'select_commander') return;
       if (name === 'get_preference') {
         if (args.key.startsWith('engineering_goals:') || args.key.startsWith('engineer_plan:'))
           return JSON.parse(localStorage.getItem('qa:preference:' + args.key) || 'null');
@@ -169,7 +170,36 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
       }
       if (name === 'api_key_configured') return false;
       if (name === 'detect_directory') return null;
-      if (name === 'list_builds') return [];
+      if (name === 'list_builds')
+        return JSON.parse(localStorage.getItem('qa:builds') || '[]').filter(
+          (b) => !b.commanderId || b.commanderId === 'local' || b.commanderId === args.commanderId,
+        );
+      if (name === 'save_build') {
+        const rows = JSON.parse(localStorage.getItem('qa:builds') || '[]');
+        localStorage.setItem(
+          'qa:builds',
+          JSON.stringify([args.build, ...rows.filter((b) => b.id !== args.build.id)]),
+        );
+        return;
+      }
+      if (name === 'delete_build') {
+        const rows = JSON.parse(localStorage.getItem('qa:builds') || '[]');
+        localStorage.setItem(
+          'qa:builds',
+          JSON.stringify(
+            rows.filter(
+              (b) =>
+                !(
+                  b.id === args.id &&
+                  (!b.commanderId ||
+                    b.commanderId === 'local' ||
+                    b.commanderId === args.commanderId)
+                ),
+            ),
+          ),
+        );
+        return;
+      }
       if (name === 'query_spansh') {
         if (scope.__dashboardFixture.failSearch) throw new Error('Synthetic provider error');
         return report(args.search);

@@ -318,10 +318,24 @@ export async function command<T>(name: string, args: JournalRecord = {}): Promis
       return undefined as T;
     case 'save_build': {
       const saved = JSON.parse(localStorage.getItem('preview:builds') ?? '[]') as JournalRecord[];
+      const existing = saved.find((b) => b.id === args.build.id);
+      if (existing && (existing.commanderId ?? 'local') !== (args.build.commanderId ?? 'local'))
+        throw Error('Build belongs to a different owner; duplicate it before saving');
       localStorage.setItem(
         'preview:builds',
         JSON.stringify([args.build, ...saved.filter((x) => x.id !== args.build.id)]),
       );
+      return undefined as T;
+    }
+    case 'delete_build': {
+      const saved = JSON.parse(localStorage.getItem('preview:builds') ?? '[]') as JournalRecord[];
+      const owned = saved.find(
+        (b) =>
+          b.id === args.id &&
+          (!b.commanderId || b.commanderId === 'local' || b.commanderId === args.commanderId),
+      );
+      if (!owned) throw Error('Build not found for this Commander');
+      localStorage.setItem('preview:builds', JSON.stringify(saved.filter((b) => b.id !== args.id)));
       return undefined as T;
     }
     case 'list_builds':

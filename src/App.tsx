@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   ArrowRight,
@@ -104,6 +104,9 @@ export default function App() {
     selected && snapshot?.state.commanders[selected] ? selected : snapshot?.state.active;
   const c = activeId ? snapshot?.state.commanders[activeId] : undefined;
   const demo = snapshot?.demo ?? !desktop;
+  const buildContext = `${activeId ?? 'local'}:${demo}`;
+  const currentBuildContext = useRef(buildContext);
+  currentBuildContext.current = buildContext;
   useEffect(() => {
     if (desktop && c?.id)
       void command('select_commander', { id: c.id }).catch((e) => setError(errorText(e)));
@@ -159,10 +162,13 @@ export default function App() {
     };
   }, [setSnapshot, setError]);
   async function refreshBuilds() {
-    setBuilds(await command<Build[]>('list_builds', { commanderId: activeId ?? null }));
+    const context = buildContext;
+    const next = await command<Build[]>('list_builds', { commanderId: activeId ?? null });
+    if (currentBuildContext.current === context) setBuilds(next);
   }
   useEffect(() => {
     let disposed = false;
+    setBuilds([]);
     void command<Build[]>('list_builds', { commanderId: activeId ?? null })
       .then((b) => {
         if (!disposed) setBuilds(b);
@@ -305,7 +311,7 @@ export default function App() {
   }
   return (
     <div
-      className={`app-shell command-skin ${compact ? 'compact' : ''} text-${textSize} ${rail ? 'nav-rail' : 'nav-expanded'} ${page === 'Dashboard' ? 'dashboard-active' : ''} ${['Commodities', 'Market Alerts'].includes(page) ? 'market-active' : ''}`}
+      className={`app-shell command-skin ${compact ? 'compact' : ''} text-${textSize} ${rail ? 'nav-rail' : 'nav-expanded'} ${page === 'Dashboard' ? 'dashboard-active' : ''} ${page === 'Ships & Builds' ? 'ships-active' : ''} ${['Commodities', 'Market Alerts'].includes(page) ? 'market-active' : ''}`}
     >
       <header className="topbar">
         <button

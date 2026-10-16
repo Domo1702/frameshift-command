@@ -26,6 +26,7 @@ import { plannerPreference } from '../lib/engineer-planner';
 import { SurfaceTracker } from './SurfaceTracker';
 import { useSurfaceState, surfaceWindow } from '../lib/surface-client';
 import { MaterialArtwork } from './MaterialArtwork';
+import { useStudioNavigation } from '../lib/studio-navigation';
 
 const categoryIcons = { Raw: Gem, Manufactured: Wrench, Encoded: Database };
 function MaterialTile({ m, onSelect }: { m: InventoryMaterial; onSelect: () => void }) {
@@ -131,6 +132,24 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
     () => materialInventory(c, builds, plans.value.goals),
     [c, builds, plans.value.goals],
   );
+  const studioRequest = useStudioNavigation((s) => s.request);
+  useEffect(() => {
+    if (
+      !ready ||
+      loadedScope.current !== scope ||
+      studioRequest?.page !== 'Materials' ||
+      studioRequest.owner !== (c?.id ?? '') ||
+      studioRequest.demo !== demo
+    )
+      return;
+    const material = inventory.find((m) => m.symbol === studioRequest.material);
+    if (material && materialCategories.includes(material.category as MaterialCategory)) {
+      setCategory(material.category as MaterialCategory);
+      setSelected(material.symbol);
+      setView('Inventory');
+    }
+    useStudioNavigation.setState({ request: undefined });
+  }, [ready, scope, studioRequest, c?.id, demo, inventory]);
   const rows = materialRows(inventory, category, filter, favorites),
     families = [...new Set(rows.map((m) => m.family))];
   const grades = (category === 'Raw' ? [1, 2, 3, 4] : [1, 2, 3, 4, 5]).filter(

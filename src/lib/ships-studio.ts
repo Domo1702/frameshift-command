@@ -1,0 +1,146 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import {
+  catalog,
+  componentName,
+  journalSymbol,
+  moduleBySymbol,
+  shipCatalogKey,
+  materialByName,
+  normalize,
+} from './catalog';
+import { importBuild, newBuild, type Build, type Assignment } from './builder';
+import { importSlef } from './slef';
+import type { Commander, JournalRecord } from './types';
+
+export const studioTabs = ['My Fleet', 'Stored Modules', 'Build Planner', 'Saved Builds'] as const;
+export type StudioTab = (typeof studioTabs)[number];
+export type StudioSession = {
+  draft: Build;
+  baseline: string;
+  tab: StudioTab;
+  fleet?: string;
+  editor?: { slot: string; assignment?: Assignment };
+};
+export const studioScope = (c: Commander | undefined, demo: boolean) =>
+  `${demo ? 'simulated' : 'local'}:${c?.id ?? 'unassigned'}`;
+export const fingerprint = (b: Build) => JSON.stringify(b);
+export const freshSession = (hull = 'python'): StudioSession => {
+  const draft = newBuild(catalog.ships[hull] ? hull : 'python');
+  return { draft, baseline: fingerprint(draft), tab: 'My Fleet' };
+};
+export const useShipsStudio = create<{
+  sessions: Record<string, StudioSession>;
+  update: (scope: string, value: StudioSession) => void;
+}>()(
+  persist(
+    (set) => ({
+      sessions: {},
+      update: (scope, value) => set((s) => ({ sessions: { ...s.sessions, [scope]: value } })),
+    }),
+    {
+      name: 'frameshift-ships-studio-v1',
+      partialize: (s) => ({ sessions: s.sessions }),
+      merge: (raw, current) => {
+        const sessions: Record<string, StudioSession> = {};
+        const saved = (raw as { sessions?: Record<string, StudioSession> } | undefined)?.sessions;
+        for (const [key, value] of Object.entries(saved ?? {})) {
+          try {
+            const draft = importBuild(value.draft);
+            sessions[key] = {
+              ...value,
+              draft,
+              baseline: typeof value.baseline === 'string' ? value.baseline : fingerprint(draft),
+              tab: studioTabs.includes(value.tab) ? value.tab : 'My Fleet',
+              editor: undefined,
+            };
+          } catch {
+            /* Invalid recovered drafts do not replace valid saved builds. */
+          }
+        }
+        return { ...current, sessions };
+      },
+    },
+  ),
+);
+
+export function recordedDraft(ship: JournalRecord): Build {
+  if (!shipCatalogKey(ship.Ship)) throw Error('This hull is not supported by the bundled catalog.');
+  if (!Array.isArray(ship.Modules)) throw Error('No recorded loadout is available for this ship.');
+  const incompleteEngineering: string[] = [];
+  const modules = ship.Modules.map((row: JournalRecord) => {
+    const copy = structuredClone(row);
+    if (copy.Engineering) {
+      const e = copy.Engineering;
+      if (
+        typeof e.Quality !== 'number' ||
+        !Number.isInteger(e.Level) ||
+        typeof e.BlueprintName !== 'string'
+      ) {
+        incompleteEngineering.push(
+          `Incomplete observed engineering for ${row.Slot}; copied catalog base fitting only.`,
+        );
+        delete copy.Engineering;
+      } else copy.Engineering.ExperimentalEffect ??= '';
+    }
+    return copy;
+  });
+  const draft = importSlef([
+    {
+      header: { appName: 'Journal observation', appVersion: '1' },
+      data: { ...ship, Modules: modules },
+    },
+  ])[0];
+  draft.name = `${ship.ShipName || catalog.ships[draft.ship].properties.name} recorded draft`;
+  const warnings = [...(draft.importWarnings ?? []), ...incompleteEngineering];
+  for (const assignment of Object.values(draft.modules)) {
+    if (assignment.blueprint && assignment.quality === 1 && assignment.grade)
+      assignment.rollsByGrade = { [String(assignment.grade)]: 0 };
+    if (assignment.experimental) assignment.appliedExperimental = assignment.experimental;
+  }
+  if (/changed|incomplete/i.test(ship.loadout_status ?? ''))
+    warnings.push('Recorded loadout changed after its snapshot; review before planning.');
+  if (modules.some((m: JournalRecord) => m.Engineering))
+    warnings.push(
+      'Observed engineering is retained with the imported loadout; draft statistics use the supported target-grade model, not exact observed modifier values.',
+    );
+  draft.recordedSource = structuredClone({
+    Ship: ship.Ship,
+    ShipID: ship.ShipID,
+    timestamp: ship.timestamp,
+    Modules: ship.Modules,
+  });
+  draft.importWarnings = [...new Set(warnings)];
+  return draft;
+}
+
+export function storedBase(record: JournalRecord) {
+  return moduleBySymbol.get(journalSymbol(record.Name ?? record.Item));
+}
+export function storedEngineering(record: JournalRecord) {
+  const e = record.Engineering;
+  return {
+    engineered: !!e || !!record.EngineerModifications || Number(record.Level) > 0,
+    blueprint: e?.BlueprintName ?? record.EngineerModifications,
+    grade: e?.Level ?? record.Level,
+    experimental: e?.ExperimentalEffect,
+  };
+}
+export function moduleInformation(record: JournalRecord) {
+  const e = storedEngineering(record);
+  return `${componentName(record)}\n${record.StarSystem || 'System unknown'} · ${record.StationName || record.Name_Localised_Station || 'Station unknown'}\n${e.blueprint || 'Engineering unknown / unengineered'}${e.grade ? ` G${e.grade}` : ''}`;
+}
+
+export function materialShortages(requirements: Record<string, number>, c?: Commander) {
+  return Object.entries(requirements).map(([name, need]) => {
+    const m = materialByName.get(normalize(name));
+    const owned = m ? c?.materials[m.symbol]?.count : undefined;
+    return {
+      name,
+      symbol: m?.symbol,
+      need,
+      owned,
+      missing: typeof owned === 'number' ? Math.max(0, need - owned) : null,
+    };
+  });
+}

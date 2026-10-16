@@ -428,20 +428,18 @@ async fn query_spansh(runtime: State<'_, Runtime>, search: providers::NearbySear
 }
 #[tauri::command]
 fn save_build(runtime: State<Runtime>, build: Value) -> Result<()> {
-    let id = build["id"].as_str().ok_or("Build must have an ID")?;
-    if build.to_string().len() > 500_000 {
-        return Err("Build exceeds size limit".into());
-    }
     let db = runtime.db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     let owner = build["commanderId"]
         .as_str()
         .unwrap_or(db.state.active.as_deref().unwrap_or("local"));
-    if owner != "local" && !db.state.commanders.contains_key(owner) {
-        return Err("Unknown build owner".into());
-    }
-    db.connection.execute("INSERT INTO saved_builds(id,commander,data,updated) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET commander=excluded.commander,data=excluded.data,updated=excluded.updated",params![id,owner,build.to_string(),Utc::now().to_rfc3339()]).map_err(|e|e.to_string())?;
-    Ok(())
+    db.save_build(&build, owner)
+}
+#[tauri::command]
+fn delete_build(runtime: State<Runtime>, id: String, commander_id: String) -> Result<()> {
+    let db = runtime.db();
+    let db = db.lock().map_err(|_| "Database lock failed")?;
+    db.delete_build(&id, &commander_id)
 }
 #[tauri::command]
 fn list_builds(runtime: State<Runtime>, commander_id: Option<String>) -> Result<Vec<Value>> {
@@ -534,7 +532,7 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     builder
         .setup(|app| {
-            if cfg!(feature = "preview") && !["com.frameshift.command.engineering-preview","com.frameshift.command.materials-preview","com.frameshift.command.console-preview","com.frameshift.command.trading-preview","com.frameshift.command.mining-preview"].contains(&app.config().identifier.as_str()) {
+            if cfg!(feature = "preview") && !["com.frameshift.command.engineering-preview","com.frameshift.command.materials-preview","com.frameshift.command.console-preview","com.frameshift.command.trading-preview","com.frameshift.command.mining-preview","com.frameshift.command.ships-preview"].contains(&app.config().identifier.as_str()) {
                 return Err(std::io::Error::other("Preview requires its isolated application identifier").into());
             }
             let override_key = if cfg!(feature = "preview") { "FRAMESHIFT_PREVIEW_DATA_DIR" } else { "FRAMESHIFT_DATA_DIR" };
@@ -546,7 +544,7 @@ pub fn run() {
             #[cfg(feature = "preview")]
             if let Some(window) = app.get_webview_window("main") {
                 if let (Ok(outer), Ok(inner)) = (window.outer_size(), window.inner_size()) {
-                    let target_width = if ["com.frameshift.command.console-preview","com.frameshift.command.trading-preview","com.frameshift.command.mining-preview"].contains(&app.config().identifier.as_str()) { 1200_u32 } else { 1080_u32 };
+                    let target_width = if ["com.frameshift.command.console-preview","com.frameshift.command.trading-preview","com.frameshift.command.mining-preview","com.frameshift.command.ships-preview"].contains(&app.config().identifier.as_str()) { 1200_u32 } else { 1080_u32 };
                     let width = target_width.saturating_sub(outer.width.saturating_sub(inner.width));
                     let height = 960_u32.saturating_sub(outer.height.saturating_sub(inner.height));
                     window.set_size(tauri::PhysicalSize::new(width, height))?;
@@ -597,6 +595,7 @@ pub fn run() {
             query_spansh,
             query_markets,
             save_build,
+            delete_build,
             list_builds,
             set_api_key,
             api_key_configured,

@@ -6,6 +6,7 @@ import {
   componentSize,
   componentSizeLabel,
   componentType,
+  moduleById,
   hasOutfittingIdentity,
   type Module,
 } from '../lib/catalog';
@@ -16,6 +17,7 @@ import { SearchInput, ViewHeading } from './Inventory';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
 import { Empty } from './records';
+import { useStudioNavigation } from '../lib/studio-navigation';
 
 const modules = catalog.modules.map((module) => ({
   module,
@@ -43,6 +45,18 @@ export function Components({
   enabled: boolean;
 }) {
   const [query, setQuery] = useState('');
+  const studioRequest = useStudioNavigation((s) => s.request);
+  useEffect(() => {
+    if (
+      studioRequest?.page !== 'Components' ||
+      studioRequest.owner !== (c?.id ?? '') ||
+      studioRequest.demo !== demo
+    )
+      return;
+    const module = moduleById.get(studioRequest.moduleId ?? '');
+    if (module) setQuery(module.symbol);
+    useStudioNavigation.setState({ request: undefined });
+  }, [studioRequest, c?.id, demo]);
   const [type, setType] = useState('All types');
   const [size, setSize] = useState('all');
   const [largePad, setLargePad] = useState(false);

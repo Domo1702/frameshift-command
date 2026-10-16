@@ -1,0 +1,32 @@
+import { useState } from 'react';
+import { shipArtwork } from '../../lib/ship-artwork';
+import { shipPhoto } from '../../lib/ship-photos';
+import { shipName, shipJournalSymbol } from '../../lib/catalog';
+
+const illustrations = new Set(
+  Object.keys(import.meta.glob('/public/ships/*.svg')).map((p) =>
+    p.split('/').pop()!.replace('.svg', ''),
+  ),
+);
+export function ShipArtwork({ symbol, className = '' }: { symbol: string; className?: string }) {
+  return <Artwork key={symbol} symbol={shipJournalSymbol(symbol)} className={className} />;
+}
+function Artwork({ symbol, className }: { symbol: string; className: string }) {
+  const [failed, setFailed] = useState(0);
+  const choices = [
+    shipArtwork(symbol)?.local,
+    shipPhoto(symbol)?.local,
+    illustrations.has(symbol) ? `/ships/${symbol}.svg` : undefined,
+  ].filter((s): s is string => !!s);
+  const src = choices[failed];
+  return src ? (
+    <img
+      className={`studio-ship-art ${className}`}
+      src={src}
+      alt={`${shipName(symbol)} artwork`}
+      onError={() => setFailed((n) => n + 1)}
+    />
+  ) : (
+    <div className={`studio-art-missing ${className}`}>Ship artwork unavailable</div>
+  );
+}
