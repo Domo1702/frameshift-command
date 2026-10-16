@@ -320,10 +320,14 @@ try {
     assert.ok(elapsed < 1000, `${destination} → System Search exceeded 1s: ${elapsed}ms`);
     tabSwitches.push({ from: destination, milliseconds: Math.round(elapsed) });
   }
+  console.log('Native tab switching with 1,000 visited systems: ' + JSON.stringify(tabSwitches));
   await capture('main-page');
   await click('Search Systems');
   await eventually(
-    () => execute('return document.querySelectorAll(".sys-result").length===20'),
+    () =>
+      execute(
+        `return document.querySelectorAll(".sys-result").length===20 && !!document.querySelector('.sys-result[aria-label="Inspect system Sirius"]')`,
+      ),
     'Nearby cache',
   );
   await click('Inspect system Sirius');

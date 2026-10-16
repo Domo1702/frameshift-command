@@ -1,8 +1,23 @@
 {
-  "version": "0.9.0-preview.1",
+  "version": "0.9.0-preview.2",
   "identity": "com.frameshift.command.system-preview",
-  "verifiedAt": "2026-10-16T22:38:56.059Z",
+  "verifiedAt": "2026-10-16T23:51:05.387Z",
   "cacheOnlyAcceptance": true,
+  "historySize": 1000,
+  "tabSwitches": [
+    {
+      "from": "Dashboard",
+      "milliseconds": 171
+    },
+    {
+      "from": "Materials",
+      "milliseconds": 48
+    },
+    {
+      "from": "Ships & Builds",
+      "milliseconds": 56
+    }
+  ],
   "checks": [
     "Production-derived preview identity and updater isolation; synthetic journal import; real Tauri/SQLite cached system/station/faction/body/seller commands; nearby pagination; exact module identity and pad handoff; draft preserved on return; real native clipboard and dialog focus return",
     "Live journal facts refresh while browsing; eight actual outer/client sizes with centered bounded dialogs and visible actions; bookmarks/notes survive native restart; replay bookmarks isolated and external commands rejected; original fixture bytes unchanged except explicit QA append; production data sentinel untouched"

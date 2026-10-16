@@ -1,6 +1,8 @@
 # System Search & Galaxy Intelligence preview
 
-Version: **0.9.0-preview.1**. Branch: `codex/system-search-intelligence-redesign`, based on approved production v0.8.0 (`0cb9623`). This is an isolated Windows acceptance build. Production versions, update endpoints, original artwork and master are unchanged.
+Version: **0.9.0-preview.2**. Branch: `codex/system-search-intelligence-redesign`, based on approved production v0.8.0 (`0cb9623`). This is an isolated Windows acceptance build. Production versions, update endpoints, original artwork and master are unchanged.
+
+Preview 2 fixes slow System Search tab opening with large visited-system histories. Journal systems, stations and bodies are indexed in one pass, reused across tab mounts, and invalidated when the relevant snapshot records change. Synthetic browser measurements with 1,000 visited systems improved from 1,578–1,760 ms to 70–189 ms. The rebuilt Windows app measured 171 ms from Dashboard, 48 ms from Materials and 56 ms from Ships & Builds with 1,000 journal-recorded systems; full measurements are in the acceptance receipt.
 
 ## Using the console
 
@@ -45,7 +47,7 @@ Provider references inspected during implementation:
 
 ## Install and rollback
 
-Use the locally delivered **FrameShift Command System Preview_0.9.0-preview.1_x64-setup.exe**, or run the companion preview executable. The application name and identifier (`com.frameshift.command.system-preview`) are separate from production. It uses its own Tauri application data and WebView directories. Production automatic update installation and updater artifact generation are disabled in this preview. The installer is unsigned; it was built locally and is not a public release.
+Use the locally delivered **FrameShift Command System Preview_0.9.0-preview.2_x64-setup.exe**, or run the companion preview executable. Close preview 1 before installing preview 2; the preview identity and its saved settings are retained. The application name and identifier (`com.frameshift.command.system-preview`) are separate from production. It uses its own Tauri application data and WebView directories. Production automatic update installation and updater artifact generation are disabled in this preview. The installer is unsigned; it was built locally and is not a public release.
 
 On first launch, select the normal Elite Dangerous journal directory in the preview's Settings. The preview reads those files into its own database. Production database, layouts and WebView data are not migrated or overwritten. Bookmarks created here remain in the preview profile. No installer was automatically run during acceptance; the packaged executable was tested directly.
 

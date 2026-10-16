@@ -2,14 +2,19 @@
 
 Feature branch: `codex/system-search-intelligence-redesign`. Production baseline: v0.8.0, master `0cb96237578c8a234153c3a329079065eea869ec`. Audit commit: `350bddd`.
 
+After the PC outage, the feature branch's loose ref contained zero bytes instead of its saved hash. The ref, index and intact reflog were backed up under `.tools/outage-recovery-20261017/`. Only that branch pointer was restored to verified performance-fix commit `02b16e51a3ea7f1087570aa241a2eb0cadcdf092`; `git fsck --full --no-dangling` passed afterward. Working source, pending documentation, production master and existing data were retained.
+
+The first post-outage packaged launch detected `asset not found: index.html`. The generated compressed HTML cache file was verified to contain only zero bytes and failed Brotli decompression; Tauri's code generator reuses existing cache files. The generated cache was archived under the same recovery directory and regenerated from source. No original bundled artwork or source asset was removed.
+
 ## Validation
 
 | Check | Result |
 | --- | --- |
 | TypeScript | `npm run check` passed. |
-| Frontend | 47 files, 354 tests passed with `npm test -- --maxWorkers=2`. |
+| Frontend | Preview 2: 47 files, 355 tests passed with `npm test -- --maxWorkers=2`, including large history indexing and source/profile invalidation. |
+| Tab-switch performance | Same browser fixture with 1,000 visited systems: 1,578/1,760/1,721 ms before, 189/70/104 ms after. Packaged Windows preview 2 with 1,000 actual synthetic journal events: Dashboard 171 ms, Materials 48 ms, Ships & Builds 56 ms. |
 | Rust | 56 tests passed with locked dependencies. Includes existing journal/database/provider tests and new system/service filter assertions. |
-| Browser regression | 70 of 71 passed in the full run; the remaining new Mining handoff test used an incorrect accessibility selector. Six other focused System Search tests passed again, and the corrected handoff test then passed separately. All 71 distinct checks are covered; no product code changed after the full run. |
+| Browser regression | Preview 1: 70 of 71 passed in the full run; the remaining new Mining handoff test used an incorrect accessibility selector and passed after correction. Preview 2: all eight focused System Search checks passed, including a new 1,000-system tab-switch/live-update regression. Unrelated feature checks were not repeated for this scoped performance fix. |
 | Packaged Windows | Real preview executable passed the complete native harness: real Tauri commands, SQLite cache, synthetic journal import/update, clipboard, focus return, bookmarks/notes after restart, exact seller lookup, builder draft return and replay command rejection. |
 | Native isolation | Preview identifier/version/updater state asserted; test database under isolated test root; production sentinel untouched; journal fixture original prefix unchanged except the test's explicit new event append. |
 | Visual acceptance | 30 native screenshots across ten workflow views at 1200×960, 1080×960 and 1920×1080. Six browser main/modal screenshots. |
