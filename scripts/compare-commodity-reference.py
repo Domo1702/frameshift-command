@@ -5,7 +5,7 @@ import json, sys
 
 root = Path(__file__).resolve().parents[1]
 reference_path = Path(sys.argv[1])
-actual_path = root / 'docs/screenshots/commodities/native/buy-1448x1086.png'
+actual_path = root / 'docs/screenshots/commodities/native/populated-reference-1448x1086.png'
 out = root / 'docs/screenshots/commodities/comparison'
 out.mkdir(parents=True, exist_ok=True)
 reference = Image.open(reference_path).convert('RGB')

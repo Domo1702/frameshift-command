@@ -382,6 +382,11 @@ try {
     'Factual shared-service assistant',
   );
   await screenshot('assistant');
+  await execute('document.querySelector(".market-lower-grid").scrollIntoView({block:"start"})');
+  await screenshot('lower-panels');
+  await click('Buy','[role=tab]');
+  await execute('let e=document.querySelector(".commodities-page");while(e){e.scrollTop=0;e=e.parentElement;}window.scrollTo(0,0)');
+  await screenshot('populated-reference-1448x1086');
   await execute('document.querySelector(".market-provider-options").open=true');
   await click('Save search alert');
   await click('Market Alerts');

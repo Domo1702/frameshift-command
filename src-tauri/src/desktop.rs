@@ -367,6 +367,12 @@ async fn query_markets(runtime: State<'_, Runtime>, search: crate::markets::Mark
     }
     let mut errors=Vec::new();
     for provider in providers {
+        {
+            let db=runtime.live.lock().map_err(|_|"Database lock failed")?;
+            if runtime.simulated.load(Ordering::SeqCst) || db.get_pref(if provider=="Spansh"{"spansh_opt_in"}else{"eddata_opt_in"})?!=Some(json!(true)) {
+                return Err("Market consent or replay state changed before provider fallback".into());
+            }
+        }
         match crate::markets::fetch(&search,provider).await {
             Ok(mut result)=>{
                 if !errors.is_empty(){result.warning=Some(format!("{}; fallback to {provider}. {}",errors.join("; "),result.warning.unwrap_or_default()));}
@@ -377,7 +383,11 @@ async fn query_markets(runtime: State<'_, Runtime>, search: crate::markets::Mark
             },Err(e)=>errors.push(e),
         }
     }
-    if let Some(mut c)=cached{c.classification="CACHED".into();c.warning=Some(format!("{}; stale cache shown. Observation times are unchanged.",errors.join("; ")));return Ok(c);}
+    if let Some(mut c)=cached{
+        let db=runtime.live.lock().map_err(|_|"Database lock failed")?;
+        if runtime.simulated.load(Ordering::SeqCst) || db.get_pref(if c.provider=="Spansh"{"spansh_opt_in"}else{"eddata_opt_in"})?!=Some(json!(true)) {return Err("Market consent or replay state changed".into());}
+        c.classification="CACHED".into();c.warning=Some(format!("{}; stale cache shown. Observation times are unchanged.",errors.join("; ")));return Ok(c);
+    }
     Err(errors.join("; "))
 }
 #[tauri::command]
