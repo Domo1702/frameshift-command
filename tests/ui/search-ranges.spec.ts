@@ -19,12 +19,9 @@ test('HGE and mining specialist searches preserve radius defaults and persistenc
   ).toEqual(['100', '250', '500', '1000', '5000']);
   await hge.selectOption('500');
   await page.getByRole('navigation').getByRole('button', { name: 'Mining', exact: true }).click();
-  const hotspots = page.getByLabel('Nearby Reported Hotspots radius'),
-    markets = page.getByLabel('Nearby Selling Markets radius');
+  const hotspots = page.getByLabel('Mining search radius');
   await expect(hotspots).toHaveValue('100');
-  await expect(markets).toHaveValue('100');
   await hotspots.selectOption('1000');
-  await expect(markets).toHaveValue('1000');
   await page.reload();
   await page.getByRole('button', { name: 'Try simulated replay' }).click();
   await page

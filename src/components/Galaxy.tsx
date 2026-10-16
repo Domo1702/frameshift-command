@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../lib/store';
 import { useQuery } from '@tanstack/react-query';
-import { Globe2, Orbit, Radar, RefreshCw, ScanLine } from 'lucide-react';
+import { Globe2, Orbit, Radar, RefreshCw } from 'lucide-react';
 import type { Commander, JournalRecord, ProviderResult } from '../lib/types';
 import { command } from '../lib/bridge';
 import { errorText, formatNumber, formatTime } from '../lib/utils';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
-import { CurrentSystem, Empty, Provenance, SignalRows } from './records';
+import { CurrentSystem, Empty, SignalRows } from './records';
 import { SearchInput, Tabs, ViewHeading } from './Inventory';
 import { Nearby } from './Nearby';
-import { MiningLocations } from './MiningLocations';
-import { miningCatalogue, miningName, hotspotCommodities } from '../lib/intelligence';
-import { localMiningBodies } from '../lib/mining';
+import { MiningOperations } from './MiningOperations';
 export function Galaxy({
   c,
   demo,
@@ -298,224 +296,12 @@ export function Mining({
   demo: boolean;
   spanshEnabled: boolean;
 }) {
-  const [scope, setScope] = useState('Current system'),
-    [target, setTarget] = useState('All'),
-    [search, setSearch] = useState(''),
-    [miningMode, setMiningMode] = useState('Asteroid mining');
-  const discovery = useApp((s) => s.discoveryRequest);
-  useEffect(() => {
-    if (discovery?.page === 'Mining') {
-      setMiningMode('Asteroid mining');
-      setScope('Current system');
-      setTarget(discovery.material ?? 'All');
-    }
-  }, [discovery?.serial]);
-  const rows = Object.values(c?.hotspots ?? {}).filter(
-    (h) =>
-      (scope === 'All observed systems' || h.system === c?.system?.StarSystem) &&
-      (target === 'All' || miningName(h.type) === miningName(target)) &&
-      `${h.system} ${h.body}`.toLowerCase().includes(search.toLowerCase()),
-  );
-  const surfaceRows = localMiningBodies(
-    Object.values(c?.surface_bodies ?? {}),
-    c?.system?.StarSystem ?? '',
-    scope === 'All observed systems',
-    search,
-  );
   return (
-    <>
-      <ViewHeading
-        eyebrow="MINING & SURFACE PROSPECTING"
-        title="Mining"
-        detail="Find asteroid resources, planetary raw materials and Rhino mining bodies from journal scans and community reports."
-      />
-      <Tabs
-        values={['Asteroid mining', 'Planetary raw materials', 'Rhino surface mining']}
-        value={miningMode}
-        onChange={setMiningMode}
-      />
-      <div hidden={miningMode !== 'Asteroid mining'}>
-        <Nearby
-          key={discovery?.page === 'Mining' ? discovery.serial : 'default'}
-          c={c}
-          demo={demo}
-          enabled={spanshEnabled}
-          kind="hotspots"
-        />
-        <MiningLocations c={c} demo={demo} enabled={spanshEnabled} kind="rings" />
-        <Panel title="Recorded Mining Hotspots" icon={ScanLine}>
-          <div className="filter-toolbar">
-            <Tabs
-              values={['Current system', 'All observed systems']}
-              value={scope}
-              onChange={setScope}
-            />
-            <label>
-              Mineral
-              <select
-                aria-label="Mining target"
-                value={target}
-                onChange={(e) => setTarget(e.target.value)}
-              >
-                {[
-                  ...new Set([
-                    'All',
-                    ...hotspotCommodities,
-                    ...Object.values(c?.hotspots ?? {}).map(
-                      (h) =>
-                        hotspotCommodities.find((n) => miningName(n) === miningName(h.type)) ??
-                        h.type,
-                    ),
-                  ]),
-                ].map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
-            </label>
-            <SearchInput value={search} onChange={setSearch} placeholder="Filter system or ring…" />
-          </div>
-          {rows.length ? (
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>System</th>
-                    <th>Ring</th>
-                    <th>Composition</th>
-                    <th>Confirmed hotspot</th>
-                    <th>Count</th>
-                    <th>Observed</th>
-                    <th>Evidence</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((h) => (
-                    <tr key={`${h.system}:${h.body}:${h.type}`}>
-                      <td>{h.system || 'Unknown'}</td>
-                      <td>{h.body}</td>
-                      <td>Not recorded here</td>
-                      <td>
-                        {hotspotCommodities.find((n) => miningName(n) === miningName(h.type)) ??
-                          h.type}
-                      </td>
-                      <td>{h.count}</td>
-                      <td>{formatTime(h.evidence?.observed_at)}</td>
-                      <td>
-                        <Provenance evidence={h.evidence} demo={demo} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <Empty
-              text="No matching confirmed hotspots"
-              detail="Scan a ring in game to populate local observations."
-            />
-          )}
-          <p className="subtle">
-            Community searches above supplement your journal observations; hotspot counts do not
-            establish overlapping hotspots or asteroid yield.
-          </p>
-        </Panel>
-      </div>
-      <div hidden={miningMode !== 'Planetary raw materials'}>
-        <MiningLocations c={c} demo={demo} enabled={spanshEnabled} kind="raw" />
-      </div>
-      <div hidden={miningMode !== 'Rhino surface mining'}>
-        <MiningLocations c={c} demo={demo} enabled={spanshEnabled} kind="planetary" />
-      </div>
-      {miningMode !== 'Asteroid mining' && (
-        <Panel title="Recorded Planetary Scans" icon={Globe2}>
-          <div className="filter-toolbar">
-            <Tabs
-              values={['Current system', 'All observed systems']}
-              value={scope}
-              onChange={setScope}
-            />
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Filter system, body or raw material…"
-            />
-          </div>
-          {surfaceRows.length > 0 && (
-            <p className="muted">
-              Showing {formatNumber(Math.min(100, surfaceRows.length))} of{' '}
-              {formatNumber(surfaceRows.length)} matching bodies. Refine the filter for more
-              records.
-            </p>
-          )}
-          {surfaceRows.length ? (
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>System / body</th>
-                    <th>Raw materials</th>
-                    <th>Mapped signals</th>
-                    <th>Observed</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {surfaceRows.slice(0, 100).map((b) => (
-                    <tr key={`${b.system_address}:${b.body}`}>
-                      <td>
-                        {b.system || 'Unknown'}
-                        <small>{b.body}</small>
-                        <small>
-                          {b.landable == null
-                            ? 'Landing unknown'
-                            : b.landable
-                              ? 'Landable'
-                              : 'Not landable'}
-                        </small>
-                      </td>
-                      <td>
-                        {b.materials?.length
-                          ? b.materials.map((m: JournalRecord) => (
-                              <div key={m.Name}>
-                                {miningCatalogue.raw.find((r) => r.symbol === m.Name?.toLowerCase())
-                                  ?.name || m.Name}
-                                : {formatNumber(m.Percent)}%
-                              </div>
-                            ))
-                          : 'No composition recorded'}
-                      </td>
-                      <td>
-                        {b.signals?.length
-                          ? b.signals.map((s: JournalRecord) => (
-                              <div key={s.Type}>
-                                {s.Type_Localised || s.Type} × {s.Count}
-                              </div>
-                            ))
-                          : 'No mapped signals recorded'}
-                      </td>
-                      <td>
-                        {b.composition_evidence && (
-                          <small>
-                            Composition {formatTime(b.composition_evidence.observed_at)}
-                          </small>
-                        )}
-                        {b.signal_evidence && (
-                          <small>Signals {formatTime(b.signal_evidence.observed_at)}</small>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <Empty
-              text="No planetary scan records"
-              detail="Scan a body and map its surface in game. Select All observed systems for historical bodies, or refine the search filter."
-            />
-          )}
-        </Panel>
-      )}
-      <Nearby c={c} demo={demo} enabled={spanshEnabled} kind="markets" />
-    </>
+    <MiningOperations
+      key={`${c?.id ?? 'none'}:${demo}`}
+      c={c}
+      demo={demo}
+      enabled={spanshEnabled}
+    />
   );
 }

@@ -24,7 +24,9 @@ test('all sidebar navigation works and missing telemetry is explicit', async ({ 
       .getByRole('navigation')
       .getByRole('button', { name, exact: name !== 'AI Search' })
       .click();
-    await expect(page.locator('h1')).toContainText(name === 'Traders' ? 'Material Traders' : name);
+    await expect(page.locator('h1')).toContainText(
+      name === 'Traders' ? 'Material Traders' : name === 'Mining' ? 'Mining Operations' : name,
+    );
   }
   expect(errors).toEqual([]);
 });
