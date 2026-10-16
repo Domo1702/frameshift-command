@@ -15,6 +15,29 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn ship_readings_upgrade_repairs_cached_heat_sink_craft_without_replaying_inventory() {
+        let mut db=Database::memory().unwrap();
+        let events=[json!({"event":"LoadGame","FID":"F1","Commander":"QA","ShipID":10,"Ship":"lakonminer","Credits":500}),
+            json!({"event":"Materials","Raw":[{"Name":"iron","Count":20}]}),
+            json!({"event":"Loadout","timestamp":"2026-10-16T14:25:08Z","ShipID":10,"Ship":"lakonminer","CargoCapacity":235,"Modules":[{"Slot":"TinyHardpoint2","Item":"hpt_heatsinklauncher_turret_tiny"}]}),
+            json!({"event":"EngineerCraft","Slot":"TinyHardpoint2","Module":"hpt_heatsinklauncher_turret_tiny","Ingredients":[{"Name":"iron","Count":1}]}),
+            json!({"event":"Status","Cargo":10})];
+        db.ingest("Journal.QA.log",1000,"keep-offset",&events.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
+        let mut old=db.state.clone();
+        old.commanders.get_mut("F1:Live").unwrap().ships.get_mut("10").unwrap().as_object_mut().unwrap().remove("loadout_stale_stats");
+        db.save_state_and_prefs(old.clone(),&[("ship_readings_projection_version".into(),json!(0)),("keep-layout".into(),json!({"widgets":["ship"]}))]).unwrap();
+        let db=Database::from_connection(db.connection).unwrap();
+        let mut expected=old;
+        expected.commanders.get_mut("F1:Live").unwrap().ships.get_mut("10").unwrap()["loadout_stale_stats"]=json!(["range"]);
+        assert_eq!(serde_json::to_value(&db.state).unwrap(),serde_json::to_value(expected).unwrap());
+        assert_eq!(db.checkpoint("Journal.QA.log").unwrap(),(1000,"keep-offset".into()));
+        assert_eq!(db.get_pref("keep-layout").unwrap(),Some(json!({"widgets":["ship"]})));
+        let before=serde_json::to_value(&db.state).unwrap();
+        let db=Database::from_connection(db.connection).unwrap();
+        assert_eq!(serde_json::to_value(&db.state).unwrap(),before);
+    }
+
+    #[test]
     fn late_history_does_not_rotate_the_existing_console_art_for_the_same_location() {
         let mut db=Database::memory().unwrap();
         let latest=[json!({"event":"LoadGame","FID":"F1","Commander":"QA"}),json!({"event":"Location","StarSystem":"Sol","SystemAddress":1,"Docked":true,"StationName":"Galileo","MarketID":42})];
@@ -183,7 +206,38 @@ impl Database {
         db.upgrade_credit_projection()?;
         db.upgrade_engineering_projection()?;
         db.upgrade_console_projection()?;
+        db.upgrade_ship_readings_projection()?;
         Ok(db)
+    }
+    // Repair only loadout freshness metadata. Do not reapply material/credit
+    // deltas or replace profiles, current ship pointers, status, layouts or offsets.
+    fn upgrade_ship_readings_projection(&mut self) -> Result<()> {
+        if self.get_pref("ship_readings_projection_version")? == Some(serde_json::json!(1)) { return Ok(()); }
+        let mut history = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Loadout','ShipyardSwap','ShipyardNew','ShipyardSell','StoredShips','ModuleBuy','ModuleSell','ModuleStore','ModuleRetrieve','MassModuleStore','ModuleSwap','EngineerCraft') ORDER BY source,position").map_err(|e| e.to_string())?;
+            let rows = stmt.query_map([], |r| Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
+            for row in rows {
+                let (source,position,raw)=row.map_err(|e|e.to_string())?;
+                history.apply(&serde_json::from_str(&raw).map_err(|e|e.to_string())?,&format!("{source}:{position}"),true);
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, observed) in history.commanders {
+            if let Some(c) = next.commanders.get_mut(&id) {
+                for (ship_id, fresh) in observed.ships {
+                    if let Some(ship) = c.ships.get_mut(&ship_id) {
+                        if ship["Modules"] == fresh["Modules"] && ship["timestamp"] == fresh["timestamp"]
+                            && ship["loadout_status"] == fresh["loadout_status"] {
+                            if fresh["loadout_stale_stats"].is_array() {
+                                ship["loadout_stale_stats"] = fresh["loadout_stale_stats"].clone();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        self.save_state_and_prefs(next,&[("ship_readings_projection_version".into(),serde_json::json!(1))])
     }
     // Recover only location/artwork metadata from retained history. Never apply
     // inventory deltas, credit transactions, goals, plans or journal checkpoints.

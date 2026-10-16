@@ -1,6 +1,7 @@
 import type { Commander, JournalRecord } from './types';
 import { moduleBySymbol, journalSymbol } from './catalog';
 import { formatNumber, humanize } from './utils';
+import { loadoutStatAvailable } from './loadout-freshness';
 
 // The pledged Power's superpower, independent of squadron and current-system allegiance.
 // Includes Hudson for historical/Legacy journals.
@@ -67,8 +68,7 @@ export function commanderDetails(c?: Commander) {
   );
   const reputation = faction?.MyReputation;
   const modules = Array.isArray(ship?.Modules) ? (ship.Modules as JournalRecord[]) : [];
-  const incomplete = /changed|incomplete/i.test(ship?.loadout_status ?? '');
-  const tags = incomplete
+  const tags = !loadoutStatAvailable(ship, 'tags')
     ? []
     : [
         ...new Set(
@@ -100,11 +100,11 @@ export function commanderDetails(c?: Commander) {
         ? `${formatNumber(reputation)}%`
         : 'Unknown',
     cargo:
-      !incomplete && knownNumber(ship?.CargoCapacity)
+      loadoutStatAvailable(ship, 'cargo') && knownNumber(ship?.CargoCapacity)
         ? `${formatNumber(ship.CargoCapacity)} T`
         : 'Unavailable',
     fuel:
-      !incomplete && knownNumber(ship?.FuelCapacity?.Main)
+      loadoutStatAvailable(ship, 'fuel') && knownNumber(ship?.FuelCapacity?.Main)
         ? `${formatNumber(ship.FuelCapacity.Main)} T`
         : 'Unavailable',
     hull:

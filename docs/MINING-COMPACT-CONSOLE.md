@@ -46,7 +46,7 @@ Actual outer window sizes account for native borders/title bar: 1200×960 → 11
 
 ## Preview installation and rollback
 
-Local installer: .tools/mining-preview/FrameShift Command Mining Preview_0.7.0-preview.1_x64-setup.exe. Dedicated identity: com.frameshift.command.mining-preview. Source remains on the local private feature branch. The preview is not published or signed with production update credentials; Windows Authenticode signing is not configured.
+Current local installer: .tools/mining-preview/FrameShift Command Mining Preview_0.7.0-preview.2_x64-setup.exe. This adds the [current ship readings fix](SHIP-READINGS-FIX.md), with its own validation and installer hash; the original preview.1 build receipt above is retained as historical evidence. Dedicated identity: com.frameshift.command.mining-preview. Source remains on the local private feature branch. The preview is not published or signed with production update credentials; Windows Authenticode signing is not configured.
 
 Install alongside production, connect journals read-only through Settings, and enable only the desired providers. Close/uninstall Mining Preview to return to production 0.6.1; production data needs no restoration. Rebuild with scripts/build-mining-preview.ps1. Native checks use scripts/mining-console-smoke.mjs and synthetic journals, not real Commander files.
 

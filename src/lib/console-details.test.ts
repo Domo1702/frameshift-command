@@ -47,6 +47,29 @@ it('retains unknown states and never invents full hull or shield health from mis
   expect(row.powerAllegiance).toBe('Unknown');
   expect(row.rank).toBe('Rank unknown');
 });
+
+it('retains Type-11 cargo, fuel and fitted module names after heat-sink engineering', () => {
+  const c = commander();
+  c.current_ship = '10';
+  c.ships = {
+    '10': {
+      Ship: 'lakonminer',
+      CargoCapacity: 235,
+      FuelCapacity: { Main: 32 },
+      loadout_status: 'Changed since last Loadout; cached',
+      loadout_stale_stats: ['range'],
+      Modules: [{ Slot: 'TinyHardpoint2', Item: 'hpt_heatsinklauncher_turret_tiny' }],
+    },
+  };
+  expect(commanderDetails(c)).toMatchObject({ cargo: '235 T', fuel: '32 T' });
+  expect(commanderDetails(c).tags.length).toBeGreaterThan(0);
+  c.ships['10'].loadout_stale_stats = ['range', 'unrecognised'];
+  expect(commanderDetails(c)).toMatchObject({
+    cargo: 'Unavailable',
+    fuel: 'Unavailable',
+    tags: [],
+  });
+});
 it('derives the pledged Power allegiance without borrowing the local system or squadron allegiance', () => {
   const c = commander();
   c.system = { SystemAllegiance: 'Federation' };

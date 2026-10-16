@@ -2,6 +2,7 @@ import { catalog, journalSymbol, shipCatalogKey, moduleBySymbol, type Module } f
 import { jumpRange } from './builder';
 import { shieldAtMass } from './defense';
 import type { Commander, JournalRecord } from './types';
+import { loadoutStatAvailable } from './loadout-freshness';
 
 const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0;
 const modifiers = (r: JournalRecord) =>
@@ -111,12 +112,7 @@ export function shipReadings(c?: Commander) {
     dps: null as number | null,
     shield: null as number | null,
   };
-  if (
-    !ship ||
-    !Array.isArray(ship.Modules) ||
-    /changed|incomplete/i.test(ship.loadout_status ?? '')
-  )
-    return result;
+  if (!ship || !Array.isArray(ship.Modules)) return result;
   const rows = (ship.Modules as JournalRecord[]).filter(
     (r) => typeof r.Item === 'string' && !/^(null|empty|int_none)$/i.test(r.Item),
   );
@@ -126,14 +122,15 @@ export function shipReadings(c?: Commander) {
     /^(small|medium|large|huge)hardpoint/i.test(r.Slot ?? ''),
   );
   const dps = weapons.map(({ r, m }) => weaponDps(r, m));
-  if (dps.every((n) => n != null)) result.dps = dps.reduce<number>((sum, n) => sum + n!, 0);
+  if (loadoutStatAvailable(ship, 'dps') && dps.every((n) => n != null))
+    result.dps = dps.reduce<number>((sum, n) => sum + n!, 0);
   const hullKey = shipCatalogKey(ship.Ship);
   const hull = hullKey ? catalog.ships[hullKey] : undefined;
   const unknownShield = fitted.some(
     ({ r, m }) => !m && /shield|guardian.*reinforcement/i.test(r.Item),
   );
   const shields = fitted.filter(({ m }) => m && ['sg', 'bsg', 'psg'].includes(m.group));
-  if (hull && !unknownShield && shields.length <= 1) {
+  if (loadoutStatAvailable(ship, 'shield') && hull && !unknownShield && shields.length <= 1) {
     if (!shields.length) result.shield = 0;
     else {
       const gen = generator(shields[0].r, shields[0].m!);
@@ -180,6 +177,7 @@ export function shipReadings(c?: Commander) {
   const drive = fitted.find(({ m }) => m?.group === 'fsd');
   const fuel = status?.Fuel;
   if (
+    loadoutStatAvailable(ship, 'range') &&
     drive?.m &&
     status &&
     status.frameshift_ship_id === c?.current_ship &&

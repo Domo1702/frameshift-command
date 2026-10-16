@@ -102,6 +102,35 @@ fn rows(v: &Value, key: &str) -> Vec<Value> {
         .map(|rows| rows.iter().filter(|r| r.is_object()).cloned().collect())
         .unwrap_or_default()
 }
+
+// A craft changes one module, not cargo racks, fuel tanks or every fitted stat.
+// Keep affected calculations unavailable until the next complete Loadout. In
+// particular, all crafts may change mass, so live range must not use old mass.
+fn invalidate_engineered_readings(ship: &mut Value, craft: &Value) {
+    let scoped = !ship["loadout_status"].as_str().unwrap_or_default().to_lowercase().contains("changed")
+        && !ship["loadout_status"].as_str().unwrap_or_default().to_lowercase().contains("incomplete")
+        || ship["loadout_stale_stats"].is_array();
+    let slot = text(craft, "Slot");
+    let symbol = text(craft, "Module");
+    let matched = !slot.is_empty() && !symbol.is_empty() && ship["Modules"].as_array().is_some_and(|modules| {
+        modules.iter().filter(|m| m["Slot"].as_str().is_some_and(|s| s.eq_ignore_ascii_case(&slot))
+            && m["Item"].as_str().is_some_and(|s| s.eq_ignore_ascii_case(&symbol))).count() == 1
+    });
+    if scoped && matched {
+        let mut stale = ship["loadout_stale_stats"].as_array().cloned().unwrap_or_default();
+        let lower_slot = slot.to_lowercase();
+        let lower_symbol = symbol.to_lowercase();
+        for stat in [Some("range"),
+            ["smallhardpoint", "mediumhardpoint", "largehardpoint", "hugehardpoint"].iter().any(|s| lower_slot.starts_with(s)).then_some("dps"),
+            lower_symbol.contains("shield").then_some("shield")].into_iter().flatten() {
+            if !stale.iter().any(|s| s == stat) { stale.push(json!(stat)); }
+        }
+        ship["loadout_stale_stats"] = json!(stale);
+    } else if let Some(object) = ship.as_object_mut() {
+        object.remove("loadout_stale_stats");
+    }
+    ship["loadout_status"] = json!("Changed since last Loadout; cached");
+}
 fn warn(c: &mut Commander, message: &str) {
     if !c.warnings.iter().any(|x| x == message) {
         c.warnings.push(message.into());
@@ -421,7 +450,7 @@ impl GalaxyState {
                         c.companion.insert(format!("EngineerCraft:{ship_id}:{slot}"), row);
                     }
                     if let Some(ship) = c.current_ship.as_ref().and_then(|s| c.ships.get_mut(s)) {
-                        ship["loadout_status"] = json!("Changed since last Loadout; cached");
+                        invalidate_engineered_readings(ship, v);
                     }
                 }
             }
@@ -475,8 +504,9 @@ impl GalaxyState {
                     }
                 }
             }
-            "ModuleBuy" | "ModuleSell" | "ModuleStore" | "ModuleRetrieve" | "MassModuleStore" => {
+            "ModuleBuy" | "ModuleSell" | "ModuleStore" | "ModuleRetrieve" | "MassModuleStore" | "ModuleSwap" => {
                 if let Some(ship) = c.current_ship.as_ref().and_then(|s| c.ships.get_mut(s)) {
+                    if let Some(object) = ship.as_object_mut() { object.remove("loadout_stale_stats"); }
                     ship["loadout_status"] = json!("Changed since last Loadout; cached");
                 }
             }
@@ -999,6 +1029,33 @@ mod tests {
         assert_eq!(s.commanders["F1:Live"].companion["Status"]["frameshift_ship_id"],"1");
         s.apply(&json!({"event":"ShipyardSwap","ShipID":2}),"live",false);
         assert_eq!(s.commanders["F1:Live"].companion["Status"]["frameshift_ship_id"],"1");
+    }
+
+    #[test]
+    fn engineering_invalidates_only_affected_ship_readings_until_next_loadout() {
+        let mut s = state();
+        let loadout = json!({"event":"Loadout","ShipID":10,"Ship":"lakonminer","CargoCapacity":235,"FuelCapacity":{"Main":32},"Modules":[
+            {"Slot":"TinyHardpoint2","Item":"hpt_heatsinklauncher_turret_tiny"},
+            {"Slot":"Slot06_Size4","Item":"int_shieldgenerator_size4_class2"},
+            {"Slot":"SmallHardpoint1","Item":"hpt_beamlaser_fixed_small"}]});
+        s.apply(&loadout,"live",false);
+        s.apply(&json!({"event":"EngineerCraft","Slot":"TinyHardpoint2","Module":"hpt_heatsinklauncher_turret_tiny"}),"live",false);
+        assert_eq!(s.commanders["F1:Live"].ships["10"]["loadout_stale_stats"],json!(["range"]));
+        assert_eq!(s.commanders["F1:Live"].ships["10"]["CargoCapacity"],235);
+        s.apply(&json!({"event":"EngineerCraft","Slot":"Slot06_Size4","Module":"int_shieldgenerator_size4_class2"}),"live",false);
+        assert_eq!(s.commanders["F1:Live"].ships["10"]["loadout_stale_stats"],json!(["range","shield"]));
+        s.apply(&json!({"event":"EngineerCraft","Slot":"SmallHardpoint1","Module":"hpt_beamlaser_fixed_small"}),"live",false);
+        assert_eq!(s.commanders["F1:Live"].ships["10"]["loadout_stale_stats"],json!(["range","shield","dps"]));
+        s.apply(&json!({"event":"ModuleSwap"}),"live",false);
+        assert!(s.commanders["F1:Live"].ships["10"]["loadout_stale_stats"].is_null());
+        s.apply(&json!({"event":"EngineerCraft","Slot":"TinyHardpoint2","Module":"hpt_heatsinklauncher_turret_tiny"}),"live",false);
+        assert!(s.commanders["F1:Live"].ships["10"]["loadout_stale_stats"].is_null());
+        s.apply(&loadout,"live",false);
+        assert!(s.commanders["F1:Live"].ships["10"]["loadout_stale_stats"].is_null());
+        s.apply(&json!({"event":"EngineerCraft","Slot":"TinyHardpoint2","Module":"different_module"}),"live",false);
+        assert!(s.commanders["F1:Live"].ships["10"]["loadout_stale_stats"].is_null());
+        s.apply(&json!({"event":"ShipyardSwap","ShipID":11,"ShipType":"Mamba"}),"live",false);
+        assert!(s.commanders["F1:Live"].ships["11"]["loadout_stale_stats"].is_null());
     }
 
     #[test]

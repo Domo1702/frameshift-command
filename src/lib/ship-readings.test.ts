@@ -108,3 +108,36 @@ it('uses current fuel/cargo only for a matching fresh main-ship status and other
   expect(shipReadings(commander).range).toBe(25.5);
   expect(shipReadings(commander).rangeBasis).toContain('maximum');
 });
+
+it('keeps shields and weapons visible after utility engineering but does not calculate range from stale mass', () => {
+  const commander = c();
+  commander.ships['1'].Modules.push({
+    Slot: 'FrameShiftDrive',
+    Item: 'int_hyperdrive_size2_class5',
+    On: true,
+  });
+  commander.companion.Status = {
+    frameshift_ship_id: '1',
+    timestamp: '2026-10-13T12:01:00Z',
+    Fuel: { FuelMain: 2, FuelReservoir: 0.1 },
+    Cargo: 0,
+    Flags: 1 << 24,
+  };
+  const before = shipReadings(commander);
+  const ship = commander.ships['1'];
+  ship.loadout_status = 'Changed since last Loadout; cached';
+  ship.loadout_stale_stats = ['range'];
+  expect(shipReadings(commander)).toMatchObject({
+    dps: before.dps,
+    shield: before.shield,
+    range: 25.5,
+  });
+  expect(before.shield).toBeGreaterThan(0);
+  expect(shipReadings(commander).rangeBasis).toContain('Last journal');
+  ship.loadout_stale_stats.push('shield');
+  expect(shipReadings(commander)).toMatchObject({ dps: before.dps, shield: null });
+  ship.loadout_stale_stats = ['range', 'dps'];
+  expect(shipReadings(commander)).toMatchObject({ dps: null, shield: before.shield });
+  delete ship.loadout_stale_stats;
+  expect(shipReadings(commander)).toMatchObject({ dps: null, shield: null });
+});

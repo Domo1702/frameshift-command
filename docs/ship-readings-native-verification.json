@@ -1,0 +1,13 @@
+{
+  "version": "0.7.0-preview.2",
+  "identity": "com.frameshift.command.mining-preview",
+  "updatesEnabled": false,
+  "verifiedAt": "2026-10-16T15:46:52.060Z",
+  "syntheticJournals": true,
+  "checks": [
+    "Live journal heat-sink engineering preserves cargo, fuel, shield and ship identity",
+    "Startup repairs an old cached loadout from retained history without reimport",
+    "Shield engineering invalidates shield only; a fresh Loadout restores it",
+    "Ship switch cannot borrow previous ship capacity or shield"
+  ]
+}
