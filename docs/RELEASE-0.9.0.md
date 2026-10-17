@@ -24,4 +24,8 @@ The feature acceptance passed TypeScript, 362 frontend tests and 79 distinct bro
 
 Production build, native acceptance, signature/tamper checks, source audit and publication verification are recorded separately in the release-0.9.0 verification receipts. Production publication is performed only after those build and acceptance checks pass. Preview evidence remains documented in SYSTEM-SEARCH-INTELLIGENCE.md and HGE-OPERATIONS.md.
 
+The stable build passed 362 frontend tests and 56 Rust tests. Production HGE and System Search acceptance passed eight native window sizes, restart persistence, clipboard, live journal changes, replay isolation and 1,000-system history checks. HGE tab switching measured 27–89 ms; System Search measured 22–45 ms. Installer signature verification used the unchanged production public key and rejected a deliberately modified installer.
+
+Both GitHub releases contain exactly the installer, updater signature and latest.json, with GitHub asset checksums verified. The source repository remains private. A real v0.8.0 executable detected the published v0.9.0 update, displayed its release notes, preserved update preferences and downloaded it with native signature verification. The installer was not executed during this check.
+
 Community reports may be stale or incomplete and cannot guarantee HGE drops, current station stock or complete exploration coverage. Native acceptance uses synthetic journals and cached reports; live provider availability varies. NSIS installation is not automatically executed during acceptance. Short windows scroll vertically; the existing large-bundle build warning remains.

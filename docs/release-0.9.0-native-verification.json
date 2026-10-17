@@ -799,7 +799,7 @@
       }
     ],
     "checks": [
-      "Production-derived preview identity and updater isolation; synthetic journal import; real Tauri/SQLite cached system/station/faction/body/seller commands; nearby pagination; exact module identity and pad handoff; draft preserved on return; real native clipboard and dialog focus return",
+      "Production identity and updater enabled; synthetic journal import; real Tauri/SQLite cached system/station/faction/body/seller commands; nearby pagination; exact module identity and pad handoff; draft preserved on return; real native clipboard and dialog focus return",
       "Live journal facts refresh while browsing; eight actual outer/client sizes with centered bounded dialogs and visible actions; bookmarks/notes survive native restart; replay bookmarks isolated and external commands rejected; original fixture bytes unchanged except explicit QA append; production data sentinel untouched"
     ],
     "measurements": [
