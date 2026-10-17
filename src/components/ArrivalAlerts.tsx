@@ -13,6 +13,7 @@ import { queuedSpansh } from '../lib/spansh-queue';
 import type { Commander, ProviderResult } from '../lib/types';
 import type { MiningSpotScan } from '../lib/mining-spots';
 import { useApp } from '../lib/store';
+import { systemScope } from '../lib/system-workspace';
 import { useNow } from './records';
 import { formatTime } from '../lib/utils';
 
@@ -211,7 +212,12 @@ export function ArrivalAlerts({
         : [];
     useApp.setState({ systemNotifications: history });
   }, [notices, scope, enabled, demo]);
-  useEffect(() => () => { useApp.setState({ systemNotifications: [] }); }, []);
+  useEffect(
+    () => () => {
+      useApp.setState({ systemNotifications: [] });
+    },
+    [],
+  );
   useEffect(() => {
     const deadlines = notices.filter((n) => n.phase === 'popup' && n.until).map((n) => n.until);
     if (!active || !visible || !deadlines.length) return;
@@ -338,6 +344,14 @@ export function ArrivalAlertCard({
           const material = predicted ? opportunity.potential?.[0] : spots[0]?.mineral;
           useApp.setState((s) => ({
             discoveryRequest: {
+              scope: systemScope(
+                s.snapshot?.state.commanders[
+                  (s.selected && s.snapshot.state.commanders[s.selected]
+                    ? s.selected
+                    : s.snapshot?.state.active) || ''
+                ],
+                s.snapshot?.demo ?? true,
+              ),
               serial: (s.discoveryRequest?.serial ?? 0) + 1,
               page,
               system: opportunity.system,

@@ -29,11 +29,13 @@ export function CandidateSystemName({
   compact = false,
   showName = true,
   heading = false,
+  label = 'Copy',
 }: {
   name: string;
   compact?: boolean;
   showName?: boolean;
   heading?: boolean;
+  label?: string;
 }) {
   const [status, setStatus] = useState<'idle' | 'copying' | 'copied' | 'failed'>('idle');
   async function copy() {
@@ -59,7 +61,7 @@ export function CandidateSystemName({
           onClick={() => void copy()}
         >
           {status === 'copied' ? <Check size={13} /> : <Copy size={13} />}
-          {status === 'copied' ? 'Copied' : 'Copy'}
+          {status === 'copied' ? 'Copied' : label}
         </Button>
       </div>
       {status === 'copied' && (

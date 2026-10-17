@@ -110,7 +110,7 @@ test('HGE sources have no planetary tracking and link to the correct material', 
   await expect(dialog.getByRole('button', { name: 'Track Location', exact: true })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Find HGE Candidates', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'HGE Finder', exact: true })).toBeVisible();
-  await expect(page.getByRole('combobox',{name:'Desired material',exact:true})).toHaveValue('0');
+  await expect(page.getByRole('combobox',{name:'HGE desired material',exact:true})).toHaveValue('Imperial Shielding');
 });
 test('personal sites persist separately and clipboard failures remain readable', async ({
   page,

@@ -157,8 +157,6 @@ test('alert banners overlay the dashboard without shifting it and predictions na
   await expect(notice).toHaveClass(/arrival-predicted/);
   await notice.locator('.arrival-notice-open').click();
   await expect(page.getByRole('heading', { name: 'HGE Finder', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Candidate systems', exact: true })).toHaveClass(
-    /active/,
-  );
-  await expect(page.getByLabel('Desired material')).toHaveValue('5');
+  await expect(page.getByRole('region', { name: 'Find candidate systems', exact: true })).toBeFocused();
+  await expect(page.getByLabel('HGE desired material')).toHaveValue('Pharmaceutical Isolators');
 });

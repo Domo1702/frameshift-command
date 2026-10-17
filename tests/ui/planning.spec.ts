@@ -33,8 +33,8 @@ test('nearby tools respect replay privacy and trade planner uses recorded quanti
     .getByRole('navigation')
     .getByRole('button', { name: 'HGE Finder', exact: true })
     .click();
-  await page.getByRole('button', { name: 'Candidate systems', exact: true }).click();
-  await expect(page.locator('main')).toContainText('Predicted HGE Candidates');
+
+  await expect(page.locator('main')).toContainText('Predicted candidate systems');
   await expect(page.locator('main')).toContainText('not a discovered signal');
 });
 test('progression budget, SLEF import and fit proposal work through UI', async ({ page }) => {

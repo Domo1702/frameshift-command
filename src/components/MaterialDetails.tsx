@@ -19,7 +19,7 @@ import {
 import { command, desktop } from '../lib/bridge';
 import { trackSurface, surfaceWindow } from '../lib/surface-client';
 import { useApp } from '../lib/store';
-import { openSystemSearch } from '../lib/system-workspace';
+import { openSystemSearch, systemScope } from '../lib/system-workspace';
 import { formatNumber } from '../lib/utils';
 import { MaterialArtwork } from './MaterialArtwork';
 
@@ -545,7 +545,17 @@ export function MaterialDetails({
         {chosen?.sourceType === 'HGE' ? (
           <button
             onClick={() => {
-              useApp.setState({ hgeMaterial: m.name });
+              useApp.setState((s) => ({
+                hgeMaterial: m.name,
+                discoveryRequest: {
+                  scope: systemScope(c, demo),
+                  serial: (s.discoveryRequest?.serial ?? 0) + 1,
+                  page: 'HGE Finder',
+                  system: c?.system?.StarSystem || '',
+                  material: m.name,
+                  confirmed: false,
+                },
+              }));
               close();
               setPage('HGE Finder');
             }}

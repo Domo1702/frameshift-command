@@ -1,16 +1,17 @@
-import { useEffect, useState } from 'react';
-import { useApp } from '../lib/store';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Globe2, Orbit, Radar, RefreshCw } from 'lucide-react';
+import { Globe2, Orbit, RefreshCw } from 'lucide-react';
 import type { Commander, JournalRecord, ProviderResult } from '../lib/types';
 import { command } from '../lib/bridge';
 import { errorText, formatNumber, formatTime } from '../lib/utils';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
-import { CurrentSystem, Empty, SignalRows } from './records';
+import { CurrentSystem, Empty } from './records';
 import { SearchInput, Tabs, ViewHeading } from './Inventory';
 import { Nearby } from './Nearby';
 import { MiningOperations } from './MiningOperations';
+import { HgeOperations } from './HgeOperations';
+import { systemScope } from '../lib/system-workspace';
 export function Galaxy({
   c,
   demo,
@@ -242,50 +243,7 @@ export function Hge({
   enabled: boolean;
   spanshEnabled: boolean;
 }) {
-  const requestedMaterial = useApp((s) => s.hgeMaterial);
-  const discovery = useApp((s) => s.discoveryRequest);
-  const [mode, setMode] = useState(requestedMaterial ? 'Candidate systems' : 'Confirmed local'),
-    [expired, setExpired] = useState(false);
-  useEffect(() => {
-    if (discovery?.page === 'HGE Finder')
-      setMode(discovery.confirmed ? 'Confirmed local' : 'Candidate systems');
-  }, [discovery?.serial]);
-  return (
-    <>
-      <ViewHeading
-        eyebrow="SIGNAL DISCOVERY"
-        title="HGE Finder"
-        detail="Confirmed local signals and predicted faction candidates keep separate evidence."
-      />
-      <Tabs values={['Confirmed local', 'Candidate systems']} value={mode} onChange={setMode} />
-      {mode === 'Confirmed local' ? (
-        <Panel title="Confirmed Local Signals" icon={Radar}>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={expired}
-              onChange={(e) => setExpired(e.target.checked)}
-            />
-            Include expired observations
-          </label>
-          <SignalRows c={c} demo={demo} includeExpired={expired} />
-          <p className="subtle">
-            Expiry uses the original event timestamp and TimeRemaining. An unknown lifetime stays
-            unknown.
-          </p>
-        </Panel>
-      ) : (
-        <Nearby
-          key={discovery?.page === 'HGE Finder' ? discovery.serial : 'default'}
-          c={c}
-          demo={demo}
-          enabled={spanshEnabled}
-          kind="systems"
-          hge
-        />
-      )}
-    </>
-  );
+  return <HgeOperations key={systemScope(c, demo)} c={c} demo={demo} enabled={spanshEnabled} />;
 }
 export function Mining({
   c,

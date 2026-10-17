@@ -9,7 +9,7 @@ test('HGE and mining specialist searches preserve radius defaults and persistenc
     .getByRole('navigation')
     .getByRole('button', { name: 'HGE Finder', exact: true })
     .click();
-  await page.getByRole('button', { name: 'Candidate systems', exact: true }).click();
+
   const hge = page.getByLabel('Predicted HGE Candidates radius');
   await expect(hge).toHaveValue('100');
   expect(
@@ -28,7 +28,7 @@ test('HGE and mining specialist searches preserve radius defaults and persistenc
     .getByRole('navigation')
     .getByRole('button', { name: 'HGE Finder', exact: true })
     .click();
-  await page.getByRole('button', { name: 'Candidate systems', exact: true }).click();
+
   await expect(hge).toHaveValue('500');
   await page.getByRole('navigation').getByRole('button', { name: 'Mining', exact: true }).click();
   await expect(hotspots).toHaveValue('1000');
