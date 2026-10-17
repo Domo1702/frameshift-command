@@ -1,0 +1,274 @@
+{
+  "version": "0.9.0-preview.3",
+  "identity": "com.frameshift.command.system-preview",
+  "branch": "codex/hge-finder-operations-preview",
+  "baselineCommit": "4c269f6",
+  "implementationCommit": "35b9c0d70a575bf3da365fe5ecfe7d325ebdea78",
+  "productionMaster": "0cb96237578c8a234153c3a329079065eea869ec",
+  "installer": {
+    "path": ".tools/hge-preview/FrameShift Command System Preview_0.9.0-preview.3_x64-setup.exe",
+    "bytes": 49007017,
+    "sha256": "4256C61B12F11B3578DAE0324289AAEE8973B905A1B4FFD33E2C3DE94494824B",
+    "authenticode": "NotSigned",
+    "executed": false
+  },
+  "executable": {
+    "path": ".tools/hge-preview/FrameShift-Command-HGE-Preview.exe",
+    "bytes": 60997120,
+    "sha256": "659D82E5678A2BCF21245CE5F26B46C0231FBBBEBF8124FA2F6F0A888A296DB6",
+    "nativeTested": true
+  },
+  "validation": {
+    "typescript": true,
+    "optimizedPreviewBuild": true,
+    "frontend": {
+      "files": 49,
+      "passed": 362,
+      "finalFocusedFiles": 3,
+      "finalFocusedPassed": 16
+    },
+    "browser": {
+      "distinctPassed": 79,
+      "fullRunPassed": 78,
+      "isolatedRerunPassed": 1,
+      "finalHgePassed": 7,
+      "notes": "The existing 3D model import test timed out once during the full run, then passed alone. All seven HGE checks passed in both the full run and again after final compact spacing."
+    },
+    "rust": {
+      "rerun": false,
+      "reason": "No Rust source, provider rules or journal behavior modified; preview 2 baseline had 56 passing Rust tests. Packaged native acceptance exercises current real commands and journal watcher."
+    },
+    "native": {
+      "passed": true,
+      "verifiedAt": "2026-10-17T18:21:06.206Z",
+      "historySize": 1000,
+      "tabSwitches": [
+        {
+          "from": "Dashboard",
+          "milliseconds": 117
+        },
+        {
+          "from": "Materials",
+          "milliseconds": 57
+        },
+        {
+          "from": "Ships & Builds",
+          "milliseconds": 40
+        },
+        {
+          "from": "Live Galaxy",
+          "milliseconds": 23
+        },
+        {
+          "from": "HGE to System Search",
+          "milliseconds": 17
+        }
+      ],
+      "sizes": [
+        {
+          "requestedOuter": {
+            "width": 1200,
+            "height": 960
+          },
+          "nativeBounds": {
+            "client": {
+              "height": 921,
+              "width": 1184
+            },
+            "outer": {
+              "y": 0,
+              "width": 1200,
+              "height": 960,
+              "x": 0
+            }
+          },
+          "client": {
+            "height": 921,
+            "overflow": false,
+            "width": 1184
+          }
+        },
+        {
+          "requestedOuter": {
+            "width": 1080,
+            "height": 960
+          },
+          "nativeBounds": {
+            "client": {
+              "height": 921,
+              "width": 1064
+            },
+            "outer": {
+              "y": 0,
+              "width": 1080,
+              "height": 960,
+              "x": 0
+            }
+          },
+          "client": {
+            "height": 921,
+            "overflow": false,
+            "width": 1064
+          }
+        },
+        {
+          "requestedOuter": {
+            "width": 1920,
+            "height": 1080
+          },
+          "nativeBounds": {
+            "client": {
+              "height": 1041,
+              "width": 1904
+            },
+            "outer": {
+              "y": 0,
+              "width": 1920,
+              "height": 1080,
+              "x": 0
+            }
+          },
+          "client": {
+            "height": 1041,
+            "overflow": false,
+            "width": 1904
+          }
+        },
+        {
+          "requestedOuter": {
+            "width": 1600,
+            "height": 900
+          },
+          "nativeBounds": {
+            "client": {
+              "height": 861,
+              "width": 1584
+            },
+            "outer": {
+              "y": 0,
+              "width": 1600,
+              "height": 900,
+              "x": 0
+            }
+          },
+          "client": {
+            "height": 861,
+            "overflow": false,
+            "width": 1584
+          }
+        },
+        {
+          "requestedOuter": {
+            "width": 1366,
+            "height": 768
+          },
+          "nativeBounds": {
+            "client": {
+              "height": 729,
+              "width": 1350
+            },
+            "outer": {
+              "y": 0,
+              "width": 1366,
+              "height": 768,
+              "x": 0
+            }
+          },
+          "client": {
+            "height": 729,
+            "overflow": false,
+            "width": 1350
+          }
+        },
+        {
+          "requestedOuter": {
+            "width": 900,
+            "height": 900
+          },
+          "nativeBounds": {
+            "client": {
+              "height": 861,
+              "width": 884
+            },
+            "outer": {
+              "y": 0,
+              "width": 900,
+              "height": 900,
+              "x": 0
+            }
+          },
+          "client": {
+            "height": 861,
+            "overflow": false,
+            "width": 884
+          }
+        },
+        {
+          "requestedOuter": {
+            "width": 760,
+            "height": 1000
+          },
+          "nativeBounds": {
+            "client": {
+              "height": 961,
+              "width": 744
+            },
+            "outer": {
+              "y": 0,
+              "width": 760,
+              "height": 1000,
+              "x": 0
+            }
+          },
+          "client": {
+            "height": 961,
+            "overflow": false,
+            "width": 744
+          }
+        },
+        {
+          "requestedOuter": {
+            "width": 560,
+            "height": 600
+          },
+          "nativeBounds": {
+            "client": {
+              "height": 561,
+              "width": 544
+            },
+            "outer": {
+              "y": 0,
+              "width": 560,
+              "height": 600,
+              "x": 0
+            }
+          },
+          "client": {
+            "height": 561,
+            "overflow": false,
+            "width": 544
+          }
+        }
+      ],
+      "screenshots": 22,
+      "cacheOnlySyntheticAcceptance": true
+    }
+  },
+  "safety": {
+    "masterUnchanged": true,
+    "productionVersion": "0.8.0",
+    "productionDataTouched": false,
+    "previewUpdaterEnabled": false,
+    "publicFeedChanged": false,
+    "publicReleaseCreated": false,
+    "sourcePushed": false,
+    "previousInstallerRetained": true,
+    "userJournalsBundled": false
+  },
+  "limitations": [
+    "Unsigned local installer; NSIS installation flow not executed automatically.",
+    "Community prediction coverage and ages may be incomplete; no live provider availability certification.",
+    "Short windows use accessible vertical scrolling.",
+    "Vite retains its existing large-chunk warning."
+  ]
+}
