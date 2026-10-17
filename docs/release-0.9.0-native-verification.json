@@ -1,0 +1,2106 @@
+{
+  "version": "0.9.0",
+  "productionIdentity": "com.frameshift.command",
+  "productionUpdaterEnabled": true,
+  "syntheticDataOnly": true,
+  "installerExecuted": false,
+  "verifiedAt": "2026-10-17T19:15:01.298Z",
+  "frontend": {
+    "files": 49,
+    "passed": 362,
+    "stableVersionRun": true
+  },
+  "rust": {
+    "passed": 56,
+    "stableVersionRun": true
+  },
+  "browser": {
+    "distinctPassed": 79,
+    "source": "Verified feature acceptance before production-version-only changes",
+    "notes": "One existing 3D viewer timeout passed on isolated rerun; all seven final HGE checks passed."
+  },
+  "nativeHarnessNotes": [
+    "A WebView preferences-file lock occurred on the first HGE restart attempt. The acceptance harness now waits after shutdown and retries only that driver error. The complete production HGE run then passed. No application source change was made."
+  ],
+  "hge": {
+    "version": "0.9.0",
+    "identity": "com.frameshift.command",
+    "verifiedAt": "2026-10-17T19:11:45.353Z",
+    "cacheOnlyAcceptance": true,
+    "historySize": 1000,
+    "tabSwitches": [
+      {
+        "from": "Dashboard",
+        "milliseconds": 89
+      },
+      {
+        "from": "Materials",
+        "milliseconds": 49
+      },
+      {
+        "from": "Ships & Builds",
+        "milliseconds": 29
+      },
+      {
+        "from": "Live Galaxy",
+        "milliseconds": 27
+      },
+      {
+        "from": "HGE to System Search",
+        "milliseconds": 16
+      }
+    ],
+    "checks": [
+      "Real journal filtering/expiry/unknown lifetime; original expiry survives native restart; native clipboard verified; modal focus restored; cached HGE pagination/radii; all eight native outer/client sizes; real watcher discovery and expiry; active signals clear on jump; replay external command rejected and sessions isolated; production data sentinel untouched; synthetic journal originals preserved"
+    ],
+    "measurements": [
+      {
+        "view": "operations",
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "operations",
+        "requestedOuter": {
+          "width": 1080,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1064
+          },
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1064
+        },
+        "modal": null
+      },
+      {
+        "view": "operations",
+        "requestedOuter": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 1041,
+            "width": 1904
+          },
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 1041,
+          "overflow": false,
+          "width": 1904
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "candidate-details",
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "candidate-details",
+        "requestedOuter": {
+          "width": 1080,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1064
+          },
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1064
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "candidate-details",
+        "requestedOuter": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 1041,
+            "width": 1904
+          },
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 1041,
+          "overflow": false,
+          "width": 1904
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "signal-details",
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "signal-details",
+        "requestedOuter": {
+          "width": 1080,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1064
+          },
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1064
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "signal-details",
+        "requestedOuter": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 1041,
+            "width": 1904
+          },
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 1041,
+          "overflow": false,
+          "width": 1904
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "operations",
+        "requestedOuter": {
+          "width": 1600,
+          "height": 900
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 861,
+            "width": 1584
+          },
+          "outer": {
+            "y": 0,
+            "width": 1600,
+            "height": 900,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 861,
+          "overflow": false,
+          "width": 1584
+        },
+        "modal": null
+      },
+      {
+        "view": "candidate-details",
+        "requestedOuter": {
+          "width": 1600,
+          "height": 900
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 861,
+            "width": 1584
+          },
+          "outer": {
+            "y": 0,
+            "width": 1600,
+            "height": 900,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 861,
+          "overflow": false,
+          "width": 1584
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "operations",
+        "requestedOuter": {
+          "width": 1366,
+          "height": 768
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 729,
+            "width": 1350
+          },
+          "outer": {
+            "y": 0,
+            "width": 1366,
+            "height": 768,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 729,
+          "overflow": false,
+          "width": 1350
+        },
+        "modal": null
+      },
+      {
+        "view": "candidate-details",
+        "requestedOuter": {
+          "width": 1366,
+          "height": 768
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 729,
+            "width": 1350
+          },
+          "outer": {
+            "y": 0,
+            "width": 1366,
+            "height": 768,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 729,
+          "overflow": false,
+          "width": 1350
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "operations",
+        "requestedOuter": {
+          "width": 900,
+          "height": 900
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 861,
+            "width": 884
+          },
+          "outer": {
+            "y": 0,
+            "width": 900,
+            "height": 900,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 861,
+          "overflow": false,
+          "width": 884
+        },
+        "modal": null
+      },
+      {
+        "view": "candidate-details",
+        "requestedOuter": {
+          "width": 900,
+          "height": 900
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 861,
+            "width": 884
+          },
+          "outer": {
+            "y": 0,
+            "width": 900,
+            "height": 900,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 861,
+          "overflow": false,
+          "width": 884
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "operations",
+        "requestedOuter": {
+          "width": 760,
+          "height": 1000
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 961,
+            "width": 744
+          },
+          "outer": {
+            "y": 0,
+            "width": 760,
+            "height": 1000,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 961,
+          "overflow": false,
+          "width": 744
+        },
+        "modal": null
+      },
+      {
+        "view": "candidate-details",
+        "requestedOuter": {
+          "width": 760,
+          "height": 1000
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 961,
+            "width": 744
+          },
+          "outer": {
+            "y": 0,
+            "width": 760,
+            "height": 1000,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 961,
+          "overflow": false,
+          "width": 744
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "operations",
+        "requestedOuter": {
+          "width": 560,
+          "height": 600
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 561,
+            "width": 544
+          },
+          "outer": {
+            "y": 0,
+            "width": 560,
+            "height": 600,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 561,
+          "overflow": false,
+          "width": 544
+        },
+        "modal": null
+      },
+      {
+        "view": "candidate-details",
+        "requestedOuter": {
+          "width": 560,
+          "height": 600
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 561,
+            "width": 544
+          },
+          "outer": {
+            "y": 0,
+            "width": 560,
+            "height": 600,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 561,
+          "overflow": false,
+          "width": 544
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "jump-empty",
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "jump-empty",
+        "requestedOuter": {
+          "width": 1080,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1064
+          },
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1064
+        },
+        "modal": null
+      },
+      {
+        "view": "jump-empty",
+        "requestedOuter": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 1041,
+            "width": 1904
+          },
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 1041,
+          "overflow": false,
+          "width": 1904
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      }
+    ]
+  },
+  "systemSearch": {
+    "version": "0.9.0",
+    "identity": "com.frameshift.command",
+    "verifiedAt": "2026-10-17T19:14:21.249Z",
+    "cacheOnlyAcceptance": true,
+    "historySize": 1000,
+    "tabSwitches": [
+      {
+        "from": "Dashboard",
+        "milliseconds": 22
+      },
+      {
+        "from": "Materials",
+        "milliseconds": 45
+      },
+      {
+        "from": "Ships & Builds",
+        "milliseconds": 37
+      }
+    ],
+    "checks": [
+      "Production-derived preview identity and updater isolation; synthetic journal import; real Tauri/SQLite cached system/station/faction/body/seller commands; nearby pagination; exact module identity and pad handoff; draft preserved on return; real native clipboard and dialog focus return",
+      "Live journal facts refresh while browsing; eight actual outer/client sizes with centered bounded dialogs and visible actions; bookmarks/notes survive native restart; replay bookmarks isolated and external commands rejected; original fixture bytes unchanged except explicit QA append; production data sentinel untouched"
+    ],
+    "measurements": [
+      {
+        "view": "main-page",
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "main-page",
+        "requestedOuter": {
+          "width": 1080,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1064
+          },
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1064
+        },
+        "modal": null
+      },
+      {
+        "view": "main-page",
+        "requestedOuter": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 1041,
+            "width": 1904
+          },
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 1041,
+          "overflow": false,
+          "width": 1904
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "selected-system",
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "selected-system",
+        "requestedOuter": {
+          "width": 1080,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1064
+          },
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1064
+        },
+        "modal": null
+      },
+      {
+        "view": "selected-system",
+        "requestedOuter": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 1041,
+            "width": 1904
+          },
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 1041,
+          "overflow": false,
+          "width": 1904
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "station-details",
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "station-details",
+        "requestedOuter": {
+          "width": 1080,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1064
+          },
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1064
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "station-details",
+        "requestedOuter": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 1041,
+            "width": 1904
+          },
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 1041,
+          "overflow": false,
+          "width": 1904
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "saved-destinations",
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "saved-destinations",
+        "requestedOuter": {
+          "width": 1080,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1064
+          },
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1064
+        },
+        "modal": null
+      },
+      {
+        "view": "saved-destinations",
+        "requestedOuter": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 1041,
+            "width": 1904
+          },
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 1041,
+          "overflow": false,
+          "width": 1904
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "faction-details",
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "faction-details",
+        "requestedOuter": {
+          "width": 1080,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1064
+          },
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1064
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "faction-details",
+        "requestedOuter": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 1041,
+            "width": 1904
+          },
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 1041,
+          "overflow": false,
+          "width": 1904
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "body-details",
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "body-details",
+        "requestedOuter": {
+          "width": 1080,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1064
+          },
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1064
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "body-details",
+        "requestedOuter": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 1041,
+            "width": 1904
+          },
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 1041,
+          "overflow": false,
+          "width": 1904
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "stations-services",
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "stations-services",
+        "requestedOuter": {
+          "width": 1080,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1064
+          },
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1064
+        },
+        "modal": null
+      },
+      {
+        "view": "stations-services",
+        "requestedOuter": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 1041,
+            "width": 1904
+          },
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 1041,
+          "overflow": false,
+          "width": 1904
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "outfitting",
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "outfitting",
+        "requestedOuter": {
+          "width": 1080,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1064
+          },
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1064
+        },
+        "modal": null
+      },
+      {
+        "view": "outfitting",
+        "requestedOuter": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 1041,
+            "width": 1904
+          },
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 1041,
+          "overflow": false,
+          "width": 1904
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "builder-outfitting-handoff",
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "builder-outfitting-handoff",
+        "requestedOuter": {
+          "width": 1080,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1064
+          },
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1064
+        },
+        "modal": null
+      },
+      {
+        "view": "builder-outfitting-handoff",
+        "requestedOuter": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 1041,
+            "width": 1904
+          },
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 1041,
+          "overflow": false,
+          "width": 1904
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 1600,
+          "height": 900
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 861,
+            "width": 1584
+          },
+          "outer": {
+            "y": 0,
+            "width": 1600,
+            "height": 900,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 861,
+          "overflow": false,
+          "width": 1584
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 1600,
+          "height": 900
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 861,
+            "width": 1584
+          },
+          "outer": {
+            "y": 0,
+            "width": 1600,
+            "height": 900,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 861,
+          "overflow": false,
+          "width": 1584
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "requestedOuter": {
+          "width": 1366,
+          "height": 768
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 729,
+            "width": 1350
+          },
+          "outer": {
+            "y": 0,
+            "width": 1366,
+            "height": 768,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 729,
+          "overflow": false,
+          "width": 1350
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 1366,
+          "height": 768
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 729,
+            "width": 1350
+          },
+          "outer": {
+            "y": 0,
+            "width": 1366,
+            "height": 768,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 729,
+          "overflow": false,
+          "width": 1350
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "requestedOuter": {
+          "width": 900,
+          "height": 900
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 861,
+            "width": 884
+          },
+          "outer": {
+            "y": 0,
+            "width": 900,
+            "height": 900,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 861,
+          "overflow": false,
+          "width": 884
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 900,
+          "height": 900
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 861,
+            "width": 884
+          },
+          "outer": {
+            "y": 0,
+            "width": 900,
+            "height": 900,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 861,
+          "overflow": false,
+          "width": 884
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "requestedOuter": {
+          "width": 760,
+          "height": 1000
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 961,
+            "width": 744
+          },
+          "outer": {
+            "y": 0,
+            "width": 760,
+            "height": 1000,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 961,
+          "overflow": false,
+          "width": 744
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 760,
+          "height": 1000
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 961,
+            "width": 744
+          },
+          "outer": {
+            "y": 0,
+            "width": 760,
+            "height": 1000,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 961,
+          "overflow": false,
+          "width": 744
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "requestedOuter": {
+          "width": 560,
+          "height": 600
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 561,
+            "width": 544
+          },
+          "outer": {
+            "y": 0,
+            "width": 560,
+            "height": 600,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 561,
+          "overflow": false,
+          "width": 544
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 560,
+          "height": 600
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 561,
+            "width": 544
+          },
+          "outer": {
+            "y": 0,
+            "width": 560,
+            "height": 600,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 561,
+          "overflow": false,
+          "width": 544
+        },
+        "modal": {
+          "centered": true,
+          "footerVisible": true,
+          "within": true
+        }
+      },
+      {
+        "view": "saved-after-restart",
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      },
+      {
+        "view": "saved-after-restart",
+        "requestedOuter": {
+          "width": 1080,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1064
+          },
+          "outer": {
+            "y": 0,
+            "width": 1080,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1064
+        },
+        "modal": null
+      },
+      {
+        "view": "saved-after-restart",
+        "requestedOuter": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 1041,
+            "width": 1904
+          },
+          "outer": {
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 1041,
+          "overflow": false,
+          "width": 1904
+        },
+        "modal": null
+      },
+      {
+        "requestedOuter": {
+          "width": 1200,
+          "height": 960
+        },
+        "nativeBounds": {
+          "client": {
+            "height": 921,
+            "width": 1184
+          },
+          "outer": {
+            "y": 0,
+            "width": 1200,
+            "height": 960,
+            "x": 0
+          }
+        },
+        "client": {
+          "height": 921,
+          "overflow": false,
+          "width": 1184
+        },
+        "modal": null
+      }
+    ]
+  }
+}

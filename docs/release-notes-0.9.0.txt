@@ -1,0 +1,9 @@
+FrameShift Command 0.9.0
+
+HGE Finder is now an arrival-focused operations console. Journal-confirmed current-system signals appear above predicted candidate cards, with original expiry timers, unknown-lifetime labels, faction evidence, source observation ages, copy controls and accessible details. Material, faction and arrival-notification links retain their context. Search ranges and the existing nearby/recent prediction rules are preserved; predictions never guarantee signals or drops.
+
+System Search now brings system intelligence, station services, integrated outfitting and saved destinations into one workspace. Traders and Components are available through its Stations & Services and Outfitting modes. Inspect station, faction and body details, copy destinations and use contextual links from Materials, Engineering and Ships & Builds. Bookmarks, notes and search workspaces remain isolated by Commander and live/replay scope.
+
+System Search tab opening is faster with large journal histories. Reusable local indexes avoid rescanning the full history on each card or tab mount, while live journal updates continue to refresh displayed facts.
+
+Responsive layouts, current ship readings, fleet/build planning, engineering goals, mining, materials and journal tracking are retained. Provider consent, caching and replay isolation remain enforced. Existing updater-enabled installations receive this signed in-app update; no settings or journal migration is required.
