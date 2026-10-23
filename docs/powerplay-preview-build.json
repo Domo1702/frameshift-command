@@ -1,0 +1,26 @@
+{
+  "version": "0.10.0-powerplay-preview.1",
+  "sourceBranch": "codex/powerplay-operations-preview",
+  "implementationCommits": [
+    "a1652bb",
+    "302782c"
+  ],
+  "baseline": "a25a0bb9673ea6901f874b3002d8c4d2417b1ba7",
+  "installer": "FrameShift Command Powerplay Preview_0.10.0-powerplay-preview.1_x64-setup.exe",
+  "bytes": 49774575,
+  "sha256": "1227a968e4472197f947805486143b1432721deb5b3c83ad84c85ae121e2ffa1",
+  "windowsCodeSigning": "unsigned preview",
+  "applicationIdentifier": "com.frameshift.command.powerplay-preview",
+  "productionUpdatesEnabled": false,
+  "productionMasterChanged": false,
+  "explorerMerged": false,
+  "nativeReport": "powerplay-native-verification.json",
+  "tests": {
+    "typescript": "passed",
+    "frontend": 384,
+    "backend": 60,
+    "browserFullSuite": 93,
+    "finalFocusedBrowser": 15,
+    "nativeMeasurements": 56
+  }
+}

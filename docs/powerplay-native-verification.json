@@ -1,0 +1,1413 @@
+{
+  "version": "0.10.0-powerplay-preview.1",
+  "identity": "com.frameshift.command.powerplay-preview",
+  "checks": [
+    "Packaged preview identity, isolated data and disabled production updater",
+    "1000-system and 300-merit-event journal import, exact balance reconciliation and indexed paged history",
+    "Four native views, detail modal, saved target, no-pledge/no-journal/provider states and all requested outer window sizes",
+    "Live merits and system controller update without changing pledge",
+    "Profile/replay guards, notes and selected view after restart, unchanged journal bytes and unused production path"
+  ],
+  "measurements": [
+    {
+      "view": "No-Journal",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "My-Power",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "My-Power",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      },
+      "modal": null
+    },
+    {
+      "view": "My-Power",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      },
+      "modal": null
+    },
+    {
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "Systems",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "Systems",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      },
+      "modal": null
+    },
+    {
+      "view": "Systems",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      },
+      "modal": null
+    },
+    {
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "Targets",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "Targets",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      },
+      "modal": null
+    },
+    {
+      "view": "Targets",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      },
+      "modal": null
+    },
+    {
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "Strategy",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "Strategy",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      },
+      "modal": null
+    },
+    {
+      "view": "Strategy",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      },
+      "modal": null
+    },
+    {
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "System-Detail-Modal",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": {
+        "centered": true,
+        "footerVisible": true,
+        "within": true
+      }
+    },
+    {
+      "view": "Saved-Target",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "Saved-Target",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      },
+      "modal": null
+    },
+    {
+      "view": "Saved-Target",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      },
+      "modal": null
+    },
+    {
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "No-External-Provider",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "No-Pledge",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "My-Power-layout",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      },
+      "modal": null
+    },
+    {
+      "view": "Systems-layout",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      },
+      "modal": null
+    },
+    {
+      "view": "Targets-layout",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      },
+      "modal": null
+    },
+    {
+      "view": "Strategy-layout",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      },
+      "modal": null
+    },
+    {
+      "view": "My-Power-layout",
+      "requestedOuter": {
+        "width": 1600,
+        "height": 900
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 861,
+          "width": 1584
+        },
+        "outer": {
+          "y": 0,
+          "width": 1600,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 1584
+      },
+      "modal": null
+    },
+    {
+      "view": "Systems-layout",
+      "requestedOuter": {
+        "width": 1600,
+        "height": 900
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 861,
+          "width": 1584
+        },
+        "outer": {
+          "y": 0,
+          "width": 1600,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 1584
+      },
+      "modal": null
+    },
+    {
+      "view": "Targets-layout",
+      "requestedOuter": {
+        "width": 1600,
+        "height": 900
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 861,
+          "width": 1584
+        },
+        "outer": {
+          "y": 0,
+          "width": 1600,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 1584
+      },
+      "modal": null
+    },
+    {
+      "view": "Strategy-layout",
+      "requestedOuter": {
+        "width": 1600,
+        "height": 900
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 861,
+          "width": 1584
+        },
+        "outer": {
+          "y": 0,
+          "width": 1600,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 1584
+      },
+      "modal": null
+    },
+    {
+      "view": "My-Power-layout",
+      "requestedOuter": {
+        "width": 1366,
+        "height": 768
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 729,
+          "width": 1350
+        },
+        "outer": {
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 729,
+        "overflow": false,
+        "width": 1350
+      },
+      "modal": null
+    },
+    {
+      "view": "Systems-layout",
+      "requestedOuter": {
+        "width": 1366,
+        "height": 768
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 729,
+          "width": 1350
+        },
+        "outer": {
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 729,
+        "overflow": false,
+        "width": 1350
+      },
+      "modal": null
+    },
+    {
+      "view": "Targets-layout",
+      "requestedOuter": {
+        "width": 1366,
+        "height": 768
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 729,
+          "width": 1350
+        },
+        "outer": {
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 729,
+        "overflow": false,
+        "width": 1350
+      },
+      "modal": null
+    },
+    {
+      "view": "Strategy-layout",
+      "requestedOuter": {
+        "width": 1366,
+        "height": 768
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 729,
+          "width": 1350
+        },
+        "outer": {
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 729,
+        "overflow": false,
+        "width": 1350
+      },
+      "modal": null
+    },
+    {
+      "view": "My-Power-layout",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "Systems-layout",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "Targets-layout",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "Strategy-layout",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "My-Power-layout",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      },
+      "modal": null
+    },
+    {
+      "view": "Systems-layout",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      },
+      "modal": null
+    },
+    {
+      "view": "Targets-layout",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      },
+      "modal": null
+    },
+    {
+      "view": "Strategy-layout",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      },
+      "modal": null
+    },
+    {
+      "view": "My-Power-layout",
+      "requestedOuter": {
+        "width": 900,
+        "height": 900
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 861,
+          "width": 884
+        },
+        "outer": {
+          "y": 0,
+          "width": 900,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 884
+      },
+      "modal": null
+    },
+    {
+      "view": "Systems-layout",
+      "requestedOuter": {
+        "width": 900,
+        "height": 900
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 861,
+          "width": 884
+        },
+        "outer": {
+          "y": 0,
+          "width": 900,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 884
+      },
+      "modal": null
+    },
+    {
+      "view": "Targets-layout",
+      "requestedOuter": {
+        "width": 900,
+        "height": 900
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 861,
+          "width": 884
+        },
+        "outer": {
+          "y": 0,
+          "width": 900,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 884
+      },
+      "modal": null
+    },
+    {
+      "view": "Strategy-layout",
+      "requestedOuter": {
+        "width": 900,
+        "height": 900
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 861,
+          "width": 884
+        },
+        "outer": {
+          "y": 0,
+          "width": 900,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 884
+      },
+      "modal": null
+    },
+    {
+      "view": "My-Power-layout",
+      "requestedOuter": {
+        "width": 760,
+        "height": 1000
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 961,
+          "width": 744
+        },
+        "outer": {
+          "y": 0,
+          "width": 760,
+          "height": 1000,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 961,
+        "overflow": false,
+        "width": 744
+      },
+      "modal": null
+    },
+    {
+      "view": "Systems-layout",
+      "requestedOuter": {
+        "width": 760,
+        "height": 1000
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 961,
+          "width": 744
+        },
+        "outer": {
+          "y": 0,
+          "width": 760,
+          "height": 1000,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 961,
+        "overflow": false,
+        "width": 744
+      },
+      "modal": null
+    },
+    {
+      "view": "Targets-layout",
+      "requestedOuter": {
+        "width": 760,
+        "height": 1000
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 961,
+          "width": 744
+        },
+        "outer": {
+          "y": 0,
+          "width": 760,
+          "height": 1000,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 961,
+        "overflow": false,
+        "width": 744
+      },
+      "modal": null
+    },
+    {
+      "view": "Strategy-layout",
+      "requestedOuter": {
+        "width": 760,
+        "height": 1000
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 961,
+          "width": 744
+        },
+        "outer": {
+          "y": 0,
+          "width": 760,
+          "height": 1000,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 961,
+        "overflow": false,
+        "width": 744
+      },
+      "modal": null
+    },
+    {
+      "view": "My-Power-layout",
+      "requestedOuter": {
+        "width": 560,
+        "height": 600
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 561,
+          "width": 544
+        },
+        "outer": {
+          "y": 0,
+          "width": 560,
+          "height": 600,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 561,
+        "overflow": false,
+        "width": 544
+      },
+      "modal": null
+    },
+    {
+      "view": "Systems-layout",
+      "requestedOuter": {
+        "width": 560,
+        "height": 600
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 561,
+          "width": 544
+        },
+        "outer": {
+          "y": 0,
+          "width": 560,
+          "height": 600,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 561,
+        "overflow": false,
+        "width": 544
+      },
+      "modal": null
+    },
+    {
+      "view": "Targets-layout",
+      "requestedOuter": {
+        "width": 560,
+        "height": 600
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 561,
+          "width": 544
+        },
+        "outer": {
+          "y": 0,
+          "width": 560,
+          "height": 600,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 561,
+        "overflow": false,
+        "width": 544
+      },
+      "modal": null
+    },
+    {
+      "view": "Strategy-layout",
+      "requestedOuter": {
+        "width": 560,
+        "height": 600
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 561,
+          "width": 544
+        },
+        "outer": {
+          "y": 0,
+          "width": 560,
+          "height": 600,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 561,
+        "overflow": false,
+        "width": 544
+      },
+      "modal": null
+    }
+  ],
+  "verifiedAt": "2026-10-23T15:03:39.856Z"
+}
