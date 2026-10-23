@@ -1,0 +1,184 @@
+{
+  "repository": "Domo1702/frameshift-command",
+  "retainedBranches": [
+    "master",
+    "preview"
+  ],
+  "publicRepository": "Domo1702/frameshift-command-releases",
+  "productionMaster": "a25a0bb9673ea6901f874b3002d8c4d2417b1ba7",
+  "previewMerge": "2473929c47573bae46a5a9e1baf1eaff14597d13",
+  "localBranchesToRetire": [
+    {
+      "name": "codex/anaconda-mk-ii-support",
+      "sha": "ad3f72ba87bb4cf3cd6b9c086f63735ccfd66f88"
+    },
+    {
+      "name": "codex/commodities-market-integration",
+      "sha": "0c77799c249c9b0ac9a4d8d9a2d8ff5a75f6e655"
+    },
+    {
+      "name": "codex/dashboard-ship-console",
+      "sha": "9afb28cbd39064c7fd0f900438e58e39db1b3cce"
+    },
+    {
+      "name": "codex/exploration-game-overlays",
+      "sha": "3d088c5ec6de02647bb719766824a621fa00659e"
+    },
+    {
+      "name": "codex/explorer-exobiology-operations",
+      "sha": "126a5b22990e45f4d14457a1d3f25a75a779c75c"
+    },
+    {
+      "name": "codex/fix-power-allegiance",
+      "sha": "383e225be1670bbc85892fd3c812323e7557c2be"
+    },
+    {
+      "name": "codex/fix-ship-identifiers",
+      "sha": "2a365bb882fb73f5fdf5680bd228d04edcb709d8"
+    },
+    {
+      "name": "codex/hge-finder-operations-preview",
+      "sha": "cca676188e51214ee21fa1f49157ea48c45ddb62"
+    },
+    {
+      "name": "codex/materials-surface-tracker",
+      "sha": "238c35255d37257feafc5cae132ed85742f9f3af"
+    },
+    {
+      "name": "codex/mining-compact-console",
+      "sha": "0404121a0e45ed1d9d1b80ef332bb6814f13b0aa"
+    },
+    {
+      "name": "codex/powerplay-operations-preview",
+      "sha": "e75587e3ebfb7f2f98a7ee1ebc642bc919f4c32e"
+    },
+    {
+      "name": "codex/release-0.3.1",
+      "sha": "5d66fd41227f5a891a32fca4990f2416e09df7a3"
+    },
+    {
+      "name": "codex/release-0.4.0",
+      "sha": "af21022087517b47229e644587437957cdfcf6b4"
+    },
+    {
+      "name": "codex/release-0.5.0",
+      "sha": "45e3e6d944d6e6c779b03d7e933de0886be71daf"
+    },
+    {
+      "name": "codex/release-0.6.0",
+      "sha": "58e5a948836f61a0570c632fd2b812a674308c86"
+    },
+    {
+      "name": "codex/release-0.6.1",
+      "sha": "6430522ea7f0d212649be6d7b4936d4dceae1216"
+    },
+    {
+      "name": "codex/release-0.8.0",
+      "sha": "0cb96237578c8a234153c3a329079065eea869ec"
+    },
+    {
+      "name": "codex/release-0.9.0",
+      "sha": "de5c770beb5963b33562481661ae1147164c7d86"
+    },
+    {
+      "name": "codex/release-0.9.1",
+      "sha": "a25a0bb9673ea6901f874b3002d8c4d2417b1ba7"
+    },
+    {
+      "name": "codex/ships-builds-studio-redesign",
+      "sha": "84e34a2cebafec58cb0a397e347ea59042a8af21"
+    },
+    {
+      "name": "codex/system-search-intelligence-redesign",
+      "sha": "4c269f65c37d38d8de7de358cccca75b9d2f98e5"
+    },
+    {
+      "name": "feature/dashboard-redesign-preview",
+      "sha": "76106def75528c094cd2352025e1e0a7c801171d"
+    },
+    {
+      "name": "feature/engineer-unlock-planner-preview",
+      "sha": "716ab83aae08e3f92e4807886482aff68ac74b2c"
+    }
+  ],
+  "remoteBranchesToRetire": [
+    {
+      "sha": "0c77799c249c9b0ac9a4d8d9a2d8ff5a75f6e655",
+      "name": "codex/commodities-market-integration"
+    },
+    {
+      "sha": "9afb28cbd39064c7fd0f900438e58e39db1b3cce",
+      "name": "codex/dashboard-ship-console"
+    },
+    {
+      "sha": "126a5b22990e45f4d14457a1d3f25a75a779c75c",
+      "name": "codex/explorer-exobiology-operations"
+    },
+    {
+      "sha": "383e225be1670bbc85892fd3c812323e7557c2be",
+      "name": "codex/fix-power-allegiance"
+    },
+    {
+      "sha": "2a365bb882fb73f5fdf5680bd228d04edcb709d8",
+      "name": "codex/fix-ship-identifiers"
+    },
+    {
+      "sha": "cca676188e51214ee21fa1f49157ea48c45ddb62",
+      "name": "codex/hge-finder-operations-preview"
+    },
+    {
+      "sha": "238c35255d37257feafc5cae132ed85742f9f3af",
+      "name": "codex/materials-surface-tracker"
+    },
+    {
+      "sha": "e75587e3ebfb7f2f98a7ee1ebc642bc919f4c32e",
+      "name": "codex/powerplay-operations-preview"
+    },
+    {
+      "sha": "5d66fd41227f5a891a32fca4990f2416e09df7a3",
+      "name": "codex/release-0.3.1"
+    },
+    {
+      "sha": "af21022087517b47229e644587437957cdfcf6b4",
+      "name": "codex/release-0.4.0"
+    },
+    {
+      "sha": "45e3e6d944d6e6c779b03d7e933de0886be71daf",
+      "name": "codex/release-0.5.0"
+    },
+    {
+      "sha": "58e5a948836f61a0570c632fd2b812a674308c86",
+      "name": "codex/release-0.6.0"
+    },
+    {
+      "sha": "6430522ea7f0d212649be6d7b4936d4dceae1216",
+      "name": "codex/release-0.6.1"
+    },
+    {
+      "sha": "0cb96237578c8a234153c3a329079065eea869ec",
+      "name": "codex/release-0.8.0"
+    },
+    {
+      "sha": "de5c770beb5963b33562481661ae1147164c7d86",
+      "name": "codex/release-0.9.0"
+    },
+    {
+      "sha": "a25a0bb9673ea6901f874b3002d8c4d2417b1ba7",
+      "name": "codex/release-0.9.1"
+    },
+    {
+      "sha": "84e34a2cebafec58cb0a397e347ea59042a8af21",
+      "name": "codex/ships-builds-studio-redesign"
+    },
+    {
+      "sha": "76106def75528c094cd2352025e1e0a7c801171d",
+      "name": "feature/dashboard-redesign-preview"
+    },
+    {
+      "sha": "716ab83aae08e3f92e4807886482aff68ac74b2c",
+      "name": "feature/engineer-unlock-planner-preview"
+    }
+  ],
+  "preservation": "Every retired tip is an ancestor of preview; complete source history remains reachable. A verified local Git bundle additionally preserves the pre-consolidation refs.",
+  "bundle": ".tools\\preview\\archive\\pre-consolidation.bundle"
+}

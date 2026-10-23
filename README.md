@@ -1,5 +1,7 @@
 # FrameShift Command
 
+**Development channels:** `master` is stable source; `preview` is the single combined Explorer/Exobiology + Powerplay test build. Approved installers are distributed through the public releases repository. See [Shared Preview guide](docs/PREVIEW.md). Older version-specific sections below describe their original releases.
+
 A local-first Windows desktop companion for Elite Dangerous: Odyssey, built with Tauri 2, Rust, SQLite, React, and TypeScript. Journal events drive the orange/cyan dashboard. The installed application needs no Node.js, Python, or separate server.
 
 Version **0.5.0** introduces the approved cinematic Commander/Ship, Current System and Station panels, with a compact AI assistant below. Arrival notices appear at the centre for three seconds, then remain below AI until the next system jump. Existing Materials, Surface Tracker, engineering, nearby searches, profile/replay isolation and signed updates remain available. See [release report](docs/RELEASE-0.5.0.md), [user guide](docs/USER-GUIDE.md) and [updates](docs/UPDATES.md).

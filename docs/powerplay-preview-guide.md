@@ -1,5 +1,7 @@
 # Powerplay Operations preview
 
+> Historical standalone preview guide. Superseded by the [shared Preview](PREVIEW.md), which includes Explorer/Exobiology and Powerplay together.
+
 Version **0.10.0-powerplay-preview.1**, based on approved production **0.9.1**. Source branch: `codex/powerplay-operations-preview`. This preview does not include the separate Explorer project.
 
 ## Install and open

@@ -1,0 +1,45 @@
+{
+  "version": "0.10.0-preview.4",
+  "application": "FrameShift Command Preview",
+  "identifier": "com.frameshift.command.preview",
+  "sourceBranch": "preview",
+  "combinedMerge": "2473929",
+  "stableMaster": "a25a0bb9673ea6901f874b3002d8c4d2417b1ba7",
+  "included": [
+    "Explorer",
+    "Exobiology",
+    "Explorer game notifications and discovery values",
+    "Powerplay",
+    "Stable 0.9.1 features including Anaconda Mk II"
+  ],
+  "installer": {
+    "name": "FrameShift Command Preview_0.10.0-preview.4_x64-setup.exe",
+    "bytes": 49881884,
+    "sha256": "774a748449a3bb769118b784ce537f6f8180774d249f146632147e6336a07f23",
+    "signed": false
+  },
+  "tests": {
+    "typescript": "passed",
+    "frontend": 406,
+    "backend": 74,
+    "browser": 110,
+    "nativePowerplayAndSharedProfile": {
+      "passed": true,
+      "checks": [
+        "Combined Explorer/Exobiology and Powerplay operate on the same profile and survive restart",
+        "Packaged preview identity, isolated data and disabled production updater",
+        "1000-system and 300-merit-event journal import, exact balance reconciliation and indexed paged history",
+        "Four native views, detail modal, saved target, no-pledge/no-journal/provider states and all requested outer window sizes",
+        "Live merits and system controller update without changing pledge",
+        "Profile/replay guards, notes and selected view after restart, unchanged journal bytes and unused production path"
+      ],
+      "measurements": 56
+    },
+    "nativeExplorer": "in progress",
+    "nativeGameNotifications": "pending"
+  },
+  "productionUpdatesEnabled": false,
+  "masterChanged": false,
+  "publicRepositoryChanged": false,
+  "oldBranchHistoryPreserved": true
+}

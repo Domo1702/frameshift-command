@@ -1,7 +1,8 @@
 {
-  "version": "0.10.0-powerplay-preview.1",
-  "identity": "com.frameshift.command.powerplay-preview",
+  "version": "0.10.0-preview.4",
+  "identity": "com.frameshift.command.preview",
   "checks": [
+    "Combined Explorer/Exobiology and Powerplay operate on the same profile and survive restart",
     "Packaged preview identity, isolated data and disabled production updater",
     "1000-system and 300-merit-event journal import, exact balance reconciliation and indexed paged history",
     "Four native views, detail modal, saved target, no-pledge/no-journal/provider states and all requested outer window sizes",
@@ -1409,5 +1410,5 @@
       "modal": null
     }
   ],
-  "verifiedAt": "2026-10-23T15:03:39.856Z"
+  "verifiedAt": "2026-10-23T17:05:15.067Z"
 }

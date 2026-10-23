@@ -1,5 +1,7 @@
 # Explorer Preview — 0.10.0-preview.1
 
+> Historical standalone preview guide. Superseded by the [shared Preview](PREVIEW.md), which includes Explorer/Exobiology and Powerplay together.
+
 This is a private acceptance build from `codex/explorer-exobiology-operations`, based on stable v0.9.0. It does not replace production, install production updates, write journal files or publish data. No master merge, public release or update-feed change has been performed.
 
 ## Install and test

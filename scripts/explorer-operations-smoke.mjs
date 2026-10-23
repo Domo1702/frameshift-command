@@ -358,14 +358,19 @@ try {
   await click('Surface Tracker');
   await capture('sampling', 1200, 960);
   await click('Pop-out tracker');
-  await eventually(
-    () => request('GET', `/session/${session}/window/handles`).then((h) => h.length === 2),
-    'native pop-out',
-  );
-  const handles = await request('GET', `/session/${session}/window/handles`),
-    main = await request('GET', `/session/${session}/window`);
-  const other = handles.find((h) => h !== main);
-  await request('POST', `/session/${session}/window`, { handle: other });
+  const main = await request('GET', `/session/${session}/window`);
+  // The notification renderer is a separate hidden WebView. Select the actual
+  // tracker by its route instead of assuming there are exactly two windows.
+  await eventually(async () => {
+    const handles = await request('GET', `/session/${session}/window/handles`);
+    for (const handle of handles) {
+      if (handle === main) continue;
+      await request('POST', `/session/${session}/window`, {handle});
+      if (await execute('return new URL(location.href).searchParams.get("view") === "exobiology-tracker"')) return true;
+    }
+    await request('POST', `/session/${session}/window`, {handle:main});
+    return false;
+  }, 'native exobiology pop-out');
   await eventually(() => count('.ex-floating'), 'compact tracker content');
   await eventually(() => has('Stratum Tectonicas'), 'pop-out state hydration');
   assert.equal(

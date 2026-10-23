@@ -1,0 +1,40 @@
+# Shared Preview channel
+
+The single development build is **FrameShift Command Preview 0.10.0-preview.4**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, in addition to the stable 0.9.1 features.
+
+## Repository structure
+
+| Channel | Location | Purpose |
+| --- | --- | --- |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; remains at 0.9.1 until explicitly promoted |
+| Preview | Same private repository, branch `preview` | All work under test, combined in one application |
+| Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
+
+Do future feature work on `preview`, retaining reviewable commits. Do not create a branch or application identity for every feature. Test the combined application, then promote to Master and publish Public only when the user authorises release. Previous feature-branch commits remain in Preview's history; see [consolidation record](preview-branch-consolidation.json).
+
+## Install
+
+Run **FrameShift Command Preview_0.10.0-preview.4_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+
+This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
+
+The old standalone Explorer and Powerplay installers are superseded. They are not required for this build. Their separate data folders are left intact; notes and preferences in those earlier preview installations are not automatically combined. Reconnect the journal folder in the shared Preview to import its own observations. Uninstall old preview applications only after retaining any notes you still need; keep the stable FrameShift Command installation.
+
+## Included together
+
+- Explorer overview, plotted/imported routes, system/body analysis, exobiology species/sampling and the pop-out surface tracker.
+- Configurable three-second Explorer notices at the top or bottom of the game client, with conservative discovery-value estimates where evidence supports them. Borderless/windowed game acceptance remains required for native overlays.
+- Powerplay My Power, Systems, Targets and Strategy; journal pledge/rank/merits, local intelligence, saved notes and bounded support-network investigations.
+- Both modules use the same selected Commander and journal watcher while retaining separate workspace preferences and replay scopes.
+
+Powerplay's galaxy-wide provider is still unavailable: personal observations are searchable, but no authorised external PP2 index or full cascade forecast is fabricated. Discovery values are estimates; missing data and unknown first-discovery conditions remain explicit. Detailed module reference reports remain available in `powerplay-sources.md`, `explorer-operations.md` and `explorer-game-overlays.md`.
+
+## Build and validation
+
+Use `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-preview.ps1` or `npm run desktop:preview`. Existing feature-specific build entry points forward to the same shared builder; they no longer create separate feature applications.
+
+The canonical configuration is `src-tauri/tauri.preview.conf.json`. Historical feature configurations and acceptance reports describe earlier builds and do not define the current channel. [Combined acceptance and build receipt](preview-integration-verification.json).
+
+## Return to stable
+
+Close Preview and launch the existing production **FrameShift Command** shortcut. No stable reinstall or database rollback is needed. To remove the test app, uninstall **FrameShift Command Preview** only. Master and the public feed have not been changed by this integration.
