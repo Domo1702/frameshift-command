@@ -25,7 +25,7 @@ Baseline production/master: v0.9.0, `de5c770beb5963b33562481661ae1147164c7d86`. 
 | Rust regression suite | 66 tests passed |
 | Full established browser suite | 91 tests passed |
 | Final focused Explorer browser suite | 13 tests passed; overlaps the full run and adds the live-notification case |
-| Packaged native acceptance | 11 scenario groups passed; 43 screenshots |
+| Packaged native acceptance | 11 scenario groups passed; 42 unique screenshots from 43 capture operations |
 | Production assets | No files under `public/` changed |
 | Original journals during import | Byte-for-byte preserved |
 | Preview identity/updater | `com.frameshift.command.explorer-preview`; production update installation disabled |
@@ -51,7 +51,7 @@ The local private delivery folder is **`.tools/explorer/delivery/`**. It contain
 
 - `FrameShift Command Explorer Preview_0.10.0-preview.1_x64-setup.exe` — 49,082,336 bytes.
 - `SHA256SUMS.txt`, `acceptance.json`, `native-acceptance.json`, `README.md` and the bundled factual-data license.
-- `screenshots/` with all 43 native captures, including `overview-1200x960.png`, `route-1200x960.png`, `body-details-1200x960.png`, `exobiology-1200x960.png`, `sampling-1200x960.png` and `compact-exobiology-tracker.png`.
+- `screenshots/` with all 42 unique native captures, including `overview-1200x960.png`, `route-1200x960.png`, `body-details-1200x960.png`, `exobiology-1200x960.png`, `sampling-1200x960.png` and `compact-exobiology-tracker.png`. One exobiology view was refreshed after its Status update, replacing that image during the 43 capture operations.
 
 Installer SHA-256: `cb1cf210855ed01e1a3a129bb57cd00bd3280a68e9aef6338a4a1f0e2d89a8d0`. This is an unsigned private preview. The installer is provided locally for acceptance; no GitHub release or public binary was published.
 

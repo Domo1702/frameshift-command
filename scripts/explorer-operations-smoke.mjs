@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 // Real packaged WebView, Tauri IPC, SQLite and read-only synthetic journal files.
@@ -532,7 +532,8 @@ try {
       passed: true,
       root,
       checks: checks.length,
-      screenshots: measures.length + 1,
+      captureOperations: measures.length + 1,
+      screenshots: readdirSync(shots).filter(name=>name.endsWith('.png')).length,
       timings,
     }),
   );

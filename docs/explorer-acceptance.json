@@ -32,7 +32,8 @@
     },
     "native": {
       "scenarioGroups": 11,
-      "captures": 43,
+      "captures": 42,
+      "captureOperations": 43,
       "passed": true,
       "sizes": [
         {
