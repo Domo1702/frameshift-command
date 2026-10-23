@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  Flag,
   ArrowRight,
   Boxes,
   ClipboardList,
@@ -43,6 +44,7 @@ import { useHgeCandidates } from './lib/hge-candidates';
 import { ArrivalAlerts } from './components/ArrivalAlerts';
 import { UpdateBanner } from './components/AppUpdates';
 import { appUpdates } from './lib/updates';
+import { PowerplayOperations } from './components/PowerplayOperations';
 import { SurfaceTrackerLauncher } from './components/SurfaceTracker';
 import { useMiningSpots } from './lib/mining-spots';
 import { Commodities } from './components/Commodities';
@@ -58,6 +60,7 @@ const navigation: { name: Page; label?: string; icon: typeof Home; section?: str
   { name: 'Engineers', label: 'Engineering', icon: Shield, section: 'OPERATIONS' },
   { name: 'Ships & Builds', icon: Ship },
   { name: 'Mining', icon: Orbit },
+  { name: 'Powerplay', icon: Flag },
   { name: 'Fleet Carrier', icon: Ship },
   { name: 'AI Search', icon: Sparkles, section: 'UTILITIES' },
   { name: 'Market Alerts', icon: Bell },
@@ -204,6 +207,8 @@ export default function App() {
         );
       case 'Market Alerts':
         return <MarketAlerts c={c} demo={demo} />;
+      case 'Powerplay':
+        return <PowerplayOperations key={`${c?.id}:${demo}`} c={c} demo={demo} />;
       case 'Galaxy Map':
       case 'Fleet Carrier':
         return <MarketUtilities page={page} c={c} />;

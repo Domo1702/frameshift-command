@@ -10,6 +10,7 @@ const entries = [
   ['Engineers', 'Engineering'],
   ['Ships & Builds', 'Ships & Builds'],
   ['Mining', 'Mining'],
+  ['Powerplay', 'Powerplay'],
   ['Fleet Carrier', 'Fleet Carrier'],
   ['AI Search AI', 'AI Search'],
   ['Market Alerts', 'Market Alerts'],
@@ -36,7 +37,7 @@ test('sidebar groups, order and presentation remain identical on every page', as
     }),
   ).toEqual(
     entries.map(([, label], i) => [
-      i === 0 ? 'Dashboard' : i < 6 ? 'GALAXY INTELLIGENCE' : i < 10 ? 'OPERATIONS' : 'UTILITIES',
+      i === 0 ? 'Dashboard' : i < 6 ? 'GALAXY INTELLIGENCE' : i < 11 ? 'OPERATIONS' : 'UTILITIES',
       label,
     ]),
   );
@@ -45,6 +46,12 @@ test('sidebar groups, order and presentation remain identical on every page', as
     const button = nav.getByRole('button', { name, exact: true });
     await button.click();
     await expect(button).toHaveAttribute('aria-current', 'page');
+    if (name === 'Galaxy Map')
+      await expect(
+        page.getByRole('heading', { name: 'Galaxy Map · Recorded Systems' }),
+      ).toBeVisible();
+    if (name === 'Powerplay')
+      await expect(page.getByRole('heading', { name: 'POWERPLAY', exact: true })).toBeVisible();
     const style = await page.locator('.sidebar').evaluate((sidebar) => {
       const first = sidebar.querySelector('.nav-item')!;
       return {

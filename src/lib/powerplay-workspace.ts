@@ -1,0 +1,130 @@
+import { create } from 'zustand';
+import { command, desktop } from './bridge';
+import { defaultPowerFilters, type PowerFilters, type PowerSystem } from './powerplay';
+export const powerViews = ['My Power', 'Systems', 'Targets', 'Strategy'] as const;
+export type SavedPowerTarget = {
+  id: string;
+  record: PowerSystem;
+  note: string;
+  priority: 'Normal' | 'High' | 'Low';
+  savedAt: string;
+  type: PowerFilters['target'];
+};
+export type PowerWorkspace = {
+  view: (typeof powerViews)[number];
+  filters: PowerFilters;
+  applied: PowerFilters;
+  selected?: string;
+  targets: SavedPowerTarget[];
+  scenario: 'remove' | 'Fortified' | 'Exploited';
+};
+export const freshPowerWorkspace = (): PowerWorkspace => ({
+  view: 'My Power',
+  filters: defaultPowerFilters(),
+  applied: defaultPowerFilters(),
+  targets: [],
+  scenario: 'remove',
+});
+export const usePowerWorkspace = create<{
+  entries: Record<string, PowerWorkspace>;
+  loaded: Record<string, boolean>;
+  errors: Record<string, string>;
+}>(() => ({ entries: {}, loaded: {}, errors: {} }));
+const loads = new Map<string, Promise<void>>(),
+  saves = new Map<string, Promise<unknown>>();
+export function loadPowerWorkspace(scope: string, force = false) {
+  if (!force && usePowerWorkspace.getState().loaded[scope]) return Promise.resolve();
+  if (loads.has(scope)) return loads.get(scope)!;
+  const pending = (async () => {
+    try {
+      const raw = await command<Partial<PowerWorkspace> | null>('get_preference', {
+        key: `powerplay_workspace:${scope}`,
+      });
+      const defaults = freshPowerWorkspace();
+      const value: PowerWorkspace = {
+        ...defaults,
+        ...raw,
+        view: powerViews.includes(raw?.view as any) ? raw!.view! : defaults.view,
+        filters: { ...defaults.filters, ...raw?.filters },
+        applied: { ...defaults.applied, ...raw?.applied },
+        targets: Array.isArray(raw?.targets) ? raw.targets.slice(0, 200) : [],
+      };
+      usePowerWorkspace.setState((s) => ({
+        entries: { ...s.entries, [scope]: value },
+        loaded: { ...s.loaded, [scope]: true },
+        errors: { ...s.errors, [scope]: '' },
+      }));
+    } catch (e) {
+      usePowerWorkspace.setState((s) => ({
+        errors: { ...s.errors, [scope]: `Could not load Powerplay workspace: ${String(e)}` },
+      }));
+    } finally {
+      loads.delete(scope);
+    }
+  })();
+  loads.set(scope, pending);
+  return pending;
+}
+export function updatePowerWorkspace(scope: string, patch: Partial<PowerWorkspace>) {
+  const state = usePowerWorkspace.getState();
+  if (!state.loaded[scope]) return;
+  const value = { ...(state.entries[scope] ?? freshPowerWorkspace()), ...patch };
+  usePowerWorkspace.setState((s) => ({
+    entries: { ...s.entries, [scope]: value },
+    errors: { ...s.errors, [scope]: '' },
+  }));
+  const pending = (saves.get(scope) ?? Promise.resolve())
+    .catch(() => {})
+    .then(() =>
+      desktop
+        ? command('set_powerplay_workspace', { scope, value })
+        : command('set_preference', { key: `powerplay_workspace:${scope}`, value }),
+    )
+    .then(() => true)
+    .catch((e) => {
+      usePowerWorkspace.setState((s) => ({
+        errors: { ...s.errors, [scope]: `Changes could not be saved: ${String(e)}` },
+      }));
+      return false;
+    });
+  saves.set(scope, pending);
+  return pending;
+}
+export function savePowerTarget(
+  scope: string,
+  record: PowerSystem,
+  type: PowerFilters['target'] = 'All',
+) {
+  const w = usePowerWorkspace.getState().entries[scope];
+  if (!w || w.targets.some((t) => t.id === record.id) || w.targets.length >= 200) return;
+  updatePowerWorkspace(scope, {
+    targets: [
+      ...w.targets,
+      {
+        id: record.id,
+        record: structuredClone(record),
+        note: '',
+        priority: 'Normal',
+        savedAt: new Date().toISOString(),
+        type,
+      },
+    ],
+  });
+}
+export function editPowerTarget(
+  scope: string,
+  id: string,
+  patch: Partial<Pick<SavedPowerTarget, 'note' | 'priority'>>,
+) {
+  const w = usePowerWorkspace.getState().entries[scope];
+  if (!w) return;
+  return updatePowerWorkspace(scope, {
+    targets: w.targets.map((t) =>
+      t.id === id ? { ...t, ...patch, note: (patch.note ?? t.note).slice(0, 500) } : t,
+    ),
+  });
+}
+export function removePowerTarget(scope: string, id: string) {
+  const w = usePowerWorkspace.getState().entries[scope];
+  if (w) updatePowerWorkspace(scope, { targets: w.targets.filter((t) => t.id !== id) });
+}
