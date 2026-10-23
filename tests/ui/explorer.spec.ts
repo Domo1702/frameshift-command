@@ -66,15 +66,13 @@ test('automatic route, copying, pagination and live jump/recalculation/clearing'
 test('CSV import remains separate, validates errors, persists and exports', async ({ page }) => {
   await open(page);
   await tab(page, 'Active Route').click();
-  await page
-    .getByLabel('Import Spansh CSV')
-    .setInputFiles({
-      name: 'synthetic.csv',
-      mimeType: 'text/csv',
-      buffer: Buffer.from(
-        '\uFEFFSystem Name,X,Y,Z\r\nImported Alpha,1,2,3\r\n"Imported, Beta",-1,4,6',
-      ),
-    });
+  await page.getByLabel('Import Spansh CSV').setInputFiles({
+    name: 'synthetic.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      '\uFEFFSystem Name,X,Y,Z\r\nImported Alpha,1,2,3\r\n"Imported, Beta",-1,4,6',
+    ),
+  });
   await expect(page.getByLabel('Route mode')).toHaveValue('Imported CSV');
   await expect(page.locator('tbody')).toContainText('Imported, Beta');
   await page.reload();
@@ -130,6 +128,41 @@ test('empty data stays Unknown and profile/replay sessions stay isolated', async
   await tab(page, 'Active Route').click();
   await expect(page.getByLabel('Route mode')).toHaveValue('In-game Route');
   await expect(page.locator('tbody')).not.toContainText('Local Destination');
+});
+test('live Explorer notifications respect toggles and do not repeat historical evidence', async ({
+  page,
+}) => {
+  await open(page);
+  const emit = async (id: string) =>
+    page.evaluate((id) => {
+      const f = (window as any).__dashboardFixture,
+        s = f.snapshot(),
+        c = s.state.commanders[s.state.active],
+        stamp = new Date().toISOString();
+      c.explorer.recent = [
+        {
+          id,
+          event: 'NavRoute',
+          timestamp: stamp,
+          system: 'Synthetic Alpha',
+          evidence: { classification: 'LIVE_CONFIRMED' },
+        },
+      ];
+      c.explorer.revision++;
+      f.update(s);
+    }, id);
+  await emit('new-route-1');
+  await expect(page.getByLabel('Explorer notifications')).toContainText(
+    'Exploration route updated',
+  );
+  await page.getByRole('button', { name: 'Dismiss Explorer alert' }).click();
+  await emit('new-route-1');
+  await expect(page.getByLabel('Explorer notifications')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Explorer notification settings' }).click();
+  await page.getByRole('checkbox', { name: 'Route detected or replaced' }).uncheck();
+  await page.keyboard.press('Escape');
+  await emit('new-route-2');
+  await expect(page.getByLabel('Explorer notifications')).toHaveCount(0);
 });
 for (const [width, height] of [
   [1920, 1080],

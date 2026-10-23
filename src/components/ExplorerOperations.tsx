@@ -91,7 +91,8 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
           return {
             ...w,
             visited:
-              observed?.visited_at && observed.visited_at > (session.importedAt ?? '9999')
+              observed?.visited_at &&
+              observed.visited_at > (w.addedAt ?? session.importedAt ?? '9999')
                 ? observed.visited_at
                 : undefined,
           };

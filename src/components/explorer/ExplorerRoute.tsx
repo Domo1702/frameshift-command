@@ -124,7 +124,10 @@ export function ExplorerRoute({
                 e.preventDefault();
                 if (!manual.trim()) return;
                 update({
-                  destinations: [...session.destinations, { system: manual.trim() }],
+                  destinations: [
+                    ...session.destinations,
+                    { system: manual.trim(), addedAt: new Date().toISOString() },
+                  ],
                   mode: 'Saved Destinations',
                 });
                 setManual('');

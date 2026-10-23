@@ -57,17 +57,7 @@ export function ExplorerNotifications({
         kind = 'analysis';
         title = 'Genetic analysis complete';
       } else if (['SAASignalsFound', 'FSSBodySignals'].includes(r.event)) {
-        const body = Object.values(c?.surface_bodies ?? {}).find(
-          (b) =>
-            b.system_address === c?.system?.SystemAddress &&
-            (b.BodyID === r.body_id || b.body === r.body),
-        );
-        if (
-          body?.signals?.some(
-            (s: Record<string, any>) =>
-              String(s.Type).toLowerCase().includes('biological') && s.Count > 0,
-          )
-        ) {
+        if (r.biological_confirmed === true) {
           kind = 'biology';
           title = 'Biological signals confirmed';
         }

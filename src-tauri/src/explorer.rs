@@ -273,58 +273,61 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         event.as_str(),
         "Scan" | "SAAScanComplete" | "SAASignalsFound" | "FSSBodySignals"
     ) {
-        if let Some(row) = body_row(c, v, &address, &name, &skey) {
-            if event == "Scan" {
-                // Merge partial scans; omission must never erase older detailed facts.
-                for field in [
-                    "StarType",
-                    "Subclass",
-                    "Luminosity",
-                    "PlanetClass",
-                    "Parents",
-                    "DistanceFromArrivalLS",
-                    "MassEM",
-                    "StellarMass",
-                    "Radius",
-                    "SurfaceGravity",
-                    "SurfaceTemperature",
-                    "Atmosphere",
-                    "AtmosphereType",
-                    "AtmosphereComposition",
-                    "SurfacePressure",
-                    "Volcanism",
-                    "Landable",
-                    "TerraformState",
-                    "Composition",
-                    "WasDiscovered",
-                    "WasMapped",
-                    "Rings",
-                    "Materials",
-                    "ReserveLevel",
-                ] {
-                    if let Some(value) = v.get(field) {
-                        row[field] = value.clone();
+        let is_ring = text(v, "BodyName").to_ascii_lowercase().ends_with(" ring");
+        if !is_ring {
+            if let Some(row) = body_row(c, v, &address, &name, &skey) {
+                if event == "Scan" {
+                    // Merge partial scans; omission must never erase older detailed facts.
+                    for field in [
+                        "StarType",
+                        "Subclass",
+                        "Luminosity",
+                        "PlanetClass",
+                        "Parents",
+                        "DistanceFromArrivalLS",
+                        "MassEM",
+                        "StellarMass",
+                        "Radius",
+                        "SurfaceGravity",
+                        "SurfaceTemperature",
+                        "Atmosphere",
+                        "AtmosphereType",
+                        "AtmosphereComposition",
+                        "SurfacePressure",
+                        "Volcanism",
+                        "Landable",
+                        "TerraformState",
+                        "Composition",
+                        "WasDiscovered",
+                        "WasMapped",
+                        "Rings",
+                        "Materials",
+                        "ReserveLevel",
+                    ] {
+                        if let Some(value) = v.get(field) {
+                            row[field] = value.clone();
+                        }
                     }
+                    row["scanned_at"] = json!(stamp);
+                    row["scan_type"] = v["ScanType"].clone();
+                    row["body_evidence"] = json!(evidence);
+                } else if event == "SAAScanComplete" {
+                    row["mapped_at"] = json!(stamp);
+                    row["mapping_evidence"] = json!(evidence);
+                    row["ProbesUsed"] = v["ProbesUsed"].clone();
+                    row["EfficiencyTarget"] = v["EfficiencyTarget"].clone();
+                } else {
+                    if v["Signals"].is_array() {
+                        row["signals"] = v["Signals"].clone();
+                    }
+                    if v["Genuses"].is_array() {
+                        row["genuses"] = v["Genuses"].clone();
+                    }
+                    row["signal_evidence"] = json!(evidence);
                 }
-                row["scanned_at"] = json!(stamp);
-                row["scan_type"] = v["ScanType"].clone();
-                row["body_evidence"] = json!(evidence);
-            } else if event == "SAAScanComplete" {
-                row["mapped_at"] = json!(stamp);
-                row["mapping_evidence"] = json!(evidence);
-                row["ProbesUsed"] = v["ProbesUsed"].clone();
-                row["EfficiencyTarget"] = v["EfficiencyTarget"].clone();
-            } else {
-                if v["Signals"].is_array() {
-                    row["signals"] = v["Signals"].clone();
-                }
-                if v["Genuses"].is_array() {
-                    row["genuses"] = v["Genuses"].clone();
-                }
-                row["signal_evidence"] = json!(evidence);
             }
         }
-        if v["BodyID"].is_number() && v["BodyName"].is_string() {
+        if !is_ring && v["BodyID"].is_number() && v["BodyName"].is_string() {
             let prefix = format!("{address}:{}:", v["BodyID"]);
             for (_, organic) in c
                 .explorer
@@ -447,7 +450,13 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         c.explorer.active_sample = None;
     }
     let body = text(v, "BodyName");
-    let observation = json!({"id":event_key,"event":event,"timestamp":stamp,"system":name,"system_key":skey,"body":body,"body_id":v.get("BodyID").or_else(||v.get("Body")).unwrap_or(&Value::Null),"species":label(v,"Species"),"name":label(v,"Name"),"region":label(v,"Region"),"scan_type":v["ScanType"],"evidence":evidence});
+    let biological_confirmed = v["Signals"].as_array().is_some_and(|rows| {
+        rows.iter().any(|r| {
+            text(r, "Type").to_ascii_lowercase().contains("biological")
+                && r["Count"].as_u64().unwrap_or(0) > 0
+        })
+    });
+    let observation = json!({"id":event_key,"event":event,"timestamp":stamp,"system":name,"system_key":skey,"body":body,"body_id":v.get("BodyID").or_else(||v.get("Body")).unwrap_or(&Value::Null),"species":label(v,"Species"),"name":label(v,"Name"),"region":label(v,"Region"),"scan_type":v["ScanType"],"biological_confirmed":biological_confirmed,"evidence":evidence});
     c.explorer
         .history
         .insert(event_key.clone(), observation.clone());

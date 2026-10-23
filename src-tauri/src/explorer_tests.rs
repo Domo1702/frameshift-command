@@ -1,5 +1,31 @@
 use crate::{db::Database, journal, state::GalaxyState};
 use serde_json::{json, Value};
+#[test]
+fn ring_hotspot_events_cannot_rename_or_remap_the_parent_planet_or_reannounce_biology() {
+    let mut s = setup();
+    run(&mut s, jump("A", 1, "2026-10-23T10:00:00Z"));
+    run(
+        &mut s,
+        json!({"event":"Scan","SystemAddress":1,"BodyID":2,"BodyName":"A 2","Radius":1000000,"Landable":true}),
+    );
+    run(
+        &mut s,
+        json!({"event":"SAASignalsFound","SystemAddress":1,"BodyID":2,"BodyName":"A 2","Signals":[{"Type":"$SAA_SignalType_Biological;","Count":2}]}),
+    );
+    run(
+        &mut s,
+        json!({"event":"SAASignalsFound","SystemAddress":1,"BodyID":2,"BodyName":"A 2 A Ring","Signals":[{"Type":"Platinum","Count":1}]}),
+    );
+    let c = &s.commanders["F1:Live"];
+    assert!(c.surface_bodies.contains_key("1:A 2"));
+    assert_eq!(c.surface_bodies["1:A 2"]["body"], "A 2");
+    assert_eq!(c.explorer.systems["1"]["body_ids"]["2"], "1:A 2");
+    assert_eq!(c.hotspots.len(), 1);
+    assert_eq!(
+        c.explorer.recent.last().unwrap()["biological_confirmed"],
+        false
+    );
+}
 fn setup() -> GalaxyState {
     let mut s = GalaxyState::default();
     s.apply(&json!({"event":"LoadGame","FID":"F1","Commander":"Explorer","timestamp":"2026-10-23T10:00:00Z"}),"test",false);

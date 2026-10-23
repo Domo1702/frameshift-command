@@ -244,6 +244,7 @@ export function predictOrganics(
   return rows;
 }
 export type Waypoint = {
+  addedAt?: string;
   system: string;
   address?: string;
   coords?: Point;
