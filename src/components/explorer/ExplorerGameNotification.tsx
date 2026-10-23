@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { Compass, Leaf, CheckCircle2 } from 'lucide-react';
 import { command } from '../../lib/bridge';
@@ -23,7 +23,10 @@ export function ExplorerGameNotification() {
     settings: defaultOverlaySettings,
     durationSeconds: 3,
   });
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // Register the native handshake at commit time. Hidden WebViews may defer
+    // passive effects until a paint, while the native host waits for readiness
+    // before showing this window.
     let disposed = false;
     let unlisten: (() => void) | undefined;
     void (async () => {
@@ -47,7 +50,7 @@ export function ExplorerGameNotification() {
     };
   }, []);
   const notice = payload.notice;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!notice) return;
     // Hidden WebViews pause animation frames. A committed DOM is sufficient to
     // acknowledge readiness; the native window then shows without taking focus.

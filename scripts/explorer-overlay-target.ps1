@@ -1,4 +1,6 @@
-param([Parameter(Mandatory=$true)][string]$Output)
+param([Parameter(Mandatory=$true)][string]$Output, [Parameter(Mandatory=$true)][string]$Executable)
+$resolvedPreviewExecutable = (Resolve-Path -LiteralPath $Executable).Path
+$previewProcessName = [IO.Path]::GetFileNameWithoutExtension($resolvedPreviewExecutable)
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 Add-Type @'
@@ -17,6 +19,7 @@ public static class OverlayQA {
  [DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32.dll")]public static extern int GetWindowLong(IntPtr h,int i);
  [DllImport("user32.dll")]public static extern bool IsWindowVisible(IntPtr h);
+ [DllImport("user32.dll")]public static extern bool PrintWindow(IntPtr h,IntPtr dc,uint flags);
  [DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out R r);
  [DllImport("user32.dll")]public static extern bool GetClientRect(IntPtr h,out R r);
  [DllImport("user32.dll")]public static extern bool ClientToScreen(IntPtr h,ref P p);
@@ -40,7 +43,7 @@ $form.Add_Shown({[void][OverlayQA]::ShowWindow($form.Handle,1);$form.BringToFron
 $timer=New-Object Windows.Forms.Timer
 $timer.Interval=50
 $timer.Add_Tick({
- $process=Get-Process -Name 'FrameShift-Explorer-Overlay-Preview' -ErrorAction SilentlyContinue | Select-Object -First 1
+ $process=Get-Process -Name $previewProcessName -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $resolvedPreviewExecutable } | Sort-Object StartTime -Descending | Select-Object -First 1
  $ownWindows=if($process){[OverlayQA]::Windows($process.Id)}else{@()}
  $popup=$ownWindows|Where-Object {($_.Style -band 0x08000000) -ne 0}|Select-Object -First 1
  $normal=$ownWindows|Where-Object {($_.Style -band 0x08000000) -eq 0 -and $_.Title -like 'FrameShift*'}|Select-Object -First 1
@@ -57,7 +60,8 @@ $timer.Add_Tick({
  Get-ChildItem -LiteralPath $Output -Filter '*.capture' | ForEach-Object {
   if($info.visible -and $r.Rt-$r.L -gt 0){
    $image=New-Object Drawing.Bitmap(($r.Rt-$r.L),($r.B-$r.T));$g=[Drawing.Graphics]::FromImage($image)
-   $g.CopyFromScreen($r.L,$r.T,0,0,$image.Size)
+   $captureDc=$g.GetHdc()
+   try{[void][OverlayQA]::PrintWindow($overlay,$captureDc,2)}finally{$g.ReleaseHdc($captureDc)}
    $image.Save((Join-Path $Output ($_.BaseName+'.png')),[Drawing.Imaging.ImageFormat]::Png)
    $g.Dispose();$image.Dispose()
   }

@@ -1,5 +1,12 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync, readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+import {
+  appendFileSync,
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  existsSync,
+  readdirSync,
+} from 'node:fs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 // Real packaged WebView, Tauri IPC, SQLite and read-only synthetic journal files.
@@ -338,16 +345,18 @@ try {
   );
   await click('Explorer', '.sidebar button');
   await eventually(() => count('.ex-page-header'), 'Explorer page');
+  console.log('Explorer live data imported');
   for (const [tab, view] of [
     ['Overview', 'overview'],
     ['Active Route', 'route'],
     ['System & Bodies', 'bodies'],
     ['Exobiology', 'exobiology'],
   ]) {
-    nativeWindow(['-Width','1200','-Height','960']);
+    nativeWindow(['-Width', '1200', '-Height', '960']);
     await pause(150);
     await click(tab, '.ex-tabs button');
     for (const [w, h] of sizes) await capture(view, w, h);
+    console.log(`Explorer ${view}: all native sizes fit`);
   }
   writeStatus(-179.8);
   await eventually(
@@ -365,10 +374,15 @@ try {
     const handles = await request('GET', `/session/${session}/window/handles`);
     for (const handle of handles) {
       if (handle === main) continue;
-      await request('POST', `/session/${session}/window`, {handle});
-      if (await execute('return new URL(location.href).searchParams.get("view") === "exobiology-tracker"')) return true;
+      await request('POST', `/session/${session}/window`, { handle });
+      if (
+        await execute(
+          'return new URL(location.href).searchParams.get("view") === "exobiology-tracker"',
+        )
+      )
+        return true;
     }
-    await request('POST', `/session/${session}/window`, {handle:main});
+    await request('POST', `/session/${session}/window`, { handle: main });
     return false;
   }, 'native exobiology pop-out');
   await eventually(() => count('.ex-floating'), 'compact tracker content');
@@ -417,10 +431,22 @@ try {
   assert.equal(surface.target.materialId, 'polonium');
   assert.ok(surface.exobiologyId);
   await invoke('surface_window', { action: 'open' });
-  await eventually(
-    () => request('GET', `/session/${session}/window/handles`).then((h) => h.length === 2),
-    'Materials tracker',
-  );
+  await eventually(async () => {
+    const handles = await request('GET', `/session/${session}/window/handles`);
+    for (const handle of handles) {
+      if (handle === main) continue;
+      await request('POST', `/session/${session}/window`, { handle });
+      if (
+        await execute(
+          'return new URL(location.href).searchParams.get("view") === "surface-tracker"',
+        )
+      )
+        return true;
+    }
+    await request('POST', `/session/${session}/window`, { handle: main });
+    return false;
+  }, 'Materials tracker');
+  await request('POST', `/session/${session}/window`, { handle: main });
   await invoke('surface_window', { action: 'close' });
   checks.push(
     'Existing Materials target and separate Exobiology target coexist without changing one another',
@@ -538,7 +564,7 @@ try {
       root,
       checks: checks.length,
       captureOperations: measures.length + 1,
-      screenshots: readdirSync(shots).filter(name=>name.endsWith('.png')).length,
+      screenshots: readdirSync(shots).filter((name) => name.endsWith('.png')).length,
       timings,
     }),
   );

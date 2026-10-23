@@ -11,8 +11,7 @@ import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 // Real packaged WebView, Tauri IPC, SQLite and read-only synthetic journal files.
 const app = resolve(
-  process.env.EXPLORER_TEST_APP ||
-    '.tools/preview/FrameShift-Command-Preview.exe',
+  process.env.EXPLORER_TEST_APP || '.tools/preview/FrameShift-Command-Preview.exe',
 );
 const root = resolve('.tools/explorer-overlays/native-' + Date.now()),
   journals = resolve(root, 'journals'),
@@ -252,7 +251,15 @@ async function showTest(settings, name) {
   await eventually(() => visible(), 'Visible native overlay');
   const first = Date.now(),
     v = os();
-  assert.equal(v.foreground, v.target, 'Notification stole focus');
+  // These IPC reads must remain responsive while the worker shows the popup.
+  for (let i = 0; i < 4; i++) {
+    const active = await state();
+    assert.equal(active.notice?.kind, 'test');
+    await invoke('get_snapshot');
+  }
+  if (process.env.EXPLORER_TEST_WINDOW_ONLY === '1')
+    assert.notEqual(v.foreground, v.overlay, 'Test popup became foreground');
+  else assert.equal(v.foreground, v.target, 'Notification stole focus');
   assert.ok((v.style & 0x20) !== 0, 'Missing click-through style');
   assert.ok((v.style & 0x08000000) !== 0, 'Missing no-activate style');
   assert.ok((v.style & 8) !== 0, 'Missing topmost style');
@@ -314,16 +321,20 @@ try {
       resolve('scripts/explorer-overlay-target.ps1'),
       '-Output',
       root,
+      '-Executable',
+      app,
     ],
     { windowsHide: true, stdio: 'ignore' },
   );
-  await eventually(() => {
-    try {
-      return os().target === os().foreground;
-    } catch {
-      return false;
-    }
-  }, 'Synthetic game target foreground');
+  await eventually(() => existsSync(resolve(root, 'os-state.json')), 'Synthetic surface ready');
+  if (process.env.EXPLORER_TEST_WINDOW_ONLY !== '1')
+    await eventually(() => {
+      try {
+        return os().target === os().foreground;
+      } catch {
+        return false;
+      }
+    }, 'Synthetic game target foreground');
   const settings = {
     ...config.settings,
     enabled: true,
@@ -333,7 +344,29 @@ try {
     xOffset: 40,
     yOffset: 20,
   };
-  if (process.env.EXPLORER_TEST_VALUE_ONLY === '1') {
+  if (process.env.EXPLORER_TEST_WINDOW_ONLY === '1') {
+    for (const position of ['top-centre', 'bottom-centre'])
+      await showTest(settings && { ...settings, position }, position);
+    const report = {
+      version: info.version,
+      identity: info.identifier,
+      passed: true,
+      scope: 'Test notification window only',
+      checks: [
+        'Top and bottom game-client-relative placement, click-through/topmost/no-activate styles and three-second expiry using Test notification',
+      ],
+      measurements,
+      limitation:
+        'This run exercises Test notification only; live game-triggered notices are checked separately.',
+      root,
+    };
+    writeFileSync(
+      'docs/preview-notification-window-verification.json',
+      JSON.stringify(report, null, 2) + '\n',
+    );
+    writeFileSync(resolve(root, 'report.json'), JSON.stringify(report, null, 2));
+    console.log(JSON.stringify(report));
+  } else if (process.env.EXPLORER_TEST_VALUE_ONLY === '1') {
     await invoke('set_explorer_overlay_config', { settings: { ...settings, size: 'small' } });
     append({
       event: 'ScanOrganic',
@@ -508,30 +541,32 @@ try {
       'Master disable suppresses alerts; placement persists after restart without replaying history or modifying journals',
     );
   }
-  const report = {
-    version: info.version,
-    identity: info.identifier,
-    preview: true,
-    productionUpdatesEnabled: false,
-    checks,
-    measurements,
-    root,
-    verifiedAt: new Date().toISOString(),
-  };
-  const { root: localRoot, ...receipt } = report;
-  receipt.target =
-    'Synthetic Windows game-client window; actual Elite Dangerous session requires user acceptance';
-  writeFileSync(
-    process.env.EXPLORER_TEST_VALUE_ONLY === '1'
-      ? 'docs/explorer-discovery-value-native-verification.json'
-      : 'docs/explorer-overlay-native-verification.json',
-    JSON.stringify(receipt, null, 2) + '\n',
-  );
-  writeFileSync(
-    '.tools/explorer-overlays/latest-native-report.json',
-    JSON.stringify(report, null, 2) + '\n',
-  );
-  console.log(JSON.stringify(report));
+  if (process.env.EXPLORER_TEST_WINDOW_ONLY !== '1') {
+    const report = {
+      version: info.version,
+      identity: info.identifier,
+      preview: true,
+      productionUpdatesEnabled: false,
+      checks,
+      measurements,
+      root,
+      verifiedAt: new Date().toISOString(),
+    };
+    const { root: localRoot, ...receipt } = report;
+    receipt.target =
+      'Synthetic Windows game-client window; actual Elite Dangerous session requires user acceptance';
+    writeFileSync(
+      process.env.EXPLORER_TEST_VALUE_ONLY === '1'
+        ? 'docs/explorer-discovery-value-native-verification.json'
+        : 'docs/explorer-overlay-native-verification.json',
+      JSON.stringify(receipt, null, 2) + '\n',
+    );
+    writeFileSync(
+      '.tools/explorer-overlays/latest-native-report.json',
+      JSON.stringify(report, null, 2) + '\n',
+    );
+    console.log(JSON.stringify(report));
+  }
 } catch (e) {
   console.error(e.stack);
   try {

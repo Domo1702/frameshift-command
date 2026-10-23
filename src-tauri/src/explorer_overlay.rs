@@ -253,14 +253,20 @@ pub fn publish(app: &tauri::AppHandle) {
                 .as_bool()
                 .unwrap_or(!["codex", "value"].contains(&n.kind.as_str()))
     };
+    let mut hide = false;
     s.queue.retain(&allowed);
     if s.current.as_ref().is_some_and(|c| !allowed(&c.notice)) {
         s.current = None;
-        if let Some(w) = app.get_webview_window(LABEL) {
-            let _ = w.hide();
-        }
+        hide = true;
     }
     if s.last.as_ref() == Some(&fingerprint) {
+        drop(s);
+        drop(db);
+        if hide {
+            if let Some(w) = app.get_webview_window(LABEL) {
+                let _ = w.hide();
+            }
+        }
         return;
     }
     s.last = Some(fingerprint);
@@ -296,9 +302,7 @@ pub fn publish(app: &tauri::AppHandle) {
     if !active || s.visit != visit {
         s.current = None;
         s.queue.clear();
-        if let Some(w) = app.get_webview_window(LABEL) {
-            let _ = w.hide();
-        }
+        hide = true;
     }
     s.visit = visit;
     if s.settings.enabled && s.settings.mode != "app" {
@@ -306,6 +310,15 @@ pub fn publish(app: &tauri::AppHandle) {
             if s.queue.len() < 8 {
                 s.queue.push_back(n)
             }
+        }
+    }
+    drop(s);
+    drop(db);
+    // Native window operations may synchronously enter the UI thread. Never
+    // retain either the projection or notification mutex across them.
+    if hide {
+        if let Some(w) = app.get_webview_window(LABEL) {
+            let _ = w.hide();
         }
     }
 }
@@ -332,24 +345,36 @@ fn tick(app: &tauri::AppHandle) -> Result<()> {
         }
     }
     let Some(c) = s.current.as_ref() else {
+        drop(s);
         if let Some(w) = app.get_webview_window(LABEL) {
             let _ = w.hide();
         }
         return Ok(());
     };
+    let notice = c.notice.clone();
+    let settings = s.settings.clone();
+    let id = notice.id.clone();
+    let rendered = c.until.is_some();
+    let ready = s.render_ready;
+    drop(s);
     let game = game::window();
-    if !c.notice.test && (game.is_none() || !game.as_ref().unwrap().2) {
-        s.current = None;
-        if let Some(w) = app.get_webview_window(LABEL) {
-            let _ = w.hide();
+    if !notice.test && (game.is_none() || !game.as_ref().unwrap().2) {
+        let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
+        let dismiss = s.current.as_ref().is_some_and(|c| c.notice.id == id);
+        if dismiss {
+            s.current = None;
+        }
+        drop(s);
+        if dismiss {
+            if let Some(w) = app.get_webview_window(LABEL) {
+                let _ = w.hide();
+            }
         }
         return Ok(());
     }
     let monitors = app.available_monitors().map_err(|e| e.to_string())?;
     let primary = app.primary_monitor().ok().flatten();
-    let explicit = monitors
-        .iter()
-        .find(|m| monitor_key(m) == s.settings.display);
+    let explicit = monitors.iter().find(|m| monitor_key(m) == settings.display);
     let monitor = explicit
         .or_else(|| {
             game.as_ref().and_then(|g| {
@@ -367,7 +392,7 @@ fn tick(app: &tauri::AppHandle) -> Result<()> {
         .or(monitors.first())
         .ok_or("No game display available")?;
     let scale = monitor.scale_factor();
-    let area = if s.settings.display == "game" {
+    let area = if settings.display == "game" {
         game.map(|g| g.1).unwrap_or((
             monitor.position().x,
             monitor.position().y,
@@ -382,24 +407,20 @@ fn tick(app: &tauri::AppHandle) -> Result<()> {
             monitor.size().height,
         )
     };
-    let (width, height) = s.settings.dimensions();
+    let (width, height) = settings.dimensions();
     let geometry = placement(
         area,
         (
             (width as f64 * scale).round() as u32,
             (height as f64 * scale).round() as u32,
         ),
-        &s.settings.position,
+        &settings.position,
         (
-            (s.settings.x_offset as f64 * scale) as u32,
-            (s.settings.y_offset as f64 * scale) as u32,
+            (settings.x_offset as f64 * scale) as u32,
+            (settings.y_offset as f64 * scale) as u32,
         ),
     );
-    let payload = json!({"notice":c.notice,"settings":s.settings,"durationSeconds":3});
-    let id = c.notice.id.clone();
-    let rendered = c.until.is_some();
-    let ready = s.render_ready;
-    drop(s);
+    let payload = json!({"notice":notice,"settings":settings,"durationSeconds":3});
     let w = app
         .get_webview_window(LABEL)
         .ok_or("Game notification window unavailable")?;
@@ -421,11 +442,12 @@ fn tick(app: &tauri::AppHandle) -> Result<()> {
     }
     if rendered {
         let current = state.inner.lock().map_err(|_| "Overlay lock failed")?;
-        if current
+        let show = current
             .current
             .as_ref()
-            .is_some_and(|c| c.notice.id == id && c.until.is_some())
-        {
+            .is_some_and(|c| c.notice.id == id && c.until.is_some());
+        drop(current);
+        if show {
             w.show().map_err(|e| e.to_string())?;
         }
     }
