@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.0-preview.4**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, in addition to the stable 0.9.1 features.
+The single development build is **FrameShift Command Preview 0.10.0-preview.5**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, in addition to the stable 0.9.1 features.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.0-preview.4_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.0-preview.5_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -47,3 +47,9 @@ Passed: TypeScript, 406 frontend tests, 74 Rust tests, all 110 browser regressio
 Actual game foreground triggering remains a user-acceptance check: Windows would not grant the automated synthetic game target foreground focus on this host. This is not reported as a passed live-game test. In Explorer preferences, choose **Over the game**, set the desired top/bottom position and use **Test game notification · 3 seconds**, then verify a fresh discovery with Elite Dangerous active in borderless/windowed mode. Value estimates remain backed by the existing species/body reference tests; automatic native discovery-value delivery was not revalidated in a foreground game here.
 
 Screenshots from the combined executable: [Explorer](screenshots/preview/explorer-overview-1200x960.png), [Exobiology](screenshots/preview/explorer-exobiology-1200x960.png), [Powerplay](screenshots/preview/powerplay-my-power-1200x960.png), [tracker](screenshots/preview/exobiology-tracker.png), [test notification](screenshots/preview/notification-test-top-centre.png). Every screenshot uses synthetic QA data.
+
+## Material collection notice
+
+Preview.5 adds a dashboard notice for fresh engineering material pickups: material name, quantity collected, owned/capacity, and percentage of space remaining **for each material**. It shows up to three recent materials, warns at 10% remaining, and marks full storage. Each row expires 30 seconds after its last pickup; dismiss manually or jump to clear it. History import, replay, reconnect and Commander changes do not replay collection alerts. An initial Materials inventory snapshot is required for a reliable total; unsupported capacities remain unknown. This is dashboard feedback, not a game overlay.
+
+See [collection validation](material-collection-verification.json) for this incremental build; the combined acceptance report above records the previous baseline.

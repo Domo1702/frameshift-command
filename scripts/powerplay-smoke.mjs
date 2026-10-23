@@ -308,7 +308,7 @@ try {
   await start();
   console.log('Native preview started');
   const info = await invoke('get_build_info');
-  assert.equal(info.version, '0.10.0-preview.4');
+  assert.equal(info.version, JSON.parse(readFileSync('src-tauri/tauri.preview.conf.json', 'utf8')).version);
   assert.equal(info.identifier, 'com.frameshift.command.preview');
   assert.equal(info.updatesEnabled, false);
   await click('Powerplay');

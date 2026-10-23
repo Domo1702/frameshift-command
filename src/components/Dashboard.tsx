@@ -11,6 +11,7 @@ import { ConsoleSystem, ConsoleSystemCounts } from './ConsoleSystem';
 import { ConsoleArtworkStatus } from './ConsoleArtworkStatus';
 import { DockedLocation } from './DockedLocation';
 import { SystemNotifications } from './ArrivalAlerts';
+import { MaterialCollectionNotice } from './MaterialCollectionNotice';
 export { EngineersSummary } from './EngineersSummary';
 
 export function Dashboard({
@@ -131,6 +132,7 @@ export function Dashboard({
           )}
         </section>
       )}
+      <MaterialCollectionNotice c={c} demo={demo} />
       <div className="dashboard-grid command-grid console-grid">
         <div className={style('banner')}>
           <Panel

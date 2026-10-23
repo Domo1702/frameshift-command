@@ -1,0 +1,40 @@
+{
+  "version": "0.10.0-preview.5",
+  "identity": "com.frameshift.command.preview",
+  "verifiedAt": "2026-10-23T21:34:49.695Z",
+  "tests": {
+    "frontend": "410 passed (reduced concurrency after one initial engineering timeout)",
+    "rust": "75 passed",
+    "browser": "4 passed, including collection notice at 1904×1041, 1064×921, 744×961, 544×561"
+  },
+  "native": {
+    "passed": true,
+    "geometry": {
+      "height": 921,
+      "overflow": false,
+      "visible": true,
+      "width": 1064
+    },
+    "screenshot": "docs/screenshots/material-collection/native-1080x960.png",
+    "checks": [
+      "Historical import does not alert",
+      "Actual journal watcher drives batched live material notices",
+      "Per-material limits, full warning and percentage remaining",
+      "Discard updates displayed stock without creating a pickup",
+      "Dismiss and next pickup work",
+      "System jump clears notice",
+      "Synthetic journal bytes unchanged",
+      "Shared Preview identity, isolated data, production updates disabled"
+    ]
+  },
+  "installer": {
+    "file": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\.tools\\preview\\delivery\\FrameShift Command Preview_0.10.0-preview.5_x64-setup.exe",
+    "bytes": 49898781,
+    "sha256": "db7d2bfa3146c590f65dfacc5ee15efa97046e9120d0d1fbca055ba6d3da37a6"
+  },
+  "limitations": [
+    "Engineering materials only; cargo and Odyssey backpack have separate storage rules.",
+    "No notification without a new pickup while the dashboard is open; totals require a Materials snapshot.",
+    "Real in-game collection session remains user acceptance; native test uses synthetic journal events."
+  ]
+}

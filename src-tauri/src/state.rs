@@ -291,6 +291,9 @@ impl GalaxyState {
         crate::explorer::apply(c, v, &evidence);
         c.last_event = Some(timestamp.clone());
         c.evidence = Some(evidence.clone());
+        if matches!(event.as_str(), "LoadGame" | "Location" | "FSDJump" | "CarrierJump") {
+            c.companion.remove("MaterialCollections");
+        }
         match event.as_str() {
             "LoadGame" => {
                 leave_station(c);
@@ -419,6 +422,17 @@ impl GalaxyState {
                     number(v, "Count") * if event == "MaterialCollected" { 1 } else { -1 },
                     &evidence,
                 );
+                // A bounded pickup feed survives batched watcher snapshots. History,
+                // trades and inventory snapshots must never become collection alerts.
+                if !historical && event == "MaterialCollected" && number(v, "Count") > 0 && !text(v, "Name").is_empty() {
+                    let mut pickups = c.companion.get("MaterialCollections")
+                        .and_then(Value::as_array).cloned().unwrap_or_default();
+                    pickups.push(json!({"id":format!("{source}:{}", self.events_processed),
+                        "name":text(v,"Name"),"category":text(v,"Category"),
+                        "collected":number(v,"Count"),"evidence":evidence}));
+                    if pickups.len() > 8 { pickups.drain(..pickups.len()-8); }
+                    c.companion.insert("MaterialCollections".into(), json!(pickups));
+                }
             }
             "MaterialTrade" => {
                 for (k, sign) in [("Paid", -1), ("Received", 1)] {
@@ -891,6 +905,30 @@ mod tests {
         );
         assert_eq!(s.commanders["F1:Live"].materials["iron"]["count"], 8);
         assert!(s.commanders["F1:Live"].warnings.is_empty());
+    }
+    #[test]
+    fn material_pickup_feed_is_live_bounded_and_separate_from_inventory_changes() {
+        let mut s = state();
+        s.apply(&json!({"event":"MaterialCollected","Name":"iron","Category":"Raw","Count":3}),"history",true);
+        assert!(s.commanders["F1:Live"].companion.get("MaterialCollections").is_none());
+        s.apply(&json!({"event":"Materials","Raw":[{"Name":"iron","Count":270}]}),"history",true);
+        for _ in 0..10 {
+            s.apply(&json!({"event":"MaterialCollected","Name":"iron","Category":"Raw","Count":3}),"live",false);
+        }
+        let c = &s.commanders["F1:Live"];
+        let feed = c.companion["MaterialCollections"].as_array().unwrap();
+        assert_eq!(feed.len(),8);
+        assert_ne!(feed[0]["id"], feed[1]["id"]);
+        assert_eq!(feed[0]["evidence"]["classification"],"LIVE_CONFIRMED");
+        assert_eq!(c.materials["iron"]["count"],300);
+        let original = c.companion["MaterialCollections"].clone();
+        s.apply(&json!({"event":"MaterialDiscarded","Name":"iron","Category":"Raw","Count":3}),"live",false);
+        s.apply(&json!({"event":"MaterialTrade","Received":{"Material":"iron","Category":"Raw","Quantity":1}}),"live",false);
+        assert_eq!(s.commanders["F1:Live"].companion["MaterialCollections"], original);
+        s.apply(&json!({"event":"FSDJump","StarSystem":"Next","StarPos":[0,0,0]}),"live",false);
+        assert!(s.commanders["F1:Live"].companion.get("MaterialCollections").is_none());
+        s.apply(&json!({"event":"LoadGame","Commander":"Other","FID":"F2"}),"live",false);
+        assert!(s.commanders["F2:Live"].companion.get("MaterialCollections").is_none());
     }
     #[test]
     fn odyssey_deltas_do_not_double_apply_semantic_events_and_keep_locker_snapshot() {
