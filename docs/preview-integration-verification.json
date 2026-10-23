@@ -14,8 +14,8 @@
   ],
   "installer": {
     "name": "FrameShift Command Preview_0.10.0-preview.4_x64-setup.exe",
-    "bytes": 49881884,
-    "sha256": "774a748449a3bb769118b784ce537f6f8180774d249f146632147e6336a07f23",
+    "bytes": 49892363,
+    "sha256": "09aa7070441c3d7936c8b48614e04efb6e90ba57e0d8ea07f2606b60e7a26ca2",
     "signed": false
   },
   "tests": {
@@ -35,11 +35,111 @@
       ],
       "measurements": 56
     },
-    "nativeExplorer": "in progress",
-    "nativeGameNotifications": "pending"
+    "nativeExplorer": {
+      "passed": true,
+      "checks": [
+        "1000 systems, body surveys and NavRoute companion loaded automatically",
+        "Preview DB isolation, updater disabled and journal content preserved",
+        "Real Log/Sample transitions, two actual Status positions, wrapped longitude guidance and pop-out open/minimize/reopen/close",
+        "Existing Materials target and separate Exobiology target coexist without changing one another",
+        "Fast cross-feature navigation with 1000 visited systems",
+        "Restart restores personal history, imported plan separately and live game route",
+        "Carrier arrival advances to actual destination without marking skipped waypoints visited",
+        "Companion replacement and journal NavRouteClear",
+        "Completed analysis and confirmed sale stored independently",
+        "Reimport idempotence",
+        "Replay does not inherit live plans/history"
+      ],
+      "measurements": 42,
+      "navigationTimings": [
+        {
+          "page": "Dashboard",
+          "ms": 158
+        },
+        {
+          "page": "Explorer",
+          "ms": 170
+        },
+        {
+          "page": "System Search",
+          "ms": 188
+        },
+        {
+          "page": "Explorer",
+          "ms": 169
+        },
+        {
+          "page": "Materials",
+          "ms": 170
+        },
+        {
+          "page": "Explorer",
+          "ms": 170
+        },
+        {
+          "page": "Engineering",
+          "ms": 211
+        },
+        {
+          "page": "Explorer",
+          "ms": 182
+        }
+      ]
+    },
+    "nativeGameNotifications": {
+      "testWindowsPassed": true,
+      "checks": [
+        "Top and bottom game-client-relative placement, click-through/topmost/no-activate styles and three-second expiry using Test notification"
+      ],
+      "measurements": [
+        {
+          "position": "top-centre",
+          "size": "medium",
+          "visibleMs": 3056,
+          "delayMs": 164,
+          "style": 135004472,
+          "focusPreserved": true,
+          "bounds": {
+            "y": 231,
+            "width": 440,
+            "height": 176,
+            "x": 560
+          }
+        },
+        {
+          "position": "bottom-centre",
+          "size": "medium",
+          "visibleMs": 2948,
+          "delayMs": 162,
+          "style": 135004472,
+          "focusPreserved": true,
+          "bounds": {
+            "y": 676,
+            "width": 440,
+            "height": 176,
+            "x": 560
+          }
+        }
+      ],
+      "scope": "Test notification window only",
+      "liveGameForegroundAcceptance": "not completed: Windows denied foreground focus to the synthetic game target",
+      "limitation": "Test notification windows passed. Windows would not grant foreground focus to the synthetic game target in the separate live-notification acceptance run. Actual Elite Dangerous foreground triggers and discovery-value overlays require user acceptance."
+    },
+    "finalFocusedBrowser": 32,
+    "discoveryValue": {
+      "unitAndBrowserCoverage": "passed",
+      "nativeLiveGameOverlay": "requires live-session user acceptance"
+    }
   },
   "productionUpdatesEnabled": false,
   "masterChanged": false,
   "publicRepositoryChanged": false,
-  "oldBranchHistoryPreserved": true
+  "oldBranchHistoryPreserved": true,
+  "status": "ready for user testing",
+  "branchConsolidation": "complete",
+  "remainingSourceBranches": [
+    "master",
+    "preview"
+  ],
+  "notificationFix": "Renderer readiness runs at DOM commit; projection/notification locks are released before native window operations. Repeated state/snapshot IPC remained responsive during test popup display."
 }

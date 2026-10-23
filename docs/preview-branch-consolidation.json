@@ -180,5 +180,14 @@
     }
   ],
   "preservation": "Every retired tip is an ancestor of preview; complete source history remains reachable. A verified local Git bundle additionally preserves the pre-consolidation refs.",
-  "bundle": ".tools\\preview\\archive\\pre-consolidation.bundle"
+  "bundle": ".tools\\preview\\archive\\pre-consolidation.bundle",
+  "status": "complete",
+  "remainingLocalBranches": [
+    "master",
+    "preview"
+  ],
+  "remainingRemoteBranches": [
+    "master",
+    "preview"
+  ]
 }

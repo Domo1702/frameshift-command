@@ -1,0 +1,40 @@
+{
+  "version": "0.10.0-preview.4",
+  "identity": "com.frameshift.command.preview",
+  "passed": true,
+  "scope": "Test notification window only",
+  "checks": [
+    "Top and bottom game-client-relative placement, click-through/topmost/no-activate styles and three-second expiry using Test notification"
+  ],
+  "measurements": [
+    {
+      "position": "top-centre",
+      "size": "medium",
+      "visibleMs": 3056,
+      "delayMs": 164,
+      "style": 135004472,
+      "focusPreserved": true,
+      "bounds": {
+        "y": 231,
+        "width": 440,
+        "height": 176,
+        "x": 560
+      }
+    },
+    {
+      "position": "bottom-centre",
+      "size": "medium",
+      "visibleMs": 2948,
+      "delayMs": 162,
+      "style": 135004472,
+      "focusPreserved": true,
+      "bounds": {
+        "y": 676,
+        "width": 440,
+        "height": 176,
+        "x": 560
+      }
+    }
+  ],
+  "limitation": "Test notification windows passed. Windows would not grant foreground focus to the synthetic game target in the separate live-notification acceptance run. Actual Elite Dangerous foreground triggers and discovery-value overlays require user acceptance."
+}

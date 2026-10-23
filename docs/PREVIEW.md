@@ -38,3 +38,12 @@ The canonical configuration is `src-tauri/tauri.preview.conf.json`. Historical f
 ## Return to stable
 
 Close Preview and launch the existing production **FrameShift Command** shortcut. No stable reinstall or database rollback is needed. To remove the test app, uninstall **FrameShift Command Preview** only. Master and the public feed have not been changed by this integration.
+
+
+## Combined acceptance
+
+Passed: TypeScript, 406 frontend tests, 74 Rust tests, all 110 browser regressions and 32 focused browser checks after the notification lifecycle fix. Native Powerplay/shared-profile acceptance recorded 56 measurements; Explorer acceptance passed 11 workflows including routes, both tracker windows, replay isolation and restart. Test notifications passed top/bottom placement, approximately three-second expiry, click-through/topmost/no-activate styles and responsive IPC while displayed.
+
+Actual game foreground triggering remains a user-acceptance check: Windows would not grant the automated synthetic game target foreground focus on this host. This is not reported as a passed live-game test. In Explorer preferences, choose **Over the game**, set the desired top/bottom position and use **Test game notification · 3 seconds**, then verify a fresh discovery with Elite Dangerous active in borderless/windowed mode. Value estimates remain backed by the existing species/body reference tests; automatic native discovery-value delivery was not revalidated in a foreground game here.
+
+Screenshots from the combined executable: [Explorer](screenshots/preview/explorer-overview-1200x960.png), [Exobiology](screenshots/preview/explorer-exobiology-1200x960.png), [Powerplay](screenshots/preview/powerplay-my-power-1200x960.png), [tracker](screenshots/preview/exobiology-tracker.png), [test notification](screenshots/preview/notification-test-top-centre.png). Every screenshot uses synthetic QA data.
