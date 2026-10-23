@@ -176,6 +176,7 @@ async function click(label, selector = 'button') {
     'const e=Array.from(document.querySelectorAll(arguments[1])).find(e=>e.textContent.trim()===arguments[0]||e.getAttribute("aria-label")===arguments[0]);if(!e)throw Error("Missing "+arguments[0]);e.scrollIntoView({block:"center",inline:"nearest"});return e;',
     [label, selector],
   );
+  await pause(100);
   await request(
     'POST',
     `/session/${session}/element/${el['element-6066-11e4-a52e-4f735466cecf']}/click`,
@@ -343,6 +344,8 @@ try {
     ['System & Bodies', 'bodies'],
     ['Exobiology', 'exobiology'],
   ]) {
+    nativeWindow(['-Width','1200','-Height','960']);
+    await pause(150);
     await click(tab, '.ex-tabs button');
     for (const [w, h] of sizes) await capture(view, w, h);
   }

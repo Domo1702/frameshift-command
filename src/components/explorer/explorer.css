@@ -324,6 +324,43 @@
   grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.5fr);
   gap: 10px;
 }
+.ex-route-stops .ex-table-wrap {
+  max-height: 390px;
+  overflow: auto;
+}
+.ex-route-stops th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.ex-route-stops td {
+  padding: 6px 4px;
+}
+.ex-route-stops .ex-text-button {
+  display: flex;
+  font-size: 13px;
+}
+.ex-route-stops .ex-badge {
+  white-space: nowrap;
+  padding: 3px 4px;
+}
+.ex-route-stops td:last-child button {
+  white-space: nowrap;
+  gap: 4px;
+  padding: 4px 6px;
+}
+.ex-route-stops td > button {
+  padding: 4px 6px;
+  font-size: 12px;
+}
+.ex-route-file details {
+  color: #94bbcd;
+  font-size: 12px;
+  margin-top: 5px;
+}
+.ex-route-file h3 {
+  font-size: 14px;
+}
 .ex-biology-grid {
   display: grid;
   grid-template-columns: minmax(240px, 0.65fr) minmax(0, 1.6fr);

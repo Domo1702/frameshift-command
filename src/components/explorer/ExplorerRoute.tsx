@@ -57,11 +57,69 @@ export function ExplorerRoute({
       onError(String(e));
     }
   }
+  const stopList = (
+    <ExplorerPanel className="ex-route-stops" title={`Route Stops (${route.length})`}>
+      <div className="ex-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {['#', 'System / Star', 'Visit', 'Copy'].map((t) => (
+                <th key={t}>{t}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {route.slice(p * 14, p * 14 + 14).map((r, j) => {
+              const i = p * 14 + j;
+              return (
+                <tr key={`${r.system}:${i}`} className={selected === i ? 'ex-selected' : ''}>
+                  <td>{i + 1}</td>
+                  <td>
+                    <button className="ex-text-button" onClick={() => update({ waypoint: i })}>
+                      {matchesWaypoint(r, c) && <MapPin size={15} />} {r.system}
+                    </button>
+                    <small>
+                      {r.starClass || 'Unknown star'} ·{' '}
+                      {known(start && r.coords ? distance(start, r.coords) : undefined, ' LY')}
+                    </small>
+                    {r.body && <small>{r.body}</small>}
+                  </td>
+                  <td>
+                    <Status kind={matchesWaypoint(r, c) ? 'orange' : r.visited ? 'good' : 'info'}>
+                      {matchesWaypoint(r, c) ? 'Current' : r.visited ? 'Visited' : 'Unvisited'}
+                    </Status>
+                  </td>
+                  <td>
+                    <CopyText value={r.system} label="Copy" />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div className="ex-pagination">
+        <button disabled={!p} onClick={() => setPage(p - 1)}>
+          Previous
+        </button>
+        <span>
+          {p + 1} / {Math.max(1, Math.ceil(route.length / 14))}
+        </span>
+        <button disabled={(p + 1) * 14 >= route.length} onClick={() => setPage(p + 1)}>
+          Next
+        </button>
+      </div>
+    </ExplorerPanel>
+  );
   return (
     <>
       <div className="ex-route-grid">
         <div>
-          <ExplorerPanel title="Route File" actions={<FileUp size={18} />}>
+          <ExplorerPanel
+            className="ex-route-file"
+            title="Route File"
+            actions={<FileUp size={18} />}
+          >
             <label>
               Route mode
               <select
@@ -84,8 +142,10 @@ export function ExplorerRoute({
                   ? 'Elite Dangerous plotted route'
                   : 'Local destination list'}
             </h3>
-            <Fact label="Waypoints" value={route.length} />
-            <Fact label="Actual recorded arrivals" value={progress.visited} />
+            <Fact
+              label="Recorded arrivals / waypoints"
+              value={`${progress.visited} / ${route.length}`}
+            />
             <MiniProgress value={progress.visited} max={route.length} />
             <div className="ex-actions">
               <button onClick={() => input.current?.click()}>
@@ -112,12 +172,16 @@ export function ExplorerRoute({
                 Export route
               </button>
             </div>
-            <Note>
-              {session.mode === 'In-game Route'
-                ? 'Detected read-only from NavRoute.json. Plot or clear the route in Elite Dangerous.'
-                : 'This route is a local plan. It has not been plotted in Elite Dangerous.'}
-            </Note>
+            <details>
+              <summary>Route source & behavior</summary>
+              <Note>
+                {session.mode === 'In-game Route'
+                  ? 'Detected read-only from NavRoute.json. Plot or clear the route in Elite Dangerous.'
+                  : 'This route is a local plan. It has not been plotted in Elite Dangerous.'}
+              </Note>
+            </details>
           </ExplorerPanel>
+          {stopList}
           <ExplorerPanel title="Saved Destinations">
             <form
               onSubmit={(e) => {
@@ -214,6 +278,15 @@ export function ExplorerRoute({
                 <div className="ex-facts-grid">
                   <Fact label="Star class" value={w.starClass} />
                   <Fact
+                    label="Previous leg"
+                    value={known(
+                      w.coords && route[selected - 1]?.coords
+                        ? distance(w.coords, route[selected - 1].coords!)
+                        : undefined,
+                      ' LY',
+                    )}
+                  />
+                  <Fact
                     label="From live position"
                     value={known(start && w.coords ? distance(start, w.coords) : undefined, ' LY')}
                   />
@@ -274,72 +347,6 @@ export function ExplorerRoute({
           </ExplorerPanel>
         </div>
       </div>
-      <ExplorerPanel title={`Route Stops (${route.length})`}>
-        <div className="ex-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                {['#', 'System', 'Star', 'Previous leg', 'From position', 'Visit', 'Actions'].map(
-                  (t) => (
-                    <th key={t}>{t}</th>
-                  ),
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {route.slice(p * 14, p * 14 + 14).map((r, j) => {
-                const i = p * 14 + j;
-                return (
-                  <tr key={`${r.system}:${i}`} className={selected === i ? 'ex-selected' : ''}>
-                    <td>{i + 1}</td>
-                    <td>
-                      <button className="ex-text-button" onClick={() => update({ waypoint: i })}>
-                        {matchesWaypoint(r, c) && <MapPin size={15} />} {r.system}
-                        {r.body && <small>{r.body}</small>}
-                      </button>
-                    </td>
-                    <td>{r.starClass || 'Unknown'}</td>
-                    <td>
-                      {known(
-                        r.coords && route[i - 1]?.coords
-                          ? distance(r.coords, route[i - 1].coords!)
-                          : undefined,
-                        ' LY',
-                      )}
-                    </td>
-                    <td>
-                      {known(start && r.coords ? distance(start, r.coords) : undefined, ' LY')}
-                    </td>
-                    <td>
-                      <Status kind={matchesWaypoint(r, c) ? 'orange' : r.visited ? 'good' : 'info'}>
-                        {matchesWaypoint(r, c) ? 'Current' : r.visited ? 'Visited' : 'Not recorded'}
-                      </Status>
-                    </td>
-                    <td>
-                      <CopyText value={r.system} label="Copy system" />
-                      <button onClick={() => update({ waypoint: i })}>
-                        <Flag size={14} />
-                        Inspect
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <div className="ex-pagination">
-          <button disabled={!p} onClick={() => setPage(p - 1)}>
-            Previous
-          </button>
-          <span>
-            {p + 1} / {Math.max(1, Math.ceil(route.length / 14))}
-          </span>
-          <button disabled={(p + 1) * 14 >= route.length} onClick={() => setPage(p + 1)}>
-            Next
-          </button>
-        </div>
-      </ExplorerPanel>
     </>
   );
 }
