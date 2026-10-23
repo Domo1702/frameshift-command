@@ -328,7 +328,7 @@ export function bodyIntel(row: JournalRecord, report?: ProviderResult): BodyInte
     landable: bool(row.isLandable ?? row.Landable ?? row.landable),
     gravity:
       number(row.gravity ?? row.gravity_g) ??
-      (knownNumber(row.surface_gravity) ? row.surface_gravity / 9.80665 : undefined),
+      (knownNumber(row.surface_gravity ?? row.SurfaceGravity) ? (row.surface_gravity ?? row.SurfaceGravity) / 9.80665 : undefined),
     atmosphere: strings(row.atmosphereType ?? row.Atmosphere),
     rings: row.rings ?? row.Rings,
     materials: row.materials ?? row.Materials,

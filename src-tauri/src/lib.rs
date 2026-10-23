@@ -1,6 +1,9 @@
 #[cfg(feature = "desktop")]
 mod ai;
 pub mod db;
+pub mod explorer;
+#[cfg(test)]
+mod explorer_tests;
 pub mod ai_tools;
 #[cfg(feature = "desktop")]
 mod desktop;

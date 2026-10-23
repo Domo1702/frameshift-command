@@ -1,0 +1,1000 @@
+{
+  "version": "EDDI-facts-2026-10-23",
+  "source": "https://github.com/EDCD/EDDI/tree/d3b964ea7c8bb959ad6537f55b308f293a326905/DataDefinitions",
+  "license": "Apache-2.0",
+  "note": "Derived factual identifiers, names, base rewards and genus separation only. Legacy prediction conditions excluded. First discovery bonuses excluded.",
+  "species": [
+    {
+      "id": "aleoids_01",
+      "name": "Aleoida Arcus",
+      "genus": "aleoids",
+      "value": 7252500
+    },
+    {
+      "id": "aleoids_02",
+      "name": "Aleoida Coronamus",
+      "genus": "aleoids",
+      "value": 6284600
+    },
+    {
+      "id": "aleoids_05",
+      "name": "Aleoida Gravis",
+      "genus": "aleoids",
+      "value": 12934900
+    },
+    {
+      "id": "aleoids_04",
+      "name": "Aleoida Laminiae",
+      "genus": "aleoids",
+      "value": 3385200
+    },
+    {
+      "id": "aleoids_03",
+      "name": "Aleoida Spica",
+      "genus": "aleoids",
+      "value": 3385200
+    },
+    {
+      "id": "vents",
+      "name": "Amphora Plant",
+      "genus": "vents",
+      "value": 1628800
+    },
+    {
+      "id": "sphereefgh",
+      "name": "Blatteum Bioluminescent Anemone",
+      "genus": "sphere",
+      "value": 1499900
+    },
+    {
+      "id": "sphereabcd_01",
+      "name": "Croceum Anemone",
+      "genus": "sphere",
+      "value": 1499900
+    },
+    {
+      "id": "sphere",
+      "name": "Luteolum Anemone",
+      "genus": "sphere",
+      "value": 1499900
+    },
+    {
+      "id": "sphereefgh_02",
+      "name": "Prasinum Bioluminescent Anemone",
+      "genus": "sphere",
+      "value": 1499900
+    },
+    {
+      "id": "sphereabcd_02",
+      "name": "Puniceum Anemone",
+      "genus": "sphere",
+      "value": 1499900
+    },
+    {
+      "id": "sphereabcd_03",
+      "name": "Roseum Anemone",
+      "genus": "sphere",
+      "value": 1499900
+    },
+    {
+      "id": "sphereefgh_03",
+      "name": "Roseum Bioluminescent Anemone",
+      "genus": "sphere",
+      "value": 1499900
+    },
+    {
+      "id": "sphereefgh_01",
+      "name": "Rubeum Bioluminescent Anemone",
+      "genus": "sphere",
+      "value": 1499900
+    },
+    {
+      "id": "bacterial_04",
+      "name": "Bacterium Acies",
+      "genus": "bacterial",
+      "value": 1000000
+    },
+    {
+      "id": "bacterial_06",
+      "name": "Bacterium Alcyoneum",
+      "genus": "bacterial",
+      "value": 1658500
+    },
+    {
+      "id": "bacterial_01",
+      "name": "Bacterium Aurasus",
+      "genus": "bacterial",
+      "value": 1000000
+    },
+    {
+      "id": "bacterial_10",
+      "name": "Bacterium Bullaris",
+      "genus": "bacterial",
+      "value": 1152500
+    },
+    {
+      "id": "bacterial_12",
+      "name": "Bacterium Cerbrus",
+      "genus": "bacterial",
+      "value": 1689800
+    },
+    {
+      "id": "bacterial_08",
+      "name": "Bacterium Informem",
+      "genus": "bacterial",
+      "value": 8418000
+    },
+    {
+      "id": "bacterial_02",
+      "name": "Bacterium Nebulus",
+      "genus": "bacterial",
+      "value": 5289900
+    },
+    {
+      "id": "bacterial_11",
+      "name": "Bacterium Omentum",
+      "genus": "bacterial",
+      "value": 4638900
+    },
+    {
+      "id": "bacterial_03",
+      "name": "Bacterium Scopulum",
+      "genus": "bacterial",
+      "value": 4934500
+    },
+    {
+      "id": "bacterial_07",
+      "name": "Bacterium Tela",
+      "genus": "bacterial",
+      "value": 1949000
+    },
+    {
+      "id": "bacterial_13",
+      "name": "Bacterium Verrata",
+      "genus": "bacterial",
+      "value": 3897000
+    },
+    {
+      "id": "bacterial_05",
+      "name": "Bacterium Vesicula",
+      "genus": "bacterial",
+      "value": 1000000
+    },
+    {
+      "id": "bacterial_09",
+      "name": "Bacterium Volu",
+      "genus": "bacterial",
+      "value": 7774700
+    },
+    {
+      "id": "cone",
+      "name": "Bark Mounds",
+      "genus": "cone",
+      "value": 1471900
+    },
+    {
+      "id": "seedefgh_01",
+      "name": "Aureum Brain Tree",
+      "genus": "brancae",
+      "value": 1593700
+    },
+    {
+      "id": "seedabcd_01",
+      "name": "Gypseeum Brain Tree",
+      "genus": "brancae",
+      "value": 1593700
+    },
+    {
+      "id": "seedefgh_03",
+      "name": "Lindigoticum Brain Tree",
+      "genus": "brancae",
+      "value": 1593700
+    },
+    {
+      "id": "seedefgh",
+      "name": "Lividum Brain Tree",
+      "genus": "brancae",
+      "value": 1593700
+    },
+    {
+      "id": "seedabcd_02",
+      "name": "Ostrinum Brain Tree",
+      "genus": "brancae",
+      "value": 1593700
+    },
+    {
+      "id": "seedefgh_02",
+      "name": "Puniceum Brain Tree",
+      "genus": "brancae",
+      "value": 1593700
+    },
+    {
+      "id": "seed",
+      "name": "Roseum Brain Tree",
+      "genus": "brancae",
+      "value": 1593700
+    },
+    {
+      "id": "seedabcd_03",
+      "name": "Viride Brain Tree",
+      "genus": "brancae",
+      "value": 1593700
+    },
+    {
+      "id": "cactoid_01",
+      "name": "Cactoida Cortexum",
+      "genus": "cactoid",
+      "value": 3667600
+    },
+    {
+      "id": "cactoid_02",
+      "name": "Cactoida Lapis",
+      "genus": "cactoid",
+      "value": 2483600
+    },
+    {
+      "id": "cactoid_05",
+      "name": "Cactoida Peperatis",
+      "genus": "cactoid",
+      "value": 2483600
+    },
+    {
+      "id": "cactoid_04",
+      "name": "Cactoida Pullulanta",
+      "genus": "cactoid",
+      "value": 3667600
+    },
+    {
+      "id": "cactoid_03",
+      "name": "Cactoida Vermis",
+      "genus": "cactoid",
+      "value": 16202800
+    },
+    {
+      "id": "clypeus_01",
+      "name": "Clypeus Lacrimam",
+      "genus": "clypeus",
+      "value": 8418000
+    },
+    {
+      "id": "clypeus_02",
+      "name": "Clypeus Margaritus",
+      "genus": "clypeus",
+      "value": 11873200
+    },
+    {
+      "id": "clypeus_03",
+      "name": "Clypeus Speculumi",
+      "genus": "clypeus",
+      "value": 16202800
+    },
+    {
+      "id": "conchas_02",
+      "name": "Concha Aureolas",
+      "genus": "conchas",
+      "value": 7774700
+    },
+    {
+      "id": "conchas_04",
+      "name": "Concha Biconcavis",
+      "genus": "conchas",
+      "value": 19010800
+    },
+    {
+      "id": "conchas_03",
+      "name": "Concha Labiata",
+      "genus": "conchas",
+      "value": 2352400
+    },
+    {
+      "id": "conchas_01",
+      "name": "Concha Renibus",
+      "genus": "conchas",
+      "value": 4572400
+    },
+    {
+      "id": "ground_struct_ice",
+      "name": "Crystalline Shards",
+      "genus": "ground_struct_ice",
+      "value": 1628800
+    },
+    {
+      "id": "electricae_01",
+      "name": "Electricae Pluma",
+      "genus": "electricae",
+      "value": 6284600
+    },
+    {
+      "id": "electricae_02",
+      "name": "Electricae Radialem",
+      "genus": "electricae",
+      "value": 6284600
+    },
+    {
+      "id": "fonticulus_02",
+      "name": "Fonticulua Campestris",
+      "genus": "fonticulus",
+      "value": 1000000
+    },
+    {
+      "id": "fonticulus_06",
+      "name": "Fonticulua Digitos",
+      "genus": "fonticulus",
+      "value": 1804100
+    },
+    {
+      "id": "fonticulus_05",
+      "name": "Fonticulua Fluctus",
+      "genus": "fonticulus",
+      "value": 20000000
+    },
+    {
+      "id": "fonticulus_04",
+      "name": "Fonticulua Lapida",
+      "genus": "fonticulus",
+      "value": 3111000
+    },
+    {
+      "id": "fonticulus_01",
+      "name": "Fonticulua Segmentatus",
+      "genus": "fonticulus",
+      "value": 19010800
+    },
+    {
+      "id": "fonticulus_03",
+      "name": "Fonticulua Upupam",
+      "genus": "fonticulus",
+      "value": 5727600
+    },
+    {
+      "id": "shrubs_02",
+      "name": "Frutexa Acus",
+      "genus": "shrubs",
+      "value": 7774700
+    },
+    {
+      "id": "shrubs_07",
+      "name": "Frutexa Collum",
+      "genus": "shrubs",
+      "value": 1639800
+    },
+    {
+      "id": "shrubs_05",
+      "name": "Frutexa Fera",
+      "genus": "shrubs",
+      "value": 1632500
+    },
+    {
+      "id": "shrubs_01",
+      "name": "Frutexa Flabellum",
+      "genus": "shrubs",
+      "value": 1808900
+    },
+    {
+      "id": "shrubs_04",
+      "name": "Frutexa Flammasis",
+      "genus": "shrubs",
+      "value": 10326000
+    },
+    {
+      "id": "shrubs_03",
+      "name": "Frutexa Metallicum",
+      "genus": "shrubs",
+      "value": 1632500
+    },
+    {
+      "id": "shrubs_06",
+      "name": "Frutexa Sponsae",
+      "genus": "shrubs",
+      "value": 5988000
+    },
+    {
+      "id": "fumerolas_04",
+      "name": "Fumerola Aquatis",
+      "genus": "fumerolas",
+      "value": 6284600
+    },
+    {
+      "id": "fumerolas_01",
+      "name": "Fumerola Carbosis",
+      "genus": "fumerolas",
+      "value": 6284600
+    },
+    {
+      "id": "fumerolas_02",
+      "name": "Fumerola Extremus",
+      "genus": "fumerolas",
+      "value": 16202800
+    },
+    {
+      "id": "fumerolas_03",
+      "name": "Fumerola Nitris",
+      "genus": "fumerolas",
+      "value": 7500900
+    },
+    {
+      "id": "fungoids_03",
+      "name": "Fungoida Bullarum",
+      "genus": "fungoids",
+      "value": 3703200
+    },
+    {
+      "id": "fungoids_04",
+      "name": "Fungoida Gelata",
+      "genus": "fungoids",
+      "value": 3330300
+    },
+    {
+      "id": "fungoids_01",
+      "name": "Fungoida Setisis",
+      "genus": "fungoids",
+      "value": 1670100
+    },
+    {
+      "id": "fungoids_02",
+      "name": "Fungoida Stabitis",
+      "genus": "fungoids",
+      "value": 2680300
+    },
+    {
+      "id": "osseus_05",
+      "name": "Osseus Cornibus",
+      "genus": "osseus",
+      "value": 1483000
+    },
+    {
+      "id": "osseus_02",
+      "name": "Osseus Discus",
+      "genus": "osseus",
+      "value": 12934900
+    },
+    {
+      "id": "osseus_01",
+      "name": "Osseus Fractus",
+      "genus": "osseus",
+      "value": 4027800
+    },
+    {
+      "id": "osseus_06",
+      "name": "Osseus Pellebantus",
+      "genus": "osseus",
+      "value": 9739000
+    },
+    {
+      "id": "osseus_04",
+      "name": "Osseus Pumice",
+      "genus": "osseus",
+      "value": 3156300
+    },
+    {
+      "id": "osseus_03",
+      "name": "Osseus Spiralis",
+      "genus": "osseus",
+      "value": 2404700
+    },
+    {
+      "id": "recepta_03",
+      "name": "Recepta Conditivus",
+      "genus": "recepta",
+      "value": 14313700
+    },
+    {
+      "id": "recepta_02",
+      "name": "Recepta Deltahedronix",
+      "genus": "recepta",
+      "value": 16202800
+    },
+    {
+      "id": "recepta_01",
+      "name": "Recepta Umbrux",
+      "genus": "recepta",
+      "value": 12934900
+    },
+    {
+      "id": "tubeabcd_02",
+      "name": "Albidum Sinuous Tubers",
+      "genus": "tubers",
+      "value": 1514500
+    },
+    {
+      "id": "tubeefgh",
+      "name": "Blatteum Sinuous Tubers",
+      "genus": "tubers",
+      "value": 1514500
+    },
+    {
+      "id": "tubeabcd_03",
+      "name": "Caeruleum Sinuous Tubers",
+      "genus": "tubers",
+      "value": 1514500
+    },
+    {
+      "id": "tubeefgh_01",
+      "name": "Lindigoticum Sinuous Tubers",
+      "genus": "tubers",
+      "value": 1514500
+    },
+    {
+      "id": "tubeabcd_01",
+      "name": "Prasinum Sinuous Tubers",
+      "genus": "tubers",
+      "value": 1514500
+    },
+    {
+      "id": "tube",
+      "name": "Roseum Sinuous Tubers",
+      "genus": "tubers",
+      "value": 1514500
+    },
+    {
+      "id": "tubeefgh_02",
+      "name": "Violaceum Sinuous Tubers",
+      "genus": "tubers",
+      "value": 1514500
+    },
+    {
+      "id": "tubeefgh_03",
+      "name": "Viride Sinuous Tubers",
+      "genus": "tubers",
+      "value": 1514500
+    },
+    {
+      "id": "stratum_04",
+      "name": "Stratum Araneamus",
+      "genus": "stratum",
+      "value": 2448900
+    },
+    {
+      "id": "stratum_06",
+      "name": "Stratum Cucumisis",
+      "genus": "stratum",
+      "value": 16202800
+    },
+    {
+      "id": "stratum_01",
+      "name": "Stratum Excutitus",
+      "genus": "stratum",
+      "value": 2448900
+    },
+    {
+      "id": "stratum_08",
+      "name": "Stratum Frigus",
+      "genus": "stratum",
+      "value": 2637500
+    },
+    {
+      "id": "stratum_03",
+      "name": "Stratum Laminamus",
+      "genus": "stratum",
+      "value": 2788300
+    },
+    {
+      "id": "stratum_05",
+      "name": "Stratum Limaxus",
+      "genus": "stratum",
+      "value": 1362000
+    },
+    {
+      "id": "stratum_02",
+      "name": "Stratum Paleas",
+      "genus": "stratum",
+      "value": 1362000
+    },
+    {
+      "id": "stratum_07",
+      "name": "Stratum Tectonicas",
+      "genus": "stratum",
+      "value": 19010800
+    },
+    {
+      "id": "tubus_03",
+      "name": "Tubus Cavas",
+      "genus": "tubus",
+      "value": 11873200
+    },
+    {
+      "id": "tubus_05",
+      "name": "Tubus Compagibus",
+      "genus": "tubus",
+      "value": 7774700
+    },
+    {
+      "id": "tubus_01",
+      "name": "Tubus Conifer",
+      "genus": "tubus",
+      "value": 2415500
+    },
+    {
+      "id": "tubus_04",
+      "name": "Tubus Rosarium",
+      "genus": "tubus",
+      "value": 2637500
+    },
+    {
+      "id": "tubus_02",
+      "name": "Tubus Sororibus",
+      "genus": "tubus",
+      "value": 5727600
+    },
+    {
+      "id": "tussocks_08",
+      "name": "Tussock Albata",
+      "genus": "tussocks",
+      "value": 3252500
+    },
+    {
+      "id": "tussocks_15",
+      "name": "Tussock Capillum",
+      "genus": "tussocks",
+      "value": 7025800
+    },
+    {
+      "id": "tussocks_11",
+      "name": "Tussock Caputus",
+      "genus": "tussocks",
+      "value": 3472400
+    },
+    {
+      "id": "tussocks_05",
+      "name": "Tussock Catena",
+      "genus": "tussocks",
+      "value": 1766600
+    },
+    {
+      "id": "tussocks_04",
+      "name": "Tussock Cultro",
+      "genus": "tussocks",
+      "value": 1766600
+    },
+    {
+      "id": "tussocks_10",
+      "name": "Tussock Divisa",
+      "genus": "tussocks",
+      "value": 1766600
+    },
+    {
+      "id": "tussocks_03",
+      "name": "Tussock Ignis",
+      "genus": "tussocks",
+      "value": 1849000
+    },
+    {
+      "id": "tussocks_01",
+      "name": "Tussock Pennata",
+      "genus": "tussocks",
+      "value": 5853800
+    },
+    {
+      "id": "tussocks_06",
+      "name": "Tussock Pennatis",
+      "genus": "tussocks",
+      "value": 1000000
+    },
+    {
+      "id": "tussocks_09",
+      "name": "Tussock Propagito",
+      "genus": "tussocks",
+      "value": 1000000
+    },
+    {
+      "id": "tussocks_07",
+      "name": "Tussock Serrati",
+      "genus": "tussocks",
+      "value": 4447100
+    },
+    {
+      "id": "tussocks_13",
+      "name": "Tussock Stigmasis",
+      "genus": "tussocks",
+      "value": 19010800
+    },
+    {
+      "id": "tussocks_12",
+      "name": "Tussock Triticum",
+      "genus": "tussocks",
+      "value": 7774700
+    },
+    {
+      "id": "tussocks_02",
+      "name": "Tussock Ventusa",
+      "genus": "tussocks",
+      "value": 3227700
+    },
+    {
+      "id": "tussocks_14",
+      "name": "Tussock Virgam",
+      "genus": "tussocks",
+      "value": 14313700
+    },
+    {
+      "id": "spoi",
+      "name": "Solid Mineral Spheres",
+      "genus": "mineralspheres",
+      "value": 50000
+    },
+    {
+      "id": "spoi_ball",
+      "name": "Lattice Mineral Spheres",
+      "genus": "mineralspheres",
+      "value": 50000
+    },
+    {
+      "id": "l_cry_metcry",
+      "name": "Metallic Crystals",
+      "genus": "metalliccrystals",
+      "value": 50000
+    },
+    {
+      "id": "l_cry_qtzcry",
+      "name": "Silicate Crystals",
+      "genus": "silicatecrystals",
+      "value": 50000
+    },
+    {
+      "id": "l_cry_iccry",
+      "name": "Ice Crystals",
+      "genus": "icecrystals",
+      "value": 50000
+    },
+    {
+      "id": "l_org_moll03_v6",
+      "name": "Reel Mollusc",
+      "genus": "molluscreel",
+      "value": 50000
+    },
+    {
+      "id": "small_org_moll01_v5",
+      "name": "Globe Mollusc",
+      "genus": "molluscglobe",
+      "value": 50000
+    },
+    {
+      "id": "small_org_moll01_v6",
+      "name": "Bell Mollusc",
+      "genus": "molluscbell",
+      "value": 50000
+    },
+    {
+      "id": "l_org_moll03_v3",
+      "name": "Umbrella Mollusc",
+      "genus": "molluscumbrella",
+      "value": 50000
+    },
+    {
+      "id": "small_org_moll01_v1",
+      "name": "Gourd Mollusc",
+      "genus": "molluscgourd",
+      "value": 50000
+    },
+    {
+      "id": "small_org_moll01_v2",
+      "name": "Torus Mollusc",
+      "genus": "mollusctorus",
+      "value": 50000
+    },
+    {
+      "id": "l_org_moll03_v2",
+      "name": "Bulb Mollusc",
+      "genus": "molluscbulb",
+      "value": 50000
+    },
+    {
+      "id": "l_org_moll03_v1",
+      "name": "Parasol Mollusc",
+      "genus": "molluscparasol",
+      "value": 50000
+    },
+    {
+      "id": "small_org_moll01_v3",
+      "name": "Squid Mollusc",
+      "genus": "molluscsquid",
+      "value": 50000
+    },
+    {
+      "id": "small_org_moll01_v4",
+      "name": "Bullet Mollusc",
+      "genus": "molluscbullet",
+      "value": 50000
+    },
+    {
+      "id": "l_org_moll03_v4",
+      "name": "Capsule Mollusc",
+      "genus": "mollusccapsule",
+      "value": 50000
+    },
+    {
+      "id": "s_seed_sdtp04",
+      "name": "Collared Pod",
+      "genus": "collaredpod",
+      "value": 50000
+    },
+    {
+      "id": "spoi_root",
+      "name": "Stolon Pod",
+      "genus": "stolonpod",
+      "value": 50000
+    },
+    {
+      "id": "l_seed_sdrt02",
+      "name": "Stolon Tree",
+      "genus": "stolontree",
+      "value": 50000
+    },
+    {
+      "id": "s_seed_sdtp02",
+      "name": "Aster Pod",
+      "genus": "asterpod",
+      "value": 50000
+    },
+    {
+      "id": "s_seed_sdtp05",
+      "name": "Chalice Pod",
+      "genus": "chalicepod",
+      "value": 50000
+    },
+    {
+      "id": "s_seed_sdtp01",
+      "name": "Peduncle Pod",
+      "genus": "pedunclepod",
+      "value": 50000
+    },
+    {
+      "id": "s_seed_sdtp07",
+      "name": "Rhizome Pod",
+      "genus": "rhizomepod",
+      "value": 50000
+    },
+    {
+      "id": "s_seed_sdtp08",
+      "name": "Quadripartite Pod",
+      "genus": "quadripartitepod",
+      "value": 50000
+    },
+    {
+      "id": "s_seed_sdtp03",
+      "name": "Octahedral Pod",
+      "genus": "voidpod",
+      "value": 50000
+    },
+    {
+      "id": "l_seed_pln02_v3",
+      "name": "Aster Tree",
+      "genus": "astertree",
+      "value": 50000
+    },
+    {
+      "id": "l_seed_pln01_v1",
+      "name": "Peduncle Tree",
+      "genus": "peduncletree",
+      "value": 50000
+    },
+    {
+      "id": "spoi_seedpolyp01_v1",
+      "name": "Aurarium Gyre Tree",
+      "genus": "gyretree",
+      "value": 50000
+    },
+    {
+      "id": "spoi_seedpolyp01",
+      "name": "Viride Gyre Tree",
+      "genus": "gyretree",
+      "value": 50000
+    },
+    {
+      "id": "s_seed_sdtp06",
+      "name": "Gyre Pod",
+      "genus": "gyrepod",
+      "value": 50000
+    },
+    {
+      "id": "spoi_seedweed01",
+      "name": "Chryseum Void Heart",
+      "genus": "voidheart",
+      "value": 50000
+    },
+    {
+      "id": "l_org_pltfun_v1",
+      "name": "Calcite Plates",
+      "genus": "calciteplates",
+      "value": 50000
+    },
+    {
+      "id": "thargoid_barnacle",
+      "name": "Thargoid Barnacle",
+      "genus": "thargoidbarnacle",
+      "value": 50000
+    },
+    {
+      "id": "ingensradices_unicus",
+      "name": "Ingensradices Unicus",
+      "genus": "ingensradices",
+      "value": 952296
+    }
+  ],
+  "genera": [
+    {
+      "id": "aleoids",
+      "distance": 150
+    },
+    {
+      "id": "vents",
+      "distance": 100
+    },
+    {
+      "id": "sphere",
+      "distance": 100
+    },
+    {
+      "id": "bacterial",
+      "distance": 500
+    },
+    {
+      "id": "cone",
+      "distance": 100
+    },
+    {
+      "id": "brancae",
+      "distance": 100
+    },
+    {
+      "id": "cactoid",
+      "distance": 300
+    },
+    {
+      "id": "clypeus",
+      "distance": 150
+    },
+    {
+      "id": "conchas",
+      "distance": 150
+    },
+    {
+      "id": "ground_struct_ice",
+      "distance": 100
+    },
+    {
+      "id": "electricae",
+      "distance": 1000
+    },
+    {
+      "id": "fonticulus",
+      "distance": 500
+    },
+    {
+      "id": "shrubs",
+      "distance": 150
+    },
+    {
+      "id": "fumerolas",
+      "distance": 100
+    },
+    {
+      "id": "fungoids",
+      "distance": 300
+    },
+    {
+      "id": "osseus",
+      "distance": 800
+    },
+    {
+      "id": "recepta",
+      "distance": 150
+    },
+    {
+      "id": "tubers",
+      "distance": 100
+    },
+    {
+      "id": "stratum",
+      "distance": 500
+    },
+    {
+      "id": "tubus",
+      "distance": 800
+    },
+    {
+      "id": "tussocks",
+      "distance": 200
+    }
+  ]
+}

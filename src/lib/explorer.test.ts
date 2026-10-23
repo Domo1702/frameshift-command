@@ -1,0 +1,251 @@
+import { describe, expect, it } from 'vitest';
+import {
+  bodyEstimate,
+  csv,
+  earnings,
+  exobiologyNavigation,
+  explorerIndex,
+  gameRoute,
+  organicValue,
+  parseCsv,
+  predictOrganics,
+  routeCsv,
+  routeProgress,
+  systemId,
+} from './explorer';
+import type { Commander, JournalRecord } from './types';
+let serial = 0;
+function commander(): Commander {
+  return {
+    id: `EX${++serial}:Live`,
+    name: 'Synthetic QA',
+    mode: 'Live',
+    system: { StarSystem: 'Alpha', SystemAddress: 1, StarPos: [0, 0, 0] },
+    ships: {},
+    materials: {},
+    stored_modules: [],
+    engineers: {},
+    missions: {},
+    signals: {},
+    hotspots: {},
+    cargo: null,
+    backpack: null,
+    ranks: null,
+    reputation: null,
+    companion: {},
+    warnings: [],
+    surface_bodies: {},
+    explorer: {
+      systems: { '1': { name: 'Alpha', address: 1 } },
+      organics: {},
+      history: {},
+      sales: {},
+      route: null,
+      route_updated: '',
+      revision: 1,
+      current_system: '1',
+    },
+  };
+}
+describe('Explorer local route CSV', () => {
+  it('handles BOM, quoted commas/newlines/quotes, optional columns and duplicate body targets', () => {
+    const r = parseCsv(
+      '\uFEFFSystem Name,Body Name,X,Y,Z,Notes\r\n"Alpha, Test",A 1,-1,2,3,"line one\nline ""two"""\r\n"Alpha, Test",A 1,-1,2,3,duplicate\r\nBeta,,,,,',
+    );
+    expect(r).toHaveLength(2);
+    expect(r[0].system).toBe('Alpha, Test');
+    expect(r[0].note).toContain('"two"');
+    expect(r[0].coords).toEqual([-1, 2, 3]);
+    expect(r[1].coords).toBeUndefined();
+  });
+  it('roundtrips negative coordinates and guards exported formulas', () => {
+    const r = parseCsv(routeCsv([{ system: 'Alpha', coords: [-1, 2, -3] }]));
+    expect(r[0].coords).toEqual([-1, 2, -3]);
+    expect(csv([['=SUM(1,2)']])).toContain("'=SUM");
+  });
+  it.each([
+    'X,Y,Z\n1,2,3',
+    'System Name\n"unterminated',
+    'System Name,X,Y,Z\nAlpha,1,,3',
+    'System Name,X,Y,Z\nAlpha,x,2,3',
+    'System Name\n',
+    'System Name\n"Alpha"trailing',
+  ])('rejects invalid inputs %s', (input) => expect(() => parseCsv(input)).toThrow());
+  it('retains addresses as strings without numeric coercion', () =>
+    expect(parseCsv('System,ID64\nAlpha,72057594037927935')[0].address).toBe('72057594037927935'));
+});
+describe('Explorer evidence and progress', () => {
+  it('retains exact route addresses beyond JavaScript safe integers', () => {
+    const c = commander();
+    c.explorer!.current_system = '72057594037927935';
+    c.explorer!.route = {
+      Route: [
+        {
+          StarSystem: 'Alpha',
+          SystemAddress: 72057594037927935,
+          address_id: '72057594037927935',
+          current: true,
+        },
+      ],
+    };
+    expect(systemId(c)).toBe('72057594037927935');
+    expect(routeProgress(gameRoute(c), c).current).toBe(0);
+  });
+  it('does not turn bypassed waypoints into recorded visits', () => {
+    const c = commander();
+    c.explorer!.current_system = '3';
+    c.system = { StarSystem: 'Gamma', SystemAddress: 3, StarPos: [0, 0, 0] };
+    const r = [
+      { system: 'Alpha', address: '1', visited: 't' },
+      { system: 'Beta', address: '2' },
+      { system: 'Gamma', address: '3', visited: 't' },
+      { system: 'Delta', address: '4', coords: [10, 0, 0] as [number, number, number] },
+    ];
+    const p = routeProgress(r, c);
+    expect(p.visited).toBe(2);
+    expect(p.remaining).toBe(1);
+    expect(p.distance).toBe(10);
+    expect(r[1].visited).toBeUndefined();
+  });
+  it('uses Unknown when route coordinates or body evidence are absent', () => {
+    const c = commander();
+    expect(routeProgress([{ system: 'Beta' }], c).distance).toBeUndefined();
+    expect(
+      predictOrganics({ signals: [{ Type: 'Biological', Count: 4 }] }, [])[0].classification,
+    ).toBe('UNKNOWN');
+    expect(bodyEstimate({ PlanetClass: 'Earthlike body', MassEM: 1 })).toBeUndefined();
+  });
+  it('keeps genus confirmation distinct from species and analogue predictions', () => {
+    const c = commander(),
+      body = {
+        key: '1:Alpha 1',
+        system_address: 1,
+        BodyID: 1,
+        Landable: true,
+        PlanetClass: 'High metal content body',
+        AtmosphereType: 'CarbonDioxide',
+        SurfaceTemperature: 190,
+        SurfaceGravity: 2,
+        genuses: [{ Genus: '$Codex_Ent_Stratum_Genus_Name;', Genus_Localised: 'Stratum' }],
+      };
+    c.surface_bodies = {
+      '1:Alpha 1': body,
+      '1:Alpha 2': { ...body, key: '1:Alpha 2', BodyID: 2, body: 'Alpha 2' },
+    };
+    c.explorer!.organics.r = {
+      id: 'r',
+      system_address: 1,
+      body_id: 2,
+      system: 'Alpha',
+      body: 'Alpha 2',
+      Genus: '$Codex_Ent_Stratum_Genus_Name;',
+      Species: '$Codex_Ent_Stratum_07_Name;',
+      first_recorded: '2026-10-23T10:00:00Z',
+    };
+    const index = explorerIndex(c);
+    const predictions = predictOrganics(body, [], index);
+    expect(predictions.find((p) => p.classification === 'CONFIRMED')?.species).toBeUndefined();
+    expect(predictions.find((p) => p.classification === 'POSSIBLE')?.species).toBe(
+      'Stratum Tectonicas',
+    );
+    expect(predictions.every((p) => !p.record)).toBe(true);
+    expect(
+      predictOrganics({ ...body, SurfaceTemperature: 260 }, [], index).some(
+        (p) => p.classification === 'POSSIBLE',
+      ),
+    ).toBe(false);
+  });
+  it('indexes once for frequent status snapshots and isolates live/replay', () => {
+    const c = commander(),
+      first = explorerIndex(c, 'live:' + c.id);
+    expect(explorerIndex(structuredClone(c), 'live:' + c.id)).toBe(first);
+    expect(explorerIndex(c, 'replay:' + c.id)).not.toBe(first);
+  });
+  it('never treats an estimate as a confirmed sale and excludes pre-sale estimates', () => {
+    const c = commander();
+    const r = {
+      Species: '$Codex_Ent_Stratum_07_Name;',
+      complete: true,
+      completed_at: '2026-10-23T10:00:00Z',
+      system_address: 1,
+      body_id: 1,
+    };
+    c.explorer!.organics.r = r;
+    expect(organicValue(r)).toBe(19010800);
+    let e = earnings(explorerIndex(c));
+    expect(e.organic).toBe(19010800);
+    expect(e.organicSales).toBe(0);
+    c.explorer!.sales.sale = {
+      event: 'SellOrganicData',
+      timestamp: '2026-10-23T11:00:00Z',
+      total: 95054000,
+    };
+    c.explorer!.revision++;
+    e = earnings(explorerIndex(c));
+    expect(e.organic).toBe(0);
+    expect(e.organicSales).toBe(95054000);
+  });
+  it('produces conservative cartographic estimates only with supporting fields', () => {
+    const body = { PlanetClass: 'Water world', MassEM: 1, TerraformState: '', scanned_at: 't' };
+    expect(bodyEstimate(body)).toBeGreaterThan(64000);
+    expect(bodyEstimate({ ...body, mapped_at: 't' })).toBeGreaterThan(bodyEstimate(body)!);
+    expect(bodyEstimate({ ...body, scan_type: 'NavBeaconDetail' })).toBeUndefined();
+  });
+});
+describe('Exobiology shared surface navigation', () => {
+  function setup() {
+    const c = commander(),
+      now = Date.now();
+    c.companion.Status = {
+      timestamp: new Date(now).toISOString(),
+      BodyName: 'Alpha 1',
+      Latitude: 0,
+      Longitude: -179.9,
+      Heading: 90,
+      PlanetRadius: 1000000,
+      Flags: 2097152,
+      frameshift_available: true,
+      frameshift_commander_id: c.id,
+      frameshift_system: 'Alpha',
+    };
+    const r: JournalRecord = {
+      id: 'r',
+      system: 'Alpha',
+      body: 'Alpha 1',
+      Genus: '$Codex_Ent_Stratum_Genus_Name;',
+      samples: [{ latitude: 0, longitude: 179.9 }],
+    };
+    return { c, r, now };
+  }
+  it('handles longitude wrapping and verified diversity distance', () => {
+    const { c, r, now } = setup();
+    const n = exobiologyNavigation(r, c, c.id, true, now);
+    expect(n.distance).toBeCloseTo(3490.6585, 2);
+    expect(n.threshold).toBe(500);
+    expect(n.sufficient).toBe(true);
+  });
+  it('uses nearest of all recorded samples, not only the last one', () => {
+    const { c, r, now } = setup();
+    r.samples.push({ latitude: 0, longitude: -179.901 });
+    const n = exobiologyNavigation(r, c, c.id, true, now);
+    expect(n.distance).toBeLessThan(20);
+    expect(n.sufficient).toBe(false);
+  });
+  it('refuses wrong body, stale data, missing radius and wrong Commander', () => {
+    const { c, r, now } = setup();
+    c.companion.Status.BodyName = 'Alpha 2';
+    expect(exobiologyNavigation(r, c, c.id, true, now).distance).toBeUndefined();
+    c.companion.Status.BodyName = 'Alpha 1';
+    delete c.companion.Status.PlanetRadius;
+    expect(exobiologyNavigation(r, c, c.id, true, now).sufficient).toBeUndefined();
+    expect(exobiologyNavigation(r, c, 'Other', true, now).status).toBe('lost');
+    expect(exobiologyNavigation(r, c, c.id, true, now + 61000).distance).toBeUndefined();
+  });
+  it('does not fabricate missing sample locations', () => {
+    const { c, r, now } = setup();
+    r.samples = [];
+    const nav = exobiologyNavigation(r, c, c.id, true, now);
+    expect(nav.sufficient).toBeUndefined();
+    expect(nav.message).toContain('Distance unavailable');
+  });
+});

@@ -1,0 +1,179 @@
+//! Original, incremental journal projection. Body facts live in the shared
+//! surface_bodies index; Explorer retains only system/body keys and observations.
+use crate::state::{text, label, Commander, Evidence};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
+
+pub const VERSION: u32 = 1;
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct ExplorerState {
+    pub systems: BTreeMap<String, Value>,
+    pub organics: BTreeMap<String, Value>,
+    pub history: BTreeMap<String, Value>,
+    pub sales: BTreeMap<String, Value>,
+    pub route: Value,
+    pub route_updated: String,
+    pub active_sample: Option<String>,
+    pub revision: u64,
+    #[serde(default)]
+    pub recent: Vec<Value>,
+    #[serde(default)]
+    pub latest_id: String,
+    #[serde(default)]
+    pub current_system: String,
+}
+pub fn relevant(event: &str) -> bool {
+    matches!(event,"Location"|"FSDJump"|"CarrierJump"|"NavRoute"|"Route"|"NavRouteClear"|
+        "DiscoveryScan"|"FSSDiscoveryScan"|"FSSAllBodiesFound"|"Scan"|"SAAScanComplete"|
+        "SAASignalsFound"|"FSSBodySignals"|"ScanOrganic"|"CodexEntry"|"SellExplorationData"|
+        "MultiSellExplorationData"|"SellOrganicData"|"Died"|"Resurrect"|"ApproachBody"|"LeaveBody"|"Touchdown"|"Liftoff"|"Disembark"|"Embark")
+}
+pub fn address_key(address: &Value, name: &str) -> String {
+    if address.is_number() { address.to_string() } else {format!("name:{}", name.to_lowercase())}
+}
+fn same_system(a: &Value, b: &Value) -> bool {
+    if a["SystemAddress"].is_number() && b["SystemAddress"].is_number() {a["SystemAddress"]==b["SystemAddress"]}
+    else { !text(a,"StarSystem").is_empty() && text(a,"StarSystem").eq_ignore_ascii_case(&text(b,"StarSystem")) }
+}
+pub fn reconcile_route(route: &mut Value, location: &Value, stamp: &str) {
+    let Some(rows)=route["Route"].as_array_mut() else {return};
+    let mut current=None;
+    for (i,row) in rows.iter_mut().enumerate() {
+        row["current"]=json!(false);
+        if same_system(row,location) {current=Some(i);}
+    }
+    if let Some(i)=current { rows[i]["visited_at"]=json!(stamp); rows[i]["current"]=json!(true); }
+    route["current_index"]=json!(current);
+}
+fn body_row<'a>(c: &'a mut Commander, event: &Value, address: &Value, name: &str, system_key: &str) -> Option<&'a mut Value> {
+    let body_id=event.get("BodyID").or_else(||event.get("Body"));
+    let body_name=text(event,"BodyName");
+    // Most events use BodyID; ScanOrganic uses Body. Resolve through the shared index.
+    let existing=body_id.filter(|id|id.is_number()).and_then(|id|c.explorer.systems.get(system_key)
+        .and_then(|s|s["body_ids"][id.to_string()].as_str()).map(str::to_string));
+    let named_key=format!("{address}:{body_name}");
+    let key=if !body_name.is_empty(){
+        if let Some(old)=existing.as_ref().filter(|key|**key!=named_key) {
+            if let Some(old_row)=c.surface_bodies.remove(old){c.surface_bodies.entry(named_key.clone()).or_insert(old_row);}
+            if let Some(sys)=c.explorer.systems.get_mut(system_key){if let Some(keys)=sys["body_keys"].as_object_mut(){keys.remove(old);}}
+        }
+        named_key
+    }else{existing.unwrap_or_else(||format!("{address}:#{}",body_id.unwrap_or(&Value::Null)))};
+    if body_name.is_empty() && body_id.is_none_or(|v|!v.is_number()) {return None;}
+    let sys=c.explorer.systems.entry(system_key.into()).or_insert(json!({"name":name,"address":address,"body_keys":{},"body_ids":{}}));
+    sys["body_keys"][&key]=json!(true);
+    if let Some(id)=body_id.filter(|id|id.is_number()) {sys["body_ids"][id.to_string()]=json!(key);}
+    let row=c.surface_bodies.entry(key).or_insert(json!({"body":body_name,"system":name,"system_address":address}));
+    row["explorer_system_key"]=json!(system_key);
+    if !body_name.is_empty(){row["body"]=json!(body_name);}
+    if !name.is_empty(){row["system"]=json!(name);}
+    if let Some(id)=body_id {row["BodyID"]=id.clone();}
+    Some(row)
+}
+pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
+    let event=text(v,"event");
+    if !relevant(&event) {return;}
+    let stamp=text(v,"timestamp");
+    // Logical duplicates can occur in copied/imported journals at different paths.
+    let event_key=crate::db::digest(v.to_string().as_bytes());
+    if c.explorer.history.contains_key(&event_key) {return;}
+    let address=v.get("SystemAddress").filter(|v|v.is_number()).unwrap_or(&c.system["SystemAddress"]).clone();
+    let name=if v["StarSystem"].is_string(){text(v,"StarSystem")}else if v["System"].is_string(){text(v,"System")}else if address==c.system["SystemAddress"]{text(&c.system,"StarSystem")}else{c.explorer.systems.get(&address.to_string()).map(|s|text(s,"name")).unwrap_or_default()};
+    let skey=address_key(&address,&name);
+    if matches!(event.as_str(),"NavRoute"|"Route"|"NavRouteClear") {
+        if !c.explorer.route_updated.is_empty() && stamp<c.explorer.route_updated {return;}
+        if event=="NavRouteClear" || v["Route"].as_array().is_some_and(|a|a.is_empty()) {
+            c.explorer.route=Value::Null;c.explorer.route_updated=stamp.clone();c.companion.remove("NavRoute");
+        } else if let Some(rows)=v["Route"].as_array() {
+            if rows.len()>20000 || rows.iter().any(|r|text(r,"StarSystem").is_empty()) {return;}
+            let previous=c.explorer.route.clone();
+            let mut route=json!({"Route":rows,"timestamp":stamp,"source":"Journal","current_index":null});
+            if let Some(rows)=route["Route"].as_array_mut(){for row in rows {if row["SystemAddress"].is_number(){row["address_id"]=json!(row["SystemAddress"].to_string());}}}
+            // Preserve arrivals only for the same plotted snapshot, never across a recalculation.
+            if previous["timestamp"]==v["timestamp"] {route=previous;}
+            reconcile_route(&mut route,&c.system,&stamp);
+            c.companion.insert("NavRoute".into(),route.clone());
+            c.explorer.route=route;c.explorer.route_updated=stamp.clone();
+        } else {return;}
+    } else if matches!(event.as_str(),"Location"|"FSDJump"|"CarrierJump") {
+        if name.is_empty(){return;}
+        c.explorer.current_system=skey.clone();
+        let sys=c.explorer.systems.entry(skey.clone()).or_insert(json!({"name":name,"address":address,"body_keys":{},"body_ids":{},"visits":0}));
+        sys["visits"]=json!(sys["visits"].as_u64().unwrap_or(0)+1);
+        sys["visited_at"]=json!(stamp);sys["evidence"]=json!(evidence);
+        if v["StarPos"].is_array(){sys["coords"]=v["StarPos"].clone();}
+        if sys["first_visit"].is_null(){sys["first_visit"]=json!(stamp);}
+        if let Some(keys)=sys["body_keys"].as_object(){for key in keys.keys(){if let Some(body)=c.surface_bodies.get_mut(key){body["system"]=json!(name);}}}
+        let prefix=format!("{address}:");
+        for (key,organic) in c.explorer.organics.range_mut(prefix.clone()..).take_while(|(key,_)|key.starts_with(&prefix)){let _=key;organic["system"]=json!(name);}
+        reconcile_route(&mut c.explorer.route,v,&stamp);
+        if c.explorer.route.is_object(){c.companion.insert("NavRoute".into(),c.explorer.route.clone());}
+    } else if matches!(event.as_str(),"DiscoveryScan"|"FSSDiscoveryScan"|"FSSAllBodiesFound") {
+        let sys=c.explorer.systems.entry(skey.clone()).or_insert(json!({"name":name,"address":address,"body_keys":{},"body_ids":{}}));
+        if v["BodyCount"].is_number(){sys["total_bodies"]=v["BodyCount"].clone();}
+        if v["NonBodyCount"].is_number(){sys["non_bodies"]=v["NonBodyCount"].clone();}
+        if event=="FSSAllBodiesFound"{sys["fss_complete"]=json!(true);}
+        sys["survey_at"]=json!(stamp);sys["evidence"]=json!(evidence);
+    } else if matches!(event.as_str(),"Scan"|"SAAScanComplete"|"SAASignalsFound"|"FSSBodySignals") {
+        if let Some(row)=body_row(c,v,&address,&name,&skey) {
+            if event=="Scan" {
+                // Merge partial scans; omission must never erase older detailed facts.
+                for field in ["StarType","Subclass","Luminosity","PlanetClass","Parents","DistanceFromArrivalLS","MassEM","StellarMass","Radius","SurfaceGravity","SurfaceTemperature","Atmosphere","AtmosphereType","AtmosphereComposition","SurfacePressure","Volcanism","Landable","TerraformState","Composition","WasDiscovered","WasMapped","Rings","Materials","ReserveLevel"] {
+                    if let Some(value)=v.get(field){row[field]=value.clone();}
+                }
+                row["scanned_at"]=json!(stamp);row["scan_type"]=v["ScanType"].clone();
+                row["body_evidence"]=json!(evidence);
+            } else if event=="SAAScanComplete" {
+                row["mapped_at"]=json!(stamp);row["mapping_evidence"]=json!(evidence);
+                row["ProbesUsed"]=v["ProbesUsed"].clone();row["EfficiencyTarget"]=v["EfficiencyTarget"].clone();
+            } else {
+                if v["Signals"].is_array(){row["signals"]=v["Signals"].clone();}
+                if v["Genuses"].is_array(){row["genuses"]=v["Genuses"].clone();}
+                row["signal_evidence"]=json!(evidence);
+            }
+        }
+        if v["BodyID"].is_number() && v["BodyName"].is_string() {
+            let prefix=format!("{address}:{}:",v["BodyID"]);
+            for (_,organic) in c.explorer.organics.range_mut(prefix.clone()..).take_while(|(key,_)|key.starts_with(&prefix)){organic["body"]=v["BodyName"].clone();if !name.is_empty(){organic["system"]=json!(name);}}
+        }
+    } else if event=="ScanOrganic" {
+        if !v["Body"].is_number() || text(v,"Species").is_empty() || !address.is_number(){return;}
+        let body=body_row(c,v,&address,&name,&skey).map(|r|text(r,"body")).unwrap_or_default();
+        let key=format!("{address}:{}:{}:{}",v["Body"],text(v,"Species"),text(v,"Variant"));
+        let kind=text(v,"ScanType").to_lowercase();
+        let active=c.explorer.active_sample.as_deref()==Some(&key);
+        let row=c.explorer.organics.entry(key.clone()).or_insert(json!({"id":key,"system":name,"system_key":skey,"system_address":address,"body_id":v["Body"],"body":body,"first_recorded":stamp,"samples":[],"progress":null,"complete":false,"model_version":"explorer-1"}));
+        for field in ["Genus","Species","Variant"]{if v[field].is_string(){row[field]=v[field].clone();row[format!("{field}_Localised")]=json!(label(v,field));}}
+        if kind=="log" && row["complete"]!=true {row["progress"]=json!(1);row["samples"]=json!([]);row["partial"]=json!(false);}
+        else if kind=="sample" && row["complete"]!=true {
+            row["progress"]=if active {row["progress"].as_u64().map(|p|json!((p+1).min(2))).unwrap_or(Value::Null)}else{Value::Null};
+            if row["progress"].is_null(){row["partial"]=json!(true);}
+        } else if kind=="analyse" || kind=="analyze" {row["progress"]=json!(3);row["complete"]=json!(true);row["completed_at"]=json!(stamp);}
+        else if kind!="log" && kind!="sample" {return;}
+        row["last_recorded"]=json!(stamp);row["evidence"]=json!(evidence);
+        // Organic events lack coordinates. Only associate a recent same-body Status,
+        // never a historical/stale/future position from another planet or session.
+        let status=c.companion.get("Status");
+        if let Some(s)=status.filter(|s|s["frameshift_available"]==true && s["frameshift_system"]==json!(name) && text(s,"BodyName")==body && s["Latitude"].as_f64().is_some_and(|n|n.abs()<=90.0) && s["Longitude"].as_f64().is_some_and(|n|n.abs()<=180.0) && s["Flags"].as_u64().is_some_and(|n|n&(1<<21)!=0 && n&(1<<30)==0)) {
+            if let (Ok(a),Ok(b))=(chrono::DateTime::parse_from_rfc3339(&stamp),chrono::DateTime::parse_from_rfc3339(&text(s,"timestamp"))) {
+                if (0..=10).contains(&(a-b).num_seconds()) {
+                    if let Some(samples)=row["samples"].as_array_mut(){if !samples.last().is_some_and(|p|p["latitude"]==s["Latitude"]&&p["longitude"]==s["Longitude"]){samples.push(json!({"latitude":s["Latitude"],"longitude":s["Longitude"],"radius":s["PlanetRadius"],"timestamp":stamp}));}}
+                }
+            }
+        }
+        if row["complete"]==true{c.explorer.active_sample=None;}else{c.explorer.active_sample=Some(key);}
+    } else if matches!(event.as_str(),"SellOrganicData"|"SellExplorationData"|"MultiSellExplorationData") {
+        let total=if event=="SellOrganicData"{v["BioData"].as_array().map(|a|a.iter().map(|r|r["Value"].as_i64().unwrap_or(0).saturating_add(r["Bonus"].as_i64().unwrap_or(0))).sum::<i64>())}else{v["TotalEarnings"].as_i64().or_else(||v["BaseValue"].as_i64().map(|n|n.saturating_add(v["Bonus"].as_i64().unwrap_or(0))))};
+        c.explorer.sales.insert(event_key.clone(),json!({"id":event_key,"event":event,"timestamp":stamp,"total":total,"BioData":v["BioData"],"Systems":v["Systems"],"Discovered":v["Discovered"],"evidence":evidence}));
+        // Sales lack per-body IDs. Preserve uncertainty instead of assigning a sale
+        // to a guessed organism; UI excludes pre-sale unmatched estimates.
+    } else if event=="Died" {c.explorer.active_sample=None;}
+    let body=text(v,"BodyName");
+    let observation=json!({"id":event_key,"event":event,"timestamp":stamp,"system":name,"system_key":skey,"body":body,"body_id":v.get("BodyID").or_else(||v.get("Body")).unwrap_or(&Value::Null),"species":label(v,"Species"),"name":label(v,"Name"),"region":label(v,"Region"),"scan_type":v["ScanType"],"evidence":evidence});
+    c.explorer.history.insert(event_key.clone(),observation.clone());
+    c.explorer.latest_id=event_key;
+    c.explorer.recent.push(observation);
+    if c.explorer.recent.len()>64 {c.explorer.recent.remove(0);}
+    c.explorer.revision=c.explorer.revision.saturating_add(1);
+}
