@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   Flag,
+  Compass,
   ArrowRight,
   Boxes,
   ClipboardList,
@@ -50,6 +51,8 @@ import { useMiningSpots } from './lib/mining-spots';
 import { Commodities } from './components/Commodities';
 import { MarketAlerts, MarketAlertMonitor } from './components/MarketAlerts';
 import { MarketUtilities } from './components/MarketUtilities';
+import { ExplorerOperations } from './components/ExplorerOperations';
+import { ExplorerNotifications } from './components/explorer/ExplorerNotifications';
 const navigation: { name: Page; label?: string; icon: typeof Home; section?: string }[] = [
   { name: 'Dashboard', icon: Home },
   { name: 'Live Galaxy', label: 'System Search', icon: Search, section: 'GALAXY INTELLIGENCE' },
@@ -60,6 +63,7 @@ const navigation: { name: Page; label?: string; icon: typeof Home; section?: str
   { name: 'Engineers', label: 'Engineering', icon: Shield, section: 'OPERATIONS' },
   { name: 'Ships & Builds', icon: Ship },
   { name: 'Mining', icon: Orbit },
+  { name: 'Explorer', icon: Compass },
   { name: 'Powerplay', icon: Flag },
   { name: 'Fleet Carrier', icon: Ship },
   { name: 'AI Search', icon: Sparkles, section: 'UTILITIES' },
@@ -194,6 +198,8 @@ export default function App() {
   const currentShip = c?.current_ship ? c.ships[c.current_ship] : null;
   function content() {
     switch (page) {
+      case 'Explorer':
+        return <ExplorerOperations key={`${c?.id}:${demo}`} c={c} demo={demo} />;
       case 'Commodities':
         return (
           <Commodities
@@ -523,6 +529,7 @@ export default function App() {
         miningSpots={miningSpots}
       />
       <MarketAlertMonitor c={c} demo={demo} />
+      <ExplorerNotifications c={c} demo={demo} watching={snapshot?.connection.status === 'Watching'} />
       {error && (
         <div className="error-toast" role="alert">
           <span>{error}</span>

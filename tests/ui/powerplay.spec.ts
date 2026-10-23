@@ -165,3 +165,17 @@ test('weekly tick expires cached network conclusions without clearing Commander 
   await views(page, 'My Power').click();
   await expect(page.locator('.pp-merits')).toContainText('250,000');
 });
+
+test('combined Preview keeps Explorer and Powerplay accessible in one application', async ({
+  page,
+}) => {
+  await open(page);
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await nav.getByRole('button', { name: 'Explorer', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Explorer & Exobiology', exact: true }),
+  ).toBeVisible();
+  await nav.getByRole('button', { name: 'Powerplay', exact: true }).click();
+  await expect(page.locator('.pp-merits')).toContainText('250,000');
+  await expect(views(page, 'My Power')).toHaveAttribute('aria-pressed', 'true');
+});

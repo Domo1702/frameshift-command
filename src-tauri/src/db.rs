@@ -9,6 +9,23 @@ pub type Result<T> = std::result::Result<T, String>;
 pub fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
+fn index_explorer(tx: &Connection, previous: &GalaxyState, next: &GalaxyState) -> Result<()> {
+    for (id,c) in &next.commanders {
+        let old=previous.commanders.get(id).map(|c|&c.explorer);
+        if old.is_some_and(|o|o.revision==c.explorer.revision) {continue;}
+        for (kind,records,before) in [
+            ("system",&c.explorer.systems,old.map(|o|&o.systems)),
+            ("organic",&c.explorer.organics,old.map(|o|&o.organics)),
+            ("history",&c.explorer.history,old.map(|o|&o.history)),
+            ("sale",&c.explorer.sales,old.map(|o|&o.sales))] {
+            for (key,record) in records {
+                if before.and_then(|b|b.get(key))==Some(record){continue;}
+                tx.execute("INSERT INTO explorer_records(commander,kind,id,system,body,timestamp,data) VALUES(?,?,?,?,?,?,?) ON CONFLICT(commander,kind,id) DO UPDATE SET system=excluded.system,body=excluded.body,timestamp=excluded.timestamp,data=excluded.data",params![id,kind,key,record["system"].as_str().or(record["name"].as_str()).unwrap_or(""),text(record,"body"),record["timestamp"].as_str().or(record["last_recorded"].as_str()).or(record["visited_at"].as_str()).unwrap_or(""),record.to_string()]).map_err(|e|e.to_string())?;
+            }
+        }
+    }
+    Ok(())
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -224,6 +241,7 @@ impl Database {
             .execute_batch(include_str!("../migrations/001_initial.sql"))
             .map_err(|e| e.to_string())?;
         connection.execute_batch(include_str!("../migrations/002_powerplay.sql")).map_err(|e|e.to_string())?;
+        connection.execute_batch(include_str!("../migrations/002_explorer.sql")).map_err(|e|e.to_string())?;
         let raw: Option<String> = connection
             .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
             .optional()
@@ -241,6 +259,7 @@ impl Database {
         db.upgrade_console_projection()?;
         db.upgrade_ship_readings_projection()?;
         db.upgrade_powerplay_projection()?;
+        db.upgrade_explorer_projection()?;
         Ok(db)
     }
     fn upgrade_powerplay_projection(&mut self) -> Result<()> {
@@ -259,6 +278,32 @@ impl Database {
         for (id,c) in &next.commanders {tx.execute("INSERT OR REPLACE INTO commander_profiles(id,data) VALUES(?,?)",params![id,serde_json::to_string(c).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;}
         tx.execute("INSERT OR REPLACE INTO preferences(key,data) VALUES('powerplay_projection_version','1')",[]).map_err(|e|e.to_string())?;
         tx.commit().map_err(|e|e.to_string())?;self.state=next;Ok(())
+    }
+    fn upgrade_explorer_projection(&mut self) -> Result<()> {
+        if self.get_pref("explorer_projection_version")? == Some(serde_json::json!(crate::explorer::VERSION)) { return Ok(()); }
+        let mut history=GalaxyState::default();
+        {
+            let mut stmt=self.connection.prepare("SELECT source,position,data FROM journal_events ORDER BY source,position").map_err(|e|e.to_string())?;
+            let rows=stmt.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
+            for row in rows {let (source,pos,raw)=row.map_err(|e|e.to_string())?;history.apply(&serde_json::from_str(&raw).map_err(|e|e.to_string())?,&format!("{source}:{pos}"),true);}
+        }
+        let mut next=self.state.clone();
+        for (id,observed) in history.commanders {
+            if let Some(c)=next.commanders.get_mut(&id) {
+                let persisted_route=c.companion.get("NavRoute").cloned();
+                c.explorer=observed.explorer;
+                // Existing persisted companion snapshots may be newer than retained
+                // journal route markers. Reconcile only a genuinely newer snapshot.
+                if let Some(route)=persisted_route.filter(|r|r["Route"].is_array() && text(r,"timestamp")>c.explorer.route_updated) {
+                    crate::explorer::apply(c,&route,&crate::state::Evidence::journal("Persisted NavRoute",&text(&route,"timestamp"),true));
+                }
+                for (key,row) in observed.surface_bodies {
+                    let target=c.surface_bodies.entry(key).or_insert(serde_json::json!({}));
+                    if let (Some(a),Some(b))=(target.as_object_mut(),row.as_object()){ for (key,value) in b {a.entry(key.clone()).or_insert_with(||value.clone());} }
+                }
+            }
+        }
+        self.save_state_and_prefs(next,&[("explorer_projection_version".into(),serde_json::json!(crate::explorer::VERSION))])
     }
     // Repair only loadout freshness metadata. Do not reapply material/credit
     // deltas or replace profiles, current ship pointers, status, layouts or offsets.
@@ -504,6 +549,7 @@ impl Database {
         for (key, c) in &next.commanders {
             tx.execute("INSERT INTO commander_profiles(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",params![key,serde_json::to_string(c).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
         }
+        index_explorer(&tx,&self.state,&next)?;
         tx.commit().map_err(|e| e.to_string())?;
         self.state = next;
         Ok(added)
@@ -524,6 +570,7 @@ impl Database {
         for (key, value) in preferences {
             tx.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
         }
+        index_explorer(&tx,&self.state,&state)?;
         tx.commit().map_err(|e| e.to_string())?;
         self.state = state;
         Ok(())

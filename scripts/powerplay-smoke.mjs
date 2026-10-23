@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { powerplaySnapshot } from '../tests/powerplay-fixture.mjs';
 // Synthetic journals only, using actual packaged Tauri IPC, SQLite and Windows screenshots.
 const app = resolve(
-  process.env.POWERPLAY_TEST_APP || '.tools/powerplay/FrameShift-Command-Powerplay-Preview.exe',
+  process.env.POWERPLAY_TEST_APP || '.tools/preview/FrameShift-Command-Preview.exe',
 );
 const root = resolve('.tools/powerplay/native-' + Date.now()),
   journals = resolve(root, 'journals'),
@@ -70,6 +70,32 @@ append({
   PowerplayStateControlProgress: 0.4,
   PowerplayStateReinforcement: 1234,
   PowerplayStateUndermining: 0,
+});
+append({
+  event: 'Scan',
+  SystemAddress: 1,
+  BodyID: 1,
+  BodyName: 'Synthetic Anchor 1',
+  PlanetClass: 'Rocky body',
+  Landable: true,
+  Radius: 1000000,
+  SurfaceTemperature: 200,
+});
+append({
+  event: 'SAASignalsFound',
+  SystemAddress: 1,
+  BodyID: 1,
+  BodyName: 'Synthetic Anchor 1',
+  Signals: [{ Type: '$SAA_SignalType_Biological;', Type_Localised: 'Biological', Count: 2 }],
+});
+append({
+  event: 'ScanOrganic',
+  ScanType: 'Log',
+  SystemAddress: 1,
+  Body: 1,
+  Species: '$Codex_Ent_Stratum_07_Name;',
+  Species_Localised: 'Stratum Tectonicas',
+  Genus: '$Codex_Ent_Stratum_Genus_Name;',
 });
 append({ event: 'Powerplay', Power: 'Aisling Duval', Rank: 34, Merits: 247000 });
 for (let i = 1; i <= 300; i++)
@@ -282,8 +308,8 @@ try {
   await start();
   console.log('Native preview started');
   const info = await invoke('get_build_info');
-  assert.equal(info.version, '0.10.0-powerplay-preview.1');
-  assert.equal(info.identifier, 'com.frameshift.command.powerplay-preview');
+  assert.equal(info.version, '0.10.0-preview.4');
+  assert.equal(info.identifier, 'com.frameshift.command.preview');
   assert.equal(info.updatesEnabled, false);
   await click('Powerplay');
   await eventually(() => has('Pledge unknown'), 'No journal state');
@@ -304,6 +330,11 @@ try {
     p = snapshot.state.commanders['POWERPLAY-QA:Live'].powerplay;
   assert.equal(p.observed_change, 3000);
   assert.equal(p.rank, 34);
+  assert.ok(
+    Object.keys(snapshot.state.commanders['POWERPLAY-QA:Live'].explorer.organics).length > 0,
+  );
+  await click('Explorer');
+  await eventually(() => has('Explorer & Exobiology'), 'Combined Explorer workspace');
   assert.ok(Object.keys(p.systems).length >= 1007);
   await click('Powerplay');
   await eventually(() => has('250,000'), 'My Power');
@@ -461,7 +492,17 @@ try {
   const db = new DatabaseSync(resolve(root, 'frameshift.sqlite'), { readOnly: true });
   assert.ok(db.prepare('SELECT count(*) n FROM powerplay_activity').get().n >= 304);
   db.close();
+  assert.equal(
+    (await invoke('get_snapshot')).state.commanders['POWERPLAY-QA:Live'].powerplay.merits,
+    250100,
+  );
+  assert.ok(
+    Object.keys(
+      (await invoke('get_snapshot')).state.commanders['POWERPLAY-QA:Live'].explorer.organics,
+    ).length > 0,
+  );
   checks.push(
+    'Combined Explorer/Exobiology and Powerplay operate on the same profile and survive restart',
     'Packaged preview identity, isolated data and disabled production updater',
     '1000-system and 300-merit-event journal import, exact balance reconciliation and indexed paged history',
     'Four native views, detail modal, saved target, no-pledge/no-journal/provider states and all requested outer window sizes',

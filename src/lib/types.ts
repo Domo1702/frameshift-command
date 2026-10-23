@@ -33,6 +33,19 @@ export type Commander = {
   reputation: JournalRecord | null;
   companion: Record<string, JournalRecord>;
   known_systems?: Record<string, JournalRecord>;
+  explorer?: {
+    systems: Record<string, JournalRecord>;
+    organics: Record<string, JournalRecord>;
+    history: Record<string, JournalRecord>;
+    sales: Record<string, JournalRecord>;
+    route: JournalRecord | null;
+    route_updated: string;
+    active_sample?: string | null;
+    revision: number;
+    recent?: JournalRecord[];
+    latest_id?: string;
+    current_system?: string;
+  };
   last_event?: string;
   evidence?: Evidence;
   warnings: string[];
@@ -72,6 +85,7 @@ export type Page =
   | 'Live Galaxy'
   | 'HGE Finder'
   | 'Mining'
+  | 'Explorer'
   | 'Missions'
   | 'AI Search'
   | 'Settings';

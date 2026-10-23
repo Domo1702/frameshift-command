@@ -1,0 +1,158 @@
+import { useEffect, useRef, useState } from 'react';
+import { Compass, X } from 'lucide-react';
+import type { Commander } from '../../lib/types';
+import { discoveryValue } from '../../lib/explorer';
+import { ExplorerDiscoveryValue, type DiscoveryValue } from './ExplorerDiscoveryValue';
+import {
+  loadExplorerWorkspace,
+  newExplorerSession,
+  useExplorerWorkspace,
+} from '../../lib/explorer-workspace';
+import { systemScope } from '../../lib/system-workspace';
+import { useApp } from '../../lib/store';
+import { desktop } from '../../lib/bridge';
+import { loadExplorerOverlay, useExplorerOverlay } from '../../lib/explorer-overlay';
+export function ExplorerNotifications({
+  c,
+  demo,
+  watching,
+}: {
+  c?: Commander;
+  demo: boolean;
+  watching: boolean;
+}) {
+  const config = useExplorerOverlay((s) => s.config),
+    delivery = config.settings;
+  useEffect(() => {
+    void loadExplorerOverlay();
+  }, []);
+  const scope = systemScope(c, demo),
+    prefs =
+      useExplorerWorkspace((s) => s.entries[scope]?.notifications) ??
+      newExplorerSession().notifications;
+  const seen = useRef<{ scope: string; ids: Set<string> }>({ scope: '', ids: new Set() });
+  const [notice, setNotice] = useState<{
+    scope: string;
+    title: string;
+    detail: string;
+    showValue: boolean;
+    value?: DiscoveryValue;
+  }>();
+  useEffect(() => {
+    void loadExplorerWorkspace(scope).catch(() => {});
+    setNotice(undefined);
+  }, [scope]);
+  useEffect(() => {
+    const recent = c?.explorer?.recent ?? [];
+    if (seen.current.scope !== scope) {
+      seen.current = { scope, ids: new Set(recent.map((r) => r.id)) };
+      return;
+    }
+    const fresh = recent.filter((r) => !seen.current.ids.has(r.id));
+    seen.current.ids = new Set(recent.map((r) => r.id));
+    if (demo || !watching || c?.id !== useApp.getState().snapshot?.state.active) return;
+    let next: typeof notice;
+    for (const r of fresh) {
+      if (
+        r.evidence?.classification !== 'LIVE_CONFIRMED' ||
+        Date.now() - Date.parse(r.timestamp) > 15000 ||
+        Date.parse(r.timestamp) > Date.now() + 5000
+      )
+        continue;
+      const value = discoveryValue(c, r);
+      let kind = '',
+        title = '';
+      if (r.event === 'NavRoute' || r.event === 'Route') {
+        kind = 'route';
+        title = 'Exploration route updated';
+      } else if (
+        r.event === 'ScanOrganic' &&
+        ['analyse', 'analyze'].includes(String(r.scan_type).toLowerCase())
+      ) {
+        kind = 'analysis';
+        title = 'Genetic analysis complete';
+      } else if (
+        r.event === 'ScanOrganic' &&
+        ['log', 'sample'].includes(String(r.scan_type).toLowerCase())
+      ) {
+        kind = 'sampling';
+        title =
+          String(r.scan_type).toLowerCase() === 'log'
+            ? 'First genetic sample recorded'
+            : 'Genetic sample recorded';
+      } else if (['SAASignalsFound', 'FSSBodySignals'].includes(r.event)) {
+        if (r.biological_confirmed === true) {
+          kind = 'biology';
+          title = 'Biological signals confirmed';
+        }
+      } else if (r.event === 'CodexEntry') {
+        kind = 'codex';
+        title = 'Codex entry recorded';
+      } else if (
+        ['FSDJump', 'CarrierJump', 'Location'].includes(r.event) &&
+        c?.explorer?.route?.Route?.at(-1)?.current
+      ) {
+        kind = 'destination';
+        title = 'Exploration destination reached';
+      } else if (['Scan', 'SAAScanComplete'].includes(r.event)) {
+        if ((value?.credits ?? 0) >= 100000) {
+          kind = 'value';
+          title = 'High-value body observed';
+        }
+      }
+      if (kind && (prefs[kind] ?? kind === 'sampling'))
+        next = {
+          scope,
+          title,
+          detail: [r.species, r.body, r.system].filter(Boolean).join(' · '),
+          value,
+          showValue: ['biology', 'sampling', 'analysis', 'value'].includes(kind),
+        };
+    }
+    if (next) setNotice(next);
+  }, [scope, c?.explorer?.revision, demo, watching]);
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(undefined), 3000);
+    return () => clearTimeout(t);
+  }, [notice]);
+  if (
+    !notice ||
+    notice.scope !== scope ||
+    !delivery.enabled ||
+    (desktop && config.supported && delivery.mode === 'game') ||
+    demo ||
+    !watching
+  )
+    return null;
+  return (
+    <div className="arrival-alert-layer console-alert-layer" aria-label="Explorer notifications">
+      <section className="console-notice" role="status">
+        <button
+          className="arrival-notice-open"
+          onClick={() => {
+            useApp.getState().setPage('Explorer');
+            setNotice(undefined);
+          }}
+        >
+          <Compass className="arrival-compact-icon" size={26} />
+          <span className="arrival-compact-content">
+            <strong>{notice.title}</strong>
+            <span>{notice.detail}</span>
+            {notice.showValue && <ExplorerDiscoveryValue value={notice.value} />}
+            <small>
+              {notice.value ? 'Base estimate · bonuses excluded' : 'Journal confirmed · Explorer'}
+            </small>
+          </span>
+        </button>
+        <button
+          className="arrival-alert-close"
+          aria-label="Dismiss Explorer alert"
+          onClick={() => setNotice(undefined)}
+        >
+          <X size={16} />
+        </button>
+      </section>
+    </div>
+  );
+}

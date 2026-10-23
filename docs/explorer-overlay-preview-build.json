@@ -1,0 +1,22 @@
+{
+  "version": "0.10.0-preview.3",
+  "branch": "codex/exploration-game-overlays",
+  "identity": "com.frameshift.command.explorer-preview",
+  "installer": "FrameShift Command Explorer Preview_0.10.0-preview.3_x64-setup.exe",
+  "bytes": 49814785,
+  "sha256": "52B33157CB0E62EE8F27EC3ED6277B0B04889199CAF920EEF05E0FD5C563B504",
+  "signed": false,
+  "publicRelease": false,
+  "productionUpdaterEnabled": false,
+  "validation": {
+    "frontendTests": 391,
+    "backendTests": 70,
+    "explorerBrowserScenarios": 16,
+    "popupSizes": [
+      "small",
+      "medium",
+      "large"
+    ],
+    "nativeWindows": "Prior overlay baseline preview.2 passed. Preview.3 value test interrupted by external foreground focus; in-game acceptance pending."
+  }
+}

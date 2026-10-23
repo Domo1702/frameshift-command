@@ -15,6 +15,7 @@ export type SurfaceState = {
   commanderId: string;
   target: SurfaceTarget | null;
   settings: SurfaceSettings;
+  exobiologyId?: string | null;
 };
 const defaults: SurfaceSettings = {
   arrival: 100,
@@ -54,17 +55,21 @@ async function readState(): Promise<SurfaceState> {
     store.selected && snapshot?.state.commanders[store.selected]
       ? store.selected
       : (snapshot?.state.active ?? '');
-  const [target, settings] = await Promise.all([
+  const [target, settings, exobiologyId] = await Promise.all([
     command<unknown>('get_preference', {
       key: surfacePreference(commanderId, snapshot?.demo ?? true),
     }),
     command<Partial<SurfaceSettings>>('get_preference', { key: 'surface_settings' }),
+    command<string | null>('get_preference', {
+      key: `exobiology_target:${snapshot?.demo ? 'simulated' : 'local'}:${commanderId}`,
+    }),
   ]);
   return {
     snapshot,
     commanderId,
     target: validateTarget(target),
     settings: settingsValue(settings),
+    exobiologyId,
   };
 }
 const changed = () => window.dispatchEvent(new Event('surface-state'));
@@ -135,12 +140,22 @@ export async function trackSurface(
     changed();
   }
 }
-export async function surfaceWindow(action: 'open' | 'close' | 'minimize') {
-  if (desktop) return command('surface_window', { action });
+export async function surfaceWindow(action: 'open' | 'close' | 'minimize', mode?: 'exobiology') {
+  if (desktop) return command('surface_window', { action, mode });
   if (action === 'open')
     throw new Error(
       'The independent Surface Tracker window is available in the Windows app. Browser replay can preview it below.',
     );
+}
+export async function trackExobiology(commanderId: string, demo: boolean, id: string | null) {
+  if (desktop) await command('set_exobiology_target', { commanderId, demo, id });
+  else {
+    await command('set_preference', {
+      key: `exobiology_target:${demo ? 'simulated' : 'local'}:${commanderId}`,
+      value: id,
+    });
+    changed();
+  }
 }
 export async function saveSurfaceSettings(settings: SurfaceSettings) {
   if (desktop) await command('set_surface_settings', { settings });

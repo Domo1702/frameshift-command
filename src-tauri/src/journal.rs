@@ -139,9 +139,12 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
             }
             continue
         };
-        let Ok(event) = serde_json::from_slice::<Value>(&bytes) else {
+        let Ok(mut event) = serde_json::from_slice::<Value>(&bytes) else {
             continue;
         };
+        // Some game versions call the companion event Route. The journal marker
+        // contains no waypoints; normalize only the read-only companion file.
+        if *name == "NavRoute.json" && event["Route"].is_array() {event["event"]=serde_json::json!("NavRoute");}
         let stamp = text(&event, "timestamp");
         if stamp.is_empty() {
             continue;
@@ -156,8 +159,14 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
         let Ok(j) = chrono::DateTime::parse_from_rfc3339(last) else {
             continue;
         };
-        if t < j - chrono::Duration::seconds(5) {
+        if *name != "NavRoute.json" && t < j - chrono::Duration::seconds(5) {
             continue;
+        }
+        if *name == "NavRoute.json" {
+            let known=&c.explorer.route_updated;
+            let same=stamp==*known && c.explorer.route.is_object();
+            let session=c.companion.get("SurfaceSession").and_then(|s|s["timestamp"].as_str()).unwrap_or("");
+            if (!same && stamp.as_str()<session) || (!known.is_empty() && stamp<*known) {continue;}
         }
         if ["Status.json","Cargo.json","Market.json"].contains(name) && c.companion.get("SurfaceSession").and_then(|s|s["timestamp"].as_str()).and_then(|s|chrono::DateTime::parse_from_rfc3339(s).ok()).is_some_and(|session|t<session){continue;}
         let inventory = match *name {"Backpack.json" => Some(&c.backpack),"ShipLocker.json" => c.companion.get("ShipLocker"),_=>None};

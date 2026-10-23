@@ -62,6 +62,8 @@ pub struct Commander {
     pub companion: BTreeMap<String, Value>,
     #[serde(default)]
     pub known_systems: BTreeMap<String, Value>,
+    #[serde(default)]
+    pub explorer: crate::explorer::ExplorerState,
     pub last_event: Option<String>,
     pub evidence: Option<Evidence>,
     pub warnings: Vec<String>,
@@ -286,6 +288,7 @@ impl GalaxyState {
             return;
         };
         let evidence = Evidence::journal(source, &timestamp, historical);
+        crate::explorer::apply(c, v, &evidence);
         c.last_event = Some(timestamp.clone());
         c.evidence = Some(evidence.clone());
         match event.as_str() {
@@ -778,7 +781,7 @@ impl GalaxyState {
                 status["frameshift_available"] = json!(true);
                 c.companion.insert(event.clone(), status);
             }
-            "Market" | "Outfitting" | "Shipyard" | "ModuleInfo" | "NavRoute" | "CarrierStats" | "CarrierTradeOrder" | "CarrierBuy" => {
+            "Market" | "Outfitting" | "Shipyard" | "ModuleInfo" | "CarrierStats" | "CarrierTradeOrder" | "CarrierBuy" => {
                 if event!="Market" || v["Items"].is_array() {
                     let mut row=v.clone();row["evidence"]=json!(evidence);c.companion.insert(event.clone(), row);
                 }

@@ -1,0 +1,129 @@
+{
+  "version": "0.10.0-preview.2",
+  "identity": "com.frameshift.command.explorer-preview",
+  "preview": true,
+  "productionUpdatesEnabled": false,
+  "checks": [
+    "All six top/bottom positions, small/medium/large size, game-client anchoring, click-through, topmost and no-focus activation; each visible for three seconds",
+    "Only a new confirmed biology event produces the overlay; routine status snapshots do not replay it",
+    "Per-Commander category controls suppress biology while permitting confirmed genetic analysis",
+    "Native journal notifications continue with the main FrameShift window minimised",
+    "Master disable suppresses alerts; placement persists after restart without replaying history or modifying journals"
+  ],
+  "measurements": [
+    {
+      "position": "top-left",
+      "size": "medium",
+      "visibleMs": 2962,
+      "delayMs": 177,
+      "style": 135004472,
+      "focusPreserved": true,
+      "bounds": {
+        "y": 231,
+        "width": 440,
+        "height": 176,
+        "x": 328
+      }
+    },
+    {
+      "position": "top-centre",
+      "size": "medium",
+      "visibleMs": 2958,
+      "delayMs": 165,
+      "style": 135004472,
+      "focusPreserved": true,
+      "bounds": {
+        "y": 231,
+        "width": 440,
+        "height": 176,
+        "x": 560
+      }
+    },
+    {
+      "position": "top-right",
+      "size": "medium",
+      "visibleMs": 2946,
+      "delayMs": 162,
+      "style": 135004472,
+      "focusPreserved": true,
+      "bounds": {
+        "y": 231,
+        "width": 440,
+        "height": 176,
+        "x": 792
+      }
+    },
+    {
+      "position": "bottom-left",
+      "size": "medium",
+      "visibleMs": 2962,
+      "delayMs": 163,
+      "style": 135004472,
+      "focusPreserved": true,
+      "bounds": {
+        "y": 676,
+        "width": 440,
+        "height": 176,
+        "x": 328
+      }
+    },
+    {
+      "position": "bottom-centre",
+      "size": "medium",
+      "visibleMs": 2965,
+      "delayMs": 178,
+      "style": 135004472,
+      "focusPreserved": true,
+      "bounds": {
+        "y": 676,
+        "width": 440,
+        "height": 176,
+        "x": 560
+      }
+    },
+    {
+      "position": "bottom-right",
+      "size": "medium",
+      "visibleMs": 2964,
+      "delayMs": 164,
+      "style": 135004472,
+      "focusPreserved": true,
+      "bounds": {
+        "y": 676,
+        "width": 440,
+        "height": 176,
+        "x": 792
+      }
+    },
+    {
+      "position": "top-right",
+      "size": "small",
+      "visibleMs": 2957,
+      "delayMs": 165,
+      "style": 135004472,
+      "focusPreserved": true,
+      "bounds": {
+        "y": 231,
+        "width": 340,
+        "height": 150,
+        "x": 892
+      }
+    },
+    {
+      "position": "bottom-left",
+      "size": "large",
+      "visibleMs": 2960,
+      "delayMs": 165,
+      "style": 135004472,
+      "focusPreserved": true,
+      "bounds": {
+        "y": 652,
+        "width": 540,
+        "height": 200,
+        "x": 328
+      }
+    }
+  ],
+  "verifiedAt": "2026-10-23T12:22:41.149Z",
+  "target": "Synthetic Windows game-client window; actual Elite Dangerous session requires user acceptance"
+}

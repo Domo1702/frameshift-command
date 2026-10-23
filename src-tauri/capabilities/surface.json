@@ -1,6 +1,6 @@
 {
   "identifier": "surface-tracker-capability",
   "description": "Surface navigation window: event/state access and native window controls only",
-  "windows": ["surface-tracker"],
+  "windows": ["surface-tracker", "exobiology-tracker"],
   "permissions": ["core:default"]
 }

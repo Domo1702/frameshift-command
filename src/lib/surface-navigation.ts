@@ -1,6 +1,7 @@
 import type { Commander, JournalRecord } from './types';
 
 export type SurfaceTarget = {
+  mode?: 'material';
   id: string;
   materialId: string;
   systemName: string;
@@ -12,6 +13,8 @@ export type SurfaceTarget = {
   compatibility?: string;
   createdAt?: string;
 };
+// Modes share spherical positioning but keep independent target/preferences.
+export type TrackerTarget = SurfaceTarget | { mode: 'exobiology'; organicId: string };
 export type NavigationStatus =
   'stopped' | 'wrong-system' | 'wrong-body' | 'waiting' | 'active' | 'arrived' | 'lost';
 export type SurfaceNavigation = {

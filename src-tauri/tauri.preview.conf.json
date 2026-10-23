@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "FrameShift Command Engineering Preview",
-  "version": "0.3.0-preview.2",
-  "identifier": "com.frameshift.command.engineering-preview",
+  "productName": "FrameShift Command Preview",
+  "version": "0.10.0-preview.4",
+  "identifier": "com.frameshift.command.preview",
   "build": {
     "beforeBuildCommand": "npm run build:preview",
     "frontendDist": "../dist-preview"
@@ -11,8 +11,8 @@
     "windows": [
       {
         "label": "main",
-        "title": "FrameShift Command Engineering Preview — 0.3.0-preview.2",
-        "width": 1080,
+        "title": "FrameShift Command Preview \u2014 0.10.0-preview.4",
+        "width": 1200,
         "height": 960,
         "minWidth": 560,
         "minHeight": 600,
@@ -23,20 +23,48 @@
       "capabilities": [
         {
           "identifier": "preview-main",
-          "windows": ["main"],
+          "windows": [
+            "main"
+          ],
           "permissions": [
             "core:default",
             "dialog:allow-open",
             "dialog:allow-save",
             "core:window:allow-set-always-on-top"
           ]
+        },
+        {
+          "identifier": "preview-tracker",
+          "windows": [
+            "surface-tracker",
+            "exobiology-tracker"
+          ],
+          "permissions": [
+            "core:default"
+          ]
+        },
+        {
+          "identifier": "preview-notification",
+          "windows": [
+            "explorer-notification"
+          ],
+          "permissions": [
+            "core:default"
+          ]
         }
       ]
     }
   },
   "bundle": {
-    "targets": ["nsis"],
-    "createUpdaterArtifacts": false
+    "targets": [
+      "nsis"
+    ],
+    "createUpdaterArtifacts": false,
+    "resources": [
+      "../data/licenses/EDDI-Apache-2.0.md"
+    ]
   },
-  "plugins": { "updater": null }
+  "plugins": {
+    "updater": null
+  }
 }

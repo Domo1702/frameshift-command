@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
     "build": "tsc -b && vite build",
     "build:preview": "tsc -b && vite build --mode preview --outDir dist-preview",
-    "desktop:preview": "tauri build --features preview --config src-tauri/tauri.preview.conf.json --ci",
+    "desktop:preview": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-preview.ps1",
     "test": "vitest run",
     "test:ui": "playwright test",
     "tauri": "tauri",
