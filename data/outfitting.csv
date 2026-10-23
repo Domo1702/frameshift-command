@@ -1235,3 +1235,10 @@ id,symbol,category,name,mount,guidance,ship,class,rating,entitlement
 129046188,Hpt_PulseLaserBurst_Gimbal_Medium,mercgear,Regenerative Burst Laser,Gimballed,,,2,F,
 129046189,Hpt_BeamLaser_Fixed_Huge,mercgear,Overloaded Beam Laser,Fixed,,,4,A,
 129046190,Hpt_BasicMissileRack_Fixed_Large,mercgear,Exposing Missiles,Fixed,Seeker,,3,A,
+129046028,AnacondaMkII_Armour_Grade1_Default,standard,Lightweight Alloy,,,,1,C
+129046027,AnacondaMkII_Armour_Grade1,standard,Mk II Ablative Lightweight Alloy,,,,1,C
+129046029,AnacondaMkII_Armour_Grade2,standard,Mk II Ablative Reinforced Alloy,,,,1,B
+129046030,AnacondaMkII_Armour_Grade3,standard,Mk II Ablative Military Grade Composite,,,,1,A
+129046031,AnacondaMkII_Armour_Mirrored,standard,Mk II Ablative Mirrored Surface Composite,,,,1,A
+129046032,AnacondaMkII_Armour_Reactive,standard,Mk II Ablative Reactive Surface Composite,,,,1,A
+129051593,Int_LargeCargoRack_Size6_Class1,internal,Mk II Cargo Rack,,,,6,D

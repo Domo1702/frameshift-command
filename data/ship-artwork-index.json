@@ -457,5 +457,14 @@
     "local": "/ships/artwork/vulture.webp",
     "width": 2172,
     "height": 724
+  },
+  {
+    "name": "Anaconda Mk II",
+    "symbols": [
+      "anacondamkii"
+    ],
+    "local": "/ships/artwork/anacondamkii.webp",
+    "width": 2172,
+    "height": 724
   }
 ]

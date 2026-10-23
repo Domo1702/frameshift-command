@@ -27,8 +27,18 @@ export type ShipCatalog = {
   };
   slots: {
     standard: number[];
-    internal: (number | { class: number; name: string; eligible: Record<string, number> })[];
-    hardpoints: number[];
+    internal: (
+      | number
+      | {
+          class: number;
+          name: string;
+          eligible: Record<string, number>;
+          journalSlot?: string;
+          restriction?: string;
+        }
+    )[];
+    hardpoints: (number | { class: number; name: string; eligible: Record<string, number> })[];
+    hardpointAllowances?: Record<string, string[]>;
   };
   bulkheads: JournalRecord[];
   defaults: JournalRecord;
@@ -130,10 +140,18 @@ export function hasOutfittingIdentity(module: Module): boolean {
 }
 const armourNames: Record<string, string> = {
   grade1: 'Lightweight Alloy',
+  grade1_default: 'Lightweight Alloy',
   grade2: 'Reinforced Alloy',
   grade3: 'Military Grade Composite',
   mirrored: 'Mirrored Surface Composite',
   reactive: 'Reactive Surface Composite',
+};
+const armourPattern = /_armou?r_(grade[123]|grade1_default|mirrored|reactive)$/;
+const hullArmour = (key: string) => {
+  const hull = shipCatalogKey(key.replace(armourPattern, ''));
+  return hull
+    ? catalog.ships[hull].bulkheads.find((b) => journalSymbol(b.symbol) === key)
+    : undefined;
 };
 const readableIdentifier = (value: string) =>
   value
@@ -167,7 +185,7 @@ export function componentName(value?: string | JournalRecord | null): string {
   let designation = '';
   for (const symbol of symbols) {
     const key = journalSymbol(symbol);
-    if (/_armou?r_(grade[123]|mirrored|reactive)$/.test(key)) break;
+    if (armourPattern.test(key)) break;
     const reference = componentNames.get(key);
     const module = moduleBySymbol.get(key);
     const size = reference?.[7]?.trim() ? Number(reference[7]) : module?.class;
@@ -190,6 +208,8 @@ export function componentName(value?: string | JournalRecord | null): string {
   for (const symbol of symbols) {
     const key = journalSymbol(symbol);
     if (!key) continue;
+    const bulkhead = hullArmour(key);
+    if (bulkhead) return bulkhead.name;
     const reference = componentNames.get(key);
     if (reference) {
       const [, , , name, mount, , , size, rating] = reference;
@@ -197,7 +217,7 @@ export function componentName(value?: string | JournalRecord | null): string {
         ? name
         : `${size}${rating} ${name}${mount ? ` (${mount})` : ''}`.trim();
     }
-    const armour = key.match(/_armou?r_(grade[123]|mirrored|reactive)$/)?.[1];
+    const armour = key.match(armourPattern)?.[1];
     if (armour) return armourNames[armour];
     const module =
       moduleBySymbol.get(key) ?? catalog.modules.find((m) => m.symbol.toLowerCase() === key);
@@ -217,12 +237,13 @@ export function componentType(value?: string | JournalRecord | null): string {
   ]) {
     const key = journalSymbol(symbol);
     if (!key) continue;
-    if (/_armou?r_(grade[123]|mirrored|reactive)$/.test(key)) return 'Armour / bulkheads';
+    if (armourPattern.test(key)) return 'Armour / bulkheads';
     const module = moduleBySymbol.get(key);
     const name = componentNames.get(key)?.[3] ?? module?.name;
     if (module?.group === 'fsd' || name?.startsWith('Frame Shift Drive'))
       return 'Frame shift drives (FSD)';
-    if (module?.group === 'cr' || name?.includes('Cargo Rack')) return 'Cargo racks';
+    if (['cr', 'crl'].includes(module?.group ?? '') || name?.includes('Cargo Rack'))
+      return 'Cargo racks';
     if (name) return name;
   }
   return 'Unknown type';
@@ -238,7 +259,7 @@ export function componentSize(value?: string | JournalRecord | null): number | '
     const key = journalSymbol(symbol);
     if (!key) continue;
     // Armour grades are finishes, not interchangeable optional-internal sizes.
-    if (/_armou?r_(grade[123]|mirrored|reactive)$/.test(key)) return 'hull';
+    if (armourPattern.test(key)) return 'hull';
     const reference = componentNames.get(key);
     const size = reference?.[7]?.trim()
       ? Number(reference[7])
