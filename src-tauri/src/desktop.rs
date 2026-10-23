@@ -206,6 +206,16 @@ fn set_preference(runtime: State<Runtime>, key: String, value: Value) -> Result<
         .set_pref(&key, &value)
 }
 #[tauri::command]
+fn set_explorer_workspace(runtime: State<Runtime>, scope: String, value: Value) -> Result<()> {
+    let (mode,id)=scope.split_once(':').ok_or("Invalid Explorer scope")?;
+    if !["live","replay"].contains(&mode) || scope.len()>150 || value.to_string().len()>5_000_000 {return Err("Invalid Explorer preferences or size limit exceeded".into());}
+    if (mode=="replay") != runtime.simulated.load(Ordering::SeqCst) {return Err("Commander mode changed; save the plan again".into());}
+    let db=runtime.db();let db=db.lock().map_err(|_|"Database lock failed")?;
+    if !db.state.commanders.contains_key(id) && id!="unassigned" {return Err("Unknown Explorer Commander".into());}
+    drop(db);
+    runtime.live.lock().map_err(|_|"Preferences lock failed")?.set_pref(&format!("explorer_workspace:{scope}"),&value)
+}
+#[tauri::command]
 fn diagnostics(runtime: State<Runtime>) -> Result<Value> {
     let db = runtime.db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
@@ -541,7 +551,7 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     builder
         .setup(|app| {
-            if cfg!(feature = "preview") && !["com.frameshift.command.engineering-preview","com.frameshift.command.materials-preview","com.frameshift.command.console-preview","com.frameshift.command.trading-preview","com.frameshift.command.mining-preview","com.frameshift.command.ships-preview","com.frameshift.command.system-preview"].contains(&app.config().identifier.as_str()) {
+            if cfg!(feature = "preview") && !["com.frameshift.command.engineering-preview","com.frameshift.command.materials-preview","com.frameshift.command.console-preview","com.frameshift.command.trading-preview","com.frameshift.command.mining-preview","com.frameshift.command.ships-preview","com.frameshift.command.system-preview","com.frameshift.command.explorer-preview"].contains(&app.config().identifier.as_str()) {
                 return Err(std::io::Error::other("Preview requires its isolated application identifier").into());
             }
             let override_key = if cfg!(feature = "preview") { "FRAMESHIFT_PREVIEW_DATA_DIR" } else { "FRAMESHIFT_DATA_DIR" };
@@ -553,7 +563,7 @@ pub fn run() {
             #[cfg(feature = "preview")]
             if let Some(window) = app.get_webview_window("main") {
                 if let (Ok(outer), Ok(inner)) = (window.outer_size(), window.inner_size()) {
-                    let target_width = if ["com.frameshift.command.console-preview","com.frameshift.command.trading-preview","com.frameshift.command.mining-preview","com.frameshift.command.ships-preview","com.frameshift.command.system-preview"].contains(&app.config().identifier.as_str()) { 1200_u32 } else { 1080_u32 };
+                    let target_width = if ["com.frameshift.command.console-preview","com.frameshift.command.trading-preview","com.frameshift.command.mining-preview","com.frameshift.command.ships-preview","com.frameshift.command.system-preview","com.frameshift.command.explorer-preview"].contains(&app.config().identifier.as_str()) { 1200_u32 } else { 1080_u32 };
                     let width = target_width.saturating_sub(outer.width.saturating_sub(inner.width));
                     let height = 960_u32.saturating_sub(outer.height.saturating_sub(inner.height));
                     window.set_size(tauri::PhysicalSize::new(width, height))?;
@@ -585,6 +595,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             crate::surface::get_surface_state,
+            crate::surface::set_exobiology_target,
             crate::surface::set_surface_target,
             crate::surface::surface_window,
             crate::surface::set_surface_settings,
@@ -596,6 +607,7 @@ pub fn run() {
             select_commander,
             get_preference,
             set_preference,
+            set_explorer_workspace,
             diagnostics,
             export_backup,
             start_demo,

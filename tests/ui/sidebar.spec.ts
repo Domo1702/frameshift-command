@@ -10,6 +10,7 @@ const entries = [
   ['Engineers', 'Engineering'],
   ['Ships & Builds', 'Ships & Builds'],
   ['Mining', 'Mining'],
+  ['Explorer', 'Explorer'],
   ['Fleet Carrier', 'Fleet Carrier'],
   ['AI Search AI', 'AI Search'],
   ['Market Alerts', 'Market Alerts'],
@@ -36,7 +37,7 @@ test('sidebar groups, order and presentation remain identical on every page', as
     }),
   ).toEqual(
     entries.map(([, label], i) => [
-      i === 0 ? 'Dashboard' : i < 6 ? 'GALAXY INTELLIGENCE' : i < 10 ? 'OPERATIONS' : 'UTILITIES',
+      i === 0 ? 'Dashboard' : i < 6 ? 'GALAXY INTELLIGENCE' : i < 11 ? 'OPERATIONS' : 'UTILITIES',
       label,
     ]),
   );

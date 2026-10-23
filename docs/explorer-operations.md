@@ -17,6 +17,12 @@ Routes use address-first matching and record individual arrivals. Moving past a 
 
 Prediction models are versioned. Journal-confirmed genus is distinct from identified species; missing conditions produce Unknown. No numerical probability, first-footfall chance or global Codex completion is inferred. Regional completion requires a separately licensed boundaries dataset and remains unavailable.
 
+### Prediction model explorer-1
+
+The initial independently developed model uses personal analogues rather than unverified universal species tables. It requires an already confirmed genus, landability, identical recorded body class and atmosphere type, and another personal species observation within 5 K and 0.03 G of the selected body's recorded conditions. This is an explicitly labelled POSSIBLE candidate, not a validated occurrence probability. Its evidence includes the source body and observation date. Star/region exclusions and variants remain unknown. Without a suitable analogue, genus-only confirmation or Unknown is retained. A Commander with no recorded biological history will therefore see few species suggestions. Model identifiers are retained on organic records and displayed with derived predictions.
+
+Cartographic estimates use documented standard scan constants cross-checked against the Apache-2.0 EDDI reference and its linked original formula research. Estimates intentionally exclude discovery bonuses and settlement-specific adjustments; terraformability assumes full contribution. Biological estimates use base values only. Confirmed journal sales include only recorded values/bonuses. Estimates at or before the latest relevant sale/death are excluded rather than assigned to guessed sale/body matches; partial historical imports cannot establish an exact unsold ledger or a quantified loss.
+
 ## Acceptance
 
 Validation, preview instructions, screenshots and known limitations will be recorded here after implementation. Preview storage and WebView identity must be isolated; production update installation is disabled.

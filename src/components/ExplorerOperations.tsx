@@ -1,0 +1,304 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Compass, History, MapPin, Settings2, Ship, User, Wallet } from 'lucide-react';
+import type { Commander, JournalRecord } from '../lib/types';
+import { useApp } from '../lib/store';
+import { explorerIndex, gameRoute, known, systemId, text, type Waypoint } from '../lib/explorer';
+import {
+  explorerViews,
+  loadExplorerWorkspace,
+  newExplorerSession,
+  saveExplorerWorkspace,
+  useExplorerWorkspace,
+  type ExplorerSession,
+  type ExplorerView,
+} from '../lib/explorer-workspace';
+import { openSystemSearch, systemScope } from '../lib/system-workspace';
+import { shipName } from '../lib/catalog';
+import { ExplorerPanel, CopyText, Note, Status } from './explorer/ExplorerShared';
+import { ExplorerOverview } from './explorer/ExplorerOverview';
+import { ExplorerRoute } from './explorer/ExplorerRoute';
+import { BodyDetails, ExplorerBodies } from './explorer/ExplorerBodies';
+import { ExplorerBiology } from './explorer/ExplorerBiology';
+import { ExplorerHistory } from './explorer/ExplorerHistory';
+import { StudioModal } from './studio/StudioModal';
+import './explorer/explorer.css';
+export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }) {
+  const scope = systemScope(c, demo),
+    saved = useExplorerWorkspace((s) => s.entries[scope]);
+  const session = saved ?? newExplorerSession(),
+    view = session.view;
+  const index = useMemo(() => explorerIndex(c, scope), [c?.explorer, c?.surface_bodies, scope]);
+  const activeId = useApp((s) => s.snapshot?.state.active),
+    connected = useApp((s) => s.snapshot?.connection.status === 'Watching');
+  const [error, setError] = useState(''),
+    [detail, setDetail] = useState<JournalRecord>(),
+    [history, setHistory] = useState(false),
+    [settings, setSettings] = useState(false);
+  const container = useRef<HTMLDivElement>(null),
+    scopeRef = useRef(scope);
+  scopeRef.current = scope;
+  const update = (patch: Partial<ExplorerSession>) => {
+    useExplorerWorkspace.getState().update(scope, patch);
+    void saveExplorerWorkspace(scope).catch((e) => {
+      if (scopeRef.current === scope) setError(`Could not save Explorer preferences: ${e}`);
+    });
+  };
+  useEffect(() => {
+    void loadExplorerWorkspace(scope).catch((e) =>
+      setError(`Could not load Explorer preferences: ${e}`),
+    );
+  }, [scope]);
+  useLayoutEffect(() => {
+    const main = document.scrollingElement;
+    if (main) main.scrollTop = session.scroll[view] ?? 0;
+    return () => {
+      if (main) {
+        useExplorerWorkspace.getState().update(scope, {
+          scroll: {
+            ...(useExplorerWorkspace.getState().entries[scope]?.scroll ?? {}),
+            [view]: main.scrollTop,
+          },
+        });
+        void saveExplorerWorkspace(scope).catch(() => {});
+      }
+    };
+  }, [scope, view]);
+  const current = systemId(c),
+    selectedSystem = session.system ?? current;
+  const system = index.systems.get(selectedSystem),
+    bodies = index.bodies.get(selectedSystem) ?? [];
+  const body =
+    bodies.find((b) => b.key === session.body) ||
+    bodies.find((b) =>
+      b.signals?.some((s: JournalRecord) => text(s.Type).toLowerCase().includes('biological')),
+    ) ||
+    bodies[0];
+  const liveRoute = useMemo(
+    () => gameRoute(c),
+    [
+      c?.explorer?.revision,
+      c?.companion?.NavRoute?.timestamp,
+      c?.system?.SystemAddress,
+      c?.system?.StarSystem,
+    ],
+  );
+  const route: Waypoint[] =
+    session.mode === 'In-game Route'
+      ? liveRoute
+      : (session.mode === 'Imported CSV' ? session.imported : session.destinations).map((w) => {
+          const observed =
+            index.systems.get(w.address ?? '') ?? index.byName.get(w.system.trim().toLowerCase());
+          return {
+            ...w,
+            visited:
+              observed?.visited_at && observed.visited_at > (session.importedAt ?? '9999')
+                ? observed.visited_at
+                : undefined,
+          };
+        });
+  const changeView = (next: ExplorerView) => update({ view: next });
+  const biology = (b?: JournalRecord) => {
+    setDetail(undefined);
+    update({ view: 'Exobiology', body: b?.key ?? body?.key });
+  };
+  const currentShip = c?.current_ship ? c.ships[c.current_ship] : undefined;
+  return (
+    <div className="explorer-operations" ref={container} aria-label="Explorer Operations">
+      <header className="ex-page-header">
+        <Compass size={35} />
+        <div>
+          <h1>Explorer & Exobiology</h1>
+          <p>Live journal intelligence, route tracking and biological survey operations.</p>
+        </div>
+        <button onClick={() => setHistory(true)}>
+          <History size={16} />
+          History & Discoveries
+        </button>
+        <button aria-label="Explorer notification settings" onClick={() => setSettings(true)}>
+          <Settings2 size={17} />
+        </button>
+      </header>
+      <div className="ex-commander-strip">
+        <span>
+          <User size={20} />
+          <strong>CMDR {c?.name || 'Unknown'}</strong>
+        </span>
+        <span>
+          <Ship size={20} />
+          <strong>{currentShip ? shipName(currentShip.Ship) : 'Unknown ship'}</strong>
+        </span>
+        <span>
+          <MapPin size={19} />
+          <strong>{c?.system?.StarSystem || 'Unknown system'}</strong>
+        </span>
+        <Status kind={connected ? 'good' : 'info'}>
+          {demo ? 'Simulated replay' : connected ? 'Journal · Live' : 'Journal · Offline / cached'}
+        </Status>
+        <span>
+          <Wallet size={18} />
+          {known(c?.credits, ' Cr')}
+        </span>
+      </div>
+      <nav className="ex-tabs" aria-label="Explorer workspace views">
+        {explorerViews.map((v) => (
+          <button key={v} aria-pressed={view === v} onClick={() => changeView(v)}>
+            {v}
+          </button>
+        ))}
+      </nav>
+      {error && (
+        <div className="ex-error" role="alert">
+          {error}
+          <button onClick={() => setError('')}>Dismiss</button>
+        </div>
+      )}
+      {view === 'Overview' && (
+        <ExplorerOverview
+          c={c}
+          index={index}
+          bodies={index.bodies.get(current) ?? []}
+          route={liveRoute}
+          system={index.systems.get(current)}
+          onRoute={() => changeView('Active Route')}
+          onBodies={() => update({ view: 'System & Bodies', system: undefined })}
+          onBody={setDetail}
+          onBiology={() => update({ view: 'Exobiology', system: undefined })}
+          onHistory={() => setHistory(true)}
+        />
+      )}
+      {view === 'Active Route' && (
+        <ExplorerRoute
+          c={c}
+          route={route}
+          session={session}
+          index={index}
+          update={update}
+          onError={setError}
+          onSystem={(id) => update({ system: id, view: 'System & Bodies', body: undefined })}
+        />
+      )}
+      {(view === 'System & Bodies' || view === 'Exobiology') && (
+        <>
+          <div className="ex-context-bar">
+            <label>
+              Recorded system
+              <select
+                aria-label="Explorer selected system"
+                value={selectedSystem}
+                onChange={(e) =>
+                  update({
+                    system: e.target.value === current ? undefined : e.target.value,
+                    body: undefined,
+                    species: undefined,
+                  })
+                }
+              >
+                <option value={current}>
+                  {c?.system?.StarSystem || 'Current system'} · Live location
+                </option>
+                {[...index.systems.entries()]
+                  .filter(([id]) => id !== current)
+                  .map(([id, s]) => (
+                    <option key={id} value={id}>
+                      {s.name || id}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <CopyText value={system?.name || c?.system?.StarSystem || ''} label="Copy system" />
+            <button
+              onClick={() =>
+                openSystemSearch({
+                  system: system?.name || c?.system?.StarSystem || '',
+                  returnTo: 'Explorer',
+                })
+              }
+            >
+              Open System Search
+            </button>
+            <Status>
+              {system?.fss_complete ? 'FSS completion recorded' : 'Partial / unknown survey'}
+            </Status>
+          </div>
+          {view === 'System & Bodies' ? (
+            <ExplorerBodies bodies={bodies} onSelect={setDetail} onBiology={biology} />
+          ) : (
+            <ExplorerBiology
+              body={body}
+              bodies={bodies}
+              index={index}
+              c={c}
+              demo={demo}
+              activeId={activeId}
+              connected={demo || connected}
+              species={session.species}
+              onSpecies={(id) => update({ species: id })}
+              onBody={(b) => update({ body: b.key, species: undefined })}
+              onDetails={setDetail}
+              onError={setError}
+            />
+          )}
+        </>
+      )}
+      {view === 'Overview' && (
+        <div className="ex-actions">
+          <button
+            disabled={!c?.system?.StarSystem}
+            onClick={() =>
+              openSystemSearch({ system: c?.system?.StarSystem, returnTo: 'Explorer' })
+            }
+          >
+            Open Current System Search
+          </button>
+          <button onClick={() => useApp.getState().setPage('Galaxy Map')}>Open Galaxy Map</button>
+          <button onClick={() => changeView('Active Route')}>Manage Local Destinations</button>
+          <button onClick={() => useApp.getState().setPage('Materials')}>
+            Engineering Materials
+          </button>
+        </div>
+      )}
+      {detail && (
+        <BodyDetails
+          body={detail}
+          index={index}
+          onClose={() => setDetail(undefined)}
+          onBiology={biology}
+        />
+      )}
+      {history && <ExplorerHistory index={index} onClose={() => setHistory(false)} />}
+      {settings && (
+        <StudioModal title="Explorer Notifications" onClose={() => setSettings(false)}>
+          <div className="explorer-operations">
+            <Note>
+              Brief alerts use new live evidence only. Historical imports and replay do not produce
+              notifications.
+            </Note>
+            {Object.entries({
+              route: 'Route detected or replaced',
+              destination: 'Route destination reached',
+              biology: 'Confirmed biological signals',
+              analysis: 'Genetic analysis completed',
+              codex: 'Recorded Codex entry',
+              value: 'High-value scanned body',
+            }).map(([key, label]) => (
+              <label key={key} className="ex-checkbox">
+                <input
+                  type="checkbox"
+                  checked={session.notifications[key] === true}
+                  onChange={(e) =>
+                    update({ notifications: { ...session.notifications, [key]: e.target.checked } })
+                  }
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+        </StudioModal>
+      )}
+      <Note>
+        Journal confirmed observations and estimates remain separate. Missing surveys are Unknown.
+        No game input, journal uploads or automatic route plotting.
+      </Note>
+    </div>
+  );
+}

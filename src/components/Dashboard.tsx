@@ -72,6 +72,12 @@ export function Dashboard({
           <span className="eyebrow">DASHBOARD</span>
           <span className="console-context">Ship information console</span>
         </div>
+        {!!c?.explorer?.route?.Route?.length && (
+          <Button variant="ghost" size="sm" onClick={() => navigate('Explorer')}>
+            <MapPin size={14} />
+            Explorer route · {c.explorer.route.Route.length} waypoints
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="sm"

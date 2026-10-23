@@ -86,6 +86,7 @@ export function bodyEstimate(body: JournalRecord): number | undefined {
 }
 export type ExplorerIndex = {
   systems: Map<string, JournalRecord>;
+  byName: Map<string, JournalRecord>;
   bodies: Map<string, JournalRecord[]>;
   organics: Map<string, JournalRecord[]>;
   history: JournalRecord[];
@@ -94,6 +95,7 @@ export type ExplorerIndex = {
 const indexes = new Map<string, { fingerprint: string; index: ExplorerIndex }>();
 const emptyIndex: ExplorerIndex = {
   systems: new Map(),
+  byName: new Map(),
   bodies: new Map(),
   organics: new Map(),
   history: [],
@@ -111,7 +113,9 @@ export function explorerIndex(c?: Commander, scope?: string): ExplorerIndex {
   const bodies = new Map<string, JournalRecord[]>(),
     organics = new Map<string, JournalRecord[]>();
   for (const [key, body] of Object.entries(c.surface_bodies ?? {})) {
-    const system = String(body.explorer_system_key ?? body.system_address ?? `name:${normalize(body.system)}`);
+    const system = String(
+      body.explorer_system_key ?? body.system_address ?? `name:${normalize(body.system)}`,
+    );
     const row = { ...body, key };
     if (!bodies.has(system)) bodies.set(system, []);
     bodies.get(system)!.push(row);
@@ -125,6 +129,7 @@ export function explorerIndex(c?: Commander, scope?: string): ExplorerIndex {
   }
   const index = {
     systems,
+    byName: new Map([...systems.values()].map((s) => [normalize(s.name), s])),
     bodies,
     organics,
     history: Object.values(c.explorer?.history ?? {}).sort((a, b) =>
@@ -139,10 +144,15 @@ export function explorerIndex(c?: Commander, scope?: string): ExplorerIndex {
   return index;
 }
 export function systemId(c?: Commander) {
-  return c?.explorer?.current_system || String(c?.system?.SystemAddress ?? `name:${normalize(c?.system?.StarSystem)}`);
+  return (
+    c?.explorer?.current_system ||
+    String(c?.system?.SystemAddress ?? `name:${normalize(c?.system?.StarSystem)}`)
+  );
 }
 export function bodyOrganics(index: ExplorerIndex, body: JournalRecord) {
-  return index.organics.get(`${body.explorer_system_key ?? body.system_address}:${body.BodyID}`) ?? [];
+  return (
+    index.organics.get(`${body.explorer_system_key ?? body.system_address}:${body.BodyID}`) ?? []
+  );
 }
 export type Prediction = {
   id: string;
@@ -250,7 +260,8 @@ export function gameRoute(c?: Commander): Waypoint[] {
       ? [
           {
             system: r.StarSystem,
-            address: r.address_id ?? (r.SystemAddress == null ? undefined : String(r.SystemAddress)),
+            address:
+              r.address_id ?? (r.SystemAddress == null ? undefined : String(r.SystemAddress)),
             coords: coordinates(r.StarPos) ?? undefined,
             starClass: r.StarClass,
             visited: r.visited_at,

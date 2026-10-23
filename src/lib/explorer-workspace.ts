@@ -1,0 +1,91 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { command, desktop } from './bridge';
+import type { Waypoint } from './explorer';
+export const explorerViews = ['Overview', 'Active Route', 'System & Bodies', 'Exobiology'] as const;
+export type ExplorerView = (typeof explorerViews)[number];
+export type RouteMode = 'In-game Route' | 'Imported CSV' | 'Saved Destinations';
+export type ExplorerSession = {
+  view: ExplorerView;
+  mode: RouteMode;
+  system?: string;
+  body?: string;
+  species?: string;
+  imported: Waypoint[];
+  importedName: string;
+  importedAt?: string;
+  destinations: Waypoint[];
+  waypoint: number;
+  scroll: Partial<Record<ExplorerView, number>>;
+  notifications: Record<string, boolean>;
+};
+export const newExplorerSession = (): ExplorerSession => ({
+  view: 'Overview',
+  mode: 'In-game Route',
+  imported: [],
+  importedName: 'Imported route',
+  destinations: [],
+  waypoint: 0,
+  scroll: {},
+  notifications: {
+    route: true,
+    destination: true,
+    biology: true,
+    analysis: true,
+    codex: false,
+    value: false,
+  },
+});
+export const useExplorerWorkspace = create<{
+  entries: Record<string, ExplorerSession>;
+  update: (scope: string, patch: Partial<ExplorerSession>) => void;
+}>()(
+  persist(
+    (set) => ({
+      entries: {},
+      update: (scope, patch) =>
+        set((s) => ({
+          entries: {
+            ...s.entries,
+            [scope]: { ...(s.entries[scope] ?? newExplorerSession()), ...patch },
+          },
+        })),
+    }),
+    { name: 'frameshift-explorer-v1', version: 1 },
+  ),
+);
+const writes = new Map<string, Promise<unknown>>();
+export async function saveExplorerWorkspace(scope: string) {
+  if (!desktop) return;
+  const data = useExplorerWorkspace.getState().entries[scope];
+  const next = (writes.get(scope) ?? Promise.resolve())
+    .catch(() => {})
+    .then(() => command('set_explorer_workspace', { scope, value: data }));
+  writes.set(scope, next);
+  await next;
+}
+export async function loadExplorerWorkspace(scope: string) {
+  if (!desktop) return;
+  const before = useExplorerWorkspace.getState().entries[scope];
+  const data = await command<ExplorerSession | null>('get_preference', {
+    key: `explorer_workspace:${scope}`,
+  });
+  if (
+    data &&
+    explorerViews.includes(data.view) &&
+    Array.isArray(data.imported) &&
+    Array.isArray(data.destinations) &&
+    before === useExplorerWorkspace.getState().entries[scope]
+  )
+    useExplorerWorkspace.getState().update(scope, { ...newExplorerSession(), ...data });
+}
+export function exportCsv(name: string, content: string) {
+  const url = URL.createObjectURL(
+    new Blob(['\uFEFF', content], { type: 'text/csv;charset=utf-8' }),
+  );
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
