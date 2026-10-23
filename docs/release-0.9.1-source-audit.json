@@ -1,0 +1,13 @@
+{
+  "version": "0.9.1",
+  "baseline": "de5c770beb5963b33562481661ae1147164c7d86",
+  "existingImageModelAssetsUnchanged": true,
+  "noTrackedSecretsOrRuntimeFiles": true,
+  "productionIdentityFeedAndPublicKeyUnchanged": true,
+  "trackedFileCount": 1299,
+  "verifiedAt": "2026-10-23T09:24:59.896Z",
+  "explorationExcluded": true,
+  "explorationImplementationNotInReleaseAncestry": true,
+  "productionStateDatabaseDesktopAndNavigationUnchanged": true,
+  "explorationTestBranch": "126a5b22990e45f4d14457a1d3f25a75a779c75c"
+}

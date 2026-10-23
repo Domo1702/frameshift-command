@@ -1,0 +1,38 @@
+{
+  "version": "0.9.1",
+  "identity": "com.frameshift.command",
+  "preview": false,
+  "updatesEnabled": true,
+  "syntheticJournals": true,
+  "checks": [
+    "Production identity, signed-updater integration and isolated data; Explorer navigation absent",
+    "Actual journal Mk II hull, 403.1 MJ shield, 96 T cargo, 64 T main fuel and correct artwork",
+    "Live ship switching does not retain another hull artwork or borrow stale fitted readings",
+    "Restart preserves ship observations; source journal remains byte-identical"
+  ],
+  "layouts": [
+    {
+      "outer": [
+        1080,
+        960
+      ],
+      "client": {
+        "height": 960,
+        "overflow": false,
+        "width": 1080
+      }
+    },
+    {
+      "outer": [
+        1920,
+        1080
+      ],
+      "client": {
+        "height": 1080,
+        "overflow": false,
+        "width": 1920
+      }
+    }
+  ],
+  "verifiedAt": "2026-10-23T09:25:08.026Z"
+}

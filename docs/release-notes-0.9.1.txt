@@ -1,0 +1,9 @@
+FrameShift Command 0.9.1 — Anaconda Mk II
+
+Added Anaconda Mk II recognition, cinematic artwork, reference photo and hull illustration throughout the dashboard and Ships & Builds.
+
+Added verified hull and fitting data, all six stock/Mk II armour choices, the dedicated size-6 cargo compartment and 96 t Mk II cargo rack, compatible Mk II Vessel Hangars and Mining Volley Repeater mounts. Fixed journal slot and armour identity round-trips for imported builds.
+
+Live Commander and ship statistics continue to use journal observations; unsupported values remain unavailable.
+
+This stable update contains only the Anaconda changes. Explorer & Exobiology remains in its separate private test preview.

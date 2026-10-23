@@ -1,6 +1,6 @@
 # Anaconda Mk II support — 2026-10-23
 
-The Anaconda Mk II is a separate hull, identified by Frontier journal symbol `AnacondaMkII` / `anacondamkii`, numeric ID `129046025`. It uses its own artwork and fitting record throughout the Commander banner, fleet, build planner, saved builds, model viewer and Explorer ship strip. The original Anaconda retains its existing entry.
+The Anaconda Mk II is a separate hull, identified by Frontier journal symbol `AnacondaMkII` / `anacondamkii`, numeric ID `129046025`. It uses its own artwork and fitting record throughout the Commander banner, fleet, build planner, saved builds and model viewer. The original Anaconda retains its existing entry. The development preview also supports this hull in its Explorer strip; Explorer itself is excluded from stable v0.9.1.
 
 ## Catalogue and loadouts
 
@@ -31,8 +31,8 @@ The generated illustration preserves the forked nose, recessed centreline, raise
 ## Validation
 
 - TypeScript and production-style preview frontend build passed.
-- Full frontend suite: 389 tests, 51 files passed.
-- Native Rust suite: 66 tests passed.
+- Original development-branch validation: 389 frontend tests in 51 files and 66 Rust tests passed, including the separate exploration preview.
+- Stable Anaconda-only v0.9.1 validation: 369 frontend tests in 50 files, 56 Rust tests and 11 focused browser tests passed. Its packaged native checks cover Mk II recognition, correct shield capacity and artwork, ship switching, restart, unchanged journal files and the absence of Explorer navigation.
 - Existing Ships & Builds browser suite: 8 passed; focused Anaconda Mk II browser flow passed, including live switching to another hull and back, six bulkhead choices, restricted cargo fitting and decoded local images.
 - Browser captures at actual client sizes 1184 × 921, 1064 × 921 and 1904 × 1041 are in `.tools/anaconda-mkii/screenshots/`. They represent the established 1200 × 960, 1080 × 960 and 1920 × 1080 Windows arrangements after borders/chrome. No horizontal overflow was observed. These are browser client captures, not new native installer screenshots.
-- Preview bundling retains the existing Vite large-chunk advisory. No production version, updater feed or release was changed.
+- Bundling retains the existing Vite large-chunk advisory. The initial feature commit did not publish a release; subsequent stable publication is recorded in `RELEASE-0.9.1.md` and its verification receipts.
