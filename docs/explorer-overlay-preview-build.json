@@ -1,0 +1,17 @@
+{
+  "version": "0.10.0-preview.2",
+  "branch": "codex/exploration-game-overlays",
+  "identity": "com.frameshift.command.explorer-preview",
+  "installer": "FrameShift Command Explorer Preview_0.10.0-preview.2_x64-setup.exe",
+  "bytes": 49806449,
+  "sha256": "F3F411E5FC93B115DC784472B0B4CA260FAA1BCA0215CF20B498F9206E452D4F",
+  "signed": false,
+  "publicRelease": false,
+  "productionUpdaterEnabled": false,
+  "validation": {
+    "frontendTests": 390,
+    "backendTests": 69,
+    "explorerBrowserTests": 14,
+    "nativeWindows": "Passed synthetic game-client acceptance; actual game session pending user acceptance"
+  }
+}

@@ -164,6 +164,37 @@ test('live Explorer notifications respect toggles and do not repeat historical e
   await emit('new-route-2');
   await expect(page.getByLabel('Explorer notifications')).toHaveCount(0);
 });
+test('game notification settings provide top/bottom positions, size, offsets and persistent delivery mode', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Explorer notification settings' }).click();
+  const settings = page.getByLabel('Explorer game notification settings');
+  await expect(settings).toContainText('3 seconds');
+  await page.getByRole('button', { name: 'Notify bottom left', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Notify bottom left', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page.getByLabel('Explorer notification size').selectOption('large');
+  await page.getByLabel('Explorer notification delivery').selectOption('both');
+  await page.getByLabel('Explorer notification horizontal inset').fill('70');
+  await expect(
+    page.getByRole('button', { name: 'Test game notification · 3 seconds' }),
+  ).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await nav(page, 'Settings').click();
+  await expect(page.getByLabel('Explorer notification size')).toHaveValue('large');
+  await expect(
+    page.getByRole('button', { name: 'Notify bottom left', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await nav(page, 'Explorer').click();
+  await page.getByRole('button', { name: 'Explorer notification settings' }).click();
+  await expect(page.getByLabel('Explorer notification delivery')).toHaveValue('both');
+  await expect(page.getByLabel('Explorer notification horizontal inset')).toHaveValue('70');
+  await page.setViewportSize({ width: 560, height: 600 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
 for (const [width, height] of [
   [1920, 1080],
   [1600, 900],

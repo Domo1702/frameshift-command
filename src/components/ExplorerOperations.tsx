@@ -21,6 +21,7 @@ import { BodyDetails, ExplorerBodies } from './explorer/ExplorerBodies';
 import { ExplorerBiology } from './explorer/ExplorerBiology';
 import { ExplorerHistory } from './explorer/ExplorerHistory';
 import { StudioModal } from './studio/StudioModal';
+import { ExplorerOverlaySettings } from './explorer/ExplorerOverlaySettings';
 import './explorer/explorer.css';
 export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }) {
   const scope = systemScope(c, demo),
@@ -279,13 +280,14 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
               destination: 'Route destination reached',
               biology: 'Confirmed biological signals',
               analysis: 'Genetic analysis completed',
+              sampling: 'Genetic sample recorded',
               codex: 'Recorded Codex entry',
               value: 'High-value scanned body',
             }).map(([key, label]) => (
               <label key={key} className="ex-checkbox">
                 <input
                   type="checkbox"
-                  checked={session.notifications[key] === true}
+                  checked={(session.notifications[key] ?? newExplorerSession().notifications[key]) === true}
                   onChange={(e) =>
                     update({ notifications: { ...session.notifications, [key]: e.target.checked } })
                   }
@@ -293,6 +295,7 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
                 {label}
               </label>
             ))}
+            <ExplorerOverlaySettings />
           </div>
         </StudioModal>
       )}

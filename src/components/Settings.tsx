@@ -11,6 +11,7 @@ import { Button } from './ui/button';
 import { Panel } from './ui/panel';
 import { ViewHeading } from './Inventory';
 import { UpdateSettings } from './AppUpdates';
+import { ExplorerOverlaySettings } from './explorer/ExplorerOverlaySettings';
 export type Preferences = {
   external: boolean;
   spansh: boolean;
@@ -90,6 +91,9 @@ export function Settings({
       </div>
       {section === 'Settings' ? (
         <div className="settings-grid">
+          <Panel title="Explorer Game Notifications" icon={Settings2}>
+            <ExplorerOverlaySettings />
+          </Panel>
           <Panel title="Journal Connection" icon={FolderOpen}>
             <label className="field">
               Elite Dangerous journal directory

@@ -2,6 +2,9 @@
 mod ai;
 pub mod db;
 pub mod explorer;
+pub mod explorer_notices;
+#[cfg(feature = "desktop")]
+mod explorer_overlay;
 #[cfg(test)]
 mod explorer_tests;
 pub mod ai_tools;

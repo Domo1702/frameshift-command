@@ -143,6 +143,26 @@ export function installExplorerBridge() {
   const original = window.__TAURI_INTERNALS__.invoke;
   window.__TAURI_INTERNALS__.invoke = async (name, args = {}) => {
     const f = window.__dashboardFixture;
+    const overlayConfig = () => ({
+      settings: JSON.parse(localStorage.getItem('explorer-test-overlay') || 'null') || {
+        enabled: true,
+        mode: 'game',
+        position: 'top-right',
+        size: 'medium',
+        display: 'game',
+        xOffset: 40,
+        yOffset: 20,
+      },
+      durationSeconds: 3,
+      supported: false,
+      gameDetected: false,
+      displays: [],
+    });
+    if (name === 'get_explorer_overlay_config') return overlayConfig();
+    if (name === 'set_explorer_overlay_config') {
+      localStorage.setItem('explorer-test-overlay', JSON.stringify(args.settings));
+      return overlayConfig();
+    }
     if (name === 'set_explorer_workspace') {
       localStorage.setItem('explorer-test:' + args.scope, JSON.stringify(args.value));
       return;

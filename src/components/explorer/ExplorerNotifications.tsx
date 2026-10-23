@@ -9,6 +9,8 @@ import {
 } from '../../lib/explorer-workspace';
 import { systemScope } from '../../lib/system-workspace';
 import { useApp } from '../../lib/store';
+import { desktop } from '../../lib/bridge';
+import { loadExplorerOverlay, useExplorerOverlay } from '../../lib/explorer-overlay';
 export function ExplorerNotifications({
   c,
   demo,
@@ -18,6 +20,10 @@ export function ExplorerNotifications({
   demo: boolean;
   watching: boolean;
 }) {
+  const config = useExplorerOverlay((s) => s.config),delivery=config.settings;
+  useEffect(() => {
+    void loadExplorerOverlay();
+  }, []);
   const scope = systemScope(c, demo),
     prefs =
       useExplorerWorkspace((s) => s.entries[scope]?.notifications) ??
@@ -56,6 +62,15 @@ export function ExplorerNotifications({
       ) {
         kind = 'analysis';
         title = 'Genetic analysis complete';
+      } else if (
+        r.event === 'ScanOrganic' &&
+        ['log', 'sample'].includes(String(r.scan_type).toLowerCase())
+      ) {
+        kind = 'sampling';
+        title =
+          String(r.scan_type).toLowerCase() === 'log'
+            ? 'First genetic sample recorded'
+            : 'Genetic sample recorded';
       } else if (['SAASignalsFound', 'FSSBodySignals'].includes(r.event)) {
         if (r.biological_confirmed === true) {
           kind = 'biology';
@@ -79,7 +94,7 @@ export function ExplorerNotifications({
           title = 'High-value body observed';
         }
       }
-      if (kind && prefs[kind])
+      if (kind && (prefs[kind] ?? kind === 'sampling'))
         next = {
           scope,
           title,
@@ -93,7 +108,15 @@ export function ExplorerNotifications({
     const t = setTimeout(() => setNotice(undefined), 3000);
     return () => clearTimeout(t);
   }, [notice]);
-  if (!notice || notice.scope !== scope) return null;
+  if (
+    !notice ||
+    notice.scope !== scope ||
+    !delivery.enabled ||
+    (desktop && config.supported && delivery.mode === 'game') ||
+    demo ||
+    !watching
+  )
+    return null;
   return (
     <div className="arrival-alert-layer console-alert-layer" aria-label="Explorer notifications">
       <section className="console-notice" role="status">

@@ -1,0 +1,6 @@
+{
+  "identifier": "explorer-notification-capability",
+  "description": "Read-only Explorer notification display, without dialogs, updater or window manipulation access",
+  "windows": ["explorer-notification"],
+  "permissions": ["core:default"]
+}
