@@ -6,6 +6,10 @@ export type Slot = {
   size: number;
   group?: string;
   eligible?: Record<string, number>;
+  ship?: string;
+  journalSlot?: string;
+  restriction?: string;
+  allows?: string[];
 };
 export type Assignment = {
   moduleId: string;
@@ -59,12 +63,22 @@ export function slotsFor(ship: string): Slot[] {
       category: 'standard' as const,
       size,
       group: coreGroups[i],
+      ship,
     })),
     ...s.slots.hardpoints.map((size, i) => ({
       id: `hardpoint:${i}`,
-      name: size === 0 ? `Utility mount ${i + 1}` : `Hardpoint ${i + 1}`,
+      name:
+        typeof size === 'number'
+          ? size === 0
+            ? `Utility mount ${i + 1}`
+            : `Hardpoint ${i + 1}`
+          : `${size.name} hardpoint ${i + 1}`,
       category: 'hardpoints' as const,
-      size,
+      size: typeof size === 'number' ? size : size.class,
+      eligible: typeof size === 'number' ? undefined : size.eligible,
+      restriction: typeof size === 'number' ? undefined : size.name.toLowerCase(),
+      allows: s.slots.hardpointAllowances?.[String(i)],
+      ship,
     })),
     ...s.slots.internal.map((size, i) => ({
       id: `internal:${i}`,
@@ -72,6 +86,10 @@ export function slotsFor(ship: string): Slot[] {
       category: 'internal' as const,
       size: typeof size === 'number' ? size : size.class,
       eligible: typeof size === 'number' ? undefined : size.eligible,
+      journalSlot: typeof size === 'number' ? undefined : size.journalSlot,
+      restriction:
+        typeof size === 'number' ? undefined : (size.restriction ?? size.name.toLowerCase()),
+      ship,
     })),
   ];
 }
@@ -80,8 +98,15 @@ export function compatible(slot: Slot, m: Module) {
   if (slot.category !== m.category || m.class > slot.size) return false;
   if (slot.category === 'hardpoints' && (slot.size === 0) !== (m.class === 0)) return false;
   if (slot.group && m.group !== slot.group) return false;
+  if (Array.isArray(m.restrictedToShips) && !m.restrictedToShips.includes(slot.ship)) return false;
+  if (
+    m.restrictedToSlot &&
+    slot.restriction !== m.restrictedToSlot &&
+    !slot.allows?.includes(m.restrictedToSlot)
+  )
+    return false;
   if (slot.eligible && !slot.eligible[m.group]) return false;
-  if (!slot.eligible && ['pas', 'pcq'].includes(m.group)) return false; // Reserved approach suite and luxury cabins require an explicitly eligible slot.
+  if (!slot.eligible && ['pas', 'pcq', 'crl'].includes(m.group)) return false; // Reserved modules require their dedicated compartment.
   return true;
 }
 export function newBuild(ship = 'python'): Build {
@@ -118,7 +143,13 @@ export function validateBuild(build: Build): string[] {
       if (singleton.has(family)) errors.push(`Only one ${family} can be installed`);
       singleton.add(family);
     }
-    if (module.group === 'fh' && !catalog.ships[build.ship].properties.fighterHangar)
+    if (
+      module.group === 'fh' &&
+      !(
+        catalog.ships[build.ship].properties.fighterHangar ||
+        catalog.ships[build.ship].properties.fighterHangars
+      )
+    )
       errors.push('Fighter hangar eligibility has not been validated for this ship');
     if (
       assignment.blueprint &&
@@ -438,13 +469,15 @@ export function preset(build: Build, role: string): Build {
     if (slot.category === 'internal')
       group = slot.eligible?.pas
         ? 'pas'
-        : slot.eligible
-          ? 'hr'
-          : role === 'Exploration' && slot.id === 'internal:0'
-            ? 'fs'
-            : ['Combat', 'AX combat'].includes(role) && slot.id === 'internal:0'
-              ? 'sg'
-              : 'cr';
+        : slot.eligible?.crl
+          ? 'crl'
+          : slot.eligible
+            ? 'hr'
+            : role === 'Exploration' && slot.id === 'internal:0'
+              ? 'fs'
+              : ['Combat', 'AX combat'].includes(role) && slot.id === 'internal:0'
+                ? 'sg'
+                : 'cr';
     if (slot.category === 'hardpoints')
       group =
         slot.size === 0

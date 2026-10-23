@@ -895,6 +895,26 @@
       "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI0LTA0L2VkX3Z1bHR1cmVfc2hpcHlhcmQuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
       "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork, wide landscape approximately 3:1, no UI.\nImage 1 is the authoritative real Elite Dangerous Vulture reference. Preserve its exact recognizable hull silhouette, proportions, cockpit glazing, thruster configuration, fins, nacelles, panel geometry and paint. Do not substitute a related ship or invent components. Keep the reference camera/view to minimize geometric drift, but frame the complete ship with breathing room in the right 62% of a wide banner.\nImage 2 is the approved cinematic Corvette artwork for ENVIRONMENT AND LIGHTING ONLY. Do not copy the Corvette hull into this image.\nChange the background and light treatment: spectacular but believable dark industrial space hangar, warm amber practical lights, subtle cool rim light, refined metallic textures, restrained atmospheric haze and reflective floor. Preserve the real ship colors under cinematic light. The ship is the clear hero, sharp and detailed.\nComposition: left 32% almost black navy, low-detail, free of ship geometry for live Commander text. Keep bottom-left dark for live stats. Whole ship fits inside frame, no cut off wings, nose or engines; reduce ship scale rather than crop. Keep reference perspective and anatomy. No extra wings, exaggerated weapons or redesign. No people or other hero ships. No text, numbers, logos, watermark, UI borders, icons or interface. Only one Vulture. Photorealistic game-key-art quality, opaque background. Leave at least 6% empty canvas margin around all ship extremities; the complete ship must occupy no more than 80% of the image height.",
       "review": "Reference and generated output visually compared for silhouette, proportions and distinctive features. AI artwork is not an exact in-game render."
+    },
+    {
+      "name": "Anaconda Mk II",
+      "symbols": [
+        "anacondamkii"
+      ],
+      "local": "/ships/artwork/anacondamkii.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 268308,
+      "sha256": "fb90c246325d5e3fbc4f757715bbb78dc6da33cd264bf910cbe697ce5fb2c781",
+      "original_sha256": "91f44c4ce8a31b1298f156e6b5ec04447c55f830d0ef0576229779523d8e9140",
+      "reference": "/ships/photos/anacondamkii.webp",
+      "reference_sha256": "f81d191fa4d64a1a7382f7886490d5839d26d28696275d217d6e04c4d10fac16",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/anaconda-mk-ii",
+      "reference_source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI2LTEwL2xhbmRpbmctcGFkLXNob3QuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "prompt": "Use case: precise-object-edit. Asset: cinematic Commander banner artwork for FrameShift Command, wide landscape 3:1, opaque background, no UI.\nImage 1 is the authoritative FRONTIER in-game Anaconda Mk II reference. Preserve that ship's exact recognizable hull silhouette and proportions: very long tapered dark graphite wedge, split fork-like forward nose surrounding a recessed centreline hardpoint channel, the elevated angular conning-tower cockpit on the aft dorsal deck, broad sloping rear shoulders, side engine nacelles, panel segmentation and white markings. This is Anaconda Mk II, not the original Anaconda and not a Federal Corvette. Keep the same camera angle/view and geometry to minimize drift. Preserve the dark graphite and grey reference paint, restrained white accents and amber practical lighting. Do not invent fins, wings, extra weapons or change the distinctive nose.\nImage 2 is ENVIRONMENT AND LIGHTING STYLE ONLY: the approved cinematic Federal Corvette banner. Do not copy its hull into this image.\nChange the environment and lighting into a spectacular believable dark industrial space hangar with warm amber practical lights, subtle cool metallic rim light, refined detailed metal, atmospheric haze and a reflective landing deck. Frame the complete Anaconda Mk II with breathing room in the right 64% of the banner. Left 30% must be almost black navy, low-detail negative space for live Commander text; keep bottom-left dark. The whole ship including rear and nose must fit inside the frame, reduce its scale rather than crop. Sharp readable silhouette under rich cinematic light. No people or other hero ships. No new painted text, numbers, logos, watermark, borders, icons or interface. One Anaconda Mk II only. Photorealistic premium game key art quality.",
+      "generated": "2026-10-23",
+      "supporting_reference": "/ships/artwork/federalcorvette.webp",
+      "review": "Compared with Frontier landing-pad reference: forked nose, recessed centreline channel, elevated aft cockpit, broad rear shoulders and dark graphite paint preserved. AI illustration is not an exact in-game render."
     }
   ]
 }

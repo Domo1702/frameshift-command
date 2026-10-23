@@ -436,6 +436,16 @@
       "retrieved": "2026-10-12T16:55:50.5799518Z",
       "name": "Cobra Mk IV",
       "local": "/ships/photos/cobramkiv.jpg"
+    },
+    {
+      "name": "Anaconda Mk II",
+      "symbols": ["anacondamkii"],
+      "profile": "https://www.elitedangerous.com/store/ships/anaconda-mk-ii",
+      "source": "https://image-service.zaonce.net/eyJidWNrZXQiOiJmcm9udGllci1jbXMiLCJrZXkiOiIyMDI2LTEwL2xhbmRpbmctcGFkLXNob3QuanBnIiwiZWRpdHMiOnsid2VicCI6eyJxdWFsaXR5Ijo4NX0sInRvRm9ybWF0Ijoid2VicCIsInJlc2l6ZSI6eyJmaXQiOiJjb250YWluIn19fQ==",
+      "local": "/ships/photos/anacondamkii.webp",
+      "bytes": 164544,
+      "sha256": "f81d191fa4d64a1a7382f7886490d5839d26d28696275d217d6e04c4d10fac16",
+      "retrieved": "2026-10-23"
     }
   ],
   "missing": []

@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { applyShipCatalogUpdates } from './apply-ship-catalog-updates.mjs';
 const root = '.tools/coriolis-data';
 const read = (p) => JSON.parse(readFileSync(`${root}/${p}`, 'utf8'));
 const ships = {};
@@ -55,6 +56,7 @@ const catalog = {
   specials: read('modifications/specials.json'),
   modifications: read('modifications/modifications.json'),
 };
+applyShipCatalogUpdates(catalog);
 writeFileSync('data/catalog.json', JSON.stringify(catalog));
 writeFileSync('data/CORIOLIS-LICENSE.md', readFileSync(`${root}/LICENSE.md`));
 console.log(

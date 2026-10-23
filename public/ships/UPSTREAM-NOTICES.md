@@ -1,5 +1,7 @@
 # Attributions and third-party notices
 
+FrameShift addition, 2026-10-23: `anacondamkii.svg` is the Anaconda Mk II hull illustration from Elite Dangerous Almanac revision `5c9479ad5934b5c20b53c095566ec3cfe106466a`, `assets/ships/AnacondaMkII/illustration.svg`. The upstream MIT notice is preserved in `UPSTREAM-LICENSE.txt`; Frontier retains the ship design. Supplemental data provenance is in `data/SHIP-CATALOG-NOTICES.md`.
+
 Elite Dangerous Almanac incorporates community-researched algorithms and factual
 galaxy data. The project's own implementation is MIT-licensed; upstream material
 remains subject to its own terms, several of which are **non-commercial**. Read

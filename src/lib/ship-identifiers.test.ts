@@ -56,6 +56,7 @@ const expected = {
   Explorer_NX: 'explorer_nx',
   SmallCombat01_NX: 'kestrel',
   MediumTransport01: null,
+  AnacondaMkII: 'anacondamkii',
 };
 const supported = Object.entries(expected).filter((row): row is [string, string] => row[1] != null);
 
@@ -109,18 +110,21 @@ describe('Ship journal identities', () => {
     'round-trips %s through SLEF using real journal ship and armour identifiers',
     (symbol, key) => {
       const build = newBuild(key);
-      build.bulkhead = 2;
+      build.bulkhead = catalog.ships[key].bulkheads.findIndex((b) =>
+        b.symbol?.toLowerCase().endsWith('_armour_grade3'),
+      );
+      if (build.bulkhead < 0) build.bulkhead = 2;
       const exported = exportSlef(build);
       expect(exported[0].data.Ship).toBe(symbol.toLowerCase());
       expect(exported[0].data.Modules[0].Item).toBe(`${symbol.toLowerCase()}_armour_grade3`);
       const imported = importSlef(exported)[0];
       expect(imported.ship).toBe(key);
-      expect(imported.bulkhead).toBe(2);
+      expect(imported.bulkhead).toBe(build.bulkhead);
       expect(imported.importWarnings ?? []).toEqual([]);
       // Previously saved FrameShift SLEF files used canonical hull keys in armour.
       exported[0].data.Ship = key;
       exported[0].data.Modules[0].Item = `${key}_armour_grade3`;
-      expect(importSlef(exported)[0].bulkhead).toBe(2);
+      expect(importSlef(exported)[0].bulkhead).toBe(build.bulkhead);
     },
   );
 

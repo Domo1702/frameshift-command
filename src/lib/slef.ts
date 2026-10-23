@@ -29,6 +29,8 @@ export function journalSlots(ship: string) {
         counters[s.size] = (counters[s.size] ?? 0) + 1;
         return [`${sizeNames[s.size]}Hardpoint${counters[s.size]}`.toLowerCase(), s.id];
       }
+      if (s.journalSlot) return [s.journalSlot.toLowerCase(), s.id];
+      if (s.eligible?.pas) return ['planetaryapproachsuite', s.id];
       const family = s.eligible?.hr ? 'military' : 'slot';
       internals[family] = (internals[family] ?? 0) + 1;
       const name =
@@ -75,7 +77,9 @@ export function exportSlef(build: Build) {
         Modules: [
           {
             Slot: 'Armour',
-            Item: `${shipJournalSymbol(build.ship)}_armour_${armourSuffixes[build.bulkhead ?? 0]}`,
+            Item:
+              catalog.ships[build.ship].bulkheads[build.bulkhead ?? 0]?.symbol?.toLowerCase() ??
+              `${shipJournalSymbol(build.ship)}_armour_${armourSuffixes[build.bulkhead ?? 0]}`,
             On: true,
             Priority: 0,
           },
@@ -121,10 +125,22 @@ export function importSlef(raw: unknown): Build[] {
       }
       if (slotName === 'armour') {
         const item = journalSymbol(row.Item);
-        const index = armourSuffixes.findIndex(
-          (v) =>
-            item === `${ship}_armour_${v}` || item === `${shipJournalSymbol(ship)}_armour_${v}`,
+        const exact = catalog.ships[ship].bulkheads.findIndex(
+          (b) => b.symbol && journalSymbol(b.symbol) === item,
         );
+        const index =
+          exact >= 0
+            ? exact
+            : catalog.ships[ship].bulkheads.findIndex((b, i) => {
+                const suffix = b.symbol
+                  ? journalSymbol(b.symbol).split('_armour_')[1]
+                  : armourSuffixes[i];
+                return (
+                  suffix &&
+                  (item === `${ship}_armour_${suffix}` ||
+                    item === `${shipJournalSymbol(ship)}_armour_${suffix}`)
+                );
+              });
         if (index < 0 || row.Engineering)
           warnings.push(`Armour assignment or engineering not modeled: ${row.Item}`);
         else build.bulkhead = index;

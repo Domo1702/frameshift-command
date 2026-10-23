@@ -37,11 +37,12 @@ const response = {
     ],
   },
 } as ProviderResult;
-function filter() {
+function filter(rating = 'E') {
   fireEvent.change(screen.getByLabelText('Component category'), {
     target: { value: 'Cargo racks' },
   });
   fireEvent.change(screen.getByLabelText('Component module size'), { target: { value: '6' } });
+  fireEvent.change(screen.getByLabelText('Component rating'), { target: { value: rating } });
 }
 beforeEach(() => {
   mockCommand.mockReset();
@@ -57,13 +58,14 @@ describe('component filters and nearest reported sellers', () => {
     expect(screen.getByRole('option', { name: 'All Categories' })).toBeVisible();
     expect(screen.getByRole('option', { name: 'Frame Shift Drives' })).toBeVisible();
     expect(screen.getByRole('option', { name: 'Cargo Racks' })).toBeVisible();
-    filter();
+    filter('all');
     const rows = screen.getAllByRole('row').slice(1);
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows)
       expect(within(row).getAllByRole('cell')[0].querySelector('strong')).toHaveTextContent(
-        /^6E .*Cargo Rack$/,
+        /^6[DE] .*Cargo Rack$/,
       );
+    expect(screen.getByText('6D Mk II Cargo Rack')).toBeVisible();
     expect(screen.queryByRole('columnheader', { name: 'Category' })).toBeNull();
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'no such module' } });
     expect(screen.getByText('No components match these filters')).toBeVisible();

@@ -37,6 +37,8 @@ it('keeps related variants distinct and leaves unknown hulls without invented ma
   expect(shipArtwork('typex')?.local).not.toBe(shipArtwork('typex_2')?.local);
   expect(shipArtwork('krait_mkii')?.local).not.toBe(shipArtwork('krait_light')?.local);
   expect(shipArtwork('python')?.local).not.toBe(shipArtwork('python_nx')?.local);
+  expect(shipArtwork('AnacondaMkII')?.local).toBe('/ships/artwork/anacondamkii.webp');
+  expect(shipArtwork('AnacondaMkII')?.local).not.toBe(shipArtwork('anaconda')?.local);
   expect(shipArtwork('cobra_mk_iii')?.local).not.toBe(shipArtwork('cobra_mk_iv')?.local);
   expect(shipArtwork('unknown_future_hull')).toBeUndefined();
   expect(shipArtwork('')).toBeUndefined();
