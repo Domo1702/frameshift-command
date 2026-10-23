@@ -1,0 +1,188 @@
+{
+  "version": "0.10.0-preview.1",
+  "buildSourceCommit": "75c077d98de1db527e210edf927689de661137c2",
+  "baseline": "de5c770beb5963b33562481661ae1147164c7d86",
+  "branch": "codex/explorer-exobiology-operations",
+  "privateSource": "https://github.com/Domo1702/frameshift-command/tree/codex/explorer-exobiology-operations",
+  "installer": {
+    "file": "FrameShift Command Explorer Preview_0.10.0-preview.1_x64-setup.exe",
+    "bytes": 49082336,
+    "sha256": "cb1cf210855ed01e1a3a129bb57cd00bd3280a68e9aef6338a4a1f0e2d89a8d0",
+    "authenticode": "Unsigned private preview"
+  },
+  "checks": {
+    "typescript": "passed",
+    "frontend": {
+      "files": 50,
+      "tests": 382,
+      "passed": true
+    },
+    "rust": {
+      "tests": 66,
+      "passed": true
+    },
+    "browserRegression": {
+      "tests": 91,
+      "passed": true
+    },
+    "finalExplorerBrowser": {
+      "tests": 13,
+      "passed": true,
+      "overlapsRegression": true
+    },
+    "native": {
+      "scenarioGroups": 11,
+      "captures": 43,
+      "passed": true,
+      "sizes": [
+        {
+          "outer": {
+            "width": 1920,
+            "height": 1080
+          },
+          "client": {
+            "height": 1041,
+            "overflow": false,
+            "width": 1904
+          }
+        },
+        {
+          "outer": {
+            "width": 1600,
+            "height": 900
+          },
+          "client": {
+            "height": 861,
+            "overflow": false,
+            "width": 1584
+          }
+        },
+        {
+          "outer": {
+            "width": 1366,
+            "height": 768
+          },
+          "client": {
+            "height": 729,
+            "overflow": false,
+            "width": 1350
+          }
+        },
+        {
+          "outer": {
+            "width": 1200,
+            "height": 960
+          },
+          "client": {
+            "height": 921,
+            "overflow": false,
+            "width": 1184
+          }
+        },
+        {
+          "outer": {
+            "width": 1080,
+            "height": 960
+          },
+          "client": {
+            "height": 921,
+            "overflow": false,
+            "width": 1064
+          }
+        },
+        {
+          "outer": {
+            "width": 900,
+            "height": 900
+          },
+          "client": {
+            "height": 861,
+            "overflow": false,
+            "width": 884
+          }
+        },
+        {
+          "outer": {
+            "width": 760,
+            "height": 1000
+          },
+          "client": {
+            "height": 961,
+            "overflow": false,
+            "width": 744
+          }
+        },
+        {
+          "outer": {
+            "width": 560,
+            "height": 600
+          },
+          "client": {
+            "height": 561,
+            "overflow": false,
+            "width": 544
+          }
+        }
+      ]
+    }
+  },
+  "isolation": {
+    "identifier": "com.frameshift.command.explorer-preview",
+    "productionUpdatesEnabled": false,
+    "productionMasterUnchanged": true,
+    "publicReleasePublished": false,
+    "productionFeedChanged": false
+  },
+  "nativeChecks": [
+    "1000 systems, body surveys and NavRoute companion loaded automatically",
+    "Preview DB isolation, updater disabled and journal content preserved",
+    "Real Log/Sample transitions, two actual Status positions, wrapped longitude guidance and pop-out open/minimize/reopen/close",
+    "Existing Materials target and separate Exobiology target coexist without changing one another",
+    "Fast cross-feature navigation with 1000 visited systems",
+    "Restart restores personal history, imported plan separately and live game route",
+    "Carrier arrival advances to actual destination without marking skipped waypoints visited",
+    "Companion replacement and journal NavRouteClear",
+    "Completed analysis and confirmed sale stored independently",
+    "Reimport idempotence",
+    "Replay does not inherit live plans/history"
+  ],
+  "tabSwitches": [
+    {
+      "page": "Dashboard",
+      "ms": 165
+    },
+    {
+      "page": "Explorer",
+      "ms": 175
+    },
+    {
+      "page": "System Search",
+      "ms": 196
+    },
+    {
+      "page": "Explorer",
+      "ms": 195
+    },
+    {
+      "page": "Materials",
+      "ms": 189
+    },
+    {
+      "page": "Explorer",
+      "ms": 180
+    },
+    {
+      "page": "Engineering",
+      "ms": 221
+    },
+    {
+      "page": "Explorer",
+      "ms": 185
+    }
+  ],
+  "notes": [
+    "Native timings include a deliberate 100 ms geometry-stability pause per action.",
+    "Synthetic journals only; no personal gameplay journals distributed.",
+    "Predictions are conservative personal analogues, not a universal probabilistic species model."
+  ]
+}

@@ -25,4 +25,4 @@ Cartographic estimates use documented standard scan constants cross-checked agai
 
 ## Acceptance
 
-Validation, preview instructions, screenshots and known limitations will be recorded here after implementation. Preview storage and WebView identity must be isolated; production update installation is disabled.
+The private Windows preview is built and accepted against synthetic journals. See [acceptance report](explorer-acceptance.md), [machine-readable results](explorer-acceptance.json) and [installation/rollback guide](explorer-preview-guide.md). Production identity, updater feed and master remain unchanged.
