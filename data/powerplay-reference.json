@@ -1,0 +1,27 @@
+{
+  "version": "pp2-local-2026-10-23",
+  "reviewed": "2026-10-23",
+  "support": {"Fortified":20,"Stronghold":30,"Headquarters":30},
+  "progression": {"firstThresholds":[0,0,2000,5000,9000,15000],"linearFromRank":5,"perRank":8000,"starterGate":true},
+  "sources": {
+    "schemas":"https://github.com/EDCD/EDDI/tree/d3b964ea7c8bb959ad6537f55b308f293a326905/Events",
+    "mechanics":"https://edpowerplay.com/guide",
+    "progression":"https://inara.cz/elite/logbook/84502/",
+    "rewards":"https://newp.io/ppmodules"
+  },
+  "note":"Independent implementation. Public mechanics and limited factual references only; no third-party portraits, logos, code, strategic algorithms or galaxy dataset. Rewards are a limited signature-module list, not a complete current benefit catalogue.",
+  "powers":[
+    {"name":"Aisling Duval","allegiance":"Empire","hq":"Cubeo","module":"Prismatic Shield Generator","rank":34},
+    {"name":"Archon Delaine","allegiance":"Independent","hq":"Harma","module":"Cytoscrambler","rank":34},
+    {"name":"Arissa Lavigny-Duval","allegiance":"Empire","hq":"Kamadhenu","module":"Imperial Hammer","rank":34},
+    {"name":"Denton Patreus","allegiance":"Empire","hq":"Eotienses","module":"Advanced Plasma Accelerator","rank":34},
+    {"name":"Edmund Mahon","allegiance":"Alliance","hq":"Gateway","module":"Retributor","rank":34},
+    {"name":"Felicia Winters","allegiance":"Federation","hq":"Rhea","module":"Pulse Disruptor","rank":34},
+    {"name":"Jerome Archer","allegiance":"Federation","hq":"Nanomam","module":"Pacifier Frag-Cannon","rank":34},
+    {"name":"Li Yong-Rui","allegiance":"Independent","hq":"Lembava","module":"Pack-Hound Missile Rack","rank":34},
+    {"name":"Nakato Kaine","allegiance":"Alliance","hq":"Tionisla","module":"Concord Cannon","rank":34},
+    {"name":"Pranav Antal","allegiance":"Independent","hq":"Polevnic","module":"Enforcer Cannon","rank":34},
+    {"name":"Yuri Grom","allegiance":"Independent","hq":"Clayakarma","module":"Containment Missile","rank":34},
+    {"name":"Zemina Torval","allegiance":"Empire","hq":"Synteini","module":"Mining Lance","rank":34}
+  ]
+}

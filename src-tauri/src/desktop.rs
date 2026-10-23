@@ -541,7 +541,7 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     builder
         .setup(|app| {
-            if cfg!(feature = "preview") && !["com.frameshift.command.engineering-preview","com.frameshift.command.materials-preview","com.frameshift.command.console-preview","com.frameshift.command.trading-preview","com.frameshift.command.mining-preview","com.frameshift.command.ships-preview","com.frameshift.command.system-preview"].contains(&app.config().identifier.as_str()) {
+            if cfg!(feature = "preview") && !["com.frameshift.command.engineering-preview","com.frameshift.command.materials-preview","com.frameshift.command.console-preview","com.frameshift.command.trading-preview","com.frameshift.command.mining-preview","com.frameshift.command.ships-preview","com.frameshift.command.system-preview","com.frameshift.command.powerplay-preview"].contains(&app.config().identifier.as_str()) {
                 return Err(std::io::Error::other("Preview requires its isolated application identifier").into());
             }
             let override_key = if cfg!(feature = "preview") { "FRAMESHIFT_PREVIEW_DATA_DIR" } else { "FRAMESHIFT_DATA_DIR" };
@@ -553,7 +553,7 @@ pub fn run() {
             #[cfg(feature = "preview")]
             if let Some(window) = app.get_webview_window("main") {
                 if let (Ok(outer), Ok(inner)) = (window.outer_size(), window.inner_size()) {
-                    let target_width = if ["com.frameshift.command.console-preview","com.frameshift.command.trading-preview","com.frameshift.command.mining-preview","com.frameshift.command.ships-preview","com.frameshift.command.system-preview"].contains(&app.config().identifier.as_str()) { 1200_u32 } else { 1080_u32 };
+                    let target_width = if ["com.frameshift.command.console-preview","com.frameshift.command.trading-preview","com.frameshift.command.mining-preview","com.frameshift.command.ships-preview","com.frameshift.command.system-preview","com.frameshift.command.powerplay-preview"].contains(&app.config().identifier.as_str()) { 1200_u32 } else { 1080_u32 };
                     let width = target_width.saturating_sub(outer.width.saturating_sub(inner.width));
                     let height = 960_u32.saturating_sub(outer.height.saturating_sub(inner.height));
                     window.set_size(tauri::PhysicalSize::new(width, height))?;
@@ -584,6 +584,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            crate::powerplay_desktop::powerplay_history,
+            crate::powerplay_desktop::set_powerplay_workspace,
             crate::surface::get_surface_state,
             crate::surface::set_surface_target,
             crate::surface::surface_window,

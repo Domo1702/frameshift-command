@@ -9,6 +9,7 @@ export type Evidence = {
   expires_at?: string | null;
 };
 export type Commander = {
+  powerplay?: import('./powerplay').PowerProfile;
   id: string;
   name: string;
   mode: string;
@@ -56,6 +57,7 @@ export type ProviderResult = {
   warning?: string;
 };
 export type Page =
+  | 'Powerplay'
   | 'Commodities'
   | 'Market Alerts'
   | 'Galaxy Map'

@@ -1,3 +1,8 @@
+#[cfg(test)]
+mod powerplay_tests;
+#[cfg(feature = "desktop")]
+mod powerplay_desktop;
+pub mod powerplay;
 #[cfg(feature = "desktop")]
 mod ai;
 pub mod db;

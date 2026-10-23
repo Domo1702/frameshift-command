@@ -1,4 +1,4 @@
-use crate::state::GalaxyState;
+use crate::state::{GalaxyState, text};
 use chrono::Utc;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::Value;
@@ -186,11 +186,26 @@ mod tests {
     }
 
 }
+fn index_powerplay_event(tx: &Connection, state: &GalaxyState, event: &Value, source: &str) -> Result<()> {
+    let Some(c)=state.active.as_ref().and_then(|id|state.commanders.get(id)) else { return Ok(()); };
+    if let Some(row)=c.powerplay.recent.last().filter(|r|r.id==source) {
+        tx.execute("INSERT OR REPLACE INTO powerplay_activity(commander,id,timestamp,session,system,event,power,data) VALUES(?,?,?,?,?,?,?,?)", params![c.id,row.id,row.timestamp,row.session,row.system.as_deref().unwrap_or(""),row.event,row.power.as_deref().unwrap_or(""),serde_json::to_string(row).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+    }
+    if ["Location","FSDJump","CarrierJump"].contains(&event["event"].as_str().unwrap_or("")) {
+        let id=event["SystemAddress"].as_u64().map(|n|n.to_string()).unwrap_or_else(||format!("name:{}",text(event,"StarSystem").to_lowercase()));
+        if let Some(row)=c.powerplay.systems.get(&id) {
+            tx.execute("INSERT OR REPLACE INTO powerplay_systems(commander,id,name,observed,power,state,data) VALUES(?,?,?,?,?,?,?)",params![c.id,row.id,row.name,row.observed_at,row.power.as_deref().unwrap_or(""),row.state.as_deref().unwrap_or(""),serde_json::to_string(row).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+        }
+    }
+    Ok(())
+}
 pub struct Database {
     pub connection: Connection,
     pub state: GalaxyState,
 }
 impl Database {
+    #[cfg(test)]
+    pub(crate) fn open_for_powerplay_test(connection: Connection) -> Result<Self> { Self::from_connection(connection) }
     pub fn open(path: &Path) -> Result<Self> {
         Self::from_connection(Connection::open(path).map_err(|e| e.to_string())?)
     }
@@ -208,6 +223,7 @@ impl Database {
         connection
             .execute_batch(include_str!("../migrations/001_initial.sql"))
             .map_err(|e| e.to_string())?;
+        connection.execute_batch(include_str!("../migrations/002_powerplay.sql")).map_err(|e|e.to_string())?;
         let raw: Option<String> = connection
             .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
             .optional()
@@ -224,7 +240,25 @@ impl Database {
         db.upgrade_engineering_projection()?;
         db.upgrade_console_projection()?;
         db.upgrade_ship_readings_projection()?;
+        db.upgrade_powerplay_projection()?;
         Ok(db)
+    }
+    fn upgrade_powerplay_projection(&mut self) -> Result<()> {
+        if self.get_pref("powerplay_projection_version")?==Some(serde_json::json!(1)){return Ok(());}
+        let mut history=GalaxyState::default();
+        let tx=self.connection.transaction().map_err(|e|e.to_string())?;
+        tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;").map_err(|e|e.to_string())?;
+        {
+            let mut stmt=tx.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump') OR event LIKE 'Powerplay%' ORDER BY source,position").map_err(|e|e.to_string())?;
+            let rows=stmt.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
+            for row in rows {let(source,pos,raw)=row.map_err(|e|e.to_string())?;let event:Value=serde_json::from_str(&raw).map_err(|e|e.to_string())?;let key=format!("{source}:{pos}");history.apply(&event,&key,true);index_powerplay_event(&tx,&history,&event,&key)?;}
+        }
+        let mut next=self.state.clone();
+        for (id,c) in history.commanders {if let Some(current)=next.commanders.get_mut(&id){current.powerplay=c.powerplay;if let Some(v)=c.companion.get("Powerplay"){current.companion.insert("Powerplay".into(),v.clone());}}}
+        tx.execute("INSERT INTO projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",[serde_json::to_string(&next).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+        for (id,c) in &next.commanders {tx.execute("INSERT OR REPLACE INTO commander_profiles(id,data) VALUES(?,?)",params![id,serde_json::to_string(c).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;}
+        tx.execute("INSERT OR REPLACE INTO preferences(key,data) VALUES('powerplay_projection_version','1')",[]).map_err(|e|e.to_string())?;
+        tx.commit().map_err(|e|e.to_string())?;self.state=next;Ok(())
     }
     // Repair only loadout freshness metadata. Do not reapply material/credit
     // deltas or replace profiles, current ship pointers, status, layouts or offsets.
@@ -420,11 +454,13 @@ impl Database {
             let n=tx.execute("INSERT OR IGNORE INTO journal_events(source,position,digest,timestamp,event,data) VALUES(?,?,?,?,?,?)",params![source,*position,digest(raw.as_bytes()),event["timestamp"].as_str().unwrap_or(""),event["event"].as_str().unwrap_or("Unknown"),raw]).map_err(|e|e.to_string())?;
             if n > 0 {
                 next.apply(event, &format!("{source}:{position}"), historical);
+                index_powerplay_event(&tx,&next,event,&format!("{source}:{position}"))?;
                 added += 1;
             }
         }
         // A previously missed historical file must be replayed in source order.
         if added > 0 && latest.as_deref().is_some_and(|last| source < last) {
+            tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;").map_err(|e|e.to_string())?;
             next = GalaxyState::default();
             let mut stmt = tx
                 .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
@@ -442,6 +478,7 @@ impl Database {
                 let (src, pos, raw) = row.map_err(|e| e.to_string())?;
                 let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
                 next.apply(&event, &format!("{src}:{pos}"), true);
+                index_powerplay_event(&tx,&next,&event,&format!("{src}:{pos}"))?;
             }
             // Late history can add old jumps without changing the current location.
             // Preserve the displayed selection for that same identity; the next
