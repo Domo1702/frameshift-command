@@ -14,6 +14,7 @@ public static class OverlayQA {
  [StructLayout(LayoutKind.Sequential)]public struct P { public int X,Y; }
  [DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern IntPtr FindWindow(string c,string t);
  [DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();
+ [DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32.dll")]public static extern int GetWindowLong(IntPtr h,int i);
  [DllImport("user32.dll")]public static extern bool IsWindowVisible(IntPtr h);
  [DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out R r);
@@ -35,7 +36,7 @@ $label.ForeColor=[Drawing.Color]::Cyan
 $label.AutoSize=$true
 $label.Location=New-Object Drawing.Point(40,300)
 $form.Controls.Add($label)
-$form.Add_Shown({[void][OverlayQA]::ShowWindow($form.Handle,1);$form.Activate()})
+$form.Add_Shown({[void][OverlayQA]::ShowWindow($form.Handle,1);$form.BringToFront();$form.Activate();[void][OverlayQA]::SetForegroundWindow($form.Handle)})
 $timer=New-Object Windows.Forms.Timer
 $timer.Interval=50
 $timer.Add_Tick({

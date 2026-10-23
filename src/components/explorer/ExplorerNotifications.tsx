@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Compass, X } from 'lucide-react';
 import type { Commander } from '../../lib/types';
-import { bodyEstimate } from '../../lib/explorer';
+import { discoveryValue } from '../../lib/explorer';
+import { ExplorerDiscoveryValue, type DiscoveryValue } from './ExplorerDiscoveryValue';
 import {
   loadExplorerWorkspace,
   newExplorerSession,
@@ -20,7 +21,8 @@ export function ExplorerNotifications({
   demo: boolean;
   watching: boolean;
 }) {
-  const config = useExplorerOverlay((s) => s.config),delivery=config.settings;
+  const config = useExplorerOverlay((s) => s.config),
+    delivery = config.settings;
   useEffect(() => {
     void loadExplorerOverlay();
   }, []);
@@ -29,7 +31,13 @@ export function ExplorerNotifications({
       useExplorerWorkspace((s) => s.entries[scope]?.notifications) ??
       newExplorerSession().notifications;
   const seen = useRef<{ scope: string; ids: Set<string> }>({ scope: '', ids: new Set() });
-  const [notice, setNotice] = useState<{ scope: string; title: string; detail: string }>();
+  const [notice, setNotice] = useState<{
+    scope: string;
+    title: string;
+    detail: string;
+    showValue: boolean;
+    value?: DiscoveryValue;
+  }>();
   useEffect(() => {
     void loadExplorerWorkspace(scope).catch(() => {});
     setNotice(undefined);
@@ -51,6 +59,7 @@ export function ExplorerNotifications({
         Date.parse(r.timestamp) > Date.now() + 5000
       )
         continue;
+      const value = discoveryValue(c, r);
       let kind = '',
         title = '';
       if (r.event === 'NavRoute' || r.event === 'Route') {
@@ -85,11 +94,8 @@ export function ExplorerNotifications({
       ) {
         kind = 'destination';
         title = 'Exploration destination reached';
-      } else if (r.event === 'Scan') {
-        const body = Object.values(c?.surface_bodies ?? {}).find(
-          (b) => b.body === r.body && String(b.system_address) === r.system_key,
-        );
-        if (body && (bodyEstimate(body) ?? 0) >= 100000) {
+      } else if (['Scan', 'SAAScanComplete'].includes(r.event)) {
+        if ((value?.credits ?? 0) >= 100000) {
           kind = 'value';
           title = 'High-value body observed';
         }
@@ -98,7 +104,9 @@ export function ExplorerNotifications({
         next = {
           scope,
           title,
-          detail: [r.system, r.body || r.species].filter(Boolean).join(' · '),
+          detail: [r.species, r.body, r.system].filter(Boolean).join(' · '),
+          value,
+          showValue: ['biology', 'sampling', 'analysis', 'value'].includes(kind),
         };
     }
     if (next) setNotice(next);
@@ -131,7 +139,10 @@ export function ExplorerNotifications({
           <span className="arrival-compact-content">
             <strong>{notice.title}</strong>
             <span>{notice.detail}</span>
-            <small>Journal confirmed · Explorer</small>
+            {notice.showValue && <ExplorerDiscoveryValue value={notice.value} />}
+            <small>
+              {notice.value ? 'Base estimate · bonuses excluded' : 'Journal confirmed · Explorer'}
+            </small>
           </span>
         </button>
         <button

@@ -288,7 +288,7 @@ try {
   await eventually(() => fetch('http://127.0.0.1:4495/status').then((r) => r.ok), 'Driver');
   await start();
   const info = await invoke('get_build_info');
-  assert.equal(info.version, '0.10.0-preview.2');
+  assert.equal(info.version, '0.10.0-preview.3');
   assert.equal(info.preview, true);
   assert.equal(info.updatesEnabled, false);
   assert.equal(info.identifier, 'com.frameshift.command.explorer-preview');
@@ -333,125 +333,181 @@ try {
     xOffset: 40,
     yOffset: 20,
   };
-  for (const position of [
-    'top-left',
-    'top-centre',
-    'top-right',
-    'bottom-left',
-    'bottom-centre',
-    'bottom-right',
-  ])
-    await showTest({ ...settings, position }, position);
-  await showTest({ ...settings, size: 'small', position: 'top-right' }, 'small');
-  await showTest({ ...settings, size: 'large', position: 'bottom-left' }, 'large');
-  checks.push(
-    'All six top/bottom positions, small/medium/large size, game-client anchoring, click-through, topmost and no-focus activation; each visible for three seconds',
-  );
-  await invoke('set_explorer_overlay_config', { settings: { ...settings, position: 'top-right' } });
-  append({
-    event: 'SAASignalsFound',
-    SystemAddress: 1,
-    BodyID: 1,
-    BodyName: 'Synthetic Alpha 1',
-    Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 4 }],
-  });
-  await eventually(
-    async () => visible() && (await state()).notice?.title === 'Biological signals confirmed',
-    'New biological journal overlay',
-  );
-  assert.equal(os().foreground, os().target);
-  await close();
-  const rev = (await invoke('get_snapshot')).state.commanders['EXPLORER-QA:Live'].explorer.revision;
-  writeFileSync(
-    resolve(journals, 'Status.json'),
-    JSON.stringify({ timestamp: new Date().toISOString(), event: 'Status', Flags: 0 }),
-  );
-  await pause(500);
-  assert.equal(visible(), false);
-  assert.equal(
-    (await invoke('get_snapshot')).state.commanders['EXPLORER-QA:Live'].explorer.revision,
-    rev,
-  );
-  checks.push(
-    'Only a new confirmed biology event produces the overlay; routine status snapshots do not replay it',
-  );
-  await invoke('set_explorer_workspace', {
-    scope: 'live:EXPLORER-QA:Live',
-    value: {
-      notifications: { biology: false, analysis: true, sampling: true },
-      view: 'Overview',
-      imported: [],
-      destinations: [],
-    },
-  });
-  append({
-    event: 'SAASignalsFound',
-    SystemAddress: 1,
-    BodyID: 2,
-    BodyName: 'Synthetic Alpha 2',
-    Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 5 }],
-  });
-  await pause(900);
-  assert.equal(visible(), false);
-  append({
-    event: 'ScanOrganic',
-    ScanType: 'Analyse',
-    SystemAddress: 1,
-    Body: 1,
-    Species: '$Codex_Ent_Stratum_Tectonicas_Name;',
-    Species_Localised: 'Stratum Tectonicas',
-    Genus: '$Codex_Ent_Stratum_Genus_Name;',
-  });
-  await eventually(
-    async () => visible() && (await state()).notice?.kind === 'analysis',
-    'Genetic analysis overlay',
-  );
-  await close();
-  checks.push(
-    'Per-Commander category controls suppress biology while permitting confirmed genetic analysis',
-  );
-  // Minimise only FrameShift, leaving the synthetic game in the foreground.
-  writeFileSync(resolve(root, 'minimize-main'), '');
-  await eventually(() => os().mainMinimized, 'Main window minimised');
-  append({
-    event: 'ScanOrganic',
-    ScanType: 'Log',
-    SystemAddress: 1,
-    Body: 2,
-    Species: '$Codex_Ent_Stratum_Tectonicas_Name;',
-    Species_Localised: 'Stratum Tectonicas',
-    Genus: '$Codex_Ent_Stratum_Genus_Name;',
-  });
-  await eventually(
-    async () => visible() && (await state()).notice?.kind === 'sampling',
-    'Notification while app minimised',
-  );
-  assert.equal(os().foreground, os().target);
-  await close();
-  checks.push('Native journal notifications continue with the main FrameShift window minimised');
-  await invoke('set_explorer_overlay_config', { settings: { ...settings, enabled: false } });
-  append({
-    event: 'ScanOrganic',
-    ScanType: 'Sample',
-    SystemAddress: 1,
-    Body: 2,
-    Species: '$Codex_Ent_Stratum_Tectonicas_Name;',
-    Genus: '$Codex_Ent_Stratum_Genus_Name;',
-  });
-  await pause(900);
-  assert.equal(visible(), false);
-  const saved = { ...settings, position: 'bottom-right', size: 'large', xOffset: 70, yOffset: 35 };
-  await invoke('set_explorer_overlay_config', { settings: saved });
-  const journalBefore = readFileSync(log);
-  await stop();
-  await start();
-  assert.deepEqual((await invoke('get_explorer_overlay_config')).settings, saved);
-  await pause(500);
-  assert.equal((await state()).notice, null);
-  assert.ok(readFileSync(log).equals(journalBefore));
-  checks.push(
-    'Master disable suppresses alerts; placement persists after restart without replaying history or modifying journals',
-  );
+  if (process.env.EXPLORER_TEST_VALUE_ONLY === '1') {
+    await invoke('set_explorer_overlay_config', { settings: { ...settings, size: 'small' } });
+    append({
+      event: 'ScanOrganic',
+      ScanType: 'Log',
+      SystemAddress: 1,
+      Body: 1,
+      Species: '$Codex_Ent_Stratum_07_Name;',
+      Species_Localised: 'Stratum Tectonicas',
+      Genus: '$Codex_Ent_Stratum_Genus_Name;',
+    });
+    await eventually(
+      async () => visible() && (await state()).notice?.kind === 'sampling',
+      'Discovery value overlay',
+    );
+    assert.deepEqual((await state()).notice.estimatedValue, {
+      credits: 19010800,
+      basis: 'organic',
+    });
+    assert.equal(os().foreground, os().target);
+    const started = Date.now();
+    writeFileSync(resolve(root, 'discovery-value.capture'), '');
+    await eventually(
+      () => existsSync(resolve(root, 'discovery-value.png')),
+      'Discovery value screenshot',
+    );
+    await close();
+    measurements.push({ visibleMs: Date.now() - started, size: 'small', focusPreserved: true });
+    checks.push(
+      'Live journal species identifier reaches the native three-second small popup with its exact bundled base estimate; game focus is retained',
+    );
+  } else {
+    for (const position of [
+      'top-left',
+      'top-centre',
+      'top-right',
+      'bottom-left',
+      'bottom-centre',
+      'bottom-right',
+    ])
+      await showTest({ ...settings, position }, position);
+    await showTest({ ...settings, size: 'small', position: 'top-right' }, 'small');
+    await showTest({ ...settings, size: 'large', position: 'bottom-left' }, 'large');
+    checks.push(
+      'All six top/bottom positions, small/medium/large size, game-client anchoring, click-through, topmost and no-focus activation; each visible for three seconds',
+    );
+    await invoke('set_explorer_overlay_config', {
+      settings: { ...settings, position: 'top-right' },
+    });
+    append({
+      event: 'SAASignalsFound',
+      SystemAddress: 1,
+      BodyID: 1,
+      BodyName: 'Synthetic Alpha 1',
+      Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 4 }],
+    });
+    await eventually(
+      async () => visible() && (await state()).notice?.title === 'Biological signals confirmed',
+      'New biological journal overlay',
+    );
+    assert.equal(os().foreground, os().target);
+    assert.equal((await state()).notice.estimatedValue, undefined);
+    await close();
+    const rev = (await invoke('get_snapshot')).state.commanders['EXPLORER-QA:Live'].explorer
+      .revision;
+    writeFileSync(
+      resolve(journals, 'Status.json'),
+      JSON.stringify({ timestamp: new Date().toISOString(), event: 'Status', Flags: 0 }),
+    );
+    await pause(500);
+    assert.equal(visible(), false);
+    assert.equal(
+      (await invoke('get_snapshot')).state.commanders['EXPLORER-QA:Live'].explorer.revision,
+      rev,
+    );
+    checks.push(
+      'Only a new confirmed biology event produces the overlay; routine status snapshots do not replay it',
+    );
+    await invoke('set_explorer_workspace', {
+      scope: 'live:EXPLORER-QA:Live',
+      value: {
+        notifications: { biology: false, analysis: true, sampling: true },
+        view: 'Overview',
+        imported: [],
+        destinations: [],
+      },
+    });
+    append({
+      event: 'SAASignalsFound',
+      SystemAddress: 1,
+      BodyID: 2,
+      BodyName: 'Synthetic Alpha 2',
+      Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 5 }],
+    });
+    await pause(900);
+    assert.equal(visible(), false);
+    await invoke('set_explorer_overlay_config', { settings: { ...settings, size: 'small' } });
+    append({
+      event: 'ScanOrganic',
+      ScanType: 'Analyse',
+      SystemAddress: 1,
+      Body: 1,
+      Species: '$Codex_Ent_Stratum_07_Name;',
+      Species_Localised: 'Stratum Tectonicas',
+      Genus: '$Codex_Ent_Stratum_Genus_Name;',
+    });
+    await eventually(
+      async () => visible() && (await state()).notice?.kind === 'analysis',
+      'Genetic analysis overlay',
+    );
+    assert.deepEqual((await state()).notice.estimatedValue, {
+      credits: 19010800,
+      basis: 'organic',
+    });
+    writeFileSync(resolve(root, 'discovery-value.capture'), '');
+    await eventually(
+      () => existsSync(resolve(root, 'discovery-value.png')),
+      'Discovery value screenshot',
+    );
+    await close();
+    checks.push(
+      'Identified organic discoveries show the bundled base value; no discovery bonus is inferred',
+    );
+    checks.push(
+      'Per-Commander category controls suppress biology while permitting confirmed genetic analysis',
+    );
+    // Minimise only FrameShift, leaving the synthetic game in the foreground.
+    writeFileSync(resolve(root, 'minimize-main'), '');
+    await eventually(() => os().mainMinimized, 'Main window minimised');
+    append({
+      event: 'ScanOrganic',
+      ScanType: 'Log',
+      SystemAddress: 1,
+      Body: 2,
+      Species: '$Codex_Ent_Stratum_07_Name;',
+      Species_Localised: 'Stratum Tectonicas',
+      Genus: '$Codex_Ent_Stratum_Genus_Name;',
+    });
+    await eventually(
+      async () => visible() && (await state()).notice?.kind === 'sampling',
+      'Notification while app minimised',
+    );
+    assert.equal(os().foreground, os().target);
+    await close();
+    checks.push('Native journal notifications continue with the main FrameShift window minimised');
+    await invoke('set_explorer_overlay_config', { settings: { ...settings, enabled: false } });
+    append({
+      event: 'ScanOrganic',
+      ScanType: 'Sample',
+      SystemAddress: 1,
+      Body: 2,
+      Species: '$Codex_Ent_Stratum_07_Name;',
+      Genus: '$Codex_Ent_Stratum_Genus_Name;',
+    });
+    await pause(900);
+    assert.equal(visible(), false);
+    const saved = {
+      ...settings,
+      position: 'bottom-right',
+      size: 'large',
+      xOffset: 70,
+      yOffset: 35,
+    };
+    await invoke('set_explorer_overlay_config', { settings: saved });
+    const journalBefore = readFileSync(log);
+    await stop();
+    await start();
+    assert.deepEqual((await invoke('get_explorer_overlay_config')).settings, saved);
+    await pause(500);
+    assert.equal((await state()).notice, null);
+    assert.ok(readFileSync(log).equals(journalBefore));
+    checks.push(
+      'Master disable suppresses alerts; placement persists after restart without replaying history or modifying journals',
+    );
+  }
   const report = {
     version: info.version,
     identity: info.identifier,
@@ -466,7 +522,9 @@ try {
   receipt.target =
     'Synthetic Windows game-client window; actual Elite Dangerous session requires user acceptance';
   writeFileSync(
-    'docs/explorer-overlay-native-verification.json',
+    process.env.EXPLORER_TEST_VALUE_ONLY === '1'
+      ? 'docs/explorer-discovery-value-native-verification.json'
+      : 'docs/explorer-overlay-native-verification.json',
     JSON.stringify(receipt, null, 2) + '\n',
   );
   writeFileSync(

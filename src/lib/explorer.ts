@@ -84,6 +84,21 @@ export function bodyEstimate(body: JournalRecord): number | undefined {
   }
   return Math.round(Math.max(500, estimate));
 }
+export function discoveryValue(
+  c: Commander | undefined,
+  row: JournalRecord,
+): { credits: number; basis: 'organic' | 'cartographic' } | undefined {
+  if (row.event === 'ScanOrganic') {
+    const credits = organicValue({ Species: row.species_id });
+    return credits == null ? undefined : { credits, basis: 'organic' };
+  }
+  if (!['Scan', 'SAAScanComplete'].includes(row.event)) return undefined;
+  const body = Object.values(c?.surface_bodies ?? {}).find(
+    (b) => b.body === row.body && String(b.system_address) === row.system_key,
+  );
+  const credits = body && bodyEstimate(body);
+  return credits == null ? undefined : { credits, basis: 'cartographic' };
+}
 export type ExplorerIndex = {
   systems: Map<string, JournalRecord>;
   byName: Map<string, JournalRecord>;

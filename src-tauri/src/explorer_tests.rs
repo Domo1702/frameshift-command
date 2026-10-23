@@ -123,6 +123,7 @@ fn organic_transitions_duplicates_partial_history_body_isolation_and_analysis() 
     run(&mut s, jump("A", 1, "2026-10-23T10:00:30Z"));
     let log = organic("Log", 2, "2026-10-23T10:01:00Z");
     run(&mut s, log.clone());
+    assert_eq!(s.commanders["F1:Live"].explorer.recent.last().unwrap()["species_id"], log["Species"]);
     run(&mut s, log);
     run(&mut s, organic("Sample", 2, "2026-10-23T10:02:00Z"));
     run(&mut s, organic("Sample", 3, "2026-10-23T10:03:00Z"));

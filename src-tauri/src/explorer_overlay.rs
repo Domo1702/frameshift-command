@@ -1,11 +1,11 @@
 use crate::{
     db::Result,
     desktop::Runtime,
-    explorer_notices::{placement, Notice, NoticeGate, OverlaySettings},
+    explorer_notices::{cartographic_value, placement, Notice, NoticeGate, OverlaySettings},
 };
 use serde_json::{json, Value};
 use std::{
-    collections::{HashSet, VecDeque},
+    collections::{HashMap, VecDeque},
     sync::Mutex,
     time::{Duration, Instant},
 };
@@ -202,6 +202,7 @@ pub fn test_explorer_overlay(app: tauri::AppHandle) -> Result<Value> {
         title: "Exobiology notification preview".into(),
         detail: "This is a test · Live discoveries appear here for three seconds".into(),
         test: true,
+        estimated_value: None,
     });
     Ok(json!({"queued":true,"durationSeconds":3}))
 }
@@ -270,20 +271,18 @@ pub fn publish(app: &tauri::AppHandle) {
         .and_then(|r| r["Route"].as_array())
         .and_then(|r| r.last())
         .is_some_and(|r| r["current"] == true);
-    let valuable: HashSet<String> = recent
+    let values: HashMap<String, u64> = recent
         .iter()
-        .filter(|r| r["event"] == "Scan")
-        .filter(|r| {
-            c.is_some_and(|c| {
-                c.surface_bodies.values().any(|b| {
-                    b["body"] == r["body"]
-                        && b["system_address"].to_string().trim_matches('"')
-                            == r["system_key"].as_str().unwrap_or("")
-                        && valuable_body(b)
-                })
-            })
+        .filter(|r| r["event"] == "Scan" || r["event"] == "SAAScanComplete")
+        .filter_map(|r| {
+            let id = r["id"].as_str()?;
+            let body = c?.surface_bodies.values().find(|b| {
+                b["body"] == r["body"]
+                    && b["system_address"].to_string().trim_matches('"')
+                        == r["system_key"].as_str().unwrap_or("")
+            })?;
+            cartographic_value(body).map(|credits| (id.to_string(), credits))
         })
-        .filter_map(|r| r["id"].as_str().map(str::to_string))
         .collect();
     let incoming = s.gate.inspect(
         &scope,
@@ -292,7 +291,7 @@ pub fn publish(app: &tauri::AppHandle) {
         &prefs["notifications"],
         chrono::Utc::now().timestamp_millis(),
         destination,
-        &valuable,
+        &values,
     );
     if !active || s.visit != visit {
         s.current = None;
@@ -310,60 +309,7 @@ pub fn publish(app: &tauri::AppHandle) {
         }
     }
 }
-fn valuable_body(b: &Value) -> bool {
-    if b["scanned_at"].as_str().is_none()
-        || b["scan_type"]
-            .as_str()
-            .unwrap_or("")
-            .to_ascii_lowercase()
-            .contains("navbeacon")
-        || !b["StarType"].is_null()
-    {
-        return false;
-    }
-    let Some(m) = b["MassEM"].as_f64().filter(|m| m.is_finite() && *m >= 0.0) else {
-        return false;
-    };
-    let Some(t) = b["TerraformState"].as_str() else {
-        return false;
-    };
-    let kind = b["PlanetClass"].as_str().unwrap_or("").to_ascii_lowercase();
-    let kind: String = kind.chars().filter(char::is_ascii_alphabetic).collect();
-    let mut k = if kind.contains("ammonia") {
-        96932.0
-    } else if kind.contains("earthlike") || kind.contains("waterworld") {
-        64831.0
-    } else if kind.contains("metalrich") {
-        21790.0
-    } else if kind.contains("highmetal") || kind.contains("classiigas") {
-        9654.0
-    } else if kind.contains("classigas") {
-        1656.0
-    } else {
-        300.0
-    };
-    if ["terraformable", "terraformed"].contains(&t.to_ascii_lowercase().as_str()) {
-        k += if kind.contains("water") || kind.contains("earthlike") {
-            116295.0
-        } else if kind.contains("highmetal") {
-            100677.0
-        } else {
-            93328.0
-        };
-    }
-    let mut estimate = k * (1.0 + m.powf(0.2) * 0.56591828);
-    if b["mapped_at"].as_str().is_some() {
-        estimate *= 10.0 / 3.0;
-        if b["ProbesUsed"]
-            .as_f64()
-            .zip(b["EfficiencyTarget"].as_f64())
-            .is_some_and(|(p, t)| p <= t)
-        {
-            estimate *= 1.25
-        }
-    }
-    estimate.round() >= 100000.0
-}
+
 fn tick(app: &tauri::AppHandle) -> Result<()> {
     let state = app.state::<OverlayRuntime>();
     let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;

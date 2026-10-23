@@ -1,6 +1,110 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::HashSet;
+use std::{
+    collections::{HashMap, HashSet},
+    sync::OnceLock,
+};
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ValueEstimate {
+    pub credits: u64,
+    pub basis: &'static str,
+}
+
+pub fn organic_base_value(species: &str) -> Option<u64> {
+    static VALUES: OnceLock<HashMap<String, u64>> = OnceLock::new();
+    let values = VALUES.get_or_init(|| {
+        // Same licensed factual table used by the Explorer page; no bonus inferred.
+        let reference: Value =
+            serde_json::from_str(include_str!("../../data/exobiology-reference.json"))
+                .expect("bundled biological reference");
+        reference["species"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|r| Some((r["id"].as_str()?.to_string(), r["value"].as_u64()?)))
+            .collect()
+    });
+    let id = species.trim().to_ascii_lowercase();
+    let id = id.strip_prefix("$codex_ent_").unwrap_or(&id);
+    let id = id.strip_suffix("_name;").unwrap_or(id);
+    values.get(id).copied()
+}
+
+pub fn cartographic_value(b: &Value) -> Option<u64> {
+    if b["scanned_at"].as_str().is_none()
+        || b["scan_type"]
+            .as_str()
+            .unwrap_or("")
+            .to_ascii_lowercase()
+            .contains("navbeacon")
+    {
+        return None;
+    }
+    if let Some(star) = b["StarType"].as_str() {
+        if ![
+            "O", "B", "A", "F", "G", "K", "M", "L", "T", "Y", "TTS", "AeBe",
+        ]
+        .contains(&star)
+        {
+            return None;
+        }
+        return b["StellarMass"]
+            .as_f64()
+            .filter(|m| m.is_finite() && *m >= 0.0)
+            .map(|m| (1200.0 * (1.0 + m / 66.25)).round() as u64);
+    }
+    if b["PlanetClass"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .is_none()
+    {
+        return None;
+    }
+    let Some(m) = b["MassEM"].as_f64().filter(|m| m.is_finite() && *m >= 0.0) else {
+        return None;
+    };
+    let Some(t) = b["TerraformState"].as_str() else {
+        return None;
+    };
+    let kind = b["PlanetClass"].as_str().unwrap_or("").to_ascii_lowercase();
+    let kind: String = kind.chars().filter(char::is_ascii_alphabetic).collect();
+    let mut k = if kind.contains("ammonia") {
+        96932.0
+    } else if kind.contains("earthlike") || kind.contains("waterworld") {
+        64831.0
+    } else if kind.contains("metalrich") {
+        21790.0
+    } else if kind.contains("highmetal") || kind.contains("classiigas") {
+        9654.0
+    } else if kind.contains("classigas") {
+        1656.0
+    } else {
+        300.0
+    };
+    if ["terraformable", "terraformed"].contains(&t.to_ascii_lowercase().as_str()) {
+        k += if kind.contains("water") || kind.contains("earthlike") {
+            116295.0
+        } else if kind.contains("highmetal") {
+            100677.0
+        } else {
+            93328.0
+        };
+    }
+    let mut estimate = k * (1.0 + m.powf(0.2) * 0.56591828);
+    if b["mapped_at"].as_str().is_some() {
+        estimate *= 10.0 / 3.0;
+        if b["ProbesUsed"]
+            .as_f64()
+            .zip(b["EfficiencyTarget"].as_f64())
+            .is_some_and(|(p, t)| p <= t)
+        {
+            estimate *= 1.25
+        }
+    }
+    Some(estimate.round().max(500.0) as u64)
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(default, rename_all = "camelCase", deny_unknown_fields)]
@@ -66,6 +170,8 @@ pub struct Notice {
     pub title: String,
     pub detail: String,
     pub test: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub estimated_value: Option<ValueEstimate>,
 }
 
 // This gate runs in the journal publisher, independently of a hidden/minimised WebView.
@@ -84,7 +190,7 @@ impl NoticeGate {
         preferences: &Value,
         now: i64,
         destination: bool,
-        valuable: &HashSet<String>,
+        values: &HashMap<String, u64>,
     ) -> Vec<Notice> {
         let ids = recent
             .iter()
@@ -131,7 +237,9 @@ impl NoticeGate {
                 "FSDJump" | "CarrierJump" | "Location" if destination => {
                     ("destination", "Exploration destination reached")
                 }
-                "Scan" if valuable.contains(id) => ("value", "High-value body observed"),
+                "Scan" | "SAAScanComplete" if values.get(id).is_some_and(|v| *v >= 100000) => {
+                    ("value", "High-value body observed")
+                }
                 _ => continue,
             };
             let default = !["codex", "value"].contains(&kind);
@@ -139,12 +247,9 @@ impl NoticeGate {
                 continue;
             }
             let detail = [
+                r["species"].as_str().unwrap_or(""),
+                r["body"].as_str().unwrap_or(""),
                 r["system"].as_str().unwrap_or(""),
-                r["body"]
-                    .as_str()
-                    .filter(|s| !s.is_empty())
-                    .or_else(|| r["species"].as_str())
-                    .unwrap_or(""),
             ]
             .into_iter()
             .filter(|s| !s.is_empty())
@@ -157,6 +262,19 @@ impl NoticeGate {
                 title: title.into(),
                 detail: detail.chars().take(320).collect(),
                 test: false,
+                estimated_value: if r["event"] == "ScanOrganic" {
+                    organic_base_value(r["species_id"].as_str().unwrap_or("")).map(|credits| {
+                        ValueEstimate {
+                            credits,
+                            basis: "organic",
+                        }
+                    })
+                } else {
+                    values.get(id).copied().map(|credits| ValueEstimate {
+                        credits,
+                        basis: "cartographic",
+                    })
+                },
             });
         }
         self.seen = ids;
@@ -203,12 +321,51 @@ mod tests {
         json!({"id":id,"event":event,"timestamp":"2026-10-23T10:00:00Z","system":"Synthetic","biological_confirmed":true,"evidence":{"classification":"LIVE_CONFIRMED"}})
     }
     #[test]
+    fn discovery_values_use_identified_species_and_conservative_body_estimates() {
+        assert_eq!(
+            organic_base_value("$Codex_Ent_Stratum_07_Name;"),
+            Some(19010800)
+        );
+        assert_eq!(organic_base_value("$Codex_Ent_New_Unknown_Name;"), None);
+        assert_eq!(organic_base_value("Stratum Tectonicas"), None);
+        let mut b = json!({"scanned_at":"now","PlanetClass":"Earthlike body","MassEM":1.0,"TerraformState":""});
+        assert_eq!(cartographic_value(&b), Some(101520));
+        b["mapped_at"] = json!("now");
+        b["ProbesUsed"] = json!(3);
+        b["EfficiencyTarget"] = json!(6);
+        assert_eq!(cartographic_value(&b), Some(423000));
+        b["scan_type"] = json!("NavBeaconDetail");
+        assert_eq!(cartographic_value(&b), None);
+        assert_eq!(
+            cartographic_value(&json!({"scanned_at":"now","PlanetClass":"Water world"})),
+            None
+        );
+        let mut gate = NoticeGate::default();
+        let now = chrono::DateTime::parse_from_rfc3339("2026-10-23T10:00:01Z")
+            .unwrap()
+            .timestamp_millis();
+        let values = HashMap::new();
+        gate.inspect("A", &[], true, &json!({}), now, false, &values);
+        let mut r = row("new", "ScanOrganic");
+        r["scan_type"] = json!("Log");
+        r["species_id"] = json!("$Codex_Ent_Stratum_07_Name;");
+        let notices = gate.inspect("A", &[r], true, &json!({}), now, false, &values);
+        assert_eq!(
+            notices[0].estimated_value.as_ref().unwrap().credits,
+            19010800
+        );
+        assert_eq!(
+            notices[0].estimated_value.as_ref().unwrap().basis,
+            "organic"
+        );
+    }
+    #[test]
     fn gate_rejects_history_replay_duplicates_and_disabled_types() {
         let mut gate = NoticeGate::default();
         let now = chrono::DateTime::parse_from_rfc3339("2026-10-23T10:00:01Z")
             .unwrap()
             .timestamp_millis();
-        let v = HashSet::new();
+        let v = HashMap::new();
         let p = json!({});
         assert!(gate
             .inspect(
@@ -294,7 +451,7 @@ mod tests {
             .unwrap()
             .timestamp_millis();
         let p = json!({});
-        let v = HashSet::new();
+        let v = HashMap::new();
         gate.inspect("A", &[], true, &p, now, false, &v);
         let mut r = row("a", "ScanOrganic");
         r["scan_type"] = json!("Analyse");

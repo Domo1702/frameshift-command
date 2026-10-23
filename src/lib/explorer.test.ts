@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   bodyEstimate,
+  discoveryValue,
   csv,
   earnings,
   exobiologyNavigation,
@@ -15,6 +16,31 @@ import {
 } from './explorer';
 import type { Commander, JournalRecord } from './types';
 let serial = 0;
+it('discovery notification values require supported species or matching scanned body evidence', () => {
+  const c = commander();
+  expect(
+    discoveryValue(c, { event: 'ScanOrganic', species_id: '$Codex_Ent_Stratum_07_Name;' }),
+  ).toEqual({ credits: 19010800, basis: 'organic' });
+  expect(
+    discoveryValue(c, { event: 'ScanOrganic', species: 'Stratum Tectonicas' }),
+  ).toBeUndefined();
+  expect(
+    discoveryValue(c, { event: 'SAASignalsFound', biological_confirmed: true }),
+  ).toBeUndefined();
+  c.surface_bodies!['1:Alpha 1'] = {
+    body: 'Alpha 1',
+    system_address: 1,
+    scanned_at: 'now',
+    PlanetClass: 'Earthlike body',
+    MassEM: 1,
+    TerraformState: '',
+  };
+  expect(discoveryValue(c, { event: 'Scan', body: 'Alpha 1', system_key: '1' })).toEqual({
+    credits: 101520,
+    basis: 'cartographic',
+  });
+  expect(discoveryValue(c, { event: 'Scan', body: 'Alpha 1', system_key: '2' })).toBeUndefined();
+});
 function commander(): Commander {
   return {
     id: `EX${++serial}:Live`,

@@ -164,6 +164,96 @@ test('live Explorer notifications respect toggles and do not repeat historical e
   await emit('new-route-2');
   await expect(page.getByLabel('Explorer notifications')).toHaveCount(0);
 });
+test('discovery alerts show base estimates without inferring values from biological counts', async ({
+  page,
+}) => {
+  await open(page);
+  const emit = async (row: Record<string, unknown>) =>
+    page.evaluate((row) => {
+      const f = (window as any).__dashboardFixture,
+        s = f.snapshot(),
+        c = s.state.commanders[s.state.active];
+      c.explorer.recent = [
+        {
+          ...row,
+          timestamp: new Date().toISOString(),
+          system: 'Synthetic Alpha',
+          evidence: { classification: 'LIVE_CONFIRMED' },
+        },
+      ];
+      c.explorer.revision++;
+      f.update(s);
+    }, row);
+  await emit({
+    id: 'new-organic',
+    event: 'ScanOrganic',
+    scan_type: 'Log',
+    species_id: '$Codex_Ent_Stratum_07_Name;',
+    species: 'Stratum Tectonicas',
+  });
+  const popup = page.getByLabel('Explorer notifications');
+  await expect(popup).toContainText('Stratum Tectonicas');
+  await expect(popup).toContainText('19,010,800 Cr');
+  await expect(popup).toContainText('bonuses excluded');
+  await page.getByRole('button', { name: 'Dismiss Explorer alert' }).click();
+  await emit({
+    id: 'new-biology',
+    event: 'SAASignalsFound',
+    biological_confirmed: true,
+    body: 'Synthetic Alpha 1',
+  });
+  await expect(popup).toContainText('Estimated value: Unknown');
+  await expect(popup).not.toContainText('19,010,800');
+});
+
+test('native popup renderer keeps discovery values visible in every notification size', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    (window as any).isTauri = true;
+    (window as any).__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener: () => {} };
+    (window as any).__TAURI_INTERNALS__ = {
+      transformCallback: () => 1,
+      invoke: async (cmd: string) =>
+        cmd === 'get_explorer_overlay_state'
+          ? {
+              durationSeconds: 3,
+              settings: { size: new URLSearchParams(location.search).get('size') },
+              notice: {
+                id: 'native-value',
+                kind: 'analysis',
+                title: 'Genetic analysis complete',
+                detail: 'Stratum Tectonicas · Synthetic Alpha 1',
+                test: false,
+                estimatedValue: { credits: 19010800, basis: 'organic' },
+              },
+            }
+          : 1,
+    };
+  });
+  for (const [size, width, height] of [
+    ['small', 340, 150],
+    ['medium', 440, 176],
+    ['large', 540, 200],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/?view=explorer-notification&size=${size}`);
+    const popup = page.getByLabel('Explorer game notification');
+    await expect(popup).toContainText('19,010,800 Cr');
+    await expect(popup).toContainText('bonuses excluded');
+    expect(
+      await popup.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return ['.ex-discovery-value', 'footer'].every((selector) => {
+          const rect = el.querySelector(selector)!.getBoundingClientRect();
+          return rect.bottom <= box.bottom && rect.right <= box.right && rect.top >= box.top;
+        });
+      }),
+    ).toBe(true);
+    await page.screenshot({ path: `.tools/explorer-overlays/discovery-value-${size}.png` });
+  }
+});
+
 test('game notification settings provide top/bottom positions, size, offsets and persistent delivery mode', async ({
   page,
 }) => {

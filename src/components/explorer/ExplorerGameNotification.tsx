@@ -4,8 +4,16 @@ import { Compass, Leaf, CheckCircle2 } from 'lucide-react';
 import { command } from '../../lib/bridge';
 import { defaultOverlaySettings, type OverlaySettings } from '../../lib/explorer-overlay';
 import './explorer-overlay.css';
+import { ExplorerDiscoveryValue, type DiscoveryValue } from './ExplorerDiscoveryValue';
 type Payload = {
-  notice?: { id: string; title: string; detail: string; kind: string; test: boolean } | null;
+  notice?: {
+    id: string;
+    title: string;
+    detail: string;
+    kind: string;
+    test: boolean;
+    estimatedValue?: DiscoveryValue;
+  } | null;
   settings: OverlaySettings;
   durationSeconds: 3;
   error?: string;
@@ -46,6 +54,7 @@ export function ExplorerGameNotification() {
     void command('explorer_overlay_ready', { id: notice.id }).catch(() => {});
   }, [notice?.id]);
   if (!notice) return null;
+  const showValue = ['biology', 'sampling', 'analysis', 'value'].includes(notice.kind);
   const Icon =
     notice.kind === 'analysis'
       ? CheckCircle2
@@ -54,7 +63,7 @@ export function ExplorerGameNotification() {
         : Compass;
   return (
     <section
-      className={`ex-game-notice ${payload.settings.size} ${notice.test ? 'test' : ''}`}
+      className={`ex-game-notice ${payload.settings.size} ${notice.test ? 'test' : ''} ${showValue ? 'with-value' : ''}`}
       role="status"
       aria-label="Explorer game notification"
     >
@@ -63,8 +72,13 @@ export function ExplorerGameNotification() {
         <small>{notice.test ? 'POSITION PREVIEW' : 'FRAMESHIFT · EXPLORER'}</small>
         <h1>{notice.title}</h1>
         <p>{notice.detail}</p>
+        {showValue && <ExplorerDiscoveryValue value={notice.estimatedValue} />}
         <footer>
-          {notice.test ? 'Test notification' : 'Journal confirmed'}
+          {notice.test
+            ? 'Test notification'
+            : notice.estimatedValue
+              ? 'Base estimate · bonuses excluded'
+              : 'Journal confirmed'}
           <span>3 seconds</span>
         </footer>
       </div>
