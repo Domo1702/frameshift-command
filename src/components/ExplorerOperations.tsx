@@ -22,6 +22,7 @@ import { ExplorerBiology } from './explorer/ExplorerBiology';
 import { ExplorerHistory } from './explorer/ExplorerHistory';
 import { StudioModal } from './studio/StudioModal';
 import { ExplorerOverlaySettings } from './explorer/ExplorerOverlaySettings';
+import { ExobiologySettings } from './explorer/ExobiologySettings';
 import './explorer/explorer.css';
 export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }) {
   const scope = systemScope(c, demo),
@@ -120,7 +121,7 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
           <Settings2 size={17} />
         </button>
       </header>
-      <div className="ex-commander-strip">
+      <div className={`ex-commander-strip ${view === 'Overview' ? 'ex-overview-strip' : ''}`}>
         <span>
           <User size={20} />
           <strong>CMDR {c?.name || 'Unknown'}</strong>
@@ -157,15 +158,21 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
       {view === 'Overview' && (
         <ExplorerOverview
           c={c}
+          demo={demo}
           index={index}
           bodies={index.bodies.get(current) ?? []}
-          route={liveRoute}
+          route={route}
           system={index.systems.get(current)}
+          session={session}
+          update={update}
           onRoute={() => changeView('Active Route')}
-          onBodies={() => update({ view: 'System & Bodies', system: undefined })}
           onBody={setDetail}
-          onBiology={() => update({ view: 'Exobiology', system: undefined })}
+          onBiologyBody={(b) => {
+            update({ system: undefined });
+            biology(b);
+          }}
           onHistory={() => setHistory(true)}
+          onSettings={() => setSettings(true)}
         />
       )}
       {view === 'Active Route' && (
@@ -271,6 +278,7 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
       {settings && (
         <StudioModal title="Explorer Notifications" onClose={() => setSettings(false)}>
           <div className="explorer-operations">
+            <ExobiologySettings commander={c} replay={demo} />
             <Note>
               Brief alerts use new live evidence only. Historical imports and replay do not produce
               notifications.
@@ -287,7 +295,9 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
               <label key={key} className="ex-checkbox">
                 <input
                   type="checkbox"
-                  checked={(session.notifications[key] ?? newExplorerSession().notifications[key]) === true}
+                  checked={
+                    (session.notifications[key] ?? newExplorerSession().notifications[key]) === true
+                  }
                   onChange={(e) =>
                     update({ notifications: { ...session.notifications, [key]: e.target.checked } })
                   }

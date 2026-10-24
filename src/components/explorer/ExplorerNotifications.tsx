@@ -12,6 +12,17 @@ import { systemScope } from '../../lib/system-workspace';
 import { useApp } from '../../lib/store';
 import { desktop } from '../../lib/bridge';
 import { loadExplorerOverlay, useExplorerOverlay } from '../../lib/explorer-overlay';
+import { intelligencePreferences } from '../../lib/exobiology-prefs';
+import { exobiologyOpportunity } from '../../lib/exobiology-opportunity';
+type ExplorerNotice = {
+  scope: string;
+  title: string;
+  detail: string;
+  showValue: boolean;
+  value?: DiscoveryValue;
+  kind?: string;
+  visit?: string;
+};
 export function ExplorerNotifications({
   c,
   demo,
@@ -31,17 +42,32 @@ export function ExplorerNotifications({
       useExplorerWorkspace((s) => s.entries[scope]?.notifications) ??
       newExplorerSession().notifications;
   const seen = useRef<{ scope: string; ids: Set<string> }>({ scope: '', ids: new Set() });
-  const [notice, setNotice] = useState<{
-    scope: string;
-    title: string;
-    detail: string;
-    showValue: boolean;
-    value?: DiscoveryValue;
-  }>();
+  const opportunitySeen = useRef<{ scope: string; ids: Set<string> }>({
+    scope: '',
+    ids: new Set(),
+  });
+  const [notices, setNotices] = useState<ExplorerNotice[]>([]);
+  const intelligence = intelligencePreferences(
+    useExplorerWorkspace((s) => s.entries[scope]?.intelligence),
+  );
+  const arrivalBusy = useApp((s) => s.arrivalPopupActive);
+  const visit =
+    c?.explorer?.current_system || String(c?.system?.SystemAddress ?? c?.system?.StarSystem ?? '');
+  const notice = notices.find(
+    (n) =>
+      n.visit === visit &&
+      n.scope === scope &&
+      (!n.kind?.startsWith('exobiology-') ||
+        (intelligence.enabled &&
+          intelligence.notifications &&
+          (n.kind !== 'exobiology-potential' || intelligence.predictions))),
+  );
+  const dismiss = () => setNotices((old) => old.filter((n) => n !== notice));
   useEffect(() => {
     void loadExplorerWorkspace(scope).catch(() => {});
-    setNotice(undefined);
-  }, [scope]);
+    setNotices([]);
+    opportunitySeen.current = { scope, ids: new Set() };
+  }, [scope,demo,watching]);
   useEffect(() => {
     const recent = c?.explorer?.recent ?? [];
     if (seen.current.scope !== scope) {
@@ -51,7 +77,7 @@ export function ExplorerNotifications({
     const fresh = recent.filter((r) => !seen.current.ids.has(r.id));
     seen.current.ids = new Set(recent.map((r) => r.id));
     if (demo || !watching || c?.id !== useApp.getState().snapshot?.state.active) return;
-    let next: typeof notice;
+    const incoming: ExplorerNotice[] = [];
     for (const r of fresh) {
       if (
         r.evidence?.classification !== 'LIVE_CONFIRMED' ||
@@ -59,6 +85,11 @@ export function ExplorerNotifications({
         Date.parse(r.timestamp) > Date.now() + 5000
       )
         continue;
+      const opportunity = exobiologyOpportunity(r, intelligence);
+      if (opportunity && !opportunitySeen.current.ids.has(opportunity.signature)) {
+        opportunitySeen.current.ids.add(opportunity.signature);
+        incoming.push({ ...opportunity, scope, visit, showValue: true });
+      }
       const value = discoveryValue(c, r);
       let kind = '',
         title = '';
@@ -101,23 +132,26 @@ export function ExplorerNotifications({
         }
       }
       if (kind && (prefs[kind] ?? kind === 'sampling'))
-        next = {
+        incoming.push({
           scope,
+          visit,
           title,
           detail: [r.species, r.body, r.system].filter(Boolean).join(' · '),
           value,
           showValue: ['biology', 'sampling', 'analysis', 'value'].includes(kind),
-        };
+        });
     }
-    if (next) setNotice(next);
+    if (incoming.length)
+      setNotices((old) => [...old.filter((n) => n.visit === visit), ...incoming].slice(0, 8));
   }, [scope, c?.explorer?.revision, demo, watching]);
   useEffect(() => {
-    if (!notice) return;
-    const t = setTimeout(() => setNotice(undefined), 3000);
+    if (!notice || arrivalBusy) return;
+    const t = setTimeout(() => setNotices((old) => old.filter((n) => n !== notice)), 3000);
     return () => clearTimeout(t);
-  }, [notice]);
+  }, [notice, arrivalBusy]);
   if (
     !notice ||
+    arrivalBusy ||
     notice.scope !== scope ||
     !delivery.enabled ||
     (desktop && config.supported && delivery.mode === 'game') ||
@@ -127,12 +161,12 @@ export function ExplorerNotifications({
     return null;
   return (
     <div className="arrival-alert-layer console-alert-layer" aria-label="Explorer notifications">
-      <section className="console-notice" role="status">
+      <section className={`console-notice ${notice.kind || ''}`} role="status">
         <button
           className="arrival-notice-open"
           onClick={() => {
             useApp.getState().setPage('Explorer');
-            setNotice(undefined);
+            dismiss();
           }}
         >
           <Compass className="arrival-compact-icon" size={26} />
@@ -141,14 +175,18 @@ export function ExplorerNotifications({
             <span>{notice.detail}</span>
             {notice.showValue && <ExplorerDiscoveryValue value={notice.value} />}
             <small>
-              {notice.value ? 'Base estimate · bonuses excluded' : 'Journal confirmed · Explorer'}
+              {notice.kind === 'exobiology-potential'
+                ? 'Environmental prediction · bonuses excluded'
+                : notice.value
+                  ? 'Base estimate · bonuses excluded'
+                  : 'Journal confirmed · Explorer'}
             </small>
           </span>
         </button>
         <button
           className="arrival-alert-close"
           aria-label="Dismiss Explorer alert"
-          onClick={() => setNotice(undefined)}
+          onClick={dismiss}
         >
           <X size={16} />
         </button>

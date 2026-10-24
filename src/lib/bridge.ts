@@ -313,6 +313,10 @@ export async function command<T>(name: string, args: JournalRecord = {}): Promis
       return null as T;
     case 'get_preference':
       return JSON.parse(localStorage.getItem(`preview:${args.key}`) ?? 'null') as T;
+    case 'query_exobiology':
+      throw new Error('Canonn lookups require the desktop Preview; local journal evidence is available.');
+    case 'clear_exobiology_cache':
+      return undefined as T;
     case 'set_preference':
       localStorage.setItem(`preview:${args.key}`, JSON.stringify(args.value));
       return undefined as T;

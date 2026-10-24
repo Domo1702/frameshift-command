@@ -113,7 +113,7 @@ test('body details, evidence, history, sampling and pop-out action work', async 
 });
 test('empty data stays Unknown and profile/replay sessions stay isolated', async ({ page }) => {
   await open(page, true);
-  await expect(page.locator('.ex-overview-grid')).toContainText('No body observations');
+  await expect(page.locator('.ex-overview-v2')).toContainText('No landable body observations');
   await tab(page, 'Active Route').click();
   await page.getByLabel('Manual destination system').fill('Local Destination');
   await page.getByRole('button', { name: 'Add destination', exact: true }).click();

@@ -148,6 +148,7 @@ type Store = {
   setShowUnavailableServices: (show: boolean) => void;
   hgeMaterial?: string;
   arrivalAlerts: boolean;
+  arrivalPopupActive: boolean;
   systemNotifications: SystemNotification[];
   setArrivalAlerts: (enabled: boolean) => void;
   searchRadii: { hge: SearchRadius; mining: SearchRadius };
@@ -191,6 +192,7 @@ export const useApp = create<Store>()(
   persist(
     (set) => ({
       page: 'Dashboard',
+      arrivalPopupActive: false,
       builderTab: 'Owned ships',
       builderHull: 'python',
       setBuilderTab: (builderTab) => set({ builderTab }),

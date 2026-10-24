@@ -212,3 +212,25 @@ html.explorer-overlay-window #root {
   font-size: 0.6em;
   flex-shrink: 0;
 }
+.ex-game-notice.exobiology-potential {
+  border-color: #ffbe3b;
+  box-shadow: inset 5px 0 #ffbe3b;
+}
+.ex-game-notice.exobiology-high {
+  border-color: #ff5d65;
+  box-shadow: inset 5px 0 #ff5d65;
+}
+.ex-game-notice.exobiology-potential > svg {
+  color: #ffbe3b;
+}
+.ex-game-notice.exobiology-high > svg {
+  color: #ff5d65;
+}
+.console-notice.exobiology-potential {
+  border-color: #ffbe3b;
+  box-shadow: inset 4px 0 #ffbe3b;
+}
+.console-notice.exobiology-high {
+  border-color: #ff5d65;
+  box-shadow: inset 4px 0 #ff5d65;
+}

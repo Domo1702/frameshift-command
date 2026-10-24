@@ -212,9 +212,17 @@ export function ArrivalAlerts({
         : [];
     useApp.setState({ systemNotifications: history });
   }, [notices, scope, enabled, demo]);
+  useEffect(() => {
+    useApp.setState({
+      arrivalPopupActive:
+        active &&
+        visible &&
+        notices.some((n) => n.scope === scope && n.phase === 'popup' && n.until > 0),
+    });
+  }, [notices, scope, active, visible]);
   useEffect(
     () => () => {
-      useApp.setState({ systemNotifications: [] });
+      useApp.setState({ systemNotifications: [], arrivalPopupActive: false });
     },
     [],
   );

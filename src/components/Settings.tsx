@@ -12,6 +12,7 @@ import { Panel } from './ui/panel';
 import { ViewHeading } from './Inventory';
 import { UpdateSettings } from './AppUpdates';
 import { ExplorerOverlaySettings } from './explorer/ExplorerOverlaySettings';
+import { ExobiologySettings } from './explorer/ExobiologySettings';
 export type Preferences = {
   external: boolean;
   spansh: boolean;
@@ -91,6 +92,11 @@ export function Settings({
       </div>
       {section === 'Settings' ? (
         <div className="settings-grid">
+          <Panel title="Exobiology Intelligence" icon={Settings2}>
+            <div className="explorer-operations">
+              <ExobiologySettings />
+            </div>
+          </Panel>
           <Panel title="Explorer Game Notifications" icon={Settings2}>
             <ExplorerOverlaySettings />
           </Panel>

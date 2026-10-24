@@ -57,7 +57,9 @@ export function ExplorerGameNotification() {
     void command('explorer_overlay_ready', { id: notice.id }).catch(() => {});
   }, [notice?.id]);
   if (!notice) return null;
-  const showValue = ['biology', 'sampling', 'analysis', 'value'].includes(notice.kind);
+  const opportunity = notice.kind.startsWith('exobiology-');
+  const showValue =
+    opportunity || ['biology', 'sampling', 'analysis', 'value'].includes(notice.kind);
   const Icon =
     notice.kind === 'analysis'
       ? CheckCircle2
@@ -66,7 +68,7 @@ export function ExplorerGameNotification() {
         : Compass;
   return (
     <section
-      className={`ex-game-notice ${payload.settings.size} ${notice.test ? 'test' : ''} ${showValue ? 'with-value' : ''}`}
+      className={`ex-game-notice ${payload.settings.size} ${notice.test ? 'test' : ''} ${showValue ? 'with-value' : ''} ${opportunity ? notice.kind : ''}`}
       role="status"
       aria-label="Explorer game notification"
     >
@@ -82,6 +84,7 @@ export function ExplorerGameNotification() {
             : notice.estimatedValue
               ? 'Base estimate · bonuses excluded'
               : 'Journal confirmed'}
+          {notice.kind === 'exobiology-potential' && ' · Prediction'}
           <span>3 seconds</span>
         </footer>
       </div>
