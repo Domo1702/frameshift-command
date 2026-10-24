@@ -1,0 +1,21 @@
+{
+  "version": "0.10.0",
+  "baseline": "a25a0bb9673ea6901f874b3002d8c4d2417b1ba7",
+  "previewSource": "9d2df1f9abdc4d2d480da4c2847235f67155960d",
+  "verifiedAt": "2026-10-24T23:53:43.753Z",
+  "typescript": true,
+  "frontendTests": 421,
+  "frontendFiles": 56,
+  "rustTests": 79,
+  "browserTests": 115,
+  "productionBuild": true,
+  "updaterSignatureVerified": true,
+  "tamperedInstallerRejected": true,
+  "nativeAcceptance": "release-0.10.0-native-verification.json",
+  "previousStableUpgrade": "release-0.10.0-upgrade-verification.json",
+  "notes": [
+    "Initial sandbox test attempts encountered temporary filesystem permission failures; all affected suites were rerun successfully outside the sandbox.",
+    "Existing Vite bundle-size and optional config-loader advisories remain.",
+    "Foreground Elite Dangerous automatic discovery triggering requires real-game acceptance."
+  ]
+}

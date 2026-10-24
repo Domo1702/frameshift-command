@@ -1,0 +1,60 @@
+{
+  "version": "0.10.0",
+  "identity": "com.frameshift.command",
+  "verifiedAt": "2026-10-24T23:49:57.154Z",
+  "passed": true,
+  "measurements": [
+    {
+      "outer": {
+        "width": 1080,
+        "height": 960
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      },
+      "screenshot": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\docs\\screenshots\\release-0.10.0\\native\\native-local-1080x960.png"
+    },
+    {
+      "outer": {
+        "width": 1920,
+        "height": 1080
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      },
+      "screenshot": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\docs\\screenshots\\release-0.10.0\\native\\native-community-1920x1080.png"
+    }
+  ],
+  "notifications": [
+    {
+      "kind": "predicted",
+      "visibleMs": 3054
+    },
+    {
+      "kind": "confirmed",
+      "visibleMs": 3072
+    }
+  ],
+  "checks": [
+    "Actual journal import, live Scan/ScanOrganic processing, signal vs species classification",
+    "Yellow/red opportunities expire after approximately three seconds; repeated candidates suppressed",
+    "Provider consent enforced; cached-only stale Canonn response through real IPC",
+    "In-app target and settings survive restart; historical observations do not re-alert",
+    "Current system jump clears previous body rows, stable application retains Powerplay",
+    "Read-only synthetic journal bytes preserved; isolated synthetic production data path; updater enabled"
+  ],
+  "installer": {
+    "file": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\src-tauri\\target\\release\\bundle\\nsis\\FrameShift Command_0.10.0_x64-setup.exe",
+    "bytes": 50252584,
+    "sha256": "dc8c200c977a2b07d707024b3bc91af8b2a464d90698f95e876a484fb90feac1"
+  },
+  "limitations": [
+    "Native opportunities tested inside FrameShift; automatic foreground-game overlay requires live Elite Dangerous acceptance.",
+    "Community cache in UI test is synthetic. Separate read-only public Canonn endpoint probe is documented in source audit.",
+    "No global first-footfall proof, regional/star-dependent predictions or game input injection."
+  ]
+}

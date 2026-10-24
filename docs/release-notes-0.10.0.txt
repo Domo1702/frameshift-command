@@ -1,0 +1,11 @@
+FrameShift Command 0.10.0
+
+- Explorer & Exobiology: journal-driven system and body intelligence, exploration routes, biological sampling and surface trackers.
+- Exobiology Intelligence: documented environmental predictions, separate known/reported/confirmed evidence, body analysis and recommended next targets.
+- Optional Canonn system reports with explicit consent, caching and rate-limit handling. Reports send only the system name/address.
+- Discovery estimates show base values separately from conditional first-logged bonuses. Unknown conditions remain unverified; recorded sales are confirmed earnings.
+- Configurable three-second discovery notices inside FrameShift or at the top/bottom of a borderless/windowed game screen.
+- Powerplay: journal pledge, rank, merits, local system observations, saved targets, notes and strategy tools. Galaxy-wide external Powerplay coverage remains unavailable.
+- Dashboard material collection notices show remaining storage percentage per material.
+
+Retains existing ships, builds, engineering, markets, journal profiles, replay isolation and automatic updates. Existing Preview data remains separate from production.

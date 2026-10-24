@@ -6,7 +6,7 @@ The single development build is **FrameShift Command Preview 0.10.0-preview.6**.
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; remains at 0.9.1 until explicitly promoted |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; 0.10.0 promotion authorised on 25 October 2026 |
 | Preview | Same private repository, branch `preview` | All work under test, combined in one application |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 
@@ -37,7 +37,7 @@ The canonical configuration is `src-tauri/tauri.preview.conf.json`. Historical f
 
 ## Return to stable
 
-Close Preview and launch the existing production **FrameShift Command** shortcut. No stable reinstall or database rollback is needed. To remove the test app, uninstall **FrameShift Command Preview** only. Master and the public feed have not been changed by this integration.
+Close Preview and launch the existing production **FrameShift Command** shortcut. No stable reinstall or database rollback is needed. To remove the test app, uninstall **FrameShift Command Preview** only. Preview builds do not change Master or the public feed. The user separately authorised stable 0.10.0 promotion on 25 October 2026; see RELEASE-0.10.0.md.
 
 
 ## Combined acceptance
@@ -62,4 +62,4 @@ Environmental predictions now use an independently implemented, documented subse
 
 Canonn system reports are optional and off until explicitly enabled in Exobiology settings. Lookups send only the current system name/address, cache for six hours, respect rate-limit backoff and retain available stale data on errors. EDSM is not represented as a species provider. New yellow/red opportunity notices use the existing three-second app/game delivery settings and queue alongside existing notices.
 
-Validation and testing instructions: [implementation and source audit](exobiology-intelligence.md), [native acceptance/build receipt](exobiology-intelligence-native-verification.json). The prior combined and material acceptance reports remain historical baselines. Production 0.9.1, master and the public updater feed are unchanged.
+Validation and testing instructions: [implementation and source audit](exobiology-intelligence.md), [native acceptance/build receipt](exobiology-intelligence-native-verification.json). The prior combined and material acceptance reports remain historical baselines. The Preview.6 acceptance left production 0.9.1 unchanged. The user subsequently authorised its combined features for stable 0.10.0; see RELEASE-0.10.0.md.
