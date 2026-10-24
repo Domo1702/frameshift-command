@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.0-preview.5**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, in addition to the stable 0.9.1 features.
+The single development build is **FrameShift Command Preview 0.10.0-preview.6**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, in addition to the stable 0.9.1 features.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.0-preview.5_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.0-preview.6_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -53,3 +53,13 @@ Screenshots from the combined executable: [Explorer](screenshots/preview/explore
 Preview.5 adds a dashboard notice for fresh engineering material pickups: material name, quantity collected, owned/capacity, and percentage of space remaining **for each material**. It shows up to three recent materials, warns at 10% remaining, and marks full storage. Each row expires 30 seconds after its last pickup; dismiss manually or jump to clear it. History import, replay, reconnect and Commander changes do not replay collection alerts. An initial Materials inventory snapshot is required for a reliable total; unsupported capacities remain unknown. This is dashboard feedback, not a game overlay.
 
 See [collection validation](material-collection-verification.json) for this incremental build; the combined acceptance report above records the previous baseline.
+
+## Explorer Exobiology Intelligence
+
+Preview.6 enhances the existing Explorer Overview with Current System, the selected route, a Known/Predicted/Confirmed body list, in-place Body Analysis and an in-app Recommended Next Stop. Wide windows use a table; compact windows use readable cards and internal scrolling. Existing route import/export, journal history, body details and sampling trackers remain available. Powerplay and the material pickup notice remain in this same Preview.
+
+Environmental predictions now use an independently implemented, documented subset of 21 DSN species conditions, replacing the older personal-analogue model. Unsupported species, missing environmental inputs, first footfall and bonus eligibility remain unknown/unverified. Estimates separate base values, completed sampling, remaining candidate values and a conditional first-logged bonus scenario. Only recorded journal sales are confirmed earnings.
+
+Canonn system reports are optional and off until explicitly enabled in Exobiology settings. Lookups send only the current system name/address, cache for six hours, respect rate-limit backoff and retain available stale data on errors. EDSM is not represented as a species provider. New yellow/red opportunity notices use the existing three-second app/game delivery settings and queue alongside existing notices.
+
+Validation and testing instructions: [implementation and source audit](exobiology-intelligence.md), [native acceptance/build receipt](exobiology-intelligence-native-verification.json). The prior combined and material acceptance reports remain historical baselines. Production 0.9.1, master and the public updater feed are unchanged.

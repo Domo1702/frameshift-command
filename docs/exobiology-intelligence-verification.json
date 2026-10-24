@@ -1,0 +1,96 @@
+{
+  "version": "0.10.0-preview.6",
+  "coreCommit": "f6ef0b7",
+  "applicationCodeCommit": "92d28576736c58df8edbf33987a226ce6afb1881",
+  "privateBranch": "preview",
+  "productionCommitUnchanged": "a25a0bb9673ea6901f874b3002d8c4d2417b1ba7",
+  "publicStableUnchanged": {
+    "id": 421659525,
+    "tag": "v0.9.1",
+    "published": "2026-10-23T09:28:20Z"
+  },
+  "checks": {
+    "typescript": "passed",
+    "frontend": {
+      "passed": 421,
+      "files": 56
+    },
+    "rust": {
+      "passed": 79
+    },
+    "desktopCargoCheck": "passed",
+    "browser": {
+      "passed": 115,
+      "workers": 2
+    },
+    "nativeNewWorkflow": "passed; see exobiology-intelligence-native-verification.json",
+    "nativeExistingExplorer": {
+      "passed": true,
+      "workflows": 11,
+      "captures": 43,
+      "screenshots": 42
+    },
+    "build": "Windows x64 NSIS, unsigned, combined Preview"
+  },
+  "clientResolutions": [
+    [
+      1064,
+      921
+    ],
+    [
+      884,
+      861
+    ],
+    [
+      744,
+      961
+    ],
+    [
+      1350,
+      729
+    ],
+    [
+      1584,
+      861
+    ],
+    [
+      1904,
+      1041
+    ],
+    [
+      1064,
+      1881
+    ],
+    [
+      544,
+      561
+    ]
+  ],
+  "provider": {
+    "name": "Canonn",
+    "endpoint": "https://us-central1-canonn-api-236217.cloudfunctions.net/query/codex/biostats",
+    "testedPublicSystem": "HIP 36601",
+    "probeStatus": 200,
+    "importedDiscoveryField": "signals.biology",
+    "ignoredField": "signals.guesses",
+    "consentDefault": false,
+    "noCommanderNameOrJournalUpload": true
+  },
+  "predictions": {
+    "version": "dsn-subset-2026-10-24",
+    "speciesRules": 21,
+    "numericProbabilities": false,
+    "regionalStarVariantRules": "unsupported / unknown"
+  },
+  "installer": {
+    "file": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\.tools\\preview\\delivery\\FrameShift Command Preview_0.10.0-preview.6_x64-setup.exe",
+    "bytes": 49964592,
+    "sha256": "343f29b747c7218907c55cc45382ab9dd681d97597b454051b1cdc5e21ccb000"
+  },
+  "limitations": [
+    "Native opportunities tested inside FrameShift; automatic foreground-game overlay requires live Elite Dangerous acceptance.",
+    "Community cache in UI test is synthetic. Separate read-only public Canonn endpoint probe is documented in source audit.",
+    "No global first-footfall proof, regional/star-dependent predictions or game input injection.",
+    "First footfall and first-logged bonus eligibility remain unverified; only journal sales are confirmed earnings."
+  ]
+}
