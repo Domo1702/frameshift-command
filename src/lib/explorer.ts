@@ -2,8 +2,9 @@ import type { Commander, JournalRecord } from './types';
 import { coordinates, distance, type Point } from './routes';
 import { sphericalNavigation, surfaceNavigation, type SurfaceTarget } from './surface-navigation';
 import reference from '../../data/exobiology-reference.json';
+import { environmentPredictions, biologyRuleVersion } from './exobiology-predictions';
 
-export const predictionVersion = 'explorer-1';
+export const predictionVersion = biologyRuleVersion;
 export const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 export const text = (v: unknown) => (typeof v === 'string' ? v : '');
 export const normalize = (v: unknown) => text(v).trim().toLowerCase();
@@ -182,7 +183,7 @@ export type Prediction = {
 export function predictOrganics(
   body: JournalRecord,
   records: JournalRecord[],
-  index?: ExplorerIndex,
+  _index?: ExplorerIndex,
 ): Prediction[] {
   const rows: Prediction[] = records.map((r) => ({
     id: r.id,
@@ -204,46 +205,13 @@ export function predictOrganics(
       model: predictionVersion,
     });
   }
-  // Original conservative analogue model using this Commander's own confirmed
-  // observations, not third-party biological prediction tables. Similar conditions
-  // can suggest a candidate but never establish its occurrence or variant.
-  if (
-    index &&
-    body.Landable === true &&
-    body.AtmosphereType &&
-    body.PlanetClass &&
-    finite(body.SurfaceGravity) &&
-    finite(body.SurfaceTemperature)
-  ) {
-    const seen = new Set(records.map((r) => symbol(r.Species)));
-    const knownGenera = new Set((body.genuses ?? []).map((g: JournalRecord) => symbol(g.Genus)));
-    for (const [system, priorBodies] of index.bodies)
-      for (const prior of priorBodies) {
-        if (
-          prior.key === body.key ||
-          prior.PlanetClass !== body.PlanetClass ||
-          normalize(prior.AtmosphereType) !== normalize(body.AtmosphereType) ||
-          !finite(prior.SurfaceTemperature) ||
-          Math.abs(prior.SurfaceTemperature - body.SurfaceTemperature) > 5 ||
-          !finite(prior.SurfaceGravity) ||
-          Math.abs(prior.SurfaceGravity - body.SurfaceGravity) > 0.03 * 9.80665
-        )
-          continue;
-        for (const r of index.organics.get(`${system}:${prior.BodyID}`) ?? []) {
-          const id = symbol(r.Species);
-          if (seen.has(id) || !knownGenera.has(symbol(r.Genus))) continue;
-          seen.add(id);
-          rows.push({
-            id: `analogue:${id}`,
-            genus: r.Genus_Localised || symbol(r.Genus),
-            species: speciesReference.get(id)?.name ?? organicName(r),
-            classification: 'POSSIBLE',
-            evidence: `Personal analogue: ${r.system} / ${r.body}, observed ${r.first_recorded}. Same body class, atmosphere and confirmed genus; temperature within 5 K and gravity within 0.03 G. Candidate only; regional/star restrictions and variant unknown.`,
-            value: organicValue(r),
-            model: predictionVersion,
-          });
-        }
-      }
+  // Shared documented occurrence rules, also used by the system intelligence table.
+  for (const candidate of environmentPredictions(body)) {
+    if (records.some((r) => symbol(r.Species) === candidate.id)) continue;
+    rows.push({ id: `environment:${candidate.id}`, genus: candidate.name.split(' ')[0],
+      species:candidate.name, classification:'POSSIBLE', value:candidate.value,
+      evidence: `${candidate.evidence.join('. ')}. Source: ${candidate.source}. No variant or occurrence probability inferred.`,
+      model:candidate.model });
   }
   // A journal biological count cannot establish an exact genus or species.
   if (!rows.length)

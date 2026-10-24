@@ -141,7 +141,7 @@ describe('Explorer evidence and progress', () => {
     ).toBe('UNKNOWN');
     expect(bodyEstimate({ PlanetClass: 'Earthlike body', MassEM: 1 })).toBeUndefined();
   });
-  it('keeps genus confirmation distinct from species and analogue predictions', () => {
+  it('keeps genus confirmation distinct from documented environmental candidates', () => {
     const c = commander(),
       body = {
         key: '1:Alpha 1',
@@ -150,6 +150,7 @@ describe('Explorer evidence and progress', () => {
         Landable: true,
         PlanetClass: 'High metal content body',
         AtmosphereType: 'CarbonDioxide',
+        Atmosphere: 'Thin carbon dioxide atmosphere',
         SurfaceTemperature: 190,
         SurfaceGravity: 2,
         genuses: [{ Genus: '$Codex_Ent_Stratum_Genus_Name;', Genus_Localised: 'Stratum' }],
@@ -176,7 +177,7 @@ describe('Explorer evidence and progress', () => {
     );
     expect(predictions.every((p) => !p.record)).toBe(true);
     expect(
-      predictOrganics({ ...body, SurfaceTemperature: 260 }, [], index).some(
+      predictOrganics({ ...body, AtmosphereType: 'Helium' }, [], index).some(
         (p) => p.classification === 'POSSIBLE',
       ),
     ).toBe(false);

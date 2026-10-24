@@ -7,6 +7,8 @@ pub mod powerplay;
 mod ai;
 pub mod db;
 pub mod explorer;
+pub mod exobiology_provider;
+pub mod exobiology_intelligence;
 pub mod explorer_notices;
 #[cfg(feature = "desktop")]
 mod explorer_overlay;

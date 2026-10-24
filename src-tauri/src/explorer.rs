@@ -456,7 +456,10 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
                 && r["Count"].as_u64().unwrap_or(0) > 0
         })
     });
-    let observation = json!({"id":event_key,"event":event,"timestamp":stamp,"system":name,"system_key":skey,"body":body,"body_id":v.get("BodyID").or_else(||v.get("Body")).unwrap_or(&Value::Null),"species":label(v,"Species"),"species_id":v["Species"],"name":label(v,"Name"),"region":label(v,"Region"),"scan_type":v["ScanType"],"biological_confirmed":biological_confirmed,"evidence":evidence});
+    let mut observation = json!({"id":event_key,"event":event,"timestamp":stamp,"system":name,"system_key":skey,"body":body,"body_id":v.get("BodyID").or_else(||v.get("Body")).unwrap_or(&Value::Null),"species":label(v,"Species"),"species_id":v["Species"],"name":label(v,"Name"),"region":label(v,"Region"),"scan_type":v["ScanType"],"biological_confirmed":biological_confirmed,"evidence":evidence});
+    if let Some(candidate) = crate::exobiology_intelligence::opportunity(c,v) {
+        observation["exobiology"] = candidate;
+    }
     c.explorer
         .history
         .insert(event_key.clone(), observation.clone());

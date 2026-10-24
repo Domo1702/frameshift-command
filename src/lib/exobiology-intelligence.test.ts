@@ -1,0 +1,218 @@
+import { describe, expect, it } from 'vitest';
+import { environmentPredictions } from './exobiology-predictions';
+import { biologyBodies, recommendedBiology } from './exobiology-intelligence';
+import { explorerIndex } from './explorer';
+import { exobiologyOpportunity } from './exobiology-opportunity';
+import { defaultIntelligencePreferences, intelligencePreferences } from './exobiology-prefs';
+import type { Commander, JournalRecord, ProviderResult } from './types';
+let sequence = 0;
+function sample(bodyPatch: JournalRecord = {}, records: JournalRecord[] = []) {
+  const body = {
+    key: '1:A 1',
+    body: 'A 1',
+    system: 'A',
+    explorer_system_key: '1',
+    system_address: 1,
+    BodyID: 1,
+    PlanetClass: 'High metal content body',
+    Landable: true,
+    AtmosphereType: 'CarbonDioxide',
+    Atmosphere: 'Thin carbon dioxide atmosphere',
+    SurfaceTemperature: 180,
+    SurfaceGravity: 2,
+    signals: [{ Type: '$SAA_SignalType_Biological;', Count: 1 }],
+    genuses: [{ Genus: '$Codex_Ent_Stratum_Genus_Name;', Genus_Localised: 'Stratum' }],
+    ...bodyPatch,
+  };
+  const c = {
+    id: `QA${++sequence}:Live`,
+    surface_bodies: { [body.key]: body },
+    explorer: {
+      revision: 1,
+      systems: {},
+      organics: Object.fromEntries(
+        records.map((r, i) => [i, { id: `r${i}`, system_key: '1', body_id: 1, ...r }]),
+      ),
+      sales: {},
+      history: {},
+    },
+  } as unknown as Commander;
+  return { body, c, index: explorerIndex(c) };
+}
+const organic = { Species: '$Codex_Ent_Stratum_07_Name;', Genus: '$Codex_Ent_Stratum_Genus_Name;' };
+const report = (bodies: JournalRecord[]) =>
+  ({
+    provider: 'Canonn',
+    classification: 'COMMUNITY_REPORTED',
+    retrieved_at: '2026-10-24T12:00:00Z',
+    expires_at: '2026-10-24T18:00:00Z',
+    source_id: 'Synthetic Canonn fixture',
+    data: { bodies },
+  }) as ProviderResult;
+
+describe('documented biological conditions', () => {
+  it('matches supported conditions without turning a genus into a species confirmation', () => {
+    const { body } = sample();
+    const result = environmentPredictions(body);
+    expect(result.map((r) => r.id)).toEqual(['stratum_07']);
+    expect(result[0].confidence).toBe('Supported');
+    expect(result[0].source).toContain('ed-dsn.net');
+    expect(environmentPredictions({ ...body, SurfaceTemperature: 165 })).toEqual([]);
+    expect(environmentPredictions({ ...body, SurfaceTemperature: undefined })).toEqual([]);
+    expect(environmentPredictions({ ...body, Atmosphere: '', AtmosphereType: 'None' })).toEqual([]);
+    expect(environmentPredictions({ ...body, Landable: false })).toEqual([]);
+    expect(
+      environmentPredictions({ ...body, signals: [{ Type: 'Biological', Count: 0 }] }),
+    ).toEqual([]);
+    expect(
+      environmentPredictions({ ...body, genuses: [{ Genus: '$Codex_Ent_Osseus_Genus_Name;' }] }),
+    ).toEqual([]);
+  });
+  it('honours gravity, arrival and body requirements and leaves unsupported regional species unknown', () => {
+    const { body } = sample({
+      PlanetClass: 'Icy body',
+      AtmosphereType: 'Oxygen',
+      Atmosphere: 'Thin oxygen atmosphere',
+      genuses: [],
+      SurfaceGravity: 0.2 * 9.80665,
+    });
+    expect(environmentPredictions(body).some((r) => r.name === 'Fonticulua Fluctus')).toBe(true);
+    expect(
+      environmentPredictions({ ...body, SurfaceGravity: 0.27 * 9.80665 }).some(
+        (r) => r.name === 'Fonticulua Fluctus',
+      ),
+    ).toBe(false);
+    const base = {
+      ...body,
+      PlanetClass: 'Rocky body',
+      AtmosphereType: 'CarbonDioxide',
+      Atmosphere: 'Thin carbon dioxide atmosphere',
+      SurfaceTemperature: 200,
+    };
+    expect(environmentPredictions(base).some((r) => r.name === 'Clypeus Speculumi')).toBe(false);
+    expect(
+      environmentPredictions({ ...base, DistanceFromArrivalLS: 2501 }).some(
+        (r) => r.name === 'Clypeus Speculumi',
+      ),
+    ).toBe(true);
+    expect(
+      environmentPredictions({ ...body, AtmosphereType: 'Helium' }).some((r) =>
+        r.name.includes('Electricae'),
+      ),
+    ).toBe(false);
+  });
+});
+describe('evidence, earnings and recommendations', () => {
+  it('keeps a confirmed signal or genus separate from a confirmed species and unknown payouts', () => {
+    const { body, index } = sample({
+      AtmosphereType: 'Unsupported',
+      genuses: [{ Genus: '$Codex_Ent_Osseus_Genus_Name;', Genus_Localised: 'Osseus' }],
+    });
+    const [row] = biologyBodies([body], index, undefined, '1', true);
+    expect(row.status).toBe('Signals Confirmed');
+    expect(row.species[0].name).toContain('species unknown');
+    expect(row.estimate).toBeUndefined();
+    expect(row.firstFootfall).toBe('Unverified');
+  });
+  it('values identified organisms, separates completed work and never assumes a first-footfall bonus', () => {
+    const { body, index } = sample({}, [{ ...organic, complete: false }]);
+    const [row] = biologyBodies([body], index, undefined, '1', true);
+    expect(row.status).toBe('Species Confirmed');
+    expect(row).toMatchObject({
+      estimate: 19010800,
+      remaining: 19010800,
+      completed: 0,
+      bonus: 76043200,
+      firstFootfall: 'Unverified',
+    });
+    const done = sample({}, [{ ...organic, complete: true }]);
+    const [completed] = biologyBodies([done.body], done.index, undefined, '1', true);
+    expect(completed.completed).toBe(19010800);
+    expect(completed.remaining).toBe(0);
+    expect(recommendedBiology([completed, row])?.key).toBe(row.key);
+  });
+  it('merges community metadata without overwriting journal facts or promoting sightings to local confirmation', () => {
+    const { body, index } = sample({ SurfaceTemperature: 177 });
+    const remote = report([
+      {
+        BodyID: 1,
+        body: 'A 1',
+        SurfaceTemperature: 300,
+        reported_species: ['Stratum Tectonicas - Lime', 'Stratum Tectonicas - Red'],
+        reported_signals: 9,
+      },
+    ]);
+    const [row] = biologyBodies([body], index, remote, '1', true);
+    expect(row.status).toBe('Known from Community');
+    expect(row.body.SurfaceTemperature).toBe(177);
+    expect(row.signals).toBe(1);
+    expect(row.reportedSignals).toBe(9);
+    expect(row.species.filter((s) => s.status === 'Known from Community')).toHaveLength(1);
+    expect(row.estimate).toBe(19010800);
+    expect(row.firstFootfall).toBe('Unverified');
+    expect(biologyBodies([body], index, undefined, '1', false)[0].status).toBe('Signals Confirmed');
+  });
+  it('does not multiply alternative organisms by signal count or sell geological Codex entries as genetic samples', () => {
+    const { body, index } = sample({ genuses: [], signals: [{ Type: 'Biological', Count: 1 }] });
+    const remote = report([
+      {
+        BodyID: 1,
+        body: 'A 1',
+        reported_species: ['Stratum Tectonicas - Lime', 'Bacterium Aurasus - Red'],
+      },
+    ]);
+    expect(biologyBodies([body], index, remote, '1', true)[0].estimate).toBe(19010800);
+    const legacy = report([{ BodyID: 2, body: 'A 2', reported_species: ['Crystalline Shards'] }]);
+    const row = biologyBodies([], index, legacy, '1', true)[0];
+    expect(row.status).toBe('Known from Community');
+    expect(row.estimate).toBeUndefined();
+  });
+  it('prefers uncompleted journal-confirmed species to higher-value predictions', () => {
+    const first = sample({}, [{ ...organic, complete: false }]);
+    const second = sample({
+      key: '1:A 2',
+      BodyID: 2,
+      body: 'A 2',
+      PlanetClass: 'Icy body',
+      genuses: [],
+      AtmosphereType: 'Oxygen',
+      Atmosphere: 'Thin oxygen atmosphere',
+      SurfaceGravity: 0.2 * 9.80665,
+    });
+    const rows = [
+      ...biologyBodies([first.body], first.index, undefined, '1', true),
+      ...biologyBodies([second.body], second.index, undefined, '1', true),
+    ];
+    expect(recommendedBiology(rows)?.status).toBe('Species Confirmed');
+  });
+});
+it('clamps settings and uses the configured minimum for both notification strengths', () => {
+  const prefs = intelligencePreferences({ minimumValue: -1 });
+  expect(prefs.minimumValue).toBe(0);
+  const row = {
+    exobiology: {
+      signature: '1:2:stratum_07:predicted',
+      value: 19010800,
+      species: 'Stratum Tectonicas',
+      body: 'A 1',
+    },
+  };
+  expect(exobiologyOpportunity(row, defaultIntelligencePreferences)?.kind).toBe(
+    'exobiology-potential',
+  );
+  expect(
+    exobiologyOpportunity(
+      { ...row, exobiology: { ...row.exobiology, confirmed: true } },
+      defaultIntelligencePreferences,
+    )?.kind,
+  ).toBe('exobiology-high');
+  expect(
+    exobiologyOpportunity(row, { ...defaultIntelligencePreferences, minimumValue: 20_000_000 }),
+  ).toBeUndefined();
+  expect(
+    exobiologyOpportunity(row, { ...defaultIntelligencePreferences, predictions: false }),
+  ).toBeUndefined();
+  expect(
+    exobiologyOpportunity(row, { ...defaultIntelligencePreferences, notifications: false }),
+  ).toBeUndefined();
+});

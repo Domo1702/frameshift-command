@@ -2,10 +2,22 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { command, desktop } from './bridge';
 import type { Waypoint } from './explorer';
+import { defaultIntelligencePreferences, type IntelligencePreferences } from './exobiology-prefs';
 export const explorerViews = ['Overview', 'Active Route', 'System & Bodies', 'Exobiology'] as const;
 export type ExplorerView = (typeof explorerViews)[number];
 export type RouteMode = 'In-game Route' | 'Imported CSV' | 'Saved Destinations';
 export type ExplorerSession = {
+  intelligence?: IntelligencePreferences;
+  intelligenceFilter?: 'All' | 'Known' | 'Predicted' | 'Confirmed';
+  intelligenceSort?: 'value' | 'body' | 'signals' | 'confidence';
+  intelligenceBody?: string;
+  intelligenceTarget?: {
+    system: string;
+    body: string;
+    bodyKey: string;
+    address: string;
+    setAt: string;
+  };
   view: ExplorerView;
   mode: RouteMode;
   system?: string;
@@ -21,6 +33,7 @@ export type ExplorerSession = {
 };
 export const newExplorerSession = (): ExplorerSession => ({
   view: 'Overview',
+  intelligence: { ...defaultIntelligencePreferences },
   mode: 'In-game Route',
   imported: [],
   importedName: 'Imported route',
@@ -78,7 +91,13 @@ export async function loadExplorerWorkspace(scope: string) {
     Array.isArray(data.destinations) &&
     before === useExplorerWorkspace.getState().entries[scope]
   )
-    useExplorerWorkspace.getState().update(scope, { ...newExplorerSession(), ...data, notifications:{...newExplorerSession().notifications,...data.notifications} });
+    useExplorerWorkspace
+      .getState()
+      .update(scope, {
+        ...newExplorerSession(),
+        ...data,
+        notifications: { ...newExplorerSession().notifications, ...data.notifications },
+      });
 }
 export function exportCsv(name: string, content: string) {
   const url = URL.createObjectURL(

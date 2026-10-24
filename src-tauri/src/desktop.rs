@@ -282,6 +282,70 @@ fn advance_demo(app: tauri::AppHandle) -> Result<()> {
     publish(&app);
     Ok(())
 }
+fn exobiology_access(runtime: &Runtime, db: &Database, scope: &str, system: &str, address: &str) -> Result<()> {
+    if runtime.simulated.load(Ordering::SeqCst) || !scope.starts_with("live:") {
+        return Err("Community exobiology lookups are disabled during replay".into());
+    }
+    if db.get_pref("exobiology_canonn_opt_in")? != Some(json!(true)) {
+        return Err("Enable Canonn read-only lookups in Exobiology settings first".into());
+    }
+    let c = db.state.commanders.get(scope.trim_start_matches("live:")).ok_or("Unknown Commander")?;
+    if c.system["StarSystem"].as_str().is_none_or(|s| !s.eq_ignore_ascii_case(system)) ||
+        (!address.is_empty() && c.explorer.current_system != address) {
+        return Err("Exobiology system changed; use the current location".into());
+    }
+    let prefs = db.get_pref(&format!("explorer_workspace:{scope}"))?.unwrap_or(json!({}));
+    if prefs["intelligence"]["enabled"] == false || prefs["intelligence"]["community"] == false {
+        return Err("Community exobiology intelligence is disabled".into());
+    }
+    Ok(())
+}
+#[tauri::command]
+async fn query_exobiology(runtime: State<'_, Runtime>, scope: String, system: String,
+    address: String, refresh: bool, cache_only: bool) -> Result<ProviderResult> {
+    crate::exobiology_provider::source(&system,&address)?;
+    let key = format!("Canonn:exobiology:{}:{address}",system.trim().to_lowercase());
+    let cached = {
+        let db = runtime.live.lock().map_err(|_|"Database lock failed")?;
+        exobiology_access(&runtime,&db,&scope,&system,&address)?;
+        let raw:Option<String> = db.connection.query_row("SELECT data FROM external_cache WHERE key=?",[&key],|r|r.get(0)).optional().map_err(|e|e.to_string())?;
+        raw.and_then(|s|serde_json::from_str::<ProviderResult>(&s).ok())
+    };
+    if cache_only || (!refresh && cached.as_ref().is_some_and(|c|c.expires_at > Utc::now().to_rfc3339())) {
+        return cached.map(|mut c| { c.classification="CACHED".into();
+            if c.expires_at < Utc::now().to_rfc3339() { c.warning=Some("Offline/automatic refresh disabled; stale Canonn cache".into()); } c
+        }).ok_or("No cached Canonn data; journal evidence remains available".into());
+    }
+    {
+        let db = runtime.live.lock().map_err(|_|"Database lock failed")?;
+        let now=Utc::now().timestamp();
+        let retry=db.get_pref("exobiology_canonn_retry_after")?.and_then(|v|v.as_i64()).unwrap_or(0);
+        if now < retry {
+            return cached.map(|mut c| { c.classification="CACHED".into(); c.warning=Some(format!("Canonn refresh throttled until {retry}; showing cached data")); c })
+                .ok_or("Canonn refresh throttled; retry shortly".into());
+        }
+        db.set_pref("exobiology_canonn_retry_after",&json!(now+5))?;
+    }
+    let response = crate::exobiology_provider::fetch(&system,&address).await;
+    let db = runtime.live.lock().map_err(|_|"Database lock failed")?;
+    exobiology_access(&runtime,&db,&scope,&system,&address)?;
+    match response {
+        Ok(result) => {
+            db.connection.execute("INSERT INTO external_cache(key,provider,retrieved,expires,data) VALUES(?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET retrieved=excluded.retrieved,expires=excluded.expires,data=excluded.data",params![key,result.provider,result.retrieved_at,result.expires_at,serde_json::to_string(&result).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+            Ok(result)
+        }
+        Err(error) => {
+            if let Some(seconds)=error.retry_after { db.set_pref("exobiology_canonn_retry_after",&json!(Utc::now().timestamp()+seconds))?; }
+            cached.map(|mut c|{c.classification="CACHED".into();c.warning=Some(format!("{}; showing stale community cache",error.message));c}).ok_or(error.message)
+        }
+    }
+}
+#[tauri::command]
+fn clear_exobiology_cache(runtime: State<Runtime>) -> Result<()> {
+    runtime.live.lock().map_err(|_|"Database lock failed")?.connection
+        .execute("DELETE FROM external_cache WHERE provider='Canonn' AND key LIKE 'Canonn:exobiology:%'",[]).map_err(|e|e.to_string())?;
+    Ok(())
+}
 #[tauri::command]
 async fn query_galaxy(
     runtime: State<'_, Runtime>,
@@ -625,6 +689,8 @@ pub fn run() {
             start_demo,
             advance_demo,
             query_galaxy,
+            query_exobiology,
+            clear_exobiology_cache,
             query_spansh,
             query_markets,
             save_build,

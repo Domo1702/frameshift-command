@@ -1,0 +1,214 @@
+{
+  "version": "dsn-subset-2026-10-24",
+  "source": "https://ed-dsn.net/en/conditions-of-emergence-of-exobiological-species-on-planets-a-atmosphere-fine/",
+  "accessed": "2026-10-24",
+  "note": "Original conservative implementation of a factual subset of DSN occurrence conditions. Open temperature boundaries deliberately avoid ambiguous endpoints. Thin atmosphere and landability must be recorded. No regional, star-dependent or variant rules; unsupported species are unknown. Conditions indicate candidates, never existence or numeric probabilities.",
+  "rules": [
+    {
+      "species": "stratum_07",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich",
+        "Oxygen",
+        "Ammonia"
+      ],
+      "bodies": [
+        "High metal content body"
+      ],
+      "temperatureGt": 165
+    },
+    {
+      "species": "stratum_02",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich",
+        "Ammonia"
+      ],
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 165
+    },
+    {
+      "species": "bacterial_01",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ]
+    },
+    {
+      "species": "bacterial_10",
+      "atmospheres": [
+        "Methane",
+        "MethaneRich"
+      ]
+    },
+    {
+      "species": "bacterial_06",
+      "atmospheres": [
+        "Ammonia"
+      ]
+    },
+    {
+      "species": "bacterial_02",
+      "atmospheres": [
+        "Helium"
+      ]
+    },
+    {
+      "species": "bacterial_05",
+      "atmospheres": [
+        "Argon",
+        "ArgonRich"
+      ]
+    },
+    {
+      "species": "bacterial_09",
+      "atmospheres": [
+        "Oxygen"
+      ]
+    },
+    {
+      "species": "bacterial_08",
+      "atmospheres": [
+        "Nitrogen"
+      ]
+    },
+    {
+      "species": "bacterial_04",
+      "atmospheres": [
+        "Neon",
+        "NeonRich"
+      ]
+    },
+    {
+      "species": "fonticulus_02",
+      "atmospheres": [
+        "Argon"
+      ],
+      "bodies": [
+        "Icy body",
+        "Rocky ice body"
+      ],
+      "gravityLt": 0.27
+    },
+    {
+      "species": "fonticulus_03",
+      "atmospheres": [
+        "ArgonRich"
+      ],
+      "bodies": [
+        "Icy body",
+        "Rocky ice body"
+      ],
+      "gravityLt": 0.27
+    },
+    {
+      "species": "fonticulus_06",
+      "atmospheres": [
+        "Methane",
+        "MethaneRich"
+      ],
+      "bodies": [
+        "Icy body",
+        "Rocky ice body"
+      ],
+      "gravityLt": 0.27
+    },
+    {
+      "species": "fonticulus_04",
+      "atmospheres": [
+        "Nitrogen"
+      ],
+      "bodies": [
+        "Icy body",
+        "Rocky ice body"
+      ],
+      "gravityLt": 0.27
+    },
+    {
+      "species": "fonticulus_05",
+      "atmospheres": [
+        "Oxygen"
+      ],
+      "bodies": [
+        "Icy body",
+        "Rocky ice body"
+      ],
+      "gravityLt": 0.27
+    },
+    {
+      "species": "fonticulus_01",
+      "atmospheres": [
+        "Neon",
+        "NeonRich"
+      ],
+      "bodies": [
+        "Icy body",
+        "Rocky ice body"
+      ],
+      "gravityLt": 0.27
+    },
+    {
+      "species": "aleoids_01",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "gravityLt": 0.27,
+      "temperatureGt": 175,
+      "temperatureLt": 180
+    },
+    {
+      "species": "conchas_04",
+      "atmospheres": [
+        "Nitrogen"
+      ],
+      "gravityLt": 0.27
+    },
+    {
+      "species": "clypeus_03",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "gravityLt": 0.27,
+      "temperatureGt": 190,
+      "arrivalGt": 2500
+    },
+    {
+      "species": "tubus_03",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "bodies": [
+        "Rocky body"
+      ],
+      "gravityLt": 0.15,
+      "temperatureGt": 160,
+      "temperatureLt": 190
+    },
+    {
+      "species": "tussocks_12",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "bodies": [
+        "Rocky body"
+      ],
+      "gravityLt": 0.27,
+      "temperatureGt": 190,
+      "temperatureLt": 195
+    }
+  ]
+}

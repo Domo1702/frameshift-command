@@ -249,9 +249,12 @@ pub fn publish(app: &tauri::AppHandle) {
     );
     let allowed = |n: &Notice| {
         n.test
-            || prefs["notifications"][&n.kind]
+            || if n.kind.starts_with("exobiology-") {
+                prefs["intelligence"]["enabled"]!=false && prefs["intelligence"]["notifications"]!=false &&
+                    (n.kind!="exobiology-potential" || prefs["intelligence"]["predictions"]!=false)
+            } else { prefs["notifications"][&n.kind]
                 .as_bool()
-                .unwrap_or(!["codex", "value"].contains(&n.kind.as_str()))
+                .unwrap_or(!["codex", "value"].contains(&n.kind.as_str())) }
     };
     let mut hide = false;
     s.queue.retain(&allowed);
@@ -290,11 +293,14 @@ pub fn publish(app: &tauri::AppHandle) {
             cartographic_value(body).map(|credits| (id.to_string(), credits))
         })
         .collect();
+    let mut notice_prefs = prefs["notifications"].clone();
+    if !notice_prefs.is_object() {notice_prefs=json!({});}
+    notice_prefs["intelligence"]=prefs["intelligence"].clone();
     let incoming = s.gate.inspect(
         &scope,
         recent,
         active,
-        &prefs["notifications"],
+        &notice_prefs,
         chrono::Utc::now().timestamp_millis(),
         destination,
         &values,
