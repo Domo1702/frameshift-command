@@ -25,3 +25,11 @@ Shared Preview acceptance is recorded in `exobiology-intelligence-verification.j
 ## Rollback
 
 Close FrameShift before manual install or rollback. Back up the production data directory shown in Diagnostics before downgrading. Retain that backup separately. The previous stable v0.9.1 installer remains available in the public releases repository; new Explorer/Powerplay workspace data may not be usable in older versions. Do not replace the production database with the isolated Preview database.
+
+## Publication and automatic updates
+
+Stable v0.10.0 is published in both the private source repository and the official public downloads repository. Each release contains exactly the installer, its detached updater signature and latest.json; uploaded checksums were verified. The source tag is 9b18562d927ffd58b6c910f78bf2e6d1482b8205. Master and Preview both contain the approved release, followed by this documentation-only publication receipt. No source, journals, databases, API keys or signing secrets were uploaded publicly.
+
+The real v0.9.1 executable detected v0.10.0 through the public feed, displayed matching release notes and downloaded the installer through native signature verification. Automatic/manual checks, reminder dismissal, saved opt-out and portrait/wide controls passed using isolated synthetic data. The v0.10.0 executable reports itself up to date. The acceptance harness never executes the installer.
+
+[Official v0.10.0 download](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.0) · [Private source release](https://github.com/Domo1702/frameshift-command/releases/tag/v0.10.0).

@@ -1,6 +1,6 @@
 # FrameShift Command
 
-**Development channels:** `master` is stable source; `preview` is the single combined Explorer/Exobiology + Powerplay test build. Approved installers are distributed through the public releases repository. See [Shared Preview guide](docs/PREVIEW.md). Older version-specific sections below describe their original releases.
+**Development channels:** `master` is stable source; `preview` is the single combined Explorer/Exobiology + Powerplay test build. Approved installers are distributed through the public releases repository. See [Shared Preview guide](docs/PREVIEW.md). Current stable release: **v0.10.0**, including Explorer, Exobiology Intelligence, Powerplay and material collection notices together. See the [0.10.0 release report](docs/RELEASE-0.10.0.md). Older version-specific sections below describe their original releases.
 
 A local-first Windows desktop companion for Elite Dangerous: Odyssey, built with Tauri 2, Rust, SQLite, React, and TypeScript. Journal events drive the orange/cyan dashboard. The installed application needs no Node.js, Python, or separate server.
 
@@ -8,7 +8,7 @@ Version **0.5.0** introduces the approved cinematic Commander/Ship, Current Syst
 
 ## Install and connect
 
-1. Download the installer from the [public 0.5.0 release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.5.0), or run the local build at `src-tauri/target/release/bundle/nsis/FrameShift Command_0.5.0_x64-setup.exe`. Updater-enabled builds can install it through Settings → Check for updates. Older builds through 0.1.24 require this manual installation once. Update signatures are configured; Windows Authenticode signing is not. Microsoft WebView2 is required; the installer can bootstrap it if absent, which needs internet access.
+1. Download the installer from the [public 0.10.0 release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.0), or run the local build at `src-tauri/target/release/bundle/nsis/FrameShift Command_0.10.0_x64-setup.exe`. Updater-enabled builds can install it through Settings → Check for updates. Older builds through 0.1.24 require this manual installation once. Update signatures are configured; Windows Authenticode signing is not. Microsoft WebView2 is required; the installer can bootstrap it if absent, which needs internet access.
 2. Open FrameShift Command. Connect the detected folder, or use **Settings → Browse → Import & watch**.
 3. The default folder is `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. The first import reads existing journals; subsequent events update the dashboard automatically.
 4. Select a commander in the top bar if multiple profiles are available. Live and Legacy identities are separated.
