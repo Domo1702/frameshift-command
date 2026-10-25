@@ -1,0 +1,54 @@
+{
+  "version": "0.10.1-preview.1",
+  "identity": "com.frameshift.command.preview",
+  "passed": true,
+  "syntheticJournals": true,
+  "genuineEliteHubNetworkCheck": true,
+  "communityRows": 25,
+  "powers": 12,
+  "providerControllerMayBeNull": true,
+  "consentAndReplayGuards": true,
+  "cacheAndPreferencesPersisted": true,
+  "journalMeritsAndThreeSecondNotices": true,
+  "notifications": [
+    {
+      "kind": "yellow",
+      "visibleMs": 3061
+    },
+    {
+      "kind": "red",
+      "visibleMs": 3011
+    }
+  ],
+  "measurements": [
+    {
+      "outer": {
+        "width": 1080,
+        "height": 960
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      },
+      "screenshot": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\docs\\screenshots\\powerplay-intelligence\\native-vault-primary-1080x960.png"
+    },
+    {
+      "outer": {
+        "width": 1920,
+        "height": 1080
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      },
+      "screenshot": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\docs\\screenshots\\powerplay-intelligence\\native-vault-wide-1920x1080.png"
+    }
+  ],
+  "explorerPreserved": true,
+  "materialInventoryAndJournalBytesPreserved": true,
+  "productionDataUnused": true,
+  "productionUpdatesDisabled": true,
+  "verifiedAt": "2026-10-25T08:41:56.430Z"
+}

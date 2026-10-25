@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.0-preview.6**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, in addition to the stable 0.9.1 features.
+The single development build is **FrameShift Command Preview 0.10.1-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, in addition to the stable 0.10.0 features.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.0-preview.6_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.1-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -27,7 +27,7 @@ The old standalone Explorer and Powerplay installers are superseded. They are no
 - Powerplay My Power, Systems, Targets and Strategy; journal pledge/rank/merits, local intelligence, saved notes and bounded support-network investigations.
 - Both modules use the same selected Commander and journal watcher while retaining separate workspace preferences and replay scopes.
 
-Powerplay's galaxy-wide provider is still unavailable: personal observations are searchable, but no authorised external PP2 index or full cascade forecast is fabricated. Discovery values are estimates; missing data and unknown first-discovery conditions remain explicit. Detailed module reference reports remain available in `powerplay-sources.md`, `explorer-operations.md` and `explorer-game-overlays.md`.
+Powerplay now has an optional, separately consented EliteHub Vault Intelligence view for verified public GraphQL reports. Provider coverage may be incomplete, controllers can be null, and no vulnerability field or full cascade forecast is fabricated. The older Systems/Targets/Strategy views retain journal-only evidence. Discovery values are estimates; missing data and unknown first-discovery conditions remain explicit. Detailed module reference reports remain available in `powerplay-sources.md`, `explorer-operations.md` and `explorer-game-overlays.md`.
 
 ## Build and validation
 
@@ -63,3 +63,7 @@ Environmental predictions now use an independently implemented, documented subse
 Canonn system reports are optional and off until explicitly enabled in Exobiology settings. Lookups send only the current system name/address, cache for six hours, respect rate-limit backoff and retain available stale data on errors. EDSM is not represented as a species provider. New yellow/red opportunity notices use the existing three-second app/game delivery settings and queue alongside existing notices.
 
 Validation and testing instructions: [implementation and source audit](exobiology-intelligence.md), [native acceptance/build receipt](exobiology-intelligence-native-verification.json). The prior combined and material acceptance reports remain historical baselines. The Preview.6 acceptance left production 0.9.1 unchanged. The user subsequently authorised its combined features for stable 0.10.0; see RELEASE-0.10.0.md.
+
+## v0.10.1 Preview 1 — Powerplay Intelligence
+
+The new Powerplay Intelligence view adds anonymous read-only EliteHub queries, optional secure keys, source conflicts, cached/offline reports, current-system enrichment and three-second journal-based app notices. Explorer and Exobiology remain in the same Preview. [Version-specific implementation/provider report and test instructions](powerplay-intelligence-0.10.1-preview.md). Master and public stable remain v0.10.0.

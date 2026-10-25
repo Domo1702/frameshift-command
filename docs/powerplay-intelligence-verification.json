@@ -1,0 +1,87 @@
+{
+  "version": "0.10.1-preview.1",
+  "branch": "preview",
+  "applicationCodeCommit": "3ba28b62902b990362a4e48aed882ed386cca31f",
+  "providerCommit": "f68d79c09288802b9e6e3be2304387f936c26963",
+  "verifiedAt": "2026-10-25T08:54:22.348Z",
+  "productionMasterUnchanged": "1dbd37402bea623e4fc51e60d10417cbf7a83aee",
+  "publicStableExpected": "v0.10.0",
+  "productionVersionUnchanged": "0.10.0",
+  "typescript": true,
+  "frontend": {
+    "tests": 427,
+    "files": 57,
+    "passed": true
+  },
+  "backend": {
+    "passed": 82,
+    "ignoredLiveTest": 1,
+    "separateRealLiveAdapterPassed": true
+  },
+  "browser": {
+    "distinctTestsPassed": 120,
+    "newPowerplayFocusedPassed": 5,
+    "allPowerplayFocusedPassed": 19,
+    "finalSequentialRun": {
+      "passed": 115,
+      "screenshotOutputErrors": 5
+    },
+    "reruns": {
+      "additionalPassed": 1,
+      "remainingPassedWithFreshScreenshotOutput": 4
+    },
+    "note": "Windows UNKNOWN errors occurred opening existing documentation PNG outputs. A local QA-only preload redirected the same captured bytes to .tools/powerplay-intelligence/browser-output for four reruns; no assertions or screenshot capture were bypassed. Initial live-edit HMR interruptions were also rerun. No unresolved application assertion failure."
+  },
+  "nativePowerplay": "powerplay-intelligence-native-verification.json",
+  "nativeExplorer": {
+    "report": "powerplay-intelligence-explorer-native.json",
+    "workflows": 11,
+    "captureOperations": 43
+  },
+  "provider": {
+    "endpoint": "https://vault.elitehub.eu/graphql",
+    "schemaSha256": "a2b663474a29a5f22702b0f0a308d8a501338bf631e66895f4d8a900ff0ce08a",
+    "anonymousIntrospectionHttp": 200,
+    "powersHttp": 200,
+    "powers": 12,
+    "exactSystemHttp": 200,
+    "proximityHttp": 200,
+    "compiledAdapterRows": 25,
+    "invalidSyntheticKeyHttp": 401,
+    "rejectedComplexityHttp": 400,
+    "queryCostRejected": 12996.875,
+    "queryCostLimit": 5000,
+    "observedAnonymousRateLimitHeader": 30,
+    "controllingPowerFilterAcceptedButEmpty": true,
+    "sourceTimestamps": "General system updatedAt; no Powerplay-specific observation timestamp",
+    "vulnerability": "Unavailable",
+    "SSE": "Deferred; requires key"
+  },
+  "intra": {
+    "documentedNoOpHttp": 200,
+    "outcome": "Nothing requested",
+    "integration": "Deferred; mission-oriented Shop/Arena search does not provide missing PP2 vulnerability/history"
+  },
+  "privacy": {
+    "journalReadOnly": true,
+    "communityOffByDefault": true,
+    "keys": "Windows Credential Manager",
+    "noJournalOrCommanderUploads": true,
+    "noTrackedSecretsOrRuntimeData": true
+  },
+  "installer": {
+    "file": "F:/AI Tools/Elite Dangerous tool/ED Companion/.tools/preview/delivery/FrameShift Command Preview_0.10.1-preview.1_x64-setup.exe",
+    "bytes": 50008979,
+    "sha256": "9040917dac2aa91f5e7559ff29e0f6e0ca2137627892f6a35ea95c68f7a03347",
+    "builtAt": "2026-10-25T08:41:15.126Z",
+    "identity": "com.frameshift.command.preview",
+    "productionUpdatesDisabled": true,
+    "authenticodeSigned": false
+  },
+  "manualAcceptance": [
+    "Normal install/upgrade on a test machine was not executed by the harness",
+    "Genuine personal game transitions and foreground-game acceptance",
+    "Valid optional API-key quota upgrade and authenticated SSE not tested",
+    "Provider coverage/null controllers and generic timestamps remain qualified"
+  ]
+}

@@ -1,5 +1,7 @@
 # Powerplay audit — 23 October 2026
 
+> Historical local-provider baseline for stable 0.10.0. Private 0.10.1 Preview 1 adds separately consented EliteHub Vault GraphQL through the Intelligence view; see [current provider verification](powerplay-intelligence-0.10.1-preview.md). The local scenarios below remain local and are not promoted to community-confirmed forecasts.
+
 ## Approved baseline and scope
 
 Remote production `master` was verified as `a25a0bb9673ea6901f874b3002d8c4d2417b1ba7`; the v0.9.1 release tag resolves to `1dcb4715ea37db3a7c7e7ea25f7c4e4d7e4f1d05`. The new branch is `codex/powerplay-operations-preview`, based on that approved production baseline. Explorer work, including `codex/exploration-game-overlays` at `3d088c5`, remains separate. No Explorer code is imported, no public release is published, and production master/update feeds are unchanged.
