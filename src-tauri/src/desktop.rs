@@ -663,6 +663,10 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            crate::powerplay_intelligence_desktop::query_powerplay_intelligence,
+            crate::powerplay_intelligence_desktop::powerplay_key_configured,
+            crate::powerplay_intelligence_desktop::set_powerplay_key,
+            crate::powerplay_intelligence_desktop::clear_powerplay_cache,
             crate::powerplay_desktop::powerplay_history,
             crate::powerplay_desktop::set_powerplay_workspace,
             crate::explorer_overlay::get_explorer_overlay_config,
