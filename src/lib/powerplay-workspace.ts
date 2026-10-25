@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { command, desktop } from './bridge';
 import { defaultPowerFilters, type PowerFilters, type PowerSystem } from './powerplay';
-export const powerViews = ['My Power', 'Systems', 'Targets', 'Strategy'] as const;
+export const powerViews = ['My Power', 'Intelligence', 'Systems', 'Targets', 'Strategy'] as const;
 export type SavedPowerTarget = {
   id: string;
   record: PowerSystem;
@@ -11,6 +11,7 @@ export type SavedPowerTarget = {
   type: PowerFilters['target'];
 };
 export type PowerWorkspace = {
+  vaultSearch?: import('./powerplay-intelligence').VaultSearch;
   view: (typeof powerViews)[number];
   filters: PowerFilters;
   applied: PowerFilters;

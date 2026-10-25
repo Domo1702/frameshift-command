@@ -313,6 +313,14 @@ export async function command<T>(name: string, args: JournalRecord = {}): Promis
       return null as T;
     case 'get_preference':
       return JSON.parse(localStorage.getItem(`preview:${args.key}`) ?? 'null') as T;
+    case 'query_powerplay_intelligence':
+      throw new Error('EliteHub queries require the Windows desktop app; journal views remain available.');
+    case 'clear_powerplay_cache':
+      return 0 as T;
+    case 'powerplay_key_configured':
+      return false as T;
+    case 'set_powerplay_key':
+      throw new Error('EliteHub credentials require Windows Credential Manager.');
     case 'query_exobiology':
       throw new Error('Canonn lookups require the desktop Preview; local journal evidence is available.');
     case 'clear_exobiology_cache':

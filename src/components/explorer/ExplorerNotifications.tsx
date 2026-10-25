@@ -14,6 +14,7 @@ import { desktop } from '../../lib/bridge';
 import { loadExplorerOverlay, useExplorerOverlay } from '../../lib/explorer-overlay';
 import { intelligencePreferences } from '../../lib/exobiology-prefs';
 import { exobiologyOpportunity } from '../../lib/exobiology-opportunity';
+import { usePowerIntelligencePrefs } from '../../lib/use-powerplay-intelligence';
 type ExplorerNotice = {
   scope: string;
   title: string;
@@ -51,6 +52,7 @@ export function ExplorerNotifications({
     useExplorerWorkspace((s) => s.entries[scope]?.intelligence),
   );
   const arrivalBusy = useApp((s) => s.arrivalPopupActive);
+  const powerPrefs = usePowerIntelligencePrefs((s) => s.prefs);
   const visit =
     c?.explorer?.current_system || String(c?.system?.SystemAddress ?? c?.system?.StarSystem ?? '');
   const notice = notices.find(
@@ -64,10 +66,36 @@ export function ExplorerNotifications({
   );
   const dismiss = () => setNotices((old) => old.filter((n) => n !== notice));
   useEffect(() => {
+    if (!powerPrefs.enabled || !powerPrefs.notifications)
+      setNotices((old) => old.filter((n) => !n.kind?.startsWith('powerplay-')));
+    else if (!powerPrefs.significant)
+      setNotices((old) => old.filter((n) => n.kind !== 'powerplay-significant'));
+  }, [powerPrefs.enabled, powerPrefs.notifications, powerPrefs.significant]);
+  useEffect(() => {
+    const receive = (event: Event) => {
+      const incoming = (event as CustomEvent).detail;
+      if (
+        incoming?.scope !== scope ||
+        demo ||
+        !watching ||
+        !String(incoming.kind).startsWith('powerplay-')
+      )
+        return;
+      setNotices((old) =>
+        [...old.filter((n) => n.visit === visit), { ...incoming, visit, showValue: false }].slice(
+          0,
+          8,
+        ),
+      );
+    };
+    window.addEventListener('frameshift-powerplay-notice', receive);
+    return () => window.removeEventListener('frameshift-powerplay-notice', receive);
+  }, [scope, visit, demo, watching]);
+  useEffect(() => {
     void loadExplorerWorkspace(scope).catch(() => {});
     setNotices([]);
     opportunitySeen.current = { scope, ids: new Set() };
-  }, [scope,demo,watching]);
+  }, [scope, demo, watching]);
   useEffect(() => {
     const recent = c?.explorer?.recent ?? [];
     if (seen.current.scope !== scope) {
@@ -153,19 +181,29 @@ export function ExplorerNotifications({
     !notice ||
     arrivalBusy ||
     notice.scope !== scope ||
-    !delivery.enabled ||
-    (desktop && config.supported && delivery.mode === 'game') ||
+    (!notice.kind?.startsWith('powerplay-') && !delivery.enabled) ||
+    (!notice.kind?.startsWith('powerplay-') &&
+      desktop &&
+      config.supported &&
+      delivery.mode === 'game') ||
     demo ||
     !watching
   )
     return null;
   return (
-    <div className="arrival-alert-layer console-alert-layer" aria-label="Explorer notifications">
+    <div
+      className="arrival-alert-layer console-alert-layer"
+      aria-label={
+        notice.kind?.startsWith('powerplay-') ? 'Powerplay notifications' : 'Explorer notifications'
+      }
+    >
       <section className={`console-notice ${notice.kind || ''}`} role="status">
         <button
           className="arrival-notice-open"
           onClick={() => {
-            useApp.getState().setPage('Explorer');
+            useApp
+              .getState()
+              .setPage(notice.kind?.startsWith('powerplay-') ? 'Powerplay' : 'Explorer');
             dismiss();
           }}
         >
@@ -179,7 +217,9 @@ export function ExplorerNotifications({
                 ? 'Environmental prediction · bonuses excluded'
                 : notice.value
                   ? 'Base estimate · bonuses excluded'
-                  : 'Journal confirmed · Explorer'}
+                  : notice.kind?.startsWith('powerplay-')
+                    ? 'Live Journal · Powerplay'
+                    : 'Journal confirmed · Explorer'}
             </small>
           </span>
         </button>

@@ -53,6 +53,7 @@ import { MarketAlerts, MarketAlertMonitor } from './components/MarketAlerts';
 import { MarketUtilities } from './components/MarketUtilities';
 import { ExplorerOperations } from './components/ExplorerOperations';
 import { ExplorerNotifications } from './components/explorer/ExplorerNotifications';
+import { PowerplayIntelligenceRuntime } from './components/powerplay/PowerplayIntelligenceRuntime';
 const navigation: { name: Page; label?: string; icon: typeof Home; section?: string }[] = [
   { name: 'Dashboard', icon: Home },
   { name: 'Live Galaxy', label: 'System Search', icon: Search, section: 'GALAXY INTELLIGENCE' },
@@ -339,7 +340,7 @@ export default function App() {
           <small>{applicationVersion}</small>
           {previewBuild && (
             <span className="preview-build-tag">
-              PREVIEW <small>{applicationVersion}</small>
+              v{applicationVersion.split('-')[0]} PREVIEW <small>{applicationVersion}</small>
             </span>
           )}
         </div>
@@ -530,6 +531,7 @@ export default function App() {
       />
       <MarketAlertMonitor c={c} demo={demo} />
       <ExplorerNotifications c={c} demo={demo} watching={snapshot?.connection.status === 'Watching'} />
+      <PowerplayIntelligenceRuntime c={c} demo={demo} watching={snapshot?.connection.status === 'Watching'} />
       {error && (
         <div className="error-toast" role="alert">
           <span>{error}</span>

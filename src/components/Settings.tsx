@@ -13,6 +13,8 @@ import { ViewHeading } from './Inventory';
 import { UpdateSettings } from './AppUpdates';
 import { ExplorerOverlaySettings } from './explorer/ExplorerOverlaySettings';
 import { ExobiologySettings } from './explorer/ExobiologySettings';
+import { PowerplaySettings } from './powerplay/PowerplaySettings';
+import './powerplay/powerplay-intelligence.css';
 export type Preferences = {
   external: boolean;
   spansh: boolean;
@@ -92,6 +94,9 @@ export function Settings({
       </div>
       {section === 'Settings' ? (
         <div className="settings-grid">
+          <Panel title="Powerplay Intelligence" icon={Settings2}>
+            <PowerplaySettings />
+          </Panel>
           <Panel title="Exobiology Intelligence" icon={Settings2}>
             <div className="explorer-operations">
               <ExobiologySettings />

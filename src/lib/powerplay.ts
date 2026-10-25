@@ -146,7 +146,7 @@ export const unavailableGalaxyProvider: PowerplayProvider = {
   capabilities: { systems: false, controlPoints: false, completeCoverage: false },
   records: () => [],
   unavailableReason:
-    'No authorised searchable Powerplay provider is configured. Personal journal records remain available offline.',
+    'This view uses local journal observations. Open Intelligence for optional EliteHub Vault community reports.',
 };
 export function referencePoint(c: Commander | undefined, name: string): Point | null {
   const key = name.trim().toLowerCase();

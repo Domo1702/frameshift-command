@@ -1,0 +1,204 @@
+.pp-intelligence {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.powerplay-workspace[data-view='Intelligence'] .pp-banner {
+  padding: 12px 16px 0;
+  gap: 8px;
+}
+.powerplay-workspace[data-view='Intelligence'] .pp-banner h1 {
+  font-size: 25px;
+}
+.powerplay-workspace[data-view='Intelligence'] .pp-banner-title > svg {
+  width: 32px;
+  height: 32px;
+}
+.powerplay-workspace[data-view='Intelligence'] .pp-banner nav button {
+  padding: 6px 14px;
+}
+.pp-intelligence > .pp-panel:first-child > .pp-panel-content {
+  padding: 8px 12px;
+}
+.pp-intelligence .pp-facts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pp-vault-search {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #23728a;
+  background: #06131ddd;
+  border-radius: 6px;
+  align-items: end;
+}
+.pp-intelligence label,
+.pp-intelligence-settings > label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  min-width: 0;
+  color: #b2d8e9;
+}
+.pp-intelligence input,
+.pp-intelligence select,
+.pp-intelligence-settings input,
+.pp-intelligence-settings select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  background: #04121b;
+  border: 1px solid #285365;
+  color: #e0f2fb;
+  border-radius: 4px;
+  font: inherit;
+}
+.pp-intelligence-preferences {
+  padding: 10px;
+  border: 1px solid #285365;
+  border-radius: 5px;
+  background: #06131d;
+}
+.pp-intelligence-preferences summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #58d5ec;
+}
+.pp-intelligence-settings {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pp-settings-toggles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pp-settings-toggles label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pp-settings-toggles input {
+  width: auto;
+}
+.pp-vault-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+  gap: 12px;
+  align-items: start;
+  min-width: 0;
+}
+.pp-vault-scroll {
+  max-height: 520px;
+  overflow: auto;
+  min-width: 0;
+}
+.pp-vault-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.pp-intelligence .pp-vault-scroll td,
+.pp-intelligence .pp-vault-scroll th {
+  font-size: 13px;
+}
+.pp-vault-scroll th {
+  position: sticky;
+  top: 0;
+  background: #071d28;
+  text-align: left;
+  color: #8bd6ea;
+  z-index: 1;
+}
+.pp-vault-scroll td,
+.pp-vault-scroll th {
+  padding: 9px 6px;
+  border-bottom: 1px solid #21414e;
+  overflow-wrap: anywhere;
+}
+.pp-vault-scroll small {
+  display: block;
+  color: #a6c6d7;
+}
+.pp-vault-scroll tr.selected {
+  background: #10404a88;
+}
+.pp-vault-scroll td:first-child {
+  min-width: 125px;
+}
+.pp-vault-scroll td:first-child button {
+  display: block;
+  margin-bottom: 4px;
+  white-space: normal;
+  text-align: left;
+}
+.pp-vault-layout .pp-facts {
+  grid-template-columns: 1fr;
+}
+.pp-vault-layout .pp-facts dd {
+  overflow-wrap: anywhere;
+}
+.pp-discrepancy {
+  padding: 12px;
+  border: 1px solid #e5a025;
+  background: #452d1470;
+  color: #ffcc75;
+  border-radius: 4px;
+}
+.console-notice.powerplay-significant {
+  border-color: #ff4545;
+}
+.console-notice.powerplay-change {
+  border-color: #f5b23b;
+}
+@media (max-width: 1250px) {
+  .pp-vault-layout {
+    grid-template-columns: 1fr;
+  }
+  .pp-vault-search {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pp-vault-scroll {
+    max-height: 370px;
+  }
+  .pp-vault-layout .pp-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  .pp-vault-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pp-intelligence .pp-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pp-vault-scroll {
+    max-height: 360px;
+  }
+  .pp-settings-toggles {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 900px) and (max-width: 1250px) {
+  .pp-vault-search {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .pp-vault-search,
+  .pp-intelligence .pp-facts {
+    grid-template-columns: 1fr;
+  }
+  .pp-vault-scroll table {
+    font-size: 13px;
+  }
+  .pp-vault-search button {
+    min-height: 38px;
+  }
+}

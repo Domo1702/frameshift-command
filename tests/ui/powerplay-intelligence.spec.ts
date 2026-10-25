@@ -1,0 +1,241 @@
+import { test, expect, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { powerplaySnapshot, installPowerplayBridge } from '../powerplay-fixture.mjs';
+import { installVaultBridge } from '../powerplay-intelligence-fixture.mjs';
+async function open(page: Page) {
+  await page.addInitScript(installFixtureBridge, {
+    snapshot: powerplaySnapshot(),
+    reportFunction: fixtureReport.toString(),
+  });
+  await page.addInitScript(installPowerplayBridge);
+  await page.addInitScript(installVaultBridge);
+  await page.goto('/');
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('button', { name: 'Powerplay', exact: true })
+    .click();
+  await page
+    .getByRole('navigation', { name: 'Powerplay workspace views' })
+    .getByRole('button', { name: 'Intelligence', exact: true })
+    .click();
+}
+async function enable(page: Page) {
+  await page.locator('.pp-intelligence-preferences summary').click();
+  await page.getByRole('checkbox', { name: 'Enable EliteHub community data' }).check();
+  await expect(
+    page.getByRole('button', { name: 'Inspect community Synthetic Anchor' }),
+  ).toBeVisible();
+}
+test('consent, real-data structure, contradictions, selection, copy, filters and pagination', async ({
+  page,
+}) => {
+  await open(page);
+  expect(await page.evaluate(() => (window as any).__vaultFixture.calls.length)).toBe(0);
+  await enable(page);
+  await expect(page.locator('.pp-vault-layout')).toContainText('Sources disagree');
+  await page
+    .locator('.pp-vault-layout')
+    .getByRole('button', { name: 'Copy system Synthetic Anchor' })
+    .first()
+    .click();
+  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe(
+    'Synthetic Anchor',
+  );
+  await page.getByRole('button', { name: 'Inspect community Synthetic Other' }).click();
+  await expect(page.locator('.pp-vault-layout')).toContainText('24.0 LY');
+  await page.getByRole('button', { name: 'Copy coordinates 24, 0, 0' }).click();
+  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe('24, 0, 0');
+  await page.getByRole('button', { name: 'Refresh system data', exact: true }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as any).__vaultFixture.calls.some(
+          (c: any) => c.args?.search.system === 'Synthetic Other' && c.args.refresh,
+        ),
+      ),
+    )
+    .toBe(true);
+  await page.getByRole('button', { name: 'Next provider page' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Inspect community Synthetic Next Page' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'First page', exact: true }).click();
+  await page.getByLabel('Controlling Power', { exact: true }).selectOption('Jerome Archer');
+  await page.getByRole('button', { name: 'Search community systems' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Inspect community Synthetic Anchor' }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Inspect community Synthetic Other' }),
+  ).toBeVisible();
+  await expect(page.getByLabel('Vulnerability', { exact: true })).toBeDisabled();
+});
+test('provider schema/auth/rate/offline errors, cache labels, cache clear and settings restart', async ({
+  page,
+}) => {
+  await open(page);
+  await enable(page);
+  for (const [mode, message] of [
+    ['schema', 'schema changed'],
+    ['auth', 'optional API key'],
+    ['limited', 'usage limit'],
+    ['offline', 'offline or timed out'],
+  ]) {
+    await page.evaluate((m) => {
+      (window as any).__vaultFixture.mode = m;
+    }, mode);
+    await page.getByRole('button', { name: 'Refresh reports', exact: true }).click();
+    await expect(page.locator('.pp-intelligence').getByRole('alert')).toContainText(message);
+  }
+  await page.evaluate(() => {
+    (window as any).__vaultFixture.mode = 'cached';
+  });
+  await page.getByRole('button', { name: 'Refresh reports', exact: true }).click();
+  await expect(page.locator('.pp-intelligence')).toContainText('Cached community reports');
+  await page.getByRole('checkbox', { name: 'Automatic Powerplay refresh' }).uncheck();
+  await page.getByLabel('Powerplay search radius', { exact: true }).selectOption('500');
+  await page.reload();
+  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Powerplay',exact:true}).click();
+  await expect(page.getByRole('heading', { name: 'Commander Powerplay status' })).toBeVisible();
+  await page.locator('.pp-intelligence-preferences summary').click();
+  await expect(
+    page.getByRole('checkbox', { name: 'Automatic Powerplay refresh' }),
+  ).not.toBeChecked();
+  await expect(page.getByLabel('Powerplay search radius', { exact: true })).toHaveValue('500');
+  await page.getByRole('button', { name: 'Clear Powerplay community cache' }).click();
+  await expect(page.locator('.pp-intelligence')).toContainText('2 cached searches cleared');
+  await page.getByRole('checkbox', { name: 'Enable EliteHub community data' }).uncheck();
+  await expect(page.locator('.pp-coverage')).toContainText('Community data disabled');
+});
+test('obsolete search, system changes and replay cannot display another context', async ({
+  page,
+}) => {
+  await open(page);
+  await enable(page);
+  await page.evaluate(() => {
+    (window as any).__vaultFixture.delay = 800;
+  });
+  await page.getByRole('button', { name: 'Refresh reports', exact: true }).click();
+  await page.evaluate(() => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      c = s.state.commanders[s.state.active];
+    c.system = { StarSystem: 'Synthetic Beta', SystemAddress: 9, StarPos: [100, 0, 0] };
+    c.powerplay.revision++;
+    f.update(s);
+  });
+  await expect(
+    page.getByRole('button', { name: 'Inspect community Synthetic Beta' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Inspect community Synthetic Anchor' }),
+  ).toHaveCount(0);
+  await page.evaluate(() => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot();
+    s.demo = true;
+    f.update(s);
+  });
+  await page
+    .getByRole('navigation', { name: 'Powerplay workspace views' })
+    .getByRole('button', { name: 'Intelligence', exact: true })
+    .click();
+  await expect(page.locator('.pp-coverage')).toContainText('Replay');
+  await expect(page.getByRole('button', { name: 'Inspect community Synthetic Beta' })).toHaveCount(
+    0,
+  );
+});
+test('fresh journal notifications are queued, expire after three seconds and suppress duplicate balances', async ({
+  page,
+}) => {
+  await open(page);
+  const notice = page.getByLabel('Powerplay notifications', { exact: true });
+  await expect(notice).toHaveCount(0);
+  await page.evaluate(() => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      p = s.state.commanders[s.state.active].powerplay;
+    const t = new Date().toISOString();
+    p.revision++;
+    p.merits += 50;
+    p.recent.push({
+      id: 'fresh-1',
+      timestamp: t,
+      event: 'PowerplayMerits',
+      delta: 50,
+      total: p.merits,
+      detail: 'synthetic',
+      evidence: {
+        classification: 'LIVE_CONFIRMED',
+        provider: 'Journal',
+        source_id: 'fresh-1',
+        observed_at: t,
+        retrieved_at: t,
+      },
+    });
+    f.update(s);
+  });
+  await expect(notice).toContainText('Powerplay merits updated');
+  await expect(notice).toHaveCount(0, { timeout: 4500 });
+  await page.evaluate(() => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot();
+    f.update(s);
+  });
+  await expect(notice).toHaveCount(0);
+  await page.evaluate(() => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      p = s.state.commanders[s.state.active].powerplay;
+    p.revision++;
+    const row = Object.values(p.systems).find((r: any) => r.name === 'Synthetic Anchor') as any;
+    row.state = 'Fortified';
+    row.observed_at = new Date().toISOString();
+    row.evidence.classification = 'LIVE_CONFIRMED';
+    f.update(s);
+  });
+  await expect(notice).toContainText('Powerplay system change observed');
+  await expect(notice.locator('.console-notice')).toHaveClass(/powerplay-significant/);
+  await expect(notice).toHaveCount(0, { timeout: 4500 });
+});
+test('all requested viewports fit without page overflow and retain readable controls', async ({
+  page,
+}) => {
+  await open(page);
+  await enable(page);
+  await page.locator('.pp-intelligence-preferences summary').click();
+  mkdirSync('docs/screenshots/powerplay-intelligence', { recursive: true });
+  for (const [width, height] of [
+    [1064, 921],
+    [884, 861],
+    [744, 961],
+    [1350, 729],
+    [1584, 861],
+    [1904, 1041],
+    [1064, 1881],
+    [544, 561],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.getByRole('heading', { name: 'Commander Powerplay status' })).toBeVisible();
+    const result = await page.locator('.pp-intelligence').evaluate((el) => ({
+      overflow: document.documentElement.scrollWidth > innerWidth,
+      clipped: [
+        ...el.querySelectorAll(
+          '.pp-vault-search input,.pp-vault-search select,.pp-vault-search button',
+        ),
+      ].some((e) => {
+        const r = e.getBoundingClientRect();
+        return r.left < 0 || r.right > innerWidth + 1;
+      }),
+      font: parseFloat(getComputedStyle(el.querySelector('td')!).fontSize),
+    }));
+    expect(result.overflow).toBe(false);
+    expect(result.clipped).toBe(false);
+    expect(result.font).toBeGreaterThanOrEqual(13);
+    await page.screenshot({
+      path: `docs/screenshots/powerplay-intelligence/client-${width}x${height}.png`,
+      fullPage: true,
+    });
+  }
+});

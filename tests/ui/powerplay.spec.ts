@@ -33,7 +33,7 @@ test('pledge, merits, local history, sources and current-system intelligence rem
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Sources & coverage' }).click();
   await expect(page.getByRole('dialog')).toContainText(
-    'No authorised searchable Powerplay provider',
+    'EliteHub Vault read-only GraphQL is available',
   );
   await page.keyboard.press('Escape');
   await page.evaluate(() => {
@@ -109,7 +109,7 @@ test('no pledge, unavailable provider, errors and profile/replay isolation are e
   await open(page, true);
   await expect(page.locator('.pp-pledge-identity')).toContainText('Pledge unknown');
   await views(page, 'Systems').click();
-  await expect(page.locator('.pp-coverage')).toContainText('No authorised');
+  await expect(page.locator('.pp-coverage')).toContainText('local journal observations');
   await expect(page.locator('.pp-empty').first()).toContainText('No matching');
   await page.getByLabel('Powerplay reference system').fill('Not recorded');
   await page.getByRole('button', { name: 'Search systems', exact: true }).click();

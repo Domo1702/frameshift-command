@@ -43,6 +43,7 @@ import {
 } from './powerplay/PowerplayPanels';
 import { StudioModal } from './studio/StudioModal';
 import './powerplay/powerplay.css';
+import { PowerplayIntelligence } from './powerplay/PowerplayIntelligence';
 
 export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean }) {
   const scope = systemScope(c, demo),
@@ -169,7 +170,9 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
         <p role="status">Loading Powerplay workspace…</p>
       ) : (
         <>
-          {w.view === 'My Power' ? (
+          {w.view === 'Intelligence' ? (
+            <PowerplayIntelligence c={c} demo={demo} />
+          ) : w.view === 'My Power' ? (
             <>
               <PPPanel
                 title="Pledged power"
@@ -455,10 +458,9 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                 <PPBadge>Local observations</PPBadge>
                 <span>{unavailableGalaxyProvider.unavailableReason}</span>
                 <button
-                  disabled
-                  title="A documented, authorised searchable source and licence are required"
+                  onClick={()=>updatePowerWorkspace(scope,{view:'Intelligence'})}
                 >
-                  Galaxy-wide provider unavailable
+                  Open community Intelligence
                 </button>
               </div>
               <div className="pp-results-layout">
@@ -710,9 +712,11 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
             evidence as stale without resetting personal merits.
           </p>
           <p>
-            {unavailableGalaxyProvider.unavailableReason} EDPowerPlay is a public mechanics
-            reference, not an integrated data source. No undocumented endpoints, portraits, logos or
-            galaxy datasets are copied.
+            EliteHub Vault read-only GraphQL is available through the Intelligence view with
+            separate consent. The older Systems, Targets and Strategy views continue to use your
+            local journal observations. EDPowerPlay is a public mechanics reference, not an
+            integrated data source. No undocumented endpoints, portraits, logos or galaxy datasets
+            are copied.
           </p>
           <p>
             Rules: pp2-local-2026-10-23. Progression is a reference calculation; recorded rank stays
