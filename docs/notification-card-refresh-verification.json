@@ -1,0 +1,121 @@
+{
+  "version": "0.10.1-preview.3",
+  "branch": "preview",
+  "featureCommit": "808dfe9",
+  "applicationCodeCommit": "355cfbb6b5e0a53a6cfb3fd12e46a7c0947bd66e",
+  "identity": "com.frameshift.command.preview",
+  "changes": [
+    "Detailed coloured dashboard cards with descriptions, locations, sources and supported estimates",
+    "Green Exobiology popup/history cards; amber/red HGE/mining preserved",
+    "Powerplay merit updates silent; ledger tracking, rank and significant system changes retained"
+  ],
+  "validation": {
+    "windowsBuildPassed": true,
+    "typeScriptPassed": true,
+    "featureRegression": {
+      "frontend": 451,
+      "focusedBrowser": 19,
+      "passed": true,
+      "sourceCommit": "808dfe9",
+      "note": "Passed during card refinement; only preview version/packaging and native test assertions changed afterwards"
+    },
+    "packagedApp": {
+      "passed": true,
+      "scope": "Packaged application journal/persistence acceptance; foreground overlay acceptance remains partial",
+      "version": "0.10.1-preview.3",
+      "identity": "com.frameshift.command.preview",
+      "checks": [
+        "Merit ledger updates without a popup/history notice; subsequent rank notice remains enabled",
+        "All four categories reached the same packaged app popup/history through real synthetic journal ingestion; values, verification and unique IDs preserved",
+        "Replay/reconnect baselines do not replay notifications",
+        "Packaged restart preserves SQLite history without re-presenting notices",
+        "Synthetic journals unchanged except test-writer appends; production data directory untouched"
+      ],
+      "measurements": [
+        {
+          "kind": "native-main-window",
+          "geometry": {
+            "client": {
+              "height": 921,
+              "width": 1064
+            },
+            "outer": {
+              "y": 0,
+              "width": 1080,
+              "height": 960,
+              "x": 0
+            }
+          },
+          "viewport": {
+            "height": 921,
+            "horizontalOverflow": false,
+            "width": 1064
+          },
+          "popup": {
+            "height": 220.59375,
+            "width": 570,
+            "x": 243.5,
+            "y": 350.203125
+          }
+        }
+      ],
+      "records": [
+        {
+          "category": "exobiology",
+          "verification": "journal",
+          "severity": "high",
+          "title": "EXOBIOLOGY · High-value species confirmed"
+        },
+        {
+          "category": "exobiology",
+          "verification": "journal",
+          "severity": "info",
+          "title": "First genetic sample recorded"
+        },
+        {
+          "category": "hge",
+          "verification": "journal",
+          "severity": "high",
+          "title": "High Grade Emissions confirmed"
+        },
+        {
+          "category": "mining",
+          "verification": "journal",
+          "severity": "high",
+          "title": "Pristine mining hotspot identified"
+        },
+        {
+          "category": "powerplay",
+          "verification": "journal",
+          "severity": "info",
+          "title": "Powerplay rank updated"
+        }
+      ],
+      "root": ".tools/unified-notifications/native-1793045150761",
+      "overlayAcceptance": "Not claimed: full synthetic foreground run interrupted by desktop focus changes; live-game modes require manual verification"
+    }
+  },
+  "installer": {
+    "file": ".tools/preview/delivery/FrameShift Command Preview_0.10.1-preview.3_x64-setup.exe",
+    "bytes": 50005441,
+    "sha256": "00d8728df70cd9810d41d932c8ffafda6f5b20edd99b59ec2714b5729e3542ba",
+    "signed": false
+  },
+  "evidence": {
+    "folder": "docs/screenshots/notification-card-refresh",
+    "syntheticDataOnly": true
+  },
+  "limitations": [
+    "Game overlay remains experimental; no new live-game acceptance is claimed",
+    "Actual Elite Dangerous windowed/borderless, uninterrupted native eight-second display, physical multi-monitor/DPI changes and exclusive fullscreen require manual tests",
+    "Clean-machine unsigned-installer acceptance remains manual"
+  ],
+  "safety": {
+    "existingPreviewIdentityRetained": true,
+    "previewDataIsolated": true,
+    "journalsReadOnly": true,
+    "productionUpdaterDisabled": true,
+    "masterUnchanged": "1dbd37402bea623e4fc51e60d10417cbf7a83aee",
+    "publicStableUnchanged": "v0.10.0"
+  }
+}

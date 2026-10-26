@@ -293,7 +293,10 @@ try {
   await eventually(() => fetch('http://127.0.0.1:4505/status').then((r) => r.ok), 'Driver');
   await start();
   const info = await invoke('get_build_info');
-  assert.equal(info.version, JSON.parse(readFileSync('src-tauri/tauri.preview.conf.json','utf8')).version);
+  assert.equal(
+    info.version,
+    JSON.parse(readFileSync('src-tauri/tauri.preview.conf.json', 'utf8')).version,
+  );
   assert.equal(info.identifier, 'com.frameshift.command.preview');
   assert.equal(info.updatesEnabled, false);
   await invoke('connect_journal', { directory: journals });
@@ -417,6 +420,29 @@ try {
     await gone();
     append({ event: 'Powerplay', Power: 'Aisling Duval', Rank: 2, Merits: 1000 });
     await pause(500);
+    const noticesBeforeMerits = (await history()).length;
+    append({
+      event: 'PowerplayMerits',
+      Power: 'Aisling Duval',
+      MeritsGained: 250,
+      TotalMerits: 1250,
+    });
+    await eventually(
+      async () =>
+        (await invoke('get_snapshot')).state.commanders['EXPLORER-QA:Live'].powerplay.merits ===
+        1250,
+      'Merit ledger update',
+    );
+    await pause(500);
+    assert.equal(await count('.unified-notice-layer'), 0, 'Merit update produced a popup');
+    assert.equal(
+      (await history()).length,
+      noticesBeforeMerits,
+      'Merit update produced a history notice',
+    );
+    checks.push(
+      'Merit ledger updates without a popup/history notice; subsequent rank notice remains enabled',
+    );
     append({
       event: 'PowerplayRank',
       Power: 'Aisling Duval',
