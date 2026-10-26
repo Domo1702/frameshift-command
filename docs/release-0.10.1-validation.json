@@ -17,5 +17,9 @@
     "Packaged app-only acceptance used synthetic journals and isolated production-identity data; no real game journals were modified.",
     "Game overlay remains experimental; actual game foreground/fullscreen and physical multi-monitor acceptance remain manual.",
     "Inherited bundle-size/config-loader warnings and an unused native import warning remain."
-  ]
+  ],
+  "releaseSourceCommit": "93deee15a745e03eff5759ddc37210c9f17d8578",
+  "publicUpdaterAcceptance": "release-0.10.1-updater-verification.json",
+  "privatePublication": "release-0.10.1-private-publication.json",
+  "publicPublication": "release-0.10.1-public-publication.json"
 }

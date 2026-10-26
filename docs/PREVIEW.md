@@ -6,7 +6,7 @@ The single development build is **FrameShift Command Preview 0.10.1-preview.4**.
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.1 promotion authorised on 26 October 2026 |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.1 published on 26 October 2026 |
 | Preview | Same private repository, branch `preview` | All work under test, combined in one application |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 

@@ -17,7 +17,7 @@ The installed application needs no Node.js, Python or separate server. Existing 
 | Mining & Commodities | Reported hotspots and prospecting candidates, planetary resource searches, cargo-aware market handoffs, Buy/Sell searches, route planning and market alerts. Source age and coverage remain visible. |
 | Explorer & Exobiology | Journal-driven system/body analysis, route import/export, sampling progress, surface trackers, history and discovery-value estimates. |
 | Exobiology Intelligence | Known/Predicted/Confirmed evidence filters, body analysis, recommended in-app targets, 21 documented environmental species conditions and optional Canonn reports. |
-| Powerplay | Personal journal pledge, rank, merits and activity; local system observations; saved targets, notes and bounded strategy analysis. |
+| Powerplay | Journal pledge, rank, merits and activity; local observations; targets/notes and bounded strategy; optional consented EliteHub Vault Intelligence with explicit evidence/coverage. |
 
 Commander switching, separate Live/Legacy profiles, historical imports, isolated simulated replay, persistent preferences and signed automatic updates are retained. Responsive layouts support landscape windows and the primary **1080 × 960** half-screen portrait arrangement.
 
@@ -79,9 +79,9 @@ Browser tests use Microsoft Edge. Native smoke scripts use Tauri WebDriver and a
 
 ## Validation
 
-The v0.10.1 release passed TypeScript validation, **464 frontend tests, 80 Rust tests and 135 browser tests**, the production Windows build and packaged native journal/notification/restart checks. An isolated real-executable upgrade from v0.10.0 preserved balances, inventory, ships, layouts, goals, consent and journal offsets. Updater signature verification and tampered-installer rejection passed. Actual-game foreground overlay acceptance remains manual.
+The v0.10.1 release passed TypeScript validation, **464 frontend tests, 80 Rust tests and 135 browser tests**, the production Windows build and packaged native journal/notification/restart checks. An isolated real-executable upgrade from v0.10.0 preserved balances, inventory, ships, layouts, goals, consent and journal offsets. Updater signature verification and tampered-installer rejection passed. The real v0.10.0 updater detected and signature-verified the published v0.10.1 download; v0.10.1 correctly reports itself up to date. Actual-game foreground overlay acceptance remains manual.
 
-See [release validation](docs/release-0.10.1-validation.json), [database upgrade verification](docs/release-0.10.1-upgrade-verification.json), [packaged notification acceptance](docs/release-0.10.1-notifications-native.json) and the [release report](docs/RELEASE-0.10.1.md). Screenshots use synthetic data.
+See [release validation](docs/release-0.10.1-validation.json), [database upgrade verification](docs/release-0.10.1-upgrade-verification.json), [packaged notification acceptance](docs/release-0.10.1-notifications-native.json), [live updater verification](docs/release-0.10.1-updater-verification.json) and the [release report](docs/RELEASE-0.10.1.md). Screenshots use synthetic data.
 
 ## Local data and recovery
 
