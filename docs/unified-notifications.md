@@ -60,8 +60,8 @@ Return to stable by closing Preview and opening the existing production shortcut
 See `unified-notifications-verification.json` for actual completed checks, installer checksum and limitations, and `screenshots/unified-notifications/` for synthetic QA evidence. Private prerelease only. Stop for user acceptance; no master merge, public release or production updater change.
 
 
-## Unreleased card refinements on Preview
+## Preview 3 card refinements
 
 Dashboard history again uses detailed coloured cards, including discovery descriptions, material/species information, source and supported base-value estimates. HGE/mining keep amber/red opportunity colours; Exobiology is green on both the shared popup and history, with prediction/verification labels retained. Powerplay merit changes no longer produce notices; merit tracking, rank changes and significant system-change alerts remain intact. Older merit notices are hidden from the dashboard without deleting the stored archive.
 
-These refinements are source changes after the published Preview 2 installer and require the next Preview build for installed-app testing.
+These refinements are included in the private 0.10.1-preview.3 installer. See `notification-card-refresh-verification.json` for its build receipt. The earlier unified-notifications receipt remains the historical Preview 2 baseline.

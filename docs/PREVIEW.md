@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.1-preview.2**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, in addition to the stable 0.10.0 features.
+The single development build is **FrameShift Command Preview 0.10.1-preview.3**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, in addition to the stable 0.10.0 features.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.1-preview.2_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.1-preview.3_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -76,3 +76,10 @@ All four discovery categories now share one manager, fair queue, card, persisten
 [Architecture, limitations and game testing](unified-notifications.md) · [Build and validation receipt](unified-notifications-verification.json) · [Primary popup](screenshots/unified-notifications/popup-1080x960.png) · [Actual animation recording](screenshots/unified-notifications/popup-animation.webm).
 
 Game overlay implementation is available for private testing. Synthetic Windows evidence validates native styles and some timing/foreground behavior; the full foreground automation run is not accepted because the active desktop repeatedly changed focus. Actual Elite Dangerous windowed/borderless, exclusive fullscreen and physical multi-monitor/DPI tests remain manual. Do not interpret this private delivery as gameplay certification. Master/public stable remain v0.10.0.
+
+
+## v0.10.1 Preview 3 — Detailed discovery cards
+
+Restores detailed coloured dashboard notification cards with descriptions, locations, sources and supported base-value estimates. Exobiology uses green in app/game popups and history. HGE and mining retain amber/red opportunity colours. Powerplay merit updates no longer produce notices; merit tracking, rank changes and significant system-change alerts remain available. Older merit notices are hidden from Dashboard history without deleting the archive.
+
+This installer upgrades the same isolated Preview application. The game overlay remains experimental with the Preview 2 manual acceptance limitations. Production master and the public v0.10.0 updater feed remain unchanged. See [build receipt](notification-card-refresh-verification.json).
