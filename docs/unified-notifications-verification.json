@@ -1,0 +1,186 @@
+{
+  "version": "0.10.1-preview.2",
+  "branch": "preview",
+  "applicationCodeCommit": "fe5fc6a9542a695eb020e718834bbaea6cf1e2e5",
+  "productionVersion": "0.10.0",
+  "identity": "com.frameshift.command.preview",
+  "tests": {
+    "typescript": {
+      "passed": true
+    },
+    "frontend": {
+      "passed": true,
+      "files": 60,
+      "tests": 451
+    },
+    "backend": {
+      "passed": true,
+      "tests": 84,
+      "ignored": 1,
+      "ignoredReason": "Separate live-provider/network integration check"
+    },
+    "browser": {
+      "passed": true,
+      "tests": 132
+    },
+    "nativeApplication": {
+      "passed": true,
+      "scope": "Packaged application journal/persistence acceptance; foreground overlay acceptance remains partial",
+      "version": "0.10.1-preview.2",
+      "identity": "com.frameshift.command.preview",
+      "checks": [
+        "All four categories reached the same packaged app popup/history through real synthetic journal ingestion; values, verification and unique IDs preserved",
+        "Replay/reconnect baselines do not replay notifications",
+        "Packaged restart preserves SQLite history without re-presenting notices",
+        "Synthetic journals unchanged except test-writer appends; production data directory untouched"
+      ],
+      "measurements": [
+        {
+          "kind": "native-main-window",
+          "geometry": {
+            "client": {
+              "height": 921,
+              "width": 1064
+            },
+            "outer": {
+              "y": 0,
+              "width": 1080,
+              "height": 960,
+              "x": 0
+            }
+          },
+          "viewport": {
+            "height": 921,
+            "horizontalOverflow": false,
+            "width": 1064
+          },
+          "popup": {
+            "height": 220.59375,
+            "width": 570,
+            "x": 243.5,
+            "y": 350.203125
+          }
+        }
+      ],
+      "records": [
+        {
+          "category": "exobiology",
+          "verification": "journal",
+          "severity": "high",
+          "title": "EXOBIOLOGY · High-value species confirmed"
+        },
+        {
+          "category": "exobiology",
+          "verification": "journal",
+          "severity": "info",
+          "title": "First genetic sample recorded"
+        },
+        {
+          "category": "hge",
+          "verification": "journal",
+          "severity": "high",
+          "title": "High Grade Emissions confirmed"
+        },
+        {
+          "category": "mining",
+          "verification": "journal",
+          "severity": "high",
+          "title": "Pristine mining hotspot identified"
+        },
+        {
+          "category": "powerplay",
+          "verification": "journal",
+          "severity": "info",
+          "title": "Powerplay merits updated"
+        }
+      ],
+      "root": ".tools/unified-notifications/native-1793032020020",
+      "overlayAcceptance": "Not claimed: full synthetic foreground run interrupted by desktop focus changes; live-game modes require manual verification"
+    }
+  },
+  "overlay": {
+    "implemented": true,
+    "fullAcceptance": false,
+    "geometryTests": "Physical coordinates, negative monitor origins, 100/125/150/200 percent scales, manual monitor intersection",
+    "developmentObservations": {
+      "topmost": true,
+      "noActivate": true,
+      "clickThrough": true,
+      "extendedStyle": 135004472,
+      "threeSecondObservedMs": 3031,
+      "fiveSecondObservedMs": 5031,
+      "foregroundLossHidesWindow": true
+    },
+    "limitation": "Full synthetic foreground automation did not pass reliably: active desktop focus changed and early harness window lookup missed visibility. These observations are partial development evidence, not certification of the final installer in a real game.",
+    "manualRequired": [
+      "Actual Elite Dangerous windowed and borderless modes",
+      "Uninterrupted native eight-second delivery",
+      "Game minimized and main app minimized while playing",
+      "Physical multi-monitor/DPI transitions",
+      "Exclusive fullscreen compatibility",
+      "Audible sound and clean-machine unsigned-installer acceptance"
+    ]
+  },
+  "viewports": [
+    [
+      1080,
+      960
+    ],
+    [
+      900,
+      900
+    ],
+    [
+      760,
+      1000
+    ],
+    [
+      1366,
+      768
+    ],
+    [
+      1600,
+      900
+    ],
+    [
+      1920,
+      1080
+    ],
+    [
+      1080,
+      1920
+    ],
+    [
+      560,
+      600
+    ]
+  ],
+  "installer": {
+    "file": ".tools/preview/delivery/FrameShift Command Preview_0.10.1-preview.2_x64-setup.exe",
+    "bytes": 50000295,
+    "sha256": "48ed566322893dd2c325a3853b8408bfae143f1767d4c83a295d008d0d6e2b65",
+    "signed": false
+  },
+  "evidence": {
+    "folder": "docs/screenshots/unified-notifications",
+    "animation": "docs/screenshots/unified-notifications/popup-animation.webm",
+    "nativePrimary": "docs/screenshots/unified-notifications/native-app-1080x960.png",
+    "syntheticDataOnly": true
+  },
+  "safety": {
+    "journalsReadOnly": true,
+    "previewDataIsolated": true,
+    "productionUpdaterDisabled": true,
+    "noMasterMerge": true,
+    "noPublicRelease": true,
+    "noPublicFeedChange": true
+  },
+  "knownLimitations": [
+    "Canonn sightings with no organism observation timestamp are history-only; no false fresh-discovery popup",
+    "History is bounded to 250 records and 2000 deduplication keys per Commander",
+    "Game overlay experimental pending live-game acceptance",
+    "Existing Vite bundle-size/JSON-import warnings remain"
+  ],
+  "masterUnchanged": "1dbd37402bea623e4fc51e60d10417cbf7a83aee",
+  "publicStableUnchanged": "v0.10.0"
+}

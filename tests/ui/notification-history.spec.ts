@@ -35,8 +35,8 @@ test('discoveries appear in the centre, move below AI after three seconds, survi
     delete c.companion.StationLocation;
     f.update(s);
   });
-  const popup = page.locator('.arrival-alert-layer');
-  const history = page.getByRole('region', { name: 'Current system notifications' });
+  const popup = page.locator('.unified-notice-layer');
+  const history = page.getByRole('region', { name: 'Recent Discoveries' });
   await expect(popup).toBeVisible();
   expect(
     await popup.evaluate((e) => {
@@ -51,8 +51,8 @@ test('discoveries appear in the centre, move below AI after three seconds, survi
   await page.screenshot({ path: 'docs/screenshots/notification-history/centre-popup.png' });
   await page.clock.runFor(1999);
   await expect(popup).toBeVisible();
-  await expect(history).toHaveCount(0);
-  await page.clock.runFor(1);
+  await expect(history.getByRole('article')).toHaveCount(0);
+  await page.clock.runFor(251);
   await expect(popup).toHaveCount(0);
   await expect(history.getByRole('article')).toHaveCount(1);
   await page.clock.runFor(250);
@@ -69,7 +69,7 @@ test('discoveries appear in the centre, move below AI after three seconds, survi
     path: 'docs/screenshots/notification-history/below-ai.png',
     fullPage: true,
   });
-  await history.getByRole('button').click();
+  await history.locator('.notification-history-open').first().click();
   await expect(page.getByRole('heading', { name: 'HGE Finder', exact: true })).toBeVisible();
   await page
     .getByRole('navigation')
@@ -112,6 +112,6 @@ test('discoveries appear in the centre, move below AI after three seconds, survi
     };
     f.update(s);
   });
-  await expect(history).toHaveCount(0);
+  await expect(history.getByRole('article')).toHaveCount(0);
   await expect(popup).toHaveCount(0);
 });

@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.1-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, in addition to the stable 0.10.0 features.
+The single development build is **FrameShift Command Preview 0.10.1-preview.2**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, in addition to the stable 0.10.0 features.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.1-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.1-preview.2_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -23,7 +23,7 @@ The old standalone Explorer and Powerplay installers are superseded. They are no
 ## Included together
 
 - Explorer overview, plotted/imported routes, system/body analysis, exobiology species/sampling and the pop-out surface tracker.
-- Configurable three-second Explorer notices at the top or bottom of the game client, with conservative discovery-value estimates where evidence supports them. Borderless/windowed game acceptance remains required for native overlays.
+- Shared HGE, Mining, Exobiology and Powerplay notifications, persistent Recent Discoveries, app/game/Both/off delivery and 3/5/8-second preferences. App-only is the safe default. Experimental game delivery requires explicit selection and live-game acceptance.
 - Powerplay My Power, Systems, Targets and Strategy; journal pledge/rank/merits, local intelligence, saved notes and bounded support-network investigations.
 - Both modules use the same selected Commander and journal watcher while retaining separate workspace preferences and replay scopes.
 
@@ -67,3 +67,12 @@ Validation and testing instructions: [implementation and source audit](exobiolog
 ## v0.10.1 Preview 1 — Powerplay Intelligence
 
 The new Powerplay Intelligence view adds anonymous read-only EliteHub queries, optional secure keys, source conflicts, cached/offline reports, current-system enrichment and three-second journal-based app notices. Explorer and Exobiology remain in the same Preview. [Version-specific implementation/provider report and test instructions](powerplay-intelligence-0.10.1-preview.md). Master and public stable remain v0.10.0.
+
+
+## v0.10.1 Preview 2 — Unified Notifications
+
+All four discovery categories now share one manager, fair queue, card, persistent per-Commander history, settings and routing. Game delivery reuses the native click-through window as a presentation adapter; it no longer runs a separate Explorer detector/queue. Defaults are app-only, three seconds, all categories enabled and sound off. Old module delivery controls are retired without deleting existing preferences.
+
+[Architecture, limitations and game testing](unified-notifications.md) · [Build and validation receipt](unified-notifications-verification.json) · [Primary popup](screenshots/unified-notifications/popup-1080x960.png) · [Actual animation recording](screenshots/unified-notifications/popup-animation.webm).
+
+Game overlay implementation is available for private testing. Synthetic Windows evidence validates native styles and some timing/foreground behavior; the full foreground automation run is not accepted because the active desktop repeatedly changed focus. Actual Elite Dangerous windowed/borderless, exclusive fullscreen and physical multi-monitor/DPI tests remain manual. Do not interpret this private delivery as gameplay certification. Master/public stable remain v0.10.0.

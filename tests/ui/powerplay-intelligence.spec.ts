@@ -150,7 +150,7 @@ test('fresh journal notifications are queued, expire after three seconds and sup
   page,
 }) => {
   await open(page);
-  const notice = page.getByLabel('Powerplay notifications', { exact: true });
+  const notice = page.locator('.unified-notice-layer [data-category=powerplay]');
   await expect(notice).toHaveCount(0);
   await page.evaluate(() => {
     const f = (window as any).__dashboardFixture,
@@ -196,7 +196,7 @@ test('fresh journal notifications are queued, expire after three seconds and sup
     f.update(s);
   });
   await expect(notice).toContainText('Powerplay system change observed');
-  await expect(notice.locator('.console-notice')).toHaveClass(/powerplay-significant/);
+  await expect(notice).toHaveClass(/severity-high/);
   await expect(notice).toHaveCount(0, { timeout: 4500 });
 });
 test('all requested viewports fit without page overflow and retain readable controls', async ({

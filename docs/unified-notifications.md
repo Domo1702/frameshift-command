@@ -1,0 +1,60 @@
+# Unified notifications — v0.10.1 Preview 2
+
+This change belongs to the combined private `preview` channel. Explorer, Exobiology, Powerplay and all stable modules remain together under `com.frameshift.command.preview`. Production source, production data and the public updater feed are not promoted by this preview.
+
+## Architecture
+
+Journal/community detection → `emitNotification` → one `NotificationManager` → shared card on app/game surfaces → one per-Commander SQLite preference archive.
+
+- `src/lib/notification-core.ts`: typed events, priority/fairness, bounded queue, relevance, expiry, persistent deduplication, read/dismiss state and history.
+- `src/lib/notifications.ts`: application singleton and existing `get_preference`/`set_preference` persistence. No new database or journal writer.
+- `src/components/Notifications.tsx`: shared popup, host, Settings controls, Dashboard Recent Discoveries and existing-module navigation. Missing destination records open a details dialog.
+- `src-tauri/src/explorer_overlay.rs`: presentation-only native host. It receives the manager's ID/deadline; it does not run a second discovery detector or queue.
+- Existing ArrivalTracker, Explorer journal detectors, Exobiology community hook and Powerplay journal-change detector produce events. The former module-specific popup renderers/queues are retired; compatibility exports use the shared component.
+
+The game WebView commits its card and the native window acknowledges display readiness before the manager starts the common visible duration. Both uses the same ID, deadline and history record. A sound is requested once per active event and also deduplicated natively. Native expiry remains enforced if the main WebView stalls.
+
+## Defaults and storage
+
+Settings → Notifications → Display Location defaults to **FrameShift Command only**, **3 seconds**, all four categories enabled, sound off and overlay off. Other choices are Game only, Both, and Popups disabled. Duration choices are 3/5/8 seconds. Category switches govern new event collection; Popups disabled continues history.
+
+Global settings use `notifications_settings_v1`. History uses `notifications_history_v1:<existing Commander scope>`. Each scope retains 250 records and 2,000 bounded deduplication keys. Clear History removes records while retaining deduplication tombstones. Old Explorer/arrival preferences are left intact, but are not used to silently enable the new game delivery mode. Per-Commander detection thresholds, provider consent and advanced Explorer event filters remain in their existing workspaces.
+
+Recent Discoveries appears below Dashboard AI, showing the latest three relevant finished records. View All includes older systems. Read, dismiss, clear and category filters use real stored state. System changes suppress irrelevant queued/current popups; older records remain in the archive. Replay, historical journal imports and reconnect baselines do not create live notices. Restart restores history without replaying pending popups.
+
+At most one notification is active per surface. High-priority events lead, with at most two urgent events before the oldest waiter and a ten-second ageing rule. A thirty-second queue wait expires to history; stale/future reports and expired evidence are history-only. Display-mode changes end the current presentation without replay on a new surface. A failed game preparation may fall back to the app only when Both was selected.
+
+## Evidence and values
+
+Severity and verification are separate. Amber identifies potential/predicted or reported opportunities; red requires a supported valuable or significant event; ordinary confirmations remain teal. HGE journal expiry and mining reserve/hotspot provenance are preserved. Pristine reserves alone are not a confirmed hotspot.
+
+Exobiology estimates use existing species/cartographic reference calculations; bonuses are excluded and biological counts alone never establish a species payout. Canonn sightings have no supported organism observation timestamp: they are recorded as **community-known, history only**, with unknown observation date. Retrieval time/body update time is not treated as a new biological discovery. Powerplay alerts use fresh meaningful journal changes; no fabricated strategic percentages or stale community changes are promoted to live alerts.
+
+## Native overlay safety
+
+The Windows host identifies `EliteDangerous64.exe` through its process image path and measures the actual client rectangle in physical pixels. It does not read game memory, inject code, hook DirectX or modify game files. A preview-only synthetic-window override is available solely to the test harness.
+
+The overlay is transparent, click-through, no-activate, topmost and absent from the taskbar. It follows game client bounds and the relevant monitor DPI. Manual monitor placement is limited to the intersection with the game client. It hides when minimized or another application has focus. WinEvent foreground/minimize/location notifications wake its worker, with a slow fallback; own overlay location events are excluded to avoid feedback. Main WebView background throttling is disabled for live detection while minimized.
+
+**Compatibility:** exclusive fullscreen is unverified and can hide desktop overlays. Actual Elite Dangerous windowed/borderless acceptance, physical monitor changes and physical DPI changes remain manual unless explicitly recorded in the verification receipt. Automated Win32 target tests must not be described as actual gameplay verification. The full foreground run was interrupted repeatedly in this desktop session and is not marked passed. Partial show/style/timing evidence is recorded separately from accepted packaged-app tests.
+
+## Test locally
+
+1. `npm run check`
+2. `npm test -- --maxWorkers=4`
+3. Load `scripts/rust-env.ps1`, then `cargo test --manifest-path src-tauri/Cargo.toml --features desktop,preview --lib`.
+4. `npx playwright install ffmpeg` once for the animation recording, then `npx playwright test` with Edge installed.
+5. `npm run desktop:preview` builds the existing isolated combined Preview.
+6. Set `TAURI_DRIVER` and `EDGE_DRIVER`, then `node scripts/notification-smoke.mjs` for packaged WebView/SQLite/synthetic Win32 validation. Run separately from browser tests: both manipulate foreground windows. The script uses its own ignored Preview data directory and synthetic journals, never the user's game journals. Set `NOTIFICATION_APP_ONLY=1` to run packaged app/persistence acceptance separately when the desktop cannot retain synthetic-game foreground focus.
+
+## User game acceptance
+
+Install the private Preview over the existing Preview, keep stable installed, and open Settings → Notifications. Choose Game only or Both, enable overlay, use Automatic monitor and Centre, then click Test overlay and return to the game. The test is explicitly labelled and never enters live history.
+
+Verify fresh discoveries in windowed and borderless modes; test all three durations, top/bottom/centre, all sizes, opacity, moving between monitors and Windows scaling. Confirm that keyboard/mouse controls continue working, Alt-Tab hides the notice, minimization hides it, and an expired notice does not reappear. Confirm app/game Both produces one history record and one sound. Do not assume exclusive fullscreen support.
+
+Return to stable by closing Preview and opening the existing production shortcut. Uninstall only FrameShift Command Preview if desired; retain Preview data/notes first. No production reinstall or database rollback is needed. Journals remain read-only.
+
+## Delivery gate
+
+See `unified-notifications-verification.json` for actual completed checks, installer checksum and limitations, and `screenshots/unified-notifications/` for synthetic QA evidence. Private prerelease only. Stop for user acceptance; no master merge, public release or production updater change.

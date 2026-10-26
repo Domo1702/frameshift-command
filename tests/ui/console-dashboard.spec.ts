@@ -149,13 +149,13 @@ test('alert banners overlay the dashboard without shifting it and predictions na
     c.companion.DashboardArtwork.systemIndex = 1;
     f.update(s);
   });
-  const notice = page.locator('[data-alert-kind="hge-info"]');
+  const notice = page.locator('.unified-notice[data-category="hge"]');
   await expect(notice).toBeVisible();
   expect(await page.locator('.console-grid').evaluate((e) => e.getBoundingClientRect().top)).toBe(
     top,
   );
-  await expect(notice).toHaveClass(/arrival-predicted/);
-  await notice.locator('.arrival-notice-open').click();
+  await expect(notice).toHaveClass(/severity-potential/);
+  await notice.locator('.notification-open').click();
   await expect(page.getByRole('heading', { name: 'HGE Finder', exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Find candidate systems', exact: true })).toBeFocused();
   await expect(page.getByLabel('HGE desired material')).toHaveValue('Pharmaceutical Isolators');

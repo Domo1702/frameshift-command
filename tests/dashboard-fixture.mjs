@@ -24,6 +24,7 @@ export function fixtureSnapshot() {
     hotspots: {},
     surface_bodies: {},
     known_systems: {},
+    companion: {},
     system: {
       StarSystem: 'Karama',
       SystemAddress: 123,
@@ -159,15 +160,34 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
       if (name === 'get_snapshot') return structuredClone(current);
       if (name === 'select_commander') return;
       if (name === 'get_preference') {
-        if (args.key.startsWith('engineering_goals:') || args.key.startsWith('engineer_plan:'))
+        if (
+          args.key.startsWith('engineering_goals:') ||
+          args.key.startsWith('engineer_plan:') ||
+          args.key.startsWith('notifications_')
+        )
           return JSON.parse(localStorage.getItem('qa:preference:' + args.key) || 'null');
         return args.key === 'spansh_opt_in' ? true : null;
       }
       if (name === 'set_preference') {
-        if (args.key.startsWith('engineering_goals:') || args.key.startsWith('engineer_plan:'))
+        if (
+          args.key.startsWith('engineering_goals:') ||
+          args.key.startsWith('engineer_plan:') ||
+          args.key.startsWith('notifications_')
+        )
           localStorage.setItem('qa:preference:' + args.key, JSON.stringify(args.value));
         return;
       }
+      if (name === 'notification_overlay_status')
+        return (
+          scope.__dashboardFixture.overlayStatus ?? {
+            supported: true,
+            gameDetected: false,
+            gameAvailable: false,
+            displays: [{ id: 'display-2', label: 'Display 2 · 1920 × 1080' }],
+          }
+        );
+      if (name === 'notification_overlay_present') return true;
+      if (name === 'notification_sound') return;
       if (name === 'api_key_configured') return false;
       if (name === 'detect_directory') return null;
       if (name === 'list_builds')

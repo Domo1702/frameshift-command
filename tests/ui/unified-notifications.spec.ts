@@ -1,0 +1,250 @@
+import { test, expect, type Page } from '@playwright/test';
+import { fixtureSnapshot, fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+async function open(page: Page) {
+  await page.addInitScript(installFixtureBridge, {
+    snapshot: fixtureSnapshot(),
+    reportFunction: fixtureReport.toString(),
+  });
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'Recent Discoveries' })).toBeAttached();
+}
+async function notify(
+  page: Page,
+  id = 'sample',
+  category = 'exobiology',
+  severity = 'info',
+  verification = 'journal',
+) {
+  await page.evaluate(
+    async ({ id, category, severity, verification }) => {
+      const { emitNotification } = await import('/src/lib/notifications.ts');
+      await emitNotification({
+        scope: 'live:QA:Live',
+        category,
+        severity,
+        title: `Synthetic ${id}`,
+        description: 'Synthetic QA discovery. No live player information.',
+        system: 'Karama',
+        systemKey: '123',
+        body: 'Karama A 1',
+        source: 'Synthetic journal',
+        sourceId: id,
+        verification,
+        timestamp: new Date().toISOString(),
+        dedupKey: id,
+        estimatedValue: { credits: 19010800, basis: 'organic' },
+        destination: { module: 'Explorer', bodyKey: 'missing' },
+      } as any);
+    },
+    { id, category, severity, verification },
+  );
+}
+const sizes = [
+  [1080, 960],
+  [900, 900],
+  [760, 1000],
+  [1366, 768],
+  [1600, 900],
+  [1920, 1080],
+  [1080, 1920],
+  [560, 600],
+];
+for (const [width, height] of sizes)
+  test(`shared popup is centred and unclipped at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    await notify(page);
+    const card = page.locator('.unified-notice-layer .unified-notice');
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('Journal confirmed');
+    await expect(card).toHaveClass(/severity-info/);
+    await card.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    expect(
+      await card.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return (
+          Math.abs(r.x + r.width / 2 - innerWidth / 2) < 2 &&
+          Math.abs(r.y + r.height / 2 - innerHeight / 2) < 2 &&
+          r.x >= 0 &&
+          r.right <= innerWidth &&
+          r.y >= 0 &&
+          r.bottom <= innerHeight
+        );
+      }),
+    ).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await page.screenshot({
+      path: `docs/screenshots/unified-notifications/popup-${width}x${height}.png`,
+    });
+  });
+test('four categories share a single popup, history and sound; dedup survives restart', async ({
+  page,
+}) => {
+  await open(page);
+  await page.evaluate(async () => {
+    const { updateNotificationSettings } = await import('/src/lib/notifications.ts');
+    updateNotificationSettings({ sound: true });
+  });
+  for (const [category, severity] of [
+    ['exobiology', 'potential'],
+    ['mining', 'info'],
+    ['hge', 'high'],
+    ['powerplay', 'info'],
+  ])
+    await notify(page, category, category, severity);
+  await expect(page.locator('.unified-notice-layer .unified-notice')).toHaveCount(1);
+  await page.waitForTimeout(13500);
+  const history = page.getByRole('region', { name: 'Recent Discoveries' });
+  await history.scrollIntoViewIfNeeded();
+  await expect(history.getByRole('article')).toHaveCount(3);
+  await history.getByRole('button', { name: 'View All', exact: true }).click();
+  await expect(history.getByRole('article')).toHaveCount(4);
+  expect(
+    await page.evaluate(
+      () =>
+        (window as any).__dashboardFixture.calls.filter((c: any) => c.name === 'notification_sound')
+          .length,
+    ),
+  ).toBe(4);
+  await page.screenshot({
+    path: 'docs/screenshots/unified-notifications/history.png',
+    fullPage: true,
+  });
+  await page.reload();
+  await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
+  await notify(page, 'hge', 'hge', 'high');
+  await page.waitForTimeout(500);
+  await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
+  await history.getByRole('button', { name: 'View All', exact: true }).click();
+  await history.getByLabel('Filter discoveries').selectOption('hge');
+  await expect(history.getByRole('article')).toHaveCount(1);
+  await history.locator('.notification-history-open').click();
+  await expect(page.getByRole('dialog', { name: 'Discovery details' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await history.getByRole('button', { name: 'Clear History' }).click();
+  await expect(history.getByRole('article')).toHaveCount(0);
+});
+test('disabled popups retain history, disabled categories do not, settings survive reload', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByLabel('Notification destination').selectOption('off');
+  await page.getByRole('checkbox', { name: 'Mining', exact: true }).uncheck();
+  await notify(page, 'off');
+  await notify(page, 'disabled', 'mining');
+  await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Dashboard', exact: true })
+    .click();
+  const history = page.getByRole('region', { name: 'Recent Discoveries' });
+  await expect(history.getByRole('article')).toHaveCount(1);
+  await history.getByRole('button', { name: 'Mark Synthetic off as read' }).click();
+  await expect(history.getByRole('button', { name: 'Mark Synthetic off as read' })).toBeDisabled();
+  await history.getByRole('button', { name: 'Dismiss Synthetic off', exact: true }).click();
+  await expect(history.getByRole('article')).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(page.getByLabel('Notification destination')).toHaveValue('off');
+  await expect(page.getByRole('checkbox', { name: 'Mining', exact: true })).not.toBeChecked();
+});
+test('HGE history opens existing search destination and app popup retains keyboard focus', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).focus();
+  await notify(page, 'HGE', 'hge', 'high');
+  await expect(
+    page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }),
+  ).toBeFocused();
+  await page.getByRole('button', { name: 'Dismiss popup', exact: true }).click();
+  const history = page.getByRole('region', { name: 'Recent Discoveries' });
+  await history.locator('.notification-history-open').click();
+  await expect(page.getByRole('dialog', { name: 'Discovery details' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.evaluate(async () => {
+    const { notificationManager } = await import('/src/lib/notifications.ts');
+    const r = notificationManager.archives['live:QA:Live'].records[0];
+    r.destination = { module: 'HGE Finder', system: 'Karama' };
+    notificationManager.read(r.scope, r.id);
+  });
+  await history.locator('.notification-history-open').click();
+  await expect(page.getByRole('heading', { name: 'HGE Finder', exact: true })).toBeVisible();
+});
+test('game-only queues for focus, both shares one ID/history and settings test is never live data', async ({
+  page,
+}) => {
+  await open(page);
+  await page.evaluate(async () => {
+    const n = await import('/src/lib/notifications.ts');
+    n.updateNotificationSettings({
+      location: 'game',
+      overlay: { ...n.notificationManager.settings.overlay, enabled: true },
+    });
+  });
+  await notify(page, 'game', 'hge', 'high');
+  await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
+  await page.evaluate(async () => {
+    const { useNotifications } = await import('/src/lib/notifications.ts');
+    const overlay = { supported: true, gameDetected: true, gameAvailable: true, displays: [] };
+    (window as any).__dashboardFixture.overlayStatus = overlay;
+    useNotifications.setState({ overlay });
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as any).__dashboardFixture.calls.filter(
+            (c: any) =>
+              c.name === 'notification_overlay_present' &&
+              c.args.presentation &&
+              !c.args.presentation.awaitingGame,
+          ).length,
+      ),
+    )
+    .toBe(1);
+  await page.waitForTimeout(3500);
+  await expect(
+    page.getByRole('region', { name: 'Recent Discoveries' }).getByRole('article'),
+  ).toHaveCount(1);
+  await page.evaluate(async () => {
+    const n = await import('/src/lib/notifications.ts');
+    n.updateNotificationSettings({ location: 'both' });
+  });
+  await notify(page, 'both');
+  await expect(page.locator('.unified-notice-layer')).toBeVisible();
+  const id = await page
+    .locator('.unified-notice-layer .unified-notice')
+    .getAttribute('data-notification-id');
+  expect(
+    await page.evaluate(
+      () =>
+        (window as any).__dashboardFixture.calls
+          .filter((c: any) => c.name === 'notification_overlay_present' && c.args.presentation)
+          .at(-1).args.presentation.event.id,
+    ),
+  ).toBe(id);
+});
+test('records fade/slide, visible popup and collapse into history as actual browser video', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 1080, height: 960 },
+    recordVideo: { dir: '.tools/unified-notifications/video', size: { width: 1080, height: 960 } },
+    baseURL: 'http://127.0.0.1:1420',
+  });
+  const page = await context.newPage();
+  await open(page);
+  await notify(page, 'Animation', 'hge', 'potential', 'predicted');
+  await expect(page.locator('.unified-notice-layer')).toBeVisible();
+  await page.waitForTimeout(3500);
+  await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
+  await page.getByRole('region', { name: 'Recent Discoveries' }).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  const video = page.video()!;
+  await context.close();
+  await video.saveAs('docs/screenshots/unified-notifications/popup-animation.webm');
+});

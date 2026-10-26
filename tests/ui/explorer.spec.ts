@@ -152,17 +152,15 @@ test('live Explorer notifications respect toggles and do not repeat historical e
       f.update(s);
     }, id);
   await emit('new-route-1');
-  await expect(page.getByLabel('Explorer notifications')).toContainText(
-    'Exploration route updated',
-  );
-  await page.getByRole('button', { name: 'Dismiss Explorer alert' }).click();
+  await expect(page.locator('.unified-notice-layer')).toContainText('Exploration route updated');
+  await page.getByRole('button', { name: 'Dismiss popup' }).click();
   await emit('new-route-1');
-  await expect(page.getByLabel('Explorer notifications')).toHaveCount(0);
+  await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
   await page.getByRole('button', { name: 'Explorer notification settings' }).click();
   await page.getByRole('checkbox', { name: 'Route detected or replaced' }).uncheck();
   await page.keyboard.press('Escape');
   await emit('new-route-2');
-  await expect(page.getByLabel('Explorer notifications')).toHaveCount(0);
+  await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
 });
 test('discovery alerts show base estimates without inferring values from biological counts', async ({
   page,
@@ -191,97 +189,40 @@ test('discovery alerts show base estimates without inferring values from biologi
     species_id: '$Codex_Ent_Stratum_07_Name;',
     species: 'Stratum Tectonicas',
   });
-  const popup = page.getByLabel('Explorer notifications');
+  const popup = page.locator('.unified-notice-layer');
   await expect(popup).toContainText('Stratum Tectonicas');
   await expect(popup).toContainText('19,010,800 Cr');
-  await expect(popup).toContainText('bonuses excluded');
-  await page.getByRole('button', { name: 'Dismiss Explorer alert' }).click();
+  await expect(popup).toContainText('Bonuses excluded');
+  await page.getByRole('button', { name: 'Dismiss popup' }).click();
   await emit({
     id: 'new-biology',
     event: 'SAASignalsFound',
     biological_confirmed: true,
     body: 'Synthetic Alpha 1',
   });
-  await expect(popup).toContainText('Estimated value: Unknown');
+  await expect(popup).not.toContainText('Estimated base value');
   await expect(popup).not.toContainText('19,010,800');
 });
 
-test('native popup renderer keeps discovery values visible in every notification size', async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    (window as any).isTauri = true;
-    (window as any).__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener: () => {} };
-    (window as any).__TAURI_INTERNALS__ = {
-      transformCallback: () => 1,
-      invoke: async (cmd: string) =>
-        cmd === 'get_explorer_overlay_state'
-          ? {
-              durationSeconds: 3,
-              settings: { size: new URLSearchParams(location.search).get('size') },
-              notice: {
-                id: 'native-value',
-                kind: 'analysis',
-                title: 'Genetic analysis complete',
-                detail: 'Stratum Tectonicas · Synthetic Alpha 1',
-                test: false,
-                estimatedValue: { credits: 19010800, basis: 'organic' },
-              },
-            }
-          : 1,
-    };
-  });
-  for (const [size, width, height] of [
-    ['small', 340, 150],
-    ['medium', 440, 176],
-    ['large', 540, 200],
-  ] as const) {
-    await page.setViewportSize({ width, height });
-    await page.goto(`/?view=explorer-notification&size=${size}`);
-    const popup = page.getByLabel('Explorer game notification');
-    await expect(popup).toContainText('19,010,800 Cr');
-    await expect(popup).toContainText('bonuses excluded');
-    expect(
-      await popup.evaluate((el) => {
-        const box = el.getBoundingClientRect();
-        return ['.ex-discovery-value', 'footer'].every((selector) => {
-          const rect = el.querySelector(selector)!.getBoundingClientRect();
-          return rect.bottom <= box.bottom && rect.right <= box.right && rect.top >= box.top;
-        });
-      }),
-    ).toBe(true);
-    await page.screenshot({ path: `.tools/explorer-overlays/discovery-value-${size}.png` });
-  }
-});
-
-test('game notification settings provide top/bottom positions, size, offsets and persistent delivery mode', async ({
+test('unified notification delivery settings persist across Explorer and Settings', async ({
   page,
 }) => {
   await open(page);
   await page.getByRole('button', { name: 'Explorer notification settings' }).click();
-  const settings = page.getByLabel('Explorer game notification settings');
-  await expect(settings).toContainText('3 seconds');
-  await page.getByRole('button', { name: 'Notify bottom left', exact: true }).click();
-  await expect(
-    page.getByRole('button', { name: 'Notify bottom left', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
-  await page.getByLabel('Explorer notification size').selectOption('large');
-  await page.getByLabel('Explorer notification delivery').selectOption('both');
-  await page.getByLabel('Explorer notification horizontal inset').fill('70');
-  await expect(
-    page.getByRole('button', { name: 'Test game notification · 3 seconds' }),
-  ).toBeDisabled();
+  await expect(page.getByLabel('Notification destination')).toHaveValue('app');
+  await page.getByLabel('Notification destination').selectOption('both');
+  await page.getByLabel('Overlay position', { exact: true }).selectOption('bottom-left');
+  await page.getByLabel('Overlay size', { exact: true }).selectOption('large');
+  await page.getByLabel('Popup duration', { exact: true }).selectOption('5');
+  await expect(page.getByRole('button', { name: 'Test overlay', exact: true })).toBeDisabled();
   await page.keyboard.press('Escape');
   await nav(page, 'Settings').click();
-  await expect(page.getByLabel('Explorer notification size')).toHaveValue('large');
-  await expect(
-    page.getByRole('button', { name: 'Notify bottom left', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Notification destination')).toHaveValue('both');
+  await expect(page.getByLabel('Overlay position', { exact: true })).toHaveValue('bottom-left');
   await page.reload();
-  await nav(page, 'Explorer').click();
-  await page.getByRole('button', { name: 'Explorer notification settings' }).click();
-  await expect(page.getByLabel('Explorer notification delivery')).toHaveValue('both');
-  await expect(page.getByLabel('Explorer notification horizontal inset')).toHaveValue('70');
+  await nav(page, 'Settings').click();
+  await expect(page.getByLabel('Popup duration', { exact: true })).toHaveValue('5');
+  await expect(page.getByLabel('Overlay size', { exact: true })).toHaveValue('large');
   await page.setViewportSize({ width: 560, height: 600 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
