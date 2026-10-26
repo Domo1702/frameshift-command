@@ -41,8 +41,8 @@ export const newExplorerSession = (): ExplorerSession => ({
   waypoint: 0,
   scroll: {},
   notifications: {
-    route: true,
-    destination: true,
+    route: false,
+    destination: false,
     biology: true,
     analysis: true,
     sampling: true,
@@ -91,13 +91,11 @@ export async function loadExplorerWorkspace(scope: string) {
     Array.isArray(data.destinations) &&
     before === useExplorerWorkspace.getState().entries[scope]
   )
-    useExplorerWorkspace
-      .getState()
-      .update(scope, {
-        ...newExplorerSession(),
-        ...data,
-        notifications: { ...newExplorerSession().notifications, ...data.notifications },
-      });
+    useExplorerWorkspace.getState().update(scope, {
+      ...newExplorerSession(),
+      ...data,
+      notifications: { ...newExplorerSession().notifications, ...data.notifications },
+    });
 }
 export function exportCsv(name: string, content: string) {
   const url = URL.createObjectURL(

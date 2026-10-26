@@ -280,12 +280,10 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
           <div className="explorer-operations">
             <ExobiologySettings commander={c} replay={demo} />
             <Note>
-              Brief alerts use new live evidence only. Historical imports and replay do not produce
-              notifications.
+              Discovery alerts use new live evidence only. Route updates and arrival messages stay
+              silent; historical imports and replay do not produce notifications.
             </Note>
             {Object.entries({
-              route: 'Route detected or replaced',
-              destination: 'Route destination reached',
               biology: 'Confirmed biological signals',
               analysis: 'Genetic analysis completed',
               sampling: 'Genetic sample recorded',

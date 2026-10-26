@@ -65,3 +65,10 @@ See `unified-notifications-verification.json` for actual completed checks, insta
 Dashboard history again uses detailed coloured cards, including discovery descriptions, material/species information, source and supported base-value estimates. HGE/mining keep amber/red opportunity colours; Exobiology is green on both the shared popup and history, with prediction/verification labels retained. Powerplay merit changes no longer produce notices; merit tracking, rank changes and significant system-change alerts remain intact. Older merit notices are hidden from the dashboard without deleting the stored archive.
 
 These refinements are included in the private 0.10.1-preview.3 installer. See `notification-card-refresh-verification.json` for its build receipt. The earlier unified-notifications receipt remains the historical Preview 2 baseline.
+
+
+## Preview 4 dashboard and noise refinements
+
+Current behavior supersedes the original latest-three/View All dashboard described above: all current-system-visit notices appear in compact, internally scrollable cards. The stored visit identifier survives restart within the same visit and changes on system transitions; earlier visits and legacy unowned notices are not shown. Clear History now removes only the active visit's notices. Archive retention and persistent deduplication stay bounded as before.
+
+Route-update and route-destination status messages no longer enter the notification manager. The retired switches are removed; old enabled values are inert. Discovery and potential-world producers, route functionality, green Exobiology, and the earlier merit suppression are preserved. See `current-system-discoveries-verification.json` for the private Preview 4 build receipt. Prior receipts remain historical.

@@ -1,0 +1,63 @@
+import { describe, it, expect } from 'vitest';
+import { NotificationManager, type NotificationInput } from './notification-core';
+const now = Date.now();
+const input = (key: string, systemKey = '1'): NotificationInput => ({
+  scope: 'live:F1',
+  category: 'hge',
+  severity: 'potential',
+  title: key,
+  description: 'Fresh finding',
+  systemKey,
+  system: systemKey === '1' ? 'Sol' : 'Sirius',
+  source: 'Journal',
+  sourceId: key,
+  verification: 'predicted',
+  timestamp: new Date(now).toISOString(),
+  dedupKey: key,
+});
+function manager() {
+  const m = new NotificationManager();
+  m.setContext({ scope: 'live:F1', systemKey: '1', watching: true, replay: false });
+  return m;
+}
+describe('Discovery visit ownership', () => {
+  it('keeps the same visit across refresh/restart but gives return visits a fresh identity', () => {
+    const m = manager(),
+      first = m.receive(input('first'), now)!;
+    expect(first.visitId).toBeTruthy();
+    m.setContext({ ...m.context });
+    expect(m.archives['live:F1'].visit?.id).toBe(first.visitId);
+    const b = manager();
+    b.restore('live:F1', JSON.parse(JSON.stringify(m.archives['live:F1'])));
+    expect(b.archives['live:F1'].visit?.id).toBe(first.visitId);
+    b.setContext({ ...b.context, systemKey: '2' });
+    const second = b.receive(input('second', '2'), now)!;
+    expect(second.visitId).not.toBe(first.visitId);
+    b.setContext({ ...b.context, systemKey: '1' });
+    expect(b.archives['live:F1'].visit?.id).not.toBe(first.visitId);
+    expect(b.archives['live:F1'].records).toHaveLength(2);
+  });
+  it('does not relabel older archives as discoveries in the new visit', () => {
+    const m = manager();
+    const legacy = {
+      ...input('legacy'),
+      id: 'legacy',
+      read: false,
+      dismissed: false,
+      receivedAt: now,
+      finishedAt: now,
+    };
+    m.restore('live:F1', { version: 1, records: [legacy], seen: [] });
+    expect(m.archives['live:F1'].visit?.id).toBeTruthy();
+    expect(m.archives['live:F1'].records[0].visitId).toBeUndefined();
+  });
+  it('clears only the current visit while retaining other visits and duplicate protection', () => {
+    const m = manager(),
+      first = m.receive(input('first'), now)!;
+    m.setContext({ ...m.context, systemKey: '2' });
+    m.receive(input('second', '2'), now);
+    m.clearVisit('live:F1');
+    expect(m.archives['live:F1'].records.map((r) => r.id)).toEqual([first.id]);
+    expect(m.receive(input('second', '2'), now)).toBeUndefined();
+  });
+});

@@ -316,6 +316,25 @@ try {
         'Popup collapse',
         12000,
       );
+    const replacementRoute = route();
+    replacementRoute.Route.push({
+      StarSystem: 'Synthetic quiet route target',
+      SystemAddress: 9999,
+      StarPos: [99, 0, 0],
+      StarClass: 'G',
+    });
+    writeFileSync(resolve(journals, 'NavRoute.json'), JSON.stringify(replacementRoute));
+    await eventually(
+      async () =>
+        (await invoke('get_snapshot')).state.commanders['EXPLORER-QA:Live'].explorer.route.Route.at(
+          -1,
+        )?.StarSystem === 'Synthetic quiet route target',
+      'Route update preserved',
+    );
+    await pause(500);
+    assert.equal(await count('.unified-notice-layer'), 0, 'Route update produced a popup');
+    assert.equal((await history()).length, 0, 'Route update produced a history notice');
+    checks.push('Route recalculation updates the route without a notification');
     append({
       event: 'ScanOrganic',
       ScanType: 'Log',
@@ -459,6 +478,30 @@ try {
     assert.equal(new Set(archive.map((r) => r.id)).size, archive.length);
     checks.push(
       'All four categories reached the same packaged app popup/history through real synthetic journal ingestion; values, verification and unique IDs preserved',
+    );
+    await eventually(
+      () => count('.current-system-history article').then((n) => n === archive.length),
+      'All current system cards',
+    );
+    append({
+      event: 'FSDJump',
+      StarSystem: 'Synthetic Beta',
+      SystemAddress: 2,
+      StarPos: [10, 0, 0],
+    });
+    await eventually(
+      async () =>
+        (await invoke('get_snapshot')).state.commanders['EXPLORER-QA:Live'].system.SystemAddress ===
+        2,
+      'System jump',
+    );
+    await eventually(
+      () => count('.current-system-history article').then((n) => n === 0),
+      'Old system cards cleared',
+    );
+    assert.equal(await count('.unified-notice-layer'), 0, 'Arrival status produced a popup');
+    checks.push(
+      'All current-visit cards are available; jumping hides every previous-system card without an arrival notice',
     );
     await invoke('start_demo');
     await pause(500);

@@ -339,9 +339,13 @@ export async function openNotification(event: NotificationEvent): Promise<boolea
 export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean }) {
   useNotifications((s) => s.revision);
   const scope = systemScope(c, demo),
-    [all, setAll] = useState(false),
     [filter, setFilter] = useState('all'),
     [detail, setDetail] = useState<NotificationRecord | null>(null);
+  const visitId = manager.archives[scope]?.visit?.id;
+  useLayoutEffect(() => {
+    setFilter('all');
+    setDetail(null);
+  }, [scope, visitId]);
   const records = demo
     ? []
     : (manager.archives[scope]?.records ?? [])
@@ -349,12 +353,16 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
           (r) =>
             !r.dismissed &&
             !(r.category === 'powerplay' && r.title === 'Powerplay merits updated') &&
+            !(
+              r.category === 'exobiology' &&
+              ['Exploration route updated', 'Exploration destination reached'].includes(r.title)
+            ) &&
             r.finishedAt &&
             (filter === 'all' || r.category === filter) &&
-            (all ||
-              r.relevance === 'commander' ||
-              !r.systemKey ||
-              r.systemKey === notificationSystemKey(c)),
+            r.systemKey === notificationSystemKey(c) &&
+            !!r.visitId &&
+            r.visitId === manager.archives[scope]?.visit?.id &&
+            manager.archives[scope]?.visit?.systemKey === notificationSystemKey(c),
         )
         .slice()
         .reverse();
@@ -364,6 +372,9 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
         <h2>
           <Bell size={20} /> Recent Discoveries
         </h2>
+        <small className="notification-current-system">
+          {c?.system?.StarSystem ?? 'Current system'} · Current visit
+        </small>
         <div>
           <select
             aria-label="Filter discoveries"
@@ -377,20 +388,21 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
               </option>
             ))}
           </select>
-          <button onClick={() => setAll(!all)}>{all ? 'Latest three' : 'View All'}</button>
-          <button disabled={!records.length} onClick={() => manager.clear(scope)}>
+          <button disabled={!records.length} onClick={() => manager.clearVisit(scope)}>
             Clear History
           </button>
         </div>
       </header>
       {!records.length ? (
-        <p className="subtle">
-          No recent discoveries. Enabled categories are recorded here, including when popups are
-          off.
-        </p>
+        <p className="subtle">No discoveries in this system visit yet.</p>
       ) : (
-        <div className={all ? 'notification-history expanded' : 'notification-history'}>
-          {records.slice(0, all ? 250 : 3).map((r) => {
+        <div
+          className="notification-history current-system-history"
+          role="region"
+          aria-label="Current system discovery list"
+          tabIndex={0}
+        >
+          {records.map((r) => {
             const Icon = icons[r.category];
             return (
               <article
@@ -407,9 +419,9 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
                   }}
                 >
                   <strong>{r.title}</strong>
-                  <span className="notification-history-location">
-                    {[r.system, r.body ?? r.site].filter(Boolean).join(' · ')}
-                  </span>
+                  {(r.body || r.site) && (
+                    <span className="notification-history-location">{r.body ?? r.site}</span>
+                  )}
                   <span className="notification-history-description">
                     {r.description.replace(
                       'active journal-confirmed',
@@ -424,7 +436,7 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
                   )}
                   <small>
                     {verification[r.verification]} · {r.source} ·{' '}
-                    {new Date(r.timestamp).toLocaleString()} ·{' '}
+                    {new Date(r.timestamp).toLocaleTimeString()} ·{' '}
                     {r.severity === 'high'
                       ? 'High priority'
                       : r.severity === 'potential'

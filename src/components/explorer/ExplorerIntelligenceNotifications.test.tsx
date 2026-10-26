@@ -110,3 +110,26 @@ it('rejects history/replay/disconnect and baselines reconnect quietly', () => {
   view.rerender(<ExplorerNotifications c={commander('3')} demo={false} watching />);
   expect(emitNotification).toHaveBeenCalledTimes(1);
 });
+
+it('ignores route and arrival status even with legacy preferences enabled while retaining findings', () => {
+  const entry = useExplorerWorkspace.getState().entries['live:QA:Live'];
+  entry.notifications.route = true;
+  entry.notifications.destination = true;
+  const view = render(<ExplorerNotifications c={commander()} demo={false} watching />);
+  for (const event of ['NavRoute', 'Route', 'FSDJump', 'CarrierJump', 'Location']) {
+    const c = commander(event);
+    delete c.explorer!.recent![0].exobiology;
+    c.explorer!.recent![0].event = event;
+    c.explorer!.route = { Route: [{ current: true }] };
+    view.rerender(<ExplorerNotifications c={c} demo={false} watching />);
+  }
+  expect(emitNotification).not.toHaveBeenCalled();
+  view.rerender(<ExplorerNotifications c={commander('world-candidate')} demo={false} watching />);
+  expect(emitNotification).toHaveBeenCalledWith(
+    expect.objectContaining({
+      category: 'exobiology',
+      verification: 'predicted',
+      title: 'EXOBIOLOGY · Valuable candidate',
+    }),
+  );
+});

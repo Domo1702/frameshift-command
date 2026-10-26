@@ -93,10 +93,7 @@ export function ExplorerNotifications({
       const value = discoveryValue(c, r);
       let kind = '',
         title = '';
-      if (r.event === 'NavRoute' || r.event === 'Route') {
-        kind = 'route';
-        title = 'Exploration route updated';
-      } else if (
+      if (
         r.event === 'ScanOrganic' &&
         ['analyse', 'analyze'].includes(String(r.scan_type).toLowerCase())
       ) {
@@ -119,12 +116,6 @@ export function ExplorerNotifications({
       } else if (r.event === 'CodexEntry') {
         kind = 'codex';
         title = 'Codex entry recorded';
-      } else if (
-        ['FSDJump', 'CarrierJump', 'Location'].includes(r.event) &&
-        c?.explorer?.route?.Route?.at(-1)?.current
-      ) {
-        kind = 'destination';
-        title = 'Exploration destination reached';
       } else if (['Scan', 'SAAScanComplete'].includes(r.event)) {
         if ((value?.credits ?? 0) >= 100000) {
           kind = 'value';

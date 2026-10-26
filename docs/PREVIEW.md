@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.1-preview.3**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, in addition to the stable 0.10.0 features.
+The single development build is **FrameShift Command Preview 0.10.1-preview.4**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, in addition to the stable 0.10.0 features.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.1-preview.3_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.1-preview.4_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -83,3 +83,12 @@ Game overlay implementation is available for private testing. Synthetic Windows 
 Restores detailed coloured dashboard notification cards with descriptions, locations, sources and supported base-value estimates. Exobiology uses green in app/game popups and history. HGE and mining retain amber/red opportunity colours. Powerplay merit updates no longer produce notices; merit tracking, rank changes and significant system-change alerts remain available. Older merit notices are hidden from Dashboard history without deleting the archive.
 
 This installer upgrades the same isolated Preview application. The game overlay remains experimental with the Preview 2 manual acceptance limitations. Production master and the public v0.10.0 updater feed remain unchanged. See [build receipt](notification-card-refresh-verification.json).
+
+
+## v0.10.1 Preview 4 — Current-system discoveries
+
+Explorer route-update and destination-reached notices are retired, including for older saved preferences. Findings, biological signals, sampling and supported potential-world alerts remain enabled. Route import, plotting and progress tracking are unchanged.
+
+Dashboard Recent Discoveries shows every retained notice from the selected Commander's current system visit in compact cards inside a keyboard-scrollable area. There is no three-card cap or View All access to earlier systems. Jumping clears the displayed list; returning does not revive earlier-visit notices. Same-visit restart retains its notices, and legacy notices without visit ownership stay hidden. Clear History clears the current visit only. The persistent archive and deduplication protection remain intact.
+
+This remains the same isolated private Preview with green Exobiology and silent merit updates. See [Preview 4 receipt](current-system-discoveries-verification.json). Master and the public updater feed remain unchanged.

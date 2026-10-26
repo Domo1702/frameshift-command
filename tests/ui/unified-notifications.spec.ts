@@ -98,8 +98,6 @@ test('four categories share a single popup, history and sound; dedup survives re
   await page.waitForTimeout(13500);
   const history = page.getByRole('region', { name: 'Recent Discoveries' });
   await history.scrollIntoViewIfNeeded();
-  await expect(history.getByRole('article')).toHaveCount(3);
-  await history.getByRole('button', { name: 'View All', exact: true }).click();
   await expect(history.getByRole('article')).toHaveCount(4);
   expect(
     await page.evaluate(
@@ -117,7 +115,6 @@ test('four categories share a single popup, history and sound; dedup survives re
   await notify(page, 'hge', 'hge', 'high');
   await page.waitForTimeout(500);
   await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
-  await history.getByRole('button', { name: 'View All', exact: true }).click();
   await history.getByLabel('Filter discoveries').selectOption('hge');
   await expect(history.getByRole('article')).toHaveCount(1);
   await history.locator('.notification-history-open').click();
@@ -299,7 +296,6 @@ test('dashboard cards show discovery details and values with green Exobiology an
       dedupKey: 'old-merits',
     });
   });
-  await history.getByRole('button', { name: 'View All', exact: true }).click();
   await expect(history.getByRole('article')).toHaveCount(3);
   await expect(history).not.toContainText('Powerplay merits updated');
   for (const width of [1080, 900, 760, 560]) {
@@ -314,4 +310,75 @@ test('dashboard cards show discovery details and values with green Exobiology an
     path: '.tools/unified-notifications/dashboard-card-refresh.png',
     fullPage: true,
   });
+});
+
+test('dashboard shows all current-visit notices in a compact scroll area and never revives old systems', async ({
+  page,
+}) => {
+  await open(page);
+  const add = async (count: number) =>
+    page.evaluate(async (count) => {
+      const n = await import('/src/lib/notifications.ts'),
+        f = (window as any).__dashboardFixture,
+        c = f.snapshot().state.commanders['QA:Live'];
+      n.updateNotificationSettings({ location: 'off' });
+      for (let i = 0; i < count; i++)
+        await n.emitNotification({
+          scope: 'live:QA:Live',
+          category: 'exobiology',
+          severity: 'info',
+          title: `Current finding ${c.system.SystemAddress}-${i}`,
+          description: 'Verified useful discovery details',
+          system: c.system.StarSystem,
+          systemKey: String(c.system.SystemAddress),
+          body: `${c.system.StarSystem} A ${i + 1}`,
+          source: 'Synthetic journal',
+          sourceId: `${c.system.SystemAddress}-${i}`,
+          verification: 'journal',
+          timestamp: new Date().toISOString(),
+          dedupKey: `${c.system.SystemAddress}-${i}`,
+        });
+    }, count);
+  const jump = async (system: string, address: number) =>
+    page.evaluate(
+      ({ system, address }) => {
+        const f = (window as any).__dashboardFixture,
+          s = f.snapshot(),
+          c = s.state.commanders[s.state.active];
+        c.system = {
+          ...c.system,
+          event: 'FSDJump',
+          StarSystem: system,
+          SystemAddress: address,
+          Factions: [],
+          evidence: { ...c.system.evidence, observed_at: new Date().toISOString() },
+        };
+        f.update(s);
+      },
+      { system, address },
+    );
+  await add(10);
+  const history = page.getByRole('region', { name: 'Recent Discoveries' }),
+    list = page.getByRole('region', { name: 'Current system discovery list' });
+  await expect(history.getByRole('article')).toHaveCount(10);
+  await expect(history.getByRole('button', { name: 'View All', exact: true })).toHaveCount(0);
+  expect(
+    await list.evaluate((el) => el.scrollHeight > el.clientHeight && el.clientHeight <= 300),
+  ).toBe(true);
+  await list.focus();
+  await page.keyboard.press('End');
+  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await history.getByLabel('Filter discoveries').selectOption('hge');
+  await jump('Sirius', 456);
+  await expect(history.getByLabel('Filter discoveries')).toHaveValue('all');
+  await expect(history.getByRole('article')).toHaveCount(0);
+  await add(1);
+  await expect(history.getByRole('article')).toHaveCount(1);
+  await expect(history).toContainText('Current finding 456-0');
+  await expect(history).not.toContainText('Current finding 123-');
+  await jump('Karama', 123);
+  await expect(history.getByRole('article')).toHaveCount(0);
+  await expect(history).not.toContainText('Current finding 123-');
+  await page.reload();
+  await expect(history.getByRole('article')).toHaveCount(0);
 });

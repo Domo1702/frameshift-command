@@ -12,6 +12,7 @@ export type NotificationDestination = {
 };
 export type NotificationEvent = {
   id: string;
+  visitId?: string;
   scope: string;
   category: NotificationCategory;
   severity: NotificationSeverity;
@@ -113,7 +114,12 @@ export function normalizeNotificationSettings(
     },
   };
 }
-export type NotificationArchive = { version: 1; records: NotificationRecord[]; seen: string[] };
+export type NotificationArchive = {
+  version: 1;
+  records: NotificationRecord[];
+  seen: string[];
+  visit?: { systemKey: string; id: string };
+};
 type Pending = { event: NotificationEvent; queuedAt: number; sequence: number };
 export type NotificationCurrent = {
   awaitingGame?: boolean;
@@ -160,11 +166,24 @@ export class NotificationManager {
     this.archives[scope] = {
       version: 1,
       records,
+      visit:
+        typeof raw?.visit?.id === 'string' &&
+        raw.visit.id.length <= 200 &&
+        typeof raw.visit.systemKey === 'string' &&
+        raw.visit.systemKey.length <= 200
+          ? raw.visit
+          : undefined,
       seen: Array.isArray(raw?.seen)
         ? raw!.seen!.filter((s) => typeof s === 'string' && s.length < 1600).slice(-2000)
         : records.map((r) => this.key(r)),
     };
+    this.ensureVisit();
     this.change();
+  }
+  private ensureVisit() {
+    const archive = this.archives[this.context.scope];
+    if (archive && this.context.systemKey && archive.visit?.systemKey !== this.context.systemKey)
+      archive.visit = { systemKey: this.context.systemKey, id: globalThis.crypto.randomUUID() };
   }
   setContext(context: typeof this.context, now = Date.now()) {
     const changed =
@@ -173,6 +192,7 @@ export class NotificationManager {
       context.replay !== this.context.replay ||
       !context.watching;
     this.context = context;
+    this.ensureVisit();
     if (changed) {
       if (this.current && !this.relevant(this.current.event))
         this.finish(now, 'Location/profile changed');
@@ -255,7 +275,12 @@ export class NotificationManager {
         (this.archives[input.scope] = { version: 1, records: [], seen: [] }),
       key = this.key(input);
     if (!input.test && archive.seen.includes(key)) return;
-    const event: NotificationEvent = { ...input, id: input.id ?? globalThis.crypto.randomUUID() };
+    this.ensureVisit();
+    const event: NotificationEvent = {
+      ...input,
+      visitId: archive.visit?.id,
+      id: input.id ?? globalThis.crypto.randomUUID(),
+    };
     const record: NotificationRecord = { ...event, read: false, dismissed: false, receivedAt: now };
     if (!input.test) {
       archive.records = [...archive.records, record].slice(-250);
@@ -373,6 +398,16 @@ export class NotificationManager {
       if (this.current?.event.id === id) this.finish(now, 'Dismissed from history');
       this.change();
     }
+  }
+  clearVisit(scope: string) {
+    const archive = this.archives[scope],
+      visitId = archive?.visit?.id;
+    if (!archive || !visitId) return;
+    archive.records = archive.records.filter((r) => r.visitId !== visitId);
+    this.queue = this.queue.filter((p) => p.event.scope !== scope || p.event.visitId !== visitId);
+    if (this.current?.event.scope === scope && this.current.event.visitId === visitId)
+      this.current = null;
+    this.change();
   }
   clear(scope: string) {
     const a = this.archives[scope];

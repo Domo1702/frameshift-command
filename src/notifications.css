@@ -403,3 +403,54 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Compact, keyboard-scrollable discoveries for the current system visit only. */
+.notification-current-system {
+  color: #91b6c9;
+  font-size: 11px;
+  margin-right: auto;
+}
+.current-system-history {
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  gap: 7px;
+  padding: 2px;
+}
+.current-system-history:focus-visible {
+  outline: 2px solid #1bc9e8;
+  outline-offset: 2px;
+}
+.current-system-history .notification-history-row {
+  padding: 9px 8px;
+  gap: 7px;
+}
+.current-system-history .notification-history-row > svg {
+  width: 19px;
+  height: 19px;
+}
+.current-system-history .notification-history-open {
+  gap: 4px;
+}
+.current-system-history .notification-history-open strong {
+  font-size: 14px;
+}
+.current-system-history .notification-history-description,
+.current-system-history .notification-history-location {
+  font-size: 12px;
+}
+.current-system-history .notification-history-value {
+  font-size: 11px;
+}
+.current-system-history .notification-history-open small {
+  font-size: 10px;
+  line-height: 1.4;
+}
+.recent-discoveries
+  .current-system-history
+  .notification-history-row
+  > button:not(.notification-history-open) {
+  min-width: 26px;
+  min-height: 26px;
+  padding: 4px;
+}
