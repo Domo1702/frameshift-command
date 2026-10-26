@@ -418,10 +418,9 @@ try {
     append({ event: 'Powerplay', Power: 'Aisling Duval', Rank: 2, Merits: 1000 });
     await pause(500);
     append({
-      event: 'PowerplayMerits',
+      event: 'PowerplayRank',
       Power: 'Aisling Duval',
-      MeritsGained: 250,
-      TotalMerits: 1250,
+      Rank: 3,
     });
     await eventually(() => popup('powerplay'), 'Powerplay app delivery');
     await gone();
@@ -667,10 +666,9 @@ try {
     append({ event: 'Powerplay', Power: 'Aisling Duval', Rank: 2, Merits: 1000 });
     await pause(500);
     append({
-      event: 'PowerplayMerits',
+      event: 'PowerplayRank',
       Power: 'Aisling Duval',
-      MeritsGained: 250,
-      TotalMerits: 1250,
+      Rank: 3,
     });
     await eventually(
       async () => (await history()).some((r) => r.category === 'powerplay'),

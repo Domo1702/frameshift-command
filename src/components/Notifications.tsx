@@ -348,6 +348,7 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
         .filter(
           (r) =>
             !r.dismissed &&
+            !(r.category === 'powerplay' && r.title === 'Powerplay merits updated') &&
             r.finishedAt &&
             (filter === 'all' || r.category === filter) &&
             (all ||
@@ -394,6 +395,7 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
             return (
               <article
                 key={r.id}
+                data-category={r.category}
                 className={`notification-history-row severity-${r.severity} ${r.read ? 'read' : ''}`}
               >
                 <Icon size={22} />
@@ -405,9 +407,24 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
                   }}
                 >
                   <strong>{r.title}</strong>
-                  <span>{[r.system, r.body ?? r.site].filter(Boolean).join(' · ')}</span>
+                  <span className="notification-history-location">
+                    {[r.system, r.body ?? r.site].filter(Boolean).join(' · ')}
+                  </span>
+                  <span className="notification-history-description">
+                    {r.description.replace(
+                      'active journal-confirmed',
+                      'recorded journal-confirmed',
+                    )}
+                  </span>
+                  {r.estimatedValue && (
+                    <span className="notification-history-value">
+                      Estimated base: {r.estimatedValue.credits.toLocaleString()} Cr · Bonuses
+                      excluded
+                    </span>
+                  )}
                   <small>
-                    {verification[r.verification]} · {new Date(r.timestamp).toLocaleString()} ·{' '}
+                    {verification[r.verification]} · {r.source} ·{' '}
+                    {new Date(r.timestamp).toLocaleString()} ·{' '}
                     {r.severity === 'high'
                       ? 'High priority'
                       : r.severity === 'potential'

@@ -177,11 +177,4 @@ export function journalPowerNotice(
       detail: `${after.power ?? 'Recorded Power'} · Rank ${after.rank}`,
       kind: 'powerplay-change',
     };
-  if (newest.event === 'PowerplayMerits' && newest.delta != null && newest.delta !== 0)
-    return {
-      scope,
-      title: 'Powerplay merits updated',
-      detail: `${after.power ?? 'Recorded Power'} · ${newest.total?.toLocaleString() ?? 'Unavailable'} merits (${newest.delta > 0 ? '+' : ''}${newest.delta})`,
-      kind: 'powerplay-change',
-    };
 }

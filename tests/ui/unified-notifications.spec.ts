@@ -248,3 +248,70 @@ test('records fade/slide, visible popup and collapse into history as actual brow
   await context.close();
   await video.saveAs('docs/screenshots/unified-notifications/popup-animation.webm');
 });
+
+test('dashboard cards show discovery details and values with green Exobiology and amber/red HGE', async ({
+  page,
+}) => {
+  await open(page);
+  for (const [id, category, severity, verification] of [
+    ['Green biology', 'exobiology', 'high', 'journal'],
+    ['Potential material', 'hge', 'potential', 'predicted'],
+    ['Confirmed signal', 'hge', 'high', 'journal'],
+  ]) {
+    await notify(page, id, category, severity, verification);
+    const popup = page.locator('.unified-notice-layer .unified-notice');
+    await expect(popup).toBeVisible();
+    if (category === 'exobiology')
+      await expect(popup).toHaveCSS('border-left-color', 'rgb(48, 223, 139)');
+    await page.getByRole('button', { name: 'Dismiss popup', exact: true }).click();
+    await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
+  }
+  const history = page.getByRole('region', { name: 'Recent Discoveries' });
+  await history.scrollIntoViewIfNeeded();
+  await expect(history.getByRole('article')).toHaveCount(3);
+  const biology = history.locator('[data-category=exobiology]');
+  await expect(biology).toContainText('Synthetic QA discovery. No live player information.');
+  await expect(biology).toContainText('19,010,800 Cr');
+  await expect(biology).toHaveCSS('border-left-color', 'rgb(48, 223, 139)');
+  await expect(history.locator('.severity-potential')).toHaveCSS(
+    'border-left-color',
+    'rgb(255, 178, 44)',
+  );
+  await expect(history.locator('[data-category=hge].severity-high')).toHaveCSS(
+    'border-left-color',
+    'rgb(255, 77, 98)',
+  );
+  await page.evaluate(async () => {
+    const n = await import('/src/lib/notifications.ts');
+    n.updateNotificationSettings({ location: 'off' });
+    await n.emitNotification({
+      scope: 'live:QA:Live',
+      category: 'powerplay',
+      severity: 'info',
+      title: 'Powerplay merits updated',
+      description: 'Legacy recorded merit update',
+      system: 'Karama',
+      systemKey: '123',
+      source: 'Live journal',
+      sourceId: 'old-merits',
+      verification: 'journal',
+      timestamp: new Date().toISOString(),
+      dedupKey: 'old-merits',
+    });
+  });
+  await history.getByRole('button', { name: 'View All', exact: true }).click();
+  await expect(history.getByRole('article')).toHaveCount(3);
+  await expect(history).not.toContainText('Powerplay merits updated');
+  for (const width of [1080, 900, 760, 560]) {
+    await page.setViewportSize({ width, height: 960 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
+  await page.setViewportSize({ width: 1080, height: 960 });
+  await history.scrollIntoViewIfNeeded();
+  await page.screenshot({
+    path: '.tools/unified-notifications/dashboard-card-refresh.png',
+    fullPage: true,
+  });
+});

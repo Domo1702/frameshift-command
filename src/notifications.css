@@ -348,3 +348,58 @@
   outline: 2px solid #1bc9e8;
   outline-offset: 2px;
 }
+/* Restore the detailed, coloured dashboard discovery cards. */
+.notification-history {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.notification-history-row {
+  border: 1px solid var(--notice);
+  border-left-width: 4px;
+  border-radius: 6px;
+  padding: 13px 10px;
+  align-items: flex-start;
+  min-width: 0;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--notice) 9%, #07131c), #061018);
+}
+.notification-history-row > svg {
+  margin-top: 3px;
+}
+.notification-history-open {
+  gap: 7px;
+  line-height: 1.4;
+}
+.notification-history-open strong {
+  font-size: 15px;
+  color: #eaf4fc;
+}
+.notification-history-open .notification-history-location {
+  color: var(--notice);
+  font-weight: 550;
+}
+.notification-history-open .notification-history-description {
+  font-size: 13px;
+  color: #c6dce8;
+}
+.notification-history-open .notification-history-value {
+  color: #48d3ed;
+  font-size: 12px;
+}
+.notification-history-open small {
+  line-height: 1.5;
+}
+.unified-notice[data-category='exobiology'],
+.notification-history-row[data-category='exobiology'] {
+  --notice: #30df8b;
+}
+.unified-notice[data-category='exobiology'] h2,
+.unified-notice[data-category='exobiology'] .notification-value,
+.notification-history-row[data-category='exobiology'] .notification-history-value {
+  color: var(--notice);
+}
+@media (max-width: 900px) {
+  .notification-history {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

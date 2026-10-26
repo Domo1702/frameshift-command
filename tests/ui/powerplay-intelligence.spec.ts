@@ -96,7 +96,10 @@ test('provider schema/auth/rate/offline errors, cache labels, cache clear and se
   await page.getByRole('checkbox', { name: 'Automatic Powerplay refresh' }).uncheck();
   await page.getByLabel('Powerplay search radius', { exact: true }).selectOption('500');
   await page.reload();
-  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Powerplay',exact:true}).click();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('button', { name: 'Powerplay', exact: true })
+    .click();
   await expect(page.getByRole('heading', { name: 'Commander Powerplay status' })).toBeVisible();
   await page.locator('.pp-intelligence-preferences summary').click();
   await expect(
@@ -146,7 +149,7 @@ test('obsolete search, system changes and replay cannot display another context'
     0,
   );
 });
-test('fresh journal notifications are queued, expire after three seconds and suppress duplicate balances', async ({
+test('merit updates stay silent while significant Powerplay changes still notify', async ({
   page,
 }) => {
   await open(page);
@@ -176,8 +179,9 @@ test('fresh journal notifications are queued, expire after three seconds and sup
     });
     f.update(s);
   });
-  await expect(notice).toContainText('Powerplay merits updated');
-  await expect(notice).toHaveCount(0, { timeout: 4500 });
+  await page.waitForTimeout(400);
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByText('Powerplay merits updated', { exact: true })).toHaveCount(0);
   await page.evaluate(() => {
     const f = (window as any).__dashboardFixture,
       s = f.snapshot();

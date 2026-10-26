@@ -113,7 +113,10 @@ describe('Powerplay community integrity', () => {
       } as any,
     ];
     expect(journalPowerNotice(undefined, after, 'live:QA')).toBeUndefined();
-    expect(journalPowerNotice(before, after, 'live:QA')?.kind).toBe('powerplay-change');
+    expect(journalPowerNotice(before, after, 'live:QA')).toBeUndefined();
+    after.powerplay!.recent[0].event = 'PowerplayRank';
+    after.powerplay!.rank = 3;
+    expect(journalPowerNotice(before, after, 'live:QA')?.title).toBe('Powerplay rank updated');
     expect(journalPowerNotice(after, after, 'live:QA')).toBeUndefined();
     after.powerplay!.recent[0].evidence.classification = 'CACHED';
     expect(journalPowerNotice(before, after, 'live:QA')).toBeUndefined();
