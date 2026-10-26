@@ -12,6 +12,8 @@ export type NotificationDestination = {
 };
 export type NotificationEvent = {
   id: string;
+  groupKey?: string;
+  miningFindings?: MiningNotificationFinding[];
   visitId?: string;
   scope: string;
   category: NotificationCategory;
@@ -33,6 +35,13 @@ export type NotificationEvent = {
   estimatedValue?: { credits: number; basis: 'organic' | 'cartographic' };
   test?: boolean;
   relevance?: 'system' | 'commander';
+};
+export type MiningNotificationFinding = {
+  ring: string;
+  material: string;
+  count: number;
+  pristine: boolean;
+  source: 'journal' | 'community';
 };
 export type NotificationInput = Omit<NotificationEvent, 'id'> & { id?: string };
 export type NotificationRecord = NotificationEvent & {
@@ -247,6 +256,29 @@ export class NotificationManager {
       e.source.length <= 160 &&
       typeof e.sourceId === 'string' &&
       e.sourceId.length <= 900 &&
+      (e.groupKey == null ||
+        (e.category === 'mining' &&
+          typeof e.groupKey === 'string' &&
+          e.groupKey.length > 0 &&
+          e.groupKey.length <= 300 &&
+          !!e.bodyKey &&
+          !!e.systemKey)) &&
+      (e.miningFindings == null ||
+        (e.category === 'mining' &&
+          Array.isArray(e.miningFindings) &&
+          e.miningFindings.length <= 128 &&
+          e.miningFindings.every(
+            (f) =>
+              f &&
+              typeof f.ring === 'string' &&
+              f.ring.length <= 200 &&
+              typeof f.material === 'string' &&
+              f.material.length <= 100 &&
+              Number.isInteger(f.count) &&
+              f.count > 0 &&
+              typeof f.pristine === 'boolean' &&
+              ['journal', 'community'].includes(f.source),
+          ))) &&
       (!e.estimatedValue ||
         (Number.isFinite(e.estimatedValue.credits) &&
           e.estimatedValue.credits >= 0 &&
@@ -274,8 +306,31 @@ export class NotificationManager {
         this.archives[input.scope] ??
         (this.archives[input.scope] = { version: 1, records: [], seen: [] }),
       key = this.key(input);
-    if (!input.test && archive.seen.includes(key)) return;
     this.ensureVisit();
+    const grouped =
+      input.groupKey &&
+      !input.test &&
+      archive.visit?.id &&
+      archive.records.find(
+        (r) =>
+          r.category === 'mining' &&
+          r.groupKey === input.groupKey &&
+          r.bodyKey === input.bodyKey &&
+          r.systemKey === input.systemKey &&
+          r.visitId === archive.visit?.id,
+      );
+    if (grouped) {
+      if (grouped.dedupKey === input.dedupKey) return;
+      const event: NotificationEvent = { ...input, id: grouped.id, visitId: grouped.visitId };
+      // Snapshot replacement keeps source/count upgrades truthful. A body only queues once per visit.
+      Object.assign(grouped, event, { read: grouped.dismissed ? grouped.read : false });
+      archive.seen = [...archive.seen, key].slice(-2000);
+      for (const pending of this.queue) if (pending.event.id === grouped.id) pending.event = event;
+      if (this.current?.event.id === grouped.id) this.current = { ...this.current, event };
+      this.change();
+      return grouped;
+    }
+    if (!input.test && archive.seen.includes(key)) return;
     const event: NotificationEvent = {
       ...input,
       visitId: archive.visit?.id,

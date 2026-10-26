@@ -17,6 +17,22 @@ import {
   report,
 } from '../test/arrival-fixtures';
 describe('Confirmed arrival opportunities', () => {
+  it('recognises corrected hotspot counts and community-to-journal evidence upgrades', () => {
+    const tracker = new ArrivalTracker();
+    tracker.inspect(commander(), true, false, now);
+    const jumped = commander('Sirius', 'FSDJump');
+    expect(tracker.inspect(jumped, true, false, now, report()).opportunity?.spots[0].source).toBe(
+      'Reported',
+    );
+    const local = withMining(jumped);
+    expect(tracker.inspect(local, true, false, now, report()).opportunity?.spots[0].source).toBe(
+      'Mapped',
+    );
+    const corrected = structuredClone(local);
+    corrected.hotspots.spot.count = 3;
+    expect(tracker.inspect(corrected, true, false, now).opportunity?.spots[0].count).toBe(3);
+    expect(tracker.inspect(corrected, true, false, now).opportunity).toBeNull();
+  });
   it('does not treat a new game session in the same cached jump location as a fresh arrival', () => {
     const tracker = new ArrivalTracker();
     const initial = { ...commander(), companion: { SurfaceSession: { timestamp: iso(-10000) } } };

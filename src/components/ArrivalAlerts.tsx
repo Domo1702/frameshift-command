@@ -7,6 +7,7 @@ import type { MiningSpotScan } from '../lib/mining-spots';
 import { systemScope } from '../lib/system-workspace';
 import { useNow } from './records';
 import { notificationSystemKey, emitNotification } from '../lib/notifications';
+import { miningBodyNotifications } from '../lib/mining-notifications';
 
 export function ArrivalAlerts({
   c,
@@ -111,26 +112,17 @@ export function ArrivalAlerts({
         dedupKey: JSON.stringify([o.visit, o.potential]),
         destination: { module: 'HGE Finder', system: o.system, material: o.potential[0] },
       });
-    for (const [pristine, spots] of [
-      [true, o.spots],
-      [false, o.informationSpots ?? []],
-    ] as const) {
-      for (const spot of spots) {
-        const local = spot.source === 'Mapped';
-        void emitNotification({
-          ...base,
-          category: 'mining',
-          severity: pristine && local ? 'high' : local ? 'info' : 'potential',
-          title: pristine ? 'Pristine mining hotspot identified' : 'Mining hotspot detected',
-          description: `${spot.mineral} · ${spot.count} hotspot${spot.count === 1 ? '' : 's'} · ${pristine ? 'Pristine reserves + known hotspot' : 'Reserve grade unknown'}`,
-          site: spot.ring,
-          verification: local ? 'journal' : 'community',
-          source: local ? 'Live journal' : 'Spansh community report',
-          sourceId: spot.key,
-          dedupKey: spot.key,
-          destination: { module: 'Mining', system: o.system, material: spot.mineral },
-        });
-      }
+    for (const group of miningBodyNotifications(result.current, o)) {
+      void emitNotification({
+        ...base,
+        ...group,
+        category: 'mining',
+        destination: {
+          module: 'Mining',
+          system: o.system,
+          material: group.miningFindings?.[0]?.material,
+        },
+      });
     }
   }, [c, active, scope, demo, spanshEnabled, mining.data, miningSpots, now]);
   return null;

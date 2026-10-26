@@ -446,6 +446,21 @@
   font-size: 10px;
   line-height: 1.4;
 }
+.notification-mining-findings,
+.notification-mining-findings > span,
+.notification-mining-findings small {
+  display: block;
+}
+.notification-mining-findings > span {
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.notification-mining-findings > span > strong {
+  font-size: inherit;
+  color: var(--notice);
+}
 .recent-discoveries
   .current-system-history
   .notification-history-row

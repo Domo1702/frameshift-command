@@ -92,3 +92,11 @@ Explorer route-update and destination-reached notices are retired, including for
 Dashboard Recent Discoveries shows every retained notice from the selected Commander's current system visit in compact cards inside a keyboard-scrollable area. There is no three-card cap or View All access to earlier systems. Jumping clears the displayed list; returning does not revive earlier-visit notices. Same-visit restart retains its notices, and legacy notices without visit ownership stay hidden. Clear History clears the current visit only. The persistent archive and deduplication protection remain intact.
 
 This remains the same isolated private Preview with green Exobiology and silent merit updates. See [Preview 4 receipt](current-system-discoveries-verification.json). Master and the public updater feed remain unchanged.
+
+## Pending build — mining notices grouped by body
+
+New mining discoveries now share one notification per parent body in the current visit, combining its rings and commodities. Resource rows retain hotspot counts, pristine/unknown reserve status and journal/community evidence. Later findings, corrected counts and journal upgrades replace that body's snapshot in place, including a currently visible popup, without extending its timer or queuing another popup. Other bodies remain separate. The compact dashboard lists every grouped resource; transient app/game cards show up to four resource rows with a remaining-count summary.
+
+This source change is not included in the already-published Preview 4 installer. No new installer or release has been published for it. Earlier ungrouped archive entries are left intact; they disappear from the dashboard on the next system transition as before. Existing preview identity and production isolation remain unchanged.
+
+Validation: TypeScript, 464 frontend tests and 17 notification/history browser checks passed, including multi-ring journal ingestion, silent updates, reload persistence and narrow-window overflow checks. Native game delivery was not revalidated for this incremental change. [Synthetic grouped-card example](screenshots/mining-body-notifications/grouped-cards-1080.png).

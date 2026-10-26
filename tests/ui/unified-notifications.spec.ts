@@ -39,6 +39,54 @@ async function notify(
     { id, category, severity, verification },
   );
 }
+test('journal mining discoveries share one card per body and later rings update it silently', async ({ page }) => {
+  await page.setViewportSize({ width: 1080, height: 960 });
+  await open(page);
+  const scan = async (later = false) => page.evaluate((later) => {
+    const f = (window as any).__dashboardFixture, s = f.snapshot(), c = s.state.commanders[s.state.active];
+    const evidence = { provider: 'Journal', classification: 'LIVE_CONFIRMED', observed_at: new Date().toISOString(), source_id: 'Synthetic grouping scan' };
+    const hotspot = (body: string, type: string, count = 2) => ({ body, type, count, evidence, system: 'Karama', system_address: 123 });
+    if (later) c.hotspots.extra = hotspot('Karama 1 B Ring', 'Tritium', 3);
+    else {
+      c.surface_bodies = {
+        one: { body: 'Karama 1', system: 'Karama', system_address: 123, reserve_level: 'PristineResources', ring_evidence: evidence, rings: [{ Name: 'Karama 1 A Ring' }, { Name: 'Karama 1 B Ring' }] },
+        two: { body: 'Karama 2', system: 'Karama', system_address: 123, reserve_level: 'PristineResources', ring_evidence: evidence, rings: [{ Name: 'Karama 2 A Ring' }] },
+      };
+      c.hotspots = { a: hotspot('Karama 1 A Ring', 'Platinum'), b: hotspot('Karama 1 B Ring', 'Painite'), other: hotspot('Karama 2 A Ring', 'Platinum') };
+    }
+    f.update(s);
+  }, later);
+  await scan();
+  const popup = page.locator('.unified-notice-layer'), history = page.getByRole('region', { name: 'Recent Discoveries' });
+  await expect(popup).toContainText('Karama 1');
+  await expect(popup).toContainText('Platinum ×2');
+  await expect(popup).toContainText('Painite ×2');
+  await popup.getByRole('button', { name: 'Dismiss popup' }).click();
+  await expect(popup).toContainText('Karama 2');
+  await popup.getByRole('button', { name: 'Dismiss popup' }).click();
+  await expect(popup).toHaveCount(0);
+  await expect(history.locator('article[data-category=mining]')).toHaveCount(2);
+  await scan(true);
+  const first = history.locator('article[data-category=mining]').filter({ hasText: 'Karama 1 A Ring' });
+  await expect(first).toContainText('Tritium ×3');
+  await expect(first).toContainText('Platinum ×2');
+  await expect(first).toContainText('Painite ×2');
+  await expect(first).toContainText('Journal confirmed');
+  await expect(history.locator('article[data-category=mining]')).toHaveCount(2);
+  await page.waitForTimeout(700);
+  await expect(popup).toHaveCount(0);
+  await history.scrollIntoViewIfNeeded();
+  await history.screenshot({ path: '.tools/unified-notifications/mining-body-groups.png' });
+  for (const width of [760, 560]) {
+    await page.setViewportSize({ width, height: 960 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await page.reload();
+  await expect(history.locator('article[data-category=mining]')).toHaveCount(2);
+  await expect(history).toContainText('Tritium ×3');
+  await expect(popup).toHaveCount(0);
+});
+
 const sizes = [
   [1080, 960],
   [900, 900],

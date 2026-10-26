@@ -39,6 +39,39 @@ const verification = {
   unknown: 'Unverified',
   test: 'Test notification',
 };
+const verificationLabel = (event: NotificationEvent) =>
+  event.miningFindings && new Set(event.miningFindings.map((f) => f.source)).size > 1
+    ? 'Mixed evidence · see resources'
+    : verification[event.verification];
+function MiningFindings({
+  event,
+  compact = false,
+}: {
+  event: NotificationEvent;
+  compact?: boolean;
+}) {
+  const findings = event.miningFindings;
+  if (!findings?.length) return null;
+  return (
+    <span className="notification-mining-findings">
+      {(compact ? findings.slice(0, 4) : findings).map((f) => (
+        <span key={`${f.ring}:${f.material}`}>
+          <strong>
+            {f.material} ×{f.count}
+          </strong>{' '}
+          · {f.ring}
+          <small>
+            {f.pristine ? 'Pristine reserves' : 'Reserve grade unknown'} ·{' '}
+            {f.source === 'journal' ? 'Journal confirmed' : 'Community reported'}
+          </small>
+        </span>
+      ))}
+      {compact && findings.length > 4 && (
+        <span>+{findings.length - 4} more resources in the dashboard card</span>
+      )}
+    </span>
+  );
+}
 export function NotificationCard({
   event,
   overlay = false,
@@ -80,6 +113,7 @@ export function NotificationCard({
         <h2>{event.title}</h2>
         <p>{[event.system, event.body ?? event.site].filter(Boolean).join(' · ')}</p>
         <p>{event.description}</p>
+        <MiningFindings event={event} compact />
         {event.estimatedValue && (
           <p className="notification-value">
             Estimated base value {event.estimatedValue.credits.toLocaleString()} Cr{' '}
@@ -87,7 +121,7 @@ export function NotificationCard({
           </p>
         )}
         <footer>
-          <span>{verification[event.verification]}</span>
+          <span>{verificationLabel(event)}</span>
           <span>{event.source}</span>
         </footer>
         {!overlay && open && (
@@ -200,7 +234,9 @@ export function NotificationsHost({
   useLayoutEffect(() => {
     const current = manager.current,
       id = current?.event.id ?? '',
-      fingerprint = current ? `${id}:${!!current.awaitingGame}:${current.until}` : '';
+      fingerprint = current
+        ? JSON.stringify([current.event, !!current.awaitingGame, current.until])
+        : '';
     if (desktop && sent.current !== fingerprint) {
       sent.current = fingerprint;
       void command<boolean>('notification_overlay_present', {
@@ -273,8 +309,9 @@ function NotificationDetails({ event, close }: { event: NotificationEvent; close
       <h3>{event.title}</h3>
       <p>{[event.system, event.body ?? event.site].filter(Boolean).join(' · ')}</p>
       <p>{event.description}</p>
+      <MiningFindings event={event} />
       <p>
-        {verification[event.verification]} · {event.source}
+        {verificationLabel(event)} · {event.source}
       </p>
       <p>{new Date(event.timestamp).toLocaleString()}</p>
       {event.estimatedValue && (
@@ -428,6 +465,7 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
                       'recorded journal-confirmed',
                     )}
                   </span>
+                  <MiningFindings event={r} />
                   {r.estimatedValue && (
                     <span className="notification-history-value">
                       Estimated base: {r.estimatedValue.credits.toLocaleString()} Cr · Bonuses
@@ -435,7 +473,7 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
                     </span>
                   )}
                   <small>
-                    {verification[r.verification]} · {r.source} ·{' '}
+                    {verificationLabel(r)} · {r.source} ·{' '}
                     {new Date(r.timestamp).toLocaleTimeString()} ·{' '}
                     {r.severity === 'high'
                       ? 'High priority'

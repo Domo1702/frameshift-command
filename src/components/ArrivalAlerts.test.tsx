@@ -60,4 +60,25 @@ describe('Arrival producers use unified manager', () => {
     rerender(tree(withHge(commander()), true));
     expect(emitNotification).not.toHaveBeenCalled();
   });
+  it('emits one body snapshot for a multi-resource scan and updates it for a later ring', () => {
+    const { rerender, tree } = mount();
+    const c = withMining(commander('Sirius', 'FSDJump'));
+    c.surface_bodies!.body.body = 'Test';
+    c.hotspots.painite = { ...c.hotspots.spot, type: 'Painite' };
+    rerender(tree(c));
+    const calls = () =>
+      vi
+        .mocked(emitNotification)
+        .mock.calls.map(([e]) => e)
+        .filter((e) => e.category === 'mining');
+    expect(calls()).toHaveLength(1);
+    expect(calls()[0].miningFindings).toHaveLength(2);
+    const next = structuredClone(c);
+    next.surface_bodies!.body.rings.push({ Name: 'Test B Ring' });
+    next.hotspots.tritium = { ...next.hotspots.spot, body: 'Test B Ring', type: 'Tritium' };
+    rerender(tree(next));
+    expect(calls()).toHaveLength(2);
+    expect(calls()[1].groupKey).toBe(calls()[0].groupKey);
+    expect(calls()[1].miningFindings).toHaveLength(3);
+  });
 });

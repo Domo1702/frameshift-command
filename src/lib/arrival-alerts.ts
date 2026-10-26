@@ -5,6 +5,7 @@ import type { Commander, JournalRecord, ProviderResult } from './types';
 export type PristineSpot = {
   key: string;
   ring: string;
+  body?: string;
   mineral: string;
   count: number;
   source: 'Mapped' | 'Reported';
@@ -30,7 +31,11 @@ export function arrivalVisitKey(c?: Commander) {
 // History belongs to the location, not to each Location snapshot or scan refresh.
 export function arrivalSystemKey(c?: Commander) {
   return c?.system?.StarSystem
-    ? JSON.stringify([c.id, c.system.StarSystem.trim().toLowerCase(), c.system.SystemAddress == null ? null : String(c.system.SystemAddress)])
+    ? JSON.stringify([
+        c.id,
+        c.system.StarSystem.trim().toLowerCase(),
+        c.system.SystemAddress == null ? null : String(c.system.SystemAddress),
+      ])
     : '';
 }
 export function liveHgeSignals(c: Commander | undefined, now: number) {
@@ -80,6 +85,7 @@ export function pristineJournalSpots(c: Commander | undefined, now: number): Pri
           {
             key: `${ring.Name}:${mineral}:${h.evidence.observed_at}:${body.ring_evidence.observed_at}`,
             ring: ring.Name,
+            body: typeof body.body === 'string' ? body.body : undefined,
             mineral,
             count: h.count,
             source: 'Mapped' as const,
@@ -127,6 +133,7 @@ export function pristineCommunitySpots(
               {
                 key: `${ring.name}:${mineral}`,
                 ring: ring.name,
+                body: typeof body.name === 'string' ? body.name : undefined,
                 mineral,
                 count: s.count,
                 source: 'Reported' as const,
@@ -201,7 +208,7 @@ export class ArrivalTracker {
   session = '';
   armed = false;
   private knownHge = new Set<string>();
-  private knownMining = new Set<string>();
+  private knownMining = new Map<string, string>();
   private announced = new Set<string>();
   inspect(
     c: Commander | undefined,
@@ -236,6 +243,14 @@ export class ArrivalTracker {
         {
           key: `${h.body}:${mineral}:${h.evidence.observed_at}`,
           ring: h.body,
+          body: Object.values(c?.surface_bodies ?? {}).find(
+            (b) =>
+              sameName(b.system, c?.system?.StarSystem) &&
+              (b.system_address == null ||
+                c?.system?.SystemAddress == null ||
+                String(b.system_address) === String(c.system.SystemAddress)) &&
+              b.rings?.some((r: JournalRecord) => r.Name === h.body),
+          )?.body,
           mineral,
           count: h.count,
           source: 'Mapped' as const,
@@ -276,13 +291,13 @@ export class ArrivalTracker {
       this.session = session;
       this.announced.clear();
       this.knownHge = new Set(this.armed ? [] : hge.map(signature));
-      this.knownMining = new Set(
+      this.knownMining = new Map(
         this.armed
           ? []
-          : [...local, ...localInformation].map(
-              (s) =>
-                `${s.ring}:${s.mineral}:${pristineKeys.has(`${s.ring}:${s.mineral}`) ? 'pristine' : 'hotspot'}`,
-            ),
+          : [...local, ...localInformation].map((s) => [
+              `${s.ring}:${s.mineral}:${pristineKeys.has(`${s.ring}:${s.mineral}`) ? 'pristine' : 'hotspot'}`,
+              `${s.source}:${s.count}`,
+            ]),
       );
     }
     const reports = this.armed
@@ -303,15 +318,21 @@ export class ArrivalTracker {
     const freshHge = hge.filter((s) => !this.knownHge.has(signature(s)));
     const freshSpots = spots.filter(
       (s) =>
-        (this.armed || s.freshLocal) && !this.knownMining.has(`${s.ring}:${s.mineral}:pristine`),
+        (this.armed || s.freshLocal) &&
+        this.knownMining.get(`${s.ring}:${s.mineral}:pristine`) !== `${s.source}:${s.count}`,
     );
     const freshInformation = informationSpots.filter(
       (s) =>
-        (this.armed || s.freshLocal) && !this.knownMining.has(`${s.ring}:${s.mineral}:hotspot`),
+        (this.armed || s.freshLocal) &&
+        this.knownMining.get(`${s.ring}:${s.mineral}:hotspot`) !== `${s.source}:${s.count}`,
     );
     hge.forEach((s) => this.knownHge.add(signature(s)));
-    spots.forEach((s) => this.knownMining.add(`${s.ring}:${s.mineral}:pristine`));
-    informationSpots.forEach((s) => this.knownMining.add(`${s.ring}:${s.mineral}:hotspot`));
+    spots.forEach((s) =>
+      this.knownMining.set(`${s.ring}:${s.mineral}:pristine`, `${s.source}:${s.count}`),
+    );
+    informationSpots.forEach((s) =>
+      this.knownMining.set(`${s.ring}:${s.mineral}:hotspot`, `${s.source}:${s.count}`),
+    );
     const potential = this.armed ? potentialHgeMaterials(c) : [];
     const newPotential = potential.length > 0 && !this.announced.has('potential');
     if (newPotential) this.announced.add('potential');
