@@ -1,0 +1,13 @@
+{
+  "fromVersion": "0.10.0",
+  "toVersion": "0.10.1",
+  "passed": true,
+  "syntheticDataOnly": true,
+  "creditsMaterialsShipsEngineersPreserved": true,
+  "layoutsGoalsConsentPreserved": true,
+  "checkpointsAndJournalEventCountUnchanged": true,
+  "explorerAndPowerplayBackfilled": true,
+  "noHistoricalDiscoveryPopup": true,
+  "journalBytesUnchanged": true,
+  "verifiedAt": "2026-10-26T21:24:59.710Z"
+}

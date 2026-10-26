@@ -1,0 +1,10 @@
+{
+  "version": "0.10.1",
+  "installer": "src-tauri/target/release/bundle/nsis/FrameShift Command_0.10.1_x64-setup.exe",
+  "sha256": "3BCEF9C431B454DC5627391079B0E7E005069C130881AC6A7E306015C32E0E6D",
+  "configuredPublicKeyVerified": true,
+  "installerSignatureVerified": true,
+  "trustedCommentVerified": true,
+  "tamperedInstallerRejected": true,
+  "verifiedAt": "2026-10-26T21:23:21.855Z"
+}

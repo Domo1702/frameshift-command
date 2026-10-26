@@ -13,6 +13,13 @@ import assert from 'node:assert/strict';
 const app = resolve(
   process.env.EXPLORER_TEST_APP || '.tools/preview/FrameShift-Command-Preview.exe',
 );
+const testConfig = JSON.parse(
+  readFileSync(process.env.NOTIFICATION_TEST_CONFIG || 'src-tauri/tauri.preview.conf.json', 'utf8'),
+);
+assert.ok(
+  ['com.frameshift.command.preview', 'com.frameshift.command'].includes(testConfig.identifier),
+);
+const productionTest = testConfig.identifier === 'com.frameshift.command';
 const root = resolve('.tools/unified-notifications/native-' + Date.now()),
   journals = resolve(root, 'journals'),
   shots = resolve(root, 'screenshots');
@@ -132,7 +139,7 @@ const driver = spawn(
       ...process.env,
       FRAMESHIFT_PREVIEW_DATA_DIR: root,
       FRAMESHIFT_OVERLAY_TEST_WINDOW_TITLE: 'FrameShift Overlay QA Target',
-      FRAMESHIFT_DATA_DIR: resolve(root, 'production-must-not-be-used'),
+      FRAMESHIFT_DATA_DIR: productionTest ? root : resolve(root, 'production-must-not-be-used'),
       WEBVIEW2_USER_DATA_FOLDER: resolve(root, 'webview'),
     },
   },
@@ -293,12 +300,9 @@ try {
   await eventually(() => fetch('http://127.0.0.1:4505/status').then((r) => r.ok), 'Driver');
   await start();
   const info = await invoke('get_build_info');
-  assert.equal(
-    info.version,
-    JSON.parse(readFileSync('src-tauri/tauri.preview.conf.json', 'utf8')).version,
-  );
-  assert.equal(info.identifier, 'com.frameshift.command.preview');
-  assert.equal(info.updatesEnabled, false);
+  assert.equal(info.version, testConfig.version);
+  assert.equal(info.identifier, testConfig.identifier);
+  assert.equal(info.updatesEnabled, productionTest);
   await invoke('connect_journal', { directory: journals });
   await eventually(
     async () => (await invoke('get_snapshot')).connection.status === 'Watching',
@@ -433,10 +437,49 @@ try {
       SystemAddress: 1,
       BodyID: 10,
       BodyName: 'Synthetic Alpha 9 A Ring',
-      Signals: [{ Type: 'Platinum', Count: 2 }],
+      Signals: [
+        { Type: 'Platinum', Count: 2 },
+        { Type: 'Painite', Count: 1 },
+      ],
     });
     await eventually(() => popup('mining'), 'Mining app delivery');
     await gone();
+    const firstMining = (await history()).filter((r) => r.category === 'mining');
+    assert.equal(firstMining.length, 1);
+    assert.equal(firstMining[0].miningFindings.length, 2);
+    append({
+      event: 'Scan',
+      SystemAddress: 1,
+      BodyID: 9,
+      BodyName: 'Synthetic Alpha 9',
+      PlanetClass: 'Gas giant',
+      ReserveLevel: 'PristineResources',
+      Rings: ['A', 'B'].map((letter) => ({
+        Name: `Synthetic Alpha 9 ${letter} Ring`,
+        RingClass: 'eRingClass_Metallic',
+        MassMT: 1,
+        InnerRad: 1,
+        OuterRad: 2,
+      })),
+    });
+    append({
+      event: 'SAASignalsFound',
+      SystemAddress: 1,
+      BodyID: 11,
+      BodyName: 'Synthetic Alpha 9 B Ring',
+      Signals: [{ Type: 'Tritium', Count: 3 }],
+    });
+    await eventually(
+      async () =>
+        (await history()).find((r) => r.id === firstMining[0].id)?.miningFindings?.length === 3,
+      'Later ring merged into same mining card',
+    );
+    await pause(700);
+    assert.equal((await history()).filter((r) => r.category === 'mining').length, 1);
+    assert.equal(await count('.unified-notice-layer'), 0, 'Later ring repeated a mining popup');
+    checks.push(
+      'Multi-resource mining discovery queues one body popup; later ring updates the same persisted card silently',
+    );
     append({ event: 'Powerplay', Power: 'Aisling Duval', Rank: 2, Merits: 1000 });
     await pause(500);
     const noticesBeforeMerits = (await history()).length;

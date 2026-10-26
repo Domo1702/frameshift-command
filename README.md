@@ -2,15 +2,15 @@
 
 A local-first Windows desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
 
-**Current stable release: v0.10.0** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.0) · [Release report](docs/RELEASE-0.10.0.md)
+**Current stable release: v0.10.1** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.1) · [Release report](docs/RELEASE-0.10.1.md)
 
 The installed application needs no Node.js, Python or separate server. Existing updater-enabled installations can use **Settings → Check for updates**.
 
-## Included in v0.10.0
+## Included in v0.10.1
 
 | Workspace | Features |
 | --- | --- |
-| Dashboard | Separate Commander/Ship, Current System and Station panels; contextual assistant; arrival notices; live material collection notices showing storage remaining per material. |
+| Dashboard | Commander/Ship, Current System and Station panels; contextual assistant; detailed coloured current-system discovery cards with compact scrolling; mining notices grouped by body; live material storage feedback. |
 | Materials & Engineering | Raw, Manufactured and Encoded inventories; grade/search filters; watchlists, build shortages, trade planning, surface navigation, engineer progression and unlock planning. |
 | Ships & Builds | Recorded fleet/loadouts, stored module filters, fitting and engineering drafts, saved builds/comparison, FrameShift JSON/SLEF exchange, bundled artwork and optional local 3D models. Includes Anaconda Mk II support. |
 | System Search & HGE Finder | Journal and consented community intelligence, stations/services, nearby faction-condition candidates, evidence labels, distances and system Copy controls. Predictions do not guarantee signals or drops. |
@@ -23,12 +23,12 @@ Commander switching, separate Live/Legacy profiles, historical imports, isolated
 
 ## Install and connect
 
-1. Download **FrameShift.Command_0.10.0_x64-setup.exe** from the [official release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.0). Close FrameShift before running the installer. Microsoft WebView2 is required; the installer can download it if absent.
+1. Download **FrameShift.Command_0.10.1_x64-setup.exe** from the [official release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.1). Close FrameShift before running the installer. Microsoft WebView2 is required; the installer can download it if absent.
 2. Launch **FrameShift Command** and connect the detected journal folder, or use **Settings → Browse → Import & watch**.
 3. The usual folder is `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. Existing records import first; new journal events update the application live.
 4. Select your Commander in the top bar. Enable external providers individually in Settings only if wanted.
 
-Updater-enabled builds can install v0.10.0 in-app. Builds through 0.1.24 need a manual installation first. The installer has no Windows Authenticode signature; updater artifacts are cryptographically signed with the existing application key. Downloads require no GitHub login.
+Updater-enabled builds can install v0.10.1 in-app. Builds through 0.1.24 need a manual installation first. The installer has no Windows Authenticode signature; updater artifacts are cryptographically signed with the existing application key. Downloads require no GitHub login.
 
 ## Evidence, notifications and privacy
 
@@ -36,8 +36,8 @@ Updater-enabled builds can install v0.10.0 in-app. Builds through 0.1.24 need a 
 - EDSM, Spansh, Canonn and on-demand AI lookups require their respective consent. Canonn biology reports are off by default and send only the system name/address, not Commander names or journals. Responses use a six-hour cache with rate-limit and offline handling.
 - Exobiology predictions use a documented subset of environmental conditions. Unsupported species/variants and missing inputs remain unknown. Community reports remain separate from personal journal confirmation.
 - Exobiology estimates distinguish base values from a conditional first-logged bonus scenario. First footfall and bonus eligibility remain unverified; journal sales are confirmed earnings.
-- Explorer notices can appear inside FrameShift or at the top/bottom of a borderless/windowed game screen for three seconds. Automated native tests cover lifecycle and placement; automatic triggering with Elite Dangerous actually in the foreground still needs live-game acceptance.
-- Powerplay uses personal and locally observed records. An authorised galaxy-wide Powerplay 2 index and full cascade forecasts are unavailable.
+- Unified discovery notices offer app/game/Both/off delivery and 3/5/8-second durations. App-only is the default. Exobiology is green; routine Powerplay merit, route-update and destination-arrival messages are silent. Dashboard notices belong only to the current system visit; mining resources share one card per parent body. Game overlay remains experimental: automatic triggering with Elite Dangerous actually in the foreground still needs live-game acceptance.
+- Powerplay retains personal journal activity and local observations, with optional separately consented EliteHub Vault Intelligence reports. Coverage, null controllers, evidence sources and data age remain explicit; full cascade forecasts and unavailable vulnerability metrics are not invented.
 - AI Search is optional and on demand, requires your API key and separate sharing consent, and can incur provider charges. Windows Credential Manager stores the key. Paid live execution remains unverified.
 - Software checks use the public GitHub update feed without sending Commander records or journals. Installation requires **Update now**; automatic checks can be disabled separately.
 
@@ -47,11 +47,11 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 
 | Channel | Purpose |
 | --- | --- |
-| `master` | Approved stable private source, currently v0.10.0. |
+| `master` | Approved stable private source, currently v0.10.1. |
 | `preview` | One shared development/test branch. Explorer, Exobiology and Powerplay coexist here. |
 | [Public releases repository](https://github.com/Domo1702/frameshift-command-releases) | Stable installers, detached updater signatures and `latest.json`; no application source. |
 
-Future feature work stays on `preview`. Production promotion requires explicit user release approval. Build the combined test application with `npm run desktop:preview`; its `com.frameshift.command.preview` identity, data and WebView storage remain separate from production, with production update installation disabled. Preview data is not automatically copied into stable v0.10.0. See the [shared Preview guide](docs/PREVIEW.md).
+Future feature work stays on `preview`. Production promotion requires explicit user release approval. Build the combined test application with `npm run desktop:preview`; its `com.frameshift.command.preview` identity, data and WebView storage remain separate from production, with production update installation disabled. Preview data is not automatically copied into stable v0.10.1. See the [shared Preview guide](docs/PREVIEW.md).
 
 ## Development
 
@@ -79,9 +79,9 @@ Browser tests use Microsoft Edge. Native smoke scripts use Tauri WebDriver and a
 
 ## Validation
 
-The v0.10.0 release passed TypeScript validation, **421 frontend tests, 79 Rust tests and 115 browser tests**, the production Windows build and packaged native journal/notification/cache/restart checks. A real executable upgrade from v0.9.1, using synthetic data, preserved balances, inventory, ships, layouts, goals, consent and journal offsets. The v0.9.1 updater detected and signature-verified the official v0.10.0 download; v0.10.0 correctly reports itself up to date.
+The v0.10.1 release passed TypeScript validation, **464 frontend tests, 80 Rust tests and 135 browser tests**, the production Windows build and packaged native journal/notification/restart checks. An isolated real-executable upgrade from v0.10.0 preserved balances, inventory, ships, layouts, goals, consent and journal offsets. Updater signature verification and tampered-installer rejection passed. Actual-game foreground overlay acceptance remains manual.
 
-See [release validation](docs/release-0.10.0-validation.json), [database upgrade verification](docs/release-0.10.0-upgrade-verification.json), [updater verification](docs/release-0.10.0-updater-verification.json) and the [release report](docs/RELEASE-0.10.0.md). Screenshots use synthetic data.
+See [release validation](docs/release-0.10.1-validation.json), [database upgrade verification](docs/release-0.10.1-upgrade-verification.json), [packaged notification acceptance](docs/release-0.10.1-notifications-native.json) and the [release report](docs/RELEASE-0.10.1.md). Screenshots use synthetic data.
 
 ## Local data and recovery
 
@@ -91,9 +91,9 @@ Use **Export SQLite backup** before replacing data or downgrading. Backups conta
 
 ## Documentation and attribution
 
-- [Current release](docs/RELEASE-0.10.0.md) · [User guide](docs/USER-GUIDE.md) · [Preview guide](docs/PREVIEW.md)
+- [Current release](docs/RELEASE-0.10.1.md) · [User guide](docs/USER-GUIDE.md) · [Preview guide](docs/PREVIEW.md)
 - [Explorer operations](docs/explorer-operations.md) · [Exobiology Intelligence](docs/exobiology-intelligence.md) · [Powerplay sources](docs/powerplay-sources.md)
 - [Architecture](docs/ARCHITECTURE.md) · [Privacy configuration](docs/API-CONFIGURATION.md) · [Updates](docs/UPDATES.md)
 - [Data provenance](docs/DATA-SOURCES.md) · [Ship catalogue notices](data/SHIP-CATALOG-NOTICES.md) · [Coriolis licence](data/CORIOLIS-LICENSE.md)
 
-Elite Dangerous and associated game assets belong to Frontier Developments. FrameShift Command is an independent companion app. Bundled artwork is illustrative and does not establish a ship's live paint job or fitted weapons. Historical version-specific documents describe their original builds; use the v0.10.0 report for current release acceptance.
+Elite Dangerous and associated game assets belong to Frontier Developments. FrameShift Command is an independent companion app. Bundled artwork is illustrative and does not establish a ship's live paint job or fitted weapons. Historical version-specific documents describe their original builds; use the v0.10.1 report for current release acceptance.

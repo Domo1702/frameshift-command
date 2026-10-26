@@ -1,0 +1,21 @@
+{
+  "version": "0.10.1",
+  "baseline": "1dbd37402bea623e4fc51e60d10417cbf7a83aee",
+  "featureCommit": "276061a",
+  "verifiedAt": "2026-10-26T21:26:40.883Z",
+  "typescript": true,
+  "frontendTests": 464,
+  "frontendFiles": 62,
+  "rustTests": 80,
+  "browserTests": 135,
+  "productionBuild": true,
+  "updaterSignatureVerified": true,
+  "tamperedInstallerRejected": true,
+  "nativeAcceptance": "release-0.10.1-notifications-native.json",
+  "previousStableUpgrade": "release-0.10.1-upgrade-verification.json",
+  "notes": [
+    "Packaged app-only acceptance used synthetic journals and isolated production-identity data; no real game journals were modified.",
+    "Game overlay remains experimental; actual game foreground/fullscreen and physical multi-monitor acceptance remain manual.",
+    "Inherited bundle-size/config-loader warnings and an unused native import warning remain."
+  ]
+}

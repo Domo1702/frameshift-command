@@ -6,7 +6,7 @@ The single development build is **FrameShift Command Preview 0.10.1-preview.4**.
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.0 published on 25 October 2026 |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.1 promotion authorised on 26 October 2026 |
 | Preview | Same private repository, branch `preview` | All work under test, combined in one application |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 
@@ -93,10 +93,14 @@ Dashboard Recent Discoveries shows every retained notice from the selected Comma
 
 This remains the same isolated private Preview with green Exobiology and silent merit updates. See [Preview 4 receipt](current-system-discoveries-verification.json). Master and the public updater feed remain unchanged.
 
-## Pending build — mining notices grouped by body
+## Mining notices grouped by body — promoted in stable 0.10.1
 
 New mining discoveries now share one notification per parent body in the current visit, combining its rings and commodities. Resource rows retain hotspot counts, pristine/unknown reserve status and journal/community evidence. Later findings, corrected counts and journal upgrades replace that body's snapshot in place, including a currently visible popup, without extending its timer or queuing another popup. Other bodies remain separate. The compact dashboard lists every grouped resource; transient app/game cards show up to four resource rows with a remaining-count summary.
 
-This source change is not included in the already-published Preview 4 installer. No new installer or release has been published for it. Earlier ungrouped archive entries are left intact; they disappear from the dashboard on the next system transition as before. Existing preview identity and production isolation remain unchanged.
+This change is not included in the already-published Preview 4 installer. The user authorised its inclusion with all pending notification and Powerplay refinements in stable 0.10.1 on 26 October 2026. Earlier ungrouped archive entries are left intact; they disappear from the dashboard on the next system transition as before. Existing preview identity and production isolation remain unchanged.
 
-Validation: TypeScript, 464 frontend tests and 17 notification/history browser checks passed, including multi-ring journal ingestion, silent updates, reload persistence and narrow-window overflow checks. Native game delivery was not revalidated for this incremental change. [Synthetic grouped-card example](screenshots/mining-body-notifications/grouped-cards-1080.png).
+Validation: TypeScript, 464 frontend tests and 17 notification/history browser checks passed, including multi-ring journal ingestion, silent updates, reload persistence and narrow-window overflow checks. Packaged stable app-only delivery and grouped mining updates passed in the 0.10.1 release checks. Actual-game overlay acceptance remains manual. [Synthetic grouped-card example](screenshots/mining-body-notifications/grouped-cards-1080.png).
+
+## Stable 0.10.1 promotion
+
+All pending shared Preview changes are approved for stable 0.10.1. Private master and preview contain the release source; the public repository contains only stable downloads/updater assets. The latest isolated Preview installer remains Preview 4 and predates body-grouped mining notices. See [stable report](RELEASE-0.10.1.md).

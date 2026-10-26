@@ -1,0 +1,9 @@
+FrameShift Command 0.10.1
+
+- Unified HGE, mining, Exobiology and Powerplay discovery notifications with shared delivery settings, persistent history and optional game overlay.
+- Smaller detailed coloured dashboard cards show all retained findings from the current system visit in a scrollable area. Jumping hides older visits; returning does not revive them.
+- Mining findings are grouped into one notification per planet/body, with its rings, commodities, counts and source evidence. Later findings update that card without another popup.
+- Exobiology notices are green. Routine Powerplay merit, exploration route-update and destination-arrival notices are silent; discovery and supported potential-world alerts remain.
+- Optional consented Powerplay 2.0 EliteHub Vault Intelligence reports, with explicit coverage and evidence limits.
+
+Existing Commander data, journal tracking, settings and preview isolation are preserved. Journals remain read-only. Game overlay remains experimental; actual game foreground/fullscreen and physical multi-monitor acceptance remain manual. App-only delivery is the default.

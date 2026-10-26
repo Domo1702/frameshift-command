@@ -73,10 +73,10 @@ Current behavior supersedes the original latest-three/View All dashboard describ
 
 Route-update and route-destination status messages no longer enter the notification manager. The retired switches are removed; old enabled values are inert. Discovery and potential-world producers, route functionality, green Exobiology, and the earlier merit suppression are preserved. See `current-system-discoveries-verification.json` for the private Preview 4 build receipt. Prior receipts remain historical.
 
-## Pending build: mining body snapshots
+## Mining body snapshots — stable 0.10.1
 
 Arrival mining notices use explicit parent-body names from journal/Spansh data, falling back to the standard ring-letter suffix for ring-only observations. One group owns all that body's current rings/resources. A changed group updates the same queued, visible or completed record in its original visit. Timer, notification ID, dismissal and sound deduplication are preserved; a completed group is never queued again solely because another resource arrived. Snapshot replacement also permits corrected counts and community-to-journal upgrades without retaining a stale duplicate resource.
 
 Structured resource rows carry their own source and pristine/unknown status. Mixed-source summaries are labelled mixed evidence rather than treating a community resource as journal-confirmed. App/game popup rows are bounded to four; the current-visit dashboard card retains the full resource list. Group updates are forwarded through the existing native adapter with the same presentation ID and deadline. No native protocol or data identity changes are required. Existing archive records are not migrated.
 
-Validation in the pending source revision: 464 frontend tests and 17 focused Edge notification/history checks passed, plus TypeScript. Packaged/live-game acceptance remains the prior Preview 4 baseline, not a fresh certification of this change. Publication is on hold at the user's request.
+Validation in the pending source revision: 464 frontend tests and 17 focused Edge notification/history checks passed, plus TypeScript. Stable 0.10.1 packaged app-only acceptance additionally verifies the grouped body record and silent later-ring update; actual-game overlay acceptance remains manual. The user authorised stable 0.10.1 publication on 26 October 2026; see RELEASE-0.10.1.md for fresh packaged checks.
