@@ -1,8 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Compass, X } from 'lucide-react';
-import type { Commander } from '../../lib/types';
+import { useLayoutEffect, useRef } from 'react';
+import type { Commander, JournalRecord } from '../../lib/types';
 import { discoveryValue } from '../../lib/explorer';
-import { ExplorerDiscoveryValue, type DiscoveryValue } from './ExplorerDiscoveryValue';
 import {
   loadExplorerWorkspace,
   newExplorerSession,
@@ -10,20 +8,14 @@ import {
 } from '../../lib/explorer-workspace';
 import { systemScope } from '../../lib/system-workspace';
 import { useApp } from '../../lib/store';
-import { desktop } from '../../lib/bridge';
-import { loadExplorerOverlay, useExplorerOverlay } from '../../lib/explorer-overlay';
 import { intelligencePreferences } from '../../lib/exobiology-prefs';
 import { exobiologyOpportunity } from '../../lib/exobiology-opportunity';
-import { usePowerIntelligencePrefs } from '../../lib/use-powerplay-intelligence';
-type ExplorerNotice = {
-  scope: string;
-  title: string;
-  detail: string;
-  showValue: boolean;
-  value?: DiscoveryValue;
-  kind?: string;
-  visit?: string;
-};
+import {
+  notificationSystemKey,
+  emitNotification,
+  type NotificationInput,
+} from '../../lib/notifications';
+
 export function ExplorerNotifications({
   c,
   demo,
@@ -33,79 +25,51 @@ export function ExplorerNotifications({
   demo: boolean;
   watching: boolean;
 }) {
-  const config = useExplorerOverlay((s) => s.config),
-    delivery = config.settings;
-  useEffect(() => {
-    void loadExplorerOverlay();
-  }, []);
   const scope = systemScope(c, demo),
     prefs =
       useExplorerWorkspace((s) => s.entries[scope]?.notifications) ??
       newExplorerSession().notifications;
-  const seen = useRef<{ scope: string; ids: Set<string> }>({ scope: '', ids: new Set() });
-  const opportunitySeen = useRef<{ scope: string; ids: Set<string> }>({
-    scope: '',
-    ids: new Set(),
-  });
-  const [notices, setNotices] = useState<ExplorerNotice[]>([]);
   const intelligence = intelligencePreferences(
     useExplorerWorkspace((s) => s.entries[scope]?.intelligence),
   );
-  const arrivalBusy = useApp((s) => s.arrivalPopupActive);
-  const powerPrefs = usePowerIntelligencePrefs((s) => s.prefs);
-  const visit =
-    c?.explorer?.current_system || String(c?.system?.SystemAddress ?? c?.system?.StarSystem ?? '');
-  const notice = notices.find(
-    (n) =>
-      n.visit === visit &&
-      n.scope === scope &&
-      (!n.kind?.startsWith('exobiology-') ||
-        (intelligence.enabled &&
-          intelligence.notifications &&
-          (n.kind !== 'exobiology-potential' || intelligence.predictions))),
-  );
-  const dismiss = () => setNotices((old) => old.filter((n) => n !== notice));
-  useEffect(() => {
-    if (!powerPrefs.enabled || !powerPrefs.notifications)
-      setNotices((old) => old.filter((n) => !n.kind?.startsWith('powerplay-')));
-    else if (!powerPrefs.significant)
-      setNotices((old) => old.filter((n) => n.kind !== 'powerplay-significant'));
-  }, [powerPrefs.enabled, powerPrefs.notifications, powerPrefs.significant]);
-  useEffect(() => {
-    const receive = (event: Event) => {
-      const incoming = (event as CustomEvent).detail;
-      if (
-        incoming?.scope !== scope ||
-        demo ||
-        !watching ||
-        !String(incoming.kind).startsWith('powerplay-')
-      )
-        return;
-      setNotices((old) =>
-        [...old.filter((n) => n.visit === visit), { ...incoming, visit, showValue: false }].slice(
-          0,
-          8,
-        ),
-      );
-    };
-    window.addEventListener('frameshift-powerplay-notice', receive);
-    return () => window.removeEventListener('frameshift-powerplay-notice', receive);
-  }, [scope, visit, demo, watching]);
-  useEffect(() => {
+  const seen = useRef({ connection: '', ids: new Set<string>() }),
+    opportunitySeen = useRef({ ids: new Set<string>() });
+  useLayoutEffect(() => {
     void loadExplorerWorkspace(scope).catch(() => {});
-    setNotices([]);
-    opportunitySeen.current = { scope, ids: new Set() };
-  }, [scope, demo, watching]);
-  useEffect(() => {
-    const recent = c?.explorer?.recent ?? [];
-    if (seen.current.scope !== scope) {
-      seen.current = { scope, ids: new Set(recent.map((r) => r.id)) };
+  }, [scope]);
+  useLayoutEffect(() => {
+    const recent = c?.explorer?.recent ?? [],
+      connection = `${scope}:${demo}:${watching}`;
+    if (seen.current.connection !== connection) {
+      seen.current = { connection, ids: new Set(recent.map((r) => r.id)) };
+      opportunitySeen.current.ids.clear();
       return;
     }
     const fresh = recent.filter((r) => !seen.current.ids.has(r.id));
     seen.current.ids = new Set(recent.map((r) => r.id));
     if (demo || !watching || c?.id !== useApp.getState().snapshot?.state.active) return;
-    const incoming: ExplorerNotice[] = [];
+    const base = (
+      r: JournalRecord,
+    ): Omit<
+      NotificationInput,
+      'severity' | 'title' | 'description' | 'verification' | 'dedupKey'
+    > => ({
+      scope,
+      category: 'exobiology',
+      system: r.system ?? c?.system?.StarSystem,
+      systemKey: String(r.system_key ?? notificationSystemKey(c)),
+      body: r.body,
+      bodyKey: r.body_id != null ? `${r.system_key}:${r.body_id}` : undefined,
+      source: 'Live journal',
+      sourceId: r.id,
+      timestamp: r.timestamp,
+      destination: {
+        module: 'Explorer',
+        system: r.system,
+        systemKey: r.system_key,
+        bodyKey: r.body_id != null ? `${r.system_key}:${r.body_id}` : undefined,
+      },
+    });
     for (const r of fresh) {
       if (
         r.evidence?.classification !== 'LIVE_CONFIRMED' ||
@@ -113,10 +77,18 @@ export function ExplorerNotifications({
         Date.parse(r.timestamp) > Date.now() + 5000
       )
         continue;
-      const opportunity = exobiologyOpportunity(r, intelligence);
+      const opportunity = exobiologyOpportunity(r, { ...intelligence, notifications: true });
       if (opportunity && !opportunitySeen.current.ids.has(opportunity.signature)) {
         opportunitySeen.current.ids.add(opportunity.signature);
-        incoming.push({ ...opportunity, scope, visit, showValue: true });
+        void emitNotification({
+          ...base(r),
+          severity: opportunity.kind === 'exobiology-high' ? 'high' : 'potential',
+          title: opportunity.title,
+          description: opportunity.detail,
+          verification: opportunity.kind === 'exobiology-high' ? 'journal' : 'predicted',
+          dedupKey: opportunity.signature,
+          estimatedValue: opportunity.value,
+        });
       }
       const value = discoveryValue(c, r);
       let kind = '',
@@ -160,77 +132,20 @@ export function ExplorerNotifications({
         }
       }
       if (kind && (prefs[kind] ?? kind === 'sampling'))
-        incoming.push({
-          scope,
-          visit,
+        void emitNotification({
+          ...base(r),
+          severity: 'info',
           title,
-          detail: [r.species, r.body, r.system].filter(Boolean).join(' · '),
-          value,
-          showValue: ['biology', 'sampling', 'analysis', 'value'].includes(kind),
+          description:
+            [r.species, r.body, r.system].filter(Boolean).join(' · ') ||
+            'Exploration journal updated',
+          verification: 'journal',
+          dedupKey: r.id,
+          ...(['biology', 'sampling', 'analysis', 'value'].includes(kind) && value
+            ? { estimatedValue: { credits: value.credits, basis: value.basis } }
+            : {}),
         });
     }
-    if (incoming.length)
-      setNotices((old) => [...old.filter((n) => n.visit === visit), ...incoming].slice(0, 8));
   }, [scope, c?.explorer?.revision, demo, watching]);
-  useEffect(() => {
-    if (!notice || arrivalBusy) return;
-    const t = setTimeout(() => setNotices((old) => old.filter((n) => n !== notice)), 3000);
-    return () => clearTimeout(t);
-  }, [notice, arrivalBusy]);
-  if (
-    !notice ||
-    arrivalBusy ||
-    notice.scope !== scope ||
-    (!notice.kind?.startsWith('powerplay-') && !delivery.enabled) ||
-    (!notice.kind?.startsWith('powerplay-') &&
-      desktop &&
-      config.supported &&
-      delivery.mode === 'game') ||
-    demo ||
-    !watching
-  )
-    return null;
-  return (
-    <div
-      className="arrival-alert-layer console-alert-layer"
-      aria-label={
-        notice.kind?.startsWith('powerplay-') ? 'Powerplay notifications' : 'Explorer notifications'
-      }
-    >
-      <section className={`console-notice ${notice.kind || ''}`} role="status">
-        <button
-          className="arrival-notice-open"
-          onClick={() => {
-            useApp
-              .getState()
-              .setPage(notice.kind?.startsWith('powerplay-') ? 'Powerplay' : 'Explorer');
-            dismiss();
-          }}
-        >
-          <Compass className="arrival-compact-icon" size={26} />
-          <span className="arrival-compact-content">
-            <strong>{notice.title}</strong>
-            <span>{notice.detail}</span>
-            {notice.showValue && <ExplorerDiscoveryValue value={notice.value} />}
-            <small>
-              {notice.kind === 'exobiology-potential'
-                ? 'Environmental prediction · bonuses excluded'
-                : notice.value
-                  ? 'Base estimate · bonuses excluded'
-                  : notice.kind?.startsWith('powerplay-')
-                    ? 'Live Journal · Powerplay'
-                    : 'Journal confirmed · Explorer'}
-            </small>
-          </span>
-        </button>
-        <button
-          className="arrival-alert-close"
-          aria-label="Dismiss Explorer alert"
-          onClick={dismiss}
-        >
-          <X size={16} />
-        </button>
-      </section>
-    </div>
-  );
+  return null;
 }

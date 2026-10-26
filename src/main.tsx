@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import { SurfaceTracker } from './components/SurfaceTracker';
 import { ExobiologyTracker } from './components/explorer/ExobiologyTracker';
-import { ExplorerGameNotification } from './components/explorer/ExplorerGameNotification';
+import { NotificationGameOverlay } from './components/Notifications';
 import './styles.css';
 import './command.css';
 import './dashboard.css';
@@ -25,13 +25,13 @@ const trackerView = view === 'surface-tracker' || view === 'exobiology-tracker';
 document.documentElement.classList.toggle('surface-tracker-window', trackerView);
 document.documentElement.classList.toggle(
   'explorer-overlay-window',
-  view === 'explorer-notification',
+  view === 'notification-overlay',
 );
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      {view === 'explorer-notification' ? (
-        <ExplorerGameNotification />
+      {view === 'notification-overlay' ? (
+        <NotificationGameOverlay />
       ) : view === 'exobiology-tracker' ? (
         <ExobiologyTracker />
       ) : trackerView ? (

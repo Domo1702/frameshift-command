@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
+import { notificationSystemKey, emitNotification } from '../../lib/notifications';
+
 import type { Commander } from '../../lib/types';
 import { useApp } from '../../lib/store';
 import { systemScope } from '../../lib/system-workspace';
@@ -29,7 +31,7 @@ export function PowerplayIntelligenceRuntime({
   );
   const before = useRef<Commander | undefined>(undefined),
     connection = useRef('');
-  useEffect(() => {
+  useLayoutEffect(() => {
     const context = `${scope}:${demo}:${watching}`;
     if (connection.current !== context) {
       before.current = c;
@@ -43,12 +45,25 @@ export function PowerplayIntelligenceRuntime({
       demo ||
       !watching ||
       !prefs.enabled ||
-      !prefs.notifications ||
-      c?.id !== useApp.getState().snapshot?.state.active ||
-      (!prefs.significant && notice.kind === 'powerplay-significant')
+      c?.id !== useApp.getState().snapshot?.state.active
     )
       return;
-    window.dispatchEvent(new CustomEvent('frameshift-powerplay-notice', { detail: notice }));
+    void emitNotification({
+      scope,
+      category: 'powerplay',
+      severity: notice.kind === 'powerplay-significant' ? 'high' : 'info',
+      title: notice.title,
+      description: notice.detail,
+      system: c?.system?.StarSystem,
+      systemKey: notificationSystemKey(c),
+      source: 'Live journal',
+      sourceId: String(c?.powerplay?.revision ?? ''),
+      verification: 'journal',
+      timestamp: new Date().toISOString(),
+      dedupKey: JSON.stringify([notice.kind, notice.title, notice.detail]),
+      destination: { module: 'Powerplay', system: c?.system?.StarSystem },
+      relevance: notice.kind === 'powerplay-significant' ? 'system' : 'commander',
+    });
   }, [
     scope,
     c?.powerplay?.revision,

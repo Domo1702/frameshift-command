@@ -1,0 +1,687 @@
+import { StudioModal } from './studio/StudioModal';
+import { explorerIndex } from '../lib/explorer';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { listen } from '@tauri-apps/api/event';
+import { Leaf, Pickaxe, Radar, Orbit, X, Check, ArrowRight, Bell } from 'lucide-react';
+import { command, desktop } from '../lib/bridge';
+import { useApp } from '../lib/store';
+import { systemScope } from '../lib/system-workspace';
+import {
+  loadExplorerWorkspace,
+  saveExplorerWorkspace,
+  useExplorerWorkspace,
+} from '../lib/explorer-workspace';
+import { loadPowerWorkspace, updatePowerWorkspace } from '../lib/powerplay-workspace';
+import {
+  notificationSystemKey,
+  loadNotifications,
+  notificationManager as manager,
+  useNotifications,
+  updateNotificationSettings,
+  refreshOverlayStatus,
+  emitNotification,
+  notificationCategories,
+  type NotificationEvent,
+  type NotificationRecord,
+  type NotificationCurrent,
+  type NotificationSettings,
+  type OverlayStatus,
+} from '../lib/notifications';
+import type { Commander } from '../lib/types';
+import '../notifications.css';
+
+const names = { exobiology: 'Exobiology', mining: 'Mining', hge: 'HGE', powerplay: 'Powerplay' };
+const icons = { exobiology: Leaf, mining: Pickaxe, hge: Radar, powerplay: Orbit };
+const verification = {
+  predicted: 'Predicted',
+  community: 'Community reported',
+  journal: 'Journal confirmed',
+  unknown: 'Unverified',
+  test: 'Test notification',
+};
+export function NotificationCard({
+  event,
+  overlay = false,
+  close,
+  open,
+  leaving = false,
+}: {
+  event: NotificationEvent;
+  overlay?: boolean;
+  close?: () => void;
+  open?: () => void;
+  leaving?: boolean;
+}) {
+  const Icon = icons[event.category];
+  return (
+    <section
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      aria-label={event.test ? 'Test notification' : event.title}
+      data-notification-id={event.id}
+      data-category={event.category}
+      className={`unified-notice severity-${event.severity} ${leaving ? 'leaving' : ''}`}
+    >
+      <Icon className="unified-notice-icon" aria-hidden="true" />
+      <div className="unified-notice-content">
+        <small>
+          {event.test
+            ? 'TEST · NO LIVE DISCOVERY'
+            : `FRAMESHIFT · ${names[event.category].toUpperCase()}`}{' '}
+          <span>
+            {event.severity === 'high'
+              ? 'High priority'
+              : event.severity === 'potential'
+                ? 'Potential'
+                : 'Information'}
+          </span>
+        </small>
+        <h2>{event.title}</h2>
+        <p>{[event.system, event.body ?? event.site].filter(Boolean).join(' · ')}</p>
+        <p>{event.description}</p>
+        {event.estimatedValue && (
+          <p className="notification-value">
+            Estimated base value {event.estimatedValue.credits.toLocaleString()} Cr{' '}
+            <small>Bonuses excluded</small>
+          </p>
+        )}
+        <footer>
+          <span>{verification[event.verification]}</span>
+          <span>{event.source}</span>
+        </footer>
+        {!overlay && open && (
+          <button onClick={open} className="notification-open">
+            Open details <ArrowRight size={14} />
+          </button>
+        )}
+      </div>
+      {!overlay && close && (
+        <button className="notification-close" aria-label="Dismiss popup" onClick={close}>
+          <X size={18} />
+        </button>
+      )}
+    </section>
+  );
+}
+export function NotificationsHost({
+  c,
+  demo,
+  watching,
+}: {
+  c?: Commander;
+  demo: boolean;
+  watching: boolean;
+}) {
+  const revision = useNotifications((s) => s.revision),
+    ready = useNotifications((s) => s.ready),
+    overlay = useNotifications((s) => s.overlay);
+  const scope = systemScope(c, demo),
+    key = notificationSystemKey(c),
+    sent = useRef(''),
+    probing = useRef(false),
+    lastProbe = useRef(0),
+    sounded = useRef(new Set<string>()),
+    [visible, setVisible] = useState(document.visibilityState !== 'hidden'),
+    [displayed, setDisplayed] = useState<NotificationCurrent | null>(null),
+    [leaving, setLeaving] = useState(false),
+    [detail, setDetail] = useState<NotificationEvent | null>(null);
+  useLayoutEffect(() => {
+    manager.setContext({
+      scope,
+      systemKey: key,
+      watching: watching && c?.id === useApp.getState().snapshot?.state.active,
+      replay: demo,
+    });
+    void loadNotifications(scope);
+  }, [scope, key, demo, watching, c?.id]);
+  useLayoutEffect(() => {
+    const update = () => setVisible(document.visibilityState !== 'hidden');
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, []);
+  useLayoutEffect(() => {
+    if (!desktop) return;
+    let stop: (() => void) | undefined,
+      dead = false;
+    void listen<OverlayStatus>('notification-overlay-status', (e) => {
+      if (!dead) useNotifications.setState({ overlay: e.payload });
+    }).then((fn) => {
+      if (dead) fn();
+      else stop = fn;
+    });
+    void refreshOverlayStatus();
+    return () => {
+      dead = true;
+      stop?.();
+    };
+  }, []);
+  useLayoutEffect(() => {
+    if (!ready) return;
+    const advance = () => {
+      const needsGame =
+        desktop &&
+        !manager.current &&
+        manager.queue.length > 0 &&
+        manager.settings.overlay.enabled &&
+        ['game', 'both'].includes(manager.settings.location);
+      if (needsGame) {
+        if (probing.current) return;
+        // Verify foreground at delivery time; a focus change can precede status delivery.
+        if (Date.now() - lastProbe.current < 500) return;
+        probing.current = true;
+        lastProbe.current = Date.now();
+        void command<OverlayStatus>('notification_overlay_status')
+          .then((fresh) => {
+            useNotifications.setState({ overlay: fresh });
+            manager.advance(Date.now(), visible, fresh.gameAvailable, true);
+          })
+          .catch((error) => {
+            useNotifications.setState({ error: `Game overlay: ${String(error)}` });
+            manager.advance(Date.now(), visible, false, true);
+          })
+          .finally(() => {
+            probing.current = false;
+          });
+        return;
+      }
+      manager.advance(Date.now(), visible, overlay.gameAvailable, desktop);
+    };
+    advance();
+    const timer = setInterval(advance, 200);
+    const deadline = manager.current
+      ? setTimeout(advance, Math.max(0, manager.current.until - Date.now()))
+      : undefined;
+    return () => {
+      clearInterval(timer);
+      clearTimeout(deadline);
+    };
+  }, [ready, visible, overlay.gameAvailable, revision]);
+  useLayoutEffect(() => {
+    const current = manager.current,
+      id = current?.event.id ?? '',
+      fingerprint = current ? `${id}:${!!current.awaitingGame}:${current.until}` : '';
+    if (desktop && sent.current !== fingerprint) {
+      sent.current = fingerprint;
+      void command<boolean>('notification_overlay_present', {
+        presentation: current?.surfaces.game
+          ? { ...current, settings: manager.settings.overlay }
+          : null,
+      })
+        .then((ready) => {
+          if (current?.awaitingGame) {
+            if (ready) manager.activateGame(id);
+            else manager.overlayFailed(id);
+          }
+        })
+        .catch((e) => {
+          manager.overlayFailed(id);
+          useNotifications.setState({ error: `Game overlay: ${String(e)}` });
+        });
+    }
+    if (current && !current.awaitingGame && manager.settings.sound && !sounded.current.has(id)) {
+      sounded.current.add(id);
+      if (sounded.current.size > 1000)
+        sounded.current.delete(sounded.current.values().next().value!);
+      if (desktop)
+        void command('notification_sound', { id }).catch((e) =>
+          useNotifications.setState({ error: `Notification sound: ${String(e)}` }),
+        );
+    }
+    if (current?.surfaces.app && !current.awaitingGame) {
+      setDisplayed(current);
+      setLeaving(false);
+      return;
+    }
+    setLeaving(true);
+    const t = setTimeout(() => setDisplayed(null), 250);
+    return () => clearTimeout(t);
+  }, [revision]);
+  useLayoutEffect(
+    () => () => {
+      if (desktop)
+        void command('notification_overlay_present', { presentation: null }).catch(() => {});
+    },
+    [],
+  );
+  if ((!displayed || !visible) && !detail) return null;
+  return (
+    <>
+      {' '}
+      {detail && <NotificationDetails event={detail} close={() => setDetail(null)} />}{' '}
+      {displayed && visible && (
+        <div className="unified-notice-layer" aria-label="Discovery notifications">
+          <NotificationCard
+            key={displayed.event.id}
+            event={displayed.event}
+            leaving={leaving}
+            close={() => manager.finish()}
+            open={async () => {
+              manager.read(scope, displayed.event.id);
+              manager.finish();
+              if (!(await openNotification(displayed.event))) setDetail(displayed.event);
+            }}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+function NotificationDetails({ event, close }: { event: NotificationEvent; close: () => void }) {
+  return (
+    <StudioModal title="Discovery details" onClose={close}>
+      <h3>{event.title}</h3>
+      <p>{[event.system, event.body ?? event.site].filter(Boolean).join(' · ')}</p>
+      <p>{event.description}</p>
+      <p>
+        {verification[event.verification]} · {event.source}
+      </p>
+      <p>{new Date(event.timestamp).toLocaleString()}</p>
+      {event.estimatedValue && (
+        <p>Base estimate: {event.estimatedValue.credits.toLocaleString()} Cr. Bonuses excluded.</p>
+      )}
+      <p className="subtle">The source record is not available for direct navigation.</p>
+    </StudioModal>
+  );
+}
+// Routes use existing module workspaces; absent records open a truthful detail view.
+export async function openNotification(event: NotificationEvent): Promise<boolean> {
+  const d = event.destination;
+  if (!d || event.scope !== manager.context.scope) return false;
+  const app = useApp.getState(),
+    c = app.snapshot?.state.commanders[app.selected || app.snapshot?.state.active || ''];
+  if (d.module === 'HGE Finder' || d.module === 'Mining') {
+    useApp.setState((s) => ({
+      discoveryRequest: {
+        scope: event.scope,
+        serial: (s.discoveryRequest?.serial ?? 0) + 1,
+        page: d.module as 'HGE Finder' | 'Mining',
+        system: d.system ?? event.system ?? '',
+        material: d.material,
+        confirmed: event.verification === 'journal',
+      },
+      ...(d.module === 'HGE Finder' ? { hgeMaterial: d.material } : {}),
+    }));
+    app.setPage(d.module);
+    return true;
+  }
+  if (d.module === 'Explorer') {
+    const body = [...explorerIndex(c, event.scope).bodies.values()]
+      .flat()
+      .find(
+        (b) =>
+          b.key === d.bodyKey ||
+          (b.body === event.body && String(b.system_address) === event.systemKey),
+      );
+    if (!body) return false;
+    await loadExplorerWorkspace(event.scope);
+    useExplorerWorkspace.getState().update(event.scope, {
+      view: 'System & Bodies',
+      system: String(body.explorer_system_key ?? body.system_address),
+      body: String(body.key ?? `${body.system_address}:${body.BodyID}`),
+    });
+    await saveExplorerWorkspace(event.scope);
+    app.setPage('Explorer');
+    return true;
+  }
+  if (d.module === 'Powerplay') {
+    const row = Object.values(c?.powerplay?.systems ?? {}).find(
+      (r) => r.name === event.system || r.id === event.systemKey,
+    );
+    if (!row) return false;
+    await loadPowerWorkspace(event.scope);
+    updatePowerWorkspace(event.scope, { view: 'Systems', selected: row.id });
+    app.setPage('Powerplay');
+    return true;
+  }
+  return false;
+}
+export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean }) {
+  useNotifications((s) => s.revision);
+  const scope = systemScope(c, demo),
+    [all, setAll] = useState(false),
+    [filter, setFilter] = useState('all'),
+    [detail, setDetail] = useState<NotificationRecord | null>(null);
+  const records = demo
+    ? []
+    : (manager.archives[scope]?.records ?? [])
+        .filter(
+          (r) =>
+            !r.dismissed &&
+            r.finishedAt &&
+            (filter === 'all' || r.category === filter) &&
+            (all ||
+              r.relevance === 'commander' ||
+              !r.systemKey ||
+              r.systemKey === notificationSystemKey(c)),
+        )
+        .slice()
+        .reverse();
+  return (
+    <section className="recent-discoveries" aria-label="Recent Discoveries">
+      <header>
+        <h2>
+          <Bell size={20} /> Recent Discoveries
+        </h2>
+        <div>
+          <select
+            aria-label="Filter discoveries"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option value="all">All categories</option>
+            {notificationCategories.map((k) => (
+              <option key={k} value={k}>
+                {names[k]}
+              </option>
+            ))}
+          </select>
+          <button onClick={() => setAll(!all)}>{all ? 'Latest three' : 'View All'}</button>
+          <button disabled={!records.length} onClick={() => manager.clear(scope)}>
+            Clear History
+          </button>
+        </div>
+      </header>
+      {!records.length ? (
+        <p className="subtle">
+          No recent discoveries. Enabled categories are recorded here, including when popups are
+          off.
+        </p>
+      ) : (
+        <div className={all ? 'notification-history expanded' : 'notification-history'}>
+          {records.slice(0, all ? 250 : 3).map((r) => {
+            const Icon = icons[r.category];
+            return (
+              <article
+                key={r.id}
+                className={`notification-history-row severity-${r.severity} ${r.read ? 'read' : ''}`}
+              >
+                <Icon size={22} />
+                <button
+                  className="notification-history-open"
+                  onClick={async () => {
+                    manager.read(scope, r.id);
+                    if (!(await openNotification(r))) setDetail(r);
+                  }}
+                >
+                  <strong>{r.title}</strong>
+                  <span>{[r.system, r.body ?? r.site].filter(Boolean).join(' · ')}</span>
+                  <small>
+                    {verification[r.verification]} · {new Date(r.timestamp).toLocaleString()} ·{' '}
+                    {r.severity === 'high'
+                      ? 'High priority'
+                      : r.severity === 'potential'
+                        ? 'Potential'
+                        : 'Information'}
+                  </small>
+                </button>
+                <button
+                  aria-label={`Mark ${r.title} as read`}
+                  disabled={r.read}
+                  onClick={() => manager.read(scope, r.id)}
+                >
+                  <Check size={16} />
+                </button>
+                <button
+                  aria-label={`Dismiss ${r.title}`}
+                  onClick={() => manager.dismiss(scope, r.id)}
+                >
+                  <X size={16} />
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      )}
+      {detail && <NotificationDetails event={detail} close={() => setDetail(null)} />}
+    </section>
+  );
+}
+export function NotificationSettingsPanel() {
+  useNotifications((s) => s.revision);
+  const { ready, error, overlay } = useNotifications(),
+    s = manager.settings,
+    [message, setMessage] = useState('');
+  useEffect(() => {
+    void loadNotifications(manager.context.scope);
+    void refreshOverlayStatus();
+  }, []);
+  const patch = (p: Partial<NotificationSettings>) => updateNotificationSettings(p),
+    game = ['game', 'both'].includes(s.location);
+  return (
+    <section className="notification-settings" aria-label="Notifications">
+      <h3>Display Location</h3>
+      <label>
+        Notification destination
+        <select
+          aria-label="Notification destination"
+          disabled={!ready}
+          value={s.location}
+          onChange={(e) =>
+            patch({
+              location: e.target.value as NotificationSettings['location'],
+              overlay: { ...s.overlay, enabled: ['game', 'both'].includes(e.target.value) },
+            })
+          }
+        >
+          <option value="app">FrameShift Command only</option>
+          <option disabled={!overlay.supported} value="game">
+            Elite Dangerous game overlay only
+          </option>
+          <option disabled={!overlay.supported} value="both">
+            Both application and game overlay
+          </option>
+          <option value="off">Popup notifications disabled</option>
+        </select>
+      </label>
+      {!overlay.supported && (
+        <p className="subtle">
+          {overlay.error ?? 'Game overlay requires the Windows desktop application.'}
+        </p>
+      )}
+      <label>
+        Popup duration
+        <select
+          aria-label="Popup duration"
+          value={s.duration}
+          onChange={(e) => patch({ duration: Number(e.target.value) as 3 | 5 | 8 })}
+        >
+          {[3, 5, 8].map((v) => (
+            <option key={v} value={v}>
+              {v} seconds
+            </option>
+          ))}
+        </select>
+      </label>
+      <fieldset>
+        <legend>Notification categories</legend>
+        {notificationCategories.map((k) => (
+          <label className="check" key={k}>
+            <input
+              type="checkbox"
+              checked={s.categories[k]}
+              onChange={(e) => patch({ categories: { ...s.categories, [k]: e.target.checked } })}
+            />
+            {names[k]}
+          </label>
+        ))}
+      </fieldset>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={s.sound}
+          disabled={!desktop}
+          onChange={(e) => patch({ sound: e.target.checked })}
+        />
+        Play one notification sound
+      </label>
+      <p className="subtle">
+        Popups off continues history collection. Disabling a category stops new events from that
+        category. History belongs to the selected Commander; replay never produces live alerts.
+      </p>
+      {game && (
+        <fieldset>
+          <legend>Game overlay</legend>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={s.overlay.enabled}
+              onChange={(e) => patch({ overlay: { ...s.overlay, enabled: e.target.checked } })}
+            />
+            Overlay enabled
+          </label>
+          <label>
+            Monitor
+            <select
+              aria-label="Overlay monitor"
+              value={s.overlay.monitor}
+              onChange={(e) => patch({ overlay: { ...s.overlay, monitor: e.target.value } })}
+            >
+              <option value="auto">Automatic — game client</option>
+              {overlay.displays.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Position
+            <select
+              aria-label="Overlay position"
+              value={s.overlay.position}
+              onChange={(e) =>
+                patch({
+                  overlay: {
+                    ...s.overlay,
+                    position: e.target.value as NotificationSettings['overlay']['position'],
+                  },
+                })
+              }
+            >
+              {[
+                'centre',
+                'top-centre',
+                'bottom-centre',
+                'top-left',
+                'top-right',
+                'bottom-left',
+                'bottom-right',
+              ].map((p) => (
+                <option key={p} value={p}>
+                  {p.replaceAll('-', ' ')}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Popup size
+            <select
+              aria-label="Overlay size"
+              value={s.overlay.size}
+              onChange={(e) =>
+                patch({ overlay: { ...s.overlay, size: e.target.value as 'normal' } })
+              }
+            >
+              {['compact', 'normal', 'large'].map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Opacity {Math.round(s.overlay.opacity * 100)}%
+            <input
+              aria-label="Overlay opacity"
+              type="range"
+              min="35"
+              max="100"
+              value={Math.round(s.overlay.opacity * 100)}
+              onChange={(e) =>
+                patch({ overlay: { ...s.overlay, opacity: Number(e.target.value) / 100 } })
+              }
+            />
+          </label>
+          <p>
+            {overlay.gameDetected
+              ? 'Elite Dangerous window detected.'
+              : 'Waiting for Elite Dangerous.'}{' '}
+            {overlay.gameAvailable
+              ? 'Game is in the foreground.'
+              : 'Overlay remains hidden until the game has focus.'}
+          </p>
+          {overlay.error && <p role="alert">{overlay.error}</p>}
+          <p className="subtle">
+            Manual monitor placement stays within the game client. Windowed and borderless modes
+            require game acceptance. Exclusive fullscreen is unverified and may hide desktop
+            overlays.
+          </p>
+          <button
+            disabled={!s.overlay.enabled || !overlay.gameDetected}
+            onClick={() => {
+              setMessage('Test queued. Return to the game within 30 seconds.');
+              void emitNotification({
+                scope: manager.context.scope,
+                category: 'exobiology',
+                severity: 'info',
+                title: 'Game overlay test',
+                description:
+                  'Test notification — no live discovery. Your game controls remain active.',
+                source: 'Settings test',
+                sourceId: 'test',
+                verification: 'test',
+                timestamp: new Date().toISOString(),
+                dedupKey: `test:${Date.now()}`,
+                test: true,
+              });
+            }}
+          >
+            Test overlay
+          </button>
+          {message && <p role="status">{message}</p>}
+        </fieldset>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </section>
+  );
+}
+export function NotificationGameOverlay() {
+  const [payload, setPayload] = useState<
+      (NotificationCurrent & { settings: NotificationSettings['overlay'] }) | null
+    >(null),
+    [leaving, setLeaving] = useState(false);
+  useLayoutEffect(() => {
+    let dead = false,
+      stop: (() => void) | undefined;
+    void (async () => {
+      const fn = await listen<typeof payload>('notification-overlay-presentation', (e) => {
+        if (!dead) setPayload(e.payload);
+      });
+      if (dead) {
+        fn();
+        return;
+      }
+      stop = fn;
+      await command('notification_overlay_ready', { id: null });
+    })();
+    return () => {
+      dead = true;
+      stop?.();
+    };
+  }, []);
+  useLayoutEffect(() => {
+    if (!payload) return;
+    setLeaving(false);
+    void command('notification_overlay_ready', { id: payload.event.id });
+    const t = setTimeout(() => setLeaving(true), Math.max(0, payload.until - Date.now() - 240));
+    return () => clearTimeout(t);
+  }, [payload?.event.id, payload?.until, payload?.awaitingGame]);
+  if (!payload) return null;
+  return (
+    <div
+      className={`notification-game-surface ${payload.settings.size}`}
+      style={{ opacity: payload.settings.opacity } as CSSProperties}
+    >
+      <NotificationCard key={payload.event.id} event={payload.event} overlay leaving={leaving} />
+    </div>
+  );
+}

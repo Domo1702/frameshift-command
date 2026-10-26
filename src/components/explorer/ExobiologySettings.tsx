@@ -78,7 +78,6 @@ export function ExobiologySettings({
         enabled: 'Enable exobiology intelligence',
         community: 'Include community reports',
         predictions: 'Environmental predictions',
-        notifications: 'Exobiology opportunity notifications',
         autoRefresh: 'Automatically refresh community data on arrival',
       }).map(([key, label]) => (
         <label className="ex-checkbox" key={key}>

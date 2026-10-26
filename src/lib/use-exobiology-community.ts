@@ -1,5 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { emitNotification, notificationSystemKey } from './notifications';
+import { communitySpecies, geneticGenera } from './exobiology-intelligence';
 import { command, desktop } from './bridge';
 import { useApp } from './store';
 import { systemScope } from './system-workspace';
@@ -44,6 +46,45 @@ export function useExobiologyCommunity(
     staleTime: 6 * 60 * 60 * 1000,
     refetchInterval: allowed && prefs.autoRefresh && watching ? 6 * 60 * 60 * 1000 : false,
   });
+  useEffect(() => {
+    const report = query.data;
+    if (
+      !allowed ||
+      !watching ||
+      report?.classification !== 'COMMUNITY_REPORTED' ||
+      !Array.isArray(report.data?.bodies)
+    )
+      return;
+    for (const body of report.data.bodies)
+      for (const name of body.reported_species ?? []) {
+        if (typeof name !== 'string') continue;
+        const ref = communitySpecies(name),
+          value = ref && geneticGenera.has(ref.genus) ? ref.value : undefined;
+        // The provider has no organism observation timestamp. Record the sighting as
+        // history-only, never reinterpret retrieval or body update time as a discovery.
+        void emitNotification({
+          scope,
+          category: 'exobiology',
+          severity: 'potential',
+          title: 'Community-known organism',
+          description: `${name} · Previously reported; observation date unknown. Not confirmed by this Commander.`,
+          system: c?.system?.StarSystem,
+          systemKey: notificationSystemKey(c),
+          body: body.body,
+          bodyKey: `${id}:${body.BodyID}`,
+          source: 'Canonn community sighting',
+          sourceId: report.source_id,
+          verification: 'community',
+          timestamp: report.retrieved_at,
+          dedupKey: JSON.stringify([body.BodyID, name]),
+          expiresAt: Date.now(),
+          ...(value != null
+            ? { estimatedValue: { credits: value, basis: 'organic' as const } }
+            : {}),
+          destination: { module: 'Explorer', systemKey: id, bodyKey: `${id}:${body.BodyID}` },
+        });
+      }
+  }, [query.data, allowed, watching, scope, id]);
   async function refresh() {
     if (!allowed || busy) return;
     setBusy(true);

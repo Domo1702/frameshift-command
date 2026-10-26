@@ -1,0 +1,385 @@
+export const notificationCategories = ['exobiology', 'mining', 'hge', 'powerplay'] as const;
+export type NotificationCategory = (typeof notificationCategories)[number];
+export type Verification = 'predicted' | 'community' | 'journal' | 'test' | 'unknown';
+export type NotificationSeverity = 'potential' | 'high' | 'info';
+export type NotificationDestination = {
+  module: 'Explorer' | 'Mining' | 'HGE Finder' | 'Powerplay';
+  system?: string;
+  systemKey?: string;
+  bodyKey?: string;
+  material?: string;
+  recordId?: string;
+};
+export type NotificationEvent = {
+  id: string;
+  scope: string;
+  category: NotificationCategory;
+  severity: NotificationSeverity;
+  title: string;
+  description: string;
+  system?: string;
+  systemKey?: string;
+  body?: string;
+  bodyKey?: string;
+  site?: string;
+  source: string;
+  sourceId: string;
+  verification: Verification;
+  timestamp: string;
+  dedupKey: string;
+  destination?: NotificationDestination;
+  expiresAt?: number;
+  estimatedValue?: { credits: number; basis: 'organic' | 'cartographic' };
+  test?: boolean;
+  relevance?: 'system' | 'commander';
+};
+export type NotificationInput = Omit<NotificationEvent, 'id'> & { id?: string };
+export type NotificationRecord = NotificationEvent & {
+  read: boolean;
+  dismissed: boolean;
+  receivedAt: number;
+  finishedAt?: number;
+  reason?: string;
+};
+export type NotificationSettings = {
+  version: 1;
+  location: 'app' | 'game' | 'both' | 'off';
+  duration: 3 | 5 | 8;
+  categories: Record<NotificationCategory, boolean>;
+  sound: boolean;
+  overlay: {
+    enabled: boolean;
+    monitor: string;
+    position:
+      | 'centre'
+      | 'top-centre'
+      | 'bottom-centre'
+      | 'top-left'
+      | 'top-right'
+      | 'bottom-left'
+      | 'bottom-right';
+    size: 'compact' | 'normal' | 'large';
+    opacity: number;
+  };
+};
+export const defaultNotificationSettings = (): NotificationSettings => ({
+  version: 1,
+  location: 'app',
+  duration: 3,
+  categories: { exobiology: true, mining: true, hge: true, powerplay: true },
+  sound: false,
+  overlay: { enabled: false, monitor: 'auto', position: 'centre', size: 'normal', opacity: 0.95 },
+});
+export function normalizeNotificationSettings(
+  raw?: Partial<NotificationSettings> | null,
+): NotificationSettings {
+  const d = defaultNotificationSettings(),
+    r = raw ?? {};
+  return {
+    version: 1,
+    location: ['app', 'game', 'both', 'off'].includes(r.location ?? '') ? r.location! : d.location,
+    duration: [3, 5, 8].includes(r.duration ?? 0) ? r.duration! : 3,
+    sound: r.sound === true,
+    categories: Object.fromEntries(
+      notificationCategories.map((c) => [
+        c,
+        typeof r.categories?.[c] === 'boolean' ? r.categories[c] : true,
+      ]),
+    ) as NotificationSettings['categories'],
+    overlay: {
+      enabled: r.overlay?.enabled === true,
+      monitor:
+        typeof r.overlay?.monitor === 'string' && r.overlay.monitor.length < 200
+          ? r.overlay.monitor
+          : 'auto',
+      position: [
+        'centre',
+        'top-centre',
+        'bottom-centre',
+        'top-left',
+        'top-right',
+        'bottom-left',
+        'bottom-right',
+      ].includes(r.overlay?.position ?? '')
+        ? r.overlay!.position
+        : 'centre',
+      size: ['compact', 'normal', 'large'].includes(r.overlay?.size ?? '')
+        ? r.overlay!.size
+        : 'normal',
+      opacity:
+        typeof r.overlay?.opacity === 'number' && Number.isFinite(r.overlay.opacity)
+          ? Math.max(0.35, Math.min(1, r.overlay.opacity))
+          : 0.95,
+    },
+  };
+}
+export type NotificationArchive = { version: 1; records: NotificationRecord[]; seen: string[] };
+type Pending = { event: NotificationEvent; queuedAt: number; sequence: number };
+export type NotificationCurrent = {
+  awaitingGame?: boolean;
+  event: NotificationEvent;
+  startedAt: number;
+  until: number;
+  surfaces: { app: boolean; game: boolean };
+};
+export class NotificationManager {
+  settings = defaultNotificationSettings();
+  archives: Record<string, NotificationArchive> = {};
+  queue: Pending[] = [];
+  current: NotificationCurrent | null = null;
+  context = { scope: '', systemKey: '', watching: false, replay: false };
+  sequence = 0;
+  urgentStreak = 0;
+  revision = 0;
+  constructor(public changed: () => void = () => {}) {}
+  private change() {
+    this.revision++;
+    this.changed();
+  }
+  restore(scope: string, raw: Partial<NotificationArchive> | null, now = Date.now()) {
+    const records = Array.isArray(raw?.records)
+      ? raw.records
+          .filter(
+            (r) =>
+              r &&
+              typeof r === 'object' &&
+              r.scope === scope &&
+              this.valid(r) &&
+              typeof r.id === 'string',
+          )
+          .slice(-250)
+          .map((r) => ({
+            ...r,
+            read: r.read === true,
+            dismissed: r.dismissed === true,
+            receivedAt: Number.isFinite(r.receivedAt) ? r.receivedAt : Date.parse(r.timestamp),
+            finishedAt: Number.isFinite(r.finishedAt) ? r.finishedAt : now,
+            reason: r.reason ?? 'Restored history; not replayed',
+          }))
+      : [];
+    this.archives[scope] = {
+      version: 1,
+      records,
+      seen: Array.isArray(raw?.seen)
+        ? raw!.seen!.filter((s) => typeof s === 'string' && s.length < 1600).slice(-2000)
+        : records.map((r) => this.key(r)),
+    };
+    this.change();
+  }
+  setContext(context: typeof this.context, now = Date.now()) {
+    const changed =
+      context.scope !== this.context.scope ||
+      context.systemKey !== this.context.systemKey ||
+      context.replay !== this.context.replay ||
+      !context.watching;
+    this.context = context;
+    if (changed) {
+      if (this.current && !this.relevant(this.current.event))
+        this.finish(now, 'Location/profile changed');
+      const kept: Pending[] = [];
+      for (const p of this.queue) {
+        if (this.relevant(p.event)) kept.push(p);
+        else this.historyFinish(p.event, now, 'Location/profile changed');
+      }
+      this.queue = kept;
+      this.change();
+    }
+  }
+  setSettings(raw: NotificationSettings, now = Date.now()) {
+    this.settings = normalizeNotificationSettings(raw);
+    // A display-mode change ends the current presentation; it must not replay on a new surface.
+    if (this.current) this.finish(now, 'Notification preferences changed');
+    this.queue = this.queue.filter((p) => {
+      if (this.settings.location === 'off' || !this.settings.categories[p.event.category]) {
+        this.historyFinish(p.event, now, 'Popup/category disabled');
+        return false;
+      }
+      return true;
+    });
+    this.change();
+  }
+  private key(e: NotificationEvent | NotificationInput) {
+    return JSON.stringify([
+      e.category,
+      e.scope,
+      e.systemKey ?? e.system ?? '',
+      e.bodyKey ?? e.body ?? e.site ?? '',
+      e.verification,
+      e.dedupKey,
+    ]);
+  }
+  private valid(e: NotificationInput) {
+    return (
+      notificationCategories.includes(e.category) &&
+      ['potential', 'high', 'info'].includes(e.severity) &&
+      ['predicted', 'community', 'journal', 'test', 'unknown'].includes(e.verification) &&
+      typeof e.title === 'string' &&
+      e.title.length > 0 &&
+      e.title.length <= 180 &&
+      typeof e.description === 'string' &&
+      e.description.length <= 1600 &&
+      typeof e.dedupKey === 'string' &&
+      e.dedupKey.length <= 800 &&
+      Number.isFinite(Date.parse(e.timestamp)) &&
+      typeof e.scope === 'string' &&
+      e.scope.length <= 200 &&
+      typeof e.source === 'string' &&
+      e.source.length <= 160 &&
+      typeof e.sourceId === 'string' &&
+      e.sourceId.length <= 900 &&
+      (!e.estimatedValue ||
+        (Number.isFinite(e.estimatedValue.credits) &&
+          e.estimatedValue.credits >= 0 &&
+          e.estimatedValue.credits < 1e15))
+    );
+  }
+  private relevant(e: NotificationEvent) {
+    return (
+      e.test ||
+      (e.scope === this.context.scope &&
+        !this.context.replay &&
+        this.context.watching &&
+        (e.relevance === 'commander' || !e.systemKey || e.systemKey === this.context.systemKey))
+    );
+  }
+  receive(input: NotificationInput, now = Date.now()): NotificationRecord | undefined {
+    if (
+      !this.valid(input) ||
+      (!input.test &&
+        (input.scope !== this.context.scope || this.context.replay || !this.context.watching)) ||
+      (!input.test && !this.settings.categories[input.category])
+    )
+      return;
+    const archive =
+        this.archives[input.scope] ??
+        (this.archives[input.scope] = { version: 1, records: [], seen: [] }),
+      key = this.key(input);
+    if (!input.test && archive.seen.includes(key)) return;
+    const event: NotificationEvent = { ...input, id: input.id ?? globalThis.crypto.randomUUID() };
+    const record: NotificationRecord = { ...event, read: false, dismissed: false, receivedAt: now };
+    if (!input.test) {
+      archive.records = [...archive.records, record].slice(-250);
+      archive.seen = [...archive.seen, key].slice(-2000);
+    }
+    if (
+      this.settings.location === 'off' ||
+      !this.relevant(event) ||
+      now - Date.parse(event.timestamp) > 120000 ||
+      Date.parse(event.timestamp) > now + 5000 ||
+      (event.expiresAt != null && event.expiresAt <= now) ||
+      this.queue.length >= 128
+    ) {
+      record.finishedAt = now;
+      record.reason = 'History only: popup disabled, stale, irrelevant or queue limit';
+    } else this.queue.push({ event, queuedAt: now, sequence: ++this.sequence });
+    this.change();
+    return record;
+  }
+  activateGame(id: string, now = Date.now()) {
+    if (this.current?.event.id !== id || !this.current.awaitingGame) return;
+    this.current = {
+      ...this.current,
+      awaitingGame: false,
+      startedAt: now,
+      until: now + this.settings.duration * 1000,
+    };
+    this.change();
+  }
+  overlayFailed(id: string, now = Date.now()) {
+    if (this.current?.event.id !== id || !this.current.awaitingGame) return;
+    if (this.current.surfaces.app && !this.current.event.test) {
+      this.current = {
+        ...this.current,
+        awaitingGame: false,
+        surfaces: { app: true, game: false },
+        startedAt: now,
+        until: now + this.settings.duration * 1000,
+      };
+      this.change();
+    } else this.finish(now, 'Game display preparation unavailable');
+  }
+  advance(now: number, appVisible: boolean, gameAvailable: boolean, requiresGameHandshake = false) {
+    if (this.current?.awaitingGame && now >= this.current.until)
+      this.overlayFailed(this.current.event.id, now);
+    if (this.current && now >= this.current.until) this.finish(now, 'Display duration complete');
+    if (this.current) return;
+    const previousLength = this.queue.length;
+    this.queue = this.queue.filter((p) => {
+      if (
+        !this.relevant(p.event) ||
+        (p.event.expiresAt != null && p.event.expiresAt <= now) ||
+        now - p.queuedAt > 30000
+      ) {
+        this.historyFinish(p.event, now, 'Relevance expired or no display surface');
+        return false;
+      }
+      return true;
+    });
+    if (previousLength !== this.queue.length) this.change();
+    const surfaces = {
+      app: appVisible && ['app', 'both'].includes(this.settings.location),
+      game:
+        gameAvailable &&
+        this.settings.overlay.enabled &&
+        ['game', 'both'].includes(this.settings.location),
+    };
+    const eligible = this.queue.filter((p) =>
+      p.event.test ? surfaces.game : surfaces.app || surfaces.game,
+    );
+    if (!eligible.length) return;
+    // At most two urgent presentations before the oldest waiting event; ageing also wins after 10s.
+    const oldest = eligible.reduce((a, b) => (a.sequence < b.sequence ? a : b)),
+      urgent = eligible.find((p) => p.event.severity === 'high');
+    const chosen =
+      now - oldest.queuedAt >= 10000 || this.urgentStreak >= 2 ? oldest : (urgent ?? oldest);
+    this.queue = this.queue.filter((p) => p !== chosen);
+    this.urgentStreak = chosen.event.severity === 'high' ? this.urgentStreak + 1 : 0;
+    this.current = {
+      event: chosen.event,
+      startedAt: now,
+      awaitingGame: requiresGameHandshake && surfaces.game,
+      until: now + (requiresGameHandshake && surfaces.game ? 5000 : this.settings.duration * 1000),
+      surfaces: chosen.event.test ? { app: false, game: true } : surfaces,
+    };
+    this.change();
+  }
+  private historyFinish(e: NotificationEvent, now: number, reason: string) {
+    const r = this.archives[e.scope]?.records.find((r) => r.id === e.id);
+    if (r) {
+      r.finishedAt = now;
+      r.reason = reason;
+    }
+  }
+  finish(now = Date.now(), reason = 'Popup dismissed') {
+    if (this.current) {
+      this.historyFinish(this.current.event, now, reason);
+      this.current = null;
+      this.change();
+    }
+  }
+  read(scope: string, id: string) {
+    const r = this.archives[scope]?.records.find((r) => r.id === id);
+    if (r) {
+      r.read = true;
+      this.change();
+    }
+  }
+  dismiss(scope: string, id: string, now = Date.now()) {
+    const r = this.archives[scope]?.records.find((r) => r.id === id);
+    if (r) {
+      r.dismissed = true;
+      r.finishedAt ??= now;
+      this.queue = this.queue.filter((p) => p.event.id !== id);
+      if (this.current?.event.id === id) this.finish(now, 'Dismissed from history');
+      this.change();
+    }
+  }
+  clear(scope: string) {
+    const a = this.archives[scope];
+    if (!a) return;
+    a.records = [];
+    this.queue = this.queue.filter((p) => p.event.scope !== scope);
+    if (this.current?.event.scope === scope) this.current = null;
+    this.change();
+  }
+}

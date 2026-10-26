@@ -42,6 +42,7 @@ import { Galaxy, Hge, Mining } from './components/Galaxy';
 import { Assistant } from './components/Assistant';
 import { Settings, type Preferences } from './components/Settings';
 import { useHgeCandidates } from './lib/hge-candidates';
+import { NotificationsHost } from './components/Notifications';
 import { ArrivalAlerts } from './components/ArrivalAlerts';
 import { UpdateBanner } from './components/AppUpdates';
 import { appUpdates } from './lib/updates';
@@ -521,6 +522,7 @@ export default function App() {
           </span>
         </footer>
       </div>
+      <NotificationsHost c={c} demo={demo} watching={snapshot?.connection.status === 'Watching'} />
       <ArrivalAlerts
         c={c}
         demo={demo}
@@ -530,8 +532,16 @@ export default function App() {
         miningSpots={miningSpots}
       />
       <MarketAlertMonitor c={c} demo={demo} />
-      <ExplorerNotifications c={c} demo={demo} watching={snapshot?.connection.status === 'Watching'} />
-      <PowerplayIntelligenceRuntime c={c} demo={demo} watching={snapshot?.connection.status === 'Watching'} />
+      <ExplorerNotifications
+        c={c}
+        demo={demo}
+        watching={snapshot?.connection.status === 'Watching'}
+      />
+      <PowerplayIntelligenceRuntime
+        c={c}
+        demo={demo}
+        watching={snapshot?.connection.status === 'Watching'}
+      />
       {error && (
         <div className="error-toast" role="alert">
           <span>{error}</span>

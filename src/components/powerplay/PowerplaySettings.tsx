@@ -55,8 +55,6 @@ export function PowerplaySettings() {
             ['enabled', 'Enable Powerplay Intelligence'],
             ['community', 'Enable EliteHub community data'],
             ['automatic', 'Automatic Powerplay refresh'],
-            ['notifications', 'Powerplay change notifications'],
-            ['significant', 'Significant journal change notifications'],
           ] as const
         ).map(([name, label]) => (
           <label key={name}>

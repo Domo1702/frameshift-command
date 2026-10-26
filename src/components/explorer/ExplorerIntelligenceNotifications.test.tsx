@@ -1,12 +1,16 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 vi.mock('../../lib/bridge', () => ({ desktop: false, command: vi.fn(async () => null) }));
 import { ExplorerNotifications } from './ExplorerNotifications';
 import { useApp } from '../../lib/store';
 import { useExplorerWorkspace, newExplorerSession } from '../../lib/explorer-workspace';
-import { useExplorerOverlay, defaultOverlaySettings } from '../../lib/explorer-overlay';
+import { emitNotification } from '../../lib/notifications';
+vi.mock('../../lib/notifications', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  emitNotification: vi.fn(),
+}));
 import type { Commander, Snapshot } from '../../lib/types';
-let revision=0;
+let revision = 0;
 function commander(id = '', confirmed = false, cached = false): Commander {
   return {
     id: 'QA:Live',
@@ -59,64 +63,50 @@ beforeEach(() => {
       },
     },
   });
-  useExplorerOverlay.setState({
-    loaded: true,
-    config: {
-      settings: { ...defaultOverlaySettings, mode: 'app' },
-      supported: false,
-      durationSeconds: 3,
-      gameDetected: false,
-      displays: [],
-    },
-  });
+  vi.mocked(emitNotification).mockClear();
 });
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
 });
-it('queues yellow then red opportunities for three seconds each and suppresses repeat signatures', () => {
+it('sends predicted and confirmed valuable candidates to the unified manager with conservative values', () => {
   const view = render(<ExplorerNotifications c={commander()} demo={false} watching />);
   view.rerender(<ExplorerNotifications c={commander('1')} demo={false} watching />);
-  expect(screen.getByLabelText('Explorer notifications')).toHaveTextContent('Valuable candidate');
-  expect(screen.getByText('Est. base: 19,010,800 Cr')).toBeVisible();
-  expect(view.container.querySelector('.exobiology-potential')).not.toBeNull();
-  act(() => vi.advanceTimersByTime(1000));
-  view.rerender(<ExplorerNotifications c={commander('2', true)} demo={false} watching />);
-  act(() => vi.advanceTimersByTime(2001));
-  expect(screen.getByLabelText('Explorer notifications')).toHaveTextContent(
-    'High-value species confirmed',
+  expect(emitNotification).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      category: 'exobiology',
+      severity: 'potential',
+      verification: 'predicted',
+      estimatedValue: { credits: 19010800, basis: 'organic' },
+    }),
   );
-  expect(view.container.querySelector('.exobiology-high')).not.toBeNull();
-  act(() => vi.advanceTimersByTime(3001));
-  expect(screen.queryByLabelText('Explorer notifications')).toBeNull();
+  view.rerender(<ExplorerNotifications c={commander('2', true)} demo={false} watching />);
+  expect(emitNotification).toHaveBeenLastCalledWith(
+    expect.objectContaining({ category: 'exobiology', severity: 'high', verification: 'journal' }),
+  );
+  const count = vi.mocked(emitNotification).mock.calls.length;
   view.rerender(<ExplorerNotifications c={commander('3', true)} demo={false} watching />);
-  expect(screen.queryByLabelText('Explorer notifications')).toBeNull();
+  expect(emitNotification).toHaveBeenCalledTimes(count);
+  expect(view.container).toBeEmptyDOMElement();
 });
-it('waits for an existing system alert without consuming its own display time', () => {
+it('does not render its own popup or block behind legacy arrival state', () => {
   const view = render(<ExplorerNotifications c={commander()} demo={false} watching />);
   act(() => useApp.setState({ arrivalPopupActive: true }));
   view.rerender(<ExplorerNotifications c={commander('1')} demo={false} watching />);
-  act(() => vi.advanceTimersByTime(5000));
-  expect(screen.queryByLabelText('Explorer notifications')).toBeNull();
-  act(() => useApp.setState({ arrivalPopupActive: false }));
-  expect(screen.getByLabelText('Explorer notifications')).toHaveTextContent('Valuable candidate');
-  act(() => vi.advanceTimersByTime(2999));
-  expect(screen.getByLabelText('Explorer notifications')).toBeVisible();
-  act(() => vi.advanceTimersByTime(2));
-  expect(screen.queryByLabelText('Explorer notifications')).toBeNull();
+  expect(emitNotification).toHaveBeenCalledTimes(1);
+  expect(view.container).toBeEmptyDOMElement();
 });
-it('rejects history, replay and offline delivery and does not replay old alerts on reconnect', () => {
+it('rejects history/replay/disconnect and baselines reconnect quietly', () => {
   const view = render(<ExplorerNotifications c={commander()} demo={false} watching />);
   view.rerender(
     <ExplorerNotifications c={commander('history', false, true)} demo={false} watching />,
   );
-  expect(screen.queryByLabelText('Explorer notifications')).toBeNull();
   view.rerender(<ExplorerNotifications c={commander('1')} demo watching />);
-  expect(screen.queryByLabelText('Explorer notifications')).toBeNull();
   view.rerender(<ExplorerNotifications c={commander('2')} demo={false} watching />);
+  expect(emitNotification).not.toHaveBeenCalled();
   view.rerender(<ExplorerNotifications c={commander('3')} demo={false} watching />);
-  expect(screen.getByLabelText('Explorer notifications')).toBeVisible();
+  expect(emitNotification).toHaveBeenCalledTimes(1);
   view.rerender(<ExplorerNotifications c={commander('3')} demo={false} watching={false} />);
   view.rerender(<ExplorerNotifications c={commander('3')} demo={false} watching />);
-  expect(screen.queryByLabelText('Explorer notifications')).toBeNull();
+  expect(emitNotification).toHaveBeenCalledTimes(1);
 });

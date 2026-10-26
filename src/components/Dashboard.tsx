@@ -10,7 +10,7 @@ import { CurrentShipBanner } from './CurrentShipBanner';
 import { ConsoleSystem, ConsoleSystemCounts } from './ConsoleSystem';
 import { ConsoleArtworkStatus } from './ConsoleArtworkStatus';
 import { DockedLocation } from './DockedLocation';
-import { SystemNotifications } from './ArrivalAlerts';
+import { RecentDiscoveries } from './Notifications';
 import { MaterialCollectionNotice } from './MaterialCollectionNotice';
 export { EngineersSummary } from './EngineersSummary';
 
@@ -196,7 +196,7 @@ export function Dashboard({
           </Panel>
         </div>
       </div>
-      <SystemNotifications c={c} demo={demo} />
+      <RecentDiscoveries c={c} demo={demo} />
     </div>
   );
 }

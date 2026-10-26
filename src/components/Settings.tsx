@@ -11,7 +11,7 @@ import { Button } from './ui/button';
 import { Panel } from './ui/panel';
 import { ViewHeading } from './Inventory';
 import { UpdateSettings } from './AppUpdates';
-import { ExplorerOverlaySettings } from './explorer/ExplorerOverlaySettings';
+import { NotificationSettingsPanel } from './Notifications';
 import { ExobiologySettings } from './explorer/ExobiologySettings';
 import { PowerplaySettings } from './powerplay/PowerplaySettings';
 import './powerplay/powerplay-intelligence.css';
@@ -47,8 +47,6 @@ export function Settings({
     setTextSize = useApp((s) => s.setTextSize),
     navigation = useApp((s) => s.navigation),
     setNavigation = useApp((s) => s.setNavigation);
-  const arrivalAlerts = useApp((s) => s.arrivalAlerts),
-    setArrivalAlerts = useApp((s) => s.setArrivalAlerts);
   useEffect(() => {
     if (!directory)
       void command<string | null>('detect_directory')
@@ -102,8 +100,8 @@ export function Settings({
               <ExobiologySettings />
             </div>
           </Panel>
-          <Panel title="Explorer Game Notifications" icon={Settings2}>
-            <ExplorerOverlaySettings />
+          <Panel title="Notifications" icon={Settings2}>
+            <NotificationSettingsPanel />
           </Panel>
           <Panel title="Journal Connection" icon={FolderOpen}>
             <label className="field">
@@ -226,20 +224,6 @@ export function Settings({
               />
               Compact interface
             </label>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={arrivalAlerts}
-                onChange={(e) => setArrivalAlerts(e.target.checked)}
-              />
-              Show system arrival alerts
-            </label>
-            <p className="subtle">
-              Discoveries appear in the centre for three seconds, then stay below dashboard AI
-              Search until your next system jump. Amber identifies predicted or ordinary
-              discoveries; red requires a journal-confirmed HGE or validated Pristine hotspot.
-              Recorded signals may expire. Spansh opt-in adds clearly labelled community reports.
-            </p>
             <label className="check">
               <input
                 type="checkbox"

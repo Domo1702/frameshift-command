@@ -1,36 +1,31 @@
-use crate::{
-    db::Result,
-    desktop::Runtime,
-    explorer_notices::{cartographic_value, placement, Notice, NoticeGate, OverlaySettings},
-};
+// Presentation-only adapter. The TypeScript NotificationManager owns detection,
+// persistence, IDs and ordering for both surfaces; this host never queues events.
+use crate::{db::Result, desktop::Runtime};
 use serde_json::{json, Value};
 use std::{
-    collections::{HashMap, VecDeque},
-    sync::Mutex,
-    time::{Duration, Instant},
+    sync::{mpsc, Mutex, OnceLock},
+    time::Duration,
 };
 use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 const LABEL: &str = "explorer-notification";
-const PREF: &str = "explorer_overlay_settings";
-struct Current {
-    notice: Notice,
-    queued: Instant,
-    until: Option<Instant>,
+static WAKE: OnceLock<mpsc::Sender<()>> = OnceLock::new();
+struct Inner {
+    presentation: Option<Value>,
+    ready: bool,
+    ack: String,
+    shown: String,
+    last_status: String,
+    error: Option<String>,
+    sounds: std::collections::VecDeque<String>,
 }
 pub struct OverlayRuntime {
     inner: Mutex<Inner>,
 }
-struct Inner {
-    settings: OverlaySettings,
-    gate: NoticeGate,
-    queue: VecDeque<Notice>,
-    current: Option<Current>,
-    visit: String,
-    error: Option<String>,
-    render_ready: bool,
-    last: Option<(String, u64, bool)>,
+fn wake() {
+    if let Some(tx) = WAKE.get() {
+        let _ = tx.send(());
+    }
 }
-
 #[cfg(windows)]
 mod game {
     use windows_sys::{
@@ -112,6 +107,7 @@ mod game {
         None
     }
 }
+
 fn monitor_key(m: &tauri::Monitor) -> String {
     format!(
         "{}@{},{}",
@@ -120,375 +116,370 @@ fn monitor_key(m: &tauri::Monitor) -> String {
         m.position().y
     )
 }
-fn config(app: &tauri::AppHandle) -> Result<Value> {
-    let settings = app
+fn status(app: &tauri::AppHandle) -> Result<Value> {
+    let game = game::window();
+    let monitors = app.available_monitors().map_err(|e| e.to_string())?;
+    let error = app
         .state::<OverlayRuntime>()
         .inner
         .lock()
         .map_err(|_| "Overlay lock failed")?
-        .settings
+        .error
         .clone();
-    let monitors = app.available_monitors().map_err(|e| e.to_string())?;
-    let result = json!({"settings":settings,"durationSeconds":3,"supported":cfg!(windows),"gameDetected":game::window().is_some(),"displays":monitors.iter().enumerate().map(|(i,m)|json!({"id":monitor_key(m),"label":format!("Display {} · {} × {}",i+1,m.size().width,m.size().height)})).collect::<Vec<_>>()});
-    Ok(result)
-}
-#[tauri::command]
-pub fn get_explorer_overlay_config(app: tauri::AppHandle) -> Result<Value> {
-    config(&app)
-}
-#[tauri::command]
-pub fn set_explorer_overlay_config(
-    app: tauri::AppHandle,
-    settings: OverlaySettings,
-) -> Result<Value> {
-    settings.validate()?;
-    app.state::<Runtime>()
-        .live
-        .lock()
-        .map_err(|_| "Preferences lock failed")?
-        .set_pref(
-            PREF,
-            &serde_json::to_value(&settings).map_err(|e| e.to_string())?,
-        )?;
-    {
-        let state = app.state::<OverlayRuntime>();
-        let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
-        s.settings = settings;
-        s.queue.clear();
-        s.current = None;
-        s.error = None;
-    }
-    if let Some(w) = app.get_webview_window(LABEL) {
-        let _ = w.hide();
-    }
-    let value = config(&app)?;
-    app.emit("explorer-overlay-config", &value)
-        .map_err(|e| e.to_string())?;
-    Ok(value)
-}
-#[tauri::command]
-pub fn get_explorer_overlay_state(app: tauri::AppHandle) -> Result<Value> {
-    let state = app.state::<OverlayRuntime>();
-    let s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
     Ok(
-        json!({"notice":s.current.as_ref().map(|c|&c.notice),"settings":s.settings,"durationSeconds":3,"error":s.error}),
+        json!({"supported":cfg!(windows),"gameDetected":game.is_some(),"gameAvailable":game.is_some_and(|g|g.2),"displays":monitors.iter().enumerate().map(|(i,m)|json!({"id":monitor_key(m),"label":format!("Display {} · {} × {} · {}%",i+1,m.size().width,m.size().height,(m.scale_factor()*100.) as u32)})).collect::<Vec<_>>(),"error":error,"limits":"Exclusive fullscreen unverified; desktop overlays may be hidden. No game injection or memory access."}),
     )
 }
 #[tauri::command]
-pub fn explorer_overlay_ready(app: tauri::AppHandle, id: Option<String>) -> Result<()> {
-    let state = app.state::<OverlayRuntime>();
-    let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
-    s.render_ready = true;
-    if let Some(c) = s.current.as_mut() {
-        if id.as_deref() == Some(&c.notice.id) && c.until.is_none() {
-            c.until = Some(Instant::now() + Duration::from_secs(3));
+pub fn notification_overlay_status(app: tauri::AppHandle) -> Result<Value> {
+    status(&app)
+}
+#[tauri::command]
+pub async fn notification_overlay_present(
+    app: tauri::AppHandle,
+    presentation: Option<Value>,
+) -> Result<bool> {
+    if let Some(ref p) = presentation {
+        let until = p["until"].as_i64().ok_or("Missing notification deadline")?;
+        let now = chrono::Utc::now().timestamp_millis();
+        if until <= now
+            || until > now + 9000
+            || p["event"]["id"].as_str().is_none_or(|id| id.len() > 200)
+            || !p["settings"].is_object()
+        {
+            return Err("Invalid notification presentation".into());
         }
     }
+    let preparing = presentation
+        .as_ref()
+        .is_some_and(|p| p["awaitingGame"] == true);
+    let id = presentation
+        .as_ref()
+        .and_then(|p| p["event"]["id"].as_str())
+        .unwrap_or("")
+        .to_string();
+    let (same, ready) = {
+        let state = app.state::<OverlayRuntime>();
+        let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
+        let same = s
+            .presentation
+            .as_ref()
+            .is_some_and(|p| p["event"]["id"] == id);
+        s.presentation = presentation.clone();
+        if !same {
+            s.ack.clear();
+            s.shown.clear();
+        }
+        s.error = None;
+        (same, s.ready)
+    };
+    if let Some(w) = app.get_webview_window(LABEL) {
+        if !same {
+            let _ = w.hide();
+        }
+        if ready {
+            let _ = w.emit("notification-overlay-presentation", &presentation);
+        }
+    }
+    wake();
+    if !preparing {
+        return Ok(false);
+    }
+    // Wait on a background thread, never while holding a projection/UI lock. The
+    // central manager starts the shared app/game duration after the DOM commit.
+    tauri::async_runtime::spawn_blocking(move || {
+        let deadline = std::time::Instant::now() + Duration::from_secs(4);
+        while std::time::Instant::now() < deadline {
+            let (current, ack) = {
+                let state = app.state::<OverlayRuntime>();
+                let s = state
+                    .inner
+                    .lock()
+                    .map_err(|_| "Overlay lock failed".to_string())?;
+                (
+                    s.presentation
+                        .as_ref()
+                        .is_some_and(|p| p["event"]["id"] == id),
+                    s.ack == id && s.shown == id,
+                )
+            };
+            if !current {
+                return Ok(false);
+            }
+            if ack && game::window().is_some_and(|g| g.2) {
+                return Ok(true);
+            }
+            std::thread::sleep(Duration::from_millis(25));
+        }
+        Ok(false)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub fn notification_overlay_ready(app: tauri::AppHandle, id: Option<String>) -> Result<()> {
+    let state = app.state::<OverlayRuntime>();
+    let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
+    s.ready = true;
+    if let Some(id) = id {
+        if s.presentation
+            .as_ref()
+            .is_some_and(|p| p["event"]["id"] == id)
+        {
+            s.ack = id;
+        }
+    }
+    drop(s);
+    wake();
     Ok(())
 }
 #[tauri::command]
-pub fn test_explorer_overlay(app: tauri::AppHandle) -> Result<Value> {
+pub fn notification_sound(app: tauri::AppHandle, id: String) -> Result<()> {
+    if id.is_empty() || id.len() > 200 {
+        return Err("Invalid sound identity".into());
+    }
     let state = app.state::<OverlayRuntime>();
     let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
-    if !s.settings.enabled || s.settings.mode == "app" {
-        return Err("Enable game notifications to preview their position".into());
+    if s.sounds.contains(&id) {
+        return Ok(());
     }
-    s.queue.clear();
-    s.current = None;
-    s.queue.push_back(Notice {
-        id: format!("test:{}", chrono::Utc::now().timestamp_millis()),
-        scope: "test".into(),
-        kind: "test".into(),
-        title: "Exobiology notification preview".into(),
-        detail: "This is a test · Live discoveries appear here for three seconds".into(),
-        test: true,
-        estimated_value: None,
-    });
-    Ok(json!({"queued":true,"durationSeconds":3}))
+    s.sounds.push_back(id);
+    if s.sounds.len() > 1000 {
+        s.sounds.pop_front();
+    }
+    drop(s);
+    #[cfg(windows)]
+    unsafe {
+        windows_sys::Win32::System::Diagnostics::Debug::MessageBeep(0);
+    }
+    Ok(())
 }
-
-pub fn publish(app: &tauri::AppHandle) {
-    let runtime = app.state::<Runtime>();
-    let watching = runtime
+// Native journal/profile guard protects against a stalled or suspended main WebView.
+fn relevant(app: &tauri::AppHandle, p: &Value) -> bool {
+    if p["event"]["test"] == true {
+        return true;
+    }
+    let r = app.state::<Runtime>();
+    if r.simulated.load(std::sync::atomic::Ordering::SeqCst) {
+        return false;
+    }
+    if !r
         .status
         .lock()
         .map(|s| s["status"] == "Watching")
-        .unwrap_or(false);
-    let demo = runtime.simulated.load(std::sync::atomic::Ordering::SeqCst);
-    let Ok(db) = runtime.live.lock() else { return };
+        .unwrap_or(false)
+    {
+        return false;
+    }
+    let Ok(db) = r.live.lock() else {
+        return false;
+    };
     let active = db.state.active.as_deref().unwrap_or("");
-    let selected = db
+    if p["event"]["scope"] != format!("live:{active}") {
+        return false;
+    }
+    if db
         .get_pref("selected_commander")
         .ok()
         .flatten()
-        .and_then(|v| v.as_str().map(str::to_string));
-    let c = db.state.commanders.get(active);
-    let scope = format!("live:{active}");
-    let visit = format!(
-        "{scope}:{}",
-        c.map(|c| c.explorer.current_system.as_str()).unwrap_or("")
-    );
-    let prefs = db
-        .get_pref(&format!("explorer_workspace:{scope}"))
-        .ok()
-        .flatten()
-        .unwrap_or(json!({}));
+        .and_then(|v| v.as_str().map(str::to_string))
+        .is_some_and(|s| s != active)
+    {
+        return false;
+    }
+    if p["event"]["relevance"] == "commander" {
+        return true;
+    }
+    let Some(c) = db.state.commanders.get(active) else {
+        return false;
+    };
+    let key = c.system["SystemAddress"]
+        .as_u64()
+        .map(|n| n.to_string())
+        .unwrap_or_else(|| c.system["StarSystem"].as_str().unwrap_or("").to_string());
+    p["event"]["systemKey"].as_str().is_none_or(|k| k == key)
+}
+pub fn publish(app: &tauri::AppHandle) {
     let state = app.state::<OverlayRuntime>();
-    let Ok(mut s) = state.inner.lock() else {
-        return;
-    };
-    let active = watching
-        && !demo
-        && selected
-            .as_deref()
-            .is_none_or(|id| id == scope.trim_start_matches("live:"));
-    let fingerprint = (
-        scope.clone(),
-        c.map(|c| c.explorer.revision).unwrap_or(0),
-        active,
-    );
-    let allowed = |n: &Notice| {
-        n.test
-            || if n.kind.starts_with("exobiology-") {
-                prefs["intelligence"]["enabled"]!=false && prefs["intelligence"]["notifications"]!=false &&
-                    (n.kind!="exobiology-potential" || prefs["intelligence"]["predictions"]!=false)
-            } else { prefs["notifications"][&n.kind]
-                .as_bool()
-                .unwrap_or(!["codex", "value"].contains(&n.kind.as_str())) }
-    };
-    let mut hide = false;
-    s.queue.retain(&allowed);
-    if s.current.as_ref().is_some_and(|c| !allowed(&c.notice)) {
-        s.current = None;
-        hide = true;
-    }
-    if s.last.as_ref() == Some(&fingerprint) {
-        drop(s);
-        drop(db);
-        if hide {
-            if let Some(w) = app.get_webview_window(LABEL) {
-                let _ = w.hide();
-            }
+    let p = state.inner.lock().ok().and_then(|s| s.presentation.clone());
+    if p.as_ref().is_some_and(|p| !relevant(app, p)) {
+        if let Ok(mut s) = state.inner.lock() {
+            s.presentation = None;
         }
-        return;
-    }
-    s.last = Some(fingerprint);
-    let empty = Vec::new();
-    let recent = c.map(|c| &c.explorer.recent).unwrap_or(&empty);
-    let destination = c
-        .map(|c| &c.explorer.route)
-        .and_then(|r| r["Route"].as_array())
-        .and_then(|r| r.last())
-        .is_some_and(|r| r["current"] == true);
-    let values: HashMap<String, u64> = recent
-        .iter()
-        .filter(|r| r["event"] == "Scan" || r["event"] == "SAAScanComplete")
-        .filter_map(|r| {
-            let id = r["id"].as_str()?;
-            let body = c?.surface_bodies.values().find(|b| {
-                b["body"] == r["body"]
-                    && b["system_address"].to_string().trim_matches('"')
-                        == r["system_key"].as_str().unwrap_or("")
-            })?;
-            cartographic_value(body).map(|credits| (id.to_string(), credits))
-        })
-        .collect();
-    let mut notice_prefs = prefs["notifications"].clone();
-    if !notice_prefs.is_object() {notice_prefs=json!({});}
-    notice_prefs["intelligence"]=prefs["intelligence"].clone();
-    let incoming = s.gate.inspect(
-        &scope,
-        recent,
-        active,
-        &notice_prefs,
-        chrono::Utc::now().timestamp_millis(),
-        destination,
-        &values,
-    );
-    if !active || s.visit != visit {
-        s.current = None;
-        s.queue.clear();
-        hide = true;
-    }
-    s.visit = visit;
-    if s.settings.enabled && s.settings.mode != "app" {
-        for n in incoming {
-            if s.queue.len() < 8 {
-                s.queue.push_back(n)
-            }
-        }
-    }
-    drop(s);
-    drop(db);
-    // Native window operations may synchronously enter the UI thread. Never
-    // retain either the projection or notification mutex across them.
-    if hide {
         if let Some(w) = app.get_webview_window(LABEL) {
             let _ = w.hide();
         }
     }
+    wake();
 }
-
+// All geometry is physical pixels. Logical card size is scaled once at the game display DPI.
+fn geometry(
+    area: (i32, i32, u32, u32),
+    scale: f64,
+    size: &str,
+    position: &str,
+) -> (i32, i32, u32, u32) {
+    let (w, h) = match size {
+        "compact" => (420., 240.),
+        "large" => (640., 340.),
+        _ => (560., 300.),
+    };
+    let margin = (12. * scale).round() as u32;
+    let width = ((w * scale).round() as u32)
+        .min(area.2.saturating_sub(margin * 2))
+        .max(1);
+    let height = ((h * scale).round() as u32)
+        .min(area.3.saturating_sub(margin * 2))
+        .max(1);
+    let x = if position.ends_with("left") {
+        margin.min(area.2.saturating_sub(width))
+    } else if position.ends_with("right") {
+        area.2.saturating_sub(width + margin)
+    } else {
+        area.2.saturating_sub(width) / 2
+    };
+    let y = if position.starts_with("top") {
+        margin.min(area.3.saturating_sub(height))
+    } else if position.starts_with("bottom") {
+        area.3.saturating_sub(height + margin)
+    } else {
+        area.3.saturating_sub(height) / 2
+    };
+    (area.0 + x as i32, area.1 + y as i32, width, height)
+}
+fn intersect(a: (i32, i32, u32, u32), b: (i32, i32, u32, u32)) -> Option<(i32, i32, u32, u32)> {
+    let x = a.0.max(b.0);
+    let y = a.1.max(b.1);
+    let r = (a.0 + a.2 as i32).min(b.0 + b.2 as i32);
+    let bottom = (a.1 + a.3 as i32).min(b.1 + b.3 as i32);
+    (r - x >= 100 && bottom - y >= 100).then_some((
+        x,
+        y,
+        (r - x).max(0) as u32,
+        (bottom - y).max(0) as u32,
+    ))
+}
 fn tick(app: &tauri::AppHandle) -> Result<()> {
     let state = app.state::<OverlayRuntime>();
-    let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
-    if !s.settings.enabled || s.settings.mode == "app" {
-        return Ok(());
-    }
-    if s.current.as_ref().is_some_and(|c| {
-        c.until.is_some_and(|t| Instant::now() >= t)
-            || c.queued.elapsed() > Duration::from_secs(8) && c.until.is_none()
-    }) {
-        s.current = None;
-    }
-    if s.current.is_none() {
-        if let Some(notice) = s.queue.pop_front() {
-            s.current = Some(Current {
-                notice,
-                queued: Instant::now(),
-                until: None,
-            });
+    let (p, ready, ack) = {
+        let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
+        if s.presentation.as_ref().is_some_and(|p| {
+            p["until"].as_i64().unwrap_or(0) <= chrono::Utc::now().timestamp_millis()
+        }) {
+            s.presentation = None;
         }
+        (s.presentation.clone(), s.ready, s.ack.clone())
+    };
+    let value = status(app)?;
+    let text = value.to_string();
+    let changed = {
+        let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
+        let changed = s.last_status != text;
+        s.last_status = text;
+        changed
+    };
+    if changed {
+        let _ = app.emit_to("main", "notification-overlay-status", value);
     }
-    let Some(c) = s.current.as_ref() else {
-        drop(s);
-        if let Some(w) = app.get_webview_window(LABEL) {
-            let _ = w.hide();
-        }
+    let w = app
+        .get_webview_window(LABEL)
+        .ok_or("Notification overlay window unavailable")?;
+    let Some(p) = p else {
+        let _ = w.hide();
         return Ok(());
     };
-    let notice = c.notice.clone();
-    let settings = s.settings.clone();
-    let id = notice.id.clone();
-    let rendered = c.until.is_some();
-    let ready = s.render_ready;
-    drop(s);
-    let game = game::window();
-    if !notice.test && (game.is_none() || !game.as_ref().unwrap().2) {
-        let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
-        let dismiss = s.current.as_ref().is_some_and(|c| c.notice.id == id);
-        if dismiss {
-            s.current = None;
+    let Some(game) = game::window().filter(|g| g.2) else {
+        if let Ok(mut s) = state.inner.lock() {
+            s.shown.clear();
         }
-        drop(s);
-        if dismiss {
-            if let Some(w) = app.get_webview_window(LABEL) {
-                let _ = w.hide();
-            }
-        }
+        let _ = w.hide();
+        return Ok(());
+    };
+    if !relevant(app, &p) {
+        let _ = w.hide();
         return Ok(());
     }
     let monitors = app.available_monitors().map_err(|e| e.to_string())?;
-    let primary = app.primary_monitor().ok().flatten();
-    let explicit = monitors.iter().find(|m| monitor_key(m) == settings.display);
-    let monitor = explicit
-        .or_else(|| {
-            game.as_ref().and_then(|g| {
-                monitors.iter().find(|m| {
-                    let p = m.position();
-                    let z = m.size();
-                    g.1 .0 >= p.x
-                        && g.1 .0 < p.x + z.width as i32
-                        && g.1 .1 >= p.y
-                        && g.1 .1 < p.y + z.height as i32
-                })
-            })
+    let settings = &p["settings"];
+    let manual = settings["monitor"].as_str().unwrap_or("auto");
+    let monitor = if manual == "auto" {
+        monitors.iter().max_by_key(|m| {
+            let pos = m.position();
+            let size = m.size();
+            intersect(game.1, (pos.x, pos.y, size.width, size.height))
+                .map(|a| a.2 as u64 * a.3 as u64)
+                .unwrap_or(0)
         })
-        .or(primary.as_ref())
-        .or(monitors.first())
-        .ok_or("No game display available")?;
-    let scale = monitor.scale_factor();
-    let area = if settings.display == "game" {
-        game.map(|g| g.1).unwrap_or((
-            monitor.position().x,
-            monitor.position().y,
-            monitor.size().width,
-            monitor.size().height,
-        ))
     } else {
-        (
-            monitor.position().x,
-            monitor.position().y,
-            monitor.size().width,
-            monitor.size().height,
-        )
+        monitors.iter().find(|m| monitor_key(m) == manual)
+    }
+    .ok_or("Selected game monitor is unavailable")?;
+    let pos = monitor.position();
+    let size = monitor.size();
+    let Some(area) = intersect(game.1, (pos.x, pos.y, size.width, size.height)) else {
+        let _ = w.hide();
+        return Err("The selected monitor does not contain the game client".into());
     };
-    let (width, height) = settings.dimensions();
-    let geometry = placement(
+    let g = geometry(
         area,
-        (
-            (width as f64 * scale).round() as u32,
-            (height as f64 * scale).round() as u32,
-        ),
-        &settings.position,
-        (
-            (settings.x_offset as f64 * scale) as u32,
-            (settings.y_offset as f64 * scale) as u32,
-        ),
+        monitor.scale_factor(),
+        settings["size"].as_str().unwrap_or("normal"),
+        settings["position"].as_str().unwrap_or("centre"),
     );
-    let payload = json!({"notice":notice,"settings":settings,"durationSeconds":3});
-    let w = app
-        .get_webview_window(LABEL)
-        .ok_or("Game notification window unavailable")?;
-    if w.inner_size().map_err(|e| e.to_string())?
-        != tauri::PhysicalSize::new(geometry.2, geometry.3)
-    {
-        w.set_size(tauri::PhysicalSize::new(geometry.2, geometry.3))
+    if w.inner_size().map_err(|e| e.to_string())? != tauri::PhysicalSize::new(g.2, g.3) {
+        w.set_size(tauri::PhysicalSize::new(g.2, g.3))
             .map_err(|e| e.to_string())?;
     }
-    if w.outer_position().map_err(|e| e.to_string())?
-        != tauri::PhysicalPosition::new(geometry.0, geometry.1)
-    {
-        w.set_position(tauri::PhysicalPosition::new(geometry.0, geometry.1))
+    if w.outer_position().map_err(|e| e.to_string())? != tauri::PhysicalPosition::new(g.0, g.1) {
+        w.set_position(tauri::PhysicalPosition::new(g.0, g.1))
             .map_err(|e| e.to_string())?;
     }
-    if ready && !rendered {
-        w.emit("explorer-overlay-notice", payload)
+    if ready && ack != p["event"]["id"].as_str().unwrap_or("") {
+        w.emit("notification-overlay-presentation", &p)
             .map_err(|e| e.to_string())?;
     }
-    if rendered {
-        let current = state.inner.lock().map_err(|_| "Overlay lock failed")?;
-        let show = current
-            .current
-            .as_ref()
-            .is_some_and(|c| c.notice.id == id && c.until.is_some());
-        drop(current);
-        if show {
+    if ready && ack == p["event"]["id"].as_str().unwrap_or("") {
+        if !w.is_visible().map_err(|e| e.to_string())? {
             w.show().map_err(|e| e.to_string())?;
+        }
+        if let Ok(mut s) = state.inner.lock() {
+            s.shown = p["event"]["id"].as_str().unwrap_or("").to_string();
         }
     }
     Ok(())
 }
+#[cfg(windows)]
+unsafe extern "system" fn window_event(
+    _: windows_sys::Win32::UI::Accessibility::HWINEVENTHOOK,
+    _: u32,
+    _: windows_sys::Win32::Foundation::HWND,
+    _: i32,
+    _: i32,
+    _: u32,
+    _: u32,
+) {
+    wake();
+}
 pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
-    let raw = app
-        .state::<Runtime>()
-        .live
-        .lock()
-        .map_err(|_| "Preferences lock failed")?
-        .get_pref(PREF)?;
-    let settings: OverlaySettings = raw
-        .and_then(|v| serde_json::from_value(v).ok())
-        .filter(|s: &OverlaySettings| s.validate().is_ok())
-        .unwrap_or_default();
     app.manage(OverlayRuntime {
         inner: Mutex::new(Inner {
-            settings,
-            gate: NoticeGate::default(),
-            queue: VecDeque::new(),
-            current: None,
-            visit: String::new(),
+            presentation: None,
+            ready: false,
+            ack: String::new(),
+            shown: String::new(),
+            last_status: String::new(),
             error: None,
-            render_ready: false,
-            last: None,
+            sounds: std::collections::VecDeque::new(),
         }),
     });
-    let window = WebviewWindowBuilder::new(
+    let w = WebviewWindowBuilder::new(
         app,
         LABEL,
-        WebviewUrl::App("index.html?view=explorer-notification".into()),
+        WebviewUrl::App("index.html?view=notification-overlay".into()),
     )
-    .title("FrameShift Command — Explorer Notification")
-    .inner_size(440.0, 176.0)
+    .title("FrameShift Command — Discovery Notification")
+    .inner_size(560., 300.)
     .decorations(false)
     .transparent(true)
     .background_color(tauri::window::Color(0, 0, 0, 0))
@@ -502,9 +493,55 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     .visible(false)
     .build()
     .map_err(|e| e.to_string())?;
-    window
-        .set_ignore_cursor_events(true)
+    w.set_ignore_cursor_events(true)
         .map_err(|e| e.to_string())?;
+    let (tx, rx) = mpsc::channel();
+    let _ = WAKE.set(tx);
+    #[cfg(windows)]
+    let hook_thread = {
+        let (id_tx, id_rx) = mpsc::channel();
+        std::thread::spawn(move || unsafe {
+            use windows_sys::Win32::UI::{
+                Accessibility::{SetWinEventHook, UnhookWinEvent},
+                WindowsAndMessaging::*,
+            };
+            let mut msg = std::mem::zeroed();
+            PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_NOREMOVE);
+            let id = windows_sys::Win32::System::Threading::GetCurrentThreadId();
+            let _ = id_tx.send(id);
+            let hooks = [
+                (EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND),
+                (EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND),
+                (EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE),
+            ]
+            .map(|(a, b)| {
+                SetWinEventHook(
+                    a,
+                    b,
+                    std::ptr::null_mut(),
+                    Some(window_event),
+                    0,
+                    0,
+                    WINEVENT_OUTOFCONTEXT
+                        | if a == EVENT_OBJECT_LOCATIONCHANGE {
+                            WINEVENT_SKIPOWNPROCESS
+                        } else {
+                            0
+                        },
+                )
+            });
+            while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
+                TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+            }
+            for h in hooks {
+                if !h.is_null() {
+                    UnhookWinEvent(h);
+                }
+            }
+        });
+        id_rx.recv().ok()
+    };
     let handle = app.clone();
     std::thread::spawn(move || {
         while handle.get_webview_window("main").is_some() {
@@ -514,14 +551,73 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
                 }
                 if let Ok(mut s) = handle.state::<OverlayRuntime>().inner.lock() {
                     s.error = Some(error);
-                    s.current = None;
                 }
             }
-            std::thread::sleep(Duration::from_millis(50));
+            let remaining = handle
+                .state::<OverlayRuntime>()
+                .inner
+                .lock()
+                .ok()
+                .and_then(|s| s.presentation.as_ref().and_then(|p| p["until"].as_i64()))
+                .map(|until| (until - chrono::Utc::now().timestamp_millis()).clamp(1, 1000) as u64)
+                .unwrap_or(1000);
+            let _ = rx.recv_timeout(Duration::from_millis(remaining));
+            while rx.try_recv().is_ok() {}
+        }
+        #[cfg(windows)]
+        if let Some(id) = hook_thread {
+            unsafe {
+                windows_sys::Win32::UI::WindowsAndMessaging::PostThreadMessageW(
+                    id,
+                    windows_sys::Win32::UI::WindowsAndMessaging::WM_QUIT,
+                    0,
+                    0,
+                );
+            }
         }
         if let Some(w) = handle.get_webview_window(LABEL) {
             let _ = w.close();
         }
     });
     Ok(())
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn centre_and_dpi_stay_inside_game() {
+        for scale in [1., 1.25, 1.5, 2.] {
+            for size in ["compact", "normal", "large"] {
+                for position in [
+                    "centre",
+                    "top-centre",
+                    "bottom-centre",
+                    "top-left",
+                    "top-right",
+                    "bottom-left",
+                    "bottom-right",
+                ] {
+                    let a = (-1600, 30, 900, 700);
+                    let g = geometry(a, scale, size, position);
+                    assert!(
+                        g.0 >= a.0
+                            && g.1 >= a.1
+                            && g.0 + g.2 as i32 <= a.0 + a.2 as i32
+                            && g.1 + g.3 as i32 <= a.1 + a.3 as i32
+                    );
+                }
+            }
+        }
+    }
+    #[test]
+    fn manual_monitor_cannot_escape_game() {
+        assert_eq!(
+            intersect((100, 100, 900, 700), (-1920, 0, 1920, 1080)),
+            None
+        );
+        assert_eq!(
+            intersect((-200, 20, 900, 700), (0, 0, 1920, 1080)),
+            Some((0, 20, 700, 700))
+        );
+    }
 }
