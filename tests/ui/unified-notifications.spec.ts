@@ -368,6 +368,8 @@ test('dashboard shows all current-visit notices in a compact scroll area and nev
   await list.focus();
   await page.keyboard.press('End');
   await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await page.setViewportSize({ width: 1080, height: 960 });
+  await history.screenshot({ path: '.tools/route-notices-release/current-visit-cards.png' });
   await history.getByLabel('Filter discoveries').selectOption('hge');
   await jump('Sirius', 456);
   await expect(history.getByLabel('Filter discoveries')).toHaveValue('all');

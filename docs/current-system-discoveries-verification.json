@@ -1,0 +1,137 @@
+{
+  "version": "0.10.1-preview.4",
+  "branch": "preview",
+  "applicationCodeCommit": "54531fbfeaa166094ff050e5150a3a892d42bcae",
+  "identity": "com.frameshift.command.preview",
+  "changes": [
+    "Route recalculation and destination-arrival status notices removed; findings and supported potential-world alerts retained",
+    "All completed current-visit discoveries shown in compact detailed coloured cards with a bounded keyboard-scrollable list",
+    "Jumping hides previous-system cards; returning does not revive previous visits; same-visit restart retains its cards",
+    "Category selection resets on system/profile change; Clear History affects the current visit only",
+    "Green Exobiology and silent Powerplay merit updates retained"
+  ],
+  "validation": {
+    "windowsBuildPassed": true,
+    "typeScriptPassed": true,
+    "buildCommand": "npm run desktop:preview",
+    "frontend": {
+      "passed": true,
+      "tests": 455,
+      "files": 61,
+      "applicationCodeCommit": "54531fbfeaa166094ff050e5150a3a892d42bcae"
+    },
+    "focusedBrowser": {
+      "passed": true,
+      "tests": 31,
+      "files": [
+        "explorer.spec.ts",
+        "unified-notifications.spec.ts",
+        "notification-history.spec.ts"
+      ],
+      "note": "Followed by 2 passing targeted checks after filter-reset/detail refinement, plus a passing compact-list screenshot check. Frontend and packaged native checks use the final application code."
+    },
+    "packagedApp": {
+      "passed": true,
+      "scope": "Packaged application journal/persistence acceptance; foreground overlay acceptance remains partial",
+      "version": "0.10.1-preview.4",
+      "identity": "com.frameshift.command.preview",
+      "checks": [
+        "Route recalculation updates the route without a notification",
+        "Merit ledger updates without a popup/history notice; subsequent rank notice remains enabled",
+        "All four categories reached the same packaged app popup/history through real synthetic journal ingestion; values, verification and unique IDs preserved",
+        "All current-visit cards are available; jumping hides every previous-system card without an arrival notice",
+        "Replay/reconnect baselines do not replay notifications",
+        "Packaged restart preserves SQLite history without re-presenting notices",
+        "Synthetic journals unchanged except test-writer appends; production data directory untouched"
+      ],
+      "measurements": [
+        {
+          "kind": "native-main-window",
+          "geometry": {
+            "client": {
+              "height": 921,
+              "width": 1064
+            },
+            "outer": {
+              "y": 0,
+              "width": 1080,
+              "height": 960,
+              "x": 0
+            }
+          },
+          "viewport": {
+            "height": 921,
+            "horizontalOverflow": false,
+            "width": 1064
+          },
+          "popup": {
+            "height": 220.59375,
+            "width": 570,
+            "x": 243.5,
+            "y": 350.203125
+          }
+        }
+      ],
+      "records": [
+        {
+          "category": "exobiology",
+          "verification": "journal",
+          "severity": "high",
+          "title": "EXOBIOLOGY \u00b7 High-value species confirmed"
+        },
+        {
+          "category": "exobiology",
+          "verification": "journal",
+          "severity": "info",
+          "title": "First genetic sample recorded"
+        },
+        {
+          "category": "hge",
+          "verification": "journal",
+          "severity": "high",
+          "title": "High Grade Emissions confirmed"
+        },
+        {
+          "category": "mining",
+          "verification": "journal",
+          "severity": "high",
+          "title": "Pristine mining hotspot identified"
+        },
+        {
+          "category": "powerplay",
+          "verification": "journal",
+          "severity": "info",
+          "title": "Powerplay rank updated"
+        }
+      ],
+      "root": ".tools/unified-notifications/native-1793047343523",
+      "overlayAcceptance": "Not claimed: full synthetic foreground run interrupted by desktop focus changes; live-game modes require manual verification"
+    },
+    "componentReview": "React hooks, keyed cards, accessible labelled controls, keyboard-scrollable region and bounded local history reviewed"
+  },
+  "installer": {
+    "file": ".tools/preview/delivery/FrameShift Command Preview_0.10.1-preview.4_x64-setup.exe",
+    "bytes": 49999039,
+    "sha256": "b208f1353b0aa2b8b8759cbb3fe4e7547e784ca6c5c68520ca3259dda7e2024d",
+    "signed": false
+  },
+  "evidence": {
+    "folder": "docs/screenshots/current-system-discoveries",
+    "syntheticDataOnly": true,
+    "browserScreenshot": "Scrolled compact list after keyboard End; partial first row is intentional scrolling"
+  },
+  "limitations": [
+    "Game overlay remains experimental; this change does not claim actual-game foreground acceptance",
+    "Actual game modes, physical multi-monitor/DPI changes and clean-machine unsigned-installer acceptance remain manual",
+    "Legacy notices without visit metadata stay archived and are not displayed as current discoveries",
+    "Internal archive retains the existing 250-record bound; dashboard has no three-record display cap"
+  ],
+  "safety": {
+    "existingPreviewIdentityRetained": true,
+    "previewDataIsolated": true,
+    "journalsReadOnly": true,
+    "productionUpdaterDisabled": true,
+    "masterUnchanged": "1dbd37402bea623e4fc51e60d10417cbf7a83aee",
+    "publicStableUnchanged": "v0.10.0"
+  }
+}
