@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.2-preview.2**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.2-preview.3**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.2-preview.2_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.2-preview.3_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -122,3 +122,13 @@ Only the current Commander's current visit is shown. Jumping clears the visible 
 This is the same combined Preview, including pledged-power portraits. Close Preview and install the local 0.10.2-preview.2 installer over it. No release was published and master/public stable remain v0.10.1.
 
 Passed: TypeScript, 469 frontend tests, 19 notification/history browser checks and two final layout rechecks. Packaged Windows journal ingestion, grouped mining updates, three-panel categorization, jumping, replay/reconnect and restart passed at 1080×960 outer / 1064×921 client. Actual-game overlay acceptance remains manual. [Build receipt](discovery-panels-verification.json) · [Native receipt](discovery-panels-native-verification.json) · [Actual Windows view](screenshots/discovery-panels/native-1080x960.png).
+
+## 0.10.2 Preview 3 — faster Exobiology discoveries
+
+Live Exobiology findings appear in their dashboard panel as soon as received, including while their popup waits behind another alert. The green styling, current-Commander/current-visit filters, deduplication, source/value qualifiers and replay isolation remain. HGE and Mining retain their existing post-popup dashboard timing; all popups retain the shared fair queue and configured three-second default duration.
+
+The journal watcher now reads only changed journal files during normal play instead of reopening the complete archive on every companion/status update. It collects every path in a write burst, reads in journal order and retains newline/rotation safeguards, initial historical import and full error/30-second recovery scans. Write coalescing is reduced from 80 to 20 ms. Journal files remain read-only.
+
+Passed: TypeScript, 469 frontend tests, 83 Rust tests, 20 browser checks, combined Windows build and packaged journal/persistence acceptance. Journal append to Exobiology popup and dashboard: 247 ms (synthetic local fixture). This is a synthetic local measurement; live-game timing depends on Elite writing the event and host load. Actual-game foreground overlay acceptance remains manual. [Build receipt](exobiology-latency-verification.json) · [Native acceptance](exobiology-latency-native-verification.json).
+
+Close Preview and install the local 0.10.2-preview.3 installer over the existing Preview. The identity/data directory remains com.frameshift.command.preview; production updates remain disabled. Master/public stable are unchanged at v0.10.1.

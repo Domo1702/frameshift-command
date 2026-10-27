@@ -1,0 +1,80 @@
+{
+  "passed": true,
+  "scope": "Packaged application journal/persistence acceptance; foreground overlay acceptance remains partial",
+  "version": "0.10.2-preview.3",
+  "identity": "com.frameshift.command.preview",
+  "checks": [
+    "Route recalculation updates the route without a notification",
+    "Journal append to Exobiology popup and dashboard: 247 ms (synthetic local fixture)",
+    "Multi-resource mining discovery queues one body popup; later ring updates the same persisted card silently",
+    "Merit ledger updates without a popup/history notice; subsequent rank notice remains enabled",
+    "All four categories reached the same packaged app popup/history through real synthetic journal ingestion; values, verification and unique IDs preserved",
+    "Three independent Mining/HGE/Exobiology panels retain all current-visit rows; Powerplay popup/archive behavior is preserved",
+    "All current-visit cards are available; jumping hides every previous-system card without an arrival notice",
+    "Replay/reconnect baselines do not replay notifications",
+    "Packaged restart preserves SQLite history without re-presenting notices",
+    "Synthetic journals unchanged except test-writer appends; production data directory untouched"
+  ],
+  "measurements": [
+    {
+      "kind": "native-main-window",
+      "geometry": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "viewport": {
+        "height": 921,
+        "horizontalOverflow": false,
+        "width": 1064
+      },
+      "popup": {
+        "height": 220.59375,
+        "width": 570,
+        "x": 243.5,
+        "y": 350.203125
+      }
+    }
+  ],
+  "records": [
+    {
+      "category": "exobiology",
+      "verification": "journal",
+      "severity": "high",
+      "title": "EXOBIOLOGY · High-value species confirmed"
+    },
+    {
+      "category": "exobiology",
+      "verification": "journal",
+      "severity": "info",
+      "title": "First genetic sample recorded"
+    },
+    {
+      "category": "hge",
+      "verification": "journal",
+      "severity": "high",
+      "title": "High Grade Emissions confirmed"
+    },
+    {
+      "category": "mining",
+      "verification": "journal",
+      "severity": "high",
+      "title": "Pristine mining hotspot identified"
+    },
+    {
+      "category": "powerplay",
+      "verification": "journal",
+      "severity": "info",
+      "title": "Powerplay rank updated"
+    }
+  ],
+  "root": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\.tools\\unified-notifications\\native-1793091534969",
+  "overlayAcceptance": "Not claimed: full synthetic foreground run interrupted by desktop focus changes; live-game modes require manual verification"
+}

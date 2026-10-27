@@ -1,0 +1,33 @@
+{
+  "version": "0.10.2-preview.3",
+  "date": "2026-10-27T09:00:24.321Z",
+  "branch": "preview",
+  "applicationCodeCommit": "3dcb37d54878a7730f5dad0ec0d7f240b61fdf77",
+  "changes": [
+    "Watch only changed journal paths during normal play; full import/error/30-second recovery retained",
+    "Coalescing delay reduced from 80 to 20 ms; all paths in each event burst preserved",
+    "Exobiology current-visit dashboard cards no longer wait for queued popups to finish"
+  ],
+  "validation": {
+    "typescript": "passed",
+    "frontendTests": 469,
+    "rustTests": 83,
+    "browserTests": 20,
+    "windowsBuild": "passed",
+    "native": "passed",
+    "latency": "Journal append to Exobiology popup and dashboard: 247 ms (synthetic local fixture)"
+  },
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.2-preview.3_x64-setup.exe",
+    "bytes": 50317218,
+    "sha256": "13f2f584c55b91926c3dcbc2b428f5647ef41b01a2e8e5066cf9ae7f7db0dc31",
+    "signed": false
+  },
+  "limits": [
+    "Timing uses a synthetic local journal, not an Elite Dangerous session or a large live archive",
+    "Elite must write the discovery before the app can display it",
+    "Popups retain the shared queue and configured display duration; dashboard Exobiology cards bypass this wait",
+    "Actual-game foreground overlay acceptance remains manual"
+  ],
+  "production": "Master, public distribution and production updater feed unchanged; local combined Preview only"
+}
