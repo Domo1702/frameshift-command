@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.2-preview.7**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.2-preview.8**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.2-preview.7_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.2-preview.8_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -176,3 +176,15 @@ The starred figure is a conditional scenario assuming every included analysis qu
 Passed: 474 frontend tests, ten focused browser checks plus three final earnings/tooltip rechecks, final Windows build and 16 native workflows at the primary window. Eight native sizes passed before the final tooltip-only correction; final packaged checks reconfirmed the primary size, both figures, clearing on sale, restart, read-only journals and the other Explorer workflows. [Build/source receipt](explorer-bonus-verification.json) · [Final native acceptance](explorer-bonus-native-verification.json) · [Earlier layout matrix](explorer-bonus-native-layouts-verification.json) · [Windows screenshot](screenshots/explorer-bonus/native-exobiology-1080x960.png).
 
 Close Preview and install 0.10.2-preview.7 over the existing combined Preview. It preserves the simple-only Overview and all combined features/data under the same isolated identity. Master/public stable and production feed remain unchanged.
+
+## 0.10.2 Preview 8 — observed Exobiology Findings
+
+Exobiology Findings now requires body-specific evidence: a positive biological signal count, recorded biological genus or species, or a separately labelled community sighting/report. Environmental suitability alone no longer adds a body to this list. Missing counts remain unknown; an explicit zero survey removes unverified environmental findings. Personal species records and sourced community sightings remain available. The broader model remains available to the existing separately labelled potential-world notifications.
+
+Each body appears once with its recorded signal count and grouped species possibilities. One recorded signal with two possible species is shown as **1 signal · 2 possibilities**, preserving candidate evidence, sample progress, per-species base values and sampling navigation. These alternatives are not extra signals or collected credits. The supported prediction rules remain a conservative subset and can differ from OD Explorer; this update does not add speculative species rules.
+
+Passed: TypeScript, 478 frontend tests, 26 focused browser checks, combined Windows build and 17 native workflows. Eight native window sizes passed layout checks. Live synthetic journals verify environmental-only bodies stay out of Findings, a positive signal adds grouped alternatives, a zero survey removes the unverified body, and collected credits remain unchanged. Sampling/trackers, sale totals, restart, replay isolation and read-only journal handling passed. A separate read-only check of saved Preview observations verified the reported body-list correction without copying personal records into tracked QA fixtures or screenshots.
+
+[Build/source receipt](exo-signal-evidence-verification.json) · [Native acceptance](exo-signal-evidence-native-verification.json) · [Grouped alternatives](screenshots/exo-signal-evidence/grouped-alternatives-browser.png) · [Windows Overview](screenshots/exo-signal-evidence/native-overview-1080x960.png).
+
+Close Preview and install 0.10.2-preview.8 over the existing combined Preview. The same isolated identity retains all combined features and Preview data. Master, public releases, production data and updater feed remain unchanged.

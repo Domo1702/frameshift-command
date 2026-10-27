@@ -1,0 +1,39 @@
+{
+  "version": "0.10.2-preview.8",
+  "branch": "preview",
+  "date": "2026-10-27T13:36:24.801Z",
+  "applicationCodeCommit": "59ffee8",
+  "feature": "Exobiology Findings requires body-specific signal, genus, species or community observation; environmental suitability alone is excluded. Species possibilities are grouped by body with the recorded signal count.",
+  "validation": {
+    "typescript": "passed",
+    "frontendTests": 478,
+    "focusedBrowserTests": 26,
+    "windowsBuild": "passed",
+    "nativeWorkflows": 17,
+    "nativeSizes": [
+      "1920x1080",
+      "1600x900",
+      "1366x768",
+      "1200x960",
+      "1080x960",
+      "900x900",
+      "760x1000",
+      "560x600"
+    ],
+    "savedDataCheck": "Read-only corrected-model verification of four saved Preview body records retained only the body with one recorded biological signal. No personal records copied into tracked fixtures or screenshots."
+  },
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.2-preview.8_x64-setup.exe",
+    "bytes": 50308949,
+    "sha256": "cf29221d79a9762968275b1fa1290ecc720921b34bdb94bd7573e674093c3750",
+    "signed": false
+  },
+  "limits": [
+    "Missing signal count is unknown, not a confirmed zero.",
+    "Community sightings remain separately labelled and do not become local confirmations.",
+    "Environmental-only potential-world notifications retain their existing separately labelled rules.",
+    "Supported species rules remain a conservative subset; possibilities can differ from OD Explorer. No new species rules or fictional signal counts added.",
+    "Predicted species and genus reference ranges never add to collected credits."
+  ],
+  "production": "Local combined Preview only. Master, public release feed, production data and updater installation unchanged."
+}
