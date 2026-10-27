@@ -482,7 +482,9 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
               r.category === 'exobiology' &&
               ['Exploration route updated', 'Exploration destination reached'].includes(r.title)
             ) &&
-            r.finishedAt &&
+            // Exobiology scans can arrive in bursts; show findings without waiting
+            // for every three-second popup ahead of them to finish.
+            (r.category === 'exobiology' || r.finishedAt) &&
             r.systemKey === notificationSystemKey(c) &&
             !!r.visitId &&
             r.visitId === manager.archives[scope]?.visit?.id &&

@@ -339,6 +339,7 @@ try {
     assert.equal(await count('.unified-notice-layer'), 0, 'Route update produced a popup');
     assert.equal((await history()).length, 0, 'Route update produced a history notice');
     checks.push('Route recalculation updates the route without a notification');
+    const discoveryStarted = Date.now();
     append({
       event: 'ScanOrganic',
       ScanType: 'Log',
@@ -349,6 +350,14 @@ try {
       Genus: '$Codex_Ent_Stratum_Genus_Name;',
     });
     await eventually(() => popup('exobiology'), 'Exobiology app delivery');
+    await eventually(
+      () => count('.discovery-panel[data-category="exobiology"] article').then(n => n > 0),
+      'Exobiology dashboard delivery without popup expiry',
+    );
+    const discoveryLatency = Date.now() - discoveryStarted;
+    assert.ok(await popup('exobiology'), 'Dashboard waited for the Exobiology popup to expire');
+    assert.ok(discoveryLatency < 3000, `Exobiology discovery took ${discoveryLatency} ms`);
+    checks.push(`Journal append to Exobiology popup and dashboard: ${discoveryLatency} ms (synthetic local fixture)`);
     assert.ok(await has('19,010,800'));
     await gone();
     await pause(3500);

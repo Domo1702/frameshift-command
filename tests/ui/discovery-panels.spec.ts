@@ -37,6 +37,38 @@ async function findings(page: Page, count = 8) {
   }, count);
 }
 
+test('Exobiology findings appear immediately even behind another popup, without changing its duration', async ({ page }) => {
+  await page.clock.install();
+  await open(page);
+  await page.evaluate(async () => {
+    const n = await import('/src/lib/notifications.ts');
+    n.updateNotificationSettings({ location: 'app', duration: 3 });
+    for (const category of ['hge', 'exobiology'] as const)
+      await n.emitNotification({
+        category, scope: 'live:QA:Live', system: 'Karama', systemKey: '123',
+        title: `${category} live finding`, description: 'Synthetic live discovery',
+        source: 'Live journal', sourceId: `immediate-${category}`, dedupKey: `immediate-${category}`,
+        timestamp: new Date().toISOString(), severity: 'info', verification: 'journal',
+      });
+  });
+  const exo = page.getByRole('region', { name: 'Exobiology discovery list', exact: true });
+  await expect(exo.getByRole('article')).toHaveCount(1);
+  await expect(page.locator('.unified-notice-layer')).toContainText('hge live finding');
+  const pending = await page.evaluate(async () => {
+    const m = (await import('/src/lib/notifications.ts')).notificationManager;
+    const r = m.archives['live:QA:Live'].records.find(r => r.title === 'exobiology live finding');
+    return { finished: r?.finishedAt, queued: m.queue.some(p => p.event.id === r?.id) };
+  });
+  expect(pending).toEqual({ finished: undefined, queued: true });
+  await page.clock.runFor(3000);
+  await expect(page.locator('.unified-notice-layer')).toContainText('exobiology live finding');
+  await page.clock.runFor(2999);
+  await expect(page.locator('.unified-notice-layer')).toContainText('exobiology live finding');
+  await page.clock.runFor(251);
+  await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
+  await expect(exo.getByRole('article')).toHaveCount(1);
+});
+
 test('three tidy panels scroll and clear independently while retaining sources and navigation', async ({
   page,
 }) => {

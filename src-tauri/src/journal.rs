@@ -111,6 +111,23 @@ pub fn scan(db: &mut Database, dir: &Path, historical: bool) -> Result<usize> {
     }
     Ok(total)
 }
+/// Read only files named by the watcher, in journal order. Initial import and
+/// periodic recovery still use `scan`, including missed events and late history.
+pub fn scan_changed(db: &mut Database, dir: &Path, paths: &[PathBuf]) -> Result<usize> {
+    if paths.is_empty() || paths.iter().any(|path| path == dir) {
+        return scan(db, dir, false);
+    }
+    let files: std::collections::BTreeSet<_> = paths.iter().filter(|path| {
+        path.parent() == Some(dir) && path.is_file() && path.file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.starts_with("Journal.") && name.ends_with(".log"))
+    }).collect();
+    let mut total = 0;
+    for file in files {
+        total += import_file(db, file, false)?;
+    }
+    Ok(total)
+}
 pub const COMPANION_FILES: &[&str] = &[
     "Status.json",
     "Market.json",
@@ -228,6 +245,58 @@ mod tests {
         db.state.commanders["F1:Live"].materials["iron"]["count"]
             .as_i64()
             .unwrap()
+    }
+    #[test]
+    fn changed_scan_skips_untouched_history_and_recovery_reads_missed_appends() {
+        let dir = tempfile::tempdir().unwrap();
+        let old = dir.path().join("Journal.1.log");
+        let live = dir.path().join("Journal.2.log");
+        fs::write(&old, fixture()).unwrap();
+        fs::write(&live, fixture()).unwrap();
+        let mut db = Database::memory().unwrap();
+        scan(&mut db, dir.path(), true).unwrap();
+        let old_checkpoint = db.checkpoint(&old.to_string_lossy()).unwrap();
+        fs::OpenOptions::new().append(true).open(&old).unwrap().write_all(b"malformed\n").unwrap();
+        let delta = event("MaterialCollected", ",\"Name\":\"iron\",\"Category\":\"Raw\",\"Count\":1");
+        fs::OpenOptions::new().append(true).open(&live).unwrap().write_all(delta.as_bytes()).unwrap();
+        assert_eq!(scan_changed(&mut db, dir.path(), &[live.clone(), live]).unwrap(), 1);
+        assert_eq!(count(&db), 11);
+        assert_eq!(db.checkpoint(&old.to_string_lossy()).unwrap(), old_checkpoint);
+        assert!(db.diagnostics().unwrap().is_empty());
+        scan_changed(&mut db, dir.path(), &[]).unwrap();
+        assert_eq!(db.diagnostics().unwrap().len(), 1);
+    }
+    #[test]
+    fn changed_scan_keeps_newline_safety_and_reads_rotated_files_in_order() {
+        let dir = tempfile::tempdir().unwrap();
+        let first = dir.path().join("Journal.1.log");
+        let second = dir.path().join("Journal.2.log");
+        fs::write(&first, fixture()).unwrap();
+        let mut db = Database::memory().unwrap();
+        scan(&mut db, dir.path(), true).unwrap();
+        let delta = event("MaterialCollected", ",\"Name\":\"iron\",\"Category\":\"Raw\",\"Count\":1");
+        fs::OpenOptions::new().append(true).open(&first).unwrap().write_all(delta.trim_end().as_bytes()).unwrap();
+        assert_eq!(scan_changed(&mut db, dir.path(), &[first.clone()]).unwrap(), 0);
+        fs::OpenOptions::new().append(true).open(&first).unwrap().write_all(b"\n").unwrap();
+        fs::write(&second, event("Materials", ",\"Raw\":[{\"Name\":\"iron\",\"Count\":42}]")).unwrap();
+        assert_eq!(scan_changed(&mut db, dir.path(), &[second, first]).unwrap(), 2);
+        assert_eq!(count(&db), 42);
+        assert!(db.diagnostics().unwrap().is_empty());
+    }
+    #[test]
+    fn companion_changes_do_not_scan_journals_or_import_unrelated_logs() {
+        let dir = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let journal = dir.path().join("Journal.1.log");
+        fs::write(&journal, fixture()).unwrap();
+        let other = outside.path().join("Journal.2.log");
+        fs::write(&other, fixture()).unwrap();
+        let status = dir.path().join("Status.json");
+        fs::write(&status, "{}").unwrap();
+        let mut db = Database::memory().unwrap();
+        assert_eq!(scan_changed(&mut db, dir.path(), &[status, other]).unwrap(), 0);
+        assert!(db.state.commanders.is_empty());
+        assert_eq!(scan_changed(&mut db, dir.path(), &[dir.path().to_path_buf()]).unwrap(), 2);
     }
     #[test]
     fn failed_commit_rolls_back_events_state_and_offset() {
