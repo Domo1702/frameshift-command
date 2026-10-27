@@ -99,8 +99,8 @@ test('live species identification changes evidence; jumping never keeps previous
     f.update(s);
   });
   const row = findings(page)
-    .locator('tbody tr')
-    .filter({ has: page.locator('td:first-child').filter({ hasText: /^2$/ }) })
+    .getByRole('rowgroup', { name: 'Findings on Synthetic Alpha 2', exact: true })
+    .getByRole('row')
     .first();
   await expect(row).toContainText('Confirmed');
   await expect(row).toContainText('1 / 3');
@@ -139,4 +139,38 @@ test('genus-only values are labelled reference ranges and never become collected
   ).toHaveText('0 Cr');
   await page.setViewportSize({ width: 1064, height: 921 });
   await page.screenshot({ path: '.tools/explorer-values/genus-ranges-1064.png' });
+});
+
+test('findings require biology evidence and group alternatives under one body and signal count', async ({
+  page,
+}) => {
+  await open(page);
+  await page.evaluate(() => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      c = s.state.commanders[s.state.active];
+    c.explorer.organics = {};
+    for (const b of Object.values(c.surface_bodies) as any[]) {
+      b.signals = [];
+      b.genuses = [];
+    }
+    c.surface_bodies['1:Synthetic Alpha 5'].signals = [{ Type: 'Biological', Count: 1 }];
+    c.explorer.revision++;
+    f.update(s);
+  });
+  const group = findings(page).getByRole('rowgroup', { name: 'Findings on Synthetic Alpha 5' });
+  await expect(findings(page).locator('tbody')).toHaveCount(1);
+  await expect(group).toContainText('1 signal');
+  await expect(group).toContainText('2 possibilities');
+  await expect(group.getByRole('row')).toHaveCount(2);
+  await expect(group).toContainText('Stratum Tectonicas');
+  await expect(group).toContainText('Bacterium Aurasus');
+  await expect(group.locator('td[rowspan="2"]')).toHaveCount(1);
+  await page.setViewportSize({ width: 1064, height: 921 });
+  await page.screenshot({ path: '.tools/exo-signal-evidence/findings-1064.png' });
+  // At narrow widths the row-spanned second row must keep its value and action visible.
+  await page.setViewportSize({ width: 760, height: 1000 });
+  await expect(group.getByRole('row').nth(1).locator('td.num')).toBeVisible();
+  await group.getByRole('button', { name: /Bacterium Aurasus/ }).click();
+  await expect(page.locator('.ex-biology-grid')).toContainText('Synthetic Alpha 5');
 });

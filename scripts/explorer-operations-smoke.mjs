@@ -577,6 +577,31 @@ try {
   await capture('basic-scan-valued', 1080, 960);
   cartographicEstimate = await estimated('carto');
   checks.push('Signals-only body shows Scan needed; Basic scan without optional TerraformState produces a numeric Cartographic estimate and labelled Bacterium Acies candidate without collected credits');
+  for (const id of [96, 97, 98]) append({
+    event: 'Scan', ScanType: 'Basic', SystemAddress: 1, BodyID: id,
+    BodyName: `Synthetic Alpha ${id}`, PlanetClass: 'High metal content body', Landable: true,
+    Atmosphere: 'thin carbon dioxide atmosphere', AtmosphereType: 'CarbonDioxide',
+    SurfaceTemperature: 180, SurfaceGravity: 2, MassEM: 0.2, DistanceFromArrivalLS: 1600,
+  });
+  await eventually(async () => Object.values((await body()).surface_bodies).some(b => b.BodyID === 98), 'Environmental-only scans imported');
+  const findingGroup = (id) => execute(`const g=document.querySelector('tbody[aria-label="Findings on Synthetic Alpha '+arguments[0]+'"]');return g?{text:g.textContent,rows:g.rows.length,bodyCells:g.querySelectorAll('.ex-summary-body-name').length}:null`, [id]);
+  await pause(300);
+  for (const id of [96, 97, 98]) assert.equal(await findingGroup(id), null, 'Environmental suitability alone is not a finding');
+  for (const id of [97, 98]) append({ event: 'FSSBodySignals', SystemAddress: 1, BodyID: id,
+    BodyName: `Synthetic Alpha ${id}`, Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 1 }] });
+  await eventually(async () => (await findingGroup(98))?.text.includes('2 possibilities'), 'One signal, two alternatives grouped after live observation');
+  const alternatives = await findingGroup(98);
+  assert.equal(alternatives.rows, 2);
+  assert.equal(alternatives.bodyCells, 1);
+  assert.ok(alternatives.text.includes('1 signal') && alternatives.text.includes('Bacterium Aurasus'));
+  append({ event: 'FSSBodySignals', SystemAddress: 1, BodyID: 97,
+    BodyName: 'Synthetic Alpha 97', Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 0 }] });
+  await eventually(async () => (await findingGroup(97)) === null, 'Explicit zero removes unverified findings');
+  assert.equal(await findingGroup(96), null);
+  await capture('signal-evidence-grouped', 1080, 960);
+  checks.push('Environmental-only bodies excluded from Findings; live biological signal adds one body with two alternatives, zero survey removes unverified findings, collected credits stay unchanged');
+  assert.equal(await estimated('exo'), '0 Cr');
+  cartographicEstimate = await estimated('carto');
   const before = (await body()).explorer.history;
   await invoke('disconnect_journal');
   await invoke('connect_journal', { directory: journals });

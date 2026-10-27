@@ -298,6 +298,35 @@ export function biologyBodies(
       };
     });
 }
+/** Findings require a body-specific observation, not environmental suitability alone.
+ * Keep the broader model available for separately labelled potential-world notices.
+ */
+export function biologyFindings(rows: BiologyBody[]) {
+  const strongestFirst = (a: BiologySpecies, b: BiologySpecies) =>
+    Number(b.complete) - Number(a.complete) || b.rank - a.rank || (b.value ?? 0) - (a.value ?? 0);
+  return rows
+    .filter(
+      (row) =>
+        (row.signals ?? 0) > 0 ||
+        (row.reportedSignals ?? 0) > 0 ||
+        row.species.some(
+          (s) => s.status === 'Species Confirmed' || s.status === 'Known from Community',
+        ) ||
+        (row.signals == null &&
+          Array.isArray(row.body.genuses) &&
+          row.body.genuses.some((g: JournalRecord) => geneticGenera.has(symbol(g.Genus)))),
+    )
+    .map((row) => ({
+      row,
+      species: [...row.species].sort(strongestFirst),
+      possibilities: row.species.filter((s) => s.status === 'Predicted').length,
+    }))
+    .sort((a, b) => {
+      const first = a.species[0],
+        second = b.species[0];
+      return first && second ? strongestFirst(first, second) : Number(!!second) - Number(!!first);
+    });
+}
 export function recommendedBiology(rows: BiologyBody[]) {
   return rows
     .filter(

@@ -14,6 +14,7 @@ import {
 } from '../../lib/explorer';
 import {
   biologyBodies,
+  biologyFindings,
   type BiologyBody,
   type BiologySpecies,
 } from '../../lib/exobiology-intelligence';
@@ -99,24 +100,7 @@ export function ExplorerSimpleOverview({
     (a, b) => (a.DistanceFromArrivalLS ?? Infinity) - (b.DistanceFromArrivalLS ?? Infinity),
   );
   const upcoming = useMemo(() => routeSummary(route, c, index), [route, c?.system, index]);
-  const findings = useMemo(
-    () =>
-      biology
-        .flatMap<{ row: BiologyBody; species: BiologySpecies | undefined }>((row) =>
-          row.species.length
-            ? row.species.map((species) => ({ row, species }))
-            : (row.signals ?? row.reportedSignals ?? 0) > 0
-              ? [{ row, species: undefined }]
-              : [],
-        )
-        .sort(
-          (a, b) =>
-            Number(!!b.species?.complete) - Number(!!a.species?.complete) ||
-            (b.species?.rank ?? 0) - (a.species?.rank ?? 0) ||
-            (b.species?.value ?? 0) - (a.species?.value ?? 0),
-        ),
-    [biology],
-  );
+  const findings = useMemo(() => biologyFindings(biology), [biology]);
   const primary = bodies.find(
     (b) => b.StarType && (!b.Parents?.length || b.DistanceFromArrivalLS === 0),
   );
@@ -386,107 +370,132 @@ export function ExplorerSimpleOverview({
                 ))}
               </tr>
             </thead>
-            <tbody>
-              {prefs.enabled &&
-                findings.map(({ row, species }, i) => {
-                  const record =
-                    species &&
-                    bodyOrganics(index, row.body).find((r) => symbol(r.Species) === species.id);
-                  const status = species
-                    ? evidence(species)
-                    : (row.signals ?? 0) > 0
-                      ? 'Signals only'
-                      : (row.reportedSignals ?? 0) > 0
-                        ? 'Community'
-                        : 'Unknown';
-                  const range =
-                    species?.status === 'Signals Confirmed'
-                      ? genusValueRange(species.genus)
-                      : undefined;
-                  return (
-                    <tr
-                      key={`${row.key}:${species?.id ?? i}`}
-                      onClick={() => sampling(row, species)}
-                    >
-                      <td className="ex-summary-body-name">
-                        {shortBody(text(row.body.body) || `Body ${row.body.BodyID}`, name)}
-                      </td>
-                      <td>
-                        <strong>{species?.name || 'Species not yet identified'}</strong>
-                        <small>
-                          {species?.status === 'Species Confirmed'
-                            ? 'Journal species identification'
-                            : species?.status === 'Predicted'
-                              ? 'Environmental candidate · verify on surface'
-                              : species?.status === 'Known from Community'
-                                ? 'Canonn report · not confirmed locally'
-                                : `${known(row.signals ?? row.reportedSignals)} biological signals recorded`}
-                        </small>
-                      </td>
-                      <td>
-                        <span
-                          className={`ex-summary-badge ${status === 'Confirmed' ? 'green' : status === 'Predicted' ? 'amber' : status === 'Community' ? 'community' : ''}`}
-                        >
-                          {status}
-                        </span>
-                      </td>
-                      <td className="ex-summary-samples">
-                        {species?.complete
-                          ? '3 / 3'
-                          : record?.progress != null
-                            ? `${record.progress} / 3`
-                            : '—'}
-                      </td>
-                      <td
-                        className={`num ${species?.value != null ? 'green-text' : ''}`}
-                        title={
-                          range
-                            ? 'Reference reward range across known species in this genus. Not a body-specific prediction or collected credits.'
-                            : `${known(species?.value, ' Cr')} · Per-species base estimate; candidates are not collected credits`
-                        }
+            {prefs.enabled &&
+              findings.map(({ row, species: candidates, possibilities }) => (
+                <tbody key={row.key} aria-label={`Findings on ${row.body.body}`}>
+                  {(candidates.length ? candidates : [undefined]).map((species, i) => {
+                    const record =
+                      species &&
+                      bodyOrganics(index, row.body).find((r) => symbol(r.Species) === species.id);
+                    const status = species
+                      ? evidence(species)
+                      : (row.signals ?? 0) > 0
+                        ? 'Signals only'
+                        : (row.reportedSignals ?? 0) > 0
+                          ? 'Community'
+                          : 'Unknown';
+                    const range =
+                      species?.status === 'Signals Confirmed'
+                        ? genusValueRange(species.genus)
+                        : undefined;
+                    return (
+                      <tr
+                        key={`${row.key}:${species?.id ?? i}`}
+                        onClick={() => sampling(row, species)}
                       >
-                        {range ? (
-                          <>
-                            {range.min === range.max
-                              ? creditLabel(range.min)
-                              : `${known(range.min / 1000000)}–${known(range.max / 1000000)} M Cr`}
-                            <small>Genus range</small>
-                          </>
-                        ) : species?.value != null ? (
-                          creditLabel(species.value)
-                        ) : !row.body.scanned_at && !row.community ? (
-                          'Scan needed'
-                        ) : (
-                          'No estimate'
+                        {i === 0 && (
+                          <td
+                            className="ex-summary-body-name"
+                            rowSpan={Math.max(1, candidates.length)}
+                          >
+                            <strong>
+                              {shortBody(text(row.body.body) || `Body ${row.body.BodyID}`, name)}
+                            </strong>
+                            <small>
+                              {row.signals != null
+                                ? `${row.signals} signal${row.signals === 1 ? '' : 's'}`
+                                : row.reportedSignals != null
+                                  ? `${row.reportedSignals} reported signal${row.reportedSignals === 1 ? '' : 's'}`
+                                  : 'Count unknown'}
+                            </small>
+                            {possibilities > 0 && (
+                              <small className="ex-summary-possibilities">
+                                {possibilities}{' '}
+                                {possibilities === 1 ? 'possibility' : 'possibilities'}
+                              </small>
+                            )}
+                          </td>
                         )}
-                      </td>
-                      <td>
-                        <button
-                          className="ex-summary-open"
-                          aria-label={`Open sampling ${row.body.body}${species ? ` · ${species.name}` : ''}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            sampling(row, species);
-                          }}
+                        <td>
+                          <strong>{species?.name || 'Species not yet identified'}</strong>
+                          <small>
+                            {species?.status === 'Species Confirmed'
+                              ? 'Journal species identification'
+                              : species?.status === 'Predicted'
+                                ? 'Possible species · verify on surface'
+                                : species?.status === 'Known from Community'
+                                  ? 'Canonn report · not confirmed locally'
+                                  : `${known(row.signals ?? row.reportedSignals)} biological signals recorded`}
+                          </small>
+                        </td>
+                        <td>
+                          <span
+                            className={`ex-summary-badge ${status === 'Confirmed' ? 'green' : status === 'Predicted' ? 'amber' : status === 'Community' ? 'community' : ''}`}
+                          >
+                            {status}
+                          </span>
+                        </td>
+                        <td className="ex-summary-samples">
+                          {species?.complete
+                            ? '3 / 3'
+                            : record?.progress != null
+                              ? `${record.progress} / 3`
+                              : '—'}
+                        </td>
+                        <td
+                          className={`num ${species?.value != null ? 'green-text' : ''}`}
+                          title={
+                            range
+                              ? 'Reference reward range across known species in this genus. Not a body-specific prediction or collected credits.'
+                              : `${known(species?.value, ' Cr')} · Per-species base estimate; candidates are not collected credits`
+                          }
                         >
-                          <ChevronRight size={16} />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-            </tbody>
+                          {range ? (
+                            <>
+                              {range.min === range.max
+                                ? creditLabel(range.min)
+                                : `${known(range.min / 1000000)}–${known(range.max / 1000000)} M Cr`}
+                              <small>Genus range</small>
+                            </>
+                          ) : species?.value != null ? (
+                            creditLabel(species.value)
+                          ) : !row.body.scanned_at && !row.community ? (
+                            'Scan needed'
+                          ) : (
+                            'No estimate'
+                          )}
+                        </td>
+                        <td>
+                          <button
+                            className="ex-summary-open"
+                            aria-label={`Open sampling ${row.body.body}${species ? ` · ${species.name}` : ''}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              sampling(row, species);
+                            }}
+                          >
+                            <ChevronRight size={16} />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              ))}
           </table>
           {(!prefs.enabled || !findings.length) && (
             <p className="ex-summary-empty">
               {!prefs.enabled
                 ? 'Exobiology intelligence is disabled for this Commander. Open Explorer settings to enable it.'
-                : 'No biological findings yet. Body scans, DSS signals and organic samples populate this list.'}
+                : 'No biological findings yet. Biological signals, sightings and organic samples populate this list.'}
             </p>
           )}
         </div>
         <footer>
-          <span>Predictions are candidates. Only completed analyses add to collected credits.</span>
+          <span>
+            Possibilities are alternatives, not extra signals. Only completed analyses add to
+            collected credits.
+          </span>
           <span>
             {community.loading
               ? 'Loading community reports…'

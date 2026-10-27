@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { environmentPredictions } from './exobiology-predictions';
-import { biologyBodies, recommendedBiology } from './exobiology-intelligence';
+import { biologyBodies, biologyFindings, recommendedBiology } from './exobiology-intelligence';
 import { explorerIndex } from './explorer';
 import { exobiologyOpportunity } from './exobiology-opportunity';
 import { defaultIntelligencePreferences, intelligencePreferences } from './exobiology-prefs';
@@ -100,6 +100,75 @@ describe('documented biological conditions', () => {
         r.name.includes('Electricae'),
       ),
     ).toBe(false);
+  });
+});
+describe('body-specific findings evidence', () => {
+  it('keeps environmental-only worlds out of findings without disabling potential-world predictions', () => {
+    const { body, index } = sample({ signals: [], genuses: [] });
+    const rows = biologyBodies([body], index, undefined, '1', true);
+    expect(rows[0].species.length).toBeGreaterThan(0);
+    expect(biologyFindings(rows)).toEqual([]);
+    expect(recommendedBiology(rows)).toBeDefined();
+  });
+  it('groups two species possibilities under one recorded signal and updates after a zero survey', () => {
+    const { body, index } = sample({ genuses: [] });
+    const rows = biologyBodies([body], index, undefined, '1', true);
+    const groups = biologyFindings(rows);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].row.signals).toBe(1);
+    expect(groups[0].possibilities).toBe(2);
+    expect(groups[0].species).toHaveLength(2);
+    expect(
+      biologyFindings(
+        biologyBodies(
+          [{ ...body, signals: [{ Type: 'Biological', Count: 0 }] }],
+          index,
+          undefined,
+          '1',
+          true,
+        ),
+      ),
+    ).toEqual([]);
+    expect(rows[0].species.map((s) => s.id)).toEqual(['stratum_07', 'bacterial_01']);
+  });
+  it('keeps personal species, recorded genera and signals-only bodies when physical scans or counts are missing', () => {
+    const local = sample({ signals: [], genuses: [] }, [organic]);
+    expect(
+      biologyFindings(biologyBodies([local.body], local.index, undefined, '1', true)),
+    ).toHaveLength(1);
+    const genus = sample({ signals: [], AtmosphereType: 'Unsupported' });
+    expect(
+      biologyFindings(biologyBodies([genus.body], genus.index, undefined, '1', true)),
+    ).toHaveLength(1);
+    const signal = sample({ genuses: [], Landable: undefined, Atmosphere: undefined });
+    const [group] = biologyFindings(
+      biologyBodies([signal.body], signal.index, undefined, '1', true),
+    );
+    expect(group.row.signals).toBe(1);
+    expect(group.species).toEqual([]);
+    expect(group.possibilities).toBe(0);
+  });
+  it('keeps sourced community sightings and signal reports but excludes physical metadata alone', () => {
+    const { index } = sample();
+    const remote = report([
+      { BodyID: 2, body: 'A 2', Landable: true, reported_species: ['Bacterium Aurasus'] },
+      { BodyID: 3, body: 'A 3', Landable: true, reported_signals: 1 },
+      {
+        BodyID: 4,
+        body: 'A 4',
+        Landable: true,
+        Atmosphere: 'Thin carbon dioxide atmosphere',
+        AtmosphereType: 'CarbonDioxide',
+        PlanetClass: 'High metal content body',
+        SurfaceTemperature: 180,
+        SurfaceGravity: 2,
+      },
+    ]);
+    const groups = biologyFindings(biologyBodies([], index, remote, '1', true));
+    expect(groups.map((g) => g.row.body.BodyID)).toEqual([2, 3]);
+    expect(groups[0].species[0].status).toBe('Known from Community');
+    expect(groups[1].row.signals).toBeUndefined();
+    expect(groups[1].row.reportedSignals).toBe(1);
   });
 });
 describe('evidence, earnings and recommendations', () => {

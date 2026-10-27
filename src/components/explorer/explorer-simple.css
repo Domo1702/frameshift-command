@@ -79,9 +79,13 @@
   font-size: 21px;
   line-height: 1.25;
 }
-.explorer-operations .ex-earnings-compact .ex-earnings-exo strong { font-size: 18px; }
+.explorer-operations .ex-earnings-compact .ex-earnings-exo strong {
+  font-size: 18px;
+}
 @media (max-width: 900px) {
-  .explorer-operations .ex-earnings-compact .ex-earnings-exo strong { font-size: 13px; }
+  .explorer-operations .ex-earnings-compact .ex-earnings-exo strong {
+    font-size: 13px;
+  }
 }
 .explorer-operations .ex-earnings-compact .ex-earnings-count {
   display: none;
@@ -423,12 +427,20 @@
 }
 .explorer-operations .ex-summary-exo td.ex-summary-body-name {
   display: table-cell;
+  vertical-align: top;
+  padding-top: 9px;
+}
+.explorer-operations .ex-summary-exo tbody + tbody tr:first-child td {
+  border-top: 1px solid #296075;
+}
+.explorer-operations .ex-summary-exo .ex-summary-possibilities {
+  color: #f0b75a;
 }
 .explorer-operations .ex-summary-exo th:nth-child(1) {
-  width: 9%;
+  width: 15%;
 }
 .ex-summary-exo th:nth-child(2) {
-  width: 43%;
+  width: 37%;
 }
 .ex-summary-exo th:nth-child(3) {
   width: 14%;
@@ -499,7 +511,8 @@
   .explorer-operations .ex-summary-route-table :is(th, td):nth-child(4) {
     display: none;
   }
-  .explorer-operations .ex-summary-exo :is(th, td):nth-child(4) {
+  .explorer-operations .ex-summary-exo th:nth-child(4),
+  .explorer-operations .ex-summary-exo td.ex-summary-samples {
     display: none;
   }
   .explorer-operations .ex-summary-exo th:nth-child(2) {
