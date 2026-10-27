@@ -1,0 +1,67 @@
+{
+  "date": "2026-10-27T14:25:28.452Z",
+  "branch": "preview",
+  "version": "0.10.2-preview.9",
+  "applicationCodeCommit": "662767c",
+  "diagnosis": {
+    "exception": "0xe0000008",
+    "process": "WebView2 renderer",
+    "meaning": "Out of memory",
+    "savedStateBytes": 38545193,
+    "qualification": "Repeated whole-history IPC was a confirmed source of avoidable memory pressure; the specific allocation path and every possible future OOM are not claimed proven."
+  },
+  "changes": [
+    "Revisioned incremental main-window transport; unchanged branches retain identity",
+    "Compact navigation/sample state for trackers",
+    "Missed-frame resynchronization and stale-frame protection",
+    "Deferred Windows renderer reload with three-per-ten-minute recovery budget",
+    "Safe generated-file cleanup with protected source/data/keys/tooling"
+  ],
+  "tests": {
+    "typescript": "passed",
+    "frontend": 483,
+    "rustPassed": 91,
+    "rustIgnored": 1,
+    "explorerBrowser": 26,
+    "largeHistoryBrowser": 1,
+    "stress": {
+      "historyRecords": 24000,
+      "liveUpdates": 200,
+      "transportBytesUpperBound": 50000,
+      "postGcHeapGrowthUpperBoundBytes": 67108864
+    },
+    "nativeWorkflows": 18,
+    "nativeLayouts": 8,
+    "forcedRendererRecovery": "passed via fresh CDP observer; no test-initiated reload"
+  },
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.2-preview.9_x64-setup.exe",
+    "bytes": 50328718,
+    "sha256": "acc070e5771bbca1bb069dbc84a1ac181985ff33fe018e978c06294e37b23f63",
+    "signed": false
+  },
+  "cleanup": {
+    "firstPassBytes": 11250439816,
+    "firstPassFiles": 54545,
+    "firstPassTargets": 358,
+    "firstPassFailures": [],
+    "finalPassBytes": 24920004399,
+    "finalPassFiles": 51777,
+    "finalPassFailures": [],
+    "totalBytesRemoved": 36170444215
+  },
+  "limits": [
+    "Initial connection/recovery still transfers full historical state",
+    "Sustained system memory pressure can still cause crashes; recovery is bounded",
+    "Real-game foreground overlay acceptance was not repeated for this transport fix"
+  ],
+  "production": "Local combined Preview only; master/public feed/production identity untouched; real journals read-only",
+  "installedRepair": {
+    "version": "0.10.2-preview.9",
+    "exitCode": 0,
+    "liveProfileVerified": false,
+    "savedHistoryPreserved": true,
+    "installedPreviewIdentity": "com.frameshift.command.preview",
+    "verification": "Installed version/process 0.10.2-preview.9 confirmed; read-only saved-state inspection confirms retained history and continued live journal updates. Final UI screenshot was obscured by the foreground game; no further focus/input changes made."
+  }
+}

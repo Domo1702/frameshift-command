@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.2-preview.8**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.2-preview.9**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.2-preview.8_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.2-preview.9_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -188,3 +188,17 @@ Passed: TypeScript, 478 frontend tests, 26 focused browser checks, combined Wind
 [Build/source receipt](exo-signal-evidence-verification.json) · [Native acceptance](exo-signal-evidence-native-verification.json) · [Grouped alternatives](screenshots/exo-signal-evidence/grouped-alternatives-browser.png) · [Windows Overview](screenshots/exo-signal-evidence/native-overview-1080x960.png).
 
 Close Preview and install 0.10.2-preview.8 over the existing combined Preview. The same isolated identity retains all combined features and Preview data. Master, public releases, production data and updater feed remain unchanged.
+
+## 0.10.2 Preview 9 — live-state memory and white-screen recovery
+
+A local WebView2 crash dump identified a renderer out-of-memory exit (0xe0000008). Live state previously resent the entire accumulated history, including a duplicate full snapshot for surface tracking. The transport now sends revisioned field changes to the main window and retains unchanged history objects in the frontend. Missing/out-of-order updates trigger a fresh snapshot. Initial connection, explicit refresh and renderer recovery still read the complete state; no saved journal or exploration records are pruned. Surface tracking uses a separate compact payload containing current navigation and organic sample data.
+
+Windows renderer exits schedule a reload after the process-failure callback returns, without resetting the journal watcher or database. Recovery is limited to three attempts per window in ten minutes; repeated failures require closing/reopening the app. A bounded technical recovery log is stored in the application's logs directory. It contains no Commander or journal contents. Sustained low system memory can still cause crashes; this does not claim to eliminate every possible renderer failure.
+
+Validation includes 483 frontend tests, 91 Rust tests (one existing live-provider test ignored), 26 Explorer browser regressions and a large-history browser stress test. The latter keeps at least 24,000 history records shared through 200 live deltas, sends under 50 KB total and recovers a missed frame; retained heap growth after garbage collection stays below 64 MB. Native validation covers the eight-size layout matrix, live updates, trackers, sales, restart and replay, plus a forced isolated renderer exit. EdgeDriver retains a crashed-tab flag, so recovery is observed through a fresh CDP connection without navigating or reloading the page. [Acceptance receipt](renderer-recovery-verification.json) · [Native workflows](renderer-recovery-native-verification.json).
+
+Use `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/clean-generated.ps1` to inspect generated cleanup targets, then add `-Apply` to remove them. `-IncludeBuildCache` also removes regenerable Rust build output. Source, bundled assets, tracked QA evidence, dependencies, catalog tooling, signing keys and the current combined Preview installer/executable are preserved. Installed app data and real journals lie outside the cleanup scope. `-KeepDiagnostics` retains the current recovery investigation directory. Browser QA can use `scripts/qa-screenshot-output.cjs` to keep automated captures outside committed reference images.
+
+Close Preview and install 0.10.2-preview.9 over the existing combined Preview. Master, public releases and the production updater feed remain unchanged.
+
+Local repair acceptance: Preview 9 was installed in place with the same isolated identity, and its running WebView version was confirmed. A read-only database check retained the existing history and observed continued live journal updates. The final installed-window screenshot was obscured by the foreground game; no further focus/input changes were made. Both generated cleanup passes completed without errors, removing 36,170,444,215 bytes (33.69 GiB), including obsolete profiles/probes/installers and the regenerable Rust build cache. Current Preview executable/installer, source, bundled assets, tracked QA evidence, dependencies/catalog tools and signing keys were preserved. Installed profile/database/WebView data and real journals were outside cleanup scope.
