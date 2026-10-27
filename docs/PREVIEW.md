@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.2-preview.9**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.2-preview.10**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.2-preview.9_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.2-preview.10_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -202,3 +202,13 @@ Use `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/clean-generated
 Close Preview and install 0.10.2-preview.9 over the existing combined Preview. Master, public releases and the production updater feed remain unchanged.
 
 Local repair acceptance: Preview 9 was installed in place with the same isolated identity, and its running WebView version was confirmed. A read-only database check retained the existing history and observed continued live journal updates. The final installed-window screenshot was obscured by the foreground game; no further focus/input changes were made. Both generated cleanup passes completed without errors, removing 36,170,444,215 bytes (33.69 GiB), including obsolete profiles/probes/installers and the regenerable Rust build cache. Current Preview executable/installer, source, bundled assets, tracked QA evidence, dependencies/catalog tools and signing keys were preserved. Installed profile/database/WebView data and real journals were outside cleanup scope.
+
+## 0.10.2 Preview 10 — broader Exobiology conditions and survey ranges
+
+The simple Overview now shows FSS, DSS and Identified evidence stages with a possible body base value range. The shared independently implemented rule table covers 89 species across 15 genera, up from 21 species. It adds documented water/sulphur atmospheres, volcanism conditions and a restricted governing-star case. DSS genus and personal species observations narrow the alternatives; one signal never becomes multiple collected organisms. Missing counts stay unknown. The collected base/conditional first-bonus strip is unchanged.
+
+The reported high-gravity CO2 HMC regression shows one signal with two FSS possibilities and a 1–19.01 M Cr range, narrowing to Bacterium and 1 M Cr after DSS. A read-only check of the saved observations confirmed this behavior and kept unobserved neighbouring bodies out of Findings. Incomplete/reference ranges are starred. Regional exclusions, organism colours and nebula-distance rules remain unsupported, so exact OD Explorer parity is not claimed. [Conditions, sources and limitations](exobiology-consistency.md).
+
+Passed: final TypeScript/combined Windows build, 500 frontend tests, 92 desktop Rust tests (one existing live-provider test ignored), 28 browser checks and 19 packaged native workflows. Native checks cover eight window sizes, live FSS→DSS narrowing, unchanged collected totals, trackers, sales, restart, replay and forced renderer recovery. The first forced-crash observer attached during teardown and timed out; the host logged a successful reload. The final observer reconnects without issuing reload/navigation and verified the recovered app and replay scope. [Build and QA receipt](exobiology-consistency-verification.json) · [Native acceptance](exobiology-consistency-native-verification.json) · [FSS range](screenshots/exobiology-consistency/fss-range-browser.png) · [DSS narrowing in Windows](screenshots/exobiology-consistency/native-dss-range-1080x960.png).
+
+Close Preview and install **0.10.2-preview.10** over the existing combined Preview. The installer is built locally and has not been installed automatically. It retains the same isolated Preview identity, data and combined features. Master, public releases, production data and updater feed remain unchanged.

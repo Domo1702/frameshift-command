@@ -1,0 +1,71 @@
+{
+  "version": "0.10.2-preview.10",
+  "date": "2026-10-27T15:44:52.403Z",
+  "branch": "preview",
+  "applicationCodeCommit": "82dec94",
+  "coverage": {
+    "rules": 100,
+    "species": 89,
+    "genera": 15,
+    "sharedSyntheticCases": 13
+  },
+  "validation": {
+    "typescript": "passed in final combined build",
+    "frontendTests": 500,
+    "desktopRustPassed": 92,
+    "desktopRustIgnored": 1,
+    "rustIgnoredReason": "Existing live-provider network test",
+    "focusedBrowserTests": 28,
+    "windowsBuild": "passed",
+    "nativeWorkflows": 19,
+    "nativeSizes": [
+      "1920x1080",
+      "1600x900",
+      "1366x768",
+      "1200x960",
+      "1080x960",
+      "900x900",
+      "760x1000",
+      "560x600"
+    ],
+    "savedData": {
+      "passed": true,
+      "readOnly": true,
+      "savedDssRange": {
+        "min": 1000000,
+        "max": 1000000,
+        "incomplete": false
+      },
+      "reconstructedFssRange": {
+        "min": 1000000,
+        "max": 19010800,
+        "incomplete": false
+      },
+      "neighbouringUnobservedBodiesExcluded": true,
+      "personalRecordsExported": false
+    },
+    "rendererRecovery": "Final run passed through reconnecting CDP observer, without test-initiated navigation/reload. Initial observer attached during teardown and timed out; host log recorded successful reload.",
+    "largeHistoryBrowser": "24,000 retained history records, 200 deltas, under 50 KB delta transport and below 64 MB retained heap growth after GC",
+    "visualReview": "Actual compact browser FSS/DSS screenshots and native primary-window screenshots inspected; synthetic data only."
+  },
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.2-preview.10_x64-setup.exe",
+    "bytes": 50321999,
+    "sha256": "e40368f2726f8680c56de8d87fb1d27dd61d74867850cac492e8d4af3b826fda",
+    "signed": false,
+    "installedAutomatically": false
+  },
+  "limits": [
+    "Regional exclusions, colours and nebula distance are not implemented; exact OD Explorer parity is not claimed.",
+    "Electricae Pluma only supports the documented governing A/V subset; Radialem remains unsupported.",
+    "Body ranges describe supported alternatives or marked incomplete subtotals, never collected or guaranteed earnings.",
+    "Foreground gameplay acceptance remains with the user. Existing live-provider test remains ignored."
+  ],
+  "production": "Local combined Preview only. Master, public distribution, production data and production updater feed unchanged.",
+  "cleanup": {
+    "removedBytes": 396076641,
+    "failures": 0,
+    "preserved": "Current Preview 10 installer/executable, source, tracked QA, dependencies, reusable build cache, keys, tools and installed data",
+    "temporaryProfilesAndProbesRemoved": true
+  }
+}
