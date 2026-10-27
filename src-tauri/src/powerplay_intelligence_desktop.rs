@@ -255,6 +255,7 @@ mod tests {
             stop: Mutex::new(None),
             status: Mutex::new(json!({})),
             database_path: Default::default(),
+            publication: Mutex::new(Default::default()),
         };
         assert!(access(&r, &db, "live:QA:Live", "Cubeo").is_err());
         db.set_pref(

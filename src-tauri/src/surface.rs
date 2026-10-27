@@ -30,8 +30,13 @@ fn preference(id: &str, demo: bool) -> String {
     )
 }
 pub fn payload(runtime: &Runtime) -> Result<Value> {
-    let snapshot = runtime.snapshot()?;
     let (id, demo) = owner(runtime)?;
+    let snapshot = {
+        let source=runtime.db();
+        let db=source.lock().map_err(|_| "Database lock failed")?;
+        crate::snapshot_stream::tracker_snapshot(&db.state, &id, demo,
+            runtime.status.lock().map_err(|_| "Status lock failed")?.clone())
+    };
     let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
     Ok(
         json!({"snapshot":snapshot,"commanderId":id,"target":db.get_pref(&preference(&id,demo))?,"settings":db.get_pref("surface_settings")?,"exobiologyId":db.get_pref(&format!("exobiology_target:{}:{id}",if demo{"simulated"}else{"local"}))?,"exobiologySettings":db.get_pref("exobiology_settings")?}),
@@ -185,6 +190,8 @@ pub async fn surface_window(app: tauri::AppHandle, action: String, mode: Option<
     .always_on_top(settings["alwaysOnTop"] == true)
     .build()
     .map_err(|e| e.to_string())?;
+    #[cfg(windows)]
+    crate::renderer_recovery::install(&window)?;
     if let Some(g) = geometry {
         let width = g["width"].as_u64().unwrap_or(340).clamp(260, 1000) as u32;
         let height = g["height"].as_u64().unwrap_or(550).clamp(280, 1400) as u32;

@@ -3,9 +3,14 @@ import { listen } from '@tauri-apps/api/event';
 import demoText from '../../fixtures/demo.jsonl?raw';
 import type { Commander, Snapshot, JournalRecord } from './types';
 import { leaveStation, observeStation, rotateConsoleArtwork } from './station-location';
+import { SnapshotReceiver, type SnapshotFrame } from './snapshot-stream';
 type BuildRecord = { commanderId?: string };
 export const desktop = isTauri();
 const listeners = new Set<(s: Snapshot) => void>();
+const snapshotReceiver = new SnapshotReceiver(
+  () => invoke<Snapshot>('get_snapshot'),
+  (s) => listeners.forEach((fn) => fn(s)),
+);
 let preview: Snapshot = {
   demo: true,
   state: { commanders: {}, active: null, events_processed: 0 },
@@ -271,7 +276,10 @@ function notify() {
   listeners.forEach((fn) => fn(structuredClone(preview)));
 }
 export async function command<T>(name: string, args: JournalRecord = {}): Promise<T> {
-  if (desktop) return invoke<T>(name, args);
+  if (desktop)
+    return name === 'get_snapshot'
+      ? (snapshotReceiver.refresh() as Promise<T>)
+      : invoke<T>(name, args);
   switch (name) {
     case 'get_snapshot':
       return structuredClone(preview) as T;
@@ -314,7 +322,9 @@ export async function command<T>(name: string, args: JournalRecord = {}): Promis
     case 'get_preference':
       return JSON.parse(localStorage.getItem(`preview:${args.key}`) ?? 'null') as T;
     case 'query_powerplay_intelligence':
-      throw new Error('EliteHub queries require the Windows desktop app; journal views remain available.');
+      throw new Error(
+        'EliteHub queries require the Windows desktop app; journal views remain available.',
+      );
     case 'clear_powerplay_cache':
       return 0 as T;
     case 'powerplay_key_configured':
@@ -322,7 +332,9 @@ export async function command<T>(name: string, args: JournalRecord = {}): Promis
     case 'set_powerplay_key':
       throw new Error('EliteHub credentials require Windows Credential Manager.');
     case 'query_exobiology':
-      throw new Error('Canonn lookups require the desktop Preview; local journal evidence is available.');
+      throw new Error(
+        'Canonn lookups require the desktop Preview; local journal evidence is available.',
+      );
     case 'clear_exobiology_cache':
       return undefined as T;
     case 'set_preference':
@@ -378,7 +390,23 @@ export async function command<T>(name: string, args: JournalRecord = {}): Promis
   }
 }
 export async function subscribe(fn: (s: Snapshot) => void): Promise<() => void> {
-  if (desktop) return listen<Snapshot>('commander-state', (e) => fn(e.payload));
+  if (desktop) {
+    listeners.add(fn);
+    try {
+      const off = await listen<SnapshotFrame | Snapshot>('commander-state', (e) => {
+        void snapshotReceiver.receive(e.payload).catch((error) => {
+          console.error('Live snapshot recovery failed', error);
+        });
+      });
+      return () => {
+        listeners.delete(fn);
+        off();
+      };
+    } catch (error) {
+      listeners.delete(fn);
+      throw error;
+    }
+  }
   listeners.add(fn);
   return () => {
     listeners.delete(fn);

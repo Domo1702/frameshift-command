@@ -629,6 +629,33 @@ try {
   await click('Explorer', '.sidebar button');
   assert.equal(await has('Synthetic Imported Destination'), false);
   checks.push('Replay does not inherit live plans/history');
+  if (process.env.EXPLORER_TEST_RENDERER_RECOVERY === '1') {
+    // Destructive fault injection is restricted to this isolated synthetic WebView.
+    const escaped = resolve(root, 'webview').replaceAll("'", "''");
+    const crash = spawnSync('powershell.exe', ['-NoProfile', '-Command',
+      `$taskWebView='${escaped}'; $taskProcesses=Get-CimInstance Win32_Process | Where-Object {$_.Name -eq 'msedgewebview2.exe' -and $_.CommandLine.Contains($taskWebView) -and $_.CommandLine.Contains('--type=renderer')}; if(-not $taskProcesses){throw 'No isolated test renderer found'}; $taskProcesses | ForEach-Object {Stop-Process -Id $_.ProcessId -Force}; Write-Output $taskProcesses.Count`],
+      { encoding: 'utf8', windowsHide: true });
+    assert.equal(crash.status, 0, crash.stderr);
+    // EdgeDriver marks a killed tab as permanently crashed. Attach a fresh CDP
+    // observer to verify the host's automatic reload, without navigating/reloading.
+    const { chromium } = await import('@playwright/test');
+    const portFile = [resolve(root, 'webview', 'DevToolsActivePort'),
+      resolve(root, 'webview', 'EBWebView', 'DevToolsActivePort')].find(existsSync);
+    assert.ok(portFile, 'Missing isolated WebView debugging port');
+    const port = Number(readFileSync(portFile, 'utf8').split(/\r?\n/)[0]);
+    const observer = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
+    let restored;
+    await eventually(async () => {
+      restored = observer.contexts().flatMap(c => c.pages()).find(p =>
+        p.url().includes('tauri.localhost') && !p.url().includes('view='));
+      return restored && await restored.locator('nav').count() > 0;
+    }, 'Native automatic renderer recovery');
+    await restored.getByText('SIMULATED REPLAY', { exact: false }).first().waitFor();
+    const persisted = await restored.evaluate(() => window.__TAURI_INTERNALS__.invoke('get_snapshot'));
+    assert.equal(persisted.demo, true, 'Renderer recovery switched database mode');
+    checks.push('Forced termination of isolated renderer automatically reloads application with replay scope and database preserved');
+    await observer.close();
+  }
   const report = {
     application: info,
     isolatedRoot: root,

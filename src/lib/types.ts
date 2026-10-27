@@ -51,6 +51,7 @@ export type Commander = {
   warnings: string[];
 };
 export type Snapshot = {
+  stream_revision?: number;
   state: {
     commanders: Record<string, Commander>;
     active: string | null;

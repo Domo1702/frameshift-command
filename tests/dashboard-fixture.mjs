@@ -119,10 +119,10 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
   const calls = [];
   scope.__dashboardFixture = {
     calls,
-    update(value) {
+    update(value, frame = value) {
       current = value;
       for (const handler of listeners.values())
-        callbacks.get(handler)?.({ event: 'commander-state', payload: current });
+        callbacks.get(handler)?.({ event: 'commander-state', payload: frame });
     },
     copied: () => copied,
     snapshot: () => structuredClone(current),

@@ -493,6 +493,8 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     .visible(false)
     .build()
     .map_err(|e| e.to_string())?;
+    #[cfg(windows)]
+    crate::renderer_recovery::install(&w)?;
     w.set_ignore_cursor_events(true)
         .map_err(|e| e.to_string())?;
     let (tx, rx) = mpsc::channel();

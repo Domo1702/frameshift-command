@@ -26,6 +26,7 @@ pub struct Runtime {
     pub stop: Mutex<Option<Arc<AtomicBool>>>,
     pub status: Mutex<Value>,
     pub database_path: PathBuf,
+    pub publication: Mutex<crate::snapshot_stream::SnapshotStream>,
 }
 impl Runtime {
     pub(crate) fn db(&self) -> Arc<Mutex<Database>> {
@@ -50,11 +51,19 @@ impl Runtime {
         }
     }
 }
-fn publish(app: &tauri::AppHandle) {
+fn publish_main(app: &tauri::AppHandle) {
     let runtime = app.state::<Runtime>();
-    if let Ok(snapshot) = runtime.snapshot() {
-        let _ = app.emit("commander-state", snapshot);
-    }
+    // Serialize comparison and dispatch so concurrent commands cannot reorder deltas.
+    if let Ok(mut stream) = runtime.publication.lock() {
+        if let Ok(snapshot) = runtime.snapshot() {
+            if let Some(frame) = stream.update(snapshot) {
+                let _ = app.emit_to("main", "commander-state", frame);
+            }
+        }
+    };
+}
+fn publish(app: &tauri::AppHandle) {
+    publish_main(app);
     crate::surface::publish(app);
     crate::explorer_overlay::publish(app);
 }
@@ -165,8 +174,10 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
     Ok(())
 }
 #[tauri::command]
-fn get_snapshot(runtime: State<Runtime>) -> Result<Value> {
-    runtime.snapshot()
+fn get_snapshot(app: tauri::AppHandle) -> Result<Value> {
+    publish_main(&app);
+    app.state::<Runtime>().publication.lock().map_err(|_| "Snapshot lock failed")?
+        .snapshot().ok_or_else(|| "Snapshot unavailable".into())
 }
 #[tauri::command]
 fn detect_directory() -> Option<String> {
@@ -665,7 +676,12 @@ pub fn run() {
                 stop: Mutex::new(None),
                 status: Mutex::new(json!({"status":"Disconnected"})),
                 database_path,
+                publication: Mutex::new(Default::default()),
             });
+            #[cfg(windows)]
+            if let Some(window)=app.get_webview_window("main") {
+                crate::renderer_recovery::install(&window).map_err(std::io::Error::other)?;
+            }
             crate::explorer_overlay::initialize(app.handle()).map_err(std::io::Error::other)?;
             if let Some(path) = saved.filter(|p| p.is_dir()) {
                 if let Err(e) = connect(app.handle(), path) {
