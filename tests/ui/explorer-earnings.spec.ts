@@ -112,6 +112,7 @@ test('unknown values, Commander/replay isolation and compact layout remain reada
   });
   await expect(value(page, 'Estimated Exobiology')).toHaveText('Unknown');
   await expect(strip(page).locator('.ex-earnings-bonus-total')).toHaveText('Unknown');
+  await expect(strip(page).locator('.ex-earnings-dual [title]')).toHaveAttribute('title', /^Potential additional bonus: Unknown\./);
   await expect(strip(page)).toContainText('1 unvalued');
   for (const [width, height] of [
     [1920, 1080],

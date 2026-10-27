@@ -59,7 +59,7 @@ export function ExplorerEarningsStrip({
                     /
                   </span>
                   <div
-                    title={`Potential additional bonus: ${known(values.organicPotentialBonus, ' Cr')}. Total includes base. Assumes every included analysis qualifies; eligibility unverified.`}
+                    title={`Potential additional bonus: ${unknown && count === unknown ? 'Unknown' : known(values.organicPotentialBonus, ' Cr')}. Total includes base. Assumes every included analysis qualifies; eligibility unverified.`}
                   >
                     <small>With first bonus*</small>
                     <span className="ex-earnings-bonus-total">
