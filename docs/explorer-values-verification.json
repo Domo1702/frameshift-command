@@ -1,0 +1,49 @@
+{
+  "version": "0.10.2-preview.6",
+  "branch": "preview",
+  "date": "2026-10-27T12:38:41.129Z",
+  "applicationCodeCommit": "1d03f1abc8f4a81897e1d2114c25ac5965955b4e",
+  "changes": [
+    "Removed advanced Overview component/styles and its toggle; legacy overviewDetails preference is ignored",
+    "Overview species rows open existing sampling directly; provider consent/refresh/cache controls remain in Settings",
+    "Basic planet Scan estimates no longer require optional TerraformState; omitted state gives a base lower bound without terraform uplift",
+    "Scanned belt clusters have zero Cartographic payout and do not inflate unknown earnings counts",
+    "Incomplete scans, non-paying beacon data and unsupported estimates have distinct labels/tooltips",
+    "DSS genus-only rows can display a known-reference reward range without identifying species or counting collected credits"
+  ],
+  "sources": [
+    {
+      "url": "https://hosting.zaonce.net/community/journal/v37/Journal_Manual_v37.pdf",
+      "use": "Scan schema: TerraformState is optional; basic scan includes planet class and mass"
+    },
+    {
+      "url": "https://github.com/WarmedxMints/OD-Explorer/blob/main/ODExplorer/ViewModels/ModelVMs/SystemBodyViewModel.cs",
+      "use": "Display comparison: FssValue, MappedValue, OrganicValues ranges and unsold/sold/lost fields. No OD algorithms, source or assets incorporated."
+    },
+    {
+      "url": "https://github.com/EDCD/EDDI/tree/d3b964ea7c8bb959ad6537f55b308f293a326905/DataDefinitions",
+      "use": "Existing bundled factual organic reward reference, unchanged; genus range derives from those known species values"
+    }
+  ],
+  "validation": {
+    "typescript": "passed",
+    "frontendTests": 474,
+    "browserTests": 24,
+    "windowsBuild": "passed",
+    "native": "passed",
+    "nativeWorkflows": 15
+  },
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.2-preview.6_x64-setup.exe",
+    "bytes": 50318442,
+    "sha256": "6f1a4a29ffc1b6152a06a76e0b785d52779b29cb7b9aaca982ba069a7bfcd398",
+    "signed": false
+  },
+  "limits": [
+    "A genus range is the range of known reference species rewards, not a prediction that every species occurs on the body",
+    "A honk/biological signal without a full body Scan cannot provide Cartographic mass/class inputs",
+    "Unsupported star classes can remain unvalued; scanned planet estimates require real mass/class data",
+    "Collected totals remain conservative since last recorded sale/loss and exclude bonuses; incomplete journals/partial sales can leave them incomplete"
+  ],
+  "production": "Local combined Preview only; master, public release repository and updater feed unchanged"
+}

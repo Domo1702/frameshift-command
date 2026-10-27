@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.2-preview.5**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.2-preview.6**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.2-preview.5_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.2-preview.6_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -154,3 +154,15 @@ The large overview banner and duplicate Commander strip are compacted; existing 
 Passed: TypeScript, 473 frontend tests, 24 Explorer browser checks, combined Windows build and 13 packaged Explorer workflows. Eight native overview sizes passed three-panel and horizontal-overflow checks; the primary window also passed vertical fit. Browser checks include independent scrolling, clipboard/actions, unknown/live-system transitions, detail navigation/persistence, provider consent/errors, earnings, Commander/replay isolation and resize errors. Existing native sale/restart and tracker checks passed. [Build receipt](explorer-simple-verification.json) · [Native acceptance](explorer-simple-native-verification.json).
 
 Close Preview and install 0.10.2-preview.5 over the existing Preview. The combined app retains faster discovery reads, three dashboard discovery panels, portraits, Explorer/Exobiology and Powerplay under the same isolated identity. No master merge, public release or production feed change.
+
+## 0.10.2 Preview 6 — simple-only Overview and scan values
+
+The advanced Overview is removed, including its component/styles and toggle. Old saved advanced-view preferences are ignored. Overview always shows the three compact panels; Exobiology rows open the existing sampling tab directly, selecting a journal specimen where available. Full route planning, body details, history and trackers remain. Provider consent, refresh/error/cache status and cache clearing are in Explorer settings. Historical sections above describe earlier builds; advanced filters/recommendations/targets are no longer part of the UI.
+
+Valid basic planet scans can now be valued without optional TerraformState. Missing terraformability uses a labelled base lower bound, with no assumed uplift. Scanned asteroid belt clusters show zero payout and are excluded from collected-credit unknown counts. Overview cells distinguish Scan needed, No scan credit and Unvalued, with reasons available on hover. Genus-only rows show a labelled reward range derived from known reference species when available; this does not identify a species, guarantee presence or add collected credits. Predicted/identified species retain their supported base values.
+
+OD Explorer exposes separate FSS, mapped and organic values/ranges. FrameShift retains its own calculation and factual reference tables; no OD source or algorithms are incorporated. Frontier's journal schema explicitly permits basic Scan records without TerraformState. [Source/validation receipt](explorer-values-verification.json).
+
+Passed: TypeScript, 474 frontend tests, 24 browser checks, combined Windows build and 15 native workflows. Packaged tests confirmed a signals-only body changes from Scan needed to a numeric estimate on a basic Scan without TerraformState, a neon icy body gains a labelled Bacterium Acies candidate, potential biology does not increase collected credits, and a legacy advanced preference cannot restore that UI after restart. Eight native overview sizes, sales/restart, trackers and replay isolation passed. [Native receipt](explorer-values-native-verification.json) · [Actual Overview](screenshots/explorer-values/native-overview-1080x960.png) · [Genus reference range](screenshots/explorer-values/genus-range-browser.png).
+
+Close Preview and install 0.10.2-preview.6 over the existing Preview. It keeps the same isolated data identity and all combined features. Master/public stable remain unchanged, with no public release or feed update.
