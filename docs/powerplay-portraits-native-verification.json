@@ -1,0 +1,179 @@
+{
+  "version": "0.10.2-preview.1",
+  "identity": "com.frameshift.command.preview",
+  "passed": true,
+  "portraits": [
+    "Aisling Duval",
+    "Archon Delaine",
+    "Arissa Lavigny-Duval",
+    "Denton Patreus",
+    "Edmund Mahon",
+    "Felicia Winters",
+    "Jerome Archer",
+    "Li Yong-Rui",
+    "Nakato Kaine",
+    "Pranav Antal",
+    "Yuri Grom",
+    "Zemina Torval",
+    "Zachary Hudson"
+  ],
+  "commanderSwitch": true,
+  "unpledgedFallback": true,
+  "restart": true,
+  "journalsReadOnly": true,
+  "productionPathUnused": true,
+  "updatesDisabled": true,
+  "measurements": [
+    {
+      "view": "No-Journal",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      },
+      "modal": null
+    },
+    {
+      "view": "Portrait-Pledge",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      },
+      "modal": null
+    },
+    {
+      "view": "Portrait-layout",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      },
+      "modal": null
+    },
+    {
+      "view": "Portrait-layout",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      },
+      "modal": null
+    },
+    {
+      "view": "Portrait-layout",
+      "requestedOuter": {
+        "width": 760,
+        "height": 1000
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 961,
+          "width": 744
+        },
+        "outer": {
+          "y": 0,
+          "width": 760,
+          "height": 1000,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 961,
+        "overflow": false,
+        "width": 744
+      },
+      "modal": null
+    },
+    {
+      "view": "Portrait-layout",
+      "requestedOuter": {
+        "width": 560,
+        "height": 600
+      },
+      "nativeBounds": {
+        "client": {
+          "height": 561,
+          "width": 544
+        },
+        "outer": {
+          "y": 0,
+          "width": 560,
+          "height": 600,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 561,
+        "overflow": false,
+        "width": 544
+      },
+      "modal": null
+    }
+  ],
+  "verifiedAt": "2026-10-27T07:47:13.951Z"
+}

@@ -1,0 +1,48 @@
+{
+  "version": "0.10.2-preview.1",
+  "applicationCodeCommit": "58ead9e6e4df8f3924c736b4c68b702811d95a5d",
+  "identity": "com.frameshift.command.preview",
+  "changes": [
+    "Pledged power portrait from the selected Commander journal record, independent of controller/search filters",
+    "12 current leaders plus distinct historical Hudson; unknown/unpledged/broken images use a neutral flag",
+    "Bundled local assets with source attribution; no runtime portrait requests"
+  ],
+  "validation": {
+    "typescript": true,
+    "frontendTests": 468,
+    "frontendFiles": 64,
+    "focusedBrowserTests": 20,
+    "windowsBuild": true,
+    "native": "powerplay-portraits-native-verification.json",
+    "nativePortraits": 13,
+    "nativeCommanderSwitch": true,
+    "nativeRestart": true,
+    "minimumWindowVerified": true,
+    "componentReview": "Keyed asset lookup, responsive image sizing, accessible alternative text, local failure state isolated by asset URL; no new effects or external requests"
+  },
+  "installer": {
+    "file": ".tools/preview/delivery/FrameShift Command Preview_0.10.2-preview.1_x64-setup.exe",
+    "bytes": 50305241,
+    "sha256": "7e2c360ae853c046bc90d71c0ed3d0de3f46385c06ce38197fd4884da6893740",
+    "signed": false
+  },
+  "artwork": {
+    "files": 13,
+    "bytes": 307742,
+    "source": "data/powerplay-media.json",
+    "notices": "public/powers/NOTICES.md"
+  },
+  "safety": {
+    "journalsReadOnly": true,
+    "productionIdentityUnused": true,
+    "productionUpdateInstallationDisabled": true,
+    "publicReleaseUnchanged": "v0.10.1",
+    "masterUnchanged": "a681d16bcafbca6964d523b4b9ac6350208448ec"
+  },
+  "limitations": [
+    "New or unsupported powers use a neutral fallback until an attributed portrait is bundled",
+    "Artwork is game character imagery, not a player photograph",
+    "Only an isolated local Preview installer was produced; no stable release or production feed change"
+  ],
+  "builtAt": "2026-10-27T07:45:57.842Z"
+}

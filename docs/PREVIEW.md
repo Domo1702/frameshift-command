@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.1-preview.4**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, in addition to the stable 0.10.0 features.
+The single development build is **FrameShift Command Preview 0.10.2-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features and the new pledged-power portraits.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.1-preview.4_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.2-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -103,4 +103,12 @@ Validation: TypeScript, 464 frontend tests and 17 notification/history browser c
 
 ## Stable 0.10.1 promotion
 
-All pending shared Preview changes are approved for stable 0.10.1. Private master and preview contain the release source; the public repository contains only stable downloads/updater assets. The latest isolated Preview installer remains Preview 4 and predates body-grouped mining notices. See [stable report](RELEASE-0.10.1.md).
+All pending shared Preview changes are approved for stable 0.10.1. Private master and preview contain the release source; the public repository contains only stable downloads/updater assets. At stable 0.10.1 publication, the isolated Preview installer was Preview 4 and predated body-grouped mining notices. See [stable report](RELEASE-0.10.1.md).
+
+## 0.10.2 Preview 1 — pledged-power portraits
+
+My Power now shows the selected Commander's pledged leader rather than a generic flag. All twelve current powers have their own bundled image; historical/Legacy Hudson is a separate thirteenth portrait. Switching Commander or changing pledge changes the picture. System controllers and search filters do not change personal pledge artwork. Unknown/unpledged powers and failed image loads use a neutral fallback. Images work locally without an Inara account or network requests. Source/ownership details are in public/powers/NOTICES.md and data/powerplay-media.json.
+
+The combined local installer includes all stable 0.10.1 functionality and uses the same com.frameshift.command.preview identity/data, with production update installation disabled. Close Preview and install over the existing Preview to test. This build has not been published to either GitHub releases repository; master and public stable remain 0.10.1.
+
+Passed: TypeScript, 468 frontend tests, 20 focused Powerplay browser checks, Windows build and native loading of all 13 portraits. Native Commander switching, no-pledge fallback, restart, read-only synthetic journals and 1080×960 / narrow-window checks passed. [Build receipt](powerplay-portraits-verification.json) · [Native receipt](powerplay-portraits-native-verification.json) · [Native screenshot](screenshots/powerplay-portraits/native-1080x960.png).

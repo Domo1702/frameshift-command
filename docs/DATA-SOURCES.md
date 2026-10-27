@@ -38,6 +38,10 @@ SLEF interoperability follows the [Inara ship loadout exchange specification](ht
 
 AI prose explains bounded read-only records. Its proposals produce reviewable local starter drafts, without changing inventory/game state. Offline argument/proposal tests do not establish paid-response factuality.
 
+## Powerplay portraits
+
+Powerplay's My Power portraits were bundled on 2026-10-27 from the displayed image assets of the public [Inara power directory](https://inara.cz/elite/powers/), with Zachary Hudson retained separately for historical/Legacy pledges. `data/powerplay-media.json` records all 13 exact profile/asset URLs, sizes and SHA-256 hashes. [Portrait notices](../public/powers/NOTICES.md) retain ownership attribution. The app selects the image from the user's journal-recorded pledge and loads it locally; system controllers and search filters do not set personal pledge artwork.
+
 ## Ship visuals
 
 On 2026-10-12 public EDSM system responses supplied finite home-system coordinates for all 38 engineer references. `data/engineer-systems.json` preserves original names, IDs, coordinates, coordinate-lock status, retrieval date and exact source URLs. Distances are computed locally from the selected commander's last journal position; actual journal coordinates take precedence over the pinned reference. No commander or journal data is transmitted for these calculations.

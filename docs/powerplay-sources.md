@@ -42,4 +42,10 @@ Unavailable: an authorised, exhaustive galaxy-wide Powerplay index; external CP 
 
 ## Privacy and artwork
 
-Powerplay operates offline from the existing journal reader. New storage is local and Commander/profile scoped. It never modifies game files, uploads Commander history, simulates keystrokes or automates game actions. Existing bundled FrameShift space/station artwork is thematic decoration. No third-party portraits or Power logos are used. Downloaded audit source files remain ignored developer material and are not bundled.
+Powerplay operates offline from the existing journal reader. New storage is local and Commander/profile scoped. It never modifies game files, uploads Commander history, simulates keystrokes or automates game actions. Existing bundled FrameShift space/station artwork is thematic decoration. The original 23 October baseline used no leader portraits or Power logos. Downloaded audit application source files remain ignored developer material and are not bundled.
+
+## Pledged-power portraits — 27 October 2026
+
+The user requested a matching image for every user's pledge. The My Power panel now selects a bundled portrait from the selected Commander's recorded Power, independently of the current system controller or search filters. It reacts to pledge/Commander changes and uses a neutral flag for unpledged, unknown or failed images. Twelve current leaders are covered; Zachary Hudson has a separate historical/Legacy portrait and is never renamed to Jerome Archer.
+
+Portrait assets were taken from the displayed background images on the public [Inara powers directory](https://inara.cz/elite/powers/) and the historical [Hudson profile](https://inara.cz/elite/power/6/). Source URLs, retrieval date, sizes and SHA-256 hashes are in `data/powerplay-media.json`; ownership attribution is retained in [portrait notices](../public/powers/NOTICES.md). These game/character images are not claimed as MIT-licensed. No EDPowerPlay application imagery or source was copied. All portrait bytes are local at runtime, with no account or external image request.
