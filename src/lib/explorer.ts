@@ -50,8 +50,8 @@ export function biologicalSignals(
 ): number | undefined {
   const rows: JournalRecord[] = Array.isArray(body?.signals) ? body.signals : [];
   const matches = rows.filter((r) => normalize(r.Type).includes(category));
-  return matches.length
-    ? matches.reduce((n, r) => n + (finite(r.Count) ? r.Count : 0), 0)
+  return matches.length && matches.every((r) => finite(r.Count) && r.Count >= 0)
+    ? matches.reduce((n, r) => n + r.Count, 0)
     : undefined;
 }
 export function bodyEstimate(body: JournalRecord): number | undefined {
@@ -206,7 +206,7 @@ export type Prediction = {
 export function predictOrganics(
   body: JournalRecord,
   records: JournalRecord[],
-  _index?: ExplorerIndex,
+  index?: ExplorerIndex,
 ): Prediction[] {
   const rows: Prediction[] = records.map((r) => ({
     id: r.id,
@@ -229,8 +229,12 @@ export function predictOrganics(
     });
   }
   // Shared documented occurrence rules, also used by the system intelligence table.
-  for (const candidate of environmentPredictions(body)) {
-    if (records.some((r) => symbol(r.Species) === candidate.id)) continue;
+  for (const candidate of environmentPredictions(body, {
+    bodies: index?.bodies.get(String(body.explorer_system_key ?? body.system_address)),
+  })) {
+    if (records.some((r) => symbol(r.Genus) === candidate.genus)) continue;
+    const signals = biologicalSignals(body);
+    if (signals != null && records.length >= signals) continue;
     rows.push({
       id: `environment:${candidate.id}`,
       genus: candidate.name.split(' ')[0],

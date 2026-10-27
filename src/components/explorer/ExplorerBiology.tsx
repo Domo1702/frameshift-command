@@ -16,6 +16,7 @@ import { desktop } from '../../lib/bridge';
 import { ExplorerPanel, Fact, Note, Status, BodyArt, MiniProgress } from './ExplorerShared';
 import { SamplingCompass } from './ExobiologyTracker';
 import { StudioModal } from '../studio/StudioModal';
+import { biologyBodies, biologyRangeLabel } from '../../lib/exobiology-intelligence';
 export function ExplorerBiology({
   body,
   bodies,
@@ -48,6 +49,15 @@ export function ExplorerBiology({
   const rows = body ? bodyOrganics(index, body) : [];
   const selected = rows.find((r) => r.id === species) || rows.find((r) => !r.complete) || rows[0];
   const predictions = body ? predictOrganics(body, rows, index) : [];
+  const biology = body
+    ? biologyBodies(
+        [body],
+        index,
+        undefined,
+        String(body.explorer_system_key ?? body.system_address),
+        true,
+      )[0]
+    : undefined;
   async function popout() {
     if (!c || !selected) return;
     try {
@@ -97,6 +107,20 @@ export function ExplorerBiology({
             />
             <Fact label="Surface temperature" value={known(body?.SurfaceTemperature, ' K')} />
             <Fact label="Biological signals" value={known(biologicalSignals(body))} />
+            <Fact label="Survey evidence" value={biology?.surveyStage ?? 'Unsurveyed'} />
+            <Fact
+              label="Possible body base"
+              value={
+                biology
+                  ? `${biologyRangeLabel(biology.valueRange)}${biology.valueRange.incomplete && biology.valueRange.max != null ? '*' : ''}`
+                  : 'No estimate'
+              }
+            />
+            <Note>
+              Possibilities narrow after DSS and species identification. * Incomplete subtotal or
+              genus reference range. Base values exclude discovery bonuses and are not collected
+              credits.
+            </Note>
             <button disabled={!body} onClick={() => body && onDetails(body)}>
               Open Body Details
             </button>

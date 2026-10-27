@@ -436,6 +436,18 @@
 .explorer-operations .ex-summary-exo .ex-summary-possibilities {
   color: #f0b75a;
 }
+.explorer-operations .ex-summary-body-name .ex-summary-survey {
+  display: inline-block;
+  margin-left: 6px;
+  color: #61cde5;
+  font-size: 10px;
+  font-weight: 500;
+}
+.explorer-operations .ex-summary-exo .ex-summary-body-range {
+  color: #64d9ac;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
 .explorer-operations .ex-summary-exo th:nth-child(1) {
   width: 15%;
 }

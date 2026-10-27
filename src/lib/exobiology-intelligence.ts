@@ -5,6 +5,8 @@ import {
   organicName,
   organicValue,
   speciesReference,
+  genusValueRange,
+  known,
   symbol,
   type ExplorerIndex,
 } from './explorer';
@@ -43,7 +45,75 @@ export type BiologyBody = {
   community: boolean;
   firstFootfall: 'Unverified';
   reason: string;
+  valueRange: BiologyValueRange;
+  surveyStage: 'FSS' | 'DSS' | 'Identified' | 'Community' | 'Unsurveyed';
 };
+export type BiologyValueRange = { min?: number; max?: number; incomplete: boolean };
+export function biologyRangeLabel(range: BiologyValueRange) {
+  if (range.min == null || range.max == null) return 'No estimate';
+  const scale = range.max >= 1_000_000 ? 1_000_000 : 1;
+  const suffix = scale === 1 ? ' Cr' : ' M Cr';
+  return range.min === range.max
+    ? `${known(range.max / scale)}${suffix}`
+    : `${known(range.min / scale)}–${known(range.max / scale)}${suffix}`;
+}
+
+/** Supported alternatives only. No assumed species and no candidate credits collected. */
+export function biologyValueRange(
+  body: JournalRecord,
+  species: BiologySpecies[],
+  reportedSignals?: number,
+): BiologyValueRange {
+  const identified = species.filter((s) => s.status === 'Species Confirmed');
+  const identifiedGenera = new Set(identified.map((s) => s.genus));
+  let fixed = 0,
+    incomplete = identified.some((s) => s.value == null);
+  for (const s of identified) fixed += s.value ?? 0;
+  const groups = new Map<string, { min: number; max: number }>();
+  for (const s of species) {
+    if (s.status === 'Species Confirmed' || identifiedGenera.has(s.genus)) continue;
+    const reference = s.status === 'Signals Confirmed' ? genusValueRange(s.genus) : undefined;
+    const min = reference?.min ?? s.value,
+      max = reference?.max ?? s.value;
+    if (min == null || max == null) {
+      incomplete = true;
+      continue;
+    }
+    const key = s.genus || s.id,
+      prior = groups.get(key);
+    groups.set(key, {
+      min: Math.min(prior?.min ?? Infinity, min),
+      max: Math.max(prior?.max ?? 0, max),
+    });
+    if (reference) incomplete = true; // Reference bounds, not a body-specific species prediction.
+  }
+  const signals = biologicalSignals(body) ?? reportedSignals;
+  const remaining = signals == null ? undefined : Math.max(0, signals - identified.length);
+  const values = [...groups.values()];
+  const slots = remaining ?? values.length;
+  const count = Math.min(slots, values.length);
+  if (remaining != null && remaining > values.length) incomplete = true;
+  if (signals != null && identified.length > signals) incomplete = true;
+  if (signals == null && !identified.length) incomplete = true;
+  if (!identified.some((s) => s.value != null) && !count) return { incomplete: true };
+  // At FSS, any of the candidate genera may occupy a signal. After DSS the genus
+  // list narrows those groups; alternatives within a genus never add together.
+  const min =
+    fixed +
+    values
+      .map((g) => g.min)
+      .sort((a, b) => a - b)
+      .slice(0, count)
+      .reduce((a, b) => a + b, 0);
+  const max =
+    fixed +
+    values
+      .map((g) => g.max)
+      .sort((a, b) => b - a)
+      .slice(0, count)
+      .reduce((a, b) => a + b, 0);
+  return { min, max, incomplete };
+}
 export const geneticGenera = new Set([
   'aleoids',
   'bacterial',
@@ -128,6 +198,9 @@ export function biologyBodies(
           (a, b) => Number(!!b.complete) - Number(!!a.complete),
         );
       const localIds = new Set<string>();
+      const localGenera: string[] = (Array.isArray(body.genuses) ? body.genuses : []).map(
+        (g: JournalRecord) => symbol(g.Genus),
+      );
       for (const record of records) {
         const id = symbol(record.Species);
         if (localIds.has(id)) continue;
@@ -169,6 +242,7 @@ export function biologyBodies(
         if (typeof name !== 'string') continue;
         const ref = communitySpecies(name),
           id = ref?.id ?? `report:${bioNormalize(name)}`;
+        if (ref && localGenera.length && !localGenera.includes(ref.genus)) continue;
         if (localIds.has(id) || species.some((s) => s.id === id)) continue;
         species.push({
           id,
@@ -190,7 +264,11 @@ export function biologyBodies(
         });
       }
       if (predictions)
-        for (const candidate of environmentPredictions(body)) {
+        for (const candidate of environmentPredictions(body, {
+          bodies: index.bodies?.get(systemKey) ?? bodies,
+        })) {
+          const signals = biologicalSignals(body);
+          if (signals != null && localIds.size >= signals) continue;
           if (
             species.some(
               (s) =>
@@ -295,6 +373,16 @@ export function biologyBodies(
         community: !!remote,
         firstFootfall: 'Unverified' as const,
         reason,
+        valueRange: biologyValueRange(body, species, remote?.reported_signals),
+        surveyStage: localIds.size
+          ? ('Identified' as const)
+          : localGenera.length || body.mapped_at || body.signals_event === 'SAASignalsFound'
+            ? ('DSS' as const)
+            : signals != null
+              ? ('FSS' as const)
+              : remote
+                ? ('Community' as const)
+                : ('Unsurveyed' as const),
       };
     });
 }

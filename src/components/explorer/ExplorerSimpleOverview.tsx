@@ -15,6 +15,7 @@ import {
 import {
   biologyBodies,
   biologyFindings,
+  biologyRangeLabel,
   type BiologyBody,
   type BiologySpecies,
 } from '../../lib/exobiology-intelligence';
@@ -400,6 +401,18 @@ export function ExplorerSimpleOverview({
                           >
                             <strong>
                               {shortBody(text(row.body.body) || `Body ${row.body.BodyID}`, name)}
+                              <span
+                                className="ex-summary-survey"
+                                title={
+                                  row.surveyStage === 'DSS'
+                                    ? 'DSS genus/mapping recorded; species may still be predicted'
+                                    : row.surveyStage === 'FSS'
+                                      ? 'Biological signals recorded; DSS genera not yet recorded'
+                                      : 'Evidence stage'
+                                }
+                              >
+                                {row.surveyStage}
+                              </span>
                             </strong>
                             <small>
                               {row.signals != null
@@ -414,6 +427,16 @@ export function ExplorerSimpleOverview({
                                 {possibilities === 1 ? 'possibility' : 'possibilities'}
                               </small>
                             )}
+                            <small
+                              className="ex-summary-body-range"
+                              aria-label={`Possible body base value ${row.body.body}`}
+                              title="Supported body base range. Alternatives are not added together. An asterisk marks an incomplete subtotal or genus reference range; actual sale and discovery bonuses are not assumed."
+                            >
+                              Body base
+                              <br />
+                              {biologyRangeLabel(row.valueRange)}
+                              {row.valueRange.incomplete && row.valueRange.max != null ? '*' : ''}
+                            </small>
                           </td>
                         )}
                         <td>
@@ -422,7 +445,7 @@ export function ExplorerSimpleOverview({
                             {species?.status === 'Species Confirmed'
                               ? 'Journal species identification'
                               : species?.status === 'Predicted'
-                                ? 'Possible species · verify on surface'
+                                ? `${row.surveyStage === 'DSS' ? 'DSS genus' : 'FSS conditions'} · species unconfirmed`
                                 : species?.status === 'Known from Community'
                                   ? 'Canonn report · not confirmed locally'
                                   : `${known(row.signals ?? row.reportedSignals)} biological signals recorded`}
@@ -493,7 +516,7 @@ export function ExplorerSimpleOverview({
         </div>
         <footer>
           <span>
-            Possibilities are alternatives, not extra signals. Only completed analyses add to
+            Alternatives are not extra signals. * Partial/reference range. Predictions are not
             collected credits.
           </span>
           <span>

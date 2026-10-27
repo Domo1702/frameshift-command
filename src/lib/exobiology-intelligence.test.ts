@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { environmentPredictions } from './exobiology-predictions';
+import predictionCases from '../../fixtures/exobiology-prediction-cases.json';
 import { biologyBodies, biologyFindings, recommendedBiology } from './exobiology-intelligence';
 import { explorerIndex } from './explorer';
 import { exobiologyOpportunity } from './exobiology-opportunity';
@@ -51,6 +52,14 @@ const report = (bodies: JournalRecord[]) =>
   }) as ProviderResult;
 
 describe('documented biological conditions', () => {
+  for (const example of predictionCases)
+    it(example.name, () => {
+      expect(
+        environmentPredictions(example.body, { bodies: example.context })
+          .map((s) => s.id)
+          .sort(),
+      ).toEqual(example.expected);
+    });
   it('matches supported conditions without turning a genus into a species confirmation', () => {
     const { body } = sample();
     const result = environmentPredictions(body);
@@ -102,6 +111,85 @@ describe('documented biological conditions', () => {
     ).toBe(false);
   });
 });
+describe('signal-aware supported body value ranges', () => {
+  it('shows a one-signal FSS range, narrows at DSS and retains actual identification', () => {
+    const { body, index } = sample({ genuses: [], SurfaceGravity: 4.5, SurfaceTemperature: 230 });
+    const [fss] = biologyBodies([body], index, undefined, '1', true);
+    expect(fss.surveyStage).toBe('FSS');
+    expect(fss.valueRange).toEqual({ min: 1000000, max: 19010800, incomplete: false });
+    const mapped = { ...body, genuses: [{ Genus: '$Codex_Ent_Bacterial_Genus_Name;' }] };
+    const [dss] = biologyBodies([mapped], index, undefined, '1', true);
+    expect(dss.surveyStage).toBe('DSS');
+    expect(dss.valueRange).toEqual({ min: 1000000, max: 1000000, incomplete: false });
+    const observed = sample({ genuses: [], SurfaceGravity: 4.5, SurfaceTemperature: 230 }, [
+      {
+        Species: '$Codex_Ent_Bacterial_01_Name;',
+        Genus: '$Codex_Ent_Bacterial_Genus_Name;',
+        progress: 1,
+      },
+    ]);
+    const [identified] = biologyBodies([observed.body], observed.index, undefined, '1', true);
+    expect(identified.surveyStage).toBe('Identified');
+    expect(identified.species).toHaveLength(1);
+    expect(identified.species[0].status).toBe('Species Confirmed');
+    expect(identified.completed).toBe(0);
+    expect(identified.valueRange).toEqual({ min: 1000000, max: 1000000, incomplete: false });
+  });
+  it('adds distinct signal genera but never adds alternative species in one genus', () => {
+    const { body, index } = sample({
+      SurfaceGravity: 4.5,
+      SurfaceTemperature: 230,
+      signals: [{ Type: 'Biological', Count: 2 }],
+      genuses: [
+        { Genus: '$Codex_Ent_Bacterial_Genus_Name;' },
+        { Genus: '$Codex_Ent_Stratum_Genus_Name;' },
+      ],
+    });
+    expect(biologyBodies([body], index, undefined, '1', true)[0].valueRange).toEqual({
+      min: 20010800,
+      max: 20010800,
+      incomplete: false,
+    });
+    const rocky = {
+      ...body,
+      PlanetClass: 'Rocky body',
+      SurfaceTemperature: 200,
+      signals: [{ Type: 'Biological', Count: 1 }],
+      genuses: [{ Genus: '$Codex_Ent_Stratum_Genus_Name;' }],
+    };
+    const [row] = biologyBodies([rocky], index, undefined, '1', true);
+    expect(row.species.filter((s) => s.status === 'Predicted')).toHaveLength(3);
+    expect(row.valueRange).toEqual({ min: 1362000, max: 16202800, incomplete: false });
+  });
+  it('marks missing signal slots and genus reference bounds incomplete; never turns an unknown price into zero', () => {
+    const missing = sample({ signals: [{ Type: 'Biological', Count: 3 }] });
+    const [partial] = biologyBodies([missing.body], missing.index, undefined, '1', true);
+    expect(partial.valueRange).toEqual({ min: 19010800, max: 19010800, incomplete: true });
+    const unsupported = sample({
+      AtmosphereType: 'Unsupported',
+      genuses: [{ Genus: '$Codex_Ent_Bacterial_Genus_Name;' }],
+    });
+    expect(
+      biologyBodies([unsupported.body], unsupported.index, undefined, '1', true)[0].valueRange
+        .incomplete,
+    ).toBe(true);
+    const unknown = sample({ genuses: [] }, [
+      { Species: '$Codex_Ent_Unsupported_Name;', Genus: '$Codex_Ent_Unsupported_Genus_Name;' },
+    ]);
+    expect(
+      biologyBodies([unknown.body], unknown.index, undefined, '1', true)[0].valueRange,
+    ).toEqual({ incomplete: true });
+  });
+  it('keeps a contrary community genus from overriding the local DSS survey', () => {
+    const { body, index } = sample({ genuses: [{ Genus: '$Codex_Ent_Bacterial_Genus_Name;' }] });
+    const remote = report([
+      { BodyID: 1, body: 'A 1', reported_species: ['Stratum Tectonicas - Lime'] },
+    ]);
+    const [row] = biologyBodies([body], index, remote, '1', true);
+    expect(row.species.map((s) => s.genus)).toEqual(['bacterial']);
+    expect(row.surveyStage).toBe('DSS');
+  });
+});
 describe('body-specific findings evidence', () => {
   it('keeps environmental-only worlds out of findings without disabling potential-world predictions', () => {
     const { body, index } = sample({ signals: [], genuses: [] });
@@ -111,7 +199,7 @@ describe('body-specific findings evidence', () => {
     expect(recommendedBiology(rows)).toBeDefined();
   });
   it('groups two species possibilities under one recorded signal and updates after a zero survey', () => {
-    const { body, index } = sample({ genuses: [] });
+    const { body, index } = sample({ genuses: [], SurfaceGravity: 4.5 });
     const rows = biologyBodies([body], index, undefined, '1', true);
     const groups = biologyFindings(rows);
     expect(groups).toHaveLength(1);
@@ -129,7 +217,7 @@ describe('body-specific findings evidence', () => {
         ),
       ),
     ).toEqual([]);
-    expect(rows[0].species.map((s) => s.id)).toEqual(['stratum_07', 'bacterial_01']);
+    expect(rows[0].species.map((s) => s.id).sort()).toEqual(['bacterial_01', 'stratum_07']);
   });
   it('keeps personal species, recorded genera and signals-only bodies when physical scans or counts are missing', () => {
     const local = sample({ signals: [], genuses: [] }, [organic]);

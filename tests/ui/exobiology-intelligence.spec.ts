@@ -155,6 +155,7 @@ test('findings require biology evidence and group alternatives under one body an
       b.genuses = [];
     }
     c.surface_bodies['1:Synthetic Alpha 5'].signals = [{ Type: 'Biological', Count: 1 }];
+    c.surface_bodies['1:Synthetic Alpha 5'].SurfaceGravity = 4.5;
     c.explorer.revision++;
     f.update(s);
   });
@@ -173,4 +174,73 @@ test('findings require biology evidence and group alternatives under one body an
   await expect(group.getByRole('row').nth(1).locator('td.num')).toBeVisible();
   await group.getByRole('button', { name: /Bacterium Aurasus/ }).click();
   await expect(page.locator('.ex-biology-grid')).toContainText('Synthetic Alpha 5');
+});
+
+test('FSS alternatives show a body range, DSS narrows it, and identification does not collect credits', async ({
+  page,
+}) => {
+  await open(page);
+  await page.evaluate(() => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      c = s.state.commanders[s.state.active];
+    c.explorer.organics = {};
+    for (const b of Object.values(c.surface_bodies) as any[]) {
+      b.signals = [];
+      b.genuses = [];
+    }
+    const b = c.surface_bodies['1:Synthetic Alpha 5'];
+    b.signals = [{ Type: 'Biological', Count: 1 }];
+    b.SurfaceGravity = 4.5;
+    b.SurfaceTemperature = 230;
+    c.explorer.revision++;
+    f.update(s);
+  });
+  const group = findings(page).getByRole('rowgroup', { name: 'Findings on Synthetic Alpha 5' });
+  const range = group.getByLabel('Possible body base value Synthetic Alpha 5');
+  await expect(group).toContainText('FSS');
+  await expect(group).toContainText('2 possibilities');
+  await expect(range).toContainText('1–19.01 M Cr');
+  await page.setViewportSize({ width: 1064, height: 921 });
+  await page.screenshot({ path: '.tools/exo-consistency/fss-range-1064.png' });
+  await page.evaluate(() => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      c = s.state.commanders[s.state.active];
+    c.surface_bodies['1:Synthetic Alpha 5'].genuses = [
+      { Genus: '$Codex_Ent_Bacterial_Genus_Name;', Genus_Localised: 'Bacterium' },
+    ];
+    c.explorer.revision++;
+    f.update(s);
+  });
+  await expect(group).toContainText('DSS');
+  await expect(group.getByRole('row')).toHaveCount(1);
+  await expect(range).toContainText('1 M Cr');
+  await expect(group).not.toContainText('Stratum');
+  await page.screenshot({ path: '.tools/exo-consistency/dss-range-1064.png' });
+  await page.evaluate(() => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      c = s.state.commanders[s.state.active];
+    c.explorer.organics.c5 = {
+      id: 'c5',
+      system_key: '1',
+      body_id: 5,
+      Species: '$Codex_Ent_Bacterial_01_Name;',
+      Genus: '$Codex_Ent_Bacterial_Genus_Name;',
+      progress: 1,
+      complete: false,
+    };
+    c.explorer.revision++;
+    f.update(s);
+  });
+  await expect(group).toContainText('Identified');
+  await expect(group).toContainText('Confirmed');
+  await expect(group).toContainText('1 / 3');
+  await expect(
+    page.getByRole('group', { name: 'Estimated Exobiology' }).locator('strong'),
+  ).toHaveText('0 Cr');
+  await group.getByRole('button', { name: /Open sampling/ }).click();
+  await expect(page.locator('.ex-biology-grid')).toContainText('Possible body base');
+  await expect(page.locator('.ex-biology-grid')).toContainText('Identified');
 });

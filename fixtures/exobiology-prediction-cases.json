@@ -1,0 +1,175 @@
+[
+  {
+    "name": "C5-like FSS one signal, two high-gravity possibilities",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "High metal content body",
+      "Atmosphere": "thin carbon dioxide atmosphere",
+      "AtmosphereType": "CarbonDioxide",
+      "SurfaceGravity": 4.5,
+      "SurfaceTemperature": 230,
+      "signals": [{ "Type": "Biological", "Count": 1 }]
+    },
+    "expected": ["bacterial_01", "stratum_07"]
+  },
+  {
+    "name": "DSS bacterial genus narrows C5-like possibilities",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "High metal content body",
+      "Atmosphere": "thin carbon dioxide atmosphere",
+      "AtmosphereType": "CarbonDioxide",
+      "SurfaceGravity": 4.5,
+      "SurfaceTemperature": 230,
+      "genuses": [{ "Genus": "$Codex_Ent_Bacterial_Genus_Name;" }],
+      "signals": [{ "Type": "Biological", "Count": 1 }]
+    },
+    "expected": ["bacterial_01"]
+  },
+  {
+    "name": "Water atmosphere now has supported high-gravity predictions",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "High metal content body",
+      "Atmosphere": "thin water atmosphere",
+      "AtmosphereType": "Water",
+      "SurfaceGravity": 4.5,
+      "SurfaceTemperature": 250
+    },
+    "expected": ["bacterial_12", "stratum_07"]
+  },
+  {
+    "name": "Nitrogen volcanism adds documented Fumerola and bacterial alternatives",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "Icy body",
+      "Atmosphere": "thin neon atmosphere",
+      "AtmosphereType": "Neon",
+      "SurfaceGravity": 1,
+      "SurfaceTemperature": 20,
+      "Volcanism": "minor nitrogen magma volcanism"
+    },
+    "expected": ["bacterial_04", "bacterial_11", "fonticulus_01", "fumerolas_03"]
+  },
+  {
+    "name": "Missing volcanism never satisfies a volcanic rule",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "Icy body",
+      "Atmosphere": "thin neon atmosphere",
+      "AtmosphereType": "Neon",
+      "SurfaceGravity": 1,
+      "SurfaceTemperature": 20
+    },
+    "expected": ["bacterial_04", "fonticulus_01"]
+  },
+  {
+    "name": "Identified governing A V star supports Pluma",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "Icy body",
+      "Atmosphere": "thin neon atmosphere",
+      "AtmosphereType": "Neon",
+      "SurfaceGravity": 1,
+      "SurfaceTemperature": 20,
+      "Parents": [{ "Star": 0 }]
+    },
+    "context": [{ "BodyID": 0, "StarType": "A", "Luminosity": "V" }],
+    "expected": ["bacterial_04", "electricae_01", "fonticulus_01"]
+  },
+  {
+    "name": "Unrelated A star in the same system does not imply Pluma",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "Icy body",
+      "Atmosphere": "thin neon atmosphere",
+      "AtmosphereType": "Neon",
+      "SurfaceGravity": 1,
+      "SurfaceTemperature": 20,
+      "Parents": [{ "Star": 3 }]
+    },
+    "context": [
+      { "BodyID": 0, "StarType": "A", "Luminosity": "V" },
+      { "BodyID": 3, "StarType": "K", "Luminosity": "V" }
+    ],
+    "expected": ["bacterial_04", "fonticulus_01"]
+  },
+  {
+    "name": "Explicit zero survey suppresses every model candidate",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "High metal content body",
+      "Atmosphere": "thin carbon dioxide atmosphere",
+      "AtmosphereType": "CarbonDioxide",
+      "SurfaceGravity": 4.5,
+      "SurfaceTemperature": 230,
+      "signals": [{ "Type": "Biological", "Count": 0 }]
+    },
+    "expected": []
+  },
+  {
+    "name": "Known zero plus positive counts aggregate rather than inventing zero",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "High metal content body",
+      "Atmosphere": "thin carbon dioxide atmosphere",
+      "AtmosphereType": "CarbonDioxide",
+      "SurfaceGravity": 4.5,
+      "SurfaceTemperature": 230,
+      "signals": [
+        { "Type": "Biological", "Count": 0 },
+        { "Type": "Biological", "Count": 1 }
+      ]
+    },
+    "expected": ["bacterial_01", "stratum_07"]
+  },
+  {
+    "name": "Expanded Tussock alternatives respect a cool rocky CO2 body",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "Rocky body",
+      "Atmosphere": "thin carbon dioxide atmosphere",
+      "AtmosphereType": "CarbonDioxide",
+      "SurfaceGravity": 1,
+      "SurfaceTemperature": 150,
+      "genuses": [{ "Genus": "$Codex_Ent_Tussocks_Genus_Name;" }]
+    },
+    "expected": ["tussocks_01", "tussocks_06", "tussocks_09"]
+  },
+  {
+    "name": "A missing biological count remains unknown rather than becoming zero",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "High metal content body",
+      "Atmosphere": "thin carbon dioxide atmosphere",
+      "AtmosphereType": "CarbonDioxide",
+      "SurfaceGravity": 4.5,
+      "SurfaceTemperature": 230,
+      "signals": [{ "Type": "Biological" }]
+    },
+    "expected": ["bacterial_01", "stratum_07"]
+  },
+  {
+    "name": "Missing thin atmosphere is not eligible",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "High metal content body",
+      "AtmosphereType": "CarbonDioxide",
+      "SurfaceGravity": 4.5,
+      "SurfaceTemperature": 230
+    },
+    "expected": []
+  },
+  {
+    "name": "Sulphur rocky high-gravity Stratum alternatives",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "Rocky body",
+      "Atmosphere": "thin sulphur dioxide atmosphere",
+      "AtmosphereType": "SulphurDioxide",
+      "SurfaceGravity": 4.5,
+      "SurfaceTemperature": 200
+    },
+    "expected": ["bacterial_12", "stratum_04", "stratum_06", "stratum_08"]
+  }
+]

@@ -319,6 +319,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
                 } else {
                     if v["Signals"].is_array() {
                         row["signals"] = v["Signals"].clone();
+                        row["signals_event"] = v["event"].clone();
                     }
                     if v["Genuses"].is_array() {
                         row["genuses"] = v["Genuses"].clone();

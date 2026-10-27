@@ -581,7 +581,7 @@ try {
     event: 'Scan', ScanType: 'Basic', SystemAddress: 1, BodyID: id,
     BodyName: `Synthetic Alpha ${id}`, PlanetClass: 'High metal content body', Landable: true,
     Atmosphere: 'thin carbon dioxide atmosphere', AtmosphereType: 'CarbonDioxide',
-    SurfaceTemperature: 180, SurfaceGravity: 2, MassEM: 0.2, DistanceFromArrivalLS: 1600,
+    SurfaceTemperature: 180, SurfaceGravity: 4.5, MassEM: 0.2, DistanceFromArrivalLS: 1600,
   });
   await eventually(async () => Object.values((await body()).surface_bodies).some(b => b.BodyID === 98), 'Environmental-only scans imported');
   const findingGroup = (id) => execute(`const g=document.querySelector('tbody[aria-label="Findings on Synthetic Alpha '+arguments[0]+'"]');return g?{text:g.textContent,rows:g.rows.length,bodyCells:g.querySelectorAll('.ex-summary-body-name').length}:null`, [id]);
@@ -594,6 +594,19 @@ try {
   assert.equal(alternatives.rows, 2);
   assert.equal(alternatives.bodyCells, 1);
   assert.ok(alternatives.text.includes('1 signal') && alternatives.text.includes('Bacterium Aurasus'));
+  assert.ok(alternatives.text.includes('FSS') && alternatives.text.includes('1–19.01 M Cr'), 'FSS range must respect one signal rather than sum alternatives');
+  await execute(`document.querySelector('tbody[aria-label="Findings on Synthetic Alpha 98"]').scrollIntoView({block:'nearest'});document.querySelector('[aria-label="Dismiss popup"]')?.click()`);
+  await capture('fss-body-range', 1080, 960);
+  append({ event: 'SAASignalsFound', SystemAddress: 1, BodyID: 98,
+    BodyName: 'Synthetic Alpha 98', Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 1 }],
+    Genuses: [{ Genus: '$Codex_Ent_Bacterial_Genus_Name;', Genus_Localised: 'Bacterium' }] });
+  await eventually(async () => (await findingGroup(98))?.rows === 1, 'DSS genus narrows FSS alternatives');
+  const narrowed = await findingGroup(98);
+  assert.ok(narrowed.text.includes('DSS') && narrowed.text.includes('Body base1 M Cr'));
+  assert.ok(narrowed.text.includes('Bacterium Aurasus') && !narrowed.text.includes('Stratum'));
+  await execute(`document.querySelector('tbody[aria-label="Findings on Synthetic Alpha 98"]').scrollIntoView({block:'nearest'});document.querySelector('[aria-label="Dismiss popup"]')?.click()`);
+  await capture('dss-body-range', 1080, 960);
+  checks.push('FSS one-signal range is 1–19.01 M Cr; live DSS Bacterium genus narrows to one possibility and 1 M Cr without adding collected credits');
   append({ event: 'FSSBodySignals', SystemAddress: 1, BodyID: 97,
     BodyName: 'Synthetic Alpha 97', Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 0 }] });
   await eventually(async () => (await findingGroup(97)) === null, 'Explicit zero removes unverified findings');
@@ -643,12 +656,19 @@ try {
       resolve(root, 'webview', 'EBWebView', 'DevToolsActivePort')].find(existsSync);
     assert.ok(portFile, 'Missing isolated WebView debugging port');
     const port = Number(readFileSync(portFile, 'utf8').split(/\r?\n/)[0]);
-    const observer = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
-    let restored;
+    let observer, restored;
     await eventually(async () => {
-      restored = observer.contexts().flatMap(c => c.pages()).find(p =>
-        p.url().includes('tauri.localhost') && !p.url().includes('view='));
-      return restored && await restored.locator('nav').count() > 0;
+      try {
+        // Attaching before the deferred host reload can inherit the old crashed
+        // target. Reconnect the observer if necessary; never reload via the test.
+        observer ??= await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
+        restored = observer.contexts().flatMap(c => c.pages()).find(p =>
+          p.url().includes('tauri.localhost') && !p.url().includes('view='));
+        if (restored && await restored.locator('nav').count() > 0) return true;
+      } catch {}
+      await observer?.close();
+      observer = undefined;
+      return false;
     }, 'Native automatic renderer recovery');
     await restored.getByText('SIMULATED REPLAY', { exact: false }).first().waitFor();
     const persisted = await restored.evaluate(() => window.__TAURI_INTERNALS__.invoke('get_snapshot'));

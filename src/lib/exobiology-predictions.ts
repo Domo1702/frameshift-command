@@ -5,6 +5,19 @@ import type { JournalRecord } from './types';
 export const biologyRuleVersion = rules.version;
 export const biologyRuleSource = rules.source;
 const species = new Map(reference.species.map((s) => [s.id, s]));
+type PredictionRule = {
+  species: string;
+  atmospheres: string[];
+  bodies?: string[];
+  gravityLt?: number;
+  temperatureGt?: number;
+  temperatureLt?: number;
+  arrivalGt?: number;
+  volcanismAny?: string[];
+  starTypes?: string[];
+  starLuminosities?: string[];
+};
+export type PredictionContext = { bodies?: readonly JournalRecord[] };
 export type EnvironmentPrediction = {
   id: string;
   name: string;
@@ -17,26 +30,58 @@ export type EnvironmentPrediction = {
 };
 export const bioNormalize = (s: unknown) =>
   typeof s === 'string' ? s.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
-export function environmentPredictions(body: JournalRecord): EnvironmentPrediction[] {
+export function governingStars(body: JournalRecord, context: PredictionContext): JournalRecord[] {
+  const result: JournalRecord[] = [],
+    visited = new Set<number>();
+  const visit = (row: JournalRecord, depth: number) => {
+    if (depth > 32) return;
+    for (const parent of Array.isArray(row.Parents) ? row.Parents : []) {
+      for (const [kind, id] of Object.entries(parent)) {
+        if (!['Star', 'Planet', 'Null'].includes(kind) || typeof id !== 'number' || visited.has(id))
+          continue;
+        visited.add(id);
+        const record = context.bodies?.find((b) => b.BodyID === id);
+        if (kind === 'Star' && record?.StarType) result.push(record);
+        else if (record) visit(record, depth + 1);
+      }
+    }
+  };
+  visit(body, 0);
+  return result;
+}
+export function environmentPredictions(
+  body: JournalRecord,
+  context: PredictionContext = {},
+): EnvironmentPrediction[] {
   // Missing observations cannot satisfy a condition. Thin must be explicitly recorded;
   // landability alone does not establish a suitable Odyssey atmosphere.
   if (body.Landable !== true || !bioNormalize(body.Atmosphere).startsWith('thin')) return [];
   const atmosphere = bioNormalize(body.AtmosphereType);
   if (!atmosphere || typeof body.PlanetClass !== 'string') return [];
   const genuses: JournalRecord[] = Array.isArray(body.genuses) ? body.genuses : [];
-  return rules.rules.flatMap((raw) => {
-    const rule = raw as typeof raw & {
-      bodies?: string[];
-      gravityLt?: number;
-      temperatureGt?: number;
-      temperatureLt?: number;
-      arrivalGt?: number;
-    };
+  const seen = new Set<string>();
+  return (rules.rules as PredictionRule[]).flatMap((rule) => {
     const s = species.get(rule.species);
     if (
       !s ||
-      !rule.atmospheres.some((a) => bioNormalize(a) === atmosphere) ||
+      seen.has(rule.species) ||
+      !rule.atmospheres.some((a) => a === '*' || bioNormalize(a) === atmosphere) ||
       (rule.bodies && !rule.bodies.some((b) => bioNormalize(b) === bioNormalize(body.PlanetClass)))
+    )
+      return [];
+    if (
+      rule.volcanismAny &&
+      !rule.volcanismAny.some((v) => bioNormalize(body.Volcanism).includes(bioNormalize(v)))
+    )
+      return [];
+    if (
+      rule.starTypes &&
+      !governingStars(body, context).some(
+        (star) =>
+          rule.starTypes!.includes(star.StarType) &&
+          (!rule.starLuminosities ||
+            rule.starLuminosities.some((l) => bioNormalize(l) === bioNormalize(star.Luminosity))),
+      )
     )
       return [];
     const numeric = (value: unknown, limit: number | undefined, greater: boolean) =>
@@ -56,10 +101,18 @@ export function environmentPredictions(body: JournalRecord): EnvironmentPredicti
     )
       return [];
     // An explicit zero signal survey or a DSS genus list excluding this genus outweighs a model.
-    const biological = (Array.isArray(body.signals) ? body.signals : []).find((r: JournalRecord) =>
-      bioNormalize(r.Type).includes('biological'),
+    const biological = (Array.isArray(body.signals) ? body.signals : []).filter(
+      (r: JournalRecord) => bioNormalize(r.Type).includes('biological'),
     );
-    if (biological?.Count === 0) return [];
+    const signalCount =
+      biological.length &&
+      biological.every(
+        (r: JournalRecord) =>
+          typeof r.Count === 'number' && Number.isFinite(r.Count) && r.Count >= 0,
+      )
+        ? biological.reduce((total: number, r: JournalRecord) => total + r.Count, 0)
+        : undefined;
+    if (signalCount === 0) return [];
     const genusMatch = genuses.some((g) => bioNormalize(g.Genus).includes(bioNormalize(s.genus)));
     if (genuses.length > 0 && !genusMatch) return [];
     const evidence = [`Landable ${body.PlanetClass}; ${body.Atmosphere}`];
@@ -67,10 +120,14 @@ export function environmentPredictions(body: JournalRecord): EnvironmentPredicti
     if (rule.temperatureGt != null) evidence.push(`Temperature above ${rule.temperatureGt} K`);
     if (rule.temperatureLt != null) evidence.push(`Temperature below ${rule.temperatureLt} K`);
     if (rule.arrivalGt != null) evidence.push(`Arrival distance above ${rule.arrivalGt} Ls`);
+    if (rule.volcanismAny) evidence.push(`Recorded volcanism matches: ${body.Volcanism}`);
+    if (rule.starTypes)
+      evidence.push('Identified governing A/V star matches the documented subset');
     if (genusMatch) evidence.push('DSS genus matches; species still unconfirmed');
-    else if (biological?.Count > 0)
+    else if (signalCount != null && signalCount > 0)
       evidence.push('Biological signals present; genus/species unconfirmed');
     else evidence.push('No biological survey yet; environmental candidate only');
+    seen.add(rule.species);
     return [
       {
         id: s.id,

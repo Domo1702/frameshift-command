@@ -1,34 +1,13 @@
 {
-  "version": "dsn-subset-2026-10-24",
+  "version": "dsn-expanded-2026-10-27",
   "source": "https://ed-dsn.net/en/conditions-of-emergence-of-exobiological-species-on-planets-a-atmosphere-fine/",
-  "accessed": "2026-10-24",
-  "note": "Original conservative implementation of a factual subset of DSN occurrence conditions. Open temperature boundaries deliberately avoid ambiguous endpoints. Thin atmosphere and landability must be recorded. No regional, star-dependent or variant rules; unsupported species are unknown. Conditions indicate candidates, never existence or numeric probabilities.",
+  "accessed": "2026-10-27",
+  "note": "Independent factual occurrence rules. Conditions describe possibilities, not presence or probabilities. Explicit landability/thin atmosphere and required numeric facts are mandatory; ambiguous temperature endpoints stay open. No regional exclusions or colour variants are inferred. Electricae Pluma requires an identified governing A/V star; other luminosities and nebula-dependent Radialem remain unsupported without verified context. DSS genus and personal species observations take precedence.",
+  "coverage": {
+    "species": 89,
+    "genera": 15
+  },
   "rules": [
-    {
-      "species": "stratum_07",
-      "atmospheres": [
-        "CarbonDioxide",
-        "CarbonDioxideRich",
-        "Oxygen",
-        "Ammonia"
-      ],
-      "bodies": [
-        "High metal content body"
-      ],
-      "temperatureGt": 165
-    },
-    {
-      "species": "stratum_02",
-      "atmospheres": [
-        "CarbonDioxide",
-        "CarbonDioxideRich",
-        "Ammonia"
-      ],
-      "bodies": [
-        "Rocky body"
-      ],
-      "temperatureGt": 165
-    },
     {
       "species": "bacterial_01",
       "atmospheres": [
@@ -82,26 +61,123 @@
       ]
     },
     {
+      "species": "bacterial_12",
+      "atmospheres": [
+        "Water",
+        "WaterRich",
+        "SulphurDioxide",
+        "SulfurDioxide"
+      ]
+    },
+    {
+      "species": "bacterial_07",
+      "atmospheres": [
+        "*"
+      ],
+      "volcanismAny": [
+        "helium",
+        "iron",
+        "silicate",
+        "ammonia"
+      ]
+    },
+    {
+      "species": "bacterial_13",
+      "atmospheres": [
+        "Neon",
+        "NeonRich"
+      ],
+      "volcanismAny": [
+        "water"
+      ]
+    },
+    {
+      "species": "bacterial_11",
+      "atmospheres": [
+        "Neon",
+        "NeonRich"
+      ],
+      "volcanismAny": [
+        "nitrogen",
+        "ammonia"
+      ]
+    },
+    {
+      "species": "bacterial_03",
+      "atmospheres": [
+        "Neon",
+        "NeonRich"
+      ],
+      "volcanismAny": [
+        "carbon",
+        "methane"
+      ]
+    },
+    {
+      "species": "fumerolas_04",
+      "atmospheres": [
+        "*"
+      ],
+      "gravityLt": 0.27,
+      "volcanismAny": [
+        "water"
+      ]
+    },
+    {
+      "species": "fumerolas_01",
+      "atmospheres": [
+        "*"
+      ],
+      "gravityLt": 0.27,
+      "volcanismAny": [
+        "carbon",
+        "methane"
+      ]
+    },
+    {
+      "species": "fumerolas_02",
+      "atmospheres": [
+        "*"
+      ],
+      "gravityLt": 0.27,
+      "volcanismAny": [
+        "silicate",
+        "iron",
+        "rocky"
+      ]
+    },
+    {
+      "species": "fumerolas_03",
+      "atmospheres": [
+        "*"
+      ],
+      "gravityLt": 0.27,
+      "volcanismAny": [
+        "nitrogen",
+        "ammonia"
+      ]
+    },
+    {
       "species": "fonticulus_02",
       "atmospheres": [
         "Argon"
       ],
+      "gravityLt": 0.27,
       "bodies": [
         "Icy body",
         "Rocky ice body"
-      ],
-      "gravityLt": 0.27
+      ]
     },
     {
       "species": "fonticulus_03",
       "atmospheres": [
         "ArgonRich"
       ],
+      "gravityLt": 0.27,
       "bodies": [
         "Icy body",
         "Rocky ice body"
-      ],
-      "gravityLt": 0.27
+      ]
     },
     {
       "species": "fonticulus_06",
@@ -109,33 +185,33 @@
         "Methane",
         "MethaneRich"
       ],
+      "gravityLt": 0.27,
       "bodies": [
         "Icy body",
         "Rocky ice body"
-      ],
-      "gravityLt": 0.27
+      ]
     },
     {
       "species": "fonticulus_04",
       "atmospheres": [
         "Nitrogen"
       ],
+      "gravityLt": 0.27,
       "bodies": [
         "Icy body",
         "Rocky ice body"
-      ],
-      "gravityLt": 0.27
+      ]
     },
     {
       "species": "fonticulus_05",
       "atmospheres": [
         "Oxygen"
       ],
+      "gravityLt": 0.27,
       "bodies": [
         "Icy body",
         "Rocky ice body"
-      ],
-      "gravityLt": 0.27
+      ]
     },
     {
       "species": "fonticulus_01",
@@ -143,25 +219,56 @@
         "Neon",
         "NeonRich"
       ],
+      "gravityLt": 0.27,
       "bodies": [
         "Icy body",
         "Rocky ice body"
+      ]
+    },
+    {
+      "species": "fungoids_03",
+      "atmospheres": [
+        "Argon",
+        "ArgonRich"
       ],
       "gravityLt": 0.27
     },
     {
-      "species": "aleoids_01",
+      "species": "osseus_04",
       "atmospheres": [
-        "CarbonDioxide",
-        "CarbonDioxideRich"
+        "Argon",
+        "ArgonRich"
       ],
-      "bodies": [
-        "Rocky body",
-        "High metal content body"
+      "gravityLt": 0.27
+    },
+    {
+      "species": "fungoids_01",
+      "atmospheres": [
+        "Methane",
+        "MethaneRich"
+      ],
+      "gravityLt": 0.27
+    },
+    {
+      "species": "osseus_04",
+      "atmospheres": [
+        "Methane",
+        "MethaneRich"
+      ],
+      "gravityLt": 0.27
+    },
+    {
+      "species": "tussocks_15",
+      "atmospheres": [
+        "Argon",
+        "ArgonRich",
+        "Methane",
+        "MethaneRich"
       ],
       "gravityLt": 0.27,
-      "temperatureGt": 175,
-      "temperatureLt": 180
+      "bodies": [
+        "Rocky body"
+      ]
     },
     {
       "species": "conchas_04",
@@ -171,30 +278,357 @@
       "gravityLt": 0.27
     },
     {
-      "species": "clypeus_03",
+      "species": "stratum_07",
       "atmospheres": [
+        "Oxygen",
+        "Ammonia",
         "CarbonDioxide",
-        "CarbonDioxideRich"
+        "CarbonDioxideRich",
+        "Water",
+        "WaterRich",
+        "SulphurDioxide",
+        "SulfurDioxide"
       ],
       "bodies": [
-        "Rocky body",
         "High metal content body"
       ],
-      "gravityLt": 0.27,
-      "temperatureGt": 190,
-      "arrivalGt": 2500
+      "temperatureGt": 165
     },
     {
-      "species": "tubus_03",
+      "species": "stratum_02",
       "atmospheres": [
+        "Ammonia",
         "CarbonDioxide",
-        "CarbonDioxideRich"
+        "CarbonDioxideRich",
+        "Water",
+        "WaterRich"
       ],
       "bodies": [
         "Rocky body"
       ],
+      "temperatureGt": 165
+    },
+    {
+      "species": "stratum_03",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 165
+    },
+    {
+      "species": "aleoids_04",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "aleoids_03",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "cactoid_02",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "cactoid_05",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "conchas_02",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "fungoids_01",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "osseus_03",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "shrubs_01",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "shrubs_04",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "tussocks_05",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "tussocks_04",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "tussocks_10",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "shrubs_03",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "tubus_04",
+      "atmospheres": [
+        "Ammonia"
+      ],
       "gravityLt": 0.15,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "tubus_02",
+      "atmospheres": [
+        "Ammonia"
+      ],
+      "gravityLt": 0.15,
+      "bodies": [
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "conchas_03",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "shrubs_02",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "shrubs_05",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "tussocks_09",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "tussocks_06",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "conchas_03",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "High metal content body"
+      ],
+      "temperatureLt": 190
+    },
+    {
+      "species": "shrubs_03",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "tussocks_01",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 145,
+      "temperatureLt": 155
+    },
+    {
+      "species": "tussocks_02",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 155,
+      "temperatureLt": 160
+    },
+    {
+      "species": "tussocks_03",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ],
       "temperatureGt": 160,
+      "temperatureLt": 170
+    },
+    {
+      "species": "tussocks_07",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 170,
+      "temperatureLt": 175
+    },
+    {
+      "species": "tussocks_08",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 175,
+      "temperatureLt": 180
+    },
+    {
+      "species": "tussocks_11",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 180,
       "temperatureLt": 190
     },
     {
@@ -203,12 +637,517 @@
         "CarbonDioxide",
         "CarbonDioxideRich"
       ],
+      "gravityLt": 0.27,
       "bodies": [
         "Rocky body"
       ],
-      "gravityLt": 0.27,
       "temperatureGt": 190,
       "temperatureLt": 195
+    },
+    {
+      "species": "aleoids_01",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "temperatureGt": 175,
+      "temperatureLt": 180
+    },
+    {
+      "species": "aleoids_02",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "temperatureGt": 180,
+      "temperatureLt": 190
+    },
+    {
+      "species": "aleoids_05",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "temperatureGt": 190,
+      "temperatureLt": 195
+    },
+    {
+      "species": "cactoid_01",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "temperatureGt": 180,
+      "temperatureLt": 195
+    },
+    {
+      "species": "cactoid_04",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "temperatureGt": 180,
+      "temperatureLt": 195
+    },
+    {
+      "species": "conchas_01",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "temperatureGt": 180,
+      "temperatureLt": 195
+    },
+    {
+      "species": "fungoids_04",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "temperatureGt": 180,
+      "temperatureLt": 195
+    },
+    {
+      "species": "fungoids_02",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "temperatureGt": 180,
+      "temperatureLt": 195
+    },
+    {
+      "species": "osseus_05",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "temperatureGt": 180,
+      "temperatureLt": 195
+    },
+    {
+      "species": "osseus_01",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "temperatureGt": 180,
+      "temperatureLt": 190
+    },
+    {
+      "species": "osseus_06",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "temperatureGt": 190,
+      "temperatureLt": 195
+    },
+    {
+      "species": "tubus_03",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.15,
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 160,
+      "temperatureLt": 190
+    },
+    {
+      "species": "tubus_05",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.15,
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 160,
+      "temperatureLt": 190
+    },
+    {
+      "species": "tubus_01",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.15,
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 160,
+      "temperatureLt": 190
+    },
+    {
+      "species": "tubus_02",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.15,
+      "bodies": [
+        "High metal content body"
+      ],
+      "temperatureGt": 160,
+      "temperatureLt": 190
+    },
+    {
+      "species": "clypeus_01",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "temperatureGt": 190
+    },
+    {
+      "species": "clypeus_02",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "temperatureGt": 190
+    },
+    {
+      "species": "clypeus_03",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "temperatureGt": 190,
+      "arrivalGt": 2500
+    },
+    {
+      "species": "stratum_01",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich",
+        "SulphurDioxide",
+        "SulfurDioxide"
+      ],
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 165,
+      "temperatureLt": 190
+    },
+    {
+      "species": "stratum_05",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich",
+        "SulphurDioxide",
+        "SulfurDioxide"
+      ],
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 165,
+      "temperatureLt": 190
+    },
+    {
+      "species": "stratum_08",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich",
+        "SulphurDioxide",
+        "SulfurDioxide"
+      ],
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 190
+    },
+    {
+      "species": "stratum_06",
+      "atmospheres": [
+        "CarbonDioxide",
+        "CarbonDioxideRich",
+        "SulphurDioxide",
+        "SulfurDioxide"
+      ],
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 190
+    },
+    {
+      "species": "cactoid_03",
+      "atmospheres": [
+        "Water",
+        "WaterRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "clypeus_01",
+      "atmospheres": [
+        "Water",
+        "WaterRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "clypeus_02",
+      "atmospheres": [
+        "Water",
+        "WaterRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "conchas_01",
+      "atmospheres": [
+        "Water",
+        "WaterRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "fungoids_04",
+      "atmospheres": [
+        "Water",
+        "WaterRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "fungoids_02",
+      "atmospheres": [
+        "Water",
+        "WaterRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "osseus_02",
+      "atmospheres": [
+        "Water",
+        "WaterRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "clypeus_03",
+      "atmospheres": [
+        "Water",
+        "WaterRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ],
+      "arrivalGt": 2500
+    },
+    {
+      "species": "shrubs_06",
+      "atmospheres": [
+        "Water",
+        "WaterRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "tussocks_14",
+      "atmospheres": [
+        "Water",
+        "WaterRich"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "recepta_01",
+      "atmospheres": [
+        "SulphurDioxide",
+        "SulfurDioxide"
+      ],
+      "gravityLt": 0.27
+    },
+    {
+      "species": "recepta_03",
+      "atmospheres": [
+        "SulphurDioxide",
+        "SulfurDioxide"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Icy body",
+        "Rocky ice body"
+      ]
+    },
+    {
+      "species": "recepta_02",
+      "atmospheres": [
+        "SulphurDioxide",
+        "SulfurDioxide"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body",
+        "High metal content body"
+      ]
+    },
+    {
+      "species": "shrubs_07",
+      "atmospheres": [
+        "SulphurDioxide",
+        "SulfurDioxide"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "tussocks_13",
+      "atmospheres": [
+        "SulphurDioxide",
+        "SulfurDioxide"
+      ],
+      "gravityLt": 0.27,
+      "bodies": [
+        "Rocky body"
+      ]
+    },
+    {
+      "species": "stratum_04",
+      "atmospheres": [
+        "SulphurDioxide",
+        "SulfurDioxide"
+      ],
+      "bodies": [
+        "Rocky body"
+      ],
+      "temperatureGt": 165
+    },
+    {
+      "species": "electricae_01",
+      "atmospheres": [
+        "Helium",
+        "Neon",
+        "NeonRich",
+        "Argon",
+        "ArgonRich"
+      ],
+      "gravityLt": 0.27,
+      "starTypes": [
+        "A"
+      ],
+      "starLuminosities": [
+        "V",
+        "Va",
+        "Vb",
+        "Vab",
+        "Vz"
+      ]
     }
   ]
 }
