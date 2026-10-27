@@ -36,7 +36,7 @@ test('discoveries appear in the centre, move below AI after three seconds, survi
     f.update(s);
   });
   const popup = page.locator('.unified-notice-layer');
-  const history = page.getByRole('region', { name: 'Recent Discoveries' });
+  const history = page.getByRole('region', { name: 'Current system discoveries' });
   await expect(popup).toBeVisible();
   expect(
     await popup.evaluate((e) => {

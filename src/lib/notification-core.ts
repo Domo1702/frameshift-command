@@ -454,14 +454,17 @@ export class NotificationManager {
       this.change();
     }
   }
-  clearVisit(scope: string) {
+  clearVisit(scope: string, category?: NotificationCategory) {
     const archive = this.archives[scope],
       visitId = archive?.visit?.id;
     if (!archive || !visitId) return;
-    archive.records = archive.records.filter((r) => r.visitId !== visitId);
-    this.queue = this.queue.filter((p) => p.event.scope !== scope || p.event.visitId !== visitId);
-    if (this.current?.event.scope === scope && this.current.event.visitId === visitId)
-      this.current = null;
+    const matches = (event: NotificationEvent) =>
+      event.scope === scope &&
+      event.visitId === visitId &&
+      (!category || event.category === category);
+    archive.records = archive.records.filter((r) => !matches(r));
+    this.queue = this.queue.filter((p) => !matches(p.event));
+    if (this.current && matches(this.current.event)) this.current = null;
     this.change();
   }
   clear(scope: string) {

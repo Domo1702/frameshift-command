@@ -523,8 +523,42 @@ try {
       'All four categories reached the same packaged app popup/history through real synthetic journal ingestion; values, verification and unique IDs preserved',
     );
     await eventually(
-      () => count('.current-system-history article').then((n) => n === archive.length),
+      () =>
+        count('.current-system-history article').then(
+          (n) => n === archive.filter((r) => r.category !== 'powerplay').length,
+        ),
       'All current system cards',
+    );
+    assert.equal(await count('.discovery-panel'), 3);
+    const categories = await execute(
+      'return Array.from(document.querySelectorAll(".discovery-panel")).map(p=>p.getAttribute("data-category"))',
+    );
+    assert.deepEqual(categories, ['mining', 'hge', 'exobiology']);
+    await execute('document.querySelector(".dashboard-discoveries").scrollIntoView({block:"end"})');
+    await pause(300);
+    const panelCapture = spawnSync(
+      'powershell.exe',
+      [
+        '-NoProfile',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-File',
+        resolve('scripts/preview-window.ps1'),
+        '-Executable',
+        app,
+        '-Screenshot',
+        resolve(shots, 'three-discovery-panels-1080x960.png'),
+      ],
+      { windowsHide: true, encoding: 'utf8' },
+    );
+    assert.equal(panelCapture.status, 0, panelCapture.stderr);
+    const panelCounts = await execute(
+      'return Array.from(document.querySelectorAll(".discovery-panel")).map(p=>({category:p.getAttribute("data-category"),count:p.querySelectorAll("article").length,scrollHeight:p.querySelector(".current-system-history").clientHeight}))',
+    );
+    for (const { category, count: total } of panelCounts)
+      assert.equal(total, archive.filter((r) => r.category === category).length);
+    checks.push(
+      'Three independent Mining/HGE/Exobiology panels retain all current-visit rows; Powerplay popup/archive behavior is preserved',
     );
     append({
       event: 'FSDJump',

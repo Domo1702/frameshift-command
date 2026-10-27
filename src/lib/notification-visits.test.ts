@@ -60,4 +60,25 @@ describe('Discovery visit ownership', () => {
     expect(m.archives['live:F1'].records.map((r) => r.id)).toEqual([first.id]);
     expect(m.receive(input('second', '2'), now)).toBeUndefined();
   });
+  it('clears one current-visit category without touching other panels, visits or deduplication', () => {
+    const m = manager(),
+      old = m.receive(input('older'), now)!;
+    m.setContext({ ...m.context, systemKey: '2' });
+    const hge = m.receive(input('hge', '2'), now)!;
+    const miningInput = { ...input('mining', '2'), category: 'mining' as const };
+    m.receive(miningInput, now);
+    const exo = m.receive({ ...input('exo', '2'), category: 'exobiology' }, now)!;
+    m.advance(now, true, false);
+    expect(m.current?.event.id).toBe(hge.id);
+    m.clearVisit('live:F1', 'mining');
+    expect(m.current?.event.id).toBe(hge.id);
+    expect(m.queue.map((p) => p.event.id)).toEqual([exo.id]);
+    expect(m.archives['live:F1'].records.map((r) => r.id)).toEqual([old.id, hge.id, exo.id]);
+    expect(m.receive(miningInput, now + 1)).toBeUndefined();
+    m.finish(now + 1);
+    m.advance(now + 2, true, false);
+    m.clearVisit('live:F1', 'exobiology');
+    expect(m.current).toBeNull();
+    expect(m.archives['live:F1'].records.map((r) => r.id)).toEqual([old.id, hge.id]);
+  });
 });

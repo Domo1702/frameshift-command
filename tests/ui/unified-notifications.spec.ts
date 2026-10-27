@@ -6,7 +6,7 @@ async function open(page: Page) {
     reportFunction: fixtureReport.toString(),
   });
   await page.goto('/');
-  await expect(page.getByRole('region', { name: 'Recent Discoveries' })).toBeAttached();
+  await expect(page.getByRole('region', { name: 'Current system discoveries' })).toBeAttached();
 }
 async function notify(
   page: Page,
@@ -57,7 +57,7 @@ test('journal mining discoveries share one card per body and later rings update 
     f.update(s);
   }, later);
   await scan();
-  const popup = page.locator('.unified-notice-layer'), history = page.getByRole('region', { name: 'Recent Discoveries' });
+  const popup = page.locator('.unified-notice-layer'), history = page.getByRole('region', { name: 'Current system discoveries' });
   await expect(popup).toContainText('Karama 1');
   await expect(popup).toContainText('Platinum ×2');
   await expect(popup).toContainText('Painite ×2');
@@ -144,9 +144,9 @@ test('four categories share a single popup, history and sound; dedup survives re
     await notify(page, category, category, severity);
   await expect(page.locator('.unified-notice-layer .unified-notice')).toHaveCount(1);
   await page.waitForTimeout(13500);
-  const history = page.getByRole('region', { name: 'Recent Discoveries' });
+  const history = page.getByRole('region', { name: 'Current system discoveries' });
   await history.scrollIntoViewIfNeeded();
-  await expect(history.getByRole('article')).toHaveCount(4);
+  await expect(history.getByRole('article')).toHaveCount(3);
   expect(
     await page.evaluate(
       () =>
@@ -163,13 +163,14 @@ test('four categories share a single popup, history and sound; dedup survives re
   await notify(page, 'hge', 'hge', 'high');
   await page.waitForTimeout(500);
   await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
-  await history.getByLabel('Filter discoveries').selectOption('hge');
-  await expect(history.getByRole('article')).toHaveCount(1);
-  await history.locator('.notification-history-open').click();
+  const hge = history.getByRole('region', { name: 'HGE discoveries', exact: true });
+  await expect(hge.getByRole('article')).toHaveCount(1);
+  await hge.locator('.notification-history-open').click();
   await expect(page.getByRole('dialog', { name: 'Discovery details' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await history.getByRole('button', { name: 'Clear History' }).click();
-  await expect(history.getByRole('article')).toHaveCount(0);
+  await history.getByRole('button', { name: 'Clear HGE discoveries' }).click();
+  await expect(hge.getByRole('article')).toHaveCount(0);
+  await expect(history.getByRole('article')).toHaveCount(2);
 });
 test('disabled popups retain history, disabled categories do not, settings survive reload', async ({
   page,
@@ -185,7 +186,7 @@ test('disabled popups retain history, disabled categories do not, settings survi
     .getByRole('navigation')
     .getByRole('button', { name: 'Dashboard', exact: true })
     .click();
-  const history = page.getByRole('region', { name: 'Recent Discoveries' });
+  const history = page.getByRole('region', { name: 'Current system discoveries' });
   await expect(history.getByRole('article')).toHaveCount(1);
   await history.getByRole('button', { name: 'Mark Synthetic off as read' }).click();
   await expect(history.getByRole('button', { name: 'Mark Synthetic off as read' })).toBeDisabled();
@@ -206,7 +207,7 @@ test('HGE history opens existing search destination and app popup retains keyboa
     page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }),
   ).toBeFocused();
   await page.getByRole('button', { name: 'Dismiss popup', exact: true }).click();
-  const history = page.getByRole('region', { name: 'Recent Discoveries' });
+  const history = page.getByRole('region', { name: 'Current system discoveries' });
   await history.locator('.notification-history-open').click();
   await expect(page.getByRole('dialog', { name: 'Discovery details' })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -253,7 +254,7 @@ test('game-only queues for focus, both shares one ID/history and settings test i
     .toBe(1);
   await page.waitForTimeout(3500);
   await expect(
-    page.getByRole('region', { name: 'Recent Discoveries' }).getByRole('article'),
+    page.getByRole('region', { name: 'Current system discoveries' }).getByRole('article'),
   ).toHaveCount(1);
   await page.evaluate(async () => {
     const n = await import('/src/lib/notifications.ts');
@@ -287,7 +288,7 @@ test('records fade/slide, visible popup and collapse into history as actual brow
   await expect(page.locator('.unified-notice-layer')).toBeVisible();
   await page.waitForTimeout(3500);
   await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
-  await page.getByRole('region', { name: 'Recent Discoveries' }).scrollIntoViewIfNeeded();
+  await page.getByRole('region', { name: 'Current system discoveries' }).scrollIntoViewIfNeeded();
   await page.waitForTimeout(600);
   const video = page.video()!;
   await context.close();
@@ -311,10 +312,10 @@ test('dashboard cards show discovery details and values with green Exobiology an
     await page.getByRole('button', { name: 'Dismiss popup', exact: true }).click();
     await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
   }
-  const history = page.getByRole('region', { name: 'Recent Discoveries' });
+  const history = page.getByRole('region', { name: 'Current system discoveries' });
   await history.scrollIntoViewIfNeeded();
   await expect(history.getByRole('article')).toHaveCount(3);
-  const biology = history.locator('[data-category=exobiology]');
+  const biology = history.locator('article[data-category=exobiology]');
   await expect(biology).toContainText('Synthetic QA discovery. No live player information.');
   await expect(biology).toContainText('19,010,800 Cr');
   await expect(biology).toHaveCSS('border-left-color', 'rgb(48, 223, 139)');
@@ -322,7 +323,7 @@ test('dashboard cards show discovery details and values with green Exobiology an
     'border-left-color',
     'rgb(255, 178, 44)',
   );
-  await expect(history.locator('[data-category=hge].severity-high')).toHaveCSS(
+  await expect(history.locator('article[data-category=hge].severity-high')).toHaveCSS(
     'border-left-color',
     'rgb(255, 77, 98)',
   );
@@ -406,21 +407,20 @@ test('dashboard shows all current-visit notices in a compact scroll area and nev
       { system, address },
     );
   await add(10);
-  const history = page.getByRole('region', { name: 'Recent Discoveries' }),
-    list = page.getByRole('region', { name: 'Current system discovery list' });
+  const history = page.getByRole('region', { name: 'Current system discoveries' }),
+    list = page.getByRole('region', { name: 'Exobiology discovery list' });
   await expect(history.getByRole('article')).toHaveCount(10);
   await expect(history.getByRole('button', { name: 'View All', exact: true })).toHaveCount(0);
   expect(
-    await list.evaluate((el) => el.scrollHeight > el.clientHeight && el.clientHeight <= 300),
+    await list.evaluate((el) => el.scrollHeight > el.clientHeight && el.clientHeight <= 350),
   ).toBe(true);
   await list.focus();
   await page.keyboard.press('End');
   await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   await page.setViewportSize({ width: 1080, height: 960 });
   await history.screenshot({ path: '.tools/route-notices-release/current-visit-cards.png' });
-  await history.getByLabel('Filter discoveries').selectOption('hge');
   await jump('Sirius', 456);
-  await expect(history.getByLabel('Filter discoveries')).toHaveValue('all');
+  await expect(history.getByRole('region', { name: 'HGE discoveries', exact: true })).toBeVisible();
   await expect(history.getByRole('article')).toHaveCount(0);
   await add(1);
   await expect(history.getByRole('article')).toHaveCount(1);

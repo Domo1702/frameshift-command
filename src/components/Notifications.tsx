@@ -29,6 +29,7 @@ import {
 } from '../lib/notifications';
 import type { Commander } from '../lib/types';
 import '../notifications.css';
+import '../discovery-panels.css';
 
 const names = { exobiology: 'Exobiology', mining: 'Mining', hge: 'HGE', powerplay: 'Powerplay' };
 const icons = { exobiology: Leaf, mining: Pickaxe, hge: Radar, powerplay: Orbit };
@@ -373,14 +374,101 @@ export async function openNotification(event: NotificationEvent): Promise<boolea
   }
   return false;
 }
+const discoveryPanels = [
+  {
+    category: 'mining',
+    name: 'Mining',
+    page: 'Mining',
+    action: 'Open Mining',
+    noun: 'body',
+    plural: 'bodies',
+  },
+  {
+    category: 'hge',
+    name: 'HGE',
+    page: 'HGE Finder',
+    action: 'Open HGE Finder',
+    noun: 'notice',
+    plural: 'notices',
+  },
+  {
+    category: 'exobiology',
+    name: 'Exobiology',
+    page: 'Explorer',
+    action: 'Open Explorer',
+    noun: 'finding',
+    plural: 'findings',
+  },
+] as const;
+
+function DiscoveryEntry({
+  record: r,
+  scope,
+  openDetails,
+}: {
+  record: NotificationRecord;
+  scope: string;
+  openDetails: (record: NotificationRecord) => void;
+}) {
+  return (
+    <article
+      data-category={r.category}
+      className={`notification-history-row severity-${r.severity} ${r.read ? 'read' : ''}`}
+    >
+      <button
+        className="notification-history-open"
+        onClick={async () => {
+          manager.read(scope, r.id);
+          if (!(await openNotification(r))) openDetails(r);
+        }}
+      >
+        <strong>{r.title}</strong>
+        {(r.body || r.site) && (
+          <span className="notification-history-location">{r.body ?? r.site}</span>
+        )}
+        <span className={`notification-verification verification-${r.verification}`}>
+          {verificationLabel(r)}
+        </span>
+        <span className="notification-history-description">
+          {r.description.replace('active journal-confirmed', 'recorded journal-confirmed')}
+        </span>
+        <MiningFindings event={r} />
+        {r.estimatedValue && (
+          <span className="notification-history-value">
+            Estimated base: {r.estimatedValue.credits.toLocaleString()} Cr · Bonuses excluded
+          </span>
+        )}
+        <small>
+          {r.source} · {new Date(r.timestamp).toLocaleTimeString()} ·{' '}
+          {r.severity === 'high'
+            ? 'High priority'
+            : r.severity === 'potential'
+              ? 'Potential'
+              : 'Information'}
+        </small>
+      </button>
+      <div className="notification-history-actions">
+        <button
+          aria-label={`Mark ${r.title} as read`}
+          disabled={r.read}
+          onClick={() => manager.read(scope, r.id)}
+        >
+          <Check size={14} />
+        </button>
+        <button aria-label={`Dismiss ${r.title}`} onClick={() => manager.dismiss(scope, r.id)}>
+          <X size={14} />
+        </button>
+      </div>
+    </article>
+  );
+}
+
 export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean }) {
   useNotifications((s) => s.revision);
   const scope = systemScope(c, demo),
-    [filter, setFilter] = useState('all'),
     [detail, setDetail] = useState<NotificationRecord | null>(null);
   const visitId = manager.archives[scope]?.visit?.id;
   useLayoutEffect(() => {
-    setFilter('all');
     setDetail(null);
   }, [scope, visitId]);
   const records = demo
@@ -389,13 +477,12 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
         .filter(
           (r) =>
             !r.dismissed &&
-            !(r.category === 'powerplay' && r.title === 'Powerplay merits updated') &&
+            r.category !== 'powerplay' &&
             !(
               r.category === 'exobiology' &&
               ['Exploration route updated', 'Exploration destination reached'].includes(r.title)
             ) &&
             r.finishedAt &&
-            (filter === 'all' || r.category === filter) &&
             r.systemKey === notificationSystemKey(c) &&
             !!r.visitId &&
             r.visitId === manager.archives[scope]?.visit?.id &&
@@ -404,102 +491,75 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
         .slice()
         .reverse();
   return (
-    <section className="recent-discoveries" aria-label="Recent Discoveries">
+    <section
+      className="recent-discoveries dashboard-discoveries"
+      aria-label="Current system discoveries"
+    >
       <header>
         <h2>
-          <Bell size={20} /> Recent Discoveries
+          <Bell size={20} /> Current System Discoveries
         </h2>
         <small className="notification-current-system">
           {c?.system?.StarSystem ?? 'Current system'} · Current visit
         </small>
-        <div>
-          <select
-            aria-label="Filter discoveries"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          >
-            <option value="all">All categories</option>
-            {notificationCategories.map((k) => (
-              <option key={k} value={k}>
-                {names[k]}
-              </option>
-            ))}
-          </select>
-          <button disabled={!records.length} onClick={() => manager.clearVisit(scope)}>
-            Clear History
-          </button>
-        </div>
       </header>
-      {!records.length ? (
-        <p className="subtle">No discoveries in this system visit yet.</p>
-      ) : (
-        <div
-          className="notification-history current-system-history"
-          role="region"
-          aria-label="Current system discovery list"
-          tabIndex={0}
-        >
-          {records.map((r) => {
-            const Icon = icons[r.category];
-            return (
-              <article
-                key={r.id}
-                data-category={r.category}
-                className={`notification-history-row severity-${r.severity} ${r.read ? 'read' : ''}`}
-              >
-                <Icon size={22} />
-                <button
-                  className="notification-history-open"
-                  onClick={async () => {
-                    manager.read(scope, r.id);
-                    if (!(await openNotification(r))) setDetail(r);
-                  }}
-                >
-                  <strong>{r.title}</strong>
-                  {(r.body || r.site) && (
-                    <span className="notification-history-location">{r.body ?? r.site}</span>
-                  )}
-                  <span className="notification-history-description">
-                    {r.description.replace(
-                      'active journal-confirmed',
-                      'recorded journal-confirmed',
-                    )}
-                  </span>
-                  <MiningFindings event={r} />
-                  {r.estimatedValue && (
-                    <span className="notification-history-value">
-                      Estimated base: {r.estimatedValue.credits.toLocaleString()} Cr · Bonuses
-                      excluded
-                    </span>
-                  )}
+      <div className="discovery-panels">
+        {discoveryPanels.map((panel) => {
+          const entries = records.filter((r) => r.category === panel.category),
+            Icon = icons[panel.category];
+          return (
+            <section
+              key={`${scope}:${visitId}:${panel.category}`}
+              className="discovery-panel"
+              data-category={panel.category}
+              aria-label={`${panel.name} discoveries`}
+            >
+              <header>
+                <Icon className="discovery-panel-icon" size={27} aria-hidden="true" />
+                <div className="discovery-panel-heading">
+                  <h3>{panel.name}</h3>
                   <small>
-                    {verificationLabel(r)} · {r.source} ·{' '}
-                    {new Date(r.timestamp).toLocaleTimeString()} ·{' '}
-                    {r.severity === 'high'
-                      ? 'High priority'
-                      : r.severity === 'potential'
-                        ? 'Potential'
-                        : 'Information'}
+                    {entries.length} {entries.length === 1 ? panel.noun : panel.plural}
                   </small>
-                </button>
+                </div>
                 <button
-                  aria-label={`Mark ${r.title} as read`}
-                  disabled={r.read}
-                  onClick={() => manager.read(scope, r.id)}
+                  className="discovery-panel-clear"
+                  aria-label={`Clear ${panel.name} discoveries`}
+                  title={`Clear ${panel.name} discoveries for this visit`}
+                  disabled={!entries.length}
+                  onClick={() => manager.clearVisit(scope, panel.category)}
                 >
-                  <Check size={16} />
+                  <X size={17} />
                 </button>
-                <button
-                  aria-label={`Dismiss ${r.title}`}
-                  onClick={() => manager.dismiss(scope, r.id)}
-                >
-                  <X size={16} />
+              </header>
+              <div
+                className="notification-history current-system-history"
+                role="region"
+                aria-label={`${panel.name} discovery list`}
+                tabIndex={0}
+              >
+                {entries.length ? (
+                  entries.map((r) => (
+                    <DiscoveryEntry key={r.id} record={r} scope={scope} openDetails={setDetail} />
+                  ))
+                ) : (
+                  <p className="discovery-panel-empty">
+                    {demo
+                      ? 'Live discoveries appear when connected to your journals.'
+                      : `No ${panel.name} findings recorded in this visit yet.`}
+                  </p>
+                )}
+              </div>
+              <footer>
+                <button onClick={() => useApp.getState().setPage(panel.page)}>
+                  {panel.action}
+                  <ArrowRight size={17} aria-hidden="true" />
                 </button>
-              </article>
-            );
-          })}
-        </div>
-      )}
+              </footer>
+            </section>
+          );
+        })}
+      </div>
       {detail && <NotificationDetails event={detail} close={() => setDetail(null)} />}
     </section>
   );
