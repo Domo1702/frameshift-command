@@ -47,14 +47,38 @@ export function ExplorerEarningsStrip({
             <Icon size={27} aria-hidden="true" />
             <div>
               <span className="ex-earnings-label">{label}</span>
-              <strong>{unknown && count === unknown ? 'Unknown' : known(credits, ' Cr')}</strong>
+              {kind === 'exo' ? (
+                <div className="ex-earnings-dual">
+                  <div>
+                    <small>Base</small>
+                    <strong>
+                      {unknown && count === unknown ? 'Unknown' : known(credits, ' Cr')}
+                    </strong>
+                  </div>
+                  <span className="ex-earnings-slash" aria-hidden="true">
+                    /
+                  </span>
+                  <div
+                    title={`Potential additional bonus: ${known(values.organicPotentialBonus, ' Cr')}. Total includes base. Assumes every included analysis qualifies; eligibility unverified.`}
+                  >
+                    <small>With first bonus*</small>
+                    <span className="ex-earnings-bonus-total">
+                      {unknown && count === unknown
+                        ? 'Unknown'
+                        : known(values.organicWithBonus, ' Cr')}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <strong>{unknown && count === unknown ? 'Unknown' : known(credits, ' Cr')}</strong>
+              )}
               <small className="ex-earnings-count">
                 {known(count)} {unit}
                 {unknown > 0 ? ` · ${known(unknown)} unvalued` : ''}
                 {unknown > 0 && count > unknown ? ' · known subtotal' : ''}
               </small>
             </div>
-            {compact && (
+            {compact && kind === 'carto' && (
               <small className="ex-earnings-caption">
                 {demo ? (
                   <>
@@ -62,17 +86,11 @@ export function ExplorerEarningsStrip({
                     <br />
                     Base values
                   </>
-                ) : kind === 'carto' ? (
+                ) : (
                   <>
                     Awaiting sale
                     <br />
                     Base estimate
-                  </>
-                ) : (
-                  <>
-                    Completed analyses
-                    <br />
-                    Bonuses excluded
                   </>
                 )}
               </small>
@@ -96,9 +114,11 @@ export function ExplorerEarningsStrip({
         </summary>
         <p>
           Scans, mapping and completed genetic analyses since the latest recorded sale of each data
-          type or loss. Partial samples and predicted species are excluded. Discovery,
-          first-footfall and other bonuses are excluded. Partial sales or missing journals can leave
-          these estimates incomplete; actual earnings are confirmed when sold.
+          type or loss. Partial samples and predicted species are excluded. *With first bonus is a
+          conditional first-footfall / first-logged scenario: base plus an additional 4× bonus (5×
+          total), assuming every included analysis qualifies. First footfall alone is not treated as
+          confirmed eligibility. Other bonuses are excluded. Partial sales or missing journals can
+          leave these estimates incomplete; actual earnings are confirmed when sold.
         </p>
       </details>
     </section>

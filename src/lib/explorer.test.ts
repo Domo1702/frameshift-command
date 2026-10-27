@@ -203,6 +203,8 @@ describe('Explorer evidence and progress', () => {
     expect(organicValue(r)).toBe(19010800);
     let e = earnings(explorerIndex(c));
     expect(e.organic).toBe(19010800);
+    expect(e.organicPotentialBonus).toBe(76043200);
+    expect(e.organicWithBonus).toBe(95054000);
     expect(e.organicSales).toBe(0);
     c.explorer!.sales.sale = {
       event: 'SellOrganicData',
@@ -212,6 +214,8 @@ describe('Explorer evidence and progress', () => {
     c.explorer!.revision++;
     e = earnings(explorerIndex(c));
     expect(e.organic).toBe(0);
+    expect(e.organicPotentialBonus).toBe(0);
+    expect(e.organicWithBonus).toBe(0);
     expect(e.organicSales).toBe(95054000);
   });
   it('produces conservative cartographic estimates only with supporting fields', () => {

@@ -541,6 +541,8 @@ try {
     [`.ex-earnings-${kind} strong`],
   );
   await eventually(async () => (await estimated('exo')) === '19,010,800 Cr', 'Completed analysis in earnings strip');
+  const bonusTotal = () => execute('return document.querySelector(".ex-earnings-bonus-total")?.textContent');
+  assert.equal(await bonusTotal(), '95,054,000 Cr', 'Conditional bonus total must include base plus 4x additional bonus');
   let cartographicEstimate = await estimated('carto');
   assert.ok(cartographicEstimate && cartographicEstimate !== '0 Cr');
   await capture('earnings-exobiology', 1080, 960);
@@ -553,6 +555,8 @@ try {
     'confirmed sale',
   );
   await eventually(async () => (await estimated('exo')) === '0 Cr', 'Organic sale clears collected base estimate');
+  assert.equal(await bonusTotal(), '0 Cr', 'Sale did not clear the conditional bonus total');
+  checks.push('Exobiology strip separates 19,010,800 Cr base from 95,054,000 Cr conditional first-bonus total; both clear on sale');
   assert.equal(await estimated('carto'), cartographicEstimate, 'Organic sale changed Cartographics');
   checks.push('Live completed analysis adds 19,010,800 Cr; recorded organic sale clears Exobiology without changing Cartographics');
   checks.push('Completed analysis and confirmed sale stored independently');

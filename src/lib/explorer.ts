@@ -494,6 +494,9 @@ export function earnings(index: ExplorerIndex) {
       }
   return {
     organic,
+    // Hypothetical first-logged scenario, not an eligibility determination.
+    organicPotentialBonus: organic * 4,
+    organicWithBonus: organic * 5,
     cartographic,
     unknown: organicUnknown + cartographicUnknown,
     organicUnknown,
