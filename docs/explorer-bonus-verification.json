@@ -1,0 +1,41 @@
+{
+  "version": "0.10.2-preview.7",
+  "branch": "preview",
+  "date": "2026-10-27T13:17:14.102Z",
+  "applicationCodeCommit": "666c6dde66ffc56144dbdffa4fb19ea4c099ae46",
+  "feature": "Estimated Exobiology shows base and conditional first-bonus total separately in simple Overview and Exobiology",
+  "calculation": {
+    "additionalBonus": "4 × supported collected base estimate",
+    "conditionalTotal": "5 × supported collected base estimate",
+    "example": {
+      "base": 19010800,
+      "additionalBonus": 76043200,
+      "conditionalTotal": 95054000
+    },
+    "eligibility": "Unverified. Hypothetical scenario assumes every included analysis qualifies; first footfall alone is not treated as confirmed eligibility."
+  },
+  "source": "https://raw.githubusercontent.com/EDCD/EDDI/develop/DataDefinitions/Organic.cs",
+  "validation": {
+    "typescript": "passed in final Windows build",
+    "frontendTests": 474,
+    "focusedBrowserTests": 10,
+    "finalTooltipBrowserRechecks": 3,
+    "finalWindowsBuild": "passed",
+    "finalNativeWorkflows": 16,
+    "finalNativeWindow": "1080x960 outer",
+    "earlierLayoutRun": "Eight native sizes passed before the final tooltip-only Unknown correction. CSS and known-value rendering were unchanged; final build reran all native workflows at the primary size."
+  },
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.2-preview.7_x64-setup.exe",
+    "bytes": 50315012,
+    "sha256": "a50f5554fd703f267eafd5e414cd92b16fa1c9a9e24c9a209e2dadcd49ef7179",
+    "signed": false
+  },
+  "limits": [
+    "Only completed supported analyses since the latest recorded sale/loss are included; predictions and genus reference ranges are excluded",
+    "All-unknown records keep both the amounts and bonus tooltip unknown; mixed estimates remain known subtotals",
+    "First-discovery eligibility is not inferred; actual journal sale proceeds remain the confirmed earnings source",
+    "Partial sales, missing journals and unsupported values can make estimates incomplete; other bonuses are excluded"
+  ],
+  "production": "Local combined Preview only; master, public release feed and production update installation unchanged"
+}

@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.2-preview.6**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.2-preview.7**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.2-preview.6_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.2-preview.7_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -166,3 +166,13 @@ OD Explorer exposes separate FSS, mapped and organic values/ranges. FrameShift r
 Passed: TypeScript, 474 frontend tests, 24 browser checks, combined Windows build and 15 native workflows. Packaged tests confirmed a signals-only body changes from Scan needed to a numeric estimate on a basic Scan without TerraformState, a neon icy body gains a labelled Bacterium Acies candidate, potential biology does not increase collected credits, and a legacy advanced preference cannot restore that UI after restart. Eight native overview sizes, sales/restart, trackers and replay isolation passed. [Native receipt](explorer-values-native-verification.json) · [Actual Overview](screenshots/explorer-values/native-overview-1080x960.png) · [Genus reference range](screenshots/explorer-values/genus-range-browser.png).
 
 Close Preview and install 0.10.2-preview.6 over the existing Preview. It keeps the same isolated data identity and all combined features. Master/public stable remain unchanged, with no public release or feed update.
+
+## 0.10.2 Preview 7 — Exobiology base / first-bonus scenario
+
+Estimated Exobiology now shows Base and With first bonus* side by side, using the same collected-analysis pool in simple Overview and Exobiology. The second amount includes base plus a potential additional 4× first-logged bonus (5× total). For a 19,010,800 Cr completed analysis this is 95,054,000 Cr total, including a 76,043,200 Cr additional bonus. The hover detail shows the additional amount; the expanded estimate note explains the assumption.
+
+The starred figure is a conditional scenario assuming every included analysis qualifies. It does not infer entitlement from first footfall and is not confirmed earnings. Predicted species, genus ranges and partial samples are excluded. All-unknown data keeps both values and the bonus tooltip unknown. Sale/loss cutoffs clear both estimates together; known-subtotal/missing-journal/partial-sale limitations remain, and other bonuses are excluded.
+
+Passed: 474 frontend tests, ten focused browser checks plus three final earnings/tooltip rechecks, final Windows build and 16 native workflows at the primary window. Eight native sizes passed before the final tooltip-only correction; final packaged checks reconfirmed the primary size, both figures, clearing on sale, restart, read-only journals and the other Explorer workflows. [Build/source receipt](explorer-bonus-verification.json) · [Final native acceptance](explorer-bonus-native-verification.json) · [Earlier layout matrix](explorer-bonus-native-layouts-verification.json) · [Windows screenshot](screenshots/explorer-bonus/native-exobiology-1080x960.png).
+
+Close Preview and install 0.10.2-preview.7 over the existing combined Preview. It preserves the simple-only Overview and all combined features/data under the same isolated identity. Master/public stable and production feed remain unchanged.
