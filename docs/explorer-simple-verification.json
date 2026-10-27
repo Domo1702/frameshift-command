@@ -1,0 +1,45 @@
+{
+  "version": "0.10.2-preview.5",
+  "branch": "preview",
+  "date": "2026-10-27T11:55:25.430Z",
+  "applicationCodeCommit": "87c3712816542e1cba3654a8edcec8c5c7fc4ab5",
+  "feature": "Approved compact Current System, Route and Exobiology Findings overview; detailed analysis, full route planning, body details and sampling retained on demand",
+  "validation": {
+    "typescript": "passed",
+    "frontendTests": 473,
+    "browserTests": 24,
+    "windowsBuild": "passed",
+    "native": "passed",
+    "nativeWorkflows": 13,
+    "nativeOverviewSizes": 8
+  },
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.2-preview.5_x64-setup.exe",
+    "bytes": 50322814,
+    "sha256": "cda27fa0dad372fe088a288ec15ae77e3678c88c7277d4f4e9bb4a08b11eb517",
+    "signed": false
+  },
+  "comparison": {
+    "reference": "docs/screenshots/explorer-simple/approved-mockup-1080x960.png",
+    "actual": "docs/screenshots/explorer-simple/native-1080x960.png",
+    "matched": [
+      "Orange-bordered stacked panels, cyan secondary indicators and green Exobiology",
+      "Compact heading/tabs and collected-credit strip",
+      "Independent scroll areas, current system copy, route copy and NEXT highlight",
+      "Body/route/species columns and on-demand detailed views"
+    ],
+    "intentionalDifferences": [
+      "Actual journal content, unknown fields and counts replace illustrative mock-up values",
+      "Existing application source/profile chrome and History/Settings actions remain",
+      "Available height determines visible rows; all panels stay visible at the primary window and lists scroll",
+      "Native minimum window scrolls the page as needed; full portrait does not stretch the overview indefinitely"
+    ]
+  },
+  "limits": [
+    "Route summary renders the next 50 waypoints; the full planner keeps its complete paginated route",
+    "No invented probabilities, first-footfall guarantees or values for unscanned systems",
+    "Collected estimates retain their existing partial-sale/missing-journal qualifications and exclude bonuses",
+    "Actual-game foreground overlay acceptance was not repeated; overlay code is unchanged"
+  ],
+  "production": "Local combined Preview only; master, public distribution and production updater feed unchanged"
+}

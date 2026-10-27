@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.2-preview.4**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.2-preview.5**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.2-preview.4_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.2-preview.5_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -142,3 +142,15 @@ The strip reuses the existing earnings projection: scans/analyses since the most
 Passed: TypeScript, 470 frontend tests, 21 Explorer browser checks, combined Windows build and 13 packaged workflows, including a live 19,010,800 Cr completed analysis, sale and restart. All four Explorer views passed eight native window sizes. Commander/replay isolation, live updates, unknown values and compact layouts passed browser checks. [Build receipt](explorer-earnings-verification.json) · [Native acceptance](explorer-earnings-native-verification.json) · [Windows screenshot](screenshots/explorer-earnings/native-1080x960.png).
 
 Close Preview and install 0.10.2-preview.4 over the existing Preview, retaining the same isolated identity/data. All combined features remain; Master/public stable remain 0.10.1 and no release/feed was changed.
+
+## 0.10.2 Preview 5 — approved simple Explorer overview
+
+Overview now opens the approved stacked Current System, Route and Exobiology Findings panels, with a compact Cartographic/Exobiology collected-credit strip. The body list favours journal-recorded biological targets, falling back to all bodies before any biological observations. It retains real survey status, arrival distance and supported Cartographic base estimates. Route rows show consecutive leg distances, the next stop, recorded survey values and copy controls; unscanned values stay Unknown. The next 50 upcoming stops are shown here; the full paginated route remains in Active Route.
+
+Exobiology rows retain confirmed species, labelled environmental candidates, consented community sightings, signals-only states, sample progress and supported species base estimates. Predicted presence is not a discovery or collected earnings. Each panel scrolls independently. Body rows open existing details, route names open the full planner at that waypoint, and Exobiology rows or Detailed analysis open the original intelligence view. Back to simple overview returns to the compact layout. The expanded view's filters, recommendation, sources and ledger remain, as do sampling/tracker workflows. Expanded/simple choice persists per Commander/replay workspace.
+
+The large overview banner and duplicate Commander strip are compacted; existing app navigation, profile/source chrome and History/Settings actions remain. The primary 1080×960 outer / 1064×921 client window keeps all three panels visible. Narrow windows preserve essential columns and allow page scrolling; larger portrait windows cap the overview height. Dynamic row counts, real values and existing chrome account for differences from the illustrative mock-up. [Approved mock-up](screenshots/explorer-simple/approved-mockup-1080x960.png) · [Actual Windows view](screenshots/explorer-simple/native-1080x960.png).
+
+Passed: TypeScript, 473 frontend tests, 24 Explorer browser checks, combined Windows build and 13 packaged Explorer workflows. Eight native overview sizes passed three-panel and horizontal-overflow checks; the primary window also passed vertical fit. Browser checks include independent scrolling, clipboard/actions, unknown/live-system transitions, detail navigation/persistence, provider consent/errors, earnings, Commander/replay isolation and resize errors. Existing native sale/restart and tracker checks passed. [Build receipt](explorer-simple-verification.json) · [Native acceptance](explorer-simple-native-verification.json).
+
+Close Preview and install 0.10.2-preview.5 over the existing Preview. The combined app retains faster discovery reads, three dashboard discovery panels, portraits, Explorer/Exobiology and Powerplay under the same isolated identity. No master merge, public release or production feed change.
