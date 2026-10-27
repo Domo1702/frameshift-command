@@ -32,6 +32,7 @@ import {
   type SavedPowerTarget,
 } from '../lib/powerplay-workspace';
 import { PowerplayNetwork } from './powerplay/PowerplayNetwork';
+import { PowerPortrait } from './powerplay/PowerPortrait';
 import {
   PPBadge,
   PPFacts,
@@ -183,9 +184,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
               >
                 <div className="pp-pledge-grid">
                   <div className="pp-pledge-identity">
-                    <div className="pp-power-emblem">
-                      <Flag size={66} />
-                    </div>
+                    <PowerPortrait power={p.power} />
                     <div>
                       <small>{meta?.allegiance ?? 'Affiliation unknown'}</small>
                       <h2>{p.power ?? (p.pledge_known ? 'Not pledged' : 'Pledge unknown')}</h2>
@@ -457,9 +456,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
               <div className="pp-coverage">
                 <PPBadge>Local observations</PPBadge>
                 <span>{unavailableGalaxyProvider.unavailableReason}</span>
-                <button
-                  onClick={()=>updatePowerWorkspace(scope,{view:'Intelligence'})}
-                >
+                <button onClick={() => updatePowerWorkspace(scope, { view: 'Intelligence' })}>
                   Open community Intelligence
                 </button>
               </div>

@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 import { powerplaySnapshot } from '../tests/powerplay-fixture.mjs';
+const portraitMedia = JSON.parse(readFileSync('data/powerplay-media.json', 'utf8'));
 // Synthetic journals only, using actual packaged Tauri IPC, SQLite and Windows screenshots.
 const app = resolve(
   process.env.POWERPLAY_TEST_APP || '.tools/preview/FrameShift-Command-Preview.exe',
@@ -308,7 +309,10 @@ try {
   await start();
   console.log('Native preview started');
   const info = await invoke('get_build_info');
-  assert.equal(info.version, JSON.parse(readFileSync('src-tauri/tauri.preview.conf.json', 'utf8')).version);
+  assert.equal(
+    info.version,
+    JSON.parse(readFileSync('src-tauri/tauri.preview.conf.json', 'utf8')).version,
+  );
   assert.equal(info.identifier, 'com.frameshift.command.preview');
   assert.equal(info.updatesEnabled, false);
   await click('Powerplay');
@@ -339,194 +343,291 @@ try {
   await click('Powerplay');
   await eventually(() => has('250,000'), 'My Power');
   console.log('Journal import and exact merit balance passed');
-  await capture('My-Power');
-  await click('View all / filter');
-  await eventually(
-    () => execute('return !!document.querySelector("dialog[open]")'),
-    'History modal',
-  );
-  const history = await invoke('powerplay_history', {
-    commander: 'POWERPLAY-QA:Live',
-    filters: { event: 'PowerplayMerits' },
-  });
-  assert.equal(history.count, 300);
-  assert.equal(history.rows.length, 50);
-  assert.equal(history.rows[0].delta, 10);
-  assert.equal(history.rows[0].system, null);
-  await click('Close Powerplay merit history');
-  for (const view of ['Systems', 'Targets', 'Strategy']) {
-    await click(view);
+  if (process.env.POWERPLAY_PORTRAITS_ONLY === '1') {
+    const portraits = [];
+    for (const portrait of portraitMedia.portraits) {
+      append({ event: 'Powerplay', Power: portrait.name, Rank: 34, Merits: 250000 });
+      await eventually(
+        () =>
+          execute(
+            'const img=document.querySelector(".pp-pledge-identity img");return !!img&&img.getAttribute("src")===arguments[0]&&img.alt===arguments[1]&&img.complete&&img.naturalWidth>100',
+            [portrait.local, `${portrait.name} portrait`],
+          ),
+        `${portrait.name} bundled portrait`,
+      );
+      portraits.push(portrait.name);
+    }
+    append({ event: 'Powerplay', Power: 'Aisling Duval', Rank: 34, Merits: 250000 });
     await eventually(
       () =>
         execute(
-          'return document.querySelector(`[aria-label="Powerplay workspace views"] button[aria-pressed="true"]`)?.textContent===arguments[0]',
-          [view],
+          'return document.querySelector(".pp-pledge-identity img")?.alt==="Aisling Duval portrait"',
         ),
-      view,
+      'Primary pledge restored',
     );
-    await capture(view);
-    console.log(`Captured ${view}`);
-  }
-  await click('Systems');
-  await click('Full intelligence');
-  await resize(1200, 960, 'System-Detail-Modal');
-  await click('Close Powerplay system intelligence');
-  await click('Save target');
-  await click('Targets');
-  await value('Powerplay target type', 'Saved');
-  await click('Search targets');
-  await eventually(
-    () => execute('return !!document.querySelector(`[aria-label="Target notes"]`)'),
-    'Saved target',
-  );
-  await value('Target notes', 'SYNTHETIC persistent Powerplay plan');
-  await value('Saved target priority', 'High');
-  await click('Save notes');
-  await eventually(() => has('Notes saved locally.'), 'Notes persisted');
-  console.log('Saved target notes persisted');
-  await capture('Saved-Target');
-  const pref = await invoke('get_preference', {
-    key: 'powerplay_workspace:live:POWERPLAY-QA:Live',
-  });
-  assert.equal(pref.targets[0].note, 'SYNTHETIC persistent Powerplay plan');
-  await resize(1200, 960, 'No-External-Provider');
-  append({
-    event: 'FSDJump',
-    StarSystem: 'Synthetic Rival',
-    SystemAddress: 5,
-    StarPos: [40, 0, 0],
-    ControllingPower: 'Jerome Archer',
-    PowerplayState: 'Fortified',
-  });
-  append({
-    event: 'PowerplayMerits',
-    Power: 'Aisling Duval',
-    TotalMerits: 250100,
-    MeritsGained: 999,
-  });
-  await eventually(
-    () =>
-      invoke('get_snapshot').then(
-        (s) => s.state.commanders['POWERPLAY-QA:Live'].powerplay.merits === 250100,
-      ),
-    'Live merit update',
-  );
-  const current = (await invoke('get_snapshot')).state.commanders['POWERPLAY-QA:Live'];
-  assert.equal(current.powerplay.power, 'Aisling Duval');
-  assert.equal(current.powerplay.systems['5'].power, 'Jerome Archer');
-  assert.equal(current.powerplay.observed_change, 3100);
-  await assert.rejects(
-    () => invoke('set_powerplay_workspace', { scope: 'live:POWERPLAY-UNKNOWN:Live', value: {} }),
-    /Unknown Commander/,
-  );
-  await value('Commander profile', 'POWERPLAY-SECOND:Live');
-  await click('Powerplay');
-  await eventually(() => has('Not pledged'), 'No pledge profile');
-  await resize(1200, 960, 'No-Pledge');
-  await value('Commander profile', 'POWERPLAY-QA:Live');
-  await eventually(
-    () =>
-      execute(
-        'return document.querySelector(`[aria-label="Target notes"]`)?.value===arguments[0]',
-        ['SYNTHETIC persistent Powerplay plan'],
-      ),
-    'Target scope restored',
-  );
-  await invoke('start_demo');
-  await assert.rejects(
-    () =>
-      invoke('set_powerplay_workspace', {
-        scope: 'live:POWERPLAY-QA:Live',
-        value: { targets: [] },
+    await resize(1080, 960, 'Portrait-Pledge');
+    await value('Commander profile', 'POWERPLAY-SECOND:Live');
+    await eventually(
+      () =>
+        execute(
+          'return !!document.querySelector(".pp-pledge-identity")&&!document.querySelector(".pp-pledge-identity img")',
+        ),
+      'Unpledged Commander fallback',
+    );
+    await value('Commander profile', 'POWERPLAY-QA:Live');
+    await eventually(
+      () =>
+        execute(
+          'return document.querySelector(".pp-pledge-identity img")?.alt==="Aisling Duval portrait"',
+        ),
+      'Commander portrait restored',
+    );
+    for (const [width, height] of [
+      [1920, 1080],
+      [1080, 960],
+      [760, 1000],
+      [560, 600],
+    ])
+      await resize(width, height, 'Portrait-layout');
+    const beforeRestart = readFileSync(journal);
+    await stop();
+    await pause(1000);
+    await start();
+    await click('Powerplay');
+    await eventually(
+      () =>
+        execute(
+          'return document.querySelector(".pp-pledge-identity img")?.alt==="Aisling Duval portrait"',
+        ),
+      'Portrait restored after restart',
+    );
+    assert.ok(readFileSync(journal).equals(beforeRestart));
+    assert.ok(beforeRestart.subarray(0, original.length).equals(original));
+    assert.equal(existsSync(resolve(root, 'production-must-not-be-used')), false);
+    const report = {
+      version: info.version,
+      identity: info.identifier,
+      passed: true,
+      portraits,
+      commanderSwitch: true,
+      unpledgedFallback: true,
+      restart: true,
+      journalsReadOnly: true,
+      productionPathUnused: true,
+      updatesDisabled: true,
+      measurements,
+      verifiedAt: new Date().toISOString(),
+    };
+    writeFileSync(
+      'docs/powerplay-portraits-native-verification.json',
+      JSON.stringify(report, null, 2) + '\n',
+    );
+    writeFileSync(
+      resolve(root, 'report.json'),
+      JSON.stringify({ ...report, root }, null, 2) + '\n',
+    );
+    console.log(
+      JSON.stringify({
+        passed: true,
+        version: info.version,
+        portraits: portraits.length,
+        measurements: measurements.length,
+        root,
       }),
-    /mode changed/,
-  );
-  await assert.rejects(
-    () => invoke('powerplay_history', { commander: 'POWERPLAY-QA:Live', filters: {} }),
-    /Select a recorded/,
-  );
-  await invoke('connect_journal', { directory: journals });
-  await value('Commander profile', 'POWERPLAY-QA:Live');
-  await click('Powerplay');
-  await eventually(
-    () =>
-      execute(
-        'return document.querySelector(`[aria-label="Target notes"]`)?.value===arguments[0]',
-        ['SYNTHETIC persistent Powerplay plan'],
-      ),
-    'Replay return',
-  );
-  const beforeRestart = readFileSync(journal);
-  await stop();
-  await pause(1600);
-  await start();
-  await click('Powerplay');
-  await eventually(
-    () =>
-      execute(
-        'return document.querySelector(`[aria-label="Target notes"]`)?.value===arguments[0]',
-        ['SYNTHETIC persistent Powerplay plan'],
-      ),
-    'Restart persistence',
-  );
-  assert.ok(readFileSync(journal).equals(beforeRestart));
-  assert.ok(beforeRestart.subarray(0, original.length).equals(original));
-  assert.equal(existsSync(resolve(root, 'production-must-not-be-used')), false);
-  console.log('Journal updates, restart, profile and replay isolation passed');
-  for (const [width, height] of [
-    [1920, 1080],
-    [1600, 900],
-    [1366, 768],
-    [1200, 960],
-    [1080, 960],
-    [900, 900],
-    [760, 1000],
-    [560, 600],
-  ]) {
-    for (const view of ['My Power', 'Systems', 'Targets', 'Strategy']) {
+    );
+  } else {
+    await capture('My-Power');
+    await click('View all / filter');
+    await eventually(
+      () => execute('return !!document.querySelector("dialog[open]")'),
+      'History modal',
+    );
+    const history = await invoke('powerplay_history', {
+      commander: 'POWERPLAY-QA:Live',
+      filters: { event: 'PowerplayMerits' },
+    });
+    assert.equal(history.count, 300);
+    assert.equal(history.rows.length, 50);
+    assert.equal(history.rows[0].delta, 10);
+    assert.equal(history.rows[0].system, null);
+    await click('Close Powerplay merit history');
+    for (const view of ['Systems', 'Targets', 'Strategy']) {
       await click(view);
-      await resize(width, height, `${view.replaceAll(' ', '-')}-layout`);
+      await eventually(
+        () =>
+          execute(
+            'return document.querySelector(`[aria-label="Powerplay workspace views"] button[aria-pressed="true"]`)?.textContent===arguments[0]',
+            [view],
+          ),
+        view,
+      );
+      await capture(view);
+      console.log(`Captured ${view}`);
     }
-    console.log(`Native ${width}x${height}: four views fit`);
-  }
-  const db = new DatabaseSync(resolve(root, 'frameshift.sqlite'), { readOnly: true });
-  assert.ok(db.prepare('SELECT count(*) n FROM powerplay_activity').get().n >= 304);
-  db.close();
-  assert.equal(
-    (await invoke('get_snapshot')).state.commanders['POWERPLAY-QA:Live'].powerplay.merits,
-    250100,
-  );
-  assert.ok(
-    Object.keys(
-      (await invoke('get_snapshot')).state.commanders['POWERPLAY-QA:Live'].explorer.organics,
-    ).length > 0,
-  );
-  checks.push(
-    'Combined Explorer/Exobiology and Powerplay operate on the same profile and survive restart',
-    'Packaged preview identity, isolated data and disabled production updater',
-    '1000-system and 300-merit-event journal import, exact balance reconciliation and indexed paged history',
-    'Four native views, detail modal, saved target, no-pledge/no-journal/provider states and all requested outer window sizes',
-    'Live merits and system controller update without changing pledge',
-    'Profile/replay guards, notes and selected view after restart, unchanged journal bytes and unused production path',
-  );
-  const report = {
-    version: info.version,
-    identity: info.identifier,
-    checks,
-    measurements,
-    verifiedAt: new Date().toISOString(),
-  };
-  writeFileSync('docs/powerplay-native-verification.json', JSON.stringify(report, null, 2) + '\n');
-  writeFileSync(resolve(root, 'report.json'), JSON.stringify({ ...report, root }, null, 2));
-  console.log(
-    JSON.stringify({
-      version: report.version,
-      identity: report.identity,
+    await click('Systems');
+    await click('Full intelligence');
+    await resize(1200, 960, 'System-Detail-Modal');
+    await click('Close Powerplay system intelligence');
+    await click('Save target');
+    await click('Targets');
+    await value('Powerplay target type', 'Saved');
+    await click('Search targets');
+    await eventually(
+      () => execute('return !!document.querySelector(`[aria-label="Target notes"]`)'),
+      'Saved target',
+    );
+    await value('Target notes', 'SYNTHETIC persistent Powerplay plan');
+    await value('Saved target priority', 'High');
+    await click('Save notes');
+    await eventually(() => has('Notes saved locally.'), 'Notes persisted');
+    console.log('Saved target notes persisted');
+    await capture('Saved-Target');
+    const pref = await invoke('get_preference', {
+      key: 'powerplay_workspace:live:POWERPLAY-QA:Live',
+    });
+    assert.equal(pref.targets[0].note, 'SYNTHETIC persistent Powerplay plan');
+    await resize(1200, 960, 'No-External-Provider');
+    append({
+      event: 'FSDJump',
+      StarSystem: 'Synthetic Rival',
+      SystemAddress: 5,
+      StarPos: [40, 0, 0],
+      ControllingPower: 'Jerome Archer',
+      PowerplayState: 'Fortified',
+    });
+    append({
+      event: 'PowerplayMerits',
+      Power: 'Aisling Duval',
+      TotalMerits: 250100,
+      MeritsGained: 999,
+    });
+    await eventually(
+      () =>
+        invoke('get_snapshot').then(
+          (s) => s.state.commanders['POWERPLAY-QA:Live'].powerplay.merits === 250100,
+        ),
+      'Live merit update',
+    );
+    const current = (await invoke('get_snapshot')).state.commanders['POWERPLAY-QA:Live'];
+    assert.equal(current.powerplay.power, 'Aisling Duval');
+    assert.equal(current.powerplay.systems['5'].power, 'Jerome Archer');
+    assert.equal(current.powerplay.observed_change, 3100);
+    await assert.rejects(
+      () => invoke('set_powerplay_workspace', { scope: 'live:POWERPLAY-UNKNOWN:Live', value: {} }),
+      /Unknown Commander/,
+    );
+    await value('Commander profile', 'POWERPLAY-SECOND:Live');
+    await click('Powerplay');
+    await eventually(() => has('Not pledged'), 'No pledge profile');
+    await resize(1200, 960, 'No-Pledge');
+    await value('Commander profile', 'POWERPLAY-QA:Live');
+    await eventually(
+      () =>
+        execute(
+          'return document.querySelector(`[aria-label="Target notes"]`)?.value===arguments[0]',
+          ['SYNTHETIC persistent Powerplay plan'],
+        ),
+      'Target scope restored',
+    );
+    await invoke('start_demo');
+    await assert.rejects(
+      () =>
+        invoke('set_powerplay_workspace', {
+          scope: 'live:POWERPLAY-QA:Live',
+          value: { targets: [] },
+        }),
+      /mode changed/,
+    );
+    await assert.rejects(
+      () => invoke('powerplay_history', { commander: 'POWERPLAY-QA:Live', filters: {} }),
+      /Select a recorded/,
+    );
+    await invoke('connect_journal', { directory: journals });
+    await value('Commander profile', 'POWERPLAY-QA:Live');
+    await click('Powerplay');
+    await eventually(
+      () =>
+        execute(
+          'return document.querySelector(`[aria-label="Target notes"]`)?.value===arguments[0]',
+          ['SYNTHETIC persistent Powerplay plan'],
+        ),
+      'Replay return',
+    );
+    const beforeRestart = readFileSync(journal);
+    await stop();
+    await pause(1600);
+    await start();
+    await click('Powerplay');
+    await eventually(
+      () =>
+        execute(
+          'return document.querySelector(`[aria-label="Target notes"]`)?.value===arguments[0]',
+          ['SYNTHETIC persistent Powerplay plan'],
+        ),
+      'Restart persistence',
+    );
+    assert.ok(readFileSync(journal).equals(beforeRestart));
+    assert.ok(beforeRestart.subarray(0, original.length).equals(original));
+    assert.equal(existsSync(resolve(root, 'production-must-not-be-used')), false);
+    console.log('Journal updates, restart, profile and replay isolation passed');
+    for (const [width, height] of [
+      [1920, 1080],
+      [1600, 900],
+      [1366, 768],
+      [1200, 960],
+      [1080, 960],
+      [900, 900],
+      [760, 1000],
+      [560, 600],
+    ]) {
+      for (const view of ['My Power', 'Systems', 'Targets', 'Strategy']) {
+        await click(view);
+        await resize(width, height, `${view.replaceAll(' ', '-')}-layout`);
+      }
+      console.log(`Native ${width}x${height}: four views fit`);
+    }
+    const db = new DatabaseSync(resolve(root, 'frameshift.sqlite'), { readOnly: true });
+    assert.ok(db.prepare('SELECT count(*) n FROM powerplay_activity').get().n >= 304);
+    db.close();
+    assert.equal(
+      (await invoke('get_snapshot')).state.commanders['POWERPLAY-QA:Live'].powerplay.merits,
+      250100,
+    );
+    assert.ok(
+      Object.keys(
+        (await invoke('get_snapshot')).state.commanders['POWERPLAY-QA:Live'].explorer.organics,
+      ).length > 0,
+    );
+    checks.push(
+      'Combined Explorer/Exobiology and Powerplay operate on the same profile and survive restart',
+      'Packaged preview identity, isolated data and disabled production updater',
+      '1000-system and 300-merit-event journal import, exact balance reconciliation and indexed paged history',
+      'Four native views, detail modal, saved target, no-pledge/no-journal/provider states and all requested outer window sizes',
+      'Live merits and system controller update without changing pledge',
+      'Profile/replay guards, notes and selected view after restart, unchanged journal bytes and unused production path',
+    );
+    const report = {
+      version: info.version,
+      identity: info.identifier,
       checks,
-      nativeMeasurements: measurements.length,
-      root,
-    }),
-  );
+      measurements,
+      verifiedAt: new Date().toISOString(),
+    };
+    writeFileSync(
+      'docs/powerplay-native-verification.json',
+      JSON.stringify(report, null, 2) + '\n',
+    );
+    writeFileSync(resolve(root, 'report.json'), JSON.stringify({ ...report, root }, null, 2));
+    console.log(
+      JSON.stringify({
+        version: report.version,
+        identity: report.identity,
+        checks,
+        nativeMeasurements: measurements.length,
+        root,
+      }),
+    );
+  }
 } catch (e) {
   console.error(e.stack);
   console.error(logs.slice(-1600));

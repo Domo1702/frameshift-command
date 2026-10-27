@@ -9,7 +9,7 @@
     "progression":"https://inara.cz/elite/logbook/84502/",
     "rewards":"https://newp.io/ppmodules"
   },
-  "note":"Independent implementation. Public mechanics and limited factual references only; no third-party portraits, logos, code, strategic algorithms or galaxy dataset. Rewards are a limited signature-module list, not a complete current benefit catalogue.",
+  "note":"Independent mechanics implementation and limited factual references; no third-party application code, strategic algorithms or galaxy dataset. Separately bundled Frontier leader portraits and their attribution are recorded in powerplay-media.json. Rewards are a limited signature-module list, not a complete current benefit catalogue.",
   "powers":[
     {"name":"Aisling Duval","allegiance":"Empire","hq":"Cubeo","module":"Prismatic Shield Generator","rank":34},
     {"name":"Archon Delaine","allegiance":"Independent","hq":"Harma","module":"Cytoscrambler","rank":34},

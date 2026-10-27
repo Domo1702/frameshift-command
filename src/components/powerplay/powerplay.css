@@ -231,6 +231,17 @@
   margin: 5px 0;
   line-height: 1.2;
 }
+.pp-power-portrait {
+  overflow: hidden;
+  background: #07131c;
+}
+.pp-power-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
 .pp-pledge-identity p,
 .pp-pledge-identity span {
   display: block;

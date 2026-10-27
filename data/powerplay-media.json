@@ -1,0 +1,150 @@
+{
+  "source": "https://inara.cz/elite/powers/",
+  "retrieved": "2026-10-27T07:38:15.703Z",
+  "notice": "Frontier game/character artwork displayed on public Inara power profiles. Bundled locally for this non-commercial companion app; not represented as MIT-licensed. Original owners retain their rights.",
+  "portraits": [
+    {
+      "name": "Aisling Duval",
+      "key": "aislingduval",
+      "legacy": false,
+      "inaraId": 2,
+      "profile": "https://inara.cz/elite/power/2/",
+      "source": "https://inara.cz/sites/elite/images/powers/2.jpg",
+      "local": "/powers/aisling-duval.jpg",
+      "bytes": 31770,
+      "sha256": "701bf5feb008f56dd1e0758e8ed3820ebefbb81fbc89ed8ba7ba7878010f23b3"
+    },
+    {
+      "name": "Archon Delaine",
+      "key": "archondelaine",
+      "legacy": false,
+      "inaraId": 10,
+      "profile": "https://inara.cz/elite/power/10/",
+      "source": "https://inara.cz/sites/elite/images/powers/10.jpg",
+      "local": "/powers/archon-delaine.jpg",
+      "bytes": 25432,
+      "sha256": "ad1d55c0aaff111a7c4f2d8788af1850146113c253770b76aa14d13d4624f533"
+    },
+    {
+      "name": "Arissa Lavigny-Duval",
+      "key": "arissalavignyduval",
+      "legacy": false,
+      "inaraId": 4,
+      "profile": "https://inara.cz/elite/power/4/",
+      "source": "https://inara.cz/sites/elite/images/powers/4.jpg",
+      "local": "/powers/arissa-lavigny-duval.jpg",
+      "bytes": 24803,
+      "sha256": "56afa92073caf3a43d105757e8cad77bb01b49b7ba37af417053155a870668e6"
+    },
+    {
+      "name": "Denton Patreus",
+      "key": "dentonpatreus",
+      "legacy": false,
+      "inaraId": 1,
+      "profile": "https://inara.cz/elite/power/1/",
+      "source": "https://inara.cz/sites/elite/images/powers/1.jpg",
+      "local": "/powers/denton-patreus.jpg",
+      "bytes": 25553,
+      "sha256": "24c312efcf962bf6ce2389647b86fb72897bd9c59c705d84cb685af547fcee2b"
+    },
+    {
+      "name": "Edmund Mahon",
+      "key": "edmundmahon",
+      "legacy": false,
+      "inaraId": 3,
+      "profile": "https://inara.cz/elite/power/3/",
+      "source": "https://inara.cz/sites/elite/images/powers/3.jpg",
+      "local": "/powers/edmund-mahon.jpg",
+      "bytes": 21448,
+      "sha256": "624254055ff88db048addb823c78611bf3bcfae454c9e7af94a9272c597be2e1"
+    },
+    {
+      "name": "Felicia Winters",
+      "key": "feliciawinters",
+      "legacy": false,
+      "inaraId": 5,
+      "profile": "https://inara.cz/elite/power/5/",
+      "source": "https://inara.cz/sites/elite/images/powers/5.jpg",
+      "local": "/powers/felicia-winters.jpg",
+      "bytes": 20690,
+      "sha256": "a2cf07a9d998ee7f70739388e55b7c3e0a4192f142b8566d15df5dc9378b06de"
+    },
+    {
+      "name": "Jerome Archer",
+      "key": "jeromearcher",
+      "legacy": false,
+      "inaraId": 12,
+      "profile": "https://inara.cz/elite/power/12/",
+      "source": "https://inara.cz/sites/elite/images/powers/12.jpg",
+      "local": "/powers/jerome-archer.jpg",
+      "bytes": 15803,
+      "sha256": "7ec6f5396a8289b9a70f98e7fa3709de4341708eb793a97359304e39e7221e2c"
+    },
+    {
+      "name": "Li Yong-Rui",
+      "key": "liyongrui",
+      "legacy": false,
+      "inaraId": 7,
+      "profile": "https://inara.cz/elite/power/7/",
+      "source": "https://inara.cz/sites/elite/images/powers/7.jpg",
+      "local": "/powers/li-yong-rui.jpg",
+      "bytes": 26523,
+      "sha256": "5c248ef9ca7590804eac761278ba882204cd2589f36a068070a8be77c5835e48"
+    },
+    {
+      "name": "Nakato Kaine",
+      "key": "nakatokaine",
+      "legacy": false,
+      "inaraId": 13,
+      "profile": "https://inara.cz/elite/power/13/",
+      "source": "https://inara.cz/sites/elite/images/powers/13.jpg",
+      "local": "/powers/nakato-kaine.jpg",
+      "bytes": 21520,
+      "sha256": "086bd408625cdb8a5c7ffae3702727d6c0ec4f7ce4b53ef5391506c384b21e81"
+    },
+    {
+      "name": "Pranav Antal",
+      "key": "pranavantal",
+      "legacy": false,
+      "inaraId": 9,
+      "profile": "https://inara.cz/elite/power/9/",
+      "source": "https://inara.cz/sites/elite/images/powers/9.jpg",
+      "local": "/powers/pranav-antal.jpg",
+      "bytes": 25561,
+      "sha256": "269557bc73f149ac50cf979663600cf0d549e841abf9fbe0f4d1e34e691b82ad"
+    },
+    {
+      "name": "Yuri Grom",
+      "key": "yurigrom",
+      "legacy": false,
+      "inaraId": 11,
+      "profile": "https://inara.cz/elite/power/11/",
+      "source": "https://inara.cz/sites/elite/images/powers/11.jpg",
+      "local": "/powers/yuri-grom.jpg",
+      "bytes": 21161,
+      "sha256": "f0a10ddc5866128543b089bac2c396d94e0a836ff97b44c5f5fe1b62d215e9f7"
+    },
+    {
+      "name": "Zemina Torval",
+      "key": "zeminatorval",
+      "legacy": false,
+      "inaraId": 8,
+      "profile": "https://inara.cz/elite/power/8/",
+      "source": "https://inara.cz/sites/elite/images/powers/8.jpg",
+      "local": "/powers/zemina-torval.jpg",
+      "bytes": 25938,
+      "sha256": "369e0e8b1b366175a99e2de345f6cffafdbbf287a4756960dfba8eeaee2dff57"
+    },
+    {
+      "name": "Zachary Hudson",
+      "key": "zacharyhudson",
+      "legacy": true,
+      "inaraId": 6,
+      "profile": "https://inara.cz/elite/power/6/",
+      "source": "https://inara.cz/sites/elite/images/powers/6.jpg",
+      "local": "/powers/zachary-hudson.jpg",
+      "bytes": 21540,
+      "sha256": "8e1f9c85f21794b714c6748b77e804a22fb470a3c9cd240c4484438362b24765"
+    }
+  ]
+}
