@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   bodyEstimate,
+  bodyValueNote,
+  genusValueRange,
   discoveryValue,
   csv,
   earnings,
@@ -218,34 +220,95 @@ describe('Explorer evidence and progress', () => {
     expect(bodyEstimate({ ...body, mapped_at: 't' })).toBeGreaterThan(bodyEstimate(body)!);
     expect(bodyEstimate({ ...body, scan_type: 'NavBeaconDetail' })).toBeUndefined();
   });
+  it('values a basic planet scan without optional terraform data and distinguishes belts from incomplete scans', () => {
+    const basic = { PlanetClass: 'Icy body', MassEM: 0.190769, scanned_at: '2026-10-27T12:00:00Z' };
+    expect(bodyEstimate(basic)).toBe(bodyEstimate({ ...basic, TerraformState: '' }));
+    expect(bodyEstimate(basic)).toBeGreaterThan(0);
+    expect(bodyValueNote(basic)).toContain('lower bound');
+    const belt = { body: 'Synthetic A Belt Cluster 1', scanned_at: basic.scanned_at };
+    expect(bodyEstimate(belt)).toBe(0);
+    expect(bodyValueNote(belt)).toContain('do not earn');
+    expect(
+      bodyEstimate({ body: 'Synthetic A 1', signals: [{ Type: 'Biological', Count: 1 }] }),
+    ).toBeUndefined();
+    expect(bodyValueNote({ body: 'Synthetic A 1' })).toContain('Awaiting a body Scan');
+    expect(genusValueRange('bacterial')).toEqual({ min: 1000000, max: 8418000 });
+    expect(genusValueRange('unsupported')).toBeUndefined();
+  });
   it('keeps collected base estimates separate by sale type and excludes partial samples, losses and unsupported values', () => {
     const c = commander();
     const timestamp = '2026-10-27T10:00:00Z';
-    c.surface_bodies!.body = { system_address: 1, scanned_at: timestamp,
-      PlanetClass: 'Water world', MassEM: 1, TerraformState: '' };
-    c.explorer!.organics.known = { system_address: 1, body_id: 1,
-      Species: '$Codex_Ent_Stratum_07_Name;', complete: true, completed_at: timestamp };
-    c.explorer!.organics.partial = { system_address: 1, body_id: 2,
-      Species: '$Codex_Ent_Stratum_07_Name;', complete: false, progress: 2 };
-    c.explorer!.organics.unknown = { system_address: 1, body_id: 3,
-      Species: '$unknown;', complete: true, completed_at: timestamp };
+    c.surface_bodies!.body = {
+      system_address: 1,
+      scanned_at: timestamp,
+      PlanetClass: 'Water world',
+      MassEM: 1,
+      TerraformState: '',
+    };
+    c.explorer!.organics.known = {
+      system_address: 1,
+      body_id: 1,
+      Species: '$Codex_Ent_Stratum_07_Name;',
+      complete: true,
+      completed_at: timestamp,
+    };
+    c.explorer!.organics.partial = {
+      system_address: 1,
+      body_id: 2,
+      Species: '$Codex_Ent_Stratum_07_Name;',
+      complete: false,
+      progress: 2,
+    };
+    c.explorer!.organics.unknown = {
+      system_address: 1,
+      body_id: 3,
+      Species: '$unknown;',
+      complete: true,
+      completed_at: timestamp,
+    };
     let totals = earnings(explorerIndex(c));
-    expect(totals).toMatchObject({ organic: 19010800, organicCount: 2, organicUnknown: 1,
-      cartographicCount: 1, cartographicUnknown: 0, unknown: 1 });
+    expect(totals).toMatchObject({
+      organic: 19010800,
+      organicCount: 2,
+      organicUnknown: 1,
+      cartographicCount: 1,
+      cartographicUnknown: 0,
+      unknown: 1,
+    });
     const carto = totals.cartographic;
-    c.explorer!.sales.organic = { event: 'SellOrganicData', timestamp: '2026-10-27T11:00:00Z', total: 95054000 };
+    c.explorer!.sales.organic = {
+      event: 'SellOrganicData',
+      timestamp: '2026-10-27T11:00:00Z',
+      total: 95054000,
+    };
     c.explorer!.revision++;
-    expect(earnings(explorerIndex(c))).toMatchObject({ organic: 0, organicCount: 0,
-      cartographic: carto, organicSales: 95054000 });
+    expect(earnings(explorerIndex(c))).toMatchObject({
+      organic: 0,
+      organicCount: 0,
+      cartographic: carto,
+      organicSales: 95054000,
+    });
     delete c.explorer!.sales.organic;
-    c.explorer!.sales.carto = { event: 'MultiSellExplorationData', timestamp: '2026-10-27T11:00:00Z', total: 123456 };
+    c.explorer!.sales.carto = {
+      event: 'MultiSellExplorationData',
+      timestamp: '2026-10-27T11:00:00Z',
+      total: 123456,
+    };
     c.explorer!.revision++;
-    expect(earnings(explorerIndex(c))).toMatchObject({ organic: 19010800, cartographic: 0, cartographicCount: 0 });
+    expect(earnings(explorerIndex(c))).toMatchObject({
+      organic: 19010800,
+      cartographic: 0,
+      cartographicCount: 0,
+    });
     c.explorer!.history.loss = { event: 'Died', timestamp: '2026-10-27T12:00:00Z' };
     c.explorer!.revision++;
     totals = earnings(explorerIndex(c));
     expect(totals).toMatchObject({ organic: 0, cartographic: 0, unknown: 0 });
-    c.explorer!.organics.new = { ...c.explorer!.organics.known, body_id: 4, completed_at: '2026-10-27T13:00:00Z' };
+    c.explorer!.organics.new = {
+      ...c.explorer!.organics.known,
+      body_id: 4,
+      completed_at: '2026-10-27T13:00:00Z',
+    };
     c.explorer!.revision++;
     expect(earnings(explorerIndex(c))).toMatchObject({ organic: 19010800, organicCount: 1 });
   });

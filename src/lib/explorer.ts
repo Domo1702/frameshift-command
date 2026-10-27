@@ -27,6 +27,20 @@ export const separationReference = new Map(reference.genera.map((r) => [r.id, r.
 export function organicValue(row: JournalRecord): number | undefined {
   return speciesReference.get(symbol(row.Species))?.value;
 }
+/** Reference rewards within a recorded genus, not a species prediction. */
+export function genusValueRange(genus: string) {
+  const values = [...speciesReference.values()]
+    .filter((s) => s.genus === symbol(genus))
+    .map((s) => s.value);
+  return values.length ? { min: Math.min(...values), max: Math.max(...values) } : undefined;
+}
+export function beltCluster(body: JournalRecord) {
+  return (
+    !body.StarType &&
+    !body.PlanetClass &&
+    /\bbelt cluster\b/i.test(text(body.body || body.BodyName))
+  );
+}
 export function separationDistance(row: JournalRecord): number | undefined {
   return separationReference.get(symbol(row.Genus));
 }
@@ -44,6 +58,7 @@ export function bodyEstimate(body: JournalRecord): number | undefined {
   // Conservative standard scan/mapping baseline. No inferred first discovery,
   // first mapping or first-footfall multipliers. See source audit for assumptions.
   if (!body.scanned_at || /navbeacon/i.test(text(body.scan_type))) return undefined;
+  if (beltCluster(body)) return 0;
   if (body.StarType) {
     if (
       !finite(body.StellarMass) ||
@@ -52,13 +67,7 @@ export function bodyEstimate(body: JournalRecord): number | undefined {
       return undefined;
     return Math.round(1200 * (1 + body.StellarMass / 66.25));
   }
-  if (
-    !finite(body.MassEM) ||
-    body.MassEM < 0 ||
-    typeof body.TerraformState !== 'string' ||
-    !body.PlanetClass
-  )
-    return undefined;
+  if (!finite(body.MassEM) || body.MassEM < 0 || !body.PlanetClass) return undefined;
   const kind = normalize(body.PlanetClass).replace(/[^a-z]/g, '');
   let k = kind.includes('ammonia')
     ? 96932
@@ -84,6 +93,20 @@ export function bodyEstimate(body: JournalRecord): number | undefined {
       estimate *= 1.25;
   }
   return Math.round(Math.max(500, estimate));
+}
+export function bodyValueNote(body: JournalRecord) {
+  if (!body.scanned_at)
+    return 'Awaiting a body Scan event; a honk or biological-signal report alone has no mass/class data.';
+  if (/navbeacon/i.test(text(body.scan_type)))
+    return 'Nav beacon data does not earn personal exploration scan credit.';
+  if (beltCluster(body)) return 'Asteroid belt clusters do not earn a Cartographics payout.';
+  if (bodyEstimate(body) == null)
+    return body.StarType
+      ? 'This star type or its mass is not supported by the current estimate.'
+      : 'Body mass or class is unavailable; a full body scan is needed.';
+  return !body.StarType && typeof body.TerraformState !== 'string'
+    ? 'Base lower bound: terraformability is not recorded, so no terraforming uplift is assumed. Discovery bonuses excluded.'
+    : 'Estimated scan/mapping value from recorded body type and mass. Discovery bonuses excluded.';
 }
 export function discoveryValue(
   c: Commander | undefined,
@@ -208,10 +231,15 @@ export function predictOrganics(
   // Shared documented occurrence rules, also used by the system intelligence table.
   for (const candidate of environmentPredictions(body)) {
     if (records.some((r) => symbol(r.Species) === candidate.id)) continue;
-    rows.push({ id: `environment:${candidate.id}`, genus: candidate.name.split(' ')[0],
-      species:candidate.name, classification:'POSSIBLE', value:candidate.value,
+    rows.push({
+      id: `environment:${candidate.id}`,
+      genus: candidate.name.split(' ')[0],
+      species: candidate.name,
+      classification: 'POSSIBLE',
+      value: candidate.value,
       evidence: `${candidate.evidence.join('. ')}. Source: ${candidate.source}. No variant or occurrence probability inferred.`,
-      model:candidate.model });
+      model: candidate.model,
+    });
   }
   // A journal biological count cannot establish an exact genus or species.
   if (!rows.length)
@@ -458,7 +486,7 @@ export function earnings(index: ExplorerIndex) {
       }
   for (const records of index.bodies.values())
     for (const b of records)
-      if (text(b.mapped_at || b.scanned_at) > cartoCutoff) {
+      if (!beltCluster(b) && text(b.mapped_at || b.scanned_at) > cartoCutoff) {
         cartographicCount++;
         const v = bodyEstimate(b);
         if (v == null) cartographicUnknown++;

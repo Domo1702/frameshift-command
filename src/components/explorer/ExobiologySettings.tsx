@@ -11,6 +11,7 @@ import {
 import { intelligencePreferences, type IntelligencePreferences } from '../../lib/exobiology-prefs';
 import type { Commander } from '../../lib/types';
 import { Note } from './ExplorerShared';
+import { useExobiologyCommunity } from '../../lib/use-exobiology-community';
 
 export function ExobiologySettings({
   commander,
@@ -25,6 +26,7 @@ export function ExobiologySettings({
   const scope = systemScope(c, replay ?? snapshot?.demo ?? false);
   const raw = useExplorerWorkspace((s) => s.entries[scope]?.intelligence),
     prefs = intelligencePreferences(raw);
+  const community = useExobiologyCommunity(c, replay ?? snapshot?.demo ?? false, prefs);
   const client = useQueryClient(),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
@@ -117,6 +119,22 @@ export function ExobiologySettings({
         journal upload or credentials. Sightings are community reports; physical properties come
         from Spansh via Canonn. Six-hour cache, bounded requests and offline fallback.
       </Note>
+      <div className="ex-community-controls">
+        <p className="ex-community-status" role="status">
+          {community.loading
+            ? 'Loading Canonn reports…'
+            : community.data
+              ? `Canonn ${community.data.classification === 'CACHED' ? 'cached reports' : 'reports loaded'} · ${community.data.data?.bodies?.length ?? 0} bodies · ${community.data.warning || 'Community sightings; not personal discoveries.'}`
+              : community.message || 'No community reports loaded.'}
+        </p>
+        {community.error && <p role="alert">{community.error}</p>}
+        <button
+          disabled={!community.allowed || community.loading}
+          onClick={() => void community.refresh()}
+        >
+          Refresh community data
+        </button>
+      </div>
       <button disabled={busy || !desktop} onClick={() => void clear()}>
         Clear exobiology community cache
       </button>

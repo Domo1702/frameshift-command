@@ -479,9 +479,6 @@
   color: #92b5c5;
   font-size: 13px;
 }
-.explorer-operations .ex-overview-back {
-  margin: 0 0 10px;
-}
 @container (max-width: 750px) {
   .explorer-operations .ex-summary-system-name > small {
     display: none;

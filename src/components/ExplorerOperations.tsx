@@ -40,7 +40,7 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
   const container = useRef<HTMLDivElement>(null),
     scopeRef = useRef(scope);
   scopeRef.current = scope;
-  const simpleOverview = view === 'Overview' && !session.overviewDetails;
+  const simpleOverview = view === 'Overview';
   useLayoutEffect(() => {
     if (!simpleOverview || !container.current) return;
     const element = container.current;
@@ -129,9 +129,9 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
           };
         });
   const changeView = (next: ExplorerView) => update({ view: next });
-  const biology = (b?: JournalRecord) => {
+  const biology = (b?: JournalRecord, species?: string) => {
     setDetail(undefined);
-    update({ view: 'Exobiology', body: b?.key ?? body?.key });
+    update({ view: 'Exobiology', body: b?.key ?? body?.key, species });
   };
   const currentShip = c?.current_ship ? c.ships[c.current_ship] : undefined;
   return (
@@ -212,9 +212,9 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
           onRoute={() => changeView('Active Route')}
           onAllBodies={() => update({ view: 'System & Bodies', system: undefined })}
           onBody={setDetail}
-          onBiologyBody={(b) => {
+          onBiologyBody={(b, species) => {
             update({ system: undefined });
-            biology(b);
+            biology(b, species);
           }}
           onHistory={() => setHistory(true)}
           onSettings={() => setSettings(true)}

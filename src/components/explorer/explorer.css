@@ -32,6 +32,9 @@
   font-size: 12px;
   color: #9bbdce;
 }
+.ex-intelligence-settings h3 { margin: 0 0 8px; }
+.ex-community-controls { margin: 10px 0; padding: 10px; border: 1px solid var(--ex-line); border-radius: 4px; }
+.ex-community-status { font-size: 13px; color: #9bbdce; margin-bottom: 8px !important; }
 .explorer-operations svg {
   flex-shrink: 0;
 }

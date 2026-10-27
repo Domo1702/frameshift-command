@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Check, ChevronRight, Copy, Leaf, Orbit, Route } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, Copy, Leaf, Orbit, Route, Settings2 } from 'lucide-react';
 import {
   biologicalSignals,
   bodyEstimate,
   bodyOrganics,
+  bodyValueNote,
+  beltCluster,
+  genusValueRange,
   known,
   symbol,
   systemId,
@@ -78,6 +81,8 @@ export function ExplorerSimpleOverview({
   onRoute,
   onBody,
   onAllBodies,
+  onBiologyBody,
+  onSettings,
 }: ExplorerOverviewProps) {
   const prefs = intelligencePreferences(session.intelligence);
   const community = useExobiologyCommunity(c, demo, prefs);
@@ -115,8 +120,11 @@ export function ExplorerSimpleOverview({
   const primary = bodies.find(
     (b) => b.StarType && (!b.Parents?.length || b.DistanceFromArrivalLS === 0),
   );
-  const detail = (row?: BiologyBody) =>
-    update({ overviewDetails: true, ...(row ? { intelligenceBody: row.key } : {}) });
+  const sampling = (row: BiologyBody, species?: BiologySpecies) => {
+    const record =
+      species && bodyOrganics(index, row.body).find((r) => symbol(r.Species) === species.id);
+    onBiologyBody(row.body, record?.id);
+  };
   return (
     <div className="ex-simple-overview" aria-label="Simple Explorer overview">
       <section className="ex-summary-panel ex-summary-system" aria-label="Current System summary">
@@ -176,7 +184,12 @@ export function ExplorerSimpleOverview({
                     </span>
                   </td>
                   <td>
-                    {body.PlanetClass || (body.StarType ? `${body.StarType} star` : 'Unknown')}
+                    {body.PlanetClass ||
+                      (body.StarType
+                        ? `${body.StarType} star`
+                        : beltCluster(body)
+                          ? 'Asteroid belt cluster'
+                          : 'Awaiting scan')}
                   </td>
                   <td>
                     <span className="ex-summary-signals">
@@ -200,7 +213,15 @@ export function ExplorerSimpleOverview({
                     )}
                   </td>
                   <td className="num">{known(body.DistanceFromArrivalLS)}</td>
-                  <td className="num">{known(bodyEstimate(body))}</td>
+                  <td className="num" title={bodyValueNote(body)}>
+                    {bodyEstimate(body) != null
+                      ? known(bodyEstimate(body))
+                      : !body.scanned_at
+                        ? 'Scan needed'
+                        : /navbeacon/i.test(text(body.scan_type))
+                          ? 'No scan credit'
+                          : 'Unvalued'}
+                  </td>
                   <td>
                     <button
                       className="ex-summary-open"
@@ -329,8 +350,18 @@ export function ExplorerSimpleOverview({
           <h2>Exobiology Findings</h2>
           <div className="ex-summary-meta">
             <span>Current system</span>
-            <button onClick={() => detail()}>
-              Detailed analysis <ChevronRight size={14} />
+            <button
+              onClick={() => onBiologyBody(findings[0]?.row.body ?? listedBodies[0])}
+              disabled={!findings.length && !listedBodies.length}
+            >
+              Sampling <ChevronRight size={14} />
+            </button>
+            <button
+              aria-label="Exobiology data settings"
+              title="Exobiology data settings"
+              onClick={onSettings}
+            >
+              <Settings2 size={14} />
             </button>
           </div>
         </header>
@@ -368,8 +399,15 @@ export function ExplorerSimpleOverview({
                       : (row.reportedSignals ?? 0) > 0
                         ? 'Community'
                         : 'Unknown';
+                  const range =
+                    species?.status === 'Signals Confirmed'
+                      ? genusValueRange(species.genus)
+                      : undefined;
                   return (
-                    <tr key={`${row.key}:${species?.id ?? i}`} onClick={() => detail(row)}>
+                    <tr
+                      key={`${row.key}:${species?.id ?? i}`}
+                      onClick={() => sampling(row, species)}
+                    >
                       <td className="ex-summary-body-name">
                         {shortBody(text(row.body.body) || `Body ${row.body.BodyID}`, name)}
                       </td>
@@ -401,17 +439,34 @@ export function ExplorerSimpleOverview({
                       </td>
                       <td
                         className={`num ${species?.value != null ? 'green-text' : ''}`}
-                        title={`${known(species?.value, ' Cr')} · Per-species base estimate; candidates are not collected credits`}
+                        title={
+                          range
+                            ? 'Reference reward range across known species in this genus. Not a body-specific prediction or collected credits.'
+                            : `${known(species?.value, ' Cr')} · Per-species base estimate; candidates are not collected credits`
+                        }
                       >
-                        {creditLabel(species?.value)}
+                        {range ? (
+                          <>
+                            {range.min === range.max
+                              ? creditLabel(range.min)
+                              : `${known(range.min / 1000000)}–${known(range.max / 1000000)} M Cr`}
+                            <small>Genus range</small>
+                          </>
+                        ) : species?.value != null ? (
+                          creditLabel(species.value)
+                        ) : !row.body.scanned_at && !row.community ? (
+                          'Scan needed'
+                        ) : (
+                          'No estimate'
+                        )}
                       </td>
                       <td>
                         <button
                           className="ex-summary-open"
-                          aria-label={`Analyse ${row.body.body}${species ? ` · ${species.name}` : ''}`}
+                          aria-label={`Open sampling ${row.body.body}${species ? ` · ${species.name}` : ''}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            detail(row);
+                            sampling(row, species);
                           }}
                         >
                           <ChevronRight size={16} />
@@ -436,7 +491,7 @@ export function ExplorerSimpleOverview({
             {community.loading
               ? 'Loading community reports…'
               : community.error
-                ? 'Community unavailable · see detailed analysis'
+                ? 'Community unavailable · see data settings'
                 : 'Base values'}
           </span>
         </footer>

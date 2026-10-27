@@ -58,24 +58,24 @@ test('approved three-panel overview scrolls independently and opens existing det
   await expect(page.getByRole('heading', { name: 'Route Stops (35)' })).toBeVisible();
   await back(page).click();
   await bio
-    .getByRole('button', { name: /^Analyse Synthetic Alpha 1/ })
+    .getByRole('button', { name: /^Open sampling Synthetic Alpha 1/ })
     .first()
     .click();
-  await expect(page.locator('.ex-intelligence-analysis')).toContainText('Synthetic Alpha 1');
+  await expect(page.locator('.ex-biology-grid')).toContainText('Synthetic Alpha 1');
   await page.reload();
   await page
     .getByRole('navigation', { name: 'Main navigation' })
     .getByRole('button', { name: 'Explorer', exact: true })
     .click();
-  await expect(page.locator('.ex-intelligence-analysis')).toBeVisible();
-  await page.getByRole('button', { name: 'Back to simple overview' }).click();
+  await expect(page.locator('.ex-biology-grid')).toBeVisible();
+  await back(page).click();
   await expect(page.getByLabel('Simple Explorer overview')).toBeVisible();
 });
 test('simple overview fits the approved half-screen layout and wraps safely at supported client sizes', async ({
   page,
 }) => {
   const errors: string[] = [];
-  page.on('pageerror', e => errors.push(e.message));
+  page.on('pageerror', (e) => errors.push(e.message));
   await open(page);
   for (const [width, height] of [
     [1904, 1041],
@@ -91,7 +91,9 @@ test('simple overview fits the approved half-screen layout and wraps safely at s
     await page.evaluate(() => window.scrollTo(0, 0));
     const layout = await page.getByLabel('Simple Explorer overview').evaluate((el) => ({
       overflow: document.documentElement.scrollWidth > innerWidth,
-      tableOverflow: [...el.querySelectorAll('.ex-summary-scroll')].some(p => p.scrollWidth > p.clientWidth + 1),
+      tableOverflow: [...el.querySelectorAll('.ex-summary-scroll')].some(
+        (p) => p.scrollWidth > p.clientWidth + 1,
+      ),
       panels: [...el.querySelectorAll('.ex-summary-panel')].map((p) => {
         const b = p.getBoundingClientRect();
         return { height: b.height, bottom: b.bottom };
@@ -137,7 +139,7 @@ test('empty, incomplete and new-system data stays honest; live findings replace 
   });
   const findings = page.getByRole('region', { name: 'Exobiology finding list' });
   await expect(findings).toContainText('Signals only');
-  await expect(findings).toContainText('Unknown');
+  await expect(findings).toContainText('Scan needed');
   await page.evaluate(() => {
     const f = (window as any).__dashboardFixture,
       s = f.snapshot(),

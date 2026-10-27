@@ -7,6 +7,7 @@ export const explorerViews = ['Overview', 'Active Route', 'System & Bodies', 'Ex
 export type ExplorerView = (typeof explorerViews)[number];
 export type RouteMode = 'In-game Route' | 'Imported CSV' | 'Saved Destinations';
 export type ExplorerSession = {
+  /** Legacy preference: retained on disk, ignored by the simple-only Overview. */
   overviewDetails?: boolean;
   intelligence?: IntelligencePreferences;
   intelligenceFilter?: 'All' | 'Known' | 'Predicted' | 'Confirmed';

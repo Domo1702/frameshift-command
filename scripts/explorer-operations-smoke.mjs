@@ -541,7 +541,7 @@ try {
     [`.ex-earnings-${kind} strong`],
   );
   await eventually(async () => (await estimated('exo')) === '19,010,800 Cr', 'Completed analysis in earnings strip');
-  const cartographicEstimate = await estimated('carto');
+  let cartographicEstimate = await estimated('carto');
   assert.ok(cartographicEstimate && cartographicEstimate !== '0 Cr');
   await capture('earnings-exobiology', 1080, 960);
   append({
@@ -556,6 +556,23 @@ try {
   assert.equal(await estimated('carto'), cartographicEstimate, 'Organic sale changed Cartographics');
   checks.push('Live completed analysis adds 19,010,800 Cr; recorded organic sale clears Exobiology without changing Cartographics');
   checks.push('Completed analysis and confirmed sale stored independently');
+  await click('Overview', '.ex-tabs button');
+  assert.equal(await count('.ex-intelligence-layout'), 0);
+  append({ event: 'FSSBodySignals', SystemAddress: 1, BodyID: 99,
+    BodyName: 'Synthetic Alpha 99', Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 1 }] });
+  const scanValue = () => execute(`const row=[...document.querySelectorAll('.ex-summary-bodies tbody tr')].find(r=>r.cells[0]?.textContent.trim()==='99');return row?.cells[5]?.textContent.trim()`);
+  await eventually(async () => (await scanValue()) === 'Scan needed', 'Signals alone do not invent Cartographic credits');
+  append({ event: 'Scan', ScanType: 'Basic', SystemAddress: 1, BodyID: 99,
+    BodyName: 'Synthetic Alpha 99', PlanetClass: 'Icy body', Landable: true,
+    Atmosphere: 'thin neon atmosphere', AtmosphereType: 'Neon',
+    SurfaceTemperature: 20, SurfaceGravity: 2, MassEM: 0.190769, DistanceFromArrivalLS: 1500 });
+  await eventually(async () => /^\d[\d,]*$/.test(await scanValue()), 'Basic planet scan receives a numeric estimate without TerraformState');
+  await eventually(async () => (await execute(`return document.querySelector('.ex-summary-biology')?.textContent`)).includes('Bacterium Acies'), 'Neon icy body receives predicted biology value');
+  assert.equal(await estimated('exo'), '0 Cr', 'Potential biology was counted as collected credits');
+  await pause(3500);
+  await capture('basic-scan-valued', 1080, 960);
+  cartographicEstimate = await estimated('carto');
+  checks.push('Signals-only body shows Scan needed; Basic scan without optional TerraformState produces a numeric Cartographic estimate and labelled Bacterium Acies candidate without collected credits');
   const before = (await body()).explorer.history;
   await invoke('disconnect_journal');
   await invoke('connect_journal', { directory: journals });
@@ -565,9 +582,15 @@ try {
   );
   assert.equal(Object.keys((await body()).explorer.history).length, Object.keys(before).length);
   checks.push('Reimport idempotence');
+  const legacyScope = 'live:EXPLORER-QA:Live';
+  const legacyWorkspace = await invoke('get_preference', { key: `explorer_workspace:${legacyScope}` });
+  await invoke('set_explorer_workspace', { scope: legacyScope, value: { ...legacyWorkspace, view: 'Overview', overviewDetails: true } });
   await stop();
   await start();
   await click('Explorer', '.sidebar button');
+  await eventually(() => count('.ex-simple-overview').then(n => n === 1), 'Legacy advanced preference ignored after restart');
+  assert.equal(await count('.ex-intelligence-layout'), 0);
+  checks.push('Legacy advanced preference cannot reopen the removed advanced Overview after restart');
   await click('Exobiology', '.ex-tabs button');
   await eventually(async () => (await estimated('exo')) === '0 Cr', 'Sold estimate remains cleared after restart');
   assert.equal(await estimated('carto'), cartographicEstimate);
