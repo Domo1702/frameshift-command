@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.2-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features and the new pledged-power portraits.
+The single development build is **FrameShift Command Preview 0.10.2-preview.2**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.2-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.2-preview.2_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -112,3 +112,13 @@ My Power now shows the selected Commander's pledged leader rather than a generic
 The combined local installer includes all stable 0.10.1 functionality and uses the same com.frameshift.command.preview identity/data, with production update installation disabled. Close Preview and install over the existing Preview to test. This build has not been published to either GitHub releases repository; master and public stable remain 0.10.1.
 
 Passed: TypeScript, 468 frontend tests, 20 focused Powerplay browser checks, Windows build and native loading of all 13 portraits. Native Commander switching, no-pledge fallback, restart, read-only synthetic journals and 1080×960 / narrow-window checks passed. [Build receipt](powerplay-portraits-verification.json) · [Native receipt](powerplay-portraits-native-verification.json) · [Native screenshot](screenshots/powerplay-portraits/native-1080x960.png).
+
+## 0.10.2 Preview 2 — three dashboard discovery panels
+
+The approved design replaces the mixed Recent Discoveries list with three compact Mining, HGE and Exobiology panels below AI. Each has its own count, scrolling list, category-only clear action and link to its full module. Mining retains one record per body with all rings/resources; HGE retains predicted/confirmed evidence; Exobiology stays green and preserves estimates and bonus qualifications. Read/dismiss and event-specific navigation remain. Clearing one category does not clear the other categories or earlier archived visits; duplicate protection remains.
+
+Only the current Commander's current visit is shown. Jumping clears the visible rows; returning does not revive old visits. Powerplay significant events retain their popup and persistent archive behavior but do not add a fourth dashboard panel. The old category selector/global clear are replaced by the three panel controls. At the 1080×960 outer-window target they appear side by side; below 810px of available content width they stack with independent bounded scrolling. Existing dashboard customization and other feature layouts are unchanged.
+
+This is the same combined Preview, including pledged-power portraits. Close Preview and install the local 0.10.2-preview.2 installer over it. No release was published and master/public stable remain v0.10.1.
+
+Passed: TypeScript, 469 frontend tests, 19 notification/history browser checks and two final layout rechecks. Packaged Windows journal ingestion, grouped mining updates, three-panel categorization, jumping, replay/reconnect and restart passed at 1080×960 outer / 1064×921 client. Actual-game overlay acceptance remains manual. [Build receipt](discovery-panels-verification.json) · [Native receipt](discovery-panels-native-verification.json) · [Actual Windows view](screenshots/discovery-panels/native-1080x960.png).

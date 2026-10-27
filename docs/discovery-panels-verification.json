@@ -1,0 +1,80 @@
+{
+  "version": "0.10.2-preview.2",
+  "applicationCodeCommit": "b7d8a8baa93c7932c796861371fd196a38c1f93c",
+  "identity": "com.frameshift.command.preview",
+  "changes": [
+    "Three separate Mining, HGE and Exobiology panels below AI with independent scrolling, counts, category-only clear and working navigation",
+    "Current visit only; grouped mining, evidence labels, estimates, read/dismiss and existing popup behavior retained",
+    "Powerplay significant popups and persistent archive remain; no fourth dashboard discovery panel",
+    "Three columns at the primary 1080x960 arrangement; stacked panels when available content width is 810px or less",
+    "Pledged-power portraits and all other combined Preview features retained"
+  ],
+  "validation": {
+    "typescript": true,
+    "frontendTests": 469,
+    "frontendFiles": 64,
+    "focusedBrowserTests": 19,
+    "finalLayoutRecheck": 2,
+    "windowsBuild": true,
+    "packagedAcceptance": "discovery-panels-native-verification.json",
+    "browserSizes": [
+      [
+        1920,
+        1080
+      ],
+      [
+        1600,
+        900
+      ],
+      [
+        1366,
+        768
+      ],
+      [
+        1080,
+        1920
+      ],
+      [
+        1064,
+        921
+      ],
+      [
+        900,
+        900
+      ],
+      [
+        744,
+        961
+      ],
+      [
+        544,
+        561
+      ]
+    ],
+    "componentReview": "Static panel descriptors, keyed entries, bounded local history, labelled actions and keyboard-scrollable lists; no added provider requests"
+  },
+  "installer": {
+    "file": ".tools/preview/delivery/FrameShift Command Preview_0.10.2-preview.2_x64-setup.exe",
+    "bytes": 50315881,
+    "sha256": "133abad02f36404d29da1d719b1f45ebfbbbc6c62e813d26ada3ed21cc1255d3",
+    "signed": false
+  },
+  "safety": {
+    "journalsReadOnly": true,
+    "previewIdentityRetained": true,
+    "productionUpdaterDisabled": true,
+    "masterUnchanged": "a681d16bcafbca6964d523b4b9ac6350208448ec",
+    "stableReleaseUnchanged": "v0.10.1",
+    "publication": "Local Preview installer only"
+  },
+  "evidence": {
+    "folder": "docs/screenshots/discovery-panels",
+    "syntheticDataOnly": true
+  },
+  "limitations": [
+    "Actual game overlay foreground acceptance is not claimed for this dashboard-only change",
+    "Narrow windows stack the panels to retain readable text",
+    "The installer is unsigned; production stable and public updater remain unchanged"
+  ],
+  "builtAt": "2026-10-27T08:19:24.849Z"
+}
