@@ -20,6 +20,7 @@ import { ExplorerRoute } from './explorer/ExplorerRoute';
 import { BodyDetails, ExplorerBodies } from './explorer/ExplorerBodies';
 import { ExplorerBiology } from './explorer/ExplorerBiology';
 import { ExplorerHistory } from './explorer/ExplorerHistory';
+import { ExplorerEarningsStrip } from './explorer/ExplorerEarningsStrip';
 import { StudioModal } from './studio/StudioModal';
 import { ExplorerOverlaySettings } from './explorer/ExplorerOverlaySettings';
 import { ExobiologySettings } from './explorer/ExobiologySettings';
@@ -149,6 +150,9 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
           </button>
         ))}
       </nav>
+      {(view === 'Overview' || view === 'Exobiology') && (
+        <ExplorerEarningsStrip index={index} demo={demo} />
+      )}
       {error && (
         <div className="ex-error" role="alert">
           {error}

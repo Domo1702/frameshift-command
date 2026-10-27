@@ -523,6 +523,15 @@ try {
     async () => Object.values((await body()).explorer.organics).some((r) => r.complete),
     'organic analysis',
   );
+  await click('Exobiology', '.ex-tabs button');
+  const estimated = (kind) => execute(
+    'return document.querySelector(arguments[0])?.textContent',
+    [`.ex-earnings-${kind} strong`],
+  );
+  await eventually(async () => (await estimated('exo')) === '19,010,800 Cr', 'Completed analysis in earnings strip');
+  const cartographicEstimate = await estimated('carto');
+  assert.ok(cartographicEstimate && cartographicEstimate !== '0 Cr');
+  await capture('earnings-exobiology', 1080, 960);
   append({
     event: 'SellOrganicData',
     BioData: [{ Species: '$Codex_Ent_Stratum_07_Name;', Value: 19010800, Bonus: 0 }],
@@ -531,6 +540,9 @@ try {
     async () => Object.keys((await body()).explorer.sales).length === 1,
     'confirmed sale',
   );
+  await eventually(async () => (await estimated('exo')) === '0 Cr', 'Organic sale clears collected base estimate');
+  assert.equal(await estimated('carto'), cartographicEstimate, 'Organic sale changed Cartographics');
+  checks.push('Live completed analysis adds 19,010,800 Cr; recorded organic sale clears Exobiology without changing Cartographics');
   checks.push('Completed analysis and confirmed sale stored independently');
   const before = (await body()).explorer.history;
   await invoke('disconnect_journal');

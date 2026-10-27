@@ -444,25 +444,34 @@ export function earnings(index: ExplorerIndex) {
   const cartoCutoff = [saleTime('cartographic'), death].sort().at(-1) ?? '';
   let organic = 0,
     cartographic = 0,
-    unknown = 0;
+    organicUnknown = 0,
+    cartographicUnknown = 0,
+    organicCount = 0,
+    cartographicCount = 0;
   for (const records of index.organics.values())
     for (const r of records)
       if (r.complete && text(r.completed_at) > organicCutoff) {
+        organicCount++;
         const v = organicValue(r);
-        if (v == null) unknown++;
+        if (v == null) organicUnknown++;
         else organic += v;
       }
   for (const records of index.bodies.values())
     for (const b of records)
       if (text(b.mapped_at || b.scanned_at) > cartoCutoff) {
+        cartographicCount++;
         const v = bodyEstimate(b);
-        if (v == null) unknown++;
+        if (v == null) cartographicUnknown++;
         else cartographic += v;
       }
   return {
     organic,
     cartographic,
-    unknown,
+    unknown: organicUnknown + cartographicUnknown,
+    organicUnknown,
+    cartographicUnknown,
+    organicCount,
+    cartographicCount,
     organicSales: index.sales
       .filter((s) => s.event === 'SellOrganicData')
       .reduce((n, r) => n + (finite(r.total) ? r.total : 0), 0),

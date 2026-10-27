@@ -148,6 +148,44 @@
   background: linear-gradient(#3a2005, #110c05);
   box-shadow: inset 0 0 12px #ff810016;
 }
+.ex-earnings-strip {
+  margin-bottom: 10px;
+  border: 1px solid var(--ex-line);
+  border-radius: 5px;
+  background: linear-gradient(110deg, #071d2a, #030e15);
+  overflow: hidden;
+}
+.ex-earnings-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ex-earnings-value {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  color: var(--ex-cyan);
+}
+.ex-earnings-value + .ex-earnings-value {
+  border-left: 1px solid var(--ex-line);
+}
+.ex-earnings-exo { color: #55e99f; }
+.ex-earnings-value > div { display: grid; gap: 2px; }
+.ex-earnings-label { color: #d8eaf2; font-size: 14px; }
+.ex-earnings-value strong {
+  font-size: clamp(19px, 2vw, 25px);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ex-earnings-basis { padding: 6px 14px; border-top: 1px solid var(--ex-line); }
+.ex-earnings-basis summary { cursor: pointer; color: #a5c6d4; font-size: 12px; }
+.ex-earnings-basis summary:focus-visible { outline: 2px solid var(--ex-cyan); outline-offset: 2px; }
+.explorer-operations .ex-earnings-basis p { font-size: 12px; color: #a5c6d4; margin-top: 6px; }
+@media (max-width: 650px) {
+  .ex-earnings-value { padding: 9px; gap: 7px; align-items: flex-start; }
+  .ex-earnings-value > svg { width: 20px; height: 20px; }
+  .ex-earnings-label { font-size: 13px; }
+}
 .ex-panel {
   border: 1px solid #a95b12;
   border-radius: 5px;
