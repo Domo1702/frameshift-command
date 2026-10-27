@@ -1,0 +1,29 @@
+{
+  "version": "0.10.2-preview.4",
+  "branch": "preview",
+  "date": "2026-10-27T11:19:25.386Z",
+  "applicationCodeCommit": "65d7e57bc591fd562730327ee1304e2c04a0b59f",
+  "feature": "Top strip in Explorer Overview and Exobiology showing per-Commander collected Cartographic and completed-organic base estimates across all systems",
+  "validation": {
+    "typescript": "passed",
+    "frontendTests": 470,
+    "browserTests": 21,
+    "windowsBuild": "passed",
+    "native": "passed",
+    "nativeChecks": 13,
+    "nativeLayoutMeasurements": 43
+  },
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.2-preview.4_x64-setup.exe",
+    "bytes": 50317583,
+    "sha256": "dff1474ae0a187ab190b37a1b12ecd11d8c5318bf79a7a9be880c23cced0d5a4",
+    "signed": false
+  },
+  "limitations": [
+    "Uses the existing conservative estimates since the most recent sale of each data type or recorded loss",
+    "Partial sales and missing journals can leave the estimates incomplete; this is not an exact unsold inventory",
+    "Base estimates exclude discovery, first-footfall and other bonuses",
+    "Incomplete samples, predicted species and unsupported values are not included in the known credit subtotal"
+  ],
+  "production": "Local combined Preview only; Master/public distribution/updater feed unchanged"
+}

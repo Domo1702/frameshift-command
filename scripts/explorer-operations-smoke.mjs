@@ -553,6 +553,13 @@ try {
   );
   assert.equal(Object.keys((await body()).explorer.history).length, Object.keys(before).length);
   checks.push('Reimport idempotence');
+  await stop();
+  await start();
+  await click('Explorer', '.sidebar button');
+  await click('Exobiology', '.ex-tabs button');
+  await eventually(async () => (await estimated('exo')) === '0 Cr', 'Sold estimate remains cleared after restart');
+  assert.equal(await estimated('carto'), cartographicEstimate);
+  checks.push('Restart preserves sold Exobiology cutoff and still-unsold Cartographic base estimate');
   await invoke('start_demo');
   await eventually(() => has('SIMULATED REPLAY'), 'replay');
   await click('Explorer', '.sidebar button');

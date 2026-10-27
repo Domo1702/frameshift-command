@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.2-preview.3**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.2-preview.4**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.2-preview.3_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.2-preview.4_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -132,3 +132,13 @@ The journal watcher now reads only changed journal files during normal play inst
 Passed: TypeScript, 469 frontend tests, 83 Rust tests, 20 browser checks, combined Windows build and packaged journal/persistence acceptance. Journal append to Exobiology popup and dashboard: 247 ms (synthetic local fixture). This is a synthetic local measurement; live-game timing depends on Elite writing the event and host load. Actual-game foreground overlay acceptance remains manual. [Build receipt](exobiology-latency-verification.json) · [Native acceptance](exobiology-latency-native-verification.json).
 
 Close Preview and install the local 0.10.2-preview.3 installer over the existing Preview. The identity/data directory remains com.frameshift.command.preview; production updates remain disabled. Master/public stable are unchanged at v0.10.1.
+
+## 0.10.2 Preview 4 — collected exploration value strip
+
+Explorer Overview and Exobiology now show Estimated Cartographics (cyan) and Estimated Exobiology (green) above their content. These are selected-Commander base estimates across all recorded systems, independent of the selected body/system. Scanned/mapped bodies and completed analyses have counts; partial samples and predicted organisms do not add collected Exobiology credits. Unsupported values are identified, including an Unknown total when no collected entries can be valued. Replay is labelled separately.
+
+The strip reuses the existing earnings projection: scans/analyses since the most recent recorded sale of each data type or loss. An organic sale clears only the Exobiology estimate; Cartographic sales clear only Cartographics. Partial sales or missing journals can make these conservative estimates incomplete. Discovery, first-footfall and other bonuses remain excluded, and journal sale proceeds remain separate confirmed earnings. Expand the strip's estimate note for this basis.
+
+Passed: TypeScript, 470 frontend tests, 21 Explorer browser checks, combined Windows build and 13 packaged workflows, including a live 19,010,800 Cr completed analysis, sale and restart. All four Explorer views passed eight native window sizes. Commander/replay isolation, live updates, unknown values and compact layouts passed browser checks. [Build receipt](explorer-earnings-verification.json) · [Native acceptance](explorer-earnings-native-verification.json) · [Windows screenshot](screenshots/explorer-earnings/native-1080x960.png).
+
+Close Preview and install 0.10.2-preview.4 over the existing Preview, retaining the same isolated identity/data. All combined features remain; Master/public stable remain 0.10.1 and no release/feed was changed.
