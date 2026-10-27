@@ -26,6 +26,7 @@ export type BiologySpecies = {
   evidence: string[];
   source: string;
   model?: string;
+  tentative?: boolean;
 };
 export type BiologyBody = {
   key: string;
@@ -67,7 +68,7 @@ export function biologyValueRange(
   const identified = species.filter((s) => s.status === 'Species Confirmed');
   const identifiedGenera = new Set(identified.map((s) => s.genus));
   let fixed = 0,
-    incomplete = identified.some((s) => s.value == null);
+    incomplete = identified.some((s) => s.value == null) || species.some((s) => s.tentative);
   for (const s of identified) fixed += s.value ?? 0;
   const groups = new Map<string, { min: number; max: number }>();
   for (const s of species) {
@@ -266,6 +267,7 @@ export function biologyBodies(
       if (predictions)
         for (const candidate of environmentPredictions(body, {
           bodies: index.bodies?.get(systemKey) ?? bodies,
+          coords: index.systems.get(systemKey)?.coords,
         })) {
           const signals = biologicalSignals(body);
           if (signals != null && localIds.size >= signals) continue;
@@ -292,6 +294,7 @@ export function biologyBodies(
             evidence: candidate.evidence,
             source: candidate.source,
             model: candidate.model,
+            tentative: candidate.tentative,
           });
         }
       // Keep genus confirmation as supporting evidence when a more specific candidate

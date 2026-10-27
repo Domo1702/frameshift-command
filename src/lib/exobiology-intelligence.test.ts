@@ -21,13 +21,17 @@ function sample(bodyPatch: JournalRecord = {}, records: JournalRecord[] = []) {
     Atmosphere: 'Thin carbon dioxide atmosphere',
     SurfaceTemperature: 180,
     SurfaceGravity: 2,
+    Volcanism: '',
     signals: [{ Type: '$SAA_SignalType_Biological;', Count: 1 }],
     genuses: [{ Genus: '$Codex_Ent_Stratum_Genus_Name;', Genus_Localised: 'Stratum' }],
     ...bodyPatch,
   };
   const c = {
     id: `QA${++sequence}:Live`,
-    surface_bodies: { [body.key]: body },
+    surface_bodies: {
+      [body.key]: body,
+      star: { BodyID: 0, StarType: 'F', explorer_system_key: '1' },
+    },
     explorer: {
       revision: 1,
       systems: {},
@@ -55,14 +59,17 @@ describe('documented biological conditions', () => {
   for (const example of predictionCases)
     it(example.name, () => {
       expect(
-        environmentPredictions(example.body, { bodies: example.context })
+        environmentPredictions(example.body, {
+          bodies: example.context,
+          coords: 'coords' in example ? example.coords : undefined,
+        })
           .map((s) => s.id)
           .sort(),
       ).toEqual(example.expected);
     });
   it('matches supported conditions without turning a genus into a species confirmation', () => {
-    const { body } = sample();
-    const result = environmentPredictions(body);
+    const { body, index } = sample();
+    const result = environmentPredictions(body, { bodies: index.bodies.get('1') });
     expect(result.map((r) => r.id)).toEqual(['stratum_07']);
     expect(result[0].confidence).toBe('Supported');
     expect(result[0].source).toContain('ed-dsn.net');
@@ -83,7 +90,7 @@ describe('documented biological conditions', () => {
       AtmosphereType: 'Oxygen',
       Atmosphere: 'Thin oxygen atmosphere',
       genuses: [],
-      SurfaceGravity: 0.2 * 9.80665,
+      SurfaceGravity: 0.25 * 9.80665,
     });
     expect(environmentPredictions(body).some((r) => r.name === 'Fonticulua Fluctus')).toBe(true);
     expect(
@@ -97,6 +104,7 @@ describe('documented biological conditions', () => {
       AtmosphereType: 'CarbonDioxide',
       Atmosphere: 'Thin carbon dioxide atmosphere',
       SurfaceTemperature: 200,
+      SurfaceGravity: 0.05 * 9.80665,
     };
     expect(environmentPredictions(base).some((r) => r.name === 'Clypeus Speculumi')).toBe(false);
     expect(
@@ -159,7 +167,7 @@ describe('signal-aware supported body value ranges', () => {
     };
     const [row] = biologyBodies([rocky], index, undefined, '1', true);
     expect(row.species.filter((s) => s.status === 'Predicted')).toHaveLength(3);
-    expect(row.valueRange).toEqual({ min: 1362000, max: 16202800, incomplete: false });
+    expect(row.valueRange).toEqual({ min: 1362000, max: 16202800, incomplete: true });
   });
   it('marks missing signal slots and genus reference bounds incomplete; never turns an unknown price into zero', () => {
     const missing = sample({ signals: [{ Type: 'Biological', Count: 3 }] });

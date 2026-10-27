@@ -445,7 +445,9 @@ export function ExplorerSimpleOverview({
                             {species?.status === 'Species Confirmed'
                               ? 'Journal species identification'
                               : species?.status === 'Predicted'
-                                ? `${row.surveyStage === 'DSS' ? 'DSS genus' : 'FSS conditions'} · species unconfirmed`
+                                ? species.tentative
+                                  ? 'Tentative · context unverified'
+                                  : `${row.surveyStage === 'DSS' ? 'DSS genus' : 'FSS conditions'} · species unconfirmed`
                                 : species?.status === 'Known from Community'
                                   ? 'Canonn report · not confirmed locally'
                                   : `${known(row.signals ?? row.reportedSignals)} biological signals recorded`}

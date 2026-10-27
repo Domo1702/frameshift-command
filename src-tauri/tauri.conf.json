@@ -26,6 +26,7 @@
     }
   },
   "bundle": {
+    "resources": ["../data/licenses/EliteDangerousRegionMap-MIT.txt"],
     "active": true,
     "targets": [
       "nsis"

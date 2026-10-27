@@ -62,7 +62,7 @@ append({
   SystemAddress: 1,
   BodyID: 0,
   BodyName: 'Synthetic Alpha A',
-  StarType: 'G',
+  StarType: 'F',
   StellarMass: 1.1,
   Radius: 700000000,
   DistanceFromArrivalLS: 0,
@@ -569,7 +569,7 @@ try {
   append({ event: 'Scan', ScanType: 'Basic', SystemAddress: 1, BodyID: 99,
     BodyName: 'Synthetic Alpha 99', PlanetClass: 'Icy body', Landable: true,
     Atmosphere: 'thin neon atmosphere', AtmosphereType: 'Neon',
-    SurfaceTemperature: 20, SurfaceGravity: 2, MassEM: 0.190769, DistanceFromArrivalLS: 1500 });
+    SurfaceTemperature: 20, SurfaceGravity: 2.6, MassEM: 0.190769, DistanceFromArrivalLS: 1500 });
   await eventually(async () => /^\d[\d,]*$/.test(await scanValue()), 'Basic planet scan receives a numeric estimate without TerraformState');
   await eventually(async () => (await execute(`return document.querySelector('.ex-summary-biology')?.textContent`)).includes('Bacterium Acies'), 'Neon icy body receives predicted biology value');
   assert.equal(await estimated('exo'), '0 Cr', 'Potential biology was counted as collected credits');
@@ -614,6 +614,28 @@ try {
   await capture('signal-evidence-grouped', 1080, 960);
   checks.push('Environmental-only bodies excluded from Findings; live biological signal adds one body with two alternatives, zero survey removes unverified findings, collected credits stay unchanged');
   assert.equal(await estimated('exo'), '0 Cr');
+  append({event:'FSDJump',StarSystem:'Synthetic Regional',SystemAddress:2,StarPos:[-5000,1000,-6500]});
+  append({event:'Scan',SystemAddress:2,BodyID:0,BodyName:'Synthetic Regional A',StarType:'F',StellarMass:1});
+  append({event:'Scan',SystemAddress:2,BodyID:22,BodyName:'Synthetic Regional 1 e',ScanType:'Detailed',
+    PlanetClass:'Rocky body',Landable:true,Atmosphere:'thin carbon dioxide atmosphere',AtmosphereType:'CarbonDioxide',
+    SurfaceGravity:1.788134,SurfaceTemperature:178.764923,SurfacePressure:6289.107422,MassEM:0.2,
+    AtmosphereComposition:[{Name:'CarbonDioxide',Percent:99.009911},{Name:'SulphurDioxide',Percent:0.990099}],
+    Volcanism:'',DistanceFromArrivalLS:2690.709443,Parents:[{Star:0}]});
+  append({event:'FSSBodySignals',SystemAddress:2,BodyID:22,BodyName:'Synthetic Regional 1 e',Signals:[{Type:'$SAA_SignalType_Biological;',Count:3}]});
+  const regional=()=>execute(`const g=document.querySelector('tbody[aria-label="Findings on Synthetic Regional 1 e"]');return g?{rows:g.rows.length,text:g.textContent}:null`);
+  await eventually(async()=>(await regional())?.rows===6,'Regional conditions narrow the live body to six possibilities');
+  const regionalRows=await regional();
+  assert.ok(regionalRows.text.includes('3 signals') && regionalRows.text.includes('6 possibilities') && regionalRows.text.includes('Osseus Cornibus') && regionalRows.text.includes('Tentative'));
+  for(const name of ['Frutexa Acus','Frutexa Fera','Tussock Propagito','Tussock Pennatis','Stratum Excutitus','Stratum Limaxus'])assert.ok(!regionalRows.text.includes(name));
+  await execute(`document.querySelector('[aria-label="Dismiss popup"]')?.click()`);
+  await capture('regional-six-candidates',1080,960);
+  append({event:'SAASignalsFound',SystemAddress:2,BodyID:22,BodyName:'Synthetic Regional 1 e',Signals:[{Type:'$SAA_SignalType_Biological;',Count:3}],
+    Genuses:['Aleoids','Bacterial','Conchas'].map(g=>({Genus:`$Codex_Ent_${g}_Genus_Name;`}))});
+  await eventually(async()=>(await regional())?.rows===3,'DSS removes the other regional possibilities');
+  assert.equal(await estimated('exo'),'0 Cr');
+  checks.push('Live Elysian Shore context produces six alternatives for three signals, flags Cornibus tentative, excludes six incompatible species and narrows to three after DSS without collected credits');
+  append({event:'FSDJump',StarSystem:'Synthetic Alpha',SystemAddress:1,StarPos:[0,0,0]});
+  await eventually(async()=>(await body()).explorer.current_system==='1','Return to original synthetic system');
   cartographicEstimate = await estimated('carto');
   const before = (await body()).explorer.history;
   await invoke('disconnect_journal');

@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
 import { installExobiologyBridge } from '../exobiology-fixture.mjs';
+import predictionCases from '../../fixtures/exobiology-prediction-cases.json' with { type: 'json' };
 async function open(page: Page) {
   await page.addInitScript(installFixtureBridge, {
     snapshot: explorerSnapshot(),
@@ -20,6 +21,70 @@ const findings = (page: Page) => page.getByRole('region', { name: 'Exobiology fi
 const settings = async (page: Page) => {
   await page.getByRole('button', { name: 'Exobiology data settings' }).click();
 };
+
+test('regional context shows six possibilities for three signals and DSS narrows the same body', async ({
+  page,
+}) => {
+  await open(page);
+  const example = predictionCases.find((c) => c.name.startsWith('Elysian Shore'))!;
+  await page.evaluate((example) => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      c = s.state.commanders[s.state.active];
+    c.explorer.organics = {};
+    for (const b of Object.values(c.surface_bodies) as any[]) {
+      b.signals = [];
+      b.genuses = [];
+    }
+    const b = c.surface_bodies['1:Synthetic Alpha 5'];
+    Object.assign(b, example.body, { BodyID: 5, body: 'Synthetic Alpha 5', genuses: [] });
+    c.explorer.systems['1'].coords = example.coords;
+    for (const star of example.context)
+      c.surface_bodies[`context:${star.BodyID}`] = {
+        ...star,
+        explorer_system_key: '1',
+        system_address: 1,
+      };
+    c.explorer.revision++;
+    f.update(s);
+  }, example);
+  const group = findings(page).getByRole('rowgroup', { name: 'Findings on Synthetic Alpha 5' });
+  await expect(group.getByRole('row')).toHaveCount(6);
+  await expect(group).toContainText('3 signals');
+  await expect(group).toContainText('6 possibilities');
+  await expect(group).toContainText('Osseus Cornibus');
+  await expect(group).toContainText('Tentative');
+  await expect(group.getByLabel('Possible body base value Synthetic Alpha 5')).toContainText(
+    '3.85–12.86 M Cr*',
+  );
+  for (const name of [
+    'Frutexa Acus',
+    'Frutexa Fera',
+    'Tussock Propagito',
+    'Tussock Pennatis',
+    'Stratum Excutitus',
+    'Stratum Limaxus',
+  ])
+    await expect(group).not.toContainText(name);
+  await page.setViewportSize({ width: 1064, height: 921 });
+  await page.screenshot({ path: '.tools/exo-context/six-alternatives-1064.png' });
+  await page.evaluate(() => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      c = s.state.commanders[s.state.active];
+    c.surface_bodies['1:Synthetic Alpha 5'].genuses = ['Aleoids', 'Bacterial', 'Conchas'].map(
+      (g) => ({ Genus: `$Codex_Ent_${g}_Genus_Name;` }),
+    );
+    c.explorer.revision++;
+    f.update(s);
+  });
+  await expect(group.getByRole('row')).toHaveCount(3);
+  await expect(group).toContainText('DSS');
+  await expect(group).not.toContainText('Osseus Cornibus');
+  await expect(
+    page.getByRole('group', { name: 'Estimated Exobiology' }).locator('strong'),
+  ).toHaveText('0 Cr');
+});
 
 test('only the simple overview remains; rows open sampling and legacy advanced preferences are ignored', async ({
   page,

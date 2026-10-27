@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "FrameShift Command Preview",
-  "version": "0.10.2-preview.10",
+  "version": "0.10.2-preview.11",
   "identifier": "com.frameshift.command.preview",
   "build": {
     "beforeBuildCommand": "npm run build:preview",
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "FrameShift Command v0.10.2 PREVIEW 10",
+        "title": "FrameShift Command v0.10.2 PREVIEW 11",
         "width": 1200,
         "height": 960,
         "minWidth": 560,
@@ -62,7 +62,8 @@
     ],
     "createUpdaterArtifacts": false,
     "resources": [
-      "../data/licenses/EDDI-Apache-2.0.md"
+      "../data/licenses/EDDI-Apache-2.0.md",
+      "../data/licenses/EliteDangerousRegionMap-MIT.txt"
     ]
   },
   "plugins": {

@@ -231,6 +231,7 @@ export function predictOrganics(
   // Shared documented occurrence rules, also used by the system intelligence table.
   for (const candidate of environmentPredictions(body, {
     bodies: index?.bodies.get(String(body.explorer_system_key ?? body.system_address)),
+    coords: index?.systems.get(String(body.explorer_system_key ?? body.system_address))?.coords,
   })) {
     if (records.some((r) => symbol(r.Genus) === candidate.genus)) continue;
     const signals = biologicalSignals(body);

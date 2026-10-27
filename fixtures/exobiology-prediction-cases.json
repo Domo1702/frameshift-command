@@ -8,7 +8,12 @@
       "AtmosphereType": "CarbonDioxide",
       "SurfaceGravity": 4.5,
       "SurfaceTemperature": 230,
-      "signals": [{ "Type": "Biological", "Count": 1 }]
+      "signals": [
+        {
+          "Type": "Biological",
+          "Count": 1
+        }
+      ]
     },
     "expected": ["bacterial_01", "stratum_07"]
   },
@@ -21,8 +26,17 @@
       "AtmosphereType": "CarbonDioxide",
       "SurfaceGravity": 4.5,
       "SurfaceTemperature": 230,
-      "genuses": [{ "Genus": "$Codex_Ent_Bacterial_Genus_Name;" }],
-      "signals": [{ "Type": "Biological", "Count": 1 }]
+      "genuses": [
+        {
+          "Genus": "$Codex_Ent_Bacterial_Genus_Name;"
+        }
+      ],
+      "signals": [
+        {
+          "Type": "Biological",
+          "Count": 1
+        }
+      ]
     },
     "expected": ["bacterial_01"]
   },
@@ -45,7 +59,7 @@
       "PlanetClass": "Icy body",
       "Atmosphere": "thin neon atmosphere",
       "AtmosphereType": "Neon",
-      "SurfaceGravity": 1,
+      "SurfaceGravity": 2.6,
       "SurfaceTemperature": 20,
       "Volcanism": "minor nitrogen magma volcanism"
     },
@@ -58,7 +72,7 @@
       "PlanetClass": "Icy body",
       "Atmosphere": "thin neon atmosphere",
       "AtmosphereType": "Neon",
-      "SurfaceGravity": 1,
+      "SurfaceGravity": 2.6,
       "SurfaceTemperature": 20
     },
     "expected": ["bacterial_04", "fonticulus_01"]
@@ -70,11 +84,21 @@
       "PlanetClass": "Icy body",
       "Atmosphere": "thin neon atmosphere",
       "AtmosphereType": "Neon",
-      "SurfaceGravity": 1,
+      "SurfaceGravity": 2.6,
       "SurfaceTemperature": 20,
-      "Parents": [{ "Star": 0 }]
+      "Parents": [
+        {
+          "Star": 0
+        }
+      ]
     },
-    "context": [{ "BodyID": 0, "StarType": "A", "Luminosity": "V" }],
+    "context": [
+      {
+        "BodyID": 0,
+        "StarType": "A",
+        "Luminosity": "V"
+      }
+    ],
     "expected": ["bacterial_04", "electricae_01", "fonticulus_01"]
   },
   {
@@ -84,13 +108,25 @@
       "PlanetClass": "Icy body",
       "Atmosphere": "thin neon atmosphere",
       "AtmosphereType": "Neon",
-      "SurfaceGravity": 1,
+      "SurfaceGravity": 2.6,
       "SurfaceTemperature": 20,
-      "Parents": [{ "Star": 3 }]
+      "Parents": [
+        {
+          "Star": 3
+        }
+      ]
     },
     "context": [
-      { "BodyID": 0, "StarType": "A", "Luminosity": "V" },
-      { "BodyID": 3, "StarType": "K", "Luminosity": "V" }
+      {
+        "BodyID": 0,
+        "StarType": "A",
+        "Luminosity": "V"
+      },
+      {
+        "BodyID": 3,
+        "StarType": "K",
+        "Luminosity": "V"
+      }
     ],
     "expected": ["bacterial_04", "fonticulus_01"]
   },
@@ -103,7 +139,12 @@
       "AtmosphereType": "CarbonDioxide",
       "SurfaceGravity": 4.5,
       "SurfaceTemperature": 230,
-      "signals": [{ "Type": "Biological", "Count": 0 }]
+      "signals": [
+        {
+          "Type": "Biological",
+          "Count": 0
+        }
+      ]
     },
     "expected": []
   },
@@ -117,8 +158,14 @@
       "SurfaceGravity": 4.5,
       "SurfaceTemperature": 230,
       "signals": [
-        { "Type": "Biological", "Count": 0 },
-        { "Type": "Biological", "Count": 1 }
+        {
+          "Type": "Biological",
+          "Count": 0
+        },
+        {
+          "Type": "Biological",
+          "Count": 1
+        }
       ]
     },
     "expected": ["bacterial_01", "stratum_07"]
@@ -132,7 +179,11 @@
       "AtmosphereType": "CarbonDioxide",
       "SurfaceGravity": 1,
       "SurfaceTemperature": 150,
-      "genuses": [{ "Genus": "$Codex_Ent_Tussocks_Genus_Name;" }]
+      "genuses": [
+        {
+          "Genus": "$Codex_Ent_Tussocks_Genus_Name;"
+        }
+      ]
     },
     "expected": ["tussocks_01", "tussocks_06", "tussocks_09"]
   },
@@ -145,7 +196,11 @@
       "AtmosphereType": "CarbonDioxide",
       "SurfaceGravity": 4.5,
       "SurfaceTemperature": 230,
-      "signals": [{ "Type": "Biological" }]
+      "signals": [
+        {
+          "Type": "Biological"
+        }
+      ]
     },
     "expected": ["bacterial_01", "stratum_07"]
   },
@@ -171,5 +226,157 @@
       "SurfaceTemperature": 200
     },
     "expected": ["bacterial_12", "stratum_04", "stratum_06", "stratum_08"]
+  },
+  {
+    "name": "Elysian Shore FSS rocky moon matches six OD-style alternatives for three signals",
+    "body": {
+      "Landable": true,
+      "BodyID": 22,
+      "PlanetClass": "Rocky body",
+      "Atmosphere": "thin carbon dioxide atmosphere",
+      "AtmosphereType": "CarbonDioxide",
+      "SurfaceGravity": 1.788134,
+      "SurfaceTemperature": 178.764923,
+      "SurfacePressure": 6289.107422,
+      "AtmosphereComposition": [
+        {
+          "Name": "CarbonDioxide",
+          "Percent": 99.009911
+        },
+        {
+          "Name": "SulphurDioxide",
+          "Percent": 0.990099
+        }
+      ],
+      "Volcanism": "",
+      "DistanceFromArrivalLS": 2690.709443,
+      "Parents": [
+        {
+          "Planet": 14
+        },
+        {
+          "Null": 13
+        },
+        {
+          "Null": 0
+        }
+      ],
+      "signals": [
+        {
+          "Type": "Biological",
+          "Count": 3
+        }
+      ]
+    },
+    "context": [
+      {
+        "BodyID": 1,
+        "StarType": "F",
+        "Luminosity": "Vb"
+      },
+      {
+        "BodyID": 2,
+        "StarType": "K",
+        "Luminosity": "Va"
+      },
+      {
+        "BodyID": 14,
+        "Parents": [
+          {
+            "Null": 13
+          },
+          {
+            "Null": 0
+          }
+        ]
+      }
+    ],
+    "coords": [-5000, 1000, -6500],
+    "expected": [
+      "aleoids_01",
+      "bacterial_01",
+      "conchas_03",
+      "osseus_05",
+      "stratum_02",
+      "tussocks_08"
+    ]
+  },
+  {
+    "name": "DSS three genera override the broader six FSS alternatives",
+    "body": {
+      "Landable": true,
+      "BodyID": 22,
+      "PlanetClass": "Rocky body",
+      "Atmosphere": "thin carbon dioxide atmosphere",
+      "AtmosphereType": "CarbonDioxide",
+      "SurfaceGravity": 1.788134,
+      "SurfaceTemperature": 178.764923,
+      "SurfacePressure": 6289.107422,
+      "AtmosphereComposition": [
+        {
+          "Name": "CarbonDioxide",
+          "Percent": 99.009911
+        },
+        {
+          "Name": "SulphurDioxide",
+          "Percent": 0.990099
+        }
+      ],
+      "Volcanism": "",
+      "DistanceFromArrivalLS": 2690.709443,
+      "Parents": [
+        {
+          "Planet": 14
+        },
+        {
+          "Null": 13
+        },
+        {
+          "Null": 0
+        }
+      ],
+      "signals": [
+        {
+          "Type": "Biological",
+          "Count": 3
+        }
+      ],
+      "genuses": [
+        {
+          "Genus": "$Codex_Ent_Aleoids_Genus_Name;"
+        },
+        {
+          "Genus": "$Codex_Ent_Bacterial_Genus_Name;"
+        },
+        {
+          "Genus": "$Codex_Ent_Conchas_Genus_Name;"
+        }
+      ]
+    },
+    "context": [
+      {
+        "BodyID": 1,
+        "StarType": "F",
+        "Luminosity": "Vb"
+      },
+      {
+        "BodyID": 2,
+        "StarType": "K",
+        "Luminosity": "Va"
+      },
+      {
+        "BodyID": 14,
+        "Parents": [
+          {
+            "Null": 13
+          },
+          {
+            "Null": 0
+          }
+        ]
+      }
+    ],
+    "coords": [-5000, 1000, -6500],
+    "expected": ["aleoids_01", "bacterial_01", "conchas_03"]
   }
 ]

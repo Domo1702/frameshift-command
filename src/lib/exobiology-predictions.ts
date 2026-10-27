@@ -1,8 +1,9 @@
 import rules from '../../data/exobiology-rules.json';
 import reference from '../../data/exobiology-reference.json';
 import type { JournalRecord } from './types';
+import { contextRules, contextVersion, speciesContext } from './exobiology-context';
 
-export const biologyRuleVersion = rules.version;
+export const biologyRuleVersion = `${rules.version}+${contextVersion}`;
 export const biologyRuleSource = rules.source;
 const species = new Map(reference.species.map((s) => [s.id, s]));
 type PredictionRule = {
@@ -17,7 +18,7 @@ type PredictionRule = {
   starTypes?: string[];
   starLuminosities?: string[];
 };
-export type PredictionContext = { bodies?: readonly JournalRecord[] };
+export type PredictionContext = { bodies?: readonly JournalRecord[]; coords?: unknown };
 export type EnvironmentPrediction = {
   id: string;
   name: string;
@@ -27,16 +28,19 @@ export type EnvironmentPrediction = {
   evidence: string[];
   source: string;
   model: string;
+  tentative?: boolean;
 };
 export const bioNormalize = (s: unknown) =>
   typeof s === 'string' ? s.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
 export function governingStars(body: JournalRecord, context: PredictionContext): JournalRecord[] {
   const result: JournalRecord[] = [],
     visited = new Set<number>();
+  let declaredStar = false;
   const visit = (row: JournalRecord, depth: number) => {
     if (depth > 32) return;
     for (const parent of Array.isArray(row.Parents) ? row.Parents : []) {
       for (const [kind, id] of Object.entries(parent)) {
+        if (kind === 'Star') declaredStar = true;
         if (!['Star', 'Planet', 'Null'].includes(kind) || typeof id !== 'number' || visited.has(id))
           continue;
         visited.add(id);
@@ -47,7 +51,10 @@ export function governingStars(body: JournalRecord, context: PredictionContext):
     }
   };
   visit(body, 0);
-  return result;
+  // Binary barycentres may have no separately scanned parent-star record.
+  // Keep the fallback scoped to the supplied system, and never override an
+  // explicitly declared but missing star with an unrelated system star.
+  return result.length || declaredStar ? result : (context.bodies ?? []).filter((b) => b.StarType);
 }
 export function environmentPredictions(
   body: JournalRecord,
@@ -59,6 +66,7 @@ export function environmentPredictions(
   const atmosphere = bioNormalize(body.AtmosphereType);
   if (!atmosphere || typeof body.PlanetClass !== 'string') return [];
   const genuses: JournalRecord[] = Array.isArray(body.genuses) ? body.genuses : [];
+  const stars = governingStars(body, context);
   const seen = new Set<string>();
   return (rules.rules as PredictionRule[]).flatMap((rule) => {
     const s = species.get(rule.species);
@@ -76,7 +84,7 @@ export function environmentPredictions(
       return [];
     if (
       rule.starTypes &&
-      !governingStars(body, context).some(
+      !stars.some(
         (star) =>
           rule.starTypes!.includes(star.StarType) &&
           (!rule.starLuminosities ||
@@ -95,11 +103,24 @@ export function environmentPredictions(
         rule.gravityLt,
         false,
       ) ||
-      !numeric(body.SurfaceTemperature, rule.temperatureGt, true) ||
-      !numeric(body.SurfaceTemperature, rule.temperatureLt, false) ||
+      (!contextRules[rule.species]?.temperatureAdvisory &&
+        (!numeric(body.SurfaceTemperature, rule.temperatureGt, true) ||
+          !numeric(body.SurfaceTemperature, rule.temperatureLt, false))) ||
       !numeric(body.DistanceFromArrivalLS, rule.arrivalGt, true)
     )
       return [];
+    const extra = speciesContext(rule.species, body, stars, context.coords);
+    if (extra.excluded) return [];
+    const outsideBand =
+      contextRules[rule.species]?.temperatureAdvisory &&
+      (!numeric(body.SurfaceTemperature, rule.temperatureGt, true) ||
+        !numeric(body.SurfaceTemperature, rule.temperatureLt, false));
+    // OD's Cornibus override retains possibilities outside the published band.
+    // Retain that interoperability case explicitly as tentative, not a newly
+    // asserted factual temperature range or a confirmed species.
+    if (outsideBand && extra.missing.length) return [];
+    if (outsideBand)
+      extra.missing.push('Outside published temperature band; tentative OD-style possibility');
     // An explicit zero signal survey or a DSS genus list excluding this genus outweighs a model.
     const biological = (Array.isArray(body.signals) ? body.signals : []).filter(
       (r: JournalRecord) => bioNormalize(r.Type).includes('biological'),
@@ -117,8 +138,10 @@ export function environmentPredictions(
     if (genuses.length > 0 && !genusMatch) return [];
     const evidence = [`Landable ${body.PlanetClass}; ${body.Atmosphere}`];
     if (rule.gravityLt != null) evidence.push(`Gravity below ${rule.gravityLt} G`);
-    if (rule.temperatureGt != null) evidence.push(`Temperature above ${rule.temperatureGt} K`);
-    if (rule.temperatureLt != null) evidence.push(`Temperature below ${rule.temperatureLt} K`);
+    if (rule.temperatureGt != null && !outsideBand)
+      evidence.push(`Temperature above ${rule.temperatureGt} K`);
+    if (rule.temperatureLt != null && !outsideBand)
+      evidence.push(`Temperature below ${rule.temperatureLt} K`);
     if (rule.arrivalGt != null) evidence.push(`Arrival distance above ${rule.arrivalGt} Ls`);
     if (rule.volcanismAny) evidence.push(`Recorded volcanism matches: ${body.Volcanism}`);
     if (rule.starTypes)
@@ -127,6 +150,7 @@ export function environmentPredictions(
     else if (signalCount != null && signalCount > 0)
       evidence.push('Biological signals present; genus/species unconfirmed');
     else evidence.push('No biological survey yet; environmental candidate only');
+    evidence.push(...extra.evidence, ...extra.missing);
     seen.add(rule.species);
     return [
       {
@@ -134,10 +158,12 @@ export function environmentPredictions(
         name: s.name,
         genus: s.genus,
         value: s.value,
-        confidence: genusMatch ? ('Supported' as const) : ('Environmental' as const),
+        confidence:
+          genusMatch && !extra.missing.length ? ('Supported' as const) : ('Environmental' as const),
         evidence,
         source: rules.source,
-        model: rules.version,
+        model: biologyRuleVersion,
+        tentative: extra.missing.length > 0,
       },
     ];
   });
