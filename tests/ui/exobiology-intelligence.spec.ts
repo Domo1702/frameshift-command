@@ -14,6 +14,7 @@ async function open(page: Page) {
     .getByRole('navigation', { name: 'Main navigation' })
     .getByRole('button', { name: 'Explorer', exact: true })
     .click();
+  await page.getByRole('button', { name: 'Detailed analysis', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Exobiology Intelligence', exact: true }),
   ).toBeVisible();

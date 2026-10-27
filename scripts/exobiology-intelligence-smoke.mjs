@@ -273,6 +273,7 @@ try {
     );
   }, 'Journal import');
   await click('Explorer');
+  await click('Detailed analysis');
   await eventually(
     async () => (await text('.ex-intelligence-table')).includes('Stratum Tectonicas'),
     'Predictions',

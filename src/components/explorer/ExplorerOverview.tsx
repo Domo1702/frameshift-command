@@ -22,8 +22,25 @@ import { ExobiologyIntelligence } from './ExobiologyIntelligence';
 import { useExobiologyCommunity } from '../../lib/use-exobiology-community';
 import { intelligencePreferences } from '../../lib/exobiology-prefs';
 import './exobiology-intelligence.css';
+import { ExplorerSimpleOverview } from './ExplorerSimpleOverview';
 
-export function ExplorerOverview({
+export type ExplorerOverviewProps = Parameters<typeof ExplorerDetailedOverview>[0];
+export function ExplorerOverview(props: ExplorerOverviewProps) {
+  return props.session.overviewDetails ? (
+    <>
+      <div className="ex-overview-back">
+        <button onClick={() => props.update({ overviewDetails: false })}>
+          ← Back to simple overview
+        </button>
+      </div>
+      <ExplorerDetailedOverview {...props} />
+    </>
+  ) : (
+    <ExplorerSimpleOverview {...props} />
+  );
+}
+
+function ExplorerDetailedOverview({
   c,
   demo,
   index,
@@ -51,6 +68,7 @@ export function ExplorerOverview({
   onBiologyBody: (body: JournalRecord) => void;
   onHistory: () => void;
   onSettings: () => void;
+  onAllBodies: () => void;
 }) {
   const progress = routeProgress(route, c),
     values = earnings(index);

@@ -257,6 +257,18 @@ async function capture(view, width, height) {
     'return {width:innerWidth,height:innerHeight,overflow:document.documentElement.scrollWidth>innerWidth}',
   );
   assert.equal(geometry.overflow, false, `${view} ${width} page overflow`);
+  if (view === 'overview') {
+    const summary = await execute(`return {
+      panels: document.querySelectorAll('.ex-simple-overview .ex-summary-panel').length,
+      tableOverflow: [...document.querySelectorAll('.ex-summary-scroll')].some(p=>p.scrollWidth>p.clientWidth+1),
+      bottom: document.querySelector('.ex-summary-biology')?.getBoundingClientRect().bottom,
+      viewport: innerHeight
+    }`);
+    assert.equal(summary.panels, 3);
+    assert.equal(summary.tableOverflow, false);
+    if (width === 1080 && height === 960) assert.ok(summary.bottom <= summary.viewport, 'Three panels do not fit the primary half-screen window');
+    geometry.simpleOverview = summary;
+  }
   nativeWindow(['-Screenshot', resolve(shots, `${view}-${width}x${height}.png`)]);
   measures.push({ view, requestedOuter: { width, height }, bounds, client: geometry });
 }

@@ -40,6 +40,34 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
   const container = useRef<HTMLDivElement>(null),
     scopeRef = useRef(scope);
   scopeRef.current = scope;
+  const simpleOverview = view === 'Overview' && !session.overviewDetails;
+  useLayoutEffect(() => {
+    if (!simpleOverview || !container.current) return;
+    const element = container.current;
+    let frame = 0;
+    const fit = () => {
+      const top = element.getBoundingClientRect().top + window.scrollY;
+      const height = `${Math.floor(Math.max(660, Math.min(960, window.innerHeight - top - 12)))}px`;
+      if (element.style.getPropertyValue('--ex-workspace-height') !== height)
+        element.style.setProperty('--ex-workspace-height', height);
+    };
+    const scheduleFit = () => {
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          fit();
+        });
+    };
+    fit();
+    window.addEventListener('resize', scheduleFit);
+    const observer = new ResizeObserver(scheduleFit);
+    if (element.parentElement) observer.observe(element.parentElement);
+    return () => {
+      window.removeEventListener('resize', scheduleFit);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [simpleOverview]);
   const update = (patch: Partial<ExplorerSession>) => {
     useExplorerWorkspace.getState().update(scope, patch);
     void saveExplorerWorkspace(scope).catch((e) => {
@@ -107,11 +135,23 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
   };
   const currentShip = c?.current_ship ? c.ships[c.current_ship] : undefined;
   return (
-    <div className="explorer-operations" ref={container} aria-label="Explorer Operations">
+    <div
+      className={`explorer-operations ${simpleOverview ? 'ex-simple-workspace' : ''}`}
+      ref={container}
+      aria-label="Explorer Operations"
+    >
       <header className="ex-page-header">
         <Compass size={35} />
         <div>
-          <h1>Explorer & Exobiology</h1>
+          <h1>
+            {simpleOverview ? (
+              <>
+                Explorer<span className="sr-only"> &amp; Exobiology</span>
+              </>
+            ) : (
+              'Explorer & Exobiology'
+            )}
+          </h1>
           <p>Live journal intelligence, route tracking and biological survey operations.</p>
         </div>
         <button onClick={() => setHistory(true)}>
@@ -151,7 +191,7 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
         ))}
       </nav>
       {(view === 'Overview' || view === 'Exobiology') && (
-        <ExplorerEarningsStrip index={index} demo={demo} />
+        <ExplorerEarningsStrip index={index} demo={demo} compact={simpleOverview} />
       )}
       {error && (
         <div className="ex-error" role="alert">
@@ -170,6 +210,7 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
           session={session}
           update={update}
           onRoute={() => changeView('Active Route')}
+          onAllBodies={() => update({ view: 'System & Bodies', system: undefined })}
           onBody={setDetail}
           onBiologyBody={(b) => {
             update({ system: undefined });

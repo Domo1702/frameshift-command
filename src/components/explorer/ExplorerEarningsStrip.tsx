@@ -1,11 +1,22 @@
 import { useMemo } from 'react';
-import { Leaf, Map } from 'lucide-react';
+import { CircleHelp, Leaf, Map } from 'lucide-react';
 import { earnings, known, type ExplorerIndex } from '../../lib/explorer';
 
-export function ExplorerEarningsStrip({ index, demo }: { index: ExplorerIndex; demo: boolean }) {
+export function ExplorerEarningsStrip({
+  index,
+  demo,
+  compact = false,
+}: {
+  index: ExplorerIndex;
+  demo: boolean;
+  compact?: boolean;
+}) {
   const values = useMemo(() => earnings(index), [index]);
   return (
-    <section className="ex-earnings-strip" aria-label="Unsold exploration estimates">
+    <section
+      className={`ex-earnings-strip ${compact ? 'ex-earnings-compact' : ''}`}
+      aria-label="Unsold exploration estimates"
+    >
       <div className="ex-earnings-values" aria-live="polite">
         {[
           {
@@ -37,19 +48,51 @@ export function ExplorerEarningsStrip({ index, demo }: { index: ExplorerIndex; d
             <div>
               <span className="ex-earnings-label">{label}</span>
               <strong>{unknown && count === unknown ? 'Unknown' : known(credits, ' Cr')}</strong>
-              <small>
+              <small className="ex-earnings-count">
                 {known(count)} {unit}
                 {unknown > 0 ? ` · ${known(unknown)} unvalued` : ''}
                 {unknown > 0 && count > unknown ? ' · known subtotal' : ''}
               </small>
             </div>
+            {compact && (
+              <small className="ex-earnings-caption">
+                {demo ? (
+                  <>
+                    Replay estimates
+                    <br />
+                    Base values
+                  </>
+                ) : kind === 'carto' ? (
+                  <>
+                    Awaiting sale
+                    <br />
+                    Base estimate
+                  </>
+                ) : (
+                  <>
+                    Completed analyses
+                    <br />
+                    Bonuses excluded
+                  </>
+                )}
+              </small>
+            )}
           </div>
         ))}
       </div>
       <details className="ex-earnings-basis">
         <summary>
-          {demo ? 'Replay estimates' : 'Awaiting sale · estimates'} · Base values · All recorded
-          systems
+          {compact ? (
+            <>
+              <CircleHelp size={14} />
+              <span className="sr-only">{demo ? 'Replay estimate basis' : 'Estimate basis'}</span>
+            </>
+          ) : (
+            <>
+              {demo ? 'Replay estimates' : 'Awaiting sale · estimates'} · Base values · All recorded
+              systems
+            </>
+          )}
         </summary>
         <p>
           Scans, mapping and completed genetic analyses since the latest recorded sale of each data
