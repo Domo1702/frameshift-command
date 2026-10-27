@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.2-preview.10**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.2-preview.11**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.2-preview.10_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.2-preview.11_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -212,3 +212,15 @@ The reported high-gravity CO2 HMC regression shows one signal with two FSS possi
 Passed: final TypeScript/combined Windows build, 500 frontend tests, 92 desktop Rust tests (one existing live-provider test ignored), 28 browser checks and 19 packaged native workflows. Native checks cover eight window sizes, live FSS→DSS narrowing, unchanged collected totals, trackers, sales, restart, replay and forced renderer recovery. The first forced-crash observer attached during teardown and timed out; the host logged a successful reload. The final observer reconnects without issuing reload/navigation and verified the recovered app and replay scope. [Build and QA receipt](exobiology-consistency-verification.json) · [Native acceptance](exobiology-consistency-native-verification.json) · [FSS range](screenshots/exobiology-consistency/fss-range-browser.png) · [DSS narrowing in Windows](screenshots/exobiology-consistency/native-dss-range-1080x960.png).
 
 Close Preview and install **0.10.2-preview.10** over the existing combined Preview. The installer is built locally and has not been installed automatically. It retains the same isolated Preview identity, data and combined features. Master, public releases, production data and updater feed remain unchanged.
+
+## 0.10.2 Preview 11 — contextual species filtering
+
+Exobiology predictions now use a shared 89-species context table with regional restrictions, pressure/gravity bounds, eligible star/material variants and selected verified composition/volcanism conditions. Galactic regions are calculated offline from recorded system coordinates using a bundled MIT-licensed raster. Known incompatible context excludes a prediction; missing context is labelled tentative and makes its body range incomplete. Identified personal species remain authoritative. The simple Overview, grouped signal count and collected-credit strip are preserved.
+
+The reported rocky moon comparison now produces six alternatives for three signals: Aleoida Arcus, Bacterium Aurasus, Concha Labiata, Osseus Cornibus, Stratum Paleas and Tussock Albata. The six incompatible regional candidates are removed. Cornibus is explicitly tentative outside its published temperature band: the installed OD prediction API retains it there, but FrameShift requires its remaining context to be verified and does not assert a new temperature limit. This is a compatibility possibility, not a confirmed organism. A DSS genus list narrows the same body further.
+
+Passed: TypeScript/combined Windows build, 508 frontend tests, 92 desktop Rust tests (one existing live-provider test ignored), 29 focused browser checks and 20 packaged native workflows. Windows checks cover eight sizes, live regional/DSS changes, unchanged collected credits, trackers, sales, restart, replay and forced renderer recovery. The test driver was updated to match WebView2 156; an older neon synthetic fixture was corrected after the new gravity limits correctly rejected it. A read-only check reproduced the six candidates from the saved planet observations without exporting personal records.
+
+[Conditions, comparison method and limitations](exobiology-context.md) · [Build/QA receipt](exobiology-context-verification.json) · [Native acceptance](exobiology-context-native-verification.json) · [Six candidates in Windows](screenshots/exobiology-context/native-six-candidates-1080x960.png).
+
+Close Preview and install **0.10.2-preview.11** over the existing combined Preview. It has not been installed automatically. It preserves the same isolated Preview identity and data. Complete OD custom-rule/colour/nebula parity is not claimed; geographic boundaries are approximate. Master, public releases, production data and updater feed remain unchanged.

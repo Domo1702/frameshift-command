@@ -1,0 +1,73 @@
+{
+  "version": "0.10.2-preview.11",
+  "branch": "preview",
+  "date": "2026-10-27T23:12:30.26Z",
+  "applicationCodeCommit": "12ddbf9",
+  "model": {
+    "speciesWithContext": 89,
+    "sharedFixtureCases": 15,
+    "offlineRegionMap": "klightspeed/EliteDangerousRegionMap, MIT, 6c1191a58e1e593966f44f16235ab39d1ad24d84"
+  },
+  "tests": {
+    "typescript": "passed in combined build",
+    "frontend": 508,
+    "desktopRust": 92,
+    "desktopRustIgnored": 1,
+    "focusedBrowser": 29,
+    "nativeWorkflows": 20,
+    "nativeSizes": [
+      "1920x1080",
+      "1600x900",
+      "1366x768",
+      "1200x960",
+      "1080x960",
+      "900x900",
+      "760x1000",
+      "560x600"
+    ],
+    "savedObservations": {
+      "passed": true,
+      "readOnly": true,
+      "reconstructedFssCandidates": [
+        "aleoids_01",
+        "bacterial_01",
+        "conchas_03",
+        "osseus_05",
+        "stratum_02",
+        "tussocks_08"
+      ],
+      "signals": 3,
+      "valueRange": {
+        "min": 3845000,
+        "max": 12857400,
+        "incomplete": true
+      },
+      "tentative": "osseus_05",
+      "personalRecordsExported": false
+    },
+    "environment": "WebView2 156.0.4314.50 with matching Microsoft-signed EdgeDriver; initial v154 driver was incompatible and was replaced only in temporary test tooling.",
+    "fixtureCorrection": "The older 0.204 G neon fixture correctly failed the new species-gravity limits. Final packaged acceptance uses 0.265 G and an eligible F star, matching the maintained factual limits.",
+    "rendererRecovery": "Passed forced isolated renderer termination through a fresh CDP observer without test-initiated reload.",
+    "liveGame": "Not asserted; synthetic isolated journal acceptance only."
+  },
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.2-preview.11_x64-setup.exe",
+    "bytes": 50398863,
+    "sha256": "29cbe330018d45fa700de3ba8b06c73081d4d3af20990b30529d37d5e73e884d",
+    "signed": false,
+    "installedAutomatically": false
+  },
+  "limits": [
+    "Cornibus outside its published temperature band is explicitly tentative and requires verified remaining context.",
+    "Ordinary candidates with missing context are labelled tentative, and their body range is incomplete.",
+    "Region raster boundaries are approximate. Full OD custom-override and colour/nebula parity is not claimed.",
+    "No OD binaries, library code or assets are shipped; comparison used read-only temporary copies and public input/output behavior."
+  ],
+  "production": "Combined local Preview only; Master, public releases, production data and updater feed unchanged.",
+  "cleanup": {
+    "removedBytes": 464910517,
+    "failures": 0,
+    "temporaryResearchCopiesRemoved": true,
+    "preserved": "Preview 11 installer/executable, source, tracked QA, dependencies, reusable build cache, keys, tools and installed data"
+  }
+}
