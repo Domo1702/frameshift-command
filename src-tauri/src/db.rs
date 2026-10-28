@@ -9,6 +9,28 @@ pub type Result<T> = std::result::Result<T, String>;
 pub fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
+// Encode each Commander once. Both durable tables use slices of the same JSON
+// buffer, preserving the existing database format without serializing the large
+// exploration history twice on every live scan/Status update.
+fn persist_projection(tx: &Connection, state: &GalaxyState) -> Result<()> {
+    let mut bytes=serde_json::to_vec(&serde_json::json!({"active":state.active,"mode":state.mode,
+        "events_processed":state.events_processed,"last_source":state.last_source})).map_err(|e|e.to_string())?;
+    bytes.pop();bytes.extend_from_slice(b",\"commanders\":{");
+    let mut profiles=Vec::new();
+    for (id,c) in &state.commanders {
+        if !profiles.is_empty(){bytes.push(b',');}
+        serde_json::to_writer(&mut bytes,id).map_err(|e|e.to_string())?;bytes.push(b':');
+        let start=bytes.len();serde_json::to_writer(&mut bytes,c).map_err(|e|e.to_string())?;
+        profiles.push((id,start,bytes.len()));
+    }
+    bytes.extend_from_slice(b"}}");
+    let raw=std::str::from_utf8(&bytes).map_err(|e|e.to_string())?;
+    tx.execute("INSERT INTO projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",[raw]).map_err(|e|e.to_string())?;
+    for (id,start,end) in profiles {
+        tx.execute("INSERT INTO commander_profiles(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",params![id,&raw[start..end]]).map_err(|e|e.to_string())?;
+    }
+    Ok(())
+}
 fn index_explorer(tx: &Connection, previous: &GalaxyState, next: &GalaxyState) -> Result<()> {
     for (id,c) in &next.commanders {
         let old=previous.commanders.get(id).map(|c|&c.explorer);
@@ -30,6 +52,48 @@ fn index_explorer(tx: &Connection, previous: &GalaxyState, next: &GalaxyState) -
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn shared_projection_encoding_preserves_profiles_and_transaction_rollback() {
+        let mut db=Database::memory().unwrap();
+        db.state.apply(&json!({"event":"LoadGame","FID":"F1","Commander":"Commander \"Ω\""}),"fixture",true);
+        db.state.apply(&json!({"event":"LoadGame","FID":"F2","Commander":"Second"}),"fixture",true);
+        let before=db.state.clone();db.save_state(before.clone()).unwrap();
+        let raw:String=db.connection.query_row("SELECT data FROM projection WHERE id=1",[],|r|r.get(0)).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&raw).unwrap(),serde_json::to_value(&before).unwrap());
+        for (id,c) in &before.commanders {
+            let profile:String=db.connection.query_row("SELECT data FROM commander_profiles WHERE id=?",[id],|r|r.get(0)).unwrap();
+            assert_eq!(serde_json::from_str::<Value>(&profile).unwrap(),serde_json::to_value(c).unwrap());
+        }
+        db.connection.execute_batch("CREATE TRIGGER reject_profile BEFORE UPDATE ON commander_profiles BEGIN SELECT RAISE(ABORT,'test failure'); END;").unwrap();
+        let event=json!({"event":"FSSDiscoveryScan","timestamp":"2026-10-28T10:00:00Z","SystemAddress":1,"BodyCount":4});
+        assert!(db.ingest("new.log",100,"prefix",&[(0,event)],&[],false).is_err());
+        assert_eq!(serde_json::to_value(&db.state).unwrap(),serde_json::to_value(&before).unwrap());
+        assert_eq!(db.checkpoint("new.log").unwrap(),(0,String::new()));
+        let restored:String=db.connection.query_row("SELECT data FROM projection WHERE id=1",[],|r|r.get(0)).unwrap();
+        assert_eq!(restored,raw);
+        let count:i64=db.connection.query_row("SELECT COUNT(*) FROM journal_events WHERE source='new.log'",[],|r|r.get(0)).unwrap();assert_eq!(count,0);
+    }
+    #[test]
+    #[ignore = "local read-only saved-state benchmark; set FRAMESHIFT_BENCH_STATE"]
+    fn explorer_scan_latency_profile() {
+        use std::time::Instant;
+        let input=std::env::var("FRAMESHIFT_BENCH_STATE").expect("benchmark state path");
+        let state:GalaxyState=serde_json::from_slice(&std::fs::read(input).unwrap()).unwrap();
+        let started=Instant::now();let copy=state.clone();let clone_ms=started.elapsed().as_millis();
+        let started=Instant::now();let snapshot=serde_json::to_value(&state).unwrap();let snapshot_ms=started.elapsed().as_millis();
+        let started=Instant::now();let next_snapshot=serde_json::to_value(&copy).unwrap();assert!(crate::snapshot_stream::difference(&snapshot,&next_snapshot).is_none());let transport_ms=started.elapsed().as_millis();
+        let mut db=Database::memory().unwrap();db.save_state(copy).unwrap();
+        let id=db.state.active.clone().unwrap();let c=&db.state.commanders[&id];
+        let address=c.system["SystemAddress"].as_u64().unwrap();
+        let name=c.system["StarSystem"].as_str().unwrap().to_string();
+        let mut scans=vec![];
+        for n in 0..3 {
+            let event=json!({"event":"FSSBodySignals","timestamp":Utc::now().to_rfc3339(),"SystemAddress":address,"BodyID":999,"BodyName":format!("{name} Benchmark"),"Signals":[{"Type":"Biological","Count":n+1}]});
+            let started=Instant::now();db.ingest("zz-benchmark",n+1,"bench",&[(n,event)],&[],false).unwrap();scans.push(started.elapsed().as_millis());
+        }
+        let empty=tempfile::tempdir().unwrap();crate::journal::reconcile_companions(&mut db,empty.path()).unwrap();let started=Instant::now();assert!(!crate::journal::reconcile_companions(&mut db,empty.path()).unwrap());let companions_ms=started.elapsed().as_millis();
+        println!("BENCH {{\"clone_ms\":{clone_ms},\"snapshot_ms\":{snapshot_ms},\"transport_ms\":{transport_ms},\"ingest_ms\":{scans:?},\"unchanged_companions_ms\":{companions_ms}}}");
+    }
     #[test]
     fn saved_build_mutations_enforce_owner_and_never_change_recorded_ship_state() {
         let mut db=Database::memory().unwrap();
@@ -274,8 +338,7 @@ impl Database {
         }
         let mut next=self.state.clone();
         for (id,c) in history.commanders {if let Some(current)=next.commanders.get_mut(&id){current.powerplay=c.powerplay;if let Some(v)=c.companion.get("Powerplay"){current.companion.insert("Powerplay".into(),v.clone());}}}
-        tx.execute("INSERT INTO projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",[serde_json::to_string(&next).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
-        for (id,c) in &next.commanders {tx.execute("INSERT OR REPLACE INTO commander_profiles(id,data) VALUES(?,?)",params![id,serde_json::to_string(c).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;}
+        persist_projection(&tx,&next)?;
         tx.execute("INSERT OR REPLACE INTO preferences(key,data) VALUES('powerplay_projection_version','1')",[]).map_err(|e|e.to_string())?;
         tx.commit().map_err(|e|e.to_string())?;self.state=next;Ok(())
     }
@@ -545,10 +608,7 @@ impl Database {
             .map_err(|e| e.to_string())?;
         }
         tx.execute("INSERT INTO checkpoints(source,position,prefix) VALUES(?,?,?) ON CONFLICT(source) DO UPDATE SET position=excluded.position,prefix=excluded.prefix",params![source,end,prefix]).map_err(|e|e.to_string())?;
-        tx.execute("INSERT INTO projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",[serde_json::to_string(&next).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
-        for (key, c) in &next.commanders {
-            tx.execute("INSERT INTO commander_profiles(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",params![key,serde_json::to_string(c).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
-        }
+        persist_projection(&tx,&next)?;
         index_explorer(&tx,&self.state,&next)?;
         tx.commit().map_err(|e| e.to_string())?;
         self.state = next;
@@ -563,10 +623,7 @@ impl Database {
         preferences: &[(String, Value)],
     ) -> Result<()> {
         let tx = self.connection.transaction().map_err(|e| e.to_string())?;
-        tx.execute("INSERT INTO projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",[serde_json::to_string(&state).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
-        for (id, c) in &state.commanders {
-            tx.execute("INSERT INTO commander_profiles(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",params![id,serde_json::to_string(c).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
-        }
+        persist_projection(&tx,&state)?;
         for (key, value) in preferences {
             tx.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
         }

@@ -143,15 +143,17 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
     let Some(active) = db.state.active.clone() else {
         return Ok(false);
     };
-    let mut next = db.state.clone();
+    let mut next = None;
     let mut changed = false;
     let mut hashes = Vec::new();
     for name in COMPANION_FILES {
         let path = dir.join(name);
         let Ok(bytes) = fs::read(&path) else {
             if *name == "Status.json" {
-                if let Some(status)=next.commanders.get_mut(&active).and_then(|c|c.companion.get_mut("Status")) {
-                    if status["frameshift_available"] != serde_json::json!(false) { status["frameshift_available"]=serde_json::json!(false); changed=true; }
+                let status=next.as_ref().unwrap_or(&db.state).commanders.get(&active).and_then(|c|c.companion.get("Status"));
+                if status.is_some_and(|s|s["frameshift_available"] != serde_json::json!(false)) {
+                    let state=next.get_or_insert_with(||db.state.clone());
+                    state.commanders.get_mut(&active).unwrap().companion.get_mut("Status").unwrap()["frameshift_available"]=serde_json::json!(false); changed=true;
                 }
             }
             continue
@@ -166,7 +168,7 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
         if stamp.is_empty() {
             continue;
         }
-        let c = &next.commanders[&active];
+        let c = &next.as_ref().unwrap_or(&db.state).commanders[&active];
         // Reject stale files left by another game session/commander. A journal session is
         // the only available attribution because these files have no FID.
         let last = c.last_event.as_deref().unwrap_or("");
@@ -198,12 +200,12 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
         }
         let historical =
             t.with_timezone(&chrono::Utc) < chrono::Utc::now() - chrono::Duration::minutes(2);
-        next.apply(&event, &path.to_string_lossy(), historical);
+        next.get_or_insert_with(||db.state.clone()).apply(&event, &path.to_string_lossy(), historical);
         hashes.push((key, serde_json::json!(hash)));
         changed = true;
     }
     if changed {
-        db.save_state_and_prefs(next, &hashes)?;
+        db.save_state_and_prefs(next.expect("changed companion state"), &hashes)?;
     }
     Ok(changed)
 }
