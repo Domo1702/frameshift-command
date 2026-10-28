@@ -1,0 +1,8 @@
+Exobiology species resolution on rocky-ice argon worlds
+
+- Corrects rounded gravity rules that excluded Fungoida Bullarum, Osseus Pumice and Tussock Capillum before the existing precise context checks.
+- Includes rocky-ice bodies for Tussock Capillum. A regression case now resolves Vesicula, Bullarum, Pumice and Capillum to 14,885,300 Cr base value, matching the supplied OD Explorer comparison.
+- Shows Species inferred when a DSS-observed genus has one supported species candidate. Biological identification remains separate; inferred species do not add samples or collected credits.
+- Preserves combined Explorer, Exobiology, Powerplay, routes, profiles, replay and existing data.
+
+Species colour variants are outside this correction. Missing observations remain unknown. Journals remain read-only.

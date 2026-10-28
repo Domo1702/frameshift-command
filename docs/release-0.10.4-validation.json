@@ -1,0 +1,29 @@
+{
+  "version": "0.10.4",
+  "typescript": "passed in stable build",
+  "frontend": {
+    "passed": 515,
+    "files": 69,
+    "scope": "correction before version-only promotion"
+  },
+  "rust": {
+    "passed": 2,
+    "scope": "shared prediction fixtures"
+  },
+  "browser": {
+    "passed": 14,
+    "finalDisplayAcceptance": true
+  },
+  "native": {
+    "passed": true,
+    "workflows": 20,
+    "windowSizes": 8,
+    "receipt": "release-0.10.4-explorer-native.json"
+  },
+  "signedWindowsBuild": true,
+  "signatureVerified": true,
+  "trustedCommentVerified": true,
+  "tamperedInstallerRejected": true,
+  "installedApplicationChanged": false,
+  "verifiedAt": "2026-10-28T15:37:08.008Z"
+}

@@ -6,7 +6,7 @@ The single development build is **FrameShift Command Preview 0.10.4-preview.1**.
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.3 (28 October 2026) |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.4 (28 October 2026) |
 | Preview | Same private repository, branch `preview` | All work under test, combined in one application |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 
@@ -255,3 +255,7 @@ The user authorised the route-marker and horizontal-numbering fix for both priva
 The observed 0.27176 G comparison now resolves Bacterium Vesicula, Fungoida Bullarum, Osseus Pumice and Tussock Capillum, totalling 14,885,300 Cr base. The obsolete rounded 0.27 G limits no longer override the existing precise 0.2755 G context limits for the three affected species; Capillum now includes rocky-ice bodies. Both engines read the same corrected rules.
 
 One supported candidate for a DSS-observed genus is labelled Species inferred; multiple candidates remain possibilities, missing context remains tentative, and actual journal species observations remain Identified. Predictions do not become collected credits. [Investigation and validation](exobiology-argon-correction.md).
+
+## v0.10.4 promotion
+
+The user authorised publication of the rocky-ice argon species correction to Master, Preview and public stable distribution. Preview 0.10.4-preview.1 remains the separately packaged test build; stable v0.10.4 contains the same correction. See [release report](RELEASE-0.10.4.md).
