@@ -33,15 +33,13 @@ test('route targets and biological bodies distinguish prior discovery, new and u
     .getByRole('navigation', { name: 'Explorer workspace views' })
     .getByRole('button', { name: 'Active Route', exact: true })
     .click();
-  await page
-    .getByLabel('Import Spansh CSV')
-    .setInputFiles({
-      name: 'discovery-route.csv',
-      mimeType: 'text/csv',
-      buffer: Buffer.from(
-        'System Name,System Address,Body Name\nSynthetic Alpha,1,Synthetic Alpha 1\nSynthetic Alpha,1,Synthetic Alpha 2\nSynthetic Alpha,1,Synthetic Alpha 999\n',
-      ),
-    });
+  await page.getByLabel('Import Spansh CSV').setInputFiles({
+    name: 'discovery-route.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      'System Name,System Address,Body Name\nSynthetic Alpha,1,Synthetic Alpha 1\nSynthetic Alpha,1,Synthetic Alpha 2\nSynthetic Alpha,1,Synthetic Alpha 999\n',
+    ),
+  });
   const stops = page.locator('.ex-route-stops tbody tr');
   await expect(stops).toHaveCount(3);
   await expect(stops.nth(0).getByLabel('Previously discovered', { exact: true })).toBeVisible();
@@ -58,5 +56,8 @@ test('route targets and biological bodies distinguish prior discovery, new and u
   const route = page.getByRole('region', { name: 'Upcoming route systems' });
   await expect(route.getByLabel('Not previously discovered', { exact: true })).toBeVisible();
   await expect(route.getByLabel('Prior discovery unknown', { exact: true })).toBeVisible();
+  await expect(route.getByRole('row').filter({ hasText: 'Synthetic Alpha 999' })).toContainText(
+    'Awaiting scan',
+  );
   await page.screenshot({ path: '.tools/explorer-speed/discovery-markers-1064x921.png' });
 });

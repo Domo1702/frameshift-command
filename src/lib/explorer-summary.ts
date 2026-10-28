@@ -31,15 +31,17 @@ export function routeSummary(route: Waypoint[], c: Commander | undefined, index:
     const system =
       index.systems.get(waypoint.address ?? '') ?? index.byName.get(normalize(waypoint.system));
     const bodies = system ? (index.bodies.get(String(system.id)) ?? []) : [];
-    const values = bodies.map(bodyEstimate).filter((n): n is number => n != null);
+    const target = waypointBody(waypoint, index);
+    const observed = waypoint.body ? (target ? [target] : []) : bodies;
+    const values = observed.map(bodyEstimate).filter((n): n is number => n != null);
     return {
       waypoint,
       position,
       next: offset === 0,
       leg: from && waypoint.coords ? distance(from, waypoint.coords) : undefined,
       value: values.length ? values.reduce((a, b) => a + b, 0) : undefined,
-      partial: values.length < bodies.length,
-      scanned: bodies.some((b) => b.scanned_at),
+      partial: values.length < observed.length,
+      scanned: observed.some((b) => b.scanned_at),
     };
   });
 }

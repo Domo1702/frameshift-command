@@ -23,6 +23,12 @@ it('resolves Exobiology route bodies only inside their recorded system', () => {
   ).toBe(true);
   expect(waypointBody({ system: 'Unobserved', address: '3', body: 'A 1' }, index)).toBeUndefined();
   expect(waypointBody({ system: 'Alpha', address: '1' }, index)).toBeUndefined();
+  const [missing] = routeSummary(
+    [{ system: 'Alpha', address: '1', body: 'A 999' }],
+    undefined,
+    index,
+  );
+  expect(missing).toMatchObject({ scanned: false, value: undefined });
 });
 
 it('shows only upcoming stops and measures consecutive route legs without inventing survey values', () => {
