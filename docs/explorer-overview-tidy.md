@@ -1,3 +1,5 @@
+> Promoted to stable v0.10.6 with user release authorisation. See [stable acceptance](RELEASE-0.10.6.md). The Preview evidence below describes the original test build.
+
 # Explorer overview alignment and discovery labels
 
 Current System keeps body labels, types and biological counts in separate columns. Body names and their discovery icons stay within the body cell; full system names can wrap without colliding with Copy. Existing scan, arrival and Cartographic details remain available through the existing actions/tooltips.

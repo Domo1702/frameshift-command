@@ -1,12 +1,12 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.6-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.5 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.6-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.6 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.5 (28 October 2026) |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.6 (28 October 2026) |
 | Preview | Same private repository, branch `preview` | All work under test, combined in one application |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 
@@ -275,3 +275,7 @@ The user authorised promotion of the combined matching audit and Caputus correct
 ## Explorer overview cleanup — Preview 0.10.6.1
 
 Tidy Current System body/type/signal columns and readable prior-discovery labels in the Route overview. Planet routes lead with the body name; system stops identify arrival-star evidence. See [layout and validation](explorer-overview-tidy.md). Stable/public remains v0.10.5.
+
+## v0.10.6 promotion
+
+The user authorised the overview cleanup for Master, Preview and public stable distribution. Preview 0.10.6-preview.1 was its packaged test build; stable v0.10.6 includes the same layout and discovery labels. [Release report](RELEASE-0.10.6.md).

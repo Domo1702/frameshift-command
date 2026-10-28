@@ -1,0 +1,8 @@
+Explorer overview readability and route discovery
+
+- Aligns Current System body labels, types and biological counts; long system names wrap and Copy stays accessible.
+- Adds a visible Discovery column to the Route overview: Known, New or Unknown, with existing discovery icons and full explanatory tooltips.
+- Planet routes lead with the body name and show the system beneath. System-only stops explicitly label arrival-star evidence; no planet history is inferred from an unrelated star or a Commander's own route visits.
+- Retains system Copy, route navigation, scan information, horizontal route numbers, layouts, profiles and replay isolation.
+
+Known means previously discovered when recorded. New means undiscovered when scanned. Unknown means no recorded flag. These markers do not establish prior landings or first-footfall eligibility. Existing audited Exobiology matching, Powerplay and other workspaces are preserved. Journals remain read-only.

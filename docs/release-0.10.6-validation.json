@@ -1,0 +1,30 @@
+{
+  "version": "0.10.6",
+  "typescript": "passed in stable build",
+  "focusedRouteUnitTests": 5,
+  "browserTests": 13,
+  "testsBeforeVersionOnlyPromotion": true,
+  "existingAuditedModel": "unchanged from v0.10.5",
+  "native": {
+    "passed": true,
+    "workflows": 20,
+    "windowSizes": 8,
+    "receipt": "release-0.10.6-explorer-native.json",
+    "timings": [
+      {
+        "phase": "FSS journal append to six findings",
+        "ms": 185
+      },
+      {
+        "phase": "DSS journal append to narrowed findings",
+        "ms": 180
+      }
+    ]
+  },
+  "signedWindowsBuild": true,
+  "signatureVerified": true,
+  "trustedCommentVerified": true,
+  "tamperedInstallerRejected": true,
+  "installedApplicationChanged": false,
+  "verifiedAt": "2026-10-28T21:59:21.429Z"
+}
