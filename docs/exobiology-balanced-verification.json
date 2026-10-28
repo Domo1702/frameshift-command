@@ -1,0 +1,54 @@
+{
+  "version": "0.10.2-preview.12",
+  "branch": "preview",
+  "date": "2026-10-28T09:19:59.3032093Z",
+  "applicationCodeCommit": "deab80e",
+  "design": "Option 1 — Balanced overview",
+  "tests": {
+    "typescript": "passed, final combined Windows build",
+    "frontend": 508,
+    "focusedBrowser": 32,
+    "nativeWorkflows": 21,
+    "nativeSizes": [
+      "1920x1080",
+      "1600x900",
+      "1366x768",
+      "1200x960",
+      "1080x960",
+      "900x900",
+      "760x1000",
+      "560x600"
+    ],
+    "primaryOuter": "1080x960",
+    "primaryClient": "1064x921",
+    "fullPortraitBrowserClient": "1064x1881",
+    "nativeCaptureOperations": 49,
+    "nativeScreenshots": 48,
+    "keyboard": "collapse/expand and sibling isolation passed",
+    "live": "FSS, DSS and organic samples update without adding predictions to collected credits",
+    "persistence": "restart, preferences, route import and sold cutoffs passed",
+    "replay": "isolation and automatic renderer recovery passed",
+    "desktopRust": "not rerun: no Rust source changes; previous Preview 11 receipt records 92 passed plus one ignored",
+    "reactReview": "functional state update, scoped reset, existing memoized prediction derivation, keyboard buttons, scroll regions, no new polling or effect",
+    "liveGame": "not asserted; isolated synthetic-journal acceptance only"
+  },
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.2-preview.12_x64-setup.exe",
+    "bytes": 50391376,
+    "sha256": "81f9e62778d462fa37f43475b965c33b0cc74b8902d221b7f080396b2df3aaf9",
+    "signed": false,
+    "installedAutomatically": false
+  },
+  "limits": [
+    "The 1080x960 arrangement is the primary layout. Narrow windows stack cards and require vertical page scrolling.",
+    "Compact scan and route estimates remain in tooltips and full detail views.",
+    "Existing model uncertainty, regional boundaries and first-discovery/bonus limitations remain unchanged.",
+    "Collapse state is temporary and resets per Commander/current system and live/replay scope."
+  ],
+  "production": "Local combined Preview only; Master, public downloads, stable data and production update feed unchanged",
+  "cleanup": {
+    "removedBytes": 444430075,
+    "failures": 0,
+    "preserved": "Preview 12 installer/executable, source, tracked screenshots/QA, dependencies, reusable build cache, keys and installed data"
+  }
+}

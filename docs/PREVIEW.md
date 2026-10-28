@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.2-preview.11**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.2-preview.12**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.2-preview.11_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.2-preview.12_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -224,3 +224,10 @@ Passed: TypeScript/combined Windows build, 508 frontend tests, 92 desktop Rust t
 [Conditions, comparison method and limitations](exobiology-context.md) · [Build/QA receipt](exobiology-context-verification.json) · [Native acceptance](exobiology-context-native-verification.json) · [Six candidates in Windows](screenshots/exobiology-context/native-six-candidates-1080x960.png).
 
 Close Preview and install **0.10.2-preview.11** over the existing combined Preview. It has not been installed automatically. It preserves the same isolated Preview identity and data. Complete OD custom-rule/colour/nebula parity is not claimed; geographic boundaries are approximate. Master, public releases, production data and updater feed remain unchanged.
+
+
+## Balanced Explorer overview — Preview 12
+
+The approved Option 1 places Current System and Route side by side above a larger, full-width Exobiology Findings panel. Body headers group compact, readable species rows and can be collapsed with mouse or keyboard. Unknown conditions, alternatives, sample counts and actual base values remain explicit; the contextual prediction model is unchanged. Narrow windows stack the top cards and retain accessible scrolling.
+
+See [layout, installation and limitations](exobiology-balanced.md), [validation receipt](exobiology-balanced-verification.json) and [native Windows acceptance](exobiology-balanced-native-verification.json). The combined build remains isolated from stable and has not been installed automatically. Master, public downloads and the production updater remain unchanged.
