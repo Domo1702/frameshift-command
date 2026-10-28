@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.2-preview.12**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.2-preview.13**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.2-preview.12_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.2-preview.13_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -231,3 +231,10 @@ Close Preview and install **0.10.2-preview.11** over the existing combined Previ
 The approved Option 1 places Current System and Route side by side above a larger, full-width Exobiology Findings panel. Body headers group compact, readable species rows and can be collapsed with mouse or keyboard. Unknown conditions, alternatives, sample counts and actual base values remain explicit; the contextual prediction model is unchanged. Narrow windows stack the top cards and retain accessible scrolling.
 
 See [layout, installation and limitations](exobiology-balanced.md), [validation receipt](exobiology-balanced-verification.json) and [native Windows acceptance](exobiology-balanced-native-verification.json). The combined build remains isolated from stable and has not been installed automatically. Master, public downloads and the production updater remain unchanged.
+
+
+## Current-system Exobiology notice — Preview 13
+
+The dashboard Exobiology square shows a single green possibility notice for the current visit, then clears on jumping. Detailed species, samples and values remain in Explorer. Cartographic-only observations do not create the notice. All popup sizes are reduced, with existing durations, delivery and placement preferences preserved.
+
+See [behavior and installation](exobiology-system-notice.md), [build/QA receipt](exobiology-system-notice-verification.json) and [native notification acceptance](exobiology-system-notice-native-verification.json). This remains the single combined Preview, isolated from stable and not installed automatically. Master, public downloads and the production updater are unchanged.

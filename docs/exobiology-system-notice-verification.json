@@ -1,0 +1,39 @@
+{
+  "version": "0.10.2-preview.13",
+  "branch": "preview",
+  "date": "2026-10-28T09:49:34.7603722Z",
+  "applicationCodeCommit": "d2e9bfc",
+  "tests": {
+    "typescript": "passed in combined Windows build",
+    "frontend": 510,
+    "nativeOverlayGeometry": 2,
+    "focusedBrowser": 25,
+    "nativeNotificationWorkflows": 10,
+    "appPopupWidth": 430,
+    "gameCardRenders": 6,
+    "syntheticExobiologyDeliveryMs": 214,
+    "coverage": [
+      "Cartographic-only scans do not create exobiology potential",
+      "One notice despite multiple biological records",
+      "Clear on jump; no prior-visit revival; manual clear and same-visit navigation",
+      "Existing settings, delivery, timing, sources, mining aggregation and HGE details preserved",
+      "Detailed Explorer findings unchanged",
+      "Replay/reconnect/restart do not replay old notices",
+      "Native app and read-only journals isolated from production"
+    ],
+    "liveGameOverlay": "Not run; browser rendering and native geometry tested separately"
+  },
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.2-preview.13_x64-setup.exe",
+    "bytes": 50393690,
+    "sha256": "3a69444fe06c793260d04ec25dc40dc0c4e793ad3acfb08ae7fb4b4da9a2f7f7",
+    "signed": false,
+    "installedAutomatically": false
+  },
+  "production": "Local combined Preview only; Master, public stable and production updater unchanged",
+  "cleanup": {
+    "removedBytes": 240347080,
+    "failures": 0,
+    "preserved": "Preview 13 installer/executable, source, tracked QA, dependencies, reusable build cache, keys and installed data"
+  }
+}
