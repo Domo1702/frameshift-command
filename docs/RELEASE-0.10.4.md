@@ -9,3 +9,5 @@ Install using Settings → Check for updates or the [official installer](https:/
 For rollback, close FrameShift, retain a private backup of the data folder shown in Diagnostics, and reinstall v0.10.3. Journal files remain read-only.
 
 Validation: TypeScript, 515 frontend tests, two focused Rust prediction tests, 14 focused browser tests and final display acceptance passed before promotion. The signed stable build passed 20 native Explorer workflows across eight window sizes. Installer signature and tampered-installer rejection passed. [Release validation](release-0.10.4-validation.json), [native receipt](release-0.10.4-explorer-native.json).
+
+Published to both private and public repositories from source/tag 5ff834288dace7192e7a91793becace866b4d8b2. The older v0.10.2 executable detected and downloaded v0.10.4 with cryptographic verification; v0.10.4 reports up to date. No installer was executed. Publication receipts: [public](release-0.10.4-public-publication.json), [private](release-0.10.4-private-publication.json), [updater](release-0.10.4-updater-verification.json) and [public README](release-0.10.4-public-readme.json).
