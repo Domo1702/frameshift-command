@@ -86,7 +86,7 @@ async function screenshot(file) {
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
 const evidence = {
   version,
-  fromVersion: process.env.UPDATE_TEST_FROM_VERSION || '0.1.25',
+  fromVersion: null,
   isolatedData: true,
   realPublicFeed: true,
   installerExecuted: false,
@@ -109,6 +109,7 @@ try {
     () => execute('return !!window.__TAURI_INTERNALS__ && !!document.querySelector("nav")'),
     'Startup',
   );
+  evidence.fromVersion = (await invoke('get_build_info')).version;
   await invoke('connect_journal', { directory: journals });
   if (process.argv.includes('--current')) {
     await click('Settings', 'nav button');

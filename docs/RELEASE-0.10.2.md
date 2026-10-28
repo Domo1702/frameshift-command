@@ -24,3 +24,16 @@ Before a downgrade, close FrameShift and retain a private backup of the producti
 Cartographic figures remain conservative base estimates. Exobiology first-logged bonus totals are conditional scenarios. Missing observations, regional boundaries, unavailable variant conditions and sale timing can change actual earnings. The optional game overlay remains experimental; actual-game foreground/fullscreen and physical multi-monitor acceptance remain manual. App-only is the default.
 
 [Release notes](release-notes-0.10.2.txt) · [Build/test receipt](release-0.10.2-validation.json) · [Official downloads](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.2).
+
+## Validation and publication
+
+Passed: TypeScript, 512 frontend tests, 93 Rust tests (two deliberately ignored manual/live checks), 154 browser checks, the production Windows build, 21 native Explorer workflows across eight window sizes, and ten native notification workflows. Synthetic FSS/DSS appends reached Findings in 187 ms; this does not establish a latency guarantee for every saved profile.
+
+The isolated v0.10.1 → v0.10.2 executable upgrade preserved inventory, ships, balances, workspace preferences, layouts, consent and journal offsets. Updater signature verification and tampered-installer rejection passed. The real old-version updater detected and downloaded the public v0.10.2 artifact with signature verification; installation was deliberately not executed. The current version reports itself up to date.
+
+- Release source/tag: [7af16ee](https://github.com/Domo1702/frameshift-command/commit/7af16ee1eabffdb4b06742a8875726f5892e0753). Both private source branches were fast-forwarded to this source; later documentation receipts do not change the binary.
+- [Private release](https://github.com/Domo1702/frameshift-command/releases/tag/v0.10.2) and [public release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.2) contain matching installer, detached signature and manifest.
+- Installer: 50,682,643 bytes; SHA-256: `680306154CCFF98D7E9E0D020F3391BD5C896409E8FFEA32E14EF3A53EA2042B`.
+- [Public publication](release-0.10.2-public-publication.json), [private publication](release-0.10.2-private-publication.json), [public README update](release-0.10.2-public-readme.json), [updater acceptance](release-0.10.2-updater-verification.json) and [source audit](release-0.10.2-source-audit.json).
+
+The public repository receives no application source, signing keys, credentials or journal data. The installed application on this PC was not replaced by automated validation.

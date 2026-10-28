@@ -128,7 +128,7 @@ for (const a of artifacts) {
     name: a.name,
     bytes: a.bytes.length,
     sha256: a.sha256.toUpperCase(),
-    url: asset.browser_download_url,
+    url: `https://github.com/${owner}/${repo}/releases/download/${tag}/${a.name}`,
   });
 }
 if (release.draft) {
