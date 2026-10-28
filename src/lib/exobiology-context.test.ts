@@ -3,6 +3,11 @@ import cases from '../../fixtures/exobiology-prediction-cases.json';
 import { environmentPredictions } from './exobiology-predictions';
 import { galacticRegion } from './galactic-region';
 import { speciesContext } from './exobiology-context';
+import { occurrenceConditions, type OccurrenceRule } from './exobiology-conditions';
+import type { JournalRecord } from './types';
+import occurrence from '../../data/exobiology-rules.json';
+const conditions = (id: string, body: JournalRecord, stars: JournalRecord[] = []) =>
+  occurrenceConditions(occurrence.rules.find((r) => r.species === id)! as OccurrenceRule, body, stars);
 
 const comparison = cases.find((c) => c.name.startsWith('Elysian Shore'))!;
 const stars = [{ BodyID: 1, StarType: 'F' }];
@@ -27,32 +32,23 @@ describe('Exobiology contextual exclusions', () => {
   });
   it('uses Pa-to-atm conversion and excludes incompatible pressure or composition', () => {
     const body = comparison.body;
-    expect(speciesContext('conchas_03', body, stars, comparison.coords).excluded).toBe(false);
+    expect(conditions('conchas_03', body, stars).excluded).toBe(false);
+    expect(conditions('conchas_03', { ...body, SurfacePressure: 100 }, stars).excluded).toBe(true);
     expect(
-      speciesContext('conchas_03', { ...body, SurfacePressure: 100 }, stars, comparison.coords)
-        .excluded,
-    ).toBe(true);
-    expect(
-      speciesContext(
+      conditions(
         'conchas_03',
         {
           ...body,
           AtmosphereComposition: [
-            { Name: 'CarbonDioxide', Percent: 99 },
+            { Name: 'CarbonDioxide', Percent: 97.4 },
             { Name: 'SulphurDioxide', Percent: 0.5 },
           ],
         },
         stars,
-        comparison.coords,
       ).excluded,
     ).toBe(true);
     expect(
-      speciesContext(
-        'conchas_03',
-        { ...body, AtmosphereComposition: undefined },
-        stars,
-        comparison.coords,
-      ).missing,
+      conditions('conchas_03', { ...body, AtmosphereComposition: undefined }, stars).missing,
     ).toContain('Atmospheric composition unavailable');
   });
   it('changes regional candidates with coordinates and keeps missing region uncertain', () => {
@@ -83,10 +79,10 @@ describe('Exobiology contextual exclusions', () => {
       ).excluded,
     ).toBe(false);
   });
-  it('does not use the advisory Cornibus exception without verified non-temperature context', () => {
+  it('retains the advisory Cornibus exception only with complete regional and star context', () => {
     const rows = environmentPredictions(
       { ...comparison.body, AtmosphereComposition: undefined },
-      { bodies: comparison.context, coords: comparison.coords },
+      { bodies: [] },
     );
     expect(rows.some((r) => r.id === 'osseus_05')).toBe(false);
     expect(
@@ -96,6 +92,6 @@ describe('Exobiology contextual exclusions', () => {
         stars,
         comparison.coords,
       ).excluded,
-    ).toBe(true);
+    ).toBe(false);
   });
 });

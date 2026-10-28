@@ -72,17 +72,23 @@ describe('documented biological conditions', () => {
     const result = environmentPredictions(body, { bodies: index.bodies.get('1') });
     expect(result.map((r) => r.id)).toEqual(['stratum_07']);
     expect(result[0].confidence).toBe('Supported');
-    expect(result[0].source).toContain('ed-dsn.net');
-    expect(environmentPredictions({ ...body, SurfaceTemperature: 165 })).toEqual([]);
+    expect(result[0].source).toContain('WarmedxMints/OD-Explorer');
+    expect(environmentPredictions({ ...body, SurfaceTemperature: 165 }).map((r) => r.id)).toEqual([
+      'stratum_07',
+    ]);
     expect(environmentPredictions({ ...body, SurfaceTemperature: undefined })).toEqual([]);
     expect(environmentPredictions({ ...body, Atmosphere: '', AtmosphereType: 'None' })).toEqual([]);
     expect(environmentPredictions({ ...body, Landable: false })).toEqual([]);
     expect(
       environmentPredictions({ ...body, signals: [{ Type: 'Biological', Count: 0 }] }),
     ).toEqual([]);
+    const osseus = environmentPredictions({
+      ...body,
+      genuses: [{ Genus: '$Codex_Ent_Osseus_Genus_Name;' }],
+    });
     expect(
-      environmentPredictions({ ...body, genuses: [{ Genus: '$Codex_Ent_Osseus_Genus_Name;' }] }),
-    ).toEqual([]);
+      osseus.every((r) => r.genus === 'osseus' && r.tentative && r.confidence === 'Environmental'),
+    ).toBe(true);
   });
   it('honours gravity, arrival and body requirements and leaves unsupported regional species unknown', () => {
     const { body } = sample({
@@ -94,7 +100,7 @@ describe('documented biological conditions', () => {
     });
     expect(environmentPredictions(body).some((r) => r.name === 'Fonticulua Fluctus')).toBe(true);
     expect(
-      environmentPredictions({ ...body, SurfaceGravity: 0.27 * 9.80665 }).some(
+      environmentPredictions({ ...body, SurfaceGravity: 0.2756 * 9.80665 }).some(
         (r) => r.name === 'Fonticulua Fluctus',
       ),
     ).toBe(false);
@@ -103,8 +109,11 @@ describe('documented biological conditions', () => {
       PlanetClass: 'Rocky body',
       AtmosphereType: 'CarbonDioxide',
       Atmosphere: 'Thin carbon dioxide atmosphere',
-      SurfaceTemperature: 200,
+      SurfaceTemperature: 192,
       SurfaceGravity: 0.05 * 9.80665,
+      SurfacePressure: 0.06 * 101325,
+      AtmosphereComposition: [{ Name: 'CarbonDioxide', Percent: 100 }],
+      DistanceFromArrivalLS: 2499,
     };
     expect(environmentPredictions(base).some((r) => r.name === 'Clypeus Speculumi')).toBe(false);
     expect(

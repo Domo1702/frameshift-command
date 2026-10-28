@@ -46,16 +46,18 @@
     ]
   },
   {
-    "name": "Water atmosphere now has supported high-gravity predictions",
+    "name": "Warm water atmosphere includes OD Tela and Cerbrus with high-gravity Tectonicas",
     "body": {
       "Landable": true,
       "PlanetClass": "High metal content body",
       "Atmosphere": "thin water atmosphere",
       "AtmosphereType": "Water",
       "SurfaceGravity": 4.5,
-      "SurfaceTemperature": 250
+      "SurfaceTemperature": 400,
+      "Volcanism": ""
     },
     "expected": [
+      "bacterial_07",
       "bacterial_12",
       "stratum_07"
     ]
@@ -73,8 +75,8 @@
     },
     "expected": [
       "bacterial_04",
+      "bacterial_07",
       "bacterial_11",
-      "fonticulus_01",
       "fumerolas_03"
     ]
   },
@@ -89,22 +91,33 @@
       "SurfaceTemperature": 20
     },
     "expected": [
-      "bacterial_04",
-      "fonticulus_01"
+      "bacterial_04"
     ]
   },
   {
-    "name": "Identified governing A V star supports Pluma",
+    "name": "Eligible system A star supports Pluma on recorded thin argon",
     "body": {
       "Landable": true,
       "PlanetClass": "Icy body",
-      "Atmosphere": "thin neon atmosphere",
-      "AtmosphereType": "Neon",
+      "Atmosphere": "thin argon atmosphere",
+      "AtmosphereType": "Argon",
       "SurfaceGravity": 2.6,
       "SurfaceTemperature": 20,
       "Parents": [
         {
           "Star": 0
+        }
+      ],
+      "DistanceToNebula": 10000,
+      "Materials": [
+        {
+          "Name": "antimony",
+          "Percent": 1
+        }
+      ],
+      "genuses": [
+        {
+          "Genus": "$Codex_Ent_Electricae_Genus_Name;"
         }
       ]
     },
@@ -116,23 +129,33 @@
       }
     ],
     "expected": [
-      "bacterial_04",
-      "electricae_01",
-      "fonticulus_01"
+      "electricae_01"
     ]
   },
   {
-    "name": "Unrelated A star in the same system does not imply Pluma",
+    "name": "System A star remains eligible for Pluma alongside a K parent",
     "body": {
       "Landable": true,
       "PlanetClass": "Icy body",
-      "Atmosphere": "thin neon atmosphere",
-      "AtmosphereType": "Neon",
+      "Atmosphere": "thin argon atmosphere",
+      "AtmosphereType": "Argon",
       "SurfaceGravity": 2.6,
       "SurfaceTemperature": 20,
       "Parents": [
         {
           "Star": 3
+        }
+      ],
+      "DistanceToNebula": 10000,
+      "Materials": [
+        {
+          "Name": "antimony",
+          "Percent": 1
+        }
+      ],
+      "genuses": [
+        {
+          "Genus": "$Codex_Ent_Electricae_Genus_Name;"
         }
       ]
     },
@@ -149,8 +172,7 @@
       }
     ],
     "expected": [
-      "bacterial_04",
-      "fonticulus_01"
+      "electricae_01"
     ]
   },
   {
@@ -256,7 +278,14 @@
       "Atmosphere": "thin sulphur dioxide atmosphere",
       "AtmosphereType": "SulphurDioxide",
       "SurfaceGravity": 4.5,
-      "SurfaceTemperature": 200
+      "SurfaceTemperature": 200,
+      "Volcanism": "",
+      "AtmosphereComposition": [
+        {
+          "Name": "SulphurDioxide",
+          "Percent": 100
+        }
+      ]
     },
     "expected": [
       "bacterial_12",
@@ -645,7 +674,7 @@
     ]
   },
   {
-    "name": "HMC Caputus outside temperature band remains unresolved",
+    "name": "HMC at 179 K resolves Albata instead of Caputus",
     "body": {
       "BodyID": 5,
       "PlanetClass": "High metal content body",
@@ -726,7 +755,8 @@
     ],
     "expected": [
       "bacterial_01",
-      "stratum_07"
+      "stratum_07",
+      "tussocks_08"
     ]
   }
 ]

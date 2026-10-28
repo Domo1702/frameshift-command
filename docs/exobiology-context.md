@@ -1,3 +1,5 @@
+> Historical Preview 11 report. The current matching model and acceptance are documented in [the all-species audit](exobiology-od-audit.md).
+
 # Exobiology context filtering — Preview 11
 
 The simple Overview, grouped biological signals and collected-value strip remain. Both prediction engines now apply the same species-context table in addition to the existing occurrence rules. The context table covers 89 supported species: geographic regions, species-specific pressure/gravity limits, available star/material-dependent variants, and the verified composition/no-volcanism conditions for selected species.

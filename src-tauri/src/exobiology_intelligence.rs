@@ -44,46 +44,23 @@ fn governing_stars<'a>(body:&'a Value, context:&[&'a Value]) -> Vec<&'a Value> {
     if stars.is_empty() && !declared {context.iter().copied().filter(|r|r["StarType"].is_string()).collect()} else {stars}
 }
 pub fn environment_with_system(body:&Value, context:&[&Value], coords:&Value) -> Vec<Value> {
-    if body["Landable"] != true || !norm(body["Atmosphere"].as_str().unwrap_or("")).starts_with("thin") || !body["PlanetClass"].is_string() { return vec![]; }
-    let (table,facts)=reference();
-    let stars=governing_stars(body,context);
-    let mut seen=HashSet::new();
+    if body["Landable"]!=true || !body["PlanetClass"].is_string() || !body["Atmosphere"].is_string() || signals(body)==Some(0) {return vec![];}
+    let description=norm(body["Atmosphere"].as_str().unwrap_or(""));
+    let description=["hotthick","thick","thin"].iter().find_map(|p|description.strip_prefix(p)).unwrap_or(&description).trim_end_matches("atmosphere").replace("sulfur","sulphur");
+    if let Some(kind)=body["AtmosphereType"].as_str(){if norm(kind).replace("sulfur","sulphur")!=description{return vec![];}}
+    let (table,facts)=reference(); let stars=governing_stars(body,context);
     table["rules"].as_array().unwrap().iter().filter_map(|rule| {
         let id=rule["species"].as_str()?; let s=facts.get(id)?;
-        if seen.contains(id) {return None;}
-        let atmosphere=norm(body["AtmosphereType"].as_str().unwrap_or(""));
-        if atmosphere.is_empty() || !rule["atmospheres"].as_array()?.iter().any(|a| a=="*" || norm(a.as_str().unwrap_or(""))==atmosphere) { return None; }
-        if rule["bodies"].as_array().is_some_and(|list| !list.iter().any(|b| norm(b.as_str().unwrap_or(""))==norm(body["PlanetClass"].as_str().unwrap_or("")))) { return None; }
-        if rule["volcanismAny"].as_array().is_some_and(|list|!list.iter().any(|v|norm(body["Volcanism"].as_str().unwrap_or("")).contains(&norm(v.as_str().unwrap_or(""))))) { return None; }
-        if let Some(types)=rule["starTypes"].as_array() {
-            if !stars.iter().any(|star|types.contains(&star["StarType"]) &&
-                rule["starLuminosities"].as_array().is_none_or(|list|list.iter().any(|l|norm(l.as_str().unwrap_or(""))==norm(star["Luminosity"].as_str().unwrap_or(""))))) {return None;}
-        }
-        for (condition,field,scale,greater) in [("gravityLt","SurfaceGravity",9.80665,false),
-            ("temperatureGt","SurfaceTemperature",1.0,true),("temperatureLt","SurfaceTemperature",1.0,false),
-            ("arrivalGt","DistanceFromArrivalLS",1.0,true)] {
-            if condition.starts_with("temperature") && exobiology_context::rule(id)["temperatureAdvisory"]==true {continue;}
-            if let Some(limit)=rule[condition].as_f64() {
-                let observed=body[field].as_f64()? / scale;
-                if !observed.is_finite() || if greater {observed<=limit} else {observed>=limit} { return None; }
-            }
-        }
-        let mut missing=exobiology_context::evaluate(id,body,&stars,coords)?;
-        if exobiology_context::rule(id)["temperatureAdvisory"]==true {
-            let t=body["SurfaceTemperature"].as_f64();
-            if t.is_none() || rule["temperatureGt"].as_f64().is_some_and(|v|t.is_none_or(|t|t<=v)) || rule["temperatureLt"].as_f64().is_some_and(|v|t.is_none_or(|t|t>=v)) {
-                if !missing.is_empty() {return None;}
-                missing.push("Outside published temperature band; tentative OD-style possibility".into());
-            }
-        }
-        if signals(body)==Some(0) {return None;}
         let genera=body["genuses"].as_array();
         let supported=genera.is_some_and(|g|g.iter().any(|r|norm(r["Genus"].as_str().unwrap_or("")).contains(&norm(s["genus"].as_str().unwrap_or("")))));
-        if genera.is_some_and(|g|!g.is_empty()) && !supported { return None; }
-        seen.insert(id.to_string());
+        if genera.is_some_and(|g|!g.is_empty()) && !supported {return None;}
+        let mut missing=crate::exobiology_conditions::evaluate(rule,body,context)?;
+        missing.extend(exobiology_context::evaluate(id,body,&stars,coords)?);
+        missing.sort();missing.dedup();
+        if missing.iter().any(|s|s=="Outside published temperature band; tentative OD-style possibility") && missing.len()>1 {return None;}
         Some(json!({"species_id":id,"species":s["name"],"genus":s["genus"],"value":s["value"],
-            "supported":supported && missing.is_empty(),"tentative":!missing.is_empty(),"missing_context":missing,
-            "model":format!("{}+{}",table["version"].as_str().unwrap(),exobiology_context::version()),"source":table["source"]}))
+          "supported":supported&&missing.is_empty(),"tentative":!missing.is_empty(),"missing_context":missing,
+          "model":format!("{}+{}",table["version"].as_str().unwrap(),exobiology_context::version()),"source":table["source"]}))
     }).collect()
 }
 pub fn opportunity(c:&Commander,event:&Value) -> Option<Value> {
@@ -123,6 +100,17 @@ pub fn opportunity(c:&Commander,event:&Value) -> Option<Value> {
 mod tests {
     use super::*;
     #[test]
+    fn recorded_od_api_comparison_cases_match() {
+        let corpus:Value=serde_json::from_str(include_str!("../../fixtures/exobiology-od-comparison.json")).unwrap();
+        for case in corpus["cases"].as_array().unwrap() {
+            let context:Vec<_>=case["context"].as_array().unwrap().iter().collect();
+            let rows=environment_with_system(&case["body"],&context,&case["coords"]);
+            let result=rows.iter().find(|r|r["species_id"]==case["species"]);
+            if case["allowTentative"]==true {assert_eq!(result.unwrap()["tentative"],true,"{}",case["name"]);}
+            else {assert_eq!(result.is_some(),case["expected"].as_bool().unwrap(),"{}",case["name"]);}
+        }
+    }
+    #[test]
     fn shared_documented_cases_match_the_frontend_species_ids() {
         let cases:Value=serde_json::from_str(include_str!("../../fixtures/exobiology-prediction-cases.json")).unwrap();
         for case in cases.as_array().unwrap() {
@@ -143,9 +131,9 @@ mod tests {
         assert_eq!(rows[0]["tentative"],true); assert_ne!(rows[0]["confirmed"],true);
         let star=json!({"BodyID":0,"StarType":"F"});
         assert_eq!(environment_with_context(&body,&[&star])[0]["supported"],true);
-        body["SurfaceTemperature"]=json!(165); assert!(environment(&body).is_empty());
+        body["SurfaceTemperature"]=json!(165); assert_eq!(environment(&body)[0]["species_id"],"stratum_07");
         body["SurfaceTemperature"]=Value::Null; assert!(environment(&body).is_empty());
         body["SurfaceTemperature"]=json!(180);body["genuses"]=json!([{"Genus":"$Codex_Ent_Osseus_Genus_Name;"}]);
-        assert!(environment(&body).is_empty());
+        assert!(environment(&body).iter().all(|r|r["genus"]=="osseus"&&r["supported"]==false&&r["tentative"]==true));
     }
 }

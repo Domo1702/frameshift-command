@@ -1,0 +1,53 @@
+{
+  "version": "0.10.5-preview.2",
+  "channel": "preview",
+  "assemblySha256": "CDA999882448ADC2D1AC676060FA7AF0989E211A4BD94D644BE0783451DF36AC",
+  "apiCalls": 10609,
+  "uniqueComparisons": 9908,
+  "auditedOdysseySpecies": 91,
+  "positiveSpecies": 89,
+  "documentedApiAnomalies": [
+    "stratum_05",
+    "ingensradices_unicus"
+  ],
+  "intentionalMissingCompositionExceptions": 10,
+  "legacyCodexCatalogueEntriesPreserved": 60,
+  "typescript": "passed",
+  "frontend": {
+    "passed": 519,
+    "files": 70
+  },
+  "rust": {
+    "passed": 94,
+    "ignored": 2
+  },
+  "browser": {
+    "passed": 18
+  },
+  "native": {
+    "passed": true,
+    "workflows": 20,
+    "windowSizes": 8,
+    "receipt": "exobiology-od-native-verification.json",
+    "timings": [
+      {
+        "phase": "FSS journal append to six findings",
+        "ms": 187
+      },
+      {
+        "phase": "DSS journal append to narrowed findings",
+        "ms": 187
+      }
+    ]
+  },
+  "installer": {
+    "file": "FrameShift Command Preview_0.10.5-preview.2_x64-setup.exe",
+    "bytes": 50395715,
+    "sha256": "E03DEE2980E5FA11CD3A6365F0472870FF33817507A06411D4DD5B69000AD165"
+  },
+  "installed": false,
+  "published": false,
+  "liveGameAcceptance": "pending",
+  "stableVersion": "0.10.4",
+  "verifiedAt": "2026-10-28T20:25:14.419Z"
+}

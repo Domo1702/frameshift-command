@@ -1,5 +1,5 @@
 {
-  "version": "context-2026-10-27",
+  "version": "context-2026-10-28-audited",
   "sources": [
     "https://canonn.science/codex/frutexa/",
     "https://canonn.science/codex/tussock/",
@@ -7,7 +7,7 @@
     "https://canonn.science/codex/osseus/",
     "https://canonn.science/codex/concha/"
   ],
-  "note": "Independent factual context restrictions, cross-checked using public numeric/region/variant metadata and input-output behavior of the user-installed OD Explorer. No executable library or implementation code is distributed. Cornibus retains an explicitly tentative compatibility possibility outside its published temperature band; missing required context is labelled incomplete.",
+  "note": "Regional and possible-variant eligibility. Numeric, atmosphere-specific and composition checks are in exobiology-occurrence.json. Missing context is explicit.",
   "comparisonAssembly": {
     "product": "ODUtils",
     "sha256": "cda999882448adc2d1ac676060fa7af0989e211a4bd94d644be0783451df36ac"
@@ -20,66 +20,54 @@
   },
   "species": {
     "aleoids_01": {
-      "pressureMin": 0.016,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "B",
-        "D",
-        "F",
-        "K",
-        "L",
+        "Y",
         "M",
+        "A",
+        "W",
+        "D",
+        "L",
+        "TTS",
         "N",
         "T",
-        "TTS",
-        "W",
-        "Y"
+        "F",
+        "K",
+        "B"
       ]
     },
     "aleoids_02": {
-      "pressureMin": 0.025,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "B",
-        "D",
-        "F",
-        "K",
-        "L",
+        "Y",
         "M",
+        "A",
+        "W",
+        "D",
+        "L",
+        "TTS",
         "N",
         "T",
-        "TTS",
-        "W",
-        "Y"
+        "F",
+        "K",
+        "B"
       ]
     },
     "aleoids_05": {
-      "pressureMin": 0.056,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "B",
-        "D",
-        "F",
-        "K",
-        "L",
+        "Y",
         "M",
+        "A",
+        "W",
+        "D",
+        "L",
+        "TTS",
         "N",
         "T",
-        "TTS",
-        "W",
-        "Y"
+        "F",
+        "K",
+        "B"
       ]
     },
     "aleoids_04": {
-      "pressureMax": 0.013,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         4,
@@ -98,24 +86,21 @@
         40
       ],
       "variantStars": [
-        "A",
-        "B",
-        "D",
-        "F",
-        "K",
-        "L",
+        "Y",
         "M",
+        "A",
+        "W",
+        "D",
+        "L",
+        "TTS",
         "N",
         "T",
-        "TTS",
-        "W",
-        "Y"
+        "F",
+        "K",
+        "B"
       ]
     },
     "aleoids_03": {
-      "pressureMax": 0.013,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         2,
@@ -148,211 +133,178 @@
         42
       ],
       "variantStars": [
-        "A",
-        "B",
-        "D",
-        "F",
-        "K",
-        "L",
+        "Y",
         "M",
+        "A",
+        "W",
+        "D",
+        "L",
+        "TTS",
         "N",
         "T",
-        "TTS",
-        "W",
-        "Y"
+        "F",
+        "K",
+        "B"
       ]
     },
     "bacterial_04": {
-      "pressureMax": 0.079,
-      "gravityMin": 0.2625,
-      "gravityMax": 0.731,
       "variantMaterials": [
-        "antimony",
-        "polonium",
+        "yttrium",
         "ruthenium",
+        "antimony",
         "technetium",
-        "tellurium",
-        "yttrium"
+        "polonium",
+        "tellurium"
       ]
     },
     "bacterial_06": {
-      "pressureMax": 0.0133,
-      "gravityMin": 0.039,
-      "gravityMax": 0.3715,
       "variantStars": [
-        "A",
-        "AeBe",
-        "B",
-        "D",
-        "F",
+        "W",
         "G",
         "K",
+        "B",
+        "N",
+        "F",
+        "TTS",
+        "Y",
+        "D",
+        "AeBe",
+        "T",
         "L",
         "M",
-        "N",
         "O",
-        "T",
-        "TTS",
-        "W",
-        "Y"
+        "A"
       ]
     },
     "bacterial_01": {
-      "gravityMin": 0.039,
-      "gravityMax": 0.605,
       "variantStars": [
-        "A",
-        "AeBe",
-        "B",
-        "D",
-        "F",
+        "W",
         "G",
         "K",
+        "B",
+        "N",
+        "F",
+        "TTS",
+        "Y",
+        "D",
+        "AeBe",
+        "T",
         "L",
         "M",
-        "N",
         "O",
-        "T",
-        "TTS",
-        "W",
-        "Y"
+        "A"
       ]
     },
     "bacterial_10": {
-      "gravityMin": 0.025,
-      "gravityMax": 0.6,
       "variantMaterials": [
-        "antimony",
-        "polonium",
         "ruthenium",
+        "antimony",
         "technetium",
         "tellurium",
-        "yttrium"
+        "yttrium",
+        "polonium"
       ]
     },
     "bacterial_12": {
-      "gravityMin": 0.039,
-      "gravityMax": 0.6,
       "variantStars": [
-        "A",
-        "AeBe",
-        "B",
-        "D",
-        "F",
+        "W",
         "G",
         "K",
+        "B",
+        "N",
+        "F",
+        "TTS",
+        "Y",
+        "D",
+        "AeBe",
+        "T",
         "L",
         "M",
-        "N",
         "O",
-        "T",
-        "TTS",
-        "W",
-        "Y"
+        "A"
       ]
     },
     "bacterial_08": {
-      "gravityMin": 0.108,
-      "gravityMax": 0.6,
       "variantMaterials": [
-        "antimony",
-        "polonium",
-        "ruthenium",
         "technetium",
-        "tellurium",
-        "yttrium"
+        "yttrium",
+        "ruthenium",
+        "polonium",
+        "antimony",
+        "tellurium"
       ]
     },
     "bacterial_02": {
-      "pressureMin": 0.067,
-      "gravityMin": 0.4,
-      "gravityMax": 0.55,
       "variantMaterials": [
-        "antimony",
-        "polonium",
-        "ruthenium",
+        "yttrium",
         "technetium",
+        "polonium",
         "tellurium",
-        "yttrium"
+        "antimony",
+        "ruthenium"
       ]
     },
     "bacterial_11": {
-      "gravityMin": 0.025,
-      "gravityMax": 0.6,
       "variantMaterials": [
-        "cadmium",
-        "mercury",
         "molybdenum",
+        "tungsten",
+        "cadmium",
         "niobium",
         "tin",
-        "tungsten"
+        "mercury"
       ]
     },
     "bacterial_03": {
-      "gravityMin": 0.025,
-      "gravityMax": 0.6,
       "variantMaterials": [
-        "cadmium",
-        "mercury",
+        "tungsten",
         "molybdenum",
-        "niobium",
         "tin",
-        "tungsten"
+        "mercury",
+        "niobium",
+        "cadmium"
       ]
     },
     "bacterial_07": {
-      "gravityMin": 0.025,
-      "gravityMax": 0.61,
       "variantMaterials": [
-        "cadmium",
-        "mercury",
-        "molybdenum",
-        "niobium",
         "tin",
-        "tungsten"
+        "cadmium",
+        "tungsten",
+        "niobium",
+        "mercury",
+        "molybdenum"
       ]
     },
     "bacterial_13": {
-      "gravityMin": 0.04,
-      "gravityMax": 0.612,
       "variantMaterials": [
+        "tin",
+        "tungsten",
+        "niobium",
         "cadmium",
         "mercury",
-        "molybdenum",
-        "niobium",
-        "tin",
-        "tungsten"
+        "molybdenum"
       ]
     },
     "bacterial_05": {
-      "gravityMin": 0.025,
-      "gravityMax": 0.51,
       "variantMaterials": [
         "antimony",
-        "polonium",
-        "ruthenium",
         "technetium",
-        "tellurium",
-        "yttrium"
+        "yttrium",
+        "ruthenium",
+        "polonium",
+        "tellurium"
       ]
     },
     "bacterial_09": {
-      "pressureMin": 0.014,
-      "gravityMin": 0.24,
-      "gravityMax": 0.515,
       "variantMaterials": [
-        "antimony",
         "polonium",
         "ruthenium",
-        "technetium",
         "tellurium",
-        "yttrium"
+        "yttrium",
+        "technetium",
+        "antimony"
       ]
     },
     "cactoid_01": {
-      "pressureMin": 0.026,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         4,
@@ -364,24 +316,21 @@
         35
       ],
       "variantStars": [
-        "A",
-        "D",
-        "F",
-        "G",
-        "L",
         "M",
-        "N",
+        "A",
         "O",
+        "W",
+        "L",
+        "Y",
         "T",
         "TTS",
-        "W",
-        "Y"
+        "N",
+        "G",
+        "D",
+        "F"
       ]
     },
     "cactoid_02": {
-      "pressureMax": 0.013,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         4,
@@ -395,24 +344,21 @@
         40
       ],
       "variantStars": [
-        "A",
-        "D",
-        "F",
-        "G",
-        "L",
         "M",
-        "N",
+        "A",
         "O",
+        "W",
+        "L",
+        "Y",
         "T",
         "TTS",
-        "W",
-        "Y"
+        "N",
+        "G",
+        "D",
+        "F"
       ]
     },
     "cactoid_05": {
-      "pressureMax": 0.0133,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         4,
@@ -427,24 +373,21 @@
         42
       ],
       "variantStars": [
-        "A",
-        "D",
-        "F",
-        "G",
-        "L",
         "M",
-        "N",
+        "A",
         "O",
+        "W",
+        "L",
+        "Y",
         "T",
         "TTS",
-        "W",
-        "Y"
+        "N",
+        "G",
+        "D",
+        "F"
       ]
     },
     "cactoid_04": {
-      "pressureMin": 0.027,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         3,
@@ -459,301 +402,248 @@
         39
       ],
       "variantStars": [
-        "A",
-        "D",
-        "F",
-        "L",
         "M",
-        "N",
+        "A",
         "O",
+        "W",
+        "L",
+        "Y",
         "T",
         "TTS",
-        "W",
-        "Y"
+        "N",
+        "D",
+        "F"
       ]
     },
     "cactoid_03": {
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "D",
-        "F",
-        "G",
-        "L",
         "M",
-        "N",
+        "A",
         "O",
+        "W",
+        "L",
+        "Y",
         "T",
         "TTS",
-        "W",
-        "Y"
+        "N",
+        "G",
+        "D",
+        "F"
       ]
     },
     "clypeus_01": {
-      "pressureMin": 0.054,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "B",
-        "D",
-        "F",
         "G",
+        "Y",
         "K",
+        "D",
+        "B",
+        "F",
+        "A",
         "L",
         "M",
-        "N",
-        "Y"
+        "N"
       ]
     },
     "clypeus_02": {
-      "pressureMin": 0.05,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "B",
-        "D",
-        "F",
         "G",
+        "Y",
         "K",
+        "D",
+        "B",
+        "F",
+        "A",
         "L",
         "M",
-        "N",
-        "Y"
+        "N"
       ]
     },
     "clypeus_03": {
-      "pressureMin": 0.052,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "B",
-        "D",
-        "F",
         "G",
+        "Y",
         "K",
+        "D",
+        "B",
+        "F",
+        "A",
         "L",
         "M",
-        "N",
-        "Y"
+        "N"
       ]
     },
     "conchas_02": {
-      "pressureMax": 0.0133,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "B",
+        "N",
         "D",
         "F",
-        "G",
-        "K",
-        "L",
-        "N",
+        "B",
         "W",
+        "L",
+        "K",
+        "A",
+        "G",
         "Y"
       ]
     },
     "conchas_04": {
-      "pressureMax": 0.005,
-      "gravityMin": 0.1,
-      "gravityMax": 0.2755,
       "variantMaterials": [
+        "yttrium",
+        "ruthenium",
         "antimony",
         "polonium",
-        "ruthenium",
         "technetium",
-        "tellurium",
-        "yttrium"
+        "tellurium"
       ]
     },
     "conchas_03": {
-      "pressureMin": 0.002,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "B",
+        "N",
         "D",
         "F",
-        "G",
-        "K",
-        "L",
-        "N",
+        "B",
         "W",
+        "L",
+        "K",
+        "A",
+        "G",
         "Y"
-      ],
-      "compositionAny": [
-        {
-          "name": "CarbonDioxide",
-          "min": 100
-        },
-        {
-          "name": "SulphurDioxide",
-          "min": 0.99
-        }
-      ],
-      "noVolcanism": true
+      ]
     },
     "conchas_01": {
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "variantMaterials": [
-        "cadmium",
+        "tin",
+        "niobium",
         "mercury",
         "molybdenum",
-        "niobium",
-        "tin",
+        "cadmium",
         "tungsten"
       ]
     },
     "electricae_01": {
-      "gravityMin": 0.025,
-      "gravityMax": 0.275,
       "variantMaterials": [
+        "ruthenium",
         "antimony",
         "polonium",
-        "ruthenium",
         "technetium",
-        "tellurium",
-        "yttrium"
+        "yttrium",
+        "tellurium"
       ]
     },
     "fonticulus_02": {
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "AeBe",
-        "B",
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "N",
+        "K",
+        "A",
         "O",
+        "W",
+        "B",
+        "AeBe",
+        "L",
+        "Y",
         "T",
         "TTS",
-        "W",
-        "Y"
+        "N",
+        "G",
+        "D",
+        "F"
       ]
     },
     "fonticulus_06": {
-      "pressureMin": 0.03,
-      "gravityMax": 0.058,
       "variantStars": [
+        "M",
+        "K",
         "A",
+        "O",
         "B",
-        "D",
         "F",
         "G",
-        "K",
         "L",
-        "M",
-        "N",
-        "O",
         "T",
         "TTS",
-        "Y"
+        "Y",
+        "D",
+        "N"
       ]
     },
     "fonticulus_05": {
-      "pressureMin": 0.012,
-      "pressureMax": 0.08,
-      "gravityMin": 0.24,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "AeBe",
-        "B",
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "N",
+        "K",
+        "A",
         "O",
+        "W",
+        "B",
+        "AeBe",
+        "L",
+        "Y",
         "T",
         "TTS",
-        "W",
-        "Y"
+        "N",
+        "G",
+        "D",
+        "F"
       ]
     },
     "fonticulus_04": {
-      "gravityMin": 0.19,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "AeBe",
-        "B",
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "N",
+        "K",
+        "A",
         "O",
+        "W",
+        "B",
+        "AeBe",
+        "L",
+        "Y",
         "T",
         "TTS",
-        "W",
-        "Y"
+        "N",
+        "G",
+        "D",
+        "F"
       ]
     },
     "fonticulus_01": {
-      "pressureMax": 0.028,
-      "gravityMin": 0.25,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "AeBe",
-        "B",
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "N",
+        "K",
+        "A",
         "O",
+        "W",
+        "B",
+        "AeBe",
+        "L",
+        "Y",
         "T",
         "TTS",
-        "W",
-        "Y"
+        "N",
+        "G",
+        "D",
+        "F"
       ]
     },
     "fonticulus_03": {
-      "pressureMin": 0.019,
-      "gravityMin": 0.2,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "AeBe",
-        "B",
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "N",
+        "K",
+        "A",
         "O",
+        "W",
+        "B",
+        "AeBe",
+        "L",
+        "Y",
         "T",
         "TTS",
-        "W",
-        "Y"
+        "N",
+        "G",
+        "D",
+        "F"
       ]
     },
     "shrubs_02": {
-      "pressureMin": 0.003,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         4,
@@ -765,40 +655,33 @@
         35
       ],
       "variantStars": [
-        "B",
-        "D",
-        "F",
         "G",
-        "L",
+        "F",
         "M",
-        "N",
-        "O",
+        "D",
+        "B",
         "TTS",
-        "W"
-      ],
-      "noVolcanism": true
+        "W",
+        "N",
+        "L",
+        "O"
+      ]
     },
     "shrubs_07": {
-      "pressureMax": 0.00455,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "B",
-        "D",
-        "F",
         "G",
-        "L",
+        "F",
         "M",
-        "N",
-        "O",
+        "D",
+        "B",
         "TTS",
-        "W"
+        "W",
+        "N",
+        "L",
+        "O"
       ]
     },
     "shrubs_05": {
-      "pressureMin": 0.003,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         2,
@@ -813,23 +696,19 @@
         41
       ],
       "variantStars": [
-        "B",
-        "D",
-        "F",
         "G",
-        "L",
+        "F",
         "M",
-        "N",
-        "O",
+        "D",
+        "B",
         "TTS",
-        "W"
-      ],
-      "noVolcanism": true
+        "W",
+        "N",
+        "L",
+        "O"
+      ]
     },
     "shrubs_01": {
-      "pressureMax": 0.133,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         2,
@@ -865,22 +744,19 @@
         41
       ],
       "variantStars": [
-        "B",
-        "D",
-        "F",
         "G",
-        "L",
+        "F",
         "M",
-        "N",
-        "O",
+        "D",
+        "B",
         "TTS",
-        "W"
+        "W",
+        "N",
+        "L",
+        "O"
       ]
     },
     "shrubs_04": {
-      "pressureMax": 0.133,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         4,
@@ -895,114 +771,97 @@
         42
       ],
       "variantStars": [
-        "B",
-        "D",
-        "F",
         "G",
-        "L",
+        "F",
         "M",
-        "N",
-        "O",
+        "D",
+        "B",
         "TTS",
-        "W"
+        "W",
+        "N",
+        "L",
+        "O"
       ]
     },
     "shrubs_03": {
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "B",
-        "D",
-        "F",
         "G",
-        "L",
+        "F",
         "M",
-        "N",
-        "O",
+        "D",
+        "B",
         "TTS",
-        "W"
+        "W",
+        "N",
+        "L",
+        "O"
       ]
     },
     "shrubs_06": {
-      "pressureMin": 0.0579,
-      "gravityMin": 0.039,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "B",
-        "D",
-        "F",
         "G",
-        "L",
+        "F",
         "M",
-        "N",
-        "O",
+        "D",
+        "B",
         "TTS",
-        "W"
+        "W",
+        "N",
+        "L",
+        "O"
       ]
     },
     "fumerolas_04": {
-      "gravityMin": 0.029,
-      "gravityMax": 0.2755,
       "variantMaterials": [
-        "cadmium",
-        "mercury",
+        "tungsten",
         "molybdenum",
         "niobium",
+        "cadmium",
         "tin",
-        "tungsten"
+        "mercury"
       ]
     },
     "fumerolas_01": {
-      "gravityMin": 0.025,
-      "gravityMax": 0.2755,
       "variantMaterials": [
-        "cadmium",
-        "mercury",
-        "molybdenum",
         "niobium",
         "tin",
+        "molybdenum",
+        "mercury",
+        "cadmium",
         "tungsten"
       ]
     },
     "fumerolas_02": {
-      "gravityMin": 0.04,
-      "gravityMax": 0.2755,
       "variantMaterials": [
         "cadmium",
-        "mercury",
         "molybdenum",
-        "niobium",
+        "mercury",
+        "tungsten",
         "tin",
-        "tungsten"
+        "niobium"
       ]
     },
     "fumerolas_03": {
-      "gravityMin": 0.025,
-      "gravityMax": 0.2755,
       "variantMaterials": [
-        "cadmium",
-        "mercury",
+        "tungsten",
         "molybdenum",
-        "niobium",
         "tin",
-        "tungsten"
+        "mercury",
+        "niobium",
+        "cadmium"
       ]
     },
     "fungoids_03": {
-      "gravityMin": 0.0587,
-      "gravityMax": 0.2755,
       "variantMaterials": [
-        "antimony",
-        "polonium",
-        "ruthenium",
-        "technetium",
         "tellurium",
-        "yttrium"
+        "ruthenium",
+        "polonium",
+        "yttrium",
+        "technetium",
+        "antimony"
       ]
     },
     "fungoids_04": {
-      "gravityMin": 0.04,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         2,
@@ -1043,28 +902,24 @@
       ],
       "variantMaterials": [
         "cadmium",
+        "niobium",
         "mercury",
         "molybdenum",
-        "niobium",
-        "tin",
-        "tungsten"
+        "tungsten",
+        "tin"
       ]
     },
     "fungoids_01": {
-      "gravityMin": 0.032,
-      "gravityMax": 0.2755,
       "variantMaterials": [
-        "antimony",
-        "polonium",
         "ruthenium",
         "technetium",
-        "tellurium",
-        "yttrium"
+        "yttrium",
+        "antimony",
+        "polonium",
+        "tellurium"
       ]
     },
     "fungoids_02": {
-      "gravityMin": 0.041,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         4,
@@ -1079,14 +934,12 @@
         "cadmium",
         "mercury",
         "molybdenum",
-        "niobium",
         "tin",
-        "tungsten"
+        "tungsten",
+        "niobium"
       ]
     },
     "osseus_05": {
-      "pressureMin": 0.025,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         3,
@@ -1101,42 +954,27 @@
         39
       ],
       "variantStars": [
-        "A",
-        "F",
-        "G",
-        "K",
-        "O",
         "T",
         "TTS",
-        "Y"
-      ],
-      "compositionAny": [
-        {
-          "name": "CarbonDioxide",
-          "min": 100
-        },
-        {
-          "name": "SulphurDioxide",
-          "min": 0.99
-        }
-      ],
-      "noVolcanism": true,
-      "temperatureAdvisory": true
+        "G",
+        "K",
+        "A",
+        "Y",
+        "F",
+        "O"
+      ]
     },
     "osseus_02": {
-      "gravityMax": 0.2755,
       "variantMaterials": [
-        "cadmium",
-        "mercury",
-        "molybdenum",
         "niobium",
         "tin",
-        "tungsten"
+        "mercury",
+        "molybdenum",
+        "tungsten",
+        "cadmium"
       ]
     },
     "osseus_01": {
-      "pressureMin": 0.025,
-      "gravityMax": 0.2755,
       "regions": [
         2,
         4,
@@ -1171,19 +1009,17 @@
         42
       ],
       "variantStars": [
-        "A",
-        "F",
-        "G",
-        "K",
-        "O",
         "T",
         "TTS",
-        "Y"
+        "G",
+        "K",
+        "A",
+        "Y",
+        "F",
+        "O"
       ]
     },
     "osseus_06": {
-      "pressureMin": 0.058,
-      "gravityMax": 0.2755,
       "regions": [
         2,
         4,
@@ -1218,95 +1054,78 @@
         42
       ],
       "variantStars": [
-        "A",
-        "F",
-        "G",
-        "K",
-        "O",
         "T",
         "TTS",
-        "Y"
+        "G",
+        "K",
+        "A",
+        "Y",
+        "F",
+        "O"
       ]
     },
     "osseus_04": {
-      "gravityMax": 0.2755,
       "variantMaterials": [
-        "antimony",
-        "polonium",
         "ruthenium",
-        "technetium",
         "tellurium",
+        "technetium",
+        "polonium",
+        "antimony",
         "yttrium"
       ]
     },
     "osseus_03": {
-      "pressureMax": 0.015,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "A",
-        "F",
-        "G",
-        "K",
-        "O",
         "T",
         "TTS",
-        "Y"
+        "G",
+        "K",
+        "A",
+        "Y",
+        "F",
+        "O"
       ]
     },
     "recepta_03": {
-      "gravityMin": 0.0415,
-      "gravityMax": 0.2755,
       "variantMaterials": [
-        "antimony",
-        "polonium",
-        "ruthenium",
         "technetium",
         "tellurium",
-        "yttrium"
+        "yttrium",
+        "antimony",
+        "polonium",
+        "ruthenium"
       ]
     },
     "recepta_02": {
-      "gravityMin": 0.0415,
-      "gravityMax": 0.2755,
       "variantMaterials": [
-        "cadmium",
         "mercury",
         "molybdenum",
+        "cadmium",
         "niobium",
         "tin",
         "tungsten"
       ]
     },
     "recepta_01": {
-      "gravityMin": 0.0415,
-      "gravityMax": 0.2755,
       "variantStars": [
         "A",
+        "N",
         "AeBe",
-        "B",
-        "D",
+        "O",
+        "Y",
+        "M",
         "F",
+        "L",
         "G",
         "K",
-        "L",
-        "M",
-        "N",
-        "O",
-        "T",
         "TTS",
-        "Y"
+        "T",
+        "B",
+        "D"
       ]
     },
-    "stratum_04": {
-      "gravityMin": 0.26,
-      "gravityMax": 0.55,
-      "variantStars": [
-        "F"
-      ]
-    },
+    "stratum_04": {},
     "stratum_06": {
-      "gravityMin": 0.04,
-      "gravityMax": 0.6,
       "regions": [
         1,
         4,
@@ -1320,21 +1139,19 @@
         40
       ],
       "variantStars": [
-        "AeBe",
-        "D",
+        "TTS",
         "F",
-        "K",
-        "L",
         "M",
         "T",
-        "TTS",
+        "Y",
+        "K",
+        "D",
         "W",
-        "Y"
+        "AeBe",
+        "L"
       ]
     },
     "stratum_01": {
-      "gravityMin": 0.04,
-      "gravityMax": 0.48,
       "regions": [
         1,
         4,
@@ -1346,21 +1163,19 @@
         35
       ],
       "variantStars": [
-        "AeBe",
-        "D",
+        "TTS",
         "F",
-        "K",
-        "L",
         "M",
         "T",
-        "TTS",
+        "Y",
+        "K",
+        "D",
         "W",
-        "Y"
+        "AeBe",
+        "L"
       ]
     },
     "stratum_08": {
-      "gravityMin": 0.04,
-      "gravityMax": 0.55,
       "regions": [
         3,
         7,
@@ -1374,22 +1189,19 @@
         39
       ],
       "variantStars": [
-        "AeBe",
-        "D",
+        "TTS",
         "F",
-        "K",
-        "L",
         "M",
         "T",
-        "TTS",
+        "Y",
+        "K",
+        "D",
         "W",
-        "Y"
+        "AeBe",
+        "L"
       ]
     },
     "stratum_03": {
-      "pressureMax": 0.013,
-      "gravityMin": 0.039,
-      "gravityMax": 0.34,
       "regions": [
         1,
         4,
@@ -1401,21 +1213,19 @@
         35
       ],
       "variantStars": [
-        "AeBe",
-        "D",
+        "TTS",
         "F",
-        "K",
-        "L",
         "M",
         "T",
-        "TTS",
+        "Y",
+        "K",
+        "D",
         "W",
-        "Y"
+        "AeBe",
+        "L"
       ]
     },
     "stratum_05": {
-      "gravityMin": 0.04,
-      "gravityMax": 0.48,
       "regions": [
         9,
         10,
@@ -1428,54 +1238,47 @@
         42
       ],
       "variantStars": [
-        "AeBe",
-        "D",
+        "TTS",
         "F",
-        "K",
-        "L",
         "M",
         "T",
-        "TTS",
+        "Y",
+        "K",
+        "D",
         "W",
-        "Y"
+        "AeBe",
+        "L"
       ]
     },
     "stratum_02": {
-      "gravityMin": 0.04,
-      "gravityMax": 0.585,
       "variantStars": [
-        "AeBe",
-        "D",
+        "TTS",
         "F",
-        "K",
-        "L",
         "M",
         "T",
-        "TTS",
+        "Y",
+        "K",
+        "D",
         "W",
-        "Y"
+        "AeBe",
+        "L"
       ]
     },
     "stratum_07": {
-      "gravityMin": 0.045,
-      "gravityMax": 0.607,
       "variantStars": [
-        "AeBe",
-        "D",
+        "TTS",
         "F",
-        "K",
-        "L",
         "M",
         "T",
-        "TTS",
+        "Y",
+        "K",
+        "D",
         "W",
-        "Y"
+        "AeBe",
+        "L"
       ]
     },
     "tubus_03": {
-      "pressureMin": 0.003,
-      "gravityMin": 0.039,
-      "gravityMax": 0.153,
       "regions": [
         1,
         4,
@@ -1490,25 +1293,22 @@
         42
       ],
       "variantStars": [
-        "A",
-        "B",
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
-        "M",
         "N",
+        "B",
         "O",
+        "F",
+        "A",
+        "W",
+        "K",
         "T",
         "TTS",
-        "W"
+        "G",
+        "M",
+        "L",
+        "D"
       ]
     },
     "tubus_05": {
-      "pressureMin": 0.003,
-      "gravityMin": 0.039,
-      "gravityMax": 0.153,
       "regions": [
         1,
         4,
@@ -1522,25 +1322,22 @@
         40
       ],
       "variantStars": [
-        "A",
-        "B",
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
-        "M",
         "N",
+        "B",
         "O",
+        "F",
+        "A",
+        "W",
+        "K",
         "T",
         "TTS",
-        "W"
+        "G",
+        "M",
+        "L",
+        "D"
       ]
     },
     "tubus_01": {
-      "pressureMin": 0.003,
-      "gravityMin": 0.039,
-      "gravityMax": 0.153,
       "regions": [
         1,
         3,
@@ -1555,63 +1352,56 @@
         39
       ],
       "variantStars": [
-        "A",
-        "B",
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
-        "M",
         "N",
+        "B",
         "O",
+        "F",
+        "A",
+        "W",
+        "K",
         "T",
         "TTS",
-        "W"
+        "G",
+        "M",
+        "L",
+        "D"
       ]
     },
     "tubus_04": {
-      "pressureMax": 0.0134,
-      "gravityMin": 0.039,
-      "gravityMax": 0.153,
       "variantStars": [
-        "A",
-        "B",
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
-        "M",
         "N",
+        "B",
         "O",
+        "F",
+        "A",
+        "W",
+        "K",
         "T",
         "TTS",
-        "W"
+        "G",
+        "M",
+        "L",
+        "D"
       ]
     },
     "tubus_02": {
-      "gravityMin": 0.039,
-      "gravityMax": 0.153,
       "variantStars": [
-        "A",
-        "B",
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
-        "M",
         "N",
+        "B",
         "O",
+        "F",
+        "A",
+        "W",
+        "K",
         "T",
         "TTS",
-        "W"
+        "G",
+        "M",
+        "L",
+        "D"
       ]
     },
     "tussocks_08": {
-      "pressureMin": 0.016,
-      "gravityMax": 0.2755,
       "regions": [
         3,
         7,
@@ -1636,34 +1426,31 @@
         40
       ],
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F"
       ]
     },
     "tussocks_15": {
-      "gravityMax": 0.2755,
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F"
       ]
     },
     "tussocks_11": {
-      "pressureMin": 0.027,
-      "gravityMax": 0.2755,
       "regions": [
         3,
         7,
@@ -1688,20 +1475,18 @@
         40
       ],
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F"
       ]
     },
     "tussocks_05": {
-      "pressureMax": 0.0133,
-      "gravityMax": 0.2755,
       "regions": [
         9,
         10,
@@ -1714,20 +1499,18 @@
         42
       ],
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F"
       ]
     },
     "tussocks_04": {
-      "pressureMax": 0.0134,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         4,
@@ -1739,20 +1522,18 @@
         35
       ],
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F"
       ]
     },
     "tussocks_10": {
-      "pressureMax": 0.0133,
-      "gravityMax": 0.2755,
       "regions": [
         3,
         15,
@@ -1765,21 +1546,18 @@
         39
       ],
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F"
       ]
     },
     "tussocks_03": {
-      "pressureMin": 0.0031,
-      "pressureMax": 0.0523,
-      "gravityMax": 0.2755,
       "regions": [
         3,
         7,
@@ -1804,21 +1582,18 @@
         40
       ],
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F"
       ]
     },
     "tussocks_01": {
-      "pressureMin": 0.0029,
-      "pressureMax": 0.0155,
-      "gravityMax": 0.2755,
       "regions": [
         3,
         7,
@@ -1843,20 +1618,18 @@
         40
       ],
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F"
       ]
     },
     "tussocks_06": {
-      "pressureMin": 0.0029,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         2,
@@ -1871,20 +1644,18 @@
         41
       ],
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F"
       ]
     },
     "tussocks_09": {
-      "pressureMin": 0.0029,
-      "gravityMax": 0.2755,
       "regions": [
         1,
         4,
@@ -1899,22 +1670,19 @@
         42
       ],
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "N",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F",
+        "N"
       ]
     },
     "tussocks_07": {
-      "pressureMin": 0.01,
-      "pressureMax": 0.0705,
-      "gravityMax": 0.2755,
       "regions": [
         3,
         7,
@@ -1939,35 +1707,31 @@
         40
       ],
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F"
       ]
     },
     "tussocks_13": {
-      "pressureMax": 0.0057,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F"
       ]
     },
     "tussocks_12": {
-      "pressureMin": 0.058,
-      "gravityMax": 0.2755,
       "regions": [
         3,
         7,
@@ -1992,21 +1756,18 @@
         40
       ],
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F"
       ]
     },
     "tussocks_02": {
-      "pressureMin": 0.0029,
-      "pressureMax": 0.022,
-      "gravityMax": 0.2755,
       "regions": [
         3,
         7,
@@ -2031,30 +1792,43 @@
         40
       ],
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F"
       ]
     },
     "tussocks_14": {
-      "pressureMin": 0.052,
-      "gravityMax": 0.2755,
       "variantStars": [
-        "D",
-        "F",
-        "G",
-        "K",
-        "L",
         "M",
-        "T",
+        "K",
+        "G",
+        "D",
         "W",
-        "Y"
+        "Y",
+        "L",
+        "T",
+        "F"
+      ]
+    },
+    "electricae_02": {
+      "variantMaterials": [
+        "technetium",
+        "ruthenium",
+        "polonium",
+        "antimony",
+        "yttrium",
+        "tellurium"
+      ]
+    },
+    "ingensradices_unicus": {
+      "regions": [
+        18
       ]
     }
   }
