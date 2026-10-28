@@ -39,35 +39,73 @@ async function notify(
     { id, category, severity, verification },
   );
 }
-test('journal mining discoveries share one card per body and later rings update it silently', async ({ page }) => {
+test('journal mining discoveries share one card per body and later rings update it silently', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1080, height: 960 });
   await open(page);
-  const scan = async (later = false) => page.evaluate((later) => {
-    const f = (window as any).__dashboardFixture, s = f.snapshot(), c = s.state.commanders[s.state.active];
-    const evidence = { provider: 'Journal', classification: 'LIVE_CONFIRMED', observed_at: new Date().toISOString(), source_id: 'Synthetic grouping scan' };
-    const hotspot = (body: string, type: string, count = 2) => ({ body, type, count, evidence, system: 'Karama', system_address: 123 });
-    if (later) c.hotspots.extra = hotspot('Karama 1 B Ring', 'Tritium', 3);
-    else {
-      c.surface_bodies = {
-        one: { body: 'Karama 1', system: 'Karama', system_address: 123, reserve_level: 'PristineResources', ring_evidence: evidence, rings: [{ Name: 'Karama 1 A Ring' }, { Name: 'Karama 1 B Ring' }] },
-        two: { body: 'Karama 2', system: 'Karama', system_address: 123, reserve_level: 'PristineResources', ring_evidence: evidence, rings: [{ Name: 'Karama 2 A Ring' }] },
+  const scan = async (later = false) =>
+    page.evaluate((later) => {
+      const f = (window as any).__dashboardFixture,
+        s = f.snapshot(),
+        c = s.state.commanders[s.state.active];
+      const evidence = {
+        provider: 'Journal',
+        classification: 'LIVE_CONFIRMED',
+        observed_at: new Date().toISOString(),
+        source_id: 'Synthetic grouping scan',
       };
-      c.hotspots = { a: hotspot('Karama 1 A Ring', 'Platinum'), b: hotspot('Karama 1 B Ring', 'Painite'), other: hotspot('Karama 2 A Ring', 'Platinum') };
-    }
-    f.update(s);
-  }, later);
+      const hotspot = (body: string, type: string, count = 2) => ({
+        body,
+        type,
+        count,
+        evidence,
+        system: 'Karama',
+        system_address: 123,
+      });
+      if (later) c.hotspots.extra = hotspot('Karama 1 B Ring', 'Tritium', 3);
+      else {
+        c.surface_bodies = {
+          one: {
+            body: 'Karama 1',
+            system: 'Karama',
+            system_address: 123,
+            reserve_level: 'PristineResources',
+            ring_evidence: evidence,
+            rings: [{ Name: 'Karama 1 A Ring' }, { Name: 'Karama 1 B Ring' }],
+          },
+          two: {
+            body: 'Karama 2',
+            system: 'Karama',
+            system_address: 123,
+            reserve_level: 'PristineResources',
+            ring_evidence: evidence,
+            rings: [{ Name: 'Karama 2 A Ring' }],
+          },
+        };
+        c.hotspots = {
+          a: hotspot('Karama 1 A Ring', 'Platinum'),
+          b: hotspot('Karama 1 B Ring', 'Painite'),
+          other: hotspot('Karama 2 A Ring', 'Platinum'),
+        };
+      }
+      f.update(s);
+    }, later);
   await scan();
-  const popup = page.locator('.unified-notice-layer'), history = page.getByRole('region', { name: 'Current system discoveries' });
+  const popup = page.locator('.unified-notice-layer'),
+    history = page.getByRole('region', { name: 'Current system discoveries' });
   await expect(popup).toContainText('Karama 1');
   await expect(popup).toContainText('Platinum ×2');
-  await expect(popup).toContainText('Painite ×2');
+  await expect(popup).toContainText('+1 more resources in the dashboard card');
   await popup.getByRole('button', { name: 'Dismiss popup' }).click();
   await expect(popup).toContainText('Karama 2');
   await popup.getByRole('button', { name: 'Dismiss popup' }).click();
   await expect(popup).toHaveCount(0);
   await expect(history.locator('article[data-category=mining]')).toHaveCount(2);
   await scan(true);
-  const first = history.locator('article[data-category=mining]').filter({ hasText: 'Karama 1 A Ring' });
+  const first = history
+    .locator('article[data-category=mining]')
+    .filter({ hasText: 'Karama 1 A Ring' });
   await expect(first).toContainText('Tritium ×3');
   await expect(first).toContainText('Platinum ×2');
   await expect(first).toContainText('Painite ×2');
@@ -79,7 +117,9 @@ test('journal mining discoveries share one card per body and later rings update 
   await history.screenshot({ path: '.tools/unified-notifications/mining-body-groups.png' });
   for (const width of [760, 560]) {
     await page.setViewportSize({ width, height: 960 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
   }
   await page.reload();
   await expect(history.locator('article[data-category=mining]')).toHaveCount(2);
@@ -120,6 +160,7 @@ for (const [width, height] of sizes)
         );
       }),
     ).toBe(true);
+    expect(await card.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(430);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -179,7 +220,7 @@ test('disabled popups retain history, disabled categories do not, settings survi
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByLabel('Notification destination').selectOption('off');
   await page.getByRole('checkbox', { name: 'Mining', exact: true }).uncheck();
-  await notify(page, 'off');
+  await notify(page, 'off', 'hge');
   await notify(page, 'disabled', 'mining');
   await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
   await page
@@ -295,7 +336,7 @@ test('records fade/slide, visible popup and collapse into history as actual brow
   await video.saveAs('docs/screenshots/unified-notifications/popup-animation.webm');
 });
 
-test('dashboard cards show discovery details and values with green Exobiology and amber/red HGE', async ({
+test('dashboard keeps a single green Exobiology opportunity and detailed amber/red HGE', async ({
   page,
 }) => {
   await open(page);
@@ -316,9 +357,10 @@ test('dashboard cards show discovery details and values with green Exobiology an
   await history.scrollIntoViewIfNeeded();
   await expect(history.getByRole('article')).toHaveCount(3);
   const biology = history.locator('article[data-category=exobiology]');
-  await expect(biology).toContainText('Synthetic QA discovery. No live player information.');
-  await expect(biology).toContainText('19,010,800 Cr');
-  await expect(biology).toHaveCSS('border-left-color', 'rgb(48, 223, 139)');
+  await expect(biology).toContainText('Possible exobiology in this system');
+  await expect(biology).toContainText('Karama');
+  await expect(biology).not.toContainText('19,010,800 Cr');
+  await expect(biology.locator('svg')).toHaveCSS('color', 'rgb(48, 223, 139)');
   await expect(history.locator('.severity-potential')).toHaveCSS(
     'border-left-color',
     'rgb(255, 178, 44)',
@@ -361,7 +403,7 @@ test('dashboard cards show discovery details and values with green Exobiology an
   });
 });
 
-test('dashboard shows all current-visit notices in a compact scroll area and never revives old systems', async ({
+test('dashboard collapses current-visit biology into one possibility notice and clears it on every jump', async ({
   page,
 }) => {
   await open(page);
@@ -384,6 +426,7 @@ test('dashboard shows all current-visit notices in a compact scroll area and nev
           source: 'Synthetic journal',
           sourceId: `${c.system.SystemAddress}-${i}`,
           verification: 'journal',
+          estimatedValue: { credits: 1000000, basis: 'organic' },
           timestamp: new Date().toISOString(),
           dedupKey: `${c.system.SystemAddress}-${i}`,
         });
@@ -406,17 +449,35 @@ test('dashboard shows all current-visit notices in a compact scroll area and nev
       },
       { system, address },
     );
-  await add(10);
   const history = page.getByRole('region', { name: 'Current system discoveries' }),
     list = page.getByRole('region', { name: 'Exobiology discovery list' });
-  await expect(history.getByRole('article')).toHaveCount(10);
+  await page.evaluate(async () => {
+    const n = await import('/src/lib/notifications.ts');
+    n.updateNotificationSettings({ location: 'off' });
+    await n.emitNotification({
+      scope: 'live:QA:Live',
+      category: 'exobiology',
+      severity: 'info',
+      title: 'High-value body observed',
+      description: 'Cartographic scan without biology',
+      system: 'Karama',
+      systemKey: '123',
+      body: 'Karama A 1',
+      source: 'Live journal',
+      sourceId: 'carto-only',
+      verification: 'journal',
+      timestamp: new Date().toISOString(),
+      dedupKey: 'carto-only',
+      estimatedValue: { credits: 1000000, basis: 'cartographic' },
+    });
+  });
+  await expect(list.getByRole('article')).toHaveCount(0);
+  await add(10);
+  await expect(history.getByRole('article')).toHaveCount(1);
   await expect(history.getByRole('button', { name: 'View All', exact: true })).toHaveCount(0);
-  expect(
-    await list.evaluate((el) => el.scrollHeight > el.clientHeight && el.clientHeight <= 350),
-  ).toBe(true);
-  await list.focus();
-  await page.keyboard.press('End');
-  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await expect(list).toContainText('Possible exobiology in this system');
+  await expect(list).not.toContainText('Current finding');
+  await expect(list).not.toContainText('1,000,000');
   await page.setViewportSize({ width: 1080, height: 960 });
   await history.screenshot({ path: '.tools/route-notices-release/current-visit-cards.png' });
   await jump('Sirius', 456);
@@ -424,7 +485,15 @@ test('dashboard shows all current-visit notices in a compact scroll area and nev
   await expect(history.getByRole('article')).toHaveCount(0);
   await add(1);
   await expect(history.getByRole('article')).toHaveCount(1);
-  await expect(history).toContainText('Current finding 456-0');
+  await expect(list).toContainText('Sirius');
+  await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Dashboard', exact: true })
+    .click();
+  await expect(list.getByRole('article')).toHaveCount(1);
+  await history.getByRole('button', { name: 'Clear Exobiology discoveries' }).click();
+  await expect(list.getByRole('article')).toHaveCount(0);
   await expect(history).not.toContainText('Current finding 123-');
   await jump('Karama', 123);
   await expect(history.getByRole('article')).toHaveCount(0);

@@ -534,7 +534,7 @@ try {
     await eventually(
       () =>
         count('.current-system-history article').then(
-          (n) => n === archive.filter((r) => r.category !== 'powerplay').length,
+          (n) => n === archive.filter((r) => !['powerplay','exobiology'].includes(r.category)).length + 1,
         ),
       'All current system cards',
     );
@@ -565,9 +565,12 @@ try {
       'return Array.from(document.querySelectorAll(".discovery-panel")).map(p=>({category:p.getAttribute("data-category"),count:p.querySelectorAll("article").length,scrollHeight:p.querySelector(".current-system-history").clientHeight}))',
     );
     for (const { category, count: total } of panelCounts)
-      assert.equal(total, archive.filter((r) => r.category === category).length);
+      assert.equal(total, category === 'exobiology' ? 1 : archive.filter((r) => r.category === category).length);
+    const exoSummary = await execute('return document.querySelector(".discovery-exobiology-summary")?.textContent');
+    assert.ok(exoSummary.includes('Possible exobiology in this system') && exoSummary.includes('Synthetic Alpha'));
+    assert.ok(!exoSummary.includes('19,010,800') && !exoSummary.includes('Genetic'));
     checks.push(
-      'Three independent Mining/HGE/Exobiology panels retain all current-visit rows; Powerplay popup/archive behavior is preserved',
+      'Mining/HGE retain current-visit details; Exobiology shows one system possibility without sample/value lists; Powerplay popup/archive behavior is preserved',
     );
     append({
       event: 'FSDJump',
@@ -624,7 +627,7 @@ try {
       })),
       root,
       overlayAcceptance:
-        'Not claimed: full synthetic foreground run interrupted by desktop focus changes; live-game modes require manual verification',
+        'Not claimed: this run validates packaged in-app delivery only; game foreground/live-game modes require manual verification',
     };
     writeFileSync(resolve(root, 'report.json'), JSON.stringify(report, null, 2));
     writeFileSync(

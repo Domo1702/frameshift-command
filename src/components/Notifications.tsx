@@ -1,5 +1,6 @@
 import { StudioModal } from './studio/StudioModal';
 import { explorerIndex } from '../lib/explorer';
+import { isExobiologyOpportunity } from '../lib/dashboard-exobiology';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { Leaf, Pickaxe, Radar, Orbit, X, Check, ArrowRight, Bell } from 'lucide-react';
@@ -55,7 +56,7 @@ function MiningFindings({
   if (!findings?.length) return null;
   return (
     <span className="notification-mining-findings">
-      {(compact ? findings.slice(0, 4) : findings).map((f) => (
+      {(compact ? findings.slice(0, 1) : findings).map((f) => (
         <span key={`${f.ring}:${f.material}`}>
           <strong>
             {f.material} ×{f.count}
@@ -67,8 +68,8 @@ function MiningFindings({
           </small>
         </span>
       ))}
-      {compact && findings.length > 4 && (
-        <span>+{findings.length - 4} more resources in the dashboard card</span>
+      {compact && findings.length > 1 && (
+        <span>+{findings.length - 1} more resources in the dashboard card</span>
       )}
     </span>
   );
@@ -507,7 +508,11 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
       </header>
       <div className="discovery-panels">
         {discoveryPanels.map((panel) => {
-          const entries = records.filter((r) => r.category === panel.category),
+          const entries = records.filter(
+              (r) =>
+                r.category === panel.category &&
+                (panel.category !== 'exobiology' || isExobiologyOpportunity(r)),
+            ),
             Icon = icons[panel.category];
           return (
             <section
@@ -521,7 +526,11 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
                 <div className="discovery-panel-heading">
                   <h3>{panel.name}</h3>
                   <small>
-                    {entries.length} {entries.length === 1 ? panel.noun : panel.plural}
+                    {panel.category === 'exobiology'
+                      ? entries.length
+                        ? 'Potential in current system'
+                        : 'Current visit'
+                      : `${entries.length} ${entries.length === 1 ? panel.noun : panel.plural}`}
                   </small>
                 </div>
                 <button
@@ -540,7 +549,14 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
                 aria-label={`${panel.name} discovery list`}
                 tabIndex={0}
               >
-                {entries.length ? (
+                {panel.category === 'exobiology' && entries.length ? (
+                  <article data-category="exobiology" className="discovery-exobiology-summary">
+                    <Leaf size={30} aria-hidden="true" />
+                    <strong>Possible exobiology in this system</strong>
+                    <span>{c?.system?.StarSystem}</span>
+                    <small>View findings in Explorer.</small>
+                  </article>
+                ) : entries.length ? (
                   entries.map((r) => (
                     <DiscoveryEntry key={r.id} record={r} scope={scope} openDetails={setDetail} />
                   ))
@@ -548,7 +564,9 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
                   <p className="discovery-panel-empty">
                     {demo
                       ? 'Live discoveries appear when connected to your journals.'
-                      : `No ${panel.name} findings recorded in this visit yet.`}
+                      : panel.category === 'exobiology'
+                        ? 'No exobiology possibilities reported for this visit yet.'
+                        : `No ${panel.name} findings recorded in this visit yet.`}
                   </p>
                 )}
               </div>

@@ -321,9 +321,9 @@ fn geometry(
     position: &str,
 ) -> (i32, i32, u32, u32) {
     let (w, h) = match size {
-        "compact" => (420., 240.),
-        "large" => (640., 340.),
-        _ => (560., 300.),
+        "compact" => (360., 220.),
+        "large" => (520., 300.),
+        _ => (440., 260.),
     };
     let margin = (12. * scale).round() as u32;
     let width = ((w * scale).round() as u32)
@@ -479,7 +479,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
         WebviewUrl::App("index.html?view=notification-overlay".into()),
     )
     .title("FrameShift Command — Discovery Notification")
-    .inner_size(560., 300.)
+    .inner_size(440., 260.)
     .decorations(false)
     .transparent(true)
     .background_color(tauri::window::Color(0, 0, 0, 0))

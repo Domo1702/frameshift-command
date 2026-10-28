@@ -140,6 +140,28 @@
   line-height: 1.5;
   text-align: center;
 }
+.discovery-exobiology-summary {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 10px;
+  min-height: 100%;
+  padding: 10px;
+  color: #30df8b;
+  overflow-wrap: anywhere;
+}
+.discovery-exobiology-summary strong {
+  font-size: 17px;
+  line-height: 1.4;
+  color: #d5f8e6;
+}
+.discovery-exobiology-summary span {
+  font-size: 14px;
+}
+.discovery-exobiology-summary small {
+  color: #91b6c9;
+  font-size: 12px;
+}
 .discovery-panel > footer {
   padding: 8px 10px;
   border-top: 1px solid color-mix(in srgb, var(--panel) 30%, #1c3544);
