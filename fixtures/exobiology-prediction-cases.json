@@ -378,5 +378,127 @@
     ],
     "coords": [-5000, 1000, -6500],
     "expected": ["aleoids_01", "bacterial_01", "conchas_03"]
+  },
+  {
+    "name": "Rocky ice argon DSS at 0.27176 G resolves four genera",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "Rocky ice body",
+      "Atmosphere": "thin argon atmosphere",
+      "AtmosphereType": "Argon",
+      "AtmosphereComposition": [
+        {
+          "Name": "Argon",
+          "Percent": 100
+        }
+      ],
+      "SurfaceGravity": 2.665043,
+      "SurfaceTemperature": 91.475052,
+      "SurfacePressure": 226.30162,
+      "Volcanism": "",
+      "DistanceFromArrivalLS": 1020.382315,
+      "Materials": [
+        {
+          "Name": "antimony",
+          "Percent": 0.901461
+        }
+      ],
+      "Parents": [
+        {
+          "Null": 2
+        },
+        {
+          "Star": 0
+        }
+      ],
+      "signals": [
+        {
+          "Type": "Biological",
+          "Count": 4
+        }
+      ],
+      "genuses": [
+        {
+          "Genus": "$Codex_Ent_Bacterial_Genus_Name;"
+        },
+        {
+          "Genus": "$Codex_Ent_Fungoids_Genus_Name;"
+        },
+        {
+          "Genus": "$Codex_Ent_Osseus_Genus_Name;"
+        },
+        {
+          "Genus": "$Codex_Ent_Tussocks_Genus_Name;"
+        }
+      ]
+    },
+    "context": [
+      {
+        "BodyID": 0,
+        "StarType": "K"
+      }
+    ],
+    "expected": ["bacterial_05", "fungoids_03", "osseus_04", "tussocks_15"]
+  },
+  {
+    "name": "Rocky ice argon beyond precise gravity limit excludes the three constrained species",
+    "body": {
+      "Landable": true,
+      "PlanetClass": "Rocky ice body",
+      "Atmosphere": "thin argon atmosphere",
+      "AtmosphereType": "Argon",
+      "AtmosphereComposition": [
+        {
+          "Name": "Argon",
+          "Percent": 100
+        }
+      ],
+      "SurfaceGravity": 2.70271274,
+      "SurfaceTemperature": 91.475052,
+      "SurfacePressure": 226.30162,
+      "Volcanism": "",
+      "DistanceFromArrivalLS": 1020.382315,
+      "Materials": [
+        {
+          "Name": "antimony",
+          "Percent": 0.901461
+        }
+      ],
+      "Parents": [
+        {
+          "Null": 2
+        },
+        {
+          "Star": 0
+        }
+      ],
+      "signals": [
+        {
+          "Type": "Biological",
+          "Count": 4
+        }
+      ],
+      "genuses": [
+        {
+          "Genus": "$Codex_Ent_Bacterial_Genus_Name;"
+        },
+        {
+          "Genus": "$Codex_Ent_Fungoids_Genus_Name;"
+        },
+        {
+          "Genus": "$Codex_Ent_Osseus_Genus_Name;"
+        },
+        {
+          "Genus": "$Codex_Ent_Tussocks_Genus_Name;"
+        }
+      ]
+    },
+    "context": [
+      {
+        "BodyID": 0,
+        "StarType": "K"
+      }
+    ],
+    "expected": ["bacterial_05"]
   }
 ]

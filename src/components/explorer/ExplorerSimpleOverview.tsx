@@ -25,6 +25,7 @@ import {
 import {
   biologyBodies,
   biologyFindings,
+  speciesInferred,
   biologyRangeLabel,
   type BiologyBody,
   type BiologySpecies,
@@ -67,13 +68,15 @@ function SystemCopy({ value }: { value: string }) {
 }
 const shortBody = (name: string, system: string) =>
   name.startsWith(`${system} `) ? name.slice(system.length + 1) : name;
-const evidence = (s?: BiologySpecies) =>
+const evidence = (s?: BiologySpecies, alternatives: BiologySpecies[] = []) =>
   s?.status === 'Species Confirmed'
     ? 'Identified'
     : s?.status === 'Predicted'
       ? s.tentative
         ? 'Tentative'
-        : 'Predicted'
+        : speciesInferred(s, alternatives)
+          ? 'Species inferred'
+          : 'Predicted'
       : s?.status === 'Known from Community'
         ? 'Community'
         : s?.status === 'Signals Confirmed'
@@ -435,7 +438,12 @@ export function ExplorerSimpleOverview({
                             <span className="ex-summary-possibilities">
                               {' '}
                               · {possibilities}{' '}
-                              {possibilities === 1 ? 'possibility' : 'possibilities'}
+                              {row.species.filter((s) => speciesInferred(s, row.species)).length ===
+                              possibilities
+                                ? 'species inferred'
+                                : possibilities === 1
+                                  ? 'possibility'
+                                  : 'possibilities'}
                             </span>
                           )}
                         </span>
@@ -458,7 +466,7 @@ export function ExplorerSimpleOverview({
                         species &&
                         bodyOrganics(index, row.body).find((r) => symbol(r.Species) === species.id);
                       const status = species
-                        ? evidence(species)
+                        ? evidence(species, row.species)
                         : (row.signals ?? 0) > 0
                           ? 'Signals only'
                           : (row.reportedSignals ?? 0) > 0

@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.2-preview.14**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.4-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.3 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.2-preview.14_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.4-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -248,4 +248,10 @@ See [behavior, benchmarks and installation](explorer-scan-speed.md), [build/test
 
 ## v0.10.3 source promotion
 
-The user authorised the route-marker and horizontal-numbering fix for both private branches and public stable distribution. Master and Preview source include the fix. The last separately packaged combined Preview remains Preview 14; use stable v0.10.3 for this published correction. System waypoints show arrival-star discovery evidence only, or unknown without a recorded flag. Planet-target markers retain their own evidence.
+The user authorised the route-marker and horizontal-numbering fix for both private branches and public stable distribution. Master and Preview source include the fix. The route correction was released in stable v0.10.3 and is retained in the combined Preview. System waypoints show arrival-star discovery evidence only, or unknown without a recorded flag. Planet-target markers retain their own evidence.
+
+## Rocky-ice argon species correction — Preview 0.10.4.1
+
+The observed 0.27176 G comparison now resolves Bacterium Vesicula, Fungoida Bullarum, Osseus Pumice and Tussock Capillum, totalling 14,885,300 Cr base. The obsolete rounded 0.27 G limits no longer override the existing precise 0.2755 G context limits for the three affected species; Capillum now includes rocky-ice bodies. Both engines read the same corrected rules.
+
+One supported candidate for a DSS-observed genus is labelled Species inferred; multiple candidates remain possibilities, missing context remains tentative, and actual journal species observations remain Identified. Predictions do not become collected credits. [Investigation and validation](exobiology-argon-correction.md).

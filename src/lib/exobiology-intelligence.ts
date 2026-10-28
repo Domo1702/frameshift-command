@@ -28,6 +28,16 @@ export type BiologySpecies = {
   model?: string;
   tentative?: boolean;
 };
+
+/** One supported model match for a DSS-observed genus, not a personal species scan. */
+export function speciesInferred(species: BiologySpecies, alternatives: BiologySpecies[]) {
+  return (
+    species.status === 'Predicted' &&
+    !species.tentative &&
+    species.rank === 2 &&
+    alternatives.filter((s) => s.genus === species.genus).length === 1
+  );
+}
 export type BiologyBody = {
   key: string;
   body: JournalRecord;

@@ -1,0 +1,19 @@
+{
+  "version": "0.10.4-preview.1",
+  "channel": "preview",
+  "date": "2026-10-28",
+  "installer": "FrameShift Command Preview_0.10.4-preview.1_x64-setup.exe",
+  "bytes": 50376252,
+  "sha256": "3594CD6EB8809C2096FEF762613C0F54A62EEE455FD2966CC09DF63A4DCBD6EF",
+  "typescript": "passed",
+  "frontendTests": 515,
+  "focusedRustTests": 2,
+  "focusedBrowserTests": 14,
+  "finalDisplayAcceptance": "passed",
+  "canonicalPreviewBuild": "passed",
+  "nativeSmoke": "not run",
+  "installed": false,
+  "publicReleasePublished": false,
+  "productionVersion": "0.10.3",
+  "screenshot": "screenshots/exobiology-argon/overview-1064x921.png"
+}

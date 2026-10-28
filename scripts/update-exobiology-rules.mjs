@@ -50,9 +50,13 @@ for (const [name, atmosphere] of [
   ['Segmentatus', ['Neon', 'NeonRich']],
 ])
   add(`Fonticulua ${name}`, atmosphere, { ...low, bodies: ICE });
-add('Fungoida Bullarum|Osseus Pumice', ['Argon', 'ArgonRich'], low);
-add('Fungoida Setisis|Osseus Pumice', ['Methane', 'MethaneRich'], low);
-add('Tussock Capillum', ['Argon', 'ArgonRich', 'Methane', 'MethaneRich'], { ...low, bodies: ROCK });
+// These species use their precise 0.2755 G context limit, not the rounded 0.27 G group limit.
+add('Fungoida Bullarum|Osseus Pumice', ['Argon', 'ArgonRich']);
+add('Fungoida Setisis', ['Methane', 'MethaneRich'], low);
+add('Osseus Pumice', ['Methane', 'MethaneRich']);
+add('Tussock Capillum', ['Argon', 'ArgonRich', 'Methane', 'MethaneRich'], {
+  bodies: [...ROCK, 'Rocky ice body'],
+});
 add('Concha Biconcavis', ['Nitrogen'], low);
 add('Stratum Tectonicas', ['Oxygen', ...NH3, ...CO2, ...WATER, ...SO2], {
   bodies: HMC,
@@ -132,7 +136,7 @@ writeFileSync(
   'data/exobiology-rules.json',
   JSON.stringify(
     {
-      version: 'dsn-expanded-2026-10-27',
+      version: 'dsn-expanded-2026-10-28',
       source:
         'https://ed-dsn.net/en/conditions-of-emergence-of-exobiological-species-on-planets-a-atmosphere-fine/',
       accessed: '2026-10-27',

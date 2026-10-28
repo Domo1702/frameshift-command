@@ -1,5 +1,5 @@
 {
-  "version": "dsn-expanded-2026-10-27",
+  "version": "dsn-expanded-2026-10-28",
   "source": "https://ed-dsn.net/en/conditions-of-emergence-of-exobiological-species-on-planets-a-atmosphere-fine/",
   "accessed": "2026-10-27",
   "note": "Independent factual occurrence rules. Conditions describe possibilities, not presence or probabilities. Explicit landability/thin atmosphere and required numeric facts are mandatory; ambiguous temperature endpoints stay open. No regional exclusions or colour variants are inferred. Electricae Pluma requires an identified governing A/V star; other luminosities and nebula-dependent Radialem remain unsupported without verified context. DSS genus and personal species observations take precedence.",
@@ -230,16 +230,14 @@
       "atmospheres": [
         "Argon",
         "ArgonRich"
-      ],
-      "gravityLt": 0.27
+      ]
     },
     {
       "species": "osseus_04",
       "atmospheres": [
         "Argon",
         "ArgonRich"
-      ],
-      "gravityLt": 0.27
+      ]
     },
     {
       "species": "fungoids_01",
@@ -254,8 +252,7 @@
       "atmospheres": [
         "Methane",
         "MethaneRich"
-      ],
-      "gravityLt": 0.27
+      ]
     },
     {
       "species": "tussocks_15",
@@ -265,9 +262,9 @@
         "Methane",
         "MethaneRich"
       ],
-      "gravityLt": 0.27,
       "bodies": [
-        "Rocky body"
+        "Rocky body",
+        "Rocky ice body"
       ]
     },
     {
