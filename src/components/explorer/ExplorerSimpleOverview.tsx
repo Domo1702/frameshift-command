@@ -30,7 +30,8 @@ import {
   type BiologySpecies,
 } from '../../lib/exobiology-intelligence';
 import { intelligencePreferences } from '../../lib/exobiology-prefs';
-import { routeSummary } from '../../lib/explorer-summary';
+import { routeSummary, waypointBody } from '../../lib/explorer-summary';
+import { PriorDiscovery } from './PriorDiscovery';
 import { useExobiologyCommunity } from '../../lib/use-exobiology-community';
 import type { ExplorerOverviewProps } from './ExplorerOverview';
 import './explorer-simple.css';
@@ -189,6 +190,7 @@ export function ExplorerSimpleOverview({
                     <span className="ex-summary-body-name">
                       <Orbit size={16} />
                       {shortBody(text(body.body) || `Body ${body.BodyID ?? i + 1}`, name)}
+                      <PriorDiscovery body={body} />
                     </span>
                   </td>
                   <td
@@ -311,6 +313,11 @@ export function ExplorerSimpleOverview({
                       {w.system}
                       {next && <small>NEXT</small>}
                     </button>
+                    {w.body && (
+                      <span className="ex-route-body">
+                        {w.body} <PriorDiscovery body={waypointBody(w, index)} />
+                      </span>
+                    )}
                   </td>
                   <td className="num">{known(leg, ' LY')}</td>
                   <td className="ex-summary-survey">{scanned ? 'Scanned' : 'Awaiting scan'}</td>
@@ -413,6 +420,7 @@ export function ExplorerSimpleOverview({
                         <strong className="ex-summary-group-name">
                           {shortBody(text(row.body.body) || `Body ${row.body.BodyID}`, name)}
                         </strong>
+                        <PriorDiscovery body={row.body} />
                         <span className="ex-summary-group-type">{bodyType(row.body)}</span>
                         <span className="ex-summary-group-signals">
                           {row.signals != null

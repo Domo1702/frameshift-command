@@ -8,6 +8,18 @@ import {
   type Waypoint,
 } from './explorer';
 
+export function waypointBody(waypoint: Waypoint, index: ExplorerIndex) {
+  if (!waypoint.body) return undefined;
+  const system =
+    index.systems.get(waypoint.address ?? '') ?? index.byName.get(normalize(waypoint.system));
+  const bodies = system ? (index.bodies.get(String(system.id)) ?? []) : [];
+  return bodies.find(
+    (b) =>
+      normalize(b.body) === normalize(waypoint.body) ||
+      normalize(b.body) === normalize(`${waypoint.system} ${waypoint.body}`),
+  );
+}
+
 /** Values are recorded scan estimates, never predictions for unvisited systems. */
 export function routeSummary(route: Waypoint[], c: Commander | undefined, index: ExplorerIndex) {
   const progress = routeProgress(route, c);

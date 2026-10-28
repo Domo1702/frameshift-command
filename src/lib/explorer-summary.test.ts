@@ -1,7 +1,29 @@
 import { expect, it } from 'vitest';
 import { explorerIndex, type Waypoint } from './explorer';
-import { routeSummary } from './explorer-summary';
+import { routeSummary, waypointBody } from './explorer-summary';
 import type { Commander } from './types';
+
+it('resolves Exobiology route bodies only inside their recorded system', () => {
+  const index = {
+    ...explorerIndex(),
+    systems: new Map([
+      ['1', { id: '1' }],
+      ['2', { id: '2' }],
+    ]),
+    bodies: new Map([
+      ['1', [{ body: 'Alpha A 1', WasDiscovered: false }]],
+      ['2', [{ body: 'Beta A 1', WasDiscovered: true }]],
+    ]),
+  };
+  expect(waypointBody({ system: 'Alpha', address: '1', body: 'A 1' }, index)?.WasDiscovered).toBe(
+    false,
+  );
+  expect(
+    waypointBody({ system: 'Beta', address: '2', body: 'Beta A 1' }, index)?.WasDiscovered,
+  ).toBe(true);
+  expect(waypointBody({ system: 'Unobserved', address: '3', body: 'A 1' }, index)).toBeUndefined();
+  expect(waypointBody({ system: 'Alpha', address: '1' }, index)).toBeUndefined();
+});
 
 it('shows only upcoming stops and measures consecutive route legs without inventing survey values', () => {
   const c = {

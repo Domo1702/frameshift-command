@@ -1,0 +1,27 @@
+import { CircleHelp, Eye, Sparkles } from 'lucide-react';
+import type { JournalRecord } from '../../lib/types';
+
+export function priorDiscovery(body?: JournalRecord) {
+  return body?.WasDiscovered === true
+    ? 'Previously discovered'
+    : body?.WasDiscovered === false
+      ? 'Not previously discovered'
+      : 'Prior discovery unknown';
+}
+
+/** Prior discovery by anyone, distinct from this Commander's scan/mapping progress. */
+export function PriorDiscovery({ body, label = false }: { body?: JournalRecord; label?: boolean }) {
+  const text = priorDiscovery(body);
+  const Icon =
+    body?.WasDiscovered === true ? Eye : body?.WasDiscovered === false ? Sparkles : CircleHelp;
+  return (
+    <span
+      className={`ex-prior-discovery ${body?.WasDiscovered === false ? 'new' : ''}`}
+      aria-label={text}
+      title={`${text}. ${body?.WasDiscovered === false ? 'Journal reported undiscovered when scanned; first-discovery credit is determined on sale.' : body?.WasDiscovered === true ? 'Already discovered when scanned; the journal does not identify who discovered it.' : 'No journal discovery flag is available. An unvisited waypoint is not proof of an undiscovered planet.'}`}
+    >
+      <Icon size={14} aria-hidden="true" />
+      {label && <span>{text}</span>}
+    </span>
+  );
+}

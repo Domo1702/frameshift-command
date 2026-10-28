@@ -12,6 +12,7 @@ import {
 import type { JournalRecord } from '../../lib/types';
 import { StudioModal } from '../studio/StudioModal';
 import { ExplorerPanel, Fact, Note, Status, CopyText, BodyArt } from './ExplorerShared';
+import { PriorDiscovery } from './PriorDiscovery';
 export function BodyDetails({
   body,
   index,
@@ -120,6 +121,7 @@ export function BodyDetails({
         )}
         {tab === 'Exploration' && (
           <>
+            <Fact label="Prior discovery" value={<PriorDiscovery body={body} label />} />
             <Fact label="Personally scanned" value={body.scanned_at || 'Not recorded'} />
             <Fact label="Personally mapped" value={body.mapped_at || 'Not recorded'} />
             <Fact label="Standard base estimate" value={known(bodyEstimate(body), ' Cr')} />
@@ -239,6 +241,7 @@ export function ExplorerBodies({
                   <button className="ex-body-link" onClick={() => onSelect(b)}>
                     <BodyArt body={b} />
                     <span>{b.body || `Body ${b.BodyID}`}</span>
+                    <PriorDiscovery body={b} />
                   </button>
                 </td>
                 <td>{b.PlanetClass || b.StarType || 'Unknown'}</td>

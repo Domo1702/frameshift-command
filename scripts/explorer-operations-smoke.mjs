@@ -80,6 +80,7 @@ for (let i = 1; i < 10; i++) {
     SurfaceGravity: 2,
     SurfaceTemperature: 190,
     MassEM: 0.5,
+    ...(i < 3 ? {WasDiscovered: i === 1} : {}),
     TerraformState: i === 5 ? 'Terraformable' : '',
     Atmosphere: 'Thin carbon dioxide atmosphere',
     AtmosphereType: 'CarbonDioxide',
@@ -624,11 +625,14 @@ try {
     PlanetClass:'Rocky body',Landable:true,Atmosphere:'thin carbon dioxide atmosphere',AtmosphereType:'CarbonDioxide',
     SurfaceGravity:1.788134,SurfaceTemperature:178.764923,SurfacePressure:6289.107422,MassEM:0.2,
     AtmosphereComposition:[{Name:'CarbonDioxide',Percent:99.009911},{Name:'SulphurDioxide',Percent:0.990099}],
-    Volcanism:'',DistanceFromArrivalLS:2690.709443,Parents:[{Star:0}]});
+    Volcanism:'',DistanceFromArrivalLS:2690.709443,Parents:[{Star:0}],WasDiscovered:false,WasMapped:false});
+  const fssStarted=Date.now();
   append({event:'FSSBodySignals',SystemAddress:2,BodyID:22,BodyName:'Synthetic Regional 1 e',Signals:[{Type:'$SAA_SignalType_Biological;',Count:3}]});
   const regional=()=>execute(`const g=document.querySelector('tbody[aria-label="Findings on Synthetic Regional 1 e"]');return g?{rows:g.querySelectorAll('.ex-summary-species-row').length,text:g.textContent}:null`);
   await eventually(async()=>(await regional())?.rows===6,'Regional conditions narrow the live body to six possibilities');
+  timings.push({phase:'FSS journal append to six findings',ms:Date.now()-fssStarted});
   const regionalRows=await regional();
+  assert.equal(await count('tbody[aria-label="Findings on Synthetic Regional 1 e"] [aria-label="Not previously discovered"]'),1);
   assert.ok(regionalRows.text.includes('3 signals') && regionalRows.text.includes('6 possibilities') && regionalRows.text.includes('Osseus Cornibus') && regionalRows.text.includes('Tentative'));
   for(const name of ['Frutexa Acus','Frutexa Fera','Tussock Propagito','Tussock Pennatis','Stratum Excutitus','Stratum Limaxus'])assert.ok(!regionalRows.text.includes(name));
   await execute(`document.querySelector('[aria-label="Dismiss popup"]')?.click()`);
@@ -641,9 +645,11 @@ try {
   await click('Expand findings for Synthetic Regional 1 e');
   await eventually(async()=>(await regional())?.rows===6,'Body group expands');
   checks.push('Balanced layout: System and Route beside each other, six readable alternatives visible at 1080x960, functional body collapse/expand');
+  const dssStarted=Date.now();
   append({event:'SAASignalsFound',SystemAddress:2,BodyID:22,BodyName:'Synthetic Regional 1 e',Signals:[{Type:'$SAA_SignalType_Biological;',Count:3}],
     Genuses:['Aleoids','Bacterial','Conchas'].map(g=>({Genus:`$Codex_Ent_${g}_Genus_Name;`}))});
   await eventually(async()=>(await regional())?.rows===3,'DSS removes the other regional possibilities');
+  timings.push({phase:'DSS journal append to narrowed findings',ms:Date.now()-dssStarted});
   assert.equal(await estimated('exo'),'0 Cr');
   checks.push('Live Elysian Shore context produces six alternatives for three signals, flags Cornibus tentative, excludes six incompatible species and narrows to three after DSS without collected credits');
   append({event:'FSDJump',StarSystem:'Synthetic Alpha',SystemAddress:1,StarPos:[0,0,0]});

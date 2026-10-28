@@ -14,6 +14,8 @@ import {
 import { exportCsv, type ExplorerSession, type RouteMode } from '../../lib/explorer-workspace';
 import { openSystemSearch } from '../../lib/system-workspace';
 import { ExplorerPanel, Note, Status, Fact, CopyText, MiniProgress } from './ExplorerShared';
+import { waypointBody } from '../../lib/explorer-summary';
+import { PriorDiscovery } from './PriorDiscovery';
 export function ExplorerRoute({
   c,
   route,
@@ -82,7 +84,11 @@ export function ExplorerRoute({
                       {r.starClass || 'Unknown star'} ·{' '}
                       {known(start && r.coords ? distance(start, r.coords) : undefined, ' LY')}
                     </small>
-                    {r.body && <small>{r.body}</small>}
+                    {r.body && (
+                      <small className="ex-route-body">
+                        {r.body} <PriorDiscovery body={waypointBody(r, index)} />
+                      </small>
+                    )}
                   </td>
                   <td>
                     <Status kind={matchesWaypoint(r, c) ? 'orange' : r.visited ? 'good' : 'info'}>
@@ -305,6 +311,12 @@ export function ExplorerRoute({
                     value={system ? (index.bodies.get(String(system.id))?.length ?? 0) : 'Unknown'}
                   />
                   <Fact label="Target body" value={w.body} />
+                  {w.body && (
+                    <Fact
+                      label="Prior discovery"
+                      value={<PriorDiscovery body={waypointBody(w, index)} label />}
+                    />
+                  )}
                   <Fact
                     label="Coverage"
                     value={

@@ -957,3 +957,7 @@
     flex-basis: 100%;
   }
 }
+.ex-prior-discovery { display: inline-flex; align-items: center; gap: 5px; color: #91afc1; flex-shrink: 0; vertical-align: middle; }
+.ex-prior-discovery.new { color: #52e8a3; }
+.ex-prior-discovery svg { display: inline-block !important; color: inherit !important; }
+.ex-route-body { display: flex !important; align-items: center; gap: 6px; color: #9ab8c8; font-size: 11px; }
