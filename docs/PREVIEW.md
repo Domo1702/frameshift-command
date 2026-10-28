@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.5-preview.2**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.5 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.6-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.5 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.5-preview.2_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.6-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -258,7 +258,7 @@ One supported candidate for a DSS-observed genus is labelled Species inferred; m
 
 ## v0.10.4 promotion
 
-The user authorised publication of the rocky-ice argon species correction to Master, Preview and public stable distribution. Preview 0.10.5-preview.2 remains the separately packaged test build; stable v0.10.4 contains the same correction. See [release report](RELEASE-0.10.4.md).
+The user authorised publication of the rocky-ice argon species correction to Master, Preview and public stable distribution. Preview 0.10.6-preview.1 remains the separately packaged test build; stable v0.10.4 contains the same correction. See [release report](RELEASE-0.10.4.md).
 
 ## HMC Caputus correction — Preview 0.10.5.1
 
@@ -270,4 +270,8 @@ Replaces the older summary-rule gate with shared audited matching across all 91 
 
 ## v0.10.5 promotion
 
-The user authorised promotion of the combined matching audit and Caputus correction to Master and public stable distribution. Preview 0.10.5-preview.2 remains the last separately packaged test build. Stable v0.10.5 contains the audited model. [Release report](RELEASE-0.10.5.md).
+The user authorised promotion of the combined matching audit and Caputus correction to Master and public stable distribution. Preview 0.10.5-preview.2 was the packaged test build for that promotion. Stable v0.10.5 contains the audited model. [Release report](RELEASE-0.10.5.md).
+
+## Explorer overview cleanup — Preview 0.10.6.1
+
+Tidy Current System body/type/signal columns and readable prior-discovery labels in the Route overview. Planet routes lead with the body name; system stops identify arrival-star evidence. See [layout and validation](explorer-overview-tidy.md). Stable/public remains v0.10.5.

@@ -192,7 +192,9 @@ export function ExplorerSimpleOverview({
                   <td>
                     <span className="ex-summary-body-name">
                       <Orbit size={16} />
-                      {shortBody(text(body.body) || `Body ${body.BodyID ?? i + 1}`, name)}
+                      <span className="ex-summary-body-label" title={text(body.body)}>
+                        {shortBody(text(body.body) || `Body ${body.BodyID ?? i + 1}`, name)}
+                      </span>
                       <PriorDiscovery body={body} />
                     </span>
                   </td>
@@ -288,9 +290,20 @@ export function ExplorerSimpleOverview({
           <table className="ex-summary-table ex-summary-route-table">
             <thead>
               <tr>
-                {['#', 'System', 'Next leg', 'Status', 'Carto · base', ''].map((v, i) => (
-                  <th key={i}>{v}</th>
-                ))}
+                {['#', 'Destination', 'Next leg', 'Survey', 'Discovery', 'Carto · base', ''].map(
+                  (v, i) => (
+                    <th
+                      key={i}
+                      title={
+                        v === 'Discovery'
+                          ? 'Known: previously discovered. New: undiscovered when recorded. Unknown: no recorded discovery flag.'
+                          : undefined
+                      }
+                    >
+                      {v}
+                    </th>
+                  ),
+                )}
               </tr>
             </thead>
             <tbody>
@@ -305,28 +318,38 @@ export function ExplorerSimpleOverview({
                     </span>
                   </td>
                   <td>
-                    <button
-                      className="ex-summary-system-link"
-                      title={`${w.system} · Base Cartographics ${creditLabel(value)}${partial ? ' · partial' : ''}`}
-                      onClick={() => {
-                        update({ waypoint: position });
-                        onRoute();
-                      }}
-                    >
-                      {w.system}
-                      {next && <small>NEXT</small>}
-                    </button>
-                    {!w.body && (
-                      <PriorDiscovery body={waypointDiscovery(w, index)} context="Arrival star" />
-                    )}
-                    {w.body && (
-                      <span className="ex-route-body">
-                        {w.body} <PriorDiscovery body={waypointBody(w, index)} />
-                      </span>
-                    )}
+                    <div className="ex-summary-destination">
+                      <button
+                        className="ex-summary-system-link"
+                        title={`${w.system} · Base Cartographics ${creditLabel(value)}${partial ? ' · partial' : ''}`}
+                        onClick={() => {
+                          update({ waypoint: position });
+                          onRoute();
+                        }}
+                      >
+                        <span>{w.body ? shortBody(w.body, w.system) : w.system}</span>
+                        {next && <small>NEXT</small>}
+                      </button>
+                      {w.body && (
+                        <span className="ex-route-body" title={w.system}>
+                          {w.system}
+                        </span>
+                      )}
+                      <small className="ex-summary-own-scan">
+                        {scanned ? 'Scans recorded' : 'Awaiting scan'}
+                      </small>
+                    </div>
                   </td>
                   <td className="num">{known(leg, ' LY')}</td>
                   <td className="ex-summary-survey">{scanned ? 'Scanned' : 'Awaiting scan'}</td>
+                  <td className="ex-summary-discovery">
+                    <PriorDiscovery
+                      body={w.body ? waypointBody(w, index) : waypointDiscovery(w, index)}
+                      context={w.body ? undefined : 'Arrival star'}
+                      label="compact"
+                    />
+                    <small>{w.body ? 'Planet' : 'Arrival star'}</small>
+                  </td>
                   <td
                     className="num"
                     title={
@@ -354,7 +377,7 @@ export function ExplorerSimpleOverview({
           )}
         </div>
         <footer>
-          <span>Unscanned systems stay unknown until journal data arrives.</span>
+          <span>Known = discovered before · New = undiscovered when scanned · ? = unknown</span>
           <span>
             {session.mode === 'Imported CSV'
               ? 'Imported CSV route'

@@ -194,17 +194,18 @@
   align-items: center;
   gap: 8px;
   min-height: 39px;
-  flex: 0 0 39px;
-  padding: 0 10px;
+  flex: 0 0 auto;
+  padding: 7px 10px;
   background: #071923;
 }
 .explorer-operations .ex-summary-system-name h3 {
   min-width: 0;
-  font-size: 19px;
+  flex: 1;
+  font-size: 18px;
   letter-spacing: 0.3px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 .explorer-operations .ex-summary-star {
   display: inline-block;
@@ -323,24 +324,40 @@
 }
 /* The compact cards retain scan values/survey data for details and tooltips. */
 .explorer-operations .ex-summary-bodies :is(th, td):is(:nth-child(4), :nth-child(5), :nth-child(6)),
-.explorer-operations .ex-summary-route-table :is(th, td):nth-child(5) {
+.explorer-operations .ex-summary-route-table :is(th, td):is(:nth-child(4), :nth-child(6)) {
   display: none;
 }
 .explorer-operations .ex-summary-bodies th:nth-child(1) {
-  width: 19%;
+  width: clamp(104px, 28%, 180px);
 }
 .explorer-operations .ex-summary-bodies th:nth-child(2) {
   width: auto;
 }
 .explorer-operations .ex-summary-bodies th:nth-child(3) {
-  width: 23%;
+  width: 82px;
 }
 .explorer-operations .ex-summary-body-name {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   font-weight: 600;
   color: #d6e7ee;
+}
+.explorer-operations .ex-summary-body-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.explorer-operations .ex-summary-bodies :is(th, td) {
+  overflow-wrap: normal;
+  word-break: normal;
+  vertical-align: middle;
+}
+.explorer-operations .ex-summary-bodies td:nth-child(2) {
+  line-height: 1.35;
+  white-space: normal;
 }
 .explorer-operations .ex-summary-body-name svg {
   display: none;
@@ -413,9 +430,14 @@
 .explorer-operations .ex-summary-route-table th:nth-child(4) {
   width: 87px;
 }
+.explorer-operations .ex-summary-route-table th:nth-child(5) {
+  width: 90px;
+}
 .explorer-operations .ex-summary-route-table td {
-  height: 34px;
+  height: 47px;
   font-size: 14px;
+  vertical-align: middle;
+  overflow-wrap: normal;
 }
 .explorer-operations .ex-summary-route-table tr.next {
   background: linear-gradient(90deg, #71421520, #3e280c10);
@@ -429,6 +451,41 @@
   justify-content: start !important;
   white-space: normal !important;
   font-size: 14px !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 5px;
+  max-width: 100%;
+  line-height: 1.3;
+}
+.explorer-operations .ex-summary-system-link > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.explorer-operations .ex-summary-destination {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 2px;
+}
+.explorer-operations .ex-summary-route-table .ex-route-body {
+  display: block !important;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.explorer-operations .ex-summary-route-table .ex-summary-discovery {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.explorer-operations .ex-summary-discovery .ex-prior-discovery {
+  gap: 4px;
+}
+.explorer-operations .ex-summary-discovery small,
+.explorer-operations .ex-summary-own-scan {
+  font-size: 10px;
+  line-height: 1.25;
 }
 .explorer-operations .ex-summary-system-link small {
   color: #ffac5d;

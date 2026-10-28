@@ -16,10 +16,18 @@ export function PriorDiscovery({
   context,
 }: {
   body?: JournalRecord;
-  label?: boolean;
+  label?: boolean | 'compact';
   context?: string;
 }) {
   const text = priorDiscovery(body);
+  const visibleText =
+    label === 'compact'
+      ? body?.WasDiscovered === true
+        ? 'Known'
+        : body?.WasDiscovered === false
+          ? 'New'
+          : 'Unknown'
+      : text;
   const description = context ? `${context}: ${text}` : text;
   const Icon =
     body?.WasDiscovered === true ? Eye : body?.WasDiscovered === false ? Sparkles : CircleHelp;
@@ -30,7 +38,7 @@ export function PriorDiscovery({
       title={`${description}. ${body?.WasDiscovered === false ? 'Journal reported undiscovered when scanned; first-discovery credit is determined on sale.' : body?.WasDiscovered === true ? 'Already discovered when scanned; the journal does not identify who discovered it.' : 'No journal discovery flag is available. An unvisited waypoint is not proof of an undiscovered planet.'}`}
     >
       <Icon size={14} aria-hidden="true" />
-      {label && <span>{text}</span>}
+      {label && <span>{visibleText}</span>}
     </span>
   );
 }
