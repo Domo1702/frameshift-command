@@ -6,7 +6,7 @@ The single development build is **FrameShift Command Preview 0.10.2-preview.14**
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.2 (28 October 2026) |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.3 (28 October 2026) |
 | Preview | Same private repository, branch `preview` | All work under test, combined in one application |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 
@@ -245,3 +245,7 @@ See [behavior and installation](exobiology-system-notice.md), [build/QA receipt]
 Live saves encode each Commander once, and unchanged companion checks avoid copying the complete state. The existing durable database format and transaction behavior are retained. Route planet targets and body rows now show journal-backed prior-discovery markers: eye for previously discovered, green sparkles for undiscovered at scan time, and question mark for unknown. Personal scan status stays separate from prior discovery, and an unknown target cannot inherit another planet's scanned status.
 
 See [behavior, benchmarks and installation](explorer-scan-speed.md), [build/test receipt](explorer-scan-speed-verification.json) and [native acceptance](explorer-scan-speed-native-verification.json). This remains the same combined Preview and has not been installed automatically. Master, public downloads, production data and the updater are unchanged.
+
+## v0.10.3 source promotion
+
+The user authorised the route-marker and horizontal-numbering fix for both private branches and public stable distribution. Master and Preview source include the fix. The last separately packaged combined Preview remains Preview 14; use stable v0.10.3 for this published correction. System waypoints show arrival-star discovery evidence only, or unknown without a recorded flag. Planet-target markers retain their own evidence.

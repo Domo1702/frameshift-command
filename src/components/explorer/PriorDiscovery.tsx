@@ -10,15 +10,24 @@ export function priorDiscovery(body?: JournalRecord) {
 }
 
 /** Prior discovery by anyone, distinct from this Commander's scan/mapping progress. */
-export function PriorDiscovery({ body, label = false }: { body?: JournalRecord; label?: boolean }) {
+export function PriorDiscovery({
+  body,
+  label = false,
+  context,
+}: {
+  body?: JournalRecord;
+  label?: boolean;
+  context?: string;
+}) {
   const text = priorDiscovery(body);
+  const description = context ? `${context}: ${text}` : text;
   const Icon =
     body?.WasDiscovered === true ? Eye : body?.WasDiscovered === false ? Sparkles : CircleHelp;
   return (
     <span
       className={`ex-prior-discovery ${body?.WasDiscovered === false ? 'new' : ''}`}
-      aria-label={text}
-      title={`${text}. ${body?.WasDiscovered === false ? 'Journal reported undiscovered when scanned; first-discovery credit is determined on sale.' : body?.WasDiscovered === true ? 'Already discovered when scanned; the journal does not identify who discovered it.' : 'No journal discovery flag is available. An unvisited waypoint is not proof of an undiscovered planet.'}`}
+      aria-label={description}
+      title={`${description}. ${body?.WasDiscovered === false ? 'Journal reported undiscovered when scanned; first-discovery credit is determined on sale.' : body?.WasDiscovered === true ? 'Already discovered when scanned; the journal does not identify who discovered it.' : 'No journal discovery flag is available. An unvisited waypoint is not proof of an undiscovered planet.'}`}
     >
       <Icon size={14} aria-hidden="true" />
       {label && <span>{text}</span>}

@@ -961,3 +961,11 @@
 .ex-prior-discovery.new { color: #52e8a3; }
 .ex-prior-discovery svg { display: inline-block !important; color: inherit !important; }
 .ex-route-body { display: flex !important; align-items: center; gap: 6px; color: #9ab8c8; font-size: 11px; }
+
+.ex-route-stops :is(th, td):first-child {
+  min-width: 3.5rem;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  font-variant-numeric: tabular-nums;
+}

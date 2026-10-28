@@ -1,0 +1,14 @@
+{
+  "version": "0.10.3",
+  "baseline": "2d61265546a2d06f1dd7435289dd80ca557290a6",
+  "productionIdentityAndUpdaterUnchanged": true,
+  "unexpectedRuntimeArtifacts": [],
+  "credentialPatternMatches": [],
+  "journalsReadOnly": true,
+  "publicArtifacts": [
+    "installer",
+    "detached signature",
+    "latest.json"
+  ],
+  "verifiedAt": "2026-10-28T14:59:47.115Z"
+}

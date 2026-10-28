@@ -1,0 +1,1321 @@
+{
+  "application": {
+    "defaultDataDirectory": "C:\\Users\\domin\\AppData\\Roaming\\com.frameshift.command",
+    "identifier": "com.frameshift.command",
+    "preview": false,
+    "updatesEnabled": true,
+    "version": "0.10.3",
+    "webviewDataDirectory": "C:\\Users\\domin\\AppData\\Local\\com.frameshift.command"
+  },
+  "isolatedRoot": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\.tools\\explorer\\native-1793199360492",
+  "database": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\.tools\\explorer\\native-1793199360492\\frameshift.sqlite",
+  "checks": [
+    "1000 systems, body surveys and NavRoute companion loaded automatically",
+    "Isolated DB, correct release-channel updater settings and journal content preserved",
+    "Real Log/Sample transitions, two actual Status positions, wrapped longitude guidance and pop-out open/minimize/reopen/close",
+    "Existing Materials target and separate Exobiology target coexist without changing one another",
+    "Fast cross-feature navigation with 1000 visited systems",
+    "Restart restores personal history, imported plan separately and live game route",
+    "Carrier arrival advances to actual destination without marking skipped waypoints visited",
+    "Companion replacement and journal NavRouteClear",
+    "Exobiology strip separates 19,010,800 Cr base from 95,054,000 Cr conditional first-bonus total; both clear on sale",
+    "Live completed analysis adds 19,010,800 Cr; recorded organic sale clears Exobiology without changing Cartographics",
+    "Completed analysis and confirmed sale stored independently",
+    "Signals-only body shows Scan needed; Basic scan without optional TerraformState produces a numeric Cartographic estimate and labelled Bacterium Acies candidate without collected credits",
+    "FSS one-signal range is 1–19.01 M Cr; live DSS Bacterium genus narrows to one possibility and 1 M Cr without adding collected credits",
+    "Environmental-only bodies excluded from Findings; live biological signal adds one body with two alternatives, zero survey removes unverified findings, collected credits stay unchanged",
+    "Balanced layout: System and Route beside each other, six readable alternatives visible at 1080x960, functional body collapse/expand",
+    "Live Elysian Shore context produces six alternatives for three signals, flags Cornibus tentative, excludes six incompatible species and narrows to three after DSS without collected credits",
+    "Reimport idempotence",
+    "Legacy advanced preference cannot reopen the removed advanced Overview after restart",
+    "Restart preserves sold Exobiology cutoff and still-unsold Cartographic base estimate",
+    "Replay does not inherit live plans/history",
+    "Forced termination of isolated renderer automatically reloads application with replay scope and database preserved"
+  ],
+  "timings": [
+    {
+      "page": "Dashboard",
+      "ms": 180
+    },
+    {
+      "page": "Explorer",
+      "ms": 174
+    },
+    {
+      "page": "System Search",
+      "ms": 186
+    },
+    {
+      "page": "Explorer",
+      "ms": 166
+    },
+    {
+      "page": "Materials",
+      "ms": 174
+    },
+    {
+      "page": "Explorer",
+      "ms": 171
+    },
+    {
+      "page": "Engineering",
+      "ms": 211
+    },
+    {
+      "page": "Explorer",
+      "ms": 178
+    },
+    {
+      "phase": "FSS journal append to six findings",
+      "ms": 186
+    },
+    {
+      "phase": "DSS journal append to narrowed findings",
+      "ms": 201
+    }
+  ],
+  "measurements": [
+    {
+      "view": "overview",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "bounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904,
+        "simpleOverview": {
+          "bottom": 1029,
+          "cardsBeside": true,
+          "clipped": [],
+          "panels": 3,
+          "routeMarkers": 50,
+          "routeNumbersHorizontal": true,
+          "routeRows": 50,
+          "tableOverflow": false,
+          "viewport": 1041
+        }
+      }
+    },
+    {
+      "view": "overview",
+      "requestedOuter": {
+        "width": 1600,
+        "height": 900
+      },
+      "bounds": {
+        "client": {
+          "height": 861,
+          "width": 1584
+        },
+        "outer": {
+          "y": 0,
+          "width": 1600,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 1584,
+        "simpleOverview": {
+          "bottom": 849,
+          "cardsBeside": true,
+          "clipped": [],
+          "panels": 3,
+          "routeMarkers": 50,
+          "routeNumbersHorizontal": true,
+          "routeRows": 50,
+          "tableOverflow": false,
+          "viewport": 861
+        }
+      }
+    },
+    {
+      "view": "overview",
+      "requestedOuter": {
+        "width": 1366,
+        "height": 768
+      },
+      "bounds": {
+        "client": {
+          "height": 729,
+          "width": 1350
+        },
+        "outer": {
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 729,
+        "overflow": false,
+        "width": 1350,
+        "simpleOverview": {
+          "bottom": 754,
+          "cardsBeside": true,
+          "clipped": [],
+          "panels": 3,
+          "routeMarkers": 50,
+          "routeNumbersHorizontal": true,
+          "routeRows": 50,
+          "tableOverflow": false,
+          "viewport": 729
+        }
+      }
+    },
+    {
+      "view": "overview",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184,
+        "simpleOverview": {
+          "bottom": 909,
+          "cardsBeside": true,
+          "clipped": [],
+          "panels": 3,
+          "routeMarkers": 50,
+          "routeNumbersHorizontal": true,
+          "routeRows": 50,
+          "tableOverflow": false,
+          "viewport": 921
+        }
+      }
+    },
+    {
+      "view": "overview",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064,
+        "simpleOverview": {
+          "bottom": 909,
+          "cardsBeside": true,
+          "clipped": [],
+          "panels": 3,
+          "routeMarkers": 50,
+          "routeNumbersHorizontal": true,
+          "routeRows": 50,
+          "tableOverflow": false,
+          "viewport": 921
+        }
+      }
+    },
+    {
+      "view": "overview",
+      "requestedOuter": {
+        "width": 900,
+        "height": 900
+      },
+      "bounds": {
+        "client": {
+          "height": 861,
+          "width": 884
+        },
+        "outer": {
+          "y": 0,
+          "width": 900,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 884,
+        "simpleOverview": {
+          "bottom": 849,
+          "cardsBeside": true,
+          "clipped": [],
+          "panels": 3,
+          "routeMarkers": 50,
+          "routeNumbersHorizontal": true,
+          "routeRows": 50,
+          "tableOverflow": false,
+          "viewport": 861
+        }
+      }
+    },
+    {
+      "view": "overview",
+      "requestedOuter": {
+        "width": 760,
+        "height": 1000
+      },
+      "bounds": {
+        "client": {
+          "height": 961,
+          "width": 744
+        },
+        "outer": {
+          "y": 0,
+          "width": 760,
+          "height": 1000,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 961,
+        "overflow": false,
+        "width": 744,
+        "simpleOverview": {
+          "bottom": 964.21875,
+          "cardsBeside": false,
+          "clipped": [],
+          "panels": 3,
+          "routeMarkers": 50,
+          "routeNumbersHorizontal": true,
+          "routeRows": 50,
+          "tableOverflow": false,
+          "viewport": 961
+        }
+      }
+    },
+    {
+      "view": "overview",
+      "requestedOuter": {
+        "width": 560,
+        "height": 600
+      },
+      "bounds": {
+        "client": {
+          "height": 561,
+          "width": 544
+        },
+        "outer": {
+          "y": 0,
+          "width": 560,
+          "height": 600,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 561,
+        "overflow": false,
+        "width": 544,
+        "simpleOverview": {
+          "bottom": 993.21875,
+          "cardsBeside": false,
+          "clipped": [],
+          "panels": 3,
+          "routeMarkers": 50,
+          "routeNumbersHorizontal": true,
+          "routeRows": 50,
+          "tableOverflow": false,
+          "viewport": 561
+        }
+      }
+    },
+    {
+      "view": "route",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "bounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "view": "route",
+      "requestedOuter": {
+        "width": 1600,
+        "height": 900
+      },
+      "bounds": {
+        "client": {
+          "height": 861,
+          "width": 1584
+        },
+        "outer": {
+          "y": 0,
+          "width": 1600,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 1584
+      }
+    },
+    {
+      "view": "route",
+      "requestedOuter": {
+        "width": 1366,
+        "height": 768
+      },
+      "bounds": {
+        "client": {
+          "height": 729,
+          "width": 1350
+        },
+        "outer": {
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 729,
+        "overflow": false,
+        "width": 1350
+      }
+    },
+    {
+      "view": "route",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "route",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "route",
+      "requestedOuter": {
+        "width": 900,
+        "height": 900
+      },
+      "bounds": {
+        "client": {
+          "height": 861,
+          "width": 884
+        },
+        "outer": {
+          "y": 0,
+          "width": 900,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 884
+      }
+    },
+    {
+      "view": "route",
+      "requestedOuter": {
+        "width": 760,
+        "height": 1000
+      },
+      "bounds": {
+        "client": {
+          "height": 961,
+          "width": 744
+        },
+        "outer": {
+          "y": 0,
+          "width": 760,
+          "height": 1000,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 961,
+        "overflow": false,
+        "width": 744
+      }
+    },
+    {
+      "view": "route",
+      "requestedOuter": {
+        "width": 560,
+        "height": 600
+      },
+      "bounds": {
+        "client": {
+          "height": 561,
+          "width": 544
+        },
+        "outer": {
+          "y": 0,
+          "width": 560,
+          "height": 600,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 561,
+        "overflow": false,
+        "width": 544
+      }
+    },
+    {
+      "view": "bodies",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "bounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "view": "bodies",
+      "requestedOuter": {
+        "width": 1600,
+        "height": 900
+      },
+      "bounds": {
+        "client": {
+          "height": 861,
+          "width": 1584
+        },
+        "outer": {
+          "y": 0,
+          "width": 1600,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 1584
+      }
+    },
+    {
+      "view": "bodies",
+      "requestedOuter": {
+        "width": 1366,
+        "height": 768
+      },
+      "bounds": {
+        "client": {
+          "height": 729,
+          "width": 1350
+        },
+        "outer": {
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 729,
+        "overflow": false,
+        "width": 1350
+      }
+    },
+    {
+      "view": "bodies",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "bodies",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "bodies",
+      "requestedOuter": {
+        "width": 900,
+        "height": 900
+      },
+      "bounds": {
+        "client": {
+          "height": 861,
+          "width": 884
+        },
+        "outer": {
+          "y": 0,
+          "width": 900,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 884
+      }
+    },
+    {
+      "view": "bodies",
+      "requestedOuter": {
+        "width": 760,
+        "height": 1000
+      },
+      "bounds": {
+        "client": {
+          "height": 961,
+          "width": 744
+        },
+        "outer": {
+          "y": 0,
+          "width": 760,
+          "height": 1000,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 961,
+        "overflow": false,
+        "width": 744
+      }
+    },
+    {
+      "view": "bodies",
+      "requestedOuter": {
+        "width": 560,
+        "height": 600
+      },
+      "bounds": {
+        "client": {
+          "height": 561,
+          "width": 544
+        },
+        "outer": {
+          "y": 0,
+          "width": 560,
+          "height": 600,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 561,
+        "overflow": false,
+        "width": 544
+      }
+    },
+    {
+      "view": "exobiology",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "bounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "view": "exobiology",
+      "requestedOuter": {
+        "width": 1600,
+        "height": 900
+      },
+      "bounds": {
+        "client": {
+          "height": 861,
+          "width": 1584
+        },
+        "outer": {
+          "y": 0,
+          "width": 1600,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 1584
+      }
+    },
+    {
+      "view": "exobiology",
+      "requestedOuter": {
+        "width": 1366,
+        "height": 768
+      },
+      "bounds": {
+        "client": {
+          "height": 729,
+          "width": 1350
+        },
+        "outer": {
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 729,
+        "overflow": false,
+        "width": 1350
+      }
+    },
+    {
+      "view": "exobiology",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "exobiology",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "exobiology",
+      "requestedOuter": {
+        "width": 900,
+        "height": 900
+      },
+      "bounds": {
+        "client": {
+          "height": 861,
+          "width": 884
+        },
+        "outer": {
+          "y": 0,
+          "width": 900,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 884
+      }
+    },
+    {
+      "view": "exobiology",
+      "requestedOuter": {
+        "width": 760,
+        "height": 1000
+      },
+      "bounds": {
+        "client": {
+          "height": 961,
+          "width": 744
+        },
+        "outer": {
+          "y": 0,
+          "width": 760,
+          "height": 1000,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 961,
+        "overflow": false,
+        "width": 744
+      }
+    },
+    {
+      "view": "exobiology",
+      "requestedOuter": {
+        "width": 560,
+        "height": 600
+      },
+      "bounds": {
+        "client": {
+          "height": 561,
+          "width": 544
+        },
+        "outer": {
+          "y": 0,
+          "width": 560,
+          "height": 600,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 561,
+        "overflow": false,
+        "width": 544
+      }
+    },
+    {
+      "view": "exobiology",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "sampling",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "body-details",
+      "requestedOuter": {
+        "width": 1920,
+        "height": 1080
+      },
+      "bounds": {
+        "client": {
+          "height": 1041,
+          "width": 1904
+        },
+        "outer": {
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 1041,
+        "overflow": false,
+        "width": 1904
+      }
+    },
+    {
+      "view": "body-details",
+      "requestedOuter": {
+        "width": 1600,
+        "height": 900
+      },
+      "bounds": {
+        "client": {
+          "height": 861,
+          "width": 1584
+        },
+        "outer": {
+          "y": 0,
+          "width": 1600,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 1584
+      }
+    },
+    {
+      "view": "body-details",
+      "requestedOuter": {
+        "width": 1366,
+        "height": 768
+      },
+      "bounds": {
+        "client": {
+          "height": 729,
+          "width": 1350
+        },
+        "outer": {
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 729,
+        "overflow": false,
+        "width": 1350
+      }
+    },
+    {
+      "view": "body-details",
+      "requestedOuter": {
+        "width": 1200,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1184
+        },
+        "outer": {
+          "y": 0,
+          "width": 1200,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1184
+      }
+    },
+    {
+      "view": "body-details",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "body-details",
+      "requestedOuter": {
+        "width": 900,
+        "height": 900
+      },
+      "bounds": {
+        "client": {
+          "height": 861,
+          "width": 884
+        },
+        "outer": {
+          "y": 0,
+          "width": 900,
+          "height": 900,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 861,
+        "overflow": false,
+        "width": 884
+      }
+    },
+    {
+      "view": "body-details",
+      "requestedOuter": {
+        "width": 760,
+        "height": 1000
+      },
+      "bounds": {
+        "client": {
+          "height": 961,
+          "width": 744
+        },
+        "outer": {
+          "y": 0,
+          "width": 760,
+          "height": 1000,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 961,
+        "overflow": false,
+        "width": 744
+      }
+    },
+    {
+      "view": "body-details",
+      "requestedOuter": {
+        "width": 560,
+        "height": 600
+      },
+      "bounds": {
+        "client": {
+          "height": 561,
+          "width": 544
+        },
+        "outer": {
+          "y": 0,
+          "width": 560,
+          "height": 600,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 561,
+        "overflow": false,
+        "width": 544
+      }
+    },
+    {
+      "view": "earnings-exobiology",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "basic-scan-valued",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "fss-body-range",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "dss-body-range",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "signal-evidence-grouped",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "view": "regional-six-candidates",
+      "requestedOuter": {
+        "width": 1080,
+        "height": 960
+      },
+      "bounds": {
+        "client": {
+          "height": 921,
+          "width": 1064
+        },
+        "outer": {
+          "y": 0,
+          "width": 1080,
+          "height": 960,
+          "x": 0
+        }
+      },
+      "client": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    }
+  ],
+  "screenshots": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\.tools\\explorer\\native-1793199360492\\screenshots",
+  "passed": true
+}

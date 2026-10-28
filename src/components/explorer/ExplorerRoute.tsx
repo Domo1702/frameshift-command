@@ -14,7 +14,7 @@ import {
 import { exportCsv, type ExplorerSession, type RouteMode } from '../../lib/explorer-workspace';
 import { openSystemSearch } from '../../lib/system-workspace';
 import { ExplorerPanel, Note, Status, Fact, CopyText, MiniProgress } from './ExplorerShared';
-import { waypointBody } from '../../lib/explorer-summary';
+import { waypointBody, waypointDiscovery } from '../../lib/explorer-summary';
 import { PriorDiscovery } from './PriorDiscovery';
 export function ExplorerRoute({
   c,
@@ -80,6 +80,9 @@ export function ExplorerRoute({
                     <button className="ex-text-button" onClick={() => update({ waypoint: i })}>
                       {matchesWaypoint(r, c) && <MapPin size={15} />} {r.system}
                     </button>
+                    {!r.body && (
+                      <PriorDiscovery body={waypointDiscovery(r, index)} context="Arrival star" />
+                    )}
                     <small>
                       {r.starClass || 'Unknown star'} ·{' '}
                       {known(start && r.coords ? distance(start, r.coords) : undefined, ' LY')}
@@ -311,12 +314,16 @@ export function ExplorerRoute({
                     value={system ? (index.bodies.get(String(system.id))?.length ?? 0) : 'Unknown'}
                   />
                   <Fact label="Target body" value={w.body} />
-                  {w.body && (
-                    <Fact
-                      label="Prior discovery"
-                      value={<PriorDiscovery body={waypointBody(w, index)} label />}
-                    />
-                  )}
+                  <Fact
+                    label={w.body ? 'Prior discovery' : 'Arrival star discovery'}
+                    value={
+                      <PriorDiscovery
+                        body={waypointDiscovery(w, index)}
+                        label
+                        context={w.body ? undefined : 'Arrival star'}
+                      />
+                    }
+                  />
                   <Fact
                     label="Coverage"
                     value={

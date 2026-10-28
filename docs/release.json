@@ -1,18 +1,18 @@
 {
-  "version": "0.10.2",
-  "builtAt": "2026-10-28T11:03:48.996Z",
+  "version": "0.10.3",
+  "builtAt": "2026-10-28T14:55:14.973Z",
   "installer": {
-    "sha256": "680306154CCFF98D7E9E0D020F3391BD5C896409E8FFEA32E14EF3A53EA2042B",
-    "bytes": 50682643,
-    "file": "FrameShift Command_0.10.2_x64-setup.exe"
+    "sha256": "D0AB654DE529B4D480BCE9E3FFB6A701AD2300619E6ADA767F3BF6DFA75B4714",
+    "bytes": 50689121,
+    "file": "FrameShift Command_0.10.3_x64-setup.exe"
   },
   "executable": {
-    "sha256": "FDEF6306DFCD2CC216152C4119EC2D5FE7970532417E7BBBBC80104E934134F3",
-    "bytes": 65340928,
+    "sha256": "80863C797DB0E3DD6BB8E038E4536DE0E13D332475B4A1E49F4C8776266EF5D4",
+    "bytes": 65344512,
     "file": "frameshift-command.exe"
   },
   "signed": false,
   "updaterSigned": true,
-  "release": "https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.2",
+  "release": "https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.3",
   "updateFeed": "https://github.com/Domo1702/frameshift-command-releases/releases/latest/download/latest.json"
 }

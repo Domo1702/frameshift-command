@@ -30,7 +30,7 @@ import {
   type BiologySpecies,
 } from '../../lib/exobiology-intelligence';
 import { intelligencePreferences } from '../../lib/exobiology-prefs';
-import { routeSummary, waypointBody } from '../../lib/explorer-summary';
+import { routeSummary, waypointBody, waypointDiscovery } from '../../lib/explorer-summary';
 import { PriorDiscovery } from './PriorDiscovery';
 import { useExobiologyCommunity } from '../../lib/use-exobiology-community';
 import type { ExplorerOverviewProps } from './ExplorerOverview';
@@ -313,6 +313,9 @@ export function ExplorerSimpleOverview({
                       {w.system}
                       {next && <small>NEXT</small>}
                     </button>
+                    {!w.body && (
+                      <PriorDiscovery body={waypointDiscovery(w, index)} context="Arrival star" />
+                    )}
                     {w.body && (
                       <span className="ex-route-body">
                         {w.body} <PriorDiscovery body={waypointBody(w, index)} />

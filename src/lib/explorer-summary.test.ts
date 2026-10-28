@@ -1,7 +1,31 @@
 import { expect, it } from 'vitest';
 import { explorerIndex, type Waypoint } from './explorer';
-import { routeSummary, waypointBody } from './explorer-summary';
+import { routeSummary, waypointBody, waypointDiscovery } from './explorer-summary';
 import type { Commander } from './types';
+
+it('marks a system route only from its recorded arrival star, without borrowing a planet or companion star flag', () => {
+  const index = {
+    ...explorerIndex(),
+    systems: new Map([['1', { id: '1' }]]),
+    bodies: new Map([
+      [
+        '1',
+        [
+          { body: 'Alpha 1', WasDiscovered: false },
+          { body: 'Alpha B', StarType: 'M', DistanceFromArrivalLS: 500, WasDiscovered: true },
+          { body: 'Alpha A', StarType: 'G', DistanceFromArrivalLS: 0, WasDiscovered: false },
+        ],
+      ],
+    ]),
+  };
+  expect(waypointDiscovery({ system: 'Alpha', address: '1' }, index)?.body).toBe('Alpha A');
+  expect(waypointDiscovery({ system: 'Alpha', address: '1', body: '1' }, index)?.body).toBe(
+    'Alpha 1',
+  );
+  expect(waypointDiscovery({ system: 'Missing', address: '2' }, index)).toBeUndefined();
+  index.bodies.get('1')!.pop();
+  expect(waypointDiscovery({ system: 'Alpha', address: '1' }, index)).toBeUndefined();
+});
 
 it('resolves Exobiology route bodies only inside their recorded system', () => {
   const index = {

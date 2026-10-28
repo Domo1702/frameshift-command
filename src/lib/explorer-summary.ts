@@ -20,6 +20,16 @@ export function waypointBody(waypoint: Waypoint, index: ExplorerIndex) {
   );
 }
 
+/** System waypoints describe only the recorded arrival star, never all its planets. */
+export function waypointDiscovery(waypoint: Waypoint, index: ExplorerIndex) {
+  if (waypoint.body) return waypointBody(waypoint, index);
+  const system =
+    index.systems.get(waypoint.address ?? '') ?? index.byName.get(normalize(waypoint.system));
+  return system
+    ? index.bodies.get(String(system.id))?.find((b) => b.StarType && b.DistanceFromArrivalLS === 0)
+    : undefined;
+}
+
 /** Values are recorded scan estimates, never predictions for unvisited systems. */
 export function routeSummary(route: Waypoint[], c: Commander | undefined, index: ExplorerIndex) {
   const progress = routeProgress(route, c);

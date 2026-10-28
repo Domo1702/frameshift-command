@@ -263,6 +263,14 @@ async function capture(view, width, height) {
   if (view === 'overview') {
     const summary = await execute(`return {
       panels: document.querySelectorAll('.ex-simple-overview .ex-summary-panel').length,
+      routeMarkers: document.querySelectorAll('.ex-summary-route [aria-label^="Arrival star:"]').length,
+      routeRows: document.querySelectorAll('.ex-summary-step').length,
+      routeNumbersHorizontal: [...document.querySelectorAll('.ex-summary-step')].every(el=>{
+        const text=el.firstChild,tops=[];
+        for(let i=0;i<text.textContent.length;i++){const r=document.createRange();r.setStart(text,i);r.setEnd(text,i+1);tops.push(r.getBoundingClientRect().top);}
+        const b=el.getBoundingClientRect(),cell=el.closest('td').getBoundingClientRect();
+        return new Set(tops).size===1&&b.left>=cell.left&&b.right<=cell.right;
+      }),
       tableOverflow: [...document.querySelectorAll('.ex-summary-scroll')].some(p=>p.scrollWidth>p.clientWidth+1),
       bottom: document.querySelector('.ex-summary-biology')?.getBoundingClientRect().bottom,
       cardsBeside: Math.abs(document.querySelector('.ex-summary-system').getBoundingClientRect().top-document.querySelector('.ex-summary-route').getBoundingClientRect().top)<2,
@@ -270,6 +278,8 @@ async function capture(view, width, height) {
       viewport: innerHeight
     }`);
     assert.equal(summary.panels, 3);
+    assert.equal(summary.routeMarkers, summary.routeRows, "Every system waypoint has an arrival-star marker");
+    assert.equal(summary.routeNumbersHorizontal, true, "Route digits remain horizontal inside their column");
     assert.equal(summary.tableOverflow, false);
     assert.deepEqual(summary.clipped, []);
     if (width >= 1080) assert.equal(summary.cardsBeside, true, 'System and Route must share the upper row');

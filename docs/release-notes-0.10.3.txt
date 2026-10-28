@@ -1,0 +1,8 @@
+Explorer route discovery markers and readable route numbers
+
+- Adds the existing prior-discovery icons to system waypoints in the Explorer overview and full Active Route planner. An eye marks previously discovered, green sparkles mark undiscovered when scanned, and a question mark means no recorded discovery flag.
+- System-waypoint icons explicitly describe the arrival star; they never claim that every planet is undiscovered. Planet targets retain their own recorded discovery flag.
+- Keeps route numbers 10, 11 and longer positions horizontal, with a wider fixed number column and non-wrapping digits.
+- Retains existing route selection, Copy actions, scan status, estimates, Commander/replay isolation and layouts.
+
+Missing observations remain unknown. First-discovery credit is determined on sale. Journals remain read-only.
