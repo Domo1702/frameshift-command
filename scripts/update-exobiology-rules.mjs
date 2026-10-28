@@ -88,7 +88,7 @@ for (const [names, a, b, bodies] of [
   ['Tussock Ignis', 160, 170, ROCK],
   ['Tussock Serrati', 170, 175, ROCK],
   ['Tussock Albata', 175, 180, ROCK],
-  ['Tussock Caputus', 180, 190, ROCK],
+  ['Tussock Caputus', 180, 190, BOTH],
   ['Tussock Triticum', 190, 195, ROCK],
   ['Aleoida Arcus', 175, 180, BOTH],
   ['Aleoida Coronamus', 180, 190, BOTH],

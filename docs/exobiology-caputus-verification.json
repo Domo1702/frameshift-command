@@ -1,0 +1,14 @@
+{
+  "version": "0.10.5-preview.1",
+  "installer": "FrameShift Command Preview_0.10.5-preview.1_x64-setup.exe",
+  "bytes": 50381281,
+  "sha256": "C576673BA8B52F45D68428A69FCDB2964A4BDDB4321DFC90E82D4DE993FE1ECB",
+  "frontendTests": 41,
+  "focusedRustTests": 2,
+  "browserTests": 2,
+  "typescript": "passed in canonical Preview build",
+  "nativeSmoke": "not run",
+  "liveGameAcceptance": "pending",
+  "installed": false,
+  "published": false
+}

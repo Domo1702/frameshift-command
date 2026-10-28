@@ -15,7 +15,10 @@
         }
       ]
     },
-    "expected": ["bacterial_01", "stratum_07"]
+    "expected": [
+      "bacterial_01",
+      "stratum_07"
+    ]
   },
   {
     "name": "DSS bacterial genus narrows C5-like possibilities",
@@ -38,7 +41,9 @@
         }
       ]
     },
-    "expected": ["bacterial_01"]
+    "expected": [
+      "bacterial_01"
+    ]
   },
   {
     "name": "Water atmosphere now has supported high-gravity predictions",
@@ -50,7 +55,10 @@
       "SurfaceGravity": 4.5,
       "SurfaceTemperature": 250
     },
-    "expected": ["bacterial_12", "stratum_07"]
+    "expected": [
+      "bacterial_12",
+      "stratum_07"
+    ]
   },
   {
     "name": "Nitrogen volcanism adds documented Fumerola and bacterial alternatives",
@@ -63,7 +71,12 @@
       "SurfaceTemperature": 20,
       "Volcanism": "minor nitrogen magma volcanism"
     },
-    "expected": ["bacterial_04", "bacterial_11", "fonticulus_01", "fumerolas_03"]
+    "expected": [
+      "bacterial_04",
+      "bacterial_11",
+      "fonticulus_01",
+      "fumerolas_03"
+    ]
   },
   {
     "name": "Missing volcanism never satisfies a volcanic rule",
@@ -75,7 +88,10 @@
       "SurfaceGravity": 2.6,
       "SurfaceTemperature": 20
     },
-    "expected": ["bacterial_04", "fonticulus_01"]
+    "expected": [
+      "bacterial_04",
+      "fonticulus_01"
+    ]
   },
   {
     "name": "Identified governing A V star supports Pluma",
@@ -99,7 +115,11 @@
         "Luminosity": "V"
       }
     ],
-    "expected": ["bacterial_04", "electricae_01", "fonticulus_01"]
+    "expected": [
+      "bacterial_04",
+      "electricae_01",
+      "fonticulus_01"
+    ]
   },
   {
     "name": "Unrelated A star in the same system does not imply Pluma",
@@ -128,7 +148,10 @@
         "Luminosity": "V"
       }
     ],
-    "expected": ["bacterial_04", "fonticulus_01"]
+    "expected": [
+      "bacterial_04",
+      "fonticulus_01"
+    ]
   },
   {
     "name": "Explicit zero survey suppresses every model candidate",
@@ -168,7 +191,10 @@
         }
       ]
     },
-    "expected": ["bacterial_01", "stratum_07"]
+    "expected": [
+      "bacterial_01",
+      "stratum_07"
+    ]
   },
   {
     "name": "Expanded Tussock alternatives respect a cool rocky CO2 body",
@@ -185,7 +211,11 @@
         }
       ]
     },
-    "expected": ["tussocks_01", "tussocks_06", "tussocks_09"]
+    "expected": [
+      "tussocks_01",
+      "tussocks_06",
+      "tussocks_09"
+    ]
   },
   {
     "name": "A missing biological count remains unknown rather than becoming zero",
@@ -202,7 +232,10 @@
         }
       ]
     },
-    "expected": ["bacterial_01", "stratum_07"]
+    "expected": [
+      "bacterial_01",
+      "stratum_07"
+    ]
   },
   {
     "name": "Missing thin atmosphere is not eligible",
@@ -225,7 +258,12 @@
       "SurfaceGravity": 4.5,
       "SurfaceTemperature": 200
     },
-    "expected": ["bacterial_12", "stratum_04", "stratum_06", "stratum_08"]
+    "expected": [
+      "bacterial_12",
+      "stratum_04",
+      "stratum_06",
+      "stratum_08"
+    ]
   },
   {
     "name": "Elysian Shore FSS rocky moon matches six OD-style alternatives for three signals",
@@ -291,7 +329,11 @@
         ]
       }
     ],
-    "coords": [-5000, 1000, -6500],
+    "coords": [
+      -5000,
+      1000,
+      -6500
+    ],
     "expected": [
       "aleoids_01",
       "bacterial_01",
@@ -376,8 +418,16 @@
         ]
       }
     ],
-    "coords": [-5000, 1000, -6500],
-    "expected": ["aleoids_01", "bacterial_01", "conchas_03"]
+    "coords": [
+      -5000,
+      1000,
+      -6500
+    ],
+    "expected": [
+      "aleoids_01",
+      "bacterial_01",
+      "conchas_03"
+    ]
   },
   {
     "name": "Rocky ice argon DSS at 0.27176 G resolves four genera",
@@ -438,7 +488,12 @@
         "StarType": "K"
       }
     ],
-    "expected": ["bacterial_05", "fungoids_03", "osseus_04", "tussocks_15"]
+    "expected": [
+      "bacterial_05",
+      "fungoids_03",
+      "osseus_04",
+      "tussocks_15"
+    ]
   },
   {
     "name": "Rocky ice argon beyond precise gravity limit excludes the three constrained species",
@@ -499,6 +554,179 @@
         "StarType": "K"
       }
     ],
-    "expected": ["bacterial_05"]
+    "expected": [
+      "bacterial_05"
+    ]
+  },
+  {
+    "name": "HMC carbon dioxide DSS resolves Tussock Caputus at 182 K",
+    "body": {
+      "BodyID": 5,
+      "PlanetClass": "High metal content body",
+      "Landable": true,
+      "Atmosphere": "thin carbon dioxide atmosphere",
+      "AtmosphereType": "CarbonDioxide",
+      "AtmosphereComposition": [
+        {
+          "Name": "CarbonDioxide",
+          "Percent": 100
+        }
+      ],
+      "SurfaceGravity": 1.649251,
+      "SurfaceTemperature": 182.125748,
+      "SurfacePressure": 3878.853271,
+      "Volcanism": "",
+      "Parents": [
+        {
+          "Star": 2
+        },
+        {
+          "Null": 0
+        }
+      ],
+      "genuses": [
+        {
+          "Genus": "$Codex_Ent_Bacterial_Genus_Name;",
+          "Genus_Localised": "Bacterium"
+        },
+        {
+          "Genus": "$Codex_Ent_Stratum_Genus_Name;",
+          "Genus_Localised": "Stratum"
+        },
+        {
+          "Genus": "$Codex_Ent_Tussocks_Genus_Name;",
+          "Genus_Localised": "Tussock"
+        }
+      ],
+      "signals": [
+        {
+          "Type": "$SAA_SignalType_Biological;",
+          "Type_Localised": "Biological",
+          "Count": 3
+        },
+        {
+          "Type": "$PlanetaryMiningLocation_Name;",
+          "Type_Localised": "Planetary Mining Location",
+          "Count": 14
+        }
+      ]
+    },
+    "context": [
+      {
+        "BodyID": 1,
+        "StarType": "K",
+        "Luminosity": "Vab",
+        "Parents": [
+          {
+            "Null": 0
+          }
+        ]
+      },
+      {
+        "BodyID": 2,
+        "StarType": "K",
+        "Luminosity": "Va",
+        "Parents": [
+          {
+            "Null": 0
+          }
+        ]
+      }
+    ],
+    "coords": [
+      -7624.96875,
+      697.0625,
+      -5262.28125
+    ],
+    "expected": [
+      "bacterial_01",
+      "stratum_07",
+      "tussocks_11"
+    ]
+  },
+  {
+    "name": "HMC Caputus outside temperature band remains unresolved",
+    "body": {
+      "BodyID": 5,
+      "PlanetClass": "High metal content body",
+      "Landable": true,
+      "Atmosphere": "thin carbon dioxide atmosphere",
+      "AtmosphereType": "CarbonDioxide",
+      "AtmosphereComposition": [
+        {
+          "Name": "CarbonDioxide",
+          "Percent": 100
+        }
+      ],
+      "SurfaceGravity": 1.649251,
+      "SurfaceTemperature": 179,
+      "SurfacePressure": 3878.853271,
+      "Volcanism": "",
+      "Parents": [
+        {
+          "Star": 2
+        },
+        {
+          "Null": 0
+        }
+      ],
+      "genuses": [
+        {
+          "Genus": "$Codex_Ent_Bacterial_Genus_Name;",
+          "Genus_Localised": "Bacterium"
+        },
+        {
+          "Genus": "$Codex_Ent_Stratum_Genus_Name;",
+          "Genus_Localised": "Stratum"
+        },
+        {
+          "Genus": "$Codex_Ent_Tussocks_Genus_Name;",
+          "Genus_Localised": "Tussock"
+        }
+      ],
+      "signals": [
+        {
+          "Type": "$SAA_SignalType_Biological;",
+          "Type_Localised": "Biological",
+          "Count": 3
+        },
+        {
+          "Type": "$PlanetaryMiningLocation_Name;",
+          "Type_Localised": "Planetary Mining Location",
+          "Count": 14
+        }
+      ]
+    },
+    "context": [
+      {
+        "BodyID": 1,
+        "StarType": "K",
+        "Luminosity": "Vab",
+        "Parents": [
+          {
+            "Null": 0
+          }
+        ]
+      },
+      {
+        "BodyID": 2,
+        "StarType": "K",
+        "Luminosity": "Va",
+        "Parents": [
+          {
+            "Null": 0
+          }
+        ]
+      }
+    ],
+    "coords": [
+      -7624.96875,
+      697.0625,
+      -5262.28125
+    ],
+    "expected": [
+      "bacterial_01",
+      "stratum_07"
+    ]
   }
 ]

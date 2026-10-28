@@ -623,7 +623,8 @@
       ],
       "gravityLt": 0.27,
       "bodies": [
-        "Rocky body"
+        "Rocky body",
+        "High metal content body"
       ],
       "temperatureGt": 180,
       "temperatureLt": 190
