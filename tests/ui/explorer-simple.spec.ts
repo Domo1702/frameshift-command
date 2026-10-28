@@ -28,7 +28,10 @@ test('approved three-panel overview scrolls independently and opens existing det
   const bio = page.getByRole('region', { name: 'Exobiology finding list', exact: true });
   await expect(bodies.getByRole('row')).toHaveCount(11);
   await expect(route).toContainText('NEXT');
-  await expect(route).toContainText('Unknown');
+  await expect(route).toContainText('Awaiting scan');
+  await expect(
+    route.getByRole('button', { name: 'Synthetic Waypoint 1 NEXT', exact: true }),
+  ).toHaveAttribute('title', /Base Cartographics Unknown/);
   for (const region of [bodies, route, bio]) {
     expect(await region.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
     await region.focus();

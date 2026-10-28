@@ -262,10 +262,14 @@ async function capture(view, width, height) {
       panels: document.querySelectorAll('.ex-simple-overview .ex-summary-panel').length,
       tableOverflow: [...document.querySelectorAll('.ex-summary-scroll')].some(p=>p.scrollWidth>p.clientWidth+1),
       bottom: document.querySelector('.ex-summary-biology')?.getBoundingClientRect().bottom,
+      cardsBeside: Math.abs(document.querySelector('.ex-summary-system').getBoundingClientRect().top-document.querySelector('.ex-summary-route').getBoundingClientRect().top)<2,
+      clipped: [...document.querySelectorAll('.ex-simple-overview button')].filter(b=>b.scrollWidth>b.clientWidth+2).map(b=>b.getAttribute('aria-label')||b.textContent),
       viewport: innerHeight
     }`);
     assert.equal(summary.panels, 3);
     assert.equal(summary.tableOverflow, false);
+    assert.deepEqual(summary.clipped, []);
+    if (width >= 1080) assert.equal(summary.cardsBeside, true, 'System and Route must share the upper row');
     if (width === 1080 && height === 960) assert.ok(summary.bottom <= summary.viewport, 'Three panels do not fit the primary half-screen window');
     geometry.simpleOverview = summary;
   }
@@ -584,7 +588,7 @@ try {
     SurfaceTemperature: 180, SurfaceGravity: 4.5, MassEM: 0.2, DistanceFromArrivalLS: 1600,
   });
   await eventually(async () => Object.values((await body()).surface_bodies).some(b => b.BodyID === 98), 'Environmental-only scans imported');
-  const findingGroup = (id) => execute(`const g=document.querySelector('tbody[aria-label="Findings on Synthetic Alpha '+arguments[0]+'"]');return g?{text:g.textContent,rows:g.rows.length,bodyCells:g.querySelectorAll('.ex-summary-body-name').length}:null`, [id]);
+  const findingGroup = (id) => execute(`const g=document.querySelector('tbody[aria-label="Findings on Synthetic Alpha '+arguments[0]+'"]');return g?{text:g.textContent,rows:g.querySelectorAll('.ex-summary-species-row').length,bodyCells:g.querySelectorAll('.ex-summary-group-name').length}:null`, [id]);
   await pause(300);
   for (const id of [96, 97, 98]) assert.equal(await findingGroup(id), null, 'Environmental suitability alone is not a finding');
   for (const id of [97, 98]) append({ event: 'FSSBodySignals', SystemAddress: 1, BodyID: id,
@@ -602,7 +606,7 @@ try {
     Genuses: [{ Genus: '$Codex_Ent_Bacterial_Genus_Name;', Genus_Localised: 'Bacterium' }] });
   await eventually(async () => (await findingGroup(98))?.rows === 1, 'DSS genus narrows FSS alternatives');
   const narrowed = await findingGroup(98);
-  assert.ok(narrowed.text.includes('DSS') && narrowed.text.includes('Body base1 M Cr'));
+  assert.ok(narrowed.text.includes('DSS') && /Body base\s*1 M Cr/.test(narrowed.text));
   assert.ok(narrowed.text.includes('Bacterium Aurasus') && !narrowed.text.includes('Stratum'));
   await execute(`document.querySelector('tbody[aria-label="Findings on Synthetic Alpha 98"]').scrollIntoView({block:'nearest'});document.querySelector('[aria-label="Dismiss popup"]')?.click()`);
   await capture('dss-body-range', 1080, 960);
@@ -622,13 +626,21 @@ try {
     AtmosphereComposition:[{Name:'CarbonDioxide',Percent:99.009911},{Name:'SulphurDioxide',Percent:0.990099}],
     Volcanism:'',DistanceFromArrivalLS:2690.709443,Parents:[{Star:0}]});
   append({event:'FSSBodySignals',SystemAddress:2,BodyID:22,BodyName:'Synthetic Regional 1 e',Signals:[{Type:'$SAA_SignalType_Biological;',Count:3}]});
-  const regional=()=>execute(`const g=document.querySelector('tbody[aria-label="Findings on Synthetic Regional 1 e"]');return g?{rows:g.rows.length,text:g.textContent}:null`);
+  const regional=()=>execute(`const g=document.querySelector('tbody[aria-label="Findings on Synthetic Regional 1 e"]');return g?{rows:g.querySelectorAll('.ex-summary-species-row').length,text:g.textContent}:null`);
   await eventually(async()=>(await regional())?.rows===6,'Regional conditions narrow the live body to six possibilities');
   const regionalRows=await regional();
   assert.ok(regionalRows.text.includes('3 signals') && regionalRows.text.includes('6 possibilities') && regionalRows.text.includes('Osseus Cornibus') && regionalRows.text.includes('Tentative'));
   for(const name of ['Frutexa Acus','Frutexa Fera','Tussock Propagito','Tussock Pennatis','Stratum Excutitus','Stratum Limaxus'])assert.ok(!regionalRows.text.includes(name));
   await execute(`document.querySelector('[aria-label="Dismiss popup"]')?.click()`);
   await capture('regional-six-candidates',1080,960);
+  const readable = await execute(`const p=document.querySelector('.ex-summary-biology .ex-summary-scroll').getBoundingClientRect();const rows=[...document.querySelectorAll('.ex-summary-species-row')];return {visible:rows.every(r=>r.getBoundingClientRect().bottom<=p.bottom+1),font:parseFloat(getComputedStyle(rows[0].querySelector('strong')).fontSize)}`);
+  assert.equal(readable.visible,true,'Six alternatives fit without scrolling at the primary native size');
+  assert.ok(readable.font>=15,'Species remain readable');
+  await click('Collapse findings for Synthetic Regional 1 e');
+  await eventually(async()=>(await regional())?.rows===0,'Body group collapses');
+  await click('Expand findings for Synthetic Regional 1 e');
+  await eventually(async()=>(await regional())?.rows===6,'Body group expands');
+  checks.push('Balanced layout: System and Route beside each other, six readable alternatives visible at 1080x960, functional body collapse/expand');
   append({event:'SAASignalsFound',SystemAddress:2,BodyID:22,BodyName:'Synthetic Regional 1 e',Signals:[{Type:'$SAA_SignalType_Biological;',Count:3}],
     Genuses:['Aleoids','Bacterial','Conchas'].map(g=>({Genus:`$Codex_Ent_${g}_Genus_Name;`}))});
   await eventually(async()=>(await regional())?.rows===3,'DSS removes the other regional possibilities');

@@ -49,7 +49,7 @@ test('regional context shows six possibilities for three signals and DSS narrows
     f.update(s);
   }, example);
   const group = findings(page).getByRole('rowgroup', { name: 'Findings on Synthetic Alpha 5' });
-  await expect(group.getByRole('row')).toHaveCount(6);
+  await expect(group.locator('.ex-summary-species-row')).toHaveCount(6);
   await expect(group).toContainText('3 signals');
   await expect(group).toContainText('6 possibilities');
   await expect(group).toContainText('Osseus Cornibus');
@@ -78,7 +78,7 @@ test('regional context shows six possibilities for three signals and DSS narrows
     c.explorer.revision++;
     f.update(s);
   });
-  await expect(group.getByRole('row')).toHaveCount(3);
+  await expect(group.locator('.ex-summary-species-row')).toHaveCount(3);
   await expect(group).toContainText('DSS');
   await expect(group).not.toContainText('Osseus Cornibus');
   await expect(
@@ -91,7 +91,7 @@ test('only the simple overview remains; rows open sampling and legacy advanced p
 }) => {
   await open(page);
   await expect(page.getByRole('button', { name: 'Detailed analysis', exact: true })).toHaveCount(0);
-  await expect(findings(page)).toContainText('Predicted');
+  await expect(findings(page)).toContainText('Tentative');
   await findings(page)
     .getByRole('button', { name: /^Open sampling Synthetic Alpha 1/ })
     .first()
@@ -165,9 +165,9 @@ test('live species identification changes evidence; jumping never keeps previous
   });
   const row = findings(page)
     .getByRole('rowgroup', { name: 'Findings on Synthetic Alpha 2', exact: true })
-    .getByRole('row')
+    .locator('.ex-summary-species-row')
     .first();
-  await expect(row).toContainText('Confirmed');
+  await expect(row).toContainText('Identified');
   await expect(row).toContainText('1 / 3');
   await page.evaluate(() => {
     const f = (window as any).__dashboardFixture,
@@ -228,15 +228,15 @@ test('findings require biology evidence and group alternatives under one body an
   await expect(findings(page).locator('tbody')).toHaveCount(1);
   await expect(group).toContainText('1 signal');
   await expect(group).toContainText('2 possibilities');
-  await expect(group.getByRole('row')).toHaveCount(2);
+  await expect(group.locator('.ex-summary-species-row')).toHaveCount(2);
   await expect(group).toContainText('Stratum Tectonicas');
   await expect(group).toContainText('Bacterium Aurasus');
-  await expect(group.locator('td[rowspan="2"]')).toHaveCount(1);
+  await expect(group.locator('.ex-summary-group-toggle')).toHaveCount(1);
   await page.setViewportSize({ width: 1064, height: 921 });
   await page.screenshot({ path: '.tools/exo-signal-evidence/findings-1064.png' });
-  // At narrow widths the row-spanned second row must keep its value and action visible.
+  // At narrow widths every alternative must keep its value and action visible.
   await page.setViewportSize({ width: 760, height: 1000 });
-  await expect(group.getByRole('row').nth(1).locator('td.num')).toBeVisible();
+  await expect(group.locator('.ex-summary-species-row').nth(1).locator('td.num')).toBeVisible();
   await group.getByRole('button', { name: /Bacterium Aurasus/ }).click();
   await expect(page.locator('.ex-biology-grid')).toContainText('Synthetic Alpha 5');
 });
@@ -279,7 +279,7 @@ test('FSS alternatives show a body range, DSS narrows it, and identification doe
     f.update(s);
   });
   await expect(group).toContainText('DSS');
-  await expect(group.getByRole('row')).toHaveCount(1);
+  await expect(group.locator('.ex-summary-species-row')).toHaveCount(1);
   await expect(range).toContainText('1 M Cr');
   await expect(group).not.toContainText('Stratum');
   await page.screenshot({ path: '.tools/exo-consistency/dss-range-1064.png' });
@@ -300,7 +300,6 @@ test('FSS alternatives show a body range, DSS narrows it, and identification doe
     f.update(s);
   });
   await expect(group).toContainText('Identified');
-  await expect(group).toContainText('Confirmed');
   await expect(group).toContainText('1 / 3');
   await expect(
     page.getByRole('group', { name: 'Estimated Exobiology' }).locator('strong'),

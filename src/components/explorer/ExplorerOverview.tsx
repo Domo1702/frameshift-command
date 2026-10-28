@@ -1,5 +1,5 @@
 import type { Commander, JournalRecord } from '../../lib/types';
-import type { ExplorerIndex, Waypoint } from '../../lib/explorer';
+import { systemId, type ExplorerIndex, type Waypoint } from '../../lib/explorer';
 import type { ExplorerSession } from '../../lib/explorer-workspace';
 import { ExplorerSimpleOverview } from './ExplorerSimpleOverview';
 
@@ -20,5 +20,7 @@ export type ExplorerOverviewProps = {
   onAllBodies: () => void;
 };
 export function ExplorerOverview(props: ExplorerOverviewProps) {
-  return <ExplorerSimpleOverview {...props} />;
+  return (
+    <ExplorerSimpleOverview key={`${props.demo}:${props.c?.id}:${systemId(props.c)}`} {...props} />
+  );
 }

@@ -1,5 +1,15 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Check, ChevronRight, Copy, Leaf, Orbit, Route, Settings2 } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Copy,
+  Leaf,
+  Orbit,
+  Route,
+  Settings2,
+} from 'lucide-react';
 import {
   biologicalSignals,
   bodyEstimate,
@@ -58,9 +68,11 @@ const shortBody = (name: string, system: string) =>
   name.startsWith(`${system} `) ? name.slice(system.length + 1) : name;
 const evidence = (s?: BiologySpecies) =>
   s?.status === 'Species Confirmed'
-    ? 'Confirmed'
+    ? 'Identified'
     : s?.status === 'Predicted'
-      ? 'Predicted'
+      ? s.tentative
+        ? 'Tentative'
+        : 'Predicted'
       : s?.status === 'Known from Community'
         ? 'Community'
         : s?.status === 'Signals Confirmed'
@@ -70,6 +82,15 @@ const creditLabel = (value?: number) =>
   value != null && value >= 1000000
     ? known(value / 1000000, ' M Cr')
     : known(value, value == null ? '' : ' Cr');
+const bodyType = (body: BiologyBody['body']) =>
+  body.PlanetClass === 'High metal content body'
+    ? 'HMC body'
+    : body.PlanetClass ||
+      (body.StarType
+        ? `${body.StarType} star`
+        : beltCluster(body)
+          ? 'Asteroid belt cluster'
+          : 'Awaiting scan');
 
 export function ExplorerSimpleOverview({
   c,
@@ -86,6 +107,7 @@ export function ExplorerSimpleOverview({
   onBiologyBody,
   onSettings,
 }: ExplorerOverviewProps) {
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const prefs = intelligencePreferences(session.intelligence);
   const community = useExobiologyCommunity(c, demo, prefs);
   const name = text(c?.system?.StarSystem) || 'Unknown system',
@@ -117,7 +139,9 @@ export function ExplorerSimpleOverview({
           <Orbit size={19} />
           <h2>Current System</h2>
           <div className="ex-summary-meta">
-            <span>{bodies.length} recorded bodies</span>
+            <span>
+              {targets.length} biological {targets.length === 1 ? 'body' : 'bodies'}
+            </span>
             <span className={`ex-summary-badge ${system?.fss_complete ? 'green' : ''}`}>
               {system?.fss_complete ? 'FSS complete' : 'Survey incomplete'}
             </span>
@@ -125,9 +149,8 @@ export function ExplorerSimpleOverview({
         </header>
         <div className="ex-summary-system-name">
           <span className="ex-summary-star">{primary?.StarType || '?'}</span>
-          <h3>{name}</h3>
+          <h3 title={name}>{name}</h3>
           {name !== 'Unknown system' && <SystemCopy value={name} />}
-          <small>{targets.length} bodies with biological observations</small>
         </div>
         <div
           className="ex-summary-scroll"
@@ -168,13 +191,10 @@ export function ExplorerSimpleOverview({
                       {shortBody(text(body.body) || `Body ${body.BodyID ?? i + 1}`, name)}
                     </span>
                   </td>
-                  <td>
-                    {body.PlanetClass ||
-                      (body.StarType
-                        ? `${body.StarType} star`
-                        : beltCluster(body)
-                          ? 'Asteroid belt cluster'
-                          : 'Awaiting scan')}
+                  <td
+                    title={`${body.PlanetClass || bodyType(body)} · Arrival ${known(body.DistanceFromArrivalLS, ' Ls')} · Carto ${known(bodyEstimate(body), ' Cr')} · ${bodyValueNote(body)}`}
+                  >
+                    {bodyType(body)}
                   </td>
                   <td>
                     <span className="ex-summary-signals">
@@ -246,7 +266,8 @@ export function ExplorerSimpleOverview({
           <h2>Route</h2>
           <div className="ex-summary-meta">
             <span>
-              {route.length} systems · {upcoming.length} upcoming
+              {route.length} {route.length === 1 ? 'system' : 'systems'} · {upcoming.length}{' '}
+              upcoming
             </span>
             <button onClick={onRoute}>
               Open route planner <ChevronRight size={14} />
@@ -262,7 +283,7 @@ export function ExplorerSimpleOverview({
           <table className="ex-summary-table ex-summary-route-table">
             <thead>
               <tr>
-                {['Star', 'System', 'Next leg', 'Survey', 'Carto · base', ''].map((v, i) => (
+                {['#', 'System', 'Next leg', 'Status', 'Carto · base', ''].map((v, i) => (
                   <th key={i}>{v}</th>
                 ))}
               </tr>
@@ -271,11 +292,17 @@ export function ExplorerSimpleOverview({
               {upcoming.map(({ waypoint: w, position, next, leg, value, partial, scanned }) => (
                 <tr key={`${w.system}:${position}`} className={next ? 'next' : ''}>
                   <td>
-                    <span className="ex-summary-star">{w.starClass || '?'}</span>
+                    <span
+                      className="ex-summary-step"
+                      title={`Star class ${w.starClass || 'unknown'}`}
+                    >
+                      {position + 1}
+                    </span>
                   </td>
                   <td>
                     <button
                       className="ex-summary-system-link"
+                      title={`${w.system} · Base Cartographics ${creditLabel(value)}${partial ? ' · partial' : ''}`}
                       onClick={() => {
                         update({ waypoint: position });
                         onRoute();
@@ -286,9 +313,7 @@ export function ExplorerSimpleOverview({
                     </button>
                   </td>
                   <td className="num">{known(leg, ' LY')}</td>
-                  <td className="ex-summary-survey">
-                    {scanned ? 'Recorded scan' : 'Awaiting scan'}
-                  </td>
+                  <td className="ex-summary-survey">{scanned ? 'Scanned' : 'Awaiting scan'}</td>
                   <td
                     className="num"
                     title={
@@ -359,14 +384,7 @@ export function ExplorerSimpleOverview({
           <table className="ex-summary-table ex-summary-exo">
             <thead>
               <tr>
-                {[
-                  'Body',
-                  'Species / likely species',
-                  'Evidence',
-                  'Samples',
-                  'Value · base',
-                  '',
-                ].map((v, i) => (
+                {['Species', 'Evidence', 'Samples', 'Base value', ''].map((v, i) => (
                   <th key={i}>{v}</th>
                 ))}
               </tr>
@@ -374,137 +392,146 @@ export function ExplorerSimpleOverview({
             {prefs.enabled &&
               findings.map(({ row, species: candidates, possibilities }) => (
                 <tbody key={row.key} aria-label={`Findings on ${row.body.body}`}>
-                  {(candidates.length ? candidates : [undefined]).map((species, i) => {
-                    const record =
-                      species &&
-                      bodyOrganics(index, row.body).find((r) => symbol(r.Species) === species.id);
-                    const status = species
-                      ? evidence(species)
-                      : (row.signals ?? 0) > 0
-                        ? 'Signals only'
-                        : (row.reportedSignals ?? 0) > 0
-                          ? 'Community'
-                          : 'Unknown';
-                    const range =
-                      species?.status === 'Signals Confirmed'
-                        ? genusValueRange(species.genus)
-                        : undefined;
-                    return (
-                      <tr
-                        key={`${row.key}:${species?.id ?? i}`}
-                        onClick={() => sampling(row, species)}
+                  <tr className="ex-summary-group-row">
+                    <th colSpan={5} scope="rowgroup">
+                      <button
+                        className="ex-summary-group-toggle"
+                        aria-label={`${collapsed[row.key] ? 'Expand' : 'Collapse'} findings for ${row.body.body}`}
+                        aria-expanded={!collapsed[row.key]}
+                        onClick={() =>
+                          setCollapsed((previous) => ({
+                            ...previous,
+                            [row.key]: !previous[row.key],
+                          }))
+                        }
                       >
-                        {i === 0 && (
-                          <td
-                            className="ex-summary-body-name"
-                            rowSpan={Math.max(1, candidates.length)}
-                          >
-                            <strong>
-                              {shortBody(text(row.body.body) || `Body ${row.body.BodyID}`, name)}
-                              <span
-                                className="ex-summary-survey"
-                                title={
-                                  row.surveyStage === 'DSS'
-                                    ? 'DSS genus/mapping recorded; species may still be predicted'
-                                    : row.surveyStage === 'FSS'
-                                      ? 'Biological signals recorded; DSS genera not yet recorded'
-                                      : 'Evidence stage'
-                                }
-                              >
-                                {row.surveyStage}
-                              </span>
-                            </strong>
-                            <small>
-                              {row.signals != null
-                                ? `${row.signals} signal${row.signals === 1 ? '' : 's'}`
-                                : row.reportedSignals != null
-                                  ? `${row.reportedSignals} reported signal${row.reportedSignals === 1 ? '' : 's'}`
-                                  : 'Count unknown'}
-                            </small>
-                            {possibilities > 0 && (
-                              <small className="ex-summary-possibilities">
-                                {possibilities}{' '}
-                                {possibilities === 1 ? 'possibility' : 'possibilities'}
-                              </small>
-                            )}
-                            <small
-                              className="ex-summary-body-range"
-                              aria-label={`Possible body base value ${row.body.body}`}
-                              title="Supported body base range. Alternatives are not added together. An asterisk marks an incomplete subtotal or genus reference range; actual sale and discovery bonuses are not assumed."
-                            >
-                              Body base
-                              <br />
-                              {biologyRangeLabel(row.valueRange)}
-                              {row.valueRange.incomplete && row.valueRange.max != null ? '*' : ''}
-                            </small>
-                          </td>
+                        {collapsed[row.key] ? (
+                          <ChevronRight size={16} />
+                        ) : (
+                          <ChevronDown size={16} />
                         )}
-                        <td>
-                          <strong>{species?.name || 'Species not yet identified'}</strong>
-                          <small>
-                            {species?.status === 'Species Confirmed'
-                              ? 'Journal species identification'
-                              : species?.status === 'Predicted'
-                                ? species.tentative
-                                  ? 'Tentative · context unverified'
-                                  : `${row.surveyStage === 'DSS' ? 'DSS genus' : 'FSS conditions'} · species unconfirmed`
-                                : species?.status === 'Known from Community'
-                                  ? 'Canonn report · not confirmed locally'
-                                  : `${known(row.signals ?? row.reportedSignals)} biological signals recorded`}
-                          </small>
-                        </td>
-                        <td>
-                          <span
-                            className={`ex-summary-badge ${status === 'Confirmed' ? 'green' : status === 'Predicted' ? 'amber' : status === 'Community' ? 'community' : ''}`}
-                          >
-                            {status}
-                          </span>
-                        </td>
-                        <td className="ex-summary-samples">
-                          {species?.complete
-                            ? '3 / 3'
-                            : record?.progress != null
-                              ? `${record.progress} / 3`
-                              : '—'}
-                        </td>
-                        <td
-                          className={`num ${species?.value != null ? 'green-text' : ''}`}
-                          title={
-                            range
-                              ? 'Reference reward range across known species in this genus. Not a body-specific prediction or collected credits.'
-                              : `${known(species?.value, ' Cr')} · Per-species base estimate; candidates are not collected credits`
-                          }
-                        >
-                          {range ? (
-                            <>
-                              {range.min === range.max
-                                ? creditLabel(range.min)
-                                : `${known(range.min / 1000000)}–${known(range.max / 1000000)} M Cr`}
-                              <small>Genus range</small>
-                            </>
-                          ) : species?.value != null ? (
-                            creditLabel(species.value)
-                          ) : !row.body.scanned_at && !row.community ? (
-                            'Scan needed'
-                          ) : (
-                            'No estimate'
+                        <strong className="ex-summary-group-name">
+                          {shortBody(text(row.body.body) || `Body ${row.body.BodyID}`, name)}
+                        </strong>
+                        <span className="ex-summary-group-type">{bodyType(row.body)}</span>
+                        <span className="ex-summary-group-signals">
+                          {row.signals != null
+                            ? `${row.signals} signal${row.signals === 1 ? '' : 's'}`
+                            : row.reportedSignals != null
+                              ? `${row.reportedSignals} reported signal${row.reportedSignals === 1 ? '' : 's'}`
+                              : 'Count unknown'}
+                          {possibilities > 0 && (
+                            <span className="ex-summary-possibilities">
+                              {' '}
+                              · {possibilities}{' '}
+                              {possibilities === 1 ? 'possibility' : 'possibilities'}
+                            </span>
                           )}
-                        </td>
-                        <td>
-                          <button
-                            className="ex-summary-open"
-                            aria-label={`Open sampling ${row.body.body}${species ? ` · ${species.name}` : ''}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              sampling(row, species);
-                            }}
+                        </span>
+                        <span className="ex-summary-stage">{row.surveyStage}</span>
+                        <span
+                          className="ex-summary-body-range"
+                          aria-label={`Possible body base value ${row.body.body}`}
+                          title="Supported body base range. Alternatives are not added together. * Incomplete subtotal or genus reference range; no discovery bonuses or collected credits assumed."
+                        >
+                          <span>Body base </span>
+                          {biologyRangeLabel(row.valueRange)}
+                          {row.valueRange.incomplete && row.valueRange.max != null ? '*' : ''}
+                        </span>
+                      </button>
+                    </th>
+                  </tr>
+                  {!collapsed[row.key] &&
+                    (candidates.length ? candidates : [undefined]).map((species, i) => {
+                      const record =
+                        species &&
+                        bodyOrganics(index, row.body).find((r) => symbol(r.Species) === species.id);
+                      const status = species
+                        ? evidence(species)
+                        : (row.signals ?? 0) > 0
+                          ? 'Signals only'
+                          : (row.reportedSignals ?? 0) > 0
+                            ? 'Community'
+                            : 'Unknown';
+                      const range =
+                        species?.status === 'Signals Confirmed'
+                          ? genusValueRange(species.genus)
+                          : undefined;
+                      return (
+                        <tr
+                          className="ex-summary-species-row"
+                          key={`${row.key}:${species?.id ?? i}`}
+                          onClick={() => sampling(row, species)}
+                        >
+                          <td>
+                            <strong title={species?.evidence.join(' · ')}>
+                              {species?.name || 'Species not yet identified'}
+                            </strong>
+                            <span className="sr-only">
+                              {species?.status === 'Species Confirmed'
+                                ? 'Journal species identification'
+                                : species?.status === 'Predicted'
+                                  ? species.tentative
+                                    ? 'Tentative · context unverified'
+                                    : `${row.surveyStage === 'DSS' ? 'DSS genus' : 'FSS conditions'} · species unconfirmed`
+                                  : species?.status === 'Known from Community'
+                                    ? 'Canonn report · not confirmed locally'
+                                    : `${known(row.signals ?? row.reportedSignals)} biological signals recorded`}
+                            </span>
+                          </td>
+                          <td>
+                            <span
+                              title={species?.evidence.join(' · ')}
+                              className={`ex-summary-badge ${status === 'Identified' ? 'green' : status === 'Predicted' ? 'amber' : status === 'Tentative' ? 'tentative' : status === 'Community' ? 'community' : ''}`}
+                            >
+                              {status}
+                            </span>
+                          </td>
+                          <td className="ex-summary-samples">
+                            {species?.complete
+                              ? '3 / 3'
+                              : record?.progress != null
+                                ? `${record.progress} / 3`
+                                : '—'}
+                          </td>
+                          <td
+                            className={`num ${species?.value != null ? 'green-text' : ''}`}
+                            title={
+                              range
+                                ? 'Reference reward range across known species in this genus. Not a body-specific prediction or collected credits.'
+                                : `${known(species?.value, ' Cr')} · Per-species base estimate; candidates are not collected credits`
+                            }
                           >
-                            <ChevronRight size={16} />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                            {range ? (
+                              <>
+                                {range.min === range.max
+                                  ? creditLabel(range.min)
+                                  : `${known(range.min / 1000000)}–${known(range.max / 1000000)} M Cr`}
+                                <small>Genus range</small>
+                              </>
+                            ) : species?.value != null ? (
+                              creditLabel(species.value)
+                            ) : !row.body.scanned_at && !row.community ? (
+                              'Scan needed'
+                            ) : (
+                              'No estimate'
+                            )}
+                          </td>
+                          <td>
+                            <button
+                              className="ex-summary-open"
+                              aria-label={`Open sampling ${row.body.body}${species ? ` · ${species.name}` : ''}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                sampling(row, species);
+                              }}
+                            >
+                              <ChevronRight size={16} />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                 </tbody>
               ))}
           </table>
@@ -518,8 +545,8 @@ export function ExplorerSimpleOverview({
         </div>
         <footer>
           <span>
-            Alternatives are not extra signals. * Partial/reference range. Predictions are not
-            collected credits.
+            * Incomplete estimate. Possibilities are alternatives, not extra signals or collected
+            credits.
           </span>
           <span>
             {community.loading
