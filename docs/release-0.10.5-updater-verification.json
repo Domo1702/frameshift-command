@@ -1,0 +1,40 @@
+{
+  "version": "0.10.5",
+  "fromVersion": "0.10.2",
+  "isolatedData": true,
+  "realPublicFeed": true,
+  "installerExecuted": false,
+  "measurements": [
+    {
+      "width": 1080,
+      "height": 1920,
+      "buttonsFit": true,
+      "font": 19,
+      "overflow": false
+    },
+    {
+      "width": 560,
+      "height": 1000,
+      "buttonsFit": true,
+      "font": 19,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "buttonsFit": true,
+      "font": 18,
+      "overflow": false
+    }
+  ],
+  "automaticCheck": true,
+  "preferencePersisted": true,
+  "signedDownloadVerified": true,
+  "journalStateUnchanged": true,
+  "verifiedAt": "2026-10-28T20:35:10.042Z",
+  "currentVersionCheck": {
+    "version": "0.10.5",
+    "nativeCheckNull": true,
+    "noBanner": true
+  }
+}
