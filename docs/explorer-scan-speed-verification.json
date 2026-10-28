@@ -1,0 +1,65 @@
+{
+  "version": "0.10.2-preview.14",
+  "branch": "preview",
+  "date": "2026-10-28T10:53:47.6423711Z",
+  "commits": [
+    "a8f5301",
+    "fb687d8",
+    "73c55eb"
+  ],
+  "tests": {
+    "typescript": "passed in final Windows build",
+    "frontend": 512,
+    "desktopRust": 93,
+    "rustIgnored": 2,
+    "manualSavedStateBenchmark": "passed before/after; temporary private input removed",
+    "focusedBrowser": 33,
+    "nativeWorkflows": 21,
+    "nativeWindowSizes": [
+      "1920x1080",
+      "1600x900",
+      "1366x768",
+      "1200x960",
+      "1080x960",
+      "900x900",
+      "760x1000",
+      "560x600"
+    ],
+    "nativeLatency": [
+      {
+        "phase": "FSS journal append to six findings",
+        "ms": 190
+      },
+      {
+        "phase": "DSS journal append to narrowed findings",
+        "ms": 190
+      }
+    ],
+    "nativeCaptureOperations": 49,
+    "nativeScreenshots": 48,
+    "persistence": "projection/profile round-trip and forced transaction rollback passed",
+    "restartReplayRecovery": "passed",
+    "liveGame": "not asserted; isolated synthetic journals and local in-memory benchmark only"
+  },
+  "packaging": "Compilation and NSIS bundling passed. Final build-copy initially hit a test executable lock; after stopping that isolated test, both delivered files were copied and verified against built-artifact checksums before final native acceptance.",
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.2-preview.14_x64-setup.exe",
+    "bytes": 50383986,
+    "sha256": "a543ba6328f6d35613c50ce03a50323cf6baea25287eee57f7d9c49bbca3ab69",
+    "signed": false,
+    "installedAutomatically": false
+  },
+  "limits": [
+    "Backend timing is not a guarantee of game-to-screen latency.",
+    "WasDiscovered is read from the journal, does not identify the original discoverer and does not guarantee first-sale credit.",
+    "System-only NavRoute waypoints do not supply target-planet discovery flags.",
+    "Cartographic estimates retain their previous base-only formula."
+  ],
+  "production": "Same isolated combined Preview; Master, public downloads, production data and updater unchanged",
+  "cleanup": {
+    "removedBytes": 546730212,
+    "failures": 0,
+    "privateBenchmarkCopyRemoved": true,
+    "preserved": "Preview 14 installer/executable, source, tracked QA, dependencies, reusable build cache, keys and installed data"
+  }
+}

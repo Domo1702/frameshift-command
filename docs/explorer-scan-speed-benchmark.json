@@ -1,0 +1,28 @@
+{
+  "stateBytes": 41942555,
+  "before": {
+    "clone_ms": 200,
+    "snapshot_ms": 247,
+    "transport_ms": 314,
+    "ingest_ms": [
+      594,
+      557,
+      559
+    ],
+    "unchanged_companions_ms": 291
+  },
+  "after": {
+    "clone_ms": 217,
+    "snapshot_ms": 267,
+    "transport_ms": 422,
+    "ingest_ms": [
+      525,
+      473,
+      497
+    ],
+    "unchanged_companions_ms": 0
+  },
+  "unit": "milliseconds",
+  "privacy": "Aggregate timings only; input was a temporary read-only saved-state copy, not exported to source or screenshots",
+  "limits": "Three in-memory ingest samples per run. This is backend processing time, not end-to-end game latency."
+}

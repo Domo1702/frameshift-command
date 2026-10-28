@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.2-preview.13**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.2-preview.14**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.1 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.2-preview.13_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.2-preview.14_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -238,3 +238,10 @@ See [layout, installation and limitations](exobiology-balanced.md), [validation 
 The dashboard Exobiology square shows a single green possibility notice for the current visit, then clears on jumping. Detailed species, samples and values remain in Explorer. Cartographic-only observations do not create the notice. All popup sizes are reduced, with existing durations, delivery and placement preferences preserved.
 
 See [behavior and installation](exobiology-system-notice.md), [build/QA receipt](exobiology-system-notice-verification.json) and [native notification acceptance](exobiology-system-notice-native-verification.json). This remains the single combined Preview, isolated from stable and not installed automatically. Master, public downloads and the production updater are unchanged.
+
+
+## Scan speed and prior discovery — Preview 14
+
+Live saves encode each Commander once, and unchanged companion checks avoid copying the complete state. The existing durable database format and transaction behavior are retained. Route planet targets and body rows now show journal-backed prior-discovery markers: eye for previously discovered, green sparkles for undiscovered at scan time, and question mark for unknown. Personal scan status stays separate from prior discovery, and an unknown target cannot inherit another planet's scanned status.
+
+See [behavior, benchmarks and installation](explorer-scan-speed.md), [build/test receipt](explorer-scan-speed-verification.json) and [native acceptance](explorer-scan-speed-native-verification.json). This remains the same combined Preview and has not been installed automatically. Master, public downloads, production data and the updater are unchanged.
