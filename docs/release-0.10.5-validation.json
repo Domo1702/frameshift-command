@@ -1,0 +1,40 @@
+{
+  "version": "0.10.5",
+  "typescript": "passed in stable build",
+  "frontend": {
+    "passed": 519,
+    "files": 70
+  },
+  "rust": {
+    "passed": 94,
+    "ignored": 2
+  },
+  "browser": {
+    "passed": 18
+  },
+  "testsBeforeVersionOnlyPromotion": true,
+  "apiCalls": 10609,
+  "uniqueComparisons": 9908,
+  "native": {
+    "passed": true,
+    "workflows": 20,
+    "windowSizes": 8,
+    "receipt": "release-0.10.5-explorer-native.json",
+    "timings": [
+      {
+        "phase": "FSS journal append to six findings",
+        "ms": 182
+      },
+      {
+        "phase": "DSS journal append to narrowed findings",
+        "ms": 187
+      }
+    ]
+  },
+  "signedWindowsBuild": true,
+  "signatureVerified": true,
+  "trustedCommentVerified": true,
+  "tamperedInstallerRejected": true,
+  "installedApplicationChanged": false,
+  "verifiedAt": "2026-10-28T20:33:13.560Z"
+}

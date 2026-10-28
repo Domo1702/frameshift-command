@@ -1,12 +1,12 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.5-preview.2**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.3 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.5-preview.2**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.5 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.4 (28 October 2026) |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.5 (28 October 2026) |
 | Preview | Same private repository, branch `preview` | All work under test, combined in one application |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 
@@ -267,3 +267,7 @@ Includes Tussock Caputus on high-metal-content bodies. The reported 182 K DSS ca
 ## All-species matching audit — Preview 0.10.5.2
 
 Replaces the older summary-rule gate with shared audited matching across all 91 catalogued species. See [audit, coverage and limitations](exobiology-od-audit.md). The bounded OD API comparison covers 10,609 calls; automatic inference is withheld for two documented API anomalies. Stable/public remains v0.10.4.
+
+## v0.10.5 promotion
+
+The user authorised promotion of the combined matching audit and Caputus correction to Master and public stable distribution. Preview 0.10.5-preview.2 remains the last separately packaged test build. Stable v0.10.5 contains the audited model. [Release report](RELEASE-0.10.5.md).

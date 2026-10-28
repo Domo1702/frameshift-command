@@ -1,3 +1,5 @@
+> Promoted to stable v0.10.5 with user release authorisation. See [stable release acceptance](RELEASE-0.10.5.md). The Preview evidence below records the original audit.
+
 # All-species OD Explorer condition audit
 
 The user requested an audit of OD Explorer's conditions across all FrameShift species. The installed OD Explorer 2.0.15 prediction assembly was inspected on a temporary extracted copy, and its public prediction API was queried with synthetic inputs. OD Explorer, its database and game journals were not changed. No OD binary, implementation code or assets are bundled with FrameShift.

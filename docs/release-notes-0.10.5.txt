@@ -1,0 +1,9 @@
+Audited Odyssey species matching
+
+- Replaces the older summary-rule gate with one shared condition table for display and notification predictions, auditing all 91 Odyssey species exposed by the installed OD Explorer API.
+- Corrects HMC Tussock matching, including Caputus, plus body/atmosphere combinations, atmosphere-specific temperature and pressure conditions, composition, gravity boundaries and other eligibility checks.
+- Records 9,908 unique synthetic comparisons from 10,609 OD API calls. Fully specified comparison cases agree; incomplete composition can retain an explicitly tentative candidate.
+- Keeps Species inferred distinct from personal biological identification. Predictions never add collected samples or credits.
+- Withholds automatic Limaxus and Radicoida predictions because of documented OD API anomalies. Personal identifications and legacy Codex entries remain visible. Nebula distance and complete colour-variant presentation retain documented limits.
+
+Preserves combined Explorer, Exobiology, Powerplay, profiles, replay, layouts and existing records. Journals remain read-only. No OD executable or library is bundled or required at runtime.
