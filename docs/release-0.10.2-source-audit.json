@@ -1,0 +1,22 @@
+{
+  "version": "0.10.2",
+  "verifiedAt": "2026-10-28T11:21:12.808Z",
+  "baseline": "a681d16bcafbca6964d523b4b9ac6350208448ec",
+  "approvedPreview": "2c37a0706628e95c96dd616cb83663848e89cb2f",
+  "changedFiles": 204,
+  "unexpectedRuntimeArtifacts": [],
+  "credentialPatternMatches": [],
+  "productionIdentityUnchanged": true,
+  "productionUpdaterConfigurationUnchanged": true,
+  "publicArtifactsWhitelist": [
+    "installer",
+    "detached signature",
+    "latest.json"
+  ],
+  "privateSourceRemainsPrivate": true,
+  "journalsReadOnly": true,
+  "additionalBundledLicenses": [
+    "../data/licenses/EDDI-Apache-2.0.md",
+    "../data/licenses/EliteDangerousRegionMap-MIT.txt"
+  ]
+}

@@ -333,7 +333,7 @@ test('records fade/slide, visible popup and collapse into history as actual brow
   await page.waitForTimeout(600);
   const video = page.video()!;
   await context.close();
-  await video.saveAs('docs/screenshots/unified-notifications/popup-animation.webm');
+  await video.saveAs('.tools/unified-notifications/popup-animation.webm');
 });
 
 test('dashboard keeps a single green Exobiology opportunity and detailed amber/red HGE', async ({

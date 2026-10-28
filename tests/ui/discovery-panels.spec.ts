@@ -37,7 +37,9 @@ async function findings(page: Page, count = 8) {
   }, count);
 }
 
-test('Exobiology findings appear immediately even behind another popup, without changing its duration', async ({ page }) => {
+test('Exobiology findings appear immediately even behind another popup, without changing its duration', async ({
+  page,
+}) => {
   await page.clock.install();
   await open(page);
   await page.evaluate(async () => {
@@ -45,10 +47,21 @@ test('Exobiology findings appear immediately even behind another popup, without 
     n.updateNotificationSettings({ location: 'app', duration: 3 });
     for (const category of ['hge', 'exobiology'] as const)
       await n.emitNotification({
-        category, scope: 'live:QA:Live', system: 'Karama', systemKey: '123',
-        title: `${category} live finding`, description: 'Synthetic live discovery',
-        source: 'Live journal', sourceId: `immediate-${category}`, dedupKey: `immediate-${category}`,
-        timestamp: new Date().toISOString(), severity: 'info', verification: 'journal',
+        category,
+        scope: 'live:QA:Live',
+        system: 'Karama',
+        systemKey: '123',
+        title: `${category} live finding`,
+        description: 'Synthetic live discovery',
+        source: 'Live journal',
+        sourceId: `immediate-${category}`,
+        dedupKey: `immediate-${category}`,
+        timestamp: new Date().toISOString(),
+        severity: 'info',
+        verification: 'journal',
+        ...(category === 'exobiology'
+          ? { estimatedValue: { credits: 1000000, basis: 'organic' } }
+          : {}),
       });
   });
   const exo = page.getByRole('region', { name: 'Exobiology discovery list', exact: true });
@@ -56,8 +69,8 @@ test('Exobiology findings appear immediately even behind another popup, without 
   await expect(page.locator('.unified-notice-layer')).toContainText('hge live finding');
   const pending = await page.evaluate(async () => {
     const m = (await import('/src/lib/notifications.ts')).notificationManager;
-    const r = m.archives['live:QA:Live'].records.find(r => r.title === 'exobiology live finding');
-    return { finished: r?.finishedAt, queued: m.queue.some(p => p.event.id === r?.id) };
+    const r = m.archives['live:QA:Live'].records.find((r) => r.title === 'exobiology live finding');
+    return { finished: r?.finishedAt, queued: m.queue.some((p) => p.event.id === r?.id) };
   });
   expect(pending).toEqual({ finished: undefined, queued: true });
   await page.clock.runFor(3000);
@@ -82,7 +95,12 @@ test('three tidy panels scroll and clear independently while retaining sources a
   await expect(group).not.toContainText('powerplay finding');
   for (const name of ['Mining', 'HGE', 'Exobiology']) {
     const panel = group.getByRole('region', { name: `${name} discoveries`, exact: true });
-    await expect(panel.getByRole('article')).toHaveCount(8);
+    await expect(panel.getByRole('article')).toHaveCount(name === 'Exobiology' ? 1 : 8);
+    if (name === 'Exobiology') {
+      await expect(panel).toContainText('Possible exobiology in this system');
+      await expect(panel).not.toContainText('19,010,800');
+      continue;
+    }
     await expect(panel).toContainText('Journal confirmed');
     expect(
       await panel
@@ -106,7 +124,7 @@ test('three tidy panels scroll and clear independently while retaining sources a
   ).toHaveCount(8);
   await expect(
     group.getByRole('region', { name: 'Exobiology discoveries', exact: true }).getByRole('article'),
-  ).toHaveCount(8);
+  ).toHaveCount(1);
   await page.reload();
   await expect(
     group.getByRole('region', { name: 'Mining discoveries', exact: true }).getByRole('article'),

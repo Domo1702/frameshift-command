@@ -1,0 +1,13 @@
+FrameShift Command v0.10.2
+
+- A simpler Explorer overview: compact Current System and Route cards above larger, grouped Exobiology Findings. Body groups collapse, lists scroll independently, and the half-screen portrait layout remains readable.
+- Broader Exobiology predictions with 89 supported species, regional and environmental context, explicit tentative/unknown states, and DSS genus filtering. Possibilities remain alternatives to the observed biological signal count.
+- Explorer shows unsold Cartographic base estimates and completed Exobiology base/conditional first-logged bonus totals. Predicted organisms and partial samples do not add collected credits.
+- Prior-discovery markers on bodies and Exobiology route targets distinguish previously discovered, undiscovered when scanned and unknown. Unknown target planets cannot inherit another body's scanned status.
+- Faster live journal processing through fewer large-state copies, single-pass Commander serialization and incremental renderer updates. Added bounded renderer recovery.
+- Separate Mining, HGE and Exobiology dashboard discovery panels. Exobiology shows one possibility notice for the current system visit and clears on jumping. Detailed findings remain in Explorer.
+- Smaller app and game-overlay popups, retaining duration and placement preferences. Pledged-power portraits are available for each supported Power.
+
+Existing Commander data, layouts, builds, settings and provider consent are preserved. Game journals remain read-only. Cartographic figures remain base estimates; discovery/sale bonuses are not guaranteed. Exobiology first-logged totals are conditional. Community data and predictions remain labelled separately from personal observations.
+
+The optional game overlay remains experimental; actual Elite Dangerous foreground/fullscreen and physical multi-monitor acceptance are not claimed. App-only delivery remains the default.

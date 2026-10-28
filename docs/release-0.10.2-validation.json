@@ -1,0 +1,45 @@
+{
+  "version": "0.10.2",
+  "verifiedAt": "2026-10-28T11:21:12.918Z",
+  "typescript": "passed",
+  "frontend": {
+    "passed": 512,
+    "files": 69
+  },
+  "rust": {
+    "passed": 93,
+    "ignored": 2,
+    "ignoredReason": "Manual saved-state benchmark and live-provider acceptance"
+  },
+  "browser": {
+    "passed": 154
+  },
+  "productionWindowsBuild": "passed",
+  "nativeExplorer": {
+    "workflows": 21,
+    "windowSizes": 8,
+    "receipt": "release-0.10.2-explorer-native.json"
+  },
+  "nativeNotifications": {
+    "workflows": 10,
+    "receipt": "release-0.10.2-notifications-native.json"
+  },
+  "syntheticFssDssToFindingsMs": 187,
+  "upgrade": {
+    "from": "0.10.1",
+    "to": "0.10.2",
+    "passed": true,
+    "receipt": "release-0.10.2-upgrade-verification.json"
+  },
+  "signature": {
+    "passed": true,
+    "tamperedInstallerRejected": true,
+    "receipt": "release-0.10.2-signature-verification.json"
+  },
+  "limitations": [
+    "Actual game foreground/fullscreen and physical multi-monitor overlay acceptance remain manual",
+    "Windows Authenticode signing is not configured",
+    "Cartographic estimates remain base-only; first-logged Exobiology bonus is conditional"
+  ],
+  "installedApplicationChanged": false
+}

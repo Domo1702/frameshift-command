@@ -13,6 +13,8 @@ import assert from 'node:assert/strict';
 const app = resolve(
   process.env.EXPLORER_TEST_APP || '.tools/preview/FrameShift-Command-Preview.exe',
 );
+const testConfig = JSON.parse(readFileSync(process.env.EXPLORER_TEST_CONFIG || 'src-tauri/tauri.preview.conf.json','utf8'));
+const productionTest = testConfig.identifier === 'com.frameshift.command';
 const root = resolve('.tools/explorer/native-' + Date.now()),
   journals = resolve(root, 'journals'),
   shots = resolve(root, 'screenshots');
@@ -132,7 +134,7 @@ const driver = spawn(
     env: {
       ...process.env,
       FRAMESHIFT_PREVIEW_DATA_DIR: root,
-      FRAMESHIFT_DATA_DIR: resolve(root, 'production-must-not-be-used'),
+      FRAMESHIFT_DATA_DIR: productionTest ? root : resolve(root, 'production-must-not-be-used'),
       WEBVIEW2_USER_DATA_FOLDER: resolve(root, 'webview'),
     },
   },
@@ -319,9 +321,10 @@ try {
   await eventually(() => fetch('http://127.0.0.1:4495/status').then((r) => r.ok), 'driver');
   await start();
   const info = await invoke('get_build_info');
-  assert.equal(info.identifier, 'com.frameshift.command.preview');
-  assert.equal(info.updatesEnabled, false);
-  assert.equal(info.preview, true);
+  assert.equal(info.identifier, testConfig.identifier);
+  assert.equal(info.version, testConfig.version);
+  assert.equal(info.updatesEnabled, productionTest);
+  assert.equal(info.preview, !productionTest);
   await invoke('connect_journal', { directory: journals });
   await eventually(
     async () => Object.keys((await body())?.explorer?.systems ?? {}).length >= 1001,
@@ -336,7 +339,7 @@ try {
   assert.ok(diagnostic.database_path.toLowerCase().startsWith(root.toLowerCase()));
   assert.equal(existsSync(resolve(root, 'production-must-not-be-used')), false);
   assert.deepEqual(readFileSync(log), initialJournal);
-  checks.push('Preview DB isolation, updater disabled and journal content preserved');
+  checks.push('Isolated DB, correct release-channel updater settings and journal content preserved');
   writeStatus(179.9);
   await eventually(
     async () => (await body()).companion.Status?.Longitude === 179.9,
