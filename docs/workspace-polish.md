@@ -1,3 +1,5 @@
+> Promoted to stable v0.10.7 with user release authorisation. See [stable acceptance](RELEASE-0.10.7.md). The Preview evidence below describes the original test build.
+
 # Workspace polish — combined Preview 0.10.7.2
 
 This update stays on the shared private `preview` branch and retains the preceding Exobiology condition audit. Stable Master/public remains v0.10.6.

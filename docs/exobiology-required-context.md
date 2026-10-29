@@ -1,3 +1,5 @@
+> Promoted to stable v0.10.7 with user release authorisation. See [stable acceptance](RELEASE-0.10.7.md). The Preview evidence below describes the original test build.
+
 # Exobiology required-condition audit — Preview 0.10.7.1
 
 ## What changed

@@ -1,0 +1,8 @@
+Workspace polish, rare commodity search and stricter Exobiology predictions
+
+- Refreshes System Search Outfitting and Missions with consistent panels, readable filters, responsive cards and expandable source details.
+- Normalises Raw, Manufactured and Encoded material cards into equal squares, with grades above icons and separate Guardian/Thargoid rows and filters.
+- Adds a persistent All / Rare / Standard goods selector, including 142 EDCD rare commodities, to the existing consented Buy/Sell market search.
+- Requires known audited environmental conditions before automatically naming Exobiology species. Missing nebula distance, atmospheric composition, region, governing stars or required material context no longer produce unsupported species guesses. Actual journal identification and observed genus evidence remain visible.
+
+Rare market reports do not guarantee stock or allocations. Species eligibility is not guaranteed presence. Electricae Radialem remains withheld while nebula distance is unknown; Limaxus and Radicoida automatic inference remains disabled. Existing profiles, replay isolation, layouts, Powerplay and journal updates are retained. Journals remain read-only.

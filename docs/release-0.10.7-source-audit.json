@@ -1,0 +1,9 @@
+{
+  "version": "0.10.7",
+  "baseline": "47ecf8f4c19db2162c94ac8187d8a7ea19bb1e5b",
+  "unexpectedRuntimeArtifacts": [],
+  "credentialPatternMatches": [],
+  "journalsReadOnly": true,
+  "productionIdentityAndUpdaterUnchanged": true,
+  "verifiedAt": "2026-10-29T09:49:49.167Z"
+}

@@ -1,0 +1,38 @@
+{
+  "version": "0.10.7",
+  "typescript": "passed in stable build",
+  "previewTestsBeforeVersionOnlyPromotion": {
+    "frontend": 655,
+    "rustMarket": 5,
+    "browserUnique": 28,
+    "exobiology": {
+      "rust": 92,
+      "ignored": 1,
+      "browser": 15,
+      "speciesAtmosphereBaselines": 130
+    }
+  },
+  "native": {
+    "passed": true,
+    "measurements": 8,
+    "outerWindowSizes": [
+      [
+        1080,
+        960
+      ],
+      [
+        560,
+        600
+      ]
+    ],
+    "receipt": "release-0.10.7-native-verification.json"
+  },
+  "signedWindowsBuild": true,
+  "signatureVerified": true,
+  "trustedCommentVerified": true,
+  "tamperedInstallerRejected": true,
+  "installedApplicationChanged": false,
+  "liveProviderAudit": false,
+  "foregroundGameCertification": false,
+  "verifiedAt": "2026-10-29T09:49:48.923Z"
+}
