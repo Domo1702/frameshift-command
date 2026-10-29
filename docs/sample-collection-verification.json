@@ -23,16 +23,16 @@
       "timings": [
         {
           "stage": "Log",
-          "appendToPopupMs": 104,
+          "appendToPopupMs": 108,
           "olderDiscoveryWasVisible": true
         },
         {
           "stage": "Sample",
-          "appendToPopupMs": 111
+          "appendToPopupMs": 103
         },
         {
           "stage": "Analyse",
-          "appendToPopupMs": 107
+          "appendToPopupMs": 108
         }
       ],
       "liveGameForegroundVerified": false,
@@ -40,7 +40,7 @@
       "collectionNameAndBothValues": true,
       "sampleTogglePersisted": true,
       "installerExecuted": false,
-      "verifiedAt": "2026-10-29T16:28:48.534Z"
+      "verifiedAt": "2026-10-29T16:30:41.499Z"
     },
     "finalFrontend": 665,
     "agedDiscoveryPriority": "passed"
@@ -65,5 +65,5 @@
   "publicRelease": false,
   "journalsReadOnly": true,
   "liveGameForegroundVerified": false,
-  "verifiedAt": "2026-10-29T16:29:40.561Z"
+  "verifiedAt": "2026-10-29T16:30:41.683Z"
 }

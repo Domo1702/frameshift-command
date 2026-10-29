@@ -1,0 +1,48 @@
+{
+  "version": "0.10.9",
+  "typescript": "passed in stable build",
+  "previewTestsBeforeVersionOnlyPromotion": {
+    "frontend": 665,
+    "rustDesktopPreview": 99,
+    "rustIgnored": 2,
+    "browserUnique": 21,
+    "finalCollectionBrowser": 5
+  },
+  "native": {
+    "passed": true,
+    "historySystems": 1000,
+    "timings": [
+      {
+        "stage": "Log",
+        "appendToPopupMs": 108,
+        "olderDiscoveryWasVisible": true
+      },
+      {
+        "stage": "Sample",
+        "appendToPopupMs": 102
+      },
+      {
+        "stage": "Analyse",
+        "appendToPopupMs": 109
+      }
+    ],
+    "baselineTimings": [
+      {
+        "stage": "Log",
+        "appendToPopupMs": 6024,
+        "olderDiscoveryWasVisible": true
+      }
+    ],
+    "receipt": "release-0.10.9-native-verification.json",
+    "sampleTogglePersisted": true,
+    "bothEstimatesCorrect": true
+  },
+  "signedWindowsBuild": true,
+  "signatureVerified": true,
+  "trustedCommentVerified": true,
+  "tamperedInstallerRejected": true,
+  "installedApplicationChanged": false,
+  "actualGameForegroundVerified": false,
+  "journalsReadOnly": true,
+  "verifiedAt": "2026-10-29T16:31:49.697Z"
+}

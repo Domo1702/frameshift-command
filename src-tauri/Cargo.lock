@@ -919,7 +919,7 @@ dependencies = [
 
 [[package]]
 name = "frameshift-command"
-version = "0.10.8"
+version = "0.10.9"
 dependencies = [
  "chrono",
  "keyring",

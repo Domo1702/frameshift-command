@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "mode": "stable",
+  "application": {
+    "defaultDataDirectory": "C:\\Users\\domin\\AppData\\Roaming\\com.frameshift.command",
+    "identifier": "com.frameshift.command",
+    "preview": false,
+    "updatesEnabled": true,
+    "version": "0.10.9",
+    "webviewDataDirectory": "C:\\Users\\domin\\AppData\\Local\\com.frameshift.command"
+  },
+  "historySystems": 1000,
+  "timings": [
+    {
+      "stage": "Log",
+      "appendToPopupMs": 108,
+      "olderDiscoveryWasVisible": true
+    },
+    {
+      "stage": "Sample",
+      "appendToPopupMs": 102
+    },
+    {
+      "stage": "Analyse",
+      "appendToPopupMs": 109
+    }
+  ],
+  "liveGameForegroundVerified": false,
+  "syntheticJournalReadOnly": true,
+  "collectionNameAndBothValues": true,
+  "sampleTogglePersisted": true,
+  "installerExecuted": false,
+  "verifiedAt": "2026-10-29T16:31:31.574Z"
+}

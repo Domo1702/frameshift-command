@@ -1,3 +1,5 @@
+> Promoted to stable v0.10.9 with user release authorisation. See [stable acceptance](RELEASE-0.10.9.md). The Preview evidence below describes the test build.
+
 # Compact sample collection and faster delivery
 
 The shared Preview 0.10.9.1 adds a compact green collection card for actual ScanOrganic Log, Sample and Analyse events. It shows the recorded organism/variant name, recorded sample progress, estimated base credits and a conditional first-logged scenario. The bonus column is the **total** at five times base, not an additional five-times award. Eligibility remains unverified and payment requires complete analysis and sale. Unknown species rewards or partial sample sequences remain Unknown / ? rather than invented values.

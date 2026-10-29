@@ -1,0 +1,9 @@
+Compact sample collection and faster notification delivery
+
+- Adds a compact green collection card with organism/variant name, recorded sample progress, estimated base credits and a conditional first-logged total.
+- The bonus column is the total at five times base; eligibility remains unverified and payout requires complete analysis and sale. Unknown values and partial sequences stay unknown.
+- Adds Show sample collection cards and Test sample collection in Notifications. Existing app/game/Both, position, size, opacity and 3/5/8-second controls remain available.
+- Removes the duplicate opportunity popup generated from the same sample event. Fresh collection feedback supersedes older popups while retaining their discovery history and avoiding obsolete queued sample steps.
+- Reduces queue/probe fallback intervals and collection entry animation. A synthetic packaged test with 1,000 history systems improved from 6,024 ms to 106–110 ms journal-to-app-popup; actual game timing can vary.
+
+Game overlay remains click-through and no-activate, with foreground/client-bound gating. Actual game foreground/fullscreen acceptance remains manual. Existing profiles, replay isolation, journal updates, layouts, route colours, Exobiology and Powerplay are retained. Journals remain read-only.

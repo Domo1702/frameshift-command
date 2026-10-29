@@ -1,12 +1,12 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.9-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.8 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.9-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.9 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.8 (29 October 2026) |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.9 (29 October 2026) |
 | Preview | Same private repository, branch `preview` | All work under test, combined in one application |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 
@@ -303,3 +303,7 @@ The user authorised the EDSM route coverage update for Master, Preview and publi
 ## Compact sample cards — Preview 0.10.9.1
 
 Actual collection cards show species/variant, sample progress, base estimate and conditional five-times first-logged total, using compact green styling and the shared game-overlay placement/opacity/duration controls. A separate switch and sample test are in Notifications. Duplicate sample-opportunity popups are removed and fresh collection feedback takes priority; older discoveries remain in history. Packaged synthetic latency improved from 6,024 ms to 106–110 ms in the recorded workload. This is not a gameplay latency guarantee. [Details and acceptance](sample-collection-notifications.md).
+
+## v0.10.9 promotion
+
+The user authorised the compact sample-card and latency update for Master, Preview and public stable distribution. The combined Preview 0.10.9-preview.1 was validated first. Historical Preview receipts retain their original channel identifiers. [Stable release report](RELEASE-0.10.9.md).
