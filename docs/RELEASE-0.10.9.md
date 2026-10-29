@@ -13,3 +13,9 @@ Install via Settings → Check for updates → Update now, or close the app and 
 Before downgrading, export a private SQLite backup and retain the production data directory shown in Diagnostics. Close the app and reinstall v0.10.8 if needed. Preserve newer backups and do not substitute Preview data.
 
 Stable packaged acceptance passed all collection stages, names/values, expiry and switch persistence with isolated SQLite and 1,000 synthetic history systems. Journal-append-to-popup measurements: Log 108 ms, Sample 102 ms, Analyse 109 ms; the recorded v0.10.8 first-sample baseline was 6024 ms. This measures app DOM delivery, not guaranteed gameplay timing. Signature and tampered-installer rejection passed. [Stable validation](release-0.10.9-validation.json) · [Native receipt](release-0.10.9-native-verification.json).
+
+## Publication acceptance
+
+Published [public stable downloads](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.9) and the [private source release](https://github.com/Domo1702/frameshift-command/releases/tag/v0.10.9) from source commit `445ac9af33ff96e62be792de65ffb9ec5446af47`. Public/private installer, signature and manifest hashes match. Master and Preview were promoted together. The public README was updated at `e51e22ef01ee85deff427f112687e039a2436314`; the private README describes the same stable collection cards and limits.
+
+A real v0.10.8 stable executable detected v0.10.9, displayed the reviewed notes at portrait and landscape sizes, preserved update preferences, and downloaded/verified the signed installer. The v0.10.9 executable correctly reported no newer update. Installation was deliberately not executed. [Updater acceptance](release-0.10.9-updater-verification.json) · [Public artifacts](release-0.10.9-publication-verification.json) · [Private mirror](release-0.10.9-private-publication.json).
