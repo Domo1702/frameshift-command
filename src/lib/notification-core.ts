@@ -447,7 +447,8 @@ export class NotificationManager {
         eligible.find((p) => p.event.sampleCollection) ??
         eligible.find((p) => p.event.severity === 'high');
     const chosen =
-      now - oldest.queuedAt >= 10000 || this.urgentStreak >= 2 ? oldest : (urgent ?? oldest);
+      eligible.find((p) => p.event.sampleCollection) ??
+      (now - oldest.queuedAt >= 10000 || this.urgentStreak >= 2 ? oldest : (urgent ?? oldest));
     this.queue = this.queue.filter((p) => p !== chosen);
     this.urgentStreak = chosen.event.severity === 'high' ? this.urgentStreak + 1 : 0;
     this.current = {

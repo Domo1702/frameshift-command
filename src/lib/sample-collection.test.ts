@@ -54,6 +54,9 @@ it('fresh samples bypass an older popup and queued discoveries without losing hi
   m.receive({ ...notice('older'), severity: 'high' });
   m.advance(Date.now(), true, false);
   m.receive({ ...notice('waiting'), category: 'mining' });
+  m.queue.forEach((p) => {
+    p.queuedAt -= 15000;
+  });
   m.receive({
     ...notice('sample'),
     sampleCollection: { name: 'Stratum Tectonicas', progress: 1, complete: false },

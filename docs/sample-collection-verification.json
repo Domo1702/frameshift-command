@@ -23,16 +23,16 @@
       "timings": [
         {
           "stage": "Log",
-          "appendToPopupMs": 109,
+          "appendToPopupMs": 104,
           "olderDiscoveryWasVisible": true
         },
         {
           "stage": "Sample",
-          "appendToPopupMs": 106
+          "appendToPopupMs": 111
         },
         {
           "stage": "Analyse",
-          "appendToPopupMs": 110
+          "appendToPopupMs": 107
         }
       ],
       "liveGameForegroundVerified": false,
@@ -40,8 +40,10 @@
       "collectionNameAndBothValues": true,
       "sampleTogglePersisted": true,
       "installerExecuted": false,
-      "verifiedAt": "2026-10-29T16:17:11.071Z"
-    }
+      "verifiedAt": "2026-10-29T16:28:48.534Z"
+    },
+    "finalFrontend": 665,
+    "agedDiscoveryPriority": "passed"
   },
   "baseline": {
     "version": "0.10.8",
@@ -55,13 +57,13 @@
   },
   "installer": {
     "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.9-preview.1_x64-setup.exe",
-    "bytes": 50444534,
-    "sha256": "C633A73892FDD7187F4D1D465AE10FF6A281B623F570686D565F7145066A840A",
+    "bytes": 50434751,
+    "sha256": "8105993895339BA88FB949E677106F82A6CFD94E0A779C7FEF6976AC3BC20C1A",
     "installed": false
   },
   "stableUnchanged": "0.10.8",
   "publicRelease": false,
   "journalsReadOnly": true,
   "liveGameForegroundVerified": false,
-  "verifiedAt": "2026-10-29T16:18:59.369Z"
+  "verifiedAt": "2026-10-29T16:29:40.561Z"
 }
