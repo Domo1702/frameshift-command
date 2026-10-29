@@ -11,6 +11,7 @@ import { useApp } from '../../lib/store';
 import { intelligencePreferences } from '../../lib/exobiology-prefs';
 import { exobiologyOpportunity } from '../../lib/exobiology-opportunity';
 import { sampleCollection } from '../../lib/sample-collection';
+import { scanSpecies, scanSpeciesKey } from '../../lib/scan-species';
 import {
   notificationSystemKey,
   emitNotification,
@@ -84,16 +85,21 @@ export function ExplorerNotifications({
       const opportunity = collection
         ? undefined
         : exobiologyOpportunity(r, { ...intelligence, notifications: true });
-      if (opportunity && !opportunitySeen.current.ids.has(opportunity.signature)) {
-        opportunitySeen.current.ids.add(opportunity.signature);
+      const scan = scanSpecies(c, r, intelligence.enabled && intelligence.predictions);
+      const signature =
+        opportunity &&
+        (scan ? `${opportunity.signature}:${scanSpeciesKey(r, scan)}` : opportunity.signature);
+      if (opportunity && signature && !opportunitySeen.current.ids.has(signature)) {
+        opportunitySeen.current.ids.add(signature);
         void emitNotification({
           ...base(r),
           severity: opportunity.kind === 'exobiology-high' ? 'high' : 'potential',
           title: opportunity.title,
           description: opportunity.detail,
           verification: opportunity.kind === 'exobiology-high' ? 'journal' : 'predicted',
-          dedupKey: opportunity.signature,
+          dedupKey: signature,
           estimatedValue: opportunity.value,
+          ...(scan ? { scanSpecies: scan } : {}),
         });
       }
       const value = discoveryValue(c, r);
@@ -128,7 +134,7 @@ export function ExplorerNotifications({
           title = 'High-value body observed';
         }
       }
-      if (kind && (prefs[kind] ?? kind === 'sampling'))
+      if (kind && !(opportunity && scan) && (prefs[kind] ?? kind === 'sampling'))
         void emitNotification({
           ...base(r),
           severity: 'info',
@@ -139,6 +145,7 @@ export function ExplorerNotifications({
           verification: 'journal',
           dedupKey: r.id,
           ...(collection ? { sampleCollection: collection } : {}),
+          ...(scan ? { scanSpecies: scan } : {}),
           ...(['biology', 'sampling', 'analysis', 'value'].includes(kind) && value
             ? { estimatedValue: { credits: value.credits, basis: value.basis } }
             : {}),

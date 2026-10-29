@@ -34,6 +34,7 @@ export type NotificationEvent = {
   expiresAt?: number;
   estimatedValue?: { credits: number; basis: 'organic' | 'cartographic' };
   sampleCollection?: { name: string; progress: number | null; complete: boolean };
+  scanSpecies?: { body: string; species: string[] };
   test?: boolean;
   relevance?: 'system' | 'commander';
 };
@@ -55,7 +56,7 @@ export type NotificationRecord = NotificationEvent & {
 export type NotificationSettings = {
   version: 1;
   location: 'app' | 'game' | 'both' | 'off';
-  duration: 3 | 5 | 8;
+  duration: 3 | 5 | 10;
   categories: Record<NotificationCategory, boolean>;
   sound: boolean;
   sampleCollections: boolean;
@@ -91,7 +92,8 @@ export function normalizeNotificationSettings(
   return {
     version: 1,
     location: ['app', 'game', 'both', 'off'].includes(r.location ?? '') ? r.location! : d.location,
-    duration: [3, 5, 8].includes(r.duration ?? 0) ? r.duration! : 3,
+    duration:
+      Number(r.duration) === 8 ? 10 : [3, 5, 10].includes(r.duration ?? 0) ? r.duration! : 3,
     sound: r.sound === true,
     sampleCollections: r.sampleCollections !== false,
     categories: Object.fromEntries(
@@ -286,6 +288,17 @@ export class NotificationManager {
               f.count > 0 &&
               typeof f.pristine === 'boolean' &&
               ['journal', 'community'].includes(f.source),
+          ))) &&
+      (!e.scanSpecies ||
+        (e.category === 'exobiology' &&
+          !e.sampleCollection &&
+          typeof e.scanSpecies.body === 'string' &&
+          e.scanSpecies.body.length > 0 &&
+          e.scanSpecies.body.length <= 200 &&
+          Array.isArray(e.scanSpecies.species) &&
+          e.scanSpecies.species.length <= 128 &&
+          e.scanSpecies.species.every(
+            (s) => typeof s === 'string' && s.length > 0 && s.length <= 180,
           ))) &&
       (!e.sampleCollection ||
         (e.category === 'exobiology' &&

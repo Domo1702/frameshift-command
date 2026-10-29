@@ -60,7 +60,7 @@ describe('Unified notification manager', () => {
     expect(m.current).toBeNull();
     expect(m.archives['live:F1'].records).toHaveLength(1);
   });
-  it.each([3, 5, 8] as const)('expires after %s seconds and records completion', (duration) => {
+  it.each([3, 5, 10] as const)('expires after %s seconds and records completion', (duration) => {
     const m = manager();
     m.settings.duration = duration;
     m.receive(event(), now);

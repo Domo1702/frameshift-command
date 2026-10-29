@@ -48,9 +48,11 @@ const verificationLabel = (event: NotificationEvent) =>
 function MiningFindings({
   event,
   compact = false,
+  overlay = false,
 }: {
   event: NotificationEvent;
   compact?: boolean;
+  overlay?: boolean;
 }) {
   const findings = event.miningFindings;
   if (!findings?.length) return null;
@@ -63,8 +65,9 @@ function MiningFindings({
           </strong>{' '}
           · {f.ring}
           <small>
-            {f.pristine ? 'Pristine reserves' : 'Reserve grade unknown'} ·{' '}
-            {f.source === 'journal' ? 'Journal confirmed' : 'Community reported'}
+            {f.pristine ? 'Pristine reserves' : 'Reserve grade unknown'}
+            {!overlay &&
+              ` · ${f.source === 'journal' ? 'Journal confirmed' : 'Community reported'}`}
           </small>
         </span>
       ))}
@@ -159,6 +162,27 @@ export function NotificationCard({
   open?: () => void;
   leaving?: boolean;
 }) {
+  if (overlay && event.scanSpecies)
+    return (
+      <section
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        aria-label={`Body ${event.scanSpecies.body}`}
+        data-notification-id={event.id}
+        data-category="exobiology"
+        className={`unified-notice scan-species-notice ${leaving ? 'leaving' : ''}`}
+      >
+        <h2>{event.scanSpecies.body}</h2>
+        <ul className={event.scanSpecies.species.length > 8 ? 'scan-species-columns' : undefined}>
+          {(event.scanSpecies.species.length ? event.scanSpecies.species : ['Species unknown']).map(
+            (name) => (
+              <li key={name}>{name}</li>
+            ),
+          )}
+        </ul>
+      </section>
+    );
   if (event.sampleCollection)
     return (
       <SampleCollectionCard
@@ -197,17 +221,19 @@ export function NotificationCard({
         <h2>{event.title}</h2>
         <p>{[event.system, event.body ?? event.site].filter(Boolean).join(' · ')}</p>
         <p>{event.description}</p>
-        <MiningFindings event={event} compact />
+        <MiningFindings event={event} compact overlay={overlay} />
         {event.estimatedValue && (
           <p className="notification-value">
             Estimated base value {event.estimatedValue.credits.toLocaleString()} Cr{' '}
             <small>Bonuses excluded</small>
           </p>
         )}
-        <footer>
-          <span>{verificationLabel(event)}</span>
-          <span>{event.source}</span>
-        </footer>
+        {!overlay && (
+          <footer>
+            <span>{verificationLabel(event)}</span>
+            <span>{event.source}</span>
+          </footer>
+        )}
         {!overlay && open && (
           <button onClick={open} className="notification-open">
             Open details <ArrowRight size={14} />
@@ -713,9 +739,9 @@ export function NotificationSettingsPanel() {
         <select
           aria-label="Popup duration"
           value={s.duration}
-          onChange={(e) => patch({ duration: Number(e.target.value) as 3 | 5 | 8 })}
+          onChange={(e) => patch({ duration: Number(e.target.value) as 3 | 5 | 10 })}
         >
-          {[3, 5, 8].map((v) => (
+          {[3, 5, 10].map((v) => (
             <option key={v} value={v}>
               {v} seconds
             </option>

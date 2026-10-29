@@ -11,6 +11,27 @@ vi.mock('../../lib/notifications', async (importOriginal) => ({
 }));
 import type { Commander, Snapshot } from '../../lib/types';
 let revision = 0;
+it('FSS and DSS attach compact species data and emit one card per scan refinement', () => {
+  useExplorerWorkspace.getState().entries['live:QA:Live'].notifications.biology = true;
+  const view = render(<ExplorerNotifications c={commander()} demo={false} watching />);
+  for (const event of ['FSSBodySignals', 'SAASignalsFound', 'SAAScanComplete']) {
+    const c = commander(event);
+    Object.assign(c.explorer!.recent![0], {
+      event,
+      system: 'Synthetic A',
+      body: 'Synthetic A AB 1 e',
+      biological_confirmed: true,
+    });
+    c.explorer!.recent![0].exobiology.body = 'Synthetic A AB 1 e';
+    view.rerender(<ExplorerNotifications c={c} demo={false} watching />);
+  }
+  expect(emitNotification).toHaveBeenCalledTimes(2);
+  expect(emitNotification).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      scanSpecies: { body: 'AB 1 e', species: ['Stratum Tectonicas'] },
+    }),
+  );
+});
 it('ScanOrganic emits one collection event instead of a preceding duplicate opportunity', () => {
   const c = commander();
   useExplorerWorkspace.getState().entries['live:QA:Live'].notifications.sampling = true;

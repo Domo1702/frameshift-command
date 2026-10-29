@@ -320,14 +320,20 @@ fn geometry(
     size: &str,
     position: &str,
 ) -> (i32, i32, u32, u32) {
-    let (w, h) = match size {
+    let scan = size.strip_prefix("scan-").and_then(|s| s.rsplit_once('-'));
+    let (w, h) = if let Some((size, count)) = scan {
+        let count = count.parse::<usize>().unwrap_or(1).clamp(1, 128);
+        let rows = if count > 8 { count.div_ceil(2) } else { count };
+        let height = (58. + rows as f64 * if count > 8 {44.} else {26.}).min(720.);
+        (match size { "compact" => 360., "large" => 520., _ => 440. }, height)
+    } else { match size {
         "compact" => (360., 220.),
         "large" => (520., 300.),
         "sample-compact" => (360., 172.),
         "sample-normal" => (440., 184.),
         "sample-large" => (520., 208.),
         _ => (440., 260.),
-    };
+    }};
     let margin = (12. * scale).round() as u32;
     let width = ((w * scale).round() as u32)
         .min(area.2.saturating_sub(margin * 2))
@@ -426,10 +432,11 @@ fn tick(app: &tauri::AppHandle) -> Result<()> {
     };
     let size = settings["size"].as_str().unwrap_or("normal");
     let sample_size = format!("sample-{size}");
+    let scan_size = format!("scan-{size}-{}", p["event"]["scanSpecies"]["species"].as_array().map_or(1, |s| s.len().max(1)));
     let g = geometry(
         area,
         monitor.scale_factor(),
-        if p["event"]["sampleCollection"].is_object() { &sample_size } else { size },
+        if p["event"]["scanSpecies"].is_object() { &scan_size } else if p["event"]["sampleCollection"].is_object() { &sample_size } else { size },
         settings["position"].as_str().unwrap_or("centre"),
     );
     if w.inner_size().map_err(|e| e.to_string())? != tauri::PhysicalSize::new(g.2, g.3) {
@@ -594,7 +601,7 @@ mod tests {
     #[test]
     fn centre_and_dpi_stay_inside_game() {
         for scale in [1., 1.25, 1.5, 2.] {
-            for size in ["compact", "normal", "large", "sample-compact", "sample-normal", "sample-large"] {
+            for size in ["compact", "normal", "large", "sample-compact", "sample-normal", "sample-large", "scan-compact-1", "scan-normal-6", "scan-large-16"] {
                 for position in [
                     "centre",
                     "top-centre",

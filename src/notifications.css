@@ -1,3 +1,27 @@
+.scan-species-notice {
+  display: block;
+  padding: 12px 15px;
+  animation-duration: 0.12s;
+}
+.scan-species-notice h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: #baf8df;
+}
+.scan-species-notice ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px 12px;
+  color: #e8fff3;
+  font-size: 15px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.scan-species-notice .scan-species-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .unified-notice-layer {
   position: fixed;
   inset: 0;
