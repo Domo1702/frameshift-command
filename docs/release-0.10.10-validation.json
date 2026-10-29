@@ -1,0 +1,24 @@
+{
+  "version": "0.10.10",
+  "typescript": "passed in both packaged builds",
+  "frontend": 670,
+  "rustDesktopPreview": 99,
+  "rustIgnored": 2,
+  "browser": 27,
+  "finalScanBrowser": 6,
+  "native": {
+    "passed": true,
+    "scanSpeciesPayload": true,
+    "tenSecondExpiry": true,
+    "samplingRegression": true,
+    "actualGameForegroundVerified": false,
+    "receipt": "release-0.10.10-native-verification.json"
+  },
+  "signedWindowsBuild": true,
+  "signatureVerified": true,
+  "trustedCommentVerified": true,
+  "tamperedInstallerRejected": true,
+  "journalsReadOnly": true,
+  "installedApplicationChanged": false,
+  "verifiedAt": "2026-10-29T21:32:43.256Z"
+}

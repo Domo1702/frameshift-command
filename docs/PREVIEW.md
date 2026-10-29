@@ -1,12 +1,12 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.9-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.9 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.10-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.10 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.9 (29 October 2026) |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.10 (29 October 2026) |
 | Preview | Same private repository, branch `preview` | All work under test, combined in one application |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.9-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.10-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -307,3 +307,7 @@ Actual collection cards show species/variant, sample progress, base estimate and
 ## v0.10.9 promotion
 
 The user authorised the compact sample-card and latency update for Master, Preview and public stable distribution. The combined Preview 0.10.9-preview.1 was validated first. Historical Preview receipts retain their original channel identifiers. [Stable release report](RELEASE-0.10.9.md).
+
+## Species-only scan overlays — v0.10.10
+
+FSS/DSS Exobiology game cards show only a short body designation and supported species names, using the same matching as Explorer. Unknown species stay explicit. Journal/source/diagnostic footers are removed from game cards, while full details remain in the app. Duration choices are 3, 5 and 10 seconds, with old 8-second preferences migrated to 10. Duplicate FSS/DSS findings are collapsed without suppressing DSS refinements. The user authorised promotion to Master and both distribution repositories. [Release report](RELEASE-0.10.10.md).

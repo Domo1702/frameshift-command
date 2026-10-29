@@ -2,11 +2,11 @@
 
 A local-first Windows desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
 
-**Current stable release: v0.10.9** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.9) · [Release report](docs/RELEASE-0.10.9.md)
+**Current stable release: v0.10.10** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.10) · [Release report](docs/RELEASE-0.10.10.md)
 
 The installed application needs no Node.js, Python or separate server. Existing updater-enabled installations can use **Settings → Check for updates**.
 
-## Included in v0.10.9
+## Included in v0.10.10
 
 | Workspace | Features |
 | --- | --- |
@@ -24,14 +24,16 @@ Commander switching, separate Live/Legacy profiles, historical imports, isolated
 
 ## Install and connect
 
-1. Download **FrameShift.Command_0.10.9_x64-setup.exe** from the [official release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.9). Close FrameShift before running the installer. Microsoft WebView2 is required; the installer can download it if absent.
+1. Download **FrameShift.Command_0.10.10_x64-setup.exe** from the [official release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.10). Close FrameShift before running the installer. Microsoft WebView2 is required; the installer can download it if absent.
 2. Launch **FrameShift Command** and connect the detected journal folder, or use **Settings → Browse → Import & watch**.
 3. The usual folder is `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. Existing records import first; new journal events update the application live.
 4. Select your Commander in the top bar. Enable external providers individually in Settings only if wanted.
 
-Updater-enabled builds can install v0.10.9 in-app. Builds through 0.1.24 need a manual installation first. The installer has no Windows Authenticode signature; updater artifacts are cryptographically signed with the existing application key. Downloads require no GitHub login.
+Updater-enabled builds can install v0.10.10 in-app. Builds through 0.1.24 need a manual installation first. The installer has no Windows Authenticode signature; updater artifacts are cryptographically signed with the existing application key. Downloads require no GitHub login.
 
 ## Evidence, notifications and privacy
+
+- FSS/DSS Exobiology game overlays show only the body designation and supported species names. No source, journal, scanner, credit or diagnostic text is displayed on those cards; details remain in Explorer. Unknown species stay unknown. Duration choices are 3, 5 and 10 seconds; existing 8-second preferences migrate to 10.
 
 - Game journals remain read-only. Local tracking and planning need no API key.
 - EDSM, Spansh, Canonn and on-demand AI lookups require their respective consent. Canonn biology reports are off by default and send only the system name/address, not Commander names or journals. Responses use a six-hour cache with rate-limit and offline handling.
@@ -40,7 +42,7 @@ Updater-enabled builds can install v0.10.9 in-app. Builds through 0.1.24 need a 
 - Cartographic figures remain base estimates and exclude first-discovery bonuses.
 - Exobiology estimates distinguish base values from a conditional first-logged bonus scenario. First footfall and bonus eligibility remain unverified; journal sales are confirmed earnings.
 - Sample collection cards show the organism/variant, recorded 1/3–3/3 progress, base estimate and conditional first-logged total (5× base). A separate switch and sample test are in Notifications. Fresh samples bypass older popups while their history is retained; partial sequences and unknown values remain explicit.
-- Unified discovery notices offer app/game/Both/off delivery and 3/5/8-second durations. App-only is the default. Exobiology is green; routine Powerplay merit, route-update and destination-arrival messages are silent. Dashboard notices belong only to the current system visit; mining resources share one card per parent body. Game overlay remains experimental: automatic triggering with Elite Dangerous actually in the foreground still needs live-game acceptance.
+- Unified discovery notices offer app/game/Both/off delivery and 3/5/10-second durations. App-only is the default. Exobiology is green; routine Powerplay merit, route-update and destination-arrival messages are silent. Dashboard notices belong only to the current system visit; mining resources share one card per parent body. Game overlay remains experimental: automatic triggering with Elite Dangerous actually in the foreground still needs live-game acceptance.
 - Powerplay retains personal journal activity and local observations, with optional separately consented EliteHub Vault Intelligence reports. Coverage, null controllers, evidence sources and data age remain explicit; full cascade forecasts and unavailable vulnerability metrics are not invented.
 - AI Search is optional and on demand, requires your API key and separate sharing consent, and can incur provider charges. Windows Credential Manager stores the key. Paid live execution remains unverified.
 - Software checks use the public GitHub update feed without sending Commander records or journals. Installation requires **Update now**; automatic checks can be disabled separately.
@@ -51,11 +53,11 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 
 | Channel | Purpose |
 | --- | --- |
-| `master` | Approved stable private source, currently v0.10.9. |
+| `master` | Approved stable private source, currently v0.10.10. |
 | `preview` | One shared development/test branch. Explorer, Exobiology and Powerplay coexist here. |
 | [Public releases repository](https://github.com/Domo1702/frameshift-command-releases) | Stable installers, detached updater signatures and `latest.json`; no application source. |
 
-Future feature work stays on `preview`. Production promotion requires explicit user release approval. Build the combined test application with `npm run desktop:preview`; its `com.frameshift.command.preview` identity, data and WebView storage remain separate from production, with production update installation disabled. Preview data is not automatically copied into stable v0.10.9. See the [shared Preview guide](docs/PREVIEW.md).
+Future feature work stays on `preview`. Production promotion requires explicit user release approval. Build the combined test application with `npm run desktop:preview`; its `com.frameshift.command.preview` identity, data and WebView storage remain separate from production, with production update installation disabled. Preview data is not automatically copied into stable v0.10.10. See the [shared Preview guide](docs/PREVIEW.md).
 
 ## Development
 
@@ -83,9 +85,9 @@ Browser tests use Microsoft Edge. Native smoke scripts use Tauri WebDriver and a
 
 ## Validation
 
-v0.10.9 promotes compact sample cards and faster delivery. TypeScript and the combined Preview build passed, with **665 frontend tests, 99 native-feature Rust tests (two ignored) and 21 unique browser checks**. The packaged Preview measured 106–110 ms from journal append to sample popup in a synthetic 1,000-history-system workload where v0.10.8 took 6,024 ms behind older notices. This is not a gameplay timing guarantee.
+v0.10.10 simplifies FSS/DSS Exobiology overlays to body and species names, with 3/5/10-second choices. TypeScript, both packaged Windows builds, **670 frontend tests, 99 native-feature Rust tests (two ignored), and 27 browser checks** passed. Packaged Preview/stable checks cover FSS/DSS data, the ten-second lifetime, retained sample values and saved switches. The signed updater checks/downloads artifacts without installing them.
 
-See [sample behaviour and limits](docs/sample-collection-notifications.md), [Preview acceptance](docs/sample-collection-verification.json) and [stable validation](docs/release-0.10.9-validation.json). Stable native/signature/updater receipts are recorded in the [release report](docs/RELEASE-0.10.9.md). Screenshots and timing workloads are synthetic; actual game foreground/fullscreen acceptance remains manual.
+See [stable validation](docs/release-0.10.10-validation.json), [release report](docs/RELEASE-0.10.10.md) and [Preview acceptance](docs/scan-species-preview-verification.json). Screenshots and workloads are synthetic; actual game foreground/fullscreen acceptance remains manual.
 
 ## Local data and recovery
 
@@ -95,9 +97,9 @@ Use **Export SQLite backup** before replacing data or downgrading. Backups conta
 
 ## Documentation and attribution
 
-- [Current release](docs/RELEASE-0.10.9.md) · [User guide](docs/USER-GUIDE.md) · [Preview guide](docs/PREVIEW.md)
+- [Current release](docs/RELEASE-0.10.10.md) · [User guide](docs/USER-GUIDE.md) · [Preview guide](docs/PREVIEW.md)
 - [Explorer operations](docs/explorer-operations.md) · [Exobiology Intelligence](docs/exobiology-intelligence.md) · [Powerplay sources](docs/powerplay-sources.md)
 - [Architecture](docs/ARCHITECTURE.md) · [Privacy configuration](docs/API-CONFIGURATION.md) · [Updates](docs/UPDATES.md)
 - [Data provenance](docs/DATA-SOURCES.md) · [Ship catalogue notices](data/SHIP-CATALOG-NOTICES.md) · [Coriolis licence](data/CORIOLIS-LICENSE.md)
 
-Elite Dangerous and associated game assets belong to Frontier Developments. FrameShift Command is an independent companion app. Bundled artwork is illustrative and does not establish a ship's live paint job or fitted weapons. Historical version-specific documents describe their original builds; use the v0.10.9 report for current release acceptance.
+Elite Dangerous and associated game assets belong to Frontier Developments. FrameShift Command is an independent companion app. Bundled artwork is illustrative and does not establish a ship's live paint job or fitted weapons. Historical version-specific documents describe their original builds; use the v0.10.10 report for current release acceptance.

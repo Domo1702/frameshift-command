@@ -1,0 +1,8 @@
+Simpler FSS/DSS Exobiology overlays
+
+- Scan overlays show the body designation and supported species names only, with compact green styling. Removes journal/source labels, scanner explanations, credit figures and technical details from those scan cards. Full information remains in Explorer.
+- Reuses existing species matching and recorded identifications. Unknown species remain unknown; displayed scan candidates are possibilities, not new surface identifications.
+- Prevents duplicate scan cards and allows updated DSS findings when the species list changes.
+- Popup duration choices are now 3, 5 and 10 seconds. Existing 8-second preferences migrate to 10. Position, opacity, size, sample collection values, delivery preferences and fast sampling feedback are retained.
+
+Journals remain read-only. Production profiles, replay isolation, provider consent, Exobiology and Powerplay are retained. Actual game foreground/fullscreen acceptance remains manual.

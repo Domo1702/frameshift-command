@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "mode": "stable",
+  "scanAcceptance": {
+    "fssAndDss": true,
+    "body": "1",
+    "species": [
+      "Bacterium Aurasus",
+      "Frutexa Metallicum",
+      "Stratum Tectonicas"
+    ],
+    "technicalDetailsKeptInHistory": true
+  },
+  "tenSecondExpiry": true,
+  "application": {
+    "defaultDataDirectory": "C:\\Users\\domin\\AppData\\Roaming\\com.frameshift.command",
+    "identifier": "com.frameshift.command",
+    "preview": false,
+    "updatesEnabled": true,
+    "version": "0.10.10",
+    "webviewDataDirectory": "C:\\Users\\domin\\AppData\\Local\\com.frameshift.command"
+  },
+  "historySystems": 1000,
+  "timings": [
+    {
+      "stage": "Log",
+      "appendToPopupMs": 105,
+      "olderDiscoveryWasVisible": true
+    },
+    {
+      "stage": "Sample",
+      "appendToPopupMs": 109
+    },
+    {
+      "stage": "Analyse",
+      "appendToPopupMs": 111
+    }
+  ],
+  "liveGameForegroundVerified": false,
+  "syntheticJournalReadOnly": true,
+  "collectionNameAndBothValues": true,
+  "sampleTogglePersisted": true,
+  "installerExecuted": false,
+  "verifiedAt": "2026-10-29T17:23:14.568Z"
+}
