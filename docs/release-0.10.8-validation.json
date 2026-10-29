@@ -1,0 +1,48 @@
+{
+  "version": "0.10.8",
+  "typescript": "passed in stable build",
+  "previewTestsBeforeVersionOnlyPromotion": {
+    "frontend": 661,
+    "rust": 95,
+    "rustIgnored": 1,
+    "browserUnique": 19,
+    "finalRouteBrowser": 9
+  },
+  "native": {
+    "passed": true,
+    "checks": 8,
+    "measurements": [
+      {
+        "outer": {
+          "width": 1080,
+          "height": 960
+        },
+        "height": 921,
+        "known": "rgb(185, 199, 209)",
+        "overflow": false,
+        "unreported": "rgb(239, 170, 143)",
+        "width": 1064
+      },
+      {
+        "outer": {
+          "width": 560,
+          "height": 600
+        },
+        "height": 561,
+        "known": "rgb(185, 199, 209)",
+        "overflow": false,
+        "unreported": "rgb(239, 170, 143)",
+        "width": 544
+      }
+    ],
+    "receipt": "release-0.10.8-native-verification.json"
+  },
+  "signedWindowsBuild": true,
+  "signatureVerified": true,
+  "trustedCommentVerified": true,
+  "tamperedInstallerRejected": true,
+  "installedApplicationChanged": false,
+  "liveProviderProbe": "Sol and synthetic nonexistent names only",
+  "foregroundGameplayCertification": false,
+  "verifiedAt": "2026-10-29T15:37:28.816Z"
+}

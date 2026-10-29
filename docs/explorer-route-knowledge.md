@@ -1,3 +1,5 @@
+> Promoted to stable v0.10.8 with user release authorisation. See [stable acceptance](RELEASE-0.10.8.md). The Preview evidence below describes the original test build.
+
 # Explorer route community coverage — Preview 0.10.8.1
 
 Explorer Overview and Active Route now colour destination names using EDSM coverage, independently of recorded planet/arrival-star discovery flags. Silver-grey names with a faint navy-grey tint mean **Known to EDSM**. Soft copper-red names with a restrained warm tint mean **No EDSM record**. Pending, disabled, replay, stale, mismatched and failed lookups remain neutral. Labels, icons and explanatory tooltips accompany colour; the Copy and route-selection actions are retained.

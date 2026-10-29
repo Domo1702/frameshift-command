@@ -1,0 +1,9 @@
+Explorer route coverage colours
+
+- Colours destination names silver-grey when EDSM has a matching community system record, and soft copper-red when a successful lookup returns no record.
+- Adds subtle matching tints, labels and tooltips in Explorer Overview and Active Route. Journal planet/arrival-star discovery icons stay separate.
+- Checks plotted destinations in nonblocking batches with existing EDSM consent, request pacing, error backoff, six-hour SQLite caching and a Retry action.
+- Keeps pending, disabled, failed, stale, mismatched and replay checks neutral. Old results cannot restore a replaced route.
+- Retains Copy, route navigation, horizontal route numbers, profiles, journal updates, layouts, Exobiology and Powerplay.
+
+Enable Allow EDSM system lookups in Settings for these checks. Only destination names are sent; journals and Commander identity are not uploaded. No EDSM record does not prove nobody visited. Known to EDSM does not establish that every body was explored. Journals remain read-only.
