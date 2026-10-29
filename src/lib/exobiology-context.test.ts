@@ -7,7 +7,11 @@ import { occurrenceConditions, type OccurrenceRule } from './exobiology-conditio
 import type { JournalRecord } from './types';
 import occurrence from '../../data/exobiology-rules.json';
 const conditions = (id: string, body: JournalRecord, stars: JournalRecord[] = []) =>
-  occurrenceConditions(occurrence.rules.find((r) => r.species === id)! as OccurrenceRule, body, stars);
+  occurrenceConditions(
+    occurrence.rules.find((r) => r.species === id)! as OccurrenceRule,
+    body,
+    stars,
+  );
 
 const comparison = cases.find((c) => c.name.startsWith('Elysian Shore'))!;
 const stars = [{ BodyID: 1, StarType: 'F' }];
@@ -74,7 +78,7 @@ describe('Exobiology contextual exclusions', () => {
     expect(
       speciesContext(
         'bacterial_04',
-        { SurfaceGravity: 3, Materials: [{ Name: 'Polonium' }] },
+        { SurfaceGravity: 3, Materials: [{ Name: 'Polonium', Percent: 1 }] },
         stars,
       ).excluded,
     ).toBe(false);

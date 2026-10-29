@@ -34,7 +34,7 @@ pub fn region(coords: &Value) -> Option<(u64, &'static str)> {
     }
     None
 }
-/// None excludes; Some(missing) retains only a labelled incomplete possibility.
+/// None excludes; Some(missing) explains which required inputs remain unknown.
 pub fn evaluate(id: &str, body: &Value, stars: &[&Value], coords: &Value) -> Option<Vec<String>> {
     let r = rule(id);
     let mut missing = vec![];
@@ -48,7 +48,7 @@ pub fn evaluate(id: &str, body: &Value, stars: &[&Value], coords: &Value) -> Opt
         ("SurfaceGravity", 9.80665, "gravityMin", "gravityMax", "Gravity"),
     ] {
         if r[lo].is_null() && r[hi].is_null() { continue; }
-        if let Some(n) = body[field].as_f64().filter(|n| n.is_finite()) {
+        if let Some(n) = body[field].as_f64().filter(|n| n.is_finite() && *n >= 0.0) {
             let n = n / scale;
             if r[lo].as_f64().is_some_and(|v| n < v) || r[hi].as_f64().is_some_and(|v| n > v) { return None; }
         } else { missing.push(format!("{label} unavailable")); }
@@ -61,7 +61,7 @@ pub fn evaluate(id: &str, body: &Value, stars: &[&Value], coords: &Value) -> Opt
     if let Some(choices) = r["compositionAny"].as_array() {
         if let Some(composition) = body["AtmosphereComposition"].as_array().filter(|a| !a.is_empty()) {
             if !choices.iter().any(|c| composition.iter().any(|v| norm(v["Name"].as_str().unwrap_or("")) == norm(c["name"].as_str().unwrap_or("")) &&
-                v["Percent"].as_f64().is_some_and(|p| p + 0.0001 >= c["min"].as_f64().unwrap_or(f64::INFINITY)))) { return None; }
+                v["Percent"].as_f64().is_some_and(|p| p.is_finite() && (0.0..=100.0).contains(&p) && p + 0.0001 >= c["min"].as_f64().unwrap_or(f64::INFINITY)))) { return None; }
         } else { missing.push("Atmospheric composition unavailable".into()); }
     }
     if let Some(choices) = r["variantStars"].as_array().filter(|a| !a.is_empty()) {
@@ -70,7 +70,7 @@ pub fn evaluate(id: &str, body: &Value, stars: &[&Value], coords: &Value) -> Opt
     }
     if let Some(choices) = r["variantMaterials"].as_array().filter(|a| !a.is_empty()) {
         if let Some(materials) = body["Materials"].as_array() {
-            if !materials.iter().any(|m| choices.iter().any(|v| norm(v.as_str().unwrap_or("")) == norm(m["Name"].as_str().unwrap_or("")))) { return None; }
+            if !materials.iter().any(|m| m["Percent"].as_f64().is_some_and(|p|p.is_finite() && p>0.0 && p<=100.0) && choices.iter().any(|v| norm(v.as_str().unwrap_or("")) == norm(m["Name"].as_str().unwrap_or("")))) { return None; }
         } else { missing.push("Surface material composition unavailable".into()); }
     }
     Some(missing)

@@ -1,0 +1,53 @@
+{
+  "version": "0.10.7-preview.1",
+  "branch": "preview",
+  "model": "od-audited-2026-10-29-strict",
+  "audit": {
+    "cataloguedSpecies": 91,
+    "eligibleSpecies": 89,
+    "disabledSpecies": [
+      "stratum_05",
+      "ingensradices_unicus"
+    ],
+    "speciesAtmosphereBaselines": 130,
+    "recordedComparisonCases": 9908,
+    "historicalMissingCompositionExceptionsNowWithheld": 10
+  },
+  "verification": {
+    "typescript": true,
+    "frontendTests": 653,
+    "rustTests": 92,
+    "rustIgnored": 1,
+    "browserTests": 15,
+    "browserAndModelChecks": [
+      "Radialem withheld without nebula distance",
+      "500 LY known distance admits model inference",
+      "501 LY withholds species and retains observed genus",
+      "actual journal identifications and community reports retained",
+      "system switching and existing route discovery controls preserved"
+    ],
+    "native": {
+      "passed": false,
+      "status": "incomplete",
+      "reason": "Packaged WebDriver smoke test stalled before opening its isolated test application; stopped only test-owned processes. No native pass claimed."
+    }
+  },
+  "build": {
+    "passed": true,
+    "identifier": "com.frameshift.command.preview",
+    "installer": ".tools/preview/delivery/FrameShift Command Preview_0.10.7-preview.1_x64-setup.exe",
+    "bytes": 50405447,
+    "sha256": "8F6DB9736E3D4E6BDAF4AA5810B9F812ECC840938D23BF3FC9EC56D59BBECB13",
+    "installed": false,
+    "productionUpdated": false
+  },
+  "limits": [
+    "No live nebula catalogue: Radialem is withheld automatically when distance is unknown.",
+    "Compatible known conditions indicate eligibility, not guaranteed presence.",
+    "Regional raster remains approximate; observed species evidence is independent."
+  ],
+  "journalFilesModified": false,
+  "stableRelease": "0.10.6",
+  "publicFeedChanged": false,
+  "verifiedAt": "2026-10-29T08:11:08.582Z"
+}

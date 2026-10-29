@@ -12,14 +12,14 @@ pub fn evaluate(r:&Value,b:&Value,system:&[&Value])->Option<Vec<String>> {
  }
  for (key,field,scale,label) in [("gravity","SurfaceGravity",9.80665,"Gravity"),("pressure","SurfacePressure",101325.0,"Surface pressure"),("temperature","SurfaceTemperature",1.0,"Surface temperature"),("arrival","DistanceFromArrivalLS",1.0,"Arrival distance"),("nebula","DistanceToNebula",1.0,"Nebula distance")] {
   let range=&r[key]; if range["min"].is_null()&&range["max"].is_null(){continue;}
-  let Some(v)=b[field].as_f64().filter(|v|v.is_finite()).map(|v|(v/scale*1e12).round()/1e12) else {missing.push(format!("{label} unavailable"));continue;};
+  let Some(v)=b[field].as_f64().filter(|v|v.is_finite()&&*v>=0.0).map(|v|(v/scale*1e12).round()/1e12) else {missing.push(format!("{label} unavailable"));continue;};
   let outside=range["min"].as_f64().is_some_and(|m|if range["strictMin"]==true {v<=m}else{v<m})||range["max"].as_f64().is_some_and(|m|if range["maxInclusive"]==true{v>m}else{v>=m});
   if outside {if key=="temperature"&&r["temperatureAdvisory"]==true {missing.push("Outside published temperature band; tentative OD-style possibility".into());}else{return None;}}
  }
  if let Some(c)=r["composition"].as_object(){
   if let Some(rows)=b["AtmosphereComposition"].as_array().filter(|a|!a.is_empty()){
    let v=rows.iter().find(|v|norm(&v["Name"])==norm(&c["name"])).and_then(|v|v["Percent"].as_f64()).unwrap_or(0.0);
-   let min=c["min"].as_f64()?;if if c.get("strictMin")==Some(&Value::Bool(true)){v<=min}else{v<min}{return None;}
+   let min=c["min"].as_f64()?;if !v.is_finite()||!(0.0..=100.0).contains(&v)||(if c.get("strictMin")==Some(&Value::Bool(true)){v<=min}else{v<min}){return None;}
   } else {missing.push("Atmospheric composition unavailable".into());}
  }
  if r["volcanic"].is_boolean()||r["volcanism"].as_array().is_some_and(|a|!a.is_empty()){

@@ -87,10 +87,10 @@ export function environmentPredictions(
     const extra = speciesContext(rule.species, body, stars, context.coords);
     if (extra.excluded) return [];
     const missing = [...new Set([...conditions.missing, ...extra.missing])];
-    const advisory = missing.includes(
-      'Outside published temperature band; tentative OD-style possibility',
-    );
-    if (advisory && missing.length > 1) return [];
+    // Unknown is not evidence that a required condition holds. The only
+    // exception is a documented model advisory, with all real inputs present.
+    if (missing.some((reason) => !rules.predictionPolicy.allowedAdvisories.includes(reason)))
+      return [];
     return [
       {
         id: s.id,

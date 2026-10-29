@@ -18,6 +18,12 @@
     "expected": [
       "bacterial_01",
       "stratum_07"
+    ],
+    "context": [
+      {
+        "BodyID": 0,
+        "StarType": "F"
+      }
     ]
   },
   {
@@ -43,6 +49,12 @@
     },
     "expected": [
       "bacterial_01"
+    ],
+    "context": [
+      {
+        "BodyID": 0,
+        "StarType": "F"
+      }
     ]
   },
   {
@@ -54,12 +66,28 @@
       "AtmosphereType": "Water",
       "SurfaceGravity": 4.5,
       "SurfaceTemperature": 400,
-      "Volcanism": ""
+      "Volcanism": "",
+      "Materials": [
+        {
+          "Name": "antimony",
+          "Percent": 1
+        },
+        {
+          "Name": "tin",
+          "Percent": 1
+        }
+      ]
     },
     "expected": [
       "bacterial_07",
       "bacterial_12",
       "stratum_07"
+    ],
+    "context": [
+      {
+        "BodyID": 0,
+        "StarType": "F"
+      }
     ]
   },
   {
@@ -71,13 +99,30 @@
       "AtmosphereType": "Neon",
       "SurfaceGravity": 2.6,
       "SurfaceTemperature": 20,
-      "Volcanism": "minor nitrogen magma volcanism"
+      "Volcanism": "minor nitrogen magma volcanism",
+      "Materials": [
+        {
+          "Name": "antimony",
+          "Percent": 1
+        },
+        {
+          "Name": "tin",
+          "Percent": 1
+        }
+      ],
+      "SurfacePressure": 3039.75
     },
     "expected": [
       "bacterial_04",
       "bacterial_07",
       "bacterial_11",
       "fumerolas_03"
+    ],
+    "context": [
+      {
+        "BodyID": 0,
+        "StarType": "F"
+      }
     ]
   },
   {
@@ -88,10 +133,27 @@
       "Atmosphere": "thin neon atmosphere",
       "AtmosphereType": "Neon",
       "SurfaceGravity": 2.6,
-      "SurfaceTemperature": 20
+      "SurfaceTemperature": 20,
+      "Materials": [
+        {
+          "Name": "antimony",
+          "Percent": 1
+        },
+        {
+          "Name": "tin",
+          "Percent": 1
+        }
+      ],
+      "SurfacePressure": 3039.75
     },
     "expected": [
       "bacterial_04"
+    ],
+    "context": [
+      {
+        "BodyID": 0,
+        "StarType": "F"
+      }
     ]
   },
   {
@@ -191,7 +253,13 @@
         }
       ]
     },
-    "expected": []
+    "expected": [],
+    "context": [
+      {
+        "BodyID": 0,
+        "StarType": "F"
+      }
+    ]
   },
   {
     "name": "Known zero plus positive counts aggregate rather than inventing zero",
@@ -216,10 +284,16 @@
     "expected": [
       "bacterial_01",
       "stratum_07"
+    ],
+    "context": [
+      {
+        "BodyID": 0,
+        "StarType": "F"
+      }
     ]
   },
   {
-    "name": "Expanded Tussock alternatives respect a cool rocky CO2 body",
+    "name": "Cool rocky Tussock is restricted to the recorded Inner Orion Spur region",
     "body": {
       "Landable": true,
       "PlanetClass": "Rocky body",
@@ -231,12 +305,22 @@
         {
           "Genus": "$Codex_Ent_Tussocks_Genus_Name;"
         }
-      ]
+      ],
+      "SurfacePressure": 1013.25
     },
     "expected": [
-      "tussocks_01",
-      "tussocks_06",
-      "tussocks_09"
+      "tussocks_01"
+    ],
+    "context": [
+      {
+        "BodyID": 0,
+        "StarType": "F"
+      }
+    ],
+    "coords": [
+      0,
+      0,
+      0
     ]
   },
   {
@@ -257,6 +341,12 @@
     "expected": [
       "bacterial_01",
       "stratum_07"
+    ],
+    "context": [
+      {
+        "BodyID": 0,
+        "StarType": "F"
+      }
     ]
   },
   {
@@ -268,10 +358,16 @@
       "SurfaceGravity": 4.5,
       "SurfaceTemperature": 230
     },
-    "expected": []
+    "expected": [],
+    "context": [
+      {
+        "BodyID": 0,
+        "StarType": "F"
+      }
+    ]
   },
   {
-    "name": "Sulphur rocky high-gravity Stratum alternatives",
+    "name": "Sulphur Stratum alternatives require the recorded region and eligible system star",
     "body": {
       "Landable": true,
       "PlanetClass": "Rocky body",
@@ -289,9 +385,18 @@
     },
     "expected": [
       "bacterial_12",
-      "stratum_04",
-      "stratum_06",
-      "stratum_08"
+      "stratum_06"
+    ],
+    "context": [
+      {
+        "BodyID": 0,
+        "StarType": "F"
+      }
+    ],
+    "coords": [
+      0,
+      0,
+      0
     ]
   },
   {

@@ -158,6 +158,7 @@ describe('Explorer evidence and progress', () => {
         genuses: [{ Genus: '$Codex_Ent_Stratum_Genus_Name;', Genus_Localised: 'Stratum' }],
       };
     c.surface_bodies = {
+      star: { BodyID: 0, StarType: 'F', explorer_system_key: '1' },
       '1:Alpha 1': body,
       '1:Alpha 2': { ...body, key: '1:Alpha 2', BodyID: 2, body: 'Alpha 2' },
     };

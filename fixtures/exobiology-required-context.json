@@ -1,0 +1,1446 @@
+{
+  "note": "Required-input regressions selected from the recorded OD API positive corpus, per species and atmosphere. Removing required context must withhold automatic species prediction; observation evidence is independent.",
+  "cases": [
+    {
+      "species": "aleoids_01",
+      "baseline": "$Codex_Ent_Aleoids_01_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "aleoids_02",
+      "baseline": "$Codex_Ent_Aleoids_02_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "aleoids_05",
+      "baseline": "$Codex_Ent_Aleoids_05_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "aleoids_04",
+      "baseline": "$Codex_Ent_Aleoids_04_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "aleoids_03",
+      "baseline": "$Codex_Ent_Aleoids_03_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "bacterial_04",
+      "baseline": "$Codex_Ent_Bacterial_04_Name;:baseline",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_06",
+      "baseline": "$Codex_Ent_Bacterial_06_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_01",
+      "baseline": "$Codex_Ent_Bacterial_01_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_10",
+      "baseline": "$Codex_Ent_Bacterial_10_Name;:temperature=90",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_12",
+      "baseline": "$Codex_Ent_Bacterial_12_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_08",
+      "baseline": "$Codex_Ent_Bacterial_08_Name;:baseline",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_02",
+      "baseline": "$Codex_Ent_Bacterial_02_Name;:baseline",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_11",
+      "baseline": "$Codex_Ent_Bacterial_11_Name;:baseline",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "Volcanism"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_03",
+      "baseline": "$Codex_Ent_Bacterial_03_Name;:baseline",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "Volcanism"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_07",
+      "baseline": "$Codex_Ent_Bacterial_07_Name;:volcanic",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_13",
+      "baseline": "$Codex_Ent_Bacterial_13_Name;:baseline",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "Volcanism"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_05",
+      "baseline": "$Codex_Ent_Bacterial_05_Name;:baseline",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_09",
+      "baseline": "$Codex_Ent_Bacterial_09_Name;:baseline",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "cactoid_01",
+      "baseline": "$Codex_Ent_Cactoid_01_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "cactoid_02",
+      "baseline": "$Codex_Ent_Cactoid_02_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "cactoid_05",
+      "baseline": "$Codex_Ent_Cactoid_05_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "cactoid_04",
+      "baseline": "$Codex_Ent_Cactoid_04_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "clypeus_02",
+      "baseline": "$Codex_Ent_Clypeus_02_Name;:temperature=410",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "conchas_02",
+      "baseline": "$Codex_Ent_Conchas_02_Name;:baseline",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "conchas_04",
+      "baseline": "$Codex_Ent_Conchas_04_Name;:baseline",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "conchas_03",
+      "baseline": "$Codex_Ent_Conchas_03_Name;:baseline",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "electricae_02",
+      "baseline": "$Codex_Ent_Electricae_02_Name;:nebula=0",
+      "requiredBodyFields": [
+        "DistanceToNebula",
+        "Materials",
+        "SurfaceGravity"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "fonticulus_02",
+      "baseline": "$Codex_Ent_Fonticulus_02_Name;:baseline",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "fonticulus_06",
+      "baseline": "$Codex_Ent_Fonticulus_06_Name;:baseline",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "fonticulus_05",
+      "baseline": "$Codex_Ent_Fonticulus_05_Name;:baseline",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "fonticulus_04",
+      "baseline": "$Codex_Ent_Fonticulus_04_Name;:baseline",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "fonticulus_03",
+      "baseline": "$Codex_Ent_Fonticulus_03_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "shrubs_02",
+      "baseline": "$Codex_Ent_Shrubs_02_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "shrubs_07",
+      "baseline": "$Codex_Ent_Shrubs_07_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "shrubs_05",
+      "baseline": "$Codex_Ent_Shrubs_05_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "shrubs_01",
+      "baseline": "$Codex_Ent_Shrubs_01_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "shrubs_04",
+      "baseline": "$Codex_Ent_Shrubs_04_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "shrubs_03",
+      "baseline": "$Codex_Ent_Shrubs_03_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "shrubs_06",
+      "baseline": "$Codex_Ent_Shrubs_06_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "fumerolas_04",
+      "baseline": "$Codex_Ent_Fumerolas_04_Name;:baseline",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "Volcanism"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "fumerolas_01",
+      "baseline": "$Codex_Ent_Fumerolas_01_Name;:baseline",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "Volcanism"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "fumerolas_02",
+      "baseline": "$Codex_Ent_Fumerolas_02_Name;:baseline",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "Volcanism"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "fumerolas_03",
+      "baseline": "$Codex_Ent_Fumerolas_03_Name;:baseline",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "Volcanism"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "fungoids_01",
+      "baseline": "$Codex_Ent_Fungoids_01_Name;:temperature=90",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "fungoids_02",
+      "baseline": "$Codex_Ent_Fungoids_02_Name;:temperature=90",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": true
+    },
+    {
+      "species": "osseus_05",
+      "baseline": "$Codex_Ent_Osseus_05_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "osseus_02",
+      "baseline": "$Codex_Ent_Osseus_02_Name;:baseline",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "osseus_01",
+      "baseline": "$Codex_Ent_Osseus_01_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "osseus_06",
+      "baseline": "$Codex_Ent_Osseus_06_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "osseus_04",
+      "baseline": "$Codex_Ent_Osseus_04_Name;:baseline",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "osseus_03",
+      "baseline": "$Codex_Ent_Osseus_03_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "recepta_01",
+      "baseline": "$Codex_Ent_Recepta_01_Name;:baseline",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "stratum_06",
+      "baseline": "$Codex_Ent_Stratum_06_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "stratum_01",
+      "baseline": "$Codex_Ent_Stratum_01_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "stratum_08",
+      "baseline": "$Codex_Ent_Stratum_08_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "stratum_03",
+      "baseline": "$Codex_Ent_Stratum_03_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "stratum_02",
+      "baseline": "$Codex_Ent_Stratum_02_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "stratum_07",
+      "baseline": "$Codex_Ent_Stratum_07_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "tubus_03",
+      "baseline": "$Codex_Ent_Tubus_03_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tubus_05",
+      "baseline": "$Codex_Ent_Tubus_05_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tubus_01",
+      "baseline": "$Codex_Ent_Tubus_01_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tubus_04",
+      "baseline": "$Codex_Ent_Tubus_04_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "tubus_02",
+      "baseline": "$Codex_Ent_Tubus_02_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "tussocks_08",
+      "baseline": "$Codex_Ent_Tussocks_08_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tussocks_15",
+      "baseline": "$Codex_Ent_Tussocks_15_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "tussocks_11",
+      "baseline": "$Codex_Ent_Tussocks_11_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tussocks_05",
+      "baseline": "$Codex_Ent_Tussocks_05_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tussocks_04",
+      "baseline": "$Codex_Ent_Tussocks_04_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tussocks_10",
+      "baseline": "$Codex_Ent_Tussocks_10_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tussocks_03",
+      "baseline": "$Codex_Ent_Tussocks_03_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tussocks_01",
+      "baseline": "$Codex_Ent_Tussocks_01_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tussocks_06",
+      "baseline": "$Codex_Ent_Tussocks_06_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tussocks_09",
+      "baseline": "$Codex_Ent_Tussocks_09_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tussocks_07",
+      "baseline": "$Codex_Ent_Tussocks_07_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tussocks_13",
+      "baseline": "$Codex_Ent_Tussocks_13_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "tussocks_12",
+      "baseline": "$Codex_Ent_Tussocks_12_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tussocks_02",
+      "baseline": "$Codex_Ent_Tussocks_02_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": true
+    },
+    {
+      "species": "tussocks_14",
+      "baseline": "$Codex_Ent_Tussocks_14_Name;:baseline",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_10",
+      "baseline": "$Codex_Ent_Bacterial_10_Name;:thin_methane_rich_atmosphere:RockyBody:90",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_07",
+      "baseline": "$Codex_Ent_Bacterial_07_Name;:thin_sulphur_dioxide_atmosphere:RockyBody:400",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_07",
+      "baseline": "$Codex_Ent_Bacterial_07_Name;:thin_carbon_dioxide_atmosphere:RockyBody:400",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_07",
+      "baseline": "$Codex_Ent_Bacterial_07_Name;:thin_water_atmosphere:RockyBody:400",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "cactoid_03",
+      "baseline": "$Codex_Ent_Cactoid_03_Name;:thin_water_atmosphere:RockyBody:400",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "clypeus_02",
+      "baseline": "$Codex_Ent_Clypeus_02_Name;:thin_carbon_dioxide_atmosphere:HighMetalContentBody:192",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "conchas_01",
+      "baseline": "$Codex_Ent_Conchas_01_Name;:thin_carbon_dioxide_atmosphere:RockyBody:185",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "electricae_02",
+      "baseline": "$Codex_Ent_Electricae_02_Name;:thin_argon_rich_atmosphere:IcyBody:20",
+      "requiredBodyFields": [
+        "DistanceToNebula",
+        "Materials",
+        "SurfaceGravity"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "electricae_02",
+      "baseline": "$Codex_Ent_Electricae_02_Name;:thin_neon_rich_atmosphere:IcyBody:20",
+      "requiredBodyFields": [
+        "DistanceToNebula",
+        "Materials",
+        "SurfaceGravity"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "fungoids_03",
+      "baseline": "$Codex_Ent_Fungoids_03_Name;:thin_argon_atmosphere:RockyIceBody:90",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "fungoids_04",
+      "baseline": "$Codex_Ent_Fungoids_04_Name;:thin_carbon_dioxide_atmosphere:RockyBody:185",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": true
+    },
+    {
+      "species": "fungoids_02",
+      "baseline": "$Codex_Ent_Fungoids_02_Name;:thin_carbon_dioxide_atmosphere:RockyBody:185",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": true
+    },
+    {
+      "species": "recepta_03",
+      "baseline": "$Codex_Ent_Recepta_03_Name;:thin_sulfur_dioxide_atmosphere:RockyBody:160",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "recepta_03",
+      "baseline": "$Codex_Ent_Recepta_03_Name;:thin_sulphur_dioxide_atmosphere:RockyBody:160",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "recepta_02",
+      "baseline": "$Codex_Ent_Recepta_02_Name;:thin_sulfur_dioxide_atmosphere:RockyBody:160",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "recepta_02",
+      "baseline": "$Codex_Ent_Recepta_02_Name;:thin_sulphur_dioxide_atmosphere:RockyBody:160",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "clypeus_01",
+      "baseline": "Clypeus_Lacrimam:0.04:0.06:192",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "clypeus_03",
+      "baseline": "Clypeus_Speculumi:0.04:0.06:192",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "DistanceFromArrivalLS",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "electricae_01",
+      "baseline": "Electricae_Pluma:0.04:0.001:20",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "stratum_04",
+      "baseline": "Stratum_Araneamus:0.27:0.001:170",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_12",
+      "baseline": "Bacterium Cerbrus:branch1:valid",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_12",
+      "baseline": "Bacterium Cerbrus:branch2:valid",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "bacterial_12",
+      "baseline": "Bacterium Cerbrus:branch3:valid",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "cactoid_03",
+      "baseline": "Cactoida Vermis:branch1:valid",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "cactoid_03",
+      "baseline": "Cactoida Vermis:branch2:valid",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "clypeus_01",
+      "baseline": "Clypeus Lacrimam:branch1:valid",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "clypeus_03",
+      "baseline": "Clypeus Speculumi:branch1:valid",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "DistanceFromArrivalLS",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "conchas_01",
+      "baseline": "Concha Renibus:branch1:valid",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "conchas_01",
+      "baseline": "Concha Renibus:branch2:valid",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "conchas_01",
+      "baseline": "Concha Renibus:branch3:valid",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "fonticulus_01",
+      "baseline": "Fonticulua Segmentatus:branch0:valid",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "fonticulus_01",
+      "baseline": "Fonticulua Segmentatus:branch1:valid",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "shrubs_03",
+      "baseline": "Frutexa Metallicum:branch1:valid",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "shrubs_03",
+      "baseline": "Frutexa Metallicum:branch2:valid",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "fungoids_03",
+      "baseline": "Fungoida Bullarum:branch0:valid",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "fungoids_04",
+      "baseline": "Fungoida Gelata:branch0:valid",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": true
+    },
+    {
+      "species": "fungoids_04",
+      "baseline": "Fungoida Gelata:branch1:valid",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": true
+    },
+    {
+      "species": "fungoids_04",
+      "baseline": "Fungoida Gelata:branch3:valid",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": true
+    },
+    {
+      "species": "fungoids_01",
+      "baseline": "Fungoida Setisis:branch1:valid",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "fungoids_02",
+      "baseline": "Fungoida Stabitis:branch1:valid",
+      "requiredBodyFields": [
+        "Materials",
+        "SurfaceGravity",
+        "SurfacePressure",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": true
+    },
+    {
+      "species": "recepta_03",
+      "baseline": "Recepta Conditivus:branch2:valid",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "recepta_03",
+      "baseline": "Recepta Conditivus:branch3:valid",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "recepta_02",
+      "baseline": "Recepta Deltahedronix:branch2:valid",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "recepta_02",
+      "baseline": "Recepta Deltahedronix:branch3:valid",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "Materials",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": false,
+      "requireRegion": false
+    },
+    {
+      "species": "recepta_01",
+      "baseline": "Recepta Umbrux:branch1:valid",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "recepta_01",
+      "baseline": "Recepta Umbrux:branch2:valid",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "recepta_01",
+      "baseline": "Recepta Umbrux:branch3:valid",
+      "requiredBodyFields": [
+        "AtmosphereComposition",
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "stratum_02",
+      "baseline": "Stratum Paleas:branch1:valid",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "stratum_02",
+      "baseline": "Stratum Paleas:branch2:valid",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "stratum_02",
+      "baseline": "Stratum Paleas:branch3:valid",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "stratum_02",
+      "baseline": "Stratum Paleas:branch4:valid",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    },
+    {
+      "species": "tussocks_15",
+      "baseline": "Tussock Capillum:branch1:valid",
+      "requiredBodyFields": [
+        "SurfaceGravity",
+        "SurfaceTemperature"
+      ],
+      "requireStars": true,
+      "requireRegion": false
+    }
+  ]
+}

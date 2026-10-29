@@ -4,8 +4,16 @@ import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs
 import { installExobiologyBridge } from '../exobiology-fixture.mjs';
 import predictionCases from '../../fixtures/exobiology-prediction-cases.json' with { type: 'json' };
 async function open(page: Page) {
+  const snapshot = explorerSnapshot();
+  const commander = snapshot.state.commanders[snapshot.state.active];
+  commander.surface_bodies['1:Star 0'] = {
+    BodyID: 0,
+    StarType: 'F',
+    explorer_system_key: '1',
+    system_address: 1,
+  };
   await page.addInitScript(installFixtureBridge, {
-    snapshot: explorerSnapshot(),
+    snapshot,
     reportFunction: fixtureReport.toString(),
   });
   await page.addInitScript(installExplorerBridge);
@@ -21,6 +29,56 @@ const findings = (page: Page) => page.getByRole('region', { name: 'Exobiology fi
 const settings = async (page: Page) => {
   await page.getByRole('button', { name: 'Exobiology data settings' }).click();
 };
+
+test('Radialem requires known nebula proximity and preserves the DSS genus while waiting', async ({
+  page,
+}) => {
+  await open(page);
+  await page.evaluate(() => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      c = s.state.commanders[s.state.active];
+    c.explorer.organics = {};
+    for (const b of Object.values(c.surface_bodies) as any[]) {
+      b.signals = [];
+      b.genuses = [];
+    }
+    Object.assign(c.surface_bodies['1:Synthetic Alpha 5'], {
+      PlanetClass: 'Icy body',
+      Atmosphere: 'thin argon atmosphere',
+      AtmosphereType: 'Argon',
+      SurfaceGravity: 1,
+      Materials: [{ Name: 'polonium', Percent: 1 }],
+      signals: [{ Type: 'Biological', Count: 1 }],
+      genuses: [{ Genus: '$Codex_Ent_Electricae_Genus_Name;', Genus_Localised: 'Electricae' }],
+    });
+    c.explorer.revision++;
+    f.update(s);
+  });
+  const group = findings(page).getByRole('rowgroup', { name: 'Findings on Synthetic Alpha 5' });
+  await expect(group).toContainText('Electricae · species unknown');
+  await expect(group).not.toContainText('Electricae Radialem');
+  await page.evaluate(() => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      c = s.state.commanders[s.state.active];
+    c.surface_bodies['1:Synthetic Alpha 5'].DistanceToNebula = 500;
+    c.explorer.revision++;
+    f.update(s);
+  });
+  await expect(group).toContainText('Electricae Radialem');
+  await expect(group).toContainText('Species inferred');
+  await page.evaluate(() => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      c = s.state.commanders[s.state.active];
+    c.surface_bodies['1:Synthetic Alpha 5'].DistanceToNebula = 501;
+    c.explorer.revision++;
+    f.update(s);
+  });
+  await expect(group).not.toContainText('Electricae Radialem');
+  await expect(group).toContainText('Electricae · species unknown');
+});
 
 test('regional context shows six possibilities for three signals and DSS narrows the same body', async ({
   page,
@@ -91,7 +149,7 @@ test('only the simple overview remains; rows open sampling and legacy advanced p
 }) => {
   await open(page);
   await expect(page.getByRole('button', { name: 'Detailed analysis', exact: true })).toHaveCount(0);
-  await expect(findings(page)).toContainText('Tentative');
+  await expect(findings(page)).toContainText('Stratum Tectonicas');
   await findings(page)
     .getByRole('button', { name: /^Open sampling Synthetic Alpha 1/ })
     .first()

@@ -1,5 +1,7 @@
 # Explorer Exobiology Intelligence — Preview.6
 
+Current matching update: [Preview 0.10.7.1 required-condition audit](exobiology-required-context.md). Automatic species names now require known, compatible environmental context; personal and community observations remain independent. The interface description below records the original increment.
+
 This increment enhances **Operations → Explorer**, on the shared private `preview` branch. It retains Explorer routes, imports/exports, journal history, body details, organic sampling, surface trackers, Powerplay and the dashboard material collection notice. It creates no additional source branch, sidebar module or application identity. Production master and public updates remain unchanged.
 
 ## Implemented interface

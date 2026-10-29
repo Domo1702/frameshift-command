@@ -65,7 +65,7 @@ export function occurrenceConditions(
     [rule.nebula, body.DistanceToNebula, 1, 'Nebula distance'],
   ] as const) {
     if (!range || (range.min == null && range.max == null)) continue;
-    if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+    if (typeof raw !== 'number' || !Number.isFinite(raw) || raw < 0) {
       missing.push(`${label} unavailable`);
       continue;
     }
@@ -84,8 +84,14 @@ export function occurrenceConditions(
       rows = body.AtmosphereComposition;
     if (!Array.isArray(rows) || !rows.length) missing.push('Atmospheric composition unavailable');
     else {
-      const value = rows.find((r) => norm(r.Name) === norm(c.name))?.Percent ?? 0;
-      if (typeof value !== 'number' || (c.strictMin ? value <= c.min : value < c.min))
+      const value = rows.find((r) => norm(r?.Name) === norm(c.name))?.Percent ?? 0;
+      if (
+        typeof value !== 'number' ||
+        !Number.isFinite(value) ||
+        value < 0 ||
+        value > 100 ||
+        (c.strictMin ? value <= c.min : value < c.min)
+      )
         return fail();
     }
   }

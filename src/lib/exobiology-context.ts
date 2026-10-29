@@ -49,7 +49,7 @@ export function speciesContext(
   ] as const) {
     if (min == null && max == null) continue;
     const raw = body[field];
-    if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+    if (typeof raw !== 'number' || !Number.isFinite(raw) || raw < 0) {
       missing.push(`${label} unavailable`);
       continue;
     }
@@ -71,8 +71,11 @@ export function speciesContext(
       !rule.compositionAny.some((c) =>
         composition.some(
           (r) =>
-            norm(r.Name) === norm(c.name) &&
+            norm(r?.Name) === norm(c.name) &&
             typeof r.Percent === 'number' &&
+            Number.isFinite(r.Percent) &&
+            r.Percent >= 0 &&
+            r.Percent <= 100 &&
             r.Percent + 0.0001 >= c.min,
         ),
       )
@@ -91,8 +94,13 @@ export function speciesContext(
   if (rule.variantMaterials?.length) {
     if (!Array.isArray(body.Materials)) missing.push('Surface material composition unavailable');
     else if (
-      !body.Materials.some((m: JournalRecord) =>
-        rule.variantMaterials!.some((v) => norm(v) === norm(m.Name)),
+      !body.Materials.some(
+        (m: JournalRecord) =>
+          rule.variantMaterials!.some((v) => norm(v) === norm(m?.Name)) &&
+          typeof m.Percent === 'number' &&
+          Number.isFinite(m.Percent) &&
+          m.Percent > 0 &&
+          m.Percent <= 100,
       )
     )
       return { excluded: true, evidence, missing };

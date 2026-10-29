@@ -73,9 +73,12 @@ describe('documented biological conditions', () => {
     expect(result.map((r) => r.id)).toEqual(['stratum_07']);
     expect(result[0].confidence).toBe('Supported');
     expect(result[0].source).toContain('WarmedxMints/OD-Explorer');
-    expect(environmentPredictions({ ...body, SurfaceTemperature: 165 }).map((r) => r.id)).toEqual([
-      'stratum_07',
-    ]);
+    expect(
+      environmentPredictions(
+        { ...body, SurfaceTemperature: 165 },
+        { bodies: index.bodies.get('1') },
+      ).map((r) => r.id),
+    ).toEqual(['stratum_07']);
     expect(environmentPredictions({ ...body, SurfaceTemperature: undefined })).toEqual([]);
     expect(environmentPredictions({ ...body, Atmosphere: '', AtmosphereType: 'None' })).toEqual([]);
     expect(environmentPredictions({ ...body, Landable: false })).toEqual([]);
@@ -86,9 +89,7 @@ describe('documented biological conditions', () => {
       ...body,
       genuses: [{ Genus: '$Codex_Ent_Osseus_Genus_Name;' }],
     });
-    expect(
-      osseus.every((r) => r.genus === 'osseus' && r.tentative && r.confidence === 'Environmental'),
-    ).toBe(true);
+    expect(osseus).toEqual([]);
   });
   it('honours gravity, arrival and body requirements and leaves unsupported regional species unknown', () => {
     const { body } = sample({
@@ -97,10 +98,15 @@ describe('documented biological conditions', () => {
       Atmosphere: 'Thin oxygen atmosphere',
       genuses: [],
       SurfaceGravity: 0.25 * 9.80665,
+      AtmosphereComposition: [{ Name: 'Oxygen', Percent: 100 }],
+      SurfacePressure: 0.02 * 101325,
     });
-    expect(environmentPredictions(body).some((r) => r.name === 'Fonticulua Fluctus')).toBe(true);
+    const context = { bodies: [{ BodyID: 0, StarType: 'F' }] };
+    expect(environmentPredictions(body, context).some((r) => r.name === 'Fonticulua Fluctus')).toBe(
+      true,
+    );
     expect(
-      environmentPredictions({ ...body, SurfaceGravity: 0.2756 * 9.80665 }).some(
+      environmentPredictions({ ...body, SurfaceGravity: 0.2756 * 9.80665 }, context).some(
         (r) => r.name === 'Fonticulua Fluctus',
       ),
     ).toBe(false);
@@ -117,7 +123,7 @@ describe('documented biological conditions', () => {
     };
     expect(environmentPredictions(base).some((r) => r.name === 'Clypeus Speculumi')).toBe(false);
     expect(
-      environmentPredictions({ ...base, DistanceFromArrivalLS: 2501 }).some(
+      environmentPredictions({ ...base, DistanceFromArrivalLS: 2501 }, context).some(
         (r) => r.name === 'Clypeus Speculumi',
       ),
     ).toBe(true);
@@ -175,8 +181,11 @@ describe('signal-aware supported body value ranges', () => {
       genuses: [{ Genus: '$Codex_Ent_Stratum_Genus_Name;' }],
     };
     const [row] = biologyBodies([rocky], index, undefined, '1', true);
-    expect(row.species.filter((s) => s.status === 'Predicted')).toHaveLength(3);
-    expect(row.valueRange).toEqual({ min: 1362000, max: 16202800, incomplete: true });
+    // Regional alternatives are withheld until coordinates are known.
+    expect(row.species.filter((s) => s.status === 'Predicted').map((s) => s.id)).toEqual([
+      'stratum_02',
+    ]);
+    expect(row.valueRange).toEqual({ min: 1362000, max: 1362000, incomplete: false });
   });
   it('marks missing signal slots and genus reference bounds incomplete; never turns an unknown price into zero', () => {
     const missing = sample({ signals: [{ Type: 'Biological', Count: 3 }] });

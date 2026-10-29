@@ -1,8 +1,12 @@
 {
-  "version": "od-audited-2026-10-28",
+  "version": "od-audited-2026-10-29-strict",
   "source": "https://github.com/WarmedxMints/OD-Explorer",
   "comparisonAssemblySha256": "CDA999882448ADC2D1AC676060FA7AF0989E211A4BD94D644BE0783451DF36AC",
-  "note": "Factual observations and independent condition representation. No OD implementation, executable or library is bundled. Minima are inclusive and maxima exclusive unless explicitly specified. Unknown context remains tentative. Limaxus API anomaly and unmeasured nebula distance are documented.",
+  "note": "Factual observations and independent condition representation. No OD implementation, executable or library is bundled. Minima are inclusive and maxima exclusive unless explicitly specified. Required conditions must be known before automatic species prediction. Personal identifications and community observations are independent evidence. Limaxus API anomaly and unmeasured nebula distance are documented.",
+  "predictionPolicy": {
+    "unknownRequiredConditions": "withhold",
+    "allowedAdvisories": ["Outside published temperature band; tentative OD-style possibility"]
+  },
   "rules": [
     {
       "species": "aleoids_01",
