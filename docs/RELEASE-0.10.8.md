@@ -19,3 +19,9 @@ Use Settings → Check for updates → Update now, or close FrameShift and run t
 Before downgrading, export a private SQLite backup and retain the production data directory shown in Diagnostics. Close the app and reinstall v0.10.7 if needed. Preserve newer data backups and never substitute a Preview database.
 
 The stable executable passed eight native checks, including consent/replay enforcement, real EDSM response handling, SQLite cache persistence after restart and both supported primary/minimum windows. Actual client dimensions were 1064×921 and 544×561. Synthetic journal bytes were unchanged. The existing signing key verified the installer and rejected a tampered copy. [Stable validation](release-0.10.8-validation.json) · [Native receipt](release-0.10.8-native-verification.json) · [Signature verification](release-0.10.8-signature-verification.json).
+
+## Publication acceptance
+
+Published [public stable downloads](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.8) and the [private source release](https://github.com/Domo1702/frameshift-command/releases/tag/v0.10.8) from source commit `aa5804ebbee2f9617f7cbcf5533075b5e1790789`. Public/private installer, signature and manifest hashes match. Master and Preview were promoted together. The public README was updated at `e470407c24d9adcba0e0537843855a54ebdaf1bf`; the private README describes the same stable route colours and limits.
+
+A real v0.10.2 stable executable detected v0.10.8, displayed the reviewed notes at portrait and landscape sizes, preserved update preferences, and downloaded/verified the signed installer. The v0.10.8 executable correctly reported no newer update. Installation was deliberately not executed. [Updater acceptance](release-0.10.8-updater-verification.json) · [Public artifacts](release-0.10.8-publication-verification.json) · [Private mirror](release-0.10.8-private-publication.json).

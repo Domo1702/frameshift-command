@@ -44,5 +44,22 @@
   "installedApplicationChanged": false,
   "liveProviderProbe": "Sol and synthetic nonexistent names only",
   "foregroundGameplayCertification": false,
-  "verifiedAt": "2026-10-29T15:37:28.816Z"
+  "verifiedAt": "2026-10-29T15:37:28.816Z",
+  "publication": {
+    "public": "https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.8",
+    "private": "https://github.com/Domo1702/frameshift-command/releases/tag/v0.10.8",
+    "sourceCommit": "aa5804ebbee2f9617f7cbcf5533075b5e1790789",
+    "publicReadmeCommit": "e470407c24d9adcba0e0537843855a54ebdaf1bf",
+    "anonymousFeed": true,
+    "matchingArtifactHashes": true
+  },
+  "updater": {
+    "fromVersion": "0.10.2",
+    "signedDownloadVerified": true,
+    "automaticCheck": true,
+    "preferencePersisted": true,
+    "currentVersionNoUpdate": true,
+    "installerExecuted": false,
+    "receipt": "release-0.10.8-updater-verification.json"
+  }
 }
