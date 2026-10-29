@@ -34,5 +34,22 @@
   "installedApplicationChanged": false,
   "liveProviderAudit": false,
   "foregroundGameCertification": false,
-  "verifiedAt": "2026-10-29T09:49:48.923Z"
+  "verifiedAt": "2026-10-29T09:49:48.923Z",
+  "publication": {
+    "public": "https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.7",
+    "private": "https://github.com/Domo1702/frameshift-command/releases/tag/v0.10.7",
+    "sourceCommit": "bb2bab7cb3db68e2aa51bec81028df69ebed9401",
+    "publicReadmeCommit": "57721fb1449a1f11201c38c433d4f876fccbe9d5",
+    "anonymousFeed": true,
+    "matchingArtifactHashes": true
+  },
+  "updater": {
+    "fromVersion": "0.10.2",
+    "signedDownloadVerified": true,
+    "automaticCheck": true,
+    "preferencePersisted": true,
+    "currentVersionNoUpdate": true,
+    "installerExecuted": false,
+    "receipt": "release-0.10.7-updater-verification.json"
+  }
 }

@@ -21,3 +21,9 @@ Use Settings → Check for updates → Update now, or close FrameShift and run t
 Before downgrading, export a private SQLite backup and retain the production data directory shown in Diagnostics. Close the app and reinstall v0.10.6 if needed. Keep any newer database backup rather than replacing it with Preview data.
 
 The stable package passed eight native workspace measurements across the primary 1080×960 and minimum 560×600 Windows sizes. Actual client dimensions were 1064×921 and 544×561. Synthetic journal import, real SQLite/IPC, all four workspace layouts, equal-square cards, 142 rare options, unchanged journal bytes and production updater availability passed. Signature verification and tampered-installer rejection passed. [Stable validation](release-0.10.7-validation.json) · [Native acceptance](release-0.10.7-native-verification.json) · [Signature verification](release-0.10.7-signature-verification.json).
+
+## Publication acceptance
+
+Published [public stable downloads](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.7) and the [private source release](https://github.com/Domo1702/frameshift-command/releases/tag/v0.10.7) from source commit `bb2bab7cb3db68e2aa51bec81028df69ebed9401`. Both repositories contain matching installer/signature/manifest hashes. Master and Preview were promoted together. The public README was updated at `57721fb1449a1f11201c38c433d4f876fccbe9d5`; the private README describes the same stable features and limits.
+
+A real v0.10.2 stable executable detected v0.10.7, displayed the reviewed notes at portrait and landscape sizes, preserved update preferences, and downloaded/verified the signed installer. The v0.10.7 executable correctly returned no newer update. Installation was deliberately not executed. [Updater acceptance](release-0.10.7-updater-verification.json) · [Public artifacts](release-0.10.7-publication-verification.json) · [Private mirror](release-0.10.7-private-publication.json).
