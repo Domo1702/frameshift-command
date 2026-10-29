@@ -3,6 +3,8 @@ import {
   ageLabel,
   observationAge,
   findCommodity,
+  commodities,
+  rareCommodities,
   filterMarkets,
   routeEstimate,
   cargoRows,
@@ -17,6 +19,16 @@ import {
   type MarketRow,
 } from './markets';
 import type { Commander } from './types';
+it('recognises rare goods by journal symbol and name without treating salvage artwork as a rare trade good', () => {
+  expect(rareCommodities).toHaveLength(142);
+  expect(new Set(commodities.map((c) => c.id)).size).toBe(commodities.length);
+  expect(findCommodity('$lavianbrandy_name;')).toMatchObject({
+    name: 'Lavian Brandy',
+    rare: true,
+    marketId: 128106744,
+  });
+  expect(findCommodity('Rare Artwork')?.rare).not.toBe(true);
+});
 const q: MarketQuery = {
   system: 'Sol',
   commodity: 'Platinum',

@@ -1,0 +1,531 @@
+/* Shared workspace polish, scoped to preserve other feature layouts. */
+.outfitting-console,
+.missions-page {
+  min-width: 0;
+  color: #dcebf3;
+  font-size: max(14px, calc(var(--ui-text, 17px) * 0.824));
+  line-height: 1.4;
+}
+.outfitting-console .panel,
+.missions-page .panel {
+  border: 1px solid #92501d;
+  border-radius: 6px;
+  background: linear-gradient(115deg, #061823f5, #020b12ef);
+  overflow: hidden;
+}
+.outfitting-console .panel-heading,
+.missions-page .panel-heading {
+  min-height: 45px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #234454;
+  background: #071923a8;
+}
+.outfitting-console .panel-heading h2,
+.missions-page .panel-heading h2 {
+  font-size: 16px;
+  letter-spacing: 0.1px;
+}
+.outfitting-console .panel-heading svg,
+.missions-page .panel-heading svg {
+  color: #ff8a25;
+}
+.outfitting-console .panel-body,
+.missions-page .panel-body {
+  padding: 12px;
+}
+.missions-page .panel {
+  margin: 0;
+}
+.missions-page .filter-toolbar label {
+  font-size: 14px;
+}
+.outfitting-console .filter-toolbar {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) repeat(3, minmax(100px, 1fr)) auto;
+  align-items: end;
+  gap: 10px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #234454;
+}
+.outfitting-console .filter-toolbar label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: #aac6d4;
+  min-width: 0;
+}
+.outfitting-console .filter-toolbar .search-input {
+  display: flex;
+  align-self: end;
+  align-items: center;
+}
+.outfitting-console .filter-toolbar .search-input input {
+  width: 100%;
+  min-width: 0;
+}
+.outfitting-console input,
+.outfitting-console select {
+  min-height: 36px;
+  font-size: 13px;
+  background: #03131d;
+  border: 1px solid #245064;
+  border-radius: 4px;
+}
+.outfitting-console .filter-toolbar > [role='status'] {
+  grid-column: 1/-1;
+  margin: 0;
+  font-size: 12px;
+  color: #88c8df;
+}
+.outfitting-console .component-origin {
+  padding: 12px 0;
+  gap: 8px;
+}
+.outfitting-console .component-origin strong {
+  display: block;
+  font-size: 14px;
+}
+.outfitting-console .component-origin .subtle {
+  font-size: 12px;
+  margin: 3px 0 0;
+}
+.outfitting-console .component-table {
+  border: 1px solid #204455;
+  border-radius: 4px;
+  max-height: 560px;
+  scrollbar-width: thin;
+}
+.outfitting-console .component-table th {
+  background: #09202a;
+  color: #a8c8da;
+  font-size: 12px;
+  padding: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.outfitting-console .component-table button {
+  border: 1px solid #245064;
+  background: #061c29;
+  border-radius: 4px;
+  padding: 5px 8px;
+  min-height: 30px;
+  line-height: 1.2;
+  font-size: 12px;
+  color: #bfe9f4;
+}
+.sys-console .outfitting-console .filter-toolbar > label {
+  max-width: none;
+}
+.outfitting-console .filter-toolbar > label:not(.search-input):not(.check) {
+  font-size: 12px;
+}
+.outfitting-console .filter-toolbar .search-input {
+  width: 100%;
+  max-width: none;
+  position: relative;
+  padding: 0;
+  border: 1px solid #245064;
+  background: #03131d;
+  border-radius: 4px;
+}
+.outfitting-console .filter-toolbar .search-input svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.outfitting-console .filter-toolbar .search-input input {
+  border: 0;
+  width: 100%;
+  height: 36px;
+  padding: 6px 9px 6px 34px;
+  background: transparent;
+}
+.outfitting-console .component-compact-details {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #93b6c8;
+}
+.outfitting-console .component-seller > .subtle[role='status'] {
+  font-size: 11px;
+}
+.outfitting-console .component-table td {
+  padding: 12px 10px;
+  vertical-align: top;
+  font-size: 13px;
+  line-height: 1.45;
+  border-bottom: 1px solid #1c3b4b;
+}
+.outfitting-console .component-table td:first-child strong {
+  font-size: 14px;
+}
+.outfitting-console .component-table .component-seller {
+  min-width: 0;
+  width: 36%;
+}
+.outfitting-console .component-seller > span {
+  margin: 4px 0;
+}
+.outfitting-console .component-stock-date {
+  display: block;
+  color: #91acbb;
+  font-size: 11px;
+  margin: 5px 0;
+}
+.outfitting-console .component-system strong {
+  color: #63d9f3;
+  overflow-wrap: anywhere;
+}
+.outfitting-console .component-seller-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 7px 0;
+}
+.outfitting-console button {
+  min-height: 31px;
+}
+.component-report-details,
+.outfitting-sources {
+  margin: 8px 0;
+  font-size: 12px;
+  color: #91b4c8;
+}
+.component-report-details summary,
+.outfitting-sources summary {
+  cursor: pointer;
+  color: #82c8de;
+}
+.outfitting-sources p {
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+.outfitting-console .button-row {
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.missions-page {
+  display: grid;
+  gap: 12px;
+}
+.missions-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 105px;
+  padding: 18px;
+  border: 1px solid #92501d;
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, #05131bf2 40%, #05131b60),
+    url('/art/console/orbital-industrial.webp') center 46% / cover;
+}
+.missions-hero > svg {
+  color: #ff8a25;
+  flex: 0 0 auto;
+}
+.missions-hero h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.5vw, 32px);
+  line-height: 1.2;
+}
+.missions-hero p {
+  margin: 5px 0 0;
+  color: #81cce3;
+}
+.missions-page .filter-toolbar {
+  margin: 0;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.missions-page .filter-toolbar input {
+  min-height: 35px;
+}
+.missions-page .filter-toolbar input[type='checkbox'] {
+  min-height: 0;
+  accent-color: #ff8a25;
+}
+.missions-page .search-input {
+  flex: 1 1 230px;
+}
+.missions-count {
+  color: #8fcfe2;
+  font-size: 12px;
+}
+.missions-page table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.missions-page th {
+  background: #09202a;
+  color: #a8c8da;
+  padding: 9px;
+  font-size: 12px;
+  text-align: left;
+}
+.missions-page td {
+  font-size: 14px;
+  padding: 12px 9px;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.missions-page td:first-child {
+  min-width: 170px;
+}
+.missions-page td small {
+  display: block;
+  color: #9ab5c5;
+  margin-top: 4px;
+}
+.mission-evidence {
+  font-size: 11px;
+  margin-top: 6px;
+  color: #809eae;
+}
+.mission-evidence summary {
+  cursor: pointer;
+}
+.mission-status {
+  display: inline-flex;
+  padding: 3px 8px;
+  border: 1px solid #345062;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.mission-status.active {
+  color: #37e3a1;
+  border-color: #22694f;
+  background: #0b2a20;
+}
+.mission-planner {
+  border: 1px solid #31505e;
+  border-radius: 6px;
+  background: #06151e;
+}
+.mission-planner > summary {
+  padding: 13px;
+  cursor: pointer;
+  color: #e3edf3;
+  font-weight: 600;
+}
+.mission-planner > summary svg {
+  color: #ff8a25;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.mission-planner > summary span {
+  font-size: 12px;
+  color: #8abbd0;
+  margin-left: 12px;
+  font-weight: 400;
+}
+.mission-planner .panel {
+  border: 0;
+  border-top: 1px solid #234454;
+  border-radius: 0;
+  margin: 0;
+}
+.mission-route-limits {
+  color: #9bb8c8;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+.mission-route-limits summary {
+  cursor: pointer;
+}
+.missions-footnote {
+  color: #88a7b9;
+  font-size: 12px;
+  margin: 0;
+}
+.missions-replay {
+  color: #efb865;
+  font-size: 12px;
+}
+
+/* Every inventory category uses the same card geometry, including alien rows. */
+.materials-page .material-trader-grid,
+.materials-page .material-alphabetical {
+  max-width: 1120px;
+}
+.materials-page .material-family-row,
+.materials-page .material-alphabetical {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr));
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  margin-bottom: 16px;
+  background: none;
+}
+.materials-page .material-family-row > h3 {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 9px;
+  padding: 10px 12px;
+  min-height: 42px;
+  margin: 0;
+  font-size: 13px;
+}
+.materials-page .material-family-row > h3 small {
+  display: inline;
+  margin-left: 12px;
+  font-size: 11px;
+}
+.materials-page .material-grade-cell {
+  display: contents;
+}
+.materials-page .material-card {
+  aspect-ratio: 1;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+}
+.materials-page .material-open {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center !important;
+  gap: 3px !important;
+  min-height: 0;
+  height: 100%;
+  padding: 8px 13px !important;
+  text-align: center;
+}
+.materials-page .material-tile-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.materials-page .material-tile-grade {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+}
+.materials-page .material-open .material-artwork {
+  width: 46px;
+  height: 44px;
+}
+.materials-page .material-tile-content {
+  display: contents;
+}
+.materials-page .material-tile-content strong {
+  font-size: 12px;
+  line-height: 15px;
+  min-height: 45px;
+  max-height: 45px;
+  width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.materials-page .material-tile-content > span:not(.material-tile-meter) {
+  font-size: 12px;
+  line-height: 15px;
+}
+.materials-page .material-tile-meter {
+  width: 100%;
+  height: 4px;
+  min-height: 4px;
+  margin: 1px 0;
+}
+.materials-page .material-tile-content .material-tile-need {
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 12px;
+}
+.materials-page .material-watch {
+  right: 5px;
+  top: 5px;
+}
+.market-toolbar .market-rare-note {
+  grid-column: 1/-1;
+  color: #dfb677;
+  font-size: 12px;
+  margin: 0;
+  order: 2;
+}
+.commodities-page .market-toolbar {
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+}
+.commodities-page .market-commodity-field {
+  grid-column: span 2;
+}
+
+@media (max-width: 1000px) {
+  .outfitting-console .filter-toolbar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .outfitting-console .filter-toolbar .search-input {
+    grid-column: 1/-1;
+  }
+  .outfitting-console .component-seller {
+    width: 60%;
+  }
+}
+@media (max-width: 760px) {
+  .missions-page .missions-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .missions-page .missions-table tbody {
+    display: grid;
+    gap: 10px;
+  }
+  .missions-page .missions-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+    background: #071923;
+    border: 1px solid #264653;
+    border-radius: 5px;
+  }
+  .missions-page .missions-table td {
+    display: block;
+    min-width: 0;
+    border: 0;
+    padding: 0;
+  }
+  .missions-page .missions-table td::before {
+    content: attr(data-label);
+    display: block;
+    color: #83afc2;
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+  .missions-page .missions-table td:first-child {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  .mission-planner > summary span {
+    display: block;
+    margin: 4px 0 0 27px;
+  }
+  .materials-page .material-family-row > h3 small {
+    display: block;
+    margin: 3px 0 0;
+  }
+  .outfitting-console .component-table td {
+    padding: 10px 8px;
+  }
+  .commodities-page .market-commodity-field {
+    grid-column: 1/-1;
+  }
+}

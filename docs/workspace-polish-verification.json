@@ -1,0 +1,55 @@
+{
+  "version": "0.10.7-preview.2",
+  "branch": "preview",
+  "changes": [
+    "Integrated Outfitting console polish",
+    "Missions console and responsive cards",
+    "Uniform material squares and grade-above-icon layout",
+    "Separate Guardian/Thargoid rows and filters",
+    "142 rare commodities and persistent Goods type selector"
+  ],
+  "tests": {
+    "typescript": "passed in packaged Preview build",
+    "frontend": 655,
+    "finalFocusedFrontend": 25,
+    "rustMarket": 5,
+    "browserUniqueChecks": 28,
+    "browserScope": "25 passed in focused workspace/market/material/system run; three old horizontal-layout assertions updated and passed in six-test artwork rerun; final four-workspace run passed.",
+    "native": {
+      "passed": true,
+      "measurements": 8,
+      "outerWindows": [
+        [
+          1080,
+          960
+        ],
+        [
+          560,
+          600
+        ]
+      ],
+      "clientWindows": [
+        "1064x921",
+        "544x561"
+      ],
+      "receipt": "workspace-polish-native-verification.json"
+    }
+  },
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.7-preview.2_x64-setup.exe",
+    "bytes": 50405282,
+    "sha256": "571A01E5C38D8733901E607D9D03B5FF89E62E79B701B5A55D0ADB7DC987F5A1",
+    "installed": false
+  },
+  "identity": "com.frameshift.command.preview",
+  "productionUpdaterDisabled": true,
+  "stableUnchanged": "0.10.6",
+  "publicRelease": false,
+  "journalsReadOnly": true,
+  "limits": [
+    "Rare goods use existing consented provider reports; stock and allocations are not guaranteed.",
+    "Rare provider schemas/payloads were tested with synthetic records; no new live-provider availability audit is claimed.",
+    "Long material names have full accessible labels/tooltips and open in Details."
+  ],
+  "verifiedAt": "2026-10-29T09:34:43.390Z"
+}

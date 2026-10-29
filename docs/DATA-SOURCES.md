@@ -6,6 +6,8 @@ The [Frontier journal manual v37](https://hosting.zaonce.net/community/journal/v
 
 ## Bundled catalog
 
+The commodity catalogue also includes 142 rare-good identities from [EDCD/FDevIDs rare_commodity.csv](https://github.com/EDCD/FDevIDs/blob/master/rare_commodity.csv), retrieved 2026-10-29. The source snapshot is retained in `data/rare_commodity.csv`; `data/rare-commodities-source.json` records its hash. English names, IDs, categories and historic origin market IDs are factual reference data; this does not establish live stock, price, legality or allocation.
+
 `data/catalog.json` was compiled on 2026-10-11 from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data), revision `0db9234b5b9ce8c939ea84133d7ce336eea88e27`: 47 hulls, 970 module records and engineering recipes. The 137 material identifiers/grades/categories come from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), retained as `data/material.csv`. Snapshot counts do not establish calculation parity for all records.
 
 The original [license](../data/CORIOLIS-LICENSE.md) is retained. Game data belongs to Frontier and is subject to Frontier's terms; Coriolis-specific code is MIT. The data is not represented as MIT-licensed. This personal local build has not undergone a separate commercial distribution rights review.

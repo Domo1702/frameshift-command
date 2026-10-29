@@ -1,0 +1,7 @@
+{
+  "source": "https://github.com/EDCD/FDevIDs/blob/master/rare_commodity.csv",
+  "retrieved": "2026-10-29",
+  "records": 142,
+  "sha256": "bda5166a1394ed3680aaeee7916ce41804b7a0e69866c0e0cc8d4352700e3e2b",
+  "note": "Factual commodity identities, English names, categories and origin market IDs. No prices, availability or allocation limits are inferred."
+}

@@ -13,6 +13,8 @@ import {
 import type { Commander } from '../lib/types';
 import {
   commodities,
+  findCommodity,
+  rareCommodities,
   cargoRows,
   filterMarkets,
   localMarket,
@@ -70,6 +72,7 @@ export function Commodities({
   const workspace = useMarketWorkspace(c, demo),
     request = useMarkets((s) => s.request);
   const [tab, setTab] = useState<TradingTab>('Buy'),
+    [commodityKind, setCommodityKind] = useState<'All' | 'Rare' | 'Standard'>('All'),
     [query, setQuery] = useState(() => defaultMarketQuery(c?.system?.StarSystem ?? '')),
     [quantity, setQuantity] = useState(120),
     [sort, setSort] = useState<MarketSort>('price'),
@@ -117,15 +120,24 @@ export function Commodities({
     manualSystem.current = false;
     setQuery(defaultMarketQuery(c?.system?.StarSystem ?? ''));
     setBudget(c?.credits ?? 0);
+    setCommodityKind('All');
   }, [scope]);
   useEffect(() => {
     if (workspace.ready && loaded.current !== scope) {
       loaded.current = scope;
       if (workspace.value.query) setQuery(workspace.value.query);
+      if (['All', 'Rare', 'Standard'].includes(workspace.value.commodityKind ?? ''))
+        setCommodityKind(workspace.value.commodityKind!);
       if (typeof workspace.value.quantity === 'number' && workspace.value.quantity >= 0)
         setQuantity(workspace.value.quantity);
     }
-  }, [workspace.ready, scope, workspace.value.query, workspace.value.quantity]);
+  }, [
+    workspace.ready,
+    scope,
+    workspace.value.query,
+    workspace.value.quantity,
+    workspace.value.commodityKind,
+  ]);
   useEffect(() => {
     if (!manualSystem.current) setQuery((q) => ({ ...q, system: c?.system?.StarSystem ?? '' }));
   }, [c?.system?.StarSystem]);
@@ -145,6 +157,8 @@ export function Commodities({
       return;
     }
     setTab(request.tab);
+    if (request.commodity)
+      setCommodityKind(findCommodity(request.commodity)?.rare ? 'Rare' : 'All');
     setQuery((q) => ({
       ...q,
       commodity: request.commodity ?? q.commodity,
@@ -159,8 +173,9 @@ export function Commodities({
     useMarkets.setState({ request: undefined });
   }, [request?.serial, workspace.ready]);
   useEffect(() => {
-    if (workspace.ready && loaded.current === scope) workspace.save({ query, quantity });
-  }, [query, quantity, workspace.ready, scope]);
+    if (workspace.ready && loaded.current === scope)
+      workspace.save({ query, quantity, commodityKind });
+  }, [query, quantity, commodityKind, workspace.ready, scope]);
   const ship = c?.current_ship ? c.ships[c.current_ship] : undefined;
   const shipContext = tradingShip(c),
     capacity = shipContext.available;
@@ -371,23 +386,61 @@ export function Commodities({
             void (tab === 'Trade Routes' ? findRoutes() : run({ ...query, page: 0 }));
           }}
         >
+          <label>
+            Goods type
+            <select
+              aria-label="Commodity type"
+              value={commodityKind}
+              onChange={(e) => {
+                const kind = e.target.value as typeof commodityKind;
+                setCommodityKind(kind);
+                const selected = findCommodity(query.commodity);
+                if (kind === 'Rare' && !selected?.rare)
+                  setQuery({ ...query, commodity: 'Lavian Brandy', page: 0 });
+                if (kind === 'Standard' && selected?.rare)
+                  setQuery({ ...query, commodity: 'Platinum', page: 0 });
+              }}
+            >
+              <option value="All">All commodities</option>
+              <option value="Rare">Rare commodities</option>
+              <option value="Standard">Standard commodities</option>
+            </select>
+          </label>
           <label className="market-commodity-field">
             <span>Commodity</span>
             <input
               list="commodity-catalog"
               aria-label="Search commodities"
               value={query.commodity}
-              onChange={(e) => setQuery({ ...query, commodity: e.target.value })}
+              onChange={(e) => {
+                const value = e.target.value;
+                setQuery({ ...query, commodity: value });
+                const item = findCommodity(value);
+                if (item && commodityKind === 'Rare' && !item.rare) setCommodityKind('All');
+                if (item?.rare && commodityKind === 'Standard') setCommodityKind('Rare');
+              }}
               placeholder="Search commodities…"
             />
             <datalist id="commodity-catalog">
-              {commodities.map((c) => (
-                <option key={c.id} value={c.name}>
-                  {c.category}
-                </option>
-              ))}
+              {commodities
+                .filter(
+                  (c) => commodityKind === 'All' || (commodityKind === 'Rare' ? c.rare : !c.rare),
+                )
+                .map((c) => (
+                  <option key={c.id} value={c.name}>
+                    {c.rare ? 'Rare · ' : ''}
+                    {c.category}
+                  </option>
+                ))}
             </datalist>
           </label>
+          {(commodityKind === 'Rare' || findCommodity(query.commodity)?.rare) && (
+            <p className="market-rare-note" role="note">
+              {rareCommodities.length} rare goods · limited allocations and stock may vary. The same
+              distance, pad and freshness filters apply; missing reports do not establish
+              availability.
+            </p>
+          )}
           <label>
             Reference System
             <div className="market-reference">

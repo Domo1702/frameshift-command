@@ -30,7 +30,11 @@ pub fn validate(q: &MarketSearch) -> Result<()> {
 }
 pub fn commodity(name: &str) -> Option<Value> {
     static C: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
-    let c=C.get_or_init(||serde_json::from_str(include_str!("../../data/commodities.json")).expect("Commodity catalog"));
+    let c=C.get_or_init(||{
+        let mut rows:Vec<Value>=serde_json::from_str(include_str!("../../data/commodities.json")).expect("Commodity catalog");
+        rows.extend(serde_json::from_str::<Vec<Value>>(include_str!("../../data/rare-commodities.json")).expect("Rare commodity catalog"));
+        Value::Array(rows)
+    });
     c.as_array()?.iter().find(|r| r["name"].as_str().is_some_and(|s|s.eq_ignore_ascii_case(name)) || r["symbol"].as_str().is_some_and(|s|s.eq_ignore_ascii_case(name))).cloned()
 }
 pub fn payload(q: &MarketSearch) -> Result<Value> {
@@ -98,6 +102,15 @@ pub async fn fetch(q:&MarketSearch,provider:&str)->Result<ProviderResult>{
 
 #[cfg(test)]mod tests{
     use super::*;
+    #[test]fn rare_goods_are_verified_catalog_queries(){
+        let mut q=query();q.commodity="Lavian Brandy".into();q.side="buy".into();
+        assert!(validate(&q).is_ok());
+        let rare=commodity("lavianbrandy").unwrap();assert_eq!(rare["rare"],true);assert_eq!(rare["marketId"],128106744);
+        assert_eq!(payload(&q).unwrap()["filters"]["marketplace"][0]["commodity"]["value"][0],"Lavian Brandy");
+        assert_ne!(commodity("Rare Artwork").unwrap()["rare"],true);
+        let rows=normalize(&q,json!({"results":[{"name":"Rare Port","system_name":"Lave","distance":10,"has_large_pad":true,"is_planetary":false,"market":[{"commodity":"Lavian Brandy","buy_price":3500,"sell_price":1000,"supply":12,"demand":0}]}]}),"Spansh").unwrap();
+        assert_eq!(rows["results"][0]["commodity"],"Lavian Brandy");assert_eq!(rows["results"][0]["supply"],12.0);
+    }
     fn query()->MarketSearch{serde_json::from_value(json!({"system":"Sol","commodity":"Platinum","side":"sell","radius":100})).unwrap()}
     #[test]fn payload_filters_the_correct_price_and_quantity(){let mut q=query();let p=payload(&q).unwrap();assert!(p["filters"]["marketplace"][0].get("sell_price").is_some());assert!(p["filters"]["marketplace"][0].get("demand").is_some());q.side="buy".into();let p=payload(&q).unwrap();assert!(p["filters"]["marketplace"][0].get("buy_price").is_some());assert!(p["filters"]["marketplace"][0].get("supply").is_some());}
     #[test]fn buy_sell_and_unknown_schema(){let mut q=query();let r=json!({"name":"Port","system_name":"Sol","market_id":1,"distance":0,"is_planetary":false,"has_large_pad":true,"market_updated_at":"2026-10-16T10:00:00Z","market":[{"commodity":"Platinum","buy_price":200,"sell_price":180,"supply":50,"demand":20}]});let n=normalize(&q,json!({"results":[r.clone()]}),"Spansh").unwrap();assert_eq!(n["results"][0]["sell"],180.0);assert_eq!(n["results"][0]["buy"],200.0);q.side="buy".into();assert_eq!(normalize(&q,json!({"results":[r]}),"Spansh").unwrap()["results"][0]["supply"],50.0);assert!(normalize(&q,json!({}),"Spansh").is_err());}

@@ -119,7 +119,10 @@ export function Components({
     largePad,
   ]);
   return (
-    <>
+    <section
+      className={`outfitting-console ${integrated ? 'outfitting-integrated' : ''}`}
+      aria-label="Outfitting catalogue"
+    >
       {!integrated && (
         <ViewHeading
           eyebrow="VERSIONED GAME CATALOG"
@@ -127,7 +130,11 @@ export function Components({
           detail={`${catalog.modules.length} cataloged modules. Filter by category and size, then find reported sellers near your journal position.`}
         />
       )}
-      <Panel title="Component Database" icon={Wrench}>
+      <Panel
+        title={integrated ? 'Outfitting Catalogue' : 'Component Database'}
+        icon={Wrench}
+        className="outfitting-panel"
+      >
         <div className="filter-toolbar">
           <SearchInput
             value={query}
@@ -135,7 +142,7 @@ export function Components({
               setExactId(undefined);
               setQuery(value);
             }}
-            placeholder="Search components or symbols…"
+            placeholder={integrated ? 'Search modules…' : 'Search components or symbols…'}
           />
           <label>
             Category
@@ -201,22 +208,23 @@ export function Components({
         <div className="component-origin">
           <div>
             <strong>
-              Search from {demo ? 'simulated position' : origin || 'unknown position'}
+              {demo ? 'Simulated reference' : 'Reference'} · {origin || 'Unknown position'}
             </strong>
             <span className="subtle">
-              {integrated ? 'Selected reference' : 'Latest journal location'} ·{' '}
-              {formatTime(c?.system?.evidence?.observed_at)} · Within {radius}
-              LY
+              Within {radius} LY ·{' '}
+              {integrated ? 'Selected search reference' : 'Current journal location'}
             </span>
           </div>
-          {!integrated&&<label className="check">
-            <input
-              type="checkbox"
-              checked={largePad}
-              onChange={(e) => setLargePad(e.target.checked)}
-            />
-            Large landing pad only
-          </label>}
+          {!integrated && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={largePad}
+                onChange={(e) => setLargePad(e.target.checked)}
+              />
+              Large landing pad only
+            </label>
+          )}
         </div>
         {(!enabled || demo || !origin) && (
           <div className="info-banner">
@@ -264,13 +272,18 @@ export function Components({
             Next modules
           </Button>
         </div>
-        <p className="subtle">
-          Prices are base catalog prices. Seller searches use Spansh community reports; stock and
-          access can change. Source: {catalog.source} · Revision {catalog.version.slice(0, 8)} ·
-          Retrieved {catalog.retrieved}.
-        </p>
+        <details className="outfitting-sources">
+          <summary>Catalogue and report details</summary>
+          <p className="subtle">
+            Base catalogue prices · Spansh reports may change; check stock and access in game.
+          </p>
+          <p className="subtle">
+            {catalog.source} · Revision {catalog.version.slice(0, 8)} · Retrieved{' '}
+            {catalog.retrieved}.
+          </p>
+        </details>
       </Panel>
-    </>
+    </section>
   );
 }
 
@@ -355,7 +368,7 @@ function ComponentTable({
               <th>Mass</th>
               <th>Power draw</th>
               <th>Base cost</th>
-              <th>Nearest reported seller / system</th>
+              <th>Nearest reported seller</th>
             </tr>
           </thead>
           <tbody>
@@ -364,6 +377,22 @@ function ComponentTable({
               const result = lookup?.result;
               const seller = result?.data.results?.[0] as JournalRecord | undefined;
               const stale = !!result && Date.parse(result.expires_at) <= Date.now();
+              const findAction = (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!enabled || !!busy}
+                  onClick={() => void find(module, lookup?.nextPage ?? 0)}
+                >
+                  {busy === module.id
+                    ? 'Searching…'
+                    : lookup?.nextPage !== undefined
+                      ? 'Search next 50 reports'
+                      : result
+                        ? 'Refresh nearest'
+                        : 'Find nearest'}
+                </Button>
+              );
               return (
                 <tr key={module.id} data-module-id={module.id}>
                   <td>
@@ -408,14 +437,7 @@ function ComponentTable({
                             <span>
                               {seller.name} · {formatNumber(seller.distance)} LY
                             </span>
-                            <span className="subtle">
-                              {seller.type || 'Station'} ·{' '}
-                              {formatNumber(seller.distance_to_arrival)} Ls
-                            </span>
-                            <span className="subtle">
-                              Stock reported {formatTime(seller.outfitting_updated_at)}
-                            </span>
-                            <span className="subtle">
+                            <span className="subtle component-seller-meta">
                               Pad{' '}
                               {seller.large_pads > 0
                                 ? 'L'
@@ -424,27 +446,38 @@ function ComponentTable({
                                   : seller.small_pads > 0
                                     ? 'S'
                                     : 'Unknown'}{' '}
-                              · Reported stock, check access in game
+                              · {formatNumber(seller.distance_to_arrival)} Ls ·{' '}
+                              {seller.type || 'Station'}
                             </span>
-                            {onStation && (
+                            <small className="component-stock-date">
+                              Stock reported {formatTime(seller.outfitting_updated_at)}
+                            </small>
+                            <div className="component-seller-actions">
+                              {onStation && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => {
+                                    const station = stationIntel(
+                                      seller,
+                                      seller.system_name,
+                                      result,
+                                    );
+                                    if (station) onStation(station);
+                                  }}
+                                >
+                                  Station Details
+                                </Button>
+                              )}
                               <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={() => {
-                                  const station = stationIntel(seller, seller.system_name, result);
-                                  if (station) onStation(station);
-                                }}
+                                onClick={() => setDetails({ module, result: result! })}
                               >
-                                Station Details
+                                View Seller Reports
                               </Button>
-                            )}
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setDetails({ module, result: result! })}
-                            >
-                              View Seller Reports
-                            </Button>
+                              {findAction}
+                            </div>
                           </>
                         )}
                         {result && !seller && (
@@ -457,37 +490,34 @@ function ComponentTable({
                           </span>
                         )}
                         {result && (
-                          <span className="subtle">
-                            Spansh ·{' '}
-                            {stale
-                              ? 'Stale cache'
-                              : result.classification === 'CACHED'
-                                ? 'Cached report'
-                                : 'Community report'}{' '}
-                            · Retrieved {formatTime(result.retrieved_at)}
-                          </span>
+                          <details className="component-report-details">
+                            <summary>
+                              {stale
+                                ? 'Stale report'
+                                : result.classification === 'CACHED'
+                                  ? 'Cached report'
+                                  : 'Community report'}{' '}
+                              · source details
+                            </summary>
+                            <span className="subtle">
+                              Spansh ·{' '}
+                              {stale
+                                ? 'Stale cache'
+                                : result.classification === 'CACHED'
+                                  ? 'Cached report'
+                                  : 'Community report'}{' '}
+                              · Retrieved {formatTime(result.retrieved_at)}
+                            </span>
+                            {result?.warning && (
+                              <span className="subtle" title={result.warning}>
+                                {stale
+                                  ? result.warning
+                                  : 'Availability and station access require checking in game.'}
+                              </span>
+                            )}
+                          </details>
                         )}
-                        {result?.warning && (
-                          <span className="subtle" title={result.warning}>
-                            {stale
-                              ? result.warning
-                              : 'Availability and station access require checking in game.'}
-                          </span>
-                        )}
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={!enabled || !!busy}
-                          onClick={() => void find(module, lookup?.nextPage ?? 0)}
-                        >
-                          {busy === module.id
-                            ? 'Searching…'
-                            : lookup?.nextPage !== undefined
-                              ? 'Search next 50 reports'
-                              : result
-                                ? 'Refresh nearest'
-                                : 'Find nearest'}
-                        </Button>
+                        {!seller && findAction}
                       </>
                     )}
                     {lookup?.copied && (

@@ -1,0 +1,1138 @@
+[
+  {
+    "id": 128666746,
+    "symbol": "EraninPearlWhisky",
+    "marketId": 128001536,
+    "category": "Legal Drugs",
+    "name": "Eranin Pearl Whisky",
+    "rare": true
+  },
+  {
+    "id": 128666747,
+    "symbol": "LavianBrandy",
+    "marketId": 128106744,
+    "category": "Legal Drugs",
+    "name": "Lavian Brandy",
+    "rare": true
+  },
+  {
+    "id": 128667019,
+    "symbol": "HIP10175BushMeat",
+    "marketId": 3223234816,
+    "category": "Foods",
+    "name": "HIP 10175 Bush Meat",
+    "rare": true
+  },
+  {
+    "id": 128667020,
+    "symbol": "AlbinoQuechuaMammoth",
+    "marketId": 3222822912,
+    "category": "Foods",
+    "name": "Albino Quechua Mammoth Meat",
+    "rare": true
+  },
+  {
+    "id": 128667021,
+    "symbol": "UtgaroarMillenialEggs",
+    "marketId": 128037120,
+    "category": "Foods",
+    "name": "Utgaroar Millennial Eggs",
+    "rare": true
+  },
+  {
+    "id": 128667022,
+    "symbol": "WitchhaulKobeBeef",
+    "marketId": 3223358720,
+    "category": "Foods",
+    "name": "Witchhaul Kobe Beef",
+    "rare": true
+  },
+  {
+    "id": 128667023,
+    "symbol": "KarsukiLocusts",
+    "marketId": 3225028096,
+    "category": "Foods",
+    "name": "Karsuki Locusts",
+    "rare": true
+  },
+  {
+    "id": 128667024,
+    "symbol": "GiantIrukamaSnails",
+    "marketId": 3225345792,
+    "category": "Foods",
+    "name": "Giant Irukama Snails",
+    "rare": true
+  },
+  {
+    "id": 128667025,
+    "symbol": "BaltahSineVacuumKrill",
+    "marketId": 128088056,
+    "category": "Foods",
+    "name": "Baltah'sine Vacuum Krill",
+    "rare": true
+  },
+  {
+    "id": 128667026,
+    "symbol": "CetiRabbits",
+    "marketId": 3222560000,
+    "category": "Foods",
+    "name": "Ceti Rabbits",
+    "rare": true
+  },
+  {
+    "id": 128667027,
+    "symbol": "KachiriginLeaches",
+    "marketId": 3221595648,
+    "category": "Medicines",
+    "name": "Kachirigin Filter Leeches",
+    "rare": true
+  },
+  {
+    "id": 128667028,
+    "symbol": "LyraeWeed",
+    "marketId": 3226417152,
+    "category": "Legal Drugs",
+    "name": "Lyrae Weed",
+    "rare": true
+  },
+  {
+    "id": 128667029,
+    "symbol": "OnionHead",
+    "marketId": 128129272,
+    "category": "Legal Drugs",
+    "name": "Onionhead",
+    "rare": true
+  },
+  {
+    "id": 128667030,
+    "symbol": "TarachTorSpice",
+    "marketId": 128041984,
+    "category": "Legal Drugs",
+    "name": "Tarach Spice",
+    "rare": true
+  },
+  {
+    "id": 128667031,
+    "symbol": "Wolf1301Fesh",
+    "marketId": 128084984,
+    "category": "Legal Drugs",
+    "name": "Wolf Fesh",
+    "rare": true
+  },
+  {
+    "id": 128667032,
+    "symbol": "BorasetaniPathogenetics",
+    "marketId": 3229638400,
+    "category": "Weapons",
+    "name": "Borasetani Pathogenetics",
+    "rare": true
+  },
+  {
+    "id": 128667033,
+    "symbol": "HIP118311Swarm",
+    "marketId": 3223177472,
+    "category": "Weapons",
+    "name": "HIP 118311 Swarm",
+    "rare": true
+  },
+  {
+    "id": 128667034,
+    "symbol": "KonggaAle",
+    "marketId": 3226978048,
+    "category": "Legal Drugs",
+    "name": "Kongga Ale",
+    "rare": true
+  },
+  {
+    "id": 128667035,
+    "symbol": "WuthieloKuFroth",
+    "marketId": 3222155776,
+    "category": "Legal Drugs",
+    "name": "Wuthielo Ku Froth",
+    "rare": true
+  },
+  {
+    "id": 128667036,
+    "symbol": "AlacarakmoSkinArt",
+    "marketId": 3231373824,
+    "category": "Consumer Items",
+    "name": "Alacarakmo Skin Art",
+    "rare": true
+  },
+  {
+    "id": 128667037,
+    "symbol": "EleuThermals",
+    "marketId": 3230624768,
+    "category": "Consumer Items",
+    "name": "Eleu Thermals",
+    "rare": true
+  },
+  {
+    "id": 128667038,
+    "symbol": "EshuUmbrellas",
+    "marketId": 3222295552,
+    "category": "Consumer Items",
+    "name": "Eshu Umbrellas",
+    "rare": true
+  },
+  {
+    "id": 128667039,
+    "symbol": "KaretiiCouture",
+    "marketId": 3227333120,
+    "category": "Consumer Items",
+    "name": "Karetii Couture",
+    "rare": true
+  },
+  {
+    "id": 128667040,
+    "symbol": "NjangariSaddles",
+    "marketId": 3222416896,
+    "category": "Consumer Items",
+    "name": "Njangari Saddles",
+    "rare": true
+  },
+  {
+    "id": 128667041,
+    "symbol": "AnyNaCoffee",
+    "marketId": 3229880064,
+    "category": "Foods",
+    "name": "Any Na Coffee",
+    "rare": true
+  },
+  {
+    "id": 128667042,
+    "symbol": "CD75CatCoffee",
+    "marketId": 3228566016,
+    "category": "Foods",
+    "name": "CD-75 Kitten Brand Coffee",
+    "rare": true
+  },
+  {
+    "id": 128667043,
+    "symbol": "GomanYauponCoffee",
+    "marketId": 3224449792,
+    "category": "Foods",
+    "name": "Goman Yaupon Coffee",
+    "rare": true
+  },
+  {
+    "id": 128667044,
+    "symbol": "VolkhabBeeDrones",
+    "marketId": 3227831808,
+    "category": "Machinery",
+    "name": "Volkhab Bee Drones",
+    "rare": true
+  },
+  {
+    "id": 128667045,
+    "symbol": "KinagoInstruments",
+    "marketId": 3227394304,
+    "category": "Consumer Items",
+    "name": "Kinago Violins",
+    "rare": true
+  },
+  {
+    "id": 128667046,
+    "symbol": "NgunaModernAntiques",
+    "marketId": 3221538304,
+    "category": "Consumer Items",
+    "name": "Nguna Modern Antiques",
+    "rare": true
+  },
+  {
+    "id": 128667047,
+    "symbol": "RajukruStoves",
+    "marketId": 3227512320,
+    "category": "Consumer Items",
+    "name": "Rajukru Multi-Stoves",
+    "rare": true
+  },
+  {
+    "id": 128667048,
+    "symbol": "TiolceWaste2PasteUnits",
+    "marketId": 3224141312,
+    "category": "Consumer Items",
+    "name": "Tiolce Waste2Paste Units",
+    "rare": true
+  },
+  {
+    "id": 128667049,
+    "symbol": "ChiEridaniMarinePaste",
+    "marketId": 128128760,
+    "category": "Foods",
+    "name": "Chi Eridani Marine Paste",
+    "rare": true
+  },
+  {
+    "id": 128667050,
+    "symbol": "EsusekuCaviar",
+    "marketId": 3226919680,
+    "category": "Foods",
+    "name": "Esuseku Caviar",
+    "rare": true
+  },
+  {
+    "id": 128667051,
+    "symbol": "LiveHecateSeaWorms",
+    "marketId": 128042496,
+    "category": "Foods",
+    "name": "Live Hecate Sea Worms",
+    "rare": true
+  },
+  {
+    "id": 128667052,
+    "symbol": "HelvetitjPearls",
+    "marketId": 3231094528,
+    "category": "Metals",
+    "name": "Helvetitj Pearls",
+    "rare": true
+  },
+  {
+    "id": 128667053,
+    "symbol": "HIP41181Squid",
+    "marketId": 3227995392,
+    "category": "Foods",
+    "name": "HIP Proto-Squid",
+    "rare": true
+  },
+  {
+    "id": 128667054,
+    "symbol": "CoquimSpongiformVictuals",
+    "marketId": 3223832576,
+    "category": "Foods",
+    "name": "Coquim Spongiform Victuals",
+    "rare": true
+  },
+  {
+    "id": 128667055,
+    "symbol": "AerialEdenApple",
+    "marketId": 128083448,
+    "category": "Foods",
+    "name": "Eden Apples of Aerial",
+    "rare": true
+  },
+  {
+    "id": 128667056,
+    "symbol": "NeritusBerries",
+    "marketId": 3228206080,
+    "category": "Foods",
+    "name": "Neritus Berries",
+    "rare": true
+  },
+  {
+    "id": 128667057,
+    "symbol": "OchoengChillies",
+    "marketId": 3226719232,
+    "category": "Foods",
+    "name": "Ochoeng Chillies",
+    "rare": true
+  },
+  {
+    "id": 128667058,
+    "symbol": "DeuringasTruffles",
+    "marketId": 3229713408,
+    "category": "Foods",
+    "name": "Deuringas Truffles",
+    "rare": true
+  },
+  {
+    "id": 128667059,
+    "symbol": "HR7221Wheat",
+    "marketId": 3226170880,
+    "category": "Foods",
+    "name": "HR 7221 Wheat",
+    "rare": true
+  },
+  {
+    "id": 128667060,
+    "symbol": "JarouaRice",
+    "marketId": 3224698112,
+    "category": "Foods",
+    "name": "Jaroua Rice",
+    "rare": true
+  },
+  {
+    "id": 128667061,
+    "symbol": "BelalansRayLeather",
+    "marketId": 3223537152,
+    "category": "Textiles",
+    "name": "Belalans Ray Leather",
+    "rare": true
+  },
+  {
+    "id": 128667062,
+    "symbol": "DamnaCarapaces",
+    "marketId": 3227751936,
+    "category": "Textiles",
+    "name": "Damna Carapaces",
+    "rare": true
+  },
+  {
+    "id": 128667063,
+    "symbol": "RapaBaoSnakeSkins",
+    "marketId": 3222875648,
+    "category": "Textiles",
+    "name": "Rapa Bao Snake Skins",
+    "rare": true
+  },
+  {
+    "id": 128667064,
+    "symbol": "VanayequiRhinoFur",
+    "marketId": 3227289856,
+    "category": "Textiles",
+    "name": "Vanayequi Ceratomorpha Fur",
+    "rare": true
+  },
+  {
+    "id": 128667065,
+    "symbol": "BastSnakeGin",
+    "marketId": 128086776,
+    "category": "Legal Drugs",
+    "name": "Bast Snake Gin",
+    "rare": true
+  },
+  {
+    "id": 128667066,
+    "symbol": "ThrutisCream",
+    "marketId": 3226522368,
+    "category": "Legal Drugs",
+    "name": "Thrutis Cream",
+    "rare": true
+  },
+  {
+    "id": 128667067,
+    "symbol": "WulpaHyperboreSystems",
+    "marketId": 3221388032,
+    "category": "Machinery",
+    "name": "Wulpa Hyperbore Systems",
+    "rare": true
+  },
+  {
+    "id": 128667068,
+    "symbol": "AganippeRush",
+    "marketId": 128012800,
+    "category": "Medicines",
+    "name": "Aganippe Rush",
+    "rare": true
+  },
+  {
+    "id": 128667069,
+    "symbol": "TerraMaterBloodBores",
+    "marketId": 128051466,
+    "category": "Medicines",
+    "name": "Terra Mater Blood Bores",
+    "rare": true
+  },
+  {
+    "id": 128667070,
+    "symbol": "HolvaDuellingBlades",
+    "marketId": 3222713088,
+    "category": "Weapons",
+    "name": "Holva Duelling Blades",
+    "rare": true
+  },
+  {
+    "id": 128667071,
+    "symbol": "KamorinHistoricWeapons",
+    "marketId": 3221669632,
+    "category": "Weapons",
+    "name": "Kamorin Historic Weapons",
+    "rare": true
+  },
+  {
+    "id": 128667072,
+    "symbol": "GilyaSignatureWeapons",
+    "marketId": 3226857216,
+    "category": "Weapons",
+    "name": "Gilya Signature Weapons",
+    "rare": true
+  },
+  {
+    "id": 128667073,
+    "symbol": "DeltaPhoenicisPalms",
+    "marketId": 128045312,
+    "category": "Chemicals",
+    "name": "Delta Phoenicis Palms",
+    "rare": true
+  },
+  {
+    "id": 128667074,
+    "symbol": "ToxandjiVirocide",
+    "marketId": 3230258688,
+    "category": "Chemicals",
+    "name": "Toxandji Virocide",
+    "rare": true
+  },
+  {
+    "id": 128667075,
+    "symbol": "XiheCompanions",
+    "marketId": 3224133120,
+    "category": "Technology",
+    "name": "Xihe Biomorphic Companions",
+    "rare": true
+  },
+  {
+    "id": 128667076,
+    "symbol": "SanumaMEAT",
+    "marketId": 3230331136,
+    "category": "Foods",
+    "name": "Sanuma Decorative Meat",
+    "rare": true
+  },
+  {
+    "id": 128667077,
+    "symbol": "EthgrezeTeaBuds",
+    "marketId": 3229524992,
+    "category": "Foods",
+    "name": "Ethgreze Tea Buds",
+    "rare": true
+  },
+  {
+    "id": 128667078,
+    "symbol": "CeremonialHeikeTea",
+    "marketId": 3227417856,
+    "category": "Foods",
+    "name": "Ceremonial Heike Tea",
+    "rare": true
+  },
+  {
+    "id": 128667079,
+    "symbol": "TanmarkTranquilTea",
+    "marketId": 128057866,
+    "category": "Foods",
+    "name": "Tanmark Tranquil Tea",
+    "rare": true
+  },
+  {
+    "id": 128667080,
+    "symbol": "AZCancriFormula42",
+    "marketId": 3228400128,
+    "category": "Technology",
+    "name": "AZ Cancri Formula 42",
+    "rare": true
+  },
+  {
+    "id": 128667081,
+    "symbol": "KamitraCigars",
+    "marketId": 3225450752,
+    "category": "Legal Drugs",
+    "name": "Kamitra Cigars",
+    "rare": true
+  },
+  {
+    "id": 128667082,
+    "symbol": "RusaniOldSmokey",
+    "marketId": 3229255680,
+    "category": "Legal Drugs",
+    "name": "Rusani Old Smokey",
+    "rare": true
+  },
+  {
+    "id": 128667083,
+    "symbol": "YasoKondiLeaf",
+    "marketId": 3223088640,
+    "category": "Legal Drugs",
+    "name": "Yaso Kondi Leaf",
+    "rare": true
+  },
+  {
+    "id": 128667084,
+    "symbol": "ChateauDeAegaeon",
+    "marketId": 3228416768,
+    "category": "Legal Drugs",
+    "name": "Chateau De Aegaeon",
+    "rare": true
+  },
+  {
+    "id": 128667085,
+    "symbol": "WatersOfShintara",
+    "marketId": 128666762,
+    "category": "Medicines",
+    "name": "The Waters of Shintara",
+    "rare": true
+  },
+  {
+    "id": 128667668,
+    "symbol": "OphiuchiExinoArtefacts",
+    "marketId": 3228939264,
+    "category": "Consumer Items",
+    "name": "Ophiuch Exino Artefacts",
+    "rare": true
+  },
+  {
+    "id": 128667669,
+    "symbol": "BakedGreebles",
+    "marketId": 3229378560,
+    "category": "Foods",
+    "name": "Baked Greebles",
+    "rare": true
+  },
+  {
+    "id": 128667670,
+    "symbol": "CetiAepyornisEgg",
+    "marketId": 3222560256,
+    "category": "Foods",
+    "name": "Aepyornis Egg",
+    "rare": true
+  },
+  {
+    "id": 128667671,
+    "symbol": "SaxonWine",
+    "marketId": 3227986432,
+    "category": "Legal Drugs",
+    "name": "Saxon Wine",
+    "rare": true
+  },
+  {
+    "id": 128667672,
+    "symbol": "CentauriMegaGin",
+    "marketId": 3228728832,
+    "category": "Legal Drugs",
+    "name": "Centauri Mega Gin",
+    "rare": true
+  },
+  {
+    "id": 128667673,
+    "symbol": "AnduligaFireWorks",
+    "marketId": 3230243584,
+    "category": "Consumer Items",
+    "name": "Anduliga Fire Works",
+    "rare": true
+  },
+  {
+    "id": 128667674,
+    "symbol": "BankiAmphibiousLeather",
+    "marketId": 3228346112,
+    "category": "Textiles",
+    "name": "Banki Amphibious Leather",
+    "rare": true
+  },
+  {
+    "id": 128667675,
+    "symbol": "CherbonesBloodCrystals",
+    "marketId": 3229594624,
+    "category": "Metals",
+    "name": "Cherbones Blood Crystals",
+    "rare": true
+  },
+  {
+    "id": 128667676,
+    "symbol": "MotronaExperienceJelly",
+    "marketId": 3229750528,
+    "category": "Legal Drugs",
+    "name": "Motrona Experience Jelly",
+    "rare": true
+  },
+  {
+    "id": 128667677,
+    "symbol": "GeawenDanceDust",
+    "marketId": 3230954752,
+    "category": "Legal Drugs",
+    "name": "Geawen Dance Dust",
+    "rare": true
+  },
+  {
+    "id": 128667678,
+    "symbol": "GerasianGueuzeBeer",
+    "marketId": 3228047360,
+    "category": "Legal Drugs",
+    "name": "Gerasian Gueuze Beer",
+    "rare": true
+  },
+  {
+    "id": 128667679,
+    "symbol": "HaidneBlackBrew",
+    "marketId": 3226557696,
+    "category": "Foods",
+    "name": "Haiden Black Brew",
+    "rare": true
+  },
+  {
+    "id": 128667680,
+    "symbol": "HavasupaiDreamCatcher",
+    "marketId": 3221438976,
+    "category": "Consumer Items",
+    "name": "Havasupai Dream Catcher",
+    "rare": true
+  },
+  {
+    "id": 128667681,
+    "symbol": "BurnhamBileDistillate",
+    "marketId": 3230224384,
+    "category": "Legal Drugs",
+    "name": "Burnham Bile Distillate",
+    "rare": true
+  },
+  {
+    "id": 128667682,
+    "symbol": "HIPOrganophosphates",
+    "marketId": 3227036160,
+    "category": "Chemicals",
+    "name": "HIP Organophosphates",
+    "rare": true
+  },
+  {
+    "id": 128667683,
+    "symbol": "JaradharrePuzzlebox",
+    "marketId": 3230754816,
+    "category": "Consumer Items",
+    "name": "Jaradharre Puzzle Box",
+    "rare": true
+  },
+  {
+    "id": 128667684,
+    "symbol": "KorroKungPellets",
+    "marketId": 3228726272,
+    "category": "Chemicals",
+    "name": "Koro Kung Pellets",
+    "rare": true
+  },
+  {
+    "id": 128667685,
+    "symbol": "LFTVoidExtractCoffee",
+    "marketId": 3229028864,
+    "category": "Foods",
+    "name": "Void Extract Coffee",
+    "rare": true
+  },
+  {
+    "id": 128667686,
+    "symbol": "HonestyPills",
+    "marketId": 3229561344,
+    "category": "Medicines",
+    "name": "Honesty Pills",
+    "rare": true
+  },
+  {
+    "id": 128667687,
+    "symbol": "NonEuclidianExotanks",
+    "marketId": 3224135424,
+    "category": "Machinery",
+    "name": "Non Euclidian Exotanks",
+    "rare": true
+  },
+  {
+    "id": 128667688,
+    "symbol": "LTTHyperSweet",
+    "marketId": 3224166400,
+    "category": "Foods",
+    "name": "LTT Hyper Sweet",
+    "rare": true
+  },
+  {
+    "id": 128667689,
+    "symbol": "MechucosHighTea",
+    "marketId": 3228398848,
+    "category": "Foods",
+    "name": "Mechucos High Tea",
+    "rare": true
+  },
+  {
+    "id": 128667690,
+    "symbol": "MedbStarlube",
+    "marketId": 3228762368,
+    "category": "Chemicals",
+    "name": "Medb Starlube",
+    "rare": true
+  },
+  {
+    "id": 128667691,
+    "symbol": "MokojingBeastFeast",
+    "marketId": 3229612800,
+    "category": "Foods",
+    "name": "Mokojing Beast Feast",
+    "rare": true
+  },
+  {
+    "id": 128667692,
+    "symbol": "MukusubiiChitinOs",
+    "marketId": 3221719296,
+    "category": "Foods",
+    "name": "Mukusubii Chitin-os",
+    "rare": true
+  },
+  {
+    "id": 128667693,
+    "symbol": "MulachiGiantFungus",
+    "marketId": 3228892672,
+    "category": "Foods",
+    "name": "Mulachi Giant Fungus",
+    "rare": true
+  },
+  {
+    "id": 128667694,
+    "symbol": "NgadandariFireOpals",
+    "marketId": 3226127872,
+    "category": "Metals",
+    "name": "Ngadandari Fire Opals",
+    "rare": true
+  },
+  {
+    "id": 128667695,
+    "symbol": "TiegfriesSynthSilk",
+    "marketId": 3227726848,
+    "category": "Textiles",
+    "name": "Tiegfries Synth Silk",
+    "rare": true
+  },
+  {
+    "id": 128667696,
+    "symbol": "UzumokuLowGWings",
+    "marketId": 3226474496,
+    "category": "Consumer Items",
+    "name": "Uzumoku Low-G Wings",
+    "rare": true
+  },
+  {
+    "id": 128667697,
+    "symbol": "VHerculisBodyRub",
+    "marketId": 3228959232,
+    "category": "Medicines",
+    "name": "V Herculis Body Rub",
+    "rare": true
+  },
+  {
+    "id": 128667698,
+    "symbol": "WheemeteWheatCakes",
+    "marketId": 3225032704,
+    "category": "Foods",
+    "name": "Wheemete Wheat Cakes",
+    "rare": true
+  },
+  {
+    "id": 128667699,
+    "symbol": "VegaSlimWeed",
+    "marketId": 128149240,
+    "category": "Medicines",
+    "name": "Vega Slimweed",
+    "rare": true
+  },
+  {
+    "id": 128667700,
+    "symbol": "AltairianSkin",
+    "marketId": 128151032,
+    "category": "Consumer Items",
+    "name": "Altairian Skin",
+    "rare": true
+  },
+  {
+    "id": 128667701,
+    "symbol": "PavonisEarGrubs",
+    "marketId": 128117240,
+    "category": "Legal Drugs",
+    "name": "Pavonis Ear Grubs",
+    "rare": true
+  },
+  {
+    "id": 128667702,
+    "symbol": "JotunMookah",
+    "marketId": 128078840,
+    "category": "Textiles",
+    "name": "Jotun Mookah",
+    "rare": true
+  },
+  {
+    "id": 128667703,
+    "symbol": "GiantVerrix",
+    "marketId": 128121336,
+    "category": "Machinery",
+    "name": "Giant Verrix",
+    "rare": true
+  },
+  {
+    "id": 128667704,
+    "symbol": "IndiBourbon",
+    "marketId": 128118520,
+    "category": "Legal Drugs",
+    "name": "Indi Bourbon",
+    "rare": true
+  },
+  {
+    "id": 128667705,
+    "symbol": "AroucaConventualSweets",
+    "marketId": 128098040,
+    "category": "Foods",
+    "name": "Arouca Conventual Sweets",
+    "rare": true
+  },
+  {
+    "id": 128667706,
+    "symbol": "TauriChimes",
+    "marketId": 128134648,
+    "category": "Consumer Items",
+    "name": "Tauri Chimes",
+    "rare": true
+  },
+  {
+    "id": 128667707,
+    "symbol": "ZeesszeAntGlue",
+    "marketId": 128125432,
+    "category": "Consumer Items",
+    "name": "Zeessze Ant Grub Glue",
+    "rare": true
+  },
+  {
+    "id": 128667708,
+    "symbol": "PantaaPrayerSticks",
+    "marketId": 3228824064,
+    "category": "Medicines",
+    "name": "Pantaa Prayer Sticks",
+    "rare": true
+  },
+  {
+    "id": 128667709,
+    "symbol": "FujinTea",
+    "marketId": 128134392,
+    "category": "Foods",
+    "name": "Fujin Tea",
+    "rare": true
+  },
+  {
+    "id": 128667710,
+    "symbol": "ChameleonCloth",
+    "marketId": 3223418880,
+    "category": "Textiles",
+    "name": "Chameleon Cloth",
+    "rare": true
+  },
+  {
+    "id": 128667711,
+    "symbol": "OrrerianViciousBrew",
+    "marketId": 128166392,
+    "category": "Foods",
+    "name": "Orrerian Vicious Brew",
+    "rare": true
+  },
+  {
+    "id": 128667712,
+    "symbol": "UszaianTreeGrub",
+    "marketId": 128164856,
+    "category": "Foods",
+    "name": "Uszaian Tree Grub",
+    "rare": true
+  },
+  {
+    "id": 128667713,
+    "symbol": "MomusBogSpaniel",
+    "marketId": 128075256,
+    "category": "Consumer Items",
+    "name": "Momus Bog Spaniel",
+    "rare": true
+  },
+  {
+    "id": 128667714,
+    "symbol": "DisoMaCorn",
+    "marketId": 128161016,
+    "category": "Foods",
+    "name": "Diso Ma Corn",
+    "rare": true
+  },
+  {
+    "id": 128667715,
+    "symbol": "LeestianEvilJuice",
+    "marketId": 128639992,
+    "category": "Legal Drugs",
+    "name": "Leestian Evil Juice",
+    "rare": true
+  },
+  {
+    "id": 128667716,
+    "symbol": "BlueMilk",
+    "marketId": 128639992,
+    "category": "Foods",
+    "name": "Azure Milk",
+    "rare": true
+  },
+  {
+    "id": 128667717,
+    "symbol": "AlienEggs",
+    "marketId": 128164088,
+    "category": "Consumer Items",
+    "name": "Leathery Eggs",
+    "rare": true
+  },
+  {
+    "id": 128667718,
+    "symbol": "AlyaBodilySoap",
+    "marketId": 3221638400,
+    "category": "Medicines",
+    "name": "Alya Body Soap",
+    "rare": true
+  },
+  {
+    "id": 128667719,
+    "symbol": "VidavantianLace",
+    "marketId": 3231082240,
+    "category": "Consumer Items",
+    "name": "Vidavantian Lace",
+    "rare": true
+  },
+  {
+    "id": 128667760,
+    "symbol": "TransgenicOnionHead",
+    "marketId": 128057866,
+    "category": "Legal Drugs",
+    "name": "Lucan Onionhead",
+    "rare": true
+  },
+  {
+    "id": 128668017,
+    "symbol": "JaquesQuinentianStill",
+    "marketId": 128667761,
+    "category": "Consumer Items",
+    "name": "Jaques Quinentian Still",
+    "rare": true
+  },
+  {
+    "id": 128668018,
+    "symbol": "SoontillRelics",
+    "marketId": 3225348096,
+    "category": "Consumer Items",
+    "name": "Soontill Relics",
+    "rare": true
+  },
+  {
+    "id": 128671119,
+    "symbol": "Advert1",
+    "marketId": 3227172352,
+    "category": "Consumer Items",
+    "name": "Ultra-Compact Processor Prototypes",
+    "rare": true
+  },
+  {
+    "id": 128672121,
+    "symbol": "TheHuttonMug",
+    "marketId": 3228728832,
+    "category": "Consumer Items",
+    "name": "The Hutton Mug",
+    "rare": true
+  },
+  {
+    "id": 128672122,
+    "symbol": "SothisCrystallineGold",
+    "marketId": 128668557,
+    "category": "Metals",
+    "name": "Sothis Crystalline Gold",
+    "rare": true
+  },
+  {
+    "id": 128672316,
+    "symbol": "MasterChefs",
+    "marketId": 128123640,
+    "category": "Slavery",
+    "name": "Master Chefs",
+    "rare": true
+  },
+  {
+    "id": 128672431,
+    "symbol": "PersonalGifts",
+    "marketId": 3223105792,
+    "category": "Salvage",
+    "name": "Festive Gifts",
+    "rare": true
+  },
+  {
+    "id": 128672432,
+    "symbol": "CrystallineSpheres",
+    "marketId": 128059402,
+    "category": "Salvage",
+    "name": "Crystalline Spheres",
+    "rare": true
+  },
+  {
+    "id": 128672812,
+    "symbol": "OnionHeadA",
+    "marketId": 3226977024,
+    "category": "Legal Drugs",
+    "name": "Onionhead Alpha Strain",
+    "rare": true
+  },
+  {
+    "id": 128673069,
+    "symbol": "OnionHeadB",
+    "marketId": 3223027200,
+    "category": "Legal Drugs",
+    "name": "Onionhead Beta Strain",
+    "rare": true
+  },
+  {
+    "id": 128682050,
+    "symbol": "GalacticTravelGuide",
+    "marketId": 128673074,
+    "category": "Salvage",
+    "name": "Galactic Travel Guide",
+    "rare": true
+  },
+  {
+    "id": 128727921,
+    "symbol": "AnimalEffigies",
+    "marketId": 3228463360,
+    "category": "Legal Drugs",
+    "name": "Crom Silver Fesh",
+    "rare": true
+  },
+  {
+    "id": 128732551,
+    "symbol": "ShansCharisOrchid",
+    "marketId": 128107768,
+    "category": "Consumer Items",
+    "name": "Shan's Charis Orchid",
+    "rare": true
+  },
+  {
+    "id": 128748428,
+    "symbol": "BuckyballBeerMats",
+    "marketId": 128745551,
+    "category": "Consumer Items",
+    "name": "Buckyball Beer Mats",
+    "rare": true
+  },
+  {
+    "id": 128793113,
+    "symbol": "HarmaSilverSeaRum",
+    "marketId": 3221575424,
+    "category": "Legal Drugs",
+    "name": "Harma Silver Sea Rum",
+    "rare": true
+  },
+  {
+    "id": 128793114,
+    "symbol": "PlatinumAloy",
+    "marketId": 3223779840,
+    "category": "Metals",
+    "name": "Platinum Alloy",
+    "rare": true
+  },
+  {
+    "id": 128913661,
+    "symbol": "Nanomedicines",
+    "marketId": 3226651904,
+    "category": "Medicines",
+    "name": "Nanomedicines",
+    "rare": true
+  },
+  {
+    "id": 128922524,
+    "symbol": "Duradrives",
+    "marketId": 3223453184,
+    "category": "Consumer Items",
+    "name": "Duradrives",
+    "rare": true
+  },
+  {
+    "id": 128958679,
+    "symbol": "ApaVietii",
+    "marketId": 128958681,
+    "category": "Legal Drugs",
+    "name": "Apa Vietii",
+    "rare": true
+  },
+  {
+    "id": 129002574,
+    "symbol": "ClassifiedExperimentalEquipment",
+    "marketId": 128986325,
+    "category": "Technology",
+    "name": "Classified Experimental Equipment",
+    "rare": true
+  }
+]

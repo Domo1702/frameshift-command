@@ -27,6 +27,13 @@ export const defaultMaterialFilters = (): MaterialFilters => ({
   family: 'All',
   sort: 'trader',
 });
+/** Display grouping only: keep the catalogue's non-tradable family/capacity semantics. */
+export function materialDisplayFamily(m: Material) {
+  if (!['None', '0'].includes(m.family)) return m.family;
+  if (/^(guardian_|ancient)/i.test(m.symbol)) return 'Guardian';
+  if (/^(tg_|unknown)/i.test(m.symbol)) return 'Thargoid';
+  return 'Special';
+}
 export function parseMaterialView(raw: unknown) {
   const saved = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   const category: MaterialCategory = materialCategories.includes(saved.category as MaterialCategory)
@@ -48,7 +55,7 @@ export function parseMaterialView(raw: unknown) {
   for (const key of ['owned', 'missing', 'favorites'] as const) filter[key] = f[key] === true;
   if (
     typeof f.family === 'string' &&
-    (f.family === 'All' || materialFamilies(category).includes(f.family))
+    (f.family === 'All' || f.family === 'None' || materialFamilies(category).includes(f.family))
   )
     filter.family = f.family;
   if (f.sort === 'alphabetical') filter.sort = 'alphabetical';
@@ -154,15 +161,20 @@ export function materialRows(
       (!filter.owned || (m.owned ?? 0) > 0) &&
       (!filter.missing || (m.required > 0 && (m.owned == null || m.missing! > 0))) &&
       (!filter.favorites || favorites.includes(m.symbol)) &&
-      (filter.family === 'All' || m.family === filter.family) &&
+      (filter.family === 'All' ||
+        m.family === filter.family ||
+        materialDisplayFamily(m) === filter.family) &&
       normalize(m.name + ' ' + m.symbol).includes(normalize(filter.query)),
   );
   const order = families[category];
   rows.sort((a, b) =>
     filter.sort === 'alphabetical'
       ? a.name.localeCompare(b.name)
-      : (order.includes(a.family) ? order.indexOf(a.family) : 99) -
-          (order.includes(b.family) ? order.indexOf(b.family) : 99) ||
+      : (order.includes(materialDisplayFamily(a)) ? order.indexOf(materialDisplayFamily(a)) : 99) -
+          (order.includes(materialDisplayFamily(b))
+            ? order.indexOf(materialDisplayFamily(b))
+            : 99) ||
+        materialDisplayFamily(a).localeCompare(materialDisplayFamily(b)) ||
         a.grade - b.grade ||
         a.name.localeCompare(b.name),
   );
@@ -170,7 +182,7 @@ export function materialRows(
 }
 export function materialFamilies(category: MaterialCategory) {
   return [
-    ...new Set(catalog.materials.filter((m) => m.category === category).map((m) => m.family)),
+    ...new Set(catalog.materials.filter((m) => m.category === category).map(materialDisplayFamily)),
   ].sort(
     (a, b) =>
       (families[category].indexOf(a) < 0 ? 99 : families[category].indexOf(a)) -

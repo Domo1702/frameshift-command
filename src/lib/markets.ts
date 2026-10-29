@@ -1,10 +1,20 @@
 import catalog from '../../data/commodities.json';
+import rareCatalog from '../../data/rare-commodities.json';
 import type { Commander, JournalRecord, ProviderResult } from './types';
 import { command } from './bridge';
 import { currentStation } from './station-location';
 import { catalog as shipCatalog, shipCatalogKey } from './catalog';
 
-export const commodities = catalog;
+export type Commodity = {
+  id: number;
+  symbol: string;
+  category: string;
+  name: string;
+  rare?: boolean;
+  marketId?: number | null;
+};
+export const commodities: Commodity[] = [...catalog, ...rareCatalog];
+export const rareCommodities = commodities.filter((c) => c.rare);
 export const commodityKey = (s: string) =>
   s
     .toLowerCase()

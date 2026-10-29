@@ -109,11 +109,14 @@ for (const [width, height] of [
       const clipped = await page.locator('.material-card').evaluateAll((cards) =>
         cards
           .filter((card) => {
-            const text = card.querySelector('.material-tile-content')!.getBoundingClientRect();
+            const text = card
+              .querySelector('.material-tile-content strong')!
+              .getBoundingClientRect();
             const art = card.querySelector('.material-artwork')!.getBoundingClientRect();
             const box = card.getBoundingClientRect();
             return (
-              text.left < art.right - 1 ||
+              text.top < art.bottom - 1 ||
+              text.left < box.left - 1 ||
               text.right > box.right + 1 ||
               art.left < box.left - 1 ||
               text.bottom > box.bottom + 1

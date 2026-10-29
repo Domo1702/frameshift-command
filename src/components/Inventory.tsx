@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Search, Shield, ClipboardList } from 'lucide-react';
+import { Search, Shield, ClipboardList, Route } from 'lucide-react';
 import type { Commander, JournalRecord } from '../lib/types';
 import { MissionRoute } from './MissionRoute';
 import { EngineerPlans } from './EngineerPlans';
@@ -213,29 +213,46 @@ export function Missions({ c, demo, enabled }: { c?: Commander; demo: boolean; e
     groups.set(key, [...(groups.get(key) ?? []), m]);
   }
   return (
-    <>
-      <ViewHeading
-        eyebrow="ACCEPTED MISSION LOG"
-        title="Missions"
-        detail="Actual accepted missions and progress. Mission board offers are not available in standard journals."
-      />
-      <MissionRoute key={`${c?.id}:${demo}`} c={c} demo={demo} enabled={enabled} />
-      <div className="filter-toolbar">
-        <SearchInput value={query} onChange={setQuery} placeholder="Search missions…" />
-        <Tabs values={['Destination', 'Type']} value={group} onChange={setGroup} />
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={showHistory}
-            onChange={(e) => setShowHistory(e.target.checked)}
-          />{' '}
-          Include history
-        </label>
-      </div>
+    <div className="missions-page">
+      <header className="missions-hero">
+        <ClipboardList size={32} aria-hidden="true" />
+        <div>
+          <h1>Missions</h1>
+          <p>Accepted missions, progress and destination planning.</p>
+        </div>
+      </header>
+      {demo && (
+        <p className="missions-replay">
+          SIMULATED REPLAY · mission records are isolated from live play.
+        </p>
+      )}
+      <Panel
+        title="Mission Log"
+        icon={ClipboardList}
+        action={
+          <span className="missions-count">
+            {missions.length} shown ·{' '}
+            {Object.values(c?.missions ?? {}).filter((m) => m.status === 'Active').length} active
+          </span>
+        }
+      >
+        <div className="filter-toolbar">
+          <SearchInput value={query} onChange={setQuery} placeholder="Search missions…" />
+          <Tabs values={['Destination', 'Type']} value={group} onChange={setGroup} />
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={showHistory}
+              onChange={(e) => setShowHistory(e.target.checked)}
+            />{' '}
+            Include history
+          </label>
+        </div>
+      </Panel>
       {missions.length ? (
         [...groups].map(([destination, rows]) => (
           <Panel title={destination} icon={ClipboardList} key={destination}>
-            <div className="table-scroll">
+            <div className="table-scroll missions-table">
               <table>
                 <thead>
                   <tr>
@@ -245,33 +262,36 @@ export function Missions({ c, demo, enabled }: { c?: Commander; demo: boolean; e
                     <th>Reward</th>
                     <th>Expiry</th>
                     <th>Status</th>
-                    <th>Evidence</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((m) => (
                     <tr key={m.MissionID}>
-                      <td>
+                      <td data-label="Mission">
                         <strong>{m.LocalisedName || humanize(m.Name)}</strong>
-                        <small>
-                          ID {m.MissionID} {m.Commodity ? `· ${m.Count ?? '?'} ${m.Commodity}` : ''}
-                        </small>
+                        <small>{m.Commodity ? `${m.Count ?? '?'} ${m.Commodity}` : ''}</small>
+                        <details className="mission-evidence">
+                          <summary>Journal record</summary>
+                          <small>Mission {m.MissionID}</small>
+                          <Provenance evidence={m.evidence} demo={demo} />
+                        </details>
                       </td>
-                      <td>{m.Faction || 'Unknown'}</td>
-                      <td>
+                      <td data-label="Faction">{m.Faction || 'Unknown'}</td>
+                      <td data-label="Destination">
                         {m.DestinationSystem || 'Unknown'}
                         <small>{m.DestinationStation}</small>
                       </td>
-                      <td>{formatNumber(m.Reward)} Cr</td>
-                      <td>{formatTime(m.Expiry)}</td>
-                      <td>
-                        {m.status}
+                      <td data-label="Reward">
+                        {typeof m.Reward === 'number' ? `${formatNumber(m.Reward)} Cr` : 'Unknown'}
+                      </td>
+                      <td data-label="Deadline">{formatTime(m.Expiry)}</td>
+                      <td data-label="Status">
+                        <span className={`mission-status ${m.status === 'Active' ? 'active' : ''}`}>
+                          {m.status}
+                        </span>
                         {m.Expiry && Date.parse(m.Expiry) < Date.now() && m.status === 'Active' && (
                           <small className="orange">Past expiry; awaiting game status</small>
                         )}
-                      </td>
-                      <td>
-                        <Provenance evidence={m.evidence} demo={demo} />
                       </td>
                     </tr>
                   ))}
@@ -288,7 +308,17 @@ export function Missions({ c, demo, enabled }: { c?: Commander; demo: boolean; e
           />
         </Panel>
       )}
-    </>
+      <details className="mission-planner">
+        <summary>
+          <Route size={18} /> Destination planner <span>Order accepted mission stops</span>
+        </summary>
+        <MissionRoute key={`${c?.id}:${demo}`} c={c} demo={demo} enabled={enabled} />
+      </details>
+      <p className="missions-footnote">
+        Mission board offers are not included in standard journals. Status and progress update from
+        accepted mission events.
+      </p>
+    </div>
   );
 }
 export function ViewHeading({

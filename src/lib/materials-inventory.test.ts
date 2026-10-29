@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import {
   materialInventory,
+  materialDisplayFamily,
   materialRows,
   defaultMaterialFilters,
   familyName,
@@ -20,6 +21,41 @@ import type { Commander } from './types';
 import { newBuild, preset } from './builder';
 import { catalog, moduleBySymbol } from './catalog';
 import type { EngineeringGoal } from './engineer-planner';
+it('separates Guardian and Thargoid display families while retaining non-tradable capacity and legacy filters', () => {
+  const items = materialInventory(undefined, []);
+  for (const category of ['Manufactured', 'Encoded'] as const) {
+    const guardian = materialRows(
+      items,
+      category,
+      { ...defaultMaterialFilters(), family: 'Guardian' },
+      [],
+    );
+    const thargoid = materialRows(
+      items,
+      category,
+      { ...defaultMaterialFilters(), family: 'Thargoid' },
+      [],
+    );
+    expect(guardian.length).toBeGreaterThan(0);
+    expect(thargoid.length).toBeGreaterThan(0);
+    expect(
+      guardian.every((m) => materialDisplayFamily(m) === 'Guardian' && m.capacity === null),
+    ).toBe(true);
+    expect(
+      thargoid.every((m) => materialDisplayFamily(m) === 'Thargoid' && m.capacity === null),
+    ).toBe(true);
+    const legacy = materialRows(
+      items,
+      category,
+      { ...defaultMaterialFilters(), family: 'None' },
+      [],
+    );
+    expect(legacy).toHaveLength(guardian.length + thargoid.length);
+    expect(parseMaterialView({ category, filter: { family: 'Guardian' } }).filter.family).toBe(
+      'Guardian',
+    );
+  }
+});
 it('combines active unlinked goals once, skips paused/complete goals and validates saved filters', () => {
   const build = preset(newBuild('python'), 'Trading');
   const assignment = {

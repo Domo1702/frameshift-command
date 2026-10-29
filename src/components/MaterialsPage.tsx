@@ -7,6 +7,7 @@ import {
   materialFamilies,
   materialCategories,
   familyName,
+  materialDisplayFamily,
   defaultMaterialFilters,
   parseMaterialView,
   type InventoryMaterial,
@@ -39,10 +40,14 @@ function MaterialTile({ m, onSelect }: { m: InventoryMaterial; onSelect: () => v
       data-grade={m.grade}
     >
       <button className="material-open" onClick={onSelect} aria-label={`Details for ${m.name}`}>
-        <MaterialArtwork symbol={m.symbol} category={m.category} />
+        <span className="material-tile-visual">
+          <span className="material-tile-grade" aria-label={`Grade ${m.grade}`}>
+            G{m.grade}
+          </span>
+          <MaterialArtwork symbol={m.symbol} category={m.category} />
+        </span>
         <span className="material-tile-content">
-          <strong>{m.name}</strong>
-          <span className="material-tile-grade">G{m.grade}</span>
+          <strong title={m.name}>{m.name}</strong>
           {m.capacity != null && (
             <span
               className="material-tile-meter"
@@ -151,10 +156,24 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
     useStudioNavigation.setState({ request: undefined });
   }, [ready, scope, studioRequest, c?.id, demo, inventory]);
   const rows = materialRows(inventory, category, filter, favorites),
-    families = [...new Set(rows.map((m) => m.family))];
-  const grades = (category === 'Raw' ? [1, 2, 3, 4] : [1, 2, 3, 4, 5]).filter(
-    (g) => filter.grade == null || filter.grade === g,
-  );
+    families = [...new Set(rows.map(materialDisplayFamily))];
+  const specialFamilies = ['Guardian', 'Thargoid', 'Special'];
+  const groups =
+    filter.sort === 'alphabetical'
+      ? [
+          {
+            family: 'Inventory',
+            materials: rows.filter((m) => !specialFamilies.includes(materialDisplayFamily(m))),
+          },
+          ...specialFamilies.map((family) => ({
+            family,
+            materials: rows.filter((m) => materialDisplayFamily(m) === family),
+          })),
+        ]
+      : families.map((family) => ({
+          family,
+          materials: rows.filter((m) => materialDisplayFamily(m) === family),
+        }));
   const change = (values: Partial<MaterialFilters>) =>
     setFilter((prev) => ({ ...prev, ...values }));
   const icon = categoryIcons[category];
@@ -281,6 +300,7 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
                 onChange={(e) => change({ family: e.target.value })}
               >
                 <option value="All">All families</option>
+                {filter.family === 'None' && <option value="None">All special materials</option>}
                 {materialFamilies(category).map((f) => (
                   <option key={f} value={f}>
                     {familyName(category, f)}
@@ -313,56 +333,34 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
             <p className="material-empty" role="status">
               No matching materials. Adjust or reset the filters.
             </p>
-          ) : filter.sort === 'alphabetical' ? (
-            <div className="material-alphabetical">
-              {rows.map((m) => (
-                <MaterialTile key={m.symbol} m={m} onSelect={() => setSelected(m.symbol)} />
-              ))}
-            </div>
           ) : (
-            <div
-              className="material-trader-grid"
-              style={{ '--grades': grades.length } as React.CSSProperties}
-            >
-              <div className="material-trader-head" aria-hidden="true">
-                <span>FAMILY</span>
-                {grades.map((g) => (
-                  <span key={g}>
-                    G{g} <small>({[0, 300, 250, 200, 150, 100][g]})</small>
-                  </span>
+            <div className="material-trader-grid">
+              {groups
+                .filter((group) => group.materials.length)
+                .map(({ family: f, materials }) => (
+                  <section
+                    key={f}
+                    className="material-family-row"
+                    aria-label={`${familyName(category, f)} family`}
+                  >
+                    <h3>
+                      <Icon size={23} />
+                      <span>
+                        {familyName(category, f)}
+                        <small>
+                          {['Guardian', 'Thargoid', 'Special'].includes(f)
+                            ? 'Non-tradable materials'
+                            : f === 'Inventory'
+                              ? 'Alphabetical order'
+                              : 'Engineering materials'}
+                        </small>
+                      </span>
+                    </h3>
+                    {materials.map((m) => (
+                      <MaterialTile key={m.symbol} m={m} onSelect={() => setSelected(m.symbol)} />
+                    ))}
+                  </section>
                 ))}
-              </div>
-              {families.map((f) => (
-                <section
-                  key={f}
-                  className="material-family-row"
-                  aria-label={`${familyName(category, f)} family`}
-                >
-                  <h3>
-                    <Icon size={23} />
-                    <span>
-                      {familyName(category, f)}
-                      <small>{f === 'None' ? 'Non-tradable' : `Material family ${f}`}</small>
-                    </span>
-                  </h3>
-                  {grades.map((g) => (
-                    <div className="material-grade-cell" key={g} data-column-grade={g}>
-                      {rows
-                        .filter((m) => m.family === f && m.grade === g)
-                        .map((m) => (
-                          <MaterialTile
-                            key={m.symbol}
-                            m={m}
-                            onSelect={() => setSelected(m.symbol)}
-                          />
-                        ))}
-                      {!rows.some((m) => m.family === f && m.grade === g) && (
-                        <span className="material-empty-grade">—</span>
-                      )}
-                    </div>
-                  ))}
-                </section>
-              ))}
             </div>
           )}
           <p className="material-catalog-note">

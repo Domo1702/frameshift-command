@@ -84,12 +84,17 @@ export function MissionRoute({
     }
   }
   return (
-    <Panel title="Accepted Mission Stop Planner" icon={Route}>
+    <Panel title="Mission Stop Planner" icon={Route}>
       <p className="muted">
-        Order known destinations by straight-line distance from your recorded system. This is a
-        stop-order heuristic; jump routes, fuel, permits, cargo capacity and deadlines still need
-        review.
+        Order accepted destinations by straight-line distance from your recorded system.
       </p>
+      <details className="mission-route-limits">
+        <summary>Planning limits</summary>
+        <p>
+          Review jump routes, fuel, permits, cargo capacity and deadlines in game. This planner
+          estimates stop order.
+        </p>
+      </details>
       <div className="simple-list">
         {[...destinations].map(([system, count], i) => (
           <label className="check" key={system}>

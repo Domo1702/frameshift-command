@@ -11,6 +11,7 @@ export type Workspace = {
   routes: TradeRoute[];
   query?: MarketQuery;
   quantity?: number;
+  commodityKind?: 'All' | 'Rare' | 'Standard';
 };
 type Entry = { ready: boolean; value: Workspace; error?: string };
 type Request = {
@@ -44,6 +45,9 @@ export const useMarkets = create<State>((set, get) => ({
         routes: Array.isArray(raw?.routes) ? raw.routes.slice(0, 20) : [],
         query: raw?.query,
         quantity: raw?.quantity,
+        commodityKind: ['All', 'Rare', 'Standard'].includes(raw?.commodityKind ?? '')
+          ? raw!.commodityKind
+          : 'All',
       };
       set((s) => ({ entries: { ...s.entries, [scope]: { ready: true, value } } }));
     } catch (e) {

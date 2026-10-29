@@ -80,7 +80,7 @@ Browser tests use Microsoft Edge. Native smoke scripts use Tauri WebDriver and a
 
 ## Validation
 
-Preview 0.10.7-preview.1 tightens [required Exobiology conditions](docs/exobiology-required-context.md) across the audited species, including nebula distance, regional eligibility, star/material context and atmospheric composition. Missing required data withholds automatic species names while preserving observed genera and identifications. This is under test on `preview`; stable distribution remains v0.10.6.
+Preview 0.10.7-preview.2 tightens [required Exobiology conditions](docs/exobiology-required-context.md) across the audited species, including nebula distance, regional eligibility, star/material context and atmospheric composition. Missing required data withholds automatic species names while preserving observed genera and identifications. It also includes [Outfitting/Missions polish, uniform material cards and rare-commodity search](docs/workspace-polish.md). This combined build is on `preview`; stable distribution remains v0.10.6.
 
 The v0.10.6 overview cleanup passed TypeScript, **five focused route-summary tests and 13 browser checks**, including long-name cell bounds and responsive geometry across eight viewport sizes. Stable packaged native and signed-updater acceptance are recorded in the release report. The prior v0.10.5 matching audit passed 519 frontend tests and 94 Rust tests; that model is retained. Actual-game acceptance remains manual.
 

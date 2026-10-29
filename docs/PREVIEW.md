@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.7-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.6 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.7-preview.2**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.6 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.7-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.7-preview.2_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -283,3 +283,7 @@ The user authorised the overview cleanup for Master, Preview and public stable d
 ## Required Exobiology conditions — Preview 0.10.7.1
 
 Automatic species prediction now requires every applicable recorded condition to pass. Missing nebula distance, star context, region, composition, materials or numeric limits withholds a species instead of adding a tentative name. Personal identifications, DSS genus-only findings and community reports are preserved. See [condition audit and limits](exobiology-required-context.md) and [acceptance](exobiology-required-context-verification.json). Stable Master/public remains v0.10.6.
+
+## Workspace polish — Preview 0.10.7.2
+
+System Search Outfitting and Missions share the current console style. All material tiles use consistent square geometry and individual grade labels; Guardian/Thargoid materials have separate rows and filters. Commodities adds a Rare goods selector and 142 bundled rare identities, using the existing consented market searches. This combined build retains the Exobiology strict-condition fix. [Details, screenshots and limits](workspace-polish.md), [acceptance](workspace-polish-verification.json). Stable Master/public remains v0.10.6.

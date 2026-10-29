@@ -92,6 +92,7 @@ describe('component filters and nearest reported sellers', () => {
       }),
     );
     expect(screen.getByText(/Stock reported/)).toBeVisible();
+    fireEvent.click(screen.getByText('Community report · source details'));
     expect(screen.getByText(/Community report · Retrieved/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: /Copy system for/ }));
     expect(await screen.findByText('System copied')).toBeVisible();

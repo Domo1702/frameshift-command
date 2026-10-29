@@ -15,6 +15,7 @@ import './engineering.css';
 import './materials.css';
 import './commodities.css';
 import './navigation.css';
+import './polish.css';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: { retry: false, staleTime: 6 * 60 * 60 * 1000, refetchOnWindowFocus: false },
