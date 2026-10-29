@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Download, FileUp, Flag, MapPin, Plus, Trash2 } from 'lucide-react';
+import { Download, FileUp, Flag, MapPin, Plus, Trash2, RefreshCw } from 'lucide-react';
 import type { Commander } from '../../lib/types';
 import { coordinates, distance } from '../../lib/routes';
 import {
@@ -16,11 +16,14 @@ import { openSystemSearch } from '../../lib/system-workspace';
 import { ExplorerPanel, Note, Status, Fact, CopyText, MiniProgress } from './ExplorerShared';
 import { waypointBody, waypointDiscovery } from '../../lib/explorer-summary';
 import { PriorDiscovery } from './PriorDiscovery';
+import { RouteKnowledgeStatus } from './RouteKnowledgeStatus';
+import type { useRouteKnowledge } from '../../lib/use-route-knowledge';
 export function ExplorerRoute({
   c,
   route,
   session,
   index,
+  knowledge,
   update,
   onSystem,
   onError,
@@ -29,6 +32,7 @@ export function ExplorerRoute({
   route: Waypoint[];
   session: ExplorerSession;
   index: ExplorerIndex;
+  knowledge: ReturnType<typeof useRouteKnowledge>;
   update: (p: Partial<ExplorerSession>) => void;
   onSystem: (id: string) => void;
   onError: (error: string) => void;
@@ -60,7 +64,19 @@ export function ExplorerRoute({
     }
   }
   const stopList = (
-    <ExplorerPanel className="ex-route-stops" title={`Route Stops (${route.length})`}>
+    <ExplorerPanel
+      className="ex-route-stops"
+      title={`Route Stops (${route.length})`}
+      actions={
+        <button
+          aria-label="Retry EDSM route checks"
+          disabled={!knowledge.enabled || knowledge.busy}
+          onClick={knowledge.refresh}
+        >
+          <RefreshCw size={14} />
+        </button>
+      }
+    >
       <div className="ex-table-wrap">
         <table>
           <thead>
@@ -76,10 +92,14 @@ export function ExplorerRoute({
               return (
                 <tr key={`${r.system}:${i}`} className={selected === i ? 'ex-selected' : ''}>
                   <td>{i + 1}</td>
-                  <td>
+                  <td
+                    className={`ex-route-destination ex-route-${knowledge.get(r).state}`}
+                    data-edsm={knowledge.get(r).state}
+                  >
                     <button className="ex-text-button" onClick={() => update({ waypoint: i })}>
                       {matchesWaypoint(r, c) && <MapPin size={15} />} {r.system}
                     </button>
+                    <RouteKnowledgeStatus status={knowledge.get(r)} />
                     {!r.body && (
                       <PriorDiscovery body={waypointDiscovery(r, index)} context="Arrival star" />
                     )}

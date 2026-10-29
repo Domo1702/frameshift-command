@@ -2,6 +2,7 @@ import type { Commander, JournalRecord } from '../../lib/types';
 import { systemId, type ExplorerIndex, type Waypoint } from '../../lib/explorer';
 import type { ExplorerSession } from '../../lib/explorer-workspace';
 import { ExplorerSimpleOverview } from './ExplorerSimpleOverview';
+import type { useRouteKnowledge } from '../../lib/use-route-knowledge';
 
 export type ExplorerOverviewProps = {
   c?: Commander;
@@ -9,6 +10,7 @@ export type ExplorerOverviewProps = {
   index: ExplorerIndex;
   bodies: JournalRecord[];
   route: Waypoint[];
+  knowledge: ReturnType<typeof useRouteKnowledge>;
   system?: JournalRecord;
   session: ExplorerSession;
   update: (patch: Partial<ExplorerSession>) => void;

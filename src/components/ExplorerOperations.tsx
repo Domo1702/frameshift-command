@@ -14,6 +14,7 @@ import {
 } from '../lib/explorer-workspace';
 import { openSystemSearch, systemScope } from '../lib/system-workspace';
 import { shipName } from '../lib/catalog';
+import { useRouteKnowledge } from '../lib/use-route-knowledge';
 import { ExplorerPanel, CopyText, Note, Status } from './explorer/ExplorerShared';
 import { ExplorerOverview } from './explorer/ExplorerOverview';
 import { ExplorerRoute } from './explorer/ExplorerRoute';
@@ -25,7 +26,16 @@ import { StudioModal } from './studio/StudioModal';
 import { ExplorerOverlaySettings } from './explorer/ExplorerOverlaySettings';
 import { ExobiologySettings } from './explorer/ExobiologySettings';
 import './explorer/explorer.css';
-export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }) {
+import './explorer/route-knowledge.css';
+export function ExplorerOperations({
+  c,
+  demo,
+  external = false,
+}: {
+  c?: Commander;
+  demo: boolean;
+  external?: boolean;
+}) {
   const scope = systemScope(c, demo),
     saved = useExplorerWorkspace((s) => s.entries[scope]);
   const session = saved ?? newExplorerSession(),
@@ -128,6 +138,7 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
                 : undefined,
           };
         });
+  const knowledge = useRouteKnowledge(c, route, demo, external);
   const changeView = (next: ExplorerView) => update({ view: next });
   const biology = (b?: JournalRecord, species?: string) => {
     setDetail(undefined);
@@ -206,6 +217,7 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
           index={index}
           bodies={index.bodies.get(current) ?? []}
           route={route}
+          knowledge={knowledge}
           system={index.systems.get(current)}
           session={session}
           update={update}
@@ -224,6 +236,7 @@ export function ExplorerOperations({ c, demo }: { c?: Commander; demo: boolean }
         <ExplorerRoute
           c={c}
           route={route}
+          knowledge={knowledge}
           session={session}
           index={index}
           update={update}

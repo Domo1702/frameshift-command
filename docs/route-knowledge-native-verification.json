@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "application": {
+    "defaultDataDirectory": "C:\\Users\\domin\\AppData\\Roaming\\com.frameshift.command.preview",
+    "identifier": "com.frameshift.command.preview",
+    "preview": true,
+    "updatesEnabled": false,
+    "version": "0.10.8-preview.1",
+    "webviewDataDirectory": "C:\\Users\\domin\\AppData\\Local\\com.frameshift.command.preview"
+  },
+  "checks": [
+    "Backend rejects absent consent",
+    "Cache-only miss stays unavailable",
+    "Real EDSM positive and synthetic missing record",
+    "Canonical six-hour cache hit",
+    "SQLite report persists after restart",
+    "Packaged WebView colours at primary and minimum windows",
+    "Consent withdrawal blocks cached backend reports",
+    "Replay blocks even cached native requests"
+  ],
+  "measurements": [
+    {
+      "outer": {
+        "width": 1080,
+        "height": 960
+      },
+      "height": 921,
+      "known": "rgb(185, 199, 209)",
+      "overflow": false,
+      "unreported": "rgb(239, 170, 143)",
+      "width": 1064
+    },
+    {
+      "outer": {
+        "width": 560,
+        "height": 600
+      },
+      "height": 561,
+      "known": "rgb(185, 199, 209)",
+      "overflow": false,
+      "unreported": "rgb(239, 170, 143)",
+      "width": 544
+    }
+  ],
+  "isolatedData": true,
+  "journalUnchanged": true,
+  "liveProbe": "Sol plus two synthetic names only; no Commander data sent",
+  "verifiedAt": "2026-10-29T15:14:37.744Z"
+}

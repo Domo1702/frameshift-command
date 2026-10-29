@@ -81,6 +81,8 @@ Browser tests use Microsoft Edge. Native smoke scripts use Tauri WebDriver and a
 
 ## Validation
 
+The shared **0.10.8-preview.1** adds [EDSM route coverage colours](docs/explorer-route-knowledge.md): silver-grey known systems and soft copper-red destinations without a community record. These are separate from journal discovery flags and do not guarantee unexplored systems. Background queries respect EDSM consent and replay isolation. This addition remains on `preview`; the current stable release is v0.10.7.
+
 v0.10.7 promotes the combined Preview workspace polish and strict Exobiology requirements. The final Preview passed TypeScript, **655 frontend tests, five Rust market checks and 28 unique browser checks**; the condition update passed **92 Rust tests (one ignored)** and 15 focused browser checks. Packaged Preview validation checked all four workspaces in eight native measurements at 1080×960 and the supported 560×600 minimum. Stable build, signature, native and updater receipts are recorded in the [release report](docs/RELEASE-0.10.7.md).
 
 See [workspace validation](docs/workspace-polish-verification.json), [condition audit](docs/exobiology-required-context-verification.json) and [stable release validation](docs/release-0.10.7-validation.json). Screenshots use synthetic data. No new live-provider availability audit or foreground gameplay certification is claimed.

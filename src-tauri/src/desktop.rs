@@ -370,6 +370,32 @@ fn clear_exobiology_cache(runtime: State<Runtime>) -> Result<()> {
     Ok(())
 }
 #[tauri::command]
+async fn query_route_systems(runtime: State<'_, Runtime>, systems: Vec<String>, cache_only: bool) -> Result<ProviderResult> {
+    let systems=crate::route_knowledge::names(&systems)?;
+    let key=format!("EDSM:route:{}",serde_json::to_string(&systems).map_err(|e|e.to_string())?);
+    let allowed=|db:&Database| -> Result<()> {
+        if runtime.simulated.load(Ordering::SeqCst) {return Err("Route lookups are disabled during replay".into());}
+        if db.get_pref("external_opt_in")?!=Some(json!(true)) {return Err("Enable EDSM system lookups in Settings".into());}
+        Ok(())
+    };
+    {
+        let db=runtime.live.lock().map_err(|_|"Database lock failed")?;allowed(&db)?;
+        let cached:Option<String>=db.connection.query_row("SELECT data FROM external_cache WHERE key=?",[&key],|r|r.get(0)).optional().map_err(|e|e.to_string())?;
+        if let Some(mut report)=cached.and_then(|s|serde_json::from_str::<ProviderResult>(&s).ok()) {
+            if report.expires_at>Utc::now().to_rfc3339() {report.classification="CACHED".into();return Ok(report);}
+        }
+        if cache_only {return Err("No current cached EDSM route report; connect the journal watcher to refresh".into());}
+        let previous=db.get_pref("route_edsm_last_request")?.and_then(|v|v.as_i64()).unwrap_or(0);
+        let now=Utc::now().timestamp_millis();
+        if now-previous<2000 {return Err("EDSM route checks are throttled; retry shortly".into());}
+        db.set_pref("route_edsm_last_request",&json!(now))?;
+    }
+    let result=crate::route_knowledge::fetch(&systems).await?;
+    let db=runtime.live.lock().map_err(|_|"Database lock failed")?;allowed(&db)?;
+    db.connection.execute("INSERT INTO external_cache(key,provider,retrieved,expires,data) VALUES(?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET retrieved=excluded.retrieved,expires=excluded.expires,data=excluded.data",params![key,result.provider,result.retrieved_at,result.expires_at,serde_json::to_string(&result).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+    Ok(result)
+}
+#[tauri::command]
 async fn query_galaxy(
     runtime: State<'_, Runtime>,
     kind: String,
@@ -720,6 +746,7 @@ pub fn run() {
             start_demo,
             advance_demo,
             query_galaxy,
+            query_route_systems,
             query_exobiology,
             clear_exobiology_cache,
             query_spansh,

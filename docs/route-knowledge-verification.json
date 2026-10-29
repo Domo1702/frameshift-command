@@ -1,0 +1,36 @@
+{
+  "version": "0.10.8-preview.1",
+  "branch": "preview",
+  "implementation": "EDSM community-record coverage, separate from journal discovery",
+  "tests": {
+    "typescript": "passed in combined build",
+    "frontend": 661,
+    "rust": 95,
+    "rustIgnored": 1,
+    "browserUnique": 19,
+    "finalRouteBrowser": 9,
+    "native": {
+      "passed": true,
+      "checks": 8,
+      "receipt": "route-knowledge-native-verification.json"
+    }
+  },
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.8-preview.1_x64-setup.exe",
+    "bytes": 50422709,
+    "sha256": "A7B35079A780BD6EA8483D925CCEEFE3B07C7B92B892773DDD74E9FA943B293B",
+    "installed": false
+  },
+  "identity": "com.frameshift.command.preview",
+  "productionUpdaterDisabled": true,
+  "stableUnchanged": "0.10.7",
+  "masterChanged": false,
+  "publicRelease": false,
+  "journalsReadOnly": true,
+  "limits": [
+    "No EDSM record is not proof of no previous visitors.",
+    "Known systems are not guaranteed fully scanned or mapped.",
+    "External queries require consent; failed, stale and mismatched evidence stays neutral."
+  ],
+  "verifiedAt": "2026-10-29T15:18:16.211Z"
+}

@@ -26,6 +26,7 @@ mod desktop;
 mod surface;
 pub mod journal;
 pub mod providers;
+pub mod route_knowledge;
 pub mod markets;
 pub mod state;
 mod snapshot_stream;

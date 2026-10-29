@@ -1,0 +1,55 @@
+/* EDSM coverage colours remain separate from the journal's discovery badges. */
+.explorer-operations .ex-route-destination {
+  border-radius: 3px;
+  border-left: 2px solid transparent;
+  padding-left: 5px;
+}
+.explorer-operations .ex-route-destination.ex-route-known {
+  background: linear-gradient(90deg, #a8b4c017, transparent);
+  border-left-color: #6d7f8d;
+}
+.explorer-operations .ex-route-destination.ex-route-unreported {
+  background: linear-gradient(90deg, #763a2745, transparent);
+  border-left-color: #c87860;
+}
+.explorer-operations
+  .ex-route-destination.ex-route-known
+  :is(.ex-summary-system-link, .ex-text-button) {
+  color: #b9c7d1;
+}
+.explorer-operations
+  .ex-route-destination.ex-route-unreported
+  :is(.ex-summary-system-link, .ex-text-button) {
+  color: #efaa8f;
+}
+.explorer-operations .ex-route-knowledge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #89acbf;
+  font-size: 10px;
+  line-height: 1.35;
+  white-space: normal;
+}
+.explorer-operations .ex-route-knowledge > svg {
+  flex-shrink: 0;
+}
+.explorer-operations .ex-route-knowledge.ex-route-known {
+  color: #a4b5c2;
+}
+.explorer-operations .ex-route-knowledge.ex-route-unreported {
+  color: #df9a80;
+}
+.explorer-operations .ex-summary-destination .ex-summary-own-scan {
+  display: flex;
+  gap: 2px 7px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.explorer-operations .ex-summary-own-scan > span:last-child {
+  font-size: 10px;
+}
+.explorer-operations .ex-route-stops .ex-route-knowledge {
+  display: flex;
+  margin: 2px 0;
+}

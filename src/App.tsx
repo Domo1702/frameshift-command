@@ -201,7 +201,14 @@ export default function App() {
   function content() {
     switch (page) {
       case 'Explorer':
-        return <ExplorerOperations key={`${c?.id}:${demo}`} c={c} demo={demo} />;
+        return (
+          <ExplorerOperations
+            key={`${c?.id}:${demo}`}
+            c={c}
+            demo={demo}
+            external={preferences.external}
+          />
+        );
       case 'Commodities':
         return (
           <Commodities

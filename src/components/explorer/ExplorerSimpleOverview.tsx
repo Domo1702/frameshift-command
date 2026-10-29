@@ -8,6 +8,7 @@ import {
   Leaf,
   Orbit,
   Route,
+  RefreshCw,
   Settings2,
 } from 'lucide-react';
 import {
@@ -33,6 +34,7 @@ import {
 import { intelligencePreferences } from '../../lib/exobiology-prefs';
 import { routeSummary, waypointBody, waypointDiscovery } from '../../lib/explorer-summary';
 import { PriorDiscovery } from './PriorDiscovery';
+import { RouteKnowledgeStatus } from './RouteKnowledgeStatus';
 import { useExobiologyCommunity } from '../../lib/use-exobiology-community';
 import type { ExplorerOverviewProps } from './ExplorerOverview';
 import './explorer-simple.css';
@@ -102,6 +104,7 @@ export function ExplorerSimpleOverview({
   index,
   bodies,
   route,
+  knowledge,
   system,
   session,
   update,
@@ -279,6 +282,14 @@ export function ExplorerSimpleOverview({
             <button onClick={onRoute}>
               Open route planner <ChevronRight size={14} />
             </button>
+            <button
+              aria-label="Retry EDSM route checks"
+              title="Retry EDSM route checks"
+              disabled={!knowledge.enabled || knowledge.busy}
+              onClick={knowledge.refresh}
+            >
+              <RefreshCw size={14} />
+            </button>
           </div>
         </header>
         <div
@@ -318,7 +329,10 @@ export function ExplorerSimpleOverview({
                     </span>
                   </td>
                   <td>
-                    <div className="ex-summary-destination">
+                    <div
+                      className={`ex-summary-destination ex-route-destination ex-route-${knowledge.get(w).state}`}
+                      data-edsm={knowledge.get(w).state}
+                    >
                       <button
                         className="ex-summary-system-link"
                         title={`${w.system} · Base Cartographics ${creditLabel(value)}${partial ? ' · partial' : ''}`}
@@ -336,7 +350,8 @@ export function ExplorerSimpleOverview({
                         </span>
                       )}
                       <small className="ex-summary-own-scan">
-                        {scanned ? 'Scans recorded' : 'Awaiting scan'}
+                        <RouteKnowledgeStatus status={knowledge.get(w)} />
+                        <span>{scanned ? 'Scans recorded' : 'Awaiting scan'}</span>
                       </small>
                     </div>
                   </td>
@@ -377,7 +392,9 @@ export function ExplorerSimpleOverview({
           )}
         </div>
         <footer>
-          <span>Known = discovered before · New = undiscovered when scanned · ? = unknown</span>
+          <span title="Grey names: known to EDSM. Warm red names: no EDSM record, not proof of no previous visitors. Discovery icons describe recorded planet or arrival-star evidence.">
+            Grey: EDSM known · Warm red: no record · Icons: journal discovery
+          </span>
           <span>
             {session.mode === 'Imported CSV'
               ? 'Imported CSV route'

@@ -256,7 +256,9 @@ export function Settings({
             <p className="subtle">
               Sends queried system names to EDSM. It does not upload your journal, inventory,
               commander identity, or history. Requests refresh on system changes; cached results
-              expire after six hours.
+              expire after six hours. Explorer also checks plotted route destination names in
+              background batches to show EDSM coverage; a missing record does not prove a system was
+              never visited.
             </p>
             <label className="check">
               <input

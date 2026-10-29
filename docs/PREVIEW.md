@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.7-preview.2**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.7 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.8-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.7 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.7-preview.2_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.8-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -291,3 +291,7 @@ System Search Outfitting and Missions share the current console style. All mater
 ## v0.10.7 promotion
 
 The user authorised the combined strict Exobiology requirements and workspace polish for Master, Preview and public stable distribution. Preview 0.10.7-preview.2 was the combined test package; stable v0.10.7 includes these features. Historical Preview receipts retain their original build identifiers and production-state statements. [Stable release report](RELEASE-0.10.7.md).
+
+## Route community coverage — Preview 0.10.8.1
+
+Explorer Overview and Active Route use silver-grey names for systems known to EDSM and soft copper-red names for no returned record, with subtle matching tints. Pending, disabled, failed and replay checks remain neutral. Journal discovery icons stay separate. Background batches respect provider consent, six-hour caches and replay isolation; Copy and route navigation are retained. No record does not prove an untouched system. [Implementation and screenshots](explorer-route-knowledge.md), [build/test receipt](route-knowledge-verification.json). Stable Master/public remains v0.10.7.
