@@ -33,6 +33,7 @@ export type NotificationEvent = {
   destination?: NotificationDestination;
   expiresAt?: number;
   estimatedValue?: { credits: number; basis: 'organic' | 'cartographic' };
+  sampleCollection?: { name: string; progress: number | null; complete: boolean };
   test?: boolean;
   relevance?: 'system' | 'commander';
 };
@@ -57,6 +58,7 @@ export type NotificationSettings = {
   duration: 3 | 5 | 8;
   categories: Record<NotificationCategory, boolean>;
   sound: boolean;
+  sampleCollections: boolean;
   overlay: {
     enabled: boolean;
     monitor: string;
@@ -78,6 +80,7 @@ export const defaultNotificationSettings = (): NotificationSettings => ({
   duration: 3,
   categories: { exobiology: true, mining: true, hge: true, powerplay: true },
   sound: false,
+  sampleCollections: true,
   overlay: { enabled: false, monitor: 'auto', position: 'centre', size: 'normal', opacity: 0.95 },
 });
 export function normalizeNotificationSettings(
@@ -90,6 +93,7 @@ export function normalizeNotificationSettings(
     location: ['app', 'game', 'both', 'off'].includes(r.location ?? '') ? r.location! : d.location,
     duration: [3, 5, 8].includes(r.duration ?? 0) ? r.duration! : 3,
     sound: r.sound === true,
+    sampleCollections: r.sampleCollections !== false,
     categories: Object.fromEntries(
       notificationCategories.map((c) => [
         c,
@@ -219,7 +223,11 @@ export class NotificationManager {
     // A display-mode change ends the current presentation; it must not replay on a new surface.
     if (this.current) this.finish(now, 'Notification preferences changed');
     this.queue = this.queue.filter((p) => {
-      if (this.settings.location === 'off' || !this.settings.categories[p.event.category]) {
+      if (
+        this.settings.location === 'off' ||
+        !this.settings.categories[p.event.category] ||
+        (p.event.sampleCollection && !this.settings.sampleCollections)
+      ) {
         this.historyFinish(p.event, now, 'Popup/category disabled');
         return false;
       }
@@ -279,6 +287,18 @@ export class NotificationManager {
               typeof f.pristine === 'boolean' &&
               ['journal', 'community'].includes(f.source),
           ))) &&
+      (!e.sampleCollection ||
+        (e.category === 'exobiology' &&
+          ['journal', 'test'].includes(e.verification) &&
+          typeof e.sampleCollection.name === 'string' &&
+          e.sampleCollection.name.length > 0 &&
+          e.sampleCollection.name.length <= 180 &&
+          typeof e.sampleCollection.complete === 'boolean' &&
+          (e.sampleCollection.progress === null ||
+            (Number.isInteger(e.sampleCollection.progress) &&
+              e.sampleCollection.progress >= 1 &&
+              e.sampleCollection.progress <= 3)) &&
+          (!e.sampleCollection.complete || e.sampleCollection.progress === 3))) &&
       (!e.estimatedValue ||
         (Number.isFinite(e.estimatedValue.credits) &&
           e.estimatedValue.credits >= 0 &&
@@ -299,7 +319,8 @@ export class NotificationManager {
       !this.valid(input) ||
       (!input.test &&
         (input.scope !== this.context.scope || this.context.replay || !this.context.watching)) ||
-      (!input.test && !this.settings.categories[input.category])
+      (!input.test && !this.settings.categories[input.category]) ||
+      (!input.test && input.sampleCollection && !this.settings.sampleCollections)
     )
       return;
     const archive =
@@ -351,7 +372,20 @@ export class NotificationManager {
     ) {
       record.finishedAt = now;
       record.reason = 'History only: popup disabled, stale, irrelevant or queue limit';
-    } else this.queue.push({ event, queuedAt: now, sequence: ++this.sequence });
+    } else {
+      if (event.sampleCollection && !event.test) {
+        // Current sampling feedback takes precedence over older discovery cards.
+        // Keep their history and replace obsolete sample steps, never replay them.
+        if (this.current && !this.current.event.test)
+          this.finish(now, 'Superseded by live sample collection');
+        this.queue = this.queue.filter((p) => {
+          if (!p.event.sampleCollection) return true;
+          this.historyFinish(p.event, now, 'Superseded by newer sample');
+          return false;
+        });
+      }
+      this.queue.push({ event, queuedAt: now, sequence: ++this.sequence });
+    }
     this.change();
     return record;
   }
@@ -409,7 +443,9 @@ export class NotificationManager {
     if (!eligible.length) return;
     // At most two urgent presentations before the oldest waiting event; ageing also wins after 10s.
     const oldest = eligible.reduce((a, b) => (a.sequence < b.sequence ? a : b)),
-      urgent = eligible.find((p) => p.event.severity === 'high');
+      urgent =
+        eligible.find((p) => p.event.sampleCollection) ??
+        eligible.find((p) => p.event.severity === 'high');
     const chosen =
       now - oldest.queuedAt >= 10000 || this.urgentStreak >= 2 ? oldest : (urgent ?? oldest);
     this.queue = this.queue.filter((p) => p !== chosen);

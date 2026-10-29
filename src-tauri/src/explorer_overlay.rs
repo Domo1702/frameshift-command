@@ -323,6 +323,9 @@ fn geometry(
     let (w, h) = match size {
         "compact" => (360., 220.),
         "large" => (520., 300.),
+        "sample-compact" => (360., 172.),
+        "sample-normal" => (440., 184.),
+        "sample-large" => (520., 208.),
         _ => (440., 260.),
     };
     let margin = (12. * scale).round() as u32;
@@ -421,10 +424,12 @@ fn tick(app: &tauri::AppHandle) -> Result<()> {
         let _ = w.hide();
         return Err("The selected monitor does not contain the game client".into());
     };
+    let size = settings["size"].as_str().unwrap_or("normal");
+    let sample_size = format!("sample-{size}");
     let g = geometry(
         area,
         monitor.scale_factor(),
-        settings["size"].as_str().unwrap_or("normal"),
+        if p["event"]["sampleCollection"].is_object() { &sample_size } else { size },
         settings["position"].as_str().unwrap_or("centre"),
     );
     if w.inner_size().map_err(|e| e.to_string())? != tauri::PhysicalSize::new(g.2, g.3) {
@@ -589,7 +594,7 @@ mod tests {
     #[test]
     fn centre_and_dpi_stay_inside_game() {
         for scale in [1., 1.25, 1.5, 2.] {
-            for size in ["compact", "normal", "large"] {
+            for size in ["compact", "normal", "large", "sample-compact", "sample-normal", "sample-large"] {
                 for position in [
                     "centre",
                     "top-centre",

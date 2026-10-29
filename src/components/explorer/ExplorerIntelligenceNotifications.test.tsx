@@ -11,6 +11,28 @@ vi.mock('../../lib/notifications', async (importOriginal) => ({
 }));
 import type { Commander, Snapshot } from '../../lib/types';
 let revision = 0;
+it('ScanOrganic emits one collection event instead of a preceding duplicate opportunity', () => {
+  const c = commander();
+  useExplorerWorkspace.getState().entries['live:QA:Live'].notifications.sampling = true;
+  const view = render(<ExplorerNotifications c={c} demo={false} watching />);
+  const next = commander('sample');
+  Object.assign(next.explorer!.recent![0], {
+    event: 'ScanOrganic',
+    scan_type: 'Log',
+    species: 'Stratum Tectonicas',
+    species_id: '$Codex_Ent_Stratum_07_Name;',
+    collection: { progress: 1, complete: false },
+  });
+  view.rerender(<ExplorerNotifications c={next} demo={false} watching />);
+  expect(emitNotification).toHaveBeenCalledTimes(1);
+  expect(emitNotification).toHaveBeenCalledWith(
+    expect.objectContaining({
+      title: 'First genetic sample recorded',
+      sampleCollection: { name: 'Stratum Tectonicas', progress: 1, complete: false },
+      estimatedValue: { credits: 19010800, basis: 'organic' },
+    }),
+  );
+});
 function commander(id = '', confirmed = false, cached = false): Commander {
   return {
     id: 'QA:Live',

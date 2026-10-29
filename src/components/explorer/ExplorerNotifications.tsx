@@ -10,6 +10,7 @@ import { systemScope } from '../../lib/system-workspace';
 import { useApp } from '../../lib/store';
 import { intelligencePreferences } from '../../lib/exobiology-prefs';
 import { exobiologyOpportunity } from '../../lib/exobiology-opportunity';
+import { sampleCollection } from '../../lib/sample-collection';
 import {
   notificationSystemKey,
   emitNotification,
@@ -77,7 +78,12 @@ export function ExplorerNotifications({
         Date.parse(r.timestamp) > Date.now() + 5000
       )
         continue;
-      const opportunity = exobiologyOpportunity(r, { ...intelligence, notifications: true });
+      // A sample has its own richer card. Do not queue an opportunity for the
+      // same input first and delay the collection feedback by a popup duration.
+      const collection = sampleCollection(c, r);
+      const opportunity = collection
+        ? undefined
+        : exobiologyOpportunity(r, { ...intelligence, notifications: true });
       if (opportunity && !opportunitySeen.current.ids.has(opportunity.signature)) {
         opportunitySeen.current.ids.add(opportunity.signature);
         void emitNotification({
@@ -132,6 +138,7 @@ export function ExplorerNotifications({
             'Exploration journal updated',
           verification: 'journal',
           dedupKey: r.id,
+          ...(collection ? { sampleCollection: collection } : {}),
           ...(['biology', 'sampling', 'analysis', 'value'].includes(kind) && value
             ? { estimatedValue: { credits: value.credits, basis: value.basis } }
             : {}),

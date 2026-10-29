@@ -155,6 +155,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
     let stamp = text(v, "timestamp");
     // Logical duplicates can occur in copied/imported journals at different paths.
     let event_key = crate::db::digest(v.to_string().as_bytes());
+    let mut collection = Value::Null;
     if c.explorer.history.contains_key(&event_key) {
         return;
     }
@@ -389,6 +390,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         }
         row["last_recorded"] = json!(stamp);
         row["evidence"] = json!(evidence);
+        collection = json!({"progress":row["progress"],"complete":row["complete"],"variant":row["Variant_Localised"],"variant_id":row["Variant"]});
         // Organic events lack coordinates. Only associate a recent same-body Status,
         // never a historical/stale/future position from another planet or session.
         let status = c.companion.get("Status");
@@ -458,6 +460,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         })
     });
     let mut observation = json!({"id":event_key,"event":event,"timestamp":stamp,"system":name,"system_key":skey,"body":body,"body_id":v.get("BodyID").or_else(||v.get("Body")).unwrap_or(&Value::Null),"species":label(v,"Species"),"species_id":v["Species"],"name":label(v,"Name"),"region":label(v,"Region"),"scan_type":v["ScanType"],"biological_confirmed":biological_confirmed,"evidence":evidence});
+    if !collection.is_null() { observation["collection"] = collection; }
     if let Some(candidate) = crate::exobiology_intelligence::opportunity(c,v) {
         observation["exobiology"] = candidate;
     }

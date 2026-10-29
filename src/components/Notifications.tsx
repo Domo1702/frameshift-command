@@ -74,6 +74,78 @@ function MiningFindings({
     </span>
   );
 }
+function SampleCollectionCard({
+  event,
+  overlay,
+  close,
+  open,
+  leaving,
+}: {
+  event: NotificationEvent;
+  overlay: boolean;
+  close?: () => void;
+  open?: () => void;
+  leaving: boolean;
+}) {
+  const sample = event.sampleCollection!;
+  const base = event.estimatedValue?.basis === 'organic' ? event.estimatedValue.credits : undefined;
+  const value = (n?: number) => (n == null ? 'Unknown' : `${n.toLocaleString()} Cr`);
+  return (
+    <section
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      aria-label={event.test ? 'Test sample collection' : event.title}
+      data-notification-id={event.id}
+      data-category="exobiology"
+      className={`unified-notice collection-notice ${leaving ? 'leaving' : ''}`}
+    >
+      <Leaf className="unified-notice-icon" aria-hidden="true" />
+      <div className="unified-notice-content">
+        <div className="collection-heading">
+          <small>
+            {event.test
+              ? 'TEST · SAMPLE COLLECTION'
+              : sample.complete
+                ? 'ANALYSIS COMPLETE'
+                : 'SAMPLE COLLECTED'}
+          </small>
+          <strong className="collection-progress">{sample.progress ?? '?'} / 3</strong>
+        </div>
+        <h2 title={sample.name}>{sample.name}</h2>
+        <p
+          className="collection-location"
+          title={[event.system, event.body].filter(Boolean).join(' · ')}
+        >
+          {event.body || event.system || 'Body not recorded'}
+        </p>
+        <div className="collection-values">
+          <div>
+            <small>Estimated base</small>
+            <strong>{value(base)}</strong>
+          </div>
+          <div>
+            <small>With first-logged bonus*</small>
+            <strong>{value(base == null ? undefined : base * 5)}</strong>
+          </div>
+        </div>
+        <p className="collection-caveat">
+          * Conditional 5× total · eligibility unverified · paid after analysis and sale.
+        </p>
+        {!overlay && open && (
+          <button onClick={open} className="notification-open">
+            Open details <ArrowRight size={12} />
+          </button>
+        )}
+      </div>
+      {!overlay && close && (
+        <button className="notification-close" aria-label="Dismiss popup" onClick={close}>
+          <X size={16} />
+        </button>
+      )}
+    </section>
+  );
+}
 export function NotificationCard({
   event,
   overlay = false,
@@ -87,6 +159,16 @@ export function NotificationCard({
   open?: () => void;
   leaving?: boolean;
 }) {
+  if (event.sampleCollection)
+    return (
+      <SampleCollectionCard
+        event={event}
+        overlay={overlay}
+        close={close}
+        open={open}
+        leaving={leaving}
+      />
+    );
   const Icon = icons[event.category];
   return (
     <section
@@ -204,7 +286,7 @@ export function NotificationsHost({
       if (needsGame) {
         if (probing.current) return;
         // Verify foreground at delivery time; a focus change can precede status delivery.
-        if (Date.now() - lastProbe.current < 500) return;
+        if (Date.now() - lastProbe.current < 100) return;
         probing.current = true;
         lastProbe.current = Date.now();
         void command<OverlayStatus>('notification_overlay_status')
@@ -224,7 +306,7 @@ export function NotificationsHost({
       manager.advance(Date.now(), visible, overlay.gameAvailable, desktop);
     };
     advance();
-    const timer = setInterval(advance, 200);
+    const timer = setInterval(advance, 100);
     const deadline = manager.current
       ? setTimeout(advance, Math.max(0, manager.current.until - Date.now()))
       : undefined;
@@ -653,6 +735,22 @@ export function NotificationSettingsPanel() {
           </label>
         ))}
       </fieldset>
+      <fieldset>
+        <legend>Sample collection</legend>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={s.sampleCollections}
+            onChange={(e) => patch({ sampleCollections: e.target.checked })}
+          />
+          Show sample collection cards
+        </label>
+        <p className="subtle">
+          Shows the organism, sample progress, estimated base and conditional first-logged total.
+          Uses the destination, duration and game-overlay position below. Exobiology and Explorer
+          sample/analysis filters also apply.
+        </p>
+      </fieldset>
       <label className="check">
         <input
           type="checkbox"
@@ -783,6 +881,29 @@ export function NotificationSettingsPanel() {
             }}
           >
             Test overlay
+          </button>
+          <button
+            disabled={!s.overlay.enabled || !overlay.gameDetected}
+            onClick={() => {
+              setMessage('Sample test queued. Return to the game within 30 seconds.');
+              void emitNotification({
+                scope: manager.context.scope,
+                category: 'exobiology',
+                severity: 'info',
+                title: 'Genetic sample recorded',
+                description: 'Synthetic sample test',
+                source: 'Settings test',
+                sourceId: 'sample-test',
+                verification: 'test',
+                timestamp: new Date().toISOString(),
+                dedupKey: `sample-test:${Date.now()}`,
+                test: true,
+                sampleCollection: { name: 'Stratum Tectonicas', progress: 2, complete: false },
+                estimatedValue: { credits: 19010800, basis: 'organic' },
+              });
+            }}
+          >
+            Test sample collection
           </button>
           {message && <p role="status">{message}</p>}
         </fieldset>

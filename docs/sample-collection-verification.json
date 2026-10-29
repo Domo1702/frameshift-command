@@ -1,0 +1,67 @@
+{
+  "version": "0.10.9-preview.1",
+  "branch": "preview",
+  "tests": {
+    "typescript": "passed in combined build",
+    "frontend": 665,
+    "rust": 99,
+    "rustIgnored": 2,
+    "browserUnique": 21,
+    "finalCollectionBrowser": 5,
+    "native": {
+      "passed": true,
+      "mode": "preview",
+      "application": {
+        "defaultDataDirectory": "C:\\Users\\domin\\AppData\\Roaming\\com.frameshift.command.preview",
+        "identifier": "com.frameshift.command.preview",
+        "preview": true,
+        "updatesEnabled": false,
+        "version": "0.10.9-preview.1",
+        "webviewDataDirectory": "C:\\Users\\domin\\AppData\\Local\\com.frameshift.command.preview"
+      },
+      "historySystems": 1000,
+      "timings": [
+        {
+          "stage": "Log",
+          "appendToPopupMs": 109,
+          "olderDiscoveryWasVisible": true
+        },
+        {
+          "stage": "Sample",
+          "appendToPopupMs": 106
+        },
+        {
+          "stage": "Analyse",
+          "appendToPopupMs": 110
+        }
+      ],
+      "liveGameForegroundVerified": false,
+      "syntheticJournalReadOnly": true,
+      "collectionNameAndBothValues": true,
+      "sampleTogglePersisted": true,
+      "installerExecuted": false,
+      "verifiedAt": "2026-10-29T16:17:11.071Z"
+    }
+  },
+  "baseline": {
+    "version": "0.10.8",
+    "timings": [
+      {
+        "stage": "Log",
+        "appendToPopupMs": 6024,
+        "olderDiscoveryWasVisible": true
+      }
+    ]
+  },
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.10.9-preview.1_x64-setup.exe",
+    "bytes": 50444534,
+    "sha256": "C633A73892FDD7187F4D1D465AE10FF6A281B623F570686D565F7145066A840A",
+    "installed": false
+  },
+  "stableUnchanged": "0.10.8",
+  "publicRelease": false,
+  "journalsReadOnly": true,
+  "liveGameForegroundVerified": false,
+  "verifiedAt": "2026-10-29T16:18:59.369Z"
+}

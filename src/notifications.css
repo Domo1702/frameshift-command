@@ -105,6 +105,93 @@
 .notification-value small {
   display: block;
 }
+.collection-notice {
+  animation-duration: 0.12s;
+  --notice: #4bdfa3;
+  width: min(440px, 100%);
+  padding: 11px 30px 11px 12px;
+  gap: 9px;
+  border-left-width: 3px;
+  border-radius: 6px;
+  box-shadow: 0 5px 22px #0009;
+}
+.collection-notice .unified-notice-icon {
+  width: 19px;
+  height: 19px;
+}
+.collection-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.collection-heading small {
+  color: #72eab7;
+  font-size: 10px;
+}
+.collection-progress {
+  color: #b1f6d5;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.collection-notice h2 {
+  font-size: 18px;
+  margin: 3px 0;
+  line-height: 1.18;
+}
+.collection-notice .collection-location {
+  color: #a5c2d1;
+  font-size: 11px;
+  margin: 2px 0 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.collection-values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 10px;
+  border-top: 1px solid #284c43;
+  padding-top: 6px;
+}
+.collection-values > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.collection-values small {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+.collection-values strong {
+  font-size: 16px;
+  color: #6bf0b6;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.collection-values > div:first-child strong {
+  color: #d9edf1;
+}
+.collection-notice .collection-caveat {
+  color: #9dbab7;
+  font-size: 10px;
+  line-height: 1.25;
+  margin: 6px 0 0;
+}
+.notification-game-surface .collection-notice {
+  padding: 10px 12px;
+  overflow: hidden;
+}
+.notification-game-surface.compact .collection-notice h2 {
+  font-size: 16px;
+}
+.notification-game-surface.compact .collection-values strong {
+  font-size: 14px;
+}
+.notification-game-surface.large .collection-values strong {
+  font-size: 19px;
+}
 .recent-discoveries {
   margin-top: 14px;
   border: 1px solid #74502c;

@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.8-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.8 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.10.9-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.8 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.8-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.10.9-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -299,3 +299,7 @@ Explorer Overview and Active Route use silver-grey names for systems known to ED
 ## v0.10.8 promotion
 
 The user authorised the EDSM route coverage update for Master, Preview and public stable distribution. Preview 0.10.8-preview.1 was the combined test package. Stable v0.10.8 includes the same route colours, consent/caching behaviour and journal markers. Historical Preview receipts retain their original channel statements. [Stable release report](RELEASE-0.10.8.md).
+
+## Compact sample cards — Preview 0.10.9.1
+
+Actual collection cards show species/variant, sample progress, base estimate and conditional five-times first-logged total, using compact green styling and the shared game-overlay placement/opacity/duration controls. A separate switch and sample test are in Notifications. Duplicate sample-opportunity popups are removed and fresh collection feedback takes priority; older discoveries remain in history. Packaged synthetic latency improved from 6,024 ms to 106–110 ms in the recorded workload. This is not a gameplay latency guarantee. [Details and acceptance](sample-collection-notifications.md).
