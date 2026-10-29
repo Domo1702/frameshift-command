@@ -20,5 +20,22 @@
   "tamperedInstallerRejected": true,
   "journalsReadOnly": true,
   "installedApplicationChanged": false,
-  "verifiedAt": "2026-10-29T21:32:43.256Z"
+  "verifiedAt": "2026-10-29T21:32:43.256Z",
+  "publication": {
+    "public": "https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.10.10",
+    "private": "https://github.com/Domo1702/frameshift-command/releases/tag/v0.10.10",
+    "sourceCommit": "f098d53898c856955471d626816f04227935350d",
+    "publicReadmeCommit": "2488be157fe52e620f2a624c27bd3780cbb60563",
+    "anonymousFeed": true,
+    "matchingArtifactHashes": true
+  },
+  "updater": {
+    "fromVersion": "0.10.9",
+    "signedDownloadVerified": true,
+    "automaticCheck": true,
+    "preferencePersisted": true,
+    "currentVersionNoUpdate": true,
+    "installerExecuted": false,
+    "receipt": "release-0.10.10-updater-verification.json"
+  }
 }
