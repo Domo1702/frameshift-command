@@ -9,6 +9,7 @@ export type Evidence = {
   expires_at?: string | null;
 };
 export type Commander = {
+  carrier?: import('./carrier').Fleet;
   powerplay?: import('./powerplay').PowerProfile;
   id: string;
   name: string;

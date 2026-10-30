@@ -32,6 +32,8 @@ impl Evidence {
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct Commander {
     #[serde(default)]
+    pub carrier: crate::carrier::Fleet,
+    #[serde(default)]
     pub powerplay: crate::powerplay::Powerplay,
     pub id: String,
     pub name: String,
@@ -288,6 +290,7 @@ impl GalaxyState {
             return;
         };
         let evidence = Evidence::journal(source, &timestamp, historical);
+        crate::carrier::apply(&mut c.carrier, v);
         crate::explorer::apply(c, v, &evidence);
         c.last_event = Some(timestamp.clone());
         c.evidence = Some(evidence.clone());

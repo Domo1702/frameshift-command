@@ -2,42 +2,7 @@ import type { Commander } from '../lib/types';
 import { formatNumber as n } from '../lib/utils';
 import { CopyButton } from './MarketResults';
 import { openCommodities } from '../lib/market-workspace';
-export function MarketUtilities({
-  page,
-  c,
-}: {
-  page: 'Galaxy Map' | 'Fleet Carrier';
-  c?: Commander;
-}) {
-  if (page === 'Fleet Carrier') {
-    const records = Object.values(c?.companion ?? {}).filter((r) =>
-      String(r.event).startsWith('Carrier'),
-    );
-    return (
-      <section className="market-panel">
-        <header>
-          <h1>Fleet Carrier · Recorded Data</h1>
-        </header>
-        <p>
-          Journal observations only. Carrier management, order placement and guaranteed docking
-          access are not implemented.
-        </p>
-        {records.length ? (
-          records.map((r, i) => (
-            <details key={i}>
-              <summary>
-                {r.event} · {r.timestamp}
-              </summary>
-              <pre>{JSON.stringify(r, null, 2)}</pre>
-            </details>
-          ))
-        ) : (
-          <p>No carrier observations in this Commander history.</p>
-        )}
-        <button onClick={() => openCommodities()}>Open commodity markets</button>
-      </section>
-    );
-  }
+export function MarketUtilities({ c }: { page: 'Galaxy Map'; c?: Commander }) {
   const systems = Object.values(c?.known_systems ?? {});
   return (
     <section className="market-panel">

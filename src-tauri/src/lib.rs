@@ -41,6 +41,9 @@ pub mod providers;
 pub mod route_knowledge;
 pub mod markets;
 pub mod state;
+pub mod carrier;
+#[cfg(feature = "desktop")]
+mod carrier_overlay;
 mod snapshot_stream;
 mod renderer_recovery;
 #[cfg(feature = "desktop")]

@@ -5,6 +5,7 @@ import App from './App';
 import { SurfaceTracker } from './components/SurfaceTracker';
 import { ExobiologyTracker } from './components/explorer/ExobiologyTracker';
 import { NotificationGameOverlay } from './components/Notifications';
+import { CarrierOverlay } from './components/FleetCarrier';
 import './styles.css';
 import './command.css';
 import './dashboard.css';
@@ -23,6 +24,7 @@ const queryClient = new QueryClient({
 });
 const view = new URLSearchParams(window.location.search).get('view');
 const trackerView = view === 'surface-tracker' || view === 'exobiology-tracker';
+document.documentElement.classList.toggle('carrier-overlay-window', view === 'carrier-overlay');
 document.documentElement.classList.toggle('surface-tracker-window', trackerView);
 document.documentElement.classList.toggle(
   'explorer-overlay-window',
@@ -31,7 +33,9 @@ document.documentElement.classList.toggle(
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      {view === 'notification-overlay' ? (
+      {view === 'carrier-overlay' ? (
+        <CarrierOverlay />
+      ) : view === 'notification-overlay' ? (
         <NotificationGameOverlay />
       ) : view === 'exobiology-tracker' ? (
         <ExobiologyTracker />

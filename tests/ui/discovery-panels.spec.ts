@@ -101,7 +101,8 @@ test('three tidy panels scroll and clear independently while retaining sources a
       await expect(panel).not.toContainText('19,010,800');
       continue;
     }
-    await expect(panel).toContainText('Journal confirmed');
+    // Option 01 uses the compact Confirmed badge; transport wording stays out of cards.
+    await expect(panel).toContainText('Confirmed');
     expect(
       await panel
         .getByRole('region', { name: `${name} discovery list`, exact: true })

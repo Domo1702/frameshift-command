@@ -1,0 +1,6 @@
+{
+  "identifier": "carrier-companion",
+  "description": "Owned carrier companion display; native commands validate settings and dragging",
+  "windows": ["carrier-overlay"],
+  "permissions": ["core:default"]
+}

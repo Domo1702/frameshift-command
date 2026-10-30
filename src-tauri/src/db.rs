@@ -50,6 +50,33 @@ fn index_explorer(tx: &Connection, previous: &GalaxyState, next: &GalaxyState) -
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn carrier_upgrade_preserves_other_data_and_persists_separate_profiles() {
+        use serde_json::json;
+        let mut db=super::Database::memory().unwrap();
+        let rows=[
+            json!({"event":"LoadGame","FID":"F1","Commander":"QA","Credits":777}),
+            json!({"event":"CarrierStats","CarrierID":42,"Name":"QA Carrier","Callsign":"ABC-123"}),
+            json!({"event":"CarrierJumpRequest","CarrierID":42,"SystemName":"Sirius","DepartureTime":"2026-10-30T14:00:00Z"}),
+            json!({"event":"CarrierJumpCancelled","CarrierID":42}),
+            json!({"event":"LoadGame","FID":"F2","Commander":"Other","Credits":888}),
+            json!({"event":"CarrierStats","CarrierID":99,"Name":"Other Carrier"})];
+        let rows=rows.into_iter().enumerate().map(|(i,mut e)|{e["timestamp"]=json!(format!("2026-10-30T12:{i:02}:00Z"));(i as u64,e)}).collect::<Vec<_>>();
+        db.ingest("Journal.Carrier.log",1000,"offset",&rows,&[],true).unwrap();
+        let mut old=db.state.clone();
+        for c in old.commanders.values_mut(){c.carrier=Default::default();}
+        db.save_state_and_prefs(old.clone(),&[("carrier_projection_version".into(),json!(0)),("keep-layout".into(),json!(["saved"]))]).unwrap();
+        let db=super::Database::from_connection(db.connection).unwrap();
+        assert_eq!(db.state.commanders["F1:Live"].carrier.owned_id.as_deref(),Some("42"));
+        assert_eq!(db.state.commanders["F2:Live"].carrier.owned_id.as_deref(),Some("99"));
+        assert_eq!(crate::carrier::owned(&db.state.commanders["F1:Live"].carrier).unwrap().jump["status"],"cancelled");
+        let mut expected=db.state.clone();for c in expected.commanders.values_mut(){c.carrier=Default::default();}
+        assert_eq!(serde_json::to_value(expected).unwrap(),serde_json::to_value(old).unwrap());
+        assert_eq!(db.get_pref("keep-layout").unwrap(),Some(json!(["saved"])));
+        assert_eq!(db.checkpoint("Journal.Carrier.log").unwrap(),(1000,"offset".into()));
+        let restored=super::Database::from_connection(db.connection).unwrap();
+        assert_eq!(restored.state.commanders["F2:Live"].credits,Some(888));
+    }
     use super::*;
     use serde_json::json;
     #[test]
@@ -324,7 +351,20 @@ impl Database {
         db.upgrade_ship_readings_projection()?;
         db.upgrade_powerplay_projection()?;
         db.upgrade_explorer_projection()?;
+        db.upgrade_carrier_projection()?;
         Ok(db)
+    }
+    fn upgrade_carrier_projection(&mut self) -> Result<()> {
+        if self.get_pref("carrier_projection_version")? == Some(serde_json::json!(1)) { return Ok(()); }
+        let mut history = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','Docked') OR event LIKE 'Carrier%' ORDER BY source,position").map_err(|e|e.to_string())?;
+            let rows = stmt.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
+            for row in rows { let (source,pos,raw)=row.map_err(|e|e.to_string())?; history.apply(&serde_json::from_str(&raw).map_err(|e|e.to_string())?,&format!("{source}:{pos}"),true); }
+        }
+        let mut next=self.state.clone();
+        for (id,observed) in history.commanders { if let Some(c)=next.commanders.get_mut(&id) { c.carrier=observed.carrier; } }
+        self.save_state_and_prefs(next,&[("carrier_projection_version".into(),serde_json::json!(1))])
     }
     fn upgrade_powerplay_projection(&mut self) -> Result<()> {
         if self.get_pref("powerplay_projection_version")?==Some(serde_json::json!(1)){return Ok(());}

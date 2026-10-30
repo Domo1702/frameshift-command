@@ -67,6 +67,7 @@ fn publish(app: &tauri::AppHandle) {
     publish_main(app);
     crate::surface::publish(app);
     crate::explorer_overlay::publish(app);
+    crate::carrier_overlay::publish(app);
 }
 fn connection(app: &tauri::AppHandle, value: Value) {
     let runtime = app.state::<Runtime>();
@@ -211,6 +212,7 @@ fn select_commander(app: tauri::AppHandle, id: String) -> Result<()> {
     crate::voice::sync_context(&app);
     crate::surface::publish(&app);
     crate::explorer_overlay::publish(&app);
+    crate::carrier_overlay::publish(&app);
     Ok(())
 }
 #[tauri::command]
@@ -711,6 +713,7 @@ pub fn run() {
                 crate::renderer_recovery::install(&window).map_err(std::io::Error::other)?;
             }
             crate::explorer_overlay::initialize(app.handle()).map_err(std::io::Error::other)?;
+            crate::carrier_overlay::initialize(app.handle()).map_err(std::io::Error::other)?;
             crate::voice::initialize(app.handle()).map_err(std::io::Error::other)?;
             if let Some(path) = saved.filter(|p| p.is_dir()) {
                 if let Err(e) = connect(app.handle(), path) {
@@ -720,6 +723,9 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            crate::carrier_overlay::get_carrier_state,
+            crate::carrier_overlay::configure_carrier_overlay,
+            crate::carrier_overlay::carrier_overlay_action,
             crate::voice::voice_status,
             crate::voice::voice_configure,
             crate::voice::voice_enqueue,

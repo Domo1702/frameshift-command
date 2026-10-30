@@ -52,6 +52,8 @@ import { useMiningSpots } from './lib/mining-spots';
 import { Commodities } from './components/Commodities';
 import { MarketAlerts, MarketAlertMonitor } from './components/MarketAlerts';
 import { MarketUtilities } from './components/MarketUtilities';
+import { FleetCarrier } from './components/FleetCarrier';
+import { listen } from '@tauri-apps/api/event';
 import { ExplorerOperations } from './components/ExplorerOperations';
 import { ExplorerNotifications } from './components/explorer/ExplorerNotifications';
 import { PowerplayIntelligenceRuntime } from './components/powerplay/PowerplayIntelligenceRuntime';
@@ -74,6 +76,25 @@ const navigation: { name: Page; label?: string; icon: typeof Home; section?: str
   { name: 'Settings', icon: Settings2 },
 ];
 export default function App() {
+  const [carrierSettingsRequest, setCarrierSettingsRequest] = useState(0);
+  useEffect(() => {
+    if (!desktop) return;
+    let disposed = false,
+      off: (() => void) | undefined;
+    void listen('carrier-settings', () => {
+      if (!disposed) {
+        useApp.getState().setPage('Fleet Carrier');
+        setCarrierSettingsRequest((n) => n + 1);
+      }
+    }).then((stop) => {
+      if (disposed) stop();
+      else off = stop;
+    });
+    return () => {
+      disposed = true;
+      off?.();
+    };
+  }, []);
   useEffect(() => appUpdates.start(), []);
   const page = useApp((s) => s.page),
     setPage = useApp((s) => s.setPage),
@@ -225,8 +246,16 @@ export default function App() {
       case 'Powerplay':
         return <PowerplayOperations key={`${c?.id}:${demo}`} c={c} demo={demo} />;
       case 'Galaxy Map':
-      case 'Fleet Carrier':
         return <MarketUtilities page={page} c={c} />;
+      case 'Fleet Carrier':
+        return (
+          <FleetCarrier
+            key={`${c?.id}:${demo}`}
+            c={c}
+            demo={demo}
+            settingsRequest={carrierSettingsRequest}
+          />
+        );
       case 'Dashboard':
         return (
           <Dashboard
