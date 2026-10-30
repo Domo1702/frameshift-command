@@ -1,0 +1,100 @@
+{
+  "passed": true,
+  "syntheticData": true,
+  "installerExecuted": false,
+  "checks": {
+    "loginLocationBeforeStats": true,
+    "nativeTopmostVisible": true,
+    "clickThroughAndRecovery": true,
+    "countdownWithoutJournalWatcher": true,
+    "gameClosed": false,
+    "deadlineDoesNotConfirmJump": true,
+    "cancellation": true,
+    "commanderIsolation": true,
+    "completion": true,
+    "replayIsolation": true,
+    "restartAndReadOnly": true
+  },
+  "layouts": [
+    {
+      "requested": {
+        "width": 1080,
+        "height": 960
+      },
+      "webdriverRect": {
+        "height": 960,
+        "width": 1080,
+        "x": 224,
+        "y": 270
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1200
+      },
+      "viewport": {
+        "height": 960,
+        "overflow": false,
+        "width": 1080
+      }
+    },
+    {
+      "requested": {
+        "width": 1920,
+        "height": 1080
+      },
+      "webdriverRect": {
+        "height": 1080,
+        "width": 1920,
+        "x": 336,
+        "y": 405
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1200
+      },
+      "viewport": {
+        "height": 1080,
+        "overflow": false,
+        "width": 1920
+      }
+    },
+    {
+      "requested": {
+        "width": 560,
+        "height": 600
+      },
+      "webdriverRect": {
+        "height": 600,
+        "width": 560,
+        "x": 448,
+        "y": 540
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1200
+      },
+      "viewport": {
+        "height": 600,
+        "overflow": false,
+        "width": 560
+      }
+    }
+  ],
+  "screenshots": [
+    "docs/screenshots/carrier/native-1080x960.png",
+    "docs/screenshots/carrier/native-1920x1080.png",
+    "docs/screenshots/carrier/native-560x600.png",
+    "docs/screenshots/carrier/native-overlay-420.png"
+  ],
+  "liveGameAcceptance": false,
+  "overlayViewport": {
+    "fit": true,
+    "height": 350,
+    "width": 420
+  },
+  "position": {
+    "x": 2120,
+    "y": 20
+  },
+  "gameDetectedDuringTest": true
+}

@@ -1,0 +1,44 @@
+{
+  "date": "2026-10-30",
+  "branch": "preview",
+  "version": "0.11.0-preview.6",
+  "sourceCommit": "58432492f7c557ed406c0682f7495e1362a91fe6",
+  "masterUnchanged": "e70c072af8429bac05ea7192b8f36b99c7d5344f",
+  "published": false,
+  "mergedToMaster": false,
+  "productionFeedChanged": false,
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.11.0-preview.6_x64-setup.exe",
+    "bytes": 52886140,
+    "sha256": "5e575ca1804819c73b8cc7ee7ce15b604d10b59bca8b2cf46b43d1981dbb1664",
+    "builder": "npm run desktop:preview",
+    "identity": "com.frameshift.command.preview",
+    "installedAutomatically": false
+  },
+  "checks": {
+    "typescript": "passed (npm run check and build:preview)",
+    "frontend": {"command": "npm test -- --maxWorkers=2", "passed": 686, "failed": 0},
+    "native": {"command": "cargo test --manifest-path src-tauri/Cargo.toml --features preview --lib", "passed": 133, "ignored": 2, "failed": 0},
+    "browser": {
+      "passedDistinct": 16,
+      "suites": {"carrier.spec.ts": 10, "navigation.spec.ts": 3, "discovery-panels.spec.ts": 3},
+      "carrierViewports": ["1920x1080", "1080x960", "760x1000", "560x600"],
+      "overlayWidths": [380, 420, 440]
+    },
+    "windowsAcceptance": "carrier-native-verification.json",
+    "diffWhitespace": "passed"
+  },
+  "resolvedChecks": [
+    "Vite temporary-file renames require unsandboxed test execution on this host.",
+    "Two existing EngineeringWorkbench tests timed out during concurrent compilation; all frontend tests passed with two workers.",
+    "Carrier test explicitly navigates back after reload because app page selection is not persisted.",
+    "Existing discovery-panel test expected pre-Option-01 Journal confirmed text; aligned to the approved Confirmed badge without changing notification behaviour."
+  ],
+  "limitations": [
+    "Elite was running and was not closed; no manual game-closed or exclusive-fullscreen acceptance is claimed.",
+    "Countdown without journal updates was verified by disconnecting the watcher.",
+    "WebDriver viewport resizing does not resize this host's native outer window; actual values are recorded separately.",
+    "Actual pointer dragging/passthrough and physical PC sleep/resume remain manual acceptance.",
+    "No remote changes or jump completion are inferred from timer expiry."
+  ]
+}

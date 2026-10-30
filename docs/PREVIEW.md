@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.11.0-preview.5**. It contains **Explorer, Exobiology, Powerplay and offline Windows/Kokoro voice announcements together**, alongside the stable 0.10.10 features, pledged-power portraits and three separate dashboard discovery panels. Discovery notifications use the approved Option 01 style.
+The single development build is **FrameShift Command Preview 0.11.0-preview.6**. It contains **Explorer, Exobiology, Powerplay and offline Windows/Kokoro voice announcements together**, alongside the stable 0.10.10 features, pledged-power portraits and three separate dashboard discovery panels. Discovery notifications use the approved Option 01 style.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.11.0-preview.5_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
+Run **FrameShift Command Preview_0.11.0-preview.6_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -345,3 +345,9 @@ Passed: TypeScript, the combined Windows build, 680 frontend tests, 126 Rust tes
 Drag the bottom handle to stretch the three discovery panels vertically. Height persists automatically and is included in Save/Load layout. Keyboard resizing and an automatic-height reset are available; narrow layouts retain usable stacked panels and independent scrolling. Existing notifications, Exobiology styling and voice features remain intact. Passed TypeScript/combined build, 681 frontend tests and two real browser resize/persistence workflows. Master/public updates remain unchanged.
 
 [Usage and screenshot](discovery-resize.md) · [Build/test receipt](discovery-resize-verification.json). Close Preview before installing the combined Preview 5; it retains the same identity/data and has not been installed automatically.
+
+## Fleet Carrier companion — 0.11.0-preview.6
+
+Adds the approved Option 01 Fleet Carrier overview and independent compact desktop jump overlay. Recorded ownership, schedules, services, unknown states, Commander selection and replay isolation are preserved across restart. Overlay settings include size/text scale, opacity, service row, lock, click-through, recovery and placement presets. Zero waits for journal confirmation. Uses the same combined Preview identity and data; no production update installation, public release or master merge.
+
+[Usage, screenshots and limitations](carrier-companion.md) · [Build/test receipt](carrier-verification.json) · [Windows acceptance](carrier-native-verification.json). Close Preview before installing Preview 6; it has not been installed automatically.
