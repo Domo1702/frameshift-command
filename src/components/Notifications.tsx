@@ -225,7 +225,10 @@ export function NotificationCard({
       >
         <Dna className="unified-notice-icon" aria-hidden="true" />
         <div className="unified-notice-content">
-          <h2>{event.scanSpecies.body}</h2>
+          <h2>
+            {notificationTone(event) === 'confirmed' ? 'Species identified' : 'Possible Exobiology'}
+          </h2>
+          <p className="notification-location">Body {event.scanSpecies.body}</p>
           <ul className={event.scanSpecies.species.length > 8 ? 'scan-species-columns' : undefined}>
             {(event.scanSpecies.species.length
               ? event.scanSpecies.species
@@ -234,6 +237,9 @@ export function NotificationCard({
               <li key={name}>{name}</li>
             ))}
           </ul>
+          <span className="notification-evidence">
+            {event.scanSpecies.species.length ? notificationEvidence(event) : 'Signals only'}
+          </span>
         </div>
       </section>
     );

@@ -693,21 +693,6 @@
 .unified-notice[data-tone] .notification-open {
   color: color-mix(in srgb, var(--notice) 65%, white);
 }
-.unified-notice[data-tone].scan-species-notice {
-  display: flex;
-  gap: 10px;
-  padding: 10px 12px;
-}
-.unified-notice[data-tone].scan-species-notice .unified-notice-icon {
-  width: 30px;
-  height: 32px;
-  padding-right: 8px;
-  margin-top: 1px;
-}
-.unified-notice[data-tone].scan-species-notice h2 {
-  font-size: 18px;
-  margin: 0 0 6px;
-}
 .notification-game-surface .unified-notice[data-tone] {
   width: 100%;
   padding: 12px;
@@ -747,12 +732,6 @@
 .notification-game-surface.large .unified-notice[data-tone] h2 {
   font-size: 23px;
 }
-.notification-game-surface .unified-notice[data-tone].scan-species-notice {
-  padding: 10px 12px;
-}
-.notification-game-surface .unified-notice[data-tone].scan-species-notice h2 {
-  font-size: 18px;
-}
 .notification-history-row[data-tone] .notification-history-icon {
   width: 32px;
   height: 38px;
@@ -768,4 +747,9 @@
 }
 .notification-history-row[data-tone] .notification-history-value {
   color: #e8f6f0;
+}
+
+/* Scan notices share the heading, icon rail, padding and evidence badge of other cards. */
+.unified-notice.scan-species-notice {
+  display: flex;
 }

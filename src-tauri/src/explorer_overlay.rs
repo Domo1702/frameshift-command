@@ -325,7 +325,7 @@ fn geometry(
     let (w, h) = if let Some((size, count)) = scan {
         let count = count.parse::<usize>().unwrap_or(1).clamp(1, 128);
         let rows = if count > 8 { count.div_ceil(2) } else { count };
-        let height = (58. + rows as f64 * if count > 8 {44.} else {26.}).min(720.);
+        let height = (132. + rows as f64 * if count > 8 {44.} else {26.}).min(720.);
         (match size { "compact" => 360., "large" => 520., _ => 440. }, height)
     } else { match size {
         "compact" => (360., 220.),

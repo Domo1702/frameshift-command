@@ -20,7 +20,7 @@ export const species = [
   'Cactoida Vermis',
   'Tubus Cavas',
 ];
-export function renderScan(width: number, count = 6) {
+export function renderScan(width: number, count = 6, identified = false) {
   document.body.innerHTML = `<div id="scan-card" class="notification-game-surface ${width === 360 ? 'compact' : width === 520 ? 'large' : 'normal'}"></div>`;
   createRoot(document.getElementById('scan-card')!).render(
     <NotificationCard
@@ -43,6 +43,7 @@ export function renderScan(width: number, count = 6) {
         scanSpecies: {
           body: 'AB 1 e',
           species: species.slice(0, count),
+          ...(identified ? { identified: species.slice(0, count) } : {}),
         },
       }}
     />,
