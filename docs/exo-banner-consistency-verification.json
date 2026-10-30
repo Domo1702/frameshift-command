@@ -1,0 +1,49 @@
+{
+  "version": "0.11.0-preview.4",
+  "sourceBranch": "preview",
+  "sourceCommit": "df023cf976afcd157a7c7f11c22ddb206b74927b",
+  "masterUnchanged": "e70c072af8429bac05ea7192b8f36b99c7d5344f",
+  "passed": true,
+  "verifiedAt": "2026-10-30T14:55:53.281Z",
+  "build": {
+    "command": "npm run desktop:preview",
+    "identifier": "com.frameshift.command.preview",
+    "installerExecuted": false,
+    "productionUpdatesChanged": false,
+    "installer": {
+      "path": ".tools/preview/delivery/FrameShift Command Preview_0.11.0-preview.4_x64-setup.exe",
+      "bytes": 50656730,
+      "sha256": "f98bd2082994914e9fb9c7281ca81df70925f9e612fac3998f5c8fef3d4d3387"
+    },
+    "executableSha256": "e8eb8fd2e7bd182b007d786093151b5f3d00f6d7ff44524caaf7293ae31287c2"
+  },
+  "tests": {
+    "frontendPassed": 680,
+    "rustPassed": 126,
+    "rustIgnored": 2,
+    "browserPassed": 15,
+    "command": "npx playwright test tests/ui/scan-species.spec.ts tests/ui/notification-reference.spec.ts tests/ui/notification-compact.spec.ts tests/ui/sample-collection.spec.ts",
+    "coverage": [
+      "Shared white heading and font sizes",
+      "Shared icon sizes",
+      "Two-species screenshot case",
+      "360/440/520 overlay widths and dynamic heights",
+      "Predicted, identified and unknown states",
+      "No journal/scanner diagnostics or credit estimates on scan card",
+      "Sample card layout and persistent duration selection"
+    ]
+  },
+  "limitations": {
+    "actualGameForegroundVerified": false,
+    "nativeGeometryUnitTestsPassed": true,
+    "newDetectionLogic": false
+  },
+  "sourceHashes": {
+    "src-tauri/src/explorer_overlay.rs": "32e554e73f57926fe42ac43c43c8aeb72dca2155441769b214104ffb4733916b",
+    "src-tauri/tauri.preview.conf.json": "22d232201e46844b1293f710ba4ae63015bd477590b04995587e23d5b60ffe4e",
+    "src/components/Notifications.tsx": "6f3e2bdeedfbdbca04c4585352bfccba1d7c496af46af8f8421e5626c4484aa1",
+    "src/notifications.css": "06387625d344987a4f5c76a42c9e3d0a157634870027bebd9deb7f159cb5c65b",
+    "tests/scan-species-render.tsx": "2c3d80b4df4fd4a50e0eddd938459b8f7591477eeecdcd7661d2ee130734ac30",
+    "tests/ui/scan-species.spec.ts": "c7272e4598bf8040a84a47f6dc9d6d08be293507b039b0d6a034347b6c7d3b79"
+  }
+}

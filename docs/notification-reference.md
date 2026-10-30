@@ -1,5 +1,7 @@
 # Option 01 notifications — Preview 0.11.0-preview.3
 
+**Updated in Preview 0.11.0-preview.4:** the Exobiology scan banner now shares the full heading, icon rail, spacing and evidence badge of the other notifications. It shows “Possible Exobiology” or “Species identified”, followed by the body and species. Unknown species retain “Signals only”. This replaces Preview 3's earlier minimal body-only heading. Technical scanner/source text and estimates remain omitted from scan overlays. [Actual two-species banner](screenshots/exo-banner-consistency/game-440-2.png) · [Preview 4 receipt](exo-banner-consistency-verification.json).
+
 Implements the approved reference-style discovery cards on `preview`, in the existing combined Preview identity. Large outline icons, bold white Segoe UI headings, a narrow left stripe, fine borders and category-tinted dark backgrounds replace the older severity-coloured cards.
 
 | Category | Predicted / reported | Confirmed / recorded |
