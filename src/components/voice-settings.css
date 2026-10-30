@@ -3,6 +3,116 @@
   gap: 12px;
   min-width: 0;
 }
+.voice-subnav,
+.voice-library-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.voice-subnav button[aria-pressed='true'] {
+  border-color: #ff8a19;
+  color: #ffb359;
+  background: #301d0d;
+}
+.voice-library {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.voice-library h3 {
+  margin: 0 0 7px;
+  color: #71dded;
+  font-size: 16px;
+}
+.voice-library p {
+  margin: 5px 0;
+  line-height: 1.5;
+  font-size: 13px;
+}
+.voice-library details {
+  margin-top: 8px;
+}
+.voice-library summary {
+  cursor: pointer;
+  color: #91b8ca;
+  font-size: 12px;
+}
+.voice-pack {
+  border: 1px solid #285563;
+  border-radius: 6px;
+  background: linear-gradient(110deg, #09212c, #07121a);
+  padding: 14px;
+  min-width: 0;
+}
+.voice-pack .button-row {
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+.voice-pack progress {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  accent-color: #28d2e8;
+}
+.voice-library textarea,
+.voice-library input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  background: #06151e;
+  border: 1px solid #285563;
+  color: #d7ebf5;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+.voice-library textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+.voice-library-filters label {
+  flex: 1 1 110px;
+  text-transform: capitalize;
+}
+.voice-library-filters label:first-child {
+  flex: 2 1 190px;
+}
+.voice-browser {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.voice-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid #244b5b;
+  padding: 12px;
+  border-radius: 5px;
+  min-width: 0;
+  background: #081922;
+}
+.voice-card strong {
+  color: #dceff5;
+  font-size: 15px;
+}
+.voice-card p,
+.voice-card small {
+  color: #a7c9d8;
+  font-size: 12px;
+}
+.voice-card .button-row {
+  flex-wrap: wrap;
+}
+.voice-path {
+  overflow-wrap: anywhere;
+  color: #78c6de;
+}
+@media (max-width: 750px) {
+  .voice-browser {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .voice-general,
 .voice-profiles,
 .voice-sliders {

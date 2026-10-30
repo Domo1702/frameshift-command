@@ -1,0 +1,26 @@
+Kokoro 1.0 INT8 voice pack, downloaded separately on explicit user request.
+Kokoro-82M by hexgrad: Apache License 2.0. Model license included as model/LICENSE.
+https://huggingface.co/hexgrad/Kokoro-82M
+https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
+The library exposes the 28 documented American/British English voices only.
+Voice names do not imply actor identity or a guaranteed performance style.
+
+Pinned ONNX conversion and native runner from k2-fsa/sherpa-onnx:
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.12.38
+Sherpa-ONNX source: Apache License 2.0.
+ONNX Runtime: MIT License, https://github.com/microsoft/onnxruntime
+This older runner includes eSpeak NG / piper phonemization for offline
+out-of-vocabulary pronunciation. eSpeak NG: GPL version 3 or later;
+https://github.com/espeak-ng/espeak-ng/blob/master/COPYING
+https://github.com/k2-fsa/sherpa-onnx/tree/v1.12.38/cmake
+Source and build instructions for the separately downloaded upstream runtime
+are available from the pinned upstream tag above. Runtime is a separate
+process; it is not linked into or bundled with FrameShift's installer.
+FrameShift does not redistribute model/runtime archives or a modified runtime.
+For redistribution of a downloaded pack, review all upstream licenses and
+provide the required corresponding source/notices; do not assume the entire
+runtime is covered by the Sherpa project's top-level Apache license.
+
+All archives and extracted assets are pinned by SHA-256 in the application.
+No voice/model scripts are imported or executed. No speaker cloning supported.

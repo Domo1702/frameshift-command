@@ -36,8 +36,57 @@ export function installVoiceBridge() {
     active: null,
   };
   scope.__voiceFixture = fixture;
+  const neural = [
+    ['bm_george', 'George', 'Male', 'British'],
+    ['bf_emma', 'Emma', 'Female', 'British'],
+    ['am_michael', 'Michael', 'Male', 'American'],
+    ['bm_daniel', 'Daniel', 'Male', 'British'],
+  ].map(([id, name, gender, accent]) => ({
+    id: 'kokoro:' + id,
+    name: name + ' · Kokoro',
+    gender,
+    accent,
+    language: 'English',
+    provider: 'Kokoro',
+    installed: false,
+    downloadBytes: 155628110,
+  }));
+  const library = {
+    packId: 'kokoro-1.0-int8-sherpa-1.12.38',
+    installed: false,
+    present: false,
+    busy: false,
+    root: 'C:/Synthetic/voice-library',
+    settings: { threads: 2, cacheMb: 128, timeoutSeconds: 10, fallback: true },
+    voices: neural,
+    downloadBytes: 155628110,
+    installedBytes: 0,
+    cacheBytes: 0,
+    progress: null,
+    error: null,
+    metrics: null,
+  };
   scope.__TAURI_INTERNALS__.invoke = async (name, args = {}) => {
     if (name.startsWith('voice_')) fixture.calls.push({ name, args });
+    if (name === 'voice_library_status') return structuredClone(library);
+    if (name === 'voice_library_install') {
+      library.installed = true;
+      library.present = true;
+      library.installedBytes = 191590689;
+      neural.forEach((v) => (v.installed = true));
+      fixture.voices.push(...neural);
+      return;
+    }
+    if (name === 'voice_sample') {
+      fixture.active = { voice: args.voice, category: 'other', test: true };
+      return;
+    }
+    if (name === 'voice_library_configure') {
+      library.settings = args.settings;
+      return;
+    }
+    if (name === 'voice_library_maintain') return;
+    if (name === 'voice_library_cancel') return;
     if (name === 'voice_status')
       return {
         supported: true,

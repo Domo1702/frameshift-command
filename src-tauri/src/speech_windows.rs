@@ -7,6 +7,7 @@ use windows::{
 
 pub struct Sapi {
     voice: Option<ISpVoice>,
+    stream: Option<ISpStream>,
 }
 unsafe fn take(p: PWSTR) -> String {
     let s = p.to_string().unwrap_or_default();
@@ -41,12 +42,48 @@ impl Sapi {
                 .ok()
                 .map_err(|e| e.to_string())?;
             match CoCreateInstance(&SpVoice, None, CLSCTX_ALL) {
-                Ok(v) => Ok(Self { voice: Some(v) }),
+                Ok(v) => Ok(Self {
+                    voice: Some(v),
+                    stream: None,
+                }),
                 Err(e) => {
                     CoUninitialize();
                     Err(e.to_string())
                 }
             }
+        }
+    }
+    pub fn play_wav(
+        &mut self,
+        path: &std::path::Path,
+        output: &str,
+        volume: u16,
+    ) -> Result<(), String> {
+        self.cancel()?;
+        unsafe {
+            let v = self.voice.as_ref().ok_or("Speech engine unavailable")?;
+            if output.is_empty() {
+                v.SetOutput(None, true).map_err(|e| e.to_string())?;
+            } else {
+                let t = tokens(SPCAT_AUDIOOUT)?
+                    .into_iter()
+                    .find(|t| id(t) == output)
+                    .ok_or("Selected audio output is unavailable")?;
+                v.SetOutput(&t, true).map_err(|e| e.to_string())?;
+            }
+            v.SetVolume(volume.min(100)).map_err(|e| e.to_string())?;
+            v.SetRate(0).map_err(|e| e.to_string())?;
+            let stream: ISpStream =
+                CoCreateInstance(&SpStream, None, CLSCTX_ALL).map_err(|e| e.to_string())?;
+            use std::os::windows::ffi::OsStrExt;
+            let name: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
+            stream
+                .BindToFile(PCWSTR(name.as_ptr()), SPFM_OPEN_READONLY, None, None, 0)
+                .map_err(|e| e.to_string())?;
+            v.SpeakStream(&stream, (SPF_ASYNC.0 | SPF_PURGEBEFORESPEAK.0) as u32, None)
+                .map_err(|e| e.to_string())?;
+            self.stream = Some(stream);
+            Ok(())
         }
     }
 }
@@ -165,12 +202,14 @@ impl SpeechProvider for Sapi {
         }
     }
     fn cancel(&mut self) -> Result<(), String> {
-        unsafe {
+        let result = unsafe {
             self.voice
                 .as_ref()
                 .ok_or("Speech engine unavailable")?
                 .Speak(PCWSTR::null(), SPF_PURGEBEFORESPEAK.0 as u32, None)
                 .map_err(|e| e.to_string())
-        }
+        };
+        self.stream.take();
+        result
     }
 }

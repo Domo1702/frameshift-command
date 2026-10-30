@@ -3,7 +3,7 @@ import { command, desktop } from './bridge';
 
 export const voiceCategories = ['hge', 'exobiology', 'mining', 'other'] as const;
 export type VoiceCategory = (typeof voiceCategories)[number];
-export type VoiceProfile = { voice: string; rate: number; volume: number };
+export type VoiceProfile = { voice: string; fallbackVoice?: string; rate: number; volume: number };
 export type VoiceSettings = {
   enabled: boolean;
   categories: Record<VoiceCategory, boolean>;

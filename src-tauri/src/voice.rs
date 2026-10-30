@@ -29,6 +29,7 @@ struct Shared {
 }
 pub struct VoiceRuntime {
     inner: Arc<Mutex<Shared>>,
+    pub library: crate::voice_library::SharedLibrary,
     wake: SyncSender<()>,
     worker: Mutex<Option<std::thread::JoinHandle<()>>>,
 }
@@ -110,6 +111,8 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
     let settings: Settings = raw
         .and_then(|v| serde_json::from_value(v).ok())
         .unwrap_or_default();
+    let library = crate::voice_library_desktop::initialize(app)?;
+    let worker_library = library.clone();
     let shared = Arc::new(Mutex::new(Shared {
         settings: settings.normalized(),
         scheduler: Scheduler::default(),
@@ -126,7 +129,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
     let (tx, rx) = sync_channel(1);
     let inner = shared.clone();
     let worker=std::thread::Builder::new().name("frameshift-offline-speech".into()).spawn(move||{
-        #[cfg(windows)] let mut provider=crate::speech_windows::Sapi::new().map(|p|Box::new(p) as Box<dyn SpeechProvider>);
+        #[cfg(windows)] let mut provider=crate::speech_local::LocalSpeech::new(worker_library.clone()).map(|p|Box::new(p) as Box<dyn SpeechProvider>);
         #[cfg(not(windows))] let mut provider:Result<Box<dyn SpeechProvider>,String>=Err("Offline Windows speech is supported on Windows only".into());
         let mut current:Option<(Job,i64,u64)>=None;let mut last_tick=now();
         loop {
@@ -136,7 +139,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
             last_tick=time;
             if s.refresh {
                 s.refresh=false;drop(s);
-                #[cfg(windows)] if provider.is_err(){provider=crate::speech_windows::Sapi::new().map(|p|Box::new(p) as Box<dyn SpeechProvider>);}
+                #[cfg(windows)] if provider.is_err(){provider=crate::speech_local::LocalSpeech::new(worker_library.clone()).map(|p|Box::new(p) as Box<dyn SpeechProvider>);}
                 let catalog=provider.as_mut().map_err(|e|e.clone()).and_then(|p|p.catalog());
                 s=match inner.lock(){Ok(s)=>s,Err(_)=>break};
                 match catalog {Ok(c)=>{s.catalog=c;s.error=None;},Err(e)=>{s.error=Some(e);s.catalog=Catalog::default();}}
@@ -147,7 +150,9 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
             if interrupt {if let Some((job,_,_))=current.take(){record(&mut s,&job,"cancelled",None);}s.active=None;drop(s);if let Ok(p)=provider.as_mut(){let _=p.cancel();}s=match inner.lock(){Ok(s)=>s,Err(_)=>break};}
             if let Some((job,_,_))=&current {
                 let job=job.clone();drop(s);let speaking=provider.as_mut().map_err(|e|e.clone()).and_then(|p|p.speaking());
+                let diagnostic=provider.as_mut().ok().and_then(|p|p.diagnostic());
                 s=match inner.lock(){Ok(s)=>s,Err(_)=>break};
+                if diagnostic.is_some(){if let Some(a)=s.active.as_mut(){a["voice"]=serde_json::json!("Windows fallback - see diagnostic");}s.warning=diagnostic;}
                 match speaking {Ok(true)=>{},Ok(false)=>{record(&mut s,&job,"completed",None);s.active=None;current=None;},Err(e)=>{s.error=Some(e.clone());record(&mut s,&job,"failed",Some(e));s.active=None;current=None;}}
             }
             if current.is_none() {
@@ -169,6 +174,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
     }).map_err(|e|e.to_string())?;
     app.manage(VoiceRuntime {
         inner: shared,
+        library,
         wake: tx,
         worker: Mutex::new(Some(worker)),
     });
@@ -177,6 +183,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
 }
 pub fn shutdown(app: &tauri::AppHandle) {
     if let Some(r) = app.try_state::<VoiceRuntime>() {
+        r.library.shutdown.store(true, Ordering::SeqCst);
         if let Ok(mut s) = r.inner.lock() {
             s.shutdown = true;
         }
@@ -201,7 +208,8 @@ pub fn voice_status(app: tauri::AppHandle, runtime: State<VoiceRuntime>) -> Resu
     let profiles: BTreeMap<String, Value> = CATEGORIES
         .iter()
         .map(|c| {
-            let selected = select_voice(&s.catalog, c, &s.settings.profiles[*c].voice);
+            let profile = &s.settings.profiles[*c];
+            let selected = select_profile(&s.catalog, c, profile, &profile.voice);
             (
                 c.to_string(),
                 selected
@@ -215,7 +223,7 @@ pub fn voice_status(app: tauri::AppHandle, runtime: State<VoiceRuntime>) -> Resu
         .and_then(|w| w.is_minimized().ok())
         .unwrap_or(false);
     Ok(
-        json!({"supported":cfg!(windows),"provider":"windows-sapi","settings":s.settings,"catalog":s.catalog,"profiles":profiles,"error":s.error,"warning":s.warning,"active":s.active,"queued":s.scheduler.queue.len(),"results":s.results,"context":s.scheduler.context,"windowMinimised":minimised}),
+        json!({"supported":cfg!(windows),"provider":"local-speech","settings":s.settings,"catalog":s.catalog,"profiles":profiles,"error":s.error,"warning":s.warning,"active":s.active,"queued":s.scheduler.queue.len(),"results":s.results,"context":s.scheduler.context,"windowMinimised":minimised}),
     )
 }
 #[tauri::command]
@@ -279,6 +287,37 @@ pub fn voice_refresh(runtime: State<VoiceRuntime>) -> Result<(), String> {
 }
 #[tauri::command]
 pub fn voice_test(runtime: State<VoiceRuntime>, category: String) -> Result<(), String> {
+    preview(&runtime, category, None, None)
+}
+#[tauri::command]
+pub fn voice_sample(
+    runtime: State<VoiceRuntime>,
+    voice: String,
+    text: String,
+) -> Result<(), String> {
+    if text.trim().is_empty() || text.chars().count() > 350 || text.chars().any(|c| c.is_control())
+    {
+        return Err("Sample text must contain 1–350 plain text characters".into());
+    }
+    if !runtime
+        .inner
+        .lock()
+        .map_err(|_| "Speech lock failed")?
+        .catalog
+        .voices
+        .iter()
+        .any(|v| v.id == voice)
+    {
+        return Err("Sample voice is unavailable".into());
+    }
+    preview(&runtime, "other".into(), Some(voice), Some(text))
+}
+fn preview(
+    runtime: &VoiceRuntime,
+    category: String,
+    voice: Option<String>,
+    sample: Option<String>,
+) -> Result<(), String> {
     if !CATEGORIES.contains(&category.as_str()) {
         return Err("Unknown voice profile".into());
     }
@@ -300,7 +339,7 @@ pub fn voice_test(runtime: State<VoiceRuntime>, category: String) -> Result<(), 
         script: Script {
             category,
             kind: "manual-test".into(),
-            text: text.into(),
+            text: sample.unwrap_or_else(|| text.into()),
             priority: 1,
             repeat: String::new(),
             due: time,
@@ -309,6 +348,7 @@ pub fn voice_test(runtime: State<VoiceRuntime>, category: String) -> Result<(), 
         created: time,
         expires: time + MAX_AGE_MS,
         test: true,
+        preview_voice: voice,
         protected: false,
     });
     drop(s);

@@ -26,6 +26,11 @@ mod desktop;
 mod surface;
 pub mod journal;
 pub mod voice_core;
+pub mod voice_library;
+#[cfg(all(feature = "desktop", windows))]
+mod speech_local;
+#[cfg(feature = "desktop")]
+mod voice_library_desktop;
 #[cfg(test)]
 mod voice_tests;
 #[cfg(feature = "desktop")]

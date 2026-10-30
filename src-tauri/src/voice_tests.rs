@@ -2,6 +2,32 @@ use crate::voice_core::*;
 use serde_json::{json, Value};
 const NOW: i64 = 1_793_360_000_000;
 #[test]
+fn kokoro_installation_never_changes_windows_defaults_and_saved_fallback_is_exact() {
+    let mut c = catalog();
+    c.voices.insert(
+        0,
+        Voice {
+            id: "kokoro:bm_george".into(),
+            name: "George".into(),
+            gender: "Male".into(),
+            language: "English".into(),
+        },
+    );
+    assert_eq!(select_voice(&c, "hge", "").unwrap().0.id, "male");
+    let p = Profile {
+        voice: "kokoro:missing".into(),
+        fallback_voice: "female".into(),
+        ..Default::default()
+    };
+    let (v, w) = select_profile(&c, "hge", &p, &p.voice).unwrap();
+    assert_eq!(v.id, "female");
+    assert!(w.unwrap().contains("Windows fallback"));
+    let old: Profile =
+        serde_json::from_value(json!({"voice":"male","rate":-1,"volume":73})).unwrap();
+    assert_eq!(old.fallback_voice, "");
+    assert_eq!(old.voice, "male");
+}
+#[test]
 fn suspend_and_clock_rewind_invalidate_live_speech_windows() {
     assert!(suspension_gap(NOW, NOW + SUSPEND_MS + 1));
     assert!(suspension_gap(NOW, NOW - 1));

@@ -20,6 +20,7 @@ fn bounded_id(value: &str) -> String {
 #[serde(default, rename_all = "camelCase")]
 pub struct Profile {
     pub voice: String,
+    pub fallback_voice: String,
     pub rate: i32,
     pub volume: u16,
 }
@@ -27,6 +28,7 @@ impl Default for Profile {
     fn default() -> Self {
         Self {
             voice: String::new(),
+            fallback_voice: String::new(),
             rate: 0,
             volume: 100,
         }
@@ -104,6 +106,7 @@ impl Settings {
             p.rate = p.rate.clamp(-5, 5);
             p.volume = p.volume.min(100);
             p.voice = bounded_id(&p.voice);
+            p.fallback_voice = bounded_id(&p.fallback_voice);
         }
         for (k, v) in &defaults.options {
             self.options.entry(k.clone()).or_insert(*v);
@@ -164,8 +167,8 @@ pub fn select_voice<'a>(
     let v = catalog
         .voices
         .iter()
-        .find(|v| v.gender.eq_ignore_ascii_case(gender))
-        .or(catalog.voices.first())?;
+        .find(|v| !v.id.starts_with("kokoro:") && v.gender.eq_ignore_ascii_case(gender))
+        .or_else(|| catalog.voices.iter().find(|v| !v.id.starts_with("kokoro:")))?;
     let warning = if !requested.is_empty() {
         Some(format!(
             "Requested voice unavailable. Using {} ({}).",
@@ -193,6 +196,38 @@ pub trait SpeechProvider {
     ) -> Result<(), String>;
     fn speaking(&mut self) -> Result<bool, String>;
     fn cancel(&mut self) -> Result<(), String>;
+    fn configure(&mut self, _settings: &Settings, _category: &str) {}
+    fn diagnostic(&mut self) -> Option<String> {
+        None
+    }
+    fn fallback_allowed(&self) -> bool {
+        true
+    }
+}
+pub fn select_profile<'a>(
+    catalog: &'a Catalog,
+    category: &str,
+    profile: &Profile,
+    requested: &str,
+) -> Option<(&'a Voice, Option<String>)> {
+    let missing =
+        requested.starts_with("kokoro:") && !catalog.voices.iter().any(|v| v.id == requested);
+    if missing && !profile.fallback_voice.is_empty() {
+        if let Some(v) = catalog
+            .voices
+            .iter()
+            .find(|v| v.id == profile.fallback_voice && !v.id.starts_with("kokoro:"))
+        {
+            return Some((
+                v,
+                Some(format!(
+                    "Requested Kokoro voice unavailable. Windows fallback: {} ({}).",
+                    v.name, v.gender
+                )),
+            ));
+        }
+    }
+    select_voice(catalog, category, requested)
 }
 #[derive(Clone, Debug)]
 pub struct Playback {
@@ -209,11 +244,18 @@ pub fn play_job(
         .profiles
         .get(&job.script.category)
         .ok_or("Unknown voice profile")?;
-    let (voice, warning) = select_voice(catalog, &job.script.category, &profile.voice)
+    let requested = job.preview_voice.as_deref().unwrap_or(&profile.voice);
+    let neural_missing =
+        requested.starts_with("kokoro:") && !catalog.voices.iter().any(|v| v.id == requested);
+    if neural_missing && !provider.fallback_allowed() {
+        return Err("Selected Kokoro pack is unavailable and Windows fallback is disabled".into());
+    }
+    let (voice, warning) = select_profile(catalog, &job.script.category, profile, requested)
         .ok_or("No compatible Windows SAPI voices are available")?;
     if !settings.output.is_empty() && !catalog.outputs.iter().any(|o| o.id == settings.output) {
         return Err("Selected audio output is unavailable. Select an available output in Voice Announcements.".into());
     }
+    provider.configure(settings, &job.script.category);
     provider.start(
         &job.script.text,
         &voice.id,
@@ -503,6 +545,7 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
 }
 #[derive(Clone, Debug)]
 pub struct Job {
+    pub preview_voice: Option<String>,
     pub id: String,
     pub script: Script,
     pub context: Context,
@@ -602,6 +645,7 @@ impl Scheduler {
                 created: timestamp,
                 expires,
                 test: false,
+                preview_voice: None,
                 protected: false,
             };
             // A delayed expiry warning gets a fresh bounded delivery window, never past signal expiry.

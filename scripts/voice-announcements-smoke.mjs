@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
+const neuralMode = process.env.VOICE_NEURAL === '1';
 const root = resolve('.tools/voice-phase12/native-' + Date.now()),
   journals = resolve(root, 'journals');
 fs.mkdirSync(journals, { recursive: true });
@@ -252,6 +253,138 @@ try {
     report.checks.explicitSapiOutput = latest.catalog.outputs[0].name;
     await save({ output: '' });
   }
+  if (neuralMode) {
+    const lib = () => invoke('voice_library_status');
+    let l = await lib();
+    assert.equal(l.installed, false);
+    const before = structuredClone(settings);
+    await invoke('voice_library_install');
+    await invoke('voice_library_cancel');
+    await until(async () => !(await lib()).busy, 'cancelled download cleanup');
+    l = await lib();
+    assert.equal(l.installed, false);
+    assert.equal(l.present, false);
+    assert.match(l.progress.phase, /Cancelled/);
+    report.checks.neuralDownloadCancellation = true;
+    const source = resolve('.tools/neural-voice/packs');
+    const archives = [
+      'sherpa-onnx-v1.12.38-win-x64-shared-MT-Release.tar.bz2',
+      'kokoro-int8-multi-lang-v1_0.tar.bz2',
+    ].map((n) => resolve(source, n));
+    const corrupt = resolve(root, 'import');
+    fs.mkdirSync(corrupt);
+    const broken = resolve(corrupt, 'sherpa-onnx-v1.12.38-win-x64-shared-MT-Release.tar.bz2');
+    const content = fs.readFileSync(archives[0]);
+    content[100] ^= 1;
+    fs.writeFileSync(broken, content);
+    await invoke('voice_library_install', { archives: [broken, archives[1]] });
+    await until(async () => !(await lib()).busy, 'corrupt import refusal');
+    assert.match((await lib()).error, /SHA-256/);
+    assert.equal((await lib()).present, false);
+    report.checks.corruptImportRefused = true;
+    const installStart = Date.now();
+    await invoke('voice_library_install', { archives });
+    await until(
+      async () => {
+        l = await lib();
+        return !l.busy;
+      },
+      'trusted local import',
+      120000,
+    );
+    assert.equal(l.installed, true, JSON.stringify(l));
+    await until(
+      async () =>
+        (await status()).catalog.voices.filter((v) => v.id.startsWith('kokoro:')).length === 28,
+      'Kokoro catalogue',
+    );
+    assert.deepEqual(latest.settings, before);
+    report.checks.nativeVerifiedPackImport = {
+      milliseconds: Date.now() - installStart,
+      bytes: l.installedBytes,
+    };
+    report.checks.installDoesNotOverridePreferences = true;
+    const ids = {
+      hge: 'kokoro:bm_george',
+      exobiology: 'kokoro:bf_emma',
+      mining: 'kokoro:am_michael',
+      other: 'kokoro:bm_daniel',
+    };
+    await save({
+      profiles: Object.fromEntries(
+        Object.entries(ids).map(([category, voice]) => [
+          category,
+          { ...settings.profiles[category], voice, fallbackVoice: explicitVoice.id },
+        ]),
+      ),
+    });
+    report.neuralMeasurements = [];
+    for (const category of Object.keys(ids)) {
+      await manual(category);
+      report.neuralMeasurements.push({ category, ...(await lib()).metrics });
+      assert.equal((await lib()).metrics.success, true);
+    }
+    if (latest.catalog.outputs.length) {
+      await save({ output: latest.catalog.outputs[0].id });
+      await manual('other');
+      report.checks.neuralSelectedOutput = latest.catalog.outputs[0].name;
+      await save({ output: '' });
+    }
+    await manual('hge');
+    assert.equal((await lib()).metrics.cacheHit, true);
+    report.checks.neuralCacheHit = true;
+    await invoke('voice_sample', {
+      voice: 'kokoro:bf_emma',
+      text: 'Commander, the local voice library is operational.',
+    });
+    const preview = await started('manual-test', Date.now() - 1000);
+    await completed(preview);
+    assert.equal((await status()).settings.profiles.exobiology.voice, ids.exobiology);
+    report.checks.librarySampleWithoutAssignmentChange = true;
+    let t = Date.now();
+    await invoke('voice_sample', {
+      voice: 'kokoro:am_michael',
+      text: 'Commander, a new uncached phrase must stop when requested.',
+    });
+    const job = await started('manual-test', t);
+    await invoke('voice_stop');
+    await until(
+      async () => (await status()).results.some((r) => r.id === job.id && r.status === 'cancelled'),
+      'cancel neural generation',
+    );
+    report.checks.neuralGenerationCancellationMs = Date.now() - t;
+    const retainedProfiles = structuredClone(settings.profiles);
+    await save({
+      profiles: Object.fromEntries(
+        Object.entries(settings.profiles).map(([c, p]) => [c, { ...p, voice: explicitVoice.id }]),
+      ),
+    });
+    const downloadedParent = resolve(root, 'download-test');
+    await invoke('voice_library_configure', { folder: downloadedParent, settings: l.settings });
+    const downloadStarted = Date.now();
+    await invoke('voice_library_install');
+    await until(async () => !(await lib()).busy, 'full pinned download installation', 180000);
+    const downloaded = await lib();
+    assert.equal(downloaded.installed, true, JSON.stringify(downloaded));
+    report.checks.nativeDownloadAndIntegrity = {
+      milliseconds: Date.now() - downloadStarted,
+      bytes: downloaded.installedBytes,
+    };
+    await invoke('voice_library_maintain', { action: 'remove' });
+    assert.equal((await lib()).present, false);
+    report.checks.removeUnusedManagedPack = true;
+    await invoke('voice_library_configure', {
+      folder: resolve(root, 'offline-restore'),
+      settings: l.settings,
+    });
+    await invoke('voice_library_install', { archives });
+    await until(async () => !(await lib()).busy, 'offline reimport', 120000);
+    await until(
+      async () => (await status()).catalog.voices.some((v) => v.id === 'kokoro:bf_emma'),
+      'restored imported catalogue',
+    );
+    await save({ profiles: retainedProfiles });
+  }
   await save({ enabled: true, importantOnly: false });
   at = Date.now();
   await invoke('voice_test', { category: 'other' });
@@ -423,11 +556,49 @@ try {
     () => execute('return !!document.querySelector(".voice-settings")'),
     'voice settings',
   );
-  fs.mkdirSync('docs/screenshots/voice-announcements', { recursive: true });
+  fs.mkdirSync(
+    neuralMode ? 'docs/screenshots/voice-library' : 'docs/screenshots/voice-announcements',
+    { recursive: true },
+  );
+  if (neuralMode) {
+    await execute(
+      `[...document.querySelectorAll('.voice-subnav button')].find(e=>e.textContent==='Voice Library').click();`,
+    );
+    await pause(1000);
+  }
   fs.writeFileSync(
-    'docs/screenshots/voice-announcements/native.png',
+    neuralMode
+      ? 'docs/screenshots/voice-library/native-library.png'
+      : 'docs/screenshots/voice-announcements/native.png',
     Buffer.from(await request('GET', `/session/${session}/screenshot`), 'base64'),
   );
+  if (neuralMode) {
+    report.layouts = [];
+    for (const [width, height] of [
+      [1920, 1080],
+      [1600, 900],
+      [1366, 768],
+      [1080, 1920],
+      [1080, 960],
+      [900, 900],
+      [760, 1000],
+      [560, 600],
+    ]) {
+      const outer = await request('POST', `/session/${session}/window/rect`, { width, height });
+      await pause(200);
+      const viewport = await execute(
+        'return {width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth}',
+      );
+      assert.ok(viewport.scrollWidth <= viewport.width, JSON.stringify(viewport));
+      report.layouts.push({ requested: { width, height }, outer, viewport });
+      fs.writeFileSync(
+        `docs/screenshots/voice-library/native-${width}x${height}.png`,
+        Buffer.from(await request('GET', `/session/${session}/screenshot`), 'base64'),
+      );
+    }
+    await request('POST', `/session/${session}/window/rect`, { width: 1080, height: 960 });
+  }
+  if(neuralMode){const l=await invoke('voice_library_status');await invoke('voice_library_configure',{settings:{...l.settings,threads:1,cacheMb:64,recommendationsDismissed:true}});}
   await request('DELETE', `/session/${session}`);
   session = null;
   await open();
@@ -438,14 +609,75 @@ try {
   assert.equal((await status()).results.length, 0);
   assert.equal(latest.queued, 0);
   report.checks.restartPreferencesAndNoBacklog = true;
+  if (neuralMode) {
+    for (const category of ['hge', 'exobiology', 'mining', 'other'])
+      assert.ok(latest.settings.profiles[category].voice.startsWith('kokoro:'));
+    report.checks.fourNeuralAssignmentsPersistAfterRestart = true;
+    const restored=await invoke('voice_library_status');assert.equal(restored.settings.threads,1);assert.equal(restored.settings.cacheMb,64);assert.equal(restored.settings.recommendationsDismissed,true);
+    report.checks.neuralPerformancePreferencesPersist=true;
+    const lib = () => invoke('voice_library_status');
+    let l = await lib();
+    const model = resolve(l.root, l.packId, 'model/model.int8.onnx');
+    const fd = fs.openSync(model, 'r+'),
+      head = Buffer.alloc(4);
+    fs.readSync(fd, head, 0, 4, 0);
+    fs.writeSync(fd, Buffer.from('BAD!'), 0, 4, 0);
+    fs.closeSync(fd);
+    await invoke('voice_refresh');
+    await until(async () => !(await lib()).installed, 'corrupt model detection');
+    await until(
+      async () => (await status()).catalog.voices.every((v) => !v.id.startsWith('kokoro:')),
+      'corrupt model excluded',
+    );
+    const t = Date.now();
+    await invoke('voice_test', { category: 'exobiology' });
+    const fallback = await started('manual-test', t);
+    await completed(fallback);
+    assert.match((await status()).warning, /fallback|unavailable/i);
+    report.checks.corruptModelWindowsFallback = true;
+    const restore = fs.openSync(model, 'r+');
+    fs.writeSync(restore, head, 0, 4, 0);
+    fs.closeSync(restore);
+    await invoke('voice_refresh');
+    await until(async () => (await lib()).installed, 'repaired model');
+    await until(
+      async () => (await status()).catalog.voices.some((v) => v.id === 'kokoro:bf_emma'),
+      'restored neural catalogue',
+    );
+    await manual('exobiology');
+    report.checks.offlineImportedPackPlaybackAfterRestart = true;
+    l = await lib();
+    await invoke('voice_library_configure', { settings: { ...l.settings, timeoutSeconds: 3 } });
+    await invoke('voice_sample', {
+      voice: 'kokoro:bm_daniel',
+      text: 'Commander, this deliberately long synthetic voice sample checks that slow generation yields to the configured Windows fallback rather than blocking the announcement queue. All model generation runs locally on this machine.',
+    });
+    await until(
+      async () => (await status()).warning?.includes('timed out'),
+      'generation timeout fallback',
+      20000,
+    );
+    await invoke('voice_stop');
+    report.checks.generationTimeoutFallback = true;
+    await invoke('voice_library_configure', { settings: { ...l.settings, timeoutSeconds: 10 } });
+    await invoke('voice_library_maintain', { action: 'clear-cache' });
+    assert.equal((await lib()).cacheBytes, 0);
+    report.checks.boundedCacheCleanup = true;
+    report.finalLibrary = await lib();
+  }
   report.passed = true;
   report.verifiedAt = new Date().toISOString();
-  fs.writeFileSync('.tools/voice-phase12/native.json', JSON.stringify(report, null, 2) + '\n');
+  fs.writeFileSync(
+    neuralMode ? '.tools/neural-voice/native.json' : '.tools/voice-phase12/native.json',
+    JSON.stringify(report, null, 2) + '\n',
+  );
   console.log(JSON.stringify(report));
 } catch (e) {
   console.error(String(e));
   fs.writeFileSync(
-    '.tools/voice-phase12/native-failure.json',
+    neuralMode
+      ? '.tools/neural-voice/native-failure.json'
+      : '.tools/voice-phase12/native-failure.json',
     JSON.stringify(
       {
         error: String(e),
