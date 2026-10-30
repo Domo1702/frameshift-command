@@ -1,4 +1,4 @@
-import { organicName, symbol } from './explorer';
+import { organicName, symbol, speciesReference, separationReference } from './explorer';
 import type { Commander, JournalRecord } from './types';
 import type { NotificationEvent } from './notification-core';
 
@@ -19,6 +19,8 @@ export function sampleCollection(
   );
   const progress = row.collection ? row.collection.progress : record?.progress;
   const complete = ['analyse', 'analyze'].includes(stage);
+  const genus = speciesReference.get(symbol(row.species_id))?.genus;
+  const separation = genus ? separationReference.get(genus) : undefined;
   return {
     name: organicName({
       Species: row.species_id,
@@ -33,5 +35,6 @@ export function sampleCollection(
           ? progress
           : null,
     complete,
+    ...(separation == null ? {} : { separationMetres: separation }),
   };
 }

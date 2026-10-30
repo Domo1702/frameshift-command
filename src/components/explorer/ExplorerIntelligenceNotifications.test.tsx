@@ -49,7 +49,12 @@ it('ScanOrganic emits one collection event instead of a preceding duplicate oppo
   expect(emitNotification).toHaveBeenCalledWith(
     expect.objectContaining({
       title: 'First genetic sample recorded',
-      sampleCollection: { name: 'Stratum Tectonicas', progress: 1, complete: false },
+      sampleCollection: {
+        name: 'Stratum Tectonicas',
+        progress: 1,
+        complete: false,
+        separationMetres: 500,
+      },
       estimatedValue: { credits: 19010800, basis: 'organic' },
     }),
   );

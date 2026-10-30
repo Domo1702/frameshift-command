@@ -96,7 +96,7 @@ test('journal mining discoveries share one card per body and later rings update 
     history = page.getByRole('region', { name: 'Current system discoveries' });
   await expect(popup).toContainText('Karama 1');
   await expect(popup).toContainText('Platinum ×2');
-  await expect(popup).toContainText('+1 more resources in the dashboard card');
+  await expect(popup).toContainText('Painite ×2');
   await popup.getByRole('button', { name: 'Dismiss popup' }).click();
   await expect(popup).toContainText('Karama 2');
   await popup.getByRole('button', { name: 'Dismiss popup' }).click();
@@ -144,7 +144,7 @@ for (const [width, height] of sizes)
     await notify(page);
     const card = page.locator('.unified-notice-layer .unified-notice');
     await expect(card).toBeVisible();
-    await expect(card).toContainText('Journal confirmed');
+    await expect(card).toContainText('Recorded');
     await expect(card).toHaveClass(/severity-info/);
     await card.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     expect(
@@ -160,7 +160,7 @@ for (const [width, height] of sizes)
         );
       }),
     ).toBe(true);
-    expect(await card.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(430);
+    expect(await card.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(560);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -336,7 +336,7 @@ test('records fade/slide, visible popup and collapse into history as actual brow
   await video.saveAs('.tools/unified-notifications/popup-animation.webm');
 });
 
-test('dashboard keeps a single green Exobiology opportunity and detailed amber/red HGE', async ({
+test('dashboard keeps a single green Exobiology opportunity and detailed lighter/deeper orange HGE', async ({
   page,
 }) => {
   await open(page);
@@ -349,7 +349,7 @@ test('dashboard keeps a single green Exobiology opportunity and detailed amber/r
     const popup = page.locator('.unified-notice-layer .unified-notice');
     await expect(popup).toBeVisible();
     if (category === 'exobiology')
-      await expect(popup).toHaveCSS('border-left-color', 'rgb(48, 223, 139)');
+      await expect(popup).toHaveCSS('border-left-color', 'rgb(21, 150, 91)');
     await page.getByRole('button', { name: 'Dismiss popup', exact: true }).click();
     await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
   }
@@ -363,11 +363,11 @@ test('dashboard keeps a single green Exobiology opportunity and detailed amber/r
   await expect(biology.locator('svg')).toHaveCSS('color', 'rgb(48, 223, 139)');
   await expect(history.locator('.severity-potential')).toHaveCSS(
     'border-left-color',
-    'rgb(255, 178, 44)',
+    'rgb(255, 189, 131)',
   );
   await expect(history.locator('article[data-category=hge].severity-high')).toHaveCSS(
     'border-left-color',
-    'rgb(255, 77, 98)',
+    'rgb(196, 90, 23)',
   );
   await page.evaluate(async () => {
     const n = await import('/src/lib/notifications.ts');

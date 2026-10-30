@@ -330,9 +330,9 @@ fn geometry(
     } else { match size {
         "compact" => (360., 220.),
         "large" => (520., 300.),
-        "sample-compact" => (360., 172.),
-        "sample-normal" => (440., 184.),
-        "sample-large" => (520., 208.),
+        "sample-compact" => (360., 196.),
+        "sample-normal" => (440., 208.),
+        "sample-large" => (520., 232.),
         _ => (440., 260.),
     }};
     let margin = (12. * scale).round() as u32;

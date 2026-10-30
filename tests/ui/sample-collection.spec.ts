@@ -76,7 +76,7 @@ test('collection shows name, progress and both estimates immediately over an old
   await card.evaluate(async (e) => {
     await Promise.all(e.getAnimations().map((a) => a.finished));
   });
-  await page.screenshot({ path: 'docs/screenshots/sample-collection/app-collection.png' });
+  await page.screenshot({ path: 'docs/screenshots/notification-reference/sample-app.png' });
   await collect(page, 'Sample', 2);
   await expect(card).toContainText('2 / 3');
   await collect(page, 'Analyse', 3);
@@ -101,9 +101,9 @@ test('collection switch persists and does not disable discovery categories', asy
   await expect(page.getByRole('checkbox', { name: 'Exobiology', exact: true })).toBeChecked();
 });
 for (const [width, height] of [
-  [360, 172],
-  [440, 184],
-  [520, 208],
+  [360, 196],
+  [440, 208],
+  [520, 232],
 ])
   test(`game collection card fits ${width} by ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -129,5 +129,7 @@ for (const [width, height] of [
     await page.locator('.collection-notice').evaluate(async (e) => {
       await Promise.all(e.getAnimations().map((a) => a.finished));
     });
-    await page.screenshot({ path: `docs/screenshots/sample-collection/game-card-${width}.png` });
+    await page.screenshot({
+      path: `docs/screenshots/notification-reference/sample-game-${width}.png`,
+    });
   });

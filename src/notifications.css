@@ -580,3 +580,192 @@
   min-height: 26px;
   padding: 4px;
 }
+
+/* Approved option 01: white headings, large outline icons and category evidence shades. */
+.unified-notice[data-tone],
+.notification-history-row[data-tone] {
+  --notice: #84cddd;
+  --notice-fill: #102b31;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(110deg, #030909 4%, var(--notice-fill));
+  border-color: var(--notice);
+  border-radius: 3px;
+  box-shadow: 0 6px 24px #0008;
+}
+:is(.unified-notice, .notification-history-row)[data-category='exobiology'][data-tone='predicted'] {
+  --notice: #8fe3b0;
+  --notice-fill: #153326;
+}
+:is(.unified-notice, .notification-history-row)[data-category='exobiology'][data-tone='confirmed'] {
+  --notice: #15965b;
+  --notice-fill: #062117;
+}
+:is(.unified-notice, .notification-history-row)[data-category='mining'][data-tone='predicted'] {
+  --notice: #ffe58a;
+  --notice-fill: #342d14;
+}
+:is(.unified-notice, .notification-history-row)[data-category='mining'][data-tone='confirmed'] {
+  --notice: #b99014;
+  --notice-fill: #211a04;
+}
+:is(.unified-notice, .notification-history-row)[data-category='hge'][data-tone='predicted'] {
+  --notice: #ffbd83;
+  --notice-fill: #382519;
+}
+:is(.unified-notice, .notification-history-row)[data-category='hge'][data-tone='confirmed'] {
+  --notice: #c45a17;
+  --notice-fill: #2b1306;
+}
+.unified-notice[data-tone] {
+  width: min(560px, 100%);
+  padding: 14px 30px 14px 14px;
+  gap: 14px;
+  border-left-width: 5px;
+}
+.unified-notice[data-tone] .unified-notice-icon {
+  width: 48px;
+  height: 56px;
+  padding-right: 12px;
+  border-right: 1px solid color-mix(in srgb, var(--notice) 35%, transparent);
+  box-sizing: content-box;
+  stroke-width: 1.65;
+  margin-top: 4px;
+}
+.unified-notice[data-tone] h2 {
+  color: #fff;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.2;
+  margin: 0 0 7px;
+}
+.unified-notice[data-tone] p {
+  color: #e5eee8;
+  font-size: 14px;
+  line-height: 1.35;
+  margin: 4px 0;
+}
+.unified-notice[data-tone] .notification-location {
+  color: color-mix(in srgb, var(--notice) 60%, white);
+}
+.notification-evidence {
+  display: table;
+  margin-top: 8px;
+  border: 1px solid var(--notice);
+  background: color-mix(in srgb, var(--notice) 13%, #071010);
+  color: color-mix(in srgb, var(--notice) 70%, white);
+  border-radius: 3px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.unified-notice[data-tone] .notification-value {
+  color: #f2f6f2;
+}
+.unified-notice[data-tone] .collection-values {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top-color: color-mix(in srgb, var(--notice) 30%, transparent);
+}
+.unified-notice[data-tone] .collection-values strong {
+  color: #f0fff6;
+  font-size: 17px;
+}
+.unified-notice[data-tone] .collection-heading small {
+  color: color-mix(in srgb, var(--notice) 65%, white);
+}
+.unified-notice[data-tone] .collection-caveat {
+  font-size: 10px;
+  color: #a9c2b3;
+}
+.unified-notice[data-tone] .collection-separation {
+  font-size: 12px;
+}
+.unified-notice[data-tone] .collection-location {
+  white-space: normal;
+  margin: 3px 0;
+}
+.unified-notice[data-tone] .collection-progress {
+  font-size: 12px;
+  color: #e6f7ed;
+}
+.unified-notice[data-tone] .notification-open {
+  color: color-mix(in srgb, var(--notice) 65%, white);
+}
+.unified-notice[data-tone].scan-species-notice {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.unified-notice[data-tone].scan-species-notice .unified-notice-icon {
+  width: 30px;
+  height: 32px;
+  padding-right: 8px;
+  margin-top: 1px;
+}
+.unified-notice[data-tone].scan-species-notice h2 {
+  font-size: 18px;
+  margin: 0 0 6px;
+}
+.notification-game-surface .unified-notice[data-tone] {
+  width: 100%;
+  padding: 12px;
+  gap: 11px;
+  overflow: hidden;
+}
+.notification-game-surface.compact .unified-notice[data-tone] {
+  padding: 10px;
+  gap: 9px;
+}
+.notification-game-surface.compact .unified-notice-icon {
+  width: 34px;
+  height: 44px;
+  padding-right: 9px;
+}
+.notification-game-surface.compact .unified-notice[data-tone] h2 {
+  font-size: 18px;
+}
+.notification-game-surface.compact .unified-notice[data-tone] p {
+  font-size: 12px;
+  line-height: 1.3;
+}
+.notification-game-surface.compact .notification-evidence {
+  margin-top: 5px;
+  padding: 2px 6px;
+  font-size: 10px;
+}
+.notification-game-surface.compact .unified-notice[data-tone] .collection-values strong {
+  font-size: 14px;
+}
+.notification-game-surface .unified-notice[data-tone].collection-notice h2 {
+  font-size: 19px;
+}
+.notification-game-surface.compact .unified-notice[data-tone].collection-notice h2 {
+  font-size: 17px;
+}
+.notification-game-surface.large .unified-notice[data-tone] h2 {
+  font-size: 23px;
+}
+.notification-game-surface .unified-notice[data-tone].scan-species-notice {
+  padding: 10px 12px;
+}
+.notification-game-surface .unified-notice[data-tone].scan-species-notice h2 {
+  font-size: 18px;
+}
+.notification-history-row[data-tone] .notification-history-icon {
+  width: 32px;
+  height: 38px;
+  margin-top: 2px;
+  stroke-width: 1.6;
+}
+.notification-history-row[data-tone] .notification-history-open > strong {
+  color: #fff;
+  font-weight: 650;
+}
+.notification-history-row[data-tone] .notification-verification {
+  color: color-mix(in srgb, var(--notice) 65%, white);
+}
+.notification-history-row[data-tone] .notification-history-value {
+  color: #e8f6f0;
+}

@@ -39,12 +39,17 @@ export function scanSpecies(
   ];
   // The native candidate also covers a fresh observation before a complete body snapshot exists.
   const candidate = row.exobiology;
+  const identified = (finding?.species ?? [])
+    .filter((s) => s.status === 'Species Confirmed')
+    .map((s) => s.name);
   if (
     !species.length &&
     typeof candidate?.species === 'string' &&
     (candidate.confirmed === true || predictions)
-  )
+  ) {
     species.push(candidate.species);
+    if (candidate.confirmed === true) identified.push(candidate.species);
+  }
   if (!species.length && !row.biological_confirmed && !(finding?.signals && finding.signals > 0))
     return undefined;
   const name = String(body?.body || row.body || candidate?.body || '');
@@ -53,5 +58,9 @@ export function scanSpecies(
     systemName && name.toLowerCase().startsWith(systemName.toLowerCase() + ' ')
       ? name.slice(systemName.length).trim()
       : name;
-  return { body: short || (row.body_id != null ? String(row.body_id) : '?'), species };
+  return {
+    body: short || (row.body_id != null ? String(row.body_id) : '?'),
+    species,
+    ...(identified.length ? { identified } : {}),
+  };
 }

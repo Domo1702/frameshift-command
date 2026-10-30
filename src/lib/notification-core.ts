@@ -33,8 +33,14 @@ export type NotificationEvent = {
   destination?: NotificationDestination;
   expiresAt?: number;
   estimatedValue?: { credits: number; basis: 'organic' | 'cartographic' };
-  sampleCollection?: { name: string; progress: number | null; complete: boolean };
-  scanSpecies?: { body: string; species: string[] };
+  sampleCollection?: {
+    name: string;
+    progress: number | null;
+    complete: boolean;
+    separationMetres?: number;
+  };
+  scanSpecies?: { body: string; species: string[]; identified?: string[] };
+  bodyDetails?: { type?: string; distanceLs?: number; landable?: boolean; terraformable?: boolean };
   hgeSignals?: { active: number; expiresAt?: number };
   test?: boolean;
   relevance?: 'system' | 'commander';
@@ -303,7 +309,13 @@ export class NotificationManager {
           e.scanSpecies.species.length <= 128 &&
           e.scanSpecies.species.every(
             (s) => typeof s === 'string' && s.length > 0 && s.length <= 180,
-          ))) &&
+          ) &&
+          (e.scanSpecies.identified == null ||
+            (Array.isArray(e.scanSpecies.identified) &&
+              e.scanSpecies.identified.length <= 128 &&
+              e.scanSpecies.identified.every(
+                (s) => typeof s === 'string' && e.scanSpecies!.species.includes(s),
+              ))))) &&
       (!e.sampleCollection ||
         (e.category === 'exobiology' &&
           ['journal', 'test'].includes(e.verification) &&
@@ -311,11 +323,23 @@ export class NotificationManager {
           e.sampleCollection.name.length > 0 &&
           e.sampleCollection.name.length <= 180 &&
           typeof e.sampleCollection.complete === 'boolean' &&
+          (e.sampleCollection.separationMetres == null ||
+            (Number.isFinite(e.sampleCollection.separationMetres) &&
+              e.sampleCollection.separationMetres > 0 &&
+              e.sampleCollection.separationMetres <= 10000)) &&
           (e.sampleCollection.progress === null ||
             (Number.isInteger(e.sampleCollection.progress) &&
               e.sampleCollection.progress >= 1 &&
               e.sampleCollection.progress <= 3)) &&
           (!e.sampleCollection.complete || e.sampleCollection.progress === 3))) &&
+      (!e.bodyDetails ||
+        ((e.bodyDetails.type == null ||
+          (typeof e.bodyDetails.type === 'string' && e.bodyDetails.type.length <= 200)) &&
+          (e.bodyDetails.distanceLs == null ||
+            (Number.isFinite(e.bodyDetails.distanceLs) && e.bodyDetails.distanceLs >= 0)) &&
+          (e.bodyDetails.landable == null || typeof e.bodyDetails.landable === 'boolean') &&
+          (e.bodyDetails.terraformable == null ||
+            typeof e.bodyDetails.terraformable === 'boolean'))) &&
       (!e.hgeSignals ||
         (e.category === 'hge' &&
           e.verification === 'journal' &&

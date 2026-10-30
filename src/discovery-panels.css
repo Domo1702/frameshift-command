@@ -32,6 +32,12 @@
 .discovery-panel[data-category='exobiology'] {
   --panel: #30df8b;
 }
+.discovery-panel[data-category='mining'] {
+  --panel: #e4bf35;
+}
+.discovery-panel[data-category='hge'] {
+  --panel: #e58240;
+}
 .discovery-panel > header {
   display: flex;
   align-items: center;

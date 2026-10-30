@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
+const notificationStyleQA = process.env.NOTIFICATION_STYLE_QA === '1';
 const neuralMode = process.env.VOICE_NEURAL === '1';
 const root = resolve('.tools/voice-phase12/native-' + Date.now()),
   journals = resolve(root, 'journals');
@@ -174,6 +175,26 @@ async function manual(category) {
   report.playback.at(-1).status = 'completed';
   return r;
 }
+async function captureNotificationStyle(name) {
+  if (!notificationStyleQA) return;
+  await until(
+    () => execute('return !!document.querySelector(".unified-notice-layer .unified-notice")'),
+    'native popup ' + name,
+  );
+  await pause(270);
+  const detail = await execute(
+    'const e=document.querySelector(".unified-notice-layer .unified-notice");return e&&{category:e.dataset.category,tone:e.dataset.tone,heading:getComputedStyle(e.querySelector("h2")).color,width:e.getBoundingClientRect().width,clipped:e.scrollWidth>e.clientWidth}',
+  );
+  assert.ok(detail);
+  assert.equal(detail.heading, 'rgb(255, 255, 255)');
+  assert.equal(detail.clipped, false);
+  (report.notificationStyles ??= []).push({ name, ...detail });
+  fs.mkdirSync('docs/screenshots/notification-reference', { recursive: true });
+  fs.writeFileSync(
+    `docs/screenshots/notification-reference/native-${name}.png`,
+    Buffer.from(await request('GET', `/session/${session}/screenshot`), 'base64'),
+  );
+}
 const organic = (stage, address = 1, variant = 'A') => ({
   event: 'ScanOrganic',
   ScanType: stage,
@@ -194,6 +215,8 @@ try {
     'driver',
   );
   await open();
+  if (notificationStyleQA)
+    await request('POST', `/session/${session}/window/rect`, { width: 1080, height: 960 });
   report.application = await invoke('get_build_info');
   assert.equal(report.application.identifier, 'com.frameshift.command.preview');
   assert.equal(report.application.updatesEnabled, false);
@@ -406,6 +429,7 @@ try {
   });
   const bio = await started('bio-signals', at);
   assert.match((await status()).active.text, /Possible|Biological/);
+  await captureNotificationStyle('exo-scan');
   await completed(bio);
   report.checks.fssAcceptedEventSpeech = true;
   await request('POST', `/session/${session}/window/minimize`, {});
@@ -454,7 +478,10 @@ try {
   );
   assert.equal(latest.queued, 0);
   report.checks.systemChangeCancellation = true;
-  await request('POST', `/session/${session}/window/rect`, { width: 1200, height: 960 });
+  await request('POST', `/session/${session}/window/rect`, {
+    width: notificationStyleQA ? 1080 : 1200,
+    height: 960,
+  });
   at = Date.now();
   append({
     event: 'FSSSignalDiscovered',
@@ -465,6 +492,7 @@ try {
     ThreatLevel: 0,
   });
   const hge = await started('hge-confirmed', at);
+  await captureNotificationStyle('confirmed-hge');
   await completed(hge);
   report.checks.confirmedHgeJournalToSpeech = true;
   append({
@@ -493,6 +521,7 @@ try {
     Signals: [{ Type: 'Platinum', Count: 2 }],
   });
   const mining = await started('mining-pristine', at);
+  await captureNotificationStyle('pristine-mining');
   await completed(mining);
   report.checks.groupedPristineJournalToSpeech = true;
   at = Date.now();
@@ -598,7 +627,12 @@ try {
     }
     await request('POST', `/session/${session}/window/rect`, { width: 1080, height: 960 });
   }
-  if(neuralMode){const l=await invoke('voice_library_status');await invoke('voice_library_configure',{settings:{...l.settings,threads:1,cacheMb:64,recommendationsDismissed:true}});}
+  if (neuralMode) {
+    const l = await invoke('voice_library_status');
+    await invoke('voice_library_configure', {
+      settings: { ...l.settings, threads: 1, cacheMb: 64, recommendationsDismissed: true },
+    });
+  }
   await request('DELETE', `/session/${session}`);
   session = null;
   await open();
@@ -613,8 +647,11 @@ try {
     for (const category of ['hge', 'exobiology', 'mining', 'other'])
       assert.ok(latest.settings.profiles[category].voice.startsWith('kokoro:'));
     report.checks.fourNeuralAssignmentsPersistAfterRestart = true;
-    const restored=await invoke('voice_library_status');assert.equal(restored.settings.threads,1);assert.equal(restored.settings.cacheMb,64);assert.equal(restored.settings.recommendationsDismissed,true);
-    report.checks.neuralPerformancePreferencesPersist=true;
+    const restored = await invoke('voice_library_status');
+    assert.equal(restored.settings.threads, 1);
+    assert.equal(restored.settings.cacheMb, 64);
+    assert.equal(restored.settings.recommendationsDismissed, true);
+    report.checks.neuralPerformancePreferencesPersist = true;
     const lib = () => invoke('voice_library_status');
     let l = await lib();
     const model = resolve(l.root, l.packId, 'model/model.int8.onnx');
@@ -668,7 +705,11 @@ try {
   report.passed = true;
   report.verifiedAt = new Date().toISOString();
   fs.writeFileSync(
-    neuralMode ? '.tools/neural-voice/native.json' : '.tools/voice-phase12/native.json',
+    notificationStyleQA
+      ? '.tools/notification-reference-native.json'
+      : neuralMode
+        ? '.tools/neural-voice/native.json'
+        : '.tools/voice-phase12/native.json',
     JSON.stringify(report, null, 2) + '\n',
   );
   console.log(JSON.stringify(report));

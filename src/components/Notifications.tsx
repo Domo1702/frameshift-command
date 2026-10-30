@@ -3,7 +3,20 @@ import { explorerIndex } from '../lib/explorer';
 import { isExobiologyOpportunity } from '../lib/dashboard-exobiology';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { listen } from '@tauri-apps/api/event';
-import { Leaf, Pickaxe, Radar, Orbit, X, Check, ArrowRight, Bell } from 'lucide-react';
+import {
+  Leaf,
+  Dna,
+  Globe2,
+  BookOpen,
+  MountainSnow as Volcano,
+  Pickaxe,
+  Radar,
+  Orbit,
+  X,
+  Check,
+  ArrowRight,
+  Bell,
+} from 'lucide-react';
 import { command, desktop } from '../lib/bridge';
 import { useApp } from '../lib/store';
 import { systemScope } from '../lib/system-workspace';
@@ -33,8 +46,16 @@ import type { Commander } from '../lib/types';
 import '../notifications.css';
 import '../discovery-panels.css';
 
+import {
+  notificationTone,
+  notificationEvidence,
+  notificationLocation,
+  remainingSignalTime,
+  notificationDescription,
+} from '../lib/notification-presentation';
+
 const names = { exobiology: 'Exobiology', mining: 'Mining', hge: 'HGE', powerplay: 'Powerplay' };
-const icons = { exobiology: Leaf, mining: Pickaxe, hge: Radar, powerplay: Orbit };
+const icons = { exobiology: Dna, mining: Pickaxe, hge: Radar, powerplay: Orbit };
 const verification = {
   predicted: 'Predicted',
   community: 'Community reported',
@@ -46,6 +67,29 @@ const verificationLabel = (event: NotificationEvent) =>
   event.miningFindings && new Set(event.miningFindings.map((f) => f.source)).size > 1
     ? 'Mixed evidence · see resources'
     : verification[event.verification];
+function noticeIcon(event: NotificationEvent) {
+  if (event.category !== 'exobiology') return icons[event.category];
+  if (
+    event.estimatedValue?.basis === 'cartographic' ||
+    /terraform|valuable body/i.test(event.title)
+  )
+    return Globe2;
+  if (/geological/i.test(event.title)) return Volcano;
+  if (/codex/i.test(event.title)) return BookOpen;
+  return Dna;
+}
+function HgeTime({ event }: { event: NotificationEvent }) {
+  const [now, setNow] = useState(Date.now());
+  const expiry = event.hgeSignals?.expiresAt;
+  useEffect(() => {
+    if (expiry == null) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [expiry]);
+  return expiry != null && Number.isFinite(expiry) ? (
+    <p className="notification-signal-time">Time remaining: {remainingSignalTime(expiry, now)}</p>
+  ) : null;
+}
 function MiningFindings({
   event,
   compact = false,
@@ -102,10 +146,12 @@ function SampleCollectionCard({
       aria-label={event.test ? 'Test sample collection' : event.title}
       data-notification-id={event.id}
       data-category="exobiology"
+      data-tone={notificationTone(event)}
       className={`unified-notice collection-notice ${leaving ? 'leaving' : ''}`}
     >
-      <Leaf className="unified-notice-icon" aria-hidden="true" />
+      <Dna className="unified-notice-icon" aria-hidden="true" />
       <div className="unified-notice-content">
+        <h2 title={sample.name}>{sample.name}</h2>
         <div className="collection-heading">
           <small>
             {event.test
@@ -116,12 +162,11 @@ function SampleCollectionCard({
           </small>
           <strong className="collection-progress">{sample.progress ?? '?'} / 3</strong>
         </div>
-        <h2 title={sample.name}>{sample.name}</h2>
         <p
           className="collection-location"
           title={[event.system, event.body].filter(Boolean).join(' · ')}
         >
-          {event.body || event.system || 'Body not recorded'}
+          {notificationLocation(event) || 'Body not recorded'}
         </p>
         <div className="collection-values">
           <div>
@@ -133,6 +178,9 @@ function SampleCollectionCard({
             <strong>{value(base == null ? undefined : base * 5)}</strong>
           </div>
         </div>
+        {Number.isFinite(sample.separationMetres) && (
+          <p className="collection-separation">Sample separation: {sample.separationMetres} m</p>
+        )}
         <p className="collection-caveat">
           * Conditional 5× total · eligibility unverified · paid after analysis and sale.
         </p>
@@ -172,16 +220,21 @@ export function NotificationCard({
         aria-label={`Body ${event.scanSpecies.body}`}
         data-notification-id={event.id}
         data-category="exobiology"
+        data-tone={notificationTone(event)}
         className={`unified-notice scan-species-notice ${leaving ? 'leaving' : ''}`}
       >
-        <h2>{event.scanSpecies.body}</h2>
-        <ul className={event.scanSpecies.species.length > 8 ? 'scan-species-columns' : undefined}>
-          {(event.scanSpecies.species.length ? event.scanSpecies.species : ['Species unknown']).map(
-            (name) => (
+        <Dna className="unified-notice-icon" aria-hidden="true" />
+        <div className="unified-notice-content">
+          <h2>{event.scanSpecies.body}</h2>
+          <ul className={event.scanSpecies.species.length > 8 ? 'scan-species-columns' : undefined}>
+            {(event.scanSpecies.species.length
+              ? event.scanSpecies.species
+              : ['Species unknown']
+            ).map((name) => (
               <li key={name}>{name}</li>
-            ),
-          )}
-        </ul>
+            ))}
+          </ul>
+        </div>
       </section>
     );
   if (event.sampleCollection)
@@ -194,7 +247,7 @@ export function NotificationCard({
         leaving={leaving}
       />
     );
-  const Icon = icons[event.category];
+  const Icon = noticeIcon(event);
   return (
     <section
       role="status"
@@ -203,37 +256,29 @@ export function NotificationCard({
       aria-label={event.test ? 'Test notification' : event.title}
       data-notification-id={event.id}
       data-category={event.category}
+      data-tone={notificationTone(event)}
       className={`unified-notice severity-${event.severity} ${leaving ? 'leaving' : ''}`}
     >
       <Icon className="unified-notice-icon" aria-hidden="true" />
       <div className="unified-notice-content">
-        <small>
-          {event.test
-            ? 'TEST · NO LIVE DISCOVERY'
-            : `FRAMESHIFT · ${names[event.category].toUpperCase()}`}{' '}
-          <span>
-            {event.severity === 'high'
-              ? 'High priority'
-              : event.severity === 'potential'
-                ? 'Potential'
-                : 'Information'}
-          </span>
-        </small>
         <h2>{event.title}</h2>
-        <p>{[event.system, event.body ?? event.site].filter(Boolean).join(' · ')}</p>
-        <p>{event.description}</p>
-        <MiningFindings event={event} compact overlay={overlay} />
+        <p className="notification-location">{notificationLocation(event)}</p>
+        <p>{notificationDescription(event)}</p>
+        <MiningFindings event={event} compact={overlay} overlay={overlay} />
+        <HgeTime event={event} />
+        {event.bodyDetails?.type && <p>{event.bodyDetails.type}</p>}
+        {Number.isFinite(event.bodyDetails?.distanceLs) && (
+          <p>{event.bodyDetails!.distanceLs!.toLocaleString()} Ls</p>
+        )}
+        {event.bodyDetails?.terraformable && (
+          <p>Terraformable{event.bodyDetails.landable ? ' · Landable' : ''}</p>
+        )}
+        <span className="notification-evidence">{notificationEvidence(event)}</span>
         {event.estimatedValue && (
           <p className="notification-value">
             Estimated base value {event.estimatedValue.credits.toLocaleString()} Cr{' '}
             <small>Bonuses excluded</small>
           </p>
-        )}
-        {!overlay && (
-          <footer>
-            <span>{verificationLabel(event)}</span>
-            <span>{event.source}</span>
-          </footer>
         )}
         {!overlay && open && (
           <button onClick={open} className="notification-open">
@@ -523,8 +568,13 @@ function DiscoveryEntry({
   return (
     <article
       data-category={r.category}
+      data-tone={notificationTone(r)}
       className={`notification-history-row severity-${r.severity} ${r.read ? 'read' : ''}`}
     >
+      {(() => {
+        const Icon = noticeIcon(r);
+        return <Icon className="notification-history-icon" aria-hidden="true" />;
+      })()}
       <button
         className="notification-history-open"
         onClick={async () => {
@@ -537,25 +587,16 @@ function DiscoveryEntry({
           <span className="notification-history-location">{r.body ?? r.site}</span>
         )}
         <span className={`notification-verification verification-${r.verification}`}>
-          {verificationLabel(r)}
+          {notificationEvidence(r)}
         </span>
-        <span className="notification-history-description">
-          {r.description.replace('active journal-confirmed', 'recorded journal-confirmed')}
-        </span>
+        <span className="notification-history-description">{notificationDescription(r)}</span>
         <MiningFindings event={r} />
         {r.estimatedValue && (
           <span className="notification-history-value">
             Estimated base: {r.estimatedValue.credits.toLocaleString()} Cr · Bonuses excluded
           </span>
         )}
-        <small>
-          {r.source} · {new Date(r.timestamp).toLocaleTimeString()} ·{' '}
-          {r.severity === 'high'
-            ? 'High priority'
-            : r.severity === 'potential'
-              ? 'Potential'
-              : 'Information'}
-        </small>
+        <small>{new Date(r.timestamp).toLocaleTimeString()}</small>
       </button>
       <div className="notification-history-actions">
         <button

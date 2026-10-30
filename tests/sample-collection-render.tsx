@@ -20,7 +20,12 @@ export function renderSample(width: number) {
         verification: 'test',
         dedupKey: 'test',
         test: true,
-        sampleCollection: { name: 'Stratum Tectonicas — Emerald', progress: 2, complete: false },
+        sampleCollection: {
+          name: 'Stratum Tectonicas — Emerald',
+          progress: 2,
+          complete: false,
+          separationMetres: 500,
+        },
         estimatedValue: { credits: 19010800, basis: 'organic' },
         body: 'Synthetic Alpha 1',
       }}

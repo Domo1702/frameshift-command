@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { Commander, JournalRecord } from '../../lib/types';
-import { discoveryValue } from '../../lib/explorer';
+import { discoveryValue, explorerIndex } from '../../lib/explorer';
 import {
   loadExplorerWorkspace,
   newExplorerSession,
@@ -55,23 +55,45 @@ export function ExplorerNotifications({
     ): Omit<
       NotificationInput,
       'severity' | 'title' | 'description' | 'verification' | 'dedupKey'
-    > => ({
-      scope,
-      category: 'exobiology',
-      system: r.system ?? c?.system?.StarSystem,
-      systemKey: String(r.system_key ?? notificationSystemKey(c)),
-      body: r.body,
-      bodyKey: r.body_id != null ? `${r.system_key}:${r.body_id}` : undefined,
-      source: 'Live journal',
-      sourceId: r.id,
-      timestamp: r.timestamp,
-      destination: {
-        module: 'Explorer',
-        system: r.system,
-        systemKey: r.system_key,
+    > => {
+      const body = (
+        explorerIndex(c, scope).bodies.get(String(r.system_key ?? c?.explorer?.current_system)) ??
+        []
+      ).find((b) =>
+        r.body_id != null ? String(b.BodyID) === String(r.body_id) : b.body === r.body,
+      );
+      const detail = body
+        ? {
+            ...(typeof body.PlanetClass === 'string' ? { type: body.PlanetClass } : {}),
+            ...(typeof body.DistanceFromArrivalLS === 'number' &&
+            Number.isFinite(body.DistanceFromArrivalLS)
+              ? { distanceLs: body.DistanceFromArrivalLS }
+              : {}),
+            ...(typeof body.Landable === 'boolean' ? { landable: body.Landable } : {}),
+            ...(['Terraformable', 'Terraformed'].includes(String(body.TerraformState))
+              ? { terraformable: true }
+              : {}),
+          }
+        : undefined;
+      return {
+        scope,
+        category: 'exobiology',
+        system: r.system ?? c?.system?.StarSystem,
+        systemKey: String(r.system_key ?? notificationSystemKey(c)),
+        body: r.body,
         bodyKey: r.body_id != null ? `${r.system_key}:${r.body_id}` : undefined,
-      },
-    });
+        source: 'Live journal',
+        sourceId: r.id,
+        timestamp: r.timestamp,
+        ...(detail && Object.keys(detail).length ? { bodyDetails: detail } : {}),
+        destination: {
+          module: 'Explorer',
+          system: r.system,
+          systemKey: r.system_key,
+          bodyKey: r.body_id != null ? `${r.system_key}:${r.body_id}` : undefined,
+        },
+      };
+    };
     for (const r of fresh) {
       if (
         r.evidence?.classification !== 'LIVE_CONFIRMED' ||
