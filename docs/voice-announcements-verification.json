@@ -1,0 +1,62 @@
+{
+  "version": "0.11.0-preview.1",
+  "branch": "preview",
+  "implementationCommit": "405f47c238b384f64ec4c80e1b22165f1fdaa8e6",
+  "stableUnchanged": "0.10.10",
+  "masterUnchanged": "e70c072af8429bac05ea7192b8f36b99c7d5344f",
+  "identity": "com.frameshift.command.preview",
+  "productionUpdatesEnabled": false,
+  "publicRelease": false,
+  "installer": {
+    "path": ".tools/preview/delivery/FrameShift Command Preview_0.11.0-preview.1_x64-setup.exe",
+    "bytes": 50516164,
+    "sha256": "104134DC421F8E1D12BF49ECD4ECFAC18231F15B027DDA488918690814EE93CD",
+    "installed": false
+  },
+  "tests": {
+    "typescript": "passed in final combined Preview build",
+    "frontend": 673,
+    "rustDesktopPreview": 116,
+    "rustIgnored": 2,
+    "browser": 31,
+    "native": {
+      "passed": true,
+      "receipt": "voice-announcements-native-verification.json",
+      "checks": {
+        "disabledByDefaultAndQuietImport": true,
+        "allProfilePreviewsCompleted": true,
+        "explicitInstalledVoiceHonoured": true,
+        "missingVoiceFallback": true,
+        "missingDeviceRefused": true,
+        "explicitSapiOutput": "System (3- TC-HELICON GoXLR)",
+        "nativeStopSpeaking": true,
+        "fssAcceptedEventSpeech": true,
+        "minimisedJournalToSpeech": true,
+        "sameVisitDuplicateSuppressed": true,
+        "priorityInterruptsLowerSpeech": true,
+        "systemChangeCancellation": true,
+        "confirmedHgeJournalToSpeech": true,
+        "groupedPristineJournalToSpeech": true,
+        "commanderCancellation": true,
+        "disconnectCancellation": true,
+        "replayIsolation": true,
+        "reconnectQuiet": true,
+        "restartPreferencesAndNoBacklog": true
+      }
+    }
+  },
+  "nativeAttemptNotes": "Initial acceptance passed. The expanded run reused unchanged sample progress after interruption, correctly triggering repeat suppression. The cancellation fixture was corrected to a distinct synthetic sample; the final expanded acceptance passed.",
+  "limitations": {
+    "maleSapiVoiceAvailable": false,
+    "availableVoices": [
+      "Microsoft Hazel Desktop - English (Great Britain)",
+      "Microsoft Zira Desktop - English (United States)"
+    ],
+    "physicalAudioVerified": false,
+    "actualGameForegroundVerified": false,
+    "physicalSleepResumeVerified": false,
+    "hostNetworkAdapterDisabled": false
+  },
+  "journalsReadOnly": true,
+  "verifiedAt": "2026-10-30T09:12:14.196Z"
+}

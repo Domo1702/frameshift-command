@@ -1,0 +1,148 @@
+{
+  "passed": true,
+  "syntheticData": true,
+  "installerExecuted": false,
+  "physicalAudioVerified": false,
+  "actualGameForegroundVerified": false,
+  "checks": {
+    "disabledByDefaultAndQuietImport": true,
+    "allProfilePreviewsCompleted": true,
+    "explicitInstalledVoiceHonoured": true,
+    "missingVoiceFallback": true,
+    "missingDeviceRefused": true,
+    "explicitSapiOutput": "System (3- TC-HELICON GoXLR)",
+    "nativeStopSpeaking": true,
+    "fssAcceptedEventSpeech": true,
+    "minimisedJournalToSpeech": true,
+    "sameVisitDuplicateSuppressed": true,
+    "priorityInterruptsLowerSpeech": true,
+    "systemChangeCancellation": true,
+    "confirmedHgeJournalToSpeech": true,
+    "groupedPristineJournalToSpeech": true,
+    "commanderCancellation": true,
+    "disconnectCancellation": true,
+    "replayIsolation": true,
+    "reconnectQuiet": true,
+    "restartPreferencesAndNoBacklog": true
+  },
+  "playback": [
+    {
+      "category": "hge",
+      "voice": "Microsoft Hazel Desktop - English (Great Britain)",
+      "status": "completed"
+    },
+    {
+      "category": "exobiology",
+      "voice": "Microsoft Hazel Desktop - English (Great Britain)",
+      "status": "completed"
+    },
+    {
+      "category": "mining",
+      "voice": "Microsoft Hazel Desktop - English (Great Britain)",
+      "status": "completed"
+    },
+    {
+      "category": "other",
+      "voice": "Microsoft Hazel Desktop - English (Great Britain)",
+      "status": "completed"
+    },
+    {
+      "category": "exobiology",
+      "voice": "Microsoft Zira Desktop - English (United States)",
+      "status": "completed"
+    },
+    {
+      "category": "exobiology",
+      "voice": "Microsoft Hazel Desktop - English (Great Britain)",
+      "status": "completed"
+    },
+    {
+      "category": "other",
+      "voice": "Microsoft Hazel Desktop - English (Great Britain)",
+      "status": "completed"
+    }
+  ],
+  "application": {
+    "defaultDataDirectory": "C:\\Users\\domin\\AppData\\Roaming\\com.frameshift.command.preview",
+    "identifier": "com.frameshift.command.preview",
+    "preview": true,
+    "updatesEnabled": false,
+    "version": "0.11.0-preview.1",
+    "webviewDataDirectory": "C:\\Users\\domin\\AppData\\Local\\com.frameshift.command.preview"
+  },
+  "catalog": {
+    "voices": [
+      {
+        "name": "Microsoft Hazel Desktop - English (Great Britain)",
+        "gender": "Female",
+        "language": "809"
+      },
+      {
+        "name": "Microsoft Zira Desktop - English (United States)",
+        "gender": "Female",
+        "language": "409"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "System (3- TC-HELICON GoXLR)"
+      },
+      {
+        "name": "Headphones (Oculus Virtual Audio Device)"
+      },
+      {
+        "name": "Sample (3- TC-HELICON GoXLR)"
+      },
+      {
+        "name": "Game (3- TC-HELICON GoXLR)"
+      },
+      {
+        "name": "Speakers (Steam Streaming Microphone)"
+      },
+      {
+        "name": "Music (3- TC-HELICON GoXLR)"
+      },
+      {
+        "name": "Chat (3- TC-HELICON GoXLR)"
+      },
+      {
+        "name": "Speakers (Steam Streaming Speakers)"
+      }
+    ]
+  },
+  "profiles": {
+    "exobiology": {
+      "voice": {
+        "name": "Microsoft Hazel Desktop - English (Great Britain)",
+        "gender": "Female",
+        "language": "809"
+      },
+      "fallback": null
+    },
+    "hge": {
+      "voice": {
+        "name": "Microsoft Hazel Desktop - English (Great Britain)",
+        "gender": "Female",
+        "language": "809"
+      },
+      "fallback": "No Male SAPI voice is available. Using Microsoft Hazel Desktop - English (Great Britain) (Female)."
+    },
+    "mining": {
+      "voice": {
+        "name": "Microsoft Hazel Desktop - English (Great Britain)",
+        "gender": "Female",
+        "language": "809"
+      },
+      "fallback": "No Male SAPI voice is available. Using Microsoft Hazel Desktop - English (Great Britain) (Female)."
+    },
+    "other": {
+      "voice": {
+        "name": "Microsoft Hazel Desktop - English (Great Britain)",
+        "gender": "Female",
+        "language": "809"
+      },
+      "fallback": "No Male SAPI voice is available. Using Microsoft Hazel Desktop - English (Great Britain) (Female)."
+    }
+  },
+  "verifiedAt": "2026-10-30T09:06:07.897Z"
+}

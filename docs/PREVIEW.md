@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.10.10-preview.1**. It contains **Explorer, Exobiology, their game-screen notifications and value estimates, and Powerplay together**, alongside the stable 0.10.10 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.11.0-preview.1**. It contains **Explorer, Exobiology, Powerplay and offline voice announcements together**, alongside the stable 0.10.10 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.10.10-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.11.0-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -311,3 +311,9 @@ The user authorised the compact sample-card and latency update for Master, Previ
 ## Species-only scan overlays — v0.10.10
 
 FSS/DSS Exobiology game cards show only a short body designation and supported species names, using the same matching as Explorer. Unknown species stay explicit. Journal/source/diagnostic footers are removed from game cards, while full details remain in the app. Duration choices are 3, 5 and 10 seconds, with old 8-second preferences migrated to 10. Duplicate FSS/DSS findings are collapsed without suppressing DSS refinements. The user authorised promotion to Master and both distribution repositories. [Release report](RELEASE-0.10.10.md).
+
+## Phase 12 — offline voice announcements
+
+Preview 0.11.0-preview.1 adds opt-in Windows SAPI speech under Settings → Voice Announcements, with four profiles, explicit audio-output selection, volume/rate controls and a bounded native queue. Accepted unified events are the only discovery source. Minimised journal-to-speech delivery, GoXLR output selection, cancellation, missing-voice/device behavior, priority interruption and quiet restarts passed native acceptance. This PC exposes Hazel and Zira (female); male-preferred profiles visibly fall back. Master/public remains v0.10.10. No release or production updater changes were made.
+
+[Configuration and limitations](voice-announcements.md) · [Implementation report](PHASE-12-VOICE-REPORT.md) · [Build/test receipt](voice-announcements-verification.json).

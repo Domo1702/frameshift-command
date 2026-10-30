@@ -59,6 +59,10 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 
 Future feature work stays on `preview`. Production promotion requires explicit user release approval. Build the combined test application with `npm run desktop:preview`; its `com.frameshift.command.preview` identity, data and WebView storage remain separate from production, with production update installation disabled. Preview data is not automatically copied into stable v0.10.10. See the [shared Preview guide](docs/PREVIEW.md).
 
+## Voice announcements — Preview only
+
+The shared **0.11.0-preview.1** build adds opt-in offline Windows speech, four independently selectable voice profiles, audio-output routing and prioritised discovery announcements while minimised. It reuses accepted unified notifications and preserves overlays/history. Automatic speech is off by default. This PC has Hazel/Zira female voices, so male-preferred profiles display an explicit fallback. Stable remains **v0.10.10**. See [configuration](docs/voice-announcements.md), [Phase 12 report](docs/PHASE-12-VOICE-REPORT.md) and [acceptance](docs/voice-announcements-verification.json).
+
 ## Development
 
 Requirements: Node.js 22.12+ (validated with Node 24), npm, Rust 1.90+ with MSVC, Visual Studio C++ Build Tools/Windows SDK and Microsoft WebView2.
