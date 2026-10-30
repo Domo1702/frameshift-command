@@ -61,7 +61,7 @@ Future feature work stays on `preview`. Production promotion requires explicit u
 
 ## Voice announcements — Preview only
 
-The shared **0.11.0-preview.1** build adds opt-in offline Windows speech, four independently selectable voice profiles, audio-output routing and prioritised discovery announcements while minimised. It reuses accepted unified notifications and preserves overlays/history. Automatic speech is off by default. This PC has Hazel/Zira female voices, so male-preferred profiles display an explicit fallback. Stable remains **v0.10.10**. See [configuration](docs/voice-announcements.md), [Phase 12 report](docs/PHASE-12-VOICE-REPORT.md) and [acceptance](docs/voice-announcements-verification.json).
+The shared **0.11.0-preview.2** extends Phase 12 with a searchable **Local AI Voice Library**, 28 Kokoro American/British English voices, editable samples and four independent category assignments. The verified 148.4 MiB runtime/model pack downloads only on request and works locally without Python. Existing Windows voices/preferences and SAPI/GoXLR routing are retained, with explicit fallback, cancellable CPU generation and a bounded audio cache. Automatic announcements remain opt-in and use the existing unified notification scheduler. Piper, Qwen Voice Designer, local-server and GPU speech support are not implemented in this build. Stable remains **v0.10.10**. See [installation and limitations](docs/local-ai-voices.md), [current acceptance](docs/local-ai-voices-verification.json) and the [original Phase 12 report](docs/PHASE-12-VOICE-REPORT.md).
 
 ## Development
 

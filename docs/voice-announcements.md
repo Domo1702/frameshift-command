@@ -1,5 +1,7 @@
 # Phase 12 — offline voice announcements
 
+**Current extension:** [Preview 0.11.0-preview.2 Local AI Voice Library](local-ai-voices.md) adds explicitly installed Kokoro voices, samples, per-category neural assignments and managed CPU generation through this same scheduler. This document and its original receipts describe the Windows-only Preview 1 foundation; use the extension guide for the current installer and Settings sections.
+
 Implemented in the shared **Preview 0.11.0-preview.1**. Stable remains **v0.10.10**. This phase does not publish a release, update the production feed, change the signing key, create another application identity or promote Master.
 
 ## Configure and use

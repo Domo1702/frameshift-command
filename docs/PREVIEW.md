@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.11.0-preview.1**. It contains **Explorer, Exobiology, Powerplay and offline voice announcements together**, alongside the stable 0.10.10 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.11.0-preview.2**. It contains **Explorer, Exobiology, Powerplay and offline Windows/Kokoro voice announcements together**, alongside the stable 0.10.10 features, pledged-power portraits and three separate dashboard discovery panels.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.11.0-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining.
+Run **FrameShift Command Preview_0.11.0-preview.2_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -23,7 +23,7 @@ The old standalone Explorer and Powerplay installers are superseded. They are no
 ## Included together
 
 - Explorer overview, plotted/imported routes, system/body analysis, exobiology species/sampling and the pop-out surface tracker.
-- Shared HGE, Mining, Exobiology and Powerplay notifications, persistent Recent Discoveries, app/game/Both/off delivery and 3/5/8-second preferences. App-only is the safe default. Experimental game delivery requires explicit selection and live-game acceptance.
+- Shared HGE, Mining, Exobiology and Powerplay notifications, persistent Recent Discoveries, app/game/Both/off delivery and 3/5/10-second preferences. App-only is the safe default. Experimental game delivery requires explicit selection and live-game acceptance.
 - Powerplay My Power, Systems, Targets and Strategy; journal pledge/rank/merits, local intelligence, saved notes and bounded support-network investigations.
 - Both modules use the same selected Commander and journal watcher while retaining separate workspace preferences and replay scopes.
 
@@ -317,3 +317,11 @@ FSS/DSS Exobiology game cards show only a short body designation and supported s
 Preview 0.11.0-preview.1 adds opt-in Windows SAPI speech under Settings → Voice Announcements, with four profiles, explicit audio-output selection, volume/rate controls and a bounded native queue. Accepted unified events are the only discovery source. Minimised journal-to-speech delivery, GoXLR output selection, cancellation, missing-voice/device behavior, priority interruption and quiet restarts passed native acceptance. This PC exposes Hazel and Zira (female); male-preferred profiles visibly fall back. Master/public remains v0.10.10. No release or production updater changes were made.
 
 [Configuration and limitations](voice-announcements.md) · [Implementation report](PHASE-12-VOICE-REPORT.md) · [Build/test receipt](voice-announcements-verification.json).
+
+## Local AI Voice Library — 0.11.0-preview.2
+
+Extends the existing announcement coordinator with 28 Kokoro English voices, searchable metadata, editable samples and independent category choices. The pinned native CPU runtime/model pack installs only on request, verifies both archive and extracted-file SHA-256 hashes, and supports cancellation, trusted original-archive imports, owned-folder removal and configurable storage. Windows preferences and audio routing remain intact; the optional recommendation offer preserves each profile's prior Windows fallback. Generation runs one low-priority process at a time, releases its model on exit and uses bounded cached audio through the existing SAPI output.
+
+The same combined Preview identity and data are retained. Close Preview before installing `.tools/preview/delivery/FrameShift Command Preview_0.11.0-preview.2_x64-setup.exe`. Models are not bundled. Piper, Qwen Voice Designer, local servers and GPU acceleration are not integrated/verified and have no pretend controls. Master, public releases and production updates remain unchanged. The installer is provided for user acceptance and has not been run automatically.
+
+[Installation, performance and limits](local-ai-voices.md) · [Current build/native receipt](local-ai-voices-verification.json) · [Native 1080×960 Settings](screenshots/voice-library/native-1080x960.png).

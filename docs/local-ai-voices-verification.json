@@ -1,0 +1,400 @@
+{
+  "version": "0.11.0-preview.2",
+  "sourceBranch": "preview",
+  "sourceCommit": "130c23b014a411e7bf939879ac60d110de7e5c9f",
+  "masterUnchanged": "e70c072af8429bac05ea7192b8f36b99c7d5344f",
+  "verifiedAt": "2026-10-30T10:22:11.716Z",
+  "passed": true,
+  "build": {
+    "command": "npm run desktop:preview",
+    "installer": {
+      "path": ".tools/preview/delivery/FrameShift Command Preview_0.11.0-preview.2_x64-setup.exe",
+      "bytes": 50660261,
+      "sha256": "5188dc9168495bf9355b0ec80463d417d08bb13755c187705622f8fd76a3f59b"
+    },
+    "executable": {
+      "path": ".tools/preview/FrameShift-Command-Preview.exe",
+      "sha256": "48af68fad00f583719b090a2cc614d87f5a24d0a3e751f404f56a6b9c31ae821"
+    },
+    "identity": "com.frameshift.command.preview",
+    "updatesEnabled": false,
+    "installerExecuted": false,
+    "optionalModelBundled": false
+  },
+  "tests": {
+    "frontend": {
+      "passed": 676,
+      "files": 76,
+      "command": "npm test"
+    },
+    "rust": {
+      "passed": 126,
+      "ignored": 2,
+      "command": "cargo test --manifest-path src-tauri/Cargo.toml --features preview --lib"
+    },
+    "browser": {
+      "passed": 31,
+      "scope": "31 unique targeted checks: 11 voice-library/settings layouts plus 20 retained Explorer/notification checks",
+      "commands": [
+        "npx playwright test tests/ui/voice-settings.spec.ts tests/ui/notification-compact.spec.ts tests/ui/unified-notifications.spec.ts tests/ui/explorer-balanced.spec.ts",
+        "npx playwright test tests/ui/voice-settings.spec.ts"
+      ]
+    },
+    "native": {
+      "script": "VOICE_NEURAL=1 node scripts/voice-announcements-smoke.mjs",
+      "syntheticData": true,
+      "checks": {
+        "disabledByDefaultAndQuietImport": true,
+        "allProfilePreviewsCompleted": true,
+        "explicitInstalledVoiceHonoured": true,
+        "missingVoiceFallback": true,
+        "missingDeviceRefused": true,
+        "explicitSapiOutput": "System (3- TC-HELICON GoXLR)",
+        "neuralDownloadCancellation": true,
+        "corruptImportRefused": true,
+        "nativeVerifiedPackImport": {
+          "milliseconds": 9173,
+          "bytes": 191590689
+        },
+        "installDoesNotOverridePreferences": true,
+        "neuralSelectedOutput": "System (3- TC-HELICON GoXLR)",
+        "neuralCacheHit": true,
+        "librarySampleWithoutAssignmentChange": true,
+        "neuralGenerationCancellationMs": 134,
+        "nativeDownloadAndIntegrity": {
+          "milliseconds": 10730,
+          "bytes": 191590689
+        },
+        "removeUnusedManagedPack": true,
+        "nativeStopSpeaking": true,
+        "fssAcceptedEventSpeech": true,
+        "minimisedJournalToSpeech": true,
+        "sameVisitDuplicateSuppressed": true,
+        "priorityInterruptsLowerSpeech": true,
+        "systemChangeCancellation": true,
+        "confirmedHgeJournalToSpeech": true,
+        "groupedPristineJournalToSpeech": true,
+        "commanderCancellation": true,
+        "disconnectCancellation": true,
+        "replayIsolation": true,
+        "reconnectQuiet": true,
+        "restartPreferencesAndNoBacklog": true,
+        "fourNeuralAssignmentsPersistAfterRestart": true,
+        "neuralPerformancePreferencesPersist": true,
+        "corruptModelWindowsFallback": true,
+        "offlineImportedPackPlaybackAfterRestart": true,
+        "generationTimeoutFallback": true,
+        "boundedCacheCleanup": true
+      },
+      "playback": [
+        {
+          "category": "hge",
+          "voice": "Microsoft Hazel Desktop - English (Great Britain)",
+          "status": "completed"
+        },
+        {
+          "category": "exobiology",
+          "voice": "Microsoft Hazel Desktop - English (Great Britain)",
+          "status": "completed"
+        },
+        {
+          "category": "mining",
+          "voice": "Microsoft Hazel Desktop - English (Great Britain)",
+          "status": "completed"
+        },
+        {
+          "category": "other",
+          "voice": "Microsoft Hazel Desktop - English (Great Britain)",
+          "status": "completed"
+        },
+        {
+          "category": "exobiology",
+          "voice": "Microsoft Zira Desktop - English (United States)",
+          "status": "completed"
+        },
+        {
+          "category": "exobiology",
+          "voice": "Microsoft Hazel Desktop - English (Great Britain)",
+          "status": "completed"
+        },
+        {
+          "category": "other",
+          "voice": "Microsoft Hazel Desktop - English (Great Britain)",
+          "status": "completed"
+        },
+        {
+          "category": "hge",
+          "voice": "George · Kokoro",
+          "status": "completed"
+        },
+        {
+          "category": "exobiology",
+          "voice": "Emma · Kokoro",
+          "status": "completed"
+        },
+        {
+          "category": "mining",
+          "voice": "Michael · Kokoro",
+          "status": "completed"
+        },
+        {
+          "category": "other",
+          "voice": "Daniel · Kokoro",
+          "status": "completed"
+        },
+        {
+          "category": "other",
+          "voice": "Daniel · Kokoro",
+          "status": "completed"
+        },
+        {
+          "category": "hge",
+          "voice": "George · Kokoro",
+          "status": "completed"
+        },
+        {
+          "category": "exobiology",
+          "voice": "Emma · Kokoro",
+          "status": "completed"
+        }
+      ],
+      "layouts": [
+        {
+          "requested": {
+            "width": 1920,
+            "height": 1080
+          },
+          "outer": {
+            "height": 1080,
+            "width": 1920,
+            "x": 432,
+            "y": 478
+          },
+          "viewport": {
+            "height": 1080,
+            "scrollWidth": 1913,
+            "width": 1920
+          }
+        },
+        {
+          "requested": {
+            "width": 1600,
+            "height": 900
+          },
+          "outer": {
+            "height": 900,
+            "width": 1600,
+            "x": 648,
+            "y": 717
+          },
+          "viewport": {
+            "height": 900,
+            "scrollWidth": 1593,
+            "width": 1600
+          }
+        },
+        {
+          "requested": {
+            "width": 1366,
+            "height": 768
+          },
+          "outer": {
+            "height": 768,
+            "width": 1366,
+            "x": 864,
+            "y": 956
+          },
+          "viewport": {
+            "height": 768,
+            "scrollWidth": 1359,
+            "width": 1366
+          }
+        },
+        {
+          "requested": {
+            "width": 1080,
+            "height": 1920
+          },
+          "outer": {
+            "height": 1920,
+            "width": 1080,
+            "x": 1080,
+            "y": 1195
+          },
+          "viewport": {
+            "height": 1920,
+            "scrollWidth": 1073,
+            "width": 1080
+          }
+        },
+        {
+          "requested": {
+            "width": 1080,
+            "height": 960
+          },
+          "outer": {
+            "height": 960,
+            "width": 1080,
+            "x": 1296,
+            "y": 1434
+          },
+          "viewport": {
+            "height": 960,
+            "scrollWidth": 1073,
+            "width": 1080
+          }
+        },
+        {
+          "requested": {
+            "width": 900,
+            "height": 900
+          },
+          "outer": {
+            "height": 900,
+            "width": 900,
+            "x": 1512,
+            "y": 1673
+          },
+          "viewport": {
+            "height": 900,
+            "scrollWidth": 893,
+            "width": 900
+          }
+        },
+        {
+          "requested": {
+            "width": 760,
+            "height": 1000
+          },
+          "outer": {
+            "height": 1000,
+            "width": 760,
+            "x": 1728,
+            "y": 1912
+          },
+          "viewport": {
+            "height": 1000,
+            "scrollWidth": 753,
+            "width": 760
+          }
+        },
+        {
+          "requested": {
+            "width": 560,
+            "height": 600
+          },
+          "outer": {
+            "height": 600,
+            "width": 560,
+            "x": 1944,
+            "y": 2151
+          },
+          "viewport": {
+            "height": 600,
+            "scrollWidth": 553,
+            "width": 560
+          }
+        }
+      ]
+    }
+  },
+  "neuralPerformance": {
+    "provider": "Kokoro 1.0 INT8 / Sherpa-ONNX v1.12.38 CPU",
+    "threads": 2,
+    "measurements": [
+      {
+        "category": "hge",
+        "cacheHit": false,
+        "generationMs": 5198,
+        "peakWorkingSetBytes": 340803584,
+        "provider": "Kokoro",
+        "residentModel": false,
+        "success": true
+      },
+      {
+        "category": "exobiology",
+        "cacheHit": false,
+        "generationMs": 5810,
+        "peakWorkingSetBytes": 325173248,
+        "provider": "Kokoro",
+        "residentModel": false,
+        "success": true
+      },
+      {
+        "category": "mining",
+        "cacheHit": false,
+        "generationMs": 4397,
+        "peakWorkingSetBytes": 328110080,
+        "provider": "Kokoro",
+        "residentModel": false,
+        "success": true
+      },
+      {
+        "category": "other",
+        "cacheHit": false,
+        "generationMs": 3447,
+        "peakWorkingSetBytes": 290648064,
+        "provider": "Kokoro",
+        "residentModel": false,
+        "success": true
+      }
+    ],
+    "cacheHitGenerationMs": 0,
+    "scope": "Generator process peak working set, not total app/game memory. Performance is phrase/hardware dependent."
+  },
+  "storage": {
+    "packId": "kokoro-1.0-int8-sherpa-1.12.38",
+    "downloadBytes": 155628110,
+    "installedBytes": 191590689,
+    "cacheBytesAtEnd": 0,
+    "settingsAfterRestart": {
+      "cacheMb": 64,
+      "fallback": true,
+      "recommendationsDismissed": true,
+      "threads": 1,
+      "timeoutSeconds": 10
+    }
+  },
+  "limitations": {
+    "physicalAudioVerified": false,
+    "realDeviceUnplugVerified": false,
+    "actualGameForegroundVerified": false,
+    "gamePerformanceMeasured": false,
+    "networkAdapterDisabled": false,
+    "offlineValidation": "Verified archive import and real local synthesis/playback after restart. Synthesis uses no HTTP client; network adapter left enabled.",
+    "gpuSpeechVerified": false,
+    "optionalNotImplemented": [
+      "Piper",
+      "Qwen3-TTS Voice Designer",
+      "Local speech server",
+      "Non-English voice exposure",
+      "GPU speech acceleration"
+    ],
+    "speechSafetyLimitSeconds": 25
+  },
+  "sourceHashes": {
+    "data/voices/ATTRIBUTION.txt": "e5680917a13dc73360c77ea7547441954fed0be2787b6972192394cecf31e265",
+    "data/voices/kokoro-v1.json": "582fe011d9cd0624be44006268de6220e957f850fa1e6971ead13f726670f907",
+    "scripts/voice-announcements-smoke.mjs": "82a2637895617bc7f1db080c3f09d6ed6a78e5353da49ffeba54cceaaa2e54ea",
+    "src-tauri/Cargo.lock": "e2275413c17d01b2b9600ba7e29769859afc1000a661439c430b6ed7eece4325",
+    "src-tauri/Cargo.toml": "e82345e9ebfef7ecd85238b289dc5dbf4cbda3fe3ccd65fab1da6e8674c2669a",
+    "src-tauri/src/desktop.rs": "1bf764d97e12772080507de77cdfc2fb1b39092b7dbf02b6f7f9bebb58c1c7eb",
+    "src-tauri/src/lib.rs": "17f438b9777b8c339911298a531a181ca3fb0de86c4bd278eae347d0216d59b7",
+    "src-tauri/src/speech_local.rs": "fbbc389f76418bed2af484d6a376cf80e303907f569fafefd024ac130a581470",
+    "src-tauri/src/speech_windows.rs": "dadfffdae3d7952f1cc503cafc1de6beb3c6597278e73e4ed65474264421a029",
+    "src-tauri/src/voice.rs": "7728d91e47520879a2814621a3b4dc538d75626e7e289f80ca081a79b5519314",
+    "src-tauri/src/voice_core.rs": "2bfccbd6586d6e4f72f0dedb34ccb55ff309e0955b2ca18aa53464d6324797c5",
+    "src-tauri/src/voice_library.rs": "71acae4f029d27def7531b3ee017abdd044bd777665e2c2f33aaab7d4546c3f2",
+    "src-tauri/src/voice_library_desktop.rs": "6d1e34fb1fa37da08feed1979250858e9467012646a3c8dd01953a34b40861ff",
+    "src-tauri/src/voice_tests.rs": "f386586c6dc5a658cab09894302b33f79d9695a3ce1fd01a949e7baecd9e9547",
+    "src-tauri/tauri.preview.conf.json": "b14f7affe97dc4091d958b210756427f596b0fa2df8e93f9d56525ccf437266a",
+    "src/components/VoiceLibrary.tsx": "5eec56bc25cc117d9089836adc0706d14414be312f788f3df74acb46c7cb11bb",
+    "src/components/VoiceSettings.tsx": "8c34ac795554c3918ac944161b9d9f58cbdf486dc725a1bdc1a30824e5a61b23",
+    "src/components/voice-settings.css": "a5d3390de178ffc0e5efc092ebbb7ea5fe6ed3825e56f8a3e82badd06123deac",
+    "src/lib/voice-library.test.ts": "1f2269ac5cc63d15b211f08bc45fdeb6e4760a3b0912e9756c8b6a2ebc7e975f",
+    "src/lib/voice-library.ts": "b1259006a7461f73eb9c6ea90b27c2320925ac0c3c4cb75403ca06f6c6aa95a6",
+    "src/lib/voice.ts": "f2992579807b48ffa97e12b23e7cf54cd37800143b17ba082d3ebea25c72a5b8",
+    "tests/ui/voice-settings.spec.ts": "7c92341c84b55d2e8c70c2d4ad55599220fe8e32d7cd7c133992b58d07f02e16",
+    "tests/voice-fixture.mjs": "50b136121dfd71de939b9420e46ea43144139b78570e28c8f7802c1fd565531f"
+  }
+}
