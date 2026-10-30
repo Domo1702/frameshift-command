@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.11.0-preview.4**. It contains **Explorer, Exobiology, Powerplay and offline Windows/Kokoro voice announcements together**, alongside the stable 0.10.10 features, pledged-power portraits and three separate dashboard discovery panels. Discovery notifications use the approved Option 01 style.
+The single development build is **FrameShift Command Preview 0.11.0-preview.5**. It contains **Explorer, Exobiology, Powerplay and offline Windows/Kokoro voice announcements together**, alongside the stable 0.10.10 features, pledged-power portraits and three separate dashboard discovery panels. Discovery notifications use the approved Option 01 style.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.11.0-preview.4_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
+Run **FrameShift Command Preview_0.11.0-preview.5_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -338,3 +338,10 @@ The approved reference design is implemented in the shared popup/game renderer: 
 Replaces the remaining minimal scan card with the shared Option 01 heading, large DNA icon, body line, species list and evidence badge. Predicted possibilities stay light green; personal identifications use deep green. Unknown species stay explicit. The native scan window reserves room for the header/badge while retaining adaptive row sizing. No detection, reward, preference, journal, replay, speech or production-updater changes.
 
 Passed: TypeScript, the combined Windows build, 680 frontend tests, 126 Rust tests (two existing ignored) and 15 focused browser checks covering exact shared font/icon sizes, clipping, predicted/identified/unknown states and retained sample layouts. Actual Elite Dangerous foreground rendering remains a user acceptance check. [Two-species result](screenshots/exo-banner-consistency/game-440-2.png) · [Build/test receipt](exo-banner-consistency-verification.json). Close Preview before installing the combined Preview 4; it retains the same identity/data and has not been installed automatically.
+
+
+## Resizable Current System Discoveries — 0.11.0-preview.5
+
+Drag the bottom handle to stretch the three discovery panels vertically. Height persists automatically and is included in Save/Load layout. Keyboard resizing and an automatic-height reset are available; narrow layouts retain usable stacked panels and independent scrolling. Existing notifications, Exobiology styling and voice features remain intact. Passed TypeScript/combined build, 681 frontend tests and two real browser resize/persistence workflows. Master/public updates remain unchanged.
+
+[Usage and screenshot](discovery-resize.md) · [Build/test receipt](discovery-resize-verification.json). Close Preview before installing the combined Preview 5; it retains the same identity/data and has not been installed automatically.

@@ -1,0 +1,49 @@
+{
+  "version": "0.11.0-preview.5",
+  "sourceBranch": "preview",
+  "sourceCommit": "cfbb2334edd2150e2577c1b9e1704dbde234e6af",
+  "masterUnchanged": "e70c072af8429bac05ea7192b8f36b99c7d5344f",
+  "passed": true,
+  "verifiedAt": "2026-10-30T15:18:31.323Z",
+  "build": {
+    "command": "npm run desktop:preview",
+    "installer": {
+      "path": ".tools/preview/delivery/FrameShift Command Preview_0.11.0-preview.5_x64-setup.exe",
+      "bytes": 50663613,
+      "sha256": "c1651ddfcdb852f0bf56401c2b585dde8cb94e2bf67a0c37d4e4b2436d8549ae"
+    },
+    "identifier": "com.frameshift.command.preview",
+    "installerExecuted": false,
+    "publicRelease": false
+  },
+  "tests": {
+    "typescript": true,
+    "frontendPassed": 681,
+    "frontendFiles": 77,
+    "browserPassed": 2,
+    "browserCommand": "npx playwright test tests/ui/discovery-resize.spec.ts",
+    "coverage": [
+      "Actual pointer drag changes height",
+      "Three discovery panels resize together",
+      "Height persists after reload",
+      "Keyboard resize and bounds",
+      "Save layout and Load saved retain height",
+      "Reset height/default",
+      "Narrow stacked cards remain scrollable with no horizontal overflow"
+    ]
+  },
+  "limitations": {
+    "nativeGameTestNeeded": false,
+    "nativeDesktopManualInteractionVerified": false,
+    "unrelatedRustSuiteRerun": false
+  },
+  "sourceHashes": {
+    "src-tauri/tauri.preview.conf.json": "0267614daa30f8e74b1efa303bb01abe4d83960afdda56d75d9d677b88b2f8df",
+    "src/components/DiscoveryWindow.tsx": "e5db4075c7a6e1d41709d1417ffe7d5391d7a07db19a0a1245f6536cdaa4837c",
+    "src/components/Notifications.tsx": "bcfc997cfa7ced1d29e0021a74f5495ee03c3fc6cb8618707902b891f43873ee",
+    "src/discovery-panels.css": "57c2c088d9c13b25fa72b2874014e8474b8e9db94906f3ca70a9bd88ffd16e80",
+    "src/lib/store.test.ts": "af47a49f6aa3f7d8aea387cbbdc478c0a659ed66e1a52a81a635a5bf884393e7",
+    "src/lib/store.ts": "37a39c48323726ef284af1a8fbcaa57e4a22ee838c0a45d8006c3b23b09f9dc3",
+    "tests/ui/discovery-resize.spec.ts": "a41cde14eed4323c395425291d1e948065c74281156ed7a15aaa4d8463c77c8e"
+  }
+}
