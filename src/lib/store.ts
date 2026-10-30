@@ -21,6 +21,11 @@ export const widgetIds = [
   'station',
 ] as const;
 export type WidgetId = (typeof widgetIds)[number];
+export function normalizeDiscoveriesHeight(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.round(Math.max(300, Math.min(2800, value)))
+    : null;
+}
 type Layout = {
   order: WidgetId[];
   hidden: WidgetId[];
@@ -141,8 +146,11 @@ type Store = {
   savedConsolePreferences: {
     density: 'compact' | 'comfortable';
     showUnavailableServices: boolean;
+    discoveriesHeight?: number | null;
   } | null;
   consoleDensity: 'compact' | 'comfortable';
+  discoveriesHeight: number | null;
+  setDiscoveriesHeight: (height: number | null) => void;
   showUnavailableServices: boolean;
   setConsoleDensity: (density: 'compact' | 'comfortable') => void;
   setShowUnavailableServices: (show: boolean) => void;
@@ -209,6 +217,9 @@ export const useApp = create<Store>()(
       previousSavedDashboardLayout: null,
       savedConsolePreferences: null,
       consoleDensity: 'compact',
+      discoveriesHeight: null,
+      setDiscoveriesHeight: (height) =>
+        set({ discoveriesHeight: normalizeDiscoveriesHeight(height) }),
       showUnavailableServices: false,
       setConsoleDensity: (consoleDensity) => set({ consoleDensity }),
       setShowUnavailableServices: (showUnavailableServices) => set({ showUnavailableServices }),
@@ -286,13 +297,19 @@ export const useApp = create<Store>()(
           },
         })),
       resetLayout: () =>
-        set({ layout: defaultLayout(), consoleDensity: 'compact', showUnavailableServices: false }),
+        set({
+          layout: defaultLayout(),
+          consoleDensity: 'compact',
+          showUnavailableServices: false,
+          discoveriesHeight: null,
+        }),
       saveLayout: () =>
         set((s) => ({
           savedLayout: structuredClone(s.layout),
           savedConsolePreferences: {
             density: s.consoleDensity,
             showUnavailableServices: s.showUnavailableServices,
+            discoveriesHeight: s.discoveriesHeight,
           },
         })),
       restoreLayout: () =>
@@ -304,6 +321,9 @@ export const useApp = create<Store>()(
             ? {
                 consoleDensity: s.savedConsolePreferences.density,
                 showUnavailableServices: s.savedConsolePreferences.showUnavailableServices,
+                discoveriesHeight: normalizeDiscoveriesHeight(
+                  s.savedConsolePreferences.discoveriesHeight,
+                ),
               }
             : {}),
         })),
@@ -332,6 +352,7 @@ export const useApp = create<Store>()(
             previous.previousSavedDashboardLayout ?? previous.savedLayout ?? null,
           savedConsolePreferences: previous.savedConsolePreferences ?? null,
           consoleDensity: previous.consoleDensity ?? 'compact',
+          discoveriesHeight: normalizeDiscoveriesHeight(previous.discoveriesHeight),
           showUnavailableServices: previous.showUnavailableServices ?? false,
           arrivalAlerts: previous.arrivalAlerts ?? true,
           materialsWidget: previous.materialsWidget ?? {
@@ -385,6 +406,7 @@ export const useApp = create<Store>()(
         previousSavedDashboardLayout: s.previousSavedDashboardLayout,
         savedConsolePreferences: s.savedConsolePreferences,
         consoleDensity: s.consoleDensity,
+        discoveriesHeight: s.discoveriesHeight,
         showUnavailableServices: s.showUnavailableServices,
       }),
     },

@@ -5,7 +5,17 @@ import {
   migrateConsoleDashboardLayout,
   useApp,
   widgetIds,
+  normalizeDiscoveriesHeight,
 } from './store';
+
+it('bounds stored discovery heights and preserves the automatic-height preference', () => {
+  expect(normalizeDiscoveriesHeight(null)).toBeNull();
+  expect(normalizeDiscoveriesHeight(NaN)).toBeNull();
+  expect(normalizeDiscoveriesHeight('900')).toBeNull();
+  expect(normalizeDiscoveriesHeight(-10)).toBe(300);
+  expect(normalizeDiscoveriesHeight(9000)).toBe(2800);
+  expect(normalizeDiscoveriesHeight(576.8)).toBe(577);
+});
 
 it('upgrades existing dashboards and removes the retired ship widget while retaining other choices', () => {
   const layout = migrateDashboardLayout({

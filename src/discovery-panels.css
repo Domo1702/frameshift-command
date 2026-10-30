@@ -193,3 +193,56 @@
     height: 320px;
   }
 }
+.dashboard-discoveries[data-resized='true'] {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+.dashboard-discoveries[data-resized='true'] > header {
+  flex-shrink: 0;
+}
+.dashboard-discoveries[data-resized='true'] .discovery-panels {
+  flex: 1;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.dashboard-discoveries[data-resized='true'] .discovery-panel {
+  height: auto;
+  min-height: 0;
+}
+.discovery-resize-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  flex-shrink: 0;
+  border-top: 1px solid #264957;
+  padding-top: 4px;
+}
+.discovery-resize-handle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 27px;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  color: #9bc4d4;
+  font-size: 12px;
+  border-radius: 3px;
+}
+.discovery-resize-handle:hover,
+.discovery-resize-handle:focus-visible {
+  background: #10303d;
+  color: #83e2f1;
+  outline: 1px solid #3b9db4;
+}
+.discovery-resize-controls > button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  min-height: 27px;
+  padding: 4px;
+}

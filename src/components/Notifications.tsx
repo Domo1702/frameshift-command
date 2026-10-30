@@ -1,4 +1,5 @@
 import { StudioModal } from './studio/StudioModal';
+import { DiscoveryWindow } from './DiscoveryWindow';
 import { explorerIndex } from '../lib/explorer';
 import { isExobiologyOpportunity } from '../lib/dashboard-exobiology';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
@@ -650,10 +651,7 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
         .slice()
         .reverse();
   return (
-    <section
-      className="recent-discoveries dashboard-discoveries"
-      aria-label="Current system discoveries"
-    >
+    <DiscoveryWindow>
       <header>
         <h2>
           <Bell size={20} /> Current System Discoveries
@@ -737,7 +735,7 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
         })}
       </div>
       {detail && <NotificationDetails event={detail} close={() => setDetail(null)} />}
-    </section>
+    </DiscoveryWindow>
   );
 }
 export function NotificationSettingsPanel() {
