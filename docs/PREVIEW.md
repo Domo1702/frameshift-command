@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.11.0-preview.2**. It contains **Explorer, Exobiology, Powerplay and offline Windows/Kokoro voice announcements together**, alongside the stable 0.10.10 features, pledged-power portraits and three separate dashboard discovery panels.
+The single development build is **FrameShift Command Preview 0.11.0-preview.3**. It contains **Explorer, Exobiology, Powerplay and offline Windows/Kokoro voice announcements together**, alongside the stable 0.10.10 features, pledged-power portraits and three separate dashboard discovery panels. Discovery notifications use the approved Option 01 style.
 
 ## Repository structure
 
@@ -14,7 +14,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.11.0-preview.2_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
+Run **FrameShift Command Preview_0.11.0-preview.3_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -325,3 +325,9 @@ Extends the existing announcement coordinator with 28 Kokoro English voices, sea
 The same combined Preview identity and data are retained. Close Preview before installing `.tools/preview/delivery/FrameShift Command Preview_0.11.0-preview.2_x64-setup.exe`. Models are not bundled. Piper, Qwen Voice Designer, local servers and GPU acceleration are not integrated/verified and have no pretend controls. Master, public releases and production updates remain unchanged. The installer is provided for user acceptance and has not been run automatically.
 
 [Installation, performance and limits](local-ai-voices.md) · [Current build/native receipt](local-ai-voices-verification.json) · [Native 1080×960 Settings](screenshots/voice-library/native-1080x960.png).
+
+## Option 01 notification cards — 0.11.0-preview.3
+
+The approved reference design is implemented in the shared popup/game renderer: large outline icons, bold white headings and compact recorded details. Exobiology uses green, Mining yellow and HGE orange, with lighter predicted/reported accents and deeper confirmed/recorded accents. Mixed mining reports and scan predictions never inherit a confirmed species shade just because their transport was a journal event. Sample cards retain both value estimates and add known genus separation; HGE timers use actual recorded signal expiry. Species-only scan cards, per-system dashboard summaries, all notification preferences and Windows/Kokoro voice features are retained.
+
+[Behaviour, limits and setup](notification-reference.md) · [Preview 3 build/native receipt](notification-reference-verification.json) · [Actual component examples](screenshots/notification-reference/option-01-actual.png). Master, public releases and the production updater are unchanged. Close Preview before installing the combined Preview 3; it has not been installed automatically.

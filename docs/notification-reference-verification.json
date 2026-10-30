@@ -1,0 +1,103 @@
+{
+  "version": "0.11.0-preview.3",
+  "sourceCommit": "8dac0e2b359ca867f2acd5861bf853307c368616",
+  "sourceBranch": "preview",
+  "masterUnchanged": "e70c072af8429bac05ea7192b8f36b99c7d5344f",
+  "passed": true,
+  "verifiedAt": "2026-10-30T11:50:40.057Z",
+  "build": {
+    "command": "npm run desktop:preview",
+    "identity": "com.frameshift.command.preview",
+    "updatesEnabled": false,
+    "installerExecuted": false,
+    "installer": {
+      "path": ".tools/preview/delivery/FrameShift Command Preview_0.11.0-preview.3_x64-setup.exe",
+      "bytes": 50667781,
+      "sha256": "63435ca151bb79b60150614eb68d03a99371a7adb57b22bb788a078ecad7036c"
+    },
+    "executableSha256": "d501d11d47f38a9fc4f3428c4bbb2a19666649825900249837ddf23d1af9699b"
+  },
+  "tests": {
+    "frontendPassed": 680,
+    "frontendFiles": 77,
+    "rustPassed": 126,
+    "rustIgnored": 2,
+    "browserPassed": 29,
+    "finalWordingFocusedTestsPassed": 37,
+    "browserCommand": "npx playwright test tests/ui/notification-reference.spec.ts tests/ui/notification-compact.spec.ts tests/ui/scan-species.spec.ts tests/ui/unified-notifications.spec.ts tests/ui/sample-collection.spec.ts",
+    "nativeChecks": {
+      "disabledByDefaultAndQuietImport": true,
+      "allProfilePreviewsCompleted": true,
+      "explicitInstalledVoiceHonoured": true,
+      "missingVoiceFallback": true,
+      "missingDeviceRefused": true,
+      "explicitSapiOutput": "System (3- TC-HELICON GoXLR)",
+      "nativeStopSpeaking": true,
+      "fssAcceptedEventSpeech": true,
+      "minimisedJournalToSpeech": true,
+      "sameVisitDuplicateSuppressed": true,
+      "priorityInterruptsLowerSpeech": true,
+      "systemChangeCancellation": true,
+      "confirmedHgeJournalToSpeech": true,
+      "groupedPristineJournalToSpeech": true,
+      "commanderCancellation": true,
+      "disconnectCancellation": true,
+      "replayIsolation": true,
+      "reconnectQuiet": true,
+      "restartPreferencesAndNoBacklog": true
+    },
+    "nativeCards": [
+      {
+        "name": "exo-scan",
+        "category": "exobiology",
+        "clipped": false,
+        "heading": "rgb(255, 255, 255)",
+        "tone": "predicted",
+        "width": 560
+      },
+      {
+        "name": "confirmed-hge",
+        "category": "hge",
+        "clipped": false,
+        "heading": "rgb(255, 255, 255)",
+        "tone": "confirmed",
+        "width": 560
+      },
+      {
+        "name": "pristine-mining",
+        "category": "mining",
+        "clipped": false,
+        "heading": "rgb(255, 255, 255)",
+        "tone": "confirmed",
+        "width": 560
+      }
+    ],
+    "nativeScript": "NOTIFICATION_STYLE_QA=1 node scripts/voice-announcements-smoke.mjs"
+  },
+  "limitations": {
+    "syntheticJournals": true,
+    "physicalAudioVerified": false,
+    "actualGameForegroundVerified": false,
+    "newOdPredictionRulesAdded": false
+  },
+  "sourceHashes": {
+    "scripts/voice-announcements-smoke.mjs": "b918f7fbbd7e07dbc044af0bbbf92770ed2a77453c65c3e867b4ba98838d13d0",
+    "src-tauri/src/explorer_overlay.rs": "0c0fd0e62f5a8598771e2f71f436c2c93e166c71ddbfa9e7ca37b12f13565a8f",
+    "src-tauri/tauri.preview.conf.json": "b0eb106bfcffe6bee3b1bd88224b0f6b1f2f009c21a0a04a61aa1cd7cc62902e",
+    "src/components/Notifications.tsx": "1c2574f4bc79b197804a258cc85da82747e3066ce6679bc3c29d58b3c8f016d4",
+    "src/components/explorer/ExplorerIntelligenceNotifications.test.tsx": "6656fe8533564559ce7d2fc13099f4f0de0ab1f8f9f762f614659fda7332a79d",
+    "src/components/explorer/ExplorerNotifications.tsx": "143a2cedab258ba0d530ec296ee0f9e5ca65a43d82bdec020bf528e3b7447095",
+    "src/discovery-panels.css": "89f35cb0c4172af71af414ca6c4d376ccdd8d40bca38f58bd37e5d6378b8d7fa",
+    "src/lib/notification-core.ts": "8c84b00e6355d054f2fa7986eed840f278fe3954084735405f4ca1289657021a",
+    "src/lib/notification-presentation.test.ts": "4330525c34f3b155a9140530112dad6db40df48c4259c45d9bb9f9108f0ef386",
+    "src/lib/notification-presentation.ts": "997e2ceaa0f78804318939f20e6e2023b7492a36ba4f0df2e3399f173b3a9ac3",
+    "src/lib/sample-collection.ts": "9c4cfd671f8d4db2982bd11d54153dbbcfc540e730ae9fbad611a5f6edcccf9f",
+    "src/lib/scan-species.ts": "e5089dae4c432512a554a93dc4af938852770033a1e22128b90f14043319dd60",
+    "src/notifications.css": "81f573c97df942f36c28ac73d1499e89ca7e3b5ef0524b89ce4838bdb4cb8fad",
+    "tests/reference-notice-render.tsx": "b31b26e1b7b2716ec2d938930bdd71a92bffb431526ad826b42905ce392d9093",
+    "tests/sample-collection-render.tsx": "a27b8c0862be70de54b1166a059f73e4b1f01ef6b5c1043e7142d28fb58bde1b",
+    "tests/ui/notification-reference.spec.ts": "80e131503e1e10e24122fd43f14aee062fcb4e67d41d4da14e7cd7947c34604b",
+    "tests/ui/sample-collection.spec.ts": "3739a58205888dd10c2bd2123028206811479cd00f519f4902d0c01acf1493b3",
+    "tests/ui/unified-notifications.spec.ts": "f466aeee0252a458152ac47ee3abe043b107d706364ac1a5f70ab6a110eabcb5"
+  }
+}
