@@ -239,6 +239,7 @@ pub fn notification_sound(app: tauri::AppHandle, id: String) -> Result<()> {
     if id.is_empty() || id.len() > 200 {
         return Err("Invalid sound identity".into());
     }
+    if crate::voice::owns_sound(&app,&id) {return Ok(());}
     let state = app.state::<OverlayRuntime>();
     let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
     if s.sounds.contains(&id) {

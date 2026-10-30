@@ -1,0 +1,283 @@
+import { useEffect } from 'react';
+import { Volume2, Square, RefreshCw } from 'lucide-react';
+import { desktop } from '../lib/bridge';
+import {
+  configureVoice,
+  loadVoiceStatus,
+  useVoice,
+  voiceAction,
+  voiceCategories,
+  type VoiceCategory,
+  type VoiceSettings,
+} from '../lib/voice';
+import './voice-settings.css';
+
+const labels: Record<VoiceCategory, string> = {
+  hge: 'HGE',
+  exobiology: 'Exobiology',
+  mining: 'Mining',
+  other: 'Other',
+};
+const styles: Record<VoiceCategory, string> = {
+  hge: 'Calm, authoritative',
+  exobiology: 'Scientific, clear',
+  mining: 'Confident, informative',
+  other: 'Neutral ship computer',
+};
+const options: Record<VoiceCategory, [string, string][]> = {
+  hge: [
+    ['hgeConfirmed', 'Confirmed HGEs'],
+    ['hgePredicted', 'Predicted HGE opportunities'],
+    ['hgeExpiring', 'Expiring confirmed signals'],
+  ],
+  exobiology: [
+    ['bioSignals', 'Biological signals'],
+    ['bioSpecies', 'Speak supported species names'],
+    ['bioSamples', 'Genetic samples'],
+    ['bioAnalysis', 'Completed analysis'],
+    ['bioHighValue', 'High-value findings'],
+  ],
+  mining: [
+    ['miningConfirmed', 'Confirmed hotspots'],
+    ['miningPristine', 'Confirmed pristine reserves'],
+    ['miningCommunity', 'Community-reported prospects'],
+  ],
+  other: [['powerplayImportant', 'Important confirmed Powerplay events']],
+};
+export function VoiceSettingsPanel() {
+  const status = useVoice((s) => s.status),
+    error = useVoice((s) => s.error),
+    pending = useVoice((s) => s.pending);
+  useEffect(() => {
+    void loadVoiceStatus();
+    const t = setInterval(() => void loadVoiceStatus(), 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (!desktop)
+    return (
+      <p className="subtle">
+        Offline voice announcements are available in the Windows desktop application.
+      </p>
+    );
+  if (!status) return <p role="status">{error || 'Detecting Windows voices…'}</p>;
+  const s = status.settings;
+  const patch = (p: Partial<VoiceSettings>) => configureVoice({ ...s, ...p });
+  const profile = (category: VoiceCategory, p: Partial<VoiceSettings['profiles'][VoiceCategory]>) =>
+    patch({ profiles: { ...s.profiles, [category]: { ...s.profiles[category], ...p } } });
+  return (
+    <div className="voice-settings">
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={s.enabled}
+          onChange={(e) => patch({ enabled: e.target.checked })}
+          disabled={!status.supported}
+        />
+        Enable voice announcements
+      </label>
+      <p className="subtle">
+        Offline Windows SAPI voices. Works while FrameShift is minimised and watching live journals.
+        No cloud, subscription or microphone access.
+      </p>
+      <div className="voice-general">
+        <label>
+          Announcement level
+          <select
+            aria-label="Voice announcement level"
+            value={s.importantOnly ? 'important' : 'all'}
+            onChange={(e) => patch({ importantOnly: e.target.value === 'important' })}
+          >
+            <option value="important">Important discoveries and samples</option>
+            <option value="all">All enabled categories</option>
+          </select>
+        </label>
+        <label>
+          Speech output device
+          <select
+            aria-label="Speech output device"
+            value={s.output}
+            onChange={(e) => patch({ output: e.target.value })}
+          >
+            <option value="">Windows default output</option>
+            {s.output && !status.catalog.outputs.some((o) => o.id === s.output) && (
+              <option value={s.output}>Selected output unavailable</option>
+            )}
+            {status.catalog.outputs.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Master speech volume · {s.volume}%
+          <input
+            aria-label="Master speech volume"
+            type="range"
+            min="0"
+            max="100"
+            value={s.volume}
+            onChange={(e) => patch({ volume: Number(e.target.value) })}
+          />
+        </label>
+        <label>
+          Global speech rate · {s.rate > 0 ? '+' : ''}
+          {s.rate}
+          <input
+            aria-label="Global speech rate"
+            type="range"
+            min="-5"
+            max="5"
+            value={s.rate}
+            onChange={(e) => patch({ rate: Number(e.target.value) })}
+          />
+        </label>
+      </div>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={s.suppressRepeats}
+          onChange={(e) => patch({ suppressRepeats: e.target.checked })}
+        />
+        Suppress repeated announcements during this system visit
+      </label>
+      <p className="subtle">
+        Only this application's speech is routed. Windows, GoXLR, game and Discord settings remain
+        unchanged. A missing selected device stops speech until you choose another output.
+      </p>
+      <div className="button-row">
+        <button
+          onClick={() => void voiceAction('voice_test', 'other')}
+          disabled={!status.catalog.voices.length}
+        >
+          <Volume2 size={15} />
+          Test announcement
+        </button>
+        <button onClick={() => void voiceAction('voice_stop')}>
+          <Square size={15} />
+          Stop speaking
+        </button>
+        <button onClick={() => void voiceAction('voice_refresh')}>
+          <RefreshCw size={15} />
+          Refresh voices &amp; outputs
+        </button>
+      </div>
+      <div className="voice-profiles">
+        {voiceCategories.map((category) => {
+          const preferred = category === 'exobiology' ? 'Female' : 'Male',
+            effective = status.profiles[category],
+            p = s.profiles[category];
+          return (
+            <fieldset key={category} data-voice-category={category}>
+              <legend>
+                {labels[category]} · {preferred} preferred
+              </legend>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={s.categories[category]}
+                  onChange={(e) =>
+                    patch({ categories: { ...s.categories, [category]: e.target.checked } })
+                  }
+                />
+                Announce {labels[category]}
+              </label>
+              <p className="subtle">
+                {styles[category]}. Voice character depends on the installed voice; rate does not
+                change its gender.
+              </p>
+              <label>
+                Installed voice
+                <select
+                  aria-label={`${labels[category]} voice`}
+                  value={p.voice}
+                  onChange={(e) => profile(category, { voice: e.target.value })}
+                >
+                  <option value="">Automatic · prefer {preferred.toLowerCase()}</option>
+                  {p.voice && !status.catalog.voices.some((v) => v.id === p.voice) && (
+                    <option value={p.voice}>Requested voice unavailable · fallback active</option>
+                  )}
+                  {status.catalog.voices.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name} · {v.gender || 'Gender unknown'}
+                      {v.language ? ` · ${v.language}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="voice-effective">
+                Effective:{' '}
+                {effective
+                  ? `${effective.voice.name} · ${effective.voice.gender}`
+                  : 'No compatible installed voice'}
+              </p>
+              {effective?.fallback && <p className="voice-warning">{effective.fallback}</p>}
+              <div className="voice-sliders">
+                <label>
+                  Profile volume · {p.volume}%
+                  <input
+                    aria-label={`${labels[category]} voice volume`}
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={p.volume}
+                    onChange={(e) => profile(category, { volume: Number(e.target.value) })}
+                  />
+                </label>
+                <label>
+                  Profile rate · {p.rate > 0 ? '+' : ''}
+                  {p.rate}
+                  <input
+                    aria-label={`${labels[category]} voice rate`}
+                    type="range"
+                    min="-5"
+                    max="5"
+                    value={p.rate}
+                    onChange={(e) => profile(category, { rate: Number(e.target.value) })}
+                  />
+                </label>
+              </div>
+              <div className="voice-types">
+                {options[category].map(([key, label]) => (
+                  <label className="check" key={key}>
+                    <input
+                      type="checkbox"
+                      checked={!!s.options[key]}
+                      onChange={(e) =>
+                        patch({ options: { ...s.options, [key]: e.target.checked } })
+                      }
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+              <button
+                onClick={() => void voiceAction('voice_test', category)}
+                disabled={!status.catalog.voices.length}
+              >
+                <Volume2 size={14} />
+                Preview {labels[category]} voice
+              </button>
+            </fieldset>
+          );
+        })}
+      </div>
+      <p className="subtle">
+        Preview buttons speak a labelled test even when automatic speech is off. Per-category
+        discovery filters in Notifications and Explorer still apply. Routine merit and route-update
+        announcements remain silent.
+      </p>
+      <div aria-live="polite">
+        {(error || status.error) && <p className="error-text">{error || status.error}</p>}
+        {status.warning && <p className="voice-warning">{status.warning}</p>}
+      </div>
+      <p className="subtle" role="status">
+        {pending
+          ? 'Saving voice preferences…'
+          : status.active
+            ? `${status.active.test ? 'Voice preview' : 'Speaking'} · ${status.active.voice}`
+            : `${s.enabled ? 'Ready' : 'Automatic voice off'} · ${status.queued} queued`}
+      </p>
+    </div>
+  );
+}

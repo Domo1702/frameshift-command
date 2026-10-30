@@ -1,0 +1,665 @@
+//! Deterministic scripts and bounded scheduling for accepted unified notifications.
+//! No journal detector, cloud provider, durable speech queue or visual-popup clock.
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::collections::{BTreeMap, VecDeque};
+
+pub const CATEGORIES: [&str; 4] = ["hge", "exobiology", "mining", "other"];
+pub const MAX_QUEUE: usize = 6;
+pub const MAX_AGE_MS: i64 = 20_000;
+pub const MAX_PLAY_MS: i64 = 25_000;
+pub const SUSPEND_MS: i64 = 5_000;
+pub const CATEGORY_COOLDOWN_MS: i64 = 1_500;
+pub fn suspension_gap(previous: i64, current: i64) -> bool {
+    current < previous || current - previous > SUSPEND_MS
+}
+fn bounded_id(value: &str) -> String {
+    value.chars().take(1024).collect()
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Profile {
+    pub voice: String,
+    pub rate: i32,
+    pub volume: u16,
+}
+impl Default for Profile {
+    fn default() -> Self {
+        Self {
+            voice: String::new(),
+            rate: 0,
+            volume: 100,
+        }
+    }
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Settings {
+    pub enabled: bool,
+    pub categories: BTreeMap<String, bool>,
+    pub important_only: bool,
+    pub suppress_repeats: bool,
+    pub volume: u16,
+    pub rate: i32,
+    pub output: String,
+    pub profiles: BTreeMap<String, Profile>,
+    pub options: BTreeMap<String, bool>,
+}
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            categories: CATEGORIES
+                .iter()
+                .map(|c| (c.to_string(), *c != "other"))
+                .collect(),
+            important_only: true,
+            suppress_repeats: true,
+            volume: 80,
+            rate: 0,
+            output: String::new(),
+            profiles: CATEGORIES
+                .iter()
+                .map(|c| {
+                    (
+                        c.to_string(),
+                        Profile {
+                            rate: if ["hge", "mining"].contains(c) { -1 } else { 0 },
+                            ..Default::default()
+                        },
+                    )
+                })
+                .collect(),
+            options: [
+                ("hgeConfirmed", true),
+                ("hgePredicted", false),
+                ("hgeExpiring", false),
+                ("bioSignals", true),
+                ("bioSpecies", true),
+                ("bioSamples", true),
+                ("bioAnalysis", true),
+                ("bioHighValue", true),
+                ("miningConfirmed", true),
+                ("miningPristine", true),
+                ("miningCommunity", false),
+                ("powerplayImportant", false),
+            ]
+            .into_iter()
+            .map(|(k, v)| (k.into(), v))
+            .collect(),
+        }
+    }
+}
+impl Settings {
+    pub fn normalized(mut self) -> Self {
+        let defaults = Self::default();
+        self.rate = self.rate.clamp(-5, 5);
+        self.volume = self.volume.min(100);
+        self.output = bounded_id(&self.output);
+        for c in CATEGORIES {
+            self.categories
+                .entry(c.into())
+                .or_insert(defaults.categories[c]);
+            let p = self.profiles.entry(c.into()).or_default();
+            p.rate = p.rate.clamp(-5, 5);
+            p.volume = p.volume.min(100);
+            p.voice = bounded_id(&p.voice);
+        }
+        for (k, v) in &defaults.options {
+            self.options.entry(k.clone()).or_insert(*v);
+        }
+        self.options.retain(|k, _| defaults.options.contains_key(k));
+        self.categories
+            .retain(|k, _| CATEGORIES.contains(&k.as_str()));
+        self.profiles
+            .retain(|k, _| CATEGORIES.contains(&k.as_str()));
+        self
+    }
+    pub fn option(&self, k: &str) -> bool {
+        self.options.get(k) == Some(&true)
+    }
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Context {
+    pub scope: String,
+    pub system: String,
+    pub visit: String,
+    pub live: bool,
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Voice {
+    pub id: String,
+    pub name: String,
+    pub gender: String,
+    pub language: String,
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Output {
+    pub id: String,
+    pub name: String,
+}
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Catalog {
+    pub voices: Vec<Voice>,
+    pub outputs: Vec<Output>,
+}
+pub fn preferred_gender(category: &str) -> &'static str {
+    if category == "exobiology" {
+        "Female"
+    } else {
+        "Male"
+    }
+}
+pub fn select_voice<'a>(
+    catalog: &'a Catalog,
+    category: &str,
+    requested: &str,
+) -> Option<(&'a Voice, Option<String>)> {
+    if let Some(v) = catalog.voices.iter().find(|v| v.id == requested) {
+        return Some((v, None));
+    }
+    let gender = preferred_gender(category);
+    let v = catalog
+        .voices
+        .iter()
+        .find(|v| v.gender.eq_ignore_ascii_case(gender))
+        .or(catalog.voices.first())?;
+    let warning = if !requested.is_empty() {
+        Some(format!(
+            "Requested voice unavailable. Using {} ({}).",
+            v.name, v.gender
+        ))
+    } else if !v.gender.eq_ignore_ascii_case(gender) {
+        Some(format!(
+            "No {gender} SAPI voice is available. Using {} ({}).",
+            v.name, v.gender
+        ))
+    } else {
+        None
+    };
+    Some((v, warning))
+}
+pub trait SpeechProvider {
+    fn catalog(&mut self) -> Result<Catalog, String>;
+    fn start(
+        &mut self,
+        text: &str,
+        voice: &str,
+        output: &str,
+        rate: i32,
+        volume: u16,
+    ) -> Result<(), String>;
+    fn speaking(&mut self) -> Result<bool, String>;
+    fn cancel(&mut self) -> Result<(), String>;
+}
+#[derive(Clone, Debug)]
+pub struct Playback {
+    pub voice: Voice,
+    pub warning: Option<String>,
+}
+pub fn play_job(
+    provider: &mut dyn SpeechProvider,
+    job: &Job,
+    settings: &Settings,
+    catalog: &Catalog,
+) -> Result<Playback, String> {
+    let profile = settings
+        .profiles
+        .get(&job.script.category)
+        .ok_or("Unknown voice profile")?;
+    let (voice, warning) = select_voice(catalog, &job.script.category, &profile.voice)
+        .ok_or("No compatible Windows SAPI voices are available")?;
+    if !settings.output.is_empty() && !catalog.outputs.iter().any(|o| o.id == settings.output) {
+        return Err("Selected audio output is unavailable. Select an available output in Voice Announcements.".into());
+    }
+    provider.start(
+        &job.script.text,
+        &voice.id,
+        &settings.output,
+        (settings.rate + profile.rate).clamp(-10, 10),
+        ((settings.volume as u32 * profile.volume as u32) / 100) as u16,
+    )?;
+    Ok(Playback {
+        voice: voice.clone(),
+        warning,
+    })
+}
+pub fn clean_name(value: &str) -> String {
+    // Names only, plain text. Never pass markup, symbols, URLs or diagnostic payloads to SAPI.
+    if value.contains("://") || value.contains(['$', '{', '}', '[', ']', '<', '>', '`']) {
+        return String::new();
+    }
+    value
+        .chars()
+        .filter(|c| c.is_alphanumeric() || " -'’.(),".contains(*c))
+        .take(90)
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+fn name(v: &Value) -> String {
+    clean_name(v.as_str().unwrap_or(""))
+}
+fn stamp(v: &Value) -> Option<i64> {
+    chrono::DateTime::parse_from_rfc3339(v.as_str()?)
+        .ok()
+        .map(|v| v.timestamp_millis())
+}
+#[derive(Clone, Debug)]
+pub struct Script {
+    pub category: String,
+    pub kind: String,
+    pub text: String,
+    pub priority: u8,
+    pub repeat: String,
+    pub due: i64,
+}
+fn script(
+    category: &str,
+    kind: &str,
+    text: String,
+    priority: u8,
+    repeat: String,
+    now: i64,
+) -> Script {
+    Script {
+        category: category.into(),
+        kind: kind.into(),
+        text,
+        priority,
+        repeat,
+        due: now,
+    }
+}
+pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
+    let title = e["title"].as_str().unwrap_or("").to_lowercase();
+    if title.contains("route updat") || title.contains("merit") {
+        return vec![];
+    }
+    let cat = e["category"].as_str().unwrap_or("");
+    let verified = e["verification"].as_str().unwrap_or("");
+    let body = name(&e["body"]);
+    let at = if body.is_empty() {
+        String::new()
+    } else {
+        format!(" on {body}")
+    };
+    let mut result = vec![];
+    let one = match cat {
+        "hge" if verified == "journal" && (s.option("hgeConfirmed") || s.option("hgeExpiring")) => {
+            if s.option("hgeExpiring") {
+                if let Some(exp) = e["hgeSignals"]["expiresAt"]
+                    .as_i64()
+                    .filter(|v| *v > now + 5_000)
+                {
+                    let mut warning=script(cat,"hge-expiring","A confirmed High Grade Emissions signal expires shortly. Check its remaining time.".into(),1,exp.to_string(),now);
+                    warning.due = (exp - 60_000).max(now + 1_000);
+                    result.push(warning);
+                }
+            }
+            if s.option("hgeConfirmed") {
+                Some(script(
+                    cat,
+                    "hge-confirmed",
+                    "High Grade Emissions detected in the current system.".into(),
+                    1,
+                    e["dedupKey"].as_str().unwrap_or("").into(),
+                    now,
+                ))
+            } else {
+                None
+            }
+        }
+        "hge" if verified == "predicted" && s.option("hgePredicted") => Some(script(
+            cat,
+            "hge-predicted",
+            "Conditions suggest possible High Grade Emissions in this system.".into(),
+            4,
+            "system".into(),
+            now,
+        )),
+        "exobiology" if e["sampleCollection"].is_object() => {
+            let a = &e["sampleCollection"];
+            let complete = a["complete"] == true;
+            if !s.option(if complete {
+                "bioAnalysis"
+            } else {
+                "bioSamples"
+            }) {
+                return vec![];
+            }
+            let organism = if s.option("bioSpecies") {
+                name(&a["name"])
+            } else {
+                String::new()
+            };
+            let suffix = if organism.is_empty() {
+                String::new()
+            } else {
+                format!(" {organism}.")
+            };
+            let text: String = if complete {
+                "Genetic analysis complete. Sample collection successful.".into()
+            } else {
+                match a["progress"].as_u64() {
+                    Some(1) => "First genetic sample collected.".into(),
+                    Some(2) => "Second genetic sample collected. One sample remains.".into(),
+                    _ => "Genetic sample collected.".into(),
+                }
+            };
+            Some(script(
+                cat,
+                if complete {
+                    "bio-analysis"
+                } else {
+                    "bio-sample"
+                },
+                format!("{text}{suffix}"),
+                2,
+                format!("{}:{}:{}", e["bodyKey"], a["name"], a["progress"]),
+                now,
+            ))
+        }
+        "exobiology"
+            if e["scanSpecies"].is_object()
+                && (s.option("bioSignals") || s.option("bioHighValue")) =>
+        {
+            let high = e["estimatedValue"]["basis"] == "organic"
+                && e["estimatedValue"]["credits"].as_u64().unwrap_or(0) >= 10_000_000;
+            if high && !s.option("bioHighValue") && !s.option("bioSignals") {
+                return vec![];
+            }
+            let body = name(&e["scanSpecies"]["body"]);
+            let place = if body.is_empty() {
+                at.clone()
+            } else {
+                format!(" on body {body}")
+            };
+            let first = e["scanSpecies"]["species"]
+                .as_array()
+                .and_then(|a| a.first())
+                .map(name)
+                .unwrap_or_default();
+            let supported = if !first.is_empty() && s.option("bioSpecies") {
+                format!(" Possible species include {first}.")
+            } else {
+                String::new()
+            };
+            Some(script(
+                cat,
+                "bio-signals",
+                format!(
+                    "{} detected{place}.{supported}",
+                    if verified == "journal" {
+                        "Biological signals"
+                    } else {
+                        "Possible biological species"
+                    }
+                ),
+                if high || verified == "journal" { 1 } else { 4 },
+                format!("{}:{}", e["bodyKey"], e["scanSpecies"]["species"]),
+                now,
+            ))
+        }
+        "exobiology"
+            if verified == "journal"
+                && s.option("bioSignals")
+                && e["title"] == "Biological signals confirmed" =>
+        {
+            Some(script(
+                cat,
+                "bio-signals",
+                format!("Biological signals detected{at}. Further analysis is recommended."),
+                1,
+                e["bodyKey"].to_string(),
+                now,
+            ))
+        }
+        "exobiology"
+            if s.option("bioHighValue")
+                && e["estimatedValue"]["basis"] == "organic"
+                && e["estimatedValue"]["credits"].as_u64().unwrap_or(0) >= 10_000_000 =>
+        {
+            Some(script(
+                cat,
+                "bio-high",
+                format!(
+                    "{} biological discovery{at}. Details are available in Explorer.",
+                    if verified == "journal" {
+                        "High value"
+                    } else {
+                        "Potential high value"
+                    }
+                ),
+                1,
+                e["bodyKey"].to_string(),
+                now,
+            ))
+        }
+        "mining" => {
+            let findings = e["miningFindings"].as_array();
+            let pristine = findings.is_some_and(|a| {
+                a.iter()
+                    .any(|f| f["source"] == "journal" && f["pristine"] == true)
+            });
+            let local = findings.is_some_and(|a| a.iter().any(|f| f["source"] == "journal"));
+            let (kind, text, priority) = if pristine && s.option("miningPristine") {
+                (
+                    "mining-pristine",
+                    format!("Pristine mineral reserves and mining hotspots detected{at}."),
+                    1,
+                )
+            } else if local && s.option("miningConfirmed") {
+                (
+                    "mining-confirmed",
+                    format!("Mining hotspot identified{at}. Resource information is available."),
+                    3,
+                )
+            } else if !local
+                && s.option("miningCommunity")
+                && findings.is_some_and(|a| !a.is_empty())
+            {
+                ("mining-community",format!("Community reports suggest mining opportunities{at}. Local confirmation is required."),4)
+            } else {
+                return vec![];
+            };
+            Some(script(
+                cat,
+                kind,
+                text,
+                priority,
+                e["bodyKey"].to_string(),
+                now,
+            ))
+        }
+        "powerplay"
+            if s.option("powerplayImportant")
+                && verified == "journal"
+                && e["severity"] == "high"
+                && !e["title"]
+                    .as_str()
+                    .unwrap_or("")
+                    .to_lowercase()
+                    .contains("merit") =>
+        {
+            Some(script(
+                "other",
+                "powerplay-important",
+                "An important Powerplay event was recorded. Review Powerplay for details.".into(),
+                4,
+                e["id"].to_string(),
+                now,
+            ))
+        }
+        _ => None,
+    };
+    if let Some(one) = one {
+        result.insert(0, one);
+    }
+    result
+}
+#[derive(Clone, Debug)]
+pub struct Job {
+    pub id: String,
+    pub script: Script,
+    pub context: Context,
+    pub created: i64,
+    pub expires: i64,
+    pub test: bool,
+    pub protected: bool,
+}
+impl Job {
+    pub fn fresh(&self, now: i64, context: &Context) -> bool {
+        self.expires > now
+            && now - self.created < MAX_AGE_MS
+            && (self.test || (&self.context == context && context.live))
+    }
+}
+#[derive(Default)]
+pub struct Scheduler {
+    pub context: Context,
+    pub queue: Vec<Job>,
+    pub seen: VecDeque<String>,
+    pub repeats: VecDeque<String>,
+    pub urgent_streak: u8,
+    pub last_delivery: BTreeMap<String, i64>,
+}
+impl Scheduler {
+    pub fn context(&mut self, c: Context) -> bool {
+        if self.context == c {
+            return false;
+        }
+        self.context = c;
+        self.queue.clear();
+        self.repeats.clear();
+        self.last_delivery.clear();
+        true
+    }
+    pub fn accept(&mut self, e: &Value, s: &Settings, now: i64) -> bool {
+        if !s.enabled
+            || !self.context.live
+            || e["test"] == true
+            || e["scope"] != self.context.scope
+            || e["systemKey"]
+                .as_str()
+                .is_some_and(|v| v != self.context.system)
+        {
+            return false;
+        }
+        let Some(timestamp) = stamp(&e["timestamp"]) else {
+            return false;
+        };
+        if now - timestamp > MAX_AGE_MS
+            || timestamp > now + 2_000
+            || e["expiresAt"].as_i64().is_some_and(|t| t <= now)
+        {
+            return false;
+        }
+        let id = e["id"].as_str().unwrap_or("");
+        if id.is_empty() || id.len() > 200 {
+            return false;
+        }
+        let mut accepted = false;
+        for item in scripts(e, s, now) {
+            if s.categories.get(&item.category) != Some(&true)
+                || (s.important_only && item.priority == 4)
+            {
+                continue;
+            }
+            let key = format!("{id}:{}", item.kind);
+            let repeat = format!("{}:{}:{}", self.context.visit, item.kind, item.repeat);
+            if self.seen.contains(&key) || (s.suppress_repeats && self.repeats.contains(&repeat)) {
+                continue;
+            }
+            self.seen.push_back(key.clone());
+            self.repeats.push_back(repeat);
+            while self.seen.len() > 2000 {
+                self.seen.pop_front();
+            }
+            while self.repeats.len() > 256 {
+                self.repeats.pop_front();
+            }
+            let expires = if item.kind == "hge-expiring" {
+                e["hgeSignals"]["expiresAt"].as_i64().unwrap_or(now)
+            } else {
+                e["expiresAt"].as_i64().unwrap_or(timestamp + MAX_AGE_MS)
+            }
+            .min(item.due + MAX_AGE_MS);
+            if ["bio-sample", "bio-analysis"].contains(&item.kind.as_str()) {
+                let key = item.repeat.rsplit_once(':').map(|v| v.0);
+                self.queue.retain(|j| {
+                    j.script.kind != "bio-sample"
+                        || j.script.repeat.rsplit_once(':').map(|v| v.0) != key
+                });
+            }
+            let job = Job {
+                id: key,
+                script: item,
+                context: self.context.clone(),
+                created: timestamp,
+                expires,
+                test: false,
+                protected: false,
+            };
+            // A delayed expiry warning gets a fresh bounded delivery window, never past signal expiry.
+            let mut job = job;
+            if job.script.kind == "hge-expiring" {
+                job.created = job.script.due;
+            }
+            self.push(job);
+            accepted = true;
+        }
+        accepted
+    }
+    pub fn push(&mut self, job: Job) {
+        if self.queue.len() >= MAX_QUEUE {
+            if let Some((i, worst)) = self
+                .queue
+                .iter()
+                .enumerate()
+                .max_by_key(|(_, j)| j.script.priority)
+            {
+                if worst.script.priority < job.script.priority {
+                    return;
+                }
+                self.queue.remove(i);
+            }
+        }
+        self.queue.push(job);
+    }
+    pub fn next(&mut self, now: i64) -> Option<Job> {
+        self.queue.retain(|j| j.fresh(now, &self.context));
+        let age = self.urgent_streak >= 3;
+        let index = self
+            .queue
+            .iter()
+            .enumerate()
+            .filter(|(_, j)| {
+                j.script.due <= now
+                    && self
+                        .last_delivery
+                        .get(&j.script.category)
+                        .is_none_or(|t| now - t >= CATEGORY_COOLDOWN_MS)
+            })
+            .min_by_key(|(_, j)| {
+                if age {
+                    (0, j.created)
+                } else {
+                    (j.script.priority, j.created)
+                }
+            })
+            .map(|(i, _)| i)?;
+        let mut job = self.queue.remove(index);
+        self.last_delivery.insert(job.script.category.clone(), now);
+        job.protected = age;
+        if job.script.priority == 1 {
+            self.urgent_streak += 1;
+        } else {
+            self.urgent_streak = 0;
+        }
+        Some(job)
+    }
+}

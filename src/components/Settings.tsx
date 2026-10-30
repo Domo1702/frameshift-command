@@ -12,6 +12,7 @@ import { Panel } from './ui/panel';
 import { ViewHeading } from './Inventory';
 import { UpdateSettings } from './AppUpdates';
 import { NotificationSettingsPanel } from './Notifications';
+import { VoiceSettingsPanel } from './VoiceSettings';
 import { ExobiologySettings } from './explorer/ExobiologySettings';
 import { PowerplaySettings } from './powerplay/PowerplaySettings';
 import './powerplay/powerplay-intelligence.css';
@@ -33,7 +34,9 @@ export function Settings({
   preferences: Preferences;
   update: (p: Partial<Preferences>) => void;
 }) {
-  const [section, setSection] = useState(initialSection);
+  const [section, setSection] = useState<'Settings' | 'Voice Announcements' | 'Data'>(
+    initialSection,
+  );
   const [directory, setDirectory] = useState(snapshot?.connection.directory ?? ''),
     [key, setKey] = useState(''),
     [diagnostics, setDiagnostics] = useState<JournalRecord | null>(null),
@@ -78,7 +81,7 @@ export function Settings({
         detail="Connect your journals, choose your privacy settings, and manage local data."
       />
       <div className="settings-sections" role="group" aria-label="Settings sections">
-        {(['Settings', 'Data'] as const).map((name) => (
+        {(['Settings', 'Voice Announcements', 'Data'] as const).map((name) => (
           <Button
             key={name}
             variant={section === name ? 'default' : 'outline'}
@@ -90,7 +93,11 @@ export function Settings({
           </Button>
         ))}
       </div>
-      {section === 'Settings' ? (
+      {section === 'Voice Announcements' ? (
+        <Panel title="Voice Announcements" icon={Settings2}>
+          <VoiceSettingsPanel />
+        </Panel>
+      ) : section === 'Settings' ? (
         <div className="settings-grid">
           <Panel title="Powerplay Intelligence" icon={Settings2}>
             <PowerplaySettings />

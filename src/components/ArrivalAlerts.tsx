@@ -91,6 +91,14 @@ export function ArrivalAlerts({
         description: `${o.hge} active journal-confirmed ${o.hge === 1 ? 'signal' : 'signals'}. Signals may expire.`,
         verification: 'journal',
         dedupKey: JSON.stringify(o.eventIds ?? [o.visit, o.hge]),
+        hgeSignals: {
+          active: o.hge,
+          expiresAt: Object.values(c?.signals ?? {})
+            .filter((s) => s.USSType === '$USS_Type_VeryValuableSalvage;')
+            .map((s) => Date.parse(s.evidence?.expires_at ?? ''))
+            .filter((t) => Number.isFinite(t) && t > Date.now())
+            .sort((a, b) => a - b)[0],
+        },
         expiresAt: Math.min(
           ...Object.values(c?.signals ?? {})
             .filter((s) => s.USSType === '$USS_Type_VeryValuableSalvage;')

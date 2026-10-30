@@ -35,6 +35,7 @@ export type NotificationEvent = {
   estimatedValue?: { credits: number; basis: 'organic' | 'cartographic' };
   sampleCollection?: { name: string; progress: number | null; complete: boolean };
   scanSpecies?: { body: string; species: string[] };
+  hgeSignals?: { active: number; expiresAt?: number };
   test?: boolean;
   relevance?: 'system' | 'commander';
 };
@@ -152,7 +153,10 @@ export class NotificationManager {
   sequence = 0;
   urgentStreak = 0;
   revision = 0;
-  constructor(public changed: () => void = () => {}) {}
+  constructor(
+    public changed: () => void = () => {},
+    public accepted: (event: NotificationRecord) => void = () => {},
+  ) {}
   private change() {
     this.revision++;
     this.changed();
@@ -312,6 +316,12 @@ export class NotificationManager {
               e.sampleCollection.progress >= 1 &&
               e.sampleCollection.progress <= 3)) &&
           (!e.sampleCollection.complete || e.sampleCollection.progress === 3))) &&
+      (!e.hgeSignals ||
+        (e.category === 'hge' &&
+          e.verification === 'journal' &&
+          Number.isInteger(e.hgeSignals.active) &&
+          e.hgeSignals.active > 0 &&
+          (e.hgeSignals.expiresAt == null || Number.isFinite(e.hgeSignals.expiresAt)))) &&
       (!e.estimatedValue ||
         (Number.isFinite(e.estimatedValue.credits) &&
           e.estimatedValue.credits >= 0 &&
@@ -361,6 +371,7 @@ export class NotificationManager {
       archive.seen = [...archive.seen, key].slice(-2000);
       for (const pending of this.queue) if (pending.event.id === grouped.id) pending.event = event;
       if (this.current?.event.id === grouped.id) this.current = { ...this.current, event };
+      this.accepted(grouped);
       this.change();
       return grouped;
     }
@@ -399,6 +410,7 @@ export class NotificationManager {
       }
       this.queue.push({ event, queuedAt: now, sequence: ++this.sequence });
     }
+    this.accepted(record);
     this.change();
     return record;
   }

@@ -21,6 +21,7 @@ import {
   updateNotificationSettings,
   refreshOverlayStatus,
   emitNotification,
+  notificationBeep,
   notificationCategories,
   type NotificationEvent,
   type NotificationRecord,
@@ -370,7 +371,7 @@ export function NotificationsHost({
       if (sounded.current.size > 1000)
         sounded.current.delete(sounded.current.values().next().value!);
       if (desktop)
-        void command('notification_sound', { id }).catch((e) =>
+        void notificationBeep(id).catch((e) =>
           useNotifications.setState({ error: `Notification sound: ${String(e)}` }),
         );
     }

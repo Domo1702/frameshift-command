@@ -25,6 +25,13 @@ mod desktop;
 #[cfg(feature = "desktop")]
 mod surface;
 pub mod journal;
+pub mod voice_core;
+#[cfg(test)]
+mod voice_tests;
+#[cfg(feature = "desktop")]
+mod voice;
+#[cfg(all(feature = "desktop", windows))]
+mod speech_windows;
 pub mod providers;
 pub mod route_knowledge;
 pub mod markets;

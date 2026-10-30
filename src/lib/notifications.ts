@@ -49,13 +49,31 @@ function persist(key: string, value: unknown) {
     });
   writes.set(key, next);
 }
-export const notificationManager = new NotificationManager(() => {
-  useNotifications.setState({ revision: notificationManager.revision });
-  if (!useNotifications.getState().ready) return;
-  persist('notifications_settings_v1', notificationManager.settings);
-  for (const [scope, archive] of Object.entries(notificationManager.archives))
-    persist(`notifications_history_v1:${scope}`, archive);
-});
+const voiceDecisions = new Map<string, Promise<boolean>>();
+export async function notificationBeep(id: string) {
+  if (!desktop) return;
+  if (await voiceDecisions.get(id)) return;
+  await command('notification_sound', { id });
+}
+export const notificationManager = new NotificationManager(
+  () => {
+    useNotifications.setState({ revision: notificationManager.revision });
+    if (!useNotifications.getState().ready) return;
+    persist('notifications_settings_v1', notificationManager.settings);
+    for (const [scope, archive] of Object.entries(notificationManager.archives))
+      persist(`notifications_history_v1:${scope}`, archive);
+  },
+  (event) => {
+    if (!desktop || event.test) return;
+    // Hand off the accepted event once, independently of visibility and popup duration.
+    const decision = command<boolean>('voice_enqueue', { event }).catch((e) => {
+      useNotifications.setState({ error: `Voice announcement: ${String(e)}` });
+      return false;
+    });
+    voiceDecisions.set(event.id, decision);
+    if (voiceDecisions.size > 1000) voiceDecisions.delete(voiceDecisions.keys().next().value!);
+  },
+);
 export async function loadNotifications(scope: string) {
   if (loads.has(scope)) return loads.get(scope)!;
   const job = (async () => {

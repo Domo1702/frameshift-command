@@ -63,6 +63,7 @@ fn publish_main(app: &tauri::AppHandle) {
     };
 }
 fn publish(app: &tauri::AppHandle) {
+    crate::voice::sync_context(app);
     publish_main(app);
     crate::surface::publish(app);
     crate::explorer_overlay::publish(app);
@@ -207,6 +208,7 @@ fn select_commander(app: tauri::AppHandle, id: String) -> Result<()> {
     db.set_pref("selected_commander", &json!(id))?;
     drop(db);
     runtime.live.lock().map_err(|_|"Preferences lock failed")?.set_pref("surface_selected",&json!(id))?;
+    crate::voice::sync_context(&app);
     crate::surface::publish(&app);
     crate::explorer_overlay::publish(&app);
     Ok(())
@@ -709,6 +711,7 @@ pub fn run() {
                 crate::renderer_recovery::install(&window).map_err(std::io::Error::other)?;
             }
             crate::explorer_overlay::initialize(app.handle()).map_err(std::io::Error::other)?;
+            crate::voice::initialize(app.handle()).map_err(std::io::Error::other)?;
             if let Some(path) = saved.filter(|p| p.is_dir()) {
                 if let Err(e) = connect(app.handle(), path) {
                     connection(app.handle(), json!({"status":"Error","message":e}));
@@ -717,6 +720,12 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            crate::voice::voice_status,
+            crate::voice::voice_configure,
+            crate::voice::voice_enqueue,
+            crate::voice::voice_stop,
+            crate::voice::voice_refresh,
+            crate::voice::voice_test,
             crate::powerplay_intelligence_desktop::query_powerplay_intelligence,
             crate::powerplay_intelligence_desktop::powerplay_key_configured,
             crate::powerplay_intelligence_desktop::set_powerplay_key,
@@ -758,8 +767,10 @@ pub fn run() {
             api_key_configured,
             ask_ai
         ])
-        .run(tauri::generate_context!())
+        .build(tauri::generate_context!())
         .expect(
             "FrameShift Command failed to initialize. See database recovery guidance in README.",
-        );
+        ).run(|app,event| {
+            if matches!(event,tauri::RunEvent::Exit) {crate::voice::shutdown(app);}
+        });
 }
