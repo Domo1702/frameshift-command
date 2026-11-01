@@ -352,7 +352,20 @@ impl Database {
         db.upgrade_powerplay_projection()?;
         db.upgrade_explorer_projection()?;
         db.upgrade_carrier_projection()?;
+        db.upgrade_operations_projection()?;
         Ok(db)
+    }
+    fn upgrade_operations_projection(&mut self)->Result<()> {
+        if self.get_pref("operations_projection_version")?==Some(serde_json::json!(1)){return Ok(());}
+        let mut history=GalaxyState::default();crate::operations::seed_controls(&self.state,&mut history);
+        {
+            let mut stmt=self.connection.prepare("SELECT source,position,data FROM journal_events ORDER BY source,position").map_err(|e|e.to_string())?;
+            let rows=stmt.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
+            for row in rows {let(source,pos,raw)=row.map_err(|e|e.to_string())?;history.apply(&serde_json::from_str(&raw).map_err(|e|e.to_string())?,&format!("{source}:{pos}"),true);}
+        }
+        let mut next=self.state.clone();
+        for(id,c)in history.commanders{if let Some(current)=next.commanders.get_mut(&id){current.operations=c.operations;}}
+        self.save_state_and_prefs(next,&[("operations_projection_version".into(),serde_json::json!(1))])
     }
     fn upgrade_carrier_projection(&mut self) -> Result<()> {
         if self.get_pref("carrier_projection_version")? == Some(serde_json::json!(1)) { return Ok(()); }
@@ -610,6 +623,7 @@ impl Database {
         if added > 0 && latest.as_deref().is_some_and(|last| source < last) {
             tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;").map_err(|e|e.to_string())?;
             next = GalaxyState::default();
+            crate::operations::seed_controls(&self.state,&mut next);
             let mut stmt = tx
                 .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
                 .map_err(|e| e.to_string())?;

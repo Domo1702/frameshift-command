@@ -1,0 +1,465 @@
+//! Read-only mining/combat observations. Event snapshots are never simulated telemetry.
+use crate::state::{Commander, GalaxyState};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Preferences {
+    pub auto_start: bool,
+    pub notifications: bool,
+    pub speech: bool,
+    pub compact: bool,
+    pub animations: bool,
+    pub estimates: bool,
+    pub retention: usize,
+    pub hidden: Vec<String>,
+}
+impl Default for Preferences {
+    fn default() -> Self {
+        Self {
+            auto_start: true,
+            notifications: false,
+            speech: false,
+            compact: true,
+            animations: false,
+            estimates: false,
+            retention: 100,
+            hidden: vec![],
+        }
+    }
+}
+impl Preferences {
+    pub fn normalize(mut self) -> Self {
+        self.retention = self.retention.clamp(25, 200);
+        self.hidden
+            .retain(|s| ["loadout", "activity", "cargo", "history"].contains(&s.as_str()));
+        self.hidden.sort();
+        self.hidden.dedup();
+        self
+    }
+}
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct Session {
+    pub started: Option<String>,
+    pub ended: Option<String>,
+    pub floor: i64,
+    pub paused: bool,
+    pub counts: BTreeMap<String, u64>,
+    pub refined: BTreeMap<String, u64>,
+    pub collected: BTreeMap<String, u64>,
+}
+impl Session {
+    fn count(&mut self, key: &str, n: u64) {
+        let v = self.counts.entry(key.into()).or_default();
+        *v = v.saturating_add(n);
+    }
+    fn active(&mut self, stamp: &str, at: i64, prefs: &Preferences) -> bool {
+        if at < self.floor || self.paused {
+            return false;
+        }
+        if self.started.is_none() && prefs.auto_start {
+            self.started = Some(stamp.into());
+            self.ended = None;
+        }
+        self.started.is_some() && self.ended.is_none()
+    }
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Record {
+    pub id: String,
+    pub event: String,
+    pub kind: String,
+    pub timestamp: String,
+    pub system: String,
+    pub ship: String,
+    pub historical: bool,
+    pub data: Value,
+}
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct Operations {
+    pub mining_settings: Preferences,
+    pub combat_settings: Preferences,
+    pub mining: Session,
+    pub combat: Session,
+    pub sessions: Vec<Value>,
+    pub recent: Vec<Record>,
+    pub targets: Vec<Value>,
+    pub prospector: Option<Value>,
+    pub target: Option<Value>,
+    pub hull: Option<Value>,
+    pub shields: Option<Value>,
+    pub warning: Option<Value>,
+    pub context: String,
+    pub body: Option<String>,
+}
+pub fn time(v: &str) -> Option<i64> {
+    chrono::DateTime::parse_from_rfc3339(v)
+        .ok()
+        .map(|t| t.timestamp_millis())
+}
+fn string(v: &Value, k: &str) -> String {
+    v[k].as_str().unwrap_or_default().to_owned()
+}
+fn amount(v: &Value, k: &str) -> Option<u64> {
+    v[k].as_u64()
+}
+fn fields(v: &Value, keys: &[&str]) -> Value {
+    let mut result = json!({"timestamp":v["timestamp"]});
+    for k in keys {
+        if let Some(value) = v.get(*k) {
+            result[*k] = value.clone();
+        }
+    }
+    result
+}
+fn finish(ops: &mut Operations, kind: &str, stamp: &str) {
+    let session = if kind == "mining" {
+        &mut ops.mining
+    } else {
+        &mut ops.combat
+    };
+    if time(stamp).is_some_and(|at| at < session.floor) {
+        return;
+    }
+    if session.started.is_some() && session.ended.is_none() {
+        session.ended = Some(stamp.into());
+        ops.sessions.insert(
+            0,
+            json!({"kind":kind,"system":ops.context,"session":session}),
+        );
+        ops.sessions.truncate(20);
+    }
+    let floor = session.floor;
+    let paused = session.paused;
+    *session = Session {
+        floor,
+        paused,
+        ..Default::default()
+    };
+}
+pub fn control(ops: &mut Operations, kind: &str, action: &str, stamp: &str) {
+    finish(ops, kind, stamp);
+    let session = if kind == "mining" {
+        &mut ops.mining
+    } else {
+        &mut ops.combat
+    };
+    *session = Session {
+        floor: time(stamp).unwrap_or(0),
+        paused: action == "stop",
+        started: (action != "stop").then(|| stamp.into()),
+        ..Default::default()
+    };
+    if kind == "mining" {
+        ops.prospector = None;
+    } else {
+        ops.target = None;
+        ops.warning = None;
+    }
+}
+/// Rebuild only observations; retain manual reset cutoffs/settings across late-file replays.
+pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
+    for (id, c) in &previous.commanders {
+        let mut ops = Operations {
+            mining_settings: c.operations.mining_settings.clone(),
+            combat_settings: c.operations.combat_settings.clone(),
+            ..Default::default()
+        };
+        ops.mining.floor = c.operations.mining.floor;
+        ops.mining.paused = c.operations.mining.paused;
+        ops.combat.floor = c.operations.combat.floor;
+        ops.combat.paused = c.operations.combat.paused;
+        // Manual sessions with no activity yet must remain explicitly started.
+        if ops.mining.floor > 0 && !ops.mining.paused {
+            ops.mining.started = c.operations.mining.started.clone();
+        }
+        if ops.combat.floor > 0 && !ops.combat.paused {
+            ops.combat.started = c.operations.combat.started.clone();
+        }
+        next.commanders
+            .entry(id.clone())
+            .or_insert_with(|| Commander {
+                id: id.clone(),
+                ..Default::default()
+            })
+            .operations = ops;
+    }
+}
+pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
+    let stamp = string(v, "timestamp");
+    let Some(at) = time(&stamp) else { return };
+    let event = string(v, "event");
+    let context = format!(
+        "{}:{}",
+        c.system["StarSystem"].as_str().unwrap_or_default(),
+        c.current_ship.as_deref().unwrap_or_default()
+    );
+    let ops = &mut c.operations;
+    let transition = matches!(
+        event.as_str(),
+        "LoadGame"
+            | "Shutdown"
+            | "ShutDown"
+            | "FSDJump"
+            | "CarrierJump"
+            | "StartJump"
+            | "SupercruiseEntry"
+            | "ShipyardSwap"
+            | "ShipyardNew"
+            | "LaunchSRV"
+            | "LaunchFighter"
+    ) || (!ops.context.is_empty() && ops.context != context);
+    if transition {
+        for kind in ["mining", "combat"] {
+            finish(ops, kind, &stamp);
+        }
+        ops.prospector = None;
+        ops.target = None;
+        ops.warning = None;
+        ops.body = None;
+        if matches!(
+            event.as_str(),
+            "LoadGame" | "ShipyardSwap" | "ShipyardNew" | "Died"
+        ) {
+            ops.hull = None;
+            ops.shields = None;
+        }
+    }
+    ops.context = context;
+    if event == "SupercruiseExit" {
+        ops.body = v["Body"].as_str().map(str::to_owned);
+    }
+    if event == "AsteroidCracked" && v["Body"].is_string() {
+        ops.body = v["Body"].as_str().map(str::to_owned);
+    }
+    if event == "Loadout" {
+        if v["HullHealth"]
+            .as_f64()
+            .is_some_and(|n| (0. ..=1.).contains(&n))
+        {
+            ops.hull = Some(
+                json!({"value":v["HullHealth"],"timestamp":stamp,"source":"Loadout","ship":c.current_ship}),
+            );
+        }
+        return;
+    }
+    let kind = match event.as_str() {
+        "ProspectedAsteroid" | "MiningRefined" | "AsteroidCracked" | "CollectCargo" => "mining",
+        "ShipTargeted" | "Bounty" | "FactionKillBond" | "CapShipBond" | "RedeemVoucher"
+        | "PVPKill" | "Died" | "UnderAttack" | "ShieldState" | "HullDamage" | "HeatWarning"
+        | "HeatDamage" | "Interdicted" | "Interdiction" => "combat",
+        _ => return,
+    };
+    if ops.recent.iter().any(|r| r.id == source) {
+        return;
+    }
+    let floor = if kind == "mining" {
+        ops.mining.floor
+    } else {
+        ops.combat.floor
+    };
+    if at < floor {
+        return;
+    }
+    let data = match event.as_str() {
+        "ProspectedAsteroid" => {
+            let d = fields(
+                v,
+                &[
+                    "Materials",
+                    "Content",
+                    "Content_Localised",
+                    "MotherlodeMaterial",
+                    "MotherlodeMaterial_Localised",
+                    "Remaining",
+                ],
+            );
+            ops.prospector = Some(d.clone());
+            d
+        }
+        "ShipTargeted" => {
+            let stage = v["ScanStage"].as_u64().unwrap_or(0).min(3);
+            let mut keys = vec!["TargetLocked", "Ship", "ScanStage"];
+            if stage >= 1 {
+                keys.extend(["PilotName", "PilotName_Localised", "PilotRank"]);
+            }
+            if stage >= 2 {
+                keys.extend(["ShieldHealth", "HullHealth"]);
+            }
+            if stage >= 3 {
+                keys.extend([
+                    "Faction",
+                    "LegalStatus",
+                    "Bounty",
+                    "SubSystem",
+                    "SubSystem_Localised",
+                    "SubSystemHealth",
+                    "Power",
+                ]);
+            }
+            let d = fields(v, &keys);
+            if v["TargetLocked"] == true {
+                ops.target = Some(d.clone());
+                ops.targets.insert(0, d.clone());
+                ops.targets.truncate(50);
+            } else {
+                ops.target = None;
+            }
+            d
+        }
+        _ => fields(
+            v,
+            &[
+                "Type",
+                "Type_Localised",
+                "Count",
+                "Body",
+                "TotalReward",
+                "Reward",
+                "Rewards",
+                "Amount",
+                "Target",
+                "Victim",
+                "ShieldsUp",
+                "Health",
+                "PlayerPilot",
+                "Fighter",
+                "Interdicted",
+                "Submitted",
+                "Success",
+            ],
+        ),
+    };
+    // Fighter/suit health must not replace the mothership's last measurement.
+    if event == "HullDamage"
+        && v["Fighter"] != true
+        && v["Health"]
+            .as_f64()
+            .is_some_and(|n| (0. ..=1.).contains(&n))
+    {
+        ops.hull = Some(
+            json!({"value":v["Health"],"timestamp":stamp,"source":"HullDamage","ship":c.current_ship}),
+        );
+    }
+    if event == "ShieldState" && v["ShieldsUp"].is_boolean() {
+        ops.shields = Some(json!({"up":v["ShieldsUp"],"timestamp":stamp,"ship":c.current_ship}));
+    }
+    if matches!(
+        event.as_str(),
+        "UnderAttack"
+            | "HeatWarning"
+            | "HeatDamage"
+            | "HullDamage"
+            | "Interdicted"
+            | "Interdiction"
+            | "Died"
+            | "ShieldState"
+    ) {
+        ops.warning = Some(json!({"event":event,"timestamp":stamp,"expires":at+12000,"data":data}));
+    }
+    let active = if kind == "mining" {
+        ops.mining.active(&stamp, at, &ops.mining_settings)
+    } else {
+        ops.combat.active(&stamp, at, &ops.combat_settings)
+    };
+    if active {
+        let session = if kind == "mining" {
+            &mut ops.mining
+        } else {
+            &mut ops.combat
+        };
+        match event.as_str() {
+            "ProspectedAsteroid" => {
+                session.count("prospected", 1);
+                if v["MotherlodeMaterial"]
+                    .as_str()
+                    .is_some_and(|s| !s.is_empty())
+                {
+                    session.count("motherlodes", 1);
+                }
+            }
+            "MiningRefined" => {
+                session.count("refined", 1);
+                *session
+                    .refined
+                    .entry(string(v, "Type").to_lowercase())
+                    .or_default() += 1;
+            }
+            "AsteroidCracked" => session.count("cracked", 1),
+            "CollectCargo" => {
+                session.count("pickups", 1);
+                if let Some(n) = amount(v, "Count") {
+                    *session
+                        .collected
+                        .entry(string(v, "Type").to_lowercase())
+                        .or_default() += n;
+                } else {
+                    session.count("unknown_pickup_quantity", 1);
+                }
+            }
+            "Bounty" => {
+                session.count("bounty_awards", 1);
+                if let Some(n) = amount(v, "TotalReward").or_else(|| amount(v, "Reward")) {
+                    session.count("bounty_credits", n);
+                } else {
+                    session.count("unvalued_awards", 1);
+                }
+            }
+            "FactionKillBond" | "CapShipBond" => {
+                session.count("bond_awards", 1);
+                if let Some(n) = amount(v, "Reward") {
+                    session.count("bond_credits", n);
+                } else {
+                    session.count("unvalued_awards", 1);
+                }
+            }
+            "RedeemVoucher" => {
+                let voucher = string(v, "Type").to_lowercase();
+                if let Some(n) = amount(v, "Amount") {
+                    if voucher == "bounty" {
+                        session.count("bounty_redeemed", n);
+                    } else if voucher == "combatbond" {
+                        session.count("bonds_redeemed", n);
+                    }
+                }
+            }
+            "PVPKill" => session.count("pvp_kills", 1),
+            "Died" => session.count("own_losses", 1),
+            "Interdicted" | "Interdiction" => session.count("interdictions", 1),
+            "UnderAttack" => session.count("attacks", 1),
+            _ => {}
+        }
+    }
+    ops.recent.insert(
+        0,
+        Record {
+            id: source.into(),
+            event: event.clone(),
+            kind: kind.into(),
+            timestamp: stamp.clone(),
+            system: c.system["StarSystem"].as_str().unwrap_or_default().into(),
+            ship: c.current_ship.clone().unwrap_or_default(),
+            historical,
+            data,
+        },
+    );
+    let limit = ops
+        .mining_settings
+        .retention
+        .max(ops.combat_settings.retention)
+        .clamp(25, 200);
+    ops.recent.truncate(limit);
+    if event == "Died" {
+        finish(ops, "mining", &stamp);
+        finish(ops, "combat", &stamp);
+        ops.prospector = None;
+        ops.target = None;
+        ops.hull = None;
+        ops.shields = None;
+        ops.body = None;
+    }
+}

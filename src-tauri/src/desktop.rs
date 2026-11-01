@@ -62,7 +62,7 @@ fn publish_main(app: &tauri::AppHandle) {
         }
     };
 }
-fn publish(app: &tauri::AppHandle) {
+pub(crate) fn publish(app: &tauri::AppHandle) {
     crate::voice::sync_context(app);
     publish_main(app);
     crate::surface::publish(app);
@@ -723,6 +723,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            crate::operations_desktop::operations_control,
             crate::carrier_overlay::get_carrier_state,
             crate::carrier_overlay::configure_carrier_overlay,
             crate::carrier_overlay::carrier_overlay_action,

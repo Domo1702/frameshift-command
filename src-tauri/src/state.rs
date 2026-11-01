@@ -32,6 +32,8 @@ impl Evidence {
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct Commander {
     #[serde(default)]
+    pub operations: crate::operations::Operations,
+    #[serde(default)]
     pub carrier: crate::carrier::Fleet,
     #[serde(default)]
     pub powerplay: crate::powerplay::Powerplay,
@@ -806,6 +808,7 @@ impl GalaxyState {
             _ => {}
         }
         crate::powerplay::apply(c, v, &evidence);
+        crate::operations::apply(c, v, source, historical);
         // Absolute journal balances reconcile the running ledger, including zero.
         if event == "CarrierBankTransfer" {
             if let Some(balance) = v["PlayerBalance"].as_i64().filter(|n| *n >= 0) { c.credits = Some(balance); }

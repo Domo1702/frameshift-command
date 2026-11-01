@@ -42,6 +42,11 @@ pub mod route_knowledge;
 pub mod markets;
 pub mod state;
 pub mod carrier;
+pub mod operations;
+#[cfg(test)]
+mod operations_tests;
+#[cfg(feature = "desktop")]
+mod operations_desktop;
 #[cfg(feature = "desktop")]
 mod carrier_overlay;
 mod snapshot_stream;
