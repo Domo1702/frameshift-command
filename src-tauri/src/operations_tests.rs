@@ -256,3 +256,24 @@ fn own_loss_closes_existing_session_and_manual_archives_survive_rebuild() {
     operations::seed_controls(&s, &mut next);
     assert_eq!(next.commanders["F1:Live"].operations.sessions.len(), 1);
 }
+
+#[test]
+fn each_cockpit_retention_limit_applies_without_truncating_the_other_kind() {
+    let mut s = state();
+    s.commanders
+        .get_mut("F1:Live")
+        .unwrap()
+        .operations
+        .mining_settings
+        .retention = 25;
+    for n in 2..62 {
+        send(&mut s, n, "MiningRefined", json!({"Type":"gold"}), false);
+    }
+    for n in 62..102 {
+        send(&mut s, n, "Bounty", json!({"TotalReward":10}), false);
+    }
+    let o = &s.commanders["F1:Live"].operations;
+    assert_eq!(o.recent.iter().filter(|r| r.kind == "mining").count(), 25);
+    assert_eq!(o.recent.iter().filter(|r| r.kind == "combat").count(), 40);
+    assert_eq!(o.mining.counts["refined"], 60);
+}

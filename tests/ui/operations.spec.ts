@@ -126,6 +126,10 @@ test('scan stages, target loss, warning expiry and replay isolation', async ({ p
   );
   await expect(page.locator('.ops-warning')).toContainText('UNDER ATTACK');
   await expect(page.locator('.ops-warning')).toHaveCount(0, { timeout: 5000 });
+  await page.getByLabel('Commander profile').selectOption('OTHER:Live');
+  await expect(page.locator('.ops-connection')).toContainText('Disconnected');
+  await expect(page.getByRole('region',{name:'Current Scanned Target'})).toContainText('No current target lock');
+  await page.getByLabel('Commander profile').selectOption('QA:Live');
   await page.evaluate(() => {
     const s = window.__dashboardFixture.snapshot();
     s.demo = true;

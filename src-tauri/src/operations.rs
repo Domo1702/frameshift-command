@@ -377,7 +377,8 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
             | "Interdiction"
             | "Died"
             | "ShieldState"
-    ) && !(event == "HullDamage" && v["Fighter"] == true) {
+    ) && !(event == "HullDamage" && v["Fighter"] == true)
+    {
         ops.warning = Some(json!({"event":event,"timestamp":stamp,"expires":at+12000,"data":data}));
     }
     let active = if kind == "mining" {
@@ -466,12 +467,18 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
             data,
         },
     );
-    let limit = ops
-        .mining_settings
-        .retention
-        .max(ops.combat_settings.retention)
-        .clamp(25, 200);
-    ops.recent.truncate(limit);
+    let mut mining_count = 0;
+    let mut combat_count = 0;
+    ops.recent.retain(|r| {
+        let (count, limit) = if r.kind == "mining" {
+            (&mut mining_count, ops.mining_settings.retention)
+        } else {
+            (&mut combat_count, ops.combat_settings.retention)
+        };
+        *count += 1;
+        *count <= limit.clamp(25, 200)
+    });
+    ops.recent.truncate(200);
     if event == "Died" {
         finish(ops, "mining", &stamp);
         finish(ops, "combat", &stamp);
