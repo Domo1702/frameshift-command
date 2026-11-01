@@ -17,6 +17,7 @@ import {
   Check,
   ArrowRight,
   Bell,
+  Swords,
 } from 'lucide-react';
 import { command, desktop } from '../lib/bridge';
 import { useApp } from '../lib/store';
@@ -55,8 +56,8 @@ import {
   notificationDescription,
 } from '../lib/notification-presentation';
 
-const names = { exobiology: 'Exobiology', mining: 'Mining', hge: 'HGE', powerplay: 'Powerplay' };
-const icons = { exobiology: Dna, mining: Pickaxe, hge: Radar, powerplay: Orbit };
+const names = { exobiology: 'Exobiology', mining: 'Mining', hge: 'HGE', powerplay: 'Powerplay', combat:'Combat' };
+const icons = { exobiology: Dna, mining: Pickaxe, hge: Radar, powerplay: Orbit, combat:Swords };
 const verification = {
   predicted: 'Predicted',
   community: 'Community reported',

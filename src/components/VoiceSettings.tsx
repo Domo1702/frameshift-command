@@ -43,8 +43,12 @@ const options: Record<VoiceCategory, [string, string][]> = {
     ['miningConfirmed', 'Confirmed hotspots'],
     ['miningPristine', 'Confirmed pristine reserves'],
     ['miningCommunity', 'Community-reported prospects'],
+    ['miningOperations', 'Live mining cockpit alerts (opt-in)'],
   ],
-  other: [['powerplayImportant', 'Important confirmed Powerplay events']],
+  other: [
+    ['powerplayImportant', 'Important confirmed Powerplay events'],
+    ['combatOperations', 'Combat cockpit alerts (opt-in)'],
+  ],
 };
 export function VoiceSettingsPanel() {
   const [section, setSection] = useState<VoiceSection>('General');

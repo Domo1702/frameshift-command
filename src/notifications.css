@@ -753,3 +753,5 @@
 .unified-notice.scan-species-notice {
   display: flex;
 }
+
+:is(.unified-notice, .notification-history-row)[data-category='combat'] { --notice: #ff6269; }

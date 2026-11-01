@@ -173,6 +173,25 @@ pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
         ops.mining.paused = c.operations.mining.paused;
         ops.combat.floor = c.operations.combat.floor;
         ops.combat.paused = c.operations.combat.paused;
+        // Older manually closed summaries cannot be regenerated below reset cutoffs.
+        ops.sessions = c
+            .operations
+            .sessions
+            .iter()
+            .filter(|row| {
+                let floor = if row["kind"] == "mining" {
+                    ops.mining.floor
+                } else {
+                    ops.combat.floor
+                };
+                row["session"]["ended"]
+                    .as_str()
+                    .and_then(time)
+                    .is_some_and(|at| floor > 0 && at <= floor)
+            })
+            .cloned()
+            .take(20)
+            .collect();
         // Manual sessions with no activity yet must remain explicitly started.
         if ops.mining.floor > 0 && !ops.mining.paused {
             ops.mining.started = c.operations.mining.started.clone();

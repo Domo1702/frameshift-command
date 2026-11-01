@@ -1,9 +1,15 @@
-export const notificationCategories = ['exobiology', 'mining', 'hge', 'powerplay'] as const;
+export const notificationCategories = [
+  'exobiology',
+  'mining',
+  'hge',
+  'powerplay',
+  'combat',
+] as const;
 export type NotificationCategory = (typeof notificationCategories)[number];
 export type Verification = 'predicted' | 'community' | 'journal' | 'test' | 'unknown';
 export type NotificationSeverity = 'potential' | 'high' | 'info';
 export type NotificationDestination = {
-  module: 'Explorer' | 'Mining' | 'HGE Finder' | 'Powerplay';
+  module: 'Explorer' | 'Mining' | 'HGE Finder' | 'Powerplay' | 'Combat Operations';
   system?: string;
   systemKey?: string;
   bodyKey?: string;
@@ -11,6 +17,7 @@ export type NotificationDestination = {
   recordId?: string;
 };
 export type NotificationEvent = {
+  operation?: { kind: string; name?: string; value?: number; speech: boolean };
   id: string;
   groupKey?: string;
   miningFindings?: MiningNotificationFinding[];
@@ -86,7 +93,7 @@ export const defaultNotificationSettings = (): NotificationSettings => ({
   version: 1,
   location: 'app',
   duration: 3,
-  categories: { exobiology: true, mining: true, hge: true, powerplay: true },
+  categories: { exobiology: true, mining: true, hge: true, powerplay: true, combat: true },
   sound: false,
   sampleCollections: true,
   overlay: { enabled: false, monitor: 'auto', position: 'centre', size: 'normal', opacity: 0.95 },
@@ -276,6 +283,28 @@ export class NotificationManager {
       e.source.length <= 160 &&
       typeof e.sourceId === 'string' &&
       e.sourceId.length <= 900 &&
+      (!e.operation ||
+        (['mining', 'combat'].includes(e.category) &&
+          e.verification === 'journal' &&
+          [
+            'core',
+            'composition',
+            'cargo',
+            'pristine',
+            'heat-mining',
+            'attack',
+            'shield-down',
+            'shield-up',
+            'hull',
+            'heat',
+            'bounty',
+            'bond',
+          ].includes(e.operation.kind) &&
+          typeof e.operation.speech === 'boolean' &&
+          (e.operation.name == null ||
+            (typeof e.operation.name === 'string' && e.operation.name.length <= 180)) &&
+          (e.operation.value == null ||
+            (Number.isSafeInteger(e.operation.value) && e.operation.value >= 0)))) &&
       (e.groupKey == null ||
         (e.category === 'mining' &&
           typeof e.groupKey === 'string' &&

@@ -190,3 +190,69 @@ fn reset_and_preferences_survive_rebuild_without_old_counts() {
         1
     );
 }
+
+#[test]
+fn operations_upgrade_is_idempotent_and_preserves_other_modules_and_offsets() {
+    use crate::db::Database;
+    let mut db = Database::memory().unwrap();
+    let rows = vec![
+        (
+            0,
+            json!({"event":"LoadGame","timestamp":"2026-11-01T12:00:00Z","FID":"F1","Commander":"QA","ShipID":1,"Ship":"python","Credits":777}),
+        ),
+        (
+            100,
+            json!({"event":"MiningRefined","timestamp":"2026-11-01T12:00:01Z","Type":"platinum"}),
+        ),
+    ];
+    db.ingest("Journal.Operations.log", 200, "prefix", &rows, &[], true)
+        .unwrap();
+    let mut old = db.state.clone();
+    old.commanders.get_mut("F1:Live").unwrap().operations = Default::default();
+    db.save_state_and_prefs(
+        old.clone(),
+        &[
+            ("operations_projection_version".into(), json!(0)),
+            ("layout-saved".into(), json!(["keep"])),
+        ],
+    )
+    .unwrap();
+    let mut db = Database::open_for_powerplay_test(db.connection).unwrap();
+    assert_eq!(
+        db.state.commanders["F1:Live"].operations.mining.counts["refined"],
+        1
+    );
+    let mut comparison = db.state.clone();
+    comparison.commanders.get_mut("F1:Live").unwrap().operations = Default::default();
+    assert_eq!(
+        serde_json::to_value(comparison).unwrap(),
+        serde_json::to_value(old).unwrap()
+    );
+    assert_eq!(
+        db.checkpoint("Journal.Operations.log").unwrap(),
+        (200, "prefix".into())
+    );
+    assert_eq!(db.get_pref("layout-saved").unwrap(), Some(json!(["keep"])));
+    db.ingest("Journal.Operations.log", 200, "prefix", &rows, &[], false)
+        .unwrap();
+    assert_eq!(
+        db.state.commanders["F1:Live"].operations.mining.counts["refined"],
+        1
+    );
+    let before = serde_json::to_value(&db.state).unwrap();
+    let db = Database::open_for_powerplay_test(db.connection).unwrap();
+    assert_eq!(serde_json::to_value(db.state).unwrap(), before);
+}
+#[test]
+fn own_loss_closes_existing_session_and_manual_archives_survive_rebuild() {
+    let mut s = state();
+    send(&mut s, 2, "Bounty", json!({"TotalReward":100}), false);
+    send(&mut s, 3, "Died", json!({}), false);
+    let o = &mut s.commanders.get_mut("F1:Live").unwrap().operations;
+    assert_eq!(o.sessions[0]["session"]["counts"]["own_losses"], 1);
+    assert_eq!(o.sessions[0]["session"]["counts"]["bounty_credits"], 100);
+    operations::control(o, "combat", "reset", "2026-11-01T12:00:04Z");
+    let mut next = GalaxyState::default();
+    operations::seed_controls(&s, &mut next);
+    assert_eq!(next.commanders["F1:Live"].operations.sessions.len(), 1);
+}

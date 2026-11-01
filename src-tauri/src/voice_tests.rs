@@ -395,3 +395,27 @@ fn script_names_exclude_markup_urls_raw_json_and_symbols() {
     }
     assert_eq!(clean_name("Stratum\nTectonicas"), "StratumTectonicas");
 }
+
+#[test]
+fn operations_use_existing_profiles_opt_in_and_critical_priority() {
+    let mut s = settings();
+    let mut e = event("ops-critical", "combat");
+    e["operation"] = json!({"kind":"shield-down","speech":true});
+    assert!(scripts(&e, &s, NOW).is_empty());
+    s.options.insert("combatOperations".into(), true);
+    let rows = scripts(&e, &s, NOW);
+    assert_eq!(rows[0].category, "other");
+    assert_eq!(rows[0].priority, 0);
+    assert_eq!(rows[0].text, "Shields offline.");
+    s.categories.insert("other".into(), true);
+    let mut q = queue();
+    assert!(q.accept(&e, &s, NOW));
+    assert!(!q.accept(&e, &s, NOW));
+    e["operation"]["speech"] = json!(false);
+    assert!(scripts(&e, &s, NOW).is_empty());
+    e["operation"] = json!({"kind":"core","name":"Void Opal","speech":true});
+    s.options.insert("miningOperations".into(), true);
+    assert_eq!(scripts(&e, &s, NOW)[0].category, "mining");
+    e["verification"] = json!("community");
+    assert!(scripts(&e, &s, NOW).is_empty());
+}

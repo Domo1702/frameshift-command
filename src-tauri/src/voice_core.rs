@@ -85,6 +85,8 @@ impl Default for Settings {
                 ("miningPristine", true),
                 ("miningCommunity", false),
                 ("powerplayImportant", false),
+                ("miningOperations", false),
+                ("combatOperations", false),
             ]
             .into_iter()
             .map(|(k, v)| (k.into(), v))
@@ -317,6 +319,62 @@ fn script(
     }
 }
 pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
+    if e["operation"].is_object() {
+        if e["operation"]["speech"] != true || e["verification"] != "journal" {
+            return vec![];
+        }
+        let kind = e["operation"]["kind"].as_str().unwrap_or("");
+        let material = name(&e["operation"]["name"]);
+        let value = e["operation"]["value"].as_u64();
+        let (category, text, priority) = match kind {
+            "core" if s.option("miningOperations") => {
+                ("mining", format!("Reported asteroid core: {material}."), 2)
+            }
+            "composition" if s.option("miningOperations") => (
+                "mining",
+                format!("High composition report for {material}. Review the prospector readout."),
+                3,
+            ),
+            "cargo" if s.option("miningOperations") => {
+                ("mining", "Mining cargo is nearly full.".into(), 2)
+            }
+            "heat-mining" if s.option("miningOperations") => {
+                ("mining", "Overheating warning. Check your ship.".into(), 0)
+            }
+            "attack" if s.option("combatOperations") => {
+                ("other", "Incoming attack reported.".into(), 0)
+            }
+            "shield-down" if s.option("combatOperations") => {
+                ("other", "Shields offline.".into(), 0)
+            }
+            "shield-up" if s.option("combatOperations") => ("other", "Shields restored.".into(), 2),
+            "hull" if s.option("combatOperations") => {
+                ("other", "Serious hull damage reported.".into(), 0)
+            }
+            "heat" if s.option("combatOperations") => {
+                ("other", "Overheating warning. Check your ship.".into(), 0)
+            }
+            "bounty" if s.option("combatOperations") && value.is_some() => (
+                "other",
+                format!("Bounty awarded: {} credits.", value.unwrap()),
+                3,
+            ),
+            "bond" if s.option("combatOperations") && value.is_some() => (
+                "other",
+                format!("Combat bond awarded: {} credits.", value.unwrap()),
+                3,
+            ),
+            _ => return vec![],
+        };
+        return vec![script(
+            category,
+            kind,
+            text,
+            priority,
+            format!("operation:{kind}"),
+            now,
+        )];
+    }
     let title = e["title"].as_str().unwrap_or("").to_lowercase();
     if title.contains("route updat") || title.contains("merit") {
         return vec![];
