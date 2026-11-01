@@ -9,7 +9,7 @@ import { Panel } from './ui/panel';
 import { CurrentSystem, Empty } from './records';
 import { SearchInput, Tabs, ViewHeading } from './Inventory';
 import { Nearby } from './Nearby';
-import { MiningOperations } from './MiningOperations';
+import { MiningWorkspace } from './OperationsCockpit';
 import { HgeOperations } from './HgeOperations';
 import { systemScope } from '../lib/system-workspace';
 export function Galaxy({
@@ -255,11 +255,6 @@ export function Mining({
   spanshEnabled: boolean;
 }) {
   return (
-    <MiningOperations
-      key={`${c?.id ?? 'none'}:${demo}`}
-      c={c}
-      demo={demo}
-      enabled={spanshEnabled}
-    />
+    <MiningWorkspace key={`${c?.id ?? 'none'}:${demo}`} c={c} demo={demo} enabled={spanshEnabled} />
   );
 }

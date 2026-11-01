@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  Swords,
   Flag,
   Compass,
   ArrowRight,
@@ -53,6 +54,8 @@ import { Commodities } from './components/Commodities';
 import { MarketAlerts, MarketAlertMonitor } from './components/MarketAlerts';
 import { MarketUtilities } from './components/MarketUtilities';
 import { FleetCarrier } from './components/FleetCarrier';
+import { OperationsCockpit } from './components/OperationsCockpit';
+import { OperationsRuntime } from './components/OperationsRuntime';
 import { listen } from '@tauri-apps/api/event';
 import { ExplorerOperations } from './components/ExplorerOperations';
 import { ExplorerNotifications } from './components/explorer/ExplorerNotifications';
@@ -67,6 +70,7 @@ const navigation: { name: Page; label?: string; icon: typeof Home; section?: str
   { name: 'Engineers', label: 'Engineering', icon: Shield, section: 'OPERATIONS' },
   { name: 'Ships & Builds', icon: Ship },
   { name: 'Mining', icon: Orbit },
+  { name: 'Combat Operations', icon: Swords },
   { name: 'Explorer', icon: Compass },
   { name: 'Powerplay', icon: Flag },
   { name: 'Fleet Carrier', icon: Ship },
@@ -221,6 +225,8 @@ export default function App() {
   const currentShip = c?.current_ship ? c.ships[c.current_ship] : null;
   function content() {
     switch (page) {
+      case 'Combat Operations':
+        return <OperationsCockpit key={`${c?.id}:${demo}`} c={c} demo={demo} kind="combat" />;
       case 'Explorer':
         return (
           <ExplorerOperations
@@ -559,6 +565,7 @@ export default function App() {
         </footer>
       </div>
       <NotificationsHost c={c} demo={demo} watching={snapshot?.connection.status === 'Watching'} />
+      <OperationsRuntime c={c} demo={demo} watching={snapshot?.connection.status === 'Watching'} active={c?.id === snapshot?.state.active} />
       <ArrivalAlerts
         c={c}
         demo={demo}

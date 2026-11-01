@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Ship } from 'lucide-react';
 import { shipArtwork } from '../../lib/ship-artwork';
 import { shipPhoto } from '../../lib/ship-photos';
 import { shipName, shipJournalSymbol } from '../../lib/catalog';
@@ -27,6 +28,9 @@ function Artwork({ symbol, className }: { symbol: string; className: string }) {
       onError={() => setFailed((n) => n + 1)}
     />
   ) : (
-    <div className={`studio-art-missing ${className}`}>Ship artwork unavailable</div>
+    <div className={`studio-art-missing ${className}`} aria-label="Neutral ship silhouette">
+      <Ship size={64} aria-hidden="true" />
+      <small>Ship artwork unavailable</small>
+    </div>
   );
 }
