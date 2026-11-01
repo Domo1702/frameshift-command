@@ -18,14 +18,14 @@ test('components use module type/size filters and keep portrait overflow inside 
     expect(text).toMatch(/^5[A-I] Frame Shift Drive/);
   await expect(page.getByRole('columnheader', { name: 'Category', exact: true })).toHaveCount(0);
   await expect(
-    page.getByRole('columnheader', { name: 'Nearest reported seller / system' }),
+    page.getByRole('columnheader', { name: 'Nearest reported seller', exact:true }),
   ).toBeVisible();
   await expect(
     page.getByText('Seller searches are disabled during simulated replay.'),
   ).toBeVisible();
   for (const button of await page.getByRole('button', { name: 'Find nearest', exact: true }).all())
     await expect(button).toBeDisabled();
-  await page.getByRole('textbox', { name: 'Search components or symbols…' }).fill('overcharge');
+  await page.getByRole('textbox', { name: 'Search modules…' }).fill('overcharge');
   await expect(rows.first().locator('td:first-child strong')).toContainText('(SCO)');
   for (const row of await rows.all())
     await expect(row.locator('td:first-child strong')).toContainText('(SCO)');

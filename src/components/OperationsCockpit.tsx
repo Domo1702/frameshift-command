@@ -332,9 +332,11 @@ function ActivityList({ rows }: { rows: OperationRecord[] }) {
                     ? credits(r.data.TotalReward)
                     : numeric(r.data.Reward)
                       ? credits(r.data.Reward)
-                      : r.event === 'CollectCargo'
-                        ? 'Quantity unreported'
-                        : '—'}
+                      : numeric(r.data.Amount)
+                        ? credits(r.data.Amount)
+                        : r.event === 'CollectCargo'
+                          ? 'Quantity unreported'
+                          : '—'}
             </strong>
             <time>{observed(r.timestamp)}</time>
           </div>
@@ -749,7 +751,9 @@ export function OperationsCockpit({
                   Object.entries(session.refined).map(([symbol, count]) => (
                     <p className="ops-cargo-row" key={symbol}>
                       <span>{commodityName(symbol)}</span>
-                      <b>{count} units</b>
+                      <b>
+                        {count} {count === 1 ? 'unit' : 'units'}
+                      </b>
                     </p>
                   ))
                 ) : (

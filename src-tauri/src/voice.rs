@@ -245,7 +245,8 @@ pub fn voice_configure(app: tauri::AppHandle, settings: Settings) -> Result<(), 
 }
 #[tauri::command]
 pub fn voice_enqueue(app: tauri::AppHandle, event: Value) -> Result<bool, String> {
-    // The caller supplies only a record accepted by the unified manager, never arbitrary speech.
+    // Unified notices and opt-in typed operations observations use controlled templates,
+    // never caller-supplied speech. Scheduler context/age/category guards apply to both.
     if event.to_string().len() > 32_000 {
         return Err("Announcement event is too large".into());
     }

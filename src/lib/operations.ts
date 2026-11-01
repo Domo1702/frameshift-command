@@ -277,10 +277,13 @@ export function miningLocation(c?: Commander) {
   const body = c?.operations?.body;
   const row = Object.values(c?.surface_bodies ?? {}).find(
     (r) =>
-      r.BodyName === body &&
-      (r.SystemAddress == null || String(r.SystemAddress) === String(c?.system?.SystemAddress)),
+      ((r.body ?? r.BodyName) === body ||
+        (!!body &&
+          Array.isArray(r.rings) &&
+          r.rings.some((ring: JournalRecord) => ring.Name === body))) &&
+      String(r.system_address ?? r.SystemAddress) === String(c?.system?.SystemAddress),
   );
-  const reserve = row?.ReserveLevel_Localised ?? row?.ReserveLevel;
+  const reserve = row?.reserve_level ?? row?.ReserveLevel_Localised ?? row?.ReserveLevel;
   return {
     body: body ?? 'Not reported',
     reserve: typeof reserve === 'string' ? reserve.replace(/Resources$/, '') : 'Unknown',

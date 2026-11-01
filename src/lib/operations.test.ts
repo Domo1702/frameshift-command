@@ -101,6 +101,16 @@ describe('trustworthy operations telemetry', () => {
     );
     expect(operationWarning(o, statusTelemetry(c, true, false, now), now + 12001)).toBeNull();
     expect(miningLocation(c).reserve).toBe('Unknown');
+    c.operations!.body = 'Sol A 2';
+    c.surface_bodies = {
+      '1:Sol A 2': { body: 'Sol A 2', system_address: 1, reserve_level: 'PristineResources' },
+    };
+    expect(miningLocation(c).reserve).toBe('Pristine');
+    c.operations!.body = 'Sol A 2 A Ring';
+    c.surface_bodies['1:Sol A 2'].rings = [{ Name: 'Sol A 2 A Ring' }];
+    expect(miningLocation(c).reserve).toBe('Pristine');
+    c.system.SystemAddress = 2;
+    expect(miningLocation(c).reserve).toBe('Unknown');
   });
   it('alerts are opt-in, fresh, scoped and ignore imports; no minor hull spam', () => {
     const c = commander(),

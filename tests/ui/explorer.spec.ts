@@ -169,7 +169,8 @@ test('discovery alerts show base estimates without inferring values from biologi
   const popup = page.locator('.unified-notice-layer');
   await expect(popup).toContainText('Stratum Tectonicas');
   await expect(popup).toContainText('19,010,800 Cr');
-  await expect(popup).toContainText('Bonuses excluded');
+  await expect(popup).toContainText('With first-logged bonus');
+  await expect(popup).toContainText('eligibility unverified');
   await page.getByRole('button', { name: 'Dismiss popup' }).click();
   await emit({
     id: 'new-biology',

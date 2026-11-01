@@ -684,7 +684,7 @@ pub fn run() {
             #[cfg(feature = "preview")]
             if let Some(window) = app.get_webview_window("main") {
                 if let (Ok(outer), Ok(inner)) = (window.outer_size(), window.inner_size()) {
-                    let target_width = if ["com.frameshift.command.console-preview","com.frameshift.command.trading-preview","com.frameshift.command.mining-preview","com.frameshift.command.ships-preview","com.frameshift.command.system-preview","com.frameshift.command.powerplay-preview","com.frameshift.command.explorer-preview","com.frameshift.command.preview"].contains(&app.config().identifier.as_str()) { 1200_u32 } else { 1080_u32 };
+                    let target_width = 1080_u32;
                     let width = target_width.saturating_sub(outer.width.saturating_sub(inner.width));
                     let height = 960_u32.saturating_sub(outer.height.saturating_sub(inner.height));
                     window.set_size(tauri::PhysicalSize::new(width, height))?;

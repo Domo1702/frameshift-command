@@ -377,7 +377,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
             | "Interdiction"
             | "Died"
             | "ShieldState"
-    ) {
+    ) && !(event == "HullDamage" && v["Fighter"] == true) {
         ops.warning = Some(json!({"event":event,"timestamp":stamp,"expires":at+12000,"data":data}));
     }
     let active = if kind == "mining" {
