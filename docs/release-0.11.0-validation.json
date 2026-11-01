@@ -1,0 +1,37 @@
+{
+  "version": "0.11.0",
+  "typescript": "passed in signed stable build",
+  "frontend": 686,
+  "nativeDesktop": 133,
+  "nativeIgnored": 2,
+  "browserDistinct": 16,
+  "browserSuites": {
+    "carrier": 10,
+    "navigation": 3,
+    "discoveries": 3
+  },
+  "signedWindowsBuild": true,
+  "signatureVerified": true,
+  "trustedCommentVerified": true,
+  "tamperedInstallerRejected": true,
+  "existingPublicKeyUnchanged": true,
+  "stableNative": {
+    "passed": true,
+    "gameClosed": true,
+    "carrierLifecycle": true,
+    "positionAndRestart": true,
+    "voiceDisabledByDefault": true,
+    "actualFullscreenOrPhysicalPointerVerified": false,
+    "receipt": "release-0.11.0-native-verification.json"
+  },
+  "upgrade": {
+    "from": "0.10.10",
+    "to": "0.11.0",
+    "preserved": true,
+    "additiveHeightDefault": true,
+    "receipt": "release-0.11.0-upgrade-verification.json"
+  },
+  "journalsReadOnly": true,
+  "installerExecuted": false,
+  "verifiedAt": "2026-11-01T14:15:47.957Z"
+}

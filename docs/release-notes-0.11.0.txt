@@ -1,0 +1,8 @@
+Fleet Carrier companion, offline voices and polished discoveries
+
+- Fleet Carrier now has a cinematic owned-carrier overview, recorded fuel/capacity/docking access, services and jump history. A separate compact always-on-top overlay shows the destination and scheduled countdown, with position, scale, opacity, service row, locking and click-through recovery. Timer expiry waits for actual confirmation; no game-control actions are added.
+- Optional offline Windows voice announcements and 28 Kokoro English voices, with independent category assignments, editable samples, output routing and Windows fallback. Voices are off until enabled; the optional 148.4 MiB voice pack downloads only on request. No Python or paid/cloud speech is required.
+- Discovery cards now use bold white headings, larger outline icons and green Exobiology/yellow Mining/orange HGE accents. Predicted/reported and identified/confirmed evidence remain distinct. Exobiology scan cards share the same readable heading/body/species layout.
+- Current System Discoveries can be stretched vertically with a saved height, keyboard controls and reset; its three panels retain independent scrolling.
+
+Existing Commander data, layouts, provider consent, journal updates, replay isolation, Explorer, Powerplay and ship calculations remain. Journals stay read-only. Preview data is not copied into production. Actual-game fullscreen and physical overlay interaction retain documented manual acceptance limits. Updater signatures use the existing trust key; Windows Authenticode signing is not configured.

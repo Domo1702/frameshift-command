@@ -1,4 +1,8 @@
-# Vertically resizable discoveries — Preview 0.11.0-preview.5
+# Vertically resizable discoveries — v0.11.0
+
+Included in stable v0.11.0 and combined Preview 6. The validation figures below
+describe the original Preview 5 change; current stable acceptance is in
+[the release report](RELEASE-0.11.0.md).
 
 Use the **Drag to resize** handle along the bottom of **Current System Discoveries**. Drag down to make the entire group taller, or up to shorten it. Mining, HGE and Exobiology resize together, with independent scrolling inside each panel. Width and notification content are unchanged.
 
@@ -10,4 +14,6 @@ Passed: TypeScript, the combined Windows installer build, **681 frontend tests**
 
 [Expanded dashboard screenshot](screenshots/discovery-resize/expanded-1080x960.png) · [Build/test receipt](discovery-resize-verification.json).
 
-Close Preview and install `.tools/preview/delivery/FrameShift Command Preview_0.11.0-preview.5_x64-setup.exe`. It retains the combined Preview identity and data. The installer has not been executed automatically. Master/public remains v0.10.10; no merge, public release or production update changes were made.
+For stable, use Settings → Check for updates or the official v0.11.0 installer.
+For isolated testing, close Preview and install the current combined Preview 6.
+The channels retain separate identities/data. No installer is executed automatically.

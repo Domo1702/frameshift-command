@@ -168,7 +168,15 @@ try {
   assert.deepEqual(await invoke('get_preference', { key: 'release_upgrade_goal' }), goal);
   assert.equal(await invoke('get_preference', { key: 'exobiology_canonn_opt_in' }), false);
   assert.equal(await execute('return localStorage.getItem("frameshift-updates-v1")'), 'false');
-  assert.equal(await execute('return localStorage.getItem("frameshift-ui-v1")'), ui);
+  const beforeUi = JSON.parse(ui);
+  const expectedUi = {
+    ...beforeUi,
+    state: { ...beforeUi.state, discoveriesHeight: beforeUi.state.discoveriesHeight ?? null },
+  };
+  assert.deepEqual(
+    JSON.parse(await execute('return localStorage.getItem("frameshift-ui-v1")')),
+    expectedUi,
+  );
   const diagnostic = await invoke('diagnostics');
   assert.ok(diagnostic.database_path.startsWith(root));
   await stop();
@@ -182,6 +190,7 @@ try {
     balancesInventoryShipsEngineersMissions: true,
     workspaceGoalsConsent: true,
     layoutAndUpdatePreferences: true,
+    additiveDiscoveriesHeightDefault: true,
     journalRowsAndOffsets: true,
     journalEventCount: beforeLedger.events,
     checkpointCount: beforeLedger.checkpoints.length,

@@ -8,6 +8,7 @@ import {
   type Build,
 } from './builder';
 import type { JournalRecord } from './types';
+import { applicationVersion } from './build-info';
 const core = [
   'PowerPlant',
   'MainEngines',
@@ -68,7 +69,7 @@ export function exportSlef(build: Build) {
     {
       header: {
         appName: 'FrameShift Command',
-        appVersion: '0.2.7',
+        appVersion: applicationVersion,
         appCustomProperties: { plannedFuel: build.fuel, plannedCargo: build.cargo },
       },
       data: {

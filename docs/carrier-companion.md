@@ -1,4 +1,7 @@
-# Fleet Carrier companion — Preview 6
+# Fleet Carrier companion — v0.11.0
+
+Promoted from combined Preview 6 with the user's release approval. The feature is
+available in stable v0.11.0 and remains in the shared Preview channel.
 
 The approved Option 01 layout replaces Fleet Carrier's raw record viewer with a
 cinematic owned-carrier banner, scheduled-jump card, tritium/free-capacity/docking
@@ -8,8 +11,13 @@ The sidebar and other workspaces are unchanged.
 
 ## Use
 
-Close Preview and install `FrameShift Command Preview_0.11.0-preview.6_x64-setup.exe`
-from `.tools/preview/delivery/`. This updates the existing combined Preview,
+For stable, use **Settings → Check for updates** or close FrameShift and run the
+[official v0.11.0 installer](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.11.0).
+Production retains its existing identity and data. Preview data is not copied.
+
+For isolated testing, close Preview and install
+`FrameShift Command Preview_0.11.0-preview.6_x64-setup.exe` from
+`.tools/preview/delivery/`. This updates the existing combined Preview,
 `com.frameshift.command.preview`, retaining its database, settings, Explorer,
 Exobiology, Powerplay, notification and voice features. It does not install or
 update the production app. The installer was built but not executed automatically.
@@ -61,6 +69,10 @@ state is Commander-specific and replay reads its separate database.
 
 ## Verification and limits
 
+Stable acceptance, including game-closed visibility/countdown and an isolated
+v0.10.10-to-v0.11.0 data upgrade, is recorded in
+[the release report](RELEASE-0.11.0.md). The following records describe Preview 6.
+
 See [build/test receipt](carrier-verification.json) and
 [packaged Windows checks](carrier-native-verification.json). All screenshots use
 synthetic journals and no personal journal data. The Windows checks confirm the
@@ -88,11 +100,11 @@ Actual screenshots: [tab](screenshots/carrier/native-1080x960.png),
 
 ## Rollback
 
-Close Preview and run stable FrameShift Command. Stable's identity/database and
-updater feed were not changed. Preview can be uninstalled independently; retain
-its data if returning to this test build. Do not install an older Preview over the
-new database without a backup. No public release or master merge is authorised by
-this feature request.
+Before downgrading stable, export a private database backup, retain WebView
+preferences and close the app before installing v0.10.10. Preview can be
+uninstalled independently; retain its data if returning to the test build. Do not
+replace production data with a Preview database or downgrade either database
+without a backup. The user separately approved v0.11.0 stable publication.
 
 ## Changed files
 

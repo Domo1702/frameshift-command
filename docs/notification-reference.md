@@ -1,4 +1,8 @@
-# Option 01 notifications — Preview 0.11.0-preview.3
+# Option 01 notifications — v0.11.0
+
+Included in stable v0.11.0 and combined Preview 6. The Preview 3/4 measurements and
+screenshots below describe the original design changes; see
+[current stable acceptance](RELEASE-0.11.0.md).
 
 **Updated in Preview 0.11.0-preview.4:** the Exobiology scan banner now shares the full heading, icon rail, spacing and evidence badge of the other notifications. It shows “Possible Exobiology” or “Species identified”, followed by the body and species. Unknown species retain “Signals only”. This replaces Preview 3's earlier minimal body-only heading. Technical scanner/source text and estimates remain omitted from scan overlays. [Actual two-species banner](screenshots/exo-banner-consistency/game-440-2.png) · [Preview 4 receipt](exo-banner-consistency-verification.json).
 
@@ -26,6 +30,10 @@ Validation: TypeScript and the combined installer build passed, along with **680
 
 Implementation commit: `8dac0e2b359ca867f2acd5861bf853307c368616`. Installer SHA-256: `63435ca151bb79b60150614eb68d03a99371a7adb57b22bb788a078ecad7036c` (50,667,781 bytes).
 
-Close Preview and install `.tools/preview/delivery/FrameShift Command Preview_0.11.0-preview.3_x64-setup.exe`. The installer retains the combined Preview identity and data; it has not been executed automatically. Master/public remains v0.10.10, with no production updater or release changes. To roll back, close Preview and reinstall Preview 2 while retaining a private data backup; no journal edits or data deletion are needed.
+Install stable v0.11.0 through Settings → Check for updates or the official
+installer. For isolated testing, close Preview and install the current combined
+Preview 6; its data remains separate. No installer is executed automatically.
+Export a private backup before downgrading either channel; never replace
+production data with a Preview database.
 
 Automated screenshots and native tests use synthetic records in isolated SQLite/journal/WebView directories. Native playback/renderer acceptance does not certify physical audio or actual Elite Dangerous foreground/exclusive-fullscreen overlays; those remain user acceptance checks.

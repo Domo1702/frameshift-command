@@ -1,10 +1,10 @@
-# Local AI Voice Library — Preview 0.11.0-preview.2
+# Local AI Voice Library — v0.11.0
 
-This extends the existing Phase 12 speech system on `preview`. It retains the combined Preview identity `com.frameshift.command.preview`. Stable Master/public remains v0.10.10. No release, production updater changes, installer execution, journal edits or production-data migration are part of this work.
+Available in stable v0.11.0 and the combined Preview. The user approved promotion of the existing Phase 12 speech system and optional local voice library. Stable retains its production identity/data; Preview retains `com.frameshift.command.preview`. No Preview data is copied into production. The original Preview 2 performance and acceptance measurements below remain historical records; no journals are edited and no installer is executed automatically.
 
 ## Install and select a voice
 
-1. Close Preview and run `.tools/preview/delivery/FrameShift Command Preview_0.11.0-preview.2_x64-setup.exe`. This updates the existing combined Preview and keeps its data. The model is **not** bundled in the installer.
+1. Install stable v0.11.0 from the official release or use Settings → Check for updates. For isolated testing, close Preview and install the current combined Preview 6 instead. Each channel retains its own data. The model is **not** bundled in either installer.
 2. Open **Settings → Voice Announcements → Voice Library**. Select **Download & install Kokoro**. This explicitly downloads 155,628,110 bytes (148.4 MiB) from the pinned upstream releases. Installed assets occupy 191,590,689 bytes (182.7 MiB), plus the bounded audio cache. Allow about 500 MiB free during installation.
 3. Alternatively, import both original archives: `sherpa-onnx-v1.12.38-win-x64-shared-MT-Release.tar.bz2` and `kokoro-int8-multi-lang-v1_0.tar.bz2`. Filenames, sizes, archive SHA-256 and every extracted asset must match the bundled manifest. No arbitrary model/executable import is supported.
 4. Browse/filter voices, edit the sample text and select **Play Sample**. **Stop Playback** cancels both generation and playback. Samples never change category assignments.
@@ -53,4 +53,8 @@ See [build/native acceptance receipt](local-ai-voices-verification.json) and [na
 
 Native rendering completion is not a listening test. Physical speakers/headphones, GoXLR faders/mutes, real-device unplug/replug, Elite Dangerous foreground/fullscreen and game FPS/resource contention still need user acceptance. The host network adapter stays enabled; offline capability is exercised through imported packs and local synthesis without speech network calls, not a forced machine-wide network disconnection. Measurements describe this PC and tested phrases, not every machine or species pronunciation.
 
-For silence, use Stop and disable automatic announcements. To roll back, first select Windows voices, close Preview, preserve a private SQLite backup and reinstall the previous Preview installer. Keep the data directory and journal files. Alternatively, close Preview and launch the unchanged stable app, whose identity/data remain separate. Never copy the Preview database over stable data.
+For silence, use Stop and disable automatic announcements. Before downgrading,
+select Windows voices, export a private SQLite backup and close the app. Stable
+can return to v0.10.10; retain its data and WebView preferences. Preview remains
+separate and can be closed/uninstalled independently. Never copy its database
+over production data, and never edit journals for a rollback.

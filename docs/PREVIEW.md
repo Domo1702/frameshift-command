@@ -1,12 +1,12 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.11.0-preview.6**. It contains **Explorer, Exobiology, Powerplay and offline Windows/Kokoro voice announcements together**, alongside the stable 0.10.10 features, pledged-power portraits and three separate dashboard discovery panels. Discovery notifications use the approved Option 01 style.
+The single development build is **FrameShift Command Preview 0.11.0-preview.6**. It contains **Explorer, Exobiology, Powerplay and offline Windows/Kokoro voice announcements together**, alongside the stable 0.11.0 features, pledged-power portraits and three separate dashboard discovery panels. Discovery notifications use the approved Option 01 style.
 
 ## Repository structure
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.10.10 (29 October 2026) |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.11.0 (1 November 2026) |
 | Preview | Same private repository, branch `preview` | All work under test, combined in one application |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 
@@ -351,3 +351,7 @@ Drag the bottom handle to stretch the three discovery panels vertically. Height 
 Adds the approved Option 01 Fleet Carrier overview and independent compact desktop jump overlay. Recorded ownership, schedules, services, unknown states, Commander selection and replay isolation are preserved across restart. Overlay settings include size/text scale, opacity, service row, lock, click-through, recovery and placement presets. Zero waits for journal confirmation. Uses the same combined Preview identity and data; no production update installation, public release or master merge.
 
 [Usage, screenshots and limitations](carrier-companion.md) · [Build/test receipt](carrier-verification.json) · [Windows acceptance](carrier-native-verification.json). Close Preview before installing Preview 6; it has not been installed automatically.
+
+## Approved stable v0.11.0 promotion
+
+On 30 October 2026 the user authorised publication to all repositories. The combined Preview 6 feature set is promoted to private Master and public stable v0.11.0: offline Windows/Kokoro voice library, reference-style discoveries, resizable dashboard panels and the Fleet Carrier companion. The `preview` source branch remains the shared development branch. Preview 6 remains isolated and its production updater stays disabled. Stable uses the existing production identity/data and signed updater feed; no Preview data is copied automatically. See [release report](RELEASE-0.11.0.md). Historical Preview reports above describe their original builds.

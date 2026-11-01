@@ -1,0 +1,107 @@
+{
+  "passed": true,
+  "syntheticData": true,
+  "installerExecuted": false,
+  "checks": {
+    "loginLocationBeforeStats": true,
+    "nativeTopmostVisible": true,
+    "clickThroughAndRecovery": true,
+    "countdownWithoutJournalWatcher": true,
+    "gameClosed": true,
+    "deadlineDoesNotConfirmJump": true,
+    "cancellation": true,
+    "commanderIsolation": true,
+    "completion": true,
+    "replayIsolation": true,
+    "restartAndReadOnly": true
+  },
+  "layouts": [
+    {
+      "requested": {
+        "width": 1080,
+        "height": 960
+      },
+      "webdriverRect": {
+        "height": 960,
+        "width": 1080,
+        "x": 172,
+        "y": 218
+      },
+      "nativeOuter": {
+        "height": 959,
+        "width": 1456
+      },
+      "viewport": {
+        "height": 960,
+        "overflow": false,
+        "width": 1080
+      }
+    },
+    {
+      "requested": {
+        "width": 1920,
+        "height": 1080
+      },
+      "webdriverRect": {
+        "height": 1080,
+        "width": 1920,
+        "x": 258,
+        "y": 327
+      },
+      "nativeOuter": {
+        "height": 959,
+        "width": 1456
+      },
+      "viewport": {
+        "height": 1080,
+        "overflow": false,
+        "width": 1920
+      }
+    },
+    {
+      "requested": {
+        "width": 560,
+        "height": 600
+      },
+      "webdriverRect": {
+        "height": 600,
+        "width": 560,
+        "x": 344,
+        "y": 436
+      },
+      "nativeOuter": {
+        "height": 959,
+        "width": 1456
+      },
+      "viewport": {
+        "height": 600,
+        "overflow": false,
+        "width": 560
+      }
+    }
+  ],
+  "screenshots": [
+    "docs/screenshots/release-0.11.0/native-1080x960.png",
+    "docs/screenshots/release-0.11.0/native-1920x1080.png",
+    "docs/screenshots/release-0.11.0/native-560x600.png",
+    "docs/screenshots/release-0.11.0/native-overlay-420.png"
+  ],
+  "liveGameAcceptance": false,
+  "application": {
+    "version": "0.11.0",
+    "identifier": "com.frameshift.command",
+    "preview": false,
+    "updatesEnabled": true
+  },
+  "voiceDisabledByDefault": true,
+  "overlayViewport": {
+    "fit": true,
+    "height": 350,
+    "width": 420
+  },
+  "position": {
+    "x": 2120,
+    "y": 20
+  },
+  "gameDetectedDuringTest": false
+}
