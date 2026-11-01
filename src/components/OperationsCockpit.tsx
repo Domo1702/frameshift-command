@@ -150,7 +150,7 @@ function OwnShip({
     ops.shields && String(ops.shields.ship) === String(c?.current_ship) ? ops.shields : null;
   const eventNewer =
     lastShields &&
-    (!telemetry.available || Date.parse(lastShields.timestamp) > Date.parse(telemetry.stamp));
+    (!telemetry.available || Date.parse(lastShields.timestamp) >= Date.parse(telemetry.stamp));
   const shields = eventNewer ? lastShields.up : telemetry.shields;
   return (
     <Card
@@ -537,7 +537,9 @@ export function OperationsCockpit({
   demo: boolean;
   kind: OperationKind;
 }) {
-  const watching = useApp((s) => s.snapshot?.connection.status === 'Watching'),
+  const watching = useApp(
+      (s) => s.snapshot?.connection.status === 'Watching' && s.snapshot.state.active === c?.id,
+    ),
     [now, setNow] = useState(Date.now),
     [tab, setTab] = useState('Live Combat'),
     [settings, setSettings] = useState(false),

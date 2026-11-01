@@ -109,7 +109,7 @@ describe('trustworthy operations telemetry', () => {
     c.operations!.body = 'Sol A 2 A Ring';
     c.surface_bodies['1:Sol A 2'].rings = [{ Name: 'Sol A 2 A Ring' }];
     expect(miningLocation(c).reserve).toBe('Pristine');
-    c.system.SystemAddress = 2;
+    c.system!.SystemAddress = 2;
     expect(miningLocation(c).reserve).toBe('Unknown');
   });
   it('alerts are opt-in, fresh, scoped and ignore imports; no minor hull spam', () => {

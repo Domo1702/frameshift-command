@@ -74,7 +74,7 @@ test('sidebar groups, order and presentation remain identical on every page', as
   expect(errors).toEqual([]);
 });
 
-test('Data is available inside Settings and the compact rail persists', async ({ page }) => {
+test('Data is available inside Settings and the compact rail persists', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1080, height: 960 });
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
@@ -112,7 +112,7 @@ test('Data is available inside Settings and the compact rail persists', async ({
       true,
     );
     await page.screenshot({
-      path: `docs/screenshots/navigation/rail-${size.width}x${size.height}.png`,
+      path: testInfo.outputPath(`rail-${size.width}x${size.height}.png`),
     });
   }
   await page.getByRole('button', { name: 'Expand navigation', exact: true }).click();

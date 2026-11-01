@@ -35,7 +35,8 @@ export function OperationsRuntime({
     if (!c || demo || !watching || !active) return;
     const now = Date.now();
     const cargo = miningCargoAlert(c, watching, demo, now);
-    if (cargo && !state.cargoHigh) {
+    if (cargo && !state.cargoHigh && now - (state.cooldowns.get('cargo') ?? 0) >= 30000) {
+      state.cooldowns.set('cargo', now);
       const p = c.operations!.mining_settings;
       if (p.notifications) void emitNotification(cargo);
       else if (p.speech) void command('voice_enqueue', { event: cargo }).catch(() => {});
