@@ -60,6 +60,8 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 
 Future feature work stays on `preview`. Production promotion requires explicit user release approval. Build the combined test application with `npm run desktop:preview`; its `com.frameshift.command.preview` identity, data and WebView storage remain separate from production, with production update installation disabled. Preview data is not automatically copied into stable v0.11.0. See the [shared Preview guide](docs/PREVIEW.md).
 
+**Private Preview 0.11.1-preview.1** adds journal-backed **Live Mining** and **Combat Operations** cockpits, compact 1080×960 layouts, scoped Status telemetry, session/reset history and opt-in alerts through the existing notification/voice system. Existing Mining searches remain available. These features are under private testing; see [installation, evidence limits and screenshots](docs/operations-preview.md).
+
 ## Voice announcements
 
 v0.11.0 adds opt-in offline Windows voice announcements and a searchable Local AI Voice Library with **28 Kokoro American/British English voices**, editable samples and independent HGE, Mining, Exobiology and Other assignments. The optional verified 148.4 MiB runtime/model pack downloads only on request and works locally without Python. Existing Windows voices and SAPI/GoXLR routing remain available, with explicit fallback, cancellable CPU generation and bounded cached audio. No voice or paid/cloud service is enabled automatically. Piper, Qwen, local-server and GPU speech engines are not integrated. See [setup and limits](docs/local-ai-voices.md).

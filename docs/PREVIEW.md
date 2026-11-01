@@ -1,6 +1,10 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.11.0-preview.6**. It contains **Explorer, Exobiology, Powerplay and offline Windows/Kokoro voice announcements together**, alongside the stable 0.11.0 features, pledged-power portraits and three separate dashboard discovery panels. Discovery notifications use the approved Option 01 style.
+The single development build is **FrameShift Command Preview 0.11.1-preview.1**. It contains **Explorer, Exobiology, Powerplay and offline Windows/Kokoro voice announcements together**, alongside the stable 0.11.0 features, pledged-power portraits and three separate dashboard discovery panels. Discovery notifications use the approved Option 01 style.
+
+## Live operations — current Preview
+
+Live Mining and Combat Operations now join the combined Preview. Existing Mining searches, Explorer, Exobiology, Powerplay and voice profiles are retained. The Preview starts at an actual 1080×960 outer window. [Install, data limits, test results and screenshots](operations-preview.md). Earlier acceptance sections below describe their dated builds.
 
 ## Repository structure
 
@@ -14,7 +18,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.11.0-preview.6_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
+Run **FrameShift Command Preview_0.11.1-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Explorer and Powerplay appear consecutively under Operations, after Mining. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 

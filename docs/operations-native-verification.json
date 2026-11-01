@@ -1,0 +1,427 @@
+{
+  "passed": true,
+  "previewVersion": "0.11.1-preview.1",
+  "syntheticData": true,
+  "installerExecuted": false,
+  "liveGameAcceptance": false,
+  "checks": {
+    "historicalImportAndSeparateTotals": true,
+    "prospectorUpdateLatencyMs": 160,
+    "refinementAndCargoNoDoubleCount": true,
+    "resetAndPreferences": true,
+    "rapid25EventBurstMs": 139,
+    "scanStagesAndLoss": true,
+    "hullFighterIsolationAndShieldState": true,
+    "warningExpiry": true,
+    "disconnectReconnect": true,
+    "commanderReplayIsolation": true,
+    "restartAndReadOnly": true
+  },
+  "layouts": [
+    {
+      "kind": "Mining",
+      "requested": {
+        "width": 1920,
+        "height": 1080
+      },
+      "webdriverRect": {
+        "height": 1080,
+        "width": 1920,
+        "x": 640,
+        "y": 686
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 1080,
+        "overflow": false,
+        "width": 1920
+      }
+    },
+    {
+      "kind": "Combat Operations",
+      "requested": {
+        "width": 1920,
+        "height": 1080
+      },
+      "webdriverRect": {
+        "height": 1080,
+        "width": 1920,
+        "x": 640,
+        "y": 686
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 1080,
+        "overflow": false,
+        "width": 1920
+      }
+    },
+    {
+      "kind": "Mining",
+      "requested": {
+        "width": 1600,
+        "height": 900
+      },
+      "webdriverRect": {
+        "height": 900,
+        "width": 1600,
+        "x": 960,
+        "y": 1029
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 900,
+        "overflow": false,
+        "width": 1600
+      }
+    },
+    {
+      "kind": "Combat Operations",
+      "requested": {
+        "width": 1600,
+        "height": 900
+      },
+      "webdriverRect": {
+        "height": 900,
+        "width": 1600,
+        "x": 960,
+        "y": 1029
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 900,
+        "overflow": false,
+        "width": 1600
+      }
+    },
+    {
+      "kind": "Mining",
+      "requested": {
+        "width": 1366,
+        "height": 768
+      },
+      "webdriverRect": {
+        "height": 768,
+        "width": 1366,
+        "x": 1280,
+        "y": 1372
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 768,
+        "overflow": false,
+        "width": 1366
+      }
+    },
+    {
+      "kind": "Combat Operations",
+      "requested": {
+        "width": 1366,
+        "height": 768
+      },
+      "webdriverRect": {
+        "height": 768,
+        "width": 1366,
+        "x": 1280,
+        "y": 1372
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 768,
+        "overflow": false,
+        "width": 1366
+      }
+    },
+    {
+      "kind": "Mining",
+      "requested": {
+        "width": 1080,
+        "height": 1920
+      },
+      "webdriverRect": {
+        "height": 1920,
+        "width": 1080,
+        "x": 1600,
+        "y": 1715
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 1920,
+        "overflow": false,
+        "width": 1080
+      }
+    },
+    {
+      "kind": "Combat Operations",
+      "requested": {
+        "width": 1080,
+        "height": 1920
+      },
+      "webdriverRect": {
+        "height": 1920,
+        "width": 1080,
+        "x": 1600,
+        "y": 1715
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 1920,
+        "overflow": false,
+        "width": 1080
+      }
+    },
+    {
+      "kind": "Mining",
+      "requested": {
+        "width": 1080,
+        "height": 960
+      },
+      "webdriverRect": {
+        "height": 960,
+        "width": 1080,
+        "x": 1920,
+        "y": 2058
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 960,
+        "overflow": false,
+        "width": 1080
+      }
+    },
+    {
+      "kind": "Combat Operations",
+      "requested": {
+        "width": 1080,
+        "height": 960
+      },
+      "webdriverRect": {
+        "height": 960,
+        "width": 1080,
+        "x": 1920,
+        "y": 2058
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 960,
+        "overflow": false,
+        "width": 1080
+      }
+    },
+    {
+      "kind": "Mining",
+      "requested": {
+        "width": 900,
+        "height": 900
+      },
+      "webdriverRect": {
+        "height": 900,
+        "width": 900,
+        "x": 2240,
+        "y": 2401
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 900,
+        "overflow": false,
+        "width": 900
+      }
+    },
+    {
+      "kind": "Combat Operations",
+      "requested": {
+        "width": 900,
+        "height": 900
+      },
+      "webdriverRect": {
+        "height": 900,
+        "width": 900,
+        "x": 2240,
+        "y": 2401
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 900,
+        "overflow": false,
+        "width": 900
+      }
+    },
+    {
+      "kind": "Mining",
+      "requested": {
+        "width": 760,
+        "height": 1000
+      },
+      "webdriverRect": {
+        "height": 1000,
+        "width": 760,
+        "x": 2560,
+        "y": 2744
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 1000,
+        "overflow": false,
+        "width": 760
+      }
+    },
+    {
+      "kind": "Combat Operations",
+      "requested": {
+        "width": 760,
+        "height": 1000
+      },
+      "webdriverRect": {
+        "height": 1000,
+        "width": 760,
+        "x": 2560,
+        "y": 2744
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 1000,
+        "overflow": false,
+        "width": 760
+      }
+    },
+    {
+      "kind": "Mining",
+      "requested": {
+        "width": 560,
+        "height": 600
+      },
+      "webdriverRect": {
+        "height": 600,
+        "width": 560,
+        "x": 2880,
+        "y": 3087
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 600,
+        "overflow": false,
+        "width": 560
+      }
+    },
+    {
+      "kind": "Combat Operations",
+      "requested": {
+        "width": 560,
+        "height": 600
+      },
+      "webdriverRect": {
+        "height": 600,
+        "width": 560,
+        "x": 2880,
+        "y": 3087
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 600,
+        "overflow": false,
+        "width": 560
+      }
+    }
+  ],
+  "screenshots": [
+    "docs/screenshots/operations/native-actual-window-mining.png",
+    "docs/screenshots/operations/native-actual-window-combat.png",
+    "docs/screenshots/operations/native-mining-1920x1080.png",
+    "docs/screenshots/operations/native-combat-1920x1080.png",
+    "docs/screenshots/operations/native-mining-1080x960.png",
+    "docs/screenshots/operations/native-combat-1080x960.png",
+    "docs/screenshots/operations/native-mining-560x600.png",
+    "docs/screenshots/operations/native-combat-560x600.png"
+  ],
+  "actualWindowLayouts": [
+    {
+      "kind": "Mining",
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    },
+    {
+      "kind": "Combat Operations",
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      },
+      "viewport": {
+        "height": 921,
+        "overflow": false,
+        "width": 1064
+      }
+    }
+  ],
+  "layoutMeasurementNote": "Actual startup outer size is checked separately. WebDriver matrix resizes the embedded view, not the Windows host; physical multi-monitor and DPI acceptance remains manual."
+}

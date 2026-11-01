@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-01",
+  "version": "0.11.1-preview.1",
+  "branch": "preview",
+  "sourceCommit": "432dc94b125e87f71be60aca9f13c7b3e40a645c",
+  "commits": {
+    "projection": "4621215",
+    "cockpits": "147d502",
+    "notificationsAndVoice": "3b354a2",
+    "evidenceAndWindowSizing": "95945bf",
+    "commanderIsolation": "f0ab297",
+    "independentHistoryLimits": "432dc94"
+  },
+  "build": {
+    "command": "npm run desktop:preview",
+    "passed": true,
+    "identity": "com.frameshift.command.preview",
+    "installer": ".tools/preview/delivery/FrameShift Command Preview_0.11.1-preview.1_x64-setup.exe",
+    "bytes": 52920431,
+    "sha256": "B43E83DF05C760C80DF352FB54CE005BAA7277906B14329CE203F5287EA44A25",
+    "authenticodeSigned": false,
+    "installerExecuted": false,
+    "productionUpdaterInstallation": false
+  },
+  "validation": {
+    "typescript": "passed (tsc -b in final preview build)",
+    "frontend": {"passed": 691, "failed": 0, "finalTelemetryTests": 5},
+    "rust": {"passed": 141, "failed": 0, "ignored": 2},
+    "browser": {
+      "distinctCasesVerified": 224,
+      "initialFullRun": {"passed": 221, "failed": 3},
+      "resolvedExpectations": [
+        "Sidebar now includes the requested Combat Operations entry.",
+        "Existing integrated Outfitting labels use Nearest reported seller and Search modules.",
+        "Existing sample cards include the separately labelled conditional first-logged bonus."
+      ],
+      "rechecks": "Affected Explorer tests passed; final Components/Sidebar/cockpit run passed 14/14, and the final cockpit run with explicit profile switching passed 11/11.",
+      "artifactNote": "A pre-existing rail screenshot rejected overwrites. That test now saves its screenshot to Playwright test output; its UI assertions and rerun passed.",
+      "unresolvedFailures": 0
+    },
+    "native": "operations-native-verification.json",
+    "syntheticJournalsReadOnly": true,
+    "actualOuterWindow": {"width": 1080, "height": 960},
+    "actualContentViewport": {"width": 1064, "height": 921},
+    "contentViewports": [[1920,1080],[1600,900],[1366,768],[1080,1920],[1080,960],[900,900],[760,1000],[560,600]],
+    "liveGameTested": false,
+    "physicalMultiMonitorDpiTested": false,
+    "audibleGoXlrOutputTested": false
+  },
+  "production": {
+    "stableVersion": "0.11.0",
+    "masterUnchanged": "2b4779ae6b086329de4aa8590a5f47f66692ebd9",
+    "merged": false,
+    "publicReleasePublished": false,
+    "publicRepositoryChanged": false,
+    "productionUpdaterFeedChanged": false,
+    "windowsAudioSettingsChanged": false
+  },
+  "delivery": "Local private Preview installer; source commits are local on preview. No repository push or GitHub artifact upload was performed in this task."
+}
