@@ -92,7 +92,7 @@ Browser tests use Microsoft Edge. Native smoke scripts use Tauri WebDriver and a
 
 ## Validation
 
-The release retains the combined Preview 6 functionality. TypeScript, the signed Windows build, **686 frontend tests, 133 stable-feature native tests (two ignored), and 16 targeted browser checks** passed. Packaged checks verified stable identity, game-closed carrier display/countdown, saved position and restart, Commander/replay isolation and an isolated v0.10.10 data upgrade. The original updater key verifies the installer and rejects tampering; real-feed updater acceptance is recorded after publication. See [release acceptance](docs/RELEASE-0.11.0.md). Screenshots/workloads are synthetic; actual-game fullscreen and physical dragging/passthrough retain documented limits.
+The release retains the combined Preview 6 functionality. TypeScript, the signed Windows build, **686 frontend tests, 133 stable-feature native tests (two ignored), and 16 targeted browser checks** passed. Packaged checks verified stable identity, game-closed carrier display/countdown, saved position and restart, Commander/replay isolation and an isolated v0.10.10 data upgrade. The original updater key verifies the installer and rejects tampering; v0.10.10 detected v0.11.0, verified the signed download and preserved preferences; v0.11.0 correctly reports no newer release. Installation was not executed. See [release acceptance](docs/RELEASE-0.11.0.md). Screenshots/workloads are synthetic; actual-game fullscreen and physical dragging/passthrough retain documented limits.
 
 ## Local data and recovery
 

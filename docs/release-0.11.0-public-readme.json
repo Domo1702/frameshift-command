@@ -1,0 +1,10 @@
+{
+  "version": "0.11.0",
+  "repository": "https://github.com/Domo1702/frameshift-command-releases",
+  "branch": "main",
+  "commit": "01f19f008f48cbefc046d9a7a7156303fe4ec66d",
+  "contentSha": "e2699b8ce0c105357f2564f500a5fcd219a0e9a4",
+  "file": "https://github.com/Domo1702/frameshift-command-releases/blob/main/README.md",
+  "updated": "2026-11-01",
+  "method": "GitHub connected update_file tool with expected previous content SHA"
+}
