@@ -5,15 +5,13 @@ test('portable import requires review and export preserves documented fields', a
   await setup(page);
   const plan = navigationSnapshot().state.commanders['QA:Live'].navigation.routes[0];
   plan.name = 'Imported synthetic route';
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'fixture.navigation.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(
-        JSON.stringify({ format: 'frameshift-navigation', version: 1, route: plan }),
-      ),
-    });
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'fixture.navigation.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({ format: 'frameshift-navigation', version: 1, route: plan }),
+    ),
+  });
   await expect(page.getByLabel('Name for Imported synthetic route', { exact: true })).toBeVisible();
   const card = page
     .locator('.nav-saved')
@@ -131,6 +129,14 @@ test('HUD modes and independent visibility/settings', async ({ page }) => {
   await setup(page, true);
   await expect(page.locator('.navigation-hud')).toContainText('SYNTHETIC LONG SYSTEM 2');
   await expect(page.locator('.navigation-hud')).toContainText('Tritium estimate');
+  await expect(page.locator('.navigation-hud>section')).toHaveCSS('overflow-y', 'auto');
+  expect(
+    await page.locator('.navigation-hud').evaluate((el) => {
+      const body = el.querySelector('section')!.getBoundingClientRect(),
+        footer = el.querySelector('footer')!.getBoundingClientRect();
+      return body.bottom <= footer.top + 1;
+    }),
+  ).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'docs/screenshots/navigation/hud-carrier.png' });
 });

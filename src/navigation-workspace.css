@@ -494,3 +494,26 @@
     font-size: 17px;
   }
 }
+.navigation-hud {
+  padding: 0;
+  min-height: 0;
+  min-width: 0;
+  gap: 0;
+  overflow: hidden;
+}
+.navigation-hud > header,
+.navigation-hud > footer {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.navigation-hud > section {
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.navigation-hud > footer {
+  background: rgb(3 14 20 / var(--hud-opacity, 0.88));
+  position: relative;
+  z-index: 1;
+}
