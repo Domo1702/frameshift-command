@@ -1,0 +1,169 @@
+{
+  "passed": true,
+  "version": "0.12.0-preview.1",
+  "syntheticData": true,
+  "liveGameAcceptance": false,
+  "installerExecuted": false,
+  "checks": {
+    "targetBoostDamageRepairDuplicateArrival": true,
+    "shipIdentity": true,
+    "carrierScheduleCancelArrivalManualReconciliation": true,
+    "overlaySettingsVisibilityRecovery": true,
+    "hudSettingsAndReadableHistory": true,
+    "commanderIsolation": true,
+    "replayIsolation": true,
+    "restartPersistence": true,
+    "journalsReadOnlyDuringObservation": true
+  },
+  "layouts": [
+    {
+      "requested": {
+        "width": 1920,
+        "height": 1080
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 1080,
+        "overflow": false,
+        "width": 1920
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      }
+    },
+    {
+      "requested": {
+        "width": 1600,
+        "height": 900
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 900,
+        "overflow": false,
+        "width": 1600
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      }
+    },
+    {
+      "requested": {
+        "width": 1366,
+        "height": 768
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 768,
+        "overflow": false,
+        "width": 1366
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      }
+    },
+    {
+      "requested": {
+        "width": 1080,
+        "height": 1920
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 1920,
+        "overflow": false,
+        "width": 1080
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      }
+    },
+    {
+      "requested": {
+        "width": 1080,
+        "height": 960
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 960,
+        "overflow": false,
+        "width": 1080
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      }
+    },
+    {
+      "requested": {
+        "width": 900,
+        "height": 900
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 900,
+        "overflow": false,
+        "width": 900
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      }
+    },
+    {
+      "requested": {
+        "width": 760,
+        "height": 1000
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 1000,
+        "overflow": false,
+        "width": 760
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      }
+    },
+    {
+      "requested": {
+        "width": 560,
+        "height": 600
+      },
+      "viewport": {
+        "clipped": false,
+        "height": 600,
+        "overflow": false,
+        "width": 560
+      },
+      "nativeOuter": {
+        "height": 960,
+        "width": 1080
+      }
+    }
+  ],
+  "build": {
+    "defaultDataDirectory": "C:\\Users\\domin\\AppData\\Roaming\\com.frameshift.command.preview",
+    "identifier": "com.frameshift.command.preview",
+    "preview": true,
+    "updatesEnabled": false,
+    "version": "0.12.0-preview.1",
+    "webviewDataDirectory": "C:\\Users\\domin\\AppData\\Local\\com.frameshift.command.preview"
+  },
+  "actualStartup": {
+    "outer": {
+      "height": 960,
+      "width": 1080
+    },
+    "viewport": {
+      "height": 921,
+      "overflow": false,
+      "width": 1064
+    }
+  },
+  "layoutNote": "Startup native outer dimensions are verified. Matrix uses embedded WebDriver view dimensions; physical multi-monitor/DPI acceptance remains manual.",
+  "driverLog": ""
+}

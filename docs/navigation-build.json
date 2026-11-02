@@ -1,0 +1,20 @@
+{
+  "branch": "preview",
+  "productionUpdatesEnabled": false,
+  "identifier": "com.frameshift.command.preview",
+  "version": "0.12.0-preview.1",
+  "installerExecuted": false,
+  "sourceCommit": "3b8ba2ec9072d72c1ade4863cf0c202025b6c709",
+  "artifacts": [
+    {
+      "path": ".tools/preview/FrameShift-Command-Preview.exe",
+      "sha256": "b2ac8175c46aeeb4a5c0f3bd6380564b44a24079b35b717d4c024f6a4c6fb7d7",
+      "bytes": 68192256
+    },
+    {
+      "path": ".tools/preview/delivery/FrameShift Command Preview_0.12.0-preview.1_x64-setup.exe",
+      "sha256": "e77065d0243447ca18108357814794e51bf7d3fa8a181ca3146130c79078d31f",
+      "bytes": 53064263
+    }
+  ]
+}

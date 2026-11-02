@@ -69,6 +69,8 @@ Future feature work stays on `preview`. Production promotion requires explicit u
 
 **Live Mining and Combat Operations are included in stable v0.11.1.** The shared Preview keeps the same features in its isolated test identity. [Cockpit guide, evidence limits and screenshots](docs/operations-preview.md). Production uses its own existing data; Preview data is not migrated into it.
 
+**New in Preview 0.12.0-preview.1:** integrated Navigation with carrier and neutron/galaxy ordered plans, saved routes, journal-confirmed progress, fuel budgets, optional announcements and an independent navigation HUD. Automatic Spansh route calculation remains unavailable because its published API has no routing/job contract; official planner handoff and validated FrameShift JSON import/export are provided. [Usage, format, limitations and acceptance](docs/NAVIGATION.md). This feature has not been released to production.
+
 ## Voice announcements
 
 The app includes opt-in offline Windows voice announcements and a searchable Local AI Voice Library with **28 Kokoro American/British English voices**, editable samples and independent HGE, Mining, Exobiology and Other assignments. The optional verified 148.4 MiB runtime/model pack downloads only on request and works locally without Python. Existing Windows voices and SAPI/GoXLR routing remain available, with explicit fallback, cancellable CPU generation and bounded cached audio. No voice or paid/cloud service is enabled automatically. Piper, Qwen, local-server and GPU speech engines are not integrated. See [setup and limits](docs/local-ai-voices.md).
