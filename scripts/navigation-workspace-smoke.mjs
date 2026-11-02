@@ -11,7 +11,7 @@ fs.mkdirSync('docs/screenshots/navigation', { recursive: true });
 const file = resolve(journals, 'Journal.SyntheticNavigation.log'),
   report = {
     passed: false,
-    version: '0.12.0-preview.1',
+    version: JSON.parse(fs.readFileSync('src-tauri/tauri.preview.conf.json', 'utf8')).version,
     syntheticData: true,
     liveGameAcceptance: false,
     installerExecuted: false,
@@ -238,7 +238,13 @@ try {
   report.checks.targetBoostDamageRepairDuplicateArrival = true;
   append({ event: 'ShipyardSwap', ShipType: 'python', ShipID: 2 });
   await until(async () => (await commander()).current_ship === '2', 'ship switch');
-  await until(()=>execute('return document.querySelector(".nav-workspace").textContent.includes("bound to another ship")'),"ship mismatch warning");
+  await until(
+    () =>
+      execute(
+        'return document.querySelector(".nav-workspace").textContent.includes("bound to another ship")',
+      ),
+    'ship mismatch warning',
+  );
   append({ event: 'FSDJump', StarSystem: 'SYNTHETIC C', SystemAddress: 3, StarPos: [100, 0, 0] });
   await pause(300);
   assert.equal((await commander()).navigation.routes[0].next, 2);
@@ -403,12 +409,87 @@ try {
   assert.equal((await commander()).navigation.settings.cargo_tritium, 500);
   assert.equal((await invoke('get_navigation_overlay')).settings.opacity, 0.8);
   report.checks.restartPersistence = true;
+  await nav();
+  const previousActive = (await commander()).navigation.active;
+  for (const [kind, extension] of [
+    ['carrier', 'csv'],
+    ['neutron', 'json'],
+  ]) {
+    const text = fs.readFileSync(`tests/fixtures/navigation/spansh-${kind}.${extension}`, 'utf8');
+    await execute(
+      'const file=document.querySelector("input[aria-label=\\"Navigation route file\\"]"), data=new DataTransfer(); data.items.add(new File([arguments[0]],arguments[1],{type:arguments[2]})); file.files=data.files; file.dispatchEvent(new Event("change",{bubbles:true}));',
+      [text, `spansh-${kind}.${extension}`, extension === 'json' ? 'application/json' : 'text/csv'],
+    );
+    await until(
+      () => execute('return !!document.querySelector("[aria-label=\\"Imported route preview\\"]")'),
+      'Spansh file preview',
+    );
+    assert.equal((await commander()).navigation.active, previousActive);
+    await execute(
+      'Array.from(document.querySelectorAll("button")).find(e=>e.textContent.trim()==="Save imported route").click()',
+    );
+    await until(
+      async () =>
+        (await commander()).navigation.routes.some(
+          (r) => r.source === `Spansh ${extension.toUpperCase()}` && r.kind === kind,
+        ),
+      'Persist Spansh route',
+    );
+    const imported = (await commander()).navigation.routes.find(
+      (r) => r.source === `Spansh ${extension.toUpperCase()}` && r.kind === kind,
+    );
+    assert.equal(imported.reviewed, false);
+    assert.equal(imported.next, 1);
+    assert.equal(
+      imported.waypoints[1].system,
+      kind === 'carrier' ? 'SYNTHETIC CARRIER STOP' : 'SYNTHETIC NEUTRON',
+    );
+    if (kind === 'carrier') assert.equal(imported.waypoints[1].fuel, 70);
+    assert.equal((await commander()).navigation.active, previousActive);
+  }
+  report.checks.localSpanshFilesPreviewAndPersistWithoutActivating = true;
+  await request('DELETE', `/session/${session}`);
+  session = null;
+  await pause(800);
+  await open();
+  await until(
+    async () => (await commander())?.navigation.routes.some((r) => r.source === 'Spansh JSON'),
+    'Imported route restart',
+  );
+  const importedNeutron = (await commander()).navigation.routes.find(
+    (r) => r.source === 'Spansh JSON',
+  );
+  await control('save', { ...importedNeutron, reviewed: true });
+  await control('activate', importedNeutron.id);
+  append({
+    event: 'FSDJump',
+    StarSystem: 'SYNTHETIC NEUTRON',
+    SystemAddress: 555,
+    StarPos: [10, 0, 0],
+  });
+  await until(
+    async () =>
+      (await commander()).navigation.routes.find((r) => r.id === importedNeutron.id).next === 2,
+    'Imported neutron route journal progress',
+  );
+  report.checks.importedSpanshRouteRestartAndJournalGuidance = true;
   const digest = () => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
   const before = digest();
   await pause(500);
   assert.equal(digest(), before);
   assert.equal(fs.readFileSync(file, 'utf8'), expectedJournal);
   report.checks.journalsReadOnlyDuringObservation = true;
+  const config = JSON.parse(fs.readFileSync('src-tauri/tauri.preview.conf.json', 'utf8'));
+  const installer = resolve(
+    '.tools/preview/delivery',
+    `${config.productName}_${config.version}_x64-setup.exe`,
+  );
+  const installerBytes = fs.readFileSync(installer);
+  report.installer = {
+    file: installer,
+    bytes: installerBytes.length,
+    sha256: createHash('sha256').update(installerBytes).digest('hex'),
+  };
   report.passed = true;
 } catch (e) {
   report.error = String(e.stack || e);
@@ -417,6 +498,9 @@ try {
   if (session) await request('DELETE', `/session/${session}`).catch(() => {});
   driver.kill();
   report.driverLog = logs.slice(-1000);
-  fs.writeFileSync('docs/navigation-native-acceptance.json', JSON.stringify(report, null, 2));
+  fs.writeFileSync(
+    process.env.NAVIGATION_REPORT || 'docs/navigation-native-acceptance.json',
+    JSON.stringify(report, null, 2),
+  );
   console.log(JSON.stringify(report, null, 2));
 }

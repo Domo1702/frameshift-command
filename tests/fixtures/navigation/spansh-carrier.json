@@ -1,0 +1,10 @@
+{
+  "status": "ok",
+  "result": {
+    "jumps": [
+      { "name": "SYNTHETIC ORIGIN", "distance": 0, "distance_to_destination": 800, "fuel_remaining": 750, "fuel_used": 0, "must_restock": false },
+      { "name": "SYNTHETIC CARRIER STOP", "distance": 450, "distance_to_destination": 350, "fuel_remaining": 680, "fuel_used": 70, "must_restock": true },
+      { "name": "SYNTHETIC DESTINATION", "distance": 350, "distance_to_destination": 0, "fuel_remaining": 620, "fuel_used": 60, "must_restock": false }
+    ]
+  }
+}

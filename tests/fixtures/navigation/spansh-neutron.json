@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "result": {
+    "source_system": "SYNTHETIC ORIGIN",
+    "destination_system": "SYNTHETIC DESTINATION",
+    "system_jumps": [
+      { "system": "SYNTHETIC ORIGIN", "distance_jumped": 0, "distance_left": 900, "neutron_star": false, "jumps": 0 },
+      { "system": "SYNTHETIC NEUTRON", "distance_jumped": 120.5, "distance_left": 800, "neutron_star": true, "jumps": 3 },
+      { "system": "SYNTHETIC DESTINATION", "distance_jumped": 800, "distance_left": 0, "neutron_star": false, "jumps": 5 }
+    ]
+  }
+}

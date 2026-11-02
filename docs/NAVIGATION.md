@@ -1,4 +1,4 @@
-# Navigation — combined Preview 0.12.0-preview.1
+# Navigation — combined Preview 0.12.0-preview.4
 
 Implemented on the shared private `preview` branch, based on stable v0.11.1.
 Master, production identity, public downloads and updater feed are unchanged.
@@ -7,11 +7,11 @@ Explorer, Exobiology, Powerplay and existing route tools remain in this same Pre
 ## Install and use
 
 Close Preview and run
-`.tools/preview/delivery/FrameShift Command Preview_0.12.0-preview.1_x64-setup.exe`.
+`.tools/preview/delivery/FrameShift Command Preview_0.12.0-preview.4_x64-setup.exe`.
 The unsigned x64 installer is approximately 50.6 MiB. The executable is
 `.tools/preview/FrameShift-Command-Preview.exe`. The installer was built; its
 installation wizard has not been executed as part of automated acceptance.
-Artifact sizes, SHA-256 checksums and source revision are in the [build record](navigation-build.json).
+Original Navigation acceptance is in the [Preview 1 build record](navigation-build.json). The current file-import addition has a separate [usage guide and receipt](NAVIGATION-IMPORT.md).
 
 Launch **FrameShift Command Preview**, connect journals using the existing Settings
 page and select a Commander. Choose **Operations → Navigation**.
@@ -19,9 +19,7 @@ page and select a Commander. Choose **Operations → Navigation**.
 1. Open Fleet Carrier planner or Neutron / Galaxy planner. Carrier origin is the
    separately observed owned-carrier location, with a manual override. Ship origin
    uses the selected Commander's location. These are never equated.
-2. Use **Open official Spansh planner** for actual provider routing. In-app manual
-   planning accepts an origin, destination and ordered intermediate systems. It
-   does not calculate a shortest path or insert missing jump systems.
+2. Use **Open official Spansh planner** for actual provider routing. Download its completed Neutron or Fleet Carrier route as JSON (recommended) or English CSV, then choose **Import Spansh JSON / CSV** to review and save it directly. In-app manual planning also accepts an origin, destination and ordered intermediate systems; it does not calculate a shortest path or insert missing jump systems.
 3. Review the plan. Known journal coordinates supply Euclidean distances; other
    leg distances can be entered explicitly. Carrier fuel estimates are optional,
    require a dated source/basis, and are not calculated with an invented formula.
@@ -54,12 +52,7 @@ calculation, asynchronous route jobs and automatic injection/boost routing are
 unavailable in this build**. No private website endpoints or HTML route scraping
 were substituted. No routing-specific API terms were declared in that contract.
 
-The supported fallback is official Fleet Carrier/Neutron/Galaxy planner handoff,
-an ordered-plan editor and documented FrameShift JSON import/export. This does
-**not** claim direct compatibility with every Spansh CSV/export layout. Convert
-provider output to the documented JSON, preserving source/date/units, and review
-it before use. In-game NavRoute can also be explicitly imported; Explorer's own
-route remains intact.
+The supported fallback is official planner handoff, direct local **Spansh Neutron/Fleet Carrier JSON and English CSV import**, an ordered-plan editor and FrameShift JSON import/export. Review before saving and activation. Unexpected layouts and Galaxy Plotter exports with ship fuel/injection requirements are not treated as carrier routes. [Supported formats, field meanings and checks](NAVIGATION-IMPORT.md). In-game NavRoute can also be explicitly imported; Explorer's own route remains intact.
 
 Optional coordinate lookup uses documented GET `/api/system/{id64}`. A real Sol
 lookup at address `10477373803` returned HTTP 200 with verified name, address and
@@ -201,7 +194,7 @@ Before approving production, manually verify:
 
 - [ ] Install/upgrade Preview alongside stable, verify the expected data paths and
   updater-disabled badge; take a Preview SQLite backup first.
-- [ ] Plot a real route externally, convert/import and review it. Compare every
+- [ ] Plot a real route externally, download JSON or English CSV, import and review it. Compare every
   carrier distance/fuel/load/permit requirement and ship boost/escape/refuel stop.
 - [ ] Test real carrier request/cancel/arrival, closing/reopening the game before
   departure and manual reconciliation when no arrival journal is available.

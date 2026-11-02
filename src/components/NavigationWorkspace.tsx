@@ -37,6 +37,7 @@ import {
   type RoutePlan,
 } from '../lib/navigation-plan';
 import { NavigationOverlaySettings } from './NavigationOverlay';
+import { importNavigationFile, type NavigationImport } from '../lib/navigation-import';
 const sections = [
   'Active route',
   'Fleet Carrier planner',
@@ -72,14 +73,29 @@ export function NavigationWorkspace({
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState('');
   const file = useRef<HTMLInputElement>(null);
+  const readGeneration = useRef(0);
+  const importKind = useRef<NavigationKind>('neutron');
+  const [pendingImport, setPendingImport] = useState<{
+    scope: string;
+    text: string;
+    at: string;
+    result: NavigationImport;
+  } | null>(null);
   const now = useClock();
   const n = c?.navigation ?? emptyNavigation(),
     r = currentRoute(n);
   const scope = `${demo}:${c?.id}`;
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
+  useEffect(() => {
+    readGeneration.current++;
+    setPendingImport(null);
+    setError('');
+    setMessage('');
+    setBusy(false);
+  }, [scope]);
   async function act(action: string, value: unknown = null) {
-    if (!c) return;
+    if (!c) return false;
     const ticket = scope;
     setBusy(true);
     setError('');
@@ -87,8 +103,10 @@ export function NavigationWorkspace({
     try {
       await command('navigation_action', { commanderId: c.id, demo, action, value });
       if (scopeRef.current === ticket) setMessage('Saved');
+      return true;
     } catch (e) {
       if (scopeRef.current === ticket) setError(String(e));
+      return false;
     } finally {
       if (scopeRef.current === ticket) setBusy(false);
     }
@@ -103,14 +121,26 @@ export function NavigationWorkspace({
   }
   async function readFile(f?: File) {
     if (!f) return;
+    const ticket = ++readGeneration.current,
+      owner = scope;
+    setPendingImport(null);
+    setError('');
     try {
       if (f.size > 2_000_000) throw Error('Import exceeds 2 MB');
-      await act('save', importPlan(await f.text()));
-      setSection('Saved routes');
+      const text = await f.text(),
+        at = new Date().toISOString();
+      if (readGeneration.current !== ticket || scopeRef.current !== owner) return;
+      const result = importNavigationFile(text, importKind.current, at);
+      setPendingImport({ scope: owner, text, at, result });
     } catch (e) {
-      setError(String(e));
+      if (readGeneration.current === ticket && scopeRef.current === owner) setError(String(e));
     }
   }
+  function openImport(kind: NavigationKind) {
+    importKind.current = kind;
+    file.current?.click();
+  }
+  const imported = pendingImport?.scope === scope ? pendingImport : null;
   const importedGameRoute = () => {
     try {
       const raw = c?.explorer?.route?.Route;
@@ -143,14 +173,18 @@ export function NavigationWorkspace({
           </h1>
           <p>Route guidance · ship and carrier travel</p>
         </div>
-        <button onClick={() => file.current?.click()}>
+        <button
+          disabled={!c || busy}
+          onClick={() => openImport(section === 'Fleet Carrier planner' ? 'carrier' : 'neutron')}
+        >
           <Upload size={16} /> Import route
         </button>
         <input
           ref={file}
           hidden
           type="file"
-          accept=".json,application/json"
+          accept=".json,.csv,application/json,text/csv"
+          aria-label="Navigation route file"
           onChange={(e) => {
             void readFile(e.target.files?.[0]);
             e.target.value = '';
@@ -186,6 +220,120 @@ export function NavigationWorkspace({
             <p role="status" className="nav-message">
               {message}
             </p>
+          )}
+          {imported && (
+            <article className="nav-panel" role="region" aria-label="Imported route preview">
+              <header>
+                <h2>Review imported route</h2>
+                <span>
+                  {imported.result.format} · {imported.result.plan.kind}
+                </span>
+              </header>
+              <div className="nav-form">
+                <label>
+                  Imported route name
+                  <input
+                    maxLength={120}
+                    value={imported.result.plan.name}
+                    onChange={(e) =>
+                      setPendingImport({
+                        ...imported,
+                        result: {
+                          ...imported.result,
+                          plan: { ...imported.result.plan, name: e.target.value },
+                        },
+                      })
+                    }
+                  />
+                </label>
+                {imported.result.chooseKind && (
+                  <label>
+                    CSV route type
+                    <select
+                      value={imported.result.plan.kind}
+                      onChange={(e) => {
+                        try {
+                          setPendingImport({
+                            ...imported,
+                            result: importNavigationFile(
+                              imported.text,
+                              e.target.value as NavigationKind,
+                              imported.at,
+                            ),
+                          });
+                        } catch (e) {
+                          setError(String(e));
+                        }
+                      }}
+                    >
+                      <option value="neutron">Neutron waypoints</option>
+                      <option value="carrier">Fleet Carrier jumps</option>
+                    </select>
+                  </label>
+                )}
+              </div>
+              <p className="nav-note">
+                {imported.result.plan.waypoints.length} systems ·{' '}
+                {imported.result.plan.waypoints[0].system} →{' '}
+                {imported.result.plan.waypoints.at(-1)?.system}. Nothing is saved or activated until
+                you choose Save.
+              </p>
+              {imported.result.warnings.map((warning) => (
+                <p className="nav-note" key={warning}>
+                  {warning}
+                </p>
+              ))}
+              <RouteRows key={imported.result.plan.id} plan={imported.result.plan} onCopy={copy} />
+              <label className="nav-check">
+                <input
+                  type="checkbox"
+                  checked={imported.result.plan.reviewed}
+                  onChange={(e) =>
+                    setPendingImport({
+                      ...imported,
+                      result: {
+                        ...imported.result,
+                        plan: { ...imported.result.plan, reviewed: e.target.checked },
+                      },
+                    })
+                  }
+                />
+                I reviewed range, fuel/load, permits and a safe exit from boosted destinations.
+              </label>
+              <div className="nav-actions">
+                <button
+                  className="primary"
+                  disabled={busy}
+                  onClick={async () => {
+                    try {
+                      const plan = {
+                        ...importPlan(
+                          JSON.stringify({
+                            format: 'frameshift-navigation',
+                            version: 1,
+                            route: imported.result.plan,
+                          }),
+                        ),
+                        reviewed: imported.result.plan.reviewed,
+                      };
+                      const owner = scope;
+                      const generation = readGeneration.current;
+                      if ((await act('save', plan)) && scopeRef.current === owner && readGeneration.current === generation) {
+                        setPendingImport(null);
+                        setSection('Saved routes');
+                      }
+                    } catch (e) {
+                      setError(String(e));
+                    }
+                  }}
+                >
+                  Save imported route
+                </button>
+                <button disabled={busy} onClick={() => setPendingImport(null)}>
+                  Cancel import
+                </button>
+              </div>
+            </article>
           )}
           {section === 'Active route' && (
             <>
@@ -344,6 +492,9 @@ export function NavigationWorkspace({
                 await act('save', p);
               }}
               onError={setError}
+              onImport={() =>
+                openImport(section === 'Fleet Carrier planner' ? 'carrier' : 'neutron')
+              }
             />
           )}
           {section === 'Saved routes' && (
@@ -387,7 +538,9 @@ export function NavigationWorkspace({
               key={`${c.id}:${JSON.stringify(n.settings)}`}
               settings={n.settings}
               busy={busy}
-              onSave={(v) => act('settings', v)}
+              onSave={async (v) => {
+                await act('settings', v);
+              }}
             />
           )}
         </>
@@ -614,7 +767,7 @@ function SavedRoute({
   plan: RoutePlan;
   active: boolean;
   busy: boolean;
-  onAction: (action: string, value: unknown) => Promise<void>;
+  onAction: (action: string, value: unknown) => Promise<unknown>;
 }) {
   const [name, setName] = useState(r.name);
   return (
@@ -670,7 +823,10 @@ function SavedRoute({
       </div>
       <details>
         <summary>Review route, provenance and safety</summary>
-        <p>Configured jump-range limit: {fmt(r.range,' LY')}. Source date: {r.source_at||'not supplied'}.</p>
+        <p>
+          Configured jump-range limit: {fmt(r.range, ' LY')}. Source date:{' '}
+          {r.source_at || 'not supplied'}.
+        </p>
         <p>
           Review permits, leg distances, fuel/load assumptions, boosted arrival and unboosted escape
           range. Imported or reversed plans require review before use. Guidance does not operate the
@@ -689,6 +845,7 @@ function RouteEditor({
   busy,
   onSave,
   onError,
+  onImport,
 }: {
   c: Commander;
   kind: NavigationKind;
@@ -697,6 +854,7 @@ function RouteEditor({
   busy: boolean;
   onSave: (p: RoutePlan) => Promise<void>;
   onError: (s: string) => void;
+  onImport: () => void;
 }) {
   const carrier = ownedCarrier(c.carrier),
     [kind, setKind] = useState(initial),
@@ -800,10 +958,13 @@ function RouteEditor({
           </button>
         </header>
         <p className="nav-note">
-          Spansh’s published API currently documents system lookups, without a routing/job contract.
-          Automatic route calculation is unavailable here. Use the official planner and import a
-          documented FrameShift plan, or build an ordered plan below.
+          Automatic route calculation is unavailable here. Calculate the route on Spansh, download
+          JSON (recommended) or English CSV, then import it below. FrameShift tracks the imported
+          itinerary. You can also build an ordered plan manually.
         </p>
+        <button className="primary" disabled={busy} onClick={onImport}>
+          <Upload size={16} /> Import Spansh JSON / CSV
+        </button>
         <div className="nav-form">
           {initial !== 'carrier' && (
             <label>

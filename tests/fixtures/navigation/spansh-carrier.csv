@@ -1,0 +1,4 @@
+System Name,Distance Travelled,Distance Remaining,Tritium in tank,Tritium in market,Fuel Used,Icy Ring,Pristine,Restock Tritium
+SYNTHETIC ORIGIN,0,800,750,0,0,No,No,No
+SYNTHETIC CARRIER STOP,450,350,680,0,70,Yes,Yes,Yes
+SYNTHETIC DESTINATION,350,0,620,0,60,No,No,No

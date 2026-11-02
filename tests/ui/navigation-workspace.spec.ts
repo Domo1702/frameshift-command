@@ -12,6 +12,8 @@ test('portable import requires review and export preserves documented fields', a
       JSON.stringify({ format: 'frameshift-navigation', version: 1, route: plan }),
     ),
   });
+  await expect(page.getByRole('region', { name: 'Imported route preview' })).toBeVisible();
+  await page.getByRole('button', { name: 'Save imported route', exact: true }).click();
   await expect(page.getByLabel('Name for Imported synthetic route', { exact: true })).toBeVisible();
   const card = page
     .locator('.nav-saved')
