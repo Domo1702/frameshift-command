@@ -29,7 +29,7 @@ pub fn operations_control(
         .ok_or("Select an imported Commander")?;
     if action == "settings" {
         let raw = settings.ok_or("Missing cockpit preferences")?;
-        if raw.to_string().len() > 4000 {
+        if raw.to_string().len() > 16000 {
             return Err("Preferences exceed limit".into());
         }
         let prefs: Preferences =

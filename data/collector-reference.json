@@ -1,0 +1,8 @@
+{
+  "retrieved": "2026-11-02",
+  "source": "https://github.com/Neurosis404/EDMC-LimpetTimer",
+  "note": "Community reference for the Mk II controller missing from the bundled Coriolis catalogue. Timed estimates only; early destruction and targeted one-shot collection are not observable. User overrides are supported.",
+  "controllers": {
+    "int_multidronecontrol_miningv2_size5_class5": {"capacity": 14, "lifetime": 780}
+  }
+}

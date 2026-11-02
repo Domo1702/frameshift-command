@@ -3,6 +3,12 @@ use crate::state::{Commander, GalaxyState};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PriceQuote {
+    pub price: f64,
+    pub source: String,
+    pub timestamp: String,
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -15,6 +21,9 @@ pub struct Preferences {
     pub estimates: bool,
     pub retention: usize,
     pub hidden: Vec<String>,
+    pub price_quotes: BTreeMap<String, PriceQuote>,
+    pub collector_capacity: Option<u32>,
+    pub collector_lifetime: Option<u32>,
 }
 impl Default for Preferences {
     fn default() -> Self {
@@ -27,6 +36,9 @@ impl Default for Preferences {
             estimates: false,
             retention: 100,
             hidden: vec![],
+            price_quotes: BTreeMap::new(),
+            collector_capacity: None,
+            collector_lifetime: None,
         }
     }
 }
@@ -37,6 +49,24 @@ impl Preferences {
             .retain(|s| ["loadout", "activity", "cargo", "history"].contains(&s.as_str()));
         self.hidden.sort();
         self.hidden.dedup();
+        self.price_quotes.retain(|key, v| {
+            key.len() <= 80
+                && !key.is_empty()
+                && key
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+                && v.price.is_finite()
+                && v.price > 0.
+                && v.price <= 1e9
+                && v.source.len() <= 160
+                && !v.source.chars().any(char::is_control)
+                && time(&v.timestamp).is_some()
+        });
+        while self.price_quotes.len() > 32 {
+            self.price_quotes.pop_last();
+        }
+        self.collector_capacity = self.collector_capacity.filter(|n| *n > 0 && *n <= 128);
+        self.collector_lifetime = self.collector_lifetime.filter(|n| *n > 0 && *n <= 3600);
         self
     }
 }
@@ -81,6 +111,8 @@ pub struct Record {
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct Operations {
+    pub collector_launches: Vec<Value>,
+    pub collector_floor: i64,
     pub mining_settings: Preferences,
     pub combat_settings: Preferences,
     pub mining: Session,
@@ -167,6 +199,7 @@ pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
         let mut ops = Operations {
             mining_settings: c.operations.mining_settings.clone(),
             combat_settings: c.operations.combat_settings.clone(),
+            collector_floor: c.operations.collector_floor,
             ..Default::default()
         };
         ops.mining.floor = c.operations.mining.floor;
@@ -232,6 +265,10 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
             | "LaunchSRV"
             | "LaunchFighter"
     ) || (!ops.context.is_empty() && ops.context != context);
+    if (transition || matches!(event.as_str(), "Docked" | "Died")) && at >= ops.collector_floor {
+        ops.collector_launches.clear();
+        ops.collector_floor = at;
+    }
     if transition {
         for kind in ["mining", "combat"] {
             finish(ops, kind, &stamp);
@@ -249,6 +286,26 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
         }
     }
     ops.context = context;
+    if event == "LaunchDrone" {
+        if v["Type"] == "Collection"
+            && at >= ops.collector_floor
+            && v["Taxi"] != true
+            && v["Multicrew"] != true
+            && !ops.collector_launches.iter().any(|r| r["id"] == source)
+        {
+            ops.collector_launches.retain(|r| {
+                r["timestamp"]
+                    .as_str()
+                    .and_then(time)
+                    .is_some_and(|t| t >= at - 3_600_000)
+            });
+            ops.collector_launches.push(json!({"id":source,"timestamp":stamp,"ship":c.current_ship,"system":c.system["StarSystem"]}));
+            if ops.collector_launches.len() > 256 {
+                ops.collector_launches.remove(0);
+            }
+        }
+        return;
+    }
     if event == "SupercruiseExit" {
         ops.body = v["Body"].as_str().map(str::to_owned);
     }

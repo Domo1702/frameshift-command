@@ -37,6 +37,7 @@ import {
   shipOperational,
   statusTelemetry,
   valuation,
+  collectorEstimate,
   type CockpitPreferences,
   type OperationKind,
   type OperationRecord,
@@ -47,6 +48,7 @@ import { formatNumber as number } from '../lib/utils';
 import { ShipArtwork } from './studio/ShipArtwork';
 import { CommodityIcon } from './MarketResults';
 import { MiningOperations } from './MiningOperations';
+import { MiningEstimates } from './MiningEstimates';
 import './operations-cockpit.css';
 
 const observed = (stamp?: string) =>
@@ -350,9 +352,11 @@ function ActivityList({ rows }: { rows: OperationRecord[] }) {
 function Preferences({
   prefs,
   save,
+  mining = false,
 }: {
   prefs: CockpitPreferences;
   save: (p: CockpitPreferences) => void;
+  mining?: boolean;
 }) {
   return (
     <fieldset className="ops-preferences">
@@ -387,6 +391,40 @@ function Preferences({
           ))}
         </select>
       </label>
+      {mining && (
+        <>
+          <label>
+            Total collector capacity override
+            <input
+              type="number"
+              min="1"
+              max="128"
+              value={prefs.collector_capacity ?? ''}
+              onChange={(e) =>
+                save({
+                  ...prefs,
+                  collector_capacity: e.target.value ? Number(e.target.value) : null,
+                })
+              }
+            />
+          </label>
+          <label>
+            Collector lifetime override (seconds)
+            <input
+              type="number"
+              min="1"
+              max="3600"
+              value={prefs.collector_lifetime ?? ''}
+              onChange={(e) =>
+                save({
+                  ...prefs,
+                  collector_lifetime: e.target.value ? Number(e.target.value) : null,
+                })
+              }
+            />
+          </label>
+        </>
+      )}
       {['loadout', 'activity', 'cargo', 'history'].map((key) => (
         <label key={key}>
           <input
@@ -450,8 +488,19 @@ function SessionSummary({
               detail={counts.unknown_pickup_quantity ? 'Some quantities unreported' : undefined}
             />
             <Metric
+              label="Estimated refined value"
+              value={prefs.estimates ? credits(estimate.refined) : 'Estimates off'}
+              detail={estimate.refinedPartial ? 'Partial · some prices missing' : undefined}
+            />
+            <Metric
               label="Estimated refined value / h"
-              value={prefs.estimates ? credits(estimate.perHour) : 'Estimates off'}
+              value={
+                prefs.estimates
+                  ? estimate.perHour == null && estimate.refined != null
+                    ? 'First minute…'
+                    : credits(estimate.perHour)
+                  : 'Estimates off'
+              }
             />
           </>
         ) : (
@@ -478,7 +527,7 @@ function SessionSummary({
       {prefs.estimates && kind === 'mining' && (
         <small className="ops-muted">
           {estimate.source
-            ? `${estimate.source} · ${observed(estimate.stamp)} · price estimate, not earned credits`
+            ? `${estimate.source} · estimate, not earned credits${estimate.partial ? ` · Missing: ${estimate.missing.join(', ')}` : ''}`
             : 'No matching recorded market prices. Value unavailable.'}
         </small>
       )}
@@ -584,8 +633,10 @@ export function OperationsCockpit({
         settings: value ?? null,
       });
       setError('');
+      return true;
     } catch (e) {
       setError(String(e));
+      return false;
     }
   }
   const report = ops.prospector,
@@ -595,6 +646,7 @@ export function OperationsCockpit({
   const limpet = cargo
     ?.filter((r) => ['drones', 'limpet', 'limpets'].includes(r.symbol))
     .reduce((sum, r) => sum + r.count, 0);
+  const collectors = collectorEstimate(c, now, watching && !demo);
   return (
     <div
       className={`operations-cockpit ${prefs.compact ? 'compact' : ''} ${prefs.animations ? 'animate' : ''}`}
@@ -640,7 +692,13 @@ export function OperationsCockpit({
           {telemetry.stamp ? `Status ${observed(telemetry.stamp)}` : 'No status timestamp'}
         </small>
       </div>
-      {settings && <Preferences prefs={prefs} save={(p) => void action('settings', p)} />}
+      {settings && (
+        <Preferences
+          mining={kind === 'mining'}
+          prefs={prefs}
+          save={(p) => void action('settings', p)}
+        />
+      )}
       {error && <p role="alert">{error}</p>}
       {!c ? (
         <Card title="No Commander selected">
@@ -724,10 +782,24 @@ export function OperationsCockpit({
               <Card title="Limpets" icon={Boxes}>
                 <div className="ops-metrics">
                   <Metric label="Recorded cargo" value={limpet ?? 'Unavailable'} />
-                  <Metric label="Active collectors" value="Unavailable" />
+                  <Metric
+                    label="Estimated active collectors"
+                    value={
+                      collectors.count == null
+                        ? 'Unknown'
+                        : `~${collectors.count} / ${collectors.capacity}`
+                    }
+                    detail={
+                      collectors.nextExpiry != null
+                        ? `Next expiry ~${Math.floor(collectors.nextExpiry / 60)}:${String(collectors.nextExpiry % 60).padStart(2, '0')}`
+                        : collectors.capacity != null
+                          ? `Configured capacity: ${collectors.capacity}`
+                          : undefined
+                    }
+                  />
                 </div>
-                <small>
-                  Configured controllers appear in the loadout; capacity is not an active count.
+                <small title="Based on observed launches and the shortest known lifetime. Early destruction and targeted one-shot collection are not reported.">
+                  Timed estimate; early losses unreported. Multi-controller capacity is shared.
                 </small>
               </Card>
             </div>
@@ -781,12 +853,23 @@ export function OperationsCockpit({
                 {prefs.estimates && (
                   <p>
                     Estimated cargo value <b>{credits(est.cargo)}</b>
+                    {est.cargoPartial ? ' · partial estimate' : ''}
                   </p>
                 )}
               </Card>
             )}
             <SessionSummary kind={kind} session={session} c={c} now={sessionNow} prefs={prefs} />
           </div>
+          <MiningEstimates
+            key={`${c.id}:${demo}:${c.system?.StarSystem}`}
+            c={c}
+            demo={demo}
+            prefs={prefs}
+            save={async (p) => {
+              if (!(await action('settings', p)))
+                throw Error('Could not save mining price estimates.');
+            }}
+          />
           {show('loadout') && <Loadout c={c} mining />}
         </>
       ) : tab === 'Live Combat' ? (
@@ -922,8 +1005,8 @@ export function OperationsCockpit({
       <p className="ops-footnote">
         <Info size={14} />
         LIVE means a recent matching status report. Asteroid, target, hull, loadout and inventory
-        values are last reported. No live heat %, refinery bins, active collector count or complete
-        nearby contacts are supplied.
+        values are last reported. Collector counts are timed estimates. No live heat %, refinery
+        bins or complete nearby contacts are supplied.
       </p>
     </div>
   );

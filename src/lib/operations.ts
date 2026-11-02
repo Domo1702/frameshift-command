@@ -1,5 +1,8 @@
 import type { Commander, JournalRecord } from './types';
 import { componentName, moduleBySymbol, journalSymbol, shipName } from './catalog';
+import collectorReference from '../../data/collector-reference.json';
+import { commodityKey } from './markets';
+export type MiningPriceQuote = { price: number; source: string; timestamp: string };
 export type OperationKind = 'mining' | 'combat';
 export type CockpitPreferences = {
   auto_start: boolean;
@@ -10,6 +13,9 @@ export type CockpitPreferences = {
   estimates: boolean;
   retention: number;
   hidden: string[];
+  price_quotes?: Record<string, MiningPriceQuote>;
+  collector_capacity?: number | null;
+  collector_lifetime?: number | null;
 };
 export type OperationSession = {
   started: string | null;
@@ -31,6 +37,8 @@ export type OperationRecord = {
   data: JournalRecord;
 };
 export type Operations = {
+  collector_launches?: JournalRecord[];
+  collector_floor?: number;
   mining_settings: CockpitPreferences;
   combat_settings: CockpitPreferences;
   mining: OperationSession;
@@ -224,18 +232,53 @@ export function valuation(c: Commander | undefined, session: OperationSession, n
   const market = c?.companion?.Market,
     rows = Array.isArray(market?.Items) ? market.Items : [];
   const stamp = observedTime(market);
-  const fresh = ageMs(stamp, now) <= 86400000;
-  const price = (symbol: string) =>
-    rows.find((r: JournalRecord) => String(r.Name ?? '').toLowerCase() === symbol)?.SellPrice;
-  const total = (entries: { symbol: string; count: number }[] | null) => {
-    if (!fresh || !entries?.length) return null;
-    let result = 0;
-    for (const e of entries) {
-      const p = price(e.symbol);
-      if (!numeric(p)) return null;
-      result += p * e.count;
+  const missing = new Set<string>(),
+    references = new Set<string>();
+  const quotes = c?.operations?.mining_settings.price_quotes ?? {};
+  const price = (symbol: string) => {
+    const key = commodityKey(symbol),
+      quote = quotes[key];
+    if (
+      quote &&
+      numeric(quote.price) &&
+      quote.price > 0 &&
+      ageMs(quote.timestamp, now) <= 30 * 86400000
+    ) {
+      references.add(
+        `${ageMs(quote.timestamp, now) > 86400000 ? 'Historical ' : ''}${quote.source} · ${new Date(quote.timestamp).toLocaleDateString()}`,
+      );
+      return quote.price;
     }
-    return result;
+    const item = rows.find((r: JournalRecord) => commodityKey(String(r.Name ?? '')) === key);
+    if (ageMs(stamp, now) <= 30 * 86400000 && item) {
+      const sell = numeric(item.SellPrice) && item.SellPrice > 0;
+      const p = sell ? item.SellPrice : item.MeanPrice;
+      if (numeric(p) && p > 0) {
+        references.add(
+          `${ageMs(stamp, now) > 86400000 ? 'Historical ' : ''}${sell ? 'sell price' : 'galactic average'} · ${market?.StationName ?? 'recorded market'} · ${new Date(stamp!).toLocaleDateString()}`,
+        );
+        return p;
+      }
+    }
+    missing.add(commodityName(symbol));
+    return null;
+  };
+  const total = (entries: { symbol: string; count: number }[] | null) => {
+    if (!entries?.length) return { value: null, partial: false };
+    let result = 0,
+      priced = 0,
+      partial = false;
+    for (const e of entries) {
+      if (isLimpet(e.symbol) || e.count <= 0) continue;
+      const p = price(e.symbol);
+      if (!numeric(p)) {
+        partial = true;
+        continue;
+      }
+      result += p * e.count;
+      priced++;
+    }
+    return { value: priced ? result : null, partial };
   };
   const cargo = total(operationCargo(c));
   const refined = total(
@@ -245,13 +288,78 @@ export function valuation(c: Commander | undefined, session: OperationSession, n
     ? ((session.ended ? Date.parse(session.ended) : now) - Date.parse(session.started)) / 3600000
     : 0;
   return {
-    cargo,
-    refined,
-    perHour: refined !== null && elapsed >= 1 / 60 ? refined / elapsed : null,
+    cargo: cargo.value,
+    refined: refined.value,
+    cargoPartial: cargo.partial,
+    refinedPartial: refined.partial,
+    perHour: refined.value !== null && elapsed >= 1 / 60 ? refined.value / elapsed : null,
     stamp,
-    source: market
-      ? String(market.StationName ?? `Recorded market ${market.MarketID ?? ''}`)
-      : null,
+    source: references.size ? [...references].join('; ') : null,
+    missing: [...missing],
+    partial: missing.size > 0,
+  };
+}
+export const isLimpet = (symbol: string) =>
+  ['drones', 'limpet', 'limpets'].includes(commodityKey(symbol));
+export function collectorEstimate(c: Commander | undefined, now = Date.now(), live = true) {
+  const p = c?.operations?.mining_settings;
+  const modules = shipOperational(c).modules.filter(
+    (m) =>
+      m.enabled &&
+      (/dronecontrol_collection/i.test(m.record.Item) ||
+        /multidronecontrol_(mining|operations|universal)/i.test(m.record.Item)),
+  );
+  let capacity = 0,
+    lifetimes: number[] = [],
+    unknownCapacity = false,
+    unknownLifetime = false;
+  for (const m of modules) {
+    const key = journalSymbol(m.record.Item),
+      known = moduleBySymbol.get(key),
+      ref = collectorReference.controllers[key as keyof typeof collectorReference.controllers];
+    const max = ref?.capacity ?? known?.maximum,
+      seconds = ref?.lifetime ?? known?.time;
+    if (numeric(max) && max > 0) capacity += max;
+    else unknownCapacity = true;
+    const override = m.record.Engineering?.Modifiers?.find((r: JournalRecord) =>
+      ['DroneLifeTime', 'LimpetLifeTime'].includes(r.Label),
+    )?.Value;
+    const duration = numeric(override) && override > 0 ? override : seconds;
+    if (numeric(duration) && duration > 0 && duration <= 3600) lifetimes.push(duration);
+    else unknownLifetime = true;
+  }
+  const cap = p?.collector_capacity ?? (unknownCapacity ? null : capacity),
+    lifetime =
+      p?.collector_lifetime ??
+      (!unknownLifetime && lifetimes.length ? Math.min(...lifetimes) : null);
+  const rows = (c?.operations?.collector_launches ?? [])
+    .filter(
+      (r) =>
+        String(r.ship) === String(c?.current_ship) &&
+        r.system === c?.system?.StarSystem &&
+        ageMs(r.timestamp, now) >= 0 &&
+        lifetime != null &&
+        ageMs(r.timestamp, now) < lifetime * 1000,
+    )
+    .sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp))
+    .slice(0, cap ?? 0);
+  return {
+    capacity: cap,
+    lifetime,
+    count: live && cap != null && lifetime != null ? rows.length : null,
+    nextExpiry:
+      live && rows.length && lifetime != null
+        ? Math.min(
+            lifetime!,
+            Math.max(
+              0,
+              Math.ceil(
+                (Math.min(...rows.map((r) => Date.parse(r.timestamp))) + lifetime * 1000 - now) /
+                  1000,
+              ),
+            ),
+          )
+        : null,
   };
 }
 export function activeTarget(

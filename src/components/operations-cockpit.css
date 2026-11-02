@@ -864,3 +864,66 @@
     font-size: 25px;
   }
 }
+.ops-price-settings {
+  border: 1px solid #39505b;
+  border-radius: 5px;
+  padding: 12px;
+  display: block;
+  min-width: 0;
+}
+.ops-price-settings summary {
+  color: #ffa638;
+  cursor: pointer;
+}
+.ops-price-settings p {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.ops-price-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 10px 0;
+}
+.ops-price-actions span {
+  font-size: 12px;
+  color: #9db9c7;
+}
+.ops-price-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.ops-price-grid label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  min-width: 0;
+}
+.ops-price-grid input,
+.ops-preferences input[type='number'] {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: #04141e;
+  border: 1px solid #31576b;
+  color: #d2eaf2;
+  padding: 7px;
+  border-radius: 4px;
+}
+.ops-price-grid small {
+  color: #8eacbc;
+  overflow-wrap: anywhere;
+}
+.ops-preferences label {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.ops-preferences input[type='number'] {
+  width: 110px;
+}
+.ops-price-settings {
+  overflow-wrap: anywhere;
+}

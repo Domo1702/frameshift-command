@@ -71,7 +71,10 @@ Future feature work stays on `preview`. Production promotion requires explicit u
 
 **New in Preview 0.12.0-preview.1:** integrated Navigation with carrier and neutron/galaxy ordered plans, saved routes, journal-confirmed progress, fuel budgets, optional announcements and an independent navigation HUD. Automatic Spansh route calculation remains unavailable because its published API has no routing/job contract; official planner handoff and validated FrameShift JSON import/export are provided. [Usage, format, limitations and acceptance](docs/NAVIGATION.md). This feature has not been released to production.
 
+**Current Preview: 0.12.0-preview.2.** Live Mining now matches Frontier's dollar-prefixed commodity names, excludes limpets from sale estimates, labels historical prices and supports explicit nearby/manual price estimates. Collector launches provide a labelled timed estimate and expiry countdown, including the Mk II mining controller. [Mining fix and usage](docs/MINING-ESTIMATES.md). Navigation and other combined Preview features are retained; stable remains v0.11.1.
+
 ## Voice announcements
+
 
 The app includes opt-in offline Windows voice announcements and a searchable Local AI Voice Library with **28 Kokoro American/British English voices**, editable samples and independent HGE, Mining, Exobiology and Other assignments. The optional verified 148.4 MiB runtime/model pack downloads only on request and works locally without Python. Existing Windows voices and SAPI/GoXLR routing remain available, with explicit fallback, cancellable CPU generation and bounded cached audio. No voice or paid/cloud service is enabled automatically. Piper, Qwen, local-server and GPU speech engines are not integrated. See [setup and limits](docs/local-ai-voices.md).
 

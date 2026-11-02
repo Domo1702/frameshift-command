@@ -141,7 +141,7 @@ driver.stdout.on('data', (b) => (logs += b));
 driver.stderr.on('data', (b) => (logs += b));
 const report = {
   passed: false,
-  previewVersion: '0.11.1-preview.1',
+  previewVersion: JSON.parse(fs.readFileSync('src-tauri/tauri.preview.conf.json', 'utf8')).version,
   syntheticData: true,
   installerExecuted: false,
   liveGameAcceptance: false,
@@ -202,7 +202,13 @@ async function nav(name) {
     'Array.from(document.querySelectorAll(".sidebar button")).find(b=>b.textContent.trim()===arguments[0]).click();',
     [name],
   );
-  await until(() => execute('return !!document.querySelector(".operations-cockpit")'), 'cockpit');
+  await until(
+    () =>
+      execute(
+        'if(!document.querySelector(".operations-cockpit")){const b=[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Live Mining");if(b)b.click();}return !!document.querySelector(".operations-cockpit");',
+      ),
+    'cockpit',
+  );
 }
 async function shot(name) {
   const path = `docs/screenshots/operations/native-${name}.png`;
@@ -221,6 +227,10 @@ try {
     }
   }, 'driver');
   await open();
+  report.build = await invoke('get_build_info');
+  assert.equal(report.build.identifier, 'com.frameshift.command.preview');
+  assert.equal(report.build.updatesEnabled, false);
+  assert.equal(report.build.version, report.previewVersion);
   await invoke('connect_journal', { directory: journals });
   await until(
     async () => (await commander())?.operations?.prospector?.Remaining === 42,
@@ -466,9 +476,50 @@ try {
   assert.equal(c.credits, before.credits);
   assert.deepEqual(fs.readFileSync(file), original);
   report.checks.restartAndReadOnly = true;
+  await nav('Mining');
+  append({
+    event: 'Loadout',
+    Ship: 'federation_corvette',
+    ShipID: 1,
+    Modules: [
+      { Slot: 'Slot01_Size5', Item: 'int_multidronecontrol_miningv2_size5_class5', On: true },
+    ],
+  });
+  append({ event: 'LaunchDrone', Type: 'Collection' });
+  await until(
+    async () => (await commander()).operations.collector_launches.length === 1,
+    'collector launch',
+  );
+  await until(
+    () =>
+      execute(
+        'return document.querySelector(".operations-cockpit").textContent.includes("~1 / 14")',
+      ),
+    'collector estimate UI',
+  );
+  fs.writeFileSync(
+    resolve(journals, 'Market.json'),
+    JSON.stringify({
+      event: 'Market',
+      timestamp: new Date().toISOString(),
+      MarketID: 42,
+      StationName: 'SYNTHETIC QA MARKET',
+      Items: [{ Name: '$gold_name;', SellPrice: 100, MeanPrice: 50 }],
+    }),
+  );
+  await until(
+    async () => (await commander()).companion.Market?.Items?.[0]?.SellPrice === 100,
+    'market companion',
+  );
+  await until(
+    () => execute('return document.querySelector(".ops-session").textContent.includes("2,600 Cr")'),
+    'priced dollar-prefixed session value',
+  );
+  report.checks.dollarSymbolsMarketCompanionAndCollectorEstimate = true;
+  await shot('estimates-collectors-preview2');
   report.passed = true;
   fs.writeFileSync(
-    'docs/operations-native-verification.json',
+    process.env.OPERATIONS_REPORT || 'docs/operations-native-verification.json',
     JSON.stringify(report, null, 2) + '\n',
   );
   console.log(JSON.stringify(report));

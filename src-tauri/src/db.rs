@@ -371,7 +371,7 @@ impl Database {
         self.save_state_and_prefs(next,&[("navigation_projection_version".into(),serde_json::json!(1))])
     }
     fn upgrade_operations_projection(&mut self)->Result<()> {
-        if self.get_pref("operations_projection_version")?==Some(serde_json::json!(1)){return Ok(());}
+        if self.get_pref("operations_projection_version")?==Some(serde_json::json!(2)){return Ok(());}
         let mut history=GalaxyState::default();crate::operations::seed_controls(&self.state,&mut history);
         {
             let mut stmt=self.connection.prepare("SELECT source,position,data FROM journal_events ORDER BY source,position").map_err(|e|e.to_string())?;
@@ -380,7 +380,7 @@ impl Database {
         }
         let mut next=self.state.clone();
         for(id,c)in history.commanders{if let Some(current)=next.commanders.get_mut(&id){current.operations=c.operations;}}
-        self.save_state_and_prefs(next,&[("operations_projection_version".into(),serde_json::json!(1))])
+        self.save_state_and_prefs(next,&[("operations_projection_version".into(),serde_json::json!(2))])
     }
     fn upgrade_carrier_projection(&mut self) -> Result<()> {
         if self.get_pref("carrier_projection_version")? == Some(serde_json::json!(1)) { return Ok(()); }

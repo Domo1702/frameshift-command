@@ -8,6 +8,7 @@ import {
   operationWarning,
   miningLocation,
   contentClass,
+  collectorEstimate,
 } from './operations';
 import { operationAlert, miningCargoAlert } from './operations-alerts';
 const now = Date.parse('2026-11-01T12:00:00Z'),
@@ -71,7 +72,7 @@ describe('trustworthy operations telemetry', () => {
     expect(composition(null)).toEqual([]);
     expect(contentClass({ Content: '$AsteroidMaterialContent_High;' })).toBe('High');
   });
-  it('values only fully priced cargo/refinement using dated local sell prices', () => {
+  it('values known cargo/refinement and labels missing or historical prices', () => {
     const c = commander(),
       s = c.operations!.mining;
     s.started = new Date(now - 3600000).toISOString();
@@ -86,11 +87,89 @@ describe('trustworthy operations telemetry', () => {
       cargo: 20,
       refined: 10,
       perHour: 10,
-      source: 'Recorded port',
     });
+    expect(valuation(c, s, now).source).toContain('Recorded port');
     s.refined.gold = 1;
-    expect(valuation(c, s, now).refined).toBeNull();
-    expect(valuation(c, s, now + 86400001).cargo).toBeNull();
+    expect(valuation(c, s, now)).toMatchObject({
+      refined: 10,
+      partial: true,
+      refinedPartial: true,
+      missing: ['Gold'],
+    });
+    expect(valuation(c, s, now + 86400001).cargo).toBe(20);
+    expect(valuation(c, s, now + 86400001).source).toContain('Historical');
+    expect(valuation(c, s, now + 31 * 86400000).cargo).toBeNull();
+  });
+  it('matches Frontier dollar symbols, excludes limpets and supports explicit price estimates', () => {
+    const c = commander(),
+      s = c.operations!.mining;
+    s.started = new Date(now - 3600000).toISOString();
+    s.refined = { '$tritium_name;': 3 };
+    c.cargo!.Inventory = [
+      { Name: 'tritium', Count: 4 },
+      { Name: 'drones', Count: 61 },
+    ];
+    c.companion.Market = {
+      timestamp: new Date(now - 7 * 86400000).toISOString(),
+      StationName: 'Old port',
+      Items: [{ Name: '$tritium_name;', SellPrice: 20 }],
+    };
+    expect(valuation(c, s, now)).toMatchObject({
+      cargo: 80,
+      refined: 60,
+      perHour: 60,
+      partial: false,
+    });
+    delete c.companion.Market;
+    c.operations!.mining_settings.price_quotes = {
+      tritium: { price: 25, source: 'Manual estimate', timestamp: stamp },
+    };
+    expect(valuation(c, s, now)).toMatchObject({
+      cargo: 100,
+      refined: 75,
+      perHour: 75,
+      partial: false,
+    });
+  });
+  it('labels galactic average fallback instead of treating no demand as a zero sale price', () => {
+    const c = commander(),
+      s = c.operations!.mining;
+    c.companion.Market = {
+      timestamp: stamp,
+      Items: [{ Name: '$platinum_name;', SellPrice: 0, MeanPrice: 30 }],
+    };
+    expect(valuation(c, s, now).cargo).toBe(60);
+    expect(valuation(c, s, now).source).toContain('galactic average');
+  });
+  it('estimates the Mk II and ordinary collectors from recent launches, not inventory', () => {
+    const c = commander();
+    c.ships['1'].Modules = [{ Item: 'int_multidronecontrol_miningv2_size5_class5', On: true }];
+    c.operations!.collector_launches = [
+      { timestamp: new Date(now - 100000).toISOString(), ship: '1', system: 'Sol' },
+      { timestamp: new Date(now - 800000).toISOString(), ship: '1', system: 'Sol' },
+      { timestamp: stamp, ship: '2', system: 'Sol' },
+    ];
+    expect(collectorEstimate(c, now)).toMatchObject({
+      capacity: 14,
+      lifetime: 780,
+      count: 1,
+      nextExpiry: 680,
+    });
+    expect(collectorEstimate(c, now, false).count).toBeNull();
+    c.ships['1'].Modules = [
+      { Item: 'int_dronecontrol_collection_size3_class5', On: true },
+      { Item: 'int_dronecontrol_collection_size5_class4', On: true },
+      { Item: 'int_dronecontrol_collection_size7_class5', On: false },
+    ];
+    expect(collectorEstimate(c, now)).toMatchObject({
+      capacity: 5,
+      lifetime: 420,
+      count: 1,
+      nextExpiry: 320,
+    });
+    c.operations!.mining_settings.collector_capacity = 1;
+    c.operations!.mining_settings.collector_lifetime = 60;
+    expect(collectorEstimate(c, now)).toMatchObject({ capacity: 1, lifetime: 60, count: 0 });
   });
   it('expires historical warnings and never invents reserve grades', () => {
     const c = commander(),

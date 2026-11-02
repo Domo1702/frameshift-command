@@ -21,6 +21,95 @@ fn state() -> GalaxyState {
     s
 }
 #[test]
+fn collector_launches_are_scoped_idempotent_persistent_and_cleared_on_departure() {
+    let mut s = state();
+    send(
+        &mut s,
+        2,
+        "LaunchDrone",
+        json!({"Type":"Collection"}),
+        false,
+    );
+    send(
+        &mut s,
+        2,
+        "LaunchDrone",
+        json!({"Type":"Collection"}),
+        false,
+    );
+    send(
+        &mut s,
+        3,
+        "LaunchDrone",
+        json!({"Type":"Prospector"}),
+        false,
+    );
+    assert_eq!(
+        s.commanders["F1:Live"].operations.collector_launches.len(),
+        1
+    );
+    let raw = serde_json::to_value(&s).unwrap();
+    let mut s: GalaxyState = serde_json::from_value(raw).unwrap();
+    assert_eq!(
+        s.commanders["F1:Live"].operations.collector_launches[0]["ship"],
+        "1"
+    );
+    send(&mut s, 4, "SupercruiseEntry", json!({}), false);
+    assert!(s.commanders["F1:Live"]
+        .operations
+        .collector_launches
+        .is_empty());
+    send(&mut s, 3, "LaunchDrone", json!({"Type":"Collection"}), true);
+    assert!(s.commanders["F1:Live"]
+        .operations
+        .collector_launches
+        .is_empty());
+    send(
+        &mut s,
+        5,
+        "LaunchDrone",
+        json!({"Type":"Collection"}),
+        false,
+    );
+    send(
+        &mut s,
+        6,
+        "LoadGame",
+        json!({"FID":"OTHER","Commander":"Other","ShipID":2}),
+        false,
+    );
+    assert!(s.commanders["OTHER:Live"]
+        .operations
+        .collector_launches
+        .is_empty());
+}
+#[test]
+fn saved_price_and_collector_inputs_are_bounded() {
+    let mut p = operations::Preferences::default();
+    p.collector_capacity = Some(9999);
+    p.collector_lifetime = Some(99999);
+    p.price_quotes.insert(
+        "tritium".into(),
+        operations::PriceQuote {
+            price: 123.,
+            source: "Manual".into(),
+            timestamp: "2026-11-02T10:00:00Z".into(),
+        },
+    );
+    p.price_quotes.insert(
+        "bad".into(),
+        operations::PriceQuote {
+            price: -1.,
+            source: "Bad".into(),
+            timestamp: "invalid".into(),
+        },
+    );
+    let p = p.normalize();
+    assert_eq!(p.collector_capacity, None);
+    assert_eq!(p.collector_lifetime, None);
+    assert_eq!(p.price_quotes.len(), 1);
+}
+#[test]
 fn mining_reports_replace_and_inventory_does_not_double_count() {
     let mut s = state();
     send(

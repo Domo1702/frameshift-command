@@ -15,7 +15,8 @@ references, not telemetry evidence.
 | Target detail | ShipTargeted (stage 0–3) | Stage-gated snapshot; clear on lock loss, transitions or stale context |
 | Bounty / bonds / redemption | Bounty.TotalReward, FactionKillBond.Reward, RedeemVoucher | Awards and redemptions separate; no automatic kill total from reward events |
 | Confirmed PvP / own loss | PVPKill / Died | Separate explicit counters; no generic credited-NPC-kill assumption |
-| Cargo valuation | Existing matching recorded market with timestamp | Optional labelled estimate only; unavailable without recorded prices |
+| Cargo valuation | Recorded market SellPrice/MeanPrice or explicit dated quote/manual price | Names normalized; limpets excluded; partial/historical estimates labelled. Preview 0.12.0-preview.2 adds explicit refresh/manual inputs. |
+| Estimated collectors | LaunchDrone Collection plus controller capacity/lifetime references | Timed estimate, not a live exact count; early destruction and one-shot losses are not observable. |
 | Actual heat %, refinery bins, live active collector count, continuous own shield %, complete contacts/range | Not supplied by supported files | Unavailable; use flags/event history/configured modules instead |
 
 Reuse `journal.rs` companion handling, `GalaxyState`/SQLite projection and stream
