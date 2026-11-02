@@ -219,7 +219,7 @@ export function NavigationWorkspace({
                         <p>
                           {r.kind === 'carrier'
                             ? 'Carrier'
-                            : shipName(c.ships[c.current_ship ?? '']?.Ship ?? '')}{' '}
+                            : shipName(c.ships[r.ship_id ?? c.current_ship ?? '']?.Ship ?? '')}{' '}
                           · {r.source}
                         </p>
                         <p>
@@ -267,6 +267,20 @@ export function NavigationWorkspace({
                     </div>
                   </article>
                   <RouteSummary plan={r} settings={n.settings} c={c} now={now} />
+                  {r.kind !== 'carrier' && r.ship_id && r.ship_id !== c.current_ship && (
+                    <p className="nav-warning">
+                      Guidance is bound to another ship. Switch back to that ship or duplicate the
+                      plan for the current ship; its jumps will not advance this route.
+                    </p>
+                  )}
+                  {r.kind === 'carrier' &&
+                    r.carrier_id &&
+                    r.carrier_id !== ownedCarrier(c.carrier)?.id && (
+                      <p className="nav-warning">
+                        This plan belongs to a different carrier. Arrival tracking requires the
+                        matching owned carrier.
+                      </p>
+                    )}
                   {n.telemetry?.warning && (
                     <div className="nav-warning">
                       <AlertTriangle size={18} />
