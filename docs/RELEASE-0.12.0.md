@@ -20,3 +20,11 @@ TypeScript and signed production build passed, together with **731 frontend test
 The actual v0.11.1 executable's synthetic data upgraded to v0.12.0 while preserving Commander state, inventory, builds, engineers, missions, goals, Explorer preferences, consent, layouts, updater settings and journal rows/offsets. No installer or installed application was changed. The original signature and trusted comment verified; a tampered installer was rejected. Source audit found no credentials or runtime databases.
 
 [Validation](release-0.12.0-validation.json) · [Navigation](release-0.12.0-navigation-verification.json) · [Mining/Combat](release-0.12.0-operations-verification.json) · [Materials](release-0.12.0-materials-verification.json) · [Upgrade](release-0.12.0-upgrade-verification.json) · [Signature](release-0.12.0-signature-verification.json) · [Source audit](release-0.12.0-source-audit.json).
+
+## Publication acceptance — 2 November 2026
+
+Published [public stable downloads](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.12.0) and the [private source release](https://github.com/Domo1702/frameshift-command/releases/tag/v0.12.0) from tested source commit `6848c4b61fa23dfed70a72026610510ca9fd7a3d`. Private Master and Preview were fast-forwarded together, and the immutable `v0.12.0` source tag points to that commit. All three release assets have matching hashes in both repositories. Documentation receipts are committed afterward to both source branches. The public README is current at `f9cac4e0c4912f2a3eb917f4baa212c375d44e94`; the private README describes the same stable feature set.
+
+The real v0.11.1 executable detected v0.12.0, displayed the reviewed notes at portrait/narrow/wide sizes, preserved updater preferences and downloaded/verified the signed installer. The current v0.12.0 executable reports no newer update. No installer or installed application was changed.
+
+[Public artifacts](release-0.12.0-publication-verification.json) · [Private mirror](release-0.12.0-private-publication.json) · [Updater acceptance](release-0.12.0-updater-verification.json) · [Public README](release-0.12.0-public-readme.json).

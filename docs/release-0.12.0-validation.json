@@ -25,5 +25,25 @@
   "installerExecuted": false,
   "liveGameAcceptance": false,
   "audibleGoXlrAcceptance": false,
-  "verifiedAt": "2026-11-02T16:57:28.944Z"
+  "verifiedAt": "2026-11-02T16:57:28.944Z",
+  "publication": {
+    "public": "https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.12.0",
+    "private": "https://github.com/Domo1702/frameshift-command/releases/tag/v0.12.0",
+    "sourceCommit": "6848c4b61fa23dfed70a72026610510ca9fd7a3d",
+    "sourcePrivate": true,
+    "publicDownloads": true,
+    "matchingAssetHashes": true,
+    "readmeCommit": "f9cac4e0c4912f2a3eb917f4baa212c375d44e94"
+  },
+  "updater": {
+    "from": "0.11.1",
+    "to": "0.12.0",
+    "automaticCheck": true,
+    "signedDownloadVerified": true,
+    "preferencePersisted": true,
+    "currentVersionNoUpdate": true,
+    "installerExecuted": false,
+    "receipt": "release-0.12.0-updater-verification.json"
+  },
+  "publishedAt": "2026-11-02T17:02:02.544Z"
 }
