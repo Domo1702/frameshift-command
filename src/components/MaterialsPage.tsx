@@ -41,8 +41,11 @@ function MaterialTile({ m, onSelect }: { m: InventoryMaterial; onSelect: () => v
     >
       <button className="material-open" onClick={onSelect} aria-label={`Details for ${m.name}`}>
         <span className="material-tile-visual">
-          <span className="material-tile-grade" aria-label={`Grade ${m.grade}`}>
-            G{m.grade}
+          <span
+            className="material-tile-grade"
+            aria-label={m.grade == null ? 'Grade unknown' : `Grade ${m.grade}`}
+          >
+            G{m.grade ?? '?'}
           </span>
           <MaterialArtwork symbol={m.symbol} category={m.category} />
         </span>
@@ -62,8 +65,12 @@ function MaterialTile({ m, onSelect }: { m: InventoryMaterial; onSelect: () => v
             </span>
           )}
           <span>
-            {m.owned ?? '?'} / {m.capacity ?? '?'}
-            {m.owned == null && <small> · unrecorded</small>}
+            {m.owned == null
+              ? 'Quantity unknown'
+              : m.capacity == null
+                ? `${m.owned} owned`
+                : `${m.owned} / ${m.capacity}`}
+            {m.capacity == null && <small> · limit unverified</small>}
           </span>
           {m.required > 0 && (
             <small className="material-tile-need">
@@ -301,7 +308,7 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
               >
                 <option value="All">All families</option>
                 {filter.family === 'None' && <option value="None">All special materials</option>}
-                {materialFamilies(category).map((f) => (
+                {materialFamilies(category, inventory).map((f) => (
                   <option key={f} value={f}>
                     {familyName(category, f)}
                   </option>
@@ -365,8 +372,9 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
           )}
           <p className="material-catalog-note">
             EDCD / FDevIDs · catalogue {catalog.version.slice(0, 8)} · G1–G5 capacities are per
-            material. ? means unknown. Plans include saved builds and additional active goals;
-            linked builds count once. Special material limits stay unknown until verified.
+            material. Owned counts include recorded materials outside the catalogue. Plans include
+            saved builds and additional active goals; linked builds count once. Special material
+            limits stay unknown until verified.
           </p>
           <Panel title="Cargo & Odyssey inventory" icon={Boxes}>
             <div className="two-column">

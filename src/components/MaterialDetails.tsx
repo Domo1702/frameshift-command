@@ -200,17 +200,18 @@ export function MaterialDetails({
       <header className="material-detail-header">
         <div className="material-detail-art">
           <MaterialArtwork symbol={m.symbol} category={m.category} eager />
-          <small>G{m.grade}</small>
+          <small>G{m.grade ?? '?'}</small>
         </div>
         <div>
           <h2 id="material-dialog-title">{m.name}</h2>
           <p>
-            {m.category} Material <b>· Grade {m.grade}</b>
+            {m.category} Material <b>· Grade {m.grade ?? 'unknown'}</b>
           </p>
           <div className="material-detail-totals">
             <strong>
-              {m.owned ?? 'Unknown'} / {m.capacity ?? 'Unknown'}
-              <small>Owned / capacity</small>
+              {m.owned ?? 'Unknown'}
+              {m.capacity != null && ` / ${m.capacity}`}
+              <small>{m.capacity == null ? 'Owned · limit unverified' : 'Owned / capacity'}</small>
             </strong>
             <strong className={m.missing! > 0 ? 'material-shortage-value' : ''}>
               {m.required}
@@ -415,7 +416,7 @@ export function MaterialDetails({
                   : 'Collect manufactured materials from suitable ship salvage, signal sources, surface salvage and eligible mission rewards. Consult the material-specific source list; HGE conditions are predictions.'}
             </p>
             <p>
-              Family: {m.family} · Grade {m.grade} · Per-material capacity:{' '}
+              Family: {m.family} · Grade {m.grade ?? 'unknown'} · Per-material capacity:{' '}
               {m.capacity ?? 'Unknown'}
             </p>
             <p>

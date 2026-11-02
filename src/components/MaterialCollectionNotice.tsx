@@ -123,7 +123,13 @@ export function MaterialCollectionNotice({ c, demo }: { c?: Commander; demo: boo
                   </div>
                   <div className="material-pickup-free">
                     <strong>{storage.percentFree != null ? `${storage.percentFree}%` : '—'}</strong>
-                    <small>{storage.percentFree === 0 ? 'FULL' : 'space left'}</small>
+                    <small>
+                      {storage.percentFree == null
+                        ? 'limit unverified'
+                        : storage.percentFree === 0
+                          ? 'FULL'
+                          : 'space left'}
+                    </small>
                   </div>
                 </article>
               );

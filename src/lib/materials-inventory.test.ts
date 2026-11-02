@@ -7,6 +7,7 @@ import {
   familyName,
   materialDemand,
   parseMaterialView,
+  materialFamilies,
 } from './materials-inventory';
 import {
   curatedSources,
@@ -100,7 +101,7 @@ it('uses actual families, ascending grades, per-material limits and authoritativ
   } as unknown as Commander;
   const all = materialInventory(c, []),
     raw = materialRows(all, 'Raw', defaultMaterialFilters(), []);
-  expect(raw.every((m) => m.grade < 5)).toBe(true);
+  expect(raw.every((m) => m.grade != null && m.grade < 5)).toBe(true);
   expect(familyName('Raw', '6')).toBe('Rhenium');
   for (const family of new Set(raw.map((m) => m.family))) {
     const grades = raw.filter((m) => m.family === family).map((m) => m.grade);
@@ -117,6 +118,61 @@ it('uses actual families, ascending grades, per-material limits and authoritativ
       (m) => m.symbol,
     ),
   ).toEqual(['polonium']);
+});
+it('keeps journal-only alien quantities without inventing grades, limits or trade eligibility', () => {
+  const c = {
+    materials: {
+      guardian_powercell: { name: '$Guardian_PowerCell_name;', count: 17 },
+      tg_causticshard: {
+        name: 'tg_causticshard',
+        display_name: 'Caustic Shard',
+        category: 'Manufactured',
+        count: 7,
+      },
+      guardian_future: {
+        display_name: 'New Guardian Component',
+        category: 'Manufactured',
+        count: 0,
+      },
+      future_data: { name: 'future_data', category: 'Encoded', count: 4 },
+      malformed: { name: 'malformed', category: 'Manufactured', count: -1 },
+      cargo: { name: 'cargo', category: 'Cargo', count: 5 },
+    },
+    companion: { MaterialsSnapshot: { categories: ['Manufactured'] } },
+  } as unknown as Commander;
+  const all = materialInventory(c, []);
+  expect(all.find((m) => m.symbol === 'guardian_powercell')).toMatchObject({
+    owned: 17,
+    capacity: null,
+  });
+  expect(all.filter((m) => m.symbol === 'guardian_powercell')).toHaveLength(1);
+  expect(all.find((m) => m.symbol === 'tg_causticshard')).toMatchObject({
+    name: 'Caustic Shard',
+    owned: 7,
+    grade: null,
+    capacity: null,
+  });
+  expect(materialDisplayFamily(all.find((m) => m.symbol === 'guardian_future')!)).toBe('Guardian');
+  expect(all.find((m) => m.symbol === 'guardian_future')?.owned).toBe(0);
+  expect(all.find((m) => m.symbol === 'malformed')?.owned).toBeNull();
+  expect(all.some((m) => m.symbol === 'cargo')).toBe(false);
+  expect(materialFamilies('Encoded', all)).toContain('Special');
+  expect(
+    materialRows(
+      all,
+      'Manufactured',
+      { ...defaultMaterialFilters(), owned: true, family: 'Thargoid' },
+      [],
+    ).map((m) => m.symbol),
+  ).toEqual(['tg_causticshard']);
+  expect(
+    materialRows(all, 'Manufactured', { ...defaultMaterialFilters(), grade: 3 }, []).some(
+      (m) => m.symbol === 'tg_causticshard',
+    ),
+  ).toBe(false);
+  expect(materialInventory(undefined, []).some((m) => m.symbol === 'tg_causticshard')).toBe(false);
+  c.materials.tg_causticshard.count = 10;
+  expect(materialInventory(c, []).find((m) => m.symbol === 'tg_causticshard')?.owned).toBe(10);
 });
 it('validates source identities, surface coordinates, HGE separation and provenance', () => {
   for (const s of curatedSources) {

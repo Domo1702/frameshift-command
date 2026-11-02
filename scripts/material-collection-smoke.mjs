@@ -37,8 +37,12 @@ append({
 append({
   event: 'Materials',
   Raw: [{ Name: 'iron', Count: 294 }],
-  Manufactured: [{ Name: 'pharmaceuticalisolators', Count: 77 }],
-  Encoded: [],
+  Manufactured: [
+    { Name: 'pharmaceuticalisolators', Count: 77 },
+    { Name: 'guardian_powercell', Count: 17 },
+    { Name: 'tg_causticshard', Name_Localised: 'Caustic Shard', Count: 7 },
+  ],
+  Encoded: [{ Name: 'ancientbiologicaldata', Count: 11 }],
 });
 append({ event: 'MaterialCollected', Name: 'iron', Category: 'Raw', Count: 3 });
 const driver = spawn(
@@ -152,7 +156,7 @@ try {
   const liveText = await notice();
   assert.ok(liveText.includes('300 / 300 stored'));
   assert.ok(liveText.includes('80 / 100 stored'));
-  const shot = 'docs/screenshots/material-collection/native-1080x960.png';
+  const shot = process.env.MATERIAL_COLLECTION_SCREENSHOT || 'docs/screenshots/material-collection/native-1080x960.png';
   mkdirSync(resolve('docs/screenshots/material-collection'), { recursive: true });
   const resize = spawnSync(
     'powershell.exe',
@@ -223,6 +227,17 @@ try {
       ),
     'Jump clears notice',
   );
+  await execute('Array.from(document.querySelectorAll("nav button")).find(e=>e.textContent.trim()==="Materials").click()');
+  await eventually(() => execute('return !!document.querySelector(".materials-page")'), 'Materials page');
+  await execute('Array.from(document.querySelectorAll("[role=tab]")).find(e=>e.textContent.trim()==="MANUFACTURED").click()');
+  const tile = (name) => execute('return Array.from(document.querySelectorAll(".material-card")).find(e=>e.getAttribute("aria-label")===arguments[0])?.textContent || ""', [name]);
+  await eventually(async () => (await tile('Guardian Power Cell')).includes('17 owned') && (await tile('Caustic Shard')).includes('7 owned'), 'Guardian and journal-only Thargoid stock');
+  append({ event: 'MaterialCollected', Name: 'tg_causticshard', Name_Localised: 'Caustic Shard', Category: 'Manufactured', Count: 3 });
+  await eventually(async () => (await tile('Caustic Shard')).includes('10 owned'), 'Live Thargoid count');
+  append({ event: 'MaterialDiscarded', Name: 'tg_causticshard', Category: 'Manufactured', Count: 2 });
+  await eventually(async () => (await tile('Caustic Shard')).includes('8 owned'), 'Live Thargoid discard');
+  await execute('Array.from(document.querySelectorAll("[role=tab]")).find(e=>e.textContent.trim()==="ENCODED").click()');
+  await eventually(async () => (await tile('Pattern Alpha Obelisk Data')).includes('11 owned'), 'Encoded Guardian stock');
   assert.equal(
     readFileSync(journal, 'utf8'),
     expected,
@@ -238,11 +253,6 @@ try {
     version: info.version,
     identity: info.identifier,
     verifiedAt: new Date().toISOString(),
-    tests: {
-      frontend: '410 passed (reduced concurrency after one initial engineering timeout)',
-      rust: '75 passed',
-      browser: '4 passed, including collection notice at 1904×1041, 1064×921, 744×961, 544×561',
-    },
     native: {
       passed: true,
       geometry,
@@ -254,6 +264,8 @@ try {
         'Discard updates displayed stock without creating a pickup',
         'Dismiss and next pickup work',
         'System jump clears notice',
+        'Guardian owned quantities in Manufactured and Encoded',
+        'Journal-only Thargoid material appears and updates after collection/discard',
         'Synthetic journal bytes unchanged',
         'Shared Preview identity, isolated data, production updates disabled',
       ],
@@ -270,7 +282,7 @@ try {
     ],
   };
   writeFileSync(
-    'docs/material-collection-verification.json',
+    process.env.MATERIAL_COLLECTION_REPORT || 'docs/material-collection-verification.json',
     JSON.stringify(report, null, 2) + '\n',
   );
   console.log(JSON.stringify(report));

@@ -71,7 +71,7 @@ Future feature work stays on `preview`. Production promotion requires explicit u
 
 **New in Preview 0.12.0-preview.1:** integrated Navigation with carrier and neutron/galaxy ordered plans, saved routes, journal-confirmed progress, fuel budgets, optional announcements and an independent navigation HUD. Automatic Spansh route calculation remains unavailable because its published API has no routing/job contract; official planner handoff and validated FrameShift JSON import/export are provided. [Usage, format, limitations and acceptance](docs/NAVIGATION.md). This feature has not been released to production.
 
-**Current Preview: 0.12.0-preview.2.** Live Mining now matches Frontier's dollar-prefixed commodity names, excludes limpets from sale estimates, labels historical prices and supports explicit nearby/manual price estimates. Collector launches provide a labelled timed estimate and expiry countdown, including the Mk II mining controller. [Mining fix and usage](docs/MINING-ESTIMATES.md). Navigation and other combined Preview features are retained; stable remains v0.11.1.
+**Current Preview: 0.12.0-preview.3.** Guardian and Thargoid materials show clear owned quantities, including journal-recorded items missing from the bundled catalogue. Unverified limits and grades stay labelled unknown. [Inventory fix and checks](docs/MATERIAL-INVENTORY.md). The [Live Mining price and collector fixes](docs/MINING-ESTIMATES.md), Navigation and other combined Preview features are retained; stable remains v0.11.1.
 
 ## Voice announcements
 

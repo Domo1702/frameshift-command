@@ -24,7 +24,7 @@ export type MaterialSource = {
 export const materialSourceVersion = reference.version;
 export const curatedSources = reference.sources as MaterialSource[];
 export function materialSources(
-  material: Material,
+  material: Pick<Material, 'symbol' | 'name'>,
   personal: MaterialSource[] = [],
 ): MaterialSource[] {
   const rows = [...curatedSources, ...personal].filter((s) =>
@@ -126,8 +126,13 @@ export function validatePersonalSource(raw: unknown): MaterialSource {
     personal: true,
   };
 }
-export function tradeOptions(material: Material, c: Commander | undefined) {
-  if (!tradableMaterials.some((m) => m.symbol === material.symbol)) return [];
+export function tradeOptions(
+  material: Omit<Material, 'grade'> & { grade: number | null },
+  c: Commander | undefined,
+) {
+  if (material.grade == null || !tradableMaterials.some((m) => m.symbol === material.symbol))
+    return [];
+  const target = { ...material, grade: material.grade };
   return tradableMaterials
     .filter(
       (m) =>
@@ -138,7 +143,7 @@ export function tradeOptions(material: Material, c: Commander | undefined) {
     .map((m) => ({
       material: m,
       owned: Number(c!.materials[m.symbol].count),
-      ratio: tradeRatio(m, material),
+      ratio: tradeRatio(m, target),
     }))
     .slice(0, 12);
 }

@@ -1,4 +1,4 @@
-import { materialBySymbol, materialByName, normalize } from './catalog';
+import { journalSymbol, materialBySymbol, materialByName, normalize } from './catalog';
 import type { Commander, Evidence } from './types';
 
 export type MaterialPickup = {
@@ -28,10 +28,12 @@ export function materialPickups(c?: Commander): MaterialPickup[] {
 
 export function pickupStorage(c: Commander, pickup: MaterialPickup) {
   const material =
-    materialBySymbol.get(pickup.name.toLowerCase()) ?? materialByName.get(normalize(pickup.name));
-  const record = Object.values(c.materials).find(
-    (row) => normalize(row.name ?? '') === normalize(material?.symbol ?? pickup.name),
-  );
+    materialBySymbol.get(journalSymbol(pickup.name)) ?? materialByName.get(normalize(pickup.name));
+  const record = Object.entries(c.materials).find(
+    ([key, row]) =>
+      normalize(journalSymbol(row.name || key)) ===
+      normalize(journalSymbol(material?.symbol ?? pickup.name)),
+  )?.[1];
   const known = c.companion.MaterialsSnapshot?.categories?.includes(
     material?.category ?? pickup.category,
   );
@@ -44,7 +46,11 @@ export function pickupStorage(c: Commander, pickup: MaterialPickup) {
       ? Math.max(0, Math.min(capacity, capacity - owned))
       : null;
   return {
-    name: material?.name ?? pickup.name,
+    name:
+      material?.name ??
+      (typeof record?.display_name === 'string' && !record.display_name.startsWith('$')
+        ? record.display_name
+        : pickup.name),
     category: material?.category ?? pickup.category,
     owned,
     capacity,

@@ -1,10 +1,12 @@
-import { catalog, materialByName, normalize, type Material } from './catalog';
+import { catalog, journalSymbol, materialByName, normalize, type Material } from './catalog';
 import { evaluate, engineeringRequirements, type Build } from './builder';
 import { personalRecipes, type EngineeringGoal } from './engineer-planner';
-import type { Commander } from './types';
+import type { Commander, JournalRecord } from './types';
 export const materialCategories = ['Raw', 'Manufactured', 'Encoded'] as const;
 export type MaterialCategory = (typeof materialCategories)[number];
-export type InventoryMaterial = Material & {
+export type InventoryMaterial = Omit<Material, 'grade'> & {
+  /** Journal-only materials have no verified catalogue grade. */
+  grade: number | null;
   owned: number | null;
   required: number;
   missing: number | null;
@@ -28,7 +30,7 @@ export const defaultMaterialFilters = (): MaterialFilters => ({
   sort: 'trader',
 });
 /** Display grouping only: keep the catalogue's non-tradable family/capacity semantics. */
-export function materialDisplayFamily(m: Material) {
+export function materialDisplayFamily(m: Pick<Material, 'family' | 'symbol'>) {
   if (!['None', '0'].includes(m.family)) return m.family;
   if (/^(guardian_|ancient)/i.test(m.symbol)) return 'Guardian';
   if (/^(tg_|unknown)/i.test(m.symbol)) return 'Thargoid';
@@ -55,7 +57,10 @@ export function parseMaterialView(raw: unknown) {
   for (const key of ['owned', 'missing', 'favorites'] as const) filter[key] = f[key] === true;
   if (
     typeof f.family === 'string' &&
-    (f.family === 'All' || f.family === 'None' || materialFamilies(category).includes(f.family))
+    (f.family === 'All' ||
+      f.family === 'None' ||
+      f.family === 'Special' ||
+      materialFamilies(category).includes(f.family))
   )
     filter.family = f.family;
   if (f.sort === 'alphabetical') filter.sort = 'alphabetical';
@@ -126,17 +131,20 @@ export function materialInventory(
   goals: EngineeringGoal[] = [],
 ): InventoryMaterial[] {
   const required: Record<string, number> = {};
-  const records = new Map(
-    Object.values(c?.materials ?? {}).map((r) => [normalize(r.name ?? ''), r]),
+  const records = new Map<string, JournalRecord>(
+    Object.entries(c?.materials ?? {}).map(([key, r]) => [
+      normalize(journalSymbol(r.name || key)),
+      { ...r, name: journalSymbol(r.name || key) },
+    ]),
   );
   for (const row of materialDemand(builds, goals))
     required[row.materialId] = (required[row.materialId] ?? 0) + row.required;
-  return catalog.materials.map((m) => {
+  const items: InventoryMaterial[] = catalog.materials.map((m) => {
     const record = records.get(normalize(m.symbol));
     const owned =
-      typeof record?.count === 'number' && Number.isFinite(record.count) && record.count >= 0
+      typeof record?.count === 'number' && Number.isInteger(record.count) && record.count >= 0
         ? record.count
-        : c?.companion.MaterialsSnapshot?.categories?.includes(m.category)
+        : !record && c?.companion.MaterialsSnapshot?.categories?.includes(m.category)
           ? 0
           : null;
     return {
@@ -147,6 +155,30 @@ export function materialInventory(
       missing: owned == null ? null : Math.max(0, (required[m.symbol] ?? 0) - owned),
     };
   });
+  // A catalogue update must not be required to see newly introduced inventory items.
+  const catalogSymbols = new Set(items.map((m) => normalize(m.symbol)));
+  for (const [key, record] of records) {
+    if (!key || catalogSymbols.has(key)) continue;
+    const category = materialCategories.find(
+      (value) => value.toLowerCase() === String(record.category ?? '').toLowerCase(),
+    );
+    if (!category) continue;
+    const symbol = journalSymbol(record.name || key);
+    const displayName = typeof record.display_name === 'string' ? record.display_name.trim() : '';
+    items.push({
+      symbol,
+      name:
+        displayName && !displayName.startsWith('$') ? displayName : `Recorded material (${symbol})`,
+      category,
+      family: 'None',
+      grade: null,
+      capacity: null,
+      owned: Number.isInteger(record.count) && record.count >= 0 ? record.count : null,
+      required: 0,
+      missing: Number.isInteger(record.count) && record.count >= 0 ? 0 : null,
+    });
+  }
+  return items;
 }
 export function materialRows(
   items: InventoryMaterial[],
@@ -175,15 +207,16 @@ export function materialRows(
             ? order.indexOf(materialDisplayFamily(b))
             : 99) ||
         materialDisplayFamily(a).localeCompare(materialDisplayFamily(b)) ||
-        a.grade - b.grade ||
+        (a.grade ?? 99) - (b.grade ?? 99) ||
         a.name.localeCompare(b.name),
   );
   return rows;
 }
-export function materialFamilies(category: MaterialCategory) {
-  return [
-    ...new Set(catalog.materials.filter((m) => m.category === category).map(materialDisplayFamily)),
-  ].sort(
+export function materialFamilies(
+  category: MaterialCategory,
+  items: Pick<Material, 'category' | 'family' | 'symbol'>[] = catalog.materials,
+) {
+  return [...new Set(items.filter((m) => m.category === category).map(materialDisplayFamily))].sort(
     (a, b) =>
       (families[category].indexOf(a) < 0 ? 99 : families[category].indexOf(a)) -
       (families[category].indexOf(b) < 0 ? 99 : families[category].indexOf(b)),

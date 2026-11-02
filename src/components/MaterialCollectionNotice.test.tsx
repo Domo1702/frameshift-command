@@ -70,6 +70,33 @@ it('shows live per-material free capacity, updates while collecting and expires 
   expect(screen.queryByLabelText('Material collection storage')).toBeNull();
 });
 
+it('uses journal names and counts for uncatalogued Thargoid pickups without claiming free space', () => {
+  const c = commander();
+  c.materials.tg_causticshard = {
+    name: '$tg_causticshard_name;',
+    display_name: 'Caustic Shard',
+    category: 'Manufactured',
+    count: 7,
+  };
+  const collected = { ...pickup('alien', 'tg_causticshard'), category: 'Manufactured' };
+  expect(pickupStorage(c, collected)).toMatchObject({
+    name: 'Caustic Shard',
+    owned: 7,
+    capacity: null,
+    percentFree: null,
+  });
+  const view = render(<MaterialCollectionNotice c={c} demo={false} />);
+  view.rerender(
+    <MaterialCollectionNotice
+      c={{ ...c, companion: { ...c.companion, MaterialCollections: [collected] } }}
+      demo={false}
+    />,
+  );
+  expect(screen.getByText('Manufactured · 7 stored')).toBeVisible();
+  expect(screen.getByText('limit unverified')).toBeVisible();
+  expect(screen.queryByRole('progressbar')).toBeNull();
+});
+
 it('preserves batched pickups and uses each material’s catalog limit, with honest unknowns', () => {
   const c = commander();
   c.materials.pharmaceuticalisolators = { name: 'pharmaceuticalisolators', count: 75 };
