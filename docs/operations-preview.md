@@ -1,5 +1,9 @@
 # Live Mining and Combat — private Preview 0.11.1-preview.1
 
+**Promoted to stable v0.11.1 on 2 November 2026 with the user's release authorisation.**
+See the [current release and publication report](RELEASE-0.11.1.md). The notes below
+preserve the original isolated Preview testing and delivery record.
+
 Implemented on `preview`, following stable source `2b4779a`. This build adds both
 cockpits to the shared Preview with Explorer, Exobiology, Powerplay, carrier tools
 and Windows/Kokoro speech. Stable remains v0.11.0. No public release or updater

@@ -10,7 +10,7 @@ Live Mining and Combat Operations now join the combined Preview. Existing Mining
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.11.0 (1 November 2026) |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.11.1 (2 November 2026) |
 | Preview | Same private repository, branch `preview` | All work under test, combined in one application |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 
@@ -359,3 +359,7 @@ Adds the approved Option 01 Fleet Carrier overview and independent compact deskt
 ## Approved stable v0.11.0 promotion
 
 On 30 October 2026 the user authorised publication to all repositories. The combined Preview 6 feature set is promoted to private Master and public stable v0.11.0: offline Windows/Kokoro voice library, reference-style discoveries, resizable dashboard panels and the Fleet Carrier companion. The `preview` source branch remains the shared development branch. Preview 6 remains isolated and its production updater stays disabled. Stable uses the existing production identity/data and signed updater feed; no Preview data is copied automatically. See [release report](RELEASE-0.11.0.md). Historical Preview reports above describe their original builds.
+
+## Approved stable v0.11.1 promotion — 2 November 2026
+
+The user authorised promotion to the main repositories and README updates. Live Mining and Combat Operations are included in production v0.11.1. Master and Preview share the approved source; Preview 0.11.1-preview.1 remains an isolated test application with production updates disabled. Historical Preview-only limits above describe their original acceptance stage. [Stable release report](RELEASE-0.11.1.md).

@@ -1,0 +1,8 @@
+Live Mining and Combat Operations
+
+- Live Mining joins the existing Mining workspace, with the latest prospector composition, content, core and remaining snapshot; cargo, fuel, pips, firegroup, hardpoints and configured mining tools; refinement and pickup history; bounded sessions and reset controls. Existing Locations and Searches remain available.
+- New Combat Operations workspace with stage-gated target scans, lock-loss clearing, target artwork, own-ship shield state and last-reported hull, expiring warnings, recent scans, configured weapons, and separate bounty/bond awards and redemptions. No generic NPC kill count or live radar is invented.
+- Optional Mining and Combat alerts reuse the existing notification and Windows/Kokoro speech system. Combat uses the configured Other voice. New cockpit notifications and speech default off; existing assignments and audio routing are retained.
+- Responsive layouts support the 1080 x 960 half-screen arrangement, with scrolling and compact cards. Missing live heat percentages, active collectors and refinery-bin levels stay unavailable. Market valuations are optional estimates using dated recorded prices.
+
+Commander data, layouts, provider consent, replay isolation, Explorer, Exobiology, Powerplay, carrier tools and journal updates are retained. Journals remain read-only. Preview data is not copied to production. Actual-game overlay delivery and audible GoXLR output remain manual acceptance checks. Updater artifacts use the existing signing key; Windows Authenticode signing is not configured.

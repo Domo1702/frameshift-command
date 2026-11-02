@@ -2,11 +2,17 @@
 
 A local-first Windows desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
 
-**Current stable release: v0.11.0** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.11.0) · [Release report](docs/RELEASE-0.11.0.md)
+**Current stable release: v0.11.1** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.11.1) · [Release report](docs/RELEASE-0.11.1.md)
 
 The installed application needs no Node.js, Python or separate server. Existing updater-enabled installations can use **Settings → Check for updates**.
 
-## Included in v0.11.0
+## New in v0.11.1
+
+- **Live Mining:** journal prospector snapshots, cargo/fuel/pips, refinement and pickup history, bounded sessions and optional alerts. Existing mining searches remain under Locations & Searches.
+- **Combat Operations:** staged target scans, shield state and last-reported hull, expiring warnings, recent scans, configured loadouts and separate awards/redemptions. No radar, live heat percentage or unsupported kill totals are fabricated.
+- Both cockpits use compact responsive cards, saved settings and the existing optional Windows/Kokoro voice scheduler. Mining uses its configured voice; Combat uses Other. New cockpit alerts and speech are off by default.
+
+## Included in v0.11.1
 
 | Workspace | Features |
 | --- | --- |
@@ -15,7 +21,8 @@ The installed application needs no Node.js, Python or separate server. Existing 
 | Missions | Consistent mission/status rows, compact filters, responsive cards, journal-record details and an optional destination planner. |
 | Ships & Builds | Recorded fleet/loadouts, stored module filters, fitting and engineering drafts, saved builds/comparison, FrameShift JSON/SLEF exchange, bundled artwork and optional local 3D models. Includes Anaconda Mk II support. |
 | System Search & HGE Finder | Journal and consented community intelligence, stations/services, a polished responsive Outfitting console, nearby faction-condition candidates, evidence labels, distances and system Copy controls. Predictions do not guarantee signals or drops. |
-| Mining & Commodities | Reported hotspots and prospecting candidates, planetary resource searches, cargo-aware market handoffs, Buy/Sell searches with All / Rare / Standard filters and 142 rare goods, route planning and market alerts. Source age and coverage remain visible. |
+| Live Mining, Mining & Commodities | Live prospector composition/content/core/remaining snapshots, recorded ship telemetry and loadout, refinement/pickup events, sessions/reset and optional dated-price estimates; existing reported hotspots and prospecting candidates, planetary resource searches, cargo-aware market handoffs, Buy/Sell searches with All / Rare / Standard filters and 142 rare goods, route planning and market alerts. Source age and coverage remain visible. |
+| Combat Operations | Live Combat, Targets, Bounties and History; stage-gated target snapshots, own shield state and last-reported hull, expiring warnings, configured weapons, bounded sessions, independent awards/redemptions and optional alerts. |
 | Explorer & Exobiology | Balanced overview with aligned Current System text, grouped collapsible Findings, route import/export and a visible Known / New / Unknown discovery column. Silver-grey and soft copper-red destination names show EDSM community coverage in Overview and Active Route. Planet targets and arrival-star journal evidence remain distinct; Copy and horizontal route numbers are preserved. Includes unsold estimates, sampling, surface trackers and history. |
 | Exobiology Intelligence | Audited conditions for 91 Odyssey species, with 89 yielding positive results in the bounded OD API comparison. Shared display/notification matching requires known audited conditions before automatic species naming. Includes DSS narrowing, species-inferred labels, regional/star/material conditions, observed genus evidence and optional Canonn reports. |
 | Fleet Carrier | Owned-carrier artwork/identity/location, recorded tritium and capacity, service status, jump history and an independent desktop countdown overlay with saved position, scale, opacity, lock and click-through recovery. |
@@ -25,12 +32,12 @@ Commander switching, separate Live/Legacy profiles, historical imports, isolated
 
 ## Install and connect
 
-1. Download **FrameShift.Command_0.11.0_x64-setup.exe** from the [official release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.11.0). Close FrameShift before running the installer. Microsoft WebView2 is required; the installer can download it if absent.
+1. Download **FrameShift.Command_0.11.1_x64-setup.exe** from the [official release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.11.1). Close FrameShift before running the installer. Microsoft WebView2 is required; the installer can download it if absent.
 2. Launch **FrameShift Command** and connect the detected journal folder, or use **Settings → Browse → Import & watch**.
 3. The usual folder is `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. Existing records import first; new journal events update the application live.
 4. Select your Commander in the top bar. Enable external providers individually in Settings only if wanted.
 
-Updater-enabled builds can install v0.11.0 in-app. Builds through 0.1.24 need a manual installation first. The installer has no Windows Authenticode signature; updater artifacts are cryptographically signed with the existing application key. Downloads require no GitHub login.
+Updater-enabled builds can install v0.11.1 in-app. Builds through 0.1.24 need a manual installation first. The installer has no Windows Authenticode signature; updater artifacts are cryptographically signed with the existing application key. Downloads require no GitHub login.
 
 ## Evidence, notifications and privacy
 
@@ -54,17 +61,17 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 
 | Channel | Purpose |
 | --- | --- |
-| `master` | Approved stable private source, currently v0.11.0. |
+| `master` | Approved stable private source, currently v0.11.1. |
 | `preview` | One shared development/test branch. Explorer, Exobiology and Powerplay coexist here. |
 | [Public releases repository](https://github.com/Domo1702/frameshift-command-releases) | Stable installers, detached updater signatures and `latest.json`; no application source. |
 
-Future feature work stays on `preview`. Production promotion requires explicit user release approval. Build the combined test application with `npm run desktop:preview`; its `com.frameshift.command.preview` identity, data and WebView storage remain separate from production, with production update installation disabled. Preview data is not automatically copied into stable v0.11.0. See the [shared Preview guide](docs/PREVIEW.md).
+Future feature work stays on `preview`. Production promotion requires explicit user release approval. Build the combined test application with `npm run desktop:preview`; its `com.frameshift.command.preview` identity, data and WebView storage remain separate from production, with production update installation disabled. Preview data is not automatically copied into stable v0.11.1. See the [shared Preview guide](docs/PREVIEW.md).
 
-**Private Preview 0.11.1-preview.1** adds journal-backed **Live Mining** and **Combat Operations** cockpits, compact 1080×960 layouts, scoped Status telemetry, session/reset history and opt-in alerts through the existing notification/voice system. Existing Mining searches remain available. These features are under private testing; see [installation, evidence limits and screenshots](docs/operations-preview.md).
+**Live Mining and Combat Operations are included in stable v0.11.1.** The shared Preview keeps the same features in its isolated test identity. [Cockpit guide, evidence limits and screenshots](docs/operations-preview.md). Production uses its own existing data; Preview data is not migrated into it.
 
 ## Voice announcements
 
-v0.11.0 adds opt-in offline Windows voice announcements and a searchable Local AI Voice Library with **28 Kokoro American/British English voices**, editable samples and independent HGE, Mining, Exobiology and Other assignments. The optional verified 148.4 MiB runtime/model pack downloads only on request and works locally without Python. Existing Windows voices and SAPI/GoXLR routing remain available, with explicit fallback, cancellable CPU generation and bounded cached audio. No voice or paid/cloud service is enabled automatically. Piper, Qwen, local-server and GPU speech engines are not integrated. See [setup and limits](docs/local-ai-voices.md).
+The app includes opt-in offline Windows voice announcements and a searchable Local AI Voice Library with **28 Kokoro American/British English voices**, editable samples and independent HGE, Mining, Exobiology and Other assignments. The optional verified 148.4 MiB runtime/model pack downloads only on request and works locally without Python. Existing Windows voices and SAPI/GoXLR routing remain available, with explicit fallback, cancellable CPU generation and bounded cached audio. No voice or paid/cloud service is enabled automatically. Piper, Qwen, local-server and GPU speech engines are not integrated. See [setup and limits](docs/local-ai-voices.md).
 
 Current System Discoveries has [saved vertical resizing](docs/discovery-resize.md). The [Fleet Carrier companion](docs/carrier-companion.md) adds an owned-carrier overview, last-recorded services and a separate movable desktop jump countdown. Its clock continues while FrameShift runs without new journal updates, but expiry awaits actual confirmation.
 
@@ -94,7 +101,7 @@ Browser tests use Microsoft Edge. Native smoke scripts use Tauri WebDriver and a
 
 ## Validation
 
-The release retains the combined Preview 6 functionality. TypeScript, the signed Windows build, **686 frontend tests, 133 stable-feature native tests (two ignored), and 16 targeted browser checks** passed. Packaged checks verified stable identity, game-closed carrier display/countdown, saved position and restart, Commander/replay isolation and an isolated v0.10.10 data upgrade. The original updater key verifies the installer and rejects tampering; v0.10.10 detected v0.11.0, verified the signed download and preserved preferences; v0.11.0 correctly reports no newer release. Installation was not executed. See [release acceptance](docs/RELEASE-0.11.0.md). Screenshots/workloads are synthetic; actual-game fullscreen and physical dragging/passthrough retain documented limits.
+The cockpit implementation passed **691 frontend tests, 141 Rust tests (two ignored), and all 224 distinct browser cases across the full run and focused rechecks**. Native Preview acceptance covered synthetic read-only journal ingestion, scan stages/loss, warning expiry, cargo reconciliation, independent session limits, Commander/replay isolation and restart. The production-signed build, v0.11.0 data upgrade, original signing-key verification and real updater acceptance are recorded in the [v0.11.1 release report](docs/RELEASE-0.11.1.md). Actual Elite gameplay, physical monitor/DPI combinations and audible GoXLR output retain manual acceptance limits.
 
 ## Local data and recovery
 
@@ -104,9 +111,9 @@ Use **Export SQLite backup** before replacing data or downgrading. Backups conta
 
 ## Documentation and attribution
 
-- [Current release](docs/RELEASE-0.11.0.md) · [User guide](docs/USER-GUIDE.md) · [Preview guide](docs/PREVIEW.md)
+- [Current release](docs/RELEASE-0.11.1.md) · [User guide](docs/USER-GUIDE.md) · [Preview guide](docs/PREVIEW.md)
 - [Explorer operations](docs/explorer-operations.md) · [Exobiology Intelligence](docs/exobiology-intelligence.md) · [Powerplay sources](docs/powerplay-sources.md)
 - [Architecture](docs/ARCHITECTURE.md) · [Privacy configuration](docs/API-CONFIGURATION.md) · [Updates](docs/UPDATES.md)
 - [Data provenance](docs/DATA-SOURCES.md) · [Ship catalogue notices](data/SHIP-CATALOG-NOTICES.md) · [Coriolis licence](data/CORIOLIS-LICENSE.md)
 
-Elite Dangerous and associated game assets belong to Frontier Developments. FrameShift Command is an independent companion app. Bundled artwork is illustrative and does not establish a ship's live paint job or fitted weapons. Historical version-specific documents describe their original builds; use the v0.11.0 report for current release acceptance.
+Elite Dangerous and associated game assets belong to Frontier Developments. FrameShift Command is an independent companion app. Bundled artwork is illustrative and does not establish a ship's live paint job or fitted weapons. Historical version-specific documents describe their original builds; use the v0.11.1 report for current release acceptance.

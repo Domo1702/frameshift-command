@@ -1,0 +1,30 @@
+{
+  "version": "0.11.1",
+  "typescript": "passed in signed production build",
+  "frontend": 691,
+  "nativeDesktop": 141,
+  "nativeIgnored": 2,
+  "releaseBrowserCases": 18,
+  "implementationBrowserDistinct": 224,
+  "signedWindowsBuild": true,
+  "stableNative": {
+    "passed": true,
+    "productionIdentity": true,
+    "updaterEnabled": true,
+    "isolatedData": true,
+    "receipt": "release-0.11.1-native-verification.json"
+  },
+  "upgrade": {
+    "from": "0.11.0",
+    "to": "0.11.1",
+    "preserved": true,
+    "receipt": "release-0.11.1-upgrade-verification.json"
+  },
+  "originalKeySignature": true,
+  "tamperRejected": true,
+  "journalsReadOnly": true,
+  "installerExecuted": false,
+  "liveGameAcceptance": false,
+  "audibleGoXlrAcceptance": false,
+  "verifiedAt": "2026-11-02T08:17:52.622Z"
+}
