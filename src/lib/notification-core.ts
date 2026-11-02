@@ -4,12 +4,13 @@ export const notificationCategories = [
   'hge',
   'powerplay',
   'combat',
+  'navigation',
 ] as const;
 export type NotificationCategory = (typeof notificationCategories)[number];
 export type Verification = 'predicted' | 'community' | 'journal' | 'test' | 'unknown';
 export type NotificationSeverity = 'potential' | 'high' | 'info';
 export type NotificationDestination = {
-  module: 'Explorer' | 'Mining' | 'HGE Finder' | 'Powerplay' | 'Combat Operations';
+  module: 'Explorer' | 'Mining' | 'HGE Finder' | 'Powerplay' | 'Combat Operations' | 'Navigation';
   system?: string;
   systemKey?: string;
   bodyKey?: string;
@@ -17,6 +18,8 @@ export type NotificationDestination = {
   recordId?: string;
 };
 export type NotificationEvent = {
+  navigation?: { kind: string; speech: boolean };
+  delivery?: { app: boolean; game: boolean };
   operation?: { kind: string; name?: string; value?: number; speech: boolean };
   id: string;
   groupKey?: string;
@@ -71,7 +74,9 @@ export type NotificationSettings = {
   version: 1;
   location: 'app' | 'game' | 'both' | 'off';
   duration: 3 | 5 | 10;
-  categories: Record<NotificationCategory, boolean>;
+  categories: Record<Exclude<NotificationCategory, 'navigation'>, boolean> & {
+    navigation?: boolean;
+  };
   sound: boolean;
   sampleCollections: boolean;
   overlay: {
@@ -93,7 +98,14 @@ export const defaultNotificationSettings = (): NotificationSettings => ({
   version: 1,
   location: 'app',
   duration: 3,
-  categories: { exobiology: true, mining: true, hge: true, powerplay: true, combat: true },
+  categories: {
+    exobiology: true,
+    mining: true,
+    hge: true,
+    powerplay: true,
+    combat: true,
+    navigation: true,
+  },
   sound: false,
   sampleCollections: true,
   overlay: { enabled: false, monitor: 'auto', position: 'centre', size: 'normal', opacity: 0.95 },
@@ -283,6 +295,24 @@ export class NotificationManager {
       e.source.length <= 160 &&
       typeof e.sourceId === 'string' &&
       e.sourceId.length <= 900 &&
+      (!e.delivery ||
+        (typeof e.delivery.app === 'boolean' && typeof e.delivery.game === 'boolean')) &&
+      (!e.navigation ||
+        (e.category === 'navigation' &&
+          [
+            'calculated',
+            'waypoint',
+            'boost',
+            'refuel',
+            'fsd',
+            'scheduled',
+            'approaching',
+            'arrival',
+            'fuel',
+            'completed',
+            'deviated',
+          ].includes(e.navigation.kind) &&
+          typeof e.navigation.speech === 'boolean')) &&
       (!e.operation ||
         (['mining', 'combat'].includes(e.category) &&
           e.verification === 'journal' &&
@@ -508,15 +538,21 @@ export class NotificationManager {
       return true;
     });
     if (previousLength !== this.queue.length) this.change();
-    const surfaces = {
-      app: appVisible && ['app', 'both'].includes(this.settings.location),
+    const surfacesFor = (event: NotificationEvent) => ({
+      app:
+        appVisible &&
+        event.delivery?.app !== false &&
+        ['app', 'both'].includes(this.settings.location),
       game:
         gameAvailable &&
+        event.delivery?.game !== false &&
         this.settings.overlay.enabled &&
         ['game', 'both'].includes(this.settings.location),
-    };
+    });
     const eligible = this.queue.filter((p) =>
-      p.event.test ? surfaces.game : surfaces.app || surfaces.game,
+      p.event.test
+        ? surfacesFor(p.event).game
+        : surfacesFor(p.event).app || surfacesFor(p.event).game,
     );
     if (!eligible.length) return;
     // At most two urgent presentations before the oldest waiting event; ageing also wins after 10s.
@@ -529,6 +565,7 @@ export class NotificationManager {
       (now - oldest.queuedAt >= 10000 || this.urgentStreak >= 2 ? oldest : (urgent ?? oldest));
     this.queue = this.queue.filter((p) => p !== chosen);
     this.urgentStreak = chosen.event.severity === 'high' ? this.urgentStreak + 1 : 0;
+    const surfaces = surfacesFor(chosen.event);
     this.current = {
       event: chosen.event,
       startedAt: now,

@@ -6,6 +6,7 @@ import { SurfaceTracker } from './components/SurfaceTracker';
 import { ExobiologyTracker } from './components/explorer/ExobiologyTracker';
 import { NotificationGameOverlay } from './components/Notifications';
 import { CarrierOverlay } from './components/FleetCarrier';
+import { NavigationOverlay } from './components/NavigationOverlay';
 import './styles.css';
 import './command.css';
 import './dashboard.css';
@@ -16,6 +17,7 @@ import './engineering.css';
 import './materials.css';
 import './commodities.css';
 import './navigation.css';
+import './navigation-workspace.css';
 import './polish.css';
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -25,6 +27,7 @@ const queryClient = new QueryClient({
 const view = new URLSearchParams(window.location.search).get('view');
 const trackerView = view === 'surface-tracker' || view === 'exobiology-tracker';
 document.documentElement.classList.toggle('carrier-overlay-window', view === 'carrier-overlay');
+document.documentElement.classList.toggle('navigation-overlay-window', view === 'navigation-overlay');
 document.documentElement.classList.toggle('surface-tracker-window', trackerView);
 document.documentElement.classList.toggle(
   'explorer-overlay-window',
@@ -33,7 +36,7 @@ document.documentElement.classList.toggle(
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      {view === 'carrier-overlay' ? (
+      {view === 'navigation-overlay' ? <NavigationOverlay/> : view === 'carrier-overlay' ? (
         <CarrierOverlay />
       ) : view === 'notification-overlay' ? (
         <NotificationGameOverlay />

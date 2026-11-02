@@ -48,6 +48,7 @@ const options: Record<VoiceCategory, [string, string][]> = {
   other: [
     ['powerplayImportant', 'Important confirmed Powerplay events'],
     ['combatOperations', 'Combat cockpit alerts (opt-in)'],
+    ['navigationAnnouncements', 'Navigation guidance (opt-in)'],
   ],
 };
 export function VoiceSettingsPanel() {

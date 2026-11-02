@@ -9,6 +9,7 @@ export type Evidence = {
   expires_at?: string | null;
 };
 export type Commander = {
+  navigation?: import('./navigation-plan').NavigationState;
   operations?: import('./operations').Operations;
   carrier?: import('./carrier').Fleet;
   powerplay?: import('./powerplay').PowerProfile;
@@ -73,6 +74,7 @@ export type ProviderResult = {
   warning?: string;
 };
 export type Page =
+  | 'Navigation'
   | 'Powerplay'
   | 'Combat Operations'
   | 'Commodities'
