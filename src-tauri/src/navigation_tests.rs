@@ -1,6 +1,38 @@
 use crate::{navigation::*, state::Commander};
 use serde_json::{json, Value};
 #[test]
+fn a_duplicate_can_be_reviewed_and_bound_to_the_current_ship() {
+    let mut c = c("galaxy");
+    c.current_ship = Some("8".into());
+    action(
+        &mut c,
+        "duplicate",
+        json!({"id":"r","new_id":"copy"}),
+        "2026-11-02T10:02:00Z",
+    )
+    .unwrap();
+    let copy = c
+        .navigation
+        .routes
+        .iter_mut()
+        .find(|r| r.id == "copy")
+        .unwrap();
+    assert_eq!(copy.ship_id, None);
+    assert!(!copy.reviewed);
+    copy.reviewed = true;
+    action(&mut c, "activate", json!("copy"), "2026-11-02T10:03:00Z").unwrap();
+    assert_eq!(
+        c.navigation
+            .routes
+            .iter()
+            .find(|r| r.id == "copy")
+            .unwrap()
+            .ship_id
+            .as_deref(),
+        Some("8")
+    );
+}
+#[test]
 fn database_upgrade_rotation_and_restart_preserve_only_navigation_controls() {
     let mut db = crate::db::Database::memory().unwrap();
     let rows = vec![

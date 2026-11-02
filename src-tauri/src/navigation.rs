@@ -149,9 +149,15 @@ pub fn validate_settings(s: &Settings) -> Result<()> {
             return Err("Navigation value is outside its supported range".into());
         }
     }
-    for v in [s.tank, s.cargo_tritium, s.cargo_load, s.ship_range,s.ship_reserve]
-        .into_iter()
-        .flatten()
+    for v in [
+        s.tank,
+        s.cargo_tritium,
+        s.cargo_load,
+        s.ship_range,
+        s.ship_reserve,
+    ]
+    .into_iter()
+    .flatten()
     {
         if !v.is_finite() || !(0. ..=100000.).contains(&v) {
             return Err("Fuel, cargo or range value is invalid".into());
@@ -185,7 +191,9 @@ pub fn validate_route(r: &Route) -> Result<()> {
     if r.waypoints.len() < 2 || r.waypoints.len() > 2000 {
         return Err("Routes need 2–2,000 systems including the origin".into());
     }
-    if r.kind=="carrier"&&r.granularity!="jumps"{return Err("Carrier plans must list every planned jump".into());}
+    if r.kind == "carrier" && r.granularity != "jumps" {
+        return Err("Carrier plans must list every planned jump".into());
+    }
     if r.source_at.len() > 60 || r.fuel_basis.len() > 300 {
         return Err("Route evidence exceeds limit".into());
     }
@@ -442,6 +450,10 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
                 r.fuel_basis = String::new();
             }
             r.id = new_id;
+            // A reviewed copy can be rebound to the current vehicle at activation.
+            // Never retain a hidden ownership constraint from the original plan.
+            r.ship_id = None;
+            r.carrier_id = None;
             r.name = format!(
                 "{} {}",
                 r.name.chars().take(105).collect::<String>(),

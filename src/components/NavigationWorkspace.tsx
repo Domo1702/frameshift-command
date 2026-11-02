@@ -670,6 +670,7 @@ function SavedRoute({
       </div>
       <details>
         <summary>Review route, provenance and safety</summary>
+        <p>Configured jump-range limit: {fmt(r.range,' LY')}. Source date: {r.source_at||'not supplied'}.</p>
         <p>
           Review permits, leg distances, fuel/load assumptions, boosted arrival and unboosted escape
           range. Imported or reversed plans require review before use. Guidance does not operate the
