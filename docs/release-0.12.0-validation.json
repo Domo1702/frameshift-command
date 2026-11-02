@@ -1,0 +1,29 @@
+{
+  "version": "0.12.0",
+  "typescript": "passed in signed production build",
+  "frontend": 731,
+  "rust": 157,
+  "rustIgnored": 2,
+  "releaseBrowserCases": 33,
+  "signedWindowsBuild": true,
+  "productionNative": {
+    "navigation": true,
+    "operations": true,
+    "materials": true,
+    "productionIdentity": true,
+    "updaterEnabled": true,
+    "syntheticDataIsolated": true
+  },
+  "upgrade": {
+    "from": "0.11.1",
+    "to": "0.12.0",
+    "preserved": true
+  },
+  "originalKeySignature": true,
+  "tamperRejected": true,
+  "journalsReadOnly": true,
+  "installerExecuted": false,
+  "liveGameAcceptance": false,
+  "audibleGoXlrAcceptance": false,
+  "verifiedAt": "2026-11-02T16:57:28.944Z"
+}

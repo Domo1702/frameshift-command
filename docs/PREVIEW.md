@@ -16,7 +16,7 @@ Estimated values now normalize Frontier symbols and support dated historical, re
 
 ## Navigation — current Preview
 
-Carrier and neutron/galaxy ordered plans, saved routes and history, confirmed/manual progress, sourced fuel budgets, configurable announcements and the optional navigation HUD are available. Automatic online routing is gated on a published Spansh routing contract. [Usage, JSON import/export, screenshots and manual acceptance](NAVIGATION.md). Source remains on `preview`; stable Master and the public updater remain v0.11.1.
+Carrier and neutron/galaxy ordered plans, saved routes and history, confirmed/manual progress, sourced fuel budgets, configurable announcements and the optional navigation HUD are available. Automatic online routing is gated on a published Spansh routing contract. [Usage, JSON import/export, screenshots and manual acceptance](NAVIGATION.md). Source remains on `preview`; stable Master and the public updater use v0.12.0.
 
 ## Live operations — current Preview
 
@@ -26,7 +26,7 @@ Live Mining and Combat Operations now join the combined Preview. Existing Mining
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.11.1 (2 November 2026) |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.12.0 (2 November 2026) |
 | Preview | Same private repository, branch `preview` | All work under test, combined in one application |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 
@@ -379,3 +379,7 @@ On 30 October 2026 the user authorised publication to all repositories. The comb
 ## Approved stable v0.11.1 promotion — 2 November 2026
 
 The user authorised promotion to the main repositories and README updates. Live Mining and Combat Operations are included in production v0.11.1. Master and Preview share the approved source; Preview 0.11.1-preview.1 remains an isolated test application with production updates disabled. Historical Preview-only limits above describe their original acceptance stage. [Stable release report](RELEASE-0.11.1.md).
+
+## Stable v0.12.0 promotion — 2 November 2026
+
+The user authorised publication to all repositories and updated READMEs. The combined Navigation, Spansh import, mining-estimate/collector and Guardian/Thargoid inventory changes are promoted together. Preview 0.12.0-preview.4 retains its isolated identity; production retains its existing data and updater trust. Earlier Preview-only statements describe historical test delivery. [Stable release report](RELEASE-0.12.0.md).

@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "from": "0.11.1",
+  "to": "0.12.0",
+  "identity": "com.frameshift.command",
+  "root": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\.tools\\release-upgrade-1793638543319",
+  "balancesInventoryShipsEngineersMissions": true,
+  "workspaceGoalsConsent": true,
+  "layoutAndUpdatePreferences": true,
+  "additiveDiscoveriesHeightDefault": true,
+  "journalRowsAndOffsets": true,
+  "journalEventCount": 11,
+  "checkpointCount": 1,
+  "installerExecuted": false,
+  "installedApplicationChanged": false,
+  "verifiedAt": "2026-11-02T16:55:49.537Z"
+}

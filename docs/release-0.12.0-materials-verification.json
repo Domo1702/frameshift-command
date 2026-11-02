@@ -1,0 +1,37 @@
+{
+  "version": "0.12.0",
+  "identity": "com.frameshift.command",
+  "verifiedAt": "2026-11-02T16:55:43.165Z",
+  "native": {
+    "passed": true,
+    "geometry": {
+      "height": 921,
+      "overflow": false,
+      "visible": true,
+      "width": 1064
+    },
+    "screenshot": "docs/screenshots/release-0.12.0/native-materials.png",
+    "checks": [
+      "Historical import does not alert",
+      "Actual journal watcher drives batched live material notices",
+      "Per-material limits, full warning and percentage remaining",
+      "Discard updates displayed stock without creating a pickup",
+      "Dismiss and next pickup work",
+      "System jump clears notice",
+      "Guardian owned quantities in Manufactured and Encoded",
+      "Journal-only Thargoid material appears and updates after collection/discard",
+      "Synthetic journal bytes unchanged",
+      "Production identity, isolated synthetic data, production updates enabled"
+    ]
+  },
+  "installer": {
+    "file": "F:\\AI Tools\\Elite Dangerous tool\\ED Companion\\src-tauri\\target\\release\\bundle\\nsis\\FrameShift Command_0.12.0_x64-setup.exe",
+    "bytes": 53369762,
+    "sha256": "e240308c0b3b30d325f552f6388271ccbff227a485b6ef0b01b546415d10f083"
+  },
+  "limitations": [
+    "Engineering materials only; cargo and Odyssey backpack have separate storage rules.",
+    "No notification without a new pickup while the dashboard is open; totals require a Materials snapshot.",
+    "Real in-game collection session remains user acceptance; native test uses synthetic journal events."
+  ]
+}

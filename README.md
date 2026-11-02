@@ -2,17 +2,18 @@
 
 A local-first Windows desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
 
-**Current stable release: v0.11.1** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.11.1) · [Release report](docs/RELEASE-0.11.1.md)
+**Current stable release: v0.12.0** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.12.0) · [Release report](docs/RELEASE-0.12.0.md)
 
 The installed application needs no Node.js, Python or separate server. Existing updater-enabled installations can use **Settings → Check for updates**.
 
-## New in v0.11.1
+## New in v0.12.0
 
-- **Live Mining:** journal prospector snapshots, cargo/fuel/pips, refinement and pickup history, bounded sessions and optional alerts. Existing mining searches remain under Locations & Searches.
-- **Combat Operations:** staged target scans, shield state and last-reported hull, expiring warnings, recent scans, configured loadouts and separate awards/redemptions. No radar, live heat percentage or unsupported kill totals are fabricated.
-- Both cockpits use compact responsive cards, saved settings and the existing optional Windows/Kokoro voice scheduler. Mining uses its configured voice; Combat uses Other. New cockpit alerts and speech are off by default.
+- Navigation workspace: saved carrier and neutron/galaxy ordered routes, journal-driven progress, copy-next controls, fuel budgets, optional announcements and an independent movable navigation HUD. Guidance never operates the game.
+- Import completed Spansh Neutron and Fleet Carrier routes directly from JSON (recommended) or English CSV. Inspect the unsaved preview, then save and activate after review. Sparse neutron waypoints stay distinct from complete carrier jump lists. Direct online route calculation is not included.
+- Live Mining sale estimates now match Frontier commodity symbols, exclude limpets and support dated historical, explicitly fetched and manual prices. Partial estimates remain labelled. Collector launches now provide a timed estimate with expiry, including the Mk II mining controller; early destruction is not observable.
+- Guardian and Thargoid materials display clear owned counts. Valid journal-only materials missing from the catalogue also appear. Unverified grades, limits and free-space percentages stay unknown.
 
-## Included in v0.11.1
+## Included in v0.12.0
 
 | Workspace | Features |
 | --- | --- |
@@ -21,6 +22,7 @@ The installed application needs no Node.js, Python or separate server. Existing 
 | Missions | Consistent mission/status rows, compact filters, responsive cards, journal-record details and an optional destination planner. |
 | Ships & Builds | Recorded fleet/loadouts, stored module filters, fitting and engineering drafts, saved builds/comparison, FrameShift JSON/SLEF exchange, bundled artwork and optional local 3D models. Includes Anaconda Mk II support. |
 | System Search & HGE Finder | Journal and consented community intelligence, stations/services, a polished responsive Outfitting console, nearby faction-condition candidates, evidence labels, distances and system Copy controls. Predictions do not guarantee signals or drops. |
+| Navigation | Carrier and neutron/galaxy ordered plans; direct Spansh Neutron/Fleet Carrier JSON and English CSV imports, reviewed activation, journal-driven progress, copy-next and an independent HUD. Automatic route calculation remains unavailable. |
 | Live Mining, Mining & Commodities | Live prospector composition/content/core/remaining snapshots, recorded ship telemetry and loadout, refinement/pickup events, sessions/reset and optional dated-price estimates; existing reported hotspots and prospecting candidates, planetary resource searches, cargo-aware market handoffs, Buy/Sell searches with All / Rare / Standard filters and 142 rare goods, route planning and market alerts. Source age and coverage remain visible. |
 | Combat Operations | Live Combat, Targets, Bounties and History; stage-gated target snapshots, own shield state and last-reported hull, expiring warnings, configured weapons, bounded sessions, independent awards/redemptions and optional alerts. |
 | Explorer & Exobiology | Balanced overview with aligned Current System text, grouped collapsible Findings, route import/export and a visible Known / New / Unknown discovery column. Silver-grey and soft copper-red destination names show EDSM community coverage in Overview and Active Route. Planet targets and arrival-star journal evidence remain distinct; Copy and horizontal route numbers are preserved. Includes unsold estimates, sampling, surface trackers and history. |
@@ -32,12 +34,12 @@ Commander switching, separate Live/Legacy profiles, historical imports, isolated
 
 ## Install and connect
 
-1. Download **FrameShift.Command_0.11.1_x64-setup.exe** from the [official release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.11.1). Close FrameShift before running the installer. Microsoft WebView2 is required; the installer can download it if absent.
+1. Download **FrameShift.Command_0.12.0_x64-setup.exe** from the [official release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.12.0). Close FrameShift before running the installer. Microsoft WebView2 is required; the installer can download it if absent.
 2. Launch **FrameShift Command** and connect the detected journal folder, or use **Settings → Browse → Import & watch**.
 3. The usual folder is `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. Existing records import first; new journal events update the application live.
 4. Select your Commander in the top bar. Enable external providers individually in Settings only if wanted.
 
-Updater-enabled builds can install v0.11.1 in-app. Builds through 0.1.24 need a manual installation first. The installer has no Windows Authenticode signature; updater artifacts are cryptographically signed with the existing application key. Downloads require no GitHub login.
+Updater-enabled builds can install v0.12.0 in-app. Builds through 0.1.24 need a manual installation first. The installer has no Windows Authenticode signature; updater artifacts are cryptographically signed with the existing application key. Downloads require no GitHub login.
 
 ## Evidence, notifications and privacy
 
@@ -61,17 +63,17 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 
 | Channel | Purpose |
 | --- | --- |
-| `master` | Approved stable private source, currently v0.11.1. |
+| `master` | Approved stable private source, currently v0.12.0. |
 | `preview` | One shared development/test branch. Explorer, Exobiology and Powerplay coexist here. |
 | [Public releases repository](https://github.com/Domo1702/frameshift-command-releases) | Stable installers, detached updater signatures and `latest.json`; no application source. |
 
-Future feature work stays on `preview`. Production promotion requires explicit user release approval. Build the combined test application with `npm run desktop:preview`; its `com.frameshift.command.preview` identity, data and WebView storage remain separate from production, with production update installation disabled. Preview data is not automatically copied into stable v0.11.1. See the [shared Preview guide](docs/PREVIEW.md).
+Future feature work stays on `preview`. Production promotion requires explicit user release approval. Build the combined test application with `npm run desktop:preview`; its `com.frameshift.command.preview` identity, data and WebView storage remain separate from production, with production update installation disabled. Preview data is not automatically copied into stable v0.12.0. See the [shared Preview guide](docs/PREVIEW.md).
 
-**Live Mining and Combat Operations are included in stable v0.11.1.** The shared Preview keeps the same features in its isolated test identity. [Cockpit guide, evidence limits and screenshots](docs/operations-preview.md). Production uses its own existing data; Preview data is not migrated into it.
+**Live Mining and Combat Operations are included in stable v0.12.0.** The shared Preview keeps the same features in its isolated test identity. [Cockpit guide, evidence limits and screenshots](docs/operations-preview.md). Production uses its own existing data; Preview data is not migrated into it.
 
-**New in Preview 0.12.0-preview.1:** integrated Navigation with carrier and neutron/galaxy ordered plans, saved routes, journal-confirmed progress, fuel budgets, optional announcements and an independent navigation HUD. Automatic Spansh route calculation remains unavailable because its published API has no routing/job contract; official planner handoff and validated FrameShift JSON import/export are provided. [Usage, format, limitations and acceptance](docs/NAVIGATION.md). This feature has not been released to production.
+**Navigation is included in stable v0.12.0.** Official Spansh handoff and direct Neutron/Fleet Carrier JSON or English CSV imports are available; automatic in-app calculation remains unavailable. [Navigation](docs/NAVIGATION.md) · [File import](docs/NAVIGATION-IMPORT.md).
 
-**Current Preview: 0.12.0-preview.4.** Navigation accepts Spansh Neutron/Fleet Carrier JSON and English CSV files directly, with review before saving. [Route file import guide](docs/NAVIGATION-IMPORT.md). The [Guardian/Thargoid inventory fixes](docs/MATERIAL-INVENTORY.md), [Live Mining estimates](docs/MINING-ESTIMATES.md) and all other combined Preview features are retained; stable remains v0.11.1.
+**Preview 0.12.0-preview.4** validated this feature set in the existing isolated test identity. Stable v0.12.0 retains production data and update settings; Preview data is not migrated.
 
 ## Voice announcements
 
@@ -106,7 +108,7 @@ Browser tests use Microsoft Edge. Native smoke scripts use Tauri WebDriver and a
 
 ## Validation
 
-The cockpit implementation passed **691 frontend tests, 141 Rust tests (two ignored), and all 224 distinct browser cases across the full run and focused rechecks**. Native Preview acceptance covered synthetic read-only journal ingestion, scan stages/loss, warning expiry, cargo reconciliation, independent session limits, Commander/replay isolation and restart. The production-signed build, v0.11.0 data upgrade, original signing-key verification and real updater acceptance are recorded in the [v0.11.1 release report](docs/RELEASE-0.11.1.md). The real v0.11.0 updater detected v0.11.1 and verified its signed download; v0.11.1 correctly reports up to date. Installation was not executed. Actual Elite gameplay, physical monitor/DPI combinations and audible GoXLR output retain manual acceptance limits.
+The combined Preview passed frontend, parser, browser and packaged Windows checks, including route imports, journal progress, Commander/replay isolation, persistence, mining estimates/collectors and alien inventory. Production build, upgrade, original-key signature and updater receipts are tracked in the [v0.12.0 release report](docs/RELEASE-0.12.0.md). No installer is executed by acceptance tests. Actual gameplay, physical monitor/DPI combinations and audible GoXLR output retain manual acceptance limits.
 
 ## Local data and recovery
 
@@ -116,9 +118,9 @@ Use **Export SQLite backup** before replacing data or downgrading. Backups conta
 
 ## Documentation and attribution
 
-- [Current release](docs/RELEASE-0.11.1.md) · [User guide](docs/USER-GUIDE.md) · [Preview guide](docs/PREVIEW.md)
+- [Current release](docs/RELEASE-0.12.0.md) · [User guide](docs/USER-GUIDE.md) · [Preview guide](docs/PREVIEW.md)
 - [Explorer operations](docs/explorer-operations.md) · [Exobiology Intelligence](docs/exobiology-intelligence.md) · [Powerplay sources](docs/powerplay-sources.md)
 - [Architecture](docs/ARCHITECTURE.md) · [Privacy configuration](docs/API-CONFIGURATION.md) · [Updates](docs/UPDATES.md)
 - [Data provenance](docs/DATA-SOURCES.md) · [Ship catalogue notices](data/SHIP-CATALOG-NOTICES.md) · [Coriolis licence](data/CORIOLIS-LICENSE.md)
 
-Elite Dangerous and associated game assets belong to Frontier Developments. FrameShift Command is an independent companion app. Bundled artwork is illustrative and does not establish a ship's live paint job or fitted weapons. Historical version-specific documents describe their original builds; use the v0.11.1 report for current release acceptance.
+Elite Dangerous and associated game assets belong to Frontier Developments. FrameShift Command is an independent companion app. Bundled artwork is illustrative and does not establish a ship's live paint job or fitted weapons. Historical version-specific documents describe their original builds; use the v0.12.0 report for current release acceptance.
