@@ -101,7 +101,7 @@ Browser tests use Microsoft Edge. Native smoke scripts use Tauri WebDriver and a
 
 ## Validation
 
-The cockpit implementation passed **691 frontend tests, 141 Rust tests (two ignored), and all 224 distinct browser cases across the full run and focused rechecks**. Native Preview acceptance covered synthetic read-only journal ingestion, scan stages/loss, warning expiry, cargo reconciliation, independent session limits, Commander/replay isolation and restart. The production-signed build, v0.11.0 data upgrade, original signing-key verification and real updater acceptance are recorded in the [v0.11.1 release report](docs/RELEASE-0.11.1.md). Actual Elite gameplay, physical monitor/DPI combinations and audible GoXLR output retain manual acceptance limits.
+The cockpit implementation passed **691 frontend tests, 141 Rust tests (two ignored), and all 224 distinct browser cases across the full run and focused rechecks**. Native Preview acceptance covered synthetic read-only journal ingestion, scan stages/loss, warning expiry, cargo reconciliation, independent session limits, Commander/replay isolation and restart. The production-signed build, v0.11.0 data upgrade, original signing-key verification and real updater acceptance are recorded in the [v0.11.1 release report](docs/RELEASE-0.11.1.md). The real v0.11.0 updater detected v0.11.1 and verified its signed download; v0.11.1 correctly reports up to date. Installation was not executed. Actual Elite gameplay, physical monitor/DPI combinations and audible GoXLR output retain manual acceptance limits.
 
 ## Local data and recovery
 
