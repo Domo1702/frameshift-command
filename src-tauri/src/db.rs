@@ -353,7 +353,22 @@ impl Database {
         db.upgrade_explorer_projection()?;
         db.upgrade_carrier_projection()?;
         db.upgrade_operations_projection()?;
+        db.upgrade_navigation_projection()?;
         Ok(db)
+    }
+    fn upgrade_navigation_projection(&mut self)->Result<()> {
+        if self.get_pref("navigation_projection_version")?==Some(serde_json::json!(1)){return Ok(());}
+        let mut next=self.state.clone();
+        // Reuse already persisted, dated journal records. Do not rebuild other projections
+        // or import historical route controls/announcements into the live channel.
+        for c in next.commanders.values_mut(){
+            let ship=c.current_ship.as_ref().and_then(|id|c.ships.get(id)).cloned();
+            let carrier=crate::carrier::owned(&c.carrier).map(|c|c.stats.clone());
+            for (label,record) in [("Cached ship Loadout",ship),("Cached CarrierStats",carrier)] {
+                if let Some(record)=record {crate::navigation::apply(c,&record,label,true);}
+            }
+        }
+        self.save_state_and_prefs(next,&[("navigation_projection_version".into(),serde_json::json!(1))])
     }
     fn upgrade_operations_projection(&mut self)->Result<()> {
         if self.get_pref("operations_projection_version")?==Some(serde_json::json!(1)){return Ok(());}
@@ -624,6 +639,7 @@ impl Database {
             tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;").map_err(|e|e.to_string())?;
             next = GalaxyState::default();
             crate::operations::seed_controls(&self.state,&mut next);
+            crate::navigation::seed(&self.state,&mut next);
             let mut stmt = tx
                 .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
                 .map_err(|e| e.to_string())?;

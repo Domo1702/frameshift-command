@@ -1,0 +1,896 @@
+//! Navigation plans and journal evidence. Guidance only; never game-control commands.
+use crate::state::{Commander, GalaxyState};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
+pub type Result<T> = std::result::Result<T, String>;
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct Waypoint {
+    pub system: String,
+    pub address: Option<String>,
+    pub coords: Option<[f64; 3]>,
+    pub distance: Option<f64>,
+    pub fuel: Option<f64>,
+    pub neutron: bool,
+    pub refuel: bool,
+    pub jumps: Option<u32>,
+}
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct Completion {
+    pub index: usize,
+    pub method: String,
+    pub at: String,
+    pub source: String,
+}
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct Route {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    pub source: String,
+    pub source_at: String,
+    pub waypoints: Vec<Waypoint>,
+    pub granularity: String,
+    pub range: Option<f64>,
+    pub ship_id: Option<String>,
+    pub carrier_id: Option<String>,
+    pub next: usize,
+    pub completed: Vec<Completion>,
+    pub status: String,
+    pub activated: String,
+    pub fuel_basis: String,
+    pub reviewed: bool,
+    pub observed_jumps: u32,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Settings {
+    pub network: bool,
+    pub carrier_range: f64,
+    pub ship_range: Option<f64>,
+    pub ship_reserve: Option<f64>,
+    pub tank: Option<f64>,
+    pub cargo_tritium: Option<f64>,
+    pub cargo_load: Option<f64>,
+    pub reserve: f64,
+    pub manual_carrier_location: String,
+    pub manual_ship_location: String,
+    pub values_at: String,
+    pub preparation_minutes: f64,
+    pub transit_minutes: f64,
+    pub cooldown_minutes: f64,
+    pub ship_seconds: f64,
+    pub notifications: BTreeMap<String, bool>,
+    pub voice: BTreeMap<String, bool>,
+    pub game: BTreeMap<String, bool>,
+    pub fsd_threshold: f64,
+    pub reminders: bool,
+}
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            network: false,
+            carrier_range: 500.,
+            ship_range: None,
+            ship_reserve: None,
+            tank: None,
+            cargo_tritium: None,
+            cargo_load: None,
+            reserve: 100.,
+            manual_carrier_location: String::new(),
+            manual_ship_location: String::new(),
+            values_at: String::new(),
+            preparation_minutes: 15.,
+            transit_minutes: 1.,
+            cooldown_minutes: 5.,
+            ship_seconds: 60.,
+            notifications: BTreeMap::new(),
+            voice: BTreeMap::new(),
+            game: BTreeMap::new(),
+            fsd_threshold: 0.8,
+            reminders: false,
+        }
+    }
+}
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct Navigation {
+    pub routes: Vec<Route>,
+    pub active: Option<String>,
+    pub settings: Settings,
+    pub telemetry: Value,
+    pub history: Vec<Value>,
+    pub notices: Vec<Value>,
+    pub clocks: BTreeMap<String, i64>,
+    pub seen: Vec<String>,
+}
+pub const EVENTS: [&str; 10] = [
+    "calculated",
+    "waypoint",
+    "boost",
+    "refuel",
+    "fsd",
+    "scheduled",
+    "approaching",
+    "arrival",
+    "fuel",
+    "completed",
+];
+pub fn millis(s: &str) -> Option<i64> {
+    chrono::DateTime::parse_from_rfc3339(s)
+        .ok()
+        .map(|d| d.timestamp_millis())
+}
+fn text(v: &Value, k: &str) -> String {
+    v[k].as_str().unwrap_or_default().to_owned()
+}
+fn identity(v: &Value, k: &str) -> Option<String> {
+    v[k].as_str()
+        .map(str::to_owned)
+        .or_else(|| v[k].as_u64().map(|n| n.to_string()))
+}
+fn clean(s: &str, max: usize) -> bool {
+    !s.trim().is_empty() && s.chars().count() <= max && !s.chars().any(char::is_control)
+}
+pub fn validate_settings(s: &Settings) -> Result<()> {
+    for (v, lo, hi) in [
+        (s.carrier_range, 1., 500.),
+        (s.reserve, 0., 25000.),
+        (s.preparation_minutes, 0., 120.),
+        (s.transit_minutes, 0., 60.),
+        (s.cooldown_minutes, 0., 120.),
+        (s.ship_seconds, 1., 3600.),
+        (s.fsd_threshold, 0., 1.),
+    ] {
+        if !v.is_finite() || v < lo || v > hi {
+            return Err("Navigation value is outside its supported range".into());
+        }
+    }
+    for v in [s.tank, s.cargo_tritium, s.cargo_load, s.ship_range,s.ship_reserve]
+        .into_iter()
+        .flatten()
+    {
+        if !v.is_finite() || !(0. ..=100000.).contains(&v) {
+            return Err("Fuel, cargo or range value is invalid".into());
+        }
+    }
+    if s.manual_carrier_location.len() > 200
+        || s.manual_ship_location.len() > 200
+        || s.values_at.len() > 60
+    {
+        return Err("Navigation input exceeds limit".into());
+    }
+    for m in [&s.notifications, &s.voice, &s.game] {
+        if m.len() > EVENTS.len() + 1
+            || m.keys()
+                .any(|k| !EVENTS.contains(&k.as_str()) && k != "deviated")
+        {
+            return Err("Unknown navigation notification type".into());
+        }
+    }
+    Ok(())
+}
+pub fn validate_route(r: &Route) -> Result<()> {
+    if !clean(&r.id, 100)
+        || !clean(&r.name, 120)
+        || !["carrier", "neutron", "galaxy"].contains(&r.kind.as_str())
+        || !["jumps", "waypoints"].contains(&r.granularity.as_str())
+        || !clean(&r.source, 160)
+    {
+        return Err("Invalid route identity, kind, source or detail level".into());
+    }
+    if r.waypoints.len() < 2 || r.waypoints.len() > 2000 {
+        return Err("Routes need 2–2,000 systems including the origin".into());
+    }
+    if r.kind=="carrier"&&r.granularity!="jumps"{return Err("Carrier plans must list every planned jump".into());}
+    if r.source_at.len() > 60 || r.fuel_basis.len() > 300 {
+        return Err("Route evidence exceeds limit".into());
+    }
+    if r.kind == "carrier"
+        && r.range
+            .is_some_and(|n| !n.is_finite() || n <= 0. || n > 500.)
+    {
+        return Err("Carrier range must be at most 500 LY; actual feasibility still needs fuel/load/permit checks".into());
+    }
+    if r.range
+        .is_some_and(|n| !n.is_finite() || n <= 0. || n > 10000.)
+    {
+        return Err("Invalid jump range".into());
+    }
+    for w in &r.waypoints {
+        if !clean(&w.system, 200)
+            || w.address.as_ref().is_some_and(|s| {
+                s.is_empty() || s.len() > 20 || !s.bytes().all(|c| c.is_ascii_digit())
+            })
+        {
+            return Err("Invalid waypoint system or numeric address".into());
+        }
+        if w.coords
+            .is_some_and(|v| v.iter().any(|n| !n.is_finite() || n.abs() > 200000.))
+        {
+            return Err("Invalid galaxy coordinates".into());
+        }
+        for n in [w.distance, w.fuel].into_iter().flatten() {
+            if !n.is_finite() || !(0. ..=200000.).contains(&n) {
+                return Err("Invalid leg distance or supplied fuel estimate".into());
+            }
+        }
+        if w.jumps.is_some_and(|n| n == 0 || n > 100000) {
+            return Err("Invalid supplied jump count".into());
+        }
+    }
+    if r.waypoints.iter().skip(1).any(|w| w.fuel.is_some())
+        && (r.fuel_basis.trim().is_empty() || millis(&r.source_at).is_none())
+    {
+        return Err("Fuel estimates require a named source/basis and timestamp".into());
+    }
+    Ok(())
+}
+pub fn leg_distance(r: &Route, i: usize) -> Option<f64> {
+    if i == 0 || i >= r.waypoints.len() {
+        return Some(0.);
+    }
+    let w = &r.waypoints[i];
+    if let (Some(a), Some(b)) = (r.waypoints[i - 1].coords, w.coords) {
+        return Some(
+            a.iter()
+                .zip(b)
+                .map(|(a, b)| (a - b).powi(2))
+                .sum::<f64>()
+                .sqrt(),
+        );
+    }
+    w.distance
+}
+pub fn range_errors(r: &Route) -> Vec<usize> {
+    if r.kind != "carrier" {
+        return vec![];
+    }
+    let limit = r.range.unwrap_or(500.).min(500.);
+    (1..r.waypoints.len())
+        .filter(|i| leg_distance(r, *i).is_some_and(|d| d > limit + 0.001))
+        .collect()
+}
+fn log(n: &mut Navigation, kind: &str, at: &str, detail: Value) {
+    n.history
+        .insert(0, json!({"kind":kind,"timestamp":at,"detail":detail}));
+    n.history.truncate(100);
+}
+fn notice(
+    n: &mut Navigation,
+    kind: &str,
+    at: &str,
+    source: &str,
+    title: &str,
+    description: &str,
+    historical: bool,
+) {
+    if historical {
+        return;
+    }
+    n.notices.insert(0,json!({"id":format!("{source}:{kind}"),"kind":kind,"timestamp":at,"title":title,"description":description}));
+    n.notices.truncate(30);
+}
+pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result<()> {
+    let n = &mut c.navigation;
+    match action {
+        "settings" => {
+            let s: Settings =
+                serde_json::from_value(value).map_err(|_| "Invalid navigation settings")?;
+            validate_settings(&s)?;
+            n.settings = s;
+        }
+        "save" => {
+            let mut r: Route = serde_json::from_value(value).map_err(|_| "Invalid route JSON")?;
+            validate_route(&r)?;
+            if n.routes.len() >= 20 && !n.routes.iter().any(|x| x.id == r.id) {
+                return Err("Keep at most 20 saved routes; export or delete an older route".into());
+            }
+            if n.routes
+                .iter()
+                .filter(|x| x.id != r.id)
+                .map(|x| x.waypoints.len())
+                .sum::<usize>()
+                + r.waypoints.len()
+                > 10000
+            {
+                return Err(
+                    "Keep at most 10,000 waypoints across saved routes; export older plans first"
+                        .into(),
+                );
+            }
+            if n.active.as_deref() == Some(&r.id) {
+                return Err("Pause the active route before replacing it".into());
+            }
+            r.next = 1;
+            r.completed.clear();
+            r.activated = String::new();
+            r.status = "draft".into();
+            r.observed_jumps = 0;
+            n.routes.retain(|x| x.id != r.id);
+            n.routes.insert(0, r);
+            log(n, "saved", at, json!({}));
+            notice(
+                n,
+                "calculated",
+                at,
+                at,
+                "Route plan saved",
+                "Review and activate it when ready",
+                false,
+            );
+        }
+        "activate" => {
+            let id = value.as_str().ok_or("Route ID required")?;
+            let r = n
+                .routes
+                .iter_mut()
+                .find(|r| r.id == id)
+                .ok_or("Route not found")?;
+            if !range_errors(r).is_empty() {
+                return Err(
+                    "A carrier leg exceeds its configured range. Correct the plan first".into(),
+                );
+            }
+            if !r.reviewed {
+                return Err("Review the imported plan's range, fuel, permits and escape feasibility before activating it".into());
+            }
+            if r.kind == "carrier" {
+                let owned = crate::carrier::owned(&c.carrier);
+                if let (Some(expected), Some(observed)) = (&r.carrier_id, owned) {
+                    if expected != &observed.id {
+                        return Err("This plan belongs to another carrier".into());
+                    }
+                }
+                if r.carrier_id.is_none() {
+                    r.carrier_id = owned.map(|x| x.id.clone());
+                }
+            } else {
+                if let Some(id) = &r.ship_id {
+                    if Some(id) != c.current_ship.as_ref() {
+                        return Err(
+                            "Switch to the plan's ship or duplicate it for the current ship".into(),
+                        );
+                    }
+                }
+                r.ship_id = c.current_ship.clone();
+            }
+            r.activated = at.into();
+            r.status = if r.next >= r.waypoints.len() {
+                "completed"
+            } else {
+                "active"
+            }
+            .into();
+            n.active = Some(id.into());
+            log(n, "resumed", at, json!({"id":id}));
+            notice(
+                n,
+                "waypoint",
+                at,
+                at,
+                "Route guidance ready",
+                "Copy the next waypoint when ready",
+                false,
+            );
+            if let Some(event) = n.notices.first_mut() {
+                event["verification"] = json!("unknown");
+            }
+        }
+        "pause" | "cancel" => {
+            if let Some(r) = n
+                .active
+                .as_ref()
+                .and_then(|id| n.routes.iter_mut().find(|r| &r.id == id))
+            {
+                r.status = if action == "pause" {
+                    "paused"
+                } else {
+                    "cancelled"
+                }
+                .into();
+            }
+            n.active = None;
+            log(n, action, at, json!({}));
+        }
+        "rename" => {
+            let id = text(&value, "id");
+            let name = text(&value, "name");
+            if !clean(&name, 120) {
+                return Err("Enter a route name up to 120 characters".into());
+            }
+            n.routes
+                .iter_mut()
+                .find(|r| r.id == id)
+                .ok_or("Route not found")?
+                .name = name;
+        }
+        "delete" => {
+            let id = value.as_str().ok_or("Route ID required")?;
+            if n.active.as_deref() == Some(id) {
+                return Err("Cancel or pause this route first".into());
+            }
+            n.routes.retain(|r| r.id != id);
+        }
+        "duplicate" | "reverse" => {
+            let id = text(&value, "id");
+            let new_id = text(&value, "new_id");
+            let mut r = n
+                .routes
+                .iter()
+                .find(|r| r.id == id)
+                .ok_or("Route not found")?
+                .clone();
+            if action == "reverse" {
+                if r.kind != "carrier" && r.granularity != "jumps" {
+                    return Err(
+                        "Sparse neutron waypoints cannot be safely reversed. Replot externally"
+                            .into(),
+                    );
+                }
+                r.waypoints.reverse();
+                for w in &mut r.waypoints {
+                    w.fuel = None;
+                    w.distance = None;
+                    w.jumps = None;
+                    w.refuel = false;
+                    w.neutron = false;
+                }
+                r.fuel_basis = String::new();
+            }
+            r.id = new_id;
+            r.name = format!(
+                "{} {}",
+                r.name.chars().take(105).collect::<String>(),
+                if action == "reverse" {
+                    "(reverse)"
+                } else {
+                    "(copy)"
+                }
+            );
+            r.reviewed = false;
+            return self::action(
+                c,
+                "save",
+                serde_json::to_value(r).map_err(|e| e.to_string())?,
+                at,
+            );
+        }
+        "confirm" | "previous" | "set_next" => {
+            let r = n
+                .active
+                .as_ref()
+                .and_then(|id| n.routes.iter_mut().find(|r| &r.id == id))
+                .ok_or("Activate a route first")?;
+            if action == "confirm" {
+                if r.next < r.waypoints.len() {
+                    r.completed.push(Completion {
+                        index: r.next,
+                        method: "manual".into(),
+                        at: at.into(),
+                        source: "User confirmation".into(),
+                    });
+                    r.next += 1;
+                }
+            } else {
+                let i = if action == "previous" {
+                    r.next.saturating_sub(1).max(1)
+                } else {
+                    value.as_u64().ok_or("Waypoint index required")? as usize
+                };
+                if i == 0 || i >= r.waypoints.len() {
+                    return Err("Waypoint index is outside the route".into());
+                }
+                r.next = i;
+                r.completed.retain(|x| x.index < i);
+            }
+            r.status = if r.next >= r.waypoints.len() {
+                "completed"
+            } else {
+                "active"
+            }
+            .into();
+            let completed = r.status == "completed";
+            log(n, "manual correction", at, json!({"action":action}));
+            if completed && action == "confirm" {
+                notice(
+                    n,
+                    "completed",
+                    at,
+                    at,
+                    "Route manually completed",
+                    "All remaining progress has been manually confirmed",
+                    false,
+                );
+                if let Some(event) = n.notices.first_mut() {
+                    event["verification"] = json!("unknown");
+                }
+            }
+        }
+        "dismiss_warning" => {
+            n.telemetry["warning"] = Value::Null;
+        }
+        _ => return Err("Unknown navigation action".into()),
+    }
+    Ok(())
+}
+fn matches(w: &Waypoint, v: &Value) -> bool {
+    if let (Some(a), Some(b)) = (&w.address, identity(v, "SystemAddress")) {
+        return a == &b;
+    }
+    w.system
+        .eq_ignore_ascii_case(v["StarSystem"].as_str().unwrap_or_default())
+}
+fn fsd(s: &str) -> bool {
+    let k = s.to_lowercase();
+    k == "frameshiftdrive" || k.contains("hyperdrive") || k.contains("frameshiftdrive")
+}
+pub fn seed(previous: &GalaxyState, next: &mut GalaxyState) {
+    for (id, c) in &previous.commanders {
+        next.commanders
+            .entry(id.clone())
+            .or_insert_with(|| Commander {
+                id: id.clone(),
+                ..Default::default()
+            })
+            .navigation = c.navigation.clone();
+    }
+}
+pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
+    let e = v["event"].as_str().unwrap_or_default();
+    if ![
+        "LoadGame",
+        "Loadout",
+        "Location",
+        "FSDJump",
+        "FSDTarget",
+        "JetConeBoost",
+        "JetConeDamage",
+        "AfmuRepairs",
+        "Repair",
+        "RepairAll",
+        "RebootRepair",
+        "ShipyardSwap",
+        "ShipyardNew",
+        "CarrierJumpRequest",
+        "CarrierJumpCancelled",
+        "CarrierJump",
+        "CarrierStats",
+        "CarrierDepositFuel",
+        "Docked",
+        "NavRoute",
+        "NavRouteClear",
+        "FuelScoop",
+    ]
+    .contains(&e)
+    {
+        return;
+    }
+    if v["Taxi"] == true || v["Multicrew"] == true {
+        return;
+    }
+    let at = text(v, "timestamp");
+    let Some(time) = millis(&at) else { return };
+    let ship = c.current_ship.clone();
+    let owned = crate::carrier::owned(&c.carrier).map(|x| x.id.clone());
+    let n = &mut c.navigation;
+    if n.seen.iter().any(|s| s == source) {
+        return;
+    }
+    let family = if matches!(
+        e,
+        "CarrierJumpRequest" | "CarrierJumpCancelled" | "CarrierJump"
+    ) {
+        "CarrierTravel"
+    } else if matches!(
+        e,
+        "Loadout" | "JetConeDamage" | "AfmuRepairs" | "Repair" | "RepairAll" | "RebootRepair"
+    ) {
+        "FsdHealth"
+    } else {
+        e
+    };
+    let key = if e.starts_with("Carrier") {
+        format!(
+            "{family}:{}",
+            identity(v, "CarrierID")
+                .or_else(|| identity(v, "MarketID"))
+                .unwrap_or_default()
+        )
+    } else {
+        format!("{family}:{}", ship.as_deref().unwrap_or_default())
+    };
+    if n.clocks.get(&key).is_some_and(|old| {
+        *old > time || (*old == time && e != "CarrierJumpCancelled" && e != "CarrierJump")
+    }) {
+        return;
+    }
+    n.clocks.insert(key, time);
+    if n.clocks.len() > 150 {
+        if let Some(oldest) = n
+            .clocks
+            .iter()
+            .min_by_key(|(_, t)| **t)
+            .map(|(k, _)| k.clone())
+        {
+            n.clocks.remove(&oldest);
+        }
+    }
+    n.seen.insert(0, source.into());
+    n.seen.truncate(256);
+    if !n.telemetry.is_object() {
+        n.telemetry = json!({});
+    }
+    if matches!(e, "LoadGame" | "ShipyardSwap" | "ShipyardNew") {
+        n.telemetry["boost"] = Value::Null;
+        n.telemetry["fsd"] = Value::Null;
+        n.telemetry["warning"] = Value::Null;
+    }
+    if e == "Loadout" {
+        if let Some(m) = v["Modules"].as_array().and_then(|a| {
+            a.iter()
+                .find(|m| fsd(m["Slot"].as_str().unwrap_or_default()))
+        }) {
+            if m["Health"]
+                .as_f64()
+                .is_some_and(|h| (0. ..=1.).contains(&h))
+            {
+                n.telemetry["fsd"] =
+                    json!({"health":m["Health"],"timestamp":at,"ship":ship,"source":"Loadout"});
+            }
+        }
+    }
+    if e == "FSDTarget" {
+        n.telemetry["target"] =
+            json!({"system":v["Name"],"remaining":v["RemainingJumpsInRoute"],"timestamp":at});
+    }
+    if e == "JetConeBoost" && v["BoostValue"].as_f64().is_some_and(|x| x > 1. && x < 100.) {
+        n.telemetry["boost"] = json!({"value":v["BoostValue"],"timestamp":at,"ship":ship});
+        notice(
+            n,
+            "boost",
+            &at,
+            source,
+            "Supercharge confirmed",
+            "The journal reports a boost; check the next jump and escape range",
+            historical,
+        );
+    }
+    if e == "FSDJump" {
+        n.telemetry["boost"] = Value::Null;
+        n.telemetry["position"] = json!({"system":v["StarSystem"],"timestamp":at,"ship":ship});
+    }
+    if e == "JetConeDamage" && fsd(v["Module"].as_str().unwrap_or_default()) {
+        n.telemetry["fsd"] =
+            json!({"health":null,"timestamp":at,"ship":ship,"source":"JetConeDamage"});
+        n.telemetry["warning"] = json!({"text":"FSD damage reported · inspect module health before another boost","timestamp":at});
+        notice(
+            n,
+            "fsd",
+            &at,
+            source,
+            "FSD damage reported",
+            "Inspect or repair the FSD; exact remaining health was not supplied",
+            historical,
+        );
+    }
+    if e == "AfmuRepairs"
+        && fsd(v["Module"].as_str().unwrap_or_default())
+        && v["Health"]
+            .as_f64()
+            .is_some_and(|h| (0. ..=1.).contains(&h))
+    {
+        n.telemetry["fsd"] =
+            json!({"health":v["Health"],"timestamp":at,"ship":ship,"source":"AfmuRepairs"});
+        if v["Health"].as_f64().unwrap_or(0.) >= n.settings.fsd_threshold {
+            n.telemetry["warning"] = Value::Null;
+        }
+    }
+    if matches!(e, "Repair" | "RepairAll" | "RebootRepair")
+        && (e != "Repair"
+            || v["Item"] == "all"
+            || fsd(v["Item"].as_str().unwrap_or_default())
+            || v["Items"]
+                .as_array()
+                .is_some_and(|a| a.iter().any(|v| v.as_str().is_some_and(fsd))))
+    {
+        n.telemetry["fsd"] = json!({"health":null,"timestamp":at,"ship":ship,"source":e});
+    }
+    if e == "NavRouteClear" {
+        n.telemetry["game_route"] = json!({"state":"cleared","timestamp":at});
+    }
+    if matches!(e, "Loadout" | "AfmuRepairs")
+        && n.telemetry["fsd"]["health"]
+            .as_f64()
+            .is_some_and(|h| h < n.settings.fsd_threshold)
+    {
+        n.telemetry["warning"] =
+            json!({"text":"Recorded FSD health is below your warning threshold","timestamp":at});
+        notice(
+            n,
+            "fsd",
+            &at,
+            source,
+            "FSD health warning",
+            "Inspect the FSD before using another boost",
+            historical,
+        );
+    }
+    if e == "NavRoute" && v["Route"].is_array() {
+        n.telemetry["game_route"] =
+            json!({"state":"observed","timestamp":at,"count":v["Route"].as_array().map(Vec::len)});
+    }
+    if matches!(e, "CarrierStats" | "CarrierDepositFuel") {
+        if owned.is_some() && identity(v, "CarrierID") == owned {
+            n.telemetry["carrier_fuel"] = json!({"tank":if e=="CarrierStats"{v["FuelLevel"].clone()}else{v["Total"].clone()},"timestamp":at,"carrier":owned});
+        }
+    }
+    let Some(index) = n
+        .active
+        .as_ref()
+        .and_then(|id| n.routes.iter().position(|r| &r.id == id))
+    else {
+        return;
+    };
+    if millis(&n.routes[index].activated).is_none_or(|floor| time < floor) {
+        return;
+    }
+    if n.routes[index].kind != "carrier" && ship != n.routes[index].ship_id {
+        return;
+    }
+    let carrier = n.routes[index].kind == "carrier";
+    if carrier
+        && matches!(e, "CarrierJumpRequest" | "CarrierJumpCancelled")
+        && n.routes[index].status == "completed"
+    {
+        return;
+    }
+    if e.starts_with("Carrier") && carrier {
+        let event_id = identity(v, "CarrierID").or_else(|| identity(v, "MarketID"));
+        if event_id.is_none() || event_id != n.routes[index].carrier_id || event_id != owned {
+            return;
+        }
+        if e == "CarrierJumpRequest" {
+            let r = &mut n.routes[index];
+            r.status = "scheduled".into();
+            if r.waypoints.get(r.next).is_some_and(|w| {
+                !w.system
+                    .eq_ignore_ascii_case(v["SystemName"].as_str().unwrap_or_default())
+            }) {
+                n.telemetry["warning"] = json!({"text":"Scheduled carrier destination differs from the next waypoint. Review the route.","timestamp":at});
+            }
+            n.telemetry["schedule"] = json!({"destination":v["SystemName"],"departure":v["DepartureTime"],"timestamp":at,"carrier":event_id});
+            notice(
+                n,
+                "scheduled",
+                &at,
+                source,
+                "Carrier jump scheduled",
+                "Completion awaits a matching arrival observation",
+                historical,
+            );
+            return;
+        }
+        if e == "CarrierJumpCancelled" {
+            n.routes[index].status = "active".into();
+            n.telemetry["schedule"] = Value::Null;
+            return;
+        }
+    }
+    let arrival = if carrier {
+        n.routes[index].carrier_id.is_some()
+            && matches!(e, "CarrierJump" | "Location" | "Docked")
+            && identity(v, "MarketID").or_else(|| identity(v, "CarrierID"))
+                == n.routes[index].carrier_id
+            && n.routes[index].carrier_id == owned
+    } else {
+        e == "FSDJump"
+    };
+    if !arrival {
+        return;
+    }
+    if v["StarSystem"].as_str().is_none_or(|s| s.is_empty())
+        && identity(v, "SystemAddress").is_none()
+    {
+        return;
+    }
+    let position_key = format!("RouteArrival:{}", n.routes[index].id);
+    if n.clocks
+        .get(&position_key)
+        .is_some_and(|previous| *previous >= time)
+    {
+        return;
+    }
+    n.clocks.insert(position_key, time);
+    let r = &mut n.routes[index];
+    if r.status == "cancelled" || r.status == "paused" {
+        return;
+    }
+    if r.status == "completed"
+        && !r
+            .completed
+            .iter()
+            .any(|d| d.method == "manual" && matches(&r.waypoints[d.index], v))
+    {
+        return;
+    }
+    if !carrier {
+        r.observed_jumps = r.observed_jumps.saturating_add(1);
+    }
+    let mut event_notice = None;
+    if r.next < r.waypoints.len() && matches(&r.waypoints[r.next], v) {
+        let i = r.next;
+        let reached = r.waypoints[i].system.clone();
+        let refuel = r.waypoints[i].refuel;
+        r.completed.push(Completion {
+            index: i,
+            method: "confirmed".into(),
+            at: at.clone(),
+            source: source.into(),
+        });
+        r.next += 1;
+        r.status = if r.next >= r.waypoints.len() {
+            "completed"
+        } else {
+            "active"
+        }
+        .into();
+        event_notice = Some((
+            if r.status == "completed" {
+                "completed"
+            } else if refuel {
+                "refuel"
+            } else if carrier {
+                "arrival"
+            } else {
+                "waypoint"
+            },
+            format!("Arrived at {reached}"),
+        ));
+        if carrier {
+            n.telemetry["schedule"] = Value::Null;
+        }
+    } else if let Some(done) = r
+        .completed
+        .iter_mut()
+        .rev()
+        .find(|d| matches(&r.waypoints[d.index], v))
+    {
+        if done.method != "confirmed" {
+            done.method = "confirmed".into();
+            done.source = source.into();
+            done.at = at.clone();
+        }
+    } else if !carrier && r.granularity == "waypoints" {
+        r.status = "active".into();
+    } else if r.waypoints.first().is_none_or(|w| !matches(w, v)) {
+        r.status = "deviated".into();
+        event_notice = Some((
+            "deviated",
+            format!(
+                "Observed {} · review the next waypoint",
+                text(v, "StarSystem")
+            ),
+        ));
+    }
+    log(
+        n,
+        "arrival observation",
+        &at,
+        json!({"system":v["StarSystem"],"carrier":carrier,"source":source}),
+    );
+    if let Some((kind, description)) = event_notice {
+        notice(
+            n,
+            kind,
+            &at,
+            source,
+            "Navigation update",
+            &description,
+            historical,
+        );
+    }
+}

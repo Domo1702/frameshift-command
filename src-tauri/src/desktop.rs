@@ -68,6 +68,7 @@ pub(crate) fn publish(app: &tauri::AppHandle) {
     crate::surface::publish(app);
     crate::explorer_overlay::publish(app);
     crate::carrier_overlay::publish(app);
+    crate::navigation_overlay::publish(app);
 }
 fn connection(app: &tauri::AppHandle, value: Value) {
     let runtime = app.state::<Runtime>();
@@ -213,6 +214,7 @@ fn select_commander(app: tauri::AppHandle, id: String) -> Result<()> {
     crate::surface::publish(&app);
     crate::explorer_overlay::publish(&app);
     crate::carrier_overlay::publish(&app);
+    crate::navigation_overlay::publish(&app);
     Ok(())
 }
 #[tauri::command]
@@ -667,7 +669,7 @@ fn get_build_info(app: tauri::AppHandle) -> Value {
 }
 
 pub fn run() {
-    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+    let builder = tauri::Builder::default().manage(crate::navigation_desktop::Lookups::default()).plugin(tauri_plugin_dialog::init());
     #[cfg(not(feature = "preview"))]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     builder
@@ -714,6 +716,7 @@ pub fn run() {
             }
             crate::explorer_overlay::initialize(app.handle()).map_err(std::io::Error::other)?;
             crate::carrier_overlay::initialize(app.handle()).map_err(std::io::Error::other)?;
+            crate::navigation_overlay::initialize(app.handle()).map_err(std::io::Error::other)?;
             crate::voice::initialize(app.handle()).map_err(std::io::Error::other)?;
             if let Some(path) = saved.filter(|p| p.is_dir()) {
                 if let Err(e) = connect(app.handle(), path) {
@@ -724,6 +727,13 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             crate::operations_desktop::operations_control,
+            crate::navigation_desktop::navigation_action,
+            crate::navigation_desktop::navigation_open_planner,
+            crate::navigation_desktop::navigation_lookup,
+            crate::navigation_desktop::navigation_cancel_lookup,
+            crate::navigation_overlay::get_navigation_overlay,
+            crate::navigation_overlay::configure_navigation_overlay,
+            crate::navigation_overlay::navigation_overlay_action,
             crate::carrier_overlay::get_carrier_state,
             crate::carrier_overlay::configure_carrier_overlay,
             crate::carrier_overlay::carrier_overlay_action,

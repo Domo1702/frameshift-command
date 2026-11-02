@@ -43,12 +43,23 @@ pub mod markets;
 pub mod state;
 pub mod carrier;
 pub mod operations;
+pub mod navigation;
+#[cfg(test)]
+mod navigation_tests;
+#[cfg(feature = "desktop")]
+mod navigation_desktop;
 #[cfg(test)]
 mod operations_tests;
 #[cfg(feature = "desktop")]
 mod operations_desktop;
 #[cfg(feature = "desktop")]
 mod carrier_overlay;
+#[cfg(feature="desktop")]
+mod companion_window;
+#[cfg(feature="desktop")]
+mod navigation_overlay;
+#[cfg(all(feature="desktop",windows))]
+mod navigation_hotkeys;
 mod snapshot_stream;
 mod renderer_recovery;
 #[cfg(feature = "desktop")]

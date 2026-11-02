@@ -3,7 +3,7 @@
 use crate::{db::Result, desktop::Runtime};
 use serde_json::{json, Value};
 use std::sync::atomic::Ordering;
-use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{Emitter, Manager};
 const LABEL: &str = "carrier-overlay";
 const KEY: &str = "carrier_overlay_v1";
 
@@ -66,36 +66,6 @@ pub fn get_carrier_state(app: tauri::AppHandle) -> Result<Value> {
     payload(&app)
 }
 
-fn place(app: &tauri::AppHandle, w: &tauri::WebviewWindow) -> Result<()> {
-    let geometry = app
-        .state::<Runtime>()
-        .live
-        .lock()
-        .map_err(|_| "Preferences lock failed")?
-        .get_pref("carrier_overlay_position")?;
-    if let Some(g) = geometry {
-        if let (Some(x), Some(y)) = (g["x"].as_i64(), g["y"].as_i64()) {
-            let size = w.outer_size().map_err(|e| e.to_string())?;
-            let visible = w
-                .available_monitors()
-                .map_err(|e| e.to_string())?
-                .iter()
-                .any(|m| {
-                    let a = m.work_area();
-                    x >= a.position.x as i64
-                        && y >= a.position.y as i64
-                        && x + size.width as i64 <= a.position.x as i64 + a.size.width as i64
-                        && y + size.height as i64 <= a.position.y as i64 + a.size.height as i64
-                });
-            if visible {
-                return w
-                    .set_position(tauri::PhysicalPosition::new(x as i32, y as i32))
-                    .map_err(|e| e.to_string());
-            }
-        }
-    }
-    w.center().map_err(|e| e.to_string())
-}
 fn configure_window(app: &tauri::AppHandle, s: &Value) -> Result<()> {
     let Some(w) = app.get_webview_window(LABEL) else {
         return Ok(());
@@ -109,7 +79,7 @@ fn configure_window(app: &tauri::AppHandle, s: &Value) -> Result<()> {
     .map_err(|e| e.to_string())?;
     w.set_ignore_cursor_events(s["clickThrough"] == true)
         .map_err(|e| e.to_string())?;
-    place(app, &w)?;
+    crate::companion_window::place(app, &w, "carrier_overlay_position")?;
     if s["visible"] == true {
         w.show()
     } else {
@@ -118,27 +88,14 @@ fn configure_window(app: &tauri::AppHandle, s: &Value) -> Result<()> {
     .map_err(|e| e.to_string())
 }
 pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
-    let w = WebviewWindowBuilder::new(
+    let w = crate::companion_window::create(
         app,
         LABEL,
-        WebviewUrl::App("index.html?view=carrier-overlay".into()),
-    )
-    .title("FrameShift Command — Carrier Companion")
-    .inner_size(420., 350.)
-    .decorations(false)
-    .transparent(true)
-    .shadow(false)
-    .resizable(false)
-    .visible(false)
-    .background_color(tauri::window::Color(0, 0, 0, 0))
-    .focused(false)
-    .skip_taskbar(true)
-    .always_on_top(true)
-    .background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Disabled)
-    .build()
-    .map_err(|e| e.to_string())?;
-    #[cfg(windows)]
-    crate::renderer_recovery::install(&w)?;
+        "FrameShift Command — Carrier Companion",
+        420.,
+        350.,
+        false,
+    )?;
     let handle = app.clone();
     w.on_window_event(move |e| {
         if let tauri::WindowEvent::Moved(p) = e {

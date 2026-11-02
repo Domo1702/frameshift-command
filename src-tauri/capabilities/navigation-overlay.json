@@ -1,0 +1,1 @@
+{"identifier":"navigation-companion","description":"Navigation guidance display. Native actions validate profile and preferences.","windows":["navigation-overlay"],"permissions":["core:default"]}
