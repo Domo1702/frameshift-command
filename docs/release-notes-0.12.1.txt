@@ -1,0 +1,9 @@
+Simpler routes and a clearer combat cockpit
+
+- Simple Route Planner: import a completed Spansh Neutron or Fleet Carrier JSON/CSV file, save it in the route library and track arrivals. Next-system copying, progress and pause/resume stay prominent; extra planner modes and manual route forms are removed. Rename, export and progress corrections are tucked under Route actions.
+- Full-width My Ship combat panel: live status, selected fire group, power distribution, hardpoints, fuel/cargo and grouped recorded ammunition. Hull is last reported; shield charge and firing consumption remain unavailable where the game does not report them.
+- Combat cards can be rearranged and hidden without empty spaces. Their saved order is separate for each Commander and replay.
+- Combat session totals and duration continue through normal travel. Starting an already running session preserves its awards; completed summaries remain in History.
+- Improved isolated ship artwork, blue loadout schematics and a new Federal Corvette illustration, retaining the active hull identity.
+
+Existing Commander data, builds, layouts, provider consent, replay isolation and all combined features are retained. Journals remain read-only. Preview data is not copied into production. Updater artifacts use the existing signing key. Windows Authenticode signing is not configured. Actual gameplay, physical monitor/DPI combinations and audible audio acceptance remain manual checks.

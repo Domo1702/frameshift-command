@@ -20,11 +20,11 @@ Live Combat has an **Arrange panels** mode with drag handles and arrow controls 
 
 ## Combat ship presentation — current Preview
 
-My Ship now uses an isolated hull illustration above status readings, with vertical SYS/ENG/WEP meters and heat on the right. Weapon & Utility Loadout has a blue hull schematic beside its fitted-module list. The current Federal Corvette has new transparent AI artwork based on the bundled Frontier reference; all 49 bundled hull illustrations have their own offline cut-out/schematic variants. This matches the reference's panel presentation while retaining actual hull identities and real readings. [Artwork, comparison and limitations](COMBAT-VISUALS.md). Public stable remains v0.12.0.
+My Ship now uses an isolated hull illustration above status readings, with vertical SYS/ENG/WEP meters and heat on the right. Weapon & Utility Loadout has a blue hull schematic beside its fitted-module list. The current Federal Corvette has new transparent AI artwork based on the bundled Frontier reference; all 49 bundled hull illustrations have their own offline cut-out/schematic variants. This matches the reference's panel presentation while retaining actual hull identities and real readings. [Artwork, comparison and limitations](COMBAT-VISUALS.md). These features are promoted in stable v0.12.1.
 
 ## Spansh route files — current Preview
 
-Navigation imports completed Neutron and Fleet Carrier routes directly from Spansh JSON or English CSV. Both planner tabs offer file import with an unsaved route preview, explicit saving, and the existing review/activation controls. [Instructions and checks](NAVIGATION-IMPORT.md). Direct online calculation remains unavailable; all other combined Preview features are preserved.
+Navigation imports completed Neutron and Fleet Carrier routes directly from Spansh JSON or English CSV. The simple tracker offers an unsaved file preview, Save & track and Save for later. [Instructions and checks](NAVIGATION-IMPORT.md). Direct online calculation remains unavailable; all other combined Preview features are preserved.
 
 ## Guardian and Thargoid inventory — current Preview
 
@@ -36,7 +36,7 @@ Estimated values now normalize Frontier symbols and support dated historical, re
 
 ## Navigation — current Preview
 
-Carrier and neutron/galaxy ordered plans, saved routes and history, confirmed/manual progress, sourced fuel budgets, configurable announcements and the optional navigation HUD are available. Automatic online routing is gated on a published Spansh routing contract. [Usage, JSON import/export, screenshots and manual acceptance](NAVIGATION.md). Source remains on `preview`; stable Master and the public updater use v0.12.0.
+Carrier and neutron/galaxy ordered plans, saved routes and history, confirmed/manual progress, sourced fuel budgets, configurable announcements and the optional navigation HUD are available. Automatic online routing is gated on a published Spansh routing contract. [Usage, JSON import/export, screenshots and manual acceptance](NAVIGATION.md). Source remains on `preview`; stable Master and the public updater use v0.12.1.
 
 ## Live operations — current Preview
 
@@ -46,7 +46,7 @@ Live Mining and Combat Operations now join the combined Preview. Existing Mining
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.12.0 (2 November 2026) |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.12.1 (3 November 2026) |
 | Preview | Same private repository, branch `preview` | All work under test, combined in one application |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 
@@ -54,7 +54,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.12.1-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Close the existing Preview first. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Navigation appears under Operations, between Combat Operations and Explorer. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
+Run **FrameShift Command Preview_0.12.1-preview.5_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Close the existing Preview first. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Navigation appears under Operations, between Combat Operations and Explorer. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -403,3 +403,7 @@ The user authorised promotion to the main repositories and README updates. Live 
 ## Stable v0.12.0 promotion — 2 November 2026
 
 The user authorised publication to all repositories and updated READMEs. The combined Navigation, Spansh import, mining-estimate/collector and Guardian/Thargoid inventory changes are promoted together. Preview 0.12.0-preview.4 retains its isolated identity; production retains its existing data and updater trust. Earlier Preview-only statements describe historical test delivery. [Stable release report](RELEASE-0.12.0.md).
+
+## Stable v0.12.1 promotion — 3 November 2026
+
+The user authorised publication to all repositories and updated READMEs. Preview 5's simple route tracker, full-width Combat command panel, movable cards, persistent sessions and ship presentation are promoted together. Production keeps its existing identity, data and updater trust; Preview remains separate. Earlier dated acceptance sections retain their historical scope. [Stable report](RELEASE-0.12.1.md).

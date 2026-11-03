@@ -1,6 +1,6 @@
 # Simple Spansh route tracker
 
-Combined Preview **0.12.1-preview.5**, on `preview`. Public stable/Master v0.12.0 is unchanged. All combined Preview features, including the full-width Combat panel, are retained.
+Available in stable **0.12.1** and combined Preview **0.12.1-preview.5**. The user authorised stable promotion on 3 November 2026. All combined Preview features, including the full-width Combat panel, are retained.
 
 ## Use
 
@@ -26,7 +26,7 @@ Choosing Track is now the explicit action that enables the displayed itinerary. 
 
 TypeScript, **738 frontend tests**, **151 backend tests** (one local benchmark ignored) and **18 browser cases** passed. Cases cover all four Spansh file combinations, portable JSON/export compatibility, malformed/ambiguous files, profile-switch races during read/save, preserved progress, pause/resume/rename/corrections, eight supported window sizes and the HUD. [Packaged Windows acceptance](navigation-simple-native.json) covers file import, real journal arrival tracking, profile/replay isolation and restart using synthetic isolated data. Installer execution and live gameplay remain manual acceptance.
 
-Close Preview and run `.tools/preview/delivery/FrameShift Command Preview_0.12.1-preview.5_x64-setup.exe`. This upgrades the existing combined Preview identity, separate from production. Roll back by closing Preview and reinstalling the previous saved installer; the saved data format is unchanged.
+For stable, use the [official v0.12.1 installer](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.12.1) or check for updates in Settings. For Preview testing, close Preview and run `.tools/preview/delivery/FrameShift Command Preview_0.12.1-preview.5_x64-setup.exe`. This upgrades the existing combined Preview identity, separate from production. Roll back by closing Preview and reinstalling the previous saved installer; the saved data format is unchanged.
 
 ![Primary half-screen view](screenshots/navigation-simple/tracker-1080x960.png)
 
