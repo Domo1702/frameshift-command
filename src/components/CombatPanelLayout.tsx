@@ -12,7 +12,7 @@ import { ArrowDown, ArrowUp, GripVertical, RotateCcw, Settings2 } from 'lucide-r
 import { command } from '../lib/bridge';
 import { combatOrder, moveCombatPanel, type CombatPanelId } from '../lib/combat-layout';
 import './combat-panel-layout.css';
-type Panel = { id: CombatPanelId; title: string; content: ReactNode };
+type Panel = { id: CombatPanelId; title: string; content: ReactNode; pinned?: boolean };
 const Tools = createContext<ReactNode>(null);
 export function CombatPanelTools() {
   return useContext(Tools);
@@ -23,10 +23,12 @@ export function CombatPanelLayout({
   scope,
   panels,
   banner,
+  toolbar,
 }: {
   scope: string;
   panels: Panel[];
   banner?: ReactNode;
+  toolbar?: ReactNode;
 }) {
   const [order, setOrder] = useState(combatOrder(null));
   const [ready, setReady] = useState(false),
@@ -101,7 +103,11 @@ export function CombatPanelLayout({
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [dragged]);
-  const visible = order.map((id) => panels.find((p) => p.id === id)).filter((p): p is Panel => !!p);
+  const movable = order
+    .map((id) => panels.find((p) => p.id === id && !p.pinned))
+    .filter((p): p is Panel => !!p);
+  const pinned = panels.filter((p) => p.pinned);
+  const visible = [...pinned, ...movable];
   function save(next: CombatPanelId[]) {
     latest.current = next;
     setOrder(next);
@@ -121,20 +127,20 @@ export function CombatPanelLayout({
       });
   }
   function move(from: CombatPanelId, to: CombatPanelId) {
-    if (!ready || from === to) return;
+    if (!ready || from === to || pinned.some((p) => p.id === from || p.id === to)) return;
     const next = moveCombatPanel(latest.current, from, to);
     save(next);
     setStatus(`${panels.find((p) => p.id === from)?.title ?? 'Panel'} moved.`);
   }
   function step(id: CombatPanelId, delta: number) {
-    const ids = latest.current.filter((v) => panels.some((p) => p.id === v));
+    const ids = latest.current.filter((v) => panels.some((p) => p.id === v && !p.pinned));
     const to = ids[ids.indexOf(id) + delta];
     if (to) move(id, to);
   }
   function panelAt(x: number, y: number): CombatPanelId | null {
     const id = document.elementFromPoint(x, y)?.closest<HTMLElement>('.ops-layout-panel')
       ?.dataset.panelId;
-    return panels.some((p) => p.id === id) ? (id as CombatPanelId) : null;
+    return panels.some((p) => p.id === id && !p.pinned) ? (id as CombatPanelId) : null;
   }
   function cancelDrag() {
     pointer.current = null;
@@ -178,7 +184,8 @@ export function CombatPanelLayout({
   }
   return (
     <>
-      <div className="ops-layout-toolbar">
+      <div className="ops-layout-toolbar ops-toolbar">
+        {toolbar}
         <button
           disabled={!ready}
           aria-pressed={editing}
@@ -193,7 +200,7 @@ export function CombatPanelLayout({
         </button>
         {editing && (
           <>
-            <span>Drag a panel handle, or use its arrow buttons.</span>
+            <span>Drag a panel handle, or use its arrow buttons. My Ship stays at the top.</span>
             <button
               onClick={() => {
                 save(combatOrder(null));
@@ -226,13 +233,16 @@ export function CombatPanelLayout({
             <div
               className={`ops-layout-panel ${dragged === panel.id ? 'is-dragging' : ''} ${over === panel.id && dragged !== panel.id ? 'is-drop-target' : ''}`}
               data-panel-id={panel.id}
+              data-pinned={panel.pinned ? 'true' : undefined}
               data-fill-row={
-                index === visible.length - 1 && visible.length % 2 === 1 ? 'true' : undefined
+                panel.pinned || (index === visible.length - 1 && movable.length % 2 === 1)
+                  ? 'true'
+                  : undefined
               }
             >
               <Tools.Provider
                 value={
-                  editing ? (
+                  editing && !panel.pinned ? (
                     <div className="ops-panel-tools">
                       <button
                         className="ops-panel-grip"
@@ -257,14 +267,14 @@ export function CombatPanelLayout({
                         <GripVertical size={17} />
                       </button>
                       <button
-                        disabled={index === 0}
+                        disabled={panel.id === movable[0]?.id}
                         onClick={() => step(panel.id, -1)}
                         aria-label={`Move ${panel.title} earlier`}
                       >
                         <ArrowUp size={14} />
                       </button>
                       <button
-                        disabled={index === visible.length - 1}
+                        disabled={panel.id === movable[movable.length - 1]?.id}
                         onClick={() => step(panel.id, 1)}
                         aria-label={`Move ${panel.title} later`}
                       >
@@ -277,9 +287,10 @@ export function CombatPanelLayout({
                 {panel.content}
               </Tools.Provider>
             </div>
-            {banner && index === Math.min(1, visible.length - 1) && (
-              <div className="ops-layout-banner">{banner}</div>
-            )}
+            {banner &&
+              index === (pinned.length ? pinned.length - 1 : Math.min(1, visible.length - 1)) && (
+                <div className="ops-layout-banner">{banner}</div>
+              )}
           </Fragment>
         ))}
       </div>

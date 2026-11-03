@@ -47,6 +47,7 @@ import { shipName } from '../lib/catalog';
 import { formatNumber as number } from '../lib/utils';
 import { ShipArtwork } from './studio/ShipArtwork';
 import { CombatShipArt } from './CombatShipArt';
+import { CombatShipStatus } from './CombatShipStatus';
 import { CombatPanelLayout, CombatPanelTools } from './CombatPanelLayout';
 import { CommodityIcon } from './MarketResults';
 import { MiningOperations } from './MiningOperations';
@@ -150,112 +151,10 @@ function OwnShip({
   const info = shipOperational(c),
     cargo = operationCargo(c);
   const used = telemetry.cargo ?? (cargo ? cargo.reduce((n, r) => n + r.count, 0) : null);
-  const lastHull = ops.hull && String(ops.hull.ship) === String(c?.current_ship) ? ops.hull : null;
-  const lastShields =
-    ops.shields && String(ops.shields.ship) === String(c?.current_ship) ? ops.shields : null;
-  const eventNewer =
-    lastShields &&
-    (!telemetry.available || Date.parse(lastShields.timestamp) >= Date.parse(telemetry.stamp));
-  const shields = eventNewer ? lastShields.up : telemetry.shields;
   if (combat)
     return (
       <Card title="My Ship — Combat Status" icon={Ship} className="ops-own ops-own-combat">
-        <div className="ops-combat-status-grid">
-          <div className="ops-combat-hull">
-            <CombatShipArt symbol={info.ship?.Ship ?? ''} />
-            <h3>
-              <Ship size={20} aria-hidden />
-              {info.type}
-            </h3>
-            {info.name && <small className="ops-combat-ship-name">{info.name}</small>}
-            <div className="ops-combat-status-values">
-              <p>
-                <Shield size={20} aria-hidden />
-                <span>Shields</span>
-                <b
-                  className={
-                    typeof shields !== 'boolean' ? 'ops-muted' : shields ? 'ops-green' : 'ops-red'
-                  }
-                >
-                  {typeof shields === 'boolean' ? (shields ? 'UP' : 'DOWN') : 'Unavailable'}
-                </b>
-              </p>
-              <p>
-                <Shield size={20} aria-hidden />
-                <span>Hull · last reported</span>
-                <b className={lastHull ? 'ops-green' : 'ops-muted'}>
-                  {lastHull && numeric(lastHull.value)
-                    ? `${number(lastHull.value * 100)}%`
-                    : 'Unavailable'}
-                </b>
-              </p>
-              <p>
-                <Swords size={20} aria-hidden />
-                <span>Hardpoints</span>
-                <b className={telemetry.hardpoints == null ? 'ops-muted' : 'ops-green'}>
-                  {telemetry.hardpoints == null
-                    ? 'Unavailable'
-                    : telemetry.hardpoints
-                      ? 'DEPLOYED'
-                      : 'RETRACTED'}
-                </b>
-              </p>
-              <p>
-                <Boxes size={20} aria-hidden />
-                <span>Firegroup</span>
-                <b className={telemetry.firegroup == null ? 'ops-muted' : 'ops-green'}>
-                  {telemetry.firegroup ?? 'Unavailable'}
-                </b>
-              </p>
-            </div>
-            {(eventNewer || lastHull) && (
-              <small className="ops-combat-observed">
-                Last report · {observed(eventNewer ? lastShields.timestamp : lastHull?.timestamp)}
-              </small>
-            )}
-          </div>
-          <div className="ops-combat-power">
-            <h4>Power Distribution</h4>
-            <div className="ops-pips ops-pips-vertical" aria-label="Power distribution">
-              {['SYS', 'ENG', 'WEP'].map((name, i) => (
-                <div key={name}>
-                  <div className="ops-pip-bars">
-                    {Array.from({ length: 8 }, (_, n) => (
-                      <i
-                        key={n}
-                        className={telemetry.pips && n < telemetry.pips[i] * 2 ? 'lit' : ''}
-                      />
-                    ))}
-                  </div>
-                  <span>{name}</span>
-                  <b>{telemetry.pips?.[i] ?? '—'}</b>
-                </div>
-              ))}
-            </div>
-            <div className="ops-combat-heat">
-              <h4>Heat Status</h4>
-              <p
-                className={
-                  telemetry.overheating == null
-                    ? 'ops-muted'
-                    : telemetry.overheating
-                      ? 'ops-red'
-                      : 'ops-green'
-                }
-              >
-                <Flame size={23} aria-hidden />
-                <span>
-                  {telemetry.overheating == null
-                    ? 'Heat warning state unavailable'
-                    : telemetry.overheating
-                      ? 'Overheating detected'
-                      : 'No active overheat warning'}
-                </span>
-              </p>
-            </div>
-            {telemetry.lowFuel && <p className="ops-red">Low fuel warning</p>}
-          </div>
-        </div>
+        <CombatShipStatus c={c} telemetry={telemetry} ops={ops} />
       </Card>
     );
   return (
@@ -737,6 +636,28 @@ export function OperationsCockpit({
     ?.filter((r) => ['drones', 'limpet', 'limpets'].includes(r.symbol))
     .reduce((sum, r) => sum + r.count, 0);
   const collectors = collectorEstimate(c, now, watching && !demo);
+  const controls = (
+    <>
+      <button disabled={!c || combatRunning} onClick={() => void action('start')}>
+        {combatRunning ? 'Session running' : 'Start session'}
+      </button>
+      <button disabled={!c} onClick={() => void action('reset')}>
+        <RefreshCw size={14} />
+        Reset session
+      </button>
+      <button disabled={!c} onClick={() => void action('stop')}>
+        Stop
+      </button>
+      <button onClick={() => setSettings(!settings)} aria-expanded={settings}>
+        <Settings2 size={15} />
+        Cockpit settings
+      </button>
+      <small>
+        {c?.system?.StarSystem ?? 'System unavailable'} ·{' '}
+        {telemetry.stamp ? `Status ${observed(telemetry.stamp)}` : 'No status timestamp'}
+      </small>
+    </>
+  );
   return (
     <div
       className={`operations-cockpit ${prefs.compact ? 'compact' : ''} ${prefs.animations ? 'animate' : ''}`}
@@ -762,26 +683,9 @@ export function OperationsCockpit({
           ))}
         </nav>
       )}
-      <div className="ops-toolbar">
-        <button disabled={!c || combatRunning} onClick={() => void action('start')}>
-          {combatRunning ? 'Session running' : 'Start session'}
-        </button>
-        <button disabled={!c} onClick={() => void action('reset')}>
-          <RefreshCw size={14} />
-          Reset session
-        </button>
-        <button disabled={!c} onClick={() => void action('stop')}>
-          Stop
-        </button>
-        <button onClick={() => setSettings(!settings)} aria-expanded={settings}>
-          <Settings2 size={15} />
-          Cockpit settings
-        </button>
-        <small>
-          {c?.system?.StarSystem ?? 'System unavailable'} ·{' '}
-          {telemetry.stamp ? `Status ${observed(telemetry.stamp)}` : 'No status timestamp'}
-        </small>
-      </div>
+      {(kind !== 'combat' || tab !== 'Live Combat' || !c) && (
+        <div className="ops-toolbar">{controls}</div>
+      )}
       {settings && (
         <Preferences
           mining={kind === 'mining'}
@@ -965,6 +869,7 @@ export function OperationsCockpit({
       ) : tab === 'Live Combat' ? (
         <>
           <CombatPanelLayout
+            toolbar={controls}
             key={`${demo}:${c.id}`}
             scope={`${demo ? 'replay' : 'live'}:${c.id}`}
             panels={[
@@ -1042,6 +947,7 @@ export function OperationsCockpit({
               },
               {
                 id: 'ship' as const,
+                pinned: true,
                 title: 'My Ship — Combat Status',
                 content: <OwnShip c={c} telemetry={telemetry} ops={ops} combat />,
               },

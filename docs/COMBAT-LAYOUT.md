@@ -1,6 +1,6 @@
 # Movable Combat panels
 
-Combined Preview **0.12.1-preview.2**, on `preview`. Stable/public v0.12.0 is unchanged. All existing combined Preview features and the previous Combat artwork improvements are retained.
+Introduced in combined Preview **0.12.1-preview.2**, on `preview`. Since **0.12.1-preview.4**, My Ship is pinned full-width above the five movable cards. Existing below-card order is retained; earlier saved positions for My Ship do not move it from the top. [Current design and checks](COMBAT-COMMAND.md). Stable/public v0.12.0 is unchanged.
 
 In **Combat Operations → Live Combat**, choose **Arrange panels**. Drag a panel's dotted handle onto another panel to move it there, or use its earlier/later arrow buttons. A focused handle also accepts arrow keys; Escape exits arrangement mode. Choose **Done arranging** when finished.
 
@@ -8,11 +8,11 @@ Use **Cockpit settings → Show history** (or Show activity / Show loadout) to h
 
 Order is saved in the existing preferences database, separately for each Commander and live/replay mode. Visibility continues to use the existing cockpit preferences. No database migration is required. Save failures leave the visible arrangement intact and provide a retry button. Writes are serialized to preserve rapid successive moves. Journal updates do not reset the layout.
 
-Six movable panels: Current Scanned Target, My Ship — Combat Status, Combat Session (including activity chart), Recent Combat Events, Recent Scans, and Weapon & Utility Loadout. The temporary combat warning remains full-width and is not draggable. Other Combat tabs and Mining layouts are unchanged. These are ordered grid positions, not freely floating overlapping windows.
+Five movable panels: Current Scanned Target, Combat Session (including activity chart), Recent Combat Events, Recent Scans, and Weapon & Utility Loadout. My Ship and the temporary combat warning remain full-width and are not draggable. Other Combat tabs and Mining layouts are unchanged. These are ordered grid positions, not freely floating overlapping windows.
 
 Panel handles use captured pointer movement, including edge scrolling, so they work in Windows WebView without changing the app's native file-drop handling. Keyboard and arrow-button controls remain available.
 
-## Validation
+## Initial Preview 2 validation
 
 TypeScript, **735 frontend tests** and **17 browser cases** passed. Browser coverage checks real mouse dragging, keyboard moves, hidden-panel compaction, reset, reload persistence, live updates, Commander/replay separation, save failure/retry, serialized writes, edge scrolling, cancellation and narrow-window controls. Existing operations and ship-artwork cases also passed. The packaged Windows Preview passed real mouse dragging, hidden-panel compaction, database persistence after restart, telemetry, Commander/replay checks and read-only synthetic journals: [native acceptance report](combat-layout-native.json). Installer execution and live gameplay are not part of these automated checks.
 
@@ -20,4 +20,4 @@ TypeScript, **735 frontend tests** and **17 browser cases** passed. Browser cove
 
 ![Reordered panels with History hidden](screenshots/combat-layout/landscape.png)
 
-Close Preview, then install `.tools/preview/delivery/FrameShift Command Preview_0.12.1-preview.2_x64-setup.exe`. It upgrades the existing combined Preview identity and keeps its data separate from production. To restore panel positions, use Reset panel order. To return to the previous Preview, close it and reinstall its saved installer; no journal files or production databases are changed. Physical monitor/DPI and extended gameplay checks remain manual.
+Close Preview, then install `.tools/preview/delivery/FrameShift Command Preview_0.12.1-preview.4_x64-setup.exe`. It upgrades the existing combined Preview identity and keeps its data separate from production. To restore panel positions, use Reset panel order. To return to the previous Preview, close it and reinstall its saved installer; no journal files or production databases are changed. Physical monitor/DPI and extended gameplay checks remain manual.

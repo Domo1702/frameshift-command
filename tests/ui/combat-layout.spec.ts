@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 import { operationsSnapshot, installOperationsBridge } from '../operations-fixture.mjs';
 
-const defaults = ['target', 'ship', 'session', 'activity', 'history', 'loadout'];
+const defaults = ['ship', 'target', 'session', 'activity', 'history', 'loadout'];
 async function open(page: Page) {
   await page.addInitScript(installFixtureBridge, {
     snapshot: operationsSnapshot(),
@@ -33,10 +33,10 @@ test('drag panels across rows; hide History without a hole; save and restore arr
   await page.getByRole('button', { name: 'Arrange panels', exact: true }).click();
   await page
     .getByRole('button', { name: 'Move Weapon & Utility Loadout', exact: true })
-    .dragTo(page.locator('[data-panel-id="ship"]'));
+    .dragTo(page.locator('[data-panel-id="target"]'));
   await expect
     .poll(() => order(page))
-    .toEqual(['target', 'loadout', 'ship', 'session', 'activity', 'history']);
+    .toEqual(['ship', 'loadout', 'target', 'session', 'activity', 'history']);
   await page.getByRole('button', { name: 'Done arranging' }).click();
   await page.getByRole('button', { name: 'Cockpit settings' }).click();
   await page.getByRole('checkbox', { name: 'Show history' }).uncheck();
@@ -46,15 +46,15 @@ test('drag panels across rows; hide History without a hole; save and restore arr
       e.getBoundingClientRect(),
     );
     return {
-      sameRow: Math.abs(r[2].top - r[3].top) < 2,
-      finalFull: Math.abs(r[4].width - el.clientWidth) < 2,
+      sameRow: Math.abs(r[1].top - r[2].top) < 2 && Math.abs(r[3].top - r[4].top) < 2,
+      pinnedFull: Math.abs(r[0].width - el.clientWidth) < 2,
     };
   });
-  expect(geometry).toEqual({ sameRow: true, finalFull: true });
+  expect(geometry).toEqual({ sameRow: true, pinnedFull: true });
   await page.getByRole('checkbox', { name: 'Show history' }).check();
   await expect
     .poll(() => order(page))
-    .toEqual(['target', 'loadout', 'ship', 'session', 'activity', 'history']);
+    .toEqual(['ship', 'loadout', 'target', 'session', 'activity', 'history']);
   await page.getByRole('checkbox', { name: 'Show history' }).uncheck();
   await page.evaluate(() => {
     const f = (window as any).__dashboardFixture,
@@ -65,7 +65,7 @@ test('drag panels across rows; hide History without a hole; save and restore arr
   await expect(page.locator('[data-panel-id="target"]')).toContainText('SYNTHETIC LIVE UPDATE');
   await expect
     .poll(() => order(page))
-    .toEqual(['target', 'loadout', 'ship', 'session', 'activity']);
+    .toEqual(['ship', 'loadout', 'target', 'session', 'activity']);
   await page.getByRole('button', { name: 'Cockpit settings' }).click();
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.screenshot({ path: 'docs/screenshots/combat-layout/landscape.png', fullPage: true });
@@ -73,7 +73,7 @@ test('drag panels across rows; hide History without a hole; save and restore arr
   await combat(page);
   await expect
     .poll(() => order(page))
-    .toEqual(['target', 'loadout', 'ship', 'session', 'activity', 'history']);
+    .toEqual(['ship', 'loadout', 'target', 'session', 'activity', 'history']);
   await page.getByRole('button', { name: 'Arrange panels', exact: true }).click();
   await page.getByRole('button', { name: 'Reset panel order' }).click();
   await expect.poll(() => order(page)).toEqual(defaults);
@@ -87,7 +87,7 @@ test('keyboard movements and Commander/replay layouts stay isolated', async ({ p
   await grip.press('ArrowDown');
   await expect
     .poll(() => order(page))
-    .toEqual(['ship', 'target', 'session', 'activity', 'history', 'loadout']);
+    .toEqual(['ship', 'session', 'target', 'activity', 'history', 'loadout']);
   await grip.press('Escape');
   await expect(page.getByRole('button', { name: 'Arrange panels', exact: true })).toBeVisible();
   await page.evaluate(() => {
@@ -105,7 +105,7 @@ test('keyboard movements and Commander/replay layouts stay isolated', async ({ p
   });
   await expect
     .poll(() => order(page))
-    .toEqual(['ship', 'target', 'session', 'activity', 'history', 'loadout']);
+    .toEqual(['ship', 'session', 'target', 'activity', 'history', 'loadout']);
   await page.evaluate(() => {
     const f = (window as any).__dashboardFixture,
       s = f.snapshot();
@@ -157,7 +157,7 @@ test('failed save can be retried and rapid moves serialize their saved positions
         return key ? JSON.parse(localStorage.getItem(key)!).order : null;
       }),
     )
-    .toEqual(['ship', 'session', 'activity', 'target', 'history', 'loadout']);
+    .toEqual(['ship', 'session', 'activity', 'history', 'target', 'loadout']);
   expect(await page.evaluate(() => (window as any).__layoutConcurrent)).toBe(false);
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
@@ -190,6 +190,7 @@ test('dragging scrolls to an off-screen panel and Escape cancels a move', async 
   await open(page);
   await page.getByRole('button', { name: 'Arrange panels', exact: true }).click();
   const handle = page.getByRole('button', { name: 'Move Current Scanned Target', exact: true });
+  await handle.scrollIntoViewIfNeeded();
   const box = await handle.boundingBox();
   await page.mouse.move(box!.x + 10, box!.y + 10);
   await page.mouse.down();
@@ -198,6 +199,7 @@ test('dragging scrolls to an off-screen panel and Escape cancels a move', async 
   await page.mouse.up();
   await expect.poll(() => order(page)).toEqual(defaults);
   await page.getByRole('button', { name: 'Arrange panels', exact: true }).click();
+  await handle.scrollIntoViewIfNeeded();
   const b = await handle.boundingBox();
   await page.mouse.move(b!.x + 10, b!.y + 10);
   await page.mouse.down();

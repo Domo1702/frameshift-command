@@ -1,0 +1,320 @@
+.ops-card.ops-own-combat {
+  border-color: #b76b23;
+}
+.ops-ship-command-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.05fr) minmax(180px, 0.8fr);
+  gap: 16px;
+  align-items: center;
+}
+.ops-ship-command-grid .ops-combat-hull > .ops-ship-visual {
+  height: 170px;
+  margin: 0 0 6px;
+}
+.ops-ship-command-grid .ops-combat-hull h3 {
+  font-size: 21px;
+}
+.ops-ship-command-grid .ops-combat-status-values {
+  margin: 0;
+  gap: 0;
+  border-left: 1px solid #264958;
+  padding-left: 16px;
+}
+.ops-ship-reading {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 9px;
+  padding: 5px 0;
+  border-bottom: 1px solid #23414f;
+  min-width: 0;
+}
+.ops-ship-reading:last-child {
+  border-bottom: 0;
+}
+.ops-ship-reading > svg {
+  color: #ffad3d;
+  margin-top: 3px;
+}
+.ops-ship-reading:nth-child(2) > svg {
+  color: #9bdcf6;
+}
+.ops-ship-reading > div {
+  min-width: 0;
+}
+.ops-ship-reading span {
+  display: block;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: #c7dce8;
+  letter-spacing: 0.035em;
+  line-height: 1.25;
+}
+.ops-ship-reading b {
+  font-size: 21px;
+  line-height: 1.2;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.ops-hull-reading b {
+  color: #ffb94e;
+  font-size: 27px;
+}
+.ops-reading-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.ops-ship-reading small {
+  font-size: 11px;
+}
+.ops-hull-reading progress {
+  width: 100%;
+  height: 7px;
+  accent-color: #ffb341;
+  margin-top: 5px;
+  display: block;
+}
+.ops-hull-reading progress::-webkit-progress-value {
+  background: #ffb341;
+}
+.ops-hull-reading progress::-webkit-progress-bar {
+  background: #19313f;
+  border-radius: 4px;
+}
+.ops-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #37ecb0;
+  flex-shrink: 0;
+}
+.ops-recorded-badge {
+  display: inline-block;
+  border: 1px solid #986127;
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-size: 11px;
+  color: #ffc16a !important;
+  font-weight: 400;
+}
+.ops-ship-command-grid .ops-combat-power {
+  padding: 0 0 0 16px;
+}
+.ops-ship-command-grid .ops-combat-power h4 {
+  text-transform: uppercase;
+  font-size: 14px;
+  margin: 0 0 10px;
+  color: #e0eaf1;
+}
+.ops-ship-command-grid .ops-pips-vertical {
+  margin: 0 0 9px;
+  justify-content: space-around;
+}
+.ops-ship-command-grid .ops-pips-vertical .ops-pip-bars {
+  height: 82px;
+  width: 32px;
+}
+.ops-ship-stores p {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 6px 0;
+  border-top: 1px solid #23414f;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.ops-ship-stores b {
+  margin-left: auto;
+  color: #61dcf6;
+  white-space: nowrap;
+}
+.ops-ship-state-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  border-block: 1px solid #264958;
+  padding: 10px 0;
+  margin: 8px 0;
+}
+.ops-ship-state-strip > div {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #275064;
+  border-radius: 4px;
+  background: #081b27;
+  padding: 7px 5px;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.ops-ship-state-strip svg {
+  color: #bed9e8;
+  flex-shrink: 0;
+}
+.ops-ship-low-fuel {
+  padding: 6px 0;
+}
+.ops-hardpoint-summary > header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 4px 0 8px;
+}
+.ops-hardpoint-summary h3 {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+.ops-ammo-scroll {
+  max-height: 208px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.ops-ammo-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  table-layout: fixed;
+}
+.ops-ammo-scroll th {
+  text-align: left;
+  font-weight: 400;
+  color: #aac9da;
+  font-size: 11px;
+  text-transform: uppercase;
+  background: #071822;
+  position: sticky;
+  top: 0;
+}
+.ops-ammo-scroll th:first-child {
+  width: 46%;
+}
+.ops-ammo-scroll th:nth-child(2) {
+  width: 24%;
+}
+.ops-ammo-scroll td,
+.ops-ammo-scroll th {
+  border-top: 1px solid #244958;
+  padding: 7px 8px;
+  overflow-wrap: anywhere;
+}
+.ops-ammo-scroll td:first-child {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 600;
+}
+.ops-ammo-scroll td:first-child svg {
+  flex-shrink: 0;
+  color: #b6dcec;
+}
+.ops-ammo-scroll td small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+}
+.ops-ammo-value {
+  color: #5fe0f4;
+}
+.ops-ammo-note {
+  display: block;
+  margin-top: 7px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+@media (max-width: 1100px) {
+  .ops-ship-command-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(160px, 0.8fr);
+    gap: 12px;
+  }
+  .ops-ship-command-grid .ops-combat-status-values,
+  .ops-ship-command-grid .ops-combat-power {
+    padding-left: 10px;
+  }
+  .ops-ship-command-grid .ops-combat-hull > .ops-ship-visual {
+    height: 175px;
+  }
+}
+@media (max-width: 850px) {
+  .ops-ship-command-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .ops-ship-command-grid .ops-combat-power {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 18px;
+    border-left: 0;
+    border-top: 1px solid #264958;
+    padding: 10px 0 0;
+  }
+  .ops-ship-command-grid .ops-combat-power h4 {
+    grid-column: 1;
+    margin-bottom: 0;
+  }
+  .ops-ship-command-grid .ops-pips-vertical {
+    grid-column: 1;
+    margin-bottom: 0;
+  }
+  .ops-ship-command-grid .ops-pips-vertical .ops-pip-bars {
+    height: 48px;
+  }
+  .ops-ship-stores {
+    grid-column: 2;
+    grid-row: 1/3;
+    align-self: center;
+  }
+  .ops-ship-state-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+}
+@media (max-width: 600px) {
+  .ops-ship-command-grid {
+    gap: 8px;
+  }
+  .ops-ship-command-grid .ops-combat-hull > .ops-ship-visual {
+    height: 130px;
+  }
+  .ops-ship-command-grid .ops-combat-hull h3 {
+    font-size: 17px;
+  }
+  .ops-ship-reading {
+    gap: 5px;
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+  .ops-ship-reading > svg {
+    width: 19px;
+  }
+  .ops-ship-reading b {
+    font-size: 17px;
+  }
+  .ops-ship-reading span {
+    font-size: 11px;
+  }
+  .ops-reading-line {
+    gap: 4px;
+  }
+  .ops-ammo-scroll th:first-child {
+    width: 43%;
+  }
+  .ops-ammo-scroll th:nth-child(2) {
+    width: 25%;
+  }
+  .ops-ammo-scroll table {
+    font-size: 12px;
+  }
+  .ops-ammo-scroll td,
+  .ops-ammo-scroll th {
+    padding: 7px 5px;
+  }
+}

@@ -21,17 +21,19 @@ test('reference Combat panels retain live readings with correctly scoped transpa
   await expect(own).toContainText('80%');
   for (const width of [1904, 1064, 744, 544]) {
     await page.setViewportSize({ width, height: 921 });
-    await page.locator('.operations-cockpit').evaluate(el => el.scrollIntoView({block:'start'}));
+    await page
+      .locator('.operations-cockpit')
+      .evaluate((el) => el.scrollIntoView({ block: 'start' }));
     const geometry = await own.evaluate((el) => {
       const ship = el.querySelector('.ops-combat-hull')!.getBoundingClientRect(),
         power = el.querySelector('.ops-combat-power')!.getBoundingClientRect();
       return {
-        sideBySide: ship.right <= power.left + 1,
+        arranged: innerWidth > 850 ? ship.right <= power.left + 1 : power.top >= ship.bottom - 1,
         overflow: el.scrollWidth > el.clientWidth,
         documentOverflow: document.documentElement.scrollWidth > innerWidth,
       };
     });
-    expect(geometry).toEqual({ sideBySide: true, overflow: false, documentOverflow: false });
+    expect(geometry).toEqual({ arranged: true, overflow: false, documentOverflow: false });
     if (width === 1904 || width === 1064)
       await page.screenshot({ path: `docs/screenshots/combat-art/combat-status-${width}.png` });
     await loadout.scrollIntoViewIfNeeded();

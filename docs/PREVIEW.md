@@ -1,6 +1,10 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.12.1-preview.3**. It contains Navigation alongside **Explorer, Exobiology, Powerplay, Live Mining, Combat Operations and offline Windows/Kokoro voice announcements together**. All stable v0.12.0 features are retained. Discovery notifications use the approved Option 01 style.
+The single development build is **FrameShift Command Preview 0.12.1-preview.4**. It contains Navigation alongside **Explorer, Exobiology, Powerplay, Live Mining, Combat Operations and offline Windows/Kokoro voice announcements together**. All stable v0.12.0 features are retained. Discovery notifications use the approved Option 01 style.
+
+## Full-width My Ship — current Preview
+
+The approved My Ship combat status panel spans the top of Live Combat. Hull artwork, last-reported hull, shield state, deployed hardpoints, selected fire group, power allocation, fuel/cargo and four live status chips sit above a grouped recorded-ammo table. Own-ship shield charge and firing consumption remain explicitly unavailable. Cards below retain their saved relative order and rearrangement controls. [Approved design, actual screenshots and checks](COMBAT-COMMAND.md).
 
 ## Combat sessions — current Preview
 
@@ -8,7 +12,7 @@ Combat awards and duration now persist through normal travel instead of restarti
 
 ## Movable Combat panels — current Preview
 
-Live Combat has an **Arrange panels** mode with drag handles and arrow controls. All six panels share one responsive grid; hiding optional panels closes their slots, and the last panel fills an otherwise empty half-row. Order is saved per Commander with separate replay preferences. The Combat Session activity chart moves with its summary; combat warnings remain full-width. [Instructions, screenshots and validation](COMBAT-LAYOUT.md).
+Live Combat has an **Arrange panels** mode with drag handles and arrow controls for the five cards below the full-width My Ship panel; hiding optional panels closes their slots, and an odd last card fills its row. Order is saved per Commander with separate replay preferences. The Combat Session activity chart moves with its summary; combat warnings remain full-width. [Instructions, screenshots and validation](COMBAT-LAYOUT.md).
 
 ## Combat ship presentation — current Preview
 

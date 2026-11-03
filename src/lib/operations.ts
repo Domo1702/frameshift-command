@@ -149,6 +149,9 @@ export function statusTelemetry(
     overheating: available ? bit(20) : null,
     lowFuel: available ? bit(19) : null,
     danger: available ? bit(22) : null,
+    flightAssist: available && bit(5) !== null ? !bit(5) : null,
+    silentRunning: available ? bit(10) : null,
+    massLocked: available ? bit(16) : null,
   };
 }
 export function composition(report: JournalRecord | null) {

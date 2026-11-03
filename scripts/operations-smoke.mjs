@@ -47,6 +47,20 @@ const initial = [
       { Slot: 'LargeHardpoint1', Item: 'hpt_mininglaser_fixed_medium', On: true },
       { Slot: 'Slot01_Size6', Item: 'int_refinery_size4_class5', On: true },
       { Slot: 'LargeHardpoint2', Item: 'hpt_beamlaser_fixed_large', On: true },
+      {
+        Slot: 'HugeHardpoint1',
+        Item: 'hpt_multicannon_gimbal_huge',
+        On: true,
+        AmmoInClip: 90,
+        AmmoInHopper: 2010,
+      },
+      {
+        Slot: 'HugeHardpoint2',
+        Item: 'hpt_multicannon_gimbal_huge',
+        On: true,
+        AmmoInClip: 90,
+        AmmoInHopper: 2010,
+      },
     ],
   },
   {
@@ -262,6 +276,30 @@ try {
         'Combat cut-out and schematic paint',
       );
       report.checks.combatCutoutAndSchematicArtwork = true;
+      const commandPanel = await execute(
+        `const e=document.querySelector('.ops-own-combat'),g=e.closest('.ops-combat-layout');return {first:g.firstElementChild.contains(e),full:Math.abs(e.getBoundingClientRect().width-g.clientWidth)<2,ammo:e.querySelector('.ops-hardpoint-summary').textContent}`,
+      );
+      assert.equal(commandPanel.first, true);
+      assert.equal(commandPanel.full, true);
+      assert.match(commandPanel.ammo, /90 \/ 2,010 each/);
+      assert.match(commandPanel.ammo, /Last recorded/);
+      assert.match(commandPanel.ammo, /No ammunition/);
+      status({ Flags: 2 ** 24 + 8 + 32 + 1024 + 65536 + 1048576 });
+      await until(
+        () =>
+          execute(
+            'return document.querySelector(".ops-ship-state-strip").textContent.includes("Mass lockLOCKED")',
+          ),
+        'live status chips',
+      );
+      assert.equal(
+        await execute(
+          'return document.querySelector(".ops-hardpoint-summary").textContent.includes("90 / 2,010 each")',
+        ),
+        true,
+      );
+      status();
+      report.checks.fullWidthShipRecordedAmmoAndLiveFlags = true;
     }
     const nativeOuter = await invoke('plugin:window|outer_size', { label: 'main' });
     const viewport = await execute(
@@ -386,7 +424,7 @@ try {
     '[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Arrange panels").click()',
   );
   const drag = await execute(
-    `const a=document.querySelector('button[aria-label="Move Current Scanned Target"]');a.scrollIntoView({block:'center'});const ar=a.getBoundingClientRect(),br=document.querySelector('[data-panel-id="ship"]').getBoundingClientRect();return {x:Math.round(ar.x+ar.width/2),y:Math.round(ar.y+ar.height/2),toX:Math.round(br.x+br.width/2),toY:Math.round(br.y+40)};`,
+    `const a=document.querySelector('button[aria-label="Move Current Scanned Target"]');a.scrollIntoView({block:'center'});const ar=a.getBoundingClientRect(),br=document.querySelector('[data-panel-id="session"]').getBoundingClientRect();return {x:Math.round(ar.x+ar.width/2),y:Math.round(ar.y+ar.height/2),toX:Math.round(br.x+br.width/2),toY:Math.round(br.y+40)};`,
   );
   await request('POST', `/session/${session}/actions`, {
     actions: [
@@ -406,7 +444,7 @@ try {
       },
     ],
   });
-  const savedOrder = ['ship', 'target', 'session', 'activity', 'history', 'loadout'];
+  const savedOrder = ['ship', 'session', 'target', 'activity', 'history', 'loadout'];
   await until(
     async () => JSON.stringify(await layoutOrder()) === JSON.stringify(savedOrder),
     'native mouse drag',
@@ -426,7 +464,7 @@ try {
   await until(async () => (await layoutOrder()).length === 5, 'hide history compaction');
   assert.equal(
     await execute(
-      `const grid=document.querySelector('.ops-combat-layout'),last=grid.querySelector('.ops-layout-panel:last-child');return Math.abs(last.getBoundingClientRect().width-grid.clientWidth)<2`,
+      `const grid=document.querySelector('.ops-combat-layout'),r=[...grid.querySelectorAll('.ops-layout-panel')].map(e=>e.getBoundingClientRect());return Math.abs(r[0].width-grid.clientWidth)<2 && Math.abs(r[3].top-r[4].top)<2`,
     ),
     true,
   );
