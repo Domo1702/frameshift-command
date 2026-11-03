@@ -75,7 +75,7 @@ Future feature work stays on `preview`. Production promotion requires explicit u
 
 **Preview 0.12.0-preview.4** validated this feature set in the existing isolated test identity. Stable v0.12.0 retains production data and update settings; Preview data is not migrated.
 
-**Current Preview: 0.12.1-preview.2.** Live Combat panels can be rearranged with drag handles or arrow controls. Hiding History or another optional panel closes its slot automatically; arrangements are saved separately for each Commander and replay. [Controls and checks](docs/COMBAT-LAYOUT.md). The new cut-out/schematic ship presentation is retained: [artwork and limitations](docs/COMBAT-VISUALS.md). Public stable remains v0.12.0.
+**Current Preview: 0.12.1-preview.3.** Combat session totals and the timer now continue through normal travel, including supercruise. Start cannot clear a running session, and History shows retained completed-session award totals. [Session behaviour and checks](docs/COMBAT-SESSIONS.md). Movable Combat panels and the new cut-out/schematic ship presentation are retained: [layout controls](docs/COMBAT-LAYOUT.md), [artwork and limitations](docs/COMBAT-VISUALS.md). Public stable remains v0.12.0.
 
 ## Voice announcements
 

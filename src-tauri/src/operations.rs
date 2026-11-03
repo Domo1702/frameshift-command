@@ -174,6 +174,13 @@ fn finish(ops: &mut Operations, kind: &str, stamp: &str) {
     };
 }
 pub fn control(ops: &mut Operations, kind: &str, action: &str, stamp: &str) {
+    // Starting an already-running combat session must not discard its awards.
+    // Reset remains the explicit way to begin a fresh active session.
+    if kind == "combat" && action == "start"
+        && ops.combat.started.is_some() && ops.combat.ended.is_none() && !ops.combat.paused
+    {
+        return;
+    }
     finish(ops, kind, stamp);
     let session = if kind == "mining" {
         &mut ops.mining
@@ -251,6 +258,9 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
         c.current_ship.as_deref().unwrap_or_default()
     );
     let ops = &mut c.operations;
+    let ship_changed = !ops.context.is_empty()
+        && ops.context.rsplit(':').next().unwrap_or_default()
+            != c.current_ship.as_deref().unwrap_or_default();
     let transition = matches!(
         event.as_str(),
         "LoadGame"
@@ -270,8 +280,13 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
         ops.collector_floor = at;
     }
     if transition {
-        for kind in ["mining", "combat"] {
-            finish(ops, kind, &stamp);
+        finish(ops, "mining", &stamp);
+        // Travel invalidates local observations, not a Commander's combat total.
+        // Close the combat outing on logout/login, ship replacement or own loss.
+        if ship_changed || matches!(event.as_str(),
+            "LoadGame" | "Shutdown" | "ShutDown" | "ShipyardSwap" | "ShipyardNew")
+        {
+            finish(ops, "combat", &stamp);
         }
         ops.prospector = None;
         ops.target = None;

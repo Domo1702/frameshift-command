@@ -1,6 +1,10 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.12.1-preview.2**. It contains Navigation alongside **Explorer, Exobiology, Powerplay, Live Mining, Combat Operations and offline Windows/Kokoro voice announcements together**. All stable v0.12.0 features are retained. Discovery notifications use the approved Option 01 style.
+The single development build is **FrameShift Command Preview 0.12.1-preview.3**. It contains Navigation alongside **Explorer, Exobiology, Powerplay, Live Mining, Combat Operations and offline Windows/Kokoro voice announcements together**. All stable v0.12.0 features are retained. Discovery notifications use the approved Option 01 style.
+
+## Combat sessions — current Preview
+
+Combat awards and duration now persist through normal travel instead of restarting on supercruise. A running session cannot be cleared by pressing Start again. Retained completed summaries appear under History. Explicit reset cutoffs, ship/profile separation, mining boundaries and the movable panel layout are preserved. [Behaviour, installation and verification](COMBAT-SESSIONS.md).
 
 ## Movable Combat panels — current Preview
 

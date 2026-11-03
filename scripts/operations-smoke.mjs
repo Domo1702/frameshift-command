@@ -435,6 +435,48 @@ try {
   );
   await shot('movable-panels');
   report.checks.nativePanelDragHiddenCompactionAndSave = true;
+  const combatBeforeTravel = (await commander()).operations.combat;
+  await invoke('operations_control', {
+    commanderId: 'OPS-QA:Live',
+    demo: false,
+    kind: 'combat',
+    action: 'start',
+  });
+  assert.deepEqual((await commander()).operations.combat, combatBeforeTravel);
+  append({ event: 'StartJump', JumpType: 'Supercruise' });
+  append({ event: 'SupercruiseEntry' });
+  append({ event: 'SupercruiseExit', Body: 'SYNTHETIC SOL A 2' });
+  append({ event: 'Bounty', TotalReward: 1000 });
+  await until(
+    async () => (await commander()).operations.combat.counts.bounty_credits === 231000,
+    'combat awards across supercruise',
+  );
+  assert.equal((await commander()).operations.combat.started, combatBeforeTravel.started);
+  await until(
+    () =>
+      execute('return document.querySelector(".ops-session").textContent.includes("231,000 Cr")'),
+    'retained bounty total UI',
+  );
+  const combatTimer = await execute(
+    'return document.querySelector(".ops-session header time").textContent',
+  );
+  assert.notEqual(combatTimer, '00:00:00');
+  await until(
+    async () =>
+      (await execute('return document.querySelector(".ops-session header time").textContent')) !==
+      combatTimer,
+    'running combat timer',
+  );
+  await shot('combat-totals-after-travel');
+  report.checks.combatTravelStartAndRunningTimer = true;
+  // Mining deliberately ends on departure. Seed a new outing for the later
+  // restart/pricing checks, rather than expecting its pre-travel totals to survive.
+  assert.deepEqual((await commander()).operations.mining.counts, {});
+  for (let i = 0; i < 26; i++) append({ event: 'MiningRefined', Type: 'gold' });
+  await until(
+    async () => (await commander()).operations.mining.counts.refined === 26,
+    'new mining outing after departure',
+  );
   for (let stage = 0; stage <= 3; stage++) {
     append({
       event: 'ShipTargeted',
@@ -554,6 +596,7 @@ try {
   assert.equal(c.operations.mining_settings.estimates, true);
   assert.deepEqual(c.operations.mining_settings.hidden, ['loadout']);
   assert.equal(c.credits, before.credits);
+  assert.equal(c.operations.combat.counts.bounty_credits, 231000);
   assert.deepEqual(fs.readFileSync(file), original);
   report.checks.restartAndReadOnly = true;
   await nav('Combat Operations');

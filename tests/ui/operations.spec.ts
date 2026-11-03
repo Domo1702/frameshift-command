@@ -142,6 +142,57 @@ test('scan stages, target loss, warning expiry and replay isolation', async ({ p
   await expect(page.locator('.ops-connection')).toContainText('Simulated replay');
   await expect(page.locator('.operations-cockpit')).toContainText('Unavailable');
 });
+
+test('combat session shows a running timer, keeps totals on navigation and exposes completed sessions', async ({
+  page,
+}) => {
+  await setup(page, true);
+  const summary = page.getByRole('region', { name: 'Combat Session', exact: true });
+  await expect(summary).toContainText('230,000 Cr');
+  await expect(page.getByRole('button', { name: 'Session running', exact: true })).toBeDisabled();
+  const time = summary.locator('header time'),
+    before = await time.innerText();
+  expect(before).not.toBe('00:00:00');
+  await expect.poll(() => time.innerText()).not.toBe(before);
+  await page.getByRole('button', { name: 'Bounties', exact: true }).click();
+  await expect(summary).toContainText('230,000 Cr');
+  await page.evaluate(() => {
+    const f = window.__dashboardFixture,
+      s = f.snapshot(),
+      c = s.state.commanders[s.state.active];
+    c.operations.sessions = [
+      {
+        kind: 'combat',
+        system: 'Synthetic:20',
+        session: {
+          ...c.operations.combat,
+          started: '2026-11-01T12:00:00Z',
+          ended: '2026-11-01T12:05:00Z',
+          counts: { bounty_credits: 120000, bounty_redeemed: 100000 },
+        },
+      },
+    ];
+    f.update(s);
+  });
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const history = page.getByRole('region', { name: 'Completed Combat Sessions', exact: true });
+  await expect(history).toContainText('Bounties awarded 120,000 Cr');
+  await expect(history).toContainText('Bounties redeemed 100,000 Cr');
+  for (const width of [1064, 544]) {
+    await page.setViewportSize({ width, height: 921 });
+    expect(
+      await history.evaluate((el) => ({
+        pageOverflow: document.documentElement.scrollWidth > innerWidth,
+        cardOverflow: el.scrollWidth > el.clientWidth,
+      })),
+    ).toEqual({ pageOverflow: false, cardOverflow: false });
+    if (width === 1064)
+      await page.screenshot({ path: 'docs/screenshots/combat-session/completed-history.png' });
+  }
+  await page.getByRole('button', { name: 'Live Combat', exact: true }).click();
+  await page.getByRole('button', { name: 'Reset session', exact: true }).click();
+  await expect(summary).toContainText('Bounties awarded0 Cr');
+});
 test('optional alerts ignore baseline and imports and do not create another dashboard panel', async ({
   page,
 }) => {

@@ -1160,3 +1160,16 @@
 .ops-price-settings {
   overflow-wrap: anywhere;
 }
+.ops-session-history > div {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #244250;
+}
+.ops-session-history small {
+  display: block;
+  color: #a6c1d0;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}

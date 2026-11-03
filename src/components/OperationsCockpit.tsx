@@ -704,6 +704,7 @@ export function OperationsCockpit({
   );
   const warning = !demo && watching ? operationWarning(ops, telemetry, now) : null;
   const show = (panel: string) => !prefs.hidden.includes(panel);
+  const combatRunning = kind === 'combat' && !!session.started && !session.ended && !session.paused;
   const sessionNow =
     watching && !demo
       ? now
@@ -762,8 +763,8 @@ export function OperationsCockpit({
         </nav>
       )}
       <div className="ops-toolbar">
-        <button disabled={!c} onClick={() => void action('start')}>
-          Start session
+        <button disabled={!c || combatRunning} onClick={() => void action('start')}>
+          {combatRunning ? 'Session running' : 'Start session'}
         </button>
         <button disabled={!c} onClick={() => void action('reset')}>
           <RefreshCw size={14} />
@@ -1110,9 +1111,39 @@ export function OperationsCockpit({
           </Card>
         </>
       ) : (
-        <Card title="Recorded Operations History">
-          <ActivityList rows={ops.recent.filter((r) => r.kind === kind)} />
-        </Card>
+        <>
+          <Card title="Completed Combat Sessions" icon={Clock}>
+            <div className="ops-scroll ops-session-history">
+              {ops.sessions
+                .filter((r) => r.kind === 'combat')
+                .map((r, i) => (
+                  <div key={`${r.session.started}:${i}`}>
+                    <Clock size={17} />
+                    <div>
+                      <b>
+                        {new Date(r.session.started).toLocaleString()} —{' '}
+                        {new Date(r.session.ended).toLocaleString()}
+                      </b>
+                      <small>
+                        Bounties awarded {credits(r.session.counts.bounty_credits ?? 0)} · Bonds
+                        awarded {credits(r.session.counts.bond_credits ?? 0)}
+                      </small>
+                      <small>
+                        Bounties redeemed {credits(r.session.counts.bounty_redeemed ?? 0)} · Bonds
+                        redeemed {credits(r.session.counts.bonds_redeemed ?? 0)}
+                      </small>
+                    </div>
+                  </div>
+                ))}
+              {!ops.sessions.some((r) => r.kind === 'combat') && (
+                <p className="ops-empty">No completed combat sessions recorded.</p>
+              )}
+            </div>
+          </Card>
+          <Card title="Recorded Operations History">
+            <ActivityList rows={ops.recent.filter((r) => r.kind === kind)} />
+          </Card>
+        </>
       )}
       {kind === 'mining' && show('history') && (
         <details className="ops-history">

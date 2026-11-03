@@ -48,8 +48,11 @@ quantity when it was not supplied. Existing cargo is not assumed to have been
 mined in the session. Bounty/bond awards and redemptions have independent counters;
 only explicit PvP kills are counted as PvP kills. Own losses remain distinct.
 
-Sessions auto-start on eligible activity by default, and close at system/ship/login,
-supercruise and supported departure boundaries. Manual controls and reset cutoffs
+Sessions auto-start on eligible activity by default. Mining sessions close at
+system/ship/login, supercruise and supported departure boundaries. Since Preview
+0.12.1-preview.3, combat sessions continue through normal travel and docking;
+logout/login, ship replacement, death, Stop or Reset end the combat outing.
+Start is idempotent for an active combat session. Manual controls and reset cutoffs
 survive restart and historical rebuilds. Retained state is bounded: at most 200
 recent operations events, 50 scan reports and 20 closed session summaries.
 
