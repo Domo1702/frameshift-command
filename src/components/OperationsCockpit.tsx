@@ -47,6 +47,7 @@ import { shipName } from '../lib/catalog';
 import { formatNumber as number } from '../lib/utils';
 import { ShipArtwork } from './studio/ShipArtwork';
 import { CombatShipArt } from './CombatShipArt';
+import { CombatPanelLayout, CombatPanelTools } from './CombatPanelLayout';
 import { CommodityIcon } from './MarketResults';
 import { MiningOperations } from './MiningOperations';
 import { MiningEstimates } from './MiningEstimates';
@@ -79,6 +80,7 @@ function Card({
           {title}
         </h2>
         {detail}
+        <CombatPanelTools />
       </header>
       {children}
     </section>
@@ -539,12 +541,14 @@ function SessionSummary({
   c,
   now,
   prefs,
+  children,
 }: {
   kind: OperationKind;
   session: OperationSession;
   c?: Commander;
   now: number;
   prefs: CockpitPreferences;
+  children?: ReactNode;
 }) {
   const counts = session.counts,
     estimate = valuation(c, session, now);
@@ -603,6 +607,7 @@ function SessionSummary({
           Session inactive. Start manually or enable auto-start for the next activity.
         </p>
       )}
+      {children}
       {kind === 'combat' && (
         <small className="ops-muted">
           Award events are not a total kill counter. Unredeemed wallet totals are not inferred.
@@ -958,100 +963,136 @@ export function OperationsCockpit({
         </>
       ) : tab === 'Live Combat' ? (
         <>
-          <div className="ops-combat-top">
-            <Card
-              title="Current Scanned Target"
-              icon={Crosshair}
-              className="ops-target"
-              detail={<small>LAST REPORTED</small>}
-            >
-              {target ? (
-                <>
-                  <div className="ops-target-art">
-                    <ShipArtwork symbol={String(target.Ship ?? '')} />
-                    <small>Illustrative hull artwork · not a live camera</small>
-                  </div>
-                  <h3>{shipName(target.Ship)}</h3>
-                  <div className="ops-target-grid">
-                    <div>
-                      <p>
-                        Pilot <b>{target.PilotName_Localised ?? target.PilotName ?? 'Unscanned'}</b>
+          <CombatPanelLayout
+            key={`${demo}:${c.id}`}
+            scope={`${demo ? 'replay' : 'live'}:${c.id}`}
+            panels={[
+              {
+                id: 'target' as const,
+                title: 'Current Scanned Target',
+                content: (
+                  <Card
+                    title="Current Scanned Target"
+                    icon={Crosshair}
+                    className="ops-target"
+                    detail={<small>LAST REPORTED</small>}
+                  >
+                    {target ? (
+                      <>
+                        <div className="ops-target-art">
+                          <ShipArtwork symbol={String(target.Ship ?? '')} />
+                          <small>Illustrative hull artwork · not a live camera</small>
+                        </div>
+                        <h3>{shipName(target.Ship)}</h3>
+                        <div className="ops-target-grid">
+                          <div>
+                            <p>
+                              Pilot{' '}
+                              <b>{target.PilotName_Localised ?? target.PilotName ?? 'Unscanned'}</b>
+                            </p>
+                            <p>
+                              Combat rank <b>{target.PilotRank ?? 'Unscanned'}</b>
+                            </p>
+                            <p>
+                              Legal status <b>{target.LegalStatus ?? 'Unscanned'}</b>
+                            </p>
+                            <p>
+                              Faction <b>{target.Faction ?? 'Unscanned'}</b>
+                            </p>
+                            <p>
+                              Bounty{' '}
+                              <b>
+                                {numeric(target.Bounty)
+                                  ? credits(target.Bounty)
+                                  : 'Unscanned / unavailable'}
+                              </b>
+                            </p>
+                            <small>
+                              Scan stage {target.ScanStage ?? 0}/3 · {observed(target.timestamp)}
+                              {target.stale ? ' · stale snapshot' : ''}
+                            </small>
+                          </div>
+                          <div>
+                            <Meter
+                              label="Target shields · last reported"
+                              value={pct(target.ShieldHealth)}
+                            />
+                            <Meter
+                              label="Target hull · last reported"
+                              value={pct(target.HullHealth)}
+                              tone="amber"
+                            />
+                            {target.SubSystem && (
+                              <p>
+                                {target.SubSystem_Localised ?? target.SubSystem} ·{' '}
+                                {pct(target.SubSystemHealth) ?? 'Unknown'}%
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <p className="ops-empty">
+                        No current target lock. Select and scan a ship in Elite.
                       </p>
-                      <p>
-                        Combat rank <b>{target.PilotRank ?? 'Unscanned'}</b>
-                      </p>
-                      <p>
-                        Legal status <b>{target.LegalStatus ?? 'Unscanned'}</b>
-                      </p>
-                      <p>
-                        Faction <b>{target.Faction ?? 'Unscanned'}</b>
-                      </p>
-                      <p>
-                        Bounty{' '}
-                        <b>
-                          {numeric(target.Bounty)
-                            ? credits(target.Bounty)
-                            : 'Unscanned / unavailable'}
-                        </b>
-                      </p>
-                      <small>
-                        Scan stage {target.ScanStage ?? 0}/3 · {observed(target.timestamp)}
-                        {target.stale ? ' · stale snapshot' : ''}
-                      </small>
-                    </div>
-                    <div>
-                      <Meter
-                        label="Target shields · last reported"
-                        value={pct(target.ShieldHealth)}
-                      />
-                      <Meter
-                        label="Target hull · last reported"
-                        value={pct(target.HullHealth)}
-                        tone="amber"
-                      />
-                      {target.SubSystem && (
-                        <p>
-                          {target.SubSystem_Localised ?? target.SubSystem} ·{' '}
-                          {pct(target.SubSystemHealth) ?? 'Unknown'}%
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <p className="ops-empty">
-                  No current target lock. Select and scan a ship in Elite.
-                </p>
-              )}
-            </Card>
-            <OwnShip c={c} telemetry={telemetry} ops={ops} combat />
-          </div>
-          {warning && (
-            <div className={`ops-warning ${warning.critical ? 'critical' : ''}`} role="status">
-              <TriangleAlert />
-              <strong>{warning.title}</strong>
-              <span>{warning.detail}</span>
-            </div>
-          )}
-          <div className="ops-combat-middle">
-            <div>
-              <SessionSummary kind={kind} session={session} c={c} now={sessionNow} prefs={prefs} />
-              <CombatChart rows={rows} now={now} />
-            </div>
-            {show('activity') && (
-              <Card title="Recent Combat Events">
-                <ActivityList rows={rows} />
-              </Card>
-            )}
-          </div>
-          <div className="ops-combat-bottom">
-            {show('history') && (
-              <Card title="Recent Scans · Not Live Contacts" icon={Ship}>
-                <TargetList targets={ops.targets} />
-              </Card>
-            )}
-            {show('loadout') && <Loadout c={c} />}
-          </div>
+                    )}
+                  </Card>
+                ),
+              },
+              {
+                id: 'ship' as const,
+                title: 'My Ship — Combat Status',
+                content: <OwnShip c={c} telemetry={telemetry} ops={ops} combat />,
+              },
+              {
+                id: 'session' as const,
+                title: 'Combat Session',
+                content: (
+                  <SessionSummary
+                    kind={kind}
+                    session={session}
+                    c={c}
+                    now={sessionNow}
+                    prefs={prefs}
+                  >
+                    <CombatChart rows={rows} now={now} />
+                  </SessionSummary>
+                ),
+              },
+              {
+                id: 'activity' as const,
+                title: 'Recent Combat Events',
+                content: (
+                  <Card title="Recent Combat Events">
+                    <ActivityList rows={rows} />
+                  </Card>
+                ),
+              },
+              {
+                id: 'history' as const,
+                title: 'Recent Scans · Not Live Contacts',
+                content: (
+                  <Card title="Recent Scans · Not Live Contacts" icon={Ship}>
+                    <TargetList targets={ops.targets} />
+                  </Card>
+                ),
+              },
+              {
+                id: 'loadout' as const,
+                title: 'Weapon & Utility Loadout',
+                content: <Loadout c={c} />,
+              },
+            ].filter((panel) => show(panel.id))}
+            banner={
+              warning ? (
+                <div className={`ops-warning ${warning.critical ? 'critical' : ''}`} role="status">
+                  <TriangleAlert />
+                  <strong>{warning.title}</strong>
+                  <span>{warning.detail}</span>
+                </div>
+              ) : undefined
+            }
+          />
         </>
       ) : tab === 'Targets' ? (
         <Card title="Recent Scans · Not Live Contacts" icon={Ship}>

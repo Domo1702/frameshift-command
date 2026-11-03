@@ -254,7 +254,13 @@ try {
   for (const kind of ['Mining', 'Combat Operations']) {
     await nav(kind);
     if (kind === 'Combat Operations') {
-      await until(() => execute('const a=document.querySelector(".ops-own-combat img"), b=document.querySelector(".ops-loadout-hull img"); return !!a && !!b && a.complete && b.complete && a.naturalWidth>100 && b.naturalWidth>100 && a.src.includes("federation_corvette-cutout-ai.png") && b.src.includes("federation_corvette-schematic-ai.png");'), 'Combat cut-out and schematic paint');
+      await until(
+        () =>
+          execute(
+            'const a=document.querySelector(".ops-own-combat img"), b=document.querySelector(".ops-loadout-hull img"); return !!a && !!b && a.complete && b.complete && a.naturalWidth>100 && b.naturalWidth>100 && a.src.includes("federation_corvette-cutout-ai.png") && b.src.includes("federation_corvette-schematic-ai.png");',
+          ),
+        'Combat cut-out and schematic paint',
+      );
       report.checks.combatCutoutAndSchematicArtwork = true;
     }
     const nativeOuter = await invoke('plugin:window|outer_size', { label: 'main' });
@@ -366,6 +372,69 @@ try {
   );
   report.checks.rapid25EventBurstMs = Date.now() - burstStart;
   await nav('Combat Operations');
+  const layoutKey = 'operations_combat_layout:live:OPS-QA:Live';
+  const layoutOrder = () =>
+    execute('return [...document.querySelectorAll(".ops-layout-panel")].map(e=>e.dataset.panelId)');
+  await until(
+    () =>
+      execute(
+        'return [...document.querySelectorAll("button")].some(b=>b.textContent.trim()==="Arrange panels" && !b.disabled)',
+      ),
+    'layout ready',
+  );
+  await execute(
+    '[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Arrange panels").click()',
+  );
+  const drag = await execute(
+    `const a=document.querySelector('button[aria-label="Move Current Scanned Target"]');a.scrollIntoView({block:'center'});const ar=a.getBoundingClientRect(),br=document.querySelector('[data-panel-id="ship"]').getBoundingClientRect();return {x:Math.round(ar.x+ar.width/2),y:Math.round(ar.y+ar.height/2),toX:Math.round(br.x+br.width/2),toY:Math.round(br.y+40)};`,
+  );
+  await request('POST', `/session/${session}/actions`, {
+    actions: [
+      {
+        type: 'pointer',
+        id: 'layout-mouse',
+        parameters: { pointerType: 'mouse' },
+        actions: [
+          { type: 'pointerMove', duration: 0, x: drag.x, y: drag.y, origin: 'viewport' },
+          { type: 'pointerDown', button: 0 },
+          { type: 'pause', duration: 200 },
+          { type: 'pointerMove', duration: 150, x: drag.x + 8, y: drag.y + 4, origin: 'viewport' },
+          { type: 'pointerMove', duration: 600, x: drag.toX, y: drag.toY, origin: 'viewport' },
+          { type: 'pause', duration: 200 },
+          { type: 'pointerUp', button: 0 },
+        ],
+      },
+    ],
+  });
+  const savedOrder = ['ship', 'target', 'session', 'activity', 'history', 'loadout'];
+  await until(
+    async () => JSON.stringify(await layoutOrder()) === JSON.stringify(savedOrder),
+    'native mouse drag',
+  );
+  await until(
+    async () =>
+      JSON.stringify((await invoke('get_preference', { key: layoutKey }))?.order) ===
+      JSON.stringify(savedOrder),
+    'layout saved',
+  );
+  await execute(
+    `[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Cockpit settings').click()`,
+  );
+  await execute(
+    `[...document.querySelectorAll('label')].find(b=>b.textContent.trim()==='Show history').querySelector('input').click()`,
+  );
+  await until(async () => (await layoutOrder()).length === 5, 'hide history compaction');
+  assert.equal(
+    await execute(
+      `const grid=document.querySelector('.ops-combat-layout'),last=grid.querySelector('.ops-layout-panel:last-child');return Math.abs(last.getBoundingClientRect().width-grid.clientWidth)<2`,
+    ),
+    true,
+  );
+  await execute(
+    `[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Cockpit settings').click();[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Done arranging').click();document.querySelector('.ops-combat-layout').scrollIntoView({block:'start'})`,
+  );
+  await shot('movable-panels');
+  report.checks.nativePanelDragHiddenCompactionAndSave = true;
   for (let stage = 0; stage <= 3; stage++) {
     append({
       event: 'ShipTargeted',
@@ -403,12 +472,18 @@ try {
   await until(async () => (await commander()).operations.shields?.up === false, 'shields down');
   assert.equal((await commander()).operations.hull.value, 0.6);
   await until(
-    () => execute('return document.querySelector(".ops-combat-status-values")?.textContent.includes("DOWN")'),
+    () =>
+      execute(
+        'return document.querySelector(".ops-combat-status-values")?.textContent.includes("DOWN")',
+      ),
     'shield UI',
   );
   status({ Pips: [3, 5, 4], FireGroup: 1 });
   await until(
-    () => execute('return document.querySelector(".ops-combat-status-values")?.textContent.includes("UP")'),
+    () =>
+      execute(
+        'return document.querySelector(".ops-combat-status-values")?.textContent.includes("UP")',
+      ),
     'Status shields up',
   );
   report.checks.hullFighterIsolationAndShieldState = true;
@@ -481,6 +556,22 @@ try {
   assert.equal(c.credits, before.credits);
   assert.deepEqual(fs.readFileSync(file), original);
   report.checks.restartAndReadOnly = true;
+  await nav('Combat Operations');
+  await until(
+    async () =>
+      JSON.stringify(await layoutOrder()) ===
+      JSON.stringify(savedOrder.filter((id) => id !== 'history')),
+    'layout and visibility restored after restart',
+  );
+  assert.equal(
+    await invoke('get_preference', { key: 'operations_combat_layout:live:OPS-OTHER:Live' }),
+    null,
+  );
+  assert.equal(
+    await invoke('get_preference', { key: 'operations_combat_layout:replay:OPS-QA:Live' }),
+    null,
+  );
+  report.checks.panelLayoutRestartAndCommanderIsolation = true;
   await nav('Mining');
   append({
     event: 'Loadout',

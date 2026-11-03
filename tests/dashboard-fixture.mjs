@@ -163,7 +163,8 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
         if (
           args.key.startsWith('engineering_goals:') ||
           args.key.startsWith('engineer_plan:') ||
-          args.key.startsWith('notifications_')
+          args.key.startsWith('notifications_') ||
+          args.key.startsWith('operations_combat_layout:')
         )
           return JSON.parse(localStorage.getItem('qa:preference:' + args.key) || 'null');
         return args.key === 'spansh_opt_in' ? true : null;
@@ -172,7 +173,8 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
         if (
           args.key.startsWith('engineering_goals:') ||
           args.key.startsWith('engineer_plan:') ||
-          args.key.startsWith('notifications_')
+          args.key.startsWith('notifications_') ||
+          args.key.startsWith('operations_combat_layout:')
         )
           localStorage.setItem('qa:preference:' + args.key, JSON.stringify(args.value));
         return;

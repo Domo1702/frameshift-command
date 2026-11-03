@@ -1,0 +1,288 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  Fragment,
+  type ReactNode,
+  type PointerEvent,
+} from 'react';
+import { ArrowDown, ArrowUp, GripVertical, RotateCcw, Settings2 } from 'lucide-react';
+import { command } from '../lib/bridge';
+import { combatOrder, moveCombatPanel, type CombatPanelId } from '../lib/combat-layout';
+import './combat-panel-layout.css';
+type Panel = { id: CombatPanelId; title: string; content: ReactNode };
+const Tools = createContext<ReactNode>(null);
+export function CombatPanelTools() {
+  return useContext(Tools);
+}
+
+/** One responsive flow, scoped to the existing Commander/replay preferences store. */
+export function CombatPanelLayout({
+  scope,
+  panels,
+  banner,
+}: {
+  scope: string;
+  panels: Panel[];
+  banner?: ReactNode;
+}) {
+  const [order, setOrder] = useState(combatOrder(null));
+  const [ready, setReady] = useState(false),
+    [editing, setEditing] = useState(false);
+  const [error, setError] = useState(''),
+    [status, setStatus] = useState('');
+  const [dragged, setDragged] = useState<CombatPanelId | null>(null),
+    [over, setOver] = useState<CombatPanelId | null>(null);
+  const latest = useRef(order),
+    queue = useRef(Promise.resolve()),
+    alive = useRef(true);
+  const pointer = useRef<{
+    id: CombatPanelId;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    x: number;
+    y: number;
+    started: boolean;
+  } | null>(null);
+  const key = `operations_combat_layout:${scope}`;
+  useEffect(() => {
+    alive.current = true;
+    let cancelled = false;
+    void command<unknown>('get_preference', { key })
+      .then((value) => {
+        if (cancelled) return;
+        const next = combatOrder(value);
+        latest.current = next;
+        setOrder(next);
+        setReady(true);
+      })
+      .catch(() => {
+        if (!cancelled) setError('Panel arrangement could not be loaded. Reopen Combat to retry.');
+      });
+    return () => {
+      cancelled = true;
+      alive.current = false;
+    };
+  }, [key]);
+  // Pointer capture works in Windows WebView as well as browsers, without taking
+  // over the application's native file-drop handler. Scroll near an edge while held.
+  useEffect(() => {
+    if (!dragged) return;
+    let frame = 0;
+    function tick() {
+      const p = pointer.current;
+      const handle = document.querySelector(`[data-panel-id="${dragged}"] .ops-panel-grip`);
+      if (!p || !handle) return;
+      let scroll = handle.parentElement;
+      while (
+        scroll &&
+        !(
+          scroll.scrollHeight > scroll.clientHeight &&
+          /auto|scroll/.test(getComputedStyle(scroll).overflowY)
+        )
+      )
+        scroll = scroll.parentElement;
+      const el = scroll ?? document.scrollingElement;
+      if (el) {
+        const rect = scroll?.getBoundingClientRect();
+        const top = Math.max(0, rect?.top ?? 0),
+          bottom = Math.min(innerHeight, rect?.bottom ?? innerHeight);
+        const delta = p.y < top + 48 ? -10 : p.y > bottom - 48 ? 10 : 0;
+        if (delta) {
+          el.scrollTop += delta;
+          setOver(panelAt(p.x, p.y));
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [dragged]);
+  const visible = order.map((id) => panels.find((p) => p.id === id)).filter((p): p is Panel => !!p);
+  function save(next: CombatPanelId[]) {
+    latest.current = next;
+    setOrder(next);
+    setError('');
+    // Serialize writes so quick moves cannot let an older layout overwrite a newer one.
+    queue.current = queue.current
+      .catch(() => {})
+      .then(async () => {
+        await command('set_preference', { key, value: { version: 1, order: next } });
+      })
+      .then(() => {
+        if (alive.current) setError('');
+      })
+      .catch(() => {
+        if (alive.current)
+          setError('Panel arrangement could not be saved. Retry to keep the current positions.');
+      });
+  }
+  function move(from: CombatPanelId, to: CombatPanelId) {
+    if (!ready || from === to) return;
+    const next = moveCombatPanel(latest.current, from, to);
+    save(next);
+    setStatus(`${panels.find((p) => p.id === from)?.title ?? 'Panel'} moved.`);
+  }
+  function step(id: CombatPanelId, delta: number) {
+    const ids = latest.current.filter((v) => panels.some((p) => p.id === v));
+    const to = ids[ids.indexOf(id) + delta];
+    if (to) move(id, to);
+  }
+  function panelAt(x: number, y: number): CombatPanelId | null {
+    const id = document.elementFromPoint(x, y)?.closest<HTMLElement>('.ops-layout-panel')
+      ?.dataset.panelId;
+    return panels.some((p) => p.id === id) ? (id as CombatPanelId) : null;
+  }
+  function cancelDrag() {
+    pointer.current = null;
+    setDragged(null);
+    setOver(null);
+  }
+  function start(e: PointerEvent<HTMLButtonElement>, id: CombatPanelId) {
+    if (!e.isPrimary || e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.focus();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    pointer.current = {
+      id,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      x: e.clientX,
+      y: e.clientY,
+      started: false,
+    };
+  }
+  function drag(e: PointerEvent<HTMLButtonElement>) {
+    const p = pointer.current;
+    if (!p || p.pointerId !== e.pointerId) return;
+    p.x = e.clientX;
+    p.y = e.clientY;
+    if (!p.started && Math.hypot(p.x - p.startX, p.y - p.startY) >= 6) {
+      p.started = true;
+      setDragged(p.id);
+    }
+    if (p.started) setOver(panelAt(p.x, p.y));
+  }
+  function drop(e: PointerEvent<HTMLButtonElement>) {
+    const p = pointer.current;
+    if (!p || p.pointerId !== e.pointerId) return;
+    const target = panelAt(e.clientX, e.clientY);
+    if (p.started && target) move(p.id, target);
+    cancelDrag();
+    if (e.currentTarget.hasPointerCapture(e.pointerId))
+      e.currentTarget.releasePointerCapture(e.pointerId);
+  }
+  return (
+    <>
+      <div className="ops-layout-toolbar">
+        <button
+          disabled={!ready}
+          aria-pressed={editing}
+          onClick={() => {
+            setEditing((v) => !v);
+            cancelDrag();
+            setStatus('');
+          }}
+        >
+          <Settings2 size={15} />
+          {editing ? 'Done arranging' : 'Arrange panels'}
+        </button>
+        {editing && (
+          <>
+            <span>Drag a panel handle, or use its arrow buttons.</span>
+            <button
+              onClick={() => {
+                save(combatOrder(null));
+                setStatus('Default panel order restored.');
+              }}
+            >
+              <RotateCcw size={14} />
+              Reset panel order
+            </button>
+          </>
+        )}
+        <span className="ops-layout-status" role="status" aria-live="polite">
+          {status}
+        </span>
+        {error && (
+          <span role="alert">
+            {error}
+            {ready && (
+              <button onClick={() => save(latest.current)}>Retry saving arrangement</button>
+            )}
+          </span>
+        )}
+      </div>
+      <div
+        className={`ops-combat-layout ${editing ? 'is-arranging' : ''}`}
+        aria-label="Combat panels"
+      >
+        {visible.map((panel, index) => (
+          <Fragment key={panel.id}>
+            <div
+              className={`ops-layout-panel ${dragged === panel.id ? 'is-dragging' : ''} ${over === panel.id && dragged !== panel.id ? 'is-drop-target' : ''}`}
+              data-panel-id={panel.id}
+              data-fill-row={
+                index === visible.length - 1 && visible.length % 2 === 1 ? 'true' : undefined
+              }
+            >
+              <Tools.Provider
+                value={
+                  editing ? (
+                    <div className="ops-panel-tools">
+                      <button
+                        className="ops-panel-grip"
+                        onPointerDown={(e) => start(e, panel.id)}
+                        onPointerMove={drag}
+                        onPointerUp={drop}
+                        onPointerCancel={cancelDrag}
+                        onLostPointerCapture={cancelDrag}
+                        onKeyDown={(e) => {
+                          if (['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'].includes(e.key)) {
+                            e.preventDefault();
+                            step(panel.id, ['ArrowUp', 'ArrowLeft'].includes(e.key) ? -1 : 1);
+                          }
+                          if (e.key === 'Escape') {
+                            setEditing(false);
+                            cancelDrag();
+                          }
+                        }}
+                        aria-label={`Move ${panel.title}`}
+                        title="Drag, or use arrow keys to move"
+                      >
+                        <GripVertical size={17} />
+                      </button>
+                      <button
+                        disabled={index === 0}
+                        onClick={() => step(panel.id, -1)}
+                        aria-label={`Move ${panel.title} earlier`}
+                      >
+                        <ArrowUp size={14} />
+                      </button>
+                      <button
+                        disabled={index === visible.length - 1}
+                        onClick={() => step(panel.id, 1)}
+                        aria-label={`Move ${panel.title} later`}
+                      >
+                        <ArrowDown size={14} />
+                      </button>
+                    </div>
+                  ) : null
+                }
+              >
+                {panel.content}
+              </Tools.Provider>
+            </div>
+            {banner && index === Math.min(1, visible.length - 1) && (
+              <div className="ops-layout-banner">{banner}</div>
+            )}
+          </Fragment>
+        ))}
+      </div>
+    </>
+  );
+}

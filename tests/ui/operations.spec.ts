@@ -51,7 +51,9 @@ for (const [width, height] of [
           .map((n) => n.textContent),
       }));
       expect(issues).toEqual({ overflow: false, clipped: [] });
-      await page.screenshot({ path: `docs/screenshots/operations/${kind}-${width}x${height}.png` });
+      await page.screenshot({
+        path: `${process.env.OPERATIONS_BROWSER_SCREENSHOTS || 'docs/screenshots/operations'}/${kind}-${width}x${height}.png`,
+      });
     }
   });
 }
@@ -128,7 +130,9 @@ test('scan stages, target loss, warning expiry and replay isolation', async ({ p
   await expect(page.locator('.ops-warning')).toHaveCount(0, { timeout: 5000 });
   await page.getByLabel('Commander profile').selectOption('OTHER:Live');
   await expect(page.locator('.ops-connection')).toContainText('Disconnected');
-  await expect(page.getByRole('region',{name:'Current Scanned Target'})).toContainText('No current target lock');
+  await expect(page.getByRole('region', { name: 'Current Scanned Target' })).toContainText(
+    'No current target lock',
+  );
   await page.getByLabel('Commander profile').selectOption('QA:Live');
   await page.evaluate(() => {
     const s = window.__dashboardFixture.snapshot();

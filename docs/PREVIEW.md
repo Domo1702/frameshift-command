@@ -1,6 +1,10 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.12.1-preview.1**. It contains Navigation alongside **Explorer, Exobiology, Powerplay, Live Mining, Combat Operations and offline Windows/Kokoro voice announcements together**. All stable v0.12.0 features are retained. Discovery notifications use the approved Option 01 style.
+The single development build is **FrameShift Command Preview 0.12.1-preview.2**. It contains Navigation alongside **Explorer, Exobiology, Powerplay, Live Mining, Combat Operations and offline Windows/Kokoro voice announcements together**. All stable v0.12.0 features are retained. Discovery notifications use the approved Option 01 style.
+
+## Movable Combat panels — current Preview
+
+Live Combat has an **Arrange panels** mode with drag handles and arrow controls. All six panels share one responsive grid; hiding optional panels closes their slots, and the last panel fills an otherwise empty half-row. Order is saved per Commander with separate replay preferences. The Combat Session activity chart moves with its summary; combat warnings remain full-width. [Instructions, screenshots and validation](COMBAT-LAYOUT.md).
 
 ## Combat ship presentation — current Preview
 
