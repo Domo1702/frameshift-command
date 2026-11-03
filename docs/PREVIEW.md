@@ -1,6 +1,10 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.12.0-preview.4**. It contains Navigation alongside **Explorer, Exobiology, Powerplay, Live Mining, Combat Operations and offline Windows/Kokoro voice announcements together**. All stable v0.11.1 features are retained. Discovery notifications use the approved Option 01 style.
+The single development build is **FrameShift Command Preview 0.12.1-preview.1**. It contains Navigation alongside **Explorer, Exobiology, Powerplay, Live Mining, Combat Operations and offline Windows/Kokoro voice announcements together**. All stable v0.12.0 features are retained. Discovery notifications use the approved Option 01 style.
+
+## Combat ship presentation — current Preview
+
+My Ship now uses an isolated hull illustration above status readings, with vertical SYS/ENG/WEP meters and heat on the right. Weapon & Utility Loadout has a blue hull schematic beside its fitted-module list. The current Federal Corvette has new transparent AI artwork based on the bundled Frontier reference; all 49 bundled hull illustrations have their own offline cut-out/schematic variants. This matches the reference's panel presentation while retaining actual hull identities and real readings. [Artwork, comparison and limitations](COMBAT-VISUALS.md). Public stable remains v0.12.0.
 
 ## Spansh route files — current Preview
 
@@ -34,7 +38,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.12.0-preview.4_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Close the existing Preview first. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Navigation appears under Operations, between Combat Operations and Explorer. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
+Run **FrameShift Command Preview_0.12.1-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Close the existing Preview first. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Navigation appears under Operations, between Combat Operations and Explorer. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 

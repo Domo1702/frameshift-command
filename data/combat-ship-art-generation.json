@@ -1,0 +1,36 @@
+{
+  "tool": "built-in image_gen",
+  "outputs": [
+    {
+      "asset": "/ships/combat/federation_corvette-cutout-ai.png",
+      "prompt": "Create a production-ready transparent cutout asset for an Elite Dangerous companion app. Reference image 1 is the approved UI mockup: use ONLY the premium silver-blue isolated ship styling in its top-right MY SHIP card as style inspiration, not its inaccurate hull outline, not its UI. Reference image 2 is the authoritative Federal Corvette ship design: preserve this actual ship's long narrow tapered nose, broad rear wing shoulders, two raised parallel rear engine nacelles and stepped dorsal superstructure, panel geometry and proportions. Render the Federal Corvette as a beautiful detailed realistic metallic spacecraft, viewed from a low elevated front-left three-quarter angle. Nose points to the left, engines/rear to the right, dorsal hull visible. Wide horizontal silhouette, complete ship uncropped, centered with tight even padding; no hangar, no floor, no planet, no starfield, no background whatsoever. Cold silver-blue steel, dark charcoal inset hull plates, crisp white-blue rim lighting, subtle tiny orange running lights. Rich realistic shading rather than flat vector/comic fill. Match the apparent perspective and visual polish of the mockup's MY SHIP cutout as closely as possible while keeping the real Federal Corvette identity accurate. True alpha transparent background. No text, no labels, no UI, no extra ships, no weapons-fire, no drop shadow rectangle. Single ship asset only.",
+      "references": [
+        {
+          "path": "docs/design/combat-reference.png",
+          "sha256": "a2c138d564af965725fc941882b3e749dbffb2c6276832d71de82d3648d5e7a9"
+        },
+        {
+          "path": "public/ships/photos/federalcorvette.webp",
+          "sha256": "a39a876a8d65a1a684185d894469326508e9154afa53e996a91c86125d5f312f"
+        }
+      ],
+      "sha256": "c2f1e1c2ef8d02be3854fc4d069411ed11aa6eb4cd798ed1bfcfbf4c0b701548"
+    },
+    {
+      "asset": "/ships/combat/federation_corvette-schematic-ai.png",
+      "prompt": "Create a production-ready transparent BLUEPRINT HULL SCHEMATIC asset of the actual Federal Corvette from Elite Dangerous, matching the bottom-right WEAPON LOADOUT schematic style in reference image 1. Reference image 2 is the authoritative Federal Corvette render: preserve its long narrow tapered nose, rear wing shoulders and paired raised engine nacelles, don't substitute a Krait, Anaconda or generic triangular ship. Single complete ship centered, nose points UP, stern at bottom, dorsal top-down three-quarter technical view with very mild perspective, entire hull within frame and generous 5% transparent padding. Fine crisp pale-blue/cyan technical panel outlines and wireframe edge lines over almost-black navy transparent surfaces. A few restrained amber/orange illuminated structural accents around existing hull mount housings, and tiny blue highlights. These are decorative structural accents, not live fitted-weapon indicators. Sophisticated cinematic holographic ship blueprint, precise sharp lines, subtle emissive glow, high fidelity to the real hull. Background must be true alpha TRANSPARENT, no stars, floor, grid, labels, captions, diagram callouts, text, UI, borders, extra ships or detached icons. Visually match the mockup's elegant blue wireframe-and-orange highlight treatment as closely as possible. One standalone ship schematic asset, not a UI screenshot.",
+      "references": [
+        {
+          "path": "docs/design/combat-reference.png",
+          "sha256": "a2c138d564af965725fc941882b3e749dbffb2c6276832d71de82d3648d5e7a9"
+        },
+        {
+          "path": "public/ships/combat/federation_corvette-cutout-ai.png",
+          "sha256": "c2f1e1c2ef8d02be3854fc4d069411ed11aa6eb4cd798ed1bfcfbf4c0b701548"
+        }
+      ],
+      "sha256": "b2d0d0a8df9f9cc262d0956b32990170327f851527b1ed9b3674be92748ff512"
+    }
+  ],
+  "notice": "AI-generated illustrative hull artwork based on bundled Frontier references; not live paint, fit or damage. Decorative amber highlights do not identify actual configured hardpoint positions."
+}

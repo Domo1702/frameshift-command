@@ -46,6 +46,7 @@ import {
 import { shipName } from '../lib/catalog';
 import { formatNumber as number } from '../lib/utils';
 import { ShipArtwork } from './studio/ShipArtwork';
+import { CombatShipArt } from './CombatShipArt';
 import { CommodityIcon } from './MarketResults';
 import { MiningOperations } from './MiningOperations';
 import { MiningEstimates } from './MiningEstimates';
@@ -154,60 +155,131 @@ function OwnShip({
     lastShields &&
     (!telemetry.available || Date.parse(lastShields.timestamp) >= Date.parse(telemetry.stamp));
   const shields = eventNewer ? lastShields.up : telemetry.shields;
+  if (combat)
+    return (
+      <Card title="My Ship — Combat Status" icon={Ship} className="ops-own ops-own-combat">
+        <div className="ops-combat-status-grid">
+          <div className="ops-combat-hull">
+            <CombatShipArt symbol={info.ship?.Ship ?? ''} />
+            <h3>
+              <Ship size={20} aria-hidden />
+              {info.type}
+            </h3>
+            {info.name && <small className="ops-combat-ship-name">{info.name}</small>}
+            <div className="ops-combat-status-values">
+              <p>
+                <Shield size={20} aria-hidden />
+                <span>Shields</span>
+                <b
+                  className={
+                    typeof shields !== 'boolean' ? 'ops-muted' : shields ? 'ops-green' : 'ops-red'
+                  }
+                >
+                  {typeof shields === 'boolean' ? (shields ? 'UP' : 'DOWN') : 'Unavailable'}
+                </b>
+              </p>
+              <p>
+                <Shield size={20} aria-hidden />
+                <span>Hull · last reported</span>
+                <b className={lastHull ? 'ops-green' : 'ops-muted'}>
+                  {lastHull && numeric(lastHull.value)
+                    ? `${number(lastHull.value * 100)}%`
+                    : 'Unavailable'}
+                </b>
+              </p>
+              <p>
+                <Swords size={20} aria-hidden />
+                <span>Hardpoints</span>
+                <b className={telemetry.hardpoints == null ? 'ops-muted' : 'ops-green'}>
+                  {telemetry.hardpoints == null
+                    ? 'Unavailable'
+                    : telemetry.hardpoints
+                      ? 'DEPLOYED'
+                      : 'RETRACTED'}
+                </b>
+              </p>
+              <p>
+                <Boxes size={20} aria-hidden />
+                <span>Firegroup</span>
+                <b className={telemetry.firegroup == null ? 'ops-muted' : 'ops-green'}>
+                  {telemetry.firegroup ?? 'Unavailable'}
+                </b>
+              </p>
+            </div>
+            {(eventNewer || lastHull) && (
+              <small className="ops-combat-observed">
+                Last report · {observed(eventNewer ? lastShields.timestamp : lastHull?.timestamp)}
+              </small>
+            )}
+          </div>
+          <div className="ops-combat-power">
+            <h4>Power Distribution</h4>
+            <div className="ops-pips ops-pips-vertical" aria-label="Power distribution">
+              {['SYS', 'ENG', 'WEP'].map((name, i) => (
+                <div key={name}>
+                  <div className="ops-pip-bars">
+                    {Array.from({ length: 8 }, (_, n) => (
+                      <i
+                        key={n}
+                        className={telemetry.pips && n < telemetry.pips[i] * 2 ? 'lit' : ''}
+                      />
+                    ))}
+                  </div>
+                  <span>{name}</span>
+                  <b>{telemetry.pips?.[i] ?? '—'}</b>
+                </div>
+              ))}
+            </div>
+            <div className="ops-combat-heat">
+              <h4>Heat Status</h4>
+              <p
+                className={
+                  telemetry.overheating == null
+                    ? 'ops-muted'
+                    : telemetry.overheating
+                      ? 'ops-red'
+                      : 'ops-green'
+                }
+              >
+                <Flame size={23} aria-hidden />
+                <span>
+                  {telemetry.overheating == null
+                    ? 'Heat warning state unavailable'
+                    : telemetry.overheating
+                      ? 'Overheating detected'
+                      : 'No active overheat warning'}
+                </span>
+              </p>
+            </div>
+            {telemetry.lowFuel && <p className="ops-red">Low fuel warning</p>}
+          </div>
+        </div>
+      </Card>
+    );
   return (
-    <Card
-      title={combat ? 'My Ship — Combat Status' : 'Ship Status'}
-      icon={Ship}
-      className="ops-own"
-    >
+    <Card title="Ship Status" icon={Ship} className="ops-own">
       <div className="ops-own-heading">
-        {combat && info.ship && <ShipArtwork symbol={info.ship.Ship} />}
         <div>
           <h3>{info.type}</h3>
           <span>{info.name}</span>
         </div>
       </div>
-      {combat ? (
-        <div className="ops-own-values">
-          <p>
-            <Shield size={16} /> Shields{' '}
-            <b className={shields === false ? 'ops-red' : 'ops-green'}>
-              {typeof shields === 'boolean' ? (shields ? 'UP' : 'DOWN') : 'Unavailable'}
-            </b>
-          </p>
-          {eventNewer && <small>Last reported · {observed(lastShields.timestamp)}</small>}
-          <p>
-            Hull · last reported{' '}
-            <b>
-              {lastHull && numeric(lastHull.value)
-                ? `${number(lastHull.value * 100)}%`
-                : 'Unavailable'}
-            </b>
-          </p>
-          {lastHull && (
-            <small>
-              {observed(lastHull.timestamp)} · {lastHull.source}
-            </small>
-          )}
-        </div>
-      ) : (
-        <>
-          <Meter
-            label={`Cargo hold${telemetry.cargo === null ? ' · last reported' : ''}`}
-            value={used}
-            max={info.capacity ?? 0}
-            unit=" t"
-            tone="green"
-          />
-          <small>
-            Recorded capacity {info.capacity === null ? 'Unknown' : `${number(info.capacity)} t`}
-          </small>
-          <Meter label="Main fuel" value={telemetry.fuel} max={info.fuelCapacity ?? 0} unit=" t" />
-          <small>
-            Known tank {info.fuelCapacity === null ? 'Unknown' : `${number(info.fuelCapacity)} t`}
-          </small>
-        </>
-      )}
+      <>
+        <Meter
+          label={`Cargo hold${telemetry.cargo === null ? ' · last reported' : ''}`}
+          value={used}
+          max={info.capacity ?? 0}
+          unit=" t"
+          tone="green"
+        />
+        <small>
+          Recorded capacity {info.capacity === null ? 'Unknown' : `${number(info.capacity)} t`}
+        </small>
+        <Meter label="Main fuel" value={telemetry.fuel} max={info.fuelCapacity ?? 0} unit=" t" />
+        <small>
+          Known tank {info.fuelCapacity === null ? 'Unknown' : `${number(info.fuelCapacity)} t`}
+        </small>
+      </>
       <div className="ops-pips" aria-label="Power distribution">
         {['SYS', 'ENG', 'WEP'].map((name, i) => (
           <div key={name}>
@@ -246,9 +318,6 @@ function OwnShip({
             : 'No active overheat warning'}
       </p>
       {telemetry.lowFuel && <p className="ops-red">Low fuel warning</p>}
-      {combat && !telemetry.available && lastShields && (
-        <small>Shield event · {observed(lastShields.timestamp)} · last reported</small>
-      )}
     </Card>
   );
 }
@@ -259,25 +328,40 @@ function Loadout({ c, mining = false }: { c?: Commander; mining?: boolean }) {
     <Card
       title={mining ? 'Mining Loadout · Configured' : 'Weapon & Utility Loadout'}
       icon={Wrench}
-      className="ops-loadout"
+      className={`ops-loadout ${mining ? '' : 'ops-loadout-combat'}`}
+      detail={!mining ? <small>Configured loadout</small> : undefined}
     >
-      <div className="ops-scroll">
-        {rows.map((m, i) => (
-          <div className="ops-loadout-row" key={`${m.slot}:${i}`}>
-            <Wrench size={14} />
-            <div>
-              <b>{m.name}</b>
-              <small>
-                {m.slot}
-                {m.engineering && ` · ${words(m.engineering)}`}
-              </small>
-            </div>
-            <span>{m.enabled ? 'Enabled' : 'Disabled'}</span>
-          </div>
-        ))}
-        {!rows.length && (
-          <p>No recorded {mining ? 'mining tools or controllers' : 'weapons or utilities'}.</p>
+      <div className={mining ? undefined : 'ops-loadout-layout'}>
+        {!mining && (
+          <figure className="ops-loadout-hull">
+            <CombatShipArt symbol={info.ship?.Ship ?? ''} schematic />
+            <figcaption>Illustrative hull schematic</figcaption>
+          </figure>
         )}
+        <div className="ops-scroll">
+          {rows.map((m, i) => (
+            <div className="ops-loadout-row" key={`${m.slot}:${i}`}>
+              {mining ? (
+                <Wrench size={14} />
+              ) : /shield|chaff|heatsink|pointdefence|ecm/i.test(m.record.Item) ? (
+                <Shield size={22} />
+              ) : (
+                <Swords size={22} />
+              )}
+              <div>
+                <b>{m.name}</b>
+                <small>
+                  {m.slot}
+                  {m.engineering && ` · ${words(m.engineering)}`}
+                </small>
+              </div>
+              <span>{m.enabled ? 'Enabled' : 'Disabled'}</span>
+            </div>
+          ))}
+          {!rows.length && (
+            <p>No recorded {mining ? 'mining tools or controllers' : 'weapons or utilities'}.</p>
+          )}
+        </div>
       </div>
       <small className="ops-muted">
         {info.stale ? 'Loadout changed · cached configuration' : 'Last recorded configuration'} ·
@@ -1017,7 +1101,7 @@ function TargetList({ targets }: { targets: JournalRecord[] }) {
       {targets.length ? (
         targets.map((r, i) => (
           <div key={`${r.timestamp}:${i}`}>
-            <ShipArtwork symbol={String(r.Ship ?? '')} />
+            <CombatShipArt symbol={String(r.Ship ?? '')} />
             <div>
               <b>{shipName(r.Ship)}</b>
               <small>

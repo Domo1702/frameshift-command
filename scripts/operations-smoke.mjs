@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 const root = resolve('.tools/operations/native-' + Date.now()),
   journals = resolve(root, 'journals');
 fs.mkdirSync(journals, { recursive: true });
-fs.mkdirSync('docs/screenshots/operations', { recursive: true });
+const screenshotDirectory = process.env.OPERATIONS_SCREENSHOTS || 'docs/screenshots/operations';
+fs.mkdirSync(screenshotDirectory, { recursive: true });
 const file = resolve(journals, 'Journal.SyntheticOperations.log'),
   start = Date.now();
 const initial = [
@@ -211,7 +212,7 @@ async function nav(name) {
   );
 }
 async function shot(name) {
-  const path = `docs/screenshots/operations/native-${name}.png`;
+  const path = `${screenshotDirectory}/native-${name}.png`;
   fs.writeFileSync(
     path,
     Buffer.from(await request('GET', `/session/${session}/screenshot`), 'base64'),
@@ -252,6 +253,10 @@ try {
   report.actualWindowLayouts = [];
   for (const kind of ['Mining', 'Combat Operations']) {
     await nav(kind);
+    if (kind === 'Combat Operations') {
+      await until(() => execute('const a=document.querySelector(".ops-own-combat img"), b=document.querySelector(".ops-loadout-hull img"); return !!a && !!b && a.complete && b.complete && a.naturalWidth>100 && b.naturalWidth>100 && a.src.includes("federation_corvette-cutout-ai.png") && b.src.includes("federation_corvette-schematic-ai.png");'), 'Combat cut-out and schematic paint');
+      report.checks.combatCutoutAndSchematicArtwork = true;
+    }
     const nativeOuter = await invoke('plugin:window|outer_size', { label: 'main' });
     const viewport = await execute(
       'return {width:innerWidth,height:innerHeight,overflow:document.documentElement.scrollWidth>innerWidth};',
@@ -398,12 +403,12 @@ try {
   await until(async () => (await commander()).operations.shields?.up === false, 'shields down');
   assert.equal((await commander()).operations.hull.value, 0.6);
   await until(
-    () => execute('return document.querySelector(".ops-own-values").textContent.includes("DOWN")'),
+    () => execute('return document.querySelector(".ops-combat-status-values")?.textContent.includes("DOWN")'),
     'shield UI',
   );
   status({ Pips: [3, 5, 4], FireGroup: 1 });
   await until(
-    () => execute('return document.querySelector(".ops-own-values").textContent.includes("UP")'),
+    () => execute('return document.querySelector(".ops-combat-status-values")?.textContent.includes("UP")'),
     'Status shields up',
   );
   report.checks.hullFighterIsolationAndShieldState = true;

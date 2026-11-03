@@ -1,0 +1,443 @@
+[
+  {
+    "symbol": "adder",
+    "source": "/ships/adder.svg",
+    "source_sha256": "e104d078162e713d114ea78059e4f169ece07ff9b84f183ffe2b08218c198b9c",
+    "cutout": "/ships/combat/adder-cutout.webp",
+    "schematic": "/ships/combat/adder-schematic.webp",
+    "fallback_cutout": "/ships/combat/adder-cutout.webp",
+    "fallback_schematic": "/ships/combat/adder-schematic.webp"
+  },
+  {
+    "symbol": "anaconda",
+    "source": "/ships/anaconda.svg",
+    "source_sha256": "4ef42873636eb1683110a9866c5f0d5fa55947b8ef5b9dfd8cb42752f13454ac",
+    "cutout": "/ships/combat/anaconda-cutout.webp",
+    "schematic": "/ships/combat/anaconda-schematic.webp",
+    "fallback_cutout": "/ships/combat/anaconda-cutout.webp",
+    "fallback_schematic": "/ships/combat/anaconda-schematic.webp"
+  },
+  {
+    "symbol": "anacondamkii",
+    "source": "/ships/anacondamkii.svg",
+    "source_sha256": "333bf3ad28b77410a77dc12adb46d025f9865cd22395c671fec6b162b3ab786e",
+    "cutout": "/ships/combat/anacondamkii-cutout.webp",
+    "schematic": "/ships/combat/anacondamkii-schematic.webp",
+    "fallback_cutout": "/ships/combat/anacondamkii-cutout.webp",
+    "fallback_schematic": "/ships/combat/anacondamkii-schematic.webp"
+  },
+  {
+    "symbol": "asp",
+    "source": "/ships/asp.svg",
+    "source_sha256": "62422cbd03bef3723ccf609beb7fb100e4b97bef0183b3827a9e9e4b397dcee8",
+    "cutout": "/ships/combat/asp-cutout.webp",
+    "schematic": "/ships/combat/asp-schematic.webp",
+    "fallback_cutout": "/ships/combat/asp-cutout.webp",
+    "fallback_schematic": "/ships/combat/asp-schematic.webp"
+  },
+  {
+    "symbol": "asp_scout",
+    "source": "/ships/asp_scout.svg",
+    "source_sha256": "3c7753725b5f7976555b66f4bae663c9d0657545cad4f6c02b0d0be10bce4459",
+    "cutout": "/ships/combat/asp_scout-cutout.webp",
+    "schematic": "/ships/combat/asp_scout-schematic.webp",
+    "fallback_cutout": "/ships/combat/asp_scout-cutout.webp",
+    "fallback_schematic": "/ships/combat/asp_scout-schematic.webp"
+  },
+  {
+    "symbol": "belugaliner",
+    "source": "/ships/belugaliner.svg",
+    "source_sha256": "e737e75daddbc7880ad9aa75a68ee640a7f81a17591f5701a14dfd5ac508e64e",
+    "cutout": "/ships/combat/belugaliner-cutout.webp",
+    "schematic": "/ships/combat/belugaliner-schematic.webp",
+    "fallback_cutout": "/ships/combat/belugaliner-cutout.webp",
+    "fallback_schematic": "/ships/combat/belugaliner-schematic.webp"
+  },
+  {
+    "symbol": "cobramkiii",
+    "source": "/ships/cobramkiii.svg",
+    "source_sha256": "5544608997ca4c331bd99029f97a79f2db92d31aa1d6264734e5ae494c95944b",
+    "cutout": "/ships/combat/cobramkiii-cutout.webp",
+    "schematic": "/ships/combat/cobramkiii-schematic.webp",
+    "fallback_cutout": "/ships/combat/cobramkiii-cutout.webp",
+    "fallback_schematic": "/ships/combat/cobramkiii-schematic.webp"
+  },
+  {
+    "symbol": "cobramkiv",
+    "source": "/ships/cobramkiv.svg",
+    "source_sha256": "7855402fb5db4d71edc4d716fb076df600256c41beb9991961f82652248c525a",
+    "cutout": "/ships/combat/cobramkiv-cutout.webp",
+    "schematic": "/ships/combat/cobramkiv-schematic.webp",
+    "fallback_cutout": "/ships/combat/cobramkiv-cutout.webp",
+    "fallback_schematic": "/ships/combat/cobramkiv-schematic.webp"
+  },
+  {
+    "symbol": "cobramkv",
+    "source": "/ships/cobramkv.svg",
+    "source_sha256": "2b414791a5ea9bc52919374454606e47bba9c8c7e7e3f20a07d4ad77f198d440",
+    "cutout": "/ships/combat/cobramkv-cutout.webp",
+    "schematic": "/ships/combat/cobramkv-schematic.webp",
+    "fallback_cutout": "/ships/combat/cobramkv-cutout.webp",
+    "fallback_schematic": "/ships/combat/cobramkv-schematic.webp"
+  },
+  {
+    "symbol": "corsair",
+    "source": "/ships/corsair.svg",
+    "source_sha256": "2c78dc1c382372bc9519a4c6c271f2a1ae3c0dbedaf032fc140b25e0ce000565",
+    "cutout": "/ships/combat/corsair-cutout.webp",
+    "schematic": "/ships/combat/corsair-schematic.webp",
+    "fallback_cutout": "/ships/combat/corsair-cutout.webp",
+    "fallback_schematic": "/ships/combat/corsair-schematic.webp"
+  },
+  {
+    "symbol": "cutter",
+    "source": "/ships/cutter.svg",
+    "source_sha256": "d5f58b2800f4d9398415adc11db69d108139ff5b19ee065dfe0c07bcf243c5aa",
+    "cutout": "/ships/combat/cutter-cutout.webp",
+    "schematic": "/ships/combat/cutter-schematic.webp",
+    "fallback_cutout": "/ships/combat/cutter-cutout.webp",
+    "fallback_schematic": "/ships/combat/cutter-schematic.webp"
+  },
+  {
+    "symbol": "diamondback",
+    "source": "/ships/diamondback.svg",
+    "source_sha256": "aa4439e5735c754dc7e3e4b19419c3df9687f189cf2672f9fc9a9f9d547dcc3f",
+    "cutout": "/ships/combat/diamondback-cutout.webp",
+    "schematic": "/ships/combat/diamondback-schematic.webp",
+    "fallback_cutout": "/ships/combat/diamondback-cutout.webp",
+    "fallback_schematic": "/ships/combat/diamondback-schematic.webp"
+  },
+  {
+    "symbol": "diamondbackxl",
+    "source": "/ships/diamondbackxl.svg",
+    "source_sha256": "156e4be02957a8d87cab3b024919049eeb2998678ea8dd8e49306f124e376455",
+    "cutout": "/ships/combat/diamondbackxl-cutout.webp",
+    "schematic": "/ships/combat/diamondbackxl-schematic.webp",
+    "fallback_cutout": "/ships/combat/diamondbackxl-cutout.webp",
+    "fallback_schematic": "/ships/combat/diamondbackxl-schematic.webp"
+  },
+  {
+    "symbol": "dolphin",
+    "source": "/ships/dolphin.svg",
+    "source_sha256": "39dbef77cc9d50dd85b606df9ff65539355f82f33662fcc3a7b62daad4284d3a",
+    "cutout": "/ships/combat/dolphin-cutout.webp",
+    "schematic": "/ships/combat/dolphin-schematic.webp",
+    "fallback_cutout": "/ships/combat/dolphin-cutout.webp",
+    "fallback_schematic": "/ships/combat/dolphin-schematic.webp"
+  },
+  {
+    "symbol": "eagle",
+    "source": "/ships/eagle.svg",
+    "source_sha256": "8edf22f8a874ceac19eec3ab150914e0f7bbed3f4f93d9169414e8a42d176911",
+    "cutout": "/ships/combat/eagle-cutout.webp",
+    "schematic": "/ships/combat/eagle-schematic.webp",
+    "fallback_cutout": "/ships/combat/eagle-cutout.webp",
+    "fallback_schematic": "/ships/combat/eagle-schematic.webp"
+  },
+  {
+    "symbol": "empire_courier",
+    "source": "/ships/empire_courier.svg",
+    "source_sha256": "20dce2223d2807098b8fbfc3e6fef9cce32113e11a45ece5ffa42ce3ab7590ca",
+    "cutout": "/ships/combat/empire_courier-cutout.webp",
+    "schematic": "/ships/combat/empire_courier-schematic.webp",
+    "fallback_cutout": "/ships/combat/empire_courier-cutout.webp",
+    "fallback_schematic": "/ships/combat/empire_courier-schematic.webp"
+  },
+  {
+    "symbol": "empire_eagle",
+    "source": "/ships/empire_eagle.svg",
+    "source_sha256": "d50e9223fe1f3ad0229a4cd52ce449e2d4f0ea9245dd1e421bdc3baefbb211f5",
+    "cutout": "/ships/combat/empire_eagle-cutout.webp",
+    "schematic": "/ships/combat/empire_eagle-schematic.webp",
+    "fallback_cutout": "/ships/combat/empire_eagle-cutout.webp",
+    "fallback_schematic": "/ships/combat/empire_eagle-schematic.webp"
+  },
+  {
+    "symbol": "empire_trader",
+    "source": "/ships/empire_trader.svg",
+    "source_sha256": "25db475fc3faaab5050b8244f214eff48d16ae385e8900a200da9caab3e502f4",
+    "cutout": "/ships/combat/empire_trader-cutout.webp",
+    "schematic": "/ships/combat/empire_trader-schematic.webp",
+    "fallback_cutout": "/ships/combat/empire_trader-cutout.webp",
+    "fallback_schematic": "/ships/combat/empire_trader-schematic.webp"
+  },
+  {
+    "symbol": "explorer_nx",
+    "source": "/ships/explorer_nx.svg",
+    "source_sha256": "97b23688ab42d30dc04c042b110439aeee06d731fbc1aa73195c381c3dce3757",
+    "cutout": "/ships/combat/explorer_nx-cutout.webp",
+    "schematic": "/ships/combat/explorer_nx-schematic.webp",
+    "fallback_cutout": "/ships/combat/explorer_nx-cutout.webp",
+    "fallback_schematic": "/ships/combat/explorer_nx-schematic.webp"
+  },
+  {
+    "symbol": "federation_corvette",
+    "source": "/ships/federation_corvette.svg",
+    "source_sha256": "b10cdffdfd5d1e9ad44f094e90eb764adcb9a5f37d69289b486de8ed5eccd0de",
+    "cutout": "/ships/combat/federation_corvette-cutout-ai.png",
+    "schematic": "/ships/combat/federation_corvette-schematic-ai.png",
+    "fallback_cutout": "/ships/combat/federation_corvette-cutout.webp",
+    "fallback_schematic": "/ships/combat/federation_corvette-schematic.webp"
+  },
+  {
+    "symbol": "federation_dropship",
+    "source": "/ships/federation_dropship.svg",
+    "source_sha256": "7cae348fe04fd63e777d1db4730dc3d29015c5595b807c133e551370560a91b5",
+    "cutout": "/ships/combat/federation_dropship-cutout.webp",
+    "schematic": "/ships/combat/federation_dropship-schematic.webp",
+    "fallback_cutout": "/ships/combat/federation_dropship-cutout.webp",
+    "fallback_schematic": "/ships/combat/federation_dropship-schematic.webp"
+  },
+  {
+    "symbol": "federation_dropship_mkii",
+    "source": "/ships/federation_dropship_mkii.svg",
+    "source_sha256": "627c900559d9c22f826d2c61b77bb58676f4bda852dc129979ba51011d2ae5d9",
+    "cutout": "/ships/combat/federation_dropship_mkii-cutout.webp",
+    "schematic": "/ships/combat/federation_dropship_mkii-schematic.webp",
+    "fallback_cutout": "/ships/combat/federation_dropship_mkii-cutout.webp",
+    "fallback_schematic": "/ships/combat/federation_dropship_mkii-schematic.webp"
+  },
+  {
+    "symbol": "federation_gunship",
+    "source": "/ships/federation_gunship.svg",
+    "source_sha256": "13575be379a065cc71b44e621f13d1042ff69adde91b2b21c69abeacc907e2cc",
+    "cutout": "/ships/combat/federation_gunship-cutout.webp",
+    "schematic": "/ships/combat/federation_gunship-schematic.webp",
+    "fallback_cutout": "/ships/combat/federation_gunship-cutout.webp",
+    "fallback_schematic": "/ships/combat/federation_gunship-schematic.webp"
+  },
+  {
+    "symbol": "ferdelance",
+    "source": "/ships/ferdelance.svg",
+    "source_sha256": "67ea2ac879e7092fc613c54a7590c0cf6e7490da3c20e254bfa4711ee339144f",
+    "cutout": "/ships/combat/ferdelance-cutout.webp",
+    "schematic": "/ships/combat/ferdelance-schematic.webp",
+    "fallback_cutout": "/ships/combat/ferdelance-cutout.webp",
+    "fallback_schematic": "/ships/combat/ferdelance-schematic.webp"
+  },
+  {
+    "symbol": "hauler",
+    "source": "/ships/hauler.svg",
+    "source_sha256": "8d9a20d14154b4bb9ce15469b2db7e9df5a52ae6a3d0ad2cbd19abb83d1c1dbb",
+    "cutout": "/ships/combat/hauler-cutout.webp",
+    "schematic": "/ships/combat/hauler-schematic.webp",
+    "fallback_cutout": "/ships/combat/hauler-cutout.webp",
+    "fallback_schematic": "/ships/combat/hauler-schematic.webp"
+  },
+  {
+    "symbol": "independant_trader",
+    "source": "/ships/independant_trader.svg",
+    "source_sha256": "087d42a41dc00e20b8693c4511aff1cf366758fad4f77f70b61806c22ec82d14",
+    "cutout": "/ships/combat/independant_trader-cutout.webp",
+    "schematic": "/ships/combat/independant_trader-schematic.webp",
+    "fallback_cutout": "/ships/combat/independant_trader-cutout.webp",
+    "fallback_schematic": "/ships/combat/independant_trader-schematic.webp"
+  },
+  {
+    "symbol": "krait_light",
+    "source": "/ships/krait_light.svg",
+    "source_sha256": "b9957f753cc3493097a357cb49de23da29b20ea82df9768e20300c2594cc6fb6",
+    "cutout": "/ships/combat/krait_light-cutout.webp",
+    "schematic": "/ships/combat/krait_light-schematic.webp",
+    "fallback_cutout": "/ships/combat/krait_light-cutout.webp",
+    "fallback_schematic": "/ships/combat/krait_light-schematic.webp"
+  },
+  {
+    "symbol": "krait_mkii",
+    "source": "/ships/krait_mkii.svg",
+    "source_sha256": "02a2f180053211b98789ec5a89c29865a9b72d159a4ac89a7d0f232e59ee67d1",
+    "cutout": "/ships/combat/krait_mkii-cutout.webp",
+    "schematic": "/ships/combat/krait_mkii-schematic.webp",
+    "fallback_cutout": "/ships/combat/krait_mkii-cutout.webp",
+    "fallback_schematic": "/ships/combat/krait_mkii-schematic.webp"
+  },
+  {
+    "symbol": "lakonminer",
+    "source": "/ships/lakonminer.svg",
+    "source_sha256": "4df5baff81a1aeb1a2d05617b4c4f58f4174fd72099f871e3e2a66e6211cf101",
+    "cutout": "/ships/combat/lakonminer-cutout.webp",
+    "schematic": "/ships/combat/lakonminer-schematic.webp",
+    "fallback_cutout": "/ships/combat/lakonminer-cutout.webp",
+    "fallback_schematic": "/ships/combat/lakonminer-schematic.webp"
+  },
+  {
+    "symbol": "mamba",
+    "source": "/ships/mamba.svg",
+    "source_sha256": "e1d2b5407b8ff9b9ac640e2971a317549a358acb8390ec58e7c8f3ac8c68e280",
+    "cutout": "/ships/combat/mamba-cutout.webp",
+    "schematic": "/ships/combat/mamba-schematic.webp",
+    "fallback_cutout": "/ships/combat/mamba-cutout.webp",
+    "fallback_schematic": "/ships/combat/mamba-schematic.webp"
+  },
+  {
+    "symbol": "mandalay",
+    "source": "/ships/mandalay.svg",
+    "source_sha256": "e2b9032bcf6d2fc89fea19699790872a796bbc7d9b46fb36e3443b9b218c4b96",
+    "cutout": "/ships/combat/mandalay-cutout.webp",
+    "schematic": "/ships/combat/mandalay-schematic.webp",
+    "fallback_cutout": "/ships/combat/mandalay-cutout.webp",
+    "fallback_schematic": "/ships/combat/mandalay-schematic.webp"
+  },
+  {
+    "symbol": "mediumtransport01",
+    "source": "/ships/mediumtransport01.svg",
+    "source_sha256": "0eac6b607a6911372a753d4b635fe0d32d99b9eae214d891fd0105b97040218c",
+    "cutout": "/ships/combat/mediumtransport01-cutout.webp",
+    "schematic": "/ships/combat/mediumtransport01-schematic.webp",
+    "fallback_cutout": "/ships/combat/mediumtransport01-cutout.webp",
+    "fallback_schematic": "/ships/combat/mediumtransport01-schematic.webp"
+  },
+  {
+    "symbol": "orca",
+    "source": "/ships/orca.svg",
+    "source_sha256": "68acf838b5deee7431e0b90269ce1715067df2a0712b3ce957fab4f247406571",
+    "cutout": "/ships/combat/orca-cutout.webp",
+    "schematic": "/ships/combat/orca-schematic.webp",
+    "fallback_cutout": "/ships/combat/orca-cutout.webp",
+    "fallback_schematic": "/ships/combat/orca-schematic.webp"
+  },
+  {
+    "symbol": "panthermkii",
+    "source": "/ships/panthermkii.svg",
+    "source_sha256": "3b21d89a717e682d44c006e9e705d5ac1291ca4abf69156b21babe05789c1cd9",
+    "cutout": "/ships/combat/panthermkii-cutout.webp",
+    "schematic": "/ships/combat/panthermkii-schematic.webp",
+    "fallback_cutout": "/ships/combat/panthermkii-cutout.webp",
+    "fallback_schematic": "/ships/combat/panthermkii-schematic.webp"
+  },
+  {
+    "symbol": "python",
+    "source": "/ships/python.svg",
+    "source_sha256": "3fd02a8abba54349cbddfbfbedcff975c19b4d3e22b9a8ce38c9104a41fc2379",
+    "cutout": "/ships/combat/python-cutout.webp",
+    "schematic": "/ships/combat/python-schematic.webp",
+    "fallback_cutout": "/ships/combat/python-cutout.webp",
+    "fallback_schematic": "/ships/combat/python-schematic.webp"
+  },
+  {
+    "symbol": "python_nx",
+    "source": "/ships/python_nx.svg",
+    "source_sha256": "d4924558a0821839658f6ce54aae260e79aabef77357f067723256d61a08adcd",
+    "cutout": "/ships/combat/python_nx-cutout.webp",
+    "schematic": "/ships/combat/python_nx-schematic.webp",
+    "fallback_cutout": "/ships/combat/python_nx-cutout.webp",
+    "fallback_schematic": "/ships/combat/python_nx-schematic.webp"
+  },
+  {
+    "symbol": "sidewinder",
+    "source": "/ships/sidewinder.svg",
+    "source_sha256": "c79fe8bfa37d0a803df446a8bd17c1e0d2a70115acb24a6387d47e1d6c798656",
+    "cutout": "/ships/combat/sidewinder-cutout.webp",
+    "schematic": "/ships/combat/sidewinder-schematic.webp",
+    "fallback_cutout": "/ships/combat/sidewinder-cutout.webp",
+    "fallback_schematic": "/ships/combat/sidewinder-schematic.webp"
+  },
+  {
+    "symbol": "smallcombat01_nx",
+    "source": "/ships/smallcombat01_nx.svg",
+    "source_sha256": "3a8ecb6005f19fa9aa07d53f1a5a09883f52c8c7f14888f1d1700e5cb9680ab7",
+    "cutout": "/ships/combat/smallcombat01_nx-cutout.webp",
+    "schematic": "/ships/combat/smallcombat01_nx-schematic.webp",
+    "fallback_cutout": "/ships/combat/smallcombat01_nx-cutout.webp",
+    "fallback_schematic": "/ships/combat/smallcombat01_nx-schematic.webp"
+  },
+  {
+    "symbol": "type6",
+    "source": "/ships/type6.svg",
+    "source_sha256": "209ba9869993507387eed76fcd36e9bbb0b56ee57743635072347275a24afc52",
+    "cutout": "/ships/combat/type6-cutout.webp",
+    "schematic": "/ships/combat/type6-schematic.webp",
+    "fallback_cutout": "/ships/combat/type6-cutout.webp",
+    "fallback_schematic": "/ships/combat/type6-schematic.webp"
+  },
+  {
+    "symbol": "type7",
+    "source": "/ships/type7.svg",
+    "source_sha256": "de784b82f6582f595b2ec562b8b11198321581a0dd3ff3e12d19ae1e004bcc63",
+    "cutout": "/ships/combat/type7-cutout.webp",
+    "schematic": "/ships/combat/type7-schematic.webp",
+    "fallback_cutout": "/ships/combat/type7-cutout.webp",
+    "fallback_schematic": "/ships/combat/type7-schematic.webp"
+  },
+  {
+    "symbol": "type8",
+    "source": "/ships/type8.svg",
+    "source_sha256": "5bac8b1d19cc54c037065cde6e57adf74d055c3b313465e164741d896f3f312f",
+    "cutout": "/ships/combat/type8-cutout.webp",
+    "schematic": "/ships/combat/type8-schematic.webp",
+    "fallback_cutout": "/ships/combat/type8-cutout.webp",
+    "fallback_schematic": "/ships/combat/type8-schematic.webp"
+  },
+  {
+    "symbol": "type9",
+    "source": "/ships/type9.svg",
+    "source_sha256": "1d8f0e9f8731b9c0f90a60114a2192366e9cdc762f8b1f764a9013ffa13052cf",
+    "cutout": "/ships/combat/type9-cutout.webp",
+    "schematic": "/ships/combat/type9-schematic.webp",
+    "fallback_cutout": "/ships/combat/type9-cutout.webp",
+    "fallback_schematic": "/ships/combat/type9-schematic.webp"
+  },
+  {
+    "symbol": "type9_military",
+    "source": "/ships/type9_military.svg",
+    "source_sha256": "10ac8c880bb63622ca027814bf3ef1964f8533184995566fa03ec2226d8b162e",
+    "cutout": "/ships/combat/type9_military-cutout.webp",
+    "schematic": "/ships/combat/type9_military-schematic.webp",
+    "fallback_cutout": "/ships/combat/type9_military-cutout.webp",
+    "fallback_schematic": "/ships/combat/type9_military-schematic.webp"
+  },
+  {
+    "symbol": "typex",
+    "source": "/ships/typex.svg",
+    "source_sha256": "5f8ab1422234be3ea9245e74f038940b174459aeb0db282fe86194722af2e61c",
+    "cutout": "/ships/combat/typex-cutout.webp",
+    "schematic": "/ships/combat/typex-schematic.webp",
+    "fallback_cutout": "/ships/combat/typex-cutout.webp",
+    "fallback_schematic": "/ships/combat/typex-schematic.webp"
+  },
+  {
+    "symbol": "typex_2",
+    "source": "/ships/typex_2.svg",
+    "source_sha256": "e1e605e74ebc4bfecec3f37575aa49d449b96844349a8ef1c9c99c3f57f4fa32",
+    "cutout": "/ships/combat/typex_2-cutout.webp",
+    "schematic": "/ships/combat/typex_2-schematic.webp",
+    "fallback_cutout": "/ships/combat/typex_2-cutout.webp",
+    "fallback_schematic": "/ships/combat/typex_2-schematic.webp"
+  },
+  {
+    "symbol": "typex_3",
+    "source": "/ships/typex_3.svg",
+    "source_sha256": "6682682a92b3fbcac99bdc54624c43f83153029a42159cbd6396c30ae31ba40d",
+    "cutout": "/ships/combat/typex_3-cutout.webp",
+    "schematic": "/ships/combat/typex_3-schematic.webp",
+    "fallback_cutout": "/ships/combat/typex_3-cutout.webp",
+    "fallback_schematic": "/ships/combat/typex_3-schematic.webp"
+  },
+  {
+    "symbol": "viper",
+    "source": "/ships/viper.svg",
+    "source_sha256": "359f33f8d63dde2a9c7b6296c853faa3d778c38e57728b74d1b5ab780223eb2b",
+    "cutout": "/ships/combat/viper-cutout.webp",
+    "schematic": "/ships/combat/viper-schematic.webp",
+    "fallback_cutout": "/ships/combat/viper-cutout.webp",
+    "fallback_schematic": "/ships/combat/viper-schematic.webp"
+  },
+  {
+    "symbol": "viper_mkiv",
+    "source": "/ships/viper_mkiv.svg",
+    "source_sha256": "2efb2a3010970d1c72b29248d7be406e2d7969bcf7b4924f1143a14f88e39f78",
+    "cutout": "/ships/combat/viper_mkiv-cutout.webp",
+    "schematic": "/ships/combat/viper_mkiv-schematic.webp",
+    "fallback_cutout": "/ships/combat/viper_mkiv-cutout.webp",
+    "fallback_schematic": "/ships/combat/viper_mkiv-schematic.webp"
+  },
+  {
+    "symbol": "vulture",
+    "source": "/ships/vulture.svg",
+    "source_sha256": "6ae9d73b7607a0a49c0054996009a96ab8366bc55adf1dea24c98ca85d124c16",
+    "cutout": "/ships/combat/vulture-cutout.webp",
+    "schematic": "/ships/combat/vulture-schematic.webp",
+    "fallback_cutout": "/ships/combat/vulture-cutout.webp",
+    "fallback_schematic": "/ships/combat/vulture-schematic.webp"
+  }
+]
