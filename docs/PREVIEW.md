@@ -1,6 +1,10 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.12.1-preview.4**. It contains Navigation alongside **Explorer, Exobiology, Powerplay, Live Mining, Combat Operations and offline Windows/Kokoro voice announcements together**. All stable v0.12.0 features are retained. Discovery notifications use the approved Option 01 style.
+The single development build is **FrameShift Command Preview 0.12.1-preview.5**. It contains Navigation alongside **Explorer, Exobiology, Powerplay, Live Mining, Combat Operations and offline Windows/Kokoro voice announcements together**. All stable v0.12.0 features are retained. Discovery notifications use the approved Option 01 style.
+
+## Simple route tracker — current Preview
+
+Navigation now shows one clean Route Planner screen: import a completed Spansh JSON/CSV, save and track it, or keep it in the saved-route library. Progress, next-system copying and pause/resume remain; rename/export/progress corrections are tucked under Route actions. Separate planner modes, manual route forms, lookup forms and calculation options are removed from the workspace. Existing routes, progress, profiles, replay isolation and the optional HUD remain preserved. [Instructions, screenshots and verification](NAVIGATION-SIMPLE.md).
 
 ## Full-width My Ship — current Preview
 

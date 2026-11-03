@@ -1,4 +1,6 @@
-# Navigation — combined Preview 0.12.0-preview.4
+# Original Navigation implementation — Preview 0.12.0-preview.4
+
+The current workspace was simplified in **0.12.1-preview.5**. Use [Simple Route Tracker](NAVIGATION-SIMPLE.md) for the current UI and installation instructions. The sections below record the original implementation and its retained underlying data/overlay behaviour; the old planner tabs and manual forms are no longer shown.
 
 Implemented on the shared private `preview` branch, based on stable v0.11.1.
 Master, production identity, public downloads and updater feed are unchanged.

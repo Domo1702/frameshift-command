@@ -331,7 +331,7 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
                 false,
             );
         }
-        "activate" => {
+        "activate" | "track" => {
             let id = value.as_str().ok_or("Route ID required")?;
             let r = n
                 .routes
@@ -343,7 +343,9 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
                     "A carrier leg exceeds its configured range. Correct the plan first".into(),
                 );
             }
-            if !r.reviewed {
+            // Track is the explicit action on the displayed imported itinerary.
+            // Existing activate callers retain their separate review requirement.
+            if !r.reviewed && action != "track" {
                 return Err("Review the imported plan's range, fuel, permits and escape feasibility before activating it".into());
             }
             if r.kind == "carrier" {
@@ -366,6 +368,7 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
                 }
                 r.ship_id = c.current_ship.clone();
             }
+            r.reviewed = true;
             r.activated = at.into();
             r.status = if r.next >= r.waypoints.len() {
                 "completed"

@@ -1,14 +1,14 @@
 # Spansh Neutron and Fleet Carrier file import
 
-Available in combined Preview **0.12.0-preview.4** on `preview`. Includes the material inventory fixes from Preview 3. Stable Master, public downloads and production update installation remain unchanged.
+File import was introduced in combined Preview **0.12.0-preview.4**. The current workflow is the simplified **0.12.1-preview.5** route tracker on `preview`. [Current UI and verification](NAVIGATION-SIMPLE.md). Stable Master, public downloads and production update installation remain unchanged.
 
 ## Use
 
-1. Open Navigation → **Neutron / Galaxy planner** or **Fleet Carrier planner** and choose **Open official Spansh planner**. Calculate the route on the Spansh website.
+1. Calculate the route on the Spansh website.
 2. On the completed **Neutron Plotter** or **Fleet Carrier** result, download **JSON**, preferably. English CSV exports also work. JSON avoids translated column headings and preserves more fields.
-3. In FrameShift choose **Import Spansh JSON / CSV**, or use **Import route** in the Navigation heading. Select the downloaded file directly; no manual conversion is needed.
-4. Inspect **Review imported route**: first system/origin, destination, ordered waypoints, distances, neutron/restock stops and supplied carrier fuel estimates. Rename it if desired. A CSV without type markers offers a route-type selector.
-5. Choose **Save imported route**. This saves a draft and leaves the current active route intact. Review the existing route checks before choosing **Resume** in Saved routes. The existing guidance, copy-next and HUD then follow it.
+3. In FrameShift Navigation choose **Import Spansh file**. Select the downloaded file directly; no manual conversion or planner-mode selection is needed.
+4. Inspect **Import route**: first system/origin, destination and ordered stops. Rename it if desired. A CSV without identifying type markers requests JSON rather than guessing a vehicle.
+5. Choose **Save & track**, or **Save for later** to leave the current active route intact. Select a saved route and choose **Track route** or **Resume route** later. Paused progress is retained. Copy next system and the existing HUD follow the tracked route.
 
 Cancel discards the unsaved preview. Selecting another Commander or switching replay scope clears it, including unfinished file reads. Files are read locally; no provider consent or network lookup is required to import. Source files and Elite journal files are not modified.
 
@@ -23,7 +23,7 @@ File size is limited to 2 MB and 2–2,000 systems including origin. Order and r
 
 **Fuel Used** is a supplied per-jump estimate. **Fuel Remaining**, market Tritium and straight-line **Distance Remaining** are not substituted for consumption, current tank readings or travelled distance. Imported fuel is not recalculated after carrier load changes. The recorded source time is explicitly the file-import time; original calculation time is unknown. Range is unknown when not supplied by this adapter. Continue to verify the route against the original Spansh result.
 
-This adapter supports Neutron Plotter and Fleet Carrier exports. Galaxy Plotter exports with ship fuel/injection fields, exploration body lists, incomplete jobs and arbitrary JSON layouts are rejected rather than treated as carrier routes. Manual Galaxy plans, in-game route import and FrameShift Galaxy JSON continue to work. Direct online route generation is still unavailable in this build.
+This adapter supports Neutron Plotter and Fleet Carrier exports. Galaxy Plotter exports with ship fuel/injection fields, exploration body lists, incomplete jobs and arbitrary JSON layouts are rejected rather than treated as carrier routes. Existing saved Galaxy plans remain trackable and FrameShift JSON remains importable. Manual creation and in-game route import are no longer exposed in this workspace. Direct online route generation remains unavailable.
 
 ## Format verification and tests
 
@@ -35,4 +35,4 @@ Synthetic format fixtures live under `tests/fixtures/navigation/`; no real Comma
 
 ## Install
 
-Close Preview and run `.tools/preview/delivery/FrameShift Command Preview_0.12.0-preview.4_x64-setup.exe`. This updates the existing combined Preview and retains its own database and settings. The installer was built but not run automatically. Real route-file/game acceptance remains with the user.
+Close Preview and run `.tools/preview/delivery/FrameShift Command Preview_0.12.1-preview.5_x64-setup.exe`. This updates the existing combined Preview and retains its own database and settings. Real route-file/game acceptance remains with the user.

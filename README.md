@@ -75,7 +75,7 @@ Future feature work stays on `preview`. Production promotion requires explicit u
 
 **Preview 0.12.0-preview.4** validated this feature set in the existing isolated test identity. Stable v0.12.0 retains production data and update settings; Preview data is not migrated.
 
-**Current Preview: 0.12.1-preview.4.** The approved full-width My Ship combat panel stays at the top, with live state indicators, last-reported hull and a grouped recorded-ammunition table. [Layout, data limits and checks](docs/COMBAT-COMMAND.md). Cards below retain their saved arrangement. Combat totals and the timer still continue through travel: [session behaviour](docs/COMBAT-SESSIONS.md). All combined Preview features remain included. Public stable remains v0.12.0.
+**Current Preview: 0.12.1-preview.5.** Navigation is now a simple Spansh file importer and route tracker, with a saved-route library, next-system copy, progress and pause/resume. Separate planner modes and manual calculation forms are removed. [Use and checks](docs/NAVIGATION-SIMPLE.md). The full-width Combat panel and all other combined Preview features remain included. Public stable remains v0.12.0.
 
 ## Voice announcements
 

@@ -120,6 +120,8 @@ export function installNavigationBridge() {
           r.status = args.action === 'pause' ? 'paused' : 'cancelled';
           n.active = null;
           break;
+        case 'track':
+          n.routes.find((r) => r.id === v).reviewed = true;
         case 'activate':
           n.active = v;
           n.routes.find((r) => r.id === v).status = 'active';
@@ -149,12 +151,14 @@ export function installNavigationBridge() {
           break;
         case 'previous':
           r.next = Math.max(1, r.next - 1);
+          r.completed = r.completed.filter((c) => c.index < r.next);
           break;
         case 'settings':
           n.settings = v;
           break;
         case 'set_next':
           r.next = v;
+          r.completed = r.completed.filter((c) => c.index < r.next);
           break;
       }
       window.__dashboardFixture.update(snapshot);

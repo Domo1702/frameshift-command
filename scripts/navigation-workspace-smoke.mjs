@@ -7,7 +7,8 @@ import { createHash } from 'node:crypto';
 const root = resolve('.tools/navigation/native-' + Date.now()),
   journals = resolve(root, 'journals');
 fs.mkdirSync(journals, { recursive: true });
-fs.mkdirSync('docs/screenshots/navigation', { recursive: true });
+const screenshots = process.env.NAVIGATION_SCREENSHOTS || 'docs/screenshots/navigation';
+fs.mkdirSync(screenshots, { recursive: true });
 const file = resolve(journals, 'Journal.SyntheticNavigation.log'),
   report = {
     passed: false,
@@ -179,7 +180,7 @@ const route = (kind) => ({
 });
 async function shot(name) {
   fs.writeFileSync(
-    `docs/screenshots/navigation/native-${name}.png`,
+    `${screenshots}/native-${name}.png`,
     Buffer.from(await request('GET', `/session/${session}/screenshot`), 'base64'),
   );
 }
@@ -241,7 +242,7 @@ try {
   await until(
     () =>
       execute(
-        'return document.querySelector(".nav-workspace").textContent.includes("bound to another ship")',
+        'return document.querySelector(".nav-workspace").textContent.includes("linked to another ship")',
       ),
     'ship mismatch warning',
   );
@@ -364,23 +365,14 @@ try {
   report.checks.overlaySettingsVisibilityRecovery = true;
   await invoke('navigation_overlay_action', { action: 'settings' });
   await until(
-    () => execute('return !!document.querySelector(".nav-notification-row")'),
+    () => execute('return !!document.querySelector(".nav-simple-settings")'),
     'HUD settings handoff',
   );
+  assert.ok((await commander()).navigation.history.some((r) => r.kind === 'arrival observation'));
   await execute(
-    'Array.from(document.querySelectorAll(".nav-tabs button")).find(b=>b.textContent.trim()==="Route history").click();',
+    '[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Close overlay settings").click()',
   );
-  await until(
-    () =>
-      execute(
-        'return [...document.querySelectorAll(".nav-history")].some(e=>e.textContent.includes("arrival observation"))',
-      ),
-    'readable route history',
-  );
-  await execute(
-    'Array.from(document.querySelectorAll(".nav-tabs button")).find(b=>b.textContent.trim()==="Active route").click();',
-  );
-  report.checks.hudSettingsAndReadableHistory = true;
+  report.checks.hudSettingsAndRetainedHistory = true;
   await select('NAV-OTHER:Live');
   await until(
     async () => (await invoke('get_navigation_overlay')).commanderId === 'NAV-OTHER:Live',
@@ -426,7 +418,7 @@ try {
     );
     assert.equal((await commander()).navigation.active, previousActive);
     await execute(
-      'Array.from(document.querySelectorAll("button")).find(e=>e.textContent.trim()==="Save imported route").click()',
+      'Array.from(document.querySelectorAll("button")).find(e=>e.textContent.trim()==="Save for later").click()',
     );
     await until(
       async () =>
@@ -459,8 +451,31 @@ try {
   const importedNeutron = (await commander()).navigation.routes.find(
     (r) => r.source === 'Spansh JSON',
   );
-  await control('save', { ...importedNeutron, reviewed: true });
-  await control('activate', importedNeutron.id);
+  await nav();
+  await execute(
+    '[...document.querySelectorAll(".nav-saved")].find(b=>b.querySelector("strong").textContent===arguments[0]).click()',
+    [importedNeutron.name],
+  );
+  await until(
+    () =>
+      execute(
+        'return document.querySelector(".nav-route-hero").textContent.includes(arguments[0])',
+        [importedNeutron.name],
+      ),
+    'saved route selected',
+  );
+  await execute(
+    '[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Track route").click()',
+  );
+  await until(
+    async () => (await commander()).navigation.active === importedNeutron.id,
+    'one-click tracking',
+  );
+  assert.equal(
+    (await commander()).navigation.routes.find((r) => r.id === importedNeutron.id).reviewed,
+    true,
+  );
+  report.checks.simpleImportSavedLibraryAndTrackAction = true;
   append({
     event: 'FSDJump',
     StarSystem: 'SYNTHETIC NEUTRON',

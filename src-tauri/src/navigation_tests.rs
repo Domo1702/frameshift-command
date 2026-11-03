@@ -1,6 +1,24 @@
 use crate::{navigation::*, state::Commander};
 use serde_json::{json, Value};
 #[test]
+fn direct_tracking_keeps_paused_progress_and_validates_the_vehicle() {
+    let mut c = c("galaxy");
+    action(&mut c,"confirm",Value::Null,"2026-11-02T10:01:00Z").unwrap();
+    action(&mut c,"pause",Value::Null,"2026-11-02T10:02:00Z").unwrap();
+    c.navigation.routes[0].reviewed=false;
+    let progress=c.navigation.routes[0].completed.clone();
+    assert!(action(&mut c,"activate",json!("r"),"2026-11-02T10:03:00Z").is_err());
+    action(&mut c,"track",json!("r"),"2026-11-02T10:04:00Z").unwrap();
+    assert_eq!(c.navigation.routes[0].next,2);
+    assert_eq!(serde_json::to_value(&c.navigation.routes[0].completed).unwrap(),serde_json::to_value(progress).unwrap());
+    assert!(c.navigation.routes[0].reviewed);
+    action(&mut c,"pause",Value::Null,"2026-11-02T10:05:00Z").unwrap();
+    c.current_ship=Some("different".into());
+    assert!(action(&mut c,"track",json!("r"),"2026-11-02T10:06:00Z").is_err());
+    assert!(c.navigation.active.is_none());
+    assert_eq!(c.navigation.routes[0].next,2);
+}
+#[test]
 fn a_duplicate_can_be_reviewed_and_bound_to_the_current_ship() {
     let mut c = c("galaxy");
     c.current_ship = Some("8".into());

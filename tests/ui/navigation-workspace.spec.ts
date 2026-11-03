@@ -1,37 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 import { navigationSnapshot, installNavigationBridge } from '../navigation-fixture.mjs';
-test('portable import requires review and export preserves documented fields', async ({ page }) => {
-  await setup(page);
-  const plan = navigationSnapshot().state.commanders['QA:Live'].navigation.routes[0];
-  plan.name = 'Imported synthetic route';
-  await page.locator('input[type=file]').setInputFiles({
-    name: 'fixture.navigation.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(
-      JSON.stringify({ format: 'frameshift-navigation', version: 1, route: plan }),
-    ),
-  });
-  await expect(page.getByRole('region', { name: 'Imported route preview' })).toBeVisible();
-  await page.getByRole('button', { name: 'Save imported route', exact: true }).click();
-  await expect(page.getByLabel('Name for Imported synthetic route', { exact: true })).toBeVisible();
-  const card = page
-    .locator('.nav-saved')
-    .filter({ has: page.getByLabel('Name for Imported synthetic route', { exact: true }) });
-  await expect(card.getByRole('button', { name: 'Resume', exact: true })).toBeDisabled();
-  const download = page.waitForEvent('download');
-  await card.getByRole('button', { name: 'Export', exact: true }).click();
-  const file = await download;
-  expect(file.suggestedFilename()).toContain('.navigation.json');
-  const stream = await file.createReadStream();
-  const chunks: Buffer[] = [];
-  for await (const chunk of stream!) chunks.push(chunk);
-  const exported = JSON.parse(Buffer.concat(chunks).toString());
-  expect(exported.format).toBe('frameshift-navigation');
-  expect(exported.route.name).toBe('Imported synthetic route');
-  expect(exported.route.next).toBe(1);
-  expect(exported.route.reviewed).toBe(false);
-});
 async function setup(page: Page, hud = false) {
   await page.addInitScript(installFixtureBridge, {
     snapshot: navigationSnapshot(),
@@ -52,79 +21,89 @@ for (const [width, height] of [
   [760, 1000],
   [560, 600],
 ])
-  test(`navigation ${width}x${height}`, async ({ page }) => {
+  test(`simple route tracker ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await setup(page);
     await expect(page.locator('.nav-route-hero')).toContainText('SYNTHETIC LONG SYSTEM 2');
-    for (const title of [
-      'Active route',
-      'Fleet Carrier planner',
-      'Neutron / Galaxy planner',
-      'Saved routes',
-      'Route history',
-      'Settings',
-    ]) {
-      await page
-        .getByRole('navigation', { name: 'Navigation sections' })
-        .getByRole('button', { name: title, exact: true })
-        .click();
-      const issues = await page.locator('.nav-workspace').evaluate((el) => ({
-        overflow: document.documentElement.scrollWidth > innerWidth,
-        clipped: [...el.querySelectorAll('button,input:not([hidden]),select,textarea')]
-          .filter((n) => {
-            const r = n.getBoundingClientRect();
+    await expect(page.getByRole('complementary', { name: 'Saved routes' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Navigation sections' })).toHaveCount(0);
+    for (const settings of [false, true]) {
+      if (settings)
+        await page.getByRole('button', { name: 'Route overlay settings', exact: true }).click();
+      expect(
+        await page.locator('.nav-workspace').evaluate((el) => ({
+          overflow: document.documentElement.scrollWidth > innerWidth,
+          clipped: [...el.querySelectorAll('button,input:not([hidden]),select')].some((e) => {
+            const r = e.getBoundingClientRect();
             return r.width > 0 && (r.left < 0 || r.right > innerWidth + 1);
-          })
-          .map((n) => n.getAttribute('aria-label') ?? n.textContent),
-      }));
-      expect(issues, `${title} viewport bounds`).toEqual({ overflow: false, clipped: [] });
+          }),
+        })),
+      ).toEqual({ overflow: false, clipped: false });
     }
-    await page
-      .getByRole('navigation', { name: 'Navigation sections' })
-      .getByRole('button', { name: 'Active route', exact: true })
-      .click();
-    await page.screenshot({
-      path: `docs/screenshots/navigation/navigation-${width}x${height}.png`,
-    });
-    const index = page.locator('.nav-index').filter({ hasText: /^11$/ });
-    await expect(index).toHaveCSS('white-space', 'nowrap');
+    await page.getByRole('button', { name: 'Close overlay settings', exact: true }).click();
+    await expect(page.locator('.nav-index').filter({ hasText: /^11$/ })).toHaveCSS(
+      'white-space',
+      'nowrap',
+    );
+    if ((width === 1080 && height === 960) || width === 1920 || width === 560)
+      await page.screenshot({
+        path: `docs/screenshots/navigation-simple/tracker-${width}x${height}.png`,
+      });
   });
-test('manual progress, pause/resume, save/rename and honest offline planning', async ({ page }) => {
+test('pause, resume, rename and manual correction preserve the selected itinerary', async ({
+  page,
+}) => {
   await setup(page);
-  await page.getByRole('button', { name: 'Manually confirm next' }).click();
-  await expect(page.locator('.nav-route-hero')).toContainText('Manual 1');
-  await page.getByRole('button', { name: 'Previous', exact: true }).click();
+  await page.getByRole('button', { name: 'Mark reached', exact: true }).click();
+  await expect(page.locator('.nav-simple-progress')).toContainText('1 / 14');
+  await page.getByText('Route actions', { exact: true }).click();
+  await page.getByRole('button', { name: 'Previous stop', exact: true }).click();
+  await expect(page.locator('.nav-simple-progress')).toContainText('0 / 14');
+  await page.getByLabel('Saved route name', { exact: true }).fill('Renamed test route');
+  await page.getByRole('button', { name: 'Rename', exact: true }).click();
+  await expect(page.locator('.nav-route-hero')).toContainText('Renamed test route');
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
-  await expect(page.locator('.nav-workspace')).toContainText('No active route');
+  await expect(page.locator('.nav-route-hero')).toContainText('Paused');
+  await page.getByRole('button', { name: 'Resume route', exact: true }).click();
+  await expect(page.locator('.nav-route-hero')).toContainText('Tracking');
+  await page.getByLabel('Correct next stop', { exact: true }).selectOption('3');
+  await page.getByRole('button', { name: 'Set next stop', exact: true }).click();
+  await expect(page.locator('.nav-next-system')).toContainText('SYNTHETIC LONG SYSTEM 4');
+});
+test('portable JSON remains exportable and the saved library does not switch tracking on selection', async ({
+  page,
+}) => {
+  await setup(page);
+  const plan = navigationSnapshot().state.commanders['QA:Live'].navigation.routes[0];
+  plan.name = 'Portable test route';
   await page
-    .getByRole('navigation', { name: 'Navigation sections' })
-    .getByRole('button', { name: 'Saved routes', exact: true })
-    .click();
-  await page.getByRole('button', { name: 'Resume', exact: true }).click();
-  await page
-    .getByRole('navigation', { name: 'Navigation sections' })
-    .getByRole('button', { name: 'Fleet Carrier planner', exact: true })
-    .click();
-  await expect(page.locator('.nav-workspace')).toContainText(
-    'Automatic route calculation is unavailable',
-  );
-  await page.getByLabel('Route name', { exact: true }).fill('QA carrier plan');
-  await page.getByLabel('Destination', { exact: true }).fill('SYNTHETIC DESTINATION');
-  await page.getByRole('button', { name: 'Review ordered plan', exact: true }).click();
-  await page.getByText('I reviewed range, fuel/load').click();
-  await page.getByRole('button', { name: 'Save route', exact: true }).click();
-  await page
-    .getByRole('navigation', { name: 'Navigation sections' })
-    .getByRole('button', { name: 'Saved routes', exact: true })
-    .click();
-  await expect(page.getByLabel('Name for QA carrier plan', { exact: true })).toBeVisible();
-  await page.getByLabel('Name for QA carrier plan', { exact: true }).fill('QA renamed');
-  await page
-    .locator('.nav-saved')
-    .filter({ has: page.getByLabel('Name for QA carrier plan', { exact: true }) })
-    .getByRole('button', { name: 'Rename', exact: true })
-    .click();
-  await expect(page.getByLabel('Name for QA renamed', { exact: true })).toBeVisible();
+    .getByLabel('Navigation route file', { exact: true })
+    .setInputFiles({
+      name: 'portable.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({ format: 'frameshift-navigation', version: 1, route: plan }),
+      ),
+    });
+  await page.getByRole('button', { name: 'Save for later', exact: true }).click();
+  await expect(page.locator('.nav-route-hero')).toContainText('portable');
+  await page.getByText('Route actions', { exact: true }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  const stream = await (await download).createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream!) chunks.push(chunk);
+  const exported = JSON.parse(Buffer.concat(chunks).toString());
+  expect(exported.format).toBe('frameshift-navigation');
+  expect(exported.route.reviewed).toBe(false);
+  expect(
+    await page.evaluate(
+      () =>
+        (window as any).__dashboardFixture.snapshot().state.commanders['QA:Live'].navigation.active,
+    ),
+  ).toBe('test');
+  await page.getByRole('button', { name: 'Track route', exact: true }).click();
+  await expect(page.locator('.nav-route-hero')).toContainText('Tracking');
 });
 test('HUD modes and independent visibility/settings', async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 300 });
