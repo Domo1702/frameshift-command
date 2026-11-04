@@ -1,0 +1,111 @@
+{
+  "passed": true,
+  "version": "0.12.2",
+  "syntheticData": true,
+  "installedApplicationChanged": false,
+  "installerExecuted": false,
+  "checks": {
+    "savedOverflowAndSubsequentConsumptionRepaired": true,
+    "compactAllCategoriesAndProfileIsolation": true,
+    "restartAndReadOnlyJournals": true
+  },
+  "layouts": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "type": "RAW",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "type": "MANUFACTURED",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "type": "ENCODED",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 1064,
+      "height": 921,
+      "type": "RAW",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 1064,
+      "height": 921,
+      "type": "MANUFACTURED",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 1064,
+      "height": 921,
+      "type": "ENCODED",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 744,
+      "height": 961,
+      "type": "RAW",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 744,
+      "height": 961,
+      "type": "MANUFACTURED",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 744,
+      "height": 961,
+      "type": "ENCODED",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 544,
+      "height": 561,
+      "type": "RAW",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 544,
+      "height": 561,
+      "type": "MANUFACTURED",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 544,
+      "height": 561,
+      "type": "ENCODED",
+      "cardHeight": 88,
+      "overflow": false
+    }
+  ],
+  "outer": {
+    "height": 960,
+    "width": 1080
+  },
+  "build": {
+    "defaultDataDirectory": "C:\\Users\\domin\\AppData\\Roaming\\com.frameshift.command",
+    "identifier": "com.frameshift.command",
+    "preview": false,
+    "updatesEnabled": true,
+    "version": "0.12.2",
+    "webviewDataDirectory": "C:\\Users\\domin\\AppData\\Local\\com.frameshift.command"
+  },
+  "driverLog": ""
+}

@@ -1,6 +1,6 @@
 # Compact material inventory
 
-Combined Preview **0.12.2-preview.1**. Stable v0.12.1 remains published. The user approved the [compact-card mockup](design/materials-compact-approved.png) on 4 November 2026.
+Available in stable **0.12.2** and combined Preview **0.12.2-preview.1**. Stable promotion was authorised on 4 November 2026. The user approved the [compact-card mockup](design/materials-compact-approved.png) on 4 November 2026.
 
 Only the individual material cards change. Raw / Manufactured / Encoded tabs, grade and stock filters, search, family headings, sorting and Trade planner remain in place. Every card, including Guardian, Thargoid and uncatalogued items, is **88 pixels high**, down from approximately 186 pixels in the primary half-screen layout. The grade stays above the small icon, with the name alongside it and an owned/maximum count. Card progress bars are removed. Favorites, details, planned shortages and unknown-stock/limit labels remain available. Longer names wrap up to three lines and keep their full accessible name and hover title.
 
@@ -16,7 +16,7 @@ TypeScript and the combined Preview build, 738 frontend tests, 153 backend tests
 
 [Packaged acceptance](materials-compact-native.json) uses isolated synthetic data and the real stable executable to create old overflow, then opens the same test data with Preview to verify repair, compact layouts, profile separation, details and restart. It does not install or modify the production application. Actual gameplay remains manual acceptance.
 
-Close Preview and run `.tools/preview/delivery/FrameShift Command Preview_0.12.2-preview.1_x64-setup.exe`. This upgrades the same shared Preview identity and retains its isolated data. Production automatic update installation remains disabled in Preview. Stable/public repositories are unchanged by this work.
+Close Preview and run `.tools/preview/delivery/FrameShift Command Preview_0.12.2-preview.1_x64-setup.exe`. This upgrades the same shared Preview identity and retains its isolated data. Production automatic update installation remains disabled in Preview. For stable, use the [official v0.12.2 installer](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.12.2) or Settings → Check for updates.
 
 ![Raw compact cards](screenshots/materials-compact/native/raw-1064.png)
 

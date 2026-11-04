@@ -1,0 +1,29 @@
+{
+  "version": "0.12.2",
+  "typescript": "passed in signed production build",
+  "frontend": 738,
+  "rust": 153,
+  "rustIgnored": 1,
+  "browserCases": 17,
+  "testScope": "Passing feature-code suites retained from Preview; release changes are version/documentation only. Packaged production and upgrade checks rerun.",
+  "signedWindowsBuild": true,
+  "productionNative": {
+    "materials": true,
+    "cachedOverflowAndConsumptionRepair": true,
+    "productionIdentity": true,
+    "updaterEnabled": true,
+    "syntheticDataIsolated": true
+  },
+  "upgrade": {
+    "from": "0.12.1",
+    "to": "0.12.2",
+    "preserved": true,
+    "materialEvidenceRetrievalTimesRefreshed": true
+  },
+  "originalKeySignature": true,
+  "tamperRejected": true,
+  "journalsReadOnly": true,
+  "installerExecuted": false,
+  "liveGameAcceptance": false,
+  "verifiedAt": "2026-11-04T15:02:38.055Z"
+}

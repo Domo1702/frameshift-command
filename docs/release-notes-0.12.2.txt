@@ -1,0 +1,7 @@
+Compact Materials and accurate inventory
+
+- Compact 88-pixel material cards across Raw, Manufactured, Encoded, Guardian and Thargoid rows. Grade above the icon, material name and owned/maximum count stay visible; card progress bars are removed. Existing tabs, filters, family headings, favorites and details are retained.
+- Correct material bundle overflow: when 199 of 200 slots are occupied, a three-unit pickup accepts one. Later crafting, trades and rewards use the corrected inventory.
+- One-time retained-journal inventory repair corrects saved over-counts and subsequent consumption. Full journal snapshots remain authoritative; unverified special-material limits remain unknown. Other Commander state, layouts, consent and journal offsets are preserved.
+
+All combined features remain included. Journals remain read-only. Preview data is not copied into production. Updates use the existing signing key. Windows Authenticode signing is not configured. Actual gameplay, physical monitor/DPI combinations and audible audio acceptance remain manual checks.
