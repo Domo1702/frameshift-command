@@ -161,6 +161,37 @@ mod tests {
         let db=Database::from_connection(db.connection).unwrap();
         assert_eq!(serde_json::to_value(&db.state).unwrap(),before);
     }
+    #[test]
+    fn material_upgrade_repairs_overflow_then_consumption_without_changing_other_state() {
+        let mut db=Database::memory().unwrap();
+        let events=[json!({"event":"LoadGame","FID":"F1","Commander":"QA","Credits":500}),
+            json!({"event":"Materials","Raw":[{"Name":"cadmium","Count":199}],"Manufactured":[{"Name":"pharmaceuticalisolators","Count":99}],"Encoded":[{"Name":"dataminedwake","Count":99}]}),
+            json!({"event":"MaterialCollected","Name":"cadmium","Category":"Raw","Count":3}),
+            json!({"event":"MaterialCollected","Name":"pharmaceuticalisolators","Category":"Manufactured","Count":3}),
+            json!({"event":"MaterialCollected","Name":"dataminedwake","Category":"Encoded","Count":3}),
+            json!({"event":"EngineerCraft","Ingredients":[{"Name":"cadmium","Count":4},{"Name":"pharmaceuticalisolators","Count":4},{"Name":"dataminedwake","Count":4}]})];
+        db.ingest("Journal.Materials.log",1000,"keep-offset",&events.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
+        let expected=db.state.clone();
+        let mut old=expected.clone();
+        for name in ["cadmium","pharmaceuticalisolators","dataminedwake"] {
+            let row=old.commanders.get_mut("F1:Live").unwrap().materials.get_mut(name).unwrap();
+            row["count"]=json!(row["count"].as_i64().unwrap()+2);
+        }
+        db.save_state_and_prefs(old,&[("material_projection_version".into(),json!(0)),("keep-layout".into(),json!({"cards":["saved"]}))]).unwrap();
+        let db=Database::from_connection(db.connection).unwrap();
+        // Evidence retrieval times are fresh; only those timestamps may differ.
+        for name in ["cadmium","pharmaceuticalisolators","dataminedwake"] {
+            assert_eq!(db.state.commanders["F1:Live"].materials[name]["count"],expected.commanders["F1:Live"].materials[name]["count"]);
+        }
+        let mut restored=db.state.clone();
+        restored.commanders.get_mut("F1:Live").unwrap().materials=expected.commanders["F1:Live"].materials.clone();
+        assert_eq!(serde_json::to_value(restored).unwrap(),serde_json::to_value(&expected).unwrap());
+        assert_eq!(db.checkpoint("Journal.Materials.log").unwrap(),(1000,"keep-offset".into()));
+        assert_eq!(db.get_pref("keep-layout").unwrap(),Some(json!({"cards":["saved"]})));
+        let before=serde_json::to_value(&db.state).unwrap();
+        let db=Database::from_connection(db.connection).unwrap();
+        assert_eq!(serde_json::to_value(&db.state).unwrap(),before);
+    }
 
     #[test]
     fn late_history_does_not_rotate_the_existing_console_art_for_the_same_location() {
@@ -354,7 +385,32 @@ impl Database {
         db.upgrade_carrier_projection()?;
         db.upgrade_operations_projection()?;
         db.upgrade_navigation_projection()?;
+        db.upgrade_material_projection()?;
         Ok(db)
+    }
+    fn upgrade_material_projection(&mut self) -> Result<()> {
+        if self.get_pref("material_projection_version")? == Some(serde_json::json!(1)) { return Ok(()); }
+        // Rebuild retained material events without reapplying credits, ships or
+        // notifications to saved state. Repair consumption after over-cap
+        // pickups too, rather than just hiding excessive totals in the UI.
+        let mut history = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Materials','MaterialCollected','MaterialDiscarded','MaterialTrade','EngineerCraft','Synthesis','TechnologyBroker','MissionCompleted') ORDER BY source,position").map_err(|e|e.to_string())?;
+            let rows = stmt.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
+            for row in rows {
+                let (source,pos,raw) = row.map_err(|e|e.to_string())?;
+                history.apply(&serde_json::from_str(&raw).map_err(|e|e.to_string())?,&format!("{source}:{pos}"),true);
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, rebuilt) in history.commanders {
+            if !rebuilt.companion.contains_key("MaterialsSnapshot") { continue; }
+            if let Some(current) = next.commanders.get_mut(&id) {
+                current.materials = rebuilt.materials;
+                current.companion.insert("MaterialsSnapshot".into(),rebuilt.companion["MaterialsSnapshot"].clone());
+            }
+        }
+        self.save_state_and_prefs(next,&[("material_projection_version".into(),serde_json::json!(1))])
     }
     fn upgrade_navigation_projection(&mut self)->Result<()> {
         if self.get_pref("navigation_projection_version")?==Some(serde_json::json!(1)){return Ok(());}

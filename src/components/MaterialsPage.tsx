@@ -51,26 +51,13 @@ function MaterialTile({ m, onSelect }: { m: InventoryMaterial; onSelect: () => v
         </span>
         <span className="material-tile-content">
           <strong title={m.name}>{m.name}</strong>
-          {m.capacity != null && (
-            <span
-              className="material-tile-meter"
-              role="meter"
-              aria-label={`${m.name} storage`}
-              aria-valuemin={0}
-              aria-valuemax={m.capacity}
-              aria-valuenow={m.owned ?? undefined}
-              aria-valuetext={m.owned == null ? 'Quantity unknown' : `${m.owned} of ${m.capacity}`}
-            >
-              <i style={{ width: `${Math.min(100, (100 * (m.owned ?? 0)) / m.capacity)}%` }} />
-            </span>
-          )}
-          <span>
+          <span className="material-tile-count">
             {m.owned == null
               ? 'Quantity unknown'
               : m.capacity == null
                 ? `${m.owned} owned`
                 : `${m.owned} / ${m.capacity}`}
-            {m.capacity == null && <small> · limit unverified</small>}
+            {m.capacity == null && <small className="material-tile-limit">Limit unverified</small>}
           </span>
           {m.required > 0 && (
             <small className="material-tile-need">

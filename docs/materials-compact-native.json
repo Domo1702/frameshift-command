@@ -1,0 +1,124 @@
+{
+  "passed": true,
+  "version": "0.12.2-preview.1",
+  "syntheticData": true,
+  "installedApplicationChanged": false,
+  "installerExecuted": false,
+  "checks": {
+    "savedOverflowAndSubsequentConsumptionRepaired": true,
+    "compactAllCategoriesAndProfileIsolation": true,
+    "restartAndReadOnlyJournals": true
+  },
+  "layouts": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "type": "RAW",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "type": "MANUFACTURED",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "type": "ENCODED",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 1064,
+      "height": 921,
+      "type": "RAW",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 1064,
+      "height": 921,
+      "type": "MANUFACTURED",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 1064,
+      "height": 921,
+      "type": "ENCODED",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 744,
+      "height": 961,
+      "type": "RAW",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 744,
+      "height": 961,
+      "type": "MANUFACTURED",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 744,
+      "height": 961,
+      "type": "ENCODED",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 544,
+      "height": 561,
+      "type": "RAW",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 544,
+      "height": 561,
+      "type": "MANUFACTURED",
+      "cardHeight": 88,
+      "overflow": false
+    },
+    {
+      "width": 544,
+      "height": 561,
+      "type": "ENCODED",
+      "cardHeight": 88,
+      "overflow": false
+    }
+  ],
+  "outer": {
+    "height": 960,
+    "width": 1080
+  },
+  "build": {
+    "defaultDataDirectory": "C:\\Users\\domin\\AppData\\Roaming\\com.frameshift.command.preview",
+    "identifier": "com.frameshift.command.preview",
+    "preview": true,
+    "updatesEnabled": false,
+    "version": "0.12.2-preview.1",
+    "webviewDataDirectory": "C:\\Users\\domin\\AppData\\Local\\com.frameshift.command.preview"
+  },
+  "driverLog": "",
+  "installer": {
+    "file": ".tools/preview/delivery/FrameShift Command Preview_0.12.2-preview.1_x64-setup.exe",
+    "bytes": 63682879,
+    "sha256": "0125855a0ef1141ea0bb4b2797d6f5b4d0bf2f54a0e6f3858e61575a32b9eeb0"
+  },
+  "validation": {
+    "typescript": true,
+    "frontend": 738,
+    "backend": 153,
+    "ignoredBackendBenchmark": 1,
+    "browserCases": 17
+  },
+  "verifiedAt": "2026-11-04T14:42:56.946Z"
+}

@@ -385,20 +385,21 @@
   display: contents;
 }
 .materials-page .material-card {
-  aspect-ratio: 1;
+  aspect-ratio: auto;
   min-height: 0;
-  height: auto;
+  height: 88px;
   padding: 0;
 }
 .materials-page .material-open {
-  display: flex !important;
-  flex-direction: column;
-  justify-content: center !important;
-  gap: 3px !important;
+  display: grid !important;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  justify-content: start !important;
+  gap: 8px !important;
   min-height: 0;
   height: 100%;
-  padding: 8px 13px !important;
-  text-align: center;
+  padding: 7px 19px 7px 8px !important;
+  text-align: left;
 }
 .materials-page .material-tile-visual {
   display: flex;
@@ -413,39 +414,50 @@
   line-height: 16px;
 }
 .materials-page .material-open .material-artwork {
-  width: 46px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
 }
 .materials-page .material-tile-content {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
 }
 .materials-page .material-tile-content strong {
   font-size: 12px;
-  line-height: 15px;
-  min-height: 45px;
-  max-height: 45px;
+  line-height: 14px;
+  min-height: 0;
+  max-height: 42px;
   width: 100%;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
-.materials-page .material-tile-content > span:not(.material-tile-meter) {
+.materials-page .material-tile-count {
   font-size: 12px;
-  line-height: 15px;
+  line-height: 14px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #c5e8f2;
 }
-.materials-page .material-tile-meter {
-  width: 100%;
-  height: 4px;
-  min-height: 4px;
-  margin: 1px 0;
+.materials-page .material-tile-limit {
+  display: block;
+  font-size: 10px;
+  line-height: 11px;
 }
 .materials-page .material-tile-content .material-tile-need {
   width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 12px;
+  line-height: 11px;
+}
+.materials-page .stock-short .material-tile-content strong,
+.materials-page .stock-planned .material-tile-content strong {
+  -webkit-line-clamp: 2;
+  max-height: 28px;
 }
 .materials-page .material-watch {
   right: 5px;

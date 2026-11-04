@@ -61,7 +61,7 @@ async function fits(page: Page) {
   expect(await main.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
 }
 
-test('uniform material squares and grade placement persist across categories, alien rows and narrow layouts', async ({
+test('compact material cards and grade placement persist across categories, alien rows and narrow layouts', async ({
   page,
 }) => {
   await open(page);
@@ -87,12 +87,14 @@ test('uniform material squares and grade placement persist across categories, al
       );
       expect(metrics.length).toBeGreaterThan(0);
       for (const m of metrics) {
-        expect(Math.abs(m.width - m.height)).toBeLessThan(1.1);
+        expect(m.height).toBe(88);
+        expect(m.width).toBeGreaterThan(m.height);
         expect(m.gradeAbove).toBe(true);
         expect(m.overflow).toBe(false);
         expect(Math.abs(m.width - (reference ?? m.width))).toBeLessThan(1.1);
       }
       reference = metrics[0].width;
+      await expect(page.locator('.material-card [role="meter"]')).toHaveCount(0);
       if (category !== 'RAW') {
         const guardian = page.getByRole('region', { name: 'Guardian family', exact: true }),
           thargoid = page.getByRole('region', { name: 'Thargoid family', exact: true });
@@ -101,7 +103,7 @@ test('uniform material squares and grade placement persist across categories, al
         await expect(guardian).not.toContainText('Thargoid');
         if (width === 1064)
           await page.screenshot({
-            path: `docs/screenshots/workspace-polish/materials-${category.toLowerCase()}-1064.png`,
+            path: `docs/screenshots/materials-compact/${category.toLowerCase()}-1064.png`,
           });
       }
       await fits(page);

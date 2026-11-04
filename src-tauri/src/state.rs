@@ -170,6 +170,7 @@ fn backpack_changes(c: &mut Commander, event: &Value, evidence: &Evidence) {
 }
 fn material_delta(c: &mut Commander, name: &str, category: &str, count: i64, evidence: &Evidence) {
     let key = name.to_lowercase();
+    let capacity = material_capacity(&key);
     if !c.materials.contains_key(&key) {
         warn(
             c,
@@ -180,11 +181,25 @@ fn material_delta(c: &mut Commander, name: &str, category: &str, count: i64, evi
         .materials
         .entry(key)
         .or_insert(json!({"name":name,"category":category,"count":0}));
-    row["count"] = json!((number(row, "count") + count).max(0));
+    let next = number(row, "count").saturating_add(count).max(0);
+    // A pickup reports the bundle size even when fewer slots remain. Cap the
+    // accepted stock before later trades/crafts subtract from it. Full snapshots
+    // remain authoritative; special/new materials have no inferred capacity.
+    row["count"] = json!(capacity.map_or(next, |limit| next.min(limit)));
     if !category.is_empty() {
         row["category"] = json!(category);
     }
     row["evidence"] = json!(evidence);
+}
+fn material_capacity(symbol: &str) -> Option<i64> {
+    static LIMITS: std::sync::OnceLock<BTreeMap<String, i64>> = std::sync::OnceLock::new();
+    LIMITS.get_or_init(|| include_str!("../../data/material.csv").lines().skip(1).filter_map(|line| {
+        let fields: Vec<_> = line.split(',').collect();
+        if fields.len() < 5 || matches!(fields[4], "None" | "0") { return None; }
+        let grade: usize = fields[2].parse().ok()?;
+        let limit = *[0,300,250,200,150,100].get(grade)?;
+        (grade > 0).then(|| (fields[1].to_lowercase(), limit))
+    }).collect()).get(symbol).copied()
 }
 fn signal_matches_location(row: &Value, location: &Value) -> bool {
     if !row["SystemAddress"].is_null() && !location["SystemAddress"].is_null() {
@@ -938,6 +953,23 @@ mod tests {
         assert!(s.commanders["F1:Live"].companion.get("MaterialCollections").is_none());
         s.apply(&json!({"event":"LoadGame","Commander":"Other","FID":"F2"}),"live",false);
         assert!(s.commanders["F2:Live"].companion.get("MaterialCollections").is_none());
+    }
+    #[test]
+    fn material_bundle_overflow_is_capped_before_consumption_for_all_categories() {
+        let mut s = state();
+        s.apply(&json!({"event":"Materials","Raw":[{"Name":"cadmium","Count":199}],"Manufactured":[{"Name":"pharmaceuticalisolators","Count":99}],"Encoded":[{"Name":"dataminedwake","Count":99},{"Name":"ancientbiologicaldata","Count":200}]}),"snapshot",true);
+        for (name,category,limit) in [("cadmium","Raw",200),("pharmaceuticalisolators","Manufactured",100),("dataminedwake","Encoded",100)] {
+            s.apply(&json!({"event":"MaterialCollected","Name":name,"Category":category,"Count":3}),"live",false);
+            assert_eq!(s.commanders["F1:Live"].materials[name]["count"],limit);
+            s.apply(&json!({"event":"Synthesis","Materials":[{"Name":name,"Count":4}]}),"live",false);
+            assert_eq!(s.commanders["F1:Live"].materials[name]["count"],limit-4);
+        }
+        s.apply(&json!({"event":"MaterialCollected","Name":"ancientbiologicaldata","Category":"Encoded","Count":3}),"live",false);
+        s.apply(&json!({"event":"MaterialCollected","Name":"new_material","Category":"Manufactured","Count":400}),"live",false);
+        assert_eq!(s.commanders["F1:Live"].materials["ancientbiologicaldata"]["count"],203);
+        assert_eq!(s.commanders["F1:Live"].materials["new_material"]["count"],400);
+        s.apply(&json!({"event":"Materials","Raw":[{"Name":"cadmium","Count":17}]}),"fresh",false);
+        assert_eq!(s.commanders["F1:Live"].materials["cadmium"]["count"],17);
     }
     #[test]
     fn odyssey_deltas_do_not_double_apply_semantic_events_and_keep_locker_snapshot() {

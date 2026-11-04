@@ -1,6 +1,10 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.12.1-preview.5**. It contains Navigation alongside **Explorer, Exobiology, Powerplay, Live Mining, Combat Operations and offline Windows/Kokoro voice announcements together**. All stable v0.12.0 features are retained. Discovery notifications use the approved Option 01 style.
+The single development build is **FrameShift Command Preview 0.12.2-preview.1**. It contains Navigation alongside **Explorer, Exobiology, Powerplay, Live Mining, Combat Operations and offline Windows/Kokoro voice announcements together**. All stable v0.12.1 features are retained. Discovery notifications use the approved Option 01 style.
+
+## Compact Materials — current Preview
+
+The approved 88-pixel material cards apply to Raw, Manufactured, Encoded, Guardian and Thargoid rows. Existing tabs, filters and family headings stay intact; cards keep the grade above the icon, a readable name and owned/maximum count without a progress bar. Known tradable material deltas now respect capacity, and a one-time retained-journal repair corrects earlier overflow before subsequent consumption. [Design, data handling and validation](MATERIALS-COMPACT.md).
 
 ## Simple route tracker — current Preview
 
@@ -54,7 +58,7 @@ Do future feature work on `preview`, retaining reviewable commits. Do not create
 
 ## Install
 
-Run **FrameShift Command Preview_0.12.1-preview.5_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Close the existing Preview first. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Navigation appears under Operations, between Combat Operations and Explorer. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
+Run **FrameShift Command Preview_0.12.2-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Close the existing Preview first. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Navigation appears under Operations, between Combat Operations and Explorer. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 

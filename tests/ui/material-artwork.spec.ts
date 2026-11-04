@@ -115,7 +115,10 @@ for (const [width, height] of [
             const art = card.querySelector('.material-artwork')!.getBoundingClientRect();
             const box = card.getBoundingClientRect();
             return (
-              text.top < art.bottom - 1 ||
+              (text.left < art.right - 1 &&
+                text.right > art.left + 1 &&
+                text.top < art.bottom - 1 &&
+                text.bottom > art.top + 1) ||
               text.left < box.left - 1 ||
               text.right > box.right + 1 ||
               art.left < box.left - 1 ||

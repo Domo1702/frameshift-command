@@ -76,7 +76,7 @@ Future feature work stays on `preview`. Production promotion requires explicit u
 
 **Preview 0.12.1-preview.5** validated this combined feature set in the isolated test identity. Stable v0.12.1 retains production data and update settings; Preview data is not migrated.
 
-**Current Preview: 0.12.1-preview.5.** Its simplified Route Planner and Combat improvements are now included in stable v0.12.1. The shared Preview remains isolated for future testing.
+**Current Preview: 0.12.2-preview.1.** Materials now uses the approved compact 88-pixel cards across Raw, Manufactured, Encoded and alien rows, preserving the existing top controls and family headings. Known material pickups respect storage limits, and retained inventory repairs once on opening. [Design, counting and validation](docs/MATERIALS-COMPACT.md). Public stable remains v0.12.1.
 
 ## Voice announcements
 
