@@ -17,3 +17,11 @@ TypeScript and the updater-signed Windows build passed. The unchanged Materials 
 The actual v0.12.1 executable's synthetic data upgraded to v0.12.2 while preserving Commander records, stock counts, ships, engineers, missions, goals, consent, layouts, updater preferences and journal rows/offsets. Material evidence retrieval times refresh during the one-time replay; original observation/source evidence remains. No installer or installed application was changed. Original-key signature and trusted comment verified; a tampered installer was rejected. Source audit found no credentials or runtime databases.
 
 [Validation](release-0.12.2-validation.json) · [Materials](release-0.12.2-materials-verification.json) · [Upgrade](release-0.12.2-upgrade-verification.json) · [Signature](release-0.12.2-signature-verification.json) · [Source audit](release-0.12.2-source-audit.json).
+
+## Publication acceptance — 4 November 2026
+
+Published [public stable downloads](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.12.2) and the [private source release](https://github.com/Domo1702/frameshift-command/releases/tag/v0.12.2) from tested source commit `07115f955cdb168671b91f6e288c59567dea2259`. Master and Preview were fast-forwarded together; the immutable `v0.12.2` source tag points to that commit. All three release assets have matching hashes in both repositories. Publication receipts are committed afterward to both source branches. The public README is current at `b96a207349a80cf72b40dcce910ae53d7d3efba2`; the private README describes the same stable feature set.
+
+The real v0.12.1 executable detected v0.12.2, displayed release notes at portrait/narrow/wide sizes, preserved updater preferences and downloaded/verified the signed installer. Current v0.12.2 reports no newer update. No installer or installed application was changed by these checks.
+
+[Public artifacts](release-0.12.2-publication-verification.json) · [Private mirror](release-0.12.2-private-publication.json) · [Updater acceptance](release-0.12.2-updater-verification.json) · [Public README](release-0.12.2-public-readme.json).
