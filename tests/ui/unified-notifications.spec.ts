@@ -1,3 +1,4 @@
+import { openSettingsGroup } from './settings-fixture';
 import { test, expect, type Page } from '@playwright/test';
 import { fixtureSnapshot, fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 async function open(page: Page) {
@@ -218,7 +219,9 @@ test('disabled popups retain history, disabled categories do not, settings survi
 }) => {
   await open(page);
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
+  await openSettingsGroup(page, 'Notifications & Overlay', 'Popup Delivery');
   await page.getByLabel('Notification destination').selectOption('off');
+  await openSettingsGroup(page, 'Notifications & Overlay', 'Discovery Alerts');
   await page.getByRole('checkbox', { name: 'Mining', exact: true }).uncheck();
   await notify(page, 'off', 'hge');
   await notify(page, 'disabled', 'mining');
@@ -235,7 +238,9 @@ test('disabled popups retain history, disabled categories do not, settings survi
   await expect(history.getByRole('article')).toHaveCount(0);
   await page.reload();
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
+  await openSettingsGroup(page, 'Notifications & Overlay', 'Popup Delivery');
   await expect(page.getByLabel('Notification destination')).toHaveValue('off');
+  await openSettingsGroup(page, 'Notifications & Overlay', 'Discovery Alerts');
   await expect(page.getByRole('checkbox', { name: 'Mining', exact: true })).not.toBeChecked();
 });
 test('HGE history opens existing search destination and app popup retains keyboard focus', async ({

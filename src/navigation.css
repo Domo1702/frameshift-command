@@ -46,9 +46,3 @@
 .command-skin .sidebar-footer {
   background: none;
 }
-.settings-sections {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
-}

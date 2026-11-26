@@ -1,3 +1,4 @@
+import { openSettingsGroup } from './settings-fixture';
 import { test, expect, type Page } from '@playwright/test';
 import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
@@ -89,12 +90,14 @@ test('collection switch persists and does not disable discovery categories', asy
     .getByRole('navigation', { name: 'Main navigation' })
     .getByRole('button', { name: 'Settings', exact: true })
     .click();
+  await openSettingsGroup(page, 'Notifications & Overlay', 'Discovery Alerts');
   await page.getByLabel('Show sample collection cards').uncheck();
   await page.reload();
   await page
     .getByRole('navigation', { name: 'Main navigation' })
     .getByRole('button', { name: 'Settings', exact: true })
     .click();
+  await openSettingsGroup(page, 'Notifications & Overlay', 'Discovery Alerts');
   await expect(page.getByLabel('Show sample collection cards')).not.toBeChecked();
   await collect(page);
   await expect(page.locator('.collection-notice')).toHaveCount(0);

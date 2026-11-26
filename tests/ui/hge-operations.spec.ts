@@ -1,3 +1,4 @@
+import { openSettingsGroup } from './settings-fixture';
 import { test, expect, type Page } from '@playwright/test';
 import { installFixtureBridge } from '../dashboard-fixture.mjs';
 import { hgeSnapshot, hgeReport } from '../hge-fixture.mjs';
@@ -204,6 +205,7 @@ test('Commander sessions and consent remain isolated; clipboard failures are vis
   await expect(page.locator('.hge-candidate')).toHaveCount(4);
   await nav(page, 'Settings').click();
   // The actual Settings consent switch is covered here, rather than just mocking an enabled prop.
+  await openSettingsGroup(page, 'Providers & Privacy', 'Spansh');
   await page.getByLabel('Allow Spansh nearby searches').uncheck();
   await nav(page, 'HGE Finder').click();
   await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeDisabled();

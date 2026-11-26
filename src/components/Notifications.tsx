@@ -57,8 +57,22 @@ import {
   notificationDescription,
 } from '../lib/notification-presentation';
 
-const names = { exobiology: 'Exobiology', mining: 'Mining', hge: 'HGE', powerplay: 'Powerplay', combat:'Combat',navigation:'Navigation' };
-const icons = { exobiology: Dna, mining: Pickaxe, hge: Radar, powerplay: Orbit, combat:Swords,navigation:Compass };
+const names = {
+  exobiology: 'Exobiology',
+  mining: 'Mining',
+  hge: 'HGE',
+  powerplay: 'Powerplay',
+  combat: 'Combat',
+  navigation: 'Navigation',
+};
+const icons = {
+  exobiology: Dna,
+  mining: Pickaxe,
+  hge: Radar,
+  powerplay: Orbit,
+  combat: Swords,
+  navigation: Compass,
+};
 const verification = {
   predicted: 'Predicted',
   community: 'Community reported',
@@ -740,7 +754,11 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
     </DiscoveryWindow>
   );
 }
-export function NotificationSettingsPanel() {
+export function NotificationSettingsPanel({
+  section = 'all',
+}: {
+  section?: 'all' | 'delivery' | 'categories' | 'overlay';
+} = {}) {
   useNotifications((s) => s.revision);
   const { ready, error, overlay } = useNotifications(),
     s = manager.settings,
@@ -753,92 +771,102 @@ export function NotificationSettingsPanel() {
     game = ['game', 'both'].includes(s.location);
   return (
     <section className="notification-settings" aria-label="Notifications">
-      <h3>Display Location</h3>
-      <label>
-        Notification destination
-        <select
-          aria-label="Notification destination"
-          disabled={!ready}
-          value={s.location}
-          onChange={(e) =>
-            patch({
-              location: e.target.value as NotificationSettings['location'],
-              overlay: { ...s.overlay, enabled: ['game', 'both'].includes(e.target.value) },
-            })
-          }
-        >
-          <option value="app">FrameShift Command only</option>
-          <option disabled={!overlay.supported} value="game">
-            Elite Dangerous game overlay only
-          </option>
-          <option disabled={!overlay.supported} value="both">
-            Both application and game overlay
-          </option>
-          <option value="off">Popup notifications disabled</option>
-        </select>
-      </label>
-      {!overlay.supported && (
-        <p className="subtle">
-          {overlay.error ?? 'Game overlay requires the Windows desktop application.'}
-        </p>
-      )}
-      <label>
-        Popup duration
-        <select
-          aria-label="Popup duration"
-          value={s.duration}
-          onChange={(e) => patch({ duration: Number(e.target.value) as 3 | 5 | 10 })}
-        >
-          {[3, 5, 10].map((v) => (
-            <option key={v} value={v}>
-              {v} seconds
-            </option>
-          ))}
-        </select>
-      </label>
-      <fieldset>
-        <legend>Notification categories</legend>
-        {notificationCategories.map((k) => (
-          <label className="check" key={k}>
+      {(section === 'all' || section === 'delivery') && (
+        <>
+          {section === 'all' && <h3>Display Location</h3>}
+          <label>
+            Notification destination
+            <select
+              aria-label="Notification destination"
+              disabled={!ready}
+              value={s.location}
+              onChange={(e) =>
+                patch({
+                  location: e.target.value as NotificationSettings['location'],
+                  overlay: { ...s.overlay, enabled: ['game', 'both'].includes(e.target.value) },
+                })
+              }
+            >
+              <option value="app">FrameShift Command only</option>
+              <option disabled={!overlay.supported} value="game">
+                Elite Dangerous game overlay only
+              </option>
+              <option disabled={!overlay.supported} value="both">
+                Both application and game overlay
+              </option>
+              <option value="off">Popup notifications disabled</option>
+            </select>
+          </label>
+          {!overlay.supported && (
+            <p className="subtle">
+              {overlay.error ?? 'Game overlay requires the Windows desktop application.'}
+            </p>
+          )}
+          <label>
+            Popup duration
+            <select
+              aria-label="Popup duration"
+              value={s.duration}
+              onChange={(e) => patch({ duration: Number(e.target.value) as 3 | 5 | 10 })}
+            >
+              {[3, 5, 10].map((v) => (
+                <option key={v} value={v}>
+                  {v} seconds
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="check">
             <input
               type="checkbox"
-              checked={s.categories[k]}
-              onChange={(e) => patch({ categories: { ...s.categories, [k]: e.target.checked } })}
+              checked={s.sound}
+              disabled={!desktop}
+              onChange={(e) => patch({ sound: e.target.checked })}
             />
-            {names[k]}
+            Play one notification sound
           </label>
-        ))}
-      </fieldset>
-      <fieldset>
-        <legend>Sample collection</legend>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={s.sampleCollections}
-            onChange={(e) => patch({ sampleCollections: e.target.checked })}
-          />
-          Show sample collection cards
-        </label>
-        <p className="subtle">
-          Shows the organism, sample progress, estimated base and conditional first-logged total.
-          Uses the destination, duration and game-overlay position below. Exobiology and Explorer
-          sample/analysis filters also apply.
-        </p>
-      </fieldset>
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={s.sound}
-          disabled={!desktop}
-          onChange={(e) => patch({ sound: e.target.checked })}
-        />
-        Play one notification sound
-      </label>
-      <p className="subtle">
-        Popups off continues history collection. Disabling a category stops new events from that
-        category. History belongs to the selected Commander; replay never produces live alerts.
-      </p>
-      {game && (
+          <p className="subtle">
+            Popups off continues history collection. Disabling a category stops new events from that
+            category. History belongs to the selected Commander; replay never produces live alerts.
+          </p>
+        </>
+      )}
+      {(section === 'all' || section === 'categories') && (
+        <>
+          <fieldset>
+            <legend>Notification categories</legend>
+            {notificationCategories.map((k) => (
+              <label className="check" key={k}>
+                <input
+                  type="checkbox"
+                  checked={s.categories[k]}
+                  onChange={(e) =>
+                    patch({ categories: { ...s.categories, [k]: e.target.checked } })
+                  }
+                />
+                {names[k]}
+              </label>
+            ))}
+          </fieldset>
+          <fieldset>
+            <legend>Sample collection</legend>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={s.sampleCollections}
+                onChange={(e) => patch({ sampleCollections: e.target.checked })}
+              />
+              Show sample collection cards
+            </label>
+            <p className="subtle">
+              Shows the organism, sample progress, estimated base and conditional first-logged
+              total. Uses the destination, duration and game-overlay position below. Exobiology and
+              Explorer sample/analysis filters also apply.
+            </p>
+          </fieldset>
+        </>
+      )}
+      {(section === 'all' || section === 'overlay') && game && (
         <fieldset>
           <legend>Game overlay</legend>
           <label className="check">
@@ -981,6 +1009,11 @@ export function NotificationSettingsPanel() {
           </button>
           {message && <p role="status">{message}</p>}
         </fieldset>
+      )}
+      {section === 'overlay' && !game && (
+        <p className="subtle">
+          Choose a destination that includes the game overlay under Popup Delivery to configure it.
+        </p>
       )}
       {error && <p role="alert">{error}</p>}
     </section>

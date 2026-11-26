@@ -1,3 +1,4 @@
+import { openSettingsGroup } from './settings-fixture';
 import { test, expect, type Page } from '@playwright/test';
 import { installFixtureBridge, fixtureReport } from '../dashboard-fixture.mjs';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
@@ -195,11 +196,15 @@ test('unified notification delivery settings persist across Explorer and Setting
   await expect(page.getByRole('button', { name: 'Test overlay', exact: true })).toBeDisabled();
   await page.keyboard.press('Escape');
   await nav(page, 'Settings').click();
+  await openSettingsGroup(page, 'Notifications & Overlay', 'Popup Delivery');
   await expect(page.getByLabel('Notification destination')).toHaveValue('both');
+  await openSettingsGroup(page, 'Notifications & Overlay', 'Game Overlay');
   await expect(page.getByLabel('Overlay position', { exact: true })).toHaveValue('bottom-left');
   await page.reload();
   await nav(page, 'Settings').click();
+  await openSettingsGroup(page, 'Notifications & Overlay', 'Popup Delivery');
   await expect(page.getByLabel('Popup duration', { exact: true })).toHaveValue('5');
+  await openSettingsGroup(page, 'Notifications & Overlay', 'Game Overlay');
   await expect(page.getByLabel('Overlay size', { exact: true })).toHaveValue('large');
   await page.setViewportSize({ width: 560, height: 600 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

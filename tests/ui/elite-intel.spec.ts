@@ -10,6 +10,8 @@ async function settings(page: Page) {
     .getByRole('group', { name: 'Settings sections' })
     .getByRole('button', { name: 'Integrations', exact: true })
     .click();
+  const disclosure = page.getByRole('button', { name: 'Elite Intel', exact: true });
+  if ((await disclosure.getAttribute('aria-expanded')) === 'false') await disclosure.click();
   return page.locator('.elite-intel-settings');
 }
 async function connect(page: Page, address: string) {

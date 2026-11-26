@@ -261,10 +261,13 @@ async function choose(label, value) {
 async function configure(location = 'game', duration = '3', position = 'centre', size = 'normal') {
   control('focus-main');
   await click('Settings');
+  await click('Notifications & Overlay', '.settings-sections button');
+  await execute(`const button=document.querySelector('.settings-category button[aria-label="Popup Delivery"]');if(button.getAttribute('aria-expanded')==='false')button.click();`);
   await eventually(() => count('select[aria-label="Notification destination"]'), 'Shared settings');
   await choose('Notification destination', location);
   await choose('Popup duration', duration);
   if (['game', 'both'].includes(location)) {
+    await execute(`document.querySelector('.settings-category button[aria-label="Game Overlay"]').click()`);
     await choose('Overlay position', position);
     await choose('Overlay size', size);
   }

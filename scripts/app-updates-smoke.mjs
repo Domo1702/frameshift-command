@@ -113,6 +113,10 @@ try {
   await invoke('connect_journal', { directory: journals });
   if (process.argv.includes('--current')) {
     await click('Settings', 'nav button');
+    if (await execute('return !!document.querySelector(".settings-workspace")')) {
+      await click('Data & Updates', '.settings-sections button');
+      await execute(`const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`);
+    }
     await pause(3500);
     await click('Check for updates');
     await eventually(
@@ -167,6 +171,10 @@ try {
     ]);
     assert.equal(await execute('return !!document.querySelector(".app-update-banner")'), false);
     await click('Settings', 'nav button');
+    if (await execute('return !!document.querySelector(".settings-workspace")')) {
+      await click('Data & Updates', '.settings-sections button');
+      await execute(`const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`);
+    }
     await click('Check for updates');
     await eventually(
       () => execute('return !!document.querySelector(".app-update-banner")'),
@@ -181,6 +189,10 @@ try {
     await pause(3500);
     assert.equal(await execute('return !!document.querySelector(".app-update-banner")'), false);
     await click('Settings', 'nav button');
+    if (await execute('return !!document.querySelector(".settings-workspace")')) {
+      await click('Data & Updates', '.settings-sections button');
+      await execute(`const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`);
+    }
     assert.equal(
       await execute(
         'return Array.from(document.querySelectorAll("label")).find(e=>e.textContent.includes("Automatically check for updates")).querySelector("input").checked',

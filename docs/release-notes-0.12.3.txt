@@ -1,0 +1,7 @@
+Compact Settings and optional Elite Intel connection
+
+- Seven categories bring journals, display, notifications, voice, providers, integrations and maintenance into a compact menu.
+- Settings sections start collapsed and only one section opens at a time. Notification delivery, discovery alerts and game overlay controls have separate sections.
+- Elite Intel can open FrameShift pages when its page-control extension is available. The connection is off by default and only uses a local socket.
+
+Manual update checks are under Settings → Data & Updates → Application Updates.

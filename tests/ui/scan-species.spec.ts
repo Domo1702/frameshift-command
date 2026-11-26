@@ -1,3 +1,4 @@
+import { openSettingsGroup } from './settings-fixture';
 import { test, expect, type Page } from '@playwright/test';
 import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
@@ -90,10 +91,12 @@ test('duration selector offers only 3, 5 and 10 seconds and persists ten', async
       .getByRole('button', { name: 'Settings', exact: true })
       .click();
   await settings();
+  await openSettingsGroup(page, 'Notifications & Overlay', 'Popup Delivery');
   const select = page.getByLabel('Popup duration');
   await expect(select.locator('option')).toHaveText(['3 seconds', '5 seconds', '10 seconds']);
   await select.selectOption('10');
   await page.reload();
   await settings();
+  await openSettingsGroup(page, 'Notifications & Overlay', 'Popup Delivery');
   await expect(select).toHaveValue('10');
 });

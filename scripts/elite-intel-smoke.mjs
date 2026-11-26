@@ -1,4 +1,4 @@
-// Packaged Preview only; synthetic journals and isolated application/WebView data.
+// Packaged Windows check using synthetic journals and isolated application/WebView data.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { resolve } from 'node:path';
@@ -9,7 +9,7 @@ import { eliteIntelServer, openPage } from '../tests/elite-intel-server.mjs';
 const root = resolve('.tools/elite-intel/native-' + Date.now());
 const journals = resolve(root, 'journals');
 fs.mkdirSync(journals, { recursive: true });
-const screenshotDir = 'docs/screenshots/elite-intel';
+const screenshotDir = process.env.ELITE_INTEL_SCREENSHOTS || 'docs/screenshots/elite-intel';
 fs.mkdirSync(screenshotDir, { recursive: true });
 const journal = resolve(journals, 'Journal.SyntheticEliteIntel.log');
 const rows = [
@@ -46,7 +46,19 @@ const originalJournal =
     )
     .join('\n') + '\n';
 fs.writeFileSync(journal, originalJournal);
-const config = JSON.parse(fs.readFileSync('src-tauri/tauri.preview.conf.json', 'utf8'));
+const stable = process.argv.includes('--stable');
+const config = JSON.parse(
+  fs.readFileSync(
+    stable ? 'src-tauri/tauri.conf.json' : 'src-tauri/tauri.preview.conf.json',
+    'utf8',
+  ),
+);
+const binary = resolve(
+  process.env.ELITE_INTEL_APP ||
+    (stable
+      ? '.tools/release-' + config.version + '/frameshift-command.exe'
+      : '.tools/preview/FrameShift-Command-Preview.exe'),
+);
 const report = {
   passed: false,
   version: config.version,
@@ -71,6 +83,7 @@ const driver = spawn(
     env: {
       ...process.env,
       FRAMESHIFT_PREVIEW_DATA_DIR: root,
+      FRAMESHIFT_DATA_DIR: root,
       WEBVIEW2_USER_DATA_FOLDER: resolve(root, 'webview'),
     },
   },
@@ -123,7 +136,7 @@ async function open() {
       capabilities: {
         alwaysMatch: {
           'tauri:options': {
-            application: resolve('.tools/preview/FrameShift-Command-Preview.exe'),
+            application: binary,
             webviewOptions: { userDataFolder: resolve(root, 'webview') },
           },
         },
@@ -137,6 +150,10 @@ async function settings() {
   await until(() => execute('return !!document.querySelector(".settings-sections")'), 'Settings');
   await execute(
     '[...document.querySelectorAll(".settings-sections button")].find(b=>b.textContent.trim()==="Integrations").click()',
+  );
+  await execute(
+    `const button = document.querySelector('.settings-category button[aria-label="Elite Intel"]');
+     if (button?.getAttribute('aria-expanded') === 'false') button.click();`,
   );
   await until(
     () => execute('return !!document.querySelector(".elite-intel-settings")'),
@@ -174,9 +191,9 @@ try {
   }, 'driver');
   await open();
   const build = await invoke('get_build_info');
-  assert.equal(build.identifier, 'com.frameshift.command.preview');
+  assert.equal(build.identifier, config.identifier);
   assert.equal(build.version, config.version);
-  assert.equal(build.updatesEnabled, false);
+  assert.equal(build.updatesEnabled, stable);
   report.build = build;
   await invoke('connect_journal', { directory: journals });
   await until(
@@ -191,6 +208,52 @@ try {
     'const select=document.querySelector("select[aria-label=\\"Commander profile\\"]");select.value="INTEL-QA:Live";select.dispatchEvent(new Event("change",{bubbles:true}));',
   );
   await until(async () => (await selected()) === 'INTEL-QA:Live', 'selected Commander');
+  await execute(`document.querySelector('.sidebar button[aria-label="Settings"]').click()`);
+  await until(
+    () => execute('return !!document.querySelector(".settings-layout")'),
+    'Settings layout',
+  );
+  const dashboard = await execute(`return {
+    categories: document.querySelectorAll('.settings-sections button').length,
+    expanded: document.querySelectorAll('.settings-disclosure button[aria-expanded="true"]').length,
+    hasJournalControl: !!document.querySelector('[aria-label="Journal directory"]'),
+  }`);
+  assert.deepEqual(dashboard, { categories: 7, expanded: 0, hasJournalControl: false });
+  await execute(
+    `[...document.querySelectorAll('.settings-sections button')].find(b=>b.textContent.trim()==='Display & Replay').click();`,
+  );
+  await execute(
+    `document.querySelector('.settings-category button[aria-label="Interface"]').click();`,
+  );
+  await until(
+    () => execute(`return !!document.querySelector('[aria-label="Navigation layout"]')`),
+    'Interface settings',
+  );
+  await shot('display-and-replay');
+  await execute(`document.querySelector('.settings-category button[aria-label="Window"]').click()`);
+  assert.equal(
+    await execute(
+      `return document.querySelectorAll('.settings-disclosure button[aria-expanded="true"]').length`,
+    ),
+    1,
+  );
+  assert.equal(
+    await execute(`return !!document.querySelector('[aria-label="Navigation layout"]')`),
+    false,
+  );
+  await execute(
+    `[...document.querySelectorAll('.settings-sections button')].find(b=>b.textContent.trim()==='Data & Updates').click();`,
+  );
+  await execute(
+    `document.querySelector('.settings-category button[aria-label="Application Updates"]').click();`,
+  );
+  assert.equal(
+    await execute(
+      `return [...document.querySelectorAll('.settings-disclosure-body button')].some(b=>b.textContent.trim()==='Check for updates')`,
+    ),
+    true,
+  );
+  report.checks.collapsedSettingsSectionsAndUpdateEntryPoint = true;
   await settings();
   await until(async () => (await phase()) === 'disabled', 'default off');
   assert.equal(server.connections, 0);
@@ -296,7 +359,7 @@ try {
   assert.equal(fs.readFileSync(journal, 'utf8'), originalJournal);
   report.checks.syntheticJournalsUnmodified = true;
   const installer = resolve(
-    '.tools/preview/delivery',
+    stable ? 'src-tauri/target/release/bundle/nsis' : '.tools/preview/delivery',
     `${config.productName}_${config.version}_x64-setup.exe`,
   );
   const bytes = fs.readFileSync(installer);

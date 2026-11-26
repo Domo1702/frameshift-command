@@ -1,3 +1,4 @@
+import { openSettingsGroup } from './settings-fixture';
 import { test, expect } from '@playwright/test';
 import { testGlb } from '../model-fixture.mjs';
 
@@ -60,10 +61,12 @@ test('portrait dashboard is readable without horizontal overflow and preferences
   ).toBeGreaterThanOrEqual(16);
   await page.screenshot({ path: 'docs/screenshots/portrait-dashboard.png', fullPage: true });
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
+  await openSettingsGroup(page, 'Display & Replay', 'Interface');
   await page.getByLabel('Interface text size').selectOption('extra-large');
   await page.getByLabel('Navigation layout').selectOption('rail');
   await page.reload();
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
+  await openSettingsGroup(page, 'Display & Replay', 'Interface');
   await expect(page.getByLabel('Interface text size')).toHaveValue('extra-large');
   await expect(page.getByLabel('Navigation layout')).toHaveValue('rail');
   expect(

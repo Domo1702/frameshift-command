@@ -18,6 +18,8 @@ async function setup(page: Page) {
     .getByRole('group', { name: 'Settings sections' })
     .getByRole('button', { name: 'Voice Announcements', exact: true })
     .click();
+  const disclosure = page.getByRole('button', { name: 'Voice and audio', exact: true });
+  if ((await disclosure.getAttribute('aria-expanded')) === 'false') await disclosure.click();
   await expect(page.getByLabel('Enable voice announcements')).toBeVisible();
 }
 
@@ -84,6 +86,8 @@ test('defaults off, resolves four profiles and persists independent voice/output
     .getByRole('group', { name: 'Settings sections' })
     .getByRole('button', { name: 'Voice Announcements', exact: true })
     .click();
+  const disclosure = page.getByRole('button', { name: 'Voice and audio', exact: true });
+  if ((await disclosure.getAttribute('aria-expanded')) === 'false') await disclosure.click();
   await expect(page.getByLabel('Enable voice announcements')).toBeChecked();
   await expect(page.getByLabel('Speech output device')).toHaveValue('qa-headphones');
   await page.getByRole('button', { name: 'Voice Assignments', exact: true }).click();

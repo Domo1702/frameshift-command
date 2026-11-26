@@ -1,5 +1,19 @@
-import { useEffect, useState } from 'react';
-import { Database, FolderOpen, Play, RefreshCw, Settings2, ShieldCheck } from 'lucide-react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import {
+  Bell,
+  ChevronRight,
+  Database,
+  Download,
+  FolderOpen,
+  Mic,
+  Monitor,
+  Play,
+  Plug,
+  RefreshCw,
+  Settings2,
+  ShieldCheck,
+  Square,
+} from 'lucide-react';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { command, desktop } from '../lib/bridge';
@@ -8,8 +22,6 @@ import type { JournalRecord, Snapshot } from '../lib/types';
 import { errorText } from '../lib/utils';
 import { useApp } from '../lib/store';
 import { Button } from './ui/button';
-import { Panel } from './ui/panel';
-import { ViewHeading } from './Inventory';
 import { UpdateSettings } from './AppUpdates';
 import { NotificationSettingsPanel } from './Notifications';
 import { VoiceSettingsPanel } from './VoiceSettings';
@@ -17,6 +29,7 @@ import { ExobiologySettings } from './explorer/ExobiologySettings';
 import { PowerplaySettings } from './powerplay/PowerplaySettings';
 import { EliteIntelSettings } from './EliteIntelIntegration';
 import './powerplay/powerplay-intelligence.css';
+import './settings.css';
 export type Preferences = {
   external: boolean;
   spansh: boolean;
@@ -24,21 +37,83 @@ export type Preferences = {
   model: string;
   keyConfigured: boolean;
 };
+const categories = [
+  { name: 'Journal Connection', icon: FolderOpen },
+  { name: 'Display & Replay', icon: Monitor },
+  { name: 'Notifications & Overlay', icon: Bell },
+  { name: 'Voice Announcements', icon: Mic },
+  { name: 'Providers & Privacy', icon: ShieldCheck },
+  { name: 'Integrations', icon: Plug },
+  { name: 'Data & Updates', icon: Database },
+] as const;
+type Category = (typeof categories)[number]['name'];
+
+type SettingsGroup = {
+  title: string;
+  summary?: string;
+  icon: typeof Settings2;
+  content: ReactNode;
+  embedded?: boolean;
+};
+
+function SettingsDisclosure({
+  group,
+  expanded,
+  toggle,
+}: {
+  group: SettingsGroup;
+  expanded: boolean;
+  toggle: () => void;
+}) {
+  const id = useId();
+  const { icon: Icon } = group;
+  return (
+    <section className="settings-disclosure">
+      <h3>
+        <button
+          type="button"
+          id={`${id}-trigger`}
+          aria-controls={id}
+          aria-label={group.title}
+          aria-describedby={group.summary && !expanded ? `${id}-summary` : undefined}
+          aria-expanded={expanded}
+          onClick={toggle}
+        >
+          <Icon size={19} aria-hidden="true" />
+          <span>
+            <strong>{group.title}</strong>
+            {group.summary && !expanded && <small id={`${id}-summary`}>{group.summary}</small>}
+          </span>
+          <ChevronRight size={18} className="settings-chevron" aria-hidden="true" />
+        </button>
+      </h3>
+      <div
+        id={id}
+        role="region"
+        aria-labelledby={`${id}-trigger`}
+        hidden={!expanded}
+        className={`settings-disclosure-body${group.embedded ? ' settings-embedded' : ''}`}
+      >
+        {expanded && group.content}
+      </div>
+    </section>
+  );
+}
+
 export function Settings({
-  initialSection = 'Settings',
+  initialSection = 'Journal Connection',
   snapshot,
   preferences,
   update,
 }: {
-  initialSection?: 'Settings' | 'Data';
+  initialSection?: Category;
   snapshot: Snapshot | null;
   preferences: Preferences;
   update: (p: Partial<Preferences>) => void;
 }) {
-  const [section, setSection] = useState<'Settings' | 'Integrations' | 'Voice Announcements' | 'Data'>(
-    initialSection,
-  );
-  const [directory, setDirectory] = useState(snapshot?.connection.directory ?? ''),
+  const [section, setSection] = useState<Category>(initialSection);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [directoryDraft, setDirectory] = useState<string | null>(null),
     [key, setKey] = useState(''),
     [diagnostics, setDiagnostics] = useState<JournalRecord | null>(null),
     [notice, setNotice] = useState(''),
@@ -51,14 +126,23 @@ export function Settings({
     setTextSize = useApp((s) => s.setTextSize),
     navigation = useApp((s) => s.navigation),
     setNavigation = useApp((s) => s.setNavigation);
+  const savedDirectory = snapshot?.connection.directory;
+  const directory = directoryDraft ?? savedDirectory ?? '';
+  const journalOpen = section === 'Journal Connection' && openGroup === 'Journal folder';
   useEffect(() => {
-    if (!directory)
-      void command<string | null>('detect_directory')
-        .then((path) => {
-          if (path) setDirectory(path);
-        })
-        .catch((e) => setError(errorText(e)));
-  }, []);
+    if (!journalOpen || directoryDraft !== null || savedDirectory) return;
+    let cancelled = false;
+    void command<string | null>('detect_directory')
+      .then((path) => {
+        if (!cancelled && path) setDirectory((current) => current ?? path);
+      })
+      .catch((error) => {
+        if (!cancelled) setError(errorText(error));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [journalOpen, directoryDraft, savedDirectory, setError]);
   async function action(fn: () => Promise<unknown>, success?: string) {
     setBusy(true);
     try {
@@ -74,44 +158,14 @@ export function Settings({
     await command('set_preference', { key, value });
     update(state);
   }
-  return (
-    <>
-      <ViewHeading
-        eyebrow="LOCAL-FIRST CONFIGURATION"
-        title="Settings"
-        detail="Connect your journals, choose your privacy settings, and manage local data."
-      />
-      <div className="settings-sections" role="group" aria-label="Settings sections">
-        {(['Settings', 'Integrations', 'Voice Announcements', 'Data'] as const).map((name) => (
-          <Button
-            key={name}
-            variant={section === name ? 'default' : 'outline'}
-            aria-pressed={section === name}
-            onClick={() => setSection(name)}
-          >
-            {name === 'Data' ? <Database size={15} /> : <Settings2 size={15} />}
-            {name}
-          </Button>
-        ))}
-      </div>
-      {section === 'Integrations' ? <EliteIntelSettings /> : section === 'Voice Announcements' ? (
-        <Panel title="Voice Announcements" icon={Settings2}>
-          <VoiceSettingsPanel />
-        </Panel>
-      ) : section === 'Settings' ? (
-        <div className="settings-grid">
-          <Panel title="Powerplay Intelligence" icon={Settings2}>
-            <PowerplaySettings />
-          </Panel>
-          <Panel title="Exobiology Intelligence" icon={Settings2}>
-            <div className="explorer-operations">
-              <ExobiologySettings />
-            </div>
-          </Panel>
-          <Panel title="Notifications" icon={Settings2}>
-            <NotificationSettingsPanel />
-          </Panel>
-          <Panel title="Journal Connection" icon={FolderOpen}>
+  const groups: Record<Category, SettingsGroup[]> = {
+    'Journal Connection': [
+      {
+        title: 'Journal folder',
+        icon: FolderOpen,
+        summary: snapshot?.connection.status ?? 'Starting',
+        content: (
+          <>
             <label className="field">
               Elite Dangerous journal directory
               <input
@@ -167,9 +221,17 @@ export function Settings({
             {snapshot?.connection.message && (
               <p className="error-line">{snapshot.connection.message}</p>
             )}
-          </Panel>
-          <Panel title="Display, Replay & Window" icon={Play}>
-            <label className="field">
+          </>
+        ),
+      },
+    ],
+    'Display & Replay': [
+      {
+        title: 'Interface',
+        icon: Monitor,
+        content: (
+          <>
+            <label className="settings-control-row">
               Text size
               <select
                 aria-label="Interface text size"
@@ -177,22 +239,63 @@ export function Settings({
                 onChange={(e) => setTextSize(e.target.value as typeof textSize)}
               >
                 <option value="standard">Standard</option>
-                <option value="large">Large · recommended for side monitors</option>
+                <option value="large">Large</option>
                 <option value="extra-large">Extra large</option>
               </select>
             </label>
-            <label className="field">
+            <label className="settings-control-row">
               Navigation layout
               <select
                 aria-label="Navigation layout"
                 value={navigation}
                 onChange={(e) => setNavigation(e.target.value as typeof navigation)}
               >
-                <option value="auto">Automatic · compact on portrait screens</option>
+                <option value="auto">Automatic</option>
                 <option value="expanded">Full sidebar</option>
                 <option value="rail">Icon rail</option>
               </select>
             </label>
+            <label className="settings-control-row">
+              Compact interface
+              <input
+                type="checkbox"
+                checked={compact}
+                onChange={(e) => setCompact(e.target.checked)}
+              />
+            </label>
+          </>
+        ),
+      },
+      {
+        title: 'Window',
+        icon: Square,
+        summary: 'Always on top',
+        content: (
+          <>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={topmost}
+                disabled={!desktop || busy}
+                onChange={(e) =>
+                  action(async () => {
+                    await getCurrentWindow().setAlwaysOnTop(e.target.checked);
+                    setTopmost(e.target.checked);
+                  })
+                }
+              />
+              Always on top (this session)
+            </label>
+            <p className="subtle">The window can be resized and moved to another monitor.</p>
+          </>
+        ),
+      },
+      {
+        title: 'Simulated Replay',
+        icon: Play,
+        summary: 'Start or advance a replay',
+        content: (
+          <>
             <p className="muted">
               Deterministic replay uses a separate simulated state, so your actual inventory is kept
               separate.
@@ -224,31 +327,48 @@ export function Settings({
                 Advance replay
               </Button>
             </div>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={compact}
-                onChange={(e) => setCompact(e.target.checked)}
-              />
-              Compact interface
-            </label>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={topmost}
-                disabled={!desktop || busy}
-                onChange={(e) =>
-                  action(async () => {
-                    await getCurrentWindow().setAlwaysOnTop(e.target.checked);
-                    setTopmost(e.target.checked);
-                  })
-                }
-              />
-              Always on top (this session)
-            </label>
-            <p className="subtle">The window can be resized and moved to another monitor.</p>
-          </Panel>
-          <Panel title="Privacy & Galaxy Providers" icon={ShieldCheck}>
+          </>
+        ),
+      },
+    ],
+    'Notifications & Overlay': [
+      {
+        title: 'Popup Delivery',
+        icon: Bell,
+        summary: 'Destination, duration and sound',
+        content: <NotificationSettingsPanel section="delivery" />,
+      },
+      {
+        title: 'Discovery Alerts',
+        icon: Bell,
+        summary: 'Categories and sample collection',
+        content: <NotificationSettingsPanel section="categories" />,
+      },
+      {
+        title: 'Game Overlay',
+        icon: Monitor,
+        summary: 'Monitor, position, size and tests',
+        content: <NotificationSettingsPanel section="overlay" />,
+      },
+    ],
+    'Voice Announcements': [
+      {
+        title: 'Voice and audio',
+        icon: Mic,
+        summary: 'Voice assignments and local voice library',
+        content: (
+          <>
+            <VoiceSettingsPanel />
+          </>
+        ),
+      },
+    ],
+    'Providers & Privacy': [
+      {
+        title: 'EDSM',
+        icon: ShieldCheck,
+        content: (
+          <>
             <label className="check">
               <input
                 type="checkbox"
@@ -268,6 +388,14 @@ export function Settings({
               background batches to show EDSM coverage; a missing record does not prove a system was
               never visited.
             </p>
+          </>
+        ),
+      },
+      {
+        title: 'Spansh',
+        icon: ShieldCheck,
+        content: (
+          <>
             <label className="check">
               <input
                 type="checkbox"
@@ -288,6 +416,34 @@ export function Settings({
               one hour; market and component seller caches last fifteen minutes. Source observation
               dates remain visible.
             </p>
+          </>
+        ),
+      },
+      {
+        title: 'Powerplay Intelligence',
+        icon: ShieldCheck,
+        content: (
+          <>
+            <PowerplaySettings />
+          </>
+        ),
+      },
+      {
+        title: 'Exobiology Intelligence',
+        icon: ShieldCheck,
+        content: (
+          <>
+            <div className="explorer-operations">
+              <ExobiologySettings />
+            </div>
+          </>
+        ),
+      },
+      {
+        title: 'OpenAI Assistant',
+        icon: ShieldCheck,
+        content: (
+          <>
             <label className="check">
               <input
                 type="checkbox"
@@ -303,8 +459,6 @@ export function Settings({
               store:false. No request occurs on game events. Inara and EDDN uploads are not
               implemented.
             </p>
-          </Panel>
-          <Panel title="Optional OpenAI Assistant" icon={ShieldCheck}>
             <label className="field">
               API key
               <input
@@ -361,38 +515,30 @@ export function Settings({
             <p className="subtle">
               All journal, inventory, and planning functionality works without an AI key.
             </p>
-          </Panel>
-          <Panel title="Build Information" icon={Settings2}>
-            <div className="data-lines">
-              <div>
-                <span>Application</span>
-                <strong>FrameShift Command {applicationVersion}</strong>
-              </div>
-              <div>
-                <span>Runtime</span>
-                <strong>
-                  {desktop
-                    ? 'Tauri 2 · Windows native backend'
-                    : 'Browser preview · simulated only'}
-                </strong>
-              </div>
-              <div>
-                <span>Audio</span>
-                <strong>Text only</strong>
-              </div>
-            </div>
-            <p className="subtle">
-              Includes journal tracking, nearby Spansh searches, trader conversions, HGE candidate
-              rules, engineering budgets, SLEF interchange, mission stop planning and reviewed AI
-              drafts. Full calculation parity, advanced combat/heat optimization and gameplay
-              verification remain tracked in docs/PROGRESS.md.
-            </p>
-          </Panel>
-          <UpdateSettings />
-        </div>
-      ) : (
-        <div className="settings-grid" aria-label="Local Data">
-          <Panel title="Database & Diagnostics" icon={Database}>
+          </>
+        ),
+      },
+    ],
+    Integrations: [
+      {
+        title: 'Elite Intel',
+        icon: Plug,
+        summary: 'Open FrameShift pages from Elite Intel',
+        embedded: true,
+        content: (
+          <>
+            <EliteIntelSettings />
+          </>
+        ),
+      },
+    ],
+    'Data & Updates': [
+      {
+        title: 'Database & Diagnostics',
+        icon: Database,
+        summary: 'Backup and diagnostic details',
+        content: (
+          <>
             <div className="button-row">
               <Button
                 variant="outline"
@@ -447,14 +593,89 @@ export function Settings({
               preserved; restore a backup or move it aside and reimport. Detailed instructions are
               in README.
             </p>
-          </Panel>
+          </>
+        ),
+      },
+      {
+        title: 'Application Updates',
+        icon: Download,
+        summary: 'Manual and automatic update checks',
+        embedded: true,
+        content: (
+          <>
+            <UpdateSettings />
+          </>
+        ),
+      },
+      {
+        title: 'Build Information',
+        icon: Settings2,
+        summary: applicationVersion,
+        content: (
+          <>
+            <div className="data-lines">
+              <div>
+                <span>Application</span>
+                <strong>FrameShift Command {applicationVersion}</strong>
+              </div>
+              <div>
+                <span>Runtime</span>
+                <strong>
+                  {desktop
+                    ? 'Tauri 2 · Windows native backend'
+                    : 'Browser preview · simulated only'}
+                </strong>
+              </div>
+            </div>
+          </>
+        ),
+      },
+    ],
+  };
+
+  return (
+    <div className="settings-workspace">
+      <h1 className="settings-title">Settings</h1>
+      <div className="settings-layout">
+        <div className="settings-sections" role="group" aria-label="Settings sections">
+          {categories.map(({ name, icon: Icon }) => (
+            <button
+              type="button"
+              key={name}
+              aria-pressed={section === name}
+              onClick={() => {
+                if (section !== name) {
+                  setSection(name);
+                  setOpenGroup(null);
+                  setNotice('');
+                  setKey('');
+                }
+              }}
+            >
+              <Icon size={20} aria-hidden="true" /> <span>{name}</span>
+            </button>
+          ))}
         </div>
-      )}
-      {notice && (
-        <div className="info-banner" role="status">
-          {notice}
+        <div className="settings-category">
+          <h2>{section}</h2>
+          {groups[section].map((group) => (
+            <SettingsDisclosure
+              key={group.title}
+              group={group}
+              expanded={openGroup === group.title}
+              toggle={() => {
+                setOpenGroup((current) => (current === group.title ? null : group.title));
+                setKey('');
+              }}
+            />
+          ))}
+          {notice && (
+            <div className="info-banner" role="status">
+              {notice}
+            </div>
+          )}
         </div>
-      )}
-    </>
+      </div>
+    </div>
   );
 }

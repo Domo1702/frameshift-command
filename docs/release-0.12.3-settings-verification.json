@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "version": "0.12.3",
+  "syntheticData": true,
+  "actualEliteIntel": false,
+  "installerExecuted": false,
+  "checks": {
+    "collapsedSettingsSectionsAndUpdateEntryPoint": true,
+    "disabledByDefault": true,
+    "nativeCspAndRegistration": true,
+    "allPagesAndCommanderContext": true,
+    "duplicateAndUnknownCommand": true,
+    "manualConnectionControls": true,
+    "replayContextPreserved": true,
+    "nativeRestartPersistenceAndOff": true,
+    "syntheticJournalsUnmodified": true
+  },
+  "build": {
+    "identifier": "com.frameshift.command",
+    "preview": false,
+    "updatesEnabled": true,
+    "version": "0.12.3"
+  },
+  "installer": {
+    "file": "FrameShift Command_0.12.3_x64-setup.exe",
+    "bytes": 63997970,
+    "sha256": "ccbe06b4f19cf290b015ce188a2a8524c063ff5b472255cdac72570aaf2762b2"
+  }
+}

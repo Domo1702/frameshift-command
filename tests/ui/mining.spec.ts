@@ -1,3 +1,4 @@
+import { openSettingsGroup } from './settings-fixture';
 import { test, expect, type Page } from '@playwright/test';
 import { installFixtureBridge } from '../dashboard-fixture.mjs';
 import { installConsoleOptions } from '../console-fixture.mjs';
@@ -222,6 +223,7 @@ test('Commander preferences and Favorites stay separate and consent-off never st
   await expect(page.getByLabel('Mining reference system')).toHaveValue('Other System');
   await expect(page.locator('.mining-table tbody tr')).toHaveCount(0);
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
+  await openSettingsGroup(page, 'Providers & Privacy', 'Spansh');
   await page.getByLabel('Allow Spansh nearby searches', { exact: true }).uncheck();
   await page.getByRole('navigation').getByRole('button', { name: 'Mining', exact: true }).click();
   await expect(page.locator('.mining-context-note')).toContainText('Spansh is off');

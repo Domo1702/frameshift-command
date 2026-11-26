@@ -2,7 +2,7 @@
 
 ## Connect your commander
 
-Connect the detected journal folder or browse in Settings. Wait for historical import to finish. The watcher reconnects to the saved folder after restart; disconnect retains cached records. Select the appropriate commander/Live/Legacy profile in the top bar.
+Open **Settings → Journal Connection → Journal folder** to use the detected journal folder or browse. Wait for historical import to finish. The watcher reconnects to the saved folder after restart; disconnect retains cached records. Select the appropriate commander/Live/Legacy profile in the top bar.
 
 Missing telemetry stays unknown. Credits between authoritative `LoadGame` balances may be estimates because not every transaction is covered. Historical loadouts are last-known records, not a guarantee of current outfitting on stored ships.
 
@@ -18,7 +18,7 @@ Below the ship name, **Jump range**, **DPS** and **Shield MJ** use the recorded 
 
 Portrait windows, including 1080×1920 monitors, use readable full-width cards. HGE, Mining and faction panels stack inside Current System. Search ranges and Copy buttons retain their functionality. Upgrading from version 0.2.1 removes the retired ship widget, places missions after Current System and reveals it in active and saved layouts, while retaining other panel choices and display/search preferences. Older version-1 layouts adopt the default, with a migrated saved copy. Subsequent Customize choices persist normally.
 
-Choose **Customize** to move widgets, cycle their supported sizes and hide/show panels. Save/load a layout or reset the default. Layout and compact mode persist. **Settings → Always on top** applies to this session. Resize/move the window with standard Windows controls.
+Choose **Customize** to move widgets, cycle their supported sizes and hide/show panels. Save/load a layout or reset the default. Layout and compact mode persist. **Settings → Display & Replay → Window → Always on top** applies to this session. Resize/move the window with standard Windows controls.
 
 The dashboard **Materials Inventory** widget switches between Raw, Manufactured and Encoded. By default it shows recorded materials below **25% of capacity**, sorted by depletion. Targets are G1 75, G2 63, G3 50, G4 38 and G5 25. Each row shows stock, target and how many to collect. Adjust the percentage or turn off **Low stock only** to see other recorded stock; these preferences persist. A journal update that reaches the target removes the low-stock reminder. Missing quantities/capacities remain unassessed; missing materials are not assumed to be zero.
 
@@ -26,7 +26,7 @@ The dashboard **Materials Inventory** widget switches between Raw, Manufactured 
 
 ## System arrival notices
 
-Small centred notices appear on any page for **three seconds**, with a progress line and early-dismiss X. They keep keyboard focus and other controls available and play no sound. **Settings → Display, Replay & Window → Show system arrival alerts** controls all notices.
+Small centred notices appear on any page for **three seconds**, with a progress line and early-dismiss X. They keep keyboard focus and other controls available and play no sound. **Settings → Notifications & Overlay → Discovery Alerts** controls all notices.
 
 **Potential HGE materials** appears immediately after a live jump when the current journal faction allegiance and active-state rules match. No Nav Beacon/FSS scan or network request is required. It is labelled **Predicted**, not a confirmed signal or guaranteed material. Pending states and missing conditions are not inferred. **High Grade Emissions confirmed** still requires an actual unexpired live journal signal with its original observation/lifetime.
 
@@ -36,7 +36,7 @@ Each kind notifies once per visit. If multiple notices arrive together, they que
 
 ## Portrait monitors and ship viewer
 
-Narrow windows automatically use an icon navigation rail. The top-left button expands the menu; **Settings → Display, Replay & Window** saves Standard, Large or Extra large text and your navigation preference. Large is the default, with stronger contrast and larger key readings. System details stay visible under the system name. The minimum window width is 560 pixels.
+Narrow windows automatically use an icon navigation rail. The top-left button expands the menu; **Settings → Display & Replay → Interface** saves Standard, Large or Extra large text and your navigation preference. Large is the default, with stronger contrast and larger key readings. System details stay visible under the system name. The minimum window width is 560 pixels.
 
 The viewer in **Ships & Builds → Owned ships → View ship model** show hull-specific artwork. **Import 3D mesh** opens a local GLB or STL file and remembers it for that hull across restart and ship changes. Drag to rotate, scroll to zoom, or use Auto rotate, Zoom and Reset view. Focus the viewer for arrow-key rotation, +/- zoom and Home to reset. Auto rotation pauses while the viewer is off screen or the application is hidden.
 
@@ -66,7 +66,7 @@ For **Invited** engineers, **To unlock** shows the required donation/action and 
 
 Recorded and stored components use localized game names or the bundled display-name tables, with class/rating and weapon mount information when available. Armour, slot and engineering labels are readable even when the journal supplies localization tokens. The Components search accepts readable names and technical symbols.
 
-**Components** has a **Category** filter with functional groups such as **Frame Shift Drives** and **Cargo Racks**, plus **Size**, text search and **Clear filters**. **All Categories** restores all module groups. The Category table column is omitted. After enabling **Settings → Allow Spansh nearby searches**, press **Find nearest** on a component to search exact reported stock within 100 LY of your latest journal position. The seller column shows system, station, distance, stock observation date and retrieval date. **Copy** copies only the system name. Optional **Large landing pad only** restricts the search. A journal system/coordinate or commander change clears old nearest results; the filters remain. Narrow windows prioritize module and seller columns, with mass/power/base cost below the module name.
+**Components** has a **Category** filter with functional groups such as **Frame Shift Drives** and **Cargo Racks**, plus **Size**, text search and **Clear filters**. **All Categories** restores all module groups. The Category table column is omitted. After enabling **Settings → Providers & Privacy → Spansh**, press **Find nearest** on a component to search exact reported stock within 100 LY of your latest journal position. The seller column shows system, station, distance, stock observation date and retrieval date. **Copy** copies only the system name. Optional **Large landing pad only** restricts the search. A journal system/coordinate or commander change clears old nearest results; the filters remain. Narrow windows prioritize module and seller columns, with mass/power/base cost below the module name.
 
 These are community stock reports, not guaranteed availability or access. Unknown positions and replay disable searches. Pre-engineered rewards are not ordinary station stock. If the nearest 50 station reports contain only other variants, **Search next 50 reports** continues, up to 1,000 reports. Provider errors remain explicit, and stale cached results keep their original dates.
 
@@ -128,7 +128,7 @@ Dashboard record dates and cache/source states are available on row hover; HGE F
 
 ### Application updates (0.2.0)
 
-The installed app checks for newer releases on startup and every six hours. **Update available** shows the version and **What’s new**. Choose **Update now** to download, verify and install, or **Remind me later** to dismiss the notice for this session. Windows closes the app during installation and requests restart. Your existing settings, builds and journal records are kept. **Settings → Application Updates** provides **Check for updates**, last check time and a saved automatic-check toggle. Manual checks remain available when automatic checks are off. Offline checks can be retried without affecting local tracking. Install 0.2.0 manually once if coming from 0.1.24 or earlier. Downloads are public and require no GitHub account; source remains private.
+The installed app checks for newer releases on startup and every six hours. **Update available** shows the version and **What’s new**. Choose **Update now** to download, verify and install, or **Remind me later** to dismiss the notice for this session. Windows closes the app during installation and requests restart. Your existing settings, builds and journal records are kept. **Settings → Data & Updates → Application Updates** provides **Check for updates**, last check time and a saved automatic-check toggle. Manual checks remain available when automatic checks are off. Offline checks can be retried without affecting local tracking. Install 0.2.0 manually once if coming from 0.1.24 or earlier. Downloads are public and require no GitHub account; source remains private.
 
 ### Automatic nearby Mining Hotspots (0.2.1)
 

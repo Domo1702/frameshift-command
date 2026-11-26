@@ -214,14 +214,16 @@ try {
     expected,
   );
   await click('Settings', 'nav button');
-  await click('Data', '.settings-sections button');
+  await click('Data & Updates', '.settings-sections button');
+  await execute(`document.querySelector('.settings-category button[aria-label="Database & Diagnostics"]').click()`);
   await click('Read diagnostics');
   await eventually(() => text().then((t) => t.includes('Full diagnostics')), 'Data diagnostics');
   const diagnostics = await invoke('diagnostics');
   assert.ok(diagnostics.database_path.toLowerCase().startsWith(root.toLowerCase()));
   await click('Full diagnostics', 'summary');
   await screenshot('settings-data');
-  await click('Settings', '.settings-sections button');
+  await click('Display & Replay', '.settings-sections button');
+  await click('Interface', '.settings-category button');
   for (const [width, height] of [
     [1448, 1086],
     [1080, 960],
@@ -260,6 +262,8 @@ try {
   await stop();
   await start();
   await click('Settings', 'nav button');
+  await click('Display & Replay', '.settings-sections button');
+  await click('Interface', '.settings-category button');
   await eventually(
     () =>
       execute(

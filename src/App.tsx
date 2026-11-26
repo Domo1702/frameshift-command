@@ -361,7 +361,7 @@ export default function App() {
         return (
           <Settings
             key={page}
-            initialSection={page === 'Data' ? 'Data' : 'Settings'}
+            initialSection={page === 'Data' ? 'Data & Updates' : 'Journal Connection'}
             snapshot={snapshot}
             preferences={preferences}
             update={(p) => setPreferences((prev) => ({ ...prev, ...p }))}

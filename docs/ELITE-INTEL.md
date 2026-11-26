@@ -1,6 +1,6 @@
 # Elite Intel page integration
 
-Available in the combined **0.12.3-preview.1** build. Stable v0.12.2 is unchanged.
+Available in **v0.12.3** and the combined **0.12.3-preview.2** build.
 
 FrameShift can optionally connect to Elite Intel's local WebSocket server and let its assistant open FrameShift pages. This implements the FrameShift side of the agreed developer brief. The installed chatter-only Elite Intel server still requires registration handling, one assistant tool, its forwarding handler and correlated result handling before real assistant control works.
 
@@ -136,7 +136,7 @@ npm run test:ui -- tests/ui/elite-intel.spec.ts --workers=1
 
 The compatible server is `tests/elite-intel-server.mjs`. It is test-only and excluded from installed assets. Actual spoken assistant-to-page acceptance requires the Elite Intel developer's extension; this work does not install or modify Elite Intel.
 
-Validated on **26 November 2026**:
+Initial Preview validation on **26 November 2026**:
 
 | Check | Result |
 | --- | --- |
