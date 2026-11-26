@@ -1,0 +1,150 @@
+# Elite Intel page integration
+
+Available in the combined **0.12.3-preview.1** build. Stable v0.12.2 is unchanged.
+
+FrameShift can optionally connect to Elite Intel's local WebSocket server and let its assistant open FrameShift pages. This implements the FrameShift side of the agreed developer brief. The installed chatter-only Elite Intel server still requires registration handling, one assistant tool, its forwarding handler and correlated result handling before real assistant control works.
+
+## Enable or disconnect
+
+1. Open **Settings → Integrations → Elite Intel**.
+2. Start an Elite Intel version that implements the protocol below.
+3. Enable **Elite Intel connection**. The default is off.
+4. Look for **Connected**, which means registration was acknowledged, not merely that a socket opened.
+
+**Disconnect** pauses control until Connect is selected or FrameShift restarts. Switch the connection **off** to persistently disable it. Settings are saved for the application, independently of Commander and live/replay selection. Connection status and the last opened page are visible in Settings.
+
+The default address is **`ws://127.0.0.1:7497`** on every computer. Loopback refers to that user's own computer. Elite Intel must run there on the matching port. **Advanced connection settings** accepts another local port/path and offers Apply address / Use default. Only `ws://` / `wss://` on `127.0.0.1` or `localhost` are accepted. Remote hosts, credentials, query strings and fragments are rejected. No new token/pairing protocol is assumed.
+
+**Reconnect automatically while enabled** is on by default. Transport failures retry after 1, 2, 4, 8, 16 and at most 30 seconds. A rejected/missing registration acknowledgement stops retries and explains that Elite Intel needs its page-control extension; select Connect after updating it. A five-second opening timeout prevents a stalled connection from staying at Connecting indefinitely.
+
+## Protocol version 1
+
+Use UTF-8 JSON text frames. Other chatter on the socket is ignored and never displayed, persisted or executed by this client.
+
+FrameShift opens the socket and sends registration on each connection. `pages` contains the complete current list, not just these examples:
+
+```json
+{
+  "version": 1,
+  "type": "integration.register",
+  "client": "frameshift-command",
+  "pages": [
+    { "id": "materials", "label": "Materials" },
+    { "id": "dashboard", "label": "Dashboard" }
+  ]
+}
+```
+
+Elite Intel stores that sending connection and its advertised pages, and replies within five seconds:
+
+```json
+{
+  "version": 1,
+  "type": "integration.registered",
+  "client": "frameshift-command",
+  "ok": true
+}
+```
+
+Elite Intel exposes **one** assistant tool, `frameshift_open_page`, with required string argument `page`. Its allowed values come from the registered page IDs. Its handler creates a unique string request ID, sends only to the registered FrameShift connection and waits for the matching result:
+
+```json
+{
+  "version": 1,
+  "type": "tool_call",
+  "id": "123",
+  "target": "frameshift-command",
+  "tool": "frameshift_open_page",
+  "arguments": { "page": "materials" }
+}
+```
+
+FrameShift validates the request and opens the page through its existing navigation. It replies only once that page's React view has committed (or the same page is already displayed):
+
+```json
+{
+  "version": 1,
+  "type": "tool_result",
+  "id": "123",
+  "source": "frameshift-command",
+  "ok": true,
+  "data": { "page": "materials", "label": "Materials" }
+}
+```
+
+Failure preserves the request ID and uses an error instead of data:
+
+```json
+{
+  "version": 1,
+  "type": "tool_result",
+  "id": "123",
+  "source": "frameshift-command",
+  "ok": false,
+  "error": {
+    "code": "unsupported_page",
+    "message": "The requested page is unavailable."
+  }
+}
+```
+
+Elite Intel must return the result to its assistant, remove the registration when the socket disconnects, return an offline error immediately when FrameShift is absent, and time out after **five seconds** without a matching result. It must not announce success merely because a message was sent, broadcast tool requests to chatter-monitor clients, or queue commands for reconnection. Existing chatter monitoring can continue alongside these structured messages.
+
+## Advertised pages
+
+| ID | Page |
+| --- | --- |
+| `dashboard` | Dashboard |
+| `system-search` | System Search |
+| `hge-finder` | HGE Finder |
+| `missions` | Missions |
+| `materials` | Materials |
+| `commodities` | Commodities |
+| `engineering` | Engineering |
+| `ships-builds` | Ships & Builds |
+| `mining` | Mining |
+| `combat-operations` | Combat Operations |
+| `navigation` | Route Planner |
+| `explorer` | Explorer |
+| `powerplay` | Powerplay |
+| `fleet-carrier` | Fleet Carrier |
+| `ai-search` | AI Search |
+| `market-alerts` | Market Alerts |
+| `galaxy-map` | Galaxy Map |
+| `settings` | Settings |
+
+Use registration as the authoritative list. Display labels may differ from internal/legacy sidebar names. Hidden legacy routes and individual subtabs are not public commands.
+
+## Validation and execution limits
+
+- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page` can navigate. Arguments must contain exactly one advertised `page` string. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
+- IDs must be nonempty strings of at most 128 characters, without control characters. Invalid JSON, binary frames, oversized text (over 65,536 characters), chatter, missing/invalid IDs and messages for other targets are ignored.
+- A call before acknowledgement gets `not_ready`. Other errors are `unsupported_version`, `unknown_tool`, `invalid_arguments`, `unsupported_page`, `duplicate_request_id`, `busy`, `navigation_timeout` and `navigation_failed`.
+- Only one opening can be pending. Another gets `busy`; no work is queued. A local page commit exceeding two seconds gets `navigation_timeout`, leaving time for Elite Intel's five-second timeout. An acknowledgement confirms navigation, not completion of background lookups or data loading.
+- The last 128 accepted IDs are remembered only for the current connection. Repeating an ID/page while pending does not execute again; after completion it returns the saved result. Reusing an ID for another page is rejected. Disconnecting discards pending work and the cache; no command is replayed after reconnecting.
+- Navigation retains the selected Commander and live/replay mode. It does not import journals, change opt-ins, launch Elite Intel, switch game focus or send page contents. Pages without data retain their normal empty state. Only the main application window owns a socket; overlays do not connect.
+
+## Checks
+
+The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection and check 1440/1080/560-pixel layouts.
+
+```powershell
+npm run check
+npm test -- --maxWorkers=2 src/lib/elite-intel.test.ts src/components/EliteIntelIntegration.test.tsx
+npm run test:ui -- tests/ui/elite-intel.spec.ts --workers=1
+```
+
+The compatible server is `tests/elite-intel-server.mjs`. It is test-only and excluded from installed assets. Actual spoken assistant-to-page acceptance requires the Elite Intel developer's extension; this work does not install or modify Elite Intel.
+
+Validated on **26 November 2026**:
+
+| Check | Result |
+| --- | --- |
+| TypeScript (`npm run check`) | Passed |
+| Full frontend suite | 753 tests across 88 files passed, including 15 integration/client/Settings tests |
+| Integration, sidebar and voice Settings browser checks | 17 passed |
+| Combined Preview installer | 0.12.3-preview.1 built successfully |
+| Packaged Windows application with compatible synthetic server | All 18 advertised pages, real CSP/WebSocket registration, duplicate/unknown-command handling, manual disconnect/connect, retained Commander/replay context and settings across restart passed |
+| Data isolation | Synthetic journals were unchanged; production and actual Elite Intel were not modified; no installer executed by tests |
+
+The reproducible packaged check is `node scripts/elite-intel-smoke.mjs`, after building Preview. It needs Tauri WebDriver (`TAURI_DRIVER`) and a WebView2-compatible Edge WebDriver (`EDGE_DRIVER`), using isolated data under `.tools/elite-intel/`. The [native receipt](elite-intel-native-acceptance.json) includes the delivered installer's SHA-256. [Packaged Settings screenshot](screenshots/elite-intel/native-connected.png).

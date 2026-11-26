@@ -42,6 +42,7 @@ import { ShipBuilder } from './components/ShipBuilder';
 import { Galaxy, Hge, Mining } from './components/Galaxy';
 import { Assistant } from './components/Assistant';
 import { Settings, type Preferences } from './components/Settings';
+import { EliteIntelRuntime } from './components/EliteIntelIntegration';
 import { useHgeCandidates } from './lib/hge-candidates';
 import { NotificationsHost } from './components/Notifications';
 import { ArrivalAlerts } from './components/ArrivalAlerts';
@@ -582,6 +583,7 @@ export default function App() {
         spanshEnabled={preferences.spansh}
         miningSpots={miningSpots}
       />
+      <EliteIntelRuntime page={page} />
       <MarketAlertMonitor c={c} demo={demo} />
       <ExplorerNotifications
         c={c}

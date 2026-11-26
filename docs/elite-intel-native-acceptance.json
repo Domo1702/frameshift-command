@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "version": "0.12.3-preview.1",
+  "syntheticData": true,
+  "actualEliteIntel": false,
+  "installerExecuted": false,
+  "checks": {
+    "disabledByDefault": true,
+    "nativeCspAndRegistration": true,
+    "allPagesAndCommanderContext": true,
+    "duplicateAndUnknownCommand": true,
+    "manualConnectionControls": true,
+    "replayContextPreserved": true,
+    "nativeRestartPersistenceAndOff": true,
+    "syntheticJournalsUnmodified": true
+  },
+  "build": {
+    "defaultDataDirectory": "C:\\Users\\domin\\AppData\\Roaming\\com.frameshift.command.preview",
+    "identifier": "com.frameshift.command.preview",
+    "preview": true,
+    "updatesEnabled": false,
+    "version": "0.12.3-preview.1",
+    "webviewDataDirectory": "C:\\Users\\domin\\AppData\\Local\\com.frameshift.command.preview"
+  },
+  "installer": {
+    "file": "D:\\F backup AI\\Elite Dangerous tool\\ED Companion\\.tools\\preview\\delivery\\FrameShift Command Preview_0.12.3-preview.1_x64-setup.exe",
+    "bytes": 63694461,
+    "sha256": "6904e3d267b7ebe495067999af41541c02ab9253862bf9e63b9d7892d5c2f9dc"
+  },
+  "driverLog": ""
+}

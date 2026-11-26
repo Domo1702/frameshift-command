@@ -74,7 +74,7 @@ Future feature work stays on `preview`. Production promotion requires explicit u
 
 **Preview 0.12.2-preview.1** validated the compact Materials update in its isolated test identity. Stable v0.12.2 retains production data and update settings; Preview data is not migrated.
 
-**Current Preview: 0.12.2-preview.1.** Its compact material cards and inventory repair are now included in stable v0.12.2. [Design, counting and validation](docs/MATERIALS-COMPACT.md).
+**Current Preview: 0.12.3-preview.1.** Adds the optional **Settings → Integrations → Elite Intel** connection for opening FrameShift pages. Off by default; requires Elite Intel’s agreed socket extension. Includes all existing workspaces. [Protocol, setup and validation](docs/ELITE-INTEL.md).
 
 ## Voice announcements
 

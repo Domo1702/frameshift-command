@@ -1,0 +1,468 @@
+import type { Page } from './types';
+
+export const eliteIntelPreference = 'elite_intel_integration_v1';
+export const eliteIntelDefaultAddress = 'ws://127.0.0.1:7497';
+export const eliteIntelPages: readonly { id: string; label: string; page: Page }[] = [
+  { id: 'dashboard', label: 'Dashboard', page: 'Dashboard' },
+  { id: 'system-search', label: 'System Search', page: 'Live Galaxy' },
+  { id: 'hge-finder', label: 'HGE Finder', page: 'HGE Finder' },
+  { id: 'missions', label: 'Missions', page: 'Missions' },
+  { id: 'materials', label: 'Materials', page: 'Materials' },
+  { id: 'commodities', label: 'Commodities', page: 'Commodities' },
+  { id: 'engineering', label: 'Engineering', page: 'Engineers' },
+  { id: 'ships-builds', label: 'Ships & Builds', page: 'Ships & Builds' },
+  { id: 'mining', label: 'Mining', page: 'Mining' },
+  { id: 'combat-operations', label: 'Combat Operations', page: 'Combat Operations' },
+  { id: 'navigation', label: 'Route Planner', page: 'Navigation' },
+  { id: 'explorer', label: 'Explorer', page: 'Explorer' },
+  { id: 'powerplay', label: 'Powerplay', page: 'Powerplay' },
+  { id: 'fleet-carrier', label: 'Fleet Carrier', page: 'Fleet Carrier' },
+  { id: 'ai-search', label: 'AI Search', page: 'AI Search' },
+  { id: 'market-alerts', label: 'Market Alerts', page: 'Market Alerts' },
+  { id: 'galaxy-map', label: 'Galaxy Map', page: 'Galaxy Map' },
+  { id: 'settings', label: 'Settings', page: 'Settings' },
+];
+export type EliteIntelConfig = { enabled: boolean; address: string; autoReconnect: boolean };
+export type EliteIntelPhase =
+  | 'disabled'
+  | 'loading'
+  | 'disconnected'
+  | 'connecting'
+  | 'registering'
+  | 'connected'
+  | 'reconnecting'
+  | 'error';
+export type EliteIntelState = {
+  config: EliteIntelConfig;
+  phase: EliteIntelPhase;
+  detail: string;
+  loaded: boolean;
+  lastOpened: string | null;
+};
+type Socket = Pick<
+  WebSocket,
+  'readyState' | 'onopen' | 'onmessage' | 'onerror' | 'onclose' | 'send' | 'close'
+>;
+type Result = {
+  version: 1;
+  type: 'tool_result';
+  id: string;
+  source: 'frameshift-command';
+  ok: boolean;
+  data?: { page: string; label: string };
+  error?: { code: string; message: string };
+};
+type CacheEntry = { fingerprint: string; result?: Result };
+type Pending = {
+  id: string;
+  destination: (typeof eliteIntelPages)[number];
+  timer: ReturnType<typeof setTimeout>;
+};
+export function validateEliteIntelAddress(value: string): string {
+  if (typeof value !== 'string' || value.length > 256)
+    throw Error('Enter a valid local WebSocket address.');
+  let url: URL;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    throw Error('Enter a valid local WebSocket address.');
+  }
+  if (
+    !['ws:', 'wss:'].includes(url.protocol) ||
+    !['127.0.0.1', 'localhost'].includes(url.hostname.toLowerCase()) ||
+    url.port === '0' ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  ) {
+    throw Error(
+      'Use ws:// or wss:// with 127.0.0.1 or localhost, without credentials, query strings or fragments.',
+    );
+  }
+  return url.pathname === '/' ? `${url.protocol}//${url.host}` : url.href;
+}
+const defaultConfig = (): EliteIntelConfig => ({
+  enabled: false,
+  address: eliteIntelDefaultAddress,
+  autoReconnect: true,
+});
+const object = (v: unknown): v is Record<string, unknown> =>
+  !!v && typeof v === 'object' && !Array.isArray(v);
+
+export class EliteIntelClient {
+  private state: EliteIntelState = {
+    config: defaultConfig(),
+    phase: 'disabled',
+    detail: 'Connection is off.',
+    loaded: false,
+    lastOpened: null,
+  };
+  private listeners = new Set<() => void>();
+  private running = false;
+  private lifecycle = 0;
+  private epoch = 0;
+  private socket: Socket | null = null;
+  private retry: ReturnType<typeof setTimeout> | undefined;
+  private watchdog: ReturnType<typeof setTimeout> | undefined;
+  private attempts = 0;
+  private paused = false;
+  private visiblePage: Page | null = null;
+  private pending: Pending | undefined;
+  private cache = new Map<string, CacheEntry>();
+  constructor(
+    private deps: {
+      load: () => Promise<unknown>;
+      save: (config: EliteIntelConfig) => Promise<unknown>;
+      navigate: (page: Page) => void;
+      createSocket?: (address: string) => Socket;
+    },
+  ) {}
+  getSnapshot = () => this.state;
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+  private update(patch: Partial<EliteIntelState>) {
+    this.state = { ...this.state, ...patch };
+    this.listeners.forEach((fn) => fn());
+  }
+  async start() {
+    if (this.running) return;
+    this.running = true;
+    const lifecycle = ++this.lifecycle;
+    this.update({ phase: 'loading', loaded: false, detail: 'Loading connection settings…' });
+    try {
+      const raw = await this.deps.load();
+      if (!this.running || lifecycle !== this.lifecycle) return;
+      const config = defaultConfig();
+      if (object(raw)) {
+        config.address = validateEliteIntelAddress(
+          typeof raw.address === 'string' ? raw.address : config.address,
+        );
+        config.enabled = raw.enabled === true;
+        config.autoReconnect = raw.autoReconnect !== false;
+      }
+      this.paused = false;
+      this.update({
+        config,
+        loaded: true,
+        phase: config.enabled ? 'disconnected' : 'disabled',
+        detail: config.enabled ? 'Ready to connect.' : 'Connection is off.',
+      });
+      if (config.enabled) this.connect();
+    } catch {
+      if (this.running && lifecycle === this.lifecycle)
+        this.update({
+          config: defaultConfig(),
+          loaded: true,
+          phase: 'error',
+          detail: 'Could not load valid connection settings. Connection remains off.',
+        });
+    }
+  }
+  stop() {
+    this.running = false;
+    this.lifecycle++;
+    this.teardown();
+  }
+  private teardown() {
+    this.epoch++;
+    clearTimeout(this.retry);
+    this.retry = undefined;
+    clearTimeout(this.watchdog);
+    this.watchdog = undefined;
+    if (this.pending) clearTimeout(this.pending.timer);
+    this.pending = undefined;
+    this.cache.clear();
+    const socket = this.socket;
+    this.socket = null;
+    if (socket) {
+      socket.onopen = socket.onmessage = socket.onerror = socket.onclose = null;
+      try {
+        socket.close();
+      } catch {
+        /* Already closed. */
+      }
+    }
+  }
+  async configure(input: EliteIntelConfig) {
+    if (!this.state.loaded) throw Error('Connection settings are still loading.');
+    const config = {
+      enabled: input.enabled === true,
+      address: validateEliteIntelAddress(input.address),
+      autoReconnect: input.autoReconnect === true,
+    };
+    const previous = this.state.config;
+    const lifecycle = this.lifecycle;
+    if (!config.enabled) this.disconnect();
+    try {
+      await this.deps.save(config);
+    } catch {
+      throw Error('Could not save connection settings. Please try again.');
+    }
+    if (!this.running || lifecycle !== this.lifecycle) return;
+    this.update({ config });
+    if (!config.enabled) {
+      this.teardown();
+      this.update({ phase: 'disabled', detail: 'Connection is off.' });
+    } else if (!previous.enabled || config.address !== previous.address) {
+      this.connect();
+    } else if (!config.autoReconnect && this.retry) {
+      clearTimeout(this.retry);
+      this.retry = undefined;
+      this.update({
+        phase: 'disconnected',
+        detail: 'Disconnected. Automatic reconnection is off.',
+      });
+    }
+  }
+  connect() {
+    if (!this.running || !this.state.loaded || !this.state.config.enabled) return;
+    this.paused = false;
+    this.attempts = 0;
+    this.open();
+  }
+  disconnect() {
+    this.paused = true;
+    this.teardown();
+    this.update({
+      phase: this.state.config.enabled ? 'disconnected' : 'disabled',
+      detail: 'Disconnected. Select Connect to resume.',
+    });
+  }
+  private open() {
+    this.teardown();
+    if (!this.running || this.paused || !this.state.config.enabled) return;
+    const epoch = this.epoch;
+    this.update({ phase: 'connecting', detail: 'Connecting to Elite Intel…' });
+    let socket: Socket;
+    try {
+      socket =
+        this.deps.createSocket?.(this.state.config.address) ??
+        new WebSocket(this.state.config.address);
+    } catch {
+      this.failed('Could not open the Elite Intel connection.');
+      return;
+    }
+    this.socket = socket;
+    const current = () =>
+      this.running &&
+      epoch === this.epoch &&
+      socket === this.socket &&
+      this.state.config.enabled &&
+      !this.paused;
+    this.watchdog = setTimeout(() => {
+      if (current()) this.failed('Elite Intel did not accept the connection.');
+    }, 5000);
+    socket.onopen = () => {
+      if (!current()) return;
+      clearTimeout(this.watchdog);
+      this.update({
+        phase: 'registering',
+        detail: 'Connected to the socket. Waiting for Elite Intel registration…',
+      });
+      if (
+        !this.send({
+          version: 1,
+          type: 'integration.register',
+          client: 'frameshift-command',
+          pages: eliteIntelPages.map(({ id, label }) => ({ id, label })),
+        })
+      )
+        return;
+      this.watchdog = setTimeout(() => {
+        if (!current()) return;
+        this.paused = true;
+        this.teardown();
+        this.update({
+          phase: 'error',
+          detail:
+            'Elite Intel did not acknowledge registration. It needs the page-control socket extension. Select Connect after updating it.',
+        });
+      }, 5000);
+    };
+    socket.onmessage = (event) => {
+      if (current() && typeof event.data === 'string') this.receive(event.data);
+    };
+    socket.onerror = () => {
+      if (current()) this.update({ detail: 'Elite Intel connection error.' });
+    };
+    socket.onclose = () => {
+      if (current()) this.failed('Elite Intel disconnected.');
+    };
+  }
+  private failed(message: string) {
+    this.teardown();
+    if (!this.running || this.paused || !this.state.config.enabled) return;
+    if (!this.state.config.autoReconnect) {
+      this.update({ phase: 'disconnected', detail: message });
+      return;
+    }
+    const delay = Math.min(30000, 1000 * 2 ** Math.min(this.attempts++, 5));
+    this.update({
+      phase: 'reconnecting',
+      detail: `${message} Retrying in ${delay / 1000} seconds…`,
+    });
+    this.retry = setTimeout(() => {
+      this.retry = undefined;
+      this.open();
+    }, delay);
+  }
+  private send(value: unknown) {
+    if (
+      !this.running ||
+      this.paused ||
+      !this.state.config.enabled ||
+      !this.socket ||
+      this.socket.readyState !== 1
+    )
+      return false;
+    try {
+      this.socket.send(JSON.stringify(value));
+      return true;
+    } catch {
+      this.failed('Could not send to Elite Intel.');
+      return false;
+    }
+  }
+  private result(id: string, code: string, message: string): Result {
+    return {
+      version: 1,
+      type: 'tool_result',
+      id,
+      source: 'frameshift-command',
+      ok: false,
+      error: { code, message },
+    };
+  }
+  private receive(text: string) {
+    // The existing service also emits LLM chatter. Never display/log/execute it.
+    if (text.length > 65536) return;
+    let value: unknown;
+    try {
+      value = JSON.parse(text);
+    } catch {
+      return;
+    }
+    if (!object(value)) return;
+    if (
+      value.type === 'integration.registered' &&
+      value.client === 'frameshift-command' &&
+      this.state.phase === 'registering'
+    ) {
+      if (value.version !== 1 || value.ok !== true) {
+        this.paused = true;
+        this.teardown();
+        this.update({
+          phase: 'error',
+          detail:
+            'Elite Intel rejected protocol version 1 registration. Check that its integration extension is enabled.',
+        });
+        return;
+      }
+      clearTimeout(this.watchdog);
+      this.watchdog = undefined;
+      this.attempts = 0;
+      this.update({
+        phase: 'connected',
+        detail: 'Connected. Elite Intel can open the advertised FrameShift pages.',
+      });
+      return;
+    }
+    if (value.type !== 'tool_call' || value.target !== 'frameshift-command') return;
+    const id = value.id;
+    if (typeof id !== 'string' || !id.length || id.length > 128 || /[\x00-\x1f]/.test(id)) return;
+    const fail = (code: string, message: string) => this.send(this.result(id, code, message));
+    if (this.state.phase !== 'connected') {
+      fail('not_ready', 'FrameShift registration is not complete.');
+      return;
+    }
+    if (value.version !== 1) {
+      fail('unsupported_version', 'FrameShift supports integration protocol version 1.');
+      return;
+    }
+    if (value.tool !== 'frameshift_open_page') {
+      fail('unknown_tool', 'Only frameshift_open_page is supported.');
+      return;
+    }
+    const args = value.arguments;
+    if (!object(args) || Object.keys(args).length !== 1 || typeof args.page !== 'string') {
+      fail('invalid_arguments', 'Supply only a page ID from the registration list.');
+      return;
+    }
+    const destination = eliteIntelPages.find((p) => p.id === args.page);
+    if (!destination) {
+      fail('unsupported_page', 'The requested page is unavailable.');
+      return;
+    }
+    const fingerprint = destination.id;
+    const cached = this.cache.get(id);
+    if (cached) {
+      if (cached.fingerprint !== fingerprint)
+        fail('duplicate_request_id', 'This request ID was already used for a different page.');
+      else if (cached.result) this.send(cached.result);
+      return;
+    }
+    if (this.pending) {
+      fail('busy', 'Another page-opening request is still completing. Please retry.');
+      return;
+    }
+    if (this.cache.size >= 128) this.cache.delete(this.cache.keys().next().value!);
+    this.cache.set(id, { fingerprint });
+    if (this.visiblePage === destination.page) {
+      this.finish(id, destination);
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (this.pending?.id !== id) return;
+      this.pending = undefined;
+      const result = this.result(
+        id,
+        'navigation_timeout',
+        'The requested page did not finish opening in time.',
+      );
+      this.cache.get(id)!.result = result;
+      this.send(result);
+    }, 2000);
+    this.pending = { id, destination, timer };
+    try {
+      this.deps.navigate(destination.page);
+    } catch {
+      clearTimeout(timer);
+      this.pending = undefined;
+      const result = this.result(
+        id,
+        'navigation_failed',
+        'FrameShift could not open the requested page.',
+      );
+      this.cache.get(id)!.result = result;
+      this.send(result);
+    }
+  }
+  private finish(id: string, destination: (typeof eliteIntelPages)[number]) {
+    if (this.pending?.id === id) {
+      clearTimeout(this.pending.timer);
+      this.pending = undefined;
+    }
+    const result: Result = {
+      version: 1,
+      type: 'tool_result',
+      id,
+      source: 'frameshift-command',
+      ok: true,
+      data: { page: destination.id, label: destination.label },
+    };
+    const cached = this.cache.get(id);
+    if (cached) cached.result = result;
+    this.update({ lastOpened: destination.label });
+    this.send(result);
+  }
+  pageCommitted(page: Page) {
+    this.visiblePage = page;
+    if (this.pending?.destination.page === page && this.state.phase === 'connected')
+      this.finish(this.pending.id, this.pending.destination);
+  }
+}

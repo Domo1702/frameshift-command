@@ -1,0 +1,85 @@
+.elite-intel-settings {
+  max-width: 820px;
+}
+.elite-intel-settings .panel-body {
+  display: grid;
+  gap: 14px;
+}
+.elite-intel-settings p {
+  margin: 0;
+  line-height: 1.5;
+}
+.elite-intel-enable,
+.elite-intel-reconnect {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.elite-intel-settings input[type='checkbox'] {
+  accent-color: #ef8d23;
+  flex-shrink: 0;
+}
+.elite-intel-status {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid #285468;
+  border-radius: 5px;
+  background: #081b25;
+}
+.elite-intel-status strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #91bccc;
+}
+.elite-intel-status span {
+  color: #bdd3df;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.elite-intel-status[data-phase='connected'] {
+  border-color: #237956;
+}
+.elite-intel-status[data-phase='connected'] strong {
+  color: #61e1bd;
+}
+.elite-intel-status[data-phase='error'] {
+  border-color: #a76a22;
+}
+.elite-intel-status[data-phase='error'] strong {
+  color: #ffc276;
+}
+.elite-intel-settings summary {
+  cursor: pointer;
+  color: #78cce4;
+}
+.elite-intel-settings form,
+.elite-intel-pages {
+  margin-top: 12px;
+}
+.elite-intel-settings form {
+  display: grid;
+  gap: 10px;
+}
+.elite-intel-settings .field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.elite-intel-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.elite-intel-pages span {
+  border: 1px solid #26495a;
+  padding: 4px 7px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+.elite-intel-settings .button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
