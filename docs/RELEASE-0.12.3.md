@@ -15,3 +15,9 @@ The Settings screen now groups its controls into seven categories. Sections star
 TypeScript, 753 frontend tests and 75 affected browser tests passed. The packaged Windows app passed the Settings disclosure and update entry point checks. Using a local test server, it opened all 18 advertised pages and retained Commander and replay selection. The upgrade from v0.12.2 preserved synthetic journal data, Commander records, saved layouts, preferences and provider consent. The original updater key verified the installer and rejected a modified copy.
 
 [Packaged Settings](screenshots/settings-0.12.3/display-and-replay.png) · [Native results](release-0.12.3-settings-verification.json) · [Upgrade results](release-0.12.3-upgrade-verification.json) · [Signature results](release-0.12.3-signature-verification.json).
+
+## Publication
+
+Master and Preview contain the tested source. The v0.12.3 tag identifies the release build. The public and private releases carry matching installer, signature and update manifest checksums. The v0.12.2 Windows app detected the release and verified the signed download. The v0.12.3 app reports that it is up to date. The combined Preview v0.12.3-preview.2 also passed the packaged Settings and local WebSocket checks.
+
+[Public artifacts](release-0.12.3-publication-verification.json) · [Private release](release-0.12.3-private-publication.json) · [Updater verification](release-0.12.3-updater-verification.json).
