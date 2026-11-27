@@ -467,7 +467,7 @@ export function Settings({
                 aria-label="OpenAI API key"
                 value={key}
                 onChange={(e) => setKey(e.target.value)}
-                placeholder="Stored in Windows Credential Manager"
+                placeholder="Stored in your system credential store"
               />
             </label>
             <div className="button-row">
@@ -478,7 +478,7 @@ export function Settings({
                     await command('set_api_key', { key });
                     setKey('');
                     update({ keyConfigured: true });
-                  }, 'API key stored in Windows Credential Manager.')
+                  }, 'API key stored in your system credential store.')
                 }
               >
                 Store key securely

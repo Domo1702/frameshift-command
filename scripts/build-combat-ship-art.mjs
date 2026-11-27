@@ -69,7 +69,7 @@ try {
     entries.push({
       symbol,
       source: `/ships/${file}`,
-      source_sha256: createHash('sha256').update(source).digest('hex'),
+      source_sha256: createHash('sha256').update(source.replace(/\r\n/g, '\n')).digest('hex'),
       cutout: fs.existsSync(`${output}/${symbol}-cutout-ai.png`)
         ? `/ships/combat/${symbol}-cutout-ai.png`
         : cutout,

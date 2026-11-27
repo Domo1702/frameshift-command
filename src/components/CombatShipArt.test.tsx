@@ -20,7 +20,8 @@ it('keeps every bundled hull and journal alias tied to its own source geometry',
   for (const a of art) {
     expect(
       createHash('sha256')
-        .update(readFileSync('public' + a.source))
+        // Hash LF content so Windows (autocrlf) and Linux checkouts agree.
+        .update(readFileSync('public' + a.source, 'utf8').replace(/\r\n/g, '\n'))
         .digest('hex'),
     ).toBe(a.source_sha256);
     for (const asset of [a.cutout, a.schematic, a.fallback_cutout, a.fallback_schematic])
