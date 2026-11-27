@@ -673,6 +673,15 @@ pub fn run() {
     #[cfg(not(feature = "preview"))]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     builder
+        .on_window_event(|window, event| {
+            if window.label() == "main" {
+                if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                    // Hidden companion windows would otherwise keep the process alive.
+                    api.prevent_close();
+                    window.app_handle().exit(0);
+                }
+            }
+        })
         .setup(|app| {
             if cfg!(feature = "preview") && !["com.frameshift.command.engineering-preview","com.frameshift.command.materials-preview","com.frameshift.command.console-preview","com.frameshift.command.trading-preview","com.frameshift.command.mining-preview","com.frameshift.command.ships-preview","com.frameshift.command.system-preview","com.frameshift.command.powerplay-preview","com.frameshift.command.explorer-preview","com.frameshift.command.preview"].contains(&app.config().identifier.as_str()) {
                 return Err(std::io::Error::other("Preview requires its isolated application identifier").into());
@@ -793,7 +802,12 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect(
             "FrameShift Command failed to initialize. See database recovery guidance in README.",
-        ).run(|app,event| {
-            if matches!(event,tauri::RunEvent::Exit) {crate::voice::shutdown(app);}
+        ).run(|app, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                if let Some(runtime) = app.try_state::<Runtime>() {
+                    runtime.stop();
+                }
+                crate::voice::shutdown(app);
+            }
         });
 }
