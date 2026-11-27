@@ -5,6 +5,7 @@ import {
   eliteIntelPages,
   validateEliteIntelAddress,
 } from './elite-intel';
+import { tabId } from './routed-tab';
 
 class FakeSocket {
   readyState = 0;
@@ -120,8 +121,16 @@ it('registers labels and IDs only, and requires acknowledgement before execution
     version: 1,
     type: 'integration.register',
     client: 'frameshift-command',
-    pages: eliteIntelPages.map(({ id, label }) => ({ id, label })),
+    pages: eliteIntelPages.map(({ id, label, tabs }) =>
+      tabs ? { id, label, tabs: tabs.map(({ id, label }) => ({ id, label })) } : { id, label },
+    ),
   });
+  expect(socket.sent[0].pages.find((p: { id: string }) => p.id === 'materials').tabs).toEqual([
+    { id: 'raw', label: 'Raw' },
+    { id: 'manufactured', label: 'Manufactured' },
+    { id: 'encoded', label: 'Encoded' },
+    { id: 'trade-planner', label: 'Trade planner' },
+  ]);
   socket.message(request());
   expect(navigate).not.toHaveBeenCalled();
   expect(socket.sent.at(-1)?.error.code).toBe('not_ready');
@@ -150,6 +159,61 @@ it('one handler opens every advertised page and replies only after its UI commit
       data: { page: destination.id, label: destination.label },
     });
   }
+});
+
+it('every tab id is the one its page derives from the on-screen name', () => {
+  for (const page of eliteIntelPages)
+    for (const tab of page.tabs ?? []) expect(tab.id).toBe(tabId(tab.label));
+});
+
+const tabRequest = (page: string, tab: string, id = 't1') =>
+  request(page, id, { arguments: { page, tab } });
+
+it('opens a tab and replies only once that tab, not just the page, is on screen', async () => {
+  const { client, socket, navigate } = await ready();
+  socket.message(tabRequest('commodities', 'my-cargo'));
+  expect(navigate).toHaveBeenLastCalledWith('Commodities', 'my-cargo');
+  const before = socket.sent.length;
+  client.pageCommitted('Commodities', 'buy');
+  expect(socket.sent).toHaveLength(before);
+  client.pageCommitted('Commodities', 'my-cargo');
+  expect(socket.sent.at(-1)).toEqual({
+    version: 1,
+    type: 'tool_result',
+    id: 't1',
+    source: 'frameshift-command',
+    ok: true,
+    data: { page: 'commodities', label: 'Commodities', tab: 'my-cargo', tabLabel: 'My Cargo' },
+  });
+  expect(client.getSnapshot().lastOpened).toBe('Commodities · My Cargo');
+});
+
+it('confirms a tab already on screen without navigating, and still navigates to another tab', async () => {
+  const { client, socket, navigate } = await ready();
+  client.pageCommitted('Materials', 'raw');
+  socket.message(tabRequest('materials', 'raw'));
+  expect(navigate).not.toHaveBeenCalled();
+  expect(socket.sent.at(-1)?.ok).toBe(true);
+  socket.message(tabRequest('materials', 'encoded', 't2'));
+  expect(navigate).toHaveBeenLastCalledWith('Materials', 'encoded');
+});
+
+it('rejects a tab the page does not have, and a tab that is not a string', async () => {
+  const { socket, navigate } = await ready();
+  socket.message(tabRequest('materials', 'my-cargo'));
+  expect(socket.sent.at(-1)?.error.code).toBe('unsupported_tab');
+  socket.message(tabRequest('dashboard', 'raw', 't2'));
+  expect(socket.sent.at(-1)?.error.code).toBe('unsupported_tab');
+  socket.message(request('materials', 't3', { arguments: { page: 'materials', tab: 3 } }));
+  expect(socket.sent.at(-1)?.error.code).toBe('invalid_arguments');
+  expect(navigate).not.toHaveBeenCalled();
+});
+
+it('treats the same request ID for another tab as a different request', async () => {
+  const { socket } = await ready();
+  socket.message(tabRequest('materials', 'raw', 'same'));
+  socket.message(tabRequest('materials', 'encoded', 'same'));
+  expect(socket.sent.at(-1)?.error.code).toBe('duplicate_request_id');
 });
 
 it('can confirm an already visible page without another navigation', async () => {

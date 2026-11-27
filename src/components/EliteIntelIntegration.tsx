@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'reac
 import { Plug, RefreshCw, Wifi } from 'lucide-react';
 import { command } from '../lib/bridge';
 import { useApp } from '../lib/store';
+import { requestTab, useRoutedTabs } from '../lib/routed-tab';
 import type { Page } from '../lib/types';
 import {
   EliteIntelClient,
@@ -17,12 +18,16 @@ import './elite-intel.css';
 export const eliteIntel = new EliteIntelClient({
   load: () => command('get_preference', { key: eliteIntelPreference }),
   save: (value) => command('set_preference', { key: eliteIntelPreference, value }),
-  navigate: (page) => useApp.getState().setPage(page),
+  navigate: (page, tab) => {
+    if (tab) requestTab(page, tab);
+    useApp.getState().setPage(page);
+  },
 });
 
 // Mount only in App, never in overlay windows or just while Settings is open.
 export function EliteIntelRuntime({ page }: { page: Page }) {
-  useLayoutEffect(() => eliteIntel.pageCommitted(page), [page]);
+  const tab = useRoutedTabs((s) => s.visible[page]);
+  useLayoutEffect(() => eliteIntel.pageCommitted(page, tab), [page, tab]);
   useEffect(() => {
     void eliteIntel.start();
     return () => eliteIntel.stop();

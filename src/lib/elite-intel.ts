@@ -2,21 +2,88 @@ import type { Page } from './types';
 
 export const eliteIntelPreference = 'elite_intel_integration_v1';
 export const eliteIntelDefaultAddress = 'ws://127.0.0.1:7497';
-export const eliteIntelPages: readonly { id: string; label: string; page: Page }[] = [
+/** A tab Elite Intel may open: `id` is what the page's `useRoutedTab` receives. */
+export type EliteIntelTab = { id: string; label: string };
+export type EliteIntelPage = {
+  id: string;
+  label: string;
+  page: Page;
+  tabs?: readonly EliteIntelTab[];
+};
+export const eliteIntelPages: readonly EliteIntelPage[] = [
   { id: 'dashboard', label: 'Dashboard', page: 'Dashboard' },
   { id: 'system-search', label: 'System Search', page: 'Live Galaxy' },
   { id: 'hge-finder', label: 'HGE Finder', page: 'HGE Finder' },
   { id: 'missions', label: 'Missions', page: 'Missions' },
-  { id: 'materials', label: 'Materials', page: 'Materials' },
-  { id: 'commodities', label: 'Commodities', page: 'Commodities' },
-  { id: 'engineering', label: 'Engineering', page: 'Engineers' },
-  { id: 'ships-builds', label: 'Ships & Builds', page: 'Ships & Builds' },
+  {
+    id: 'materials',
+    label: 'Materials',
+    page: 'Materials',
+    tabs: [
+      { id: 'raw', label: 'Raw' },
+      { id: 'manufactured', label: 'Manufactured' },
+      { id: 'encoded', label: 'Encoded' },
+      { id: 'trade-planner', label: 'Trade planner' },
+    ],
+  },
+  {
+    id: 'commodities',
+    label: 'Commodities',
+    page: 'Commodities',
+    tabs: [
+      { id: 'buy', label: 'Buy' },
+      { id: 'sell', label: 'Sell' },
+      { id: 'trade-routes', label: 'Trade Routes' },
+      { id: 'my-cargo', label: 'My Cargo' },
+    ],
+  },
+  {
+    id: 'engineering',
+    label: 'Engineering',
+    page: 'Engineers',
+    tabs: [
+      { id: 'overview', label: 'Overview' },
+      { id: 'engineering-planner', label: 'Engineering Planner' },
+      { id: 'unlock-tree', label: 'Unlock Tree' },
+      { id: 'pinned-blueprints', label: 'Pinned Blueprints' },
+    ],
+  },
+  {
+    id: 'ships-builds',
+    label: 'Ships & Builds',
+    page: 'Ships & Builds',
+    tabs: [
+      { id: 'my-fleet', label: 'My Fleet' },
+      { id: 'stored-modules', label: 'Stored Modules' },
+      { id: 'build-planner', label: 'Build Planner' },
+      { id: 'saved-builds', label: 'Saved Builds' },
+    ],
+  },
   { id: 'mining', label: 'Mining', page: 'Mining' },
   { id: 'combat-operations', label: 'Combat Operations', page: 'Combat Operations' },
   { id: 'navigation', label: 'Route Planner', page: 'Navigation' },
-  { id: 'explorer', label: 'Explorer', page: 'Explorer' },
+  {
+    id: 'explorer',
+    label: 'Explorer',
+    page: 'Explorer',
+    tabs: [
+      { id: 'overview', label: 'Overview' },
+      { id: 'active-route', label: 'Active Route' },
+      { id: 'system-bodies', label: 'System & Bodies' },
+      { id: 'exobiology', label: 'Exobiology' },
+    ],
+  },
   { id: 'powerplay', label: 'Powerplay', page: 'Powerplay' },
-  { id: 'fleet-carrier', label: 'Fleet Carrier', page: 'Fleet Carrier' },
+  {
+    id: 'fleet-carrier',
+    label: 'Fleet Carrier',
+    page: 'Fleet Carrier',
+    tabs: [
+      { id: 'overview', label: 'Overview' },
+      { id: 'services', label: 'Services' },
+      { id: 'jump-history', label: 'Jump history' },
+    ],
+  },
   { id: 'ai-search', label: 'AI Search', page: 'AI Search' },
   { id: 'market-alerts', label: 'Market Alerts', page: 'Market Alerts' },
   { id: 'galaxy-map', label: 'Galaxy Map', page: 'Galaxy Map' },
@@ -49,13 +116,14 @@ type Result = {
   id: string;
   source: 'frameshift-command';
   ok: boolean;
-  data?: { page: string; label: string };
+  data?: { page: string; label: string; tab?: string; tabLabel?: string };
   error?: { code: string; message: string };
 };
 type CacheEntry = { fingerprint: string; result?: Result };
 type Pending = {
   id: string;
-  destination: (typeof eliteIntelPages)[number];
+  destination: EliteIntelPage;
+  tab: EliteIntelTab | undefined;
   timer: ReturnType<typeof setTimeout>;
 };
 export function validateEliteIntelAddress(value: string): string {
@@ -108,13 +176,15 @@ export class EliteIntelClient {
   private attempts = 0;
   private paused = false;
   private visiblePage: Page | null = null;
+  private visibleTab: string | undefined;
   private pending: Pending | undefined;
   private cache = new Map<string, CacheEntry>();
   constructor(
     private deps: {
       load: () => Promise<unknown>;
       save: (config: EliteIntelConfig) => Promise<unknown>;
-      navigate: (page: Page) => void;
+      /** Opens the page, and the tab when one is given (a tab id of that page). */
+      navigate: (page: Page, tab?: string) => void;
       createSocket?: (address: string) => Socket;
     },
   ) {}
@@ -269,7 +339,11 @@ export class EliteIntelClient {
           version: 1,
           type: 'integration.register',
           client: 'frameshift-command',
-          pages: eliteIntelPages.map(({ id, label }) => ({ id, label })),
+          pages: eliteIntelPages.map(({ id, label, tabs }) =>
+            tabs
+              ? { id, label, tabs: tabs.map((t) => ({ id: t.id, label: t.label })) }
+              : { id, label },
+          ),
         })
       )
         return;
@@ -389,8 +463,16 @@ export class EliteIntelClient {
       return;
     }
     const args = value.arguments;
-    if (!object(args) || Object.keys(args).length !== 1 || typeof args.page !== 'string') {
-      fail('invalid_arguments', 'Supply only a page ID from the registration list.');
+    if (
+      !object(args) ||
+      typeof args.page !== 'string' ||
+      ('tab' in args && typeof args.tab !== 'string') ||
+      Object.keys(args).some((k) => k !== 'page' && k !== 'tab')
+    ) {
+      fail(
+        'invalid_arguments',
+        'Supply only a page ID, and optionally a tab ID of that page, from the registration list.',
+      );
       return;
     }
     const destination = eliteIntelPages.find((p) => p.id === args.page);
@@ -398,7 +480,15 @@ export class EliteIntelClient {
       fail('unsupported_page', 'The requested page is unavailable.');
       return;
     }
-    const fingerprint = destination.id;
+    let tab: EliteIntelTab | undefined;
+    if (typeof args.tab === 'string') {
+      tab = destination.tabs?.find((t) => t.id === args.tab);
+      if (!tab) {
+        fail('unsupported_tab', 'The requested tab is unavailable on that page.');
+        return;
+      }
+    }
+    const fingerprint = tab ? `${destination.id}/${tab.id}` : destination.id;
     const cached = this.cache.get(id);
     if (cached) {
       if (cached.fingerprint !== fingerprint)
@@ -412,8 +502,8 @@ export class EliteIntelClient {
     }
     if (this.cache.size >= 128) this.cache.delete(this.cache.keys().next().value!);
     this.cache.set(id, { fingerprint });
-    if (this.visiblePage === destination.page) {
-      this.finish(id, destination);
+    if (this.shows(destination, tab)) {
+      this.finish(id, destination, tab);
       return;
     }
     const timer = setTimeout(() => {
@@ -427,9 +517,10 @@ export class EliteIntelClient {
       this.cache.get(id)!.result = result;
       this.send(result);
     }, 2000);
-    this.pending = { id, destination, timer };
+    this.pending = { id, destination, tab, timer };
     try {
-      this.deps.navigate(destination.page);
+      if (tab) this.deps.navigate(destination.page, tab.id);
+      else this.deps.navigate(destination.page);
     } catch {
       clearTimeout(timer);
       this.pending = undefined;
@@ -442,7 +533,10 @@ export class EliteIntelClient {
       this.send(result);
     }
   }
-  private finish(id: string, destination: (typeof eliteIntelPages)[number]) {
+  private shows(destination: EliteIntelPage, tab: EliteIntelTab | undefined) {
+    return this.visiblePage === destination.page && (!tab || this.visibleTab === tab.id);
+  }
+  private finish(id: string, destination: EliteIntelPage, tab: EliteIntelTab | undefined) {
     if (this.pending?.id === id) {
       clearTimeout(this.pending.timer);
       this.pending = undefined;
@@ -453,16 +547,21 @@ export class EliteIntelClient {
       id,
       source: 'frameshift-command',
       ok: true,
-      data: { page: destination.id, label: destination.label },
+      data: tab
+        ? { page: destination.id, label: destination.label, tab: tab.id, tabLabel: tab.label }
+        : { page: destination.id, label: destination.label },
     };
     const cached = this.cache.get(id);
     if (cached) cached.result = result;
-    this.update({ lastOpened: destination.label });
+    this.update({ lastOpened: tab ? `${destination.label} · ${tab.label}` : destination.label });
     this.send(result);
   }
-  pageCommitted(page: Page) {
+  /** The page now on screen, and the tab id it shows when it reports one (see `useRoutedTab`). */
+  pageCommitted(page: Page, tab?: string) {
     this.visiblePage = page;
-    if (this.pending?.destination.page === page && this.state.phase === 'connected')
-      this.finish(this.pending.id, this.pending.destination);
+    this.visibleTab = tab;
+    const pending = this.pending;
+    if (pending && this.shows(pending.destination, pending.tab) && this.state.phase === 'connected')
+      this.finish(pending.id, pending.destination, pending.tab);
   }
 }

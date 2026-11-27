@@ -31,6 +31,8 @@ import { desktop } from '../lib/bridge';
 import { CopyButton } from './MarketResults';
 import { formatNumber } from '../lib/utils';
 import './fleet-carrier.css';
+import { tabId, useRoutedTab } from '../lib/routed-tab';
+const carrierTabs = ['Overview', 'Services', 'Jump history'];
 
 const serviceIcons: Record<string, typeof Ship> = {
   Repair: Wrench,
@@ -237,6 +239,10 @@ export function FleetCarrier({
     typeof v === 'number' && Number.isFinite(v) && v >= 0
       ? `${formatNumber(v)} ${unit}`
       : 'Unknown';
+  useRoutedTab('Fleet Carrier', tabId(tab), (id) => {
+    const next = carrierTabs.find((t) => tabId(t) === id);
+    if (next) setTab(next);
+  });
   return (
     <div className="carrier-workspace">
       <header className="carrier-page-title">
@@ -248,7 +254,7 @@ export function FleetCarrier({
       </header>
       {demo && <p className="carrier-replay">SIMULATED REPLAY · separate from your live carrier</p>}
       <nav aria-label="Carrier views" className="carrier-tabs">
-        {['Overview', 'Services', 'Jump history'].map((name) => (
+        {carrierTabs.map((name) => (
           <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
             {name}
           </button>

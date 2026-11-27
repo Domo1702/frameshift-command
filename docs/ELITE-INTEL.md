@@ -29,11 +29,20 @@ FrameShift opens the socket and sends registration on each connection. `pages` c
   "type": "integration.register",
   "client": "frameshift-command",
   "pages": [
-    { "id": "materials", "label": "Materials" },
+    {
+      "id": "materials",
+      "label": "Materials",
+      "tabs": [
+        { "id": "raw", "label": "Raw" },
+        { "id": "manufactured", "label": "Manufactured" }
+      ]
+    },
     { "id": "dashboard", "label": "Dashboard" }
   ]
 }
 ```
+
+`tabs` is optional and appears only on pages whose tabs Elite Intel can open. Elite Intel offers its assistant each page and each `page/tab` as one choice, so "show manufactured materials" becomes `materials` plus `manufactured`, never a tab paired with the wrong page.
 
 Elite Intel stores that sending connection and its advertised pages, and replies within five seconds:
 
@@ -46,7 +55,7 @@ Elite Intel stores that sending connection and its advertised pages, and replies
 }
 ```
 
-Elite Intel exposes **one** assistant tool, `frameshift_open_page`, with required string argument `page`. Its allowed values come from the registered page IDs. Its handler creates a unique string request ID, sends only to the registered FrameShift connection and waits for the matching result:
+Elite Intel exposes **one** assistant tool, `frameshift_open_page`, with required string argument `page` and optional string argument `tab`. Their allowed values come from the registered page and tab IDs. Its handler creates a unique string request ID, sends only to the registered FrameShift connection and waits for the matching result:
 
 ```json
 {
@@ -55,11 +64,13 @@ Elite Intel exposes **one** assistant tool, `frameshift_open_page`, with require
   "id": "123",
   "target": "frameshift-command",
   "tool": "frameshift_open_page",
-  "arguments": { "page": "materials" }
+  "arguments": { "page": "materials", "tab": "manufactured" }
 }
 ```
 
-FrameShift validates the request and opens the page through its existing navigation. It replies only once that page's React view has committed (or the same page is already displayed):
+`tab` is present only when the user named one. Without it the page opens on whatever tab it shows.
+
+FrameShift validates the request and opens the page through its existing navigation. With a tab, it asks the page to show that tab (`requestTab` in `src/lib/routed-tab.ts`). It replies only once that page's React view has committed, and with a tab, once the page reports that tab on screen (or the same page and tab are already displayed):
 
 ```json
 {
@@ -68,9 +79,11 @@ FrameShift validates the request and opens the page through its existing navigat
   "id": "123",
   "source": "frameshift-command",
   "ok": true,
-  "data": { "page": "materials", "label": "Materials" }
+  "data": { "page": "materials", "label": "Materials", "tab": "manufactured", "tabLabel": "Manufactured" }
 }
 ```
+
+`tab` and `tabLabel` appear only when a tab was requested.
 
 Failure preserves the request ID and uses an error instead of data:
 
@@ -113,13 +126,28 @@ Elite Intel must return the result to its assistant, remove the registration whe
 | `galaxy-map` | Galaxy Map |
 | `settings` | Settings |
 
-Use registration as the authoritative list. Display labels may differ from internal/legacy sidebar names. Hidden legacy routes and individual subtabs are not public commands.
+Tabs Elite Intel can open:
+
+| Page | Tab IDs |
+| --- | --- |
+| `materials` | `raw`, `manufactured`, `encoded`, `trade-planner` |
+| `commodities` | `buy`, `sell`, `trade-routes`, `my-cargo` |
+| `engineering` | `overview`, `engineering-planner`, `unlock-tree`, `pinned-blueprints` |
+| `ships-builds` | `my-fleet`, `stored-modules`, `build-planner`, `saved-builds` |
+| `explorer` | `overview`, `active-route`, `system-bodies`, `exobiology` |
+| `fleet-carrier` | `overview`, `services`, `jump-history` |
+
+Use registration as the authoritative list. Display labels may differ from internal/legacy sidebar names. Hidden legacy routes, and tabs not listed here, are not public commands.
+
+### Making a page's tabs openable
+
+A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a test holds the list above to that. The page calls `useRoutedTab(page, tabId(current), apply, ready)` from `src/lib/routed-tab.ts` after its own effects: it reports the tab on screen and applies a requested one. A page that loads its saved tab asynchronously passes `ready` only once that load is in, so the saved tab cannot overwrite the request. A request older than two seconds is dropped. Then add the page's `tabs` to `eliteIntelPages`.
 
 ## Validation and execution limits
 
-- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page` can navigate. Arguments must contain exactly one advertised `page` string. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
+- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page` can navigate. Arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
 - IDs must be nonempty strings of at most 128 characters, without control characters. Invalid JSON, binary frames, oversized text (over 65,536 characters), chatter, missing/invalid IDs and messages for other targets are ignored.
-- A call before acknowledgement gets `not_ready`. Other errors are `unsupported_version`, `unknown_tool`, `invalid_arguments`, `unsupported_page`, `duplicate_request_id`, `busy`, `navigation_timeout` and `navigation_failed`.
+- A call before acknowledgement gets `not_ready`. Other errors are `unsupported_version`, `unknown_tool`, `invalid_arguments`, `unsupported_page`, `unsupported_tab`, `duplicate_request_id`, `busy`, `navigation_timeout` and `navigation_failed`.
 - Only one opening can be pending. Another gets `busy`; no work is queued. A local page commit exceeding two seconds gets `navigation_timeout`, leaving time for Elite Intel's five-second timeout. An acknowledgement confirms navigation, not completion of background lookups or data loading.
 - The last 128 accepted IDs are remembered only for the current connection. Repeating an ID/page while pending does not execute again; after completion it returns the saved result. Reusing an ID for another page is rejected. Disconnecting discards pending work and the cache; no command is replayed after reconnecting.
 - Navigation retains the selected Commander and live/replay mode. It does not import journals, change opt-ins, launch Elite Intel, switch game focus or send page contents. Pages without data retain their normal empty state. Only the main application window owns a socket; overlays do not connect.
