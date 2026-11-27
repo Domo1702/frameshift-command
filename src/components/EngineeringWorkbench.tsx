@@ -5,6 +5,7 @@ import { engineerBlueprints, engineerServices, moduleNames } from '../lib/engine
 import { catalog, componentName, moduleById, engineeringName } from '../lib/catalog';
 import { progressionBudget, type Assignment, type Build } from '../lib/builder';
 import { useApp } from '../lib/store';
+import { tabId, useRoutedTab } from '../lib/routed-tab';
 import { openSystemSearch } from '../lib/system-workspace';
 import type { Commander } from '../lib/types';
 import type { EngineerPins } from '../lib/use-engineer-pins';
@@ -167,6 +168,10 @@ export function EngineeringWorkbench({
       ],
     }));
   }
+  useRoutedTab('Engineers', tabId(tab), (id) => {
+    const next = tabs.find((t) => tabId(t) === id);
+    if (next) setTab(next);
+  });
   return (
     <div className="engineering-workbench">
       <nav className="engineering-tabs" aria-label="Engineers sections">

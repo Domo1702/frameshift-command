@@ -5,6 +5,7 @@ import { exportSlef, importSlef } from '../lib/slef';
 import { command } from '../lib/bridge';
 import { download, errorText } from '../lib/utils';
 import { useApp } from '../lib/store';
+import { tabId, useRoutedTab } from '../lib/routed-tab';
 import {
   fingerprint,
   freshSession,
@@ -117,6 +118,10 @@ function ShipStudio({
             : next,
       );
   };
+  useRoutedTab('Ships & Builds', tabId(tab), (id) => {
+    const next = studioTabs.find((t) => tabId(t) === id);
+    if (next) setTab(next);
+  });
   async function persist(draft: Build) {
     if (busy) return;
     const stats = evaluate(draft);

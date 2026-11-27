@@ -32,6 +32,9 @@ export async function eliteIntelServer({ acknowledge = true } = {}) {
     get connections() {
       return connections;
     },
+    get activeConnections() {
+      return server.clients.size;
+    },
     send(value) {
       for (const socket of server.clients)
         if (socket.readyState === WebSocket.OPEN)

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Compass, History, MapPin, Settings2, Ship, User, Wallet } from 'lucide-react';
 import type { Commander, JournalRecord } from '../lib/types';
 import { useApp } from '../lib/store';
+import { tabId, useRoutedTab } from '../lib/routed-tab';
 import { explorerIndex, gameRoute, known, systemId, text, type Waypoint } from '../lib/explorer';
 import {
   explorerViews,
@@ -145,6 +146,10 @@ export function ExplorerOperations({
     update({ view: 'Exobiology', body: b?.key ?? body?.key, species });
   };
   const currentShip = c?.current_ship ? c.ships[c.current_ship] : undefined;
+  useRoutedTab('Explorer', tabId(view), (id) => {
+    const next = explorerViews.find((v) => tabId(v) === id);
+    if (next) changeView(next);
+  });
   return (
     <div
       className={`explorer-operations ${simpleOverview ? 'ex-simple-workspace' : ''}`}
