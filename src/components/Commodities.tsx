@@ -43,6 +43,13 @@ import {
   MiningBuyers,
   TradeRouteCard,
 } from './MarketPanels';
+import { tabId, useRoutedTab } from '../lib/routed-tab';
+const tradingTabs = [
+  'Buy',
+  'Sell',
+  'Trade Routes',
+  'My Cargo',
+] as const satisfies readonly TradingTab[];
 
 export const defaultMarketQuery = (system = ''): MarketQuery => ({
   system,
@@ -172,6 +179,20 @@ export function Commodities({
     setError('');
     useMarkets.setState({ request: undefined });
   }, [request?.serial, workspace.ready]);
+  function selectTab(t: TradingTab) {
+    setTab(t);
+    setQuery((q) => ({ ...q, side: t === 'Buy' ? 'buy' : 'sell', page: 0 }));
+    setReport(t === 'Buy' ? buyReport : sellReport);
+  }
+  useRoutedTab(
+    'Commodities',
+    tabId(tab),
+    (id) => {
+      const next = tradingTabs.find((t) => tabId(t) === id);
+      if (next) selectTab(next);
+    },
+    workspace.ready,
+  );
   useEffect(() => {
     if (workspace.ready && loaded.current === scope)
       workspace.save({ query, quantity, commodityKind });
@@ -358,7 +379,7 @@ export function Commodities({
             </div>
           </div>
           <div className="market-trading-tabs" role="tablist">
-            {(['Buy', 'Sell', 'Trade Routes', 'My Cargo'] as const).map((t, i) => {
+            {tradingTabs.map((t, i) => {
               const Icon = [CircleDollarSign, ShoppingBag, Route, Package][i];
               return (
                 <button
@@ -366,11 +387,7 @@ export function Commodities({
                   role="tab"
                   aria-selected={tab === t}
                   className={tab === t ? 'active' : ''}
-                  onClick={() => {
-                    setTab(t);
-                    setQuery((q) => ({ ...q, side: t === 'Buy' ? 'buy' : 'sell', page: 0 }));
-                    setReport(t === 'Buy' ? buyReport : sellReport);
-                  }}
+                  onClick={() => selectTab(t)}
                 >
                   <Icon size={16} />
                   {t}

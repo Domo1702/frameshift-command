@@ -18,6 +18,7 @@ import type { Build } from '../lib/builder';
 import type { Commander } from '../lib/types';
 import { command } from '../lib/bridge';
 import { useApp } from '../lib/store';
+import { tabId, useRoutedTab } from '../lib/routed-tab';
 import { MaterialDetails } from './MaterialDetails';
 import { TradePlanner } from './TradePlanner';
 import { Panel } from './ui/panel';
@@ -170,6 +171,28 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
         }));
   const change = (values: Partial<MaterialFilters>) =>
     setFilter((prev) => ({ ...prev, ...values }));
+  const selectCategory = (type: MaterialCategory) => {
+    setCategory(type);
+    change({
+      family: 'All',
+      grade: type === 'Raw' && filter.grade === 5 ? null : filter.grade,
+    });
+  };
+  useRoutedTab(
+    'Materials',
+    view === 'Trade planner' ? tabId(view) : tabId(category),
+    (tab) => {
+      if (tab === tabId('Trade planner')) {
+        setView('Trade planner');
+        return;
+      }
+      const type = materialCategories.find((t) => tabId(t) === tab);
+      if (!type) return;
+      setView('Inventory');
+      selectCategory(type);
+    },
+    ready && loadedScope.current === scope,
+  );
   const icon = categoryIcons[category];
   const Icon = icon;
   const selectedMaterial = inventory.find((m) => m.symbol === selected);
@@ -220,13 +243,7 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
                   key={type}
                   role="tab"
                   aria-selected={category === type}
-                  onClick={() => {
-                    setCategory(type);
-                    change({
-                      family: 'All',
-                      grade: type === 'Raw' && filter.grade === 5 ? null : filter.grade,
-                    });
-                  }}
+                  onClick={() => selectCategory(type)}
                 >
                   <TypeIcon size={18} />
                   {type.toUpperCase()}
