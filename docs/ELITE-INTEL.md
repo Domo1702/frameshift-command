@@ -1,13 +1,13 @@
 # Elite Intel page integration
 
-Available in **v0.12.3** and the combined **0.12.3-preview.2** build.
+Page navigation was introduced in v0.12.3. Named tabs are available in **v0.12.4** and **0.12.4-preview.1**.
 
-FrameShift can optionally connect to Elite Intel's local WebSocket server and let its assistant open FrameShift pages. This implements the FrameShift side of the agreed developer brief. The installed chatter-only Elite Intel server still requires registration handling, one assistant tool, its forwarding handler and correlated result handling before real assistant control works.
+FrameShift can optionally connect to Elite Intel's local WebSocket server and let its assistant open FrameShift pages. On Windows, use an Elite Intel build that supports the integration and accepts the packaged FrameShift WebView origin, http://tauri.localhost. The paired Elite Intel Integration Preview used for acceptance meets that requirement.
 
 ## Enable or disconnect
 
 1. Open **Settings → Integrations → Elite Intel**.
-2. Start an Elite Intel version that implements the protocol below.
+2. Start a compatible Elite Intel build. Close any other Elite Intel instance so it can listen on port 7497.
 3. Enable **Elite Intel connection**. The default is off.
 4. Look for **Connected**, which means registration was acknowledged, not merely that a socket opened.
 

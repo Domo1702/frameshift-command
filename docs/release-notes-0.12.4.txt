@@ -1,0 +1,6 @@
+Full shutdown and Elite Intel tab navigation
+
+- Closing the main FrameShift window now exits the process, including hidden overlay windows, and disconnects Elite Intel.
+- Elite Intel can open named tabs in six workspaces. Try "Open manufactured materials in FrameShift." The connection stays off by default.
+
+Windows uses a local Elite Intel build with the page integration and support for FrameShift's Windows WebView origin. This release updates FrameShift only.

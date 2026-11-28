@@ -2,9 +2,14 @@
 
 A local-first Windows desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
 
-**Current stable release: v0.12.3** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.12.3) · [Release report](docs/RELEASE-0.12.3.md)
+**Current stable release: v0.12.4** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.12.4) · [Release report](docs/RELEASE-0.12.4.md)
 
-The installed application needs no Node.js, Python or separate server. Existing updater-enabled installations show an **Update available** banner. In v0.12.3, manual checks are under **Settings → Data & Updates → Application Updates**.
+The installed application needs no Node.js, Python or separate server. Existing updater-enabled installations show an **Update available** banner. In v0.12.4, manual checks are under **Settings → Data & Updates → Application Updates**.
+
+## New in v0.12.4
+
+- Closing the main window exits FrameShift, including the Navigation and Fleet Carrier overlays, journal watcher, and Elite Intel connection.
+- Elite Intel can open named tabs in Materials, Commodities, Engineering, Ships & Builds, Explorer and Fleet Carrier. Use a compatible Elite Intel build that accepts the Windows WebView origin. [Integration guide](docs/ELITE-INTEL.md).
 
 ## New in v0.12.3
 
@@ -18,7 +23,7 @@ The installed application needs no Node.js, Python or separate server. Existing 
 - Correct material bundle overflow: when 199 of 200 slots are occupied, a three-unit pickup accepts one. Later crafting, trades and rewards use the corrected inventory.
 - One-time retained-journal inventory repair corrects saved over-counts and subsequent consumption. Full journal snapshots remain authoritative; unverified special-material limits remain unknown. Other Commander state, layouts, consent and journal offsets are preserved.
 
-## Included in v0.12.3
+## Included in v0.12.4
 
 | Workspace | Features |
 | --- | --- |
@@ -39,12 +44,12 @@ Commander switching, separate Live/Legacy profiles, historical imports, isolated
 
 ## Install and connect
 
-1. Download **FrameShift.Command_0.12.3_x64-setup.exe** from the [official release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.12.3). Close FrameShift before running the installer. Microsoft WebView2 is required; the installer can download it if absent.
+1. Download **FrameShift.Command_0.12.4_x64-setup.exe** from the [official release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.12.4). Close FrameShift before running the installer. Microsoft WebView2 is required; the installer can download it if absent.
 2. Launch **FrameShift Command** and connect the detected journal folder, or use **Settings → Journal Connection → Journal folder → Browse → Import & watch**.
 3. The usual folder is `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. Existing records import first; new journal events update the application live.
 4. Select your Commander in the top bar. Enable external providers individually in Settings only if wanted.
 
-Updater-enabled builds can install v0.12.3 in-app. Builds through 0.1.24 need a manual installation first. The installer has no Windows Authenticode signature; updater artifacts are cryptographically signed with the existing application key. Downloads require no GitHub login.
+Updater-enabled builds can install v0.12.4 in-app. Builds through 0.1.24 need a manual installation first. The installer has no Windows Authenticode signature; updater artifacts are cryptographically signed with the existing application key. Downloads require no GitHub login.
 
 ## Evidence, notifications and privacy
 
@@ -68,7 +73,7 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 
 | Channel | Purpose |
 | --- | --- |
-| `master` | Approved stable private source, currently v0.12.3. |
+| `master` | Approved stable private source, currently v0.12.4. |
 | `preview` | One shared development/test branch. Explorer, Exobiology and Powerplay coexist here. |
 | [Public releases repository](https://github.com/Domo1702/frameshift-command-releases) | Stable installers, detached updater signatures and `latest.json`; no application source. |
 
@@ -80,7 +85,7 @@ Future feature work stays on `preview`. Production promotion requires explicit u
 
 **Preview 0.12.2-preview.1** validated the compact Materials update in its isolated test identity. The stable build retains production data and update settings; Preview data is not migrated.
 
-**Current Preview: 0.12.3-preview.2.** Includes the compact Settings layout and the optional Elite Intel connection. [Preview guide](docs/PREVIEW.md) · [Elite Intel developer protocol](docs/ELITE-INTEL.md).
+**Current Preview: 0.12.4-preview.1.** Includes full shutdown on main-window close and Elite Intel tab navigation. [Preview guide](docs/PREVIEW.md) · [Elite Intel developer protocol](docs/ELITE-INTEL.md).
 
 ## Voice announcements
 
@@ -125,7 +130,7 @@ Use **Export SQLite backup** before replacing data or downgrading. Backups conta
 
 ## Documentation and attribution
 
-- [Current release](docs/RELEASE-0.12.3.md) · [User guide](docs/USER-GUIDE.md) · [Preview guide](docs/PREVIEW.md)
+- [Current release](docs/RELEASE-0.12.4.md) · [User guide](docs/USER-GUIDE.md) · [Preview guide](docs/PREVIEW.md)
 - [Explorer operations](docs/explorer-operations.md) · [Exobiology Intelligence](docs/exobiology-intelligence.md) · [Powerplay sources](docs/powerplay-sources.md)
 - [Architecture](docs/ARCHITECTURE.md) · [Privacy configuration](docs/API-CONFIGURATION.md) · [Updates](docs/UPDATES.md)
 - [Data provenance](docs/DATA-SOURCES.md) · [Ship catalogue notices](data/SHIP-CATALOG-NOTICES.md) · [Coriolis licence](data/CORIOLIS-LICENSE.md)

@@ -1,5 +1,5 @@
 // Packaged Windows check using synthetic journals and isolated application/WebView data.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -181,6 +181,31 @@ async function shot(name) {
   );
 }
 
+function closeWindowsTestWindow(title, mode) {
+  const result = spawnSync(
+    'powershell.exe',
+    [
+      '-NoProfile',
+      '-ExecutionPolicy',
+      'Bypass',
+      '-File',
+      resolve('scripts/windows-close-smoke.ps1'),
+    ],
+    {
+      env: {
+        ...process.env,
+        FRAMESHIFT_SMOKE_BINARY: binary,
+        FRAMESHIFT_SMOKE_TITLE: title,
+        FRAMESHIFT_SMOKE_MODE: mode,
+      },
+      encoding: 'utf8',
+      windowsHide: true,
+      timeout: 15000,
+    },
+  );
+  assert.equal(result.status, 0, result.error?.message || result.stderr);
+}
+
 try {
   await until(async () => {
     try {
@@ -336,7 +361,33 @@ try {
   assert.equal((await invoke('get_snapshot')).demo, true);
   assert.equal(await selected(), replayCommander);
   report.checks.replayContextPreserved = true;
-  await request('DELETE', `/session/${session}`);
+
+  server.send({
+    ...openPage('materials', 'native-manufactured'),
+    arguments: { page: 'materials', tab: 'manufactured' },
+  });
+  await until(
+    () => server.messages.some((message) => message.id === 'native-manufactured'),
+    'tab result',
+  );
+  assert.equal(server.messages.find((message) => message.id === 'native-manufactured').ok, true);
+  await until(
+    () =>
+      execute(
+        `return Array.from(document.querySelectorAll('.material-primary-tabs [role="tab"]')).some(tab => tab.textContent.trim().toLowerCase() === 'manufactured' && tab.getAttribute('aria-selected') === 'true')`,
+      ),
+    'Manufactured tab',
+  );
+  report.checks.namedTabOpened = true;
+
+  await invoke('configure_carrier_overlay', { value: { visible: true } });
+  closeWindowsTestWindow('Carrier Companion', 'overlay');
+  assert.equal((await invoke('get_carrier_state')).settings.visible, false);
+  assert.equal(server.activeConnections, 1);
+  closeWindowsTestWindow(config.app.windows[0].title, 'exit');
+  await until(() => server.activeConnections === 0, 'Elite Intel disconnected on main close');
+  report.checks.overlayCloseKeepsMainAndMainCloseExits = true;
+  await request('DELETE', `/session/${session}`).catch(() => {});
   session = null;
   await pause(700);
   await open();
