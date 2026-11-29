@@ -1,4 +1,6 @@
 import type { Page } from './types';
+import { coveringRadius, hgeVoiceMaterials, type HgeVoiceOutcome } from './hge-voice-search';
+import type { SearchRadius } from './search-preferences';
 
 export const eliteIntelPreference = 'elite_intel_integration_v1';
 export const eliteIntelDefaultAddress = 'ws://127.0.0.1:7497';
@@ -89,6 +91,12 @@ export const eliteIntelPages: readonly EliteIntelPage[] = [
   { id: 'galaxy-map', label: 'Galaxy Map', page: 'Galaxy Map' },
   { id: 'settings', label: 'Settings', page: 'Settings' },
 ];
+/** The search Elite Intel may run on the HGE Finder page; declared at registration with its materials. */
+export const eliteIntelHgeTool = 'frameshift_find_hge';
+/** Elite Intel waits 30 seconds for a search; this answers first, so it hears why. */
+export const eliteIntelHgeTimeoutMs = 25000;
+/** One Spansh page of results, which is all the HGE Finder shows. */
+const maxHgeSystems = 50;
 export type EliteIntelConfig = { enabled: boolean; address: string; autoReconnect: boolean };
 export type EliteIntelPhase =
   | 'disabled'
@@ -110,13 +118,19 @@ type Socket = Pick<
   WebSocket,
   'readyState' | 'onopen' | 'onmessage' | 'onerror' | 'onclose' | 'send' | 'close'
 >;
+type HgeData = {
+  material: string;
+  reference: string;
+  radius: SearchRadius;
+  systems: { name: string; distance: number }[];
+};
 type Result = {
   version: 1;
   type: 'tool_result';
   id: string;
   source: 'frameshift-command';
   ok: boolean;
-  data?: { page: string; label: string; tab?: string; tabLabel?: string };
+  data?: { page: string; label: string; tab?: string; tabLabel?: string } | HgeData;
   error?: { code: string; message: string };
 };
 type CacheEntry = { fingerprint: string; result?: Result };
@@ -125,6 +139,11 @@ type Pending = {
   destination: EliteIntelPage;
   tab: EliteIntelTab | undefined;
   timer: ReturnType<typeof setTimeout>;
+};
+type HgePending = {
+  id: string;
+  timer: ReturnType<typeof setTimeout>;
+  abort: AbortController;
 };
 export function validateEliteIntelAddress(value: string): string {
   if (typeof value !== 'string' || value.length > 256)
@@ -178,6 +197,7 @@ export class EliteIntelClient {
   private visiblePage: Page | null = null;
   private visibleTab: string | undefined;
   private pending: Pending | undefined;
+  private hgePending: HgePending | undefined;
   private cache = new Map<string, CacheEntry>();
   constructor(
     private deps: {
@@ -185,6 +205,15 @@ export class EliteIntelClient {
       save: (config: EliteIntelConfig) => Promise<unknown>;
       /** Opens the page, and the tab when one is given (a tab id of that page). */
       navigate: (page: Page, tab?: string) => void;
+      /**
+       * Runs a search on the HGE Finder page as if the commander had entered it. Without it, the search is not
+       * declared to Elite Intel. `radius` is one the page offers; absent, the page keeps its own.
+       */
+      findHge?: (
+        material: string,
+        radius: SearchRadius | undefined,
+        signal: AbortSignal,
+      ) => Promise<HgeVoiceOutcome>;
       createSocket?: (address: string) => Socket;
     },
   ) {}
@@ -246,6 +275,11 @@ export class EliteIntelClient {
     this.watchdog = undefined;
     if (this.pending) clearTimeout(this.pending.timer);
     this.pending = undefined;
+    if (this.hgePending) {
+      clearTimeout(this.hgePending.timer);
+      this.hgePending.abort.abort();
+    }
+    this.hgePending = undefined;
     this.cache.clear();
     const socket = this.socket;
     this.socket = null;
@@ -344,6 +378,9 @@ export class EliteIntelClient {
               ? { id, label, tabs: tabs.map((t) => ({ id: t.id, label: t.label })) }
               : { id, label },
           ),
+          ...(this.deps.findHge
+            ? { tools: [{ name: eliteIntelHgeTool, materials: [...hgeVoiceMaterials] }] }
+            : {}),
         })
       )
         return;
@@ -458,8 +495,12 @@ export class EliteIntelClient {
       fail('unsupported_version', 'FrameShift supports integration protocol version 1.');
       return;
     }
+    if (value.tool === eliteIntelHgeTool && this.deps.findHge) {
+      this.findHge(id, value.arguments, fail);
+      return;
+    }
     if (value.tool !== 'frameshift_open_page') {
-      fail('unknown_tool', 'Only frameshift_open_page is supported.');
+      fail('unknown_tool', 'Only the tools FrameShift registered are supported.');
       return;
     }
     const args = value.arguments;
@@ -531,6 +572,79 @@ export class EliteIntelClient {
       );
       this.cache.get(id)!.result = result;
       this.send(result);
+    }
+  }
+  /**
+   * Opens the HGE Finder and runs the search there, then answers with the systems it shows, in its order. One
+   * search at a time; a repeated id while it runs is ignored.
+   */
+  private findHge(id: string, args: unknown, fail: (code: string, message: string) => void) {
+    if (
+      !object(args) ||
+      typeof args.material !== 'string' ||
+      ('radius' in args &&
+        (typeof args.radius !== 'number' || !Number.isFinite(args.radius) || args.radius <= 0)) ||
+      Object.keys(args).some((k) => k !== 'material' && k !== 'radius')
+    ) {
+      fail(
+        'invalid_arguments',
+        'Supply a registered material, and optionally a radius in light years.',
+      );
+      return;
+    }
+    const wanted = args.material.toLowerCase();
+    const material = hgeVoiceMaterials.find((m) => m.toLowerCase() === wanted);
+    if (!material) {
+      fail('unsupported_material', 'The requested material has no HGE rule.');
+      return;
+    }
+    if (this.hgePending?.id === id) return;
+    if (this.hgePending) {
+      fail('busy', 'Another HGE search is still running. Please retry.');
+      return;
+    }
+    const abort = new AbortController();
+    const timer = setTimeout(() => {
+      if (this.hgePending?.id !== id) return;
+      this.hgePending = undefined;
+      abort.abort();
+      fail('search_timeout', 'The HGE search did not finish in time.');
+    }, eliteIntelHgeTimeoutMs);
+    this.hgePending = { id, timer, abort };
+    const radius = typeof args.radius === 'number' ? coveringRadius(args.radius) : undefined;
+    const settle = (outcome: HgeVoiceOutcome) => {
+      if (this.hgePending?.id !== id) return;
+      clearTimeout(timer);
+      this.hgePending = undefined;
+      if (!outcome.ok) {
+        fail(outcome.code, outcome.message);
+        return;
+      }
+      this.send({
+        version: 1,
+        type: 'tool_result',
+        id,
+        source: 'frameshift-command',
+        ok: true,
+        data: {
+          material: outcome.material,
+          reference: outcome.reference,
+          radius: outcome.radius,
+          systems: outcome.systems.slice(0, maxHgeSystems),
+        },
+      } satisfies Result);
+    };
+    try {
+      this.deps.navigate('HGE Finder');
+      this.deps.findHge!(material, radius, abort.signal).then(settle, () =>
+        settle({ ok: false, code: 'search_failed', message: 'The HGE search failed.' }),
+      );
+    } catch {
+      settle({
+        ok: false,
+        code: 'navigation_failed',
+        message: 'FrameShift could not open the HGE Finder.',
+      });
     }
   }
   private shows(destination: EliteIntelPage, tab: EliteIntelTab | undefined) {

@@ -55,7 +55,7 @@ Elite Intel stores that sending connection and its advertised pages, and replies
 }
 ```
 
-Elite Intel exposes **one** assistant tool, `frameshift_open_page`, with required string argument `page` and optional string argument `tab`. Their allowed values come from the registered page and tab IDs. Its handler creates a unique string request ID, sends only to the registered FrameShift connection and waits for the matching result:
+Elite Intel exposes the assistant tool `frameshift_open_page`, with required string argument `page` and optional string argument `tab`. Their allowed values come from the registered page and tab IDs. Its handler creates a unique string request ID, sends only to the registered FrameShift connection and waits for the matching result:
 
 ```json
 {
@@ -103,6 +103,76 @@ Failure preserves the request ID and uses an error instead of data:
 
 Elite Intel must return the result to its assistant, remove the registration when the socket disconnects, return an offline error immediately when FrameShift is absent, and time out after **five seconds** without a matching result. It must not announce success merely because a message was sent, broadcast tool requests to chatter-monitor clients, or queue commands for reconnection. Existing chatter monitoring can continue alongside these structured messages.
 
+## HGE search
+
+Registration also declares the High Grade Emissions search, with every material the HGE Finder has a rule for:
+
+```json
+{
+  "version": 1,
+  "type": "integration.register",
+  "client": "frameshift-command",
+  "pages": [ ... ],
+  "tools": [
+    { "name": "frameshift_find_hge", "materials": ["Imperial Shielding", "Pharmaceutical Isolators", "..."] }
+  ]
+}
+```
+
+`tools` is optional, and Elite Intel offers its assistant the search only when it is there. The user says "use FrameShift to find pharmaceutical isolators within 200 light years", and Elite Intel calls:
+
+```json
+{
+  "version": 1,
+  "type": "tool_call",
+  "id": "456",
+  "target": "frameshift-command",
+  "tool": "frameshift_find_hge",
+  "arguments": { "material": "Pharmaceutical Isolators", "radius": 200 }
+}
+```
+
+`material` is one of the declared materials, matched without regard to letter case. `radius` is optional, in light years. The HGE Finder offers only 100, 250, 500, 1000 and 5000 LY, so FrameShift searches the smallest that covers `radius` (200 → 250), or 5000 when none does. Without `radius`, the page keeps its own setting.
+
+FrameShift opens the HGE Finder and fills in the form as the user would: the material, its first suggested state, the radius, and the reference system cleared so it follows the journal. Then it runs the page's own search, so the page shows **Searching…** and then the results, exactly as if they were entered by hand. It answers with the rows the page shows, in the page's order and its current sort, at most 50:
+
+```json
+{
+  "version": 1,
+  "type": "tool_result",
+  "id": "456",
+  "source": "frameshift-command",
+  "ok": true,
+  "data": {
+    "material": "Pharmaceutical Isolators",
+    "reference": "Sol",
+    "radius": 250,
+    "systems": [
+      { "name": "La Rochelle", "distance": 16.1 },
+      { "name": "FN Virginis", "distance": 26.5 }
+    ]
+  }
+}
+```
+
+`radius` is the radius actually searched. Elite Intel cuts the list back to the range the user named, numbers it in this order on its HUD overlay, and plots a route to a system when the user names its number.
+
+The search's own errors:
+
+| code | when |
+| --- | --- |
+| `unsupported_material` | not a declared material |
+| `invalid_arguments` | anything but `material` and a positive `radius` |
+| `busy` | another HGE search is still running |
+| `searches_disabled` | Spansh searches are off in Settings |
+| `location_unknown` | the current system is not known yet |
+| `replay_mode` | FrameShift is showing a simulated replay |
+| `search_failed` | Spansh failed, or its report was not recognized |
+| `search_interrupted` | the page was left, or the location changed, before the search finished |
+| `search_timeout` | no answer within 25 seconds, before Elite Intel's own 30-second wait runs out |
+
+The client is `findHge` in `src/lib/elite-intel.ts`. It hands the request to the page through `src/lib/hge-voice-search.ts`, which `HgeOperations` picks up once it is mounted.
+
 ## Advertised pages
 
 | ID | Page |
@@ -145,7 +215,7 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Validation and execution limits
 
-- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page` can navigate. Arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
+- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page` or `frameshift_find_hge` can act. The HGE search opens the HGE Finder and searches; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
 - IDs must be nonempty strings of at most 128 characters, without control characters. Invalid JSON, binary frames, oversized text (over 65,536 characters), chatter, missing/invalid IDs and messages for other targets are ignored.
 - A call before acknowledgement gets `not_ready`. Other errors are `unsupported_version`, `unknown_tool`, `invalid_arguments`, `unsupported_page`, `unsupported_tab`, `duplicate_request_id`, `busy`, `navigation_timeout` and `navigation_failed`.
 - Only one opening can be pending. Another gets `busy`; no work is queued. A local page commit exceeding two seconds gets `navigation_timeout`, leaving time for Elite Intel's five-second timeout. An acknowledgement confirms navigation, not completion of background lookups or data loading.

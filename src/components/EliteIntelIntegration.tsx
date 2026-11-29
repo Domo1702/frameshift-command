@@ -3,6 +3,7 @@ import { Plug, RefreshCw, Wifi } from 'lucide-react';
 import { command } from '../lib/bridge';
 import { useApp } from '../lib/store';
 import { requestTab, useRoutedTabs } from '../lib/routed-tab';
+import { requestHgeSearch } from '../lib/hge-voice-search';
 import type { Page } from '../lib/types';
 import {
   EliteIntelClient,
@@ -22,6 +23,7 @@ export const eliteIntel = new EliteIntelClient({
     if (tab) requestTab(page, tab);
     useApp.getState().setPage(page);
   },
+  findHge: requestHgeSearch,
 });
 
 // Mount only in App, never in overlay windows or just while Settings is open.

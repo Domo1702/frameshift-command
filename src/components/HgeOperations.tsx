@@ -32,6 +32,14 @@ import {
   type HgeSort,
 } from '../lib/hge-workspace';
 import { openSystemSearch, systemScope } from '../lib/system-workspace';
+import {
+  hgeVoiceLifetimeMs,
+  settleHgeSearch,
+  takeHgeSearch,
+  useHgeVoiceSearch,
+  type HgeVoiceOutcome,
+  type HgeVoiceRequest,
+} from '../lib/hge-voice-search';
 import { signalRemaining } from '../lib/signals';
 import { confirmedSignals, useNow } from './records';
 import { CandidateSystemName } from './Nearby';
@@ -63,6 +71,9 @@ export function HgeOperations({
   const radius = useApp((s) => normalizeSearchRadius(s.searchRadii.hge));
   const discovery = useApp((s) => s.discoveryRequest);
   const requestedMaterial = useApp((s) => s.hgeMaterial);
+  const voiceRequest = useHgeVoiceSearch((s) => s.request);
+  // A voice request whose filters are being applied; it searches once they show in this render.
+  const [armed, setArmed] = useState<HgeVoiceRequest>();
   const rule = hgeRules.find((r) => r.material === filters.material) ?? hgeRules[5];
   const update = (change: Parameters<ReturnType<typeof useHgeWorkspace.getState>['update']>[1]) =>
     useHgeWorkspace.getState().update(scope, change);
@@ -134,15 +145,51 @@ export function HgeOperations({
       ...(incoming ? { discoveryRequest: undefined } : {}),
     });
   }, [discovery?.serial, requestedMaterial, scope]);
+  // Elite Intel asked for a search: fill in the form as the commander would, following the journal system.
+  useEffect(() => {
+    const request = voiceRequest;
+    if (!request) return;
+    takeHgeSearch(request.serial);
+    if (Date.now() - request.at > hgeVoiceLifetimeMs) return;
+    const refuse = (code: string, message: string) =>
+      settleHgeSearch(request.serial, { ok: false, code, message });
+    const selectedRule = hgeRules.find((r) => r.material === request.material);
+    if (!selectedRule) return refuse('unsupported_material', 'No HGE rule for that material.');
+    if (demo) return refuse('replay_mode', 'FrameShift is showing a simulated replay.');
+    if (!enabled) return refuse('searches_disabled', 'Spansh searches are off in Settings.');
+    if (!c?.system?.StarSystem)
+      return refuse('location_unknown', 'The current system is not known yet.');
+    filter({ material: selectedRule.material, state: selectedRule.states[0], reference: '' });
+    if (request.radius) useApp.getState().setSearchRadius('hge', request.radius);
+    setArmed(request);
+  }, [voiceRequest?.serial]);
+  // After the reset on a context change, so the search started here is not the one it cancels.
+  useEffect(() => {
+    if (!armed) return;
+    const applied =
+      filters.material === armed.material &&
+      !filters.reference.trim() &&
+      (!armed.radius || radius === armed.radius);
+    if (!applied) return;
+    setArmed(undefined);
+    void search(0, false, false, armed.serial);
+  }, [armed, context]);
 
-  async function search(providerPage = 0, refresh = false, repeat = false) {
+  /** `voice` is the serial of the Elite Intel request this search answers, if any. */
+  async function search(providerPage = 0, refresh = false, repeat = false, voice?: number) {
     const ticket = context,
       serial = ++generation.current;
     const query: HgeQuery =
       repeat && last
         ? { ...last.query, page: providerPage }
         : { ...filters, system: reference, radius, page: providerPage };
-    if (!eligible) return;
+    const answer = (outcome: HgeVoiceOutcome) => {
+      if (voice !== undefined) settleHgeSearch(voice, outcome);
+    };
+    if (!eligible) {
+      answer({ ok: false, code: 'not_ready', message: 'The HGE Finder cannot search right now.' });
+      return;
+    }
     setPending(ticket);
     setError('');
     setDetail(undefined);
@@ -151,12 +198,26 @@ export function HgeOperations({
         search: hgePayload(query),
         refresh,
       });
-      if (contextRef.current !== ticket || generation.current !== serial) return;
+      if (contextRef.current !== ticket || generation.current !== serial) {
+        answer({ ok: false, code: 'search_interrupted', message: 'The search was replaced.' });
+        return;
+      }
       if (report.provider !== 'Spansh' || !Array.isArray(report.data.results))
         throw Error('Unrecognized HGE report; results were not displayed.');
       update({ last: { query, report } });
       setPage(0);
+      answer({
+        ok: true,
+        material: query.material,
+        reference: query.system,
+        radius: query.radius,
+        systems: hgeRows({ query, report }, sort, Date.now()).map((r) => ({
+          name: r.name,
+          distance: r.distance,
+        })),
+      });
     } catch (e) {
+      answer({ ok: false, code: 'search_failed', message: errorText(e) });
       if (contextRef.current === ticket && generation.current === serial) setError(errorText(e));
     } finally {
       if (generation.current === serial) setPending('');

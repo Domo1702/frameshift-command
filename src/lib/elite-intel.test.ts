@@ -2,9 +2,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
   EliteIntelClient,
   eliteIntelDefaultAddress,
+  eliteIntelHgeTimeoutMs,
   eliteIntelPages,
   validateEliteIntelAddress,
 } from './elite-intel';
+import { coveringRadius, hgeVoiceMaterials } from './hge-voice-search';
 import { tabId } from './routed-tab';
 
 class FakeSocket {
@@ -378,4 +380,112 @@ it('does not connect when saved settings are invalid or cannot be persisted', as
   save.mockRejectedValueOnce(Error('database busy'));
   await expect(client.configure(config)).rejects.toThrow('Could not save');
   expect(sockets).toHaveLength(0);
+});
+
+// --- HGE search ---
+
+const hgeOutcome = {
+  ok: true as const,
+  material: 'Pharmaceutical Isolators',
+  reference: 'Sol',
+  radius: 250 as const,
+  systems: [
+    { name: 'La Rochelle', distance: 16.1 },
+    { name: 'FN Virginis', distance: 26.5 },
+  ],
+};
+const hgeRequest = (args: unknown, id = 'h1') =>
+  request('hge-finder', id, { tool: 'frameshift_find_hge', arguments: args });
+async function hgeReady(findHge = vi.fn().mockResolvedValue(hgeOutcome)) {
+  const sockets: FakeSocket[] = [],
+    navigate = vi.fn();
+  const client = new EliteIntelClient({
+    load: vi.fn().mockResolvedValue(config),
+    save: vi.fn(),
+    navigate,
+    findHge,
+    createSocket: () => {
+      const socket = new FakeSocket();
+      sockets.push(socket);
+      return socket as unknown as WebSocket;
+    },
+  });
+  clients.push(client);
+  await client.start();
+  sockets[0].open();
+  sockets[0].acknowledge();
+  return { client, socket: sockets[0], navigate, findHge };
+}
+
+it('declares the HGE search with its materials only when it can run one', async () => {
+  const { socket } = await hgeReady();
+  expect(socket.sent[0].tools).toEqual([
+    { name: 'frameshift_find_hge', materials: [...hgeVoiceMaterials] },
+  ]);
+  const plain = await ready();
+  expect(plain.socket.sent[0].tools).toBeUndefined();
+});
+
+it('opens the HGE Finder, searches the radius covering the range asked, and answers in its order', async () => {
+  const { socket, navigate, findHge } = await hgeReady();
+  socket.message(hgeRequest({ material: 'pharmaceutical isolators', radius: 200 }));
+  expect(navigate).toHaveBeenLastCalledWith('HGE Finder');
+  expect(findHge).toHaveBeenCalledWith('Pharmaceutical Isolators', 250, expect.any(AbortSignal));
+  await vi.waitFor(() => expect(socket.sent.at(-1)?.type).toBe('tool_result'));
+  expect(socket.sent.at(-1)).toEqual({
+    version: 1,
+    type: 'tool_result',
+    id: 'h1',
+    source: 'frameshift-command',
+    ok: true,
+    data: {
+      material: 'Pharmaceutical Isolators',
+      reference: 'Sol',
+      radius: 250,
+      systems: hgeOutcome.systems,
+    },
+  });
+});
+
+it('leaves the radius to the page when none is asked, and caps the range at the largest radius', async () => {
+  expect(coveringRadius(100)).toBe(100);
+  expect(coveringRadius(101)).toBe(250);
+  expect(coveringRadius(20000)).toBe(5000);
+  const { socket, findHge } = await hgeReady();
+  socket.message(hgeRequest({ material: 'Military Grade Alloys' }));
+  expect(findHge).toHaveBeenCalledWith('Military Grade Alloys', undefined, expect.any(AbortSignal));
+});
+
+it('refuses unknown materials, bad arguments and a second search while one runs', async () => {
+  const { socket, findHge } = await hgeReady(vi.fn(() => new Promise<never>(() => {})));
+  socket.message(hgeRequest({ material: 'Unobtainium' }, 'a'));
+  expect(socket.sent.at(-1)?.error.code).toBe('unsupported_material');
+  socket.message(hgeRequest({ material: 'Military Grade Alloys', radius: -5 }, 'b'));
+  expect(socket.sent.at(-1)?.error.code).toBe('invalid_arguments');
+  socket.message(hgeRequest({ material: 'Military Grade Alloys', extra: 1 }, 'c'));
+  expect(socket.sent.at(-1)?.error.code).toBe('invalid_arguments');
+  socket.message(hgeRequest({ material: 'Military Grade Alloys' }, 'd'));
+  socket.message(hgeRequest({ material: 'Military Grade Alloys' }, 'e'));
+  expect(socket.sent.at(-1)?.error.code).toBe('busy');
+  expect(findHge).toHaveBeenCalledTimes(1);
+});
+
+it('passes the page refusal on, and answers a search that never finishes before Elite Intel gives up', async () => {
+  const refused = await hgeReady(
+    vi.fn().mockResolvedValue({ ok: false, code: 'searches_disabled', message: 'off' }),
+  );
+  refused.socket.message(hgeRequest({ material: 'Military Grade Alloys' }));
+  await vi.waitFor(() => expect(refused.socket.sent.at(-1)?.error?.code).toBe('searches_disabled'));
+
+  let signal: AbortSignal | undefined;
+  const stuck = await hgeReady(
+    vi.fn((_m: string, _r: unknown, s: AbortSignal) => {
+      signal = s;
+      return new Promise<never>(() => {});
+    }),
+  );
+  stuck.socket.message(hgeRequest({ material: 'Military Grade Alloys' }, 'slow'));
+  vi.advanceTimersByTime(eliteIntelHgeTimeoutMs);
+  expect(stuck.socket.sent.at(-1)?.error.code).toBe('search_timeout');
+  expect(signal?.aborted).toBe(true);
 });
