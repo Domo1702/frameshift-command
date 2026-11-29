@@ -218,6 +218,13 @@ int main(int argc, char** argv) {
             last_id = id;
             last_heartbeat = Clock::now();
             if (!next.visible) emergency_latched = false;
+            for (auto& card : next.cards) {
+                if (!card.expires_at || !card.artwork) continue;
+                const auto previous = std::find_if(active.cards.begin(), active.cards.end(), [&](const Card& old) {
+                    return old.title == card.title && old.expires_at == card.expires_at;
+                });
+                card.appeared_at = previous == active.cards.end() ? wall_ms() : previous->appeared_at;
+            }
             active = std::move(next);
             frame_ready = true;
             if (active.hotkey != hotkey) {
@@ -247,6 +254,15 @@ int main(int argc, char** argv) {
         std::erase_if(visible_cards, [millis](const Card& card) {
             return card.expires_at != 0 && card.expires_at <= millis;
         });
+        if (eligible) {
+            for (auto& card : visible_cards) {
+                if (!card.expires_at || !card.artwork) continue;
+                const auto elapsed = millis > card.appeared_at ? millis - card.appeared_at : 0;
+                const auto in = std::min(elapsed / 20, std::uint64_t{8});
+                const auto out = (std::min(card.expires_at - millis, std::uint64_t{240}) + 19) / 20;
+                card.animation_opacity = std::min(in / 8.f, out / 12.f);
+            }
+        }
         if (eligible && !visible_cards.empty()) {
             if (!shown || previous_bounds != target.bounds || previous_cards != visible_cards) {
                 const auto before = Clock::now();

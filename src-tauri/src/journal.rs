@@ -91,22 +91,20 @@ pub fn import_file(db: &mut Database, path: &Path, historical: bool) -> Result<u
         let mut errors = Vec::new();
         let batch_start = offset;
         loop {
-            let mut bytes = Vec::new();
-            let n = reader
-                .read_until(b'\n', &mut bytes)
-                .map_err(|e| e.to_string())?;
-            if n == 0 || !bytes.ends_with(b"\n") {
+            let (n, complete, bytes) = journal_line(&mut reader).map_err(|e| e.to_string())?;
+            if !complete {
                 break;
             }
             let position = offset;
-            offset += n as u64;
+            offset += n;
             // Complete malformed lines are quarantined; JSON-fragment tails wait for newline.
-            match serde_json::from_slice::<Value>(&bytes) {
-                Ok(v) if v.is_object() && v["event"].is_string() && v["timestamp"].is_string() => {
+            match bytes.as_deref().map(serde_json::from_slice::<Value>) {
+                Some(Ok(v)) if v.is_object() && v["event"].is_string() && v["timestamp"].is_string() => {
                     lines.push((position, v))
                 }
-                Ok(_) => errors.push((position, "Missing journal event or timestamp".into())),
-                Err(e) => errors.push((position, format!("Malformed complete JSON line: {e}"))),
+                Some(Ok(_)) => errors.push((position, "Missing journal event or timestamp".into())),
+                Some(Err(e)) => errors.push((position, format!("Malformed complete JSON line: {e}"))),
+                None => errors.push((position, "Journal line exceeds 8 MiB".into())),
             }
             if offset - batch_start >= 1024 * 1024 {
                 break;
@@ -130,6 +128,22 @@ pub fn import_file(db: &mut Database, path: &Path, historical: bool) -> Result<u
         )?;
     }
     Ok(total)
+}
+fn journal_line(reader: &mut impl BufRead) -> std::io::Result<(u64, bool, Option<Vec<u8>>)> {
+    const LIMIT: u64 = 8 * 1024 * 1024;
+    let mut length = 0;
+    let mut bytes = Some(Vec::new());
+    loop {
+        let chunk = reader.fill_buf()?;
+        if chunk.is_empty() { return Ok((length, false, None)); }
+        let newline = chunk.iter().position(|&b| b == b'\n');
+        let count = newline.map_or(chunk.len(), |n| n + 1);
+        length += count as u64;
+        if length > LIMIT { bytes = None; }
+        if let Some(line) = &mut bytes { line.extend_from_slice(&chunk[..count]); }
+        reader.consume(count);
+        if newline.is_some() { return Ok((length, true, bytes)); }
+    }
 }
 pub fn scan(db: &mut Database, dir: &Path, historical: bool) -> Result<usize> {
     let mut total = 0;
@@ -180,7 +194,7 @@ pub fn reconcile_companions_with_status(db: &mut Database, dir: &Path) -> Result
     let mut hashes = Vec::new();
     for name in COMPANION_FILES {
         let path = dir.join(name);
-        let Ok(bytes) = fs::read(&path) else {
+        let Ok(mut bytes) = fs::read(&path) else {
             if *name == "Status.json" {
                 let status=next.as_ref().unwrap_or(&db.state).commanders.get(&active).and_then(|c|c.companion.get("Status"));
                 if status.is_some_and(|s|s["frameshift_available"] != serde_json::json!(false)) {
@@ -190,7 +204,19 @@ pub fn reconcile_companions_with_status(db: &mut Database, dir: &Path) -> Result
             }
             continue
         };
-        let Ok(mut event) = serde_json::from_slice::<Value>(&bytes) else {
+        let mut parsed = serde_json::from_slice::<Value>(&bytes);
+        if *name == "Status.json" && parsed.is_err() {
+            // The game may be replacing the snapshot while the watcher is reading it.
+            for _ in 0..2 {
+                std::thread::sleep(std::time::Duration::from_millis(12));
+                if let Ok(replacement) = fs::read(&path) {
+                    parsed = serde_json::from_slice::<Value>(&replacement);
+                    bytes = replacement;
+                    if parsed.is_ok() { break; }
+                }
+            }
+        }
+        let Ok(mut event) = parsed else {
             continue;
         };
         if *name == "Status.json" { hud_status = Some(event.clone()); }

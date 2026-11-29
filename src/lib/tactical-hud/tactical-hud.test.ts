@@ -3,6 +3,8 @@ import { activities, decide, defaults, demoGame, effectiveMode, readConfig } fro
 import { panelProjection } from './perspective';
 import { activeNotices, applyFixture, event, newSimulation, runScenario } from './simulation';
 import { buildScene } from './skin';
+import { productionScene } from './live-scene';
+import { applyPreset, defaultNotifications, type Production } from './production';
 
 describe('Tactical HUD controller', () => {
   it('defaults off, keeps manual selection on simulation activity and restores after menus', () => {
@@ -29,6 +31,34 @@ describe('Tactical HUD controller', () => {
     expect(decide(config, { ...demoGame(), hyperspace: true }, false)).toBe('Hyperspace suppression');
     config.visibility.services = false;
     expect(decide(config, { ...demoGame(), guiFocus: 5 }, false)).toBe('Eligible to render');
+  });
+});
+
+describe('production HUD presentation', () => {
+  it('keeps unknown live values empty and excludes expired snapshots and demo artwork', () => {
+    const config = defaults();
+    const data = { sessionMs: 1, facts: {
+      'ship.shields': { value: false, at: 100, expiresAt: null, source: 'Status.json' },
+      'ship.cargo': { value: 0, at: 100, expiresAt: null, source: 'Status.json' },
+      'combat.target': { value: { ship: 'Anaconda', shieldPercent: 25 }, at: 100, expiresAt: 105, source: 'Player Journal' },
+    }, active: [] } as unknown as Production;
+    expect(productionScene('combat', config, null, 100)).toEqual([]);
+    const scene = productionScene('combat', config, data, 110);
+    const visible = JSON.stringify(scene);
+    expect(scene.some((card) => card.id === 'demo' || card.id === 'left')).toBe(false);
+    expect(visible).toContain('Offline');
+    expect(visible).toContain('0.0 t');
+    expect(visible).not.toContain('Anaconda');
+    expect(visible).not.toContain('FUEL');
+  });
+  it('keeps a custom rule while switching presets and leaves activity profiles independent', () => {
+    const original = defaultNotifications();
+    const custom = { ...original, preset: 'Custom' as const, categories: {
+      ...original.categories, missions: { ...original.categories.missions, cooldownSeconds: 37, enabled: false },
+    } };
+    const critical = applyPreset(custom, 'Critical only');
+    expect(critical.categories.missions.minimum).toBe('critical');
+    expect(applyPreset(critical, 'Custom').categories.missions).toEqual(custom.categories.missions);
   });
 });
 

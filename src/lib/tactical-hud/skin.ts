@@ -19,7 +19,7 @@ type Graphic =
   | { kind: 'notice'; icon: Icon; detail: string; tone: Tone; age?: string }
   | { kind: 'notice-list' }
   | { kind: 'notice-row'; item: ReferenceNotice }
-  | { kind: 'prospect-cue'; advice: string };
+  | { kind: 'prospect-cue'; advice: string; subject?: string };
 export type Card = Rect & {
   id: string; title: string; graphic: Graphic; expiresAt: number; design: Rect; angles?: PanelAngles;
   accent: string; opacity: number; background: number; fontSize: number; border: number; glow: number;
@@ -192,7 +192,7 @@ export function describeCard({ graphic }: Card): string {
         .filter(Boolean).join(' ')).join('. ');
     case 'notice': return graphic.detail;
     case 'notice-row': return graphic.item.detail + '. ' + graphic.item.age;
-    case 'prospect-cue': return 'Metallic asteroid. Advisory ' + graphic.advice;
+    case 'prospect-cue': return (graphic.subject ?? 'Metallic asteroid') + '. Advisory ' + graphic.advice;
     default: return '';
   }
 }

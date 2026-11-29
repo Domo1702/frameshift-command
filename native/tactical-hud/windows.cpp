@@ -119,7 +119,7 @@ class WindowsBackend final : public Platform {
                 art.width * 4, &pixels, &bitmap))) return false;
             const auto box = fit_art(art, x, y, w, h);
             const auto destination = D2D1::RectF(box.left, box.top, box.right, box.bottom);
-            context_->DrawBitmap(bitmap.Get(), &destination, 1, D2D1_INTERPOLATION_MODE_LINEAR);
+            context_->DrawBitmap(bitmap.Get(), &destination, card.animation_opacity, D2D1_INTERPOLATION_MODE_LINEAR);
             return true;
         }
         const float cut = std::min({w / 8, h / 4, 9.f * size.height / 1080.f});

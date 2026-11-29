@@ -368,8 +368,8 @@ class Painter {
         this.bevel(5, 6, this.w - 10, this.h - 13, { cut: 13, soft: true });
         this.icon('aim', 17, 32, 31);
         this.text('PROSPECTOR  //', 56, 37, 18, tones.amber, 131, 'left', 500);
-        this.text('Metallic asteroid', 57, 59, 16, light);
-        this.text(graphic.advice, 57, 82, 19, graphic.advice === 'MINE' ? tones.green : tones.amber);
+        this.text(graphic.subject ?? 'Metallic asteroid', 57, 59, 16, light, this.w - 72);
+        this.text(graphic.advice, 57, 82, 19, ['MINE', 'THRESHOLD MET'].includes(graphic.advice) ? tones.green : tones.amber, this.w - 72);
         break;
     }
   }

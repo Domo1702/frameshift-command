@@ -183,7 +183,8 @@ class X11Backend final : public Platform {
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
             glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, art.width, art.height, 0, GL_BGRA, GL_UNSIGNED_BYTE, art.pixels.data());
             glEnable(GL_TEXTURE_2D);
-            glColor4f(1, 1, 1, 1);
+            const auto opacity = card.animation_opacity;
+            glColor4f(opacity, opacity, opacity, opacity);
             glBegin(GL_QUADS);
             glTexCoord2f(0, 0); glVertex2f(rect.left, rect.top);
             glTexCoord2f(1, 0); glVertex2f(rect.right, rect.top);

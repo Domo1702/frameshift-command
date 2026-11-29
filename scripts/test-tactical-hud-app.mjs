@@ -54,6 +54,7 @@ try {
   assert.equal(await optIn.isChecked(), false);
   await optIn.check();
   const status = () => page.evaluate(() => window.__TAURI_INTERNALS__.invoke('tactical_hud_status'));
+  const production = () => page.evaluate(() => window.__TAURI_INTERNALS__.invoke('tactical_hud_production'));
   await ui.getByRole('button', { name: 'Launch prototype test mode' }).click();
   const running = await until(async () => {
     const value = await status();
@@ -118,6 +119,7 @@ try {
     const value = await status();
     return value.connection === 'Connected' && !value.test && !value.visible && value.reason === 'Game window unavailable';
   }, 'game-mode fallback');
+  let productionFixture;
   if (checkJournal) {
     const sandboxTarget = join(profile, 'EliteDangerous64.exe');
     copyFileSync(join(output, 'win32-x64', 'frameshift-tactical-hud-probe.exe'), sandboxTarget);
@@ -132,17 +134,48 @@ try {
     const updateStatus = (focus) => writeFileSync(join(directory, 'Status.json'), JSON.stringify({
       timestamp: timestamp(), event: 'Status', Flags: 16777216, Flags2: 0, GuiFocus: focus,
     }));
-    writeFileSync(journal, JSON.stringify({ timestamp: timestamp(), event: 'LoadGame', FID: 'HUD-FIXTURE', Commander: 'HUD fixture' }) + '\n');
+    const lines = (...events) => events.map((event) => JSON.stringify({ timestamp: timestamp(), ...event })).join('\n') + '\n';
+    const material = { event: 'MaterialCollected', Name: 'iron', Name_Localised: 'Iron', Category: 'Raw', Count: 2 };
+    writeFileSync(journal, lines({ event: 'LoadGame', FID: 'HUD-FIXTURE', Commander: 'HUD fixture', Ship: 'CobraMkIV' },
+      { event: 'Location', StarSystem: 'Sol' }, material));
     updateStatus(0);
     await page.evaluate((path) => window.__TAURI_INTERNALS__.invoke('connect_journal', { directory: path }), directory);
     await until(async () => (await status()).visible, 'journal and window eligibility');
+    const initial = await production();
+    assert.equal(initial.lifecycle, 'Live');
+    assert.equal(initial.facts['nav.system'].value, 'Sol');
+    assert.equal(initial.history.length, 0, 'startup journal history does not announce');
+    const appended = performance.now();
+    appendFileSync(journal, lines(material, material));
+    const live = await until(async () => {
+      const value = await production();
+      return value.active.some((notice) => notice.message === 'Iron +4') && value;
+    }, 'aggregate a real journal append in the production queue');
+    productionFixture = { observedAppendToQueueMs: performance.now() - appended, processingMs: live.diagnostics.processingMs };
+    assert.equal(live.history.length, 1);
+    await ui.getByRole('navigation', { name: 'Tactical HUD settings' }).getByRole('button', { name: 'Notifications' }).click();
+    await ui.getByText('MATERIAL COLLECTED', { exact: true }).waitFor();
+    if (process.env.FRAMESHIFT_HUD_SCREENSHOTS) {
+      await ui.getByText('MATERIAL COLLECTED', { exact: true }).scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(process.env.FRAMESHIFT_HUD_SCREENSHOTS, 'phase-1-notification-history.png') });
+    }
+    await ui.getByRole('button', { name: 'Overview', exact: true }).click();
+    await ui.getByRole('button', { name: 'Restart', exact: true }).click();
+    await until(async () => (await status()).visible, 'renderer restart with production snapshot');
+    assert.equal((await production()).active.length, 0, 'renderer restart does not replay a transient');
     updateStatus(5);
     await until(async () => {
       const value = await status();
       return value.guiFocus === 5 && !value.visible && value.reason === 'Station services suppression';
     }, 'station services suppression from Status.json');
+    appendFileSync(journal, lines({ event: 'ShieldState', ShieldsUp: false }));
+    await until(async () => {
+      const value = await production();
+      return value.history.some((notice) => notice.title === 'SHIELDS OFFLINE' && notice.suppressed);
+    }, 'critical journal event recorded during menu suppression');
     updateStatus(0);
     await until(async () => (await status()).visible, 'restored game view');
+    assert.equal((await production()).active.length, 0, 'restoring the gate does not republish suppressed events');
     appendFileSync(journal, JSON.stringify({ timestamp: timestamp(), event: 'Shutdown' }) + '\n');
     await until(async () => {
       const value = await status();
@@ -160,7 +193,7 @@ try {
   assert.equal(code, 0);
   assert.equal(hudPid(), 0, 'FrameShift exit leaves no renderer child');
   console.log(JSON.stringify({ backend: running.backend, frameMs: running.frameMs,
-    acknowledgementMs: restarted.ackMs, memoryMiB: running.memoryMib, journalFixturePassed: checkJournal, cleanExit: true }, null, 2));
+    acknowledgementMs: restarted.ackMs, memoryMiB: running.memoryMib, journalFixturePassed: checkJournal, productionFixture, cleanExit: true }, null, 2));
 } finally {
   if (fixture?.exitCode === null) fixture.kill();
   if (app.exitCode === null) app.kill();

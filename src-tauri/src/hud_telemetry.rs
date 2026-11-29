@@ -1,0 +1,2128 @@
+use crate::{
+    db::{digest, Database, Result},
+    hud_notifications::{Candidate, Engine, Notice, Preferences, Priority},
+    tactical_hud::Telemetry,
+};
+use chrono::{DateTime, Utc};
+use rusqlite::{params, OptionalExtension};
+use serde::Serialize;
+use serde_json::{json, Value};
+use std::{
+    collections::{BTreeMap, VecDeque},
+    path::Path,
+};
+
+pub const HISTORY_PREF: &str = "tactical_hud_history_v1";
+const ACTIVITY_TTL: i64 = 600_000;
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Capability {
+    field: &'static str,
+    classification: &'static str,
+    source: &'static str,
+    data_type: &'static str,
+    units: &'static str,
+    context: &'static str,
+    freshness: &'static str,
+}
+macro_rules! field {
+    ($key:literal,$class:literal,$src:literal,$kind:literal,$unit:literal,$context:literal,$valid:literal) => {
+        Capability {
+            field: $key,
+            classification: $class,
+            source: $src,
+            data_type: $kind,
+            units: $unit,
+            context: $context,
+            freshness: $valid,
+        }
+    };
+}
+pub const CAPABILITIES: &[Capability] = &[
+    field!(
+        "session.commander",
+        "DIRECT",
+        "LoadGame / Commander",
+        "text",
+        "",
+        "session",
+        "Until session ends"
+    ),
+    field!(
+        "session.ship",
+        "DIRECT",
+        "LoadGame / Loadout",
+        "text",
+        "",
+        "ship",
+        "Until ship changes"
+    ),
+    field!(
+        "session.version",
+        "DIRECT",
+        "FileHeader / LoadGame",
+        "text",
+        "",
+        "session",
+        "Until session ends"
+    ),
+    field!(
+        "nav.system",
+        "DIRECT",
+        "FSDJump / Location / CarrierJump",
+        "text",
+        "",
+        "navigation",
+        "Until system changes"
+    ),
+    field!(
+        "nav.body",
+        "DIRECT",
+        "Location / ApproachBody / Status.json",
+        "text",
+        "",
+        "navigation",
+        "Until body or system changes"
+    ),
+    field!(
+        "nav.station",
+        "DIRECT",
+        "Docked / Location",
+        "text",
+        "",
+        "station",
+        "Until undock or transit"
+    ),
+    field!(
+        "nav.destination",
+        "SNAPSHOT",
+        "NavRoute.json",
+        "text",
+        "",
+        "navigation",
+        "Until route clear or session change"
+    ),
+    field!(
+        "nav.jumping",
+        "DERIVED",
+        "Status.json flags and StartJump",
+        "bool",
+        "",
+        "navigation",
+        "Until next transition"
+    ),
+    field!(
+        "nav.docked",
+        "DIRECT",
+        "Status.json Flags",
+        "bool",
+        "",
+        "ship",
+        "Latest session snapshot"
+    ),
+    field!(
+        "nav.landed",
+        "DIRECT",
+        "Status.json Flags",
+        "bool",
+        "",
+        "ship",
+        "Latest session snapshot"
+    ),
+    field!(
+        "nav.supercruise",
+        "DIRECT",
+        "Status.json Flags",
+        "bool",
+        "",
+        "ship",
+        "Latest session snapshot"
+    ),
+    field!(
+        "player.context",
+        "DERIVED",
+        "Status.json Flags and Flags2",
+        "text",
+        "",
+        "player",
+        "Latest session snapshot"
+    ),
+    field!(
+        "ship.shields",
+        "DIRECT",
+        "Status.json Flags / ShieldState",
+        "bool",
+        "",
+        "ship",
+        "Latest session snapshot"
+    ),
+    field!(
+        "ship.lowFuel",
+        "DIRECT",
+        "Status.json Flags",
+        "bool",
+        "",
+        "ship",
+        "Latest session snapshot"
+    ),
+    field!(
+        "ship.overheating",
+        "DIRECT",
+        "Status.json Flags",
+        "bool",
+        "",
+        "ship",
+        "Latest session snapshot"
+    ),
+    field!(
+        "ship.hardpoints",
+        "DIRECT",
+        "Status.json Flags",
+        "bool",
+        "",
+        "ship",
+        "Latest session snapshot"
+    ),
+    field!(
+        "ship.fuel",
+        "DIRECT",
+        "Status.json Fuel.FuelMain",
+        "number",
+        "t",
+        "ship",
+        "Latest session snapshot"
+    ),
+    field!(
+        "ship.pips",
+        "DERIVED",
+        "Status.json Pips",
+        "array",
+        "pips",
+        "ship",
+        "Latest session snapshot; divide reported half-pips by two"
+    ),
+    field!(
+        "ship.cargo",
+        "DIRECT",
+        "Status.json Cargo",
+        "number",
+        "t",
+        "ship",
+        "Latest session snapshot"
+    ),
+    field!(
+        "mining.limpets",
+        "SNAPSHOT",
+        "Cargo.json Inventory",
+        "integer",
+        "limpets",
+        "ship",
+        "Same ship and session, complete manifest only"
+    ),
+    field!(
+        "ship.hull",
+        "SNAPSHOT",
+        "HullDamage Health",
+        "number",
+        "%",
+        "ship",
+        "10 minutes or ship change"
+    ),
+    field!(
+        "player.heading",
+        "DIRECT",
+        "Status.json Heading",
+        "number",
+        "°",
+        "surface",
+        "Latest session snapshot"
+    ),
+    field!(
+        "player.latitude",
+        "DIRECT",
+        "Status.json Latitude",
+        "number",
+        "°",
+        "surface",
+        "Latest session snapshot"
+    ),
+    field!(
+        "player.longitude",
+        "DIRECT",
+        "Status.json Longitude",
+        "number",
+        "°",
+        "surface",
+        "Latest session snapshot"
+    ),
+    field!(
+        "player.altitude",
+        "DIRECT",
+        "Status.json Altitude",
+        "number",
+        "m",
+        "surface",
+        "Latest session snapshot; reference varies"
+    ),
+    field!(
+        "player.health",
+        "DIRECT",
+        "Status.json Health",
+        "number",
+        "%",
+        "on foot",
+        "Latest session snapshot; fraction converted to percent"
+    ),
+    field!(
+        "player.oxygen",
+        "DIRECT",
+        "Status.json Oxygen",
+        "number",
+        "%",
+        "on foot",
+        "Latest session snapshot; fraction converted to percent"
+    ),
+    field!(
+        "interface.focus",
+        "DIRECT",
+        "Status.json GuiFocus",
+        "number",
+        "",
+        "session",
+        "Latest valid session snapshot"
+    ),
+    field!(
+        "mining.prospector",
+        "SNAPSHOT",
+        "ProspectedAsteroid",
+        "object",
+        "",
+        "mining",
+        "10 minutes or new instance"
+    ),
+    field!(
+        "exo.sample",
+        "SNAPSHOT",
+        "ScanOrganic",
+        "object",
+        "",
+        "exobiology",
+        "10 minutes or body change; no inferred sample count"
+    ),
+    field!(
+        "combat.target",
+        "SNAPSHOT",
+        "ShipTargeted",
+        "object",
+        "",
+        "combat",
+        "10 minutes or target loss or context change"
+    ),
+    field!(
+        "combat.bounty",
+        "SNAPSHOT",
+        "Bounty TotalReward",
+        "number",
+        "Cr",
+        "combat",
+        "Latest award, up to 10 minutes"
+    ),
+    field!(
+        "ship.shieldPercent",
+        "UNAVAILABLE",
+        "None",
+        "number",
+        "%",
+        "ship",
+        "The game only reports shield state"
+    ),
+    field!(
+        "mining.marketEstimate",
+        "ESTIMATED",
+        "External prices required",
+        "number",
+        "Cr",
+        "mining",
+        "Deferred"
+    ),
+    field!(
+        "exo.predictedPayout",
+        "UNAVAILABLE",
+        "None",
+        "number",
+        "Cr",
+        "exobiology",
+        "Deferred"
+    ),
+    field!(
+        "demo.fixture",
+        "SIMULATED",
+        "Built-in fixtures",
+        "object",
+        "",
+        "preview",
+        "Explicit demo provider only"
+    ),
+];
+
+#[derive(Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Reading {
+    value: Value,
+    source: &'static str,
+    at: i64,
+    expires_at: Option<i64>,
+}
+#[derive(Default, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Diagnostics {
+    directory: String,
+    journal_file: String,
+    checkpoint: u64,
+    status_at: Option<i64>,
+    last_event: Option<String>,
+    last_event_at: Option<i64>,
+    received: u64,
+    processed: u64,
+    replayed: u64,
+    invalid: u64,
+    ignored: u64,
+    out_of_order: u64,
+    parse_errors: u64,
+    file_errors: u64,
+    processing_ms: f64,
+}
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct EventReceipt {
+    schema_version: u8,
+    id: String,
+    kind: String,
+    source: &'static str,
+    game_at: i64,
+    received_at: i64,
+    session: String,
+    commander: Option<String>,
+    system: Option<String>,
+    body: Option<String>,
+    quality: &'static str,
+    replay: bool,
+    simulated: bool,
+    payload: Value,
+}
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct View {
+    pub revision: u64,
+    pub lifecycle: &'static str,
+    pub session: String,
+    pub session_ms: i64,
+    facts: BTreeMap<&'static str, Reading>,
+    active: Vec<Notice>,
+    history: VecDeque<Notice>,
+    diagnostics: Diagnostics,
+    notifications: crate::hud_notifications::Counters,
+}
+struct Boundary {
+    source: String,
+    position: i64,
+    stamp: i64,
+    active: bool,
+}
+pub struct Production {
+    revision: u64,
+    lifecycle: &'static str,
+    session: String,
+    session_ms: i64,
+    cursor: i64,
+    order: Option<(String, i64)>,
+    flags: Option<(u64, bool, i64)>,
+    context_since: i64,
+    ship_since: i64,
+    facts: BTreeMap<&'static str, Reading>,
+    pub engine: Engine,
+    pub prefs: Preferences,
+    diagnostics: Diagnostics,
+    recent: VecDeque<EventReceipt>,
+}
+impl Default for Production {
+    fn default() -> Self {
+        Self {
+            revision: 0,
+            lifecycle: "Disconnected",
+            session: String::new(),
+            session_ms: 0,
+            cursor: 0,
+            order: None,
+            flags: None,
+            context_since: 0,
+            ship_since: 0,
+            facts: BTreeMap::new(),
+            engine: Engine::default(),
+            prefs: Preferences::default(),
+            diagnostics: Diagnostics::default(),
+            recent: VecDeque::new(),
+        }
+    }
+}
+pub fn now_ms() -> i64 {
+    Utc::now().timestamp_millis()
+}
+fn stamp(value: &Value) -> Option<i64> {
+    value["timestamp"]
+        .as_str()
+        .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
+        .map(|d| d.timestamp_millis())
+}
+pub(super) fn name(value: &Value, keys: &[&str]) -> Option<String> {
+    keys.iter().find_map(|key| {
+        value[*key].as_str().and_then(|s| {
+            let clean: String = s
+                .trim()
+                .chars()
+                .filter(|c| !c.is_control())
+                .take(80)
+                .collect();
+            (!clean.is_empty()).then_some(clean)
+        })
+    })
+}
+pub(super) fn number(value: &Value, lo: f64, hi: f64) -> Option<f64> {
+    value
+        .as_f64()
+        .filter(|n| n.is_finite() && (lo..=hi).contains(n))
+}
+fn timely(now: i64, at: i64) -> bool {
+    (now - 120_000..=now + 10_000).contains(&at)
+}
+fn bit(flags: u64, index: u8) -> bool {
+    flags & (1 << index) != 0
+}
+fn source_range(directory: &Path) -> (String, String) {
+    let lo = directory.join("Journal.").to_string_lossy().into_owned();
+    let mut hi = lo.clone();
+    hi.pop();
+    hi.push('/');
+    (lo, hi)
+}
+impl Production {
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+    fn changed(&mut self) {
+        self.revision = self.revision.wrapping_add(1);
+    }
+    fn phase(&mut self, value: &'static str) {
+        if self.lifecycle != value {
+            self.lifecycle = value;
+            self.changed();
+        }
+    }
+    pub fn lifecycle(&mut self, value: &'static str) {
+        self.phase(value);
+        if matches!(value, "Disconnected" | "Replaying" | "Initialising") {
+            self.reset();
+            self.cursor = 0;
+            self.diagnostics = Diagnostics::default();
+        }
+        if value == "Degraded" {
+            self.diagnostics.file_errors += 1;
+            self.clear_active();
+            self.changed();
+        }
+    }
+    fn reset(&mut self) {
+        self.session.clear();
+        self.session_ms = 0;
+        self.order = None;
+        self.flags = None;
+        self.context_since = 0;
+        self.ship_since = 0;
+        self.diagnostics.last_event = None;
+        self.diagnostics.last_event_at = None;
+        self.diagnostics.status_at = None;
+        self.facts.clear();
+        self.recent.clear();
+        self.engine.reset_session();
+        self.changed();
+    }
+    fn fact(
+        &mut self,
+        key: &'static str,
+        source: &'static str,
+        at: i64,
+        value: Option<Value>,
+        ttl: Option<i64>,
+    ) {
+        if let Some(value) = value {
+            let next = Reading {
+                value,
+                source,
+                at,
+                expires_at: ttl.map(|ms| at + ms),
+            };
+            if self.facts.get(key) != Some(&next) {
+                self.facts.insert(key, next);
+                self.changed();
+            }
+        } else if self.facts.remove(key).is_some() {
+            self.changed();
+        }
+    }
+    fn text(&self, key: &str) -> Option<&str> {
+        self.facts.get(key)?.value.as_str()
+    }
+    fn clear(&mut self, keys: &[&str]) {
+        for key in keys {
+            if self.facts.remove(*key).is_some() {
+                self.changed();
+            }
+        }
+    }
+    pub fn clear_active(&mut self) {
+        if !self.engine.active.is_empty() {
+            self.engine.active.clear();
+            self.changed();
+        }
+    }
+    fn deliver(&mut self, item: Candidate, id: &str, now: i64, eligible: bool) {
+        let system = self.text("nav.system").map(str::to_owned);
+        let body = self.text("nav.body").map(str::to_owned);
+        self.engine.publish(
+            id,
+            &self.session,
+            system.as_deref(),
+            body.as_deref(),
+            item,
+            now,
+            eligible,
+            &self.prefs,
+        );
+        self.changed();
+    }
+    pub fn latest(&self, now: i64) -> View {
+        View {
+            revision: self.revision,
+            lifecycle: self.lifecycle,
+            session: self.session.clone(),
+            session_ms: self.session_ms,
+            facts: self
+                .facts
+                .iter()
+                .filter(|(_, v)| v.expires_at.is_none_or(|until| until > now))
+                .map(|(k, v)| (*k, v.clone()))
+                .collect(),
+            active: self
+                .engine
+                .active
+                .iter()
+                .filter(|n| n.expires_at > now)
+                .cloned()
+                .collect(),
+            history: self.engine.history.clone(),
+            diagnostics: self.diagnostics.clone(),
+            notifications: self.engine.counts.clone(),
+        }
+    }
+    pub fn preferences(&mut self, prefs: Preferences, now: i64) {
+        if prefs.streamer {
+            for n in self
+                .engine
+                .history
+                .iter_mut()
+                .chain(self.engine.active.iter_mut())
+            {
+                if matches!(n.category.as_str(), "communications" | "wing") {
+                    n.message = "Details hidden".into();
+                }
+            }
+        }
+        self.prefs = prefs;
+        self.engine.maintain(&self.prefs, now);
+        self.changed();
+    }
+    pub fn history_action(&mut self, action: &str, id: &str) -> Result<()> {
+        match action {
+            "dismiss" => self.engine.dismiss(id),
+            "read" => {
+                if let Some(n) = self.engine.history.iter_mut().find(|n| n.id == id) {
+                    n.acknowledged = true;
+                }
+            }
+            "clear-active" => self.engine.active.clear(),
+            "clear-history" => self.engine.history.clear(),
+            _ => return Err("Unknown HUD notification action".into()),
+        }
+        self.changed();
+        Ok(())
+    }
+    pub fn diagnostics_export(&self) -> Value {
+        let events: Vec<_> = self.recent.iter().map(|e|json!({
+            "id":e.id,"kind":e.kind,"source":e.source,"schemaVersion":e.schema_version,"gameAt":e.game_at,
+            "receivedAt":e.received_at,"quality":e.quality,"replay":e.replay,
+            "payload":redacted_payload(&e.kind,&e.payload)
+        })).collect();
+        json!({"schemaVersion":1,"lifecycle":self.lifecycle,"revision":self.revision,"events":events,
+            "counters":{"received":self.diagnostics.received,"ignored":self.diagnostics.ignored,"invalid":self.diagnostics.invalid,
+              "replayed":self.diagnostics.replayed,"parseErrors":self.diagnostics.parse_errors,"fileErrors":self.diagnostics.file_errors,
+              "processingMs":self.diagnostics.processing_ms},"notifications":self.engine.counts})
+    }
+    fn boundary(db: &Database, directory: &Path) -> Result<Option<Boundary>> {
+        let (lo, hi) = source_range(directory);
+        db.connection.query_row("SELECT source,position,event,timestamp FROM journal_events
+            WHERE source>=?1 AND source<?2 AND (event='LoadGame' OR event='Shutdown' OR event='ShutDown' OR event='Died' OR event='Resurrect')
+            ORDER BY source DESC,position DESC,rowid DESC LIMIT 1",params![lo,hi],|r| {
+            let event:String=r.get(2)?;
+            let at:String=r.get(3)?;
+            Ok(Boundary {source:r.get(0)?,position:r.get(1)?,stamp:DateTime::parse_from_rfc3339(&at)
+                .map_or(0,|t|t.timestamp_millis()),active:matches!(event.as_str(),"LoadGame"|"Resurrect")})
+        }).optional().map_err(|e|e.to_string())
+    }
+    pub fn session_boundary(db: &Database, directory: &Path) -> i64 {
+        Self::boundary(db, directory)
+            .ok()
+            .flatten()
+            .filter(|b| b.active)
+            .map_or(0, |b| b.stamp)
+    }
+
+    pub fn advance(
+        &mut self,
+        db: &Database,
+        directory: &Path,
+        status: Option<&Value>,
+        session_ms: i64,
+        historical: bool,
+        journal_changed: bool,
+        eligible: bool,
+        now: i64,
+    ) -> Result<()> {
+        let start = std::time::Instant::now();
+        let revision = self.revision;
+        if self.diagnostics.directory != directory.to_string_lossy() {
+            self.diagnostics.directory = directory.to_string_lossy().into();
+            self.changed();
+        }
+        if journal_changed || historical || self.cursor == 0 || self.session_ms != session_ms {
+            self.ingest(db, directory, historical, eligible, now)?;
+        }
+        let before = self.engine.active.len();
+        self.engine.maintain(&self.prefs, now);
+        if before != self.engine.active.len() {
+            self.changed();
+        }
+        if !eligible {
+            self.clear_active();
+        }
+        let status = status.filter(|v| {
+            self.session_ms > 0
+                && Telemetry::from_status(v, self.session_ms)
+                    .gui_focus
+                    .is_some()
+                && stamp(v).is_some_and(|at| at <= now + 10_000)
+        });
+        self.read_status(status, historical, eligible, now);
+        if eligible && self.prefs.missed_summary && !historical {
+            let count = self.engine.take_missed(now);
+            if count > 0 {
+                self.deliver(
+                    Candidate::new(
+                        "safety",
+                        Priority::Warning,
+                        "IMPORTANT EVENTS MISSED",
+                        format!("{count} recent events in history"),
+                        "bell",
+                        "missed",
+                    ),
+                    &format!("missed-{now}"),
+                    now,
+                    true,
+                );
+            }
+        }
+        let cargo = db
+            .state
+            .active
+            .as_ref()
+            .and_then(|id| db.state.commanders.get(id))
+            .and_then(|c| {
+                let snapshot = &c.cargo;
+                let at = stamp(snapshot)?;
+                if self.session_ms <= 0
+                    || !(self.session_ms.max(self.ship_since)..=now + 10_000).contains(&at)
+                    || snapshot["Vessel"] != "Ship"
+                {
+                    return None;
+                }
+                let inventory = snapshot["Inventory"].as_array()?;
+                let total = inventory
+                    .iter()
+                    .try_fold(0u64, |sum, i| sum.checked_add(i["Count"].as_u64()?))?;
+                if snapshot["Count"].as_u64() != Some(total) {
+                    return None;
+                }
+                let limpets = inventory
+                    .iter()
+                    .filter(|i| i["Name"] == "drones")
+                    .try_fold(0u64, |sum, i| sum.checked_add(i["Count"].as_u64()?))?;
+                Some((at, limpets))
+            });
+        if let Some((at, count)) = cargo {
+            let low = count <= 5
+                && self
+                    .facts
+                    .get("mining.limpets")
+                    .and_then(|v| v.value.as_u64())
+                    .is_some_and(|old| old > 5);
+            self.fact("mining.limpets", "Cargo.json", at, Some(json!(count)), None);
+            if low && !historical && timely(now, at) {
+                self.deliver(
+                    Candidate::new(
+                        "mining",
+                        Priority::Warning,
+                        "LOW LIMPETS",
+                        format!("{count} reported"),
+                        "limpet",
+                        "limpets",
+                    ),
+                    &format!("cargo-{at}"),
+                    now,
+                    eligible,
+                );
+            }
+        } else {
+            self.clear(&["mining.limpets"]);
+        }
+        let route = db
+            .state
+            .active
+            .as_ref()
+            .and_then(|id| db.state.commanders.get(id))
+            .and_then(|c| {
+                let route = &c.explorer.route;
+                let at = stamp(route)?;
+                let destination = name(route["Route"].as_array()?.last()?, &["StarSystem"])?;
+                (self.session_ms > 0 && (self.session_ms..=now + 10_000).contains(&at))
+                    .then_some((at, destination))
+            });
+        if let Some((at, destination)) = route {
+            if !historical && timely(now, at) && self.text("nav.destination") != Some(&destination)
+            {
+                self.deliver(
+                    Candidate::new(
+                        "navigation",
+                        Priority::Information,
+                        "ROUTE UPDATED",
+                        destination.clone(),
+                        "route",
+                        "route",
+                    ),
+                    &format!("route-{at}"),
+                    now,
+                    eligible,
+                );
+            }
+            self.fact(
+                "nav.destination",
+                "NavRoute.json",
+                at,
+                Some(json!(destination)),
+                None,
+            );
+        } else {
+            self.clear(&["nav.destination"]);
+        }
+        self.phase(if self.session_ms == 0 {
+            "Discovering"
+        } else if status.is_some() {
+            "Live"
+        } else {
+            "Degraded"
+        });
+        if self.revision != revision {
+            self.diagnostics.processing_ms = start.elapsed().as_secs_f64() * 1000.;
+        }
+        Ok(())
+    }
+
+    fn ingest(
+        &mut self,
+        db: &Database,
+        directory: &Path,
+        historical: bool,
+        eligible: bool,
+        now: i64,
+    ) -> Result<()> {
+        let (lo, hi) = source_range(directory);
+        let previous = self.cursor;
+        let boundary = Self::boundary(db, directory)?
+            .filter(|b| b.active && (1..=now + 10_000).contains(&b.stamp));
+        if let Some(b) = boundary {
+            let session = digest(format!("{}:{}:{}", b.source, b.position, b.stamp).as_bytes())
+                [..24]
+                .to_owned();
+            let reset = self.session != session || historical;
+            if reset {
+                self.reset();
+                self.session = session;
+                self.session_ms = b.stamp;
+                let previous:Option<String>=db.connection.query_row(
+                    "SELECT data FROM journal_events WHERE source>=?1 AND source<?2 AND event IN ('FileHeader','Fileheader')
+                     AND (source<?3 OR (source=?3 AND position<?4)) ORDER BY source DESC,position DESC LIMIT 1",
+                    params![lo,hi,b.source,b.position],|r|r.get(0)).optional().map_err(|e|e.to_string())?;
+                if let Some(v) = previous.and_then(|s| serde_json::from_str::<Value>(&s).ok()) {
+                    self.fact(
+                        "session.version",
+                        "Player Journal",
+                        stamp(&v).unwrap_or(b.stamp),
+                        name(&v, &["gameversion"]).map(|s| json!(s)),
+                        None,
+                    );
+                }
+            }
+            let cutoff = if reset { 0 } else { previous };
+            let mut query=db.connection.prepare(
+                "SELECT rowid,source,position,digest,CASE WHEN length(data)<262144 THEN data END FROM journal_events
+                 WHERE source>=?1 AND source<?2 AND (source>?3 OR (source=?3 AND position>=?4)) AND rowid>?5
+                 ORDER BY source,position,rowid").map_err(|e|e.to_string())?;
+            let mut rows = query
+                .query(params![lo, hi, b.source, b.position, cutoff])
+                .map_err(|e| e.to_string())?;
+            while let Some(row) = rows.next().map_err(|e| e.to_string())? {
+                let read = || -> rusqlite::Result<(i64, String, i64, String, Option<String>)> {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                        row.get(4)?,
+                    ))
+                };
+                let (rowid, source, position, hash, raw) = read().map_err(|e| e.to_string())?;
+                self.diagnostics.received += 1;
+                if self
+                    .order
+                    .as_ref()
+                    .is_some_and(|(file, pos)| (&source, position) <= (file, *pos))
+                {
+                    self.diagnostics.out_of_order += 1;
+                    continue;
+                }
+                self.order = Some((source.clone(), position));
+                let Some(raw) = raw.and_then(|s| serde_json::from_str::<Value>(&s).ok()) else {
+                    self.diagnostics.invalid += 1;
+                    continue;
+                };
+                let Some(at) = stamp(&raw).filter(|at| (b.stamp..=now + 10_000).contains(at))
+                else {
+                    self.diagnostics.invalid += 1;
+                    continue;
+                };
+                if self
+                    .diagnostics
+                    .last_event_at
+                    .is_some_and(|previous| at < previous)
+                {
+                    self.diagnostics.out_of_order += 1;
+                    continue;
+                }
+                let replay = historical || rowid <= previous || !timely(now, at);
+                if replay {
+                    self.diagnostics.replayed += 1;
+                }
+                let id = digest(format!("{source}:{position}:{hash}").as_bytes())[..24].to_owned();
+                self.apply_event(&raw, id, at, now, replay, eligible);
+            }
+        } else if self.session_ms != 0 {
+            self.reset();
+        }
+        self.cursor = db
+            .connection
+            .query_row(
+                "SELECT coalesce(max(rowid),0) FROM journal_events",
+                [],
+                |r| r.get(0),
+            )
+            .map_err(|e| e.to_string())?;
+        let checkpoint:Option<(String,u64)>=db.connection.query_row(
+            "SELECT source,position FROM checkpoints WHERE source>=?1 AND source<?2 ORDER BY source DESC LIMIT 1",
+            params![lo,hi],|r|Ok((r.get(0)?,r.get(1)?))).optional().map_err(|e|e.to_string())?;
+        if let Some((file, position)) = checkpoint {
+            self.diagnostics.journal_file = Path::new(&file)
+                .file_name()
+                .map_or_else(String::new, |s| s.to_string_lossy().into());
+            self.diagnostics.checkpoint = position;
+            self.diagnostics.parse_errors = db
+                .connection
+                .query_row(
+                    "SELECT COUNT(*) FROM diagnostics WHERE source=?1",
+                    [file],
+                    |r| r.get(0),
+                )
+                .map_err(|e| e.to_string())?;
+        }
+        self.changed();
+        Ok(())
+    }
+
+    fn read_status(&mut self, status: Option<&Value>, historical: bool, eligible: bool, now: i64) {
+        let Some(v) = status else {
+            self.flags = None;
+            self.diagnostics.status_at = None;
+            let previous = self.facts.len();
+            self.facts.retain(|_, r| r.source != "Status.json");
+            if previous != self.facts.len() {
+                self.changed();
+            }
+            return;
+        };
+        let at = stamp(v).unwrap_or_default();
+        let flags = v["Flags"].as_u64().unwrap_or_default();
+        let flags2 = v["Flags2"].as_u64().unwrap_or_default();
+        let context = if bit(flags2, 1) {
+            "Taxi"
+        } else if bit(flags2, 0) {
+            "On foot"
+        } else if bit(flags, 26) {
+            "SRV"
+        } else if bit(flags, 25) {
+            "Fighter"
+        } else if bit(flags, 24) {
+            "Cockpit"
+        } else {
+            "Unknown"
+        };
+        let ship = context == "Cockpit" && at >= self.ship_since;
+        if let Some((old, was_ship, previous_at)) = self.flags {
+            if at < previous_at {
+                return;
+            }
+            if !historical && was_ship && ship && !bit(flags, 0) && timely(now, at) {
+                use Priority::{Information, Success, Warning};
+                for (index, on, category, title, priority, icon) in [
+                    (19, true, "safety", "LOW FUEL", Warning, "fuel"),
+                    (19, false, "safety", "LOW FUEL CLEARED", Success, "fuel"),
+                    (20, true, "safety", "OVERHEATING", Warning, "alert"),
+                    (
+                        18,
+                        false,
+                        "navigation",
+                        "FSD COOLDOWN COMPLETE",
+                        Information,
+                        "cooldown",
+                    ),
+                ] {
+                    if bit(old, index) != on && bit(flags, index) == on {
+                        self.deliver(
+                            Candidate::new(category, priority, title, String::new(), icon, title),
+                            &format!("status-{at}-{index}-{on}"),
+                            now,
+                            eligible,
+                        );
+                    }
+                }
+            }
+        }
+        self.flags = Some((flags, ship, at));
+        self.diagnostics.status_at = Some(at);
+        let position = bit(flags, 21);
+        let num = |show: bool, key: &str, min: f64, max: f64, multiple: f64| -> Option<Value> {
+            show.then(|| number(&v[key], min, max))
+                .flatten()
+                .map(|n| json!(n * multiple))
+        };
+        let pips = v["Pips"]
+            .as_array()
+            .filter(|a| ship && a.len() == 3)
+            .and_then(|a| {
+                a.iter()
+                    .map(|n| n.as_u64().filter(|p| *p <= 8).map(|p| p as f64 / 2.))
+                    .collect::<Option<Vec<_>>>()
+            })
+            .map(|p| json!(p));
+        for (key, val) in [
+            ("player.context", Some(json!(context))),
+            ("interface.focus", v["GuiFocus"].as_u64().map(|n| json!(n))),
+            ("nav.docked", ship.then(|| json!(bit(flags, 0)))),
+            ("nav.landed", ship.then(|| json!(bit(flags, 1)))),
+            ("nav.supercruise", ship.then(|| json!(bit(flags, 4)))),
+            (
+                "nav.jumping",
+                ship.then(|| json!(bit(flags, 17) || bit(flags, 30) || bit(flags2, 19))),
+            ),
+            ("ship.shields", ship.then(|| json!(bit(flags, 3)))),
+            ("ship.hardpoints", ship.then(|| json!(bit(flags, 6)))),
+            ("ship.lowFuel", ship.then(|| json!(bit(flags, 19)))),
+            ("ship.overheating", ship.then(|| json!(bit(flags, 20)))),
+            (
+                "ship.fuel",
+                ship.then(|| number(&v["Fuel"]["FuelMain"], 0., 1e5))
+                    .flatten()
+                    .map(|n| json!(n)),
+            ),
+            ("ship.cargo", num(ship, "Cargo", 0., 1e5, 1.)),
+            ("ship.pips", pips),
+            ("player.latitude", num(position, "Latitude", -90., 90., 1.)),
+            (
+                "player.longitude",
+                num(position, "Longitude", -180., 180., 1.),
+            ),
+            ("player.heading", num(position, "Heading", 0., 360., 1.)),
+            ("player.altitude", num(position, "Altitude", -1e8, 1e9, 1.)),
+            (
+                "player.health",
+                num(context == "On foot", "Health", 0., 1., 100.),
+            ),
+            (
+                "player.oxygen",
+                num(context == "On foot", "Oxygen", 0., 1., 100.),
+            ),
+        ] {
+            self.fact(key, "Status.json", at, val, None);
+        }
+        if position && at >= self.context_since {
+            self.body(v, &["BodyName"], "Status.json", at);
+        }
+    }
+
+    fn body(&mut self, raw: &Value, keys: &[&str], source: &'static str, at: i64) {
+        if let Some(body) = name(raw, keys) {
+            if self.text("nav.body").is_some_and(|old| old != body) {
+                self.clear(&["exo.sample", "combat.target", "mining.prospector"]);
+            }
+            self.fact("nav.body", source, at, Some(json!(body)), None);
+        }
+    }
+
+    fn apply_event(
+        &mut self,
+        raw: &Value,
+        id: String,
+        at: i64,
+        now: i64,
+        replay: bool,
+        eligible: bool,
+    ) {
+        let kind = match raw["event"].as_str() {
+            Some("Fileheader") => "FileHeader",
+            Some("ShipTargetted") => "ShipTargeted",
+            Some(kind) => kind,
+            None => return,
+        };
+        let source = "Player Journal";
+        let read = |keys: &[&str]| name(raw, keys).map(|s| json!(s));
+        let mut payload = Value::Null;
+        let mut arrival = None;
+        let known = match kind {
+            "LoadGame" | "Commander" => {
+                if let Some(commander) = name(raw, &["Commander", "Name"]) {
+                    if self
+                        .text("session.commander")
+                        .is_some_and(|old| old != commander)
+                    {
+                        self.facts.retain(|key, _| *key == "session.version");
+                        self.engine.reset_session();
+                        self.flags = None;
+                        self.ship_since = at;
+                        self.context_since = at;
+                    }
+                    self.fact(
+                        "session.commander",
+                        source,
+                        at,
+                        Some(json!(commander)),
+                        None,
+                    );
+                }
+                if kind == "LoadGame" {
+                    self.fact(
+                        "session.ship",
+                        source,
+                        at,
+                        read(&["Ship_Localised", "Ship"]),
+                        None,
+                    );
+                    if let Some(v) = read(&["gameversion"]) {
+                        self.fact("session.version", source, at, Some(v), None);
+                    }
+                }
+                true
+            }
+            "FileHeader" => {
+                if let Some(v) = read(&["gameversion"]) {
+                    self.fact("session.version", source, at, Some(v), None);
+                }
+                true
+            }
+            "Loadout" | "ShipyardSwap" | "ShipyardNew" => {
+                self.ship_since = at;
+                self.clear(&[
+                    "combat.target",
+                    "mining.prospector",
+                    "ship.hull",
+                    "ship.shields",
+                ]);
+                self.fact(
+                    "session.ship",
+                    source,
+                    at,
+                    read(&["Ship_Localised", "Ship", "ShipType"]),
+                    None,
+                );
+                true
+            }
+            "Location" | "FSDJump" | "CarrierJump" | "SupercruiseExit" => {
+                if let Some(system) = name(raw, &["StarSystem"]) {
+                    if self.text("nav.system") != Some(&system) {
+                        self.context_since = at;
+                        self.clear(&[
+                            "combat.target",
+                            "mining.prospector",
+                            "exo.sample",
+                            "nav.body",
+                            "nav.station",
+                        ]);
+                        if matches!(kind, "FSDJump" | "CarrierJump")
+                            && self.text("nav.destination") == Some(&system)
+                        {
+                            arrival = Some(Candidate::new(
+                                "navigation",
+                                Priority::Success,
+                                "DESTINATION REACHED",
+                                system.clone(),
+                                "route",
+                                "arrival",
+                            ));
+                        }
+                    }
+                    self.fact("nav.system", source, at, Some(json!(system)), None);
+                }
+                self.body(raw, &["Body"], source, at);
+                if kind != "SupercruiseExit" {
+                    self.fact("nav.jumping", source, at, Some(json!(false)), None);
+                    self.fact(
+                        "nav.station",
+                        source,
+                        at,
+                        if raw["Docked"] == true {
+                            read(&["StationName"])
+                        } else {
+                            None
+                        },
+                        None,
+                    );
+                }
+                true
+            }
+            "Docked" => {
+                self.fact("nav.station", source, at, read(&["StationName"]), None);
+                self.clear(&["combat.target", "mining.prospector"]);
+                true
+            }
+            "Undocked" => {
+                self.clear(&["nav.station"]);
+                true
+            }
+            "ApproachBody" | "Touchdown" | "ApproachSettlement" => {
+                self.body(raw, &["Body", "BodyName"], source, at);
+                true
+            }
+            "LeaveBody" | "SupercruiseEntry" | "StartJump" => {
+                self.context_since = at;
+                self.clear(&[
+                    "nav.body",
+                    "nav.station",
+                    "combat.target",
+                    "exo.sample",
+                    "mining.prospector",
+                ]);
+                if raw["JumpType"] == "Hyperspace" {
+                    self.fact("nav.jumping", source, at, Some(json!(true)), None);
+                }
+                true
+            }
+            "Embark" | "Disembark" => {
+                self.clear(&["combat.target", "mining.prospector"]);
+                true
+            }
+            "NavRouteClear" => {
+                self.clear(&["nav.destination"]);
+                true
+            }
+            "ShieldState" => {
+                self.fact(
+                    "ship.shields",
+                    source,
+                    at,
+                    raw["ShieldsUp"].as_bool().map(|v| json!(v)),
+                    None,
+                );
+                true
+            }
+            "HullDamage"
+                if raw["PlayerPilot"] == true && raw["Fighter"] == false && raw["SRV"] != true =>
+            {
+                self.fact(
+                    "ship.hull",
+                    source,
+                    at,
+                    number(&raw["Health"], 0., 1.).map(|n| json!(n * 100.)),
+                    Some(ACTIVITY_TTL),
+                );
+                true
+            }
+            "ProspectedAsteroid" => {
+                let materials: Vec<_> = raw["Materials"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .take(16)
+                    .filter_map(|v| {
+                        Some(json!({
+                            "name":name(v,&["Name_Localised","Name"])?,"id":name(v,&["Name"])?,
+                            "percent":number(&v["Proportion"],0.,100.)?
+                        }))
+                    })
+                    .collect();
+                payload = json!({"remaining":number(&raw["Remaining"],0.,100.),
+                    "motherlode":read(&["MotherlodeMaterial_Localised","MotherlodeMaterial"]),"materials":materials});
+                self.fact(
+                    "mining.prospector",
+                    source,
+                    at,
+                    Some(payload.clone()),
+                    Some(ACTIVITY_TTL),
+                );
+                true
+            }
+            "ScanOrganic" => {
+                if let Some(stage) = name(raw, &["ScanType"])
+                    .filter(|v| matches!(v.as_str(), "Log" | "Sample" | "Analyse"))
+                {
+                    payload = json!({"stage":stage,"species":read(&["Species_Localised","Species"]),
+                        "body":raw["Body"].as_u64(),"systemAddress":raw["SystemAddress"].as_u64()});
+                    self.fact(
+                        "exo.sample",
+                        source,
+                        at,
+                        Some(payload.clone()),
+                        Some(ACTIVITY_TTL),
+                    );
+                }
+                true
+            }
+            "ShipTargeted" => {
+                let data=(raw["TargetLocked"]==true).then(||json!({"ship":read(&["Ship_Localised","Ship"]),
+                    "stage":raw["ScanStage"].as_u64(),"shieldPercent":number(&raw["ShieldHealth"],0.,100.),
+                    "hullPercent":number(&raw["HullHealth"],0.,100.)}));
+                payload = data.clone().unwrap_or_default();
+                self.fact("combat.target", source, at, data, Some(ACTIVITY_TTL));
+                true
+            }
+            "Bounty" => {
+                self.fact(
+                    "combat.bounty",
+                    source,
+                    at,
+                    raw["TotalReward"].as_u64().map(|n| json!(n)),
+                    Some(ACTIVITY_TTL),
+                );
+                true
+            }
+            "Cargo" | "NavRoute" | "Resurrect" | "FSSBodySignals" | "SAASignalsFound" | "Scan"
+            | "Interdiction" | "FuelScoop" | "RefuelAll" | "RefuelPartial" | "JetConeBoost" => true,
+            _ => false,
+        };
+        let rule =
+            arrival.or_else(|| notification_rule(kind, raw, &payload, self.prefs.mine_threshold));
+        if !known && rule.is_none() {
+            self.diagnostics.ignored += 1;
+            return;
+        }
+        self.diagnostics.processed += 1;
+        self.diagnostics.last_event = Some(kind.into());
+        self.diagnostics.last_event_at = Some(at);
+        if payload.is_null() {
+            payload = event_payload(kind, raw);
+        }
+        if self.recent.len() >= 80 {
+            self.recent.pop_front();
+        }
+        self.recent.push_back(EventReceipt {
+            schema_version: 1,
+            id: id.clone(),
+            kind: kind.into(),
+            source,
+            game_at: at,
+            received_at: now,
+            commander: self.text("session.commander").map(str::to_owned),
+            session: self.session.clone(),
+            system: self.text("nav.system").map(str::to_owned),
+            body: self.text("nav.body").map(str::to_owned),
+            quality: if matches!(kind, "ShipTargeted" | "ScanOrganic" | "ProspectedAsteroid") {
+                "SNAPSHOT"
+            } else {
+                "DIRECT"
+            },
+            replay,
+            simulated: false,
+            payload,
+        });
+        if !replay {
+            if let Some(notice) = rule {
+                self.deliver(notice, &id, now, eligible);
+            }
+        }
+    }
+}
+
+fn event_payload(kind: &str, raw: &Value) -> Value {
+    match kind {
+        "MaterialCollected" | "MaterialDiscovered" => json!({
+            "name":name(raw,&["Name_Localised","Name"]),"category":name(raw,&["Category"]),
+            "quantity":raw["Count"].as_u64()
+        }),
+        "ShieldState" => json!({"shieldsUp":raw["ShieldsUp"].as_bool()}),
+        "Bounty" => json!({"rewardCredits":raw["TotalReward"].as_u64()}),
+        "HullDamage" => {
+            json!({"healthFraction":number(&raw["Health"],0.,1.),"isFighter":raw["Fighter"].as_bool()})
+        }
+        "FSDJump" | "CarrierJump" | "Location" => json!({
+            "systemAddress":raw["SystemAddress"].as_u64(),"system":name(raw,&["StarSystem"]),
+            "distanceLy":number(&raw["JumpDist"],0.,100_000.)
+        }),
+        "MiningRefined" | "CollectCargo" | "EjectCargo" => json!({
+            "commodity":name(raw,&["Type_Localised","Type"]),"quantity":raw["Count"].as_u64()
+        }),
+        "MissionAccepted" | "MissionCompleted" | "MissionFailed" | "MissionAbandoned"
+        | "MissionRedirected" => json!({"missionId":raw["MissionID"].as_u64()}),
+        "FSSSignalDiscovered" => {
+            json!({"type":name(raw,&["SignalName"]),"expiresInSeconds":number(&raw["TimeRemaining"],0.,86400.)})
+        }
+        _ => Value::Null,
+    }
+}
+
+fn redacted_payload(kind: &str, payload: &Value) -> Value {
+    if matches!(
+        kind,
+        "MaterialCollected"
+            | "MaterialDiscovered"
+            | "ShieldState"
+            | "Bounty"
+            | "HullDamage"
+            | "MiningRefined"
+            | "CollectCargo"
+            | "EjectCargo"
+    ) {
+        payload.clone()
+    } else {
+        Value::Null
+    }
+}
+
+fn notification_rule(
+    kind: &str,
+    raw: &Value,
+    payload: &Value,
+    threshold: f64,
+) -> Option<Candidate> {
+    use Priority::{Critical, Information, Success, Warning};
+    let detail = |keys: &[&str]| name(raw, keys);
+    let optional = |keys: &[&str]| detail(keys).unwrap_or_default();
+    let (category, priority, title, icon, message) = match kind {
+        "ShieldState" => {
+            if raw["ShieldsUp"].as_bool()? {
+                (
+                    "safety",
+                    Success,
+                    "SHIELDS RESTORED",
+                    "shieldBlue",
+                    String::new(),
+                )
+            } else {
+                (
+                    "safety",
+                    Critical,
+                    "SHIELDS OFFLINE",
+                    "shield",
+                    "Ship shields lost".into(),
+                )
+            }
+        }
+        "HullDamage"
+            if raw["PlayerPilot"] == true && raw["Fighter"] == false && raw["SRV"] != true =>
+        {
+            let health = number(&raw["Health"], 0., 1.)? * 100.;
+            (
+                "safety",
+                if health <= 25. { Critical } else { Warning },
+                "HULL DAMAGE REPORTED",
+                "hull",
+                format!("Hull at event {health:.0}%"),
+            )
+        }
+        "HeatWarning" => ("safety", Warning, "HEAT WARNING", "alert", String::new()),
+        "HeatDamage" => (
+            "safety",
+            Warning,
+            "HEAT DAMAGE REPORTED",
+            "alert",
+            String::new(),
+        ),
+        "Interdicted" => (
+            "safety",
+            Warning,
+            "INTERDICTION REPORTED",
+            "alert",
+            String::new(),
+        ),
+        "UnderAttack" => ("combat", Critical, "UNDER ATTACK", "alert", String::new()),
+        "Bounty" => (
+            "combat",
+            Success,
+            "BOUNTY AWARDED",
+            "credits",
+            format!("{} Cr", raw["TotalReward"].as_u64()?),
+        ),
+        "FSDJump" | "CarrierJump" => (
+            "navigation",
+            Information,
+            "SYSTEM ENTERED",
+            "route",
+            detail(&["StarSystem"])?,
+        ),
+        "NavRouteClear" => (
+            "navigation",
+            Information,
+            "ROUTE CLEARED",
+            "route",
+            String::new(),
+        ),
+        "Docked" => (
+            "navigation",
+            Information,
+            "DOCKED",
+            "aim",
+            optional(&["StationName"]),
+        ),
+        "Undocked" => (
+            "navigation",
+            Information,
+            "UNDOCKED",
+            "aim",
+            optional(&["StationName"]),
+        ),
+        "Touchdown" if raw["PlayerControlled"] != false => (
+            "navigation",
+            Information,
+            "LANDING COMPLETE",
+            "altitude",
+            optional(&["Body"]),
+        ),
+        "Liftoff" if raw["PlayerControlled"] != false => (
+            "navigation",
+            Information,
+            "LIFTOFF",
+            "altitude",
+            optional(&["Body"]),
+        ),
+        "MaterialCollected" => {
+            let material = detail(&["Name_Localised", "Name"])?;
+            let count = raw["Count"].as_u64().filter(|n| (1..=1000).contains(n))?;
+            let key = format!("{}:{}", optional(&["Category"]), detail(&["Name"])?);
+            let mut n = Candidate::new(
+                "materials",
+                Success,
+                "MATERIAL COLLECTED",
+                format!("{material} +{count}"),
+                "material",
+                key,
+            );
+            n.aggregate = Some((material, count));
+            return Some(n);
+        }
+        "MaterialDiscovered" => (
+            "materials",
+            Success,
+            "MATERIAL DISCOVERED",
+            "material",
+            detail(&["Name_Localised", "Name"])?,
+        ),
+        "CollectCargo" => (
+            "materials",
+            Success,
+            "CARGO COLLECTED",
+            "crate",
+            detail(&["Type_Localised", "Type"])?,
+        ),
+        "EjectCargo" => (
+            "materials",
+            Information,
+            "CARGO EJECTED",
+            "crate",
+            format!(
+                "{} ×{}",
+                detail(&["Type_Localised", "Type"])?,
+                raw["Count"].as_u64()?
+            ),
+        ),
+        "MiningRefined" => (
+            "mining",
+            Success,
+            "MINERAL REFINED",
+            "refinery",
+            detail(&["Type_Localised", "Type"])?,
+        ),
+        "ProspectedAsteroid" => {
+            let motherlode = name(payload, &["motherlode"]);
+            let platinum = payload["materials"]
+                .as_array()?
+                .iter()
+                .find(|v| {
+                    v["id"]
+                        .as_str()
+                        .is_some_and(|id| id.eq_ignore_ascii_case("platinum"))
+                })
+                .and_then(|v| v["percent"].as_f64());
+            let high = platinum.is_some_and(|n| n >= threshold.clamp(0., 100.));
+            let title = if motherlode.is_some() {
+                "MOTHERLODE DETECTED"
+            } else if high {
+                "HIGH-YIELD PLATINUM"
+            } else {
+                "PROSPECTOR ANALYSIS"
+            };
+            let message = motherlode
+                .or_else(|| platinum.map(|n| format!("Platinum {n:.1}%")))
+                .unwrap_or_default();
+            (
+                "mining",
+                if high { Success } else { Information },
+                title,
+                "limpet",
+                message,
+            )
+        }
+        "AsteroidCracked" => (
+            "mining",
+            Success,
+            "ASTEROID CRACKED",
+            "limpet",
+            String::new(),
+        ),
+        "ScanOrganic" => {
+            let title = match payload["stage"].as_str()? {
+                "Log" => "ORGANIC SPECIMEN LOGGED",
+                "Sample" => "ORGANIC SAMPLE RECORDED",
+                "Analyse" => "ORGANIC ANALYSIS COMPLETE",
+                _ => return None,
+            };
+            (
+                "exobiology",
+                Success,
+                title,
+                "dna",
+                name(payload, &["species"]).unwrap_or_default(),
+            )
+        }
+        "FSSBodySignals" | "SAASignalsFound" => {
+            let count = raw["Signals"]
+                .as_array()?
+                .iter()
+                .find(|v| v["Type"] == "$SAA_SignalType_Biological;")?["Count"]
+                .as_u64()?;
+            (
+                "exobiology",
+                Information,
+                "BIOLOGICAL SIGNALS REPORTED",
+                "dna",
+                format!("{count} reported"),
+            )
+        }
+        "FSSSignalDiscovered" if raw["SignalName"] == "$USS_Type_VeryValuableSalvage;" => (
+            "signals",
+            Information,
+            "HIGH GRADE EMISSIONS DETECTED",
+            "hge",
+            String::new(),
+        ),
+        "FSSSignalDiscovered" if raw["SignalName"].as_str()?.starts_with("$USS_Type_") => (
+            "signals",
+            Information,
+            "SIGNAL SOURCE DETECTED",
+            "radio",
+            detail(&["SignalName_Localised", "SignalName"])?,
+        ),
+        "Scan" if raw["WasDiscovered"] == false => (
+            "exploration",
+            Information,
+            "UNDISCOVERED BODY SCANNED",
+            "planet",
+            detail(&["BodyName"])?,
+        ),
+        "MissionAccepted" | "MissionCompleted" | "MissionFailed" | "MissionAbandoned"
+        | "MissionRedirected" => {
+            let mission = raw["MissionID"].as_u64()?;
+            let (priority, title) = match kind {
+                "MissionAccepted" => (Information, "MISSION ACCEPTED"),
+                "MissionCompleted" => (Success, "MISSION COMPLETED"),
+                "MissionFailed" => (Warning, "MISSION FAILED"),
+                "MissionAbandoned" => (Warning, "MISSION ABANDONED"),
+                _ => (Information, "MISSION REDIRECTED"),
+            };
+            return Some(Candidate::new(
+                "missions",
+                priority,
+                title,
+                optional(&["LocalisedName", "Name"]),
+                "mission",
+                format!("{kind}-{mission}"),
+            ));
+        }
+        "WingInvite" => (
+            "wing",
+            Information,
+            "WING INVITATION",
+            "wing",
+            optional(&["Name"]),
+        ),
+        "WingAdd" => (
+            "wing",
+            Information,
+            "WING MEMBER JOINED",
+            "wing",
+            optional(&["Name"]),
+        ),
+        "WingJoin" => ("wing", Information, "WING JOINED", "wing", String::new()),
+        "WingLeave" => ("wing", Information, "WING LEFT", "wing", String::new()),
+        "ReceiveText"
+            if matches!(
+                raw["Channel"].as_str()?,
+                "player" | "wing" | "local" | "system" | "squadron"
+            ) && raw["From"].as_str().is_some_and(|n| !n.starts_with('$')) =>
+        {
+            (
+                "communications",
+                Information,
+                "COMMANDER MESSAGE",
+                "mail",
+                optional(&["From_Localised", "From"]),
+            )
+        }
+        _ => return None,
+    };
+    let mut item = Candidate::new(category, priority, title, message, icon, title);
+    if kind == "FSSSignalDiscovered" {
+        item.valid_until = stamp(raw)
+            .zip(number(&raw["TimeRemaining"], 0., 86400.))
+            .map(|(at, seconds)| at + (seconds * 1000.) as i64);
+    }
+    Some(item)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        hud_notifications::{Category, Priority},
+        journal,
+    };
+    use std::{fs::OpenOptions, io::Write};
+
+    fn append(file: &Path, events: &[Value]) {
+        let mut file = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(file)
+            .unwrap();
+        for event in events {
+            writeln!(file, "{event}").unwrap();
+        }
+    }
+    fn event(kind: &str, at: i64, mut payload: Value) -> Value {
+        payload["event"] = json!(kind);
+        payload["timestamp"] = json!(DateTime::<Utc>::from_timestamp_millis(at)
+            .unwrap()
+            .to_rfc3339());
+        payload
+    }
+    fn status(at: i64, flags: u64, focus: u8) -> Value {
+        event(
+            "Status",
+            at,
+            json!({"Flags":flags|(1<<24),"GuiFocus":focus}),
+        )
+    }
+    fn update(
+        p: &mut Production,
+        db: &mut Database,
+        dir: &Path,
+        s: Option<&Value>,
+        past: bool,
+        visible: bool,
+        now: i64,
+    ) {
+        let added = journal::scan(db, dir, past).unwrap();
+        let session = Production::session_boundary(db, dir);
+        p.advance(db, dir, s, session, past, added > 0, visible, now)
+            .unwrap();
+    }
+    fn enabled() -> Production {
+        let mut p = Production::default();
+        p.prefs.enabled = true;
+        p
+    }
+    fn material(at: i64, count: u32) -> Value {
+        event(
+            "MaterialCollected",
+            at,
+            json!({"Name":"iron","Name_Localised":"Iron","Category":"Raw","Count":count}),
+        )
+    }
+    #[test]
+    fn reuses_checkpoints_and_ignores_history_but_aggregates_distinct_equal_time_records() {
+        let at = now_ms();
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("Journal.001.log");
+        append(
+            &file,
+            &[
+                event(
+                    "LoadGame",
+                    at - 1000,
+                    json!({"Commander":"Fixture","FID":"TEST","Ship":"CobraMkIV"}),
+                ),
+                event("Location", at - 950, json!({"StarSystem":"Sol"})),
+                material(at - 500, 4),
+            ],
+        );
+        let mut db = Database::memory().unwrap();
+        let mut p = enabled();
+        let live = status(at, 0, 0);
+        update(&mut p, &mut db, dir.path(), Some(&live), true, true, at);
+        assert_eq!(p.lifecycle, "Live");
+        assert_eq!(p.text("nav.system"), Some("Sol"));
+        assert_eq!(p.diagnostics.replayed, 3);
+        assert!(p.engine.history.is_empty());
+        append(&file, &[material(at + 100, 2), material(at + 100, 2)]);
+        update(
+            &mut p,
+            &mut db,
+            dir.path(),
+            Some(&live),
+            false,
+            true,
+            at + 100,
+        );
+        assert_eq!(p.engine.active[0].message, "Iron +4");
+        assert_eq!(p.engine.history.len(), 1);
+        assert_eq!(p.engine.counts.aggregated, 1);
+        let offset = p.diagnostics.checkpoint;
+        update(
+            &mut p,
+            &mut db,
+            dir.path(),
+            Some(&live),
+            false,
+            true,
+            at + 200,
+        );
+        assert_eq!(p.diagnostics.checkpoint, offset);
+        assert_eq!(p.engine.active[0].message, "Iron +4");
+        let mut reopened = enabled();
+        update(
+            &mut reopened,
+            &mut db,
+            dir.path(),
+            Some(&live),
+            true,
+            true,
+            at + 300,
+        );
+        assert!(reopened.engine.active.is_empty() && reopened.engine.history.is_empty());
+    }
+    #[test]
+    fn rotation_boundaries_and_shutdown_never_reuse_old_status_or_target() {
+        let at = now_ms();
+        let dir = tempfile::tempdir().unwrap();
+        let mut db = Database::memory().unwrap();
+        let mut p = enabled();
+        let old = dir.path().join("Journal.001.log");
+        append(
+            &old,
+            &[
+                event(
+                    "LoadGame",
+                    at - 800,
+                    json!({"Commander":"Fixture One","FID":"ONE"}),
+                ),
+                event(
+                    "ShipTargeted",
+                    at - 700,
+                    json!({"TargetLocked":true,"ScanStage":3,"Ship":"anaconda","ShieldHealth":26.}),
+                ),
+            ],
+        );
+        let live = status(at, 0, 0);
+        update(&mut p, &mut db, dir.path(), Some(&live), true, true, at);
+        let first = p.session.clone();
+        assert_eq!(p.facts["combat.target"].value["shieldPercent"], json!(26.));
+        let rotated = dir.path().join("Journal.002.log");
+        append(
+            &rotated,
+            &[
+                event("FileHeader", at + 400, json!({"gameversion":"4.3"})),
+                event(
+                    "LoadGame",
+                    at + 410,
+                    json!({"Commander":"Fixture Two","FID":"TWO"}),
+                ),
+                event("Location", at + 420, json!({"StarSystem":"Achenar"})),
+            ],
+        );
+        update(
+            &mut p,
+            &mut db,
+            dir.path(),
+            Some(&live),
+            false,
+            false,
+            at + 500,
+        );
+        assert_ne!(p.session, first);
+        assert_eq!(p.text("session.commander"), Some("Fixture Two"));
+        assert_eq!(p.text("session.version"), Some("4.3"));
+        assert!(!p.facts.contains_key("combat.target"));
+        assert_eq!(p.lifecycle, "Degraded");
+        let new = status(at + 500, 0, 0);
+        update(
+            &mut p,
+            &mut db,
+            dir.path(),
+            Some(&new),
+            false,
+            true,
+            at + 600,
+        );
+        assert_eq!(p.lifecycle, "Live");
+        append(&rotated, &[event("ShutDown", at + 710, json!({}))]);
+        update(
+            &mut p,
+            &mut db,
+            dir.path(),
+            Some(&new),
+            false,
+            false,
+            at + 720,
+        );
+        assert_eq!(p.session_ms, 0);
+        assert!(p.facts.is_empty());
+    }
+    #[test]
+    fn status_edges_write_once_and_menus_create_history_without_a_backlog() {
+        let at = now_ms();
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Journal.001.log");
+        append(
+            &path,
+            &[event(
+                "LoadGame",
+                at - 100,
+                json!({"Commander":"Fixture","FID":"ONE"}),
+            )],
+        );
+        let mut db = Database::memory().unwrap();
+        let mut p = enabled();
+        let baseline = status(at, 0, 0);
+        update(&mut p, &mut db, dir.path(), Some(&baseline), true, true, at);
+        let low_fuel = status(at + 100, 1 << 19, 6);
+        append(&path, &[material(at + 110, 1)]);
+        update(
+            &mut p,
+            &mut db,
+            dir.path(),
+            Some(&low_fuel),
+            false,
+            false,
+            at + 125,
+        );
+        assert_eq!(p.engine.history.len(), 2);
+        assert!(p.engine.history.iter().all(|n| n.suppressed));
+        let restored = status(at + 200, 1 << 19, 0);
+        update(
+            &mut p,
+            &mut db,
+            dir.path(),
+            Some(&restored),
+            false,
+            true,
+            at + 300,
+        );
+        assert!(p.engine.active.is_empty());
+        assert_eq!(p.engine.history.len(), 2);
+        update(
+            &mut p,
+            &mut db,
+            dir.path(),
+            Some(&restored),
+            false,
+            true,
+            at + 300_000,
+        );
+        assert_eq!(p.lifecycle, "Live");
+    }
+    #[test]
+    fn critical_preempts_privacy_redacts_and_voice_requires_both_opt_ins() {
+        let at = now_ms();
+        let mut p = enabled();
+        p.prefs.max_visible = 1;
+        p.prefs.voice = true;
+        p.prefs.categories.insert(
+            "safety".into(),
+            Category {
+                voice: true,
+                ..Category::default()
+            },
+        );
+        p.apply_event(
+            &event(
+                "ReceiveText",
+                at,
+                json!({"Channel":"wing","From":"Private pilot","Message":"Private chat"}),
+            ),
+            "chat".into(),
+            at,
+            at,
+            false,
+            true,
+        );
+        assert_eq!(p.engine.active[0].message, "Details hidden");
+        let exported = p.diagnostics_export().to_string();
+        assert!(!exported.contains("Private pilot") && !exported.contains("Private chat"));
+        assert!(p.engine.speech.is_empty());
+        p.apply_event(
+            &event("ShieldState", at, json!({"ShieldsUp":false})),
+            "shield".into(),
+            at,
+            at,
+            false,
+            true,
+        );
+        assert_eq!(p.engine.active[0].priority, Priority::Critical);
+        assert_eq!(p.engine.speech.len(), 1);
+        let notice = p.engine.active[0].id.clone();
+        p.history_action("dismiss", &notice).unwrap();
+        assert!(p.engine.active.is_empty());
+        assert!(p.engine.history[0].acknowledged);
+        p.preferences(
+            Preferences {
+                history: false,
+                ..Preferences::default()
+            },
+            at,
+        );
+        assert!(p.engine.history.is_empty());
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplayFrame {
+    cursor: usize,
+    total: usize,
+    next_delay_ms: Option<i64>,
+    last: String,
+    view: View,
+}
+
+pub fn replay(scenario: &str, cursor: usize) -> Result<ReplayFrame> {
+    let scenarios: Value =
+        serde_json::from_str(include_str!("../../fixtures/tactical-hud-replay.json"))
+            .map_err(|e| e.to_string())?;
+    let events = scenarios
+        .get(scenario)
+        .and_then(Value::as_array)
+        .ok_or("Unknown HUD replay scenario")?;
+    let cursor = cursor.min(events.len());
+    let mut state = Production::default();
+    state.prefs.enabled = true;
+    state.prefs.categories.insert(
+        "navigation".into(),
+        crate::hud_notifications::Category::default(),
+    );
+    let origin = 1_800_000_000_000i64;
+    let mut now = origin;
+    let mut visible = true;
+    let mut last = String::new();
+    let mut seen = std::collections::BTreeSet::new();
+    state.phase("Simulated replay");
+    for (index, entry) in events.iter().take(cursor).enumerate() {
+        now = origin + entry["offset"].as_i64().unwrap_or_default();
+        let id = entry["id"]
+            .as_str()
+            .map(str::to_owned)
+            .unwrap_or_else(|| format!("replay-{index}"));
+        if !seen.insert(id.clone()) {
+            state.diagnostics.out_of_order += 1;
+            last = "Duplicate source event".into();
+            continue;
+        }
+        let Some(mut event) = entry["data"].as_object().map(|value| json!(value)) else {
+            state.diagnostics.invalid += 1;
+            last = "Malformed record rejected".into();
+            continue;
+        };
+        let event_time = now - entry["delay"].as_i64().unwrap_or_default();
+        event["timestamp"] = json!(DateTime::<Utc>::from_timestamp_millis(event_time)
+            .unwrap()
+            .to_rfc3339());
+        let kind = name(&event, &["event"]).unwrap_or_default();
+        last = kind.clone();
+        match kind.as_str() {
+            "LoadGame" => {
+                state.reset();
+                state.session = format!("replay-session-{index}");
+                state.session_ms = event_time;
+            }
+            "Shutdown" | "ShutDown" | "Died" => {
+                state.reset();
+                continue;
+            }
+            "Status" => {
+                visible = event["GuiFocus"] == 0;
+                if !visible {
+                    state.clear_active();
+                }
+                state.read_status(Some(&event), false, visible, now);
+                continue;
+            }
+            _ => {}
+        }
+        if state.session_ms > 0 {
+            state.apply_event(
+                &event,
+                id,
+                event_time,
+                now,
+                !timely(now, event_time),
+                visible,
+            );
+        }
+        if let Some(receipt) = state.recent.back_mut() {
+            receipt.simulated = true;
+            receipt.replay = true;
+        }
+    }
+    let next_delay_ms = events
+        .get(cursor)
+        .map(|v| (origin + v["offset"].as_i64().unwrap_or_default() - now).max(0));
+    Ok(ReplayFrame {
+        cursor,
+        total: events.len(),
+        next_delay_ms,
+        last,
+        view: state.latest(now),
+    })
+}

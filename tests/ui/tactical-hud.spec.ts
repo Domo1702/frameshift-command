@@ -6,6 +6,23 @@ async function openHud(page: Page) {
   await page.getByRole('button', { name: 'Tactical HUD — Experimental' }).click();
   await expect(page.getByRole('heading', { name: 'Cockpit preview' })).toBeVisible({ timeout: 12000 });
 }
+test('persists notification presets and restores custom category rules', async ({ page }) => {
+  await openHud(page);
+  const tab = page.getByRole('navigation', { name: 'Tactical HUD settings' }).getByRole('button', { name: 'Notifications' });
+  await tab.click();
+  await page.getByLabel('Notification category').selectOption('materials');
+  const enabled = page.getByRole('checkbox', { name: 'Category enabled' });
+  await enabled.uncheck();
+  await expect(page.getByLabel('Notification preset')).toHaveValue('Custom');
+  await page.getByLabel('Notification preset').selectOption('Critical only');
+  await expect(page.getByLabel('Minimum priority')).toHaveValue('critical');
+  await openHud(page);
+  await tab.click();
+  await expect(page.getByLabel('Notification preset')).toHaveValue('Critical only');
+  await page.getByLabel('Notification category').selectOption('materials');
+  await page.getByLabel('Notification preset').selectOption('Custom');
+  await expect(enabled).not.toBeChecked();
+});
 test('uses four individual scenes and restores the selected view after menu suppression', async ({ page }) => {
   await openHud(page);
   await expect(page.getByRole('checkbox', { name: 'Enable Tactical HUD' })).not.toBeChecked();

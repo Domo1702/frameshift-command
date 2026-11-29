@@ -8,7 +8,7 @@ In the **Layout editor**, select the left or right support panel to turn it with
 
 In Mining, select **Prospector advisory** to adjust its position, scale, opacity, twist, tilt and visibility independently. You can also drag it in the preview or move it with the arrow keys.
 
-The live renderer draws the HUD over the actual game window. The preview uses its own cockpit scene plates. The game still supplies its radar, target reticle and central instruments. The six notification rows in the untouched preview and desktop test mode are demo examples. Active notifications use the configured expiry and cap. Activity readings retain the DEMO DATA label.
+The live renderer draws the HUD over the actual game window. The preview uses its own cockpit scene plates. The game supplies its radar, target reticle and central instruments. The six notification rows in the untouched preview and desktop test mode are demo examples. Demonstration readings carry the DEMO DATA label. Production cards present available journal and Status.json readings. [Phase 1 implementation](PHASE-1-IMPLEMENTATION.md)
 
 ## Artwork and type
 

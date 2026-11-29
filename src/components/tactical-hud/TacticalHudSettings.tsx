@@ -1,18 +1,20 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Crosshair, EyeOff, Play, RefreshCw, Square } from 'lucide-react';
-import { desktop } from '../../lib/bridge';
+import { command, desktop } from '../../lib/bridge';
 import {
   activities, anchors, contexts, decide, defaultLayout, defaults, hasPanelAngles, hotkeys, layoutPanels, menuNames,
-  modeNames, modes, priorities, readConfig, tiltLimit, twistLimit, validProfileName, type Config, type Panel,
+  modeNames, modes, priorities, readConfig, tiltLimit, twistLimit, validProfileName, type Config, type Panel, type Priority,
 } from '../../lib/tactical-hud/model';
 import { alerts, event, newSimulation, runScenario, type AlertId } from '../../lib/tactical-hud/simulation';
-import { useHud } from '../../lib/tactical-hud/store';
+import { applyProduction, useHud } from '../../lib/tactical-hud/store';
+import { applyPreset, categories, categoryKeys, presets, type Capability, type Category, type CategorySettings,
+  type Notice, type NotificationSettings, type Preset, type Production } from '../../lib/tactical-hud/production';
 import { buildScene } from '../../lib/tactical-hud/skin';
 import { Button } from '../ui/button';
 import { HudPreview } from './HudPreview';
 import './tactical-hud.css';
 
-const tabs = ['Overview', 'Layout editor', 'Visibility', 'Diagnostics'] as const;
+const tabs = ['Overview', 'Layout editor', 'Notifications', 'Visibility', 'Diagnostics'] as const;
 const sizes = {
   '1920 × 1080': [1920, 1080], '2560 × 1440': [2560, 1440], '3840 × 2160': [3840, 2160],
   '3440 × 1440': [3440, 1440], '1280 × 1024': [1280, 1024],
@@ -49,7 +51,8 @@ function Readout({ values }: { values: ReadonlyArray<readonly [string, ReactNode
   return <dl className="tactical-hud-readout">{values.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
 }
 export default function TacticalHudSettings() {
-  const { config, ready, simulation, previewMode, now, emergency, status, error, busy, update, setPreview, simulate, scenario, action } = useHud();
+  const { config, ready, simulation, previewMode, now, emergency, status, error, busy, production,
+    update, setPreview, simulate, scenario, action } = useHud();
   const [tab, setTab] = useState<(typeof tabs)[number]>('Overview');
   const [resolution, setResolution] = useState<keyof typeof sizes>('1920 × 1080');
   const [selectedPanel, setPanel] = useState<Panel>('left');
@@ -59,6 +62,8 @@ export default function TacticalHudSettings() {
   const fullscreen = useRef<HTMLDialogElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [importMessage, setImportMessage] = useState('');
+  const [capabilities, setCapabilities] = useState<Capability[]>([]);
+  const [diagnosticsMessage, setDiagnosticsMessage] = useState('');
   const name = profileName.trim();
   const saveProfile = validProfileName(name) && (Object.hasOwn(config.profiles, name) || Object.keys(config.profiles).length < 6);
   async function importSettings(file: File | undefined) {
@@ -88,11 +93,20 @@ export default function TacticalHudSettings() {
   function trigger(type: Parameters<typeof event>[1], value?: unknown) {
     simulate(event(simulation, type, Date.now(), value));
   }
+  async function downloadDiagnostics() {
+    try {
+      const data = await command<unknown>('tactical_hud_export');
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      const link = Object.assign(document.createElement('a'), { href: url, download: 'tactical-hud-diagnostics.json' });
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch { setDiagnosticsMessage('Could not export Tactical HUD diagnostics.'); }
+  }
   return (
     <section className="tactical-hud">
       <header className="tactical-hud-header">
         <div className="tactical-hud-heading"><Crosshair size={23} aria-hidden="true" /><div>
-          <h2>Tactical HUD</h2><p>Experimental · Phase 0</p>
+          <h2>Tactical HUD</h2><p>Experimental · Phase 1</p>
         </div></div>
         <Toggle label="Enable Tactical HUD" checked={config.enabled} change={(enabled) => set('enabled', enabled)} />
       </header>
@@ -147,7 +161,9 @@ export default function TacticalHudSettings() {
             <Readout values={[
               ['Process', status.process], ['Renderer', status.backend], ['IPC', status.connection],
               ['Game window', status.gameDetected ? 'Detected' : 'Waiting'], ['Effective mode', status.test ? modeNames[previewMode] + ' (desktop test)'
-                : modeNames[config.mode === 'automatic' ? simulation.recent : config.mode]],
+                : modeNames[config.mode === 'automatic' ? 'notifications' : config.mode]],
+              ['Provider', status.test ? 'Demonstration' : 'Production journal'],
+              ['Production telemetry', production?.lifecycle ?? 'Disconnected'],
               ['Visibility', status.reason],
             ]} />
             <Field label="Desktop test monitor">
@@ -161,7 +177,7 @@ export default function TacticalHudSettings() {
               <Button variant="outline" size="sm" disabled={!desktop || !ready || busy || !config.enabled} onClick={() => void action('test')}>Launch prototype test mode</Button>
             </div>
             <p className="tactical-hud-note">{desktop
-              ? 'Game mode uses Elite Dangerous visibility signals with simulated gameplay content.'
+              ? 'Start uses the connected Elite Dangerous journal. Prototype test mode uses demonstration data.'
               : 'The interactive preview is available here. Launch the FrameShift desktop app to start the native renderer.'}</p>
           </>}
           {tab === 'Layout editor' && <>
@@ -223,6 +239,9 @@ export default function TacticalHudSettings() {
             }} /></Field>
             {importMessage && <small role="status">{importMessage}</small>}
           </>}
+          {tab === 'Notifications' && <NotificationControls config={config}
+            production={production} setAnchor={(anchor) => set('notificationAnchor', anchor)}
+            change={(apply) => update((c) => ({ ...c, notifications: apply(c.notifications) }))} />}
           {tab === 'Visibility' && <>
             <h3>Automatic suppression</h3>
             {contexts.map((context) => <Toggle key={context} label={optionNames[context]} checked={config.visibility[context]}
@@ -240,6 +259,34 @@ export default function TacticalHudSettings() {
             </div>
           </>}
           {tab === 'Diagnostics' && <>
+            <h3>Production telemetry</h3>
+            {production && <Readout values={[
+              ['Source lifecycle', production.lifecycle], ['Journal directory', production.diagnostics.directory || '—'],
+              ['Journal file', production.diagnostics.journalFile || '—'], ['Checkpoint', production.diagnostics.checkpoint + ' bytes'],
+              ['Latest event', production.diagnostics.lastEvent || '—'],
+              ['Latest status', production.diagnostics.statusAt ? new Date(production.diagnostics.statusAt).toLocaleTimeString() : '—'],
+              ['Events processed', production.diagnostics.processed], ['Historical events', production.diagnostics.replayed],
+              ['Ignored or invalid', production.diagnostics.ignored + production.diagnostics.invalid],
+              ['Duplicate or out of order', production.diagnostics.outOfOrder],
+              ['Parse and access errors', production.diagnostics.parseErrors + production.diagnostics.fileErrors],
+              ['Rules evaluated', production.notifications.evaluated], ['Notifications', production.notifications.generated],
+              ['Aggregated or deduplicated', production.notifications.aggregated + production.notifications.deduplicated],
+              ['Suppressed or expired', production.notifications.suppressed + production.notifications.expired],
+              ['Active notifications', production.active.filter((item) => item.expiresAt > now).length],
+              ['State revision', production.revision], ['Latest processing time', production.diagnostics.processingMs.toFixed(2) + ' ms'],
+            ]} />}
+            <div className="tactical-hud-actions">
+              <Button size="sm" variant="outline" disabled={!desktop} onClick={() => void downloadDiagnostics()}>Export redacted diagnostics</Button>
+              <Button size="sm" variant="outline" disabled={!desktop} onClick={() => {
+                if (capabilities.length) { setCapabilities([]); return; }
+                void command<Capability[]>('tactical_hud_capabilities').then(setCapabilities,
+                  () => setDiagnosticsMessage('Could not load telemetry capabilities.'));
+              }}>{capabilities.length ? 'Hide capabilities' : 'Show capabilities'}</Button>
+            </div>
+            {diagnosticsMessage && <p className="tactical-hud-error" role="alert">{diagnosticsMessage}</p>}
+            {!!capabilities.length && <ul className="tactical-hud-history">{capabilities.map((item) =>
+              <li key={item.field}>{item.field} <span>{item.classification} · {item.source} · {item.freshness}</span></li>)}</ul>}
+            {desktop && <JournalReplay />}
             <h3>Renderer diagnostics</h3>
             <Readout values={[
               ['Process', status.process], ['Backend', status.backend], ['IPC', status.connection], ['Last IPC result', status.ack],
@@ -283,4 +330,170 @@ export default function TacticalHudSettings() {
       </footer>
     </section>
   );
+}
+
+function NotificationControls({ config, change, setAnchor, production }: {
+  config: Config; change: (update: (current: NotificationSettings) => NotificationSettings) => void;
+  setAnchor: (value: Config['notificationAnchor']) => void; production: Production | null;
+}) {
+  const [category, choose] = useState<Category>('safety');
+  const [search, setSearch] = useState('');
+  const [historyCategory, setHistoryCategory] = useState('');
+  const [historyPriority, setHistoryPriority] = useState('');
+  const [historySession, setHistorySession] = useState('');
+  const [message, setMessage] = useState('');
+  const settings = config.notifications;
+  const rule = settings.categories[category];
+  const patch = (next: Partial<NotificationSettings>) => change((current) => ({ ...current, ...next }));
+  function editRule(next: Partial<CategorySettings>) {
+    change((current) => {
+      const categories = { ...current.categories, [category]: { ...current.categories[category], ...next } };
+      return { ...current, categories, customCategories: categories, preset: 'Custom' };
+    });
+  }
+  const history = production?.history ?? [];
+  const sessions = Array.from(new Set(history.map((item) => item.session)));
+  const query = search.trim().toLocaleLowerCase();
+  const matches = history.filter((item) => (!historyCategory || item.category === historyCategory) &&
+    (!historyPriority || item.priority === historyPriority) && (!historySession || item.session === historySession) &&
+    (!query || [item.title, visibleMessage(item), item.system, item.body].filter(Boolean).join(' ').toLocaleLowerCase().includes(query)));
+  function visibleMessage(item: Notice) {
+    return settings.streamer && ['communications', 'wing'].includes(item.category) ? 'Details hidden' : item.message;
+  }
+  async function noticeAction(action: string, id = '') {
+    try {
+      applyProduction(await command<Production>('tactical_hud_notice', { action, id }));
+      setMessage('');
+    } catch { setMessage('Could not update notification history.'); }
+  }
+  return <>
+    <h3>Live notifications</h3>
+    <Field label="Notification preset"><select value={settings.preset}
+      onChange={(e) => change((current) => applyPreset(current, e.target.value as Preset))}>
+      {presets.map((preset) => <option key={preset}>{preset}</option>)}
+    </select></Field>
+    <Toggle label="Show live notifications" checked={settings.visual} change={(visual) => patch({ visual })} />
+    <Toggle label="Speak eligible notifications" checked={settings.voice} change={(voice) => patch({ voice })} />
+    {settings.voice && <small className="tactical-hud-note">Enable Other in Voice Announcements and choose a supported local voice.</small>}
+    <Toggle label="Compact notifications" checked={settings.compact} change={(compact) => patch({ compact })} />
+    <Toggle label="Summarize missed warnings" checked={settings.missedSummary} change={(missedSummary) => patch({ missedSummary })} />
+    <Toggle label="Streamer privacy" checked={settings.streamer} change={(streamer) => patch({ streamer })} />
+    <Field label="Live notification position">
+      <select value={config.notificationAnchor} onChange={(e) => setAnchor(e.target.value as Config['notificationAnchor'])}>
+        {anchors.map((anchor) => <option key={anchor} value={anchor}>{anchor.replace('-', ' ')}</option>)}
+      </select>
+    </Field>
+    <Range label="Notification scale" value={Math.round(settings.scale * 100)} min={65} max={120} step={1} suffix="%" change={(v) => patch({ scale: v / 100 })} />
+    <Range label="Notification opacity" value={Math.round(settings.opacity * 100)} min={20} max={100} step={1} suffix="%" change={(v) => patch({ opacity: v / 100 })} />
+    <Range label="Maximum live notifications" value={settings.maxVisible} min={1} max={3} step={1} change={(maxVisible) => patch({ maxVisible })} />
+    <h3>Display durations</h3>
+    {priorities.map((priority) => <Range key={priority} label={priority + ' duration'} min={1} max={15} step={1} suffix=" s" value={settings.durations[priority]}
+      change={(v) => change((current) => ({ ...current, durations: { ...current.durations, [priority]: v } }))} />)}
+    <h3>Category rules</h3>
+    <Field label="Notification category"><select value={category} onChange={(e) => choose(e.target.value as Category)}>
+      {categoryKeys.map((key) => <option key={key} value={key}>{categories[key]}</option>)}
+    </select></Field>
+    <Toggle label="Category enabled" checked={rule.enabled} change={(enabled) => editRule({ enabled })} />
+    <Toggle label="Show category in overlay" checked={rule.visual} change={(visual) => editRule({ visual })} />
+    {['safety', 'combat', 'missions', 'navigation', 'materials'].includes(category) &&
+      <Toggle label="Speak this category" checked={rule.voice} change={(voice) => editRule({ voice })} />}
+    <Field label="Minimum priority"><select value={rule.minimum} onChange={(e) => editRule({ minimum: e.target.value as Priority })}>
+      {priorities.map((priority) => <option key={priority}>{priority}</option>)}
+    </select></Field>
+    <Range label="Category cooldown" value={rule.cooldownSeconds} min={0} max={60} step={1} suffix=" s"
+      change={(cooldownSeconds) => editRule({ cooldownSeconds })} />
+    <Field label="Category duration"><select value={rule.durationSeconds ?? ''} onChange={(e) =>
+      editRule({ durationSeconds: e.target.value ? Number(e.target.value) : null })}>
+      <option value="">Use priority duration</option>
+      {Array.from({ length: 15 }, (_, i) => <option key={i} value={i + 1}>{i + 1} seconds</option>)}
+    </select></Field>
+    <h3>Live notification history</h3>
+    <Toggle label="Keep notification history" checked={settings.history} change={(history) => patch({ history })} />
+    <Toggle label="Keep history across restarts" checked={settings.persist} change={(persist) => patch({ persist })} />
+    <Range label="History retention" value={settings.days} min={1} max={30} step={1} suffix=" days" change={(days) => patch({ days })} />
+    <Field label="Search notification history"><input type="search" value={search} maxLength={100} onChange={(e) => setSearch(e.target.value)} /></Field>
+    <div className="tactical-hud-inline">
+      <Field label="History category"><select value={historyCategory} onChange={(e) => setHistoryCategory(e.target.value)}>
+        <option value="">All categories</option>
+        {categoryKeys.map((key) => <option key={key} value={key}>{categories[key]}</option>)}
+      </select></Field>
+      <Field label="History priority"><select value={historyPriority} onChange={(e) => setHistoryPriority(e.target.value)}>
+        <option value="">All priorities</option>
+        {priorities.map((key) => <option key={key}>{key}</option>)}
+      </select></Field>
+    </div>
+    <Field label="History session"><select value={historySession} onChange={(e) => setHistorySession(e.target.value)}>
+      <option value="">All sessions</option>
+      {sessions.map((session, index) => <option key={session} value={session}>
+        {session === production?.session ? 'Current session' : 'Previous session ' + (index + 1)}
+      </option>)}
+    </select></Field>
+    <div className="tactical-hud-actions">
+      <Button size="sm" variant="outline" disabled={!production?.active.length} onClick={() => void noticeAction('clear-active')}>Clear visible</Button>
+      <Button size="sm" variant="outline" disabled={!history.length} onClick={() => void noticeAction('clear-history')}>Clear history</Button>
+    </div>
+    {message && <p className="tactical-hud-error" role="alert">{message}</p>}
+    {matches.length ? <ol className="tactical-hud-history">{matches.map((item) => <li key={item.id}>
+      <strong>{item.title}</strong> <time dateTime={new Date(item.createdAt).toISOString()}>{new Date(item.createdAt).toLocaleTimeString()}</time>
+      <span>{[categories[item.category], item.priority, item.system, item.body,
+        item.dismissed ? 'Dismissed' : item.acknowledged ? 'Read' : item.suppressed ? 'Visual delivery suppressed' : null].filter(Boolean).join(' · ')}</span>
+      {visibleMessage(item) && <span>{visibleMessage(item)}</span>}
+      <div className="tactical-hud-actions">
+        {!item.acknowledged && <button type="button" onClick={() => void noticeAction('read', item.id)}>Mark read</button>}
+        {production?.active.some((entry) => entry.id === item.id) && <button type="button" onClick={() => void noticeAction('dismiss', item.id)}>Dismiss</button>}
+      </div>
+    </li>)}</ol> : <p className="tactical-hud-note">No matching live notifications.</p>}
+  </>;
+}
+
+type ReplayFrame = { cursor: number; total: number; nextDelayMs: number | null; last: string; view: Production };
+const replayScenarios = ['Flight and missions', 'Mining and signals', 'Surface survey', 'Combat and menus', 'Recovery and rotation'];
+
+function JournalReplay() {
+  const [scenario, select] = useState(replayScenarios[0]);
+  const [cursor, step] = useState(0);
+  const [speed, setSpeed] = useState(1);
+  const [playing, play] = useState(false);
+  const [frame, setFrame] = useState<ReplayFrame>();
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void command<ReplayFrame>('tactical_hud_replay', { scenario, cursor }).then((next) => {
+      if (active) { setFrame(next); setError(false); }
+    }, () => { if (active) { setError(true); play(false); } });
+    return () => { active = false; };
+  }, [scenario, cursor]);
+  useEffect(() => {
+    if (!playing || !frame || frame.cursor !== cursor) return;
+    if (frame.nextDelayMs === null) { play(false); return; }
+    const timer = window.setTimeout(() => step(cursor + 1), frame.nextDelayMs / speed);
+    return () => window.clearTimeout(timer);
+  }, [playing, frame, cursor, speed]);
+  return <>
+    <h3>Journal replay · Demo data</h3>
+    <Field label="Replay scenario"><select value={scenario} onChange={(e) => {
+      play(false); setFrame(undefined); step(0); select(e.target.value);
+    }}>{replayScenarios.map((value) => <option key={value}>{value}</option>)}</select></Field>
+    <Field label="Replay speed"><select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
+      <option value={1}>Recorded speed</option><option value={4}>4× faster</option><option value={10}>10× faster</option>
+    </select></Field>
+    <div className="tactical-hud-actions">
+      <Button size="sm" variant="outline" disabled={!frame || frame.cursor === frame.total}
+        onClick={() => play(!playing)}>{playing ? 'Pause replay' : 'Play replay'}</Button>
+      <Button size="sm" variant="outline" disabled={!frame || frame.cursor !== cursor || frame.cursor === frame.total}
+        onClick={() => { play(false); step(cursor + 1); }}>Step one event</Button>
+      <Button size="sm" variant="outline" onClick={() => { play(false); step(0); }}>Reset replay</Button>
+    </div>
+    {error && <small role="alert">Could not load the journal replay.</small>}
+    {frame && <>
+      <Readout values={[
+        ['Progress', frame.cursor + ' / ' + frame.total], ['Last record', frame.last || '—'],
+        ['Invalid records', frame.view.diagnostics.invalid], ['Duplicates', frame.view.diagnostics.outOfOrder],
+      ]} />
+      {frame.view.history.length > 0 && <ol className="tactical-hud-history" aria-label="Replay notification history">
+        {frame.view.history.map((notice) => <li key={notice.id}>{notice.title}
+          <span>{notice.suppressed ? 'Visual delivery suppressed' : notice.message}</span></li>)}
+      </ol>}
+    </>}
+  </>;
 }

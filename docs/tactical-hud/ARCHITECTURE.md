@@ -12,9 +12,9 @@ The browser and native helper use the same HUD artwork. The application renders 
 
 Fixture events have a monotonic sequence, timestamp, type and optional validated argument. Missing, malformed, duplicate and out-of-order input is rejected. Scenarios apply a fixed sequence at a caller-supplied timestamp. Notice history is session-local and bounded to 40 entries.
 
-The live visibility input uses Status.json witness fields, a journal lifecycle timestamp and desktop window state. Commander identity, journal folders and event bodies stay in the host. Panel values come from the simulation reducer. [Frontier Player Journal v37](https://hosting.zaonce.net/community/journal/v37/Journal_Manual_v37.pdf)
+Live visibility uses Status.json, the journal lifecycle and desktop window state. Production panel values use the verified journal and status adapter. Demo previews use the independent simulation reducer. Commander identity, journal folders and event bodies stay in the host. [Phase 1 implementation](PHASE-1-IMPLEMENTATION.md)
 
-| Fixture | Future source candidates |
+| Activity | Audited source families |
 | --- | --- |
 | Mining | ProspectedAsteroid, MiningRefined, Cargo.json, Loadout and AsteroidCracked |
 | Exobiology | ScanOrganic, Scan, SAASignalsFound, FSSBodySignals, Status.json and a vetted species reference |

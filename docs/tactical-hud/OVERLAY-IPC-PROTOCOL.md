@@ -10,8 +10,8 @@ Windows uses two private inherited pipes. Linux uses a connected AF_UNIX socket 
 | Overlay.SetMode | Validated requested mode and resolved presentation |
 | Overlay.SetVisibility | Validated visibility preferences, gated by Rust |
 | Overlay.SetLayout, Overlay.SetScale, Overlay.SetOpacity, Overlay.SetTheme | Validated version 1 configuration and regenerated presentation |
-| Overlay.ShowNotification, Overlay.ClearNotifications | Fixture event and regenerated scene. Reset clears notices and history |
-| Overlay.UpdateTelemetry | Fixture event reduction for panels. The existing watcher supplies live visibility |
+| Overlay.ShowNotification, Overlay.ClearNotifications | Production notification engine, notice actions and regenerated scene. Explicit demo replay uses isolated fixture state |
+| Overlay.UpdateTelemetry | Revisioned production snapshot to the application, then a coalesced presentation frame to the helper |
 | Overlay.ResetLayout | Restores an activity layout or all HUD defaults |
 
 Representative JSON at the Tauri and fixture boundaries:
@@ -33,6 +33,8 @@ The native transport uses newline-terminated UTF-8, with tab-separated fields an
     ERROR  2  reason
 
 Each card carries x, y, width, height, font, border and glow, then accent, text and background as unsigned decimal RRGGBBAA, an expiry in epoch milliseconds (0 for persistent cards), title, row count, rows and base64 artwork. The managed probe can send a dash for the basic geometric fixture. The game session is bound to expectedProcessStartMs. Desktop test mode uses zero.
+
+In Phase 1 the Tauri frame also identifies its production session and scene revision. These are parent-side metadata. The parent rejects stale session artwork for visible delivery and strips transients from superseded revisions after reconnect. Production frames exclude the demo label. Prototype test frames require it. Transient textures fade at the helper, without a protocol change or rendering-rate data messages.
 
 Artwork starts with width and height as 16-bit little-endian integers and contains premultiplied BGRA pixels. A packet header stores count minus one in the low seven bits. A set high bit repeats one pixel for count pixels. A clear high bit copies count literal pixels. The scene and tile size limits apply before compositing.
 

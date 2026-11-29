@@ -94,6 +94,10 @@ pub struct Presentation {
     pub hotkey: String,
     pub fixture_eligible: bool,
     pub fixture_reason: String,
+    #[serde(default)]
+    pub production_session_ms: i64,
+    #[serde(default)]
+    pub production_revision: u64,
     pub cards: Vec<Card>,
     pub fixture_cards: Vec<Card>,
 }
@@ -132,8 +136,10 @@ impl Presentation {
             return Err("Invalid Tactical HUD shortcut".into());
         }
         for (test, cards) in [(false, &self.cards), (true, &self.fixture_cards)] {
-            if cards.len() > 18 || (!cards.is_empty() && !cards.iter().any(|c| c.id == "demo" && c.title == "DEMO DATA" && c.expires_at == 0)) {
-                return Err("Tactical HUD scene exceeds its limit or is missing the demo label".into());
+            let demo = cards.iter().any(|c| c.id == "demo" && c.title == "DEMO DATA" && c.expires_at == 0);
+            if cards.len() > 18 || (!cards.is_empty() && test != demo)
+                || (!test && !cards.is_empty() && self.production_session_ms <= 0) {
+                return Err("Invalid Tactical HUD provider or scene size".into());
             }
             for c in cards {
                 let in_bounds = (0.0..=1.0).contains(&c.x) && (0.0..=1.0).contains(&c.y)
@@ -156,7 +162,12 @@ impl Presentation {
         Ok(())
     }
     pub fn encode(&self, id: u64, test: bool, visible: bool, game_started_ms: i64) -> Result<String, String> {
+        self.encode_filtered(id,test,visible,game_started_ms,true)
+    }
+    pub fn encode_filtered(&self, id: u64, test: bool, visible: bool, game_started_ms: i64,
+        transients: bool) -> Result<String, String> {
         let cards = if test { &self.fixture_cards } else { &self.cards };
+        let cards: Vec<_> = cards.iter().filter(|card| test || transients || card.expires_at == 0).collect();
         let mut parts = vec!["HUD".into(), PROTOCOL.into(), id.to_string(), "Frame".into(),
             u8::from(test).to_string(), u8::from(visible).to_string(),
             u8::from(!self.visibility.inactive).to_string(), game_started_ms.max(0).to_string(), self.monitor.to_string(),

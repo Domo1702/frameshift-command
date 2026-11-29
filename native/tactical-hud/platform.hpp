@@ -19,6 +19,8 @@ struct Card {
     double font{}, border{}, glow{};    // fractions of client height, except glow [0,1]
     std::uint32_t accent{}, text{}, background{}; // RRGGBBAA
     std::uint64_t expires_at{};
+    std::uint64_t appeared_at{}; // renderer-local animation state
+    float animation_opacity{1.f};
     std::string title;
     std::vector<std::string> lines;
     std::shared_ptr<const Artwork> artwork;

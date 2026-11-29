@@ -1,4 +1,5 @@
 import type { PanelAngles } from './perspective';
+import { defaultNotifications, readNotifications, type NotificationSettings } from './production';
 
 export const activities = ['mining', 'exobiology', 'combat', 'notifications'] as const;
 export type Activity = (typeof activities)[number];
@@ -30,6 +31,7 @@ export type Config = {
   notificationAnchor: (typeof anchors)[number]; notificationSeconds: number; notificationLimit: number;
   priorities: Record<Priority, boolean>; visibility: VisibilityOptions; hotkey: string;
   monitor: number; mineThreshold: number; profiles: Record<string, Record<Activity, Layout>>;
+  notifications: NotificationSettings;
 };
 export const referenceSize = [1672, 941] as const;
 type DesignBox = readonly [number, number, number, number];
@@ -75,7 +77,7 @@ export function defaults(): Config {
     priorities: { critical: true, warning: true, success: true, information: true },
     visibility: { galaxy: true, system: true, services: true, panels: true, communications: true,
       scanners: true, other: true, inactive: true, hyperspace: true, surface: false },
-    hotkey: '', monitor: -1, mineThreshold: 30, profiles: {},
+    hotkey: '', monitor: -1, mineThreshold: 30, profiles: {}, notifications: defaultNotifications(),
   };
 }
 export const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
@@ -102,6 +104,7 @@ export function readConfig(value: unknown): Config {
   result.notificationAnchor = member(input.notificationAnchor, anchors, result.notificationAnchor);
   result.notificationSeconds = numeric(input.notificationSeconds, 5, 1, 15);
   result.notificationLimit = Math.round(numeric(input.notificationLimit, 3, 1, 3));
+  result.notifications = readNotifications(input.notifications, result.notificationLimit);
   result.monitor = Math.round(numeric(input.monitor, -1, -1, 31));
   result.hotkey = member(input.hotkey, hotkeys, '');
   result.mineThreshold = numeric(input.mineThreshold, 30, 0, 100);
