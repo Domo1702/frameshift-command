@@ -300,8 +300,11 @@ pub async fn spansh(q: &NearbySearch) -> Result<ProviderResult> {
     let url = format!("https://spansh.co.uk/api/{kind}/search");
     let client = reqwest::Client::builder().timeout(std::time::Duration::from_secs(25))
         .user_agent("FrameShiftCommand/0.1 (read-only desktop companion)").build().map_err(|e|e.to_string())?;
-    let mut response = client.post(&url).json(&payload).send().await
-        .map_err(|_|"Spansh could not be reached; local journal records remain available")?
+    let mut response = crate::spansh_gate::send(|| client.post(&url).json(&payload)).await
+        .map_err(|e| match e {
+            crate::spansh_gate::GateError::Network(_) => "Spansh could not be reached; local journal records remain available".to_string(),
+            paused => paused.to_string(),
+        })?
         .error_for_status().map_err(|e|format!("Spansh unavailable: {}", e.status().map(|s|s.to_string()).unwrap_or_default()))?;
     let mut bytes = Vec::new();
     while let Some(chunk) = response.chunk().await.map_err(|_|"Incomplete Spansh response")? {

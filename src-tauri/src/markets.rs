@@ -85,14 +85,15 @@ pub async fn fetch(q:&MarketSearch,provider:&str)->Result<ProviderResult>{
     validate(q)?;
     let client=reqwest::Client::builder().timeout(std::time::Duration::from_secs(25)).user_agent("FrameShiftCommand/0.5 (read-only commodity search)").build().map_err(|e|e.to_string())?;
     let (url,response)=if provider=="Spansh" {
-        let url="https://spansh.co.uk/api/stations/search".to_string();let r=client.post(&url).json(&payload(q)?).send().await;(url,r)
+        let url="https://spansh.co.uk/api/stations/search".to_string();let body=payload(q)?;
+        let r=crate::spansh_gate::send(||client.post(&url).json(&body)).await.map_err(|e|match e{crate::spansh_gate::GateError::Network(_)=>None,paused=>Some(paused.to_string())});(url,r)
     }else{
         let mut url=reqwest::Url::parse("https://api.eddata.dev/v2/system/name/").map_err(|e|e.to_string())?;
         url.path_segments_mut().map_err(|_|"Invalid provider URL")?.pop_if_empty().push(q.system.trim()).extend(["commodity","name"]).push(commodity(&q.commodity).unwrap()["symbol"].as_str().unwrap()).extend(["nearby",if q.side=="sell"{"imports"}else{"exports"}]);
         url.query_pairs_mut().append_pair("maxDistance",&q.radius.to_string()).append_pair("maxDaysAgo",&((q.max_age as f64/24.0).ceil() as u32).to_string()).append_pair("fleetCarriers","false").append_pair("minVolume",&q.min_volume.max(1).to_string());
-        let r=client.get(url.clone()).send().await;(url.to_string(),r)
+        let r=client.get(url.clone()).send().await.map_err(|_|None);(url.to_string(),r)
     };
-    let mut response=response.map_err(|_|format!("{provider} is unavailable; local journal data remains available"))?;
+    let mut response=response.map_err(|e:Option<String>|e.unwrap_or_else(||format!("{provider} is unavailable; local journal data remains available")))?;
     if !response.status().is_success(){return Err(format!("{provider} returned HTTP {}",response.status().as_u16()));}
     let mut bytes=Vec::new();while let Some(chunk)=response.chunk().await.map_err(|_|"Incomplete market response")? {if bytes.len()+chunk.len()>12_000_000{return Err("Market response exceeds size limit".into());}bytes.extend_from_slice(&chunk);}
     let raw:Value=serde_json::from_slice(&bytes).map_err(|_|"Invalid market JSON")?;

@@ -543,17 +543,7 @@ async fn query_spansh(runtime: State<'_, Runtime>, search: providers::NearbySear
             if c.expires_at > Utc::now().to_rfc3339() { let mut c = c.clone(); c.classification = "CACHED".into(); return Ok(c); }
         }
     }
-    {
-        let db = runtime.live.lock().map_err(|_|"Database lock failed")?;
-        let throttle_key = "spansh_last_request";
-        let previous = db.get_pref(throttle_key)?.and_then(|v|v.as_i64()).unwrap_or(0);
-        let now = Utc::now().timestamp_millis();
-        if now - previous < 1500 {
-            if let Some(mut c) = cached { c.classification = "CACHED".into(); c.warning = Some("Refresh throttled; cached community report shown.".into()); return Ok(c); }
-            return Err("Spansh requests are throttled. Wait two seconds before retrying.".into());
-        }
-        db.set_pref(throttle_key, &json!(now))?;
-    }
+    // Pacing and backoff are shared with every other Spansh request in spansh_gate.
     match providers::spansh(&search).await {
         Ok(result) => {
             let db = runtime.live.lock().map_err(|_|"Database lock failed")?;
