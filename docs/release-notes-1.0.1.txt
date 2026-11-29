@@ -1,0 +1,1 @@
+FrameShift Command 1.0.1 coordinates Spansh requests across system, market and navigation searches, with shared pacing, automatic retry and clear messages when the service requests a longer cooldown. Windows and Linux distributions include the latest Master changes.
