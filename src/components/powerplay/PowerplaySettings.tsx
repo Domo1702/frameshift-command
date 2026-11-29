@@ -32,7 +32,7 @@ export function PowerplaySettings() {
       setMessage(
         remove
           ? 'EliteHub key removed; anonymous access available.'
-          : 'EliteHub key stored in Windows Credential Manager.',
+          : 'EliteHub key stored in your system credential store.',
       );
     } catch (e) {
       setMessage(String(e));

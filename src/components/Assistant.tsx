@@ -194,7 +194,7 @@ export function Assistant({
         </form>
         <p className="subtle">
           Sent only when you submit. {model} · OpenAI Responses API · API usage may incur charges.
-          Keys stay in Windows Credential Manager. Build changes require your manual review.
+          Keys stay in your system credential store. Build changes require your manual review.
         </p>
       </Panel>
     </>

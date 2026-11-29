@@ -20,7 +20,7 @@
   {
     "symbol": "anacondamkii",
     "source": "/ships/anacondamkii.svg",
-    "source_sha256": "333bf3ad28b77410a77dc12adb46d025f9865cd22395c671fec6b162b3ab786e",
+    "source_sha256": "9d544ef32639bc211910a5bb1d85069b3cc068c866555176cb51e18a300ee40e",
     "cutout": "/ships/combat/anacondamkii-cutout.webp",
     "schematic": "/ships/combat/anacondamkii-schematic.webp",
     "fallback_cutout": "/ships/combat/anacondamkii-cutout.webp",

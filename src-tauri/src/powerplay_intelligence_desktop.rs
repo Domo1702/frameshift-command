@@ -18,7 +18,7 @@ fn credential() -> Result<keyring::Entry> {
         },
         "EliteHubVault",
     )
-    .map_err(|_| "Windows Credential Manager unavailable".into())
+    .map_err(|_| "System credential storage unavailable".into())
 }
 #[tauri::command]
 pub fn powerplay_key_configured() -> bool {

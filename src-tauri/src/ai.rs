@@ -8,7 +8,7 @@ fn entry() -> Result<keyring::Entry> {
         "com.frameshift.command"
     };
     keyring::Entry::new(service, "OpenAI")
-        .map_err(|_| "Windows credential storage is unavailable".into())
+        .map_err(|_| "System credential storage is unavailable".into())
 }
 pub fn save_key(key: &str) -> Result<()> {
     let e = entry()?;
@@ -19,7 +19,7 @@ pub fn save_key(key: &str) -> Result<()> {
         }
     } else {
         e.set_password(key.trim())
-            .map_err(|_| "Could not store credential in Windows Credential Manager".into())
+            .map_err(|_| "Could not store credential in system credential storage".into())
     }
 }
 pub fn configured() -> bool {

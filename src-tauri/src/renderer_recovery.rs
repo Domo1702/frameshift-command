@@ -1,7 +1,10 @@
 //! Recover renderer exits without deleting a profile or restarting the journal watcher.
 use std::time::{Duration, Instant};
+// Only the Windows (WebView2) recovery hook uses the budget; tests cover it everywhere.
+#[cfg_attr(not(windows), allow(dead_code))]
 #[derive(Default)]
 pub struct RecoveryBudget(Vec<Instant>);
+#[cfg_attr(not(windows), allow(dead_code))]
 impl RecoveryBudget {
     pub fn allow(&mut self, now: Instant) -> bool {
         self.0.retain(|t| now.duration_since(*t) < Duration::from_secs(600));
