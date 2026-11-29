@@ -107,21 +107,33 @@ class WindowsBackend final : public Platform {
         return true;
     }
 
-    void paint(const Card& card, const Bounds& size) {
+    bool paint(const Card& card, const Bounds& size) {
         const float x = static_cast<float>(card.x * size.width), y = static_cast<float>(card.y * size.height);
         const float w = static_cast<float>(card.width * size.width), h = static_cast<float>(card.height * size.height);
+        if (card.artwork) {
+            const auto& art = *card.artwork;
+            const auto pixels = D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_NONE,
+                D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED), 96, 96);
+            ComPtr<ID2D1Bitmap1> bitmap;
+            if (FAILED(context_->CreateBitmap(D2D1::SizeU(art.width, art.height), art.pixels.data(),
+                art.width * 4, &pixels, &bitmap))) return false;
+            const auto box = fit_art(art, x, y, w, h);
+            const auto destination = D2D1::RectF(box.left, box.top, box.right, box.bottom);
+            context_->DrawBitmap(bitmap.Get(), &destination, 1, D2D1_INTERPOLATION_MODE_LINEAR);
+            return true;
+        }
         const float cut = std::min({w / 8, h / 4, 9.f * size.height / 1080.f});
         const float line_width = static_cast<float>(card.border * size.height);
         const float font_size = static_cast<float>(card.font * size.height);
         ComPtr<ID2D1PathGeometry> geometry;
         ComPtr<ID2D1GeometrySink> sink;
-        if (FAILED(factory_->CreatePathGeometry(&geometry)) || FAILED(geometry->Open(&sink))) return;
+        if (FAILED(factory_->CreatePathGeometry(&geometry)) || FAILED(geometry->Open(&sink))) return false;
         sink->BeginFigure(D2D1::Point2F(x + cut, y), D2D1_FIGURE_BEGIN_FILLED);
         const D2D1_POINT_2F points[]{{x + w - cut, y}, {x + w, y + cut}, {x + w, y + h - cut},
             {x + w - cut, y + h}, {x + cut, y + h}, {x, y + h - cut}, {x, y + cut}};
         sink->AddLines(points, ARRAYSIZE(points));
         sink->EndFigure(D2D1_FIGURE_END_CLOSED);
-        if (FAILED(sink->Close())) return;
+        if (FAILED(sink->Close())) return false;
         if (card.glow > 0) {
             brush_->SetColor(color(card.accent, static_cast<float>(card.glow * .24)));
             context_->DrawGeometry(geometry.Get(), brush_.Get(), line_width + 5.f * size.height / 1080.f);
@@ -132,7 +144,7 @@ class WindowsBackend final : public Platform {
         context_->DrawGeometry(geometry.Get(), brush_.Get(), line_width);
         const float inset = std::min(w / 10, cut + 1);
         const float row = std::min(font_size * 1.3f, (h - 2 * inset) / (card.lines.size() + 1));
-        if (row < 4) return;
+        if (row < 4) return true;
         for (std::size_t i = 0; i <= card.lines.size(); ++i) {
             ComPtr<IDWriteTextFormat> format;
             if (FAILED(fonts_->CreateTextFormat(L"Consolas", nullptr,
@@ -147,6 +159,7 @@ class WindowsBackend final : public Platform {
                 D2D1::RectF(x + inset, top, x + w - inset, top + row), brush_.Get(),
                 D2D1_DRAW_TEXT_OPTIONS_CLIP);
         }
+        return true;
     }
 public:
     ~WindowsBackend() override {
@@ -239,8 +252,10 @@ public:
         }
         context_->BeginDraw();
         context_->Clear(D2D1::ColorF(0, 0, 0, 0));
-        for (const auto& card : cards) paint(card, bounds);
-        return SUCCEEDED(context_->EndDraw()) && SUCCEEDED(chain_->Present(1, 0));
+        bool painted = true;
+        for (const auto& card : cards) painted = paint(card, bounds) && painted;
+        const auto drawn = context_->EndDraw();
+        return painted && SUCCEEDED(drawn) && SUCCEEDED(chain_->Present(1, 0));
     }
     void hide() override {
         if (shown_) ShowWindow(window_, SW_HIDE);

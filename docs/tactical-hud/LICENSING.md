@@ -9,8 +9,9 @@ Phase 0 adds no npm or Rust package. React, Zustand, Tauri, serde, serde_json, c
 | Microsoft Windows SDK | 10.0.26100.0 | Graphics and window DLLs supplied by Windows |
 | X.Org X11, Xext, Xrender, Xrandr | System versions determined by the distro | System dynamic dependencies, primarily MIT/X11 with individual upstream notices |
 | OpenGL/GLX | System GLVND or vendor driver | Installed graphics stack |
-| Fonts | Installed Consolas, X11 fixed fonts and browser monospace fallback | No font files added |
+| Fonts | Roboto Condensed upright and italic, Roboto Project Authors | Bundled OFL 1.1 in public/art/tactical-hud/skin. Installed fonts serve only as the native test fixture fallback |
 | Preview illustration | Four original images generated with ImageGen | Converted into bundled local WebP |
+| Overlay sprites | User-supplied artwork from the four approved mockups | Selected icons, logo, specimen and ship tiles in the HUD sprite sheet |
 | Icons | Existing Lucide and FrameShift assets | Current app identity and dependency licence |
 
 The Windows toolchain and linked system APIs were checked against Microsoft's distribution guidance and the local SDK. The Linux .deb declares system libraries. Record installed versions and distro copyright notices at Linux acceptance. [Microsoft redistribution](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files), [X11 notices](https://gitlab.freedesktop.org/xorg/lib/libx11/-/blob/master/COPYING), [Xext notices](https://gitlab.freedesktop.org/xorg/lib/libxext/-/blob/master/COPYING), [Xrender notices](https://gitlab.freedesktop.org/xorg/lib/libxrender/-/blob/master/COPYING), [Xrandr notices](https://gitlab.freedesktop.org/xorg/lib/libxrandr/-/blob/master/COPYING), [GLVND](https://github.com/NVIDIA/libglvnd)

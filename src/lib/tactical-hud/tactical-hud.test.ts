@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activities, decide, defaults, demoGame, effectiveMode, readConfig } from './model';
-import { activeNotices, applyFixture, buildScene, event, newSimulation, runScenario } from './simulation';
+import { activeNotices, applyFixture, event, newSimulation, runScenario } from './simulation';
+import { buildScene } from './skin';
 
 describe('Tactical HUD controller', () => {
   it('defaults off, keeps manual selection on simulation activity and restores after menus', () => {
@@ -76,22 +77,27 @@ describe('Tactical HUD layout model', () => {
     expect(migrated.notificationLimit).toBe(3);
     expect(migrated.accent).toBe(defaults().accent);
     expect(migrated.hotkey).toBe('');
-    expect(migrated.layouts.mining.right).toMatchObject({ y: .205, scale: 1.3, opacity: .2 });
+    expect(migrated.layouts.mining.right).toMatchObject({ y: .139, scale: 1.3, opacity: .2 });
     expect(readConfig({ version: 99 })).toEqual(defaults());
   });
-  it('keeps default side cards outside the central 60 percent and names all fixture data', () => {
+  it('keeps the center clear with reference geometry and names all fixture data', () => {
     const config = defaults();
     for (const mode of activities) {
       const scene = buildScene(mode, config, newSimulation(), 0);
       expect(scene.find(({ id }) => id === 'demo')?.title).toBe('DEMO DATA');
       for (const card of scene) {
-        expect(card.height).toBeLessThanOrEqual(.3);
+        expect(card.height).toBeLessThanOrEqual(.46);
         expect(card.x + card.width).toBeLessThanOrEqual(1);
         expect(card.y + card.height).toBeLessThanOrEqual(1);
-        if (card.id === 'left') expect(card.x + card.width).toBeLessThanOrEqual(.2);
-        if (card.id === 'right') expect(card.x).toBeGreaterThanOrEqual(.8);
+        if (card.id === 'left') expect(card.x + card.width).toBeLessThanOrEqual(.227);
+        if (card.id === 'right') expect(card.x).toBeGreaterThanOrEqual(.773);
       }
-      if (mode === 'notifications') expect(scene).toHaveLength(1);
+      if (mode === 'notifications') {
+        expect(scene.some((card) => card.graphic.kind === 'notice-list')).toBe(false);
+        const reference = buildScene(mode, config, newSimulation(), 0, true);
+        expect(reference.filter((card) => card.graphic.kind === 'notice-row')).toHaveLength(6);
+        expect(reference).toContainEqual(expect.objectContaining({ title: 'Wing invite' }));
+      }
     }
     expect(buildScene('disabled', config, newSimulation(), 0)).toEqual([]);
   });
@@ -101,6 +107,7 @@ describe('Tactical HUD layout model', () => {
     config.layouts.mining.left.scale = .7;
     config.layouts.mining.left.opacity = .5;
     const card = buildScene('mining', config, newSimulation(), 0).find(({ id }) => id === 'left');
-    expect(card).toMatchObject({ accent: '#11223360', width: .126 });
+    expect(card).toMatchObject({ accent: '#112233', opacity: .47 });
+    expect(card?.width).toBeCloseTo(324 * .7 / 1672);
   });
 });

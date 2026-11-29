@@ -9,41 +9,43 @@ async function openHud(page: Page) {
 test('uses four individual scenes and restores the selected view after menu suppression', async ({ page }) => {
   await openHud(page);
   await expect(page.getByRole('checkbox', { name: 'Enable Tactical HUD' })).not.toBeChecked();
-  const stage = page.locator('.tactical-hud-stage');
+  const stage = page.locator('.tactical-hud-preview > .tactical-hud-stage');
   const picker = page.getByRole('group', { name: 'Preview activity' });
   for (const [mode, label] of [
     ['Mining', 'PROSPECTOR ANALYSIS'], ['Exobiology', 'SAMPLE TRACKING'],
     ['Combat', 'TARGET INTELLIGENCE'], ['Notifications', 'DEMO DATA'],
   ]) {
     await picker.getByRole('button', { name: mode, exact: true }).click();
-    await expect(stage.getByText(label, { exact: true }).last()).toBeVisible();
+    await expect(stage.locator('g[aria-label*=' + JSON.stringify(label) + '] image').last()).toBeVisible();
     await expect(stage).toHaveCSS('background-image', new RegExp(mode.toLowerCase() + '.webp'));
     if (process.env.FRAMESHIFT_HUD_SCREENSHOTS) {
-      if (mode === 'Notifications') await page.getByRole('button', { name: 'Run scenario' }).click();
-      await expect(stage.locator('[data-hud-panel=demo]')).toBeVisible();
-      await stage.screenshot({ path: process.env.FRAMESHIFT_HUD_SCREENSHOTS + '/' + mode.toLowerCase() + '.png' });
+      await page.getByRole('button', { name: 'Expand preview' }).click();
+      const enlarged = page.getByRole('dialog', { name: 'Expanded cockpit preview' }).locator('.tactical-hud-stage');
+      await expect(enlarged.locator('[data-hud-panel=demo] image')).toBeVisible();
+      await enlarged.screenshot({ path: process.env.FRAMESHIFT_HUD_SCREENSHOTS + '/' + mode.toLowerCase() + '.png' });
+      await page.getByRole('button', { name: 'Close preview' }).click();
     }
   }
   await picker.getByRole('button', { name: 'Mining', exact: true }).click();
   await page.getByLabel('Simulated game menu').selectOption('6');
   await expect(stage.getByText('Galaxy map suppression')).toBeVisible();
-  await expect(stage.getByText('PROSPECTOR ANALYSIS', { exact: true })).toHaveCount(0);
+  await expect(stage.locator('[data-hud-panel=left] image')).toHaveCount(0);
   await page.getByLabel('Simulated game menu').selectOption('0');
-  await expect(stage.getByText('PROSPECTOR ANALYSIS', { exact: true })).toBeVisible();
+  await expect(stage.locator('[data-hud-panel=left] image')).toBeVisible();
 });
 
 test('drags, persists and resets panel layout at an ultrawide aspect ratio', async ({ page }) => {
   await openHud(page);
   await page.getByRole('button', { name: 'Layout editor' }).click();
   await page.getByLabel('Preview resolution').selectOption('3440 × 1440');
-  const handle = page.locator('[data-hud-panel="left"]');
+  const handle = page.locator('.tactical-hud-preview > .tactical-hud-stage [data-hud-panel="left"]');
   const box = await handle.boundingBox();
   if (!box) throw new Error('Panel missing from scene');
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 35, { steps: 4 });
   await page.mouse.up();
-  await expect.poll(async () => Number(await page.getByLabel('Vertical position').inputValue())).toBeGreaterThan(23.5);
+  await expect.poll(async () => Number(await page.getByLabel('Vertical position').inputValue())).toBeGreaterThan(21.6);
   const moved = await page.getByLabel('Vertical position').inputValue();
   await page.getByLabel('Profile name').fill('Ultrawide');
   await page.getByRole('button', { name: 'Save current layouts' }).click();
@@ -52,7 +54,7 @@ test('drags, persists and resets panel layout at an ultrawide aspect ratio', asy
   await page.getByRole('button', { name: 'Layout editor' }).click();
   await expect(page.getByLabel('Vertical position')).toHaveValue(moved);
   await page.getByRole('button', { name: 'Restore this layout' }).click();
-  await expect(page.getByLabel('Vertical position')).toHaveValue('23.5');
+  await expect(page.getByLabel('Vertical position')).toHaveValue('21.6');
   await page.getByLabel('Saved profile').selectOption('Ultrawide');
   await page.getByRole('button', { name: 'Load layouts' }).click();
   await expect(page.getByLabel('Vertical position')).toHaveValue(moved);

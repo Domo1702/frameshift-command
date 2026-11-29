@@ -1,5 +1,7 @@
 # Tactical HUD Phase 0 completion report
 
+The [mockup artwork update](MOCKUP-ARTWORK.md) describes the current layout and shared rendering path. This report records the original Phase 0 acceptance run. The preview screenshots show the current artwork.
+
 **Implemented and awaiting platform and gameplay acceptance.** This checkout integrates the opt-in Tactical HUD into FrameShift Command Preview. Windows rendering, IPC and the desktop app flow were verified with controlled fixtures. Linux X11 source and internal packaging integration are present. Linux build and Proton gameplay verification are pending.
 
 ## Repository and design

@@ -5,7 +5,7 @@ Open **Settings → Tactical HUD — Experimental**. All four cockpit previews w
 ## Edit a layout
 
 1. Choose Mining, Exobiology, Combat or Notifications above the cockpit preview.
-2. Open **Layout editor**. Drag a panel or focus it and use the arrow keys. Shift increases the keyboard movement step.
+2. Choose **Expand preview** to inspect the art at a larger size. Open **Layout editor** to adjust placement. Drag a panel or focus it and use the arrow keys. Shift increases the keyboard movement step.
 3. Choose a preview resolution. Adjust theme, opacity, scale and individual panel visibility in the editor.
 4. Use **Save current layouts** to name a profile for all four layouts. Restore an activity independently or reset all HUD preferences from the footer.
 5. Import a version 1 HUD JSON file under 32 KiB. FrameShift enforces safe bounds and preserves the current opt-in. Preferences use the existing SQLite store and the browser's normal preview storage.
@@ -27,4 +27,4 @@ The in-game prototype displays **DEMO DATA**. Combat data is a scan snapshot. Au
 - Run **npm test**, **cargo test --locked --manifest-path src-tauri/Cargo.toml --features preview** and **npm run test:ui**. Run CTest from the HUD CMake build and **node scripts/test-tactical-hud-native.mjs** for the internal helper smoke.
 - Check the process, current game state, last acknowledgement and renderer metrics under **Diagnostics**. A helper that fails after connecting gets up to two restarts per explicit start.
 
-See the [visibility rules](VISIBILITY-RULES.md), the [platform checklist](TESTING-GUIDE.md) and the [completion report](PHASE-0-COMPLETION-REPORT.md).
+See the [mockup artwork and screenshots](MOCKUP-ARTWORK.md), the [visibility rules](VISIBILITY-RULES.md), the [platform checklist](TESTING-GUIDE.md) and the [completion report](PHASE-0-COMPLETION-REPORT.md).

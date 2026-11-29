@@ -1,4 +1,4 @@
-# Overlay IPC protocol v1
+# Overlay IPC protocol v2
 
 Windows uses two private inherited pipes. Linux uses a connected AF_UNIX socket pair inherited as stdin and stdout. Each restart creates a fresh channel. The endpoint is owned by the FrameShift parent process.
 
@@ -21,16 +21,19 @@ Representative JSON at the Tauri and fixture boundaries:
     {"version":1,"enabled":false,"mode":"mining","notificationSeconds":5}
     {"seq":12,"at":1760000000000,"type":"menu","value":6}
 
-The native transport uses newline-terminated UTF-8 records with tab-separated fields. Command lines have an ID in increasing order and at most 16,384 bytes excluding the newline. The helper validates versions, command names, finite bounded geometry, string lengths, at most eight cards and up to 12 rows per card.
+The native transport uses newline-terminated UTF-8, with tab-separated fields and strictly increasing command IDs. The maximum command line is 4 MiB. Renderer replies are limited to 512 bytes. The helper validates protocol version, bounds, strings, encoding and decoded lengths. A scene carries up to 18 cards and at most 850,000 decoded artwork pixels.
 
-    HUD  1  id  Frame  test  permitted  allowInactive  expectedProcessStartMs  monitor  emergencyChord  cardCount  card…
-    HUD  1  id  Stop
-    READY  1  rendererName
-    ACK  1  id  ok-or-error
-    STATUS  1  detected  focused  minimized  shown  windowInstance  gameStartMs  frameMs  presentsPerSecond  memoryMiB  reason  hotkeyReady
-    EMERGENCY  1
-    ERROR  1  reason
+    HUD  2  id  Frame  test  permitted  allowInactive  expectedProcessStartMs  monitor  emergencyChord  cardCount  card…
+    HUD  2  id  Gate   permitted  expectedProcessStartMs
+    HUD  2  id  Stop
+    READY  2  rendererName
+    ACK  2  id  ok-or-error
+    STATUS  2  detected  focused  minimized  shown  windowInstance  gameStartMs  frameMs  presentsPerSecond  memoryMiB  reason  hotkeyReady
+    EMERGENCY  2
+    ERROR  2  reason
 
-Each card carries x, y, width, height, font, border and glow, then accent, text and background as decimal unsigned RRGGBBAA, an expiry in epoch milliseconds (0 for persistent cards), title, row count and rows. The game session is bound to expectedProcessStartMs. In desktop test mode this field is zero.
+Each card carries x, y, width, height, font, border and glow, then accent, text and background as unsigned decimal RRGGBBAA, an expiry in epoch milliseconds (0 for persistent cards), title, row count, rows and base64 artwork. The managed probe can send a dash for the basic geometric fixture. The game session is bound to expectedProcessStartMs. Desktop test mode uses zero.
 
-The parent refreshes valid frames about every 350 ms. The helper hides and exits around 1.6 seconds after a lost heartbeat or when its input closes. The supervisor checks handshake, status and ACK timeouts. On shutdown it sends Stop and terminates the child if the bounded grace period expires.
+Artwork starts with width and height as 16-bit little-endian integers and contains premultiplied BGRA pixels. A packet header stores count minus one in the low seven bits. A set high bit repeats one pixel for count pixels. A clear high bit copies count literal pixels. The scene and tile size limits apply before compositing.
+
+Changed scenes transmit their artwork once. The parent uses a small Gate record for subsequent visibility changes and for heartbeats about every 350 ms. The helper hides and exits after roughly 1.6 seconds without a heartbeat or when its input closes. The supervisor checks handshake, status and acknowledgement deadlines. On shutdown it sends Stop and terminates the child if the bounded grace period expires.

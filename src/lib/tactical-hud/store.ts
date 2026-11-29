@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 import { command, desktop } from '../bridge';
 import { defaults, decide, effectiveMode, preferenceKey, readConfig, type Activity, type Config } from './model';
-import { applyFixture, buildScene, newSimulation, type Simulation } from './simulation';
+import { applyFixture, newSimulation, type Simulation } from './simulation';
+import { buildScene } from './skin';
 
 export type NativeStatus = {
   process: string; backend: string; connection: string; gameDetected: boolean; focused: boolean;
@@ -86,7 +87,7 @@ function payload(state: State) {
     monitor: config.monitor, hotkey: config.hotkey, fixtureEligible: decide(testConfig, simulation.game, false, true) === 'Eligible to render',
     fixtureReason: decide(testConfig, simulation.game, false, true),
     cards: buildScene(effectiveMode(config.mode, simulation.recent), config, simulation, now),
-    fixtureCards: buildScene(previewMode, config, simulation, now),
+    fixtureCards: buildScene(previewMode, config, simulation, now, true),
   };
 }
 export function useTacticalHudRuntime() {
@@ -107,11 +108,19 @@ export function useTacticalHudRuntime() {
       const state = useHud.getState();
       if (!state.ready || (!state.config.enabled && !condition)) return Promise.resolve();
       condition = state.config.enabled;
-      const next = payload(state);
-      const key = JSON.stringify(next);
       queued = queued.catch(() => undefined).then(async () => {
-        if (!mounted || key === accepted) return;
-        const response = await command<NativeStatus>('tactical_hud_sync', { frame: next });
+        if (!mounted) return;
+        const next = payload(useHud.getState());
+        const key = JSON.stringify(next);
+        if (key === accepted) return;
+        const { cards, fixtureCards, ...settings } = next;
+        const textures = next.enabled
+          ? await (await import('./paint')).rendererArtwork(cards, fixtureCards)
+          : { cards: [], fixtureCards: [] };
+        if (!mounted) return;
+        const response = await command<NativeStatus>('tactical_hud_sync', {
+          frame: { ...settings, ...textures },
+        });
         accepted = key;
         if (mounted) useHud.setState({ status: response, emergency: response.emergency });
       });

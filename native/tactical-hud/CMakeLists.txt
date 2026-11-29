@@ -14,7 +14,7 @@ else()
   message(FATAL_ERROR "Tactical HUD is available on Windows and Linux X11")
 endif()
 
-add_executable(frameshift-tactical-hud main.cpp ${platform})
+add_executable(frameshift-tactical-hud main.cpp artwork.cpp ${platform})
 target_compile_features(frameshift-tactical-hud PRIVATE cxx_std_20)
 if(WIN32)
   target_compile_definitions(frameshift-tactical-hud PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)

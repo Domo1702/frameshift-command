@@ -93,14 +93,35 @@ int main(int argc, char** argv) {
     const bool click_through = WindowFromPoint({x, y}) == hwnd;
     const bool focus_unchanged = foreground == GetForegroundWindow();
     const bool correct_alpha = baseline == fixture_color && inside != baseline && outside == baseline && inside != CLR_INVALID;
+    auto bitmap = std::make_shared<Artwork>();
+    bitmap->width = 116;
+    bitmap->height = 43;
+    bitmap->pixels.resize(bitmap->width * bitmap->height * 4);
+    for (std::size_t at = 0; at < bitmap->pixels.size(); at += 4) {
+        bitmap->pixels[at] = 12;
+        bitmap->pixels[at + 1] = 124;
+        bitmap->pixels[at + 2] = 28;
+        bitmap->pixels[at + 3] = 160;
+    }
+    auto painted = panel;
+    painted.artwork = bitmap;
+    const bool presented = backend.draw(target, {painted});
+    std::this_thread::sleep_for(200ms);
+    DwmFlush();
+    const auto artwork_pixel = pixel(x, y);
+    const auto expected = [](int channel, int backing) { return channel + backing * 95 / 255; };
+    const bool artwork_alpha = presented
+        && std::abs(static_cast<int>(GetRValue(artwork_pixel)) - expected(28, 26)) <= 6
+        && std::abs(static_cast<int>(GetGValue(artwork_pixel)) - expected(124, 94)) <= 6
+        && std::abs(static_cast<int>(GetBValue(artwork_pixel)) - expected(12, 138)) <= 6;
     std::cout << "Fixture pixel RGB (COLORREF) " << baseline << ", panel " << inside << ", transparent " << outside << '\n'
         << "Per-pixel transparency " << correct_alpha << ", hit test passed through " << click_through
-        << ", foreground unchanged " << focus_unchanged << '\n';
+        << ", foreground unchanged " << focus_unchanged << ", shared artwork alpha " << artwork_alpha << '\n';
     backend.hide();
     DestroyWindow(hwnd);
     UnregisterClassW(fixture.lpszClassName, fixture.hInstance);
     DeleteObject(brush);
-    if (!correct_alpha || !click_through || !focus_unchanged) return 4;
+    if (!correct_alpha || !click_through || !focus_unchanged || !artwork_alpha) return 4;
 #endif
     backend.hide();
     std::cout << backend.name() << " presented a premultiplied frame\n";

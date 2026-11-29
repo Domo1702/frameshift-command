@@ -1,6 +1,6 @@
 use crate::{
     db::{Database, Result},
-    tactical_hud::{decision, Game, Presentation, Telemetry, MAX_MESSAGE_BYTES, PROTOCOL},
+    tactical_hud::{decision, Game, Presentation, Telemetry, PROTOCOL},
 };
 use rusqlite::OptionalExtension;
 use serde::Serialize;
@@ -61,6 +61,7 @@ struct Inner {
     epoch: u64,
     closing: bool,
     frame: Option<Presentation>,
+    frame_revision: u64,
     telemetry: Telemetry,
     game: Game,
     status: HudStatus,
@@ -128,7 +129,8 @@ struct Running {
     created: Instant,
     last_message: Instant,
     last_sent: Instant,
-    last_payload: String,
+    last_scene: Option<u64>,
+    last_gate: (bool, i64),
     pending: Option<(u64, Instant)>,
     id: u64,
     ready: bool,
@@ -175,8 +177,8 @@ impl Running {
             let mut watcher = BufReader::new(reader);
             loop {
                 let mut bytes = Vec::new();
-                let got = Read::by_ref(&mut watcher).take((MAX_MESSAGE_BYTES + 2) as u64).read_until(b'\n', &mut bytes);
-                if !got.is_ok_and(|n| (1..=MAX_MESSAGE_BYTES + 1).contains(&n)) || bytes.pop() != Some(b'\n') { break; }
+                let got = Read::by_ref(&mut watcher).take(513).read_until(b'\n', &mut bytes);
+                if !got.is_ok_and(|n| (1..=512).contains(&n)) || bytes.pop() != Some(b'\n') { break; }
                 let Ok(mut line) = String::from_utf8(bytes) else { break };
                 if line.ends_with('\r') { line.pop(); }
                 if incoming.send(line).is_err() { break; }
@@ -184,7 +186,7 @@ impl Running {
         });
         let now = Instant::now();
         Ok(Self { child, tx, rx, created: now, last_message: now, last_sent: now,
-            last_payload: String::new(), pending: None, id: 0, ready: false })
+            last_scene: None, last_gate: (false, 0), pending: None, id: 0, ready: false })
     }
     fn stop(mut self) {
         let _ = self.tx.try_send(format!("HUD\t{PROTOCOL}\t{}\tStop\n", self.id + 1));
@@ -226,7 +228,7 @@ impl Running {
                     if parsed != Some(expected) || *response != "ok" {
                         return Err("Renderer rejected a frame or returned an invalid acknowledgement".into());
                     }
-                    state.status.ack = format!("Frame {id} acknowledged");
+                    state.status.ack = format!("HUD update {id} acknowledged");
                     state.status.ack_ms = Some(sent.elapsed().as_secs_f64() * 1000.0);
                     self.pending = None;
                 }
@@ -272,14 +274,21 @@ impl Running {
             else { &frame.fixture_reason };
         state.status.reason = reason.into();
         let visible = reason == "Eligible to render";
-        let payload = frame.encode(0, mode.test(), visible, if mode.test() { 0 } else { state.game.started_ms })?;
-        if payload != self.last_payload || self.last_sent.elapsed() >= Duration::from_millis(350) {
+        let started = if mode.test() { 0 } else { state.game.started_ms.max(0) };
+        let gate = (visible, started);
+        let changed = self.last_scene != Some(state.frame_revision);
+        if changed || gate != self.last_gate || self.last_sent.elapsed() >= Duration::from_millis(350) {
             self.id += 1;
-            let line = payload.replacen("HUD\t1\t0\t", &format!("HUD\t{PROTOCOL}\t{}\t", self.id), 1);
+            let line = if changed {
+                frame.encode(self.id, mode.test(), visible, started)?
+            } else {
+                format!("HUD\t{PROTOCOL}\t{}\tGate\t{}\t{started}\n", self.id, u8::from(visible))
+            };
             self.tx.try_send(line).map_err(|_| "Renderer IPC is blocked")?;
             self.last_sent = Instant::now();
             self.pending = Some((self.id, self.last_sent));
-            self.last_payload = payload;
+            self.last_scene = Some(state.frame_revision);
+            self.last_gate = gate;
         }
         Ok(())
     }
@@ -401,6 +410,7 @@ pub fn tactical_hud_sync(runtime: State<'_, HudRuntime>, frame: Presentation) ->
                 emergency: inner.status.emergency, ..HudStatus::default() };
         }
         inner.frame = Some(frame);
+        inner.frame_revision = inner.frame_revision.wrapping_add(1);
         inner.status.clone()
     })
 }

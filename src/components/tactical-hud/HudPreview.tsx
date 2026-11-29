@@ -1,41 +1,31 @@
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { panels, type Activity, type Panel } from '../../lib/tactical-hud/model';
-import type { Card } from '../../lib/tactical-hud/simulation';
+import { previewArtwork } from '../../lib/tactical-hud/paint';
+import { describeCard, type Card } from '../../lib/tactical-hud/skin';
 
 const art: Record<Activity, string> = {
   mining: 'mining.webp', exobiology: 'exobiology.webp', combat: 'combat.webp', notifications: 'notifications.webp',
 };
 type Dimensions = readonly [number, number];
 
-function Tile({ card, size, interactive, begin, keyboard }: {
-  card: Card; size: Dimensions; interactive: boolean;
+function Tile({ card, url, size, interactive, begin, keyboard }: {
+  card: Card; url: string; size: Dimensions; interactive: boolean;
   begin: (event: PointerEvent<SVGGElement>) => void;
   keyboard: (event: KeyboardEvent<SVGGElement>) => void;
 }) {
   const [width, height] = size;
   const x = card.x * width, y = card.y * height, w = card.width * width, h = card.height * height;
-  const cut = Math.min(w / 8, h / 4, 9 * height / 1080);
-  const inset = Math.min(w / 10, cut + 1);
-  const font = card.font * height;
-  const line = Math.min(font * 1.3, (h - 2 * inset) / (card.lines.length + 1));
-  const path = [[cut, 0], [w - cut, 0], [w, cut], [w, h - cut], [w - cut, h], [cut, h], [0, h - cut], [0, cut]]
-    .map((point) => point.join(',')).join(' ');
+  const description = describeCard(card);
   return (
-    <g transform={'translate(' + x + ' ' + y + ')'}
-      data-hud-panel={card.id}
+    <g transform={'translate(' + x + ' ' + y + ')'} data-hud-panel={card.id}
       tabIndex={interactive ? 0 : undefined} role={interactive ? 'button' : 'group'}
       aria-label={interactive ? 'Move ' + card.title + ' with arrow keys' : card.title}
       className={interactive ? 'tactical-hud-draggable' : undefined}
       onPointerDown={interactive ? begin : undefined} onKeyDown={interactive ? keyboard : undefined}>
-      <title>{[card.title, ...card.lines].join('\n')}</title>
-      {card.glow > 0 && <polygon points={path} fill="none" stroke={card.accent} opacity={card.glow * .24} strokeWidth={(card.border + 5 / 1080) * height} />}
-      <polygon points={path} fill={card.background} stroke={card.accent} strokeWidth={card.border * height} />
-      <svg x={inset} y={inset} width={w - inset * 2} height={h - inset * 2} overflow="hidden" aria-hidden="true">
-        {[card.title, ...card.lines].map((label, i) => (
-          <text key={i} x="0" y={line * (.82 + i)} fontSize={Math.min(font, line)}
-            fontWeight={i === 0 ? 700 : 450} fill={i === 0 ? card.accent : card.text}>{label}</text>
-        ))}
-      </svg>
+      <title>{card.title}</title>
+      {description && <desc>{description}</desc>}
+      <image href={url} width={w} height={h} preserveAspectRatio="xMidYMid meet" aria-hidden="true" />
+      {interactive && <rect className="tactical-hud-hit-area" width={w} height={h} fill="transparent" />}
     </g>
   );
 }
@@ -47,6 +37,18 @@ export function HudPreview({ mode, cards, size, decision, move }: {
   const drag = useRef<{ id: Panel; x: number; y: number; left: number; top: number; pointer: number } | null>(null);
   const [width, height] = size;
   const shown = decision === 'Eligible to render';
+  const [rendered, setRendered] = useState<{ mode: Activity; entries: { card: Card; url: string }[] }>();
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    if (!shown) return;
+    let active = true;
+    void previewArtwork(cards).then((urls) => {
+      if (!active) return;
+      setError(false);
+      setRendered({ mode, entries: cards.map((card, index) => ({ card, url: urls[index] })) });
+    }, () => { if (active) setError(true); });
+    return () => { active = false; };
+  }, [cards, mode, shown]);
   function start(event: PointerEvent<SVGGElement>, card: Card) {
     if (event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -73,11 +75,12 @@ export function HudPreview({ mode, cards, size, decision, move }: {
       <svg viewBox={'0 0 ' + width + ' ' + height} aria-label="Cockpit overlay preview"
         onPointerMove={motion} onPointerUp={() => { drag.current = null; }}
         onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
-        {shown && cards.map((card) => (
-          <Tile key={card.id} card={card} size={size} interactive={panels.includes(card.id as Panel)}
+        {shown && rendered?.mode === mode && rendered.entries.map(({ card, url }) => (
+          <Tile key={card.id} card={card} url={url} size={size} interactive={panels.includes(card.id as Panel)}
             begin={(event) => start(event, card)} keyboard={(event) => keyboard(event, card)} />
         ))}
       </svg>
+      {shown && error && <div className="tactical-hud-suppression" role="status">HUD artwork could not be loaded</div>}
       {!shown && <div className="tactical-hud-suppression" role="status"><b>HUD hidden</b><span>{decision}</span></div>}
     </div>
   );

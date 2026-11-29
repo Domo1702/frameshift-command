@@ -1,5 +1,7 @@
 #pragma once
+#include "artwork.hpp"
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -19,6 +21,7 @@ struct Card {
     std::uint64_t expires_at{};
     std::string title;
     std::vector<std::string> lines;
+    std::shared_ptr<const Artwork> artwork;
     bool operator==(const Card&) const = default;
 };
 struct Frame {

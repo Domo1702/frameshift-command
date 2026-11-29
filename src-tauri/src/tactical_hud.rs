@@ -1,8 +1,9 @@
 use serde::Deserialize;
 use serde_json::Value;
+use std::fmt::Write;
 
-pub const PROTOCOL: &str = "1";
-pub const MAX_MESSAGE_BYTES: usize = 16_384;
+pub const PROTOCOL: &str = "2";
+pub const MAX_MESSAGE_BYTES: usize = 4 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Telemetry {
@@ -107,6 +108,7 @@ pub struct Card {
     title: String,
     lines: Vec<String>,
     expires_at: u64,
+    packed: String,
 }
 
 fn plain(value: &str) -> bool {
@@ -130,18 +132,21 @@ impl Presentation {
             return Err("Invalid Tactical HUD shortcut".into());
         }
         for (test, cards) in [(false, &self.cards), (true, &self.fixture_cards)] {
-            if cards.len() > 8 || (!cards.is_empty() && !cards.iter().any(|c| c.id == "demo" && c.title == "DEMO DATA" && c.expires_at == 0)) {
+            if cards.len() > 18 || (!cards.is_empty() && !cards.iter().any(|c| c.id == "demo" && c.title == "DEMO DATA" && c.expires_at == 0)) {
                 return Err("Tactical HUD scene exceeds its limit or is missing the demo label".into());
             }
             for c in cards {
                 let in_bounds = (0.0..=1.0).contains(&c.x) && (0.0..=1.0).contains(&c.y)
                     && (0.01..=1.000001-c.x).contains(&c.width) && (0.01..=1.000001-c.y).contains(&c.height);
-                let clear_center = c.x + c.width <= 0.200001 || c.x >= 0.799999
-                    || c.y + c.height <= 0.110001 || c.y >= 0.879999;
-                if !in_bounds || !clear_center || c.height > 0.3 || !plain(&c.id)
+                let edge = c.x + c.width <= 0.227001 || c.x >= 0.772999;
+                let strip = c.y + c.height <= 0.110001 || c.y >= 0.864999;
+                let toast = c.height <= 0.069 && (c.x + c.width <= 0.27 || c.x >= 0.73);
+                if !in_bounds || !(edge || strip || toast) || c.height > 0.46 || !plain(&c.id)
                     || !(0.003..=0.045).contains(&c.font) || !(0.0001..=0.01).contains(&c.border)
                     || !(0.0..=1.0).contains(&c.glow) || !plain(&c.title) || c.lines.len() > 12
                     || c.lines.iter().any(|line| !plain(line))
+                    || c.packed.is_empty() || c.packed.len() % 4 != 0 || c.packed.len() > 2 * 1024 * 1024
+                    || !c.packed.bytes().all(|v| v.is_ascii_alphanumeric() || matches!(v, b'+' | b'/' | b'='))
                     || [&c.accent, &c.text, &c.background].iter().any(|v| color(v).is_none()) {
                     return Err("Invalid or obstructive Tactical HUD card".into());
                 }
@@ -156,15 +161,17 @@ impl Presentation {
             u8::from(test).to_string(), u8::from(visible).to_string(),
             u8::from(!self.visibility.inactive).to_string(), game_started_ms.max(0).to_string(), self.monitor.to_string(),
             self.hotkey.clone(), cards.len().to_string()];
+        let mut line = parts.join("\t");
         for card in cards {
+            parts.clear();
             parts.extend([card.x, card.y, card.width, card.height, card.font, card.border, card.glow].map(|v| format!("{v:.7}")));
             for value in [&card.accent, &card.text, &card.background] {
                 parts.push(color(value).ok_or("Invalid Tactical HUD colour")?.to_string());
             }
             parts.extend([card.expires_at.to_string(), card.title.clone(), card.lines.len().to_string()]);
             parts.extend(card.lines.iter().cloned());
+            write!(&mut line, "\t{}\t{}", parts.join("\t"), card.packed).expect("writing to a String");
         }
-        let mut line = parts.join("\t");
         if line.len() > MAX_MESSAGE_BYTES { return Err("Tactical HUD message too large".into()); }
         line.push('\n');
         Ok(line)

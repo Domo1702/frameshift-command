@@ -60,6 +60,20 @@ try {
     if (value.error) throw Error(value.error);
     return value.visible && value.connection === 'Connected' && value;
   }, 'native demo frame');
+  const picker = ui.getByRole('group', { name: 'Preview activity' });
+  for (const [mode, title] of [
+    ['Exobiology', 'SAMPLE TRACKING'], ['Combat', 'TARGET INTELLIGENCE'],
+    ['Notifications', 'LIVE NOTIFICATIONS'], ['Mining', 'PROSPECTOR ANALYSIS'],
+  ]) {
+    const previous = await status();
+    await picker.getByRole('button', { name: mode, exact: true }).click();
+    await ui.locator('.tactical-hud-preview > .tactical-hud-stage g[aria-label*=' + JSON.stringify(title) + '] image').waitFor();
+    await until(async () => {
+      const value = await status();
+      if (value.error) throw Error(value.error);
+      return value.visible && value.test && value.ack !== previous.ack;
+    }, mode + ' native artwork');
+  }
   const menu = ui.getByLabel('Simulated game menu');
   await menu.selectOption('6');
   await until(async () => {

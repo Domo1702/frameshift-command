@@ -26,15 +26,15 @@ async function waitFor(select, timeout = 2500) {
   throw new Error('Timed out waiting for renderer');
 }
 function send(fields) { child.stdin.write(fields.join('\t') + '\n'); }
-const frame = (id, visible) => ['HUD', 1, id, 'Frame', 1, visible, 0, 0, -1, '', 1,
-  .018, .22, .18, .09, .016, .0015, .28, 0xffad58c0, 0xf1e6d4c0, 0x0e0c0bb0, 0, 'DEMO DATA', 1, 'Tactical HUD managed test'];
+const frame = (id, visible) => ['HUD', 2, id, 'Frame', 1, visible, 0, 0, -1, '', 1,
+  .018, .22, .18, .09, .016, .0015, .28, 0xffad58c0, 0xf1e6d4c0, 0x0e0c0bb0, 0, 'DEMO DATA', 1, 'Tactical HUD managed test', 'AQABAAAAAP//'];
 try {
   const [, , backend] = await waitFor((r) => r[0] === 'READY');
   send(['HUD', 9, 1, 'Frame']);
   assert.equal((await waitFor((r) => r[0] === 'ACK' && r[2] === '1'))[3], 'unsupported protocol version');
-  send(['HUD', 1, 2, 'Unknown']);
+  send(['HUD', 2, 2, 'Unknown']);
   assert.equal((await waitFor((r) => r[0] === 'ACK' && r[2] === '2'))[3], 'invalid command or payload');
-  child.stdin.write('x'.repeat(16385) + '\n');
+  child.stdin.write('x'.repeat(4 * 1024 * 1024 + 1) + '\n');
   assert.equal((await waitFor((r) => r[0] === 'ACK' && r[2] === '0'))[3], 'invalid envelope');
   const requestAt = performance.now();
   send(frame(3, 1));
@@ -42,10 +42,10 @@ try {
   const ackMs = performance.now() - requestAt;
   const shown = await waitFor((r) => r[0] === 'STATUS' && r[5] === '1');
   const hideAt = performance.now();
-  send(frame(4, 0));
+  send(['HUD', 2, 4, 'Gate', 0, 0]);
   const suppressed = await waitFor((r) => r[0] === 'STATUS' && r[5] === '0' && r[11] === 'parent-suppressed');
   const hideMs = performance.now() - hideAt;
-  send(['HUD', 1, 4, 'Stop']);
+  send(['HUD', 2, 4, 'Stop']);
   assert.equal((await waitFor((r) => r[0] === 'ACK' && r[2] === '4'))[3], 'invalid identifier');
   const waitAt = performance.now();
   assert.equal((await exit)[0], 0);

@@ -18,27 +18,41 @@ export type VisibilityOptions = Record<(typeof contexts)[number], boolean>;
 export const hotkeys = ['', ...Array.from({ length: 12 }, (_, i) => 'Ctrl+Shift+F' + (i + 1))];
 export const preferenceKey = 'tactical_hud_v1';
 export type Config = {
-  version: 1; enabled: boolean; mode: Mode; layouts: Record<Activity, Layout>;
+  version: 1; skin?: 2; enabled: boolean; mode: Mode; layouts: Record<Activity, Layout>;
   opacity: number; background: number; fontSize: number; border: number; glow: number; accent: string;
   notificationAnchor: (typeof anchors)[number]; notificationSeconds: number; notificationLimit: number;
   priorities: Record<Priority, boolean>; visibility: VisibilityOptions; hotkey: string;
   monitor: number; mineThreshold: number; profiles: Record<string, Record<Activity, Layout>>;
 };
+export const referenceSize = [1672, 941] as const;
+type DesignBox = readonly [number, number, number, number];
+const referenceBoxes: Record<Activity, Record<Panel, DesignBox>> = {
+  mining: { left: [42, 203, 324, 310], right: [1310, 214, 334, 240], top: [397, 20, 894, 55], bottom: [351, 823, 983, 57] },
+  exobiology: { left: [22, 214, 345, 332], right: [1317, 216, 333, 334], top: [410, 16, 866, 57], bottom: [171, 848, 1331, 56] },
+  combat: { left: [29, 190, 349, 345], right: [1297, 192, 352, 339], top: [424, 15, 826, 55], bottom: [37, 859, 1599, 53] },
+  notifications: { left: [21, 139, 302, 170], right: [1372, 545, 286, 113], top: [423, 19, 827, 57], bottom: [371, 870, 926, 49] },
+};
 export function defaultLayout(mode: Activity): Layout {
+  return Object.fromEntries(panels.map((id) => {
+    const [x, y] = referenceBoxes[mode][id];
+    return [id, { x: x / referenceSize[0], y: y / referenceSize[1], enabled: true, scale: 1, opacity: 1 }];
+  })) as Layout;
+}
+function oldPosition(panel: Panel, mode: Activity): Position {
   const regular = mode !== 'notifications';
   return {
     left: { x: .018, y: .235, enabled: regular, scale: 1, opacity: 1 },
     right: { x: .802, y: .235, enabled: regular, scale: 1, opacity: 1 },
     top: { x: .34, y: .027, enabled: regular, scale: 1, opacity: 1 },
     bottom: { x: .25, y: .942, enabled: false, scale: 1, opacity: 1 },
-  };
+  }[panel];
 }
 export function defaults(): Config {
   return {
-    version: 1, enabled: false, mode: 'automatic',
+    version: 1, skin: 2, enabled: false, mode: 'automatic',
     layouts: { mining: defaultLayout('mining'), exobiology: defaultLayout('exobiology'),
       combat: defaultLayout('combat'), notifications: defaultLayout('notifications') },
-    opacity: .75, background: .84, fontSize: 15, border: 1.5, glow: .28, accent: '#ffad58',
+    opacity: .94, background: .91, fontSize: 15, border: 1.5, glow: .60, accent: '#ff9e1b',
     notificationAnchor: 'top-right', notificationSeconds: 5, notificationLimit: 3,
     priorities: { critical: true, warning: true, success: true, information: true },
     visibility: { galaxy: true, system: true, services: true, panels: true, communications: true,
@@ -75,20 +89,32 @@ export function readConfig(value: unknown): Config {
   result.mineThreshold = numeric(input.mineThreshold, 30, 0, 100);
   for (const key of priorities) result.priorities[key] = toggle(record(input.priorities)[key], true);
   for (const key of contexts) result.visibility[key] = toggle(record(input.visibility)[key], result.visibility[key]);
-  result.layouts = readLayouts(input.layouts);
+  if (input.skin !== 2) {
+    const original = defaults();
+    if (result.accent.toLowerCase() === '#ffad58') result.accent = original.accent;
+    if (result.background === .84) result.background = original.background;
+    if (result.opacity === .75) result.opacity = original.opacity;
+    if (result.glow === .28) result.glow = original.glow;
+  }
+  result.layouts = readLayouts(input.layouts, input.skin !== 2);
   for (const [key, layout] of Object.entries(record(input.profiles)).slice(0, 6)) {
-    if (validProfileName(key)) result.profiles[key] = readLayouts(layout);
+    if (validProfileName(key)) result.profiles[key] = readLayouts(layout, false);
   }
   return result;
 }
 export const validProfileName = (name: string) => /^[a-z][a-z0-9 _-]{0,23}$/i.test(name)
   && !Object.hasOwn(Object.prototype, name);
-function readLayouts(value: unknown): Record<Activity, Layout> {
+function readLayouts(value: unknown, migrate: boolean): Record<Activity, Layout> {
   const layouts = Object.fromEntries(activities.map((mode) => [mode, defaultLayout(mode)])) as Record<Activity, Layout>;
   for (const mode of activities) {
     for (const key of panels) {
       const source = record(record(record(value)[mode])[key]);
       const target = layouts[mode][key];
+      if (migrate) {
+        const old = oldPosition(key, mode);
+        const prior = Object.entries(old).every(([property, previous]) => source[property] === previous);
+        if (prior) continue;
+      }
       target.scale = numeric(source.scale, 1, .65, 1.3);
       target.opacity = numeric(source.opacity, 1, .2, 1);
       target.enabled = toggle(source.enabled, target.enabled);
@@ -100,18 +126,17 @@ function readLayouts(value: unknown): Record<Activity, Layout> {
   return layouts;
 }
 export type Rect = { x: number; y: number; width: number; height: number };
-export function panelBounds(panel: Panel, position: Position, mode: Activity, rows = 9): Rect {
+export function panelBounds(panel: Panel, position: Position, mode: Activity): Rect {
+  const [, , w, h] = referenceBoxes[mode][panel];
   const side = panel === 'left' || panel === 'right';
-  const strip = panel === 'top' || panel === 'bottom';
-  const baseWidth = side ? .18 : panel === 'top' ? .32 : .50;
-  const width = Math.min(side ? .185 : .6, baseWidth * position.scale);
-  const height = strip ? .038 * position.scale : Math.min(.30, (.031 + .023 * (mode === 'notifications' ? 3 : rows)) * position.scale);
-  const x = panel === 'left' ? clamp(position.x, .01, .20 - width)
-    : panel === 'right' ? clamp(position.x, .80, .99 - width)
-    : clamp(position.x, .01, .99 - width);
-  const y = panel === 'top' ? clamp(position.y, .01, .11 - height)
-    : panel === 'bottom' ? clamp(position.y, .88, .99 - height)
-    : clamp(position.y, .205, .91 - height);
+  const width = Math.min(side ? .209 : .962, w * position.scale / referenceSize[0]);
+  const height = Math.min(side ? .384 : .086, h * position.scale / referenceSize[1]);
+  const x = panel === 'left' ? clamp(position.x, .008, .227 - width)
+    : panel === 'right' ? clamp(position.x, .773, .994 - width)
+    : clamp(position.x, .008, .994 - width);
+  const y = panel === 'top' ? clamp(position.y, .008, .11 - height)
+    : panel === 'bottom' ? clamp(position.y, .865, .989 - height)
+    : clamp(position.y, .139, .875 - height);
   return { x, y, width, height };
 }
 export function effectiveMode(mode: Mode, recent: Activity): Activity | 'minimal' | 'disabled' {

@@ -28,9 +28,13 @@ Preview and identity
   Four original illustrative scene plates are bundled as WebP. They were
   generated for this feature using OpenAI ImageGen. No game files were used
   to make these assets. The proposal figures are design references and
-  are not redistributed. Windows uses installed Consolas and Linux chooses
-  an installed X11 fixed font. The existing application supplies its
-  existing Lucide icons and FrameShift application identity.
+  are not redistributed. The HUD imports its icon and illustration sprites
+  from the user-provided mockups. The existing application supplies its
+  Lucide icons and FrameShift application identity.
+  Roboto Condensed by the Roboto Project Authors is used to paint HUD artwork.
+  The bundled upright and italic files are licensed under SIL OFL 1.1.
+  Full licence: public/art/tactical-hud/skin/OFL.txt
+  https://github.com/google/fonts/tree/main/ofl/robotocondensed
 
 Existing FrameShift notices remain applicable, including
   data/licenses/EDDI-Apache-2.0.md

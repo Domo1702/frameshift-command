@@ -171,6 +171,29 @@ class X11Backend final : public Platform {
     void paint(const Card& card, const Bounds& size) {
         const float x = card.x * size.width, y = card.y * size.height;
         const float w = card.width * size.width, h = card.height * size.height;
+        if (card.artwork) {
+            const auto& art = *card.artwork;
+            const auto rect = fit_art(art, x, y, w, h);
+            GLuint texture{};
+            glGenTextures(1, &texture);
+            glBindTexture(GL_TEXTURE_2D, texture);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, art.width, art.height, 0, GL_BGRA, GL_UNSIGNED_BYTE, art.pixels.data());
+            glEnable(GL_TEXTURE_2D);
+            glColor4f(1, 1, 1, 1);
+            glBegin(GL_QUADS);
+            glTexCoord2f(0, 0); glVertex2f(rect.left, rect.top);
+            glTexCoord2f(1, 0); glVertex2f(rect.right, rect.top);
+            glTexCoord2f(1, 1); glVertex2f(rect.right, rect.bottom);
+            glTexCoord2f(0, 1); glVertex2f(rect.left, rect.bottom);
+            glEnd();
+            glDisable(GL_TEXTURE_2D);
+            glDeleteTextures(1, &texture);
+            return;
+        }
         const float cut = std::min({w / 8, h / 4, 9.f * size.height / 1080.f});
         const std::array<std::array<float, 2>, 8> points{{{x + cut, y}, {x + w - cut, y},
             {x + w, y + cut}, {x + w, y + h - cut}, {x + w - cut, y + h},

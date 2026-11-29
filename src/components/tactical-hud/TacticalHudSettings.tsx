@@ -1,12 +1,13 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Crosshair, EyeOff, Play, RefreshCw, Square } from 'lucide-react';
 import { desktop } from '../../lib/bridge';
 import {
   activities, anchors, contexts, decide, defaultLayout, defaults, hotkeys, menuNames,
   modeNames, modes, panels, priorities, readConfig, validProfileName, type Config, type Panel,
 } from '../../lib/tactical-hud/model';
-import { alerts, buildScene, event, newSimulation, runScenario, type AlertId } from '../../lib/tactical-hud/simulation';
+import { alerts, event, newSimulation, runScenario, type AlertId } from '../../lib/tactical-hud/simulation';
 import { useHud } from '../../lib/tactical-hud/store';
+import { buildScene } from '../../lib/tactical-hud/skin';
 import { Button } from '../ui/button';
 import { HudPreview } from './HudPreview';
 import './tactical-hud.css';
@@ -52,6 +53,8 @@ export default function TacticalHudSettings() {
   const [alert, setAlert] = useState<AlertId>('material');
   const [profileName, setProfileName] = useState('');
   const [profile, setProfile] = useState('');
+  const fullscreen = useRef<HTMLDialogElement>(null);
+  const [expanded, setExpanded] = useState(false);
   const [importMessage, setImportMessage] = useState('');
   const name = profileName.trim();
   const saveProfile = validProfileName(name) && (Object.hasOwn(config.profiles, name) || Object.keys(config.profiles).length < 6);
@@ -66,7 +69,7 @@ export default function TacticalHudSettings() {
     } catch { setImportMessage('Choose a supported Tactical HUD version 1 JSON file under 32 KiB.'); }
   }
   const decision = decide(config, simulation.game, emergency, true);
-  const scene = useMemo(() => buildScene(previewMode, config, simulation, now), [previewMode, config, simulation, now]);
+  const scene = useMemo(() => buildScene(previewMode, config, simulation, now, true), [previewMode, config, simulation, now]);
   const position = config.layouts[previewMode][panel];
   const set = <K extends keyof Config>(key: K, value: Config[K]) => update((current) => ({ ...current, [key]: value }));
   function changePanel(key: Panel, next: Partial<typeof position>) {
@@ -106,6 +109,10 @@ export default function TacticalHudSettings() {
           <HudPreview mode={previewMode} size={sizes[resolution]} cards={scene} decision={decision}
             move={(id, x, y) => { setPanel(id); changePanel(id, { x, y }); }} />
           <div className="tactical-hud-preview-tools">
+            <Button variant="outline" size="sm" onClick={() => {
+              fullscreen.current?.showModal();
+              setExpanded(true);
+            }}>Expand preview</Button>
             <Button variant="outline" size="sm" onClick={() => scenario((s, c, at) => runScenario(s, previewMode, at, c))}>
               <Play size={14} /> Run scenario
             </Button>
@@ -116,6 +123,11 @@ export default function TacticalHudSettings() {
               </select>
             </Field>
           </div>
+          <dialog ref={fullscreen} className="tactical-hud-enlarged" aria-label="Expanded cockpit preview" onClose={() => setExpanded(false)}>
+            <button type="button" className="tactical-hud-close-preview" onClick={() => fullscreen.current?.close()}>Close preview</button>
+            {expanded && <HudPreview mode={previewMode} size={sizes[resolution]} cards={scene} decision={decision}
+              move={(id, x, y) => { setPanel(id); changePanel(id, { x, y }); }} />}
+          </dialog>
         </section>
         <section className="tactical-hud-inspector" aria-label={tab}>
           {tab === 'Overview' && <>

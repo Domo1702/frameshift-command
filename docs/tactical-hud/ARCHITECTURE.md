@@ -2,13 +2,13 @@
 
 | Layer | Responsibility |
 | --- | --- |
-| Settings and preview | React controls, SVG cockpit overlay, original WebP backgrounds and pointer/keyboard editing |
+| Settings and preview | React controls, shared artwork painter, original WebP backgrounds and pointer/keyboard editing |
 | Shared presentation | Versioned preferences, bounded per-activity geometry, resolved text and colour, notice priority and expiry, deterministic fixtures |
 | FrameShift desktop | Rust supervisor and SQLite preferences, existing read-only journal watcher, independent live visibility gate and emergency latch |
 | C++20 helper | Bounded local IPC parser, fail-closed watchdog, renderer diagnostics and platform interface |
 | Platform backends | Window discovery, input transparency, pixel geometry, emergency shortcut and composition |
 
-The browser and native helper consume the same display list with normalized bounds, relative font and border sizes, glow, RGBA colours, text and optional expiry. SVG, DirectWrite and X11 font rasterization can differ in letter metrics. Browser preview scene plates stay in the application.
+The browser and native helper use the same HUD artwork. The application renders licensed fonts, mockup sprites and dynamic readings into transparent tiles. The preview displays those tiles and the helper composites their premultiplied BGRA pixels with normalized placement and expiry. Browser cockpit scene plates stay in the application. [Mockup artwork](MOCKUP-ARTWORK.md)
 
 Fixture events have a monotonic sequence, timestamp, type and optional validated argument. Missing, malformed, duplicate and out-of-order input is rejected. Scenarios apply a fixed sequence at a caller-supplied timestamp. Notice history is session-local and bounded to 40 entries.
 
