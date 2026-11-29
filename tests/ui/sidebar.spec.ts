@@ -89,6 +89,7 @@ test('Data is available inside Settings and the compact rail persists', async ({
     'Journal Connection',
     'Display & Replay',
     'Notifications & Overlay',
+    'Tactical HUD — Experimental',
     'Voice Announcements',
     'Providers & Privacy',
     'Integrations',

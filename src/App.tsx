@@ -1,3 +1,4 @@
+import { useTacticalHudRuntime } from './lib/tactical-hud/store';
 import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
@@ -84,6 +85,7 @@ const navigation: { name: Page; label?: string; icon: typeof Home; section?: str
   { name: 'Settings', icon: Settings2 },
 ];
 export default function App() {
+  useTacticalHudRuntime();
   const [navigationSettingsRequest,setNavigationSettingsRequest]=useState(0);
   useEffect(()=>{let disposed=false;let off:(()=>void)|undefined;if(desktop)void listen('navigation-settings',()=>{if(!disposed){useApp.getState().setPage('Navigation');setNavigationSettingsRequest(n=>n+1);}}).then(stop=>{if(disposed)stop();else off=stop;});return()=>{disposed=true;off?.();};},[]);
   const [carrierSettingsRequest, setCarrierSettingsRequest] = useState(0);

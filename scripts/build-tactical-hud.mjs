@@ -1,0 +1,38 @@
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+if (!['win32', 'linux'].includes(process.platform)) {
+  console.error('The Tactical HUD helper builds on Windows and Linux X11.');
+  process.exit(1);
+}
+
+const source = resolve('native/tactical-hud');
+const work = resolve('.tools/tactical-hud', process.platform + '-' + process.arch);
+const bundle = resolve('.tools/tactical-hud/bundle');
+const cmake = process.env.CMAKE ?? 'cmake';
+function run(args) {
+  const result = spawnSync(cmake, args, { stdio: 'inherit' });
+  if (result.status !== 0) {
+    if (result.error) console.error(result.error.message);
+    process.exit(result.status ?? 1);
+  }
+}
+
+const options = ['-S', source, '-B', work, '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_TRY_COMPILE_CONFIGURATION=Release'];
+if (process.platform === 'win32' && !process.env.CMAKE_GENERATOR) {
+  const toolsReady = spawnSync('where.exe', ['nmake.exe'], { stdio: 'ignore' }).status === 0;
+  if (toolsReady) options.push('-G', 'NMake Makefiles');
+  else {
+    const architecture = { x64: 'x64', arm64: 'ARM64', ia32: 'Win32' }[process.arch];
+    if (architecture) options.push('-A', architecture);
+  }
+}
+run(options);
+run(['--build', work, '--config', 'Release', '--parallel']);
+mkdirSync(bundle, { recursive: true });
+for (const binary of ['frameshift-tactical-hud.exe', 'frameshift-tactical-hud']) {
+  const stale = resolve(bundle, binary);
+  if (existsSync(stale)) rmSync(stale);
+}
+run(['--install', work, '--config', 'Release', '--prefix', bundle]);

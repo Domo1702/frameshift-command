@@ -1,7 +1,8 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'react';
 import {
   Bell,
   ChevronRight,
+  Crosshair,
   Database,
   Download,
   FolderOpen,
@@ -37,10 +38,13 @@ export type Preferences = {
   model: string;
   keyConfigured: boolean;
 };
+const TacticalHudSettings = lazy(() => import('./tactical-hud/TacticalHudSettings'));
+const tacticalSection = 'Tactical HUD — Experimental';
 const categories = [
   { name: 'Journal Connection', icon: FolderOpen },
   { name: 'Display & Replay', icon: Monitor },
   { name: 'Notifications & Overlay', icon: Bell },
+  { name: tacticalSection, icon: Crosshair },
   { name: 'Voice Announcements', icon: Mic },
   { name: 'Providers & Privacy', icon: ShieldCheck },
   { name: 'Integrations', icon: Plug },
@@ -519,6 +523,7 @@ export function Settings({
         ),
       },
     ],
+    [tacticalSection]: [],
     Integrations: [
       {
         title: 'Elite Intel',
@@ -657,7 +662,9 @@ export function Settings({
           ))}
         </div>
         <div className="settings-category">
-          <h2>{section}</h2>
+          {section === tacticalSection
+            ? <Suspense fallback={<p role="status">Loading Tactical HUD…</p>}><TacticalHudSettings /></Suspense>
+            : <h2>{section}</h2>}
           {groups[section].map((group) => (
             <SettingsDisclosure
               key={group.title}

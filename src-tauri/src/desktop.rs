@@ -72,6 +72,9 @@ pub(crate) fn publish(app: &tauri::AppHandle) {
 }
 fn connection(app: &tauri::AppHandle, value: Value) {
     let runtime = app.state::<Runtime>();
+    if value["status"] != "Watching" {
+        app.state::<crate::tactical_hud_desktop::HudRuntime>().update_telemetry(Default::default());
+    }
     if let Ok(mut status) = runtime.status.lock() {
         *status = value;
     }
@@ -111,7 +114,8 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
             connection(&app, json!({"status":"Error","message":e.to_string()}));
             return;
         }
-        let scan_once = |historical, changed: Option<&[PathBuf]>| -> Result<bool> {
+        let mut hud_session = 0;
+        let mut scan_once = |historical, changed: Option<&[PathBuf]>| -> Result<bool> {
             if flag.load(Ordering::SeqCst) {
                 return Ok(false);
             }
@@ -123,7 +127,14 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
                 Some(paths) => journal::scan_changed(&mut db, &directory, paths)?,
                 None => journal::scan(&mut db, &directory, historical)?,
             };
-            let snapshots = journal::reconcile_companions(&mut db, &directory)?;
+            if changed.is_none() || added > 0 {
+                hud_session = crate::tactical_hud_desktop::journal_session(&db, &directory);
+            }
+            let (snapshots, status) = journal::reconcile_companions_with_status(&mut db, &directory)?;
+            let hud = app.state::<crate::tactical_hud_desktop::HudRuntime>();
+            if !flag.load(Ordering::SeqCst) {
+                hud.update_telemetry(crate::tactical_hud_desktop::observe(status.as_ref(), hud_session));
+            }
             Ok(added > 0 || snapshots)
         };
         if let Err(e) = scan_once(true, None) {
@@ -723,6 +734,7 @@ pub fn run() {
             if let Some(window)=app.get_webview_window("main") {
                 crate::renderer_recovery::install(&window).map_err(std::io::Error::other)?;
             }
+            crate::tactical_hud_desktop::initialize(app.handle());
             crate::explorer_overlay::initialize(app.handle()).map_err(std::io::Error::other)?;
             crate::carrier_overlay::initialize(app.handle()).map_err(std::io::Error::other)?;
             crate::navigation_overlay::initialize(app.handle()).map_err(std::io::Error::other)?;
@@ -735,6 +747,9 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            crate::tactical_hud_desktop::tactical_hud_sync,
+            crate::tactical_hud_desktop::tactical_hud_status,
+            crate::tactical_hud_desktop::tactical_hud_action,
             crate::operations_desktop::operations_control,
             crate::navigation_desktop::navigation_action,
             crate::navigation_desktop::navigation_open_planner,
@@ -807,6 +822,7 @@ pub fn run() {
                 if let Some(runtime) = app.try_state::<Runtime>() {
                     runtime.stop();
                 }
+                crate::tactical_hud_desktop::shutdown(app);
                 crate::voice::shutdown(app);
             }
         });

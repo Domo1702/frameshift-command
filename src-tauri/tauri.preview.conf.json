@@ -4,7 +4,7 @@
   "version": "0.12.4-preview.1",
   "identifier": "com.frameshift.command.preview",
   "build": {
-    "beforeBuildCommand": "npm run build:preview",
+    "beforeBuildCommand": "npm run build:hud && npm run build:preview",
     "frontendDist": "../dist-preview"
   },
   "app": {
@@ -63,10 +63,12 @@
       "nsis"
     ],
     "createUpdaterArtifacts": false,
-    "resources": [
-      "../data/licenses/EDDI-Apache-2.0.md",
-      "../data/licenses/EliteDangerousRegionMap-MIT.txt"
-    ]
+    "resources": {
+      "../data/licenses/EDDI-Apache-2.0.md": "_up_/data/licenses/EDDI-Apache-2.0.md",
+      "../data/licenses/EliteDangerousRegionMap-MIT.txt": "_up_/data/licenses/EliteDangerousRegionMap-MIT.txt",
+      "../.tools/tactical-hud/bundle/": "tactical-hud/",
+      "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
+    }
   },
   "plugins": {
     "updater": null

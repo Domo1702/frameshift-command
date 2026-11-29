@@ -9,12 +9,39 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[cfg(not(target_os = "linux"))]
 pub fn default_directory() -> Option<PathBuf> {
     std::env::var_os("USERPROFILE").map(PathBuf::from).map(|p| {
         p.join("Saved Games")
             .join("Frontier Developments")
             .join("Elite Dangerous")
     })
+}
+
+#[cfg(target_os = "linux")]
+pub fn default_directory() -> Option<PathBuf> {
+    let home = PathBuf::from(std::env::var_os("HOME")?);
+    let data = std::env::var_os("XDG_DATA_HOME").map(PathBuf::from)
+        .unwrap_or_else(|| home.join(".local/share"));
+    let steam = [data.join("Steam"), home.join(".steam/steam"), home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam")];
+    let relative = Path::new("steamapps/compatdata/359320/pfx/drive_c/users/steamuser/Saved Games/Frontier Developments/Elite Dangerous");
+    for directory in steam {
+        if directory.join(relative).is_dir() { return Some(directory.join(relative)); }
+        let Ok(libraries) = fs::read_to_string(directory.join("steamapps/libraryfolders.vdf")) else { continue };
+        for line in libraries.lines() {
+            let mut quoted = line.split('"');
+            quoted.next();
+            let Some(key) = quoted.next() else { continue };
+            if key != "path" && key.parse::<u32>().is_err() { continue; }
+            let path = quoted.nth(1).unwrap_or_default();
+            let root = Path::new(path);
+            if root.is_absolute() {
+                let journal = root.join(relative);
+                if journal.is_dir() { return Some(journal); }
+            }
+        }
+    }
+    None
 }
 pub fn journal_files(dir: &Path) -> Result<Vec<PathBuf>> {
     if !dir.is_dir() {
@@ -139,10 +166,15 @@ pub const COMPANION_FILES: &[&str] = &[
     "ShipLocker.json",
     "NavRoute.json",
 ];
+#[cfg(test)]
 pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
+    reconcile_companions_with_status(db, dir).map(|(changed, _)| changed)
+}
+pub fn reconcile_companions_with_status(db: &mut Database, dir: &Path) -> Result<(bool, Option<Value>)> {
     let Some(active) = db.state.active.clone() else {
-        return Ok(false);
+        return Ok((false, None));
     };
+    let mut hud_status = None;
     let mut next = None;
     let mut changed = false;
     let mut hashes = Vec::new();
@@ -161,6 +193,7 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
         let Ok(mut event) = serde_json::from_slice::<Value>(&bytes) else {
             continue;
         };
+        if *name == "Status.json" { hud_status = Some(event.clone()); }
         // Some game versions call the companion event Route. The journal marker
         // contains no waypoints; normalize only the read-only companion file.
         if *name == "NavRoute.json" && event["Route"].is_array() {event["event"]=serde_json::json!("NavRoute");}
@@ -207,7 +240,7 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
     if changed {
         db.save_state_and_prefs(next.expect("changed companion state"), &hashes)?;
     }
-    Ok(changed)
+    Ok((changed, hud_status))
 }
 
 #[cfg(test)]
