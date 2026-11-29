@@ -33,3 +33,18 @@ Run the following on Windows and at least one Linux X11 and Steam Proton configu
 - [ ] Compare overlay-on versus overlay-off CPU, GPU, renderer memory, game average and 1% low FPS. Use repeated fixed-length runs with a reproducible scene and matching settings. Measure IPC and visibility latencies from monotonic timestamps separately.
 
 Current automation, fixture measurements and remaining hardware gates are in the [completion report](PHASE-0-COMPLETION-REPORT.md).
+
+## Phase 1 manual gameplay acceptance
+
+Use the internal combined Preview on Windows and on Linux with Proton under a compatible X11 compositor. Select the real journal directory and enable Tactical HUD. Keep explicit desktop test mode for synthetic demonstrations.
+
+| Scenario | Record evidence |
+| --- | --- |
+| Connect with the game already running | Confirm game-window discovery, matched journal session and production provider. Observe that startup history produces no transient notices. |
+| Trigger supported events through normal play | Compare one inventory, navigation, safety or mission notice to the reported journal fields and timing. Check priority color, aggregation and expiry. |
+| Open a suppressed interface | Check galaxy map, system map, services and scanner behavior. Confirm continued local history and no queued flood on return. |
+| Restart each component independently | Test stopping and restarting only the overlay, restarting FrameShift, and starting a new game session. Note whether stale transients return or an extra helper stays running. |
+| Check settings and privacy | Change a category and duration. Test the streamer setting and optional local history persistence. Enable a supported local voice if available and check expiry and cancellation. |
+| Validate deployment | Install the appropriate internal package and check that the bundled helper runs. Confirm uninstall behavior and describe any compositor, scaling or suffix-specific issue. |
+
+Record the FrameShift build, environment, display mode, ready/acknowledged times and observations. Keep real Commander identities and full journal content out of screenshots or exports intended for sharing. Capture a separate gameplay performance sample for sustained use.

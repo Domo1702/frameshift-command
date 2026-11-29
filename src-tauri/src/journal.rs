@@ -274,6 +274,18 @@ mod tests {
     use super::*;
     use std::io::Write;
     #[test]
+    fn oversized_and_incomplete_records_leave_following_complete_records_available() {
+        let mut data = vec![b'x'; 8 * 1024 * 1024 + 1];
+        data.extend_from_slice(b"\n{}\n{");
+        let mut reader = BufReader::new(data.as_slice());
+        let (offset, complete, line) = journal_line(&mut reader).unwrap();
+        assert_eq!(offset, 8 * 1024 * 1024 + 2);
+        assert!(complete && line.is_none());
+        let (n, complete, line) = journal_line(&mut reader).unwrap();
+        assert_eq!((n, complete, line.as_deref()), (3, true, Some(b"{}\n".as_slice())));
+        assert_eq!(journal_line(&mut reader).unwrap(), (1, false, None));
+    }
+    #[test]
     fn surface_status_replacement_partial_write_removal_recovery_and_sessions() {
         let dir=tempfile::tempdir().unwrap();
         fs::write(dir.path().join("Journal.1.log"),fixture()+&event("Location",",\"StarSystem\":\"HIP 36601\"" )).unwrap();

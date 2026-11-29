@@ -20,6 +20,8 @@ In Settings → Tactical HUD → Notifications, choose a preset or set per-categ
 
 Search history by title, message or location and filter by priority, category or session. Mark items read or dismiss a visible item. History starts in memory and can be saved locally by enabling Keep history across restarts. The defaults retain up to 120 items for seven days. Streamer privacy redacts commander and wing details in HUD-specific history and artwork. Complete chat messages are never stored in HUD history.
 
+Summarize missed warnings can deliver a single count on the next eligible telemetry update. Ordinary suppressed notices stay in history. The diagnostic category is reserved for future diagnostic notices. Source health is available on Diagnostics now.
+
 Voice is separately opt-in. Enable Speak eligible notifications and the desired supported category, then select a supported local voice and enable Other in the existing Voice Announcements settings. The HUD speaks controlled event titles for safety, combat, missions, navigation and materials. It honors the voice provider, importance setting, local context, expiry and queue limits. No recognition engine or cloud service is added.
 
 ## Replay and diagnostics

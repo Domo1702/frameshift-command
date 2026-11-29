@@ -146,12 +146,15 @@ try {
     assert.equal(initial.facts['nav.system'].value, 'Sol');
     assert.equal(initial.history.length, 0, 'startup journal history does not announce');
     const appended = performance.now();
+    const appendWallTime = Date.now();
     appendFileSync(journal, lines(material, material));
     const live = await until(async () => {
       const value = await production();
       return value.active.some((notice) => notice.message === 'Iron +4') && value;
     }, 'aggregate a real journal append in the production queue');
-    productionFixture = { observedAppendToQueueMs: performance.now() - appended, processingMs: live.diagnostics.processingMs };
+    const collected = live.active.find((notice) => notice.message === 'Iron +4');
+    productionFixture = { appendToFirstEnqueueMs: collected.createdAt - appendWallTime,
+      observedAppendToQueueMs: performance.now() - appended, processingMs: live.diagnostics.processingMs };
     assert.equal(live.history.length, 1);
     await ui.getByRole('navigation', { name: 'Tactical HUD settings' }).getByRole('button', { name: 'Notifications' }).click();
     await ui.getByText('MATERIAL COLLECTED', { exact: true }).waitFor();

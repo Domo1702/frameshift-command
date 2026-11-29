@@ -2025,6 +2025,61 @@ mod tests {
         );
         assert!(p.engine.history.is_empty());
     }
+
+    #[test]
+    fn replay_recovers_without_announcing_duplicates_delayed_events_or_old_sessions() {
+        let frame = replay("Recovery and rotation", usize::MAX).unwrap();
+        assert_eq!(frame.view.lifecycle, "Simulated replay");
+        assert_eq!(frame.cursor, frame.total);
+        assert!(frame.next_delay_ms.is_none());
+        assert_eq!(frame.view.diagnostics.invalid, 1);
+        assert_eq!(frame.view.diagnostics.out_of_order, 1);
+        assert_eq!(frame.view.facts["nav.system"].value, json!("Achenar"));
+        assert_eq!(frame.view.history.len(), 1);
+        assert!(frame.view.active.is_empty());
+        assert_eq!(frame.view.notifications.voice_requested, 0);
+    }
+
+    #[test]
+    fn target_release_and_expired_signal_records_do_not_leave_active_artwork() {
+        let at = now_ms();
+        let mut p = enabled();
+        p.apply_event(
+            &event(
+                "ShipTargeted",
+                at,
+                json!({"TargetLocked":true,"ShieldHealth":42.0}),
+            ),
+            "locked".into(),
+            at,
+            at,
+            false,
+            true,
+        );
+        assert!(p.facts.contains_key("combat.target"));
+        p.apply_event(
+            &event("ShipTargeted", at + 20, json!({"TargetLocked":false})),
+            "lost".into(),
+            at + 20,
+            at + 20,
+            false,
+            true,
+        );
+        assert!(!p.facts.contains_key("combat.target"));
+        p.apply_event(
+            &event(
+                "FSSSignalDiscovered",
+                at,
+                json!({"SignalName":"$USS_Type_VeryValuableSalvage;","TimeRemaining":1.5}),
+            ),
+            "expired".into(),
+            at,
+            at + 2_000,
+            false,
+            true,
+        );
+        assert!(p.engine.history.is_empty());
+    }
 }
 
 #[derive(Serialize)]
