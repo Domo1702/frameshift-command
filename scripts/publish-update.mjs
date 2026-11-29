@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, statSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve, basename } from 'node:path';
 
@@ -12,6 +12,17 @@ if (!/^\d+\.\d+\.\d+$/.test(version))
 const directory = resolve('src-tauri/target/release/bundle/nsis');
 const filename = `FrameShift Command_${version}_x64-setup.exe`;
 const publicFilename = filename.replaceAll(' ', '.');
+const linuxArgument = process.argv.find((value) => value.startsWith('--linux-dir='))?.slice(12);
+const linuxDirectory = linuxArgument ? resolve(linuxArgument) : null;
+const linuxArtifacts = linuxDirectory
+  ? readdirSync(linuxDirectory)
+      .filter((name) => /\.(deb|rpm|AppImage)$/.test(name))
+      .map((name) => resolve(linuxDirectory, name))
+  : [];
+if (linuxDirectory && ['.deb', '.rpm', '.AppImage'].some(
+  (extension) => linuxArtifacts.filter((name) => name.endsWith(extension)).length !== 1,
+)) throw new Error('Linux release must contain exactly one DEB, RPM and AppImage');
+
 const installerPath = resolve(directory, filename);
 const signature = readFileSync(`${installerPath}.sig`, 'utf8').trim();
 if (!signature || !/^[A-Za-z0-9+/=\s]+$/.test(signature))
@@ -128,7 +139,7 @@ if (response.status === 404)
       name: `FrameShift Command ${version}`,
       draft: true,
       prerelease: false,
-      body: `${notes}\n\nWindows x64 release. Existing updater-enabled installations can update in-app; the manual installer is also available below.\n\nUpdater artifacts are cryptographically signed. Windows Authenticode signing is not configured. Your settings, builds and journal data are preserved. No GitHub sign-in is needed to download.\n\nSHA-256: ${installer.sha256}`,
+      body: `${notes}\n\nWindows and Linux x64 release. Existing updater-enabled Windows installations can update in-app; the manual installer is also available below.\n\nUpdater artifacts are cryptographically signed. Windows Authenticode signing is not configured. Your settings, builds and journal data are preserved. No GitHub sign-in is needed to download.\n\nSHA-256: ${installer.sha256}`,
     }),
   );
 if (!response.ok) throw new Error('Release preparation failed: ' + response.status);
@@ -137,6 +148,7 @@ const artifacts = [
   artifact(installerPath, publicFilename),
   artifact(`${installerPath}.sig`, `${publicFilename}.sig`),
   artifact(manifestPath, 'latest.json'),
+  ...linuxArtifacts.map((path) => artifact(path)),
 ];
 const uploaded = [];
 for (const item of artifacts) {
