@@ -58,8 +58,12 @@ pub fn navigation_open_planner(kind: String) -> navigation::Result<()> {
     }
     #[cfg(not(windows))]
     {
-        let _ = url;
-        Err("External planner handoff requires Windows".into())
+        let mut child = std::process::Command::new("xdg-open")
+            .arg(url)
+            .spawn()
+            .map_err(|e| format!("Could not open browser with xdg-open: {e}"))?;
+        std::thread::spawn(move || child.wait());
+        Ok(())
     }
 }
 pub fn normalize_system(v: &Value, id: &str) -> navigation::Result<Value> {

@@ -9,12 +9,66 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[cfg(windows)]
 pub fn default_directory() -> Option<PathBuf> {
     std::env::var_os("USERPROFILE").map(PathBuf::from).map(|p| {
         p.join("Saved Games")
             .join("Frontier Developments")
             .join("Elite Dangerous")
     })
+}
+#[cfg(not(windows))]
+pub fn default_directory() -> Option<PathBuf> {
+    let home = std::env::var_os("HOME").map(PathBuf::from)?;
+    let candidates = proton_journal_candidates(&home);
+    candidates
+        .iter()
+        .find(|p| p.is_dir())
+        .or(candidates.first())
+        .cloned()
+}
+/// Steam app id of Elite Dangerous; Proton keeps its Windows profile in compatdata/<id>.
+#[cfg(not(windows))]
+const ELITE_STEAM_APP_ID: &str = "359320";
+/// Journal locations under Proton, in preference order: native Steam, then Flatpak Steam,
+/// then every extra library listed in each Steam root's libraryfolders.vdf.
+#[cfg(not(windows))]
+pub fn proton_journal_candidates(home: &Path) -> Vec<PathBuf> {
+    let roots = [
+        home.join(".local/share/Steam"),
+        home.join(".steam/steam"),
+        home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam"),
+    ];
+    let mut libraries: Vec<PathBuf> = roots.to_vec();
+    for root in &roots {
+        if let Ok(vdf) = fs::read_to_string(root.join("steamapps/libraryfolders.vdf")) {
+            libraries.extend(library_paths(&vdf));
+        }
+    }
+    let mut out: Vec<PathBuf> = Vec::new();
+    for library in libraries {
+        let dir = library
+            .join("steamapps/compatdata")
+            .join(ELITE_STEAM_APP_ID)
+            .join("pfx/drive_c/users/steamuser/Saved Games/Frontier Developments/Elite Dangerous");
+        if !out.contains(&dir) {
+            out.push(dir);
+        }
+    }
+    out
+}
+#[cfg(not(windows))]
+fn library_paths(vdf: &str) -> Vec<PathBuf> {
+    vdf.lines()
+        .filter_map(|line| {
+            // Lines look like: "path"		"/mnt/games/SteamLibrary"
+            let mut quoted = line.split('"').skip(1).step_by(2);
+            if quoted.next()? != "path" {
+                return None;
+            }
+            quoted.next().map(PathBuf::from)
+        })
+        .collect()
 }
 pub fn journal_files(dir: &Path) -> Result<Vec<PathBuf>> {
     if !dir.is_dir() {
@@ -214,6 +268,26 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
 mod tests {
     use super::*;
     use std::io::Write;
+    #[cfg(not(windows))]
+    #[test]
+    fn proton_candidates_include_extra_steam_libraries_and_prefer_existing() {
+        let home = tempfile::tempdir().unwrap();
+        let steam = home.path().join(".local/share/Steam/steamapps");
+        fs::create_dir_all(&steam).unwrap();
+        let library = home.path().join("games/SteamLibrary");
+        fs::write(
+            steam.join("libraryfolders.vdf"),
+            format!("\"libraryfolders\"\n{{\n\t\"1\"\n\t{{\n\t\t\"path\"\t\t\"{}\"\n\t\t\"label\"\t\t\"\"\n\t}}\n}}\n", library.display()),
+        )
+        .unwrap();
+        let tail = "steamapps/compatdata/359320/pfx/drive_c/users/steamuser/Saved Games/Frontier Developments/Elite Dangerous";
+        let candidates = proton_journal_candidates(home.path());
+        assert_eq!(candidates[0], home.path().join(".local/share/Steam").join(tail));
+        assert!(candidates.contains(&library.join(tail)));
+        assert_eq!(candidates.iter().filter(|c| **c == library.join(tail)).count(), 1);
+        fs::create_dir_all(library.join(tail)).unwrap();
+        assert_eq!(candidates.iter().find(|p| p.is_dir()), Some(&library.join(tail)));
+    }
     #[test]
     fn surface_status_replacement_partial_write_removal_recovery_and_sessions() {
         let dir=tempfile::tempdir().unwrap();

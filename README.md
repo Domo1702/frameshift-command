@@ -1,10 +1,10 @@
 # FrameShift Command
 
-A local-first Windows desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
+A local-first Windows and Linux desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
 
-**Current stable release: v0.12.4** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.12.4) · [Release report](docs/RELEASE-0.12.4.md)
+**Current release: v1.0.0** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v1.0.0)
 
-The installed application needs no Node.js, Python or separate server. Existing updater-enabled installations show an **Update available** banner. In v0.12.4, manual checks are under **Settings → Data & Updates → Application Updates**.
+The installed application needs no Node.js, Python or separate server. Existing updater-enabled installations show an **Update available** banner. On Windows, manual checks are under **Settings → Data & Updates → Application Updates**.
 
 ## New in v0.12.4
 
@@ -22,6 +22,10 @@ The installed application needs no Node.js, Python or separate server. Existing 
 - Compact 88-pixel material cards across Raw, Manufactured, Encoded, Guardian and Thargoid rows. Grade above the icon, material name and owned/maximum count stay visible; card progress bars are removed. Existing tabs, filters, family headings, favorites and details are retained.
 - Correct material bundle overflow: when 199 of 200 slots are occupied, a three-unit pickup accepts one. Later crafting, trades and rewards use the corrected inventory.
 - One-time retained-journal inventory repair corrects saved over-counts and subsequent consumption. Full journal snapshots remain authoritative; unverified special-material limits remain unknown. Other Commander state, layouts, consent and journal offsets are preserved.
+
+## Linux
+
+Linux x86_64 packages include Debian, RPM and AppImage builds. The Linux integration supports Steam and Proton journal discovery. Windows-specific voice and overlay capabilities vary by platform. Linux updater artifacts are disabled, so install subsequent Linux releases using the package for your distribution. Consult the release assets for available packages.
 
 ## Included in v0.12.4
 
@@ -44,12 +48,12 @@ Commander switching, separate Live/Legacy profiles, historical imports, isolated
 
 ## Install and connect
 
-1. Download **FrameShift.Command_0.12.4_x64-setup.exe** from the [official release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v0.12.4). Close FrameShift before running the installer. Microsoft WebView2 is required; the installer can download it if absent.
+1. Download **FrameShift.Command_1.0.0_x64-setup.exe** from the [official release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v1.0.0). Close FrameShift before running the installer. Microsoft WebView2 is required; the installer can download it if absent.
 2. Launch **FrameShift Command** and connect the detected journal folder, or use **Settings → Journal Connection → Journal folder → Browse → Import & watch**.
 3. The usual folder is `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. Existing records import first; new journal events update the application live.
 4. Select your Commander in the top bar. Enable external providers individually in Settings only if wanted.
 
-Updater-enabled builds can install v0.12.4 in-app. Builds through 0.1.24 need a manual installation first. The installer has no Windows Authenticode signature; updater artifacts are cryptographically signed with the existing application key. Downloads require no GitHub login.
+Updater-enabled Windows builds can install v1.0.0 in-app. Builds through 0.1.24 need a manual installation first. The installer has no Windows Authenticode signature; updater artifacts are cryptographically signed with the existing application key. Downloads require no GitHub login.
 
 ## Evidence, notifications and privacy
 
@@ -73,7 +77,7 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 
 | Channel | Purpose |
 | --- | --- |
-| `master` | Approved stable private source, currently v0.12.4. |
+| `master` | Approved stable private source, currently v1.0.0. |
 | `preview` | One shared development/test branch. Explorer, Exobiology and Powerplay coexist here. |
 | [Public releases repository](https://github.com/Domo1702/frameshift-command-releases) | Stable installers, detached updater signatures and `latest.json`; no application source. |
 

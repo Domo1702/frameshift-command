@@ -32,6 +32,21 @@ pub fn create(
     crate::renderer_recovery::install(&w)?;
     Ok(w)
 }
+/// Applies click-through and visibility together. On Linux (GTK), cursor-event changes
+/// require a realised GdkWindow, which a hidden window does not have yet, so they
+/// are applied after showing and skipped while hidden.
+pub fn apply_visibility(w: &tauri::WebviewWindow, click_through: bool, visible: bool) -> Result<()> {
+    #[cfg(windows)]
+    w.set_ignore_cursor_events(click_through)
+        .map_err(|e| e.to_string())?;
+    if visible { w.show() } else { w.hide() }.map_err(|e| e.to_string())?;
+    #[cfg(not(windows))]
+    if visible {
+        w.set_ignore_cursor_events(click_through)
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
 pub fn place(app: &tauri::AppHandle, w: &tauri::WebviewWindow, key: &str) -> Result<()> {
     let geometry = app
         .state::<Runtime>()

@@ -1,0 +1,1 @@
+FrameShift Command 1.0.0 adds Linux distribution alongside the Windows desktop release. The Linux integration supports Steam and Proton journal discovery and system credential storage. Elite Intel integration and the FrameShift desktop shutdown fix are included. Linux voice and game-overlay capabilities vary by platform.

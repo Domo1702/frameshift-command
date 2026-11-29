@@ -112,6 +112,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
         .and_then(|v| serde_json::from_value(v).ok())
         .unwrap_or_default();
     let library = crate::voice_library_desktop::initialize(app)?;
+    #[cfg_attr(not(windows), allow(unused_variables))]
     let worker_library = library.clone();
     let shared = Arc::new(Mutex::new(Shared {
         settings: settings.normalized(),

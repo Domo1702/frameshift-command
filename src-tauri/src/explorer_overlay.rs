@@ -455,6 +455,9 @@ fn tick(app: &tauri::AppHandle) -> Result<()> {
     if ready && ack == p["event"]["id"].as_str().unwrap_or("") {
         if !w.is_visible().map_err(|e| e.to_string())? {
             w.show().map_err(|e| e.to_string())?;
+            #[cfg(not(windows))]
+            w.set_ignore_cursor_events(true)
+                .map_err(|e| e.to_string())?;
         }
         if let Ok(mut s) = state.inner.lock() {
             s.shown = p["event"]["id"].as_str().unwrap_or("").to_string();
@@ -486,6 +489,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
             sounds: std::collections::VecDeque::new(),
         }),
     });
+    #[cfg_attr(not(windows), allow(unused_variables))]
     let w = WebviewWindowBuilder::new(
         app,
         LABEL,
@@ -508,6 +512,9 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     .map_err(|e| e.to_string())?;
     #[cfg(windows)]
     crate::renderer_recovery::install(&w)?;
+    // GTK has no GdkWindow for a hidden window yet; on Linux click-through is
+    // applied when the notification is first shown (see `tick`).
+    #[cfg(windows)]
     w.set_ignore_cursor_events(true)
         .map_err(|e| e.to_string())?;
     let (tx, rx) = mpsc::channel();
