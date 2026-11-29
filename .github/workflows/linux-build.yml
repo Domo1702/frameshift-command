@@ -1,0 +1,43 @@
+name: Linux build
+on:
+  workflow_dispatch:
+  push:
+    branches: [preview, master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libssl-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2 libdbus-1-dev
+      - name: Install JavaScript dependencies
+        run: npm ci
+      - name: Test frontend
+        run: npm test
+      - name: Test Rust
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features
+      - name: Build Linux installers
+        run: npm run tauri -- build --features desktop --bundles deb,rpm,appimage --ci
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: frameshift-linux-x86_64
+          path: |
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/rpm/*.rpm
+            src-tauri/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
+          retention-days: 14

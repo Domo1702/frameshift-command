@@ -1172,7 +1172,7 @@ dependencies = [
 
 [[package]]
 name = "frameshift-command"
-version = "0.12.4"
+version = "1.0.0"
 dependencies = [
  "bzip2",
  "chrono",
