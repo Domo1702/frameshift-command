@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { activities, decide, defaults, demoGame, effectiveMode, readConfig } from './model';
+import { panelProjection } from './perspective';
 import { activeNotices, applyFixture, event, newSimulation, runScenario } from './simulation';
 import { buildScene } from './skin';
 
@@ -109,5 +110,31 @@ describe('Tactical HUD layout model', () => {
     const card = buildScene('mining', config, newSimulation(), 0).find(({ id }) => id === 'left');
     expect(card).toMatchObject({ accent: '#112233', opacity: .47 });
     expect(card?.width).toBeCloseTo(324 * .7 / 1672);
+  });
+  it('adds reference angles to earlier layouts and preserves valid saved angles', () => {
+    const priorLayouts = { combat: { left: { x: .012, y: .3 } } };
+    const config = readConfig({ version: 1, skin: 2, layouts: priorLayouts, profiles: { Custom: priorLayouts } });
+    const left = defaults().layouts.combat.left;
+    expect(config.layouts.combat.left).toMatchObject({ ...left, x: .012, y: .3 });
+    expect(config.profiles.Custom.combat.left).toEqual(config.layouts.combat.left);
+    config.profiles.Custom.combat.left.twist = -22;
+    config.layouts.combat.right.tilt = 100;
+    config.layouts.combat.top.twist = 15;
+    const loaded = readConfig(config);
+    expect(loaded.profiles.Custom.combat.left.twist).toBe(-22);
+    expect(loaded.layouts.combat.right.tilt).toBe(10);
+    expect(loaded.layouts.combat.top.twist).toBe(0);
+  });
+  it('keeps the border and interior on one plane as the panel turns inward', () => {
+    const width = 349, height = 345;
+    const { project, unproject } = panelProjection(width, height, defaults().layouts.combat.left);
+    expect(project(width / 2, height / 2)).toEqual({ x: width / 2, y: height / 2 });
+    expect(project(width, 0).y).toBeGreaterThan(project(0, 0).y);
+    expect(project(width, height).y).toBeLessThan(project(0, height).y);
+    const start = project(0, 38), middle = project(77, 38), end = project(width, 38);
+    expect((middle.y - start.y) / (middle.x - start.x)).toBeCloseTo((end.y - start.y) / (end.x - start.x), 10);
+    const original = unproject(middle.x, middle.y);
+    expect(original.x).toBeCloseTo(77);
+    expect(original.y).toBeCloseTo(38);
   });
 });

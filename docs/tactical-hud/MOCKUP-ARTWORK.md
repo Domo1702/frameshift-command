@@ -4,6 +4,8 @@ The four supplied cockpit mockups are the reference for the HUD layer. The curre
 
 Open **Settings → Tactical HUD — Experimental**, choose an activity and select **Expand preview** for a larger comparison. Choose **Restore this layout** on any activity to apply its reference positions. Saved custom positions and named profiles carry forward. Original untouched Phase 0 default slots update automatically.
 
+In the **Layout editor**, select the left or right support panel to turn it with **Twist (Y axis)** or rotate it in the view with **Tilt**. Its frame, text, icons and dividers follow the same plane in the cockpit preview and the native overlay. Each activity has its own reference angles. Saving a layout profile includes both angles, and restoring the layout applies the reference angles again.
+
 The live renderer draws the HUD over the actual game window. The preview uses its own cockpit scene plates. The game still supplies its radar, target reticle and central instruments. The six notification rows in the untouched preview and desktop test mode are demo examples. Active notifications use the configured expiry and cap. Activity readings retain the DEMO DATA label.
 
 ## Artwork and type
@@ -20,5 +22,7 @@ The raster layers carry alpha and preserve their proportions on wide and narrow 
 - [Notifications](screenshots/notifications.png)
 
 ## Verification
+
+The side-panel alignment update passed nine HUD unit checks and two browser checks, including saving and restoring angles in an ultrawide layout. The Windows native overlay accepted the adjusted artwork during the desktop smoke test with synthetic journal data.
 
 The enlarged browser previews were captured at 1382×778. The Windows application smoke exercised all four activities, the shared artwork transport, emergency hide, helper recovery and the synthetic journal and target window. The native pixel fixture verified that premultiplied artwork blends over its backing window and leaves pointer hit testing and focus on the backing window. HUD unit and browser checks passed. The Rust Preview suite passed 165 checks with two ignored. The broader frontend suite reproduced the pre-existing CombatShipArt checksum failure. Real-game and Linux X11 acceptance remain open.

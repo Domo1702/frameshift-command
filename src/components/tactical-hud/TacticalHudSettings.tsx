@@ -2,8 +2,8 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Crosshair, EyeOff, Play, RefreshCw, Square } from 'lucide-react';
 import { desktop } from '../../lib/bridge';
 import {
-  activities, anchors, contexts, decide, defaultLayout, defaults, hotkeys, menuNames,
-  modeNames, modes, panels, priorities, readConfig, validProfileName, type Config, type Panel,
+  activities, anchors, contexts, decide, defaultLayout, defaults, hotkeys, isSidePanel, menuNames,
+  modeNames, modes, panels, priorities, readConfig, tiltLimit, twistLimit, validProfileName, type Config, type Panel,
 } from '../../lib/tactical-hud/model';
 import { alerts, event, newSimulation, runScenario, type AlertId } from '../../lib/tactical-hud/simulation';
 import { useHud } from '../../lib/tactical-hud/store';
@@ -165,6 +165,10 @@ export default function TacticalHudSettings() {
             <Toggle label={'Show ' + panelLabels[panel].toLowerCase()} checked={position.enabled} change={(enabled) => changePanel(panel, { enabled })} />
             <Range label="Panel scale" value={Math.round(position.scale * 100)} min={65} max={130} step={1} suffix="%" change={(v) => changePanel(panel, { scale: v / 100 })} />
             <Range label="Panel opacity" value={Math.round(position.opacity * 100)} min={20} max={100} step={1} suffix="%" change={(v) => changePanel(panel, { opacity: v / 100 })} />
+            {isSidePanel(panel) && <>
+              <Range label="Twist (Y axis)" value={position.twist} min={-twistLimit} max={twistLimit} step={.1} suffix="°" change={(twist) => changePanel(panel, { twist })} />
+              <Range label="Tilt" value={position.tilt} min={-tiltLimit} max={tiltLimit} step={.1} suffix="°" change={(tilt) => changePanel(panel, { tilt })} />
+            </>}
             <div className="tactical-hud-inline">
               <Field label="Horizontal %"><input aria-label="Horizontal position" type="number" min="0" max="100" step=".5" value={Math.round(position.x * 1000) / 10}
                 onChange={(e) => changePanel(panel, { x: e.target.valueAsNumber / 100 })} /></Field>

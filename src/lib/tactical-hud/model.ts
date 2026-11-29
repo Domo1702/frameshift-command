@@ -1,3 +1,5 @@
+import type { PanelAngles } from './perspective';
+
 export const activities = ['mining', 'exobiology', 'combat', 'notifications'] as const;
 export type Activity = (typeof activities)[number];
 export type Mode = Activity | 'automatic' | 'minimal' | 'disabled';
@@ -8,7 +10,9 @@ export const modeNames: Record<Mode, string> = {
 };
 export const panels = ['left', 'right', 'top', 'bottom'] as const;
 export type Panel = (typeof panels)[number];
-export type Position = { x: number; y: number; enabled: boolean; scale: number; opacity: number };
+export type Position = PanelAngles & { x: number; y: number; enabled: boolean; scale: number; opacity: number };
+export type SidePanel = 'left' | 'right';
+export const isSidePanel = (panel: Panel): panel is SidePanel => panel === 'left' || panel === 'right';
 export type Layout = Record<Panel, Position>;
 export const priorities = ['critical', 'warning', 'success', 'information'] as const;
 export type Priority = (typeof priorities)[number];
@@ -18,7 +22,7 @@ export type VisibilityOptions = Record<(typeof contexts)[number], boolean>;
 export const hotkeys = ['', ...Array.from({ length: 12 }, (_, i) => 'Ctrl+Shift+F' + (i + 1))];
 export const preferenceKey = 'tactical_hud_v1';
 export type Config = {
-  version: 1; skin?: 2; enabled: boolean; mode: Mode; layouts: Record<Activity, Layout>;
+  version: 1; skin?: 3; enabled: boolean; mode: Mode; layouts: Record<Activity, Layout>;
   opacity: number; background: number; fontSize: number; border: number; glow: number; accent: string;
   notificationAnchor: (typeof anchors)[number]; notificationSeconds: number; notificationLimit: number;
   priorities: Record<Priority, boolean>; visibility: VisibilityOptions; hotkey: string;
@@ -32,13 +36,22 @@ const referenceBoxes: Record<Activity, Record<Panel, DesignBox>> = {
   combat: { left: [29, 190, 349, 345], right: [1297, 192, 352, 339], top: [424, 15, 826, 55], bottom: [37, 859, 1599, 53] },
   notifications: { left: [21, 139, 302, 170], right: [1372, 545, 286, 113], top: [423, 19, 827, 57], bottom: [371, 870, 926, 49] },
 };
+const referenceAngles: Record<Activity, Record<SidePanel, PanelAngles>> = {
+  mining: { left: { twist: 11, tilt: .9 }, right: { twist: -2, tilt: -2 } },
+  exobiology: { left: { twist: 11, tilt: .8 }, right: { twist: -10, tilt: -.5 } },
+  combat: { left: { twist: 8.5, tilt: 1.3 }, right: { twist: -8.5, tilt: -.9 } },
+  notifications: { left: { twist: 7, tilt: 2.7 }, right: { twist: -2, tilt: 0 } },
+};
+export const twistLimit = 30;
+export const tiltLimit = 10;
 export function defaultLayout(mode: Activity): Layout {
   return Object.fromEntries(panels.map((id) => {
     const [x, y] = referenceBoxes[mode][id];
-    return [id, { x: x / referenceSize[0], y: y / referenceSize[1], enabled: true, scale: 1, opacity: 1 }];
+    const angles = isSidePanel(id) ? referenceAngles[mode][id] : { twist: 0, tilt: 0 };
+    return [id, { x: x / referenceSize[0], y: y / referenceSize[1], enabled: true, scale: 1, opacity: 1, ...angles }];
   })) as Layout;
 }
-function oldPosition(panel: Panel, mode: Activity): Position {
+function oldPosition(panel: Panel, mode: Activity): Omit<Position, keyof PanelAngles> {
   const regular = mode !== 'notifications';
   return {
     left: { x: .018, y: .235, enabled: regular, scale: 1, opacity: 1 },
@@ -49,7 +62,7 @@ function oldPosition(panel: Panel, mode: Activity): Position {
 }
 export function defaults(): Config {
   return {
-    version: 1, skin: 2, enabled: false, mode: 'automatic',
+    version: 1, skin: 3, enabled: false, mode: 'automatic',
     layouts: { mining: defaultLayout('mining'), exobiology: defaultLayout('exobiology'),
       combat: defaultLayout('combat'), notifications: defaultLayout('notifications') },
     opacity: .94, background: .91, fontSize: 15, border: 1.5, glow: .60, accent: '#ff9e1b',
@@ -89,14 +102,15 @@ export function readConfig(value: unknown): Config {
   result.mineThreshold = numeric(input.mineThreshold, 30, 0, 100);
   for (const key of priorities) result.priorities[key] = toggle(record(input.priorities)[key], true);
   for (const key of contexts) result.visibility[key] = toggle(record(input.visibility)[key], result.visibility[key]);
-  if (input.skin !== 2) {
+  const legacy = input.skin !== 2 && input.skin !== 3;
+  if (legacy) {
     const original = defaults();
     if (result.accent.toLowerCase() === '#ffad58') result.accent = original.accent;
     if (result.background === .84) result.background = original.background;
     if (result.opacity === .75) result.opacity = original.opacity;
     if (result.glow === .28) result.glow = original.glow;
   }
-  result.layouts = readLayouts(input.layouts, input.skin !== 2);
+  result.layouts = readLayouts(input.layouts, legacy);
   for (const [key, layout] of Object.entries(record(input.profiles)).slice(0, 6)) {
     if (validProfileName(key)) result.profiles[key] = readLayouts(layout, false);
   }
@@ -118,6 +132,10 @@ function readLayouts(value: unknown, migrate: boolean): Record<Activity, Layout>
       target.scale = numeric(source.scale, 1, .65, 1.3);
       target.opacity = numeric(source.opacity, 1, .2, 1);
       target.enabled = toggle(source.enabled, target.enabled);
+      if (isSidePanel(key)) {
+        target.twist = numeric(source.twist, target.twist, -twistLimit, twistLimit);
+        target.tilt = numeric(source.tilt, target.tilt, -tiltLimit, tiltLimit);
+      }
       const point = panelBounds(key, { ...target, x: numeric(source.x, target.x, 0, 1), y: numeric(source.y, target.y, 0, 1) }, mode);
       target.x = point.x;
       target.y = point.y;
@@ -128,7 +146,7 @@ function readLayouts(value: unknown, migrate: boolean): Record<Activity, Layout>
 export type Rect = { x: number; y: number; width: number; height: number };
 export function panelBounds(panel: Panel, position: Position, mode: Activity): Rect {
   const [, , w, h] = referenceBoxes[mode][panel];
-  const side = panel === 'left' || panel === 'right';
+  const side = isSidePanel(panel);
   const width = Math.min(side ? .209 : .962, w * position.scale / referenceSize[0]);
   const height = Math.min(side ? .384 : .086, h * position.scale / referenceSize[1]);
   const x = panel === 'left' ? clamp(position.x, .008, .227 - width)

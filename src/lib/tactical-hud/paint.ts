@@ -1,4 +1,5 @@
 import { referenceSize } from './model';
+import { projectPanelArtwork } from './perspective';
 import { tones, type Card, type Icon } from './skin';
 import sprites from './sprites.json';
 
@@ -54,25 +55,24 @@ class Painter {
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2);
     ctx.lineWidth = width; ctx.strokeStyle = color; ctx.stroke();
   }
-  path(x: number, y: number, w: number, h: number, cut: number, lean = 0) {
-    const dy = Math.min(20, h * .14) * lean;
+  path(x: number, y: number, w: number, h: number, cut: number) {
     const shape = new Path2D();
-    shape.moveTo(x + cut, y + Math.max(0, -dy));
-    shape.lineTo(x + w - cut, y + Math.max(0, dy));
-    shape.lineTo(x + w, y + cut + Math.max(0, dy));
-    shape.lineTo(x + w, y + h - cut - Math.max(0, -dy) * .64);
-    shape.lineTo(x + w - cut, y + h - Math.max(0, -dy) * .64);
-    shape.lineTo(x + cut, y + h - Math.max(0, dy) * .64);
-    shape.lineTo(x, y + h - cut - Math.max(0, dy) * .64);
-    shape.lineTo(x, y + cut + Math.max(0, -dy));
+    shape.moveTo(x + cut, y);
+    shape.lineTo(x + w - cut, y);
+    shape.lineTo(x + w, y + cut);
+    shape.lineTo(x + w, y + h - cut);
+    shape.lineTo(x + w - cut, y + h);
+    shape.lineTo(x + cut, y + h);
+    shape.lineTo(x, y + h - cut);
+    shape.lineTo(x, y + cut);
     shape.closePath();
     return shape;
   }
-  bevel(x: number, y: number, w: number, h: number, options: { lean?: number; cut?: number; color?: string; soft?: boolean; glow?: number } = {}) {
+  bevel(x: number, y: number, w: number, h: number, options: { cut?: number; color?: string; soft?: boolean; glow?: number } = {}) {
     if (w <= 0 || h <= 0) return;
     const ctx = this.ctx;
     const color = options.color ?? this.accent;
-    const shape = this.path(x, y, w, h, options.cut ?? 14, options.lean);
+    const shape = this.path(x, y, w, h, options.cut ?? 14);
     ctx.save();
     // A dark center keeps cockpit detail through the plate while the metal edges pick up the rim light.
     const base = ctx.createLinearGradient(0, y, 0, y + h);
@@ -112,12 +112,12 @@ class Painter {
     if (ctx.globalAlpha > 0) { ctx.shadowColor = color; ctx.shadowBlur = 7; ctx.fillStyle = spread; ctx.fillRect(x, y, length, 2); }
     ctx.restore();
   }
-  header(icon?: Icon, title = this.card.title, lean = 0) {
+  header(icon?: Icon, title = this.card.title) {
     const start = 22;
-    const y = 27 + (lean === 1 ? 5 : 3);
+    const y = 30;
     if (icon) this.icon(icon, start, y - 14, icon === 'cobra' ? 57 : 30, 29);
     this.text(title, icon === 'cobra' ? 97 : icon ? 63 : start, y, 21, icon === 'cobra' ? tones.amber : light, this.w - (icon ? 80 : 44), 'left', 450);
-    this.line(19, 51, this.w - 18, 51, this.accent + '80');
+    this.line(10, 51, this.w - 10, 51, this.accent + '80');
     this.streak(this.w * .47, 50, this.w * .37);
   }
   insetImage(icon: Icon, x: number, y: number, w: number, h: number) {
@@ -149,29 +149,30 @@ class Painter {
     ctx.restore();
   }
   rows(graphic: Extract<Graphic, { kind: 'panel' }>) {
-    const { rows, icon, lean = 0 } = graphic;
-    this.bevel(5, 5, this.w - 10, this.h - 12, { lean, cut: 17 });
-    const hasHeader = this.card.title !== 'Route summary';
-    if (hasHeader) this.header(icon, this.card.title, lean);
+    const { rows, icon, columns } = graphic;
+    this.bevel(5, 5, this.w - 10, this.h - 12, { cut: 17 });
+    const hasHeader = columns !== 'route';
+    if (hasHeader) this.header(icon);
     const top = hasHeader ? 55 : 15;
     const step = (this.h - top - 14) / rows.length;
+    const valueColumn = columns === 'ship' ? 115 : columns === 'route' ? 139 : undefined;
     for (const [i, row] of rows.entries()) {
       const y = top + (i + .53) * step;
       const small = !hasHeader ? 14 : this.w < 310 ? 16 : step < 34 ? 14 : 15;
-      const hasIcon = graphic.rows.some((item) => item.icon) && (row.icon || !hasHeader);
-      const x = hasIcon ? (hasHeader ? 61 : 55) : 25;
+      const x = columns === 'route' ? 55 : row.icon ? 61 : 25;
       if (row.icon) this.icon(row.icon, 22, y - 12, 29, 24);
-      if (!row.large && (i > 0 || !hasHeader)) this.line(18, top + i * step, this.w - 17, top + i * step, this.accent + '33', .8);
+      if (!columns && !row.large && i > 0) this.line(18, top + i * step, this.w - 17, top + i * step, this.accent + '33', .8);
       this.text(row.label, x, y - (row.large ? 12 : 0), small, row.tone === 'amber' && !row.value ? tones.amber : light,
-        this.w - x - (row.value && !row.large ? 104 : 20));
-      this.text(row.value ?? '', this.w - 22, y + (row.large ? 4 : 0), row.large ? 21 : 17,
-        this.color(row.tone), row.large ? this.w - 44 : 137, 'right', row.large ? 550 : 400);
+        valueColumn ? valueColumn - x - 8 : this.w - x - (row.value && !row.large ? 104 : 20));
+      this.text(row.value ?? '', valueColumn ?? this.w - 22, y + (row.large ? 4 : 0), row.large ? 21 : 17,
+        this.color(row.tone), valueColumn ? this.w - valueColumn - 22 : row.large ? this.w - 44 : 137,
+        columns ? 'left' : 'right', row.large ? 550 : 400);
     }
     this.streak(this.w * .05, this.h - 9, this.w * .38, this.accent, .82);
   }
   samples(progress: number, body: string) {
-    this.bevel(5, 6, this.w - 11, this.h - 13, { lean: .85, cut: 19 });
-    this.header('dna', this.card.title, 1);
+    this.bevel(5, 6, this.w - 11, this.h - 13, { cut: 19 });
+    this.header('dna');
     this.insetImage('species', 23, 62, 123, 116);
     const right = 163;
     this.text('SPECIES (CONFIRMED)', right, 76, 15, light, this.w - right - 17);
@@ -190,8 +191,8 @@ class Painter {
     this.streak(22, this.h - 8, this.w * .48);
   }
   target(graphic: Extract<Graphic, { kind: 'target' }>) {
-    this.bevel(5, 6, this.w - 11, this.h - 12, { lean: 1, cut: 20 });
-    this.header('aim', this.card.title, 1);
+    this.bevel(5, 6, this.w - 11, this.h - 12, { cut: 20 });
+    this.header('aim');
     this.text('◢  S C A N   S N A P S H O T  //', 23, 67, 14, light, 214);
     this.text(graphic.age, this.w - 23, 69, 12, tones.muted, 70, 'right');
     if (graphic.name === 'Federal Gunship') this.insetImage('ship', 22, 88, 128, 93);
@@ -203,7 +204,8 @@ class Painter {
       const y = 101 + i * 22;
       const labelWidth = Math.min(85, this.width(name, 14));
       this.text(name, 164, y, 14, light, labelWidth);
-      this.text(value, this.w - 24, y, 15, color, this.w - 197 - labelWidth, 'right');
+      const readingStart = 173 + labelWidth;
+      this.text(value, readingStart, y, 15, color, this.w - readingStart - 19);
     }
     const values = [
       { icon: 'molecule', title: 'SUBSYSTEM: Power Plant', value: 63, color: '#ff9b34' },
@@ -220,8 +222,8 @@ class Painter {
     }
   }
   session(graphic: Extract<Graphic, { kind: 'session' }>) {
-    this.bevel(5, 6, this.w - 11, this.h - 11, { lean: -1, cut: 20 });
-    this.header('graph', this.card.title, -1);
+    this.bevel(5, 6, this.w - 11, this.h - 11, { cut: 20 });
+    this.header('graph');
     const value = (name: string, text: string, icon: Icon, y: number, color: string, max = 110) => {
       this.icon(icon, 23, y - 11, 27, 23);
       this.text(name, 63, y, 15, light, this.w - max - 76);
@@ -348,7 +350,7 @@ class Painter {
   }
   alert(graphic: Extract<Graphic, { kind: 'notice' }>) {
     const color = this.color(graphic.tone);
-    this.bevel(5, 8, this.w - 10, this.h - 15, { cut: 13, lean: -.6, color });
+    this.bevel(5, 8, this.w - 10, this.h - 15, { cut: 13, color });
     this.icon(graphic.icon, 21, this.h / 2 - 17, 35, 34);
     const text = this.card.title;
     const width = this.w - 91;
@@ -388,7 +390,7 @@ class Painter {
       case 'notice-list': this.notifications(); break;
       case 'notice-row': this.noticeRow(graphic.item); break;
       case 'prospect-cue':
-        this.bevel(5, 6, this.w - 10, this.h - 13, { lean: -1, cut: 13, soft: true });
+        this.bevel(5, 6, this.w - 10, this.h - 13, { cut: 13, soft: true });
         this.icon('aim', 17, 32, 31);
         this.text('PROSPECTOR  //', 56, 37, 18, tones.amber, 131, 'left', 500);
         this.text('Metallic asteroid', 57, 59, 16, light);
@@ -400,8 +402,8 @@ class Painter {
 type Art = { canvas: HTMLCanvasElement; image?: string; packed?: string };
 const cache = new Map<string, Art>();
 function render(card: Card, atlas: HTMLImageElement) {
-  const { design, title, graphic, accent, opacity, background, fontSize, border, glow } = card;
-  const key = JSON.stringify([design.width, design.height, title, graphic, accent, opacity, background, fontSize, border, glow]);
+  const { design, title, graphic, accent, opacity, background, fontSize, border, glow, angles } = card;
+  const key = JSON.stringify([design.width, design.height, title, graphic, accent, opacity, background, fontSize, border, glow, angles?.twist ?? 0, angles?.tilt ?? 0]);
   const saved = cache.get(key);
   if (saved) return saved;
   if (cache.size >= 48) cache.delete(cache.keys().next().value!);
@@ -411,7 +413,7 @@ function render(card: Card, atlas: HTMLImageElement) {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('HUD artwork requires a 2D canvas');
   new Painter(ctx, atlas, card, canvas.width, canvas.height).render();
-  const entry: Art = { canvas };
+  const entry: Art = { canvas: angles ? projectPanelArtwork(canvas, angles) : canvas };
   cache.set(key, entry);
   return entry;
 }

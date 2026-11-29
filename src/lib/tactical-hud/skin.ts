@@ -1,4 +1,5 @@
-import { panelBounds, referenceSize, type Activity, type Config, type Panel, type Rect } from './model';
+import type { PanelAngles } from './perspective';
+import { isSidePanel, panelBounds, referenceSize, type Activity, type Config, type Panel, type Rect } from './model';
 import { activeNotices, alerts, type AlertId, type Simulation } from './simulation';
 import sprites from './sprites.json';
 
@@ -6,7 +7,7 @@ export type Icon = keyof typeof sprites;
 type Tone = 'amber' | 'green' | 'red' | 'cyan' | 'violet' | 'muted';
 type Reading = { label: string; value?: string; icon?: Icon; tone?: Tone; meter?: number; large?: boolean };
 type Segment = { icon?: Icon; label?: string; value: string; tone?: Tone; progress?: number };
-type Standard = { kind: 'panel'; icon?: Icon; lean?: number; rows: Reading[] };
+type Standard = { kind: 'panel'; icon?: Icon; rows: Reading[]; columns?: 'ship' | 'route' };
 type Graphic =
   | Standard
   | { kind: 'samples'; progress: number; body: string }
@@ -20,7 +21,7 @@ type Graphic =
   | { kind: 'notice-row'; item: ReferenceNotice }
   | { kind: 'prospect-cue'; advice: string };
 export type Card = Rect & {
-  id: string; title: string; graphic: Graphic; expiresAt: number; design: Rect;
+  id: string; title: string; graphic: Graphic; expiresAt: number; design: Rect; angles?: PanelAngles;
   accent: string; opacity: number; background: number; fontSize: number; border: number; glow: number;
 };
 type ReferenceNotice = { title: string; detail: string; icon: Icon; tone: Tone; age: string };
@@ -58,19 +59,20 @@ export function buildScene(mode: Activity | 'minimal' | 'disabled', config: Conf
   const base = { accent: config.accent, opacity: config.opacity, background: config.background,
     fontSize: config.fontSize, border: config.border, glow: config.glow };
   const result: Card[] = [];
-  const add = (id: string, title: string, graphic: Graphic, bounds: Rect, expiresAt = 0, opacity = 1, design = bounds) => {
-    result.push({ ...bounds, ...base, opacity: base.opacity * opacity, id, title, graphic, expiresAt, design });
+  const add = (id: string, title: string, graphic: Graphic, bounds: Rect, expiresAt = 0, opacity = 1, design = bounds, angles?: PanelAngles) => {
+    result.push({ ...bounds, ...base, opacity: base.opacity * opacity, id, title, graphic, expiresAt, design, angles });
   };
   if (mode !== 'minimal') {
     const panel = (id: Panel, title: string, graphic: Graphic) => {
       const slot = config.layouts[mode][id];
-      if (slot.enabled) add(id, title, graphic, panelBounds(id, slot, mode), 0, slot.opacity, panelBounds(id, { ...slot, scale: 1 }, mode));
+      const angles = isSidePanel(id) ? { twist: slot.twist, tilt: slot.tilt } : undefined;
+      if (slot.enabled) add(id, title, graphic, panelBounds(id, slot, mode), 0, slot.opacity, panelBounds(id, { ...slot, scale: 1 }, mode), angles);
     };
     const banner = (icon: Icon, name: string, detail: string, tone?: Tone) =>
       panel('top', name, { kind: 'banner', icon, label: name, detail, tone });
     const footer = (segments: Segment[]) => panel('bottom', 'Information strip', { kind: 'footer', segments });
-    const standard = (id: Panel, title: string, icon: Icon | undefined, rows: Reading[], lean = 0) =>
-      panel(id, title, { kind: 'panel', icon, rows, lean });
+    const standard = (id: Panel, title: string, icon: Icon | undefined, rows: Reading[], columns?: Standard['columns']) =>
+      panel(id, title, { kind: 'panel', icon, rows, columns });
     const reference = showReference && !state.hasScenario;
 
     switch (mode) {
@@ -84,20 +86,20 @@ export function buildScene(mode: Activity | 'minimal' | 'disabled', config: Conf
           label('ASTEROID TYPE', 'Metallic'), label('MATERIAL CONTENT', 'High', undefined, 'green'),
           label('MOTHERLODE MINERAL', 'Platinum'), label('REMAINING', '57.2%'), label('TOP 3 MINERALS', '', undefined, 'amber'),
           label('Platinum', state.prospect.toFixed(1) + '%', 'platinum'), label('Painite', '12.7%', 'painite'), label('Osmium', '8.9%', 'osmium'),
-        ], 1);
+        ]);
         standard('right', 'MINING SESSION', 'graph', [
           label('CARGO USED', (reference ? 84 : state.cargo) + ' / 192 t', 'crate'),
           label('LIMPETS REMAINING', String(state.limpets), 'limpet'),
           label('REFINED (SESSION)', refined + ' t', 'refinery'),
           label('SESSION VALUE (EST.)', '≈ ' + (reference ? '97,280,000 CR' : credit(state.refined * 1518)), 'credits', 'amber', { large: true }),
-        ], -1);
+        ]);
         footer([{ icon: 'refinery', label: 'REFINED THIS SESSION', value: '' },
           { icon: 'platinum', value: 'Platinum  ' + platinum + ' t' }, { icon: 'painite', value: 'Painite  ' + painite + ' t' },
           { icon: 'osmium', value: 'Osmium  ' + osmium + ' t' },
           { icon: 'limpet', label: 'LIMPETS', value: String(state.limpets), tone: 'green' }]);
         if (config.layouts.mining.left.enabled)
           add('prospect-cue', 'Prospector advisory', { kind: 'prospect-cue', advice: state.prospect >= config.mineThreshold ? 'MINE' : 'SKIP' },
-            pixels(64, 680, 276, 107));
+            pixels(64, 680, 276, 107), 0, 1, undefined, { twist: -2, tilt: -3 });
 
         break;
       }
@@ -112,7 +114,7 @@ export function buildScene(mode: Activity | 'minimal' | 'disabled', config: Conf
           label('GRAVITY', '0.37 g', 'gravity'), label('ATMOSPHERE', '0.02 atm (CO₂)', 'cloud'),
           label('SURFACE TEMP.', '−27 °C', 'temperature'), label('HEALTH', state.game.surface || reference ? '100%' : '—', 'heart', 'green'),
           label('OXYGEN', state.game.surface || reference ? '98%' : '—', 'oxygen', 'green'),
-        ], -1);
+        ]);
         footer([{ icon: 'field', label: 'SAMPLE-CHAIN HINT', value: '', progress },
           { label: 'Next sample:', value: '≥ 300 m heading ' + state.heading + '°', tone: 'green' },
           { value: 'Calculated guidance (estimate).', tone: 'muted' }, { icon: 'credits', label: 'Vista Genomics (est.)', value: '≈ 12,750,000 CR', tone: 'amber' }]);
@@ -132,9 +134,9 @@ export function buildScene(mode: Activity | 'minimal' | 'disabled', config: Conf
       case 'notifications':
         banner('bell', 'FRAMESHIFT COMMAND', 'LIVE NOTIFICATIONS');
         standard('left', 'COBRA MK IV', 'cobra', [label('STATUS:', 'In Flight (Cruise)'), label('TASK:', 'Deliver Components'),
-          label('CARGO:', '18 / 64 t (28%)'), label('FUEL:', '32.8 t')], 1);
+          label('CARGO:', '18 / 64 t (28%)'), label('FUEL:', '32.8 t')], 'ship');
         standard('right', 'Route summary', undefined, [label('Route:', 'Sol → HIP 12099', 'route'), label('Dist:', '76.4 ly (7 jumps)'),
-          label('ETA:', '14:28'), label('Session:', '1 h 12 m')]);
+          label('ETA:', '14:28'), label('Session:', '1 h 12 m')], 'route');
         footer([{ icon: 'aim', value: 'TACTICAL (MINIMAL)' }, { label: 'THREAT:', value: 'NONE', tone: 'green' },
           { label: 'CONTACTS:', value: '—' }, { label: 'SIGNATURES:', value: '—' }]);
         break;
@@ -166,11 +168,11 @@ export function buildScene(mode: Activity | 'minimal' | 'disabled', config: Conf
     }
   } else {
     const banner = reference ? referenceAlerts[mode as Activity] : undefined;
-    if (banner) add('reference-alert', banner.title, { kind: 'notice', ...banner }, pixels(left ? 15 : 1238, bottom ? 784 : 82, 421, 63));
+    if (banner) add('reference-alert', banner.title, { kind: 'notice', ...banner }, pixels(left ? 15 : 1238, bottom ? 784 : 82, 421, 63), 0, 1, undefined, { twist: 0, tilt: -1 });
     notices.forEach((notice, i) => {
       const [priority, title] = alerts[notice.id];
       add(notice.id, title, { kind: 'notice', icon: noticeIcons[notice.id], detail: notice.detail, tone: noticeTones[priority] },
-        pixels(left ? 15 : 1238, bottom ? 784 - i * 60 : 82 + i * 59, 421, 58), notice.until);
+        pixels(left ? 15 : 1238, bottom ? 784 - i * 60 : 82 + i * 59, 421, 58), notice.until, 1, undefined, { twist: 0, tilt: -1 });
     });
   }
   return result;

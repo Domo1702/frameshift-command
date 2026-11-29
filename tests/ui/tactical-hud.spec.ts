@@ -34,7 +34,7 @@ test('uses four individual scenes and restores the selected view after menu supp
   await expect(stage.locator('[data-hud-panel=left] image')).toBeVisible();
 });
 
-test('drags, persists and resets panel layout at an ultrawide aspect ratio', async ({ page }) => {
+test('drags, turns, persists and resets a side panel at an ultrawide aspect ratio', async ({ page }) => {
   await openHud(page);
   await page.getByRole('button', { name: 'Layout editor' }).click();
   await page.getByLabel('Preview resolution').selectOption('3440 × 1440');
@@ -47,15 +47,37 @@ test('drags, persists and resets panel layout at an ultrawide aspect ratio', asy
   await page.mouse.up();
   await expect.poll(async () => Number(await page.getByLabel('Vertical position').inputValue())).toBeGreaterThan(21.6);
   const moved = await page.getByLabel('Vertical position').inputValue();
+  const twist = page.getByRole('slider', { name: /^Twist \(Y axis\)/ });
+  const tilt = page.getByRole('slider', { name: /^Tilt / });
+  const artwork = handle.locator('image');
+  const rightArtwork = page.locator('.tactical-hud-preview > .tactical-hud-stage [data-hud-panel="right"] image');
+  await expect(artwork).toBeVisible();
+  const initialArtwork = await artwork.getAttribute('href');
+  const initialRight = await rightArtwork.getAttribute('href');
+  if (!initialArtwork || !initialRight) throw new Error('Side-panel artwork missing');
+  await twist.fill('18');
+  await tilt.fill('-3');
+  await expect(artwork).not.toHaveAttribute('href', initialArtwork);
+  await expect(rightArtwork).toHaveAttribute('href', initialRight);
+  await expect(page.getByLabel('Vertical position')).toHaveValue(moved);
+  await page.getByLabel('Panel to edit').selectOption('top');
+  await expect(twist).toHaveCount(0);
+  await page.getByLabel('Panel to edit').selectOption('left');
   await page.getByLabel('Profile name').fill('Ultrawide');
   await page.getByRole('button', { name: 'Save current layouts' }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('preview:tactical_hud_v1'))).toContain('"version":1');
   await openHud(page);
   await page.getByRole('button', { name: 'Layout editor' }).click();
   await expect(page.getByLabel('Vertical position')).toHaveValue(moved);
+  await expect(twist).toHaveValue('18');
+  await expect(tilt).toHaveValue('-3');
   await page.getByRole('button', { name: 'Restore this layout' }).click();
   await expect(page.getByLabel('Vertical position')).toHaveValue('21.6');
+  await expect(twist).toHaveValue('11');
+  await expect(tilt).toHaveValue('0.9');
   await page.getByLabel('Saved profile').selectOption('Ultrawide');
   await page.getByRole('button', { name: 'Load layouts' }).click();
   await expect(page.getByLabel('Vertical position')).toHaveValue(moved);
+  await expect(twist).toHaveValue('18');
+  await expect(tilt).toHaveValue('-3');
 });

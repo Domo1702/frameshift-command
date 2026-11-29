@@ -74,6 +74,15 @@ try {
       return value.visible && value.test && value.ack !== previous.ack;
     }, mode + ' native artwork');
   }
+  await ui.getByRole('button', { name: 'Layout editor' }).click();
+  const previous = await status();
+  await ui.getByRole('slider', { name: /^Twist \(Y axis\)/ }).fill('20');
+  await until(async () => {
+    const value = await status();
+    if (value.error) throw Error(value.error);
+    return value.visible && value.test && value.ack !== previous.ack;
+  }, 'adjusted side-panel artwork');
+  await ui.getByRole('button', { name: 'Restore this layout' }).click();
   const menu = ui.getByLabel('Simulated game menu');
   await menu.selectOption('6');
   await until(async () => {
