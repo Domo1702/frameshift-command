@@ -8,12 +8,15 @@ export const modeNames: Record<Mode, string> = {
   mining: 'Mining', exobiology: 'Exobiology', combat: 'Combat', notifications: 'Notifications',
   automatic: 'Automatic', minimal: 'Minimal', disabled: 'Disabled',
 };
-export const panels = ['left', 'right', 'top', 'bottom'] as const;
-export type Panel = (typeof panels)[number];
+const commonPanels = ['left', 'right', 'top', 'bottom'] as const;
+type CommonPanel = (typeof commonPanels)[number];
+export type Panel = CommonPanel | 'prospect-cue';
+const miningPanels = [...commonPanels, 'prospect-cue'] as const;
+export const layoutPanels = (mode: Activity): readonly Panel[] => mode === 'mining' ? miningPanels : commonPanels;
 export type Position = PanelAngles & { x: number; y: number; enabled: boolean; scale: number; opacity: number };
-export type SidePanel = 'left' | 'right';
-export const isSidePanel = (panel: Panel): panel is SidePanel => panel === 'left' || panel === 'right';
-export type Layout = Record<Panel, Position>;
+type SidePanel = 'left' | 'right';
+export const hasPanelAngles = (panel: Panel) => panel !== 'top' && panel !== 'bottom';
+export type Layout = Record<CommonPanel, Position> & Partial<Record<'prospect-cue', Position>>;
 export const priorities = ['critical', 'warning', 'success', 'information'] as const;
 export type Priority = (typeof priorities)[number];
 export const anchors = ['top-right', 'top-left', 'bottom-right', 'bottom-left'] as const;
@@ -30,12 +33,14 @@ export type Config = {
 };
 export const referenceSize = [1672, 941] as const;
 type DesignBox = readonly [number, number, number, number];
-const referenceBoxes: Record<Activity, Record<Panel, DesignBox>> = {
+const referenceBoxes: Record<Activity, Record<CommonPanel, DesignBox>> = {
   mining: { left: [42, 203, 324, 310], right: [1310, 214, 334, 240], top: [397, 20, 894, 55], bottom: [351, 823, 983, 57] },
   exobiology: { left: [22, 214, 345, 332], right: [1317, 216, 333, 334], top: [410, 16, 866, 57], bottom: [171, 848, 1331, 56] },
   combat: { left: [29, 190, 349, 345], right: [1297, 192, 352, 339], top: [424, 15, 826, 55], bottom: [37, 859, 1599, 53] },
   notifications: { left: [21, 139, 302, 170], right: [1372, 545, 286, 113], top: [423, 19, 827, 57], bottom: [371, 870, 926, 49] },
 };
+const prospectBox: DesignBox = [64, 680, 276, 107];
+const prospectAngles: PanelAngles = { twist: -2, tilt: -3 };
 const referenceAngles: Record<Activity, Record<SidePanel, PanelAngles>> = {
   mining: { left: { twist: 11, tilt: .9 }, right: { twist: -2, tilt: -2 } },
   exobiology: { left: { twist: 11, tilt: .8 }, right: { twist: -10, tilt: -.5 } },
@@ -45,13 +50,13 @@ const referenceAngles: Record<Activity, Record<SidePanel, PanelAngles>> = {
 export const twistLimit = 30;
 export const tiltLimit = 10;
 export function defaultLayout(mode: Activity): Layout {
-  return Object.fromEntries(panels.map((id) => {
-    const [x, y] = referenceBoxes[mode][id];
-    const angles = isSidePanel(id) ? referenceAngles[mode][id] : { twist: 0, tilt: 0 };
+  return Object.fromEntries(layoutPanels(mode).map((id) => {
+    const [x, y] = id === 'prospect-cue' ? prospectBox : referenceBoxes[mode][id];
+    const angles = id === 'prospect-cue' ? prospectAngles : hasPanelAngles(id) ? referenceAngles[mode][id] : { twist: 0, tilt: 0 };
     return [id, { x: x / referenceSize[0], y: y / referenceSize[1], enabled: true, scale: 1, opacity: 1, ...angles }];
   })) as Layout;
 }
-function oldPosition(panel: Panel, mode: Activity): Omit<Position, keyof PanelAngles> {
+function oldPosition(panel: CommonPanel, mode: Activity): Omit<Position, keyof PanelAngles> {
   const regular = mode !== 'notifications';
   return {
     left: { x: .018, y: .235, enabled: regular, scale: 1, opacity: 1 },
@@ -121,18 +126,21 @@ export const validProfileName = (name: string) => /^[a-z][a-z0-9 _-]{0,23}$/i.te
 function readLayouts(value: unknown, migrate: boolean): Record<Activity, Layout> {
   const layouts = Object.fromEntries(activities.map((mode) => [mode, defaultLayout(mode)])) as Record<Activity, Layout>;
   for (const mode of activities) {
-    for (const key of panels) {
-      const source = record(record(record(value)[mode])[key]);
-      const target = layouts[mode][key];
-      if (migrate) {
+    const sourceLayout = record(record(value)[mode]);
+    const layout = layouts[mode];
+    for (const key of layoutPanels(mode)) {
+      const source = record(sourceLayout[key]);
+      const target = layout[key]!;
+      if (migrate && key !== 'prospect-cue') {
         const old = oldPosition(key, mode);
         const prior = Object.entries(old).every(([property, previous]) => source[property] === previous);
         if (prior) continue;
       }
       target.scale = numeric(source.scale, 1, .65, 1.3);
       target.opacity = numeric(source.opacity, 1, .2, 1);
-      target.enabled = toggle(source.enabled, target.enabled);
-      if (isSidePanel(key)) {
+      const enabled = key === 'prospect-cue' ? layout.left.enabled : target.enabled;
+      target.enabled = toggle(source.enabled, enabled);
+      if (hasPanelAngles(key)) {
         target.twist = numeric(source.twist, target.twist, -twistLimit, twistLimit);
         target.tilt = numeric(source.tilt, target.tilt, -tiltLimit, tiltLimit);
       }
@@ -145,11 +153,11 @@ function readLayouts(value: unknown, migrate: boolean): Record<Activity, Layout>
 }
 export type Rect = { x: number; y: number; width: number; height: number };
 export function panelBounds(panel: Panel, position: Position, mode: Activity): Rect {
-  const [, , w, h] = referenceBoxes[mode][panel];
-  const side = isSidePanel(panel);
+  const [, , w, h] = panel === 'prospect-cue' ? prospectBox : referenceBoxes[mode][panel];
+  const side = hasPanelAngles(panel);
   const width = Math.min(side ? .209 : .962, w * position.scale / referenceSize[0]);
   const height = Math.min(side ? .384 : .086, h * position.scale / referenceSize[1]);
-  const x = panel === 'left' ? clamp(position.x, .008, .227 - width)
+  const x = panel === 'left' || panel === 'prospect-cue' ? clamp(position.x, .008, .227 - width)
     : panel === 'right' ? clamp(position.x, .773, .994 - width)
     : clamp(position.x, .008, .994 - width);
   const y = panel === 'top' ? clamp(position.y, .008, .11 - height)

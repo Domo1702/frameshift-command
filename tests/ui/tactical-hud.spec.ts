@@ -17,6 +17,7 @@ test('uses four individual scenes and restores the selected view after menu supp
   ]) {
     await picker.getByRole('button', { name: mode, exact: true }).click();
     await expect(stage.locator('g[aria-label*=' + JSON.stringify(label) + '] image').last()).toBeVisible();
+    await expect(stage.locator('[data-hud-panel=rail]')).toHaveCount(0);
     await expect(stage).toHaveCSS('background-image', new RegExp(mode.toLowerCase() + '.webp'));
     if (process.env.FRAMESHIFT_HUD_SCREENSHOTS) {
       await page.getByRole('button', { name: 'Expand preview' }).click();
@@ -32,6 +33,41 @@ test('uses four individual scenes and restores the selected view after menu supp
   await expect(stage.locator('[data-hud-panel=left] image')).toHaveCount(0);
   await page.getByLabel('Simulated game menu').selectOption('0');
   await expect(stage.locator('[data-hud-panel=left] image')).toBeVisible();
+});
+
+test('adjusts and saves the Mining prospector independently of the left support panel', async ({ page }) => {
+  await openHud(page);
+  await page.getByRole('button', { name: 'Layout editor' }).click();
+  const editor = page.getByLabel('Panel to edit');
+  const stage = page.locator('.tactical-hud-preview > .tactical-hud-stage');
+  const left = stage.locator('[data-hud-panel=left]');
+  const advisory = stage.locator('[data-hud-panel=prospect-cue]');
+  await page.getByRole('checkbox', { name: 'Show left support panel' }).uncheck();
+  await expect(left).toHaveCount(0);
+  await expect(advisory).toBeVisible();
+  await advisory.press('ArrowUp');
+  await expect(editor).toHaveValue('prospect-cue');
+  await page.getByLabel('Vertical position').fill('65');
+  await page.getByRole('slider', { name: /^Twist \(Y axis\)/ }).fill('12');
+  await page.getByRole('slider', { name: /^Panel scale/ }).fill('120');
+  await expect(advisory).toHaveAttribute('transform', /^translate\(.+ 702\)$/);
+  const adjusted = await advisory.getAttribute('transform');
+  await page.getByLabel('Profile name').fill('Mining setup');
+  await page.getByRole('button', { name: 'Save current layouts' }).click();
+  await page.getByRole('checkbox', { name: 'Show prospector advisory' }).uncheck();
+  await expect(advisory).toHaveCount(0);
+  await page.getByRole('button', { name: 'Restore this layout' }).click();
+  await expect(page.getByLabel('Vertical position')).toHaveValue('72.3');
+  await page.getByLabel('Saved profile').selectOption('Mining setup');
+  await page.getByRole('button', { name: 'Load layouts' }).click();
+  await expect(page.getByLabel('Vertical position')).toHaveValue('65');
+  await expect(page.getByRole('slider', { name: /^Twist \(Y axis\)/ })).toHaveValue('12');
+  await expect(page.getByRole('slider', { name: /^Panel scale/ })).toHaveValue('120');
+  await expect(advisory).toHaveAttribute('transform', adjusted!);
+  await page.getByRole('group', { name: 'Preview activity' }).getByRole('button', { name: 'Combat' }).click();
+  await expect(editor).toHaveValue('left');
+  await expect(editor.locator('option[value=prospect-cue]')).toHaveCount(0);
+  await expect(advisory).toHaveCount(0);
 });
 
 test('drags, turns, persists and resets a side panel at an ultrawide aspect ratio', async ({ page }) => {

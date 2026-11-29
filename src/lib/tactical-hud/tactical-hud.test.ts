@@ -125,6 +125,21 @@ describe('Tactical HUD layout model', () => {
     expect(loaded.layouts.combat.right.tilt).toBe(10);
     expect(loaded.layouts.combat.top.twist).toBe(0);
   });
+  it('retains the old advisory visibility until a separate Mining preference is saved', () => {
+    const config = readConfig({ version: 1, skin: 3, layouts: { mining: { left: { enabled: false } } } });
+    const slot = config.layouts.mining['prospect-cue']!;
+    expect(slot).toMatchObject({ enabled: false, twist: -2, tilt: -3 });
+    slot.enabled = true;
+    slot.opacity = .5;
+    slot.y = .65;
+    const loaded = readConfig(config);
+    const scene = buildScene('mining', loaded, newSimulation(), 0);
+    expect(scene.some(({ id }) => id === 'left' || id === 'rail')).toBe(false);
+    expect(scene.find(({ id }) => id === 'prospect-cue')).toMatchObject({
+      y: .65, opacity: .47, angles: { twist: -2, tilt: -3 },
+    });
+    expect(loaded.layouts.combat['prospect-cue']).toBeUndefined();
+  });
   it('keeps the border and interior on one plane as the panel turns inward', () => {
     const width = 349, height = 345;
     const { project, unproject } = panelProjection(width, height, defaults().layouts.combat.left);

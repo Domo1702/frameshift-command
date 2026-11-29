@@ -1,10 +1,12 @@
 # Tactical HUD mockup artwork
 
-The four supplied cockpit mockups are the reference for the HUD layer. The current layout restores their stepped title rails, beveled plates, status icons, picture tiles, divided readouts, segmented meters and colored notification cards.
+The four supplied cockpit mockups are the reference for the HUD layer. The layout uses their stepped activity banner, beveled plates, picture tiles, divided readouts, segmented meters and colored notification cards.
 
 Open **Settings → Tactical HUD — Experimental**, choose an activity and select **Expand preview** for a larger comparison. Choose **Restore this layout** on any activity to apply its reference positions. Saved custom positions and named profiles carry forward. Original untouched Phase 0 default slots update automatically.
 
 In the **Layout editor**, select the left or right support panel to turn it with **Twist (Y axis)** or rotate it in the view with **Tilt**. Its frame, text, icons and dividers follow the same plane in the cockpit preview and the native overlay. Each activity has its own reference angles. Saving a layout profile includes both angles, and restoring the layout applies the reference angles again.
+
+In Mining, select **Prospector advisory** to adjust its position, scale, opacity, twist, tilt and visibility independently. You can also drag it in the preview or move it with the arrow keys.
 
 The live renderer draws the HUD over the actual game window. The preview uses its own cockpit scene plates. The game still supplies its radar, target reticle and central instruments. The six notification rows in the untouched preview and desktop test mode are demo examples. Active notifications use the configured expiry and cap. Activity readings retain the DEMO DATA label.
 

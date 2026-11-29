@@ -320,33 +320,8 @@ class Painter {
   }
   chrome(graphic: Extract<Graphic, { kind: 'chrome' }>) {
     if (graphic.role === 'brand') { this.icon('brand', 0, 0, this.w, this.h); return; }
-    if (graphic.role === 'demo') {
-      this.bevel(2, 3, this.w - 5, this.h - 6, { cut: 5, color: '#bb701b', soft: true });
-      this.text('D E M O   D A T A', this.w / 2, this.h / 2, 11, tones.amber, this.w - 14, 'center', 600);
-      return;
-    }
-    const ctx = this.ctx;
-    const slope = .15;
-    ctx.save();
-    ctx.transform(1, slope, -.19, 1, 10, 3);
-    const span = this.w - 20;
-    const tint = ctx.createLinearGradient(2, 0, span, 0);
-    tint.addColorStop(0, '#200d03' + Math.round(this.card.background * 205).toString(16).padStart(2, '0'));
-    tint.addColorStop(.8, '#0b030399'); tint.addColorStop(1, '#0b030300');
-    ctx.fillStyle = tint; ctx.fillRect(4, 1, span, 33);
-    const rule = ctx.createLinearGradient(0, 0, span, 0);
-    rule.addColorStop(0, this.accent + '00'); rule.addColorStop(.36, this.accent);
-    rule.addColorStop(.78, this.accent + 'bc'); rule.addColorStop(1, this.accent + '00');
-    ctx.fillStyle = rule; ctx.fillRect(0, 34, span, 1.5);
-    this.streak(16, 33, span * .84);
-    const glyphs: Icon[] = ['monitor', 'crew', 'mail', 'info'];
-    if (graphic.settings) glyphs.push('gear');
-    const dx = (span - 32) / glyphs.length;
-    glyphs.forEach((glyph, index) => {
-      this.icon(glyph, 14 + dx * index, 5, 29, 23);
-      if (index < glyphs.length - 1) this.line(3 + dx * (index + 1), 6, 3 + dx * (index + 1), 28, '#d671192e');
-    });
-    ctx.restore();
+    this.bevel(2, 3, this.w - 5, this.h - 6, { cut: 5, color: '#bb701b', soft: true });
+    this.text('D E M O   D A T A', this.w / 2, this.h / 2, 11, tones.amber, this.w - 14, 'center', 600);
   }
   alert(graphic: Extract<Graphic, { kind: 'notice' }>) {
     const color = this.color(graphic.tone);

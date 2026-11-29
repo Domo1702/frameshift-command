@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { panels, type Activity, type Panel } from '../../lib/tactical-hud/model';
+import { layoutPanels, type Activity, type Panel } from '../../lib/tactical-hud/model';
 import { previewArtwork } from '../../lib/tactical-hud/paint';
 import { describeCard, type Card } from '../../lib/tactical-hud/skin';
 
@@ -36,6 +36,7 @@ export function HudPreview({ mode, cards, size, decision, move }: {
   const stage = useRef<HTMLDivElement | null>(null);
   const drag = useRef<{ id: Panel; x: number; y: number; left: number; top: number; pointer: number } | null>(null);
   const [width, height] = size;
+  const panels = layoutPanels(mode);
   const shown = decision === 'Eligible to render';
   const [rendered, setRendered] = useState<{ mode: Activity; entries: { card: Card; url: string }[] }>();
   const [error, setError] = useState(false);

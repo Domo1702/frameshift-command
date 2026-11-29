@@ -1,5 +1,5 @@
 import type { PanelAngles } from './perspective';
-import { isSidePanel, panelBounds, referenceSize, type Activity, type Config, type Panel, type Rect } from './model';
+import { hasPanelAngles, panelBounds, referenceSize, type Activity, type Config, type Panel, type Rect } from './model';
 import { activeNotices, alerts, type AlertId, type Simulation } from './simulation';
 import sprites from './sprites.json';
 
@@ -15,7 +15,7 @@ type Graphic =
   | { kind: 'session'; shields: boolean; hull: number; bounties: string; kills: number }
   | { kind: 'banner'; icon: Icon; label: string; detail: string; tone?: Tone }
   | { kind: 'footer'; segments: Segment[] }
-  | { kind: 'chrome'; role: 'rail' | 'brand' | 'demo'; settings?: boolean }
+  | { kind: 'chrome'; role: 'brand' | 'demo' }
   | { kind: 'notice'; icon: Icon; detail: string; tone: Tone; age?: string }
   | { kind: 'notice-list' }
   | { kind: 'notice-row'; item: ReferenceNotice }
@@ -65,8 +65,9 @@ export function buildScene(mode: Activity | 'minimal' | 'disabled', config: Conf
   if (mode !== 'minimal') {
     const panel = (id: Panel, title: string, graphic: Graphic) => {
       const slot = config.layouts[mode][id];
-      const angles = isSidePanel(id) ? { twist: slot.twist, tilt: slot.tilt } : undefined;
-      if (slot.enabled) add(id, title, graphic, panelBounds(id, slot, mode), 0, slot.opacity, panelBounds(id, { ...slot, scale: 1 }, mode), angles);
+      if (!slot?.enabled) return;
+      const angles = hasPanelAngles(id) ? { twist: slot.twist, tilt: slot.tilt } : undefined;
+      add(id, title, graphic, panelBounds(id, slot, mode), 0, slot.opacity, panelBounds(id, { ...slot, scale: 1 }, mode), angles);
     };
     const banner = (icon: Icon, name: string, detail: string, tone?: Tone) =>
       panel('top', name, { kind: 'banner', icon, label: name, detail, tone });
@@ -97,9 +98,9 @@ export function buildScene(mode: Activity | 'minimal' | 'disabled', config: Conf
           { icon: 'platinum', value: 'Platinum  ' + platinum + ' t' }, { icon: 'painite', value: 'Painite  ' + painite + ' t' },
           { icon: 'osmium', value: 'Osmium  ' + osmium + ' t' },
           { icon: 'limpet', label: 'LIMPETS', value: String(state.limpets), tone: 'green' }]);
-        if (config.layouts.mining.left.enabled)
-          add('prospect-cue', 'Prospector advisory', { kind: 'prospect-cue', advice: state.prospect >= config.mineThreshold ? 'MINE' : 'SKIP' },
-            pixels(64, 680, 276, 107), 0, 1, undefined, { twist: -2, tilt: -3 });
+        panel('prospect-cue', 'Prospector advisory', {
+          kind: 'prospect-cue', advice: state.prospect >= config.mineThreshold ? 'MINE' : 'SKIP',
+        });
 
         break;
       }
@@ -142,7 +143,6 @@ export function buildScene(mode: Activity | 'minimal' | 'disabled', config: Conf
         break;
     }
     if (config.layouts[mode].top.enabled) {
-      add('rail', 'HUD status icons', { kind: 'chrome', role: 'rail', settings: mode === 'mining' || mode === 'combat' }, pixels(67, 5, mode === 'combat' ? 400 : 354, 85));
       add('brand', 'FrameShift Command', { kind: 'chrome', role: 'brand' }, pixels(1465, 10, 190, 45));
     }
   }
