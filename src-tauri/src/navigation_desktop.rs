@@ -208,43 +208,30 @@ async fn fetch_system(
     url: &str,
     address: &str,
 ) -> navigation::Result<Value> {
-    for attempt in 0..3 {
-        let mut response = client
-            .get(url)
-            .send()
-            .await
-            .map_err(|e| format!("System lookup failed: {e}"))?;
-        let status = response.status().as_u16();
-        if [429, 502, 503, 504].contains(&status) && attempt < 2 {
-            let delay = response
-                .headers()
-                .get("retry-after")
-                .and_then(|v| v.to_str().ok())
-                .and_then(|v| v.parse::<u64>().ok())
-                .unwrap_or(1 << attempt)
-                .clamp(1, 15);
-            tokio::time::sleep(std::time::Duration::from_secs(delay)).await;
-            continue;
-        }
-        if !response.status().is_success() {
-            return Err(format!("Spansh returned HTTP {status}"));
-        }
-        if response.content_length().is_some_and(|n| n > 8_000_000) {
+    let mut response = crate::spansh_gate::send(|| client.get(url))
+        .await
+        .map_err(|e| match e {
+            crate::spansh_gate::GateError::Network(e) => format!("System lookup failed: {e}"),
+            paused => paused.to_string(),
+        })?;
+    let status = response.status().as_u16();
+    if !response.status().is_success() {
+        return Err(format!("Spansh returned HTTP {status}"));
+    }
+    if response.content_length().is_some_and(|n| n > 8_000_000) {
+        return Err("System response exceeds limit".into());
+    }
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
+        if bytes.len() + chunk.len() > 8_000_000 {
             return Err("System response exceeds limit".into());
         }
-        let mut bytes = Vec::new();
-        while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
-            if bytes.len() + chunk.len() > 8_000_000 {
-                return Err("System response exceeds limit".into());
-            }
-            bytes.extend_from_slice(&chunk);
-        }
-        return normalize_system(
-            &serde_json::from_slice::<Value>(&bytes).map_err(|_| "Invalid system JSON")?,
-            &address,
-        );
+        bytes.extend_from_slice(&chunk);
     }
-    Err("System lookup retry limit reached".into())
+    normalize_system(
+        &serde_json::from_slice::<Value>(&bytes).map_err(|_| "Invalid system JSON")?,
+        &address,
+    )
 }
 
 #[cfg(test)]

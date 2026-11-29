@@ -38,6 +38,7 @@ mod voice;
 #[cfg(all(feature = "desktop", windows))]
 mod speech_windows;
 pub mod providers;
+pub mod spansh_gate;
 pub mod route_knowledge;
 pub mod markets;
 pub mod state;
