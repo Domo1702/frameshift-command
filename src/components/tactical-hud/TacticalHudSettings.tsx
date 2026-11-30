@@ -13,9 +13,10 @@ import { buildScene } from '../../lib/tactical-hud/skin';
 import { Button } from '../ui/button';
 import { HudPreview } from './HudPreview';
 import { MiningIntelligence } from './MiningIntelligence';
+import { ExobiologyIntelligence } from './ExobiologyIntelligence';
 import './tactical-hud.css';
 
-const tabs = ['Overview', 'Layout editor', 'Notifications', 'Visibility', 'Diagnostics', 'Mining Intelligence'] as const;
+const tabs = ['Overview', 'Layout editor', 'Notifications', 'Visibility', 'Diagnostics', 'Mining Intelligence', 'Exobiology Intelligence'] as const;
 const sizes = {
   '1920 × 1080': [1920, 1080], '2560 × 1440': [2560, 1440], '3840 × 2160': [3840, 2160],
   '3440 × 1440': [3440, 1440], '1280 × 1024': [1280, 1024],
@@ -29,6 +30,7 @@ const optionNames = {
   panels: 'Hide in cockpit side and role panels', communications: 'Hide in communications',
   scanners: 'Hide in FSS and DSS', other: 'Hide in Orrery and Codex', inactive: 'Hide when game loses focus',
   hyperspace: 'Hide during hyperspace charging', surface: 'Allow eligible exterior on-foot views',
+  srv: 'Allow eligible SRV views',
 };
 const fixtureActions = {
   prospect: 'Prospect asteroid', cargo: 'Update cargo', limpet: 'Consume limpet', refine: 'Refine ore',
@@ -56,6 +58,7 @@ export default function TacticalHudSettings() {
     update, setPreview, simulate, scenario, action } = useHud();
   const [tab, setTab] = useState<(typeof tabs)[number]>('Overview');
   const openMiningLayout = useCallback(() => { setPreview('mining'); setTab('Layout editor'); }, [setPreview]);
+  const openExobiologyLayout = useCallback(() => { setPreview('exobiology'); setTab('Layout editor'); }, [setPreview]);
   const [resolution, setResolution] = useState<keyof typeof sizes>('1920 × 1080');
   const [selectedPanel, setPanel] = useState<Panel>('left');
   const [alert, setAlert] = useState<AlertId>('material');
@@ -261,6 +264,7 @@ export default function TacticalHudSettings() {
             </div>
           </>}
           {tab === 'Mining Intelligence' && <MiningIntelligence openLayout={openMiningLayout} />}
+          {tab === 'Exobiology Intelligence' && <ExobiologyIntelligence openLayout={openExobiologyLayout} />}
           {tab === 'Diagnostics' && <>
             <h3>Production telemetry</h3>
             {production && <Readout values={[

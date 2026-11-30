@@ -37,6 +37,10 @@
 .mining-profile-rule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; padding: 8px; border: 1px solid #544337; }
 .mining-profile-rule legend { padding: 0 4px; font-size: 12px; }
 .mining-profile-rule > label:first-of-type { grid-column: 1 / -1; }
+.bio-compass { position: relative; justify-self: center; inline-size: 112px; block-size: 112px; border: 1px solid #aa672e; border-radius: 50%; background: radial-gradient(circle, #2b1d16, #141116); }
+.bio-compass-marker { position: absolute; inset: 3px; text-align: center; color: #ffb155; font-size: 12px; }
+.bio-compass-sample { inset: 17px; color: #ede3d9; }
+.bio-compass-suggested { inset: 25px; color: #65e7e2; font-size: 23px; }
 .tactical-hud-readout { display: grid; gap: 4px; margin: 0; }
 .tactical-hud-readout div { display: flex; justify-content: space-between; gap: 9px; font-size: 11px; }
 .tactical-hud-readout dt { color: #b7acb2; flex: 0 0 auto; }

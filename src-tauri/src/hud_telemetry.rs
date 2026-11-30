@@ -310,6 +310,11 @@ pub const CAPABILITIES: &[Capability] = &[
         "exobiology",
         "10 minutes or body change; no inferred sample count"
     ),
+    field!("exobiology.sampling", "DERIVED", "Ordered ScanOrganic chain", "object", "samples", "Commander and body", "Current chain and retained history"),
+    field!("exobiology.position", "SNAPSHOT", "Same-body Status.json", "object", "degrees and metres", "Planet surface", "Configured freshness window"),
+    field!("exobiology.separation", "DERIVED", "Status.json, captured samples, body radius and bundled spacing reference", "object", "metres and degrees", "Current sample chain", "Fresh position and applicable coordinates"),
+    field!("exobiology.baseEstimate", "ESTIMATE", "Completed analyses and bundled species reference", "number", "Cr", "Unresolved inventory excluded", "Reconciled on analysis or sale"),
+    field!("exobiology.sale", "DIRECT", "SellOrganicData Value and Bonus", "object", "Cr", "Recorded sale", "Durable sale journal"),
     field!(
         "combat.target",
         "SNAPSHOT",
@@ -419,6 +424,7 @@ pub struct View {
     pub session: String,
     pub session_ms: i64,
     mining: Value,
+    exobiology: Value,
     facts: BTreeMap<&'static str, Reading>,
     active: Vec<Notice>,
     history: VecDeque<Notice>,
@@ -437,6 +443,7 @@ pub struct Production {
     session: String,
     session_ms: i64,
     mining: Value,
+    exobiology: Value,
     cursor: i64,
     order: Option<(String, i64)>,
     flags: Option<(u64, bool, i64)>,
@@ -456,6 +463,7 @@ impl Default for Production {
             session: String::new(),
             session_ms: 0,
             mining: Value::Null,
+            exobiology: Value::Null,
             cursor: 0,
             order: None,
             flags: None,
@@ -539,6 +547,7 @@ impl Production {
         self.session.clear();
         self.session_ms = 0;
         self.mining = Value::Null;
+        self.exobiology = Value::Null;
         self.order = None;
         self.flags = None;
         self.context_since = 0;
@@ -612,6 +621,7 @@ impl Production {
             session: self.session.clone(),
             session_ms: self.session_ms,
             mining: self.mining.clone(),
+            exobiology: self.exobiology.clone(),
             facts: self
                 .facts
                 .iter()
@@ -818,6 +828,7 @@ impl Production {
             self.clear(&["nav.destination"]);
         }
         self.refresh_mining(db, now, !historical, eligible);
+        self.refresh_exobiology(db, now, !historical, eligible);
         self.phase(if self.session_ms == 0 {
             "Discovering"
         } else if status.is_some() {
@@ -831,6 +842,68 @@ impl Production {
         Ok(())
     }
 
+
+    pub fn refresh_exobiology(&mut self, db: &Database, now: i64, notify: bool, eligible: bool) {
+        let next = db.state.active.as_ref().and_then(|id| db.state.commanders.get(id))
+            .filter(|_| self.session_ms > 0).map_or(Value::Null, |c| crate::hud_exobiology::view(c, now, false));
+        if self.exobiology == next { return; }
+        let previous = std::mem::replace(&mut self.exobiology, next);
+        self.changed();
+        if self.exobiology["notices"] != true || !notify { return; }
+        let current = &self.exobiology;
+        let fresh = |v:&Value| v.as_i64().is_some_and(|at| at >= self.session_ms && timely(now,at));
+        let chain = &current["chain"];
+        let mut notices = Vec::new();
+        if chain["source"].is_string() && chain["source"] != previous["chain"]["source"] && fresh(&chain["updatedAt"]) {
+            let (title, priority) = match chain["status"].as_str() {
+                Some("identified") => ("BIOLOGICAL SPECIES IDENTIFIED", Priority::Information),
+                Some("sampling") => ("BIOLOGICAL SAMPLE LOGGED", Priority::Success),
+                Some("analysed") => ("ANALYSIS COMPLETE", Priority::Success),
+                _ => ("SAMPLE PROGRESS UNCONFIRMED", Priority::Information),
+            };
+            let name = chain["speciesName"].as_str().unwrap_or_default();
+            if chain["status"] != "analysed" || chain["source"] == current["lastAnalysis"] {
+                notices.push((Candidate::new("exobiology", priority, title, name.to_owned(), "dna", title),
+                    chain["source"].as_str().unwrap_or_default().to_owned()));
+            }
+        }
+        let status = &current["guidance"]["status"];
+        let old_status = &previous["guidance"]["status"];
+        if status == "outsideRecorded" && old_status != status && chain["id"] == previous["chain"]["id"] && fresh(&current["position"]["point"]["at"]) {
+            notices.push((Candidate::new("exobiology", Priority::Information, "OUTSIDE RECORDED SAMPLE RANGES",
+                "Calculated separation. Confirm with the sampler.".into(), "heading", "separation"),
+                format!("exo-clear-{}-{}",chain["id"],current["position"]["point"]["at"])));
+        }
+        let sale = &current["lastSale"];
+        if sale["id"].is_string() && sale != &previous["lastSale"] && fresh(&sale["at"]) {
+            notices.push((Candidate::new("exobiology", Priority::Success, "VISTA GENOMICS SALE RECORDED",
+                "See recorded proceeds in Exobiology Intelligence.".into(), "credits", "bio-sale"),
+                format!("exo-sale-{}", sale["id"])));
+        }
+        let loss = &current["lastLoss"];
+        if loss != &previous["lastLoss"] && fresh(&loss["at"]) && loss["affected"].as_u64().is_some_and(|n| n > 0) {
+            notices.push((Candidate::new("exobiology", Priority::Warning, "ORGANIC DATA STATUS UNCERTAIN",
+                "Review unsold records after the reported death.".into(), "dna", "bio-loss"),
+                format!("exo-loss-{}", loss["source"])));
+        }
+        let trip = &current["trip"];
+        if trip["id"].is_string() && (trip["id"] != previous["trip"]["id"] || trip["status"] != previous["trip"]["status"])
+            && fresh(&trip["statusAt"]) {
+            let title = match trip["status"].as_str() {
+                Some("active") if trip["id"] == previous["trip"]["id"] => "EXOBIOLOGY EXPEDITION RESUMED",
+                Some("active") => "EXOBIOLOGY EXPEDITION STARTED",
+                Some("paused") => "EXOBIOLOGY EXPEDITION PAUSED",
+                Some("awaitingSale") => "EXPEDITION AWAITING SALE",
+                _ => "EXOBIOLOGY EXPEDITION INTERRUPTED",
+            };
+            notices.push((Candidate::new("exobiology", Priority::Information,title,trip["name"].as_str().unwrap_or_default().into(),"route","exo-expedition"),
+                format!("exo-expedition-{}-{}",trip["id"],trip["statusAt"])));
+        }
+        for (mut notice, source) in notices {
+            notice.distinct_transition = true;
+            self.deliver(notice, &source, now, eligible);
+        }
+    }
     pub fn refresh_mining(&mut self, db: &Database, now: i64, notify: bool, eligible: bool) {
         let next = db.state.active.as_ref().and_then(|id| db.state.commanders.get(id))
             .filter(|_| self.session_ms > 0)
@@ -1444,7 +1517,7 @@ impl Production {
             _ => false,
         };
         let rule = arrival.or_else(|| {
-            if !replay && (kind == "ProspectedAsteroid"
+            if !replay && (matches!(kind, "ProspectedAsteroid" | "ScanOrganic")
                 || (matches!(kind, "MiningRefined" | "AsteroidCracked") && self.mining["notices"] == false)) {
                 return None;
             }

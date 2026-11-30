@@ -814,6 +814,7 @@ impl GalaxyState {
                 status["frameshift_ship_id"] = json!(c.current_ship);
                 status["frameshift_commander_id"] = json!(key);
                 status["frameshift_system"] = c.system["StarSystem"].clone();
+                status["frameshift_system_address"] = json!(c.system["SystemAddress"].as_u64().map(|n| n.to_string()));
                 status["frameshift_available"] = json!(true);
                 c.companion.insert(event.clone(), status);
             }

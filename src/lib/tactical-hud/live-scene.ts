@@ -1,6 +1,7 @@
 import { panelBounds, referenceSize, hasPanelAngles, type Activity, type Config, type Panel } from './model';
 import { severity, type Production } from './production';
 import { tripLabels } from './mining';
+import { expeditionLabels, sampleLabels, separationLabels, surfaceDistance } from './exobiology';
 import { type Card, type Icon } from './skin';
 import sprites from './sprites.json';
 
@@ -85,14 +86,40 @@ export function productionScene(mode: Activity | 'minimal' | 'disabled', config:
         ] });
       }
     } else if (mode === 'exobiology') {
-      const sample = fact('exo.sample') as { species?: unknown; stage?: unknown } | undefined;
-      const stage = sample?.stage === 'Log' ? 'Log' : sample?.stage === 'Sample' ? 'Sample' : sample?.stage === 'Analyse' ? 'Analysis complete' : undefined;
-      rows('left', 'ORGANIC SNAPSHOT', 'dna', [['SPECIES', text(sample?.species)], ['STAGE', stage], ['CURRENT BODY', body]]);
-      rows('right', 'SURVEY READOUT', 'flower', [
-        ['LATITUDE', formatted(fact('player.latitude'), '°', 4)], ['LONGITUDE', formatted(fact('player.longitude'), '°', 4)],
-        ['HEADING', formatted(fact('player.heading'), '°')], ['ALTITUDE', formatted(fact('player.altitude'), ' m')],
-        ['HEALTH', formatted(fact('player.health'), '%')], ['OXYGEN', formatted(fact('player.oxygen'), '%')],
+      const exo = data.exobiology;
+      const chain = exo?.chain;
+      const survey = exo?.survey;
+      const position = exo?.position && now - exo.position.point.at <= exo.freshnessSeconds * 1000 ? exo.position : null;
+      const guidance = position ? exo?.guidance : null;
+      const degrees = guidance?.heading?.degrees;
+      const separation = guidance && guidance.referenceM !== null ? surfaceDistance(guidance.referenceM, exo!.distanceUnit) : undefined;
+      rows('left', 'SAMPLE TRACKING', 'dna', [
+        ['SPECIES', chain?.speciesName], ['VARIANT', chain?.variantName ?? undefined],
+        ['PROGRESS', chain ? chain.progress === null ? sampleLabels[chain.status] : chain.progress + ' / 3' : undefined],
+        ['STATE', chain && chain.progress !== null ? sampleLabels[chain.status] : undefined],
+        ['BIOLOGICAL SIGNALS', formatted(survey?.signals, '')], ['CURRENT BODY', survey?.body || body],
+        ['REFERENCE SPACING', separation],
       ]);
+      rows('right', 'SURFACE SURVEY', 'flower', [
+        ['LATITUDE', formatted(position?.point.latitude, '°', 4)], ['LONGITUDE', formatted(position?.point.longitude, '°', 4)],
+        ['HEADING', formatted(position?.heading, '°')], ['ALTITUDE', formatted(position?.altitudeM, ' m')],
+        ['GRAVITY AT SURVEY', exo?.showEnvironment ? formatted(survey?.gravityG, ' g', 2) : undefined],
+        ['ATMOSPHERE', exo?.showEnvironment ? survey?.atmosphere ?? undefined : undefined],
+        ['SURFACE TEMP. AT SCAN', exo?.showEnvironment ? formatted(survey?.surfaceTemperatureK, ' K') : undefined],
+        ['HEALTH', formatted(position?.health == null ? undefined : position.health * 100, '%')],
+        ['OXYGEN', formatted(position?.oxygen == null ? undefined : position.oxygen * 100, '%')],
+      ]);
+      if (exo && (chain || exo.trip || exo.inventory?.unsold)) {
+        const segments: Extract<Card['graphic'], { kind: 'footer' }>['segments'] = [];
+        if (chain) segments.push({ icon: 'dna', label: 'SAMPLE CHAIN', value: chain.progress === null ? 'Unconfirmed' : chain.progress + ' / 3',
+          ...(chain.progress === null ? {} : { progress: chain.progress }) });
+        if (guidance?.nearestM != null) segments.push({ label: 'NEAREST SAMPLE', value: surfaceDistance(guidance.nearestM, exo.distanceUnit) });
+        if (degrees !== undefined) segments.push({ label: 'EST. HEADING', value: Math.round(degrees) % 360 + '°', tone: 'cyan' });
+        else if (guidance) segments.push({ value: separationLabels[guidance.status], tone: guidance.status === 'outsideRecorded' ? 'green' : 'amber' });
+        if (exo.trip) segments.push({ label: 'EXPEDITION', value: expeditionLabels[exo.trip.status] });
+        if (exo.inventory?.baseEstimate != null) segments.push({ icon: 'credits', label: 'UNSOLD BASE EST.', value: exo.inventory.baseEstimate.toLocaleString() + ' Cr' });
+        panel('bottom', 'Exobiology expedition', { kind: 'footer', segments });
+      }
     } else if (mode === 'combat') {
       const target = fact('combat.target') as { ship?: unknown; hullPercent?: unknown; shieldPercent?: unknown } | undefined;
       rows('left', 'TARGET SNAPSHOT', 'aim', [
@@ -104,7 +131,7 @@ export function productionScene(mode: Activity | 'minimal' | 'disabled', config:
       rows('left', 'SHIP READOUT', 'cobra', shipRows);
       rows('right', 'NAVIGATION', 'route', [['DESTINATION', field('nav.destination')], ...reading.slice(1)]);
     }
-    if (system && (mode !== 'mining' || !data.mining?.trip)) panel('bottom', 'Location', { kind: 'footer', segments: [
+    if (system && !result.some(card => card.id === 'bottom')) panel('bottom', 'Location', { kind: 'footer', segments: [
       { icon: 'route', label: 'SYSTEM', value: system }, ...(body ? [{ label: 'BODY', value: body }] : []),
     ] });
   }

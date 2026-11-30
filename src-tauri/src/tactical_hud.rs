@@ -11,6 +11,7 @@ pub struct Telemetry {
     pub session_ms: i64,
     pub player_supported: bool,
     pub surface: bool,
+    pub srv: bool,
     pub hyperspace: bool,
 }
 
@@ -37,6 +38,7 @@ impl Telemetry {
             session_ms,
             player_supported: (in_ship_or_srv || surface) && !excluded,
             surface,
+            srv: flags & (1 << 26) != 0,
             hyperspace: flags & (1 << 30) != 0 || flags2 & (1 << 19) != 0,
         }
     }
@@ -47,7 +49,11 @@ impl Telemetry {
 pub struct Visibility {
     galaxy: bool, system: bool, services: bool, panels: bool, communications: bool,
     scanners: bool, other: bool, pub inactive: bool, hyperspace: bool, surface: bool,
+    #[serde(default = "allow_srv")]
+    srv: bool,
 }
+
+fn allow_srv() -> bool { true }
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Game {
@@ -66,7 +72,8 @@ pub fn decision(enabled: bool, emergency: bool, disabled_mode: bool, visibility:
     if game.started_ms <= 0 || telemetry.session_ms < game.started_ms.saturating_sub(1000) {
         return "Waiting for matching game session";
     }
-    if !telemetry.player_supported || (telemetry.surface && !visibility.surface) { return "Unsupported player context"; }
+    if !telemetry.player_supported || (telemetry.surface && !visibility.surface)
+        || (telemetry.srv && !visibility.srv) { return "Unsupported player context"; }
     match focus {
         1 | 2 | 4 if visibility.panels => return "Cockpit panel suppression",
         3 if visibility.communications => return "Communications suppression",

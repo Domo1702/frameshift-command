@@ -21,7 +21,7 @@ export type Layout = Record<CommonPanel, Position> & Partial<Record<'prospect-cu
 export const priorities = ['critical', 'warning', 'success', 'information'] as const;
 export type Priority = (typeof priorities)[number];
 export const anchors = ['top-right', 'top-left', 'bottom-right', 'bottom-left'] as const;
-export const contexts = ['galaxy', 'system', 'services', 'panels', 'communications', 'scanners', 'other', 'inactive', 'hyperspace', 'surface'] as const;
+export const contexts = ['galaxy', 'system', 'services', 'panels', 'communications', 'scanners', 'other', 'inactive', 'hyperspace', 'surface', 'srv'] as const;
 export type VisibilityOptions = Record<(typeof contexts)[number], boolean>;
 export const hotkeys = ['', ...Array.from({ length: 12 }, (_, i) => 'Ctrl+Shift+F' + (i + 1))];
 export const preferenceKey = 'tactical_hud_v1';
@@ -76,7 +76,7 @@ export function defaults(): Config {
     notificationAnchor: 'top-right', notificationSeconds: 5, notificationLimit: 3,
     priorities: { critical: true, warning: true, success: true, information: true },
     visibility: { galaxy: true, system: true, services: true, panels: true, communications: true,
-      scanners: true, other: true, inactive: true, hyperspace: true, surface: false },
+      scanners: true, other: true, inactive: true, hyperspace: true, surface: false, srv: true },
     hotkey: '', monitor: -1, mineThreshold: 30, profiles: {}, notifications: defaultNotifications(),
   };
 }
@@ -179,7 +179,7 @@ export const menuGroups = [
 export const menuNames = ['No reported focus', 'Internal panel', 'External panel', 'Communications',
   'Role panel', 'Station services', 'Galaxy map', 'System map', 'Orrery', 'FSS', 'DSS', 'Codex'];
 export type GameState = {
-  running: boolean; valid: boolean; supported: boolean; surface: boolean; guiFocus: number | null;
+  running: boolean; valid: boolean; supported: boolean; surface: boolean; srv?: boolean; guiFocus: number | null;
   focused: boolean; minimized: boolean; hyperspace: boolean;
 };
 export const demoGame = (): GameState => ({
@@ -190,7 +190,7 @@ export function decide(config: Config, game: GameState, emergency: boolean, prev
   if (!preview && !config.enabled) return 'Feature disabled';
   if (!game.running) return 'Game window unavailable';
   if (!game.valid || game.guiFocus === null || menuGroups[game.guiFocus] === undefined) return 'Essential game state unknown';
-  if (!game.supported || (game.surface && !config.visibility.surface)) return 'Unsupported player context';
+  if (!game.supported || (game.surface && !config.visibility.surface) || (game.srv && !config.visibility.srv)) return 'Unsupported player context';
   const group = menuGroups[game.guiFocus];
   if (group && config.visibility[group]) return menuNames[game.guiFocus] + ' suppression';
   if (game.hyperspace && config.visibility.hyperspace) return 'Hyperspace suppression';

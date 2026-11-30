@@ -112,6 +112,7 @@ pub struct Record {
 #[serde(default)]
 pub struct Operations {
     pub mining_intel: crate::mining_intel::MiningIntel,
+    pub exo_hud: crate::hud_exobiology::ExoHud,
     pub collector_launches: Vec<Value>,
     pub collector_floor: i64,
     pub mining_settings: Preferences,
@@ -206,6 +207,7 @@ pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
     for (id, c) in &previous.commanders {
         let mut ops = Operations {
             mining_intel: c.operations.mining_intel.clone(),
+            exo_hud: c.operations.exo_hud.clone(),
             mining_settings: c.operations.mining_settings.clone(),
             combat_settings: c.operations.combat_settings.clone(),
             collector_floor: c.operations.collector_floor,
@@ -254,6 +256,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
     let stamp = string(v, "timestamp");
     let Some(at) = time(&stamp) else { return };
     crate::mining_intel::observe(c, v, source, historical, at);
+    crate::hud_exobiology::observe(c, v, historical, at);
     let event = string(v, "event");
     let context = format!(
         "{}:{}",

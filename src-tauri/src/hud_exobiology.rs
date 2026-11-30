@@ -1,0 +1,1696 @@
+//! Tactical HUD projections built from the Commander journal and surface index.
+use crate::{
+    db::Result,
+    operations::time,
+    state::{label, text, Commander},
+};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+const COORDINATE_WINDOW: i64 = 4_000;
+const MAX_CHAINS: usize = 300;
+const MAX_SALES: usize = 300;
+const MAX_EXPEDITIONS: usize = 50;
+const PI: f64 = std::f64::consts::PI;
+
+fn name(v: &Value, key: &str) -> Option<String> {
+    let source = label(v, key);
+    let value: String = source
+        .trim()
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(100)
+        .collect();
+    (!value.is_empty()).then_some(value)
+}
+
+fn symbol(raw: &str) -> Option<String> {
+    let raw = raw.trim().to_ascii_lowercase();
+    let code = raw.strip_prefix("$codex_ent_").unwrap_or(&raw);
+    let code = code
+        .strip_suffix("_genus_name;")
+        .or_else(|| code.strip_suffix("_name;"))
+        .unwrap_or(code);
+    (!code.is_empty()
+        && code.len() <= 100
+        && code.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'))
+    .then(|| code.to_owned())
+}
+
+fn reference() -> &'static Value {
+    static DATA: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+    DATA.get_or_init(|| {
+        serde_json::from_str(include_str!("../../data/exobiology-reference.json"))
+            .expect("biological reference")
+    })
+}
+fn separation(genus: Option<&str>, species: &str) -> Option<f64> {
+    let data = reference();
+    let genus = genus.or_else(|| {
+        data["species"]
+            .as_array()?
+            .iter()
+            .find(|r| r["id"] == species)?["genus"]
+            .as_str()
+    })?;
+    data["genera"]
+        .as_array()?
+        .iter()
+        .find(|r| r["id"] == genus)?["distance"]
+        .as_f64()
+        .filter(|m| *m > 0.)
+}
+
+#[derive(Clone, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct BodyKey {
+    address: String,
+    id: u64,
+}
+
+impl BodyKey {
+    fn from_scan(v: &Value) -> Option<Self> {
+        Some(Self {
+            address: v["SystemAddress"].as_u64()?.to_string(),
+            id: v["Body"].as_u64()?,
+        })
+    }
+    fn row<'a>(&self, c: &'a Commander) -> Option<&'a Value> {
+        let key =
+            c.explorer.systems.get(&self.address)?["body_ids"][self.id.to_string()].as_str()?;
+        c.surface_bodies.get(key)
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Point {
+    latitude: f64,
+    longitude: f64,
+    at: i64,
+}
+
+fn point(v: &Value, at: i64) -> Option<Point> {
+    Some(Point {
+        latitude: v["Latitude"]
+            .as_f64()
+            .filter(|n| (-90. ..=90.).contains(n))?,
+        longitude: v["Longitude"]
+            .as_f64()
+            .filter(|n| (-180. ..=180.).contains(n))?,
+        at,
+    })
+}
+
+fn distance(a: Point, b: Point, radius: f64) -> f64 {
+    let (a_lat, b_lat) = (a.latitude.to_radians(), b.latitude.to_radians());
+    let delta_lon = (b.longitude - a.longitude).to_radians();
+    let h = (((b_lat - a_lat) * 0.5).sin().powi(2)
+        + a_lat.cos() * b_lat.cos() * (delta_lon * 0.5).sin().powi(2))
+    .clamp(0., 1.);
+    2. * radius * h.sqrt().atan2((1. - h).sqrt())
+}
+
+fn bearing(a: Point, b: Point) -> Option<f64> {
+    let (p, q, d) = (
+        a.latitude.to_radians(),
+        b.latitude.to_radians(),
+        (b.longitude - a.longitude).to_radians(),
+    );
+    let y = d.sin() * q.cos();
+    let x = p.cos() * q.sin() - p.sin() * q.cos() * d.cos();
+    (x.hypot(y) > 1e-12).then(|| y.atan2(x).to_degrees().rem_euclid(360.))
+}
+
+fn project(from: Point, heading: f64, metres: f64, radius: f64) -> Point {
+    let (p, l, b, d) = (
+        from.latitude.to_radians(),
+        from.longitude.to_radians(),
+        heading.to_radians(),
+        metres / radius,
+    );
+    let q = (p.sin() * d.cos() + p.cos() * d.sin() * b.cos())
+        .clamp(-1., 1.)
+        .asin();
+    let delta = (b.sin() * d.sin() * p.cos()).atan2(d.cos() - p.sin() * q.sin());
+    Point {
+        latitude: q.to_degrees(),
+        longitude: ((l + delta + PI).rem_euclid(2. * PI) - PI).to_degrees(),
+        at: from.at,
+    }
+}
+
+fn foot(status: &Value) -> bool {
+    status["Flags2"].as_u64().is_some_and(|n| {
+        n & 1 != 0
+            && n & (1 << 4) != 0
+            && n & (1 << 15) != 0
+            && n & ((1 << 1) | (1 << 3) | (1 << 13) | (1 << 14) | (1 << 17) | (1 << 18)) == 0
+    })
+}
+fn site_position<'a>(
+    c: &'a Commander,
+    body: &BodyKey,
+    now: i64,
+    floor: i64,
+    sample: bool,
+    freshness: i64,
+) -> Option<(&'a Value, Point)> {
+    let status = c.companion.get("Status")?;
+    let at = time(status["timestamp"].as_str()?)?;
+    let window = if sample { COORDINATE_WINDOW } else { freshness };
+    let flags = status["Flags"].as_u64()?;
+    let body_name = body.row(c)?["body"].as_str().filter(|n| !n.is_empty())?;
+    if at < floor
+        || !(now - window..=now).contains(&at)
+        || status["frameshift_available"] != true
+        || status["frameshift_commander_id"] != c.id
+        || status["BodyName"] != body_name
+        || c.system["SystemAddress"]
+            .as_u64()
+            .is_none_or(|n| n.to_string() != body.address)
+        || status["frameshift_system_address"] != body.address
+        || flags & (1 << 21) == 0
+        || flags & ((1 << 4) | (1 << 30)) != 0
+        || !foot(status) && (sample || flags & ((1 << 1) | (1 << 26)) == 0)
+    {
+        return None;
+    }
+    Some((status, point(status, at)?))
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+enum ChainStatus {
+    Identified,
+    Sampling,
+    Analysed,
+    Interrupted,
+    Abandoned,
+    UnknownProgress,
+}
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Chain {
+    id: String,
+    body: BodyKey,
+    genus: Option<String>,
+    species: String,
+    species_name: String,
+    variant: Option<String>,
+    variant_name: Option<String>,
+    status: ChainStatus,
+    progress: Option<u8>,
+    positions: Vec<Option<Point>>,
+    #[serde(default)]
+    sample_times: Vec<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pending_final: Option<(i64, Option<Point>)>,
+    #[serde(default)]
+    was_logged: Option<bool>,
+    started_at: i64,
+    updated_at: i64,
+    source: String,
+    cached: bool,
+}
+impl Chain {
+    fn matches(&self, body: &BodyKey, species: &str, variant: Option<&str>) -> bool {
+        &self.body == body
+            && self.species == species
+            && (self.variant.is_none() || variant.is_none() || self.variant.as_deref() == variant)
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+enum Balance {
+    Unsold,
+    Sold,
+    Uncertain,
+    Lost,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Entry {
+    id: String,
+    body: BodyKey,
+    genus: Option<String>,
+    species: String,
+    species_name: String,
+    variant: Option<String>,
+    at: i64,
+    base_estimate: Option<u64>,
+    status: Balance,
+    expedition: Option<String>,
+    sale: Option<String>,
+    cached: bool,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SaleLine {
+    species: Option<String>,
+    variant: Option<String>,
+    base: u64,
+    bonus: Option<u64>,
+    matched: Option<String>,
+    candidates: usize,
+}
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Sale {
+    id: String,
+    at: i64,
+    market: Option<u64>,
+    station: Option<String>,
+    system: Option<String>,
+    lines: Vec<SaleLine>,
+}
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+enum TripStatus {
+    Active,
+    Paused,
+    Interrupted,
+    AwaitingSale,
+    Completed,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Trip {
+    id: String,
+    name: String,
+    status: TripStatus,
+    started_at: i64,
+    status_at: i64,
+    ended_at: Option<i64>,
+    tracked_ms: i64,
+    systems: BTreeMap<String, String>,
+    bodies: BTreeSet<BodyKey>,
+    #[serde(default)]
+    signal_counts: BTreeMap<String, u64>,
+    species: BTreeSet<String>,
+    analyses: u64,
+    interrupted_chains: u64,
+    base_sales: u64,
+    bonuses: u64,
+    incomplete_sales: u64,
+}
+impl Trip {
+    fn change(&mut self, status: TripStatus, at: i64) {
+        if self.status == TripStatus::Active {
+            self.tracked_ms += (at - self.status_at).max(0);
+        }
+        self.status = status;
+        self.status_at = at;
+        if status == TripStatus::Completed {
+            self.ended_at = Some(at);
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase", deny_unknown_fields)]
+struct Settings {
+    guidance: bool,
+    estimates: bool,
+    notices: bool,
+    distance_unit: String,
+    heading: bool,
+    show_environment: bool,
+    conditional_bonus: bool,
+    north_up: bool,
+    margin_m: u32,
+    freshness_seconds: u32,
+    history_limit: usize,
+}
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            guidance: true,
+            estimates: true,
+            notices: true,
+            distance_unit: "metric".into(),
+            heading: true,
+            show_environment: true,
+            conditional_bonus: true,
+            north_up: false,
+            margin_m: 12,
+            freshness_seconds: 10,
+            history_limit: MAX_EXPEDITIONS,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Waypoint {
+    id: String,
+    name: String,
+    body: BodyKey,
+    point: Point,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ExoHud {
+    settings: Settings,
+    chain: Option<Chain>,
+    chains: VecDeque<Chain>,
+    ledger: BTreeMap<String, Entry>,
+    sales: VecDeque<Sale>,
+    base_sales: u64,
+    bonuses: u64,
+    incomplete_sales: u64,
+    audit: VecDeque<Value>,
+    trip: Option<Trip>,
+    trips: VecDeque<Trip>,
+    floor: i64,
+    at: Option<i64>,
+    seen: BTreeSet<String>,
+    ignored: u64,
+    missing_coordinates: u64,
+    hydrated: bool,
+    located_at: i64,
+    last_analysis: Option<String>,
+    waypoints: Vec<Waypoint>,
+    surface_left: bool,
+}
+
+pub fn scope(c: &Commander) -> String {
+    crate::db::digest(c.id.as_bytes())[..16].to_owned()
+}
+
+impl ExoHud {
+    fn retire_chain(&mut self, state: ChainStatus, at: i64) {
+        if let Some(mut chain) = self.chain.take() {
+            if chain.status != ChainStatus::Analysed {
+                chain.status = state;
+                chain.updated_at = at;
+            }
+            self.chains.push_front(chain);
+            self.chains.truncate(MAX_CHAINS);
+        }
+    }
+
+    fn qualify(&mut self, v: &Value, at: i64) -> Option<String> {
+        if at < self.floor || self.at.is_some_and(|last| at < last) {
+            self.ignored += 1;
+            return None;
+        }
+        let id = crate::db::digest(v.to_string().as_bytes());
+        if self.at != Some(at) {
+            self.seen.clear();
+            self.at = Some(at);
+        }
+        if self.seen.len() >= 4096 || !self.seen.insert(id.clone()) {
+            self.ignored += 1;
+            return None;
+        }
+        Some(id)
+    }
+
+    fn record_scan(&mut self, c: &Commander, v: &Value, id: String, at: i64, cached: bool) {
+        let Some(body) = BodyKey::from_scan(v) else {
+            self.ignored += 1;
+            return;
+        };
+        let Some(species) = symbol(&text(v, "Species")) else {
+            self.ignored += 1;
+            return;
+        };
+        let genus = symbol(&text(v, "Genus"));
+        let variant = symbol(&text(v, "Variant"));
+        let event = text(v, "ScanType").to_ascii_lowercase();
+        if !matches!(event.as_str(), "log" | "sample" | "analyse") {
+            self.ignored += 1;
+            return;
+        }
+        let existing = self.chain.as_ref().is_some_and(|row| {
+            row.status != ChainStatus::Analysed && row.matches(&body, &species, variant.as_deref())
+        });
+        if event == "analyse"
+            && self.ledger.values().any(|entry| {
+                entry.body == body
+                    && entry.species == species
+                    && entry.status != Balance::Lost
+                    && (entry.variant == variant || entry.variant.is_none() || variant.is_none())
+            })
+        {
+            return;
+        }
+        if event == "sample" && existing {
+            let chain = self.chain.as_mut().expect("active chain");
+            if chain.progress == Some(2) {
+                if chain.pending_final.is_none() {
+                    let position = (!cached)
+                        .then(|| {
+                            site_position(
+                                c,
+                                &body,
+                                at,
+                                self.located_at,
+                                true,
+                                i64::from(self.settings.freshness_seconds) * 1000,
+                            )
+                        })
+                        .flatten()
+                        .map(|(_, p)| p)
+                        .filter(|point| {
+                            chain
+                                .positions
+                                .iter()
+                                .flatten()
+                                .all(|other| other.at != point.at)
+                        });
+                    chain.pending_final = Some((at, position));
+                }
+                return;
+            }
+            if chain.progress.is_none() && !chain.positions.is_empty() {
+                return;
+            }
+        }
+        if !existing || event == "log" {
+            self.retire_chain(ChainStatus::Abandoned, at);
+            let species_name = name(v, "Species_Localised")
+                .or_else(|| {
+                    reference()["species"]
+                        .as_array()?
+                        .iter()
+                        .find(|r| r["id"] == species)?["name"]
+                        .as_str()
+                        .map(str::to_owned)
+                })
+                .unwrap_or_else(|| species.clone());
+            self.chain = Some(Chain {
+                id: id.clone(),
+                body: body.clone(),
+                genus: genus.clone(),
+                species: species.clone(),
+                variant: variant.clone(),
+                species_name,
+                variant_name: name(v, "Variant_Localised"),
+                status: ChainStatus::UnknownProgress,
+                progress: None,
+                positions: vec![],
+                sample_times: vec![],
+                pending_final: None,
+                was_logged: v["WasLogged"].as_bool(),
+                started_at: at,
+                updated_at: at,
+                source: id.clone(),
+                cached,
+            });
+        }
+        let chain = self.chain.as_mut().expect("active chain");
+        chain.genus = genus.or(chain.genus.take());
+        chain.variant = variant.or(chain.variant.take());
+        chain.variant_name = name(v, "Variant_Localised").or(chain.variant_name.take());
+        chain.updated_at = at;
+        chain.source = id.clone();
+        chain.cached = cached;
+        chain.was_logged = v["WasLogged"].as_bool().or(chain.was_logged);
+        let mut accepted = false;
+        match event.as_str() {
+            "log" => {
+                chain.progress = Some(1);
+                chain.status = ChainStatus::Identified;
+                accepted = true;
+            }
+            "sample" => {
+                if chain.progress == Some(1) {
+                    chain.progress = Some(2);
+                    chain.status = ChainStatus::Sampling;
+                    accepted = true;
+                } else if chain.progress.is_none() && chain.positions.is_empty() {
+                    accepted = true;
+                }
+                // A third Sample cannot establish analysis. Keep the two confirmed stages until Analyse.
+            }
+            "analyse" => {
+                chain.progress = Some(3);
+                chain.status = ChainStatus::Analysed;
+                accepted = true;
+            }
+            _ => {}
+        }
+        if accepted && chain.positions.len() < 3 {
+            let mut observed_at = at;
+            let provisional = if event == "analyse" {
+                chain.pending_final.take()
+            } else {
+                None
+            };
+            let position = if let Some((sample_at, position)) = provisional {
+                observed_at = sample_at;
+                position.filter(|_| (0..=30_000).contains(&(at - sample_at)))
+            } else {
+                (!cached)
+                    .then(|| {
+                        site_position(
+                            c,
+                            &body,
+                            at,
+                            self.located_at
+                                .max(chain.started_at.saturating_sub(COORDINATE_WINDOW)),
+                            true,
+                            i64::from(self.settings.freshness_seconds) * 1000,
+                        )
+                    })
+                    .flatten()
+                    .map(|(_, p)| p)
+                    .filter(|p| {
+                        chain
+                            .positions
+                            .iter()
+                            .flatten()
+                            .all(|previous| previous.at != p.at)
+                    })
+            };
+            if position.is_none() {
+                self.missing_coordinates += 1;
+            }
+            chain.positions.push(position);
+            chain.sample_times.push(observed_at);
+        }
+        if let Some(trip) = self
+            .trip
+            .as_mut()
+            .filter(|t| t.status == TripStatus::Active)
+        {
+            trip.bodies.insert(body.clone());
+            trip.species.insert(species.clone());
+        }
+        if event != "analyse" {
+            return;
+        }
+        self.last_analysis = Some(id.clone());
+        let expedition = self
+            .trip
+            .as_mut()
+            .filter(|t| t.status == TripStatus::Active)
+            .map(|t| {
+                t.analyses += 1;
+                t.id.clone()
+            });
+        self.ledger.entry(id.clone()).or_insert(Entry {
+            id,
+            body,
+            species: species.clone(),
+            genus: chain.genus.clone(),
+            species_name: chain.species_name.clone(),
+            variant: chain.variant.clone(),
+            at,
+            base_estimate: crate::explorer_notices::organic_base_value(&species),
+            status: Balance::Unsold,
+            expedition,
+            sale: None,
+            cached,
+        });
+    }
+
+    fn record_sale(&mut self, c: &Commander, v: &Value, id: String, at: i64) {
+        let Some(rows) = v["BioData"]
+            .as_array()
+            .filter(|v| !v.is_empty() && v.len() <= 2048)
+        else {
+            self.ignored += 1;
+            return;
+        };
+        let mut lines = Vec::new();
+        for row in rows {
+            let Some(base) = row["Value"].as_u64() else {
+                self.incomplete_sales += 1;
+                continue;
+            };
+            let bonus = row["Bonus"].as_u64();
+            let species = symbol(&text(row, "Species"));
+            let variant = symbol(&text(row, "Variant"));
+            let candidates: Vec<_> = if let Some(species) = species.as_deref() {
+                self.ledger
+                    .values_mut()
+                    .filter(|entry| {
+                        entry.at <= at
+                            && entry.species == species
+                            && matches!(entry.status, Balance::Unsold | Balance::Uncertain)
+                            && (variant.is_none()
+                                || entry.variant.is_none()
+                                || entry.variant == variant)
+                    })
+                    .collect()
+            } else {
+                vec![]
+            };
+            let count = candidates.len();
+            let mut matched = None;
+            if count == 1 && candidates[0].status == Balance::Unsold {
+                let entry = candidates
+                    .into_iter()
+                    .next()
+                    .expect("unique eligible sale match");
+                entry.status = Balance::Sold;
+                entry.sale = Some(id.clone());
+                matched = Some(entry.id.clone());
+                if let Some(trip) = self
+                    .trip
+                    .iter_mut()
+                    .chain(self.trips.iter_mut())
+                    .find(|t| entry.expedition.as_deref() == Some(&t.id))
+                {
+                    trip.base_sales = trip.base_sales.saturating_add(base);
+                    trip.bonuses = trip.bonuses.saturating_add(bonus.unwrap_or(0));
+                    if bonus.is_none() {
+                        trip.incomplete_sales += 1;
+                    }
+                }
+            } else {
+                for entry in candidates {
+                    entry.status = Balance::Uncertain;
+                }
+            }
+            if matched.is_none() || bonus.is_none() {
+                self.incomplete_sales += 1;
+            }
+            self.base_sales = self.base_sales.saturating_add(base);
+            self.bonuses = self.bonuses.saturating_add(bonus.unwrap_or(0));
+            lines.push(SaleLine {
+                species,
+                variant,
+                base,
+                bonus,
+                matched,
+                candidates: count,
+            });
+        }
+        if !lines.is_empty() {
+            let market = v["MarketID"].as_u64();
+            let docked_market = c.system["MarketID"].as_u64();
+            self.sales.push_front(Sale {
+                id,
+                at,
+                market,
+                station: (market.is_some() && market == docked_market)
+                    .then(|| name(&c.system, "StationName"))
+                    .flatten(),
+                system: name(v, "system")
+                    .or_else(|| name(v, "StarSystem"))
+                    .or_else(|| {
+                        (market.is_some() && market == docked_market)
+                            .then(|| name(&c.system, "StarSystem"))
+                            .flatten()
+                    }),
+                lines,
+            });
+            self.sales.truncate(MAX_SALES);
+        }
+    }
+
+    fn watch(&mut self, c: &Commander, v: &Value, cached: bool, at: i64) {
+        let event = v["event"].as_str().unwrap_or_default();
+        if event == "Status" {
+            if cached {
+                return;
+            }
+            if let Some(chain) = self.chain.as_mut().filter(|chain| !chain.cached) {
+                if chain.positions.iter().flatten().any(|point| point.at == at) {
+                    return;
+                }
+                if let Some((sample_at, position)) = chain.pending_final.as_mut() {
+                    if position.is_none() {
+                        if let Some((_, point)) = site_position(
+                            c,
+                            &chain.body,
+                            *sample_at,
+                            self.located_at,
+                            true,
+                            i64::from(self.settings.freshness_seconds) * 1000,
+                        ) {
+                            *position = Some(point);
+                            return;
+                        }
+                    }
+                }
+                for (i, sample_at) in chain.sample_times.iter().enumerate().rev() {
+                    if chain.positions[i].is_some() {
+                        continue;
+                    }
+                    let Some((_, point)) = site_position(
+                        c,
+                        &chain.body,
+                        *sample_at,
+                        self.located_at,
+                        true,
+                        i64::from(self.settings.freshness_seconds) * 1000,
+                    ) else {
+                        continue;
+                    };
+                    chain.positions[i] = Some(point);
+                    self.missing_coordinates = self.missing_coordinates.saturating_sub(1);
+                    break;
+                }
+            }
+            return;
+        }
+        let same_location = matches!(event, "Touchdown" | "Disembark" | "Liftoff" | "Embark");
+        let boundary = matches!(
+            event,
+            "LoadGame"
+                | "Shutdown"
+                | "ShutDown"
+                | "Died"
+                | "Resurrect"
+                | "Location"
+                | "FSDJump"
+                | "CarrierJump"
+                | "StartJump"
+                | "SupercruiseEntry"
+                | "LeaveBody"
+                | "ApproachBody"
+        );
+        let scans = matches!(event, "Scan" | "SAASignalsFound" | "FSSBodySignals");
+        if !boundary
+            && !same_location
+            && !scans
+            && !matches!(event, "ScanOrganic" | "SellOrganicData")
+        {
+            return;
+        }
+        let Some(id) = self.qualify(v, at) else {
+            return;
+        };
+        if boundary || same_location {
+            self.located_at = at;
+        }
+        if matches!(
+            event,
+            "LeaveBody"
+                | "StartJump"
+                | "FSDJump"
+                | "CarrierJump"
+                | "SupercruiseEntry"
+                | "Shutdown"
+                | "ShutDown"
+                | "Died"
+        ) {
+            self.surface_left = true;
+        } else if matches!(
+            event,
+            "Location" | "Touchdown" | "ApproachBody" | "Disembark"
+        ) {
+            self.surface_left = false;
+        }
+        if boundary {
+            if self
+                .chain
+                .as_ref()
+                .is_some_and(|chain| chain.status != ChainStatus::Analysed)
+            {
+                if let Some(trip) = self
+                    .trip
+                    .as_mut()
+                    .filter(|trip| trip.status == TripStatus::Active)
+                {
+                    trip.interrupted_chains += 1;
+                }
+            }
+            self.retire_chain(ChainStatus::Interrupted, at);
+        }
+        if matches!(event, "Shutdown" | "ShutDown" | "LoadGame" | "Died") {
+            if let Some(trip) = self
+                .trip
+                .as_mut()
+                .filter(|trip| trip.status == TripStatus::Active)
+            {
+                trip.change(TripStatus::Interrupted, at);
+            }
+        }
+        if let Some(trip) = self
+            .trip
+            .as_mut()
+            .filter(|trip| trip.status == TripStatus::Active)
+        {
+            let address = v["SystemAddress"]
+                .as_u64()
+                .or(c.system["SystemAddress"].as_u64());
+            if let Some(addr) = address.filter(|_| trip.systems.len() < 2048) {
+                let key = addr.to_string();
+                let system = c
+                    .explorer
+                    .systems
+                    .get(&key)
+                    .and_then(|row| name(row, "name"));
+                trip.systems
+                    .entry(key)
+                    .or_insert_with(|| system.unwrap_or_default());
+                if scans && trip.bodies.len() < 8192 {
+                    if let Some(body) = v["BodyID"].as_u64() {
+                        if let Some(count) = v["Signals"].as_array().and_then(|rows| {
+                            rows.iter()
+                                .filter(|row| {
+                                    text(row, "Type")
+                                        .to_ascii_lowercase()
+                                        .contains("biological")
+                                })
+                                .try_fold(0u64, |sum, row| sum.checked_add(row["Count"].as_u64()?))
+                        }) {
+                            trip.signal_counts.insert(format!("{addr}:{body}"), count);
+                        }
+                        trip.bodies.insert(BodyKey {
+                            address: addr.to_string(),
+                            id: body,
+                        });
+                    }
+                }
+            }
+        }
+        match event {
+            "ScanOrganic" => self.record_scan(c, v, id, at, cached),
+            "SellOrganicData" => self.record_sale(c, v, id, at),
+            "Died" => {
+                let mut affected = 0;
+                for entry in self
+                    .ledger
+                    .values_mut()
+                    .filter(|entry| entry.status == Balance::Unsold)
+                {
+                    entry.status = Balance::Uncertain;
+                    affected += 1;
+                }
+                self.audit.push_front(
+                    json!({"at":at,"event":"Death observed","affected":affected,"source":id}),
+                );
+                self.audit.truncate(200);
+            }
+            _ => {}
+        }
+    }
+}
+
+pub fn observe(c: &mut Commander, v: &Value, historical: bool, at: i64) {
+    if !matches!(
+        v["event"].as_str(),
+        Some(
+            "LoadGame"
+                | "Shutdown"
+                | "ShutDown"
+                | "Died"
+                | "Resurrect"
+                | "Location"
+                | "FSDJump"
+                | "CarrierJump"
+                | "StartJump"
+                | "SupercruiseEntry"
+                | "LeaveBody"
+                | "ApproachBody"
+                | "Touchdown"
+                | "Disembark"
+                | "Liftoff"
+                | "Embark"
+                | "Scan"
+                | "SAASignalsFound"
+                | "FSSBodySignals"
+                | "ScanOrganic"
+                | "SellOrganicData"
+                | "Status"
+        )
+    ) {
+        return;
+    }
+    let mut state = std::mem::take(&mut c.operations.exo_hud);
+    state.hydrated = true;
+    state.watch(c, v, historical, at);
+    c.operations.exo_hud = state;
+}
+
+pub fn needs_hydration(c: &Commander) -> bool {
+    !c.operations.exo_hud.hydrated
+        && (c
+            .explorer
+            .organics
+            .values()
+            .any(|row| row["complete"] == true)
+            || c.explorer
+                .sales
+                .values()
+                .any(|row| row["event"] == "SellOrganicData"))
+}
+
+pub fn hydrate(c: &mut Commander) {
+    if !needs_hydration(c) {
+        return;
+    }
+    let mut state = std::mem::take(&mut c.operations.exo_hud);
+    state.hydrated = true;
+    if !state.ledger.is_empty() || state.at.is_some() {
+        c.operations.exo_hud = state;
+        return;
+    }
+    let mut records = Vec::new();
+    for row in c
+        .explorer
+        .organics
+        .values()
+        .filter(|row| row["complete"] == true)
+    {
+        if let Some(at) = row["completed_at"].as_str().and_then(time) {
+            records.push((at, 0, row));
+        }
+    }
+    for row in c
+        .explorer
+        .sales
+        .values()
+        .filter(|row| row["event"] == "SellOrganicData")
+    {
+        if let Some(at) = row["timestamp"].as_str().and_then(time) {
+            records.push((at, 1, row));
+        }
+    }
+    for row in c
+        .explorer
+        .history
+        .values()
+        .filter(|row| row["event"] == "Died")
+    {
+        if let Some(at) = row["timestamp"].as_str().and_then(time) {
+            records.push((at, 2, row));
+        }
+    }
+    records.sort_by_key(|(at, rank, _)| (*at, *rank));
+    for (at, kind, row) in records {
+        let id = crate::db::digest(row.to_string().as_bytes());
+        match kind {
+            0 => {
+                let (Some(address), Some(body), Some(species)) = (
+                    row["system_address"].as_u64(),
+                    row["body_id"].as_u64(),
+                    symbol(&text(row, "Species")),
+                ) else {
+                    continue;
+                };
+                state.ledger.entry(id.clone()).or_insert(Entry {
+                    id,
+                    body: BodyKey {
+                        address: address.to_string(),
+                        id: body,
+                    },
+                    species: species.clone(),
+                    species_name: name(row, "Species").unwrap_or_else(|| species.clone()),
+                    genus: symbol(&text(row, "Genus")),
+                    variant: symbol(&text(row, "Variant")),
+                    at,
+                    base_estimate: crate::explorer_notices::organic_base_value(&species),
+                    status: Balance::Unsold,
+                    expedition: None,
+                    sale: None,
+                    cached: true,
+                });
+            }
+            1 => state.record_sale(c, row, id, at),
+            _ => {
+                for entry in state
+                    .ledger
+                    .values_mut()
+                    .filter(|entry| entry.status == Balance::Unsold)
+                {
+                    entry.status = Balance::Uncertain;
+                }
+            }
+        }
+        state.at = Some(at);
+    }
+    // Older indexes lack enough ordering and position context to restore a live chain.
+    if state.at.is_some() {
+        state.at = state.at.map(|at| at.saturating_add(1));
+    }
+    c.operations.exo_hud = state;
+}
+
+fn active_body(c: &Commander) -> Option<BodyKey> {
+    let state = &c.operations.exo_hud;
+    let addr = c.system["SystemAddress"].as_u64()?.to_string();
+    let sys = c.explorer.systems.get(&addr)?;
+    let wanted = c
+        .companion
+        .get("Status")
+        .filter(|row| {
+            row["frameshift_available"] == true
+                && row["frameshift_system_address"] == addr
+                && row["timestamp"]
+                    .as_str()
+                    .and_then(time)
+                    .is_some_and(|at| at >= state.located_at)
+                && row["Flags"].as_u64().is_some_and(|flags| {
+                    flags & (1 << 21) != 0 && flags & ((1 << 4) | (1 << 30)) == 0
+                })
+        })
+        .and_then(|row| row["BodyName"].as_str())
+        .filter(|n| !n.is_empty())
+        .or_else(|| {
+            (!state.surface_left)
+                .then(|| c.system["Body"].as_str().filter(|n| !n.is_empty()))
+                .flatten()
+        })?;
+    let id = sys["body_ids"].as_object()?.iter().find_map(|(id, key)| {
+        c.surface_bodies
+            .get(key.as_str()?)
+            .filter(|row| row["body"] == wanted)
+            .and_then(|_| id.parse().ok())
+    })?;
+    Some(BodyKey { address: addr, id })
+}
+
+fn body_name(c: &Commander, body: &BodyKey) -> Option<String> {
+    body.row(c).and_then(|row| name(row, "body"))
+}
+fn signals(row: &Value) -> Option<u64> {
+    let items = row["signals"].as_array()?;
+    Some(
+        items
+            .iter()
+            .filter(|r| text(r, "Type").to_ascii_lowercase().contains("biological"))
+            .filter_map(|row| row["Count"].as_u64())
+            .sum(),
+    )
+}
+
+fn navigation(
+    chain: &Chain,
+    current: Point,
+    radius: f64,
+    allow_heading: bool,
+    margin_m: u32,
+) -> Value {
+    let threshold = separation(chain.genus.as_deref(), &chain.species);
+    let known: Vec<_> = chain
+        .positions
+        .iter()
+        .enumerate()
+        .filter_map(|(i, point)| {
+            point.map(|point| (i + 1, point, distance(current, point, radius)))
+        })
+        .collect();
+    let closest = known.iter().map(|(_, _, d)| *d).min_by(f64::total_cmp);
+    let complete = chain
+        .progress
+        .is_some_and(|n| usize::from(n) == known.len())
+        && !known.is_empty();
+    // Includes coordinate quantisation and short observation lag. A sampler still decides acceptance.
+    let margin = (radius * 0.0005_f64.to_radians()).max(f64::from(margin_m));
+    let state = match (threshold, closest) {
+        (Some(t), Some(d)) if d < t - margin => "moreSeparation",
+        (Some(t), Some(d)) if complete && d >= t + margin => "outsideRecorded",
+        (Some(_), Some(_)) if complete => "nearBoundary",
+        _ => "unknown",
+    };
+    let heading = if allow_heading && complete && matches!(state, "moreSeparation" | "nearBoundary")
+    {
+        threshold.and_then(|threshold| {
+            let headings: Vec<_> = bearing(known.last()?.1, current)
+                .into_iter()
+                .chain((0..24).map(|i| f64::from(i * 15)))
+                .collect();
+            let safe = threshold + margin;
+            [0.35, 0.7, 1.0, 1.5, 2.].into_iter().find_map(|factor| {
+                let step = (safe * factor).min(radius * PI / 4.);
+                headings
+                    .iter()
+                    .map(|head| {
+                        let target = project(current, *head, step, radius);
+                        let clearance = known
+                            .iter()
+                            .map(|(_, point, _)| distance(target, *point, radius))
+                            .fold(f64::INFINITY, f64::min);
+                        (*head, clearance)
+                    })
+                    .filter(|(_, clearance)| *clearance >= safe)
+                    .max_by(|a, b| a.1.total_cmp(&b.1))
+                    .map(|(head, _)| json!({"degrees":head,"projectionM":step}))
+            })
+        })
+    } else {
+        None
+    };
+    json!({"status":state,"referenceM":threshold, "nearestM":closest,
+        "remainingRadialM":closest.zip(threshold).map(|(d,t)| (t-d).max(0.)),
+        "precisionM":margin,"completeCoordinates":complete,"heading":heading,
+        "distancePerSample":known.iter().map(|(i, p, d)| json!({"index":i,"distanceM":d,
+            "bearingTo":bearing(current,*p),"remainingRadialM":threshold.map(|t|(t-d).max(0.))})).collect::<Vec<_>>()})
+}
+
+fn value_summary<'a>(entries: impl Iterator<Item = &'a Entry>) -> Value {
+    let (mut unsold, mut uncertain, mut unknown, mut known, mut base, mut lost) =
+        (0, 0, 0, 0, 0u64, 0);
+    for entry in entries {
+        match entry.status {
+            Balance::Unsold => {
+                unsold += 1;
+                if let Some(value) = entry.base_estimate {
+                    base = base.saturating_add(value);
+                    known += 1;
+                } else {
+                    unknown += 1;
+                }
+            }
+            Balance::Uncertain => uncertain += 1,
+            Balance::Lost => lost += 1,
+            Balance::Sold => {}
+        }
+    }
+    json!({"unsold":unsold,"uncertain":uncertain,"lost":lost,"unknownPrices":unknown,
+        "baseEstimate":(known > 0).then_some(base),"conditionalBonus":(known > 0).then(|| base.saturating_mul(4))})
+}
+
+fn trip_view(state: &ExoHud, trip: &Trip, now: i64, detail: bool) -> Value {
+    let tracked = trip.tracked_ms
+        + if trip.status == TripStatus::Active {
+            (now - trip.status_at).max(0)
+        } else {
+            0
+        };
+    let mut result = json!({"id":trip.id,"name":trip.name,"status":trip.status,"statusAt":trip.status_at,
+        "startedAt":trip.started_at,"endedAt":trip.ended_at,"elapsedMs":(trip.ended_at.unwrap_or(now)-trip.started_at).max(0),
+        "trackedMs":tracked,"systemCount":trip.systems.len(),"bodyCount":trip.bodies.len(),"speciesCount":trip.species.len(),
+        "analyses":trip.analyses,"interruptedChains":trip.interrupted_chains,
+        "biologicalSignals":trip.signal_counts.values().copied().fold(0u64,u64::saturating_add),
+        "baseSales":trip.base_sales,"bonuses":trip.bonuses,"incompleteSales":trip.incomplete_sales});
+    if detail {
+        result["systems"] = json!(trip.systems);
+        result["bodies"] = json!(trip.bodies);
+        result["species"] = json!(trip.species);
+        result["inventory"] = value_summary(
+            state
+                .ledger
+                .values()
+                .filter(|entry| entry.expedition.as_deref() == Some(&trip.id)),
+        );
+    } else {
+        // Durations change with time even while the journal is idle. Leave them to the inspector.
+        if let Some(row) = result.as_object_mut() {
+            row.remove("elapsedMs");
+            row.remove("trackedMs");
+        }
+    }
+    result
+}
+
+pub fn view(c: &Commander, now: i64, detail: bool) -> Value {
+    let state = &c.operations.exo_hud;
+    let current_body = active_body(c);
+    let chain = state
+        .chain
+        .as_ref()
+        .filter(|chain| !chain.cached && current_body.as_ref() == Some(&chain.body));
+    let current = current_body.as_ref().and_then(|body| {
+        site_position(
+            c,
+            body,
+            now,
+            state.located_at.max(
+                c.companion
+                    .get("SurfaceSession")
+                    .and_then(|row| row["timestamp"].as_str())
+                    .and_then(time)
+                    .unwrap_or_default(),
+            ),
+            false,
+            i64::from(state.settings.freshness_seconds) * 1000,
+        )
+    });
+    let row = current_body.as_ref().and_then(|body| body.row(c));
+    let radius = current
+        .and_then(|(status, _)| status["PlanetRadius"].as_f64().filter(|m| *m > 0.))
+        .or_else(|| {
+            row.and_then(|row| row["Radius"].as_f64())
+                .filter(|m| *m > 0.)
+        });
+    let guidance = chain
+        .filter(|chain| chain.status != ChainStatus::Analysed)
+        .zip(current)
+        .zip(radius)
+        .filter(|_| state.settings.guidance)
+        .map(|((chain, (_, point)), radius)| {
+            navigation(
+                chain,
+                point,
+                radius,
+                state.settings.heading,
+                state.settings.margin_m,
+            )
+        });
+    let waypoints: Vec<_> = state
+        .waypoints
+        .iter()
+        .filter(|point| Some(&point.body) == current_body.as_ref())
+        .map(|waypoint| {
+            let nav = radius.zip(current).map(|(r, (_, from))| {
+                (
+                    distance(from, waypoint.point, r),
+                    bearing(from, waypoint.point),
+                )
+            });
+            json!({"point":waypoint.point,"name":waypoint.name,"id":waypoint.id,
+            "distanceM":nav.map(|(d,_)|d),"bearing":nav.and_then(|(_,head)|head)})
+        })
+        .collect();
+    let position = current.map(|(status, point)| json!({"point":point,
+        "heading":status["Heading"].as_f64().filter(|v|(0. ..=360.).contains(v)),
+        "altitudeM":status["Altitude"].as_f64(),
+        "health":status["Health"].as_f64().filter(|v|(0. ..=1.).contains(v)),
+        "oxygen":status["Oxygen"].as_f64().filter(|v|(0. ..=1.).contains(v)),
+        "temperatureK":status["Temperature"].as_f64().filter(|v|*v>0.),
+        "context":if foot(status) {"onFoot"} else if status["Flags"].as_u64().unwrap_or_default() & (1 << 26) != 0 {"srv"} else {"landed"}}));
+    let survey = row.map(|row|json!({"body":row["body"],"system":row["system"],"signals":signals(row),"genera":row["genuses"],
+        "gravityG":row["SurfaceGravity"].as_f64().filter(|v|*v>=0.).map(|v|v/9.80665),
+        "atmosphere":row["Atmosphere"],"surfaceTemperatureK":row["SurfaceTemperature"],
+        "pressurePa":row["SurfacePressure"],"radiusM":radius,"landable":row["Landable"],
+        "scannedAt":row["scanned_at"],"mappedAt":row["mapped_at"]}));
+    let inventory = state.settings.estimates.then(|| {
+        let mut totals = value_summary(state.ledger.values());
+        if !state.settings.conditional_bonus {
+            totals["conditionalBonus"] = Value::Null;
+        }
+        totals
+    });
+    let mut result = json!({"scope":scope(c),"chain":chain,"survey":survey,"position":position,"guidance":guidance,
+        "inventory":inventory,"trip":state.trip.as_ref().map(|trip|trip_view(state,trip,now,detail)),
+        "notices":state.settings.notices,"distanceUnit":state.settings.distance_unit,
+        "freshnessSeconds":state.settings.freshness_seconds,"northUp":state.settings.north_up,"showEnvironment":state.settings.show_environment,
+        "waypoints":detail.then_some(waypoints),
+        "baseSales":state.base_sales,"bonuses":state.bonuses,"incompleteSales":state.incomplete_sales,
+        "lastSale":state.sales.front().map(|sale|json!({"id":sale.id,"at":sale.at})),
+        "lastAnalysis":state.last_analysis,
+        "lastLoss":state.audit.iter().find(|row|row["event"]=="Death observed")});
+    if detail {
+        let bodies:Vec<_> = c.explorer.current_system.parse::<u64>().ok().and_then(|addr| c.explorer.systems.get(&addr.to_string()).map(|sys| (addr,sys)))
+            .into_iter().flat_map(|(addr,sys)| sys["body_ids"].as_object().into_iter().flatten().filter_map(move |(id,key)| {
+                let row = c.surface_bodies.get(key.as_str()?)?;
+                let count = signals(row);
+                if count.is_none() && row["Landable"] != true && row["mapped_at"].is_null() { return None; }
+                let body = BodyKey{address:addr.to_string(),id:id.parse().ok()?};
+                let prefix = format!("{}:{}:",body.address,body.id);
+                let identified = c.explorer.organics.range(prefix.clone()..)
+                    .take_while(|(key,_)|key.starts_with(&prefix))
+                    .map(|(_,r)|json!({"species":name(r,"Species"),"variant":name(r,"Variant"),"complete":r["complete"]})).collect::<Vec<_>>();
+                Some(json!({"key":body,"body":row["body"],"signals":count,"identified":identified,
+                    "genera":row["genuses"],"analysed":identified.iter().filter(|r|r["complete"]==true).count(),
+                    "radius":row["Radius"],"landable":row["Landable"],"atmosphere":row["Atmosphere"],"mappedAt":row["mapped_at"]}))
+            })).take(300).collect();
+        let mut ledger: Vec<_> = state.ledger.values().collect();
+        ledger.sort_by_key(|entry| std::cmp::Reverse(entry.at));
+        let ledger: Vec<_> = ledger
+            .into_iter()
+            .take(500)
+            .map(|entry| json!({"entry":entry,"bodyName":body_name(c,&entry.body)}))
+            .collect();
+        result["details"] = json!({"settings":state.settings,"bodies":bodies,"chains":state.chains,"ledger":ledger,
+            "ledgerCount":state.ledger.len(),"sales":state.sales,"expeditions":state.trips.iter().map(|trip|trip_view(state,trip,now,true)).collect::<Vec<_>>(),
+            "audit":state.audit,"ignored":state.ignored,"missingCoordinates":state.missing_coordinates,"eventAt":state.at});
+    }
+    result
+}
+
+fn valid_name(value: &Value) -> Result<String> {
+    let label = value.as_str().unwrap_or_default().trim();
+    if label.is_empty() || label.chars().count() > 80 || label.chars().any(|c| c.is_control()) {
+        return Err("Enter an expedition name between 1 and 80 characters.".into());
+    }
+    Ok(label.to_owned())
+}
+
+pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> Result<()> {
+    let waypoint_body = if action == "addWaypoint" {
+        active_body(c)
+    } else {
+        None
+    };
+    let state = &mut c.operations.exo_hud;
+    match action {
+        "settings" => {
+            let prefs: Settings =
+                serde_json::from_value(data).map_err(|_| "Invalid Exobiology preferences.")?;
+            if !matches!(prefs.distance_unit.as_str(), "metric" | "kilometres")
+                || !(5..=500).contains(&prefs.margin_m)
+                || !(2..=30).contains(&prefs.freshness_seconds)
+                || !(5..=MAX_EXPEDITIONS).contains(&prefs.history_limit)
+            {
+                return Err("Choose valid Exobiology preferences.".into());
+            }
+            state.settings = prefs;
+        }
+        "addWaypoint" => {
+            if state.waypoints.len() >= 50 {
+                return Err("Keep up to 50 surface waypoints.".into());
+            }
+            let body = waypoint_body.ok_or("A journal-resolved planetary body is required.")?;
+            let name = valid_name(&data["name"])?;
+            let point = point(
+                &json!({"Latitude":data["latitude"],"Longitude":data["longitude"]}),
+                now,
+            )
+            .ok_or("Enter valid latitude and longitude.")?;
+            state.waypoints.push(Waypoint {
+                id: format!("waypoint-{now}"),
+                name,
+                body,
+                point,
+            });
+        }
+        "removeWaypoint" => {
+            let id = data.as_str().ok_or("Choose a waypoint to remove.")?;
+            state.waypoints.retain(|point| point.id != id);
+        }
+        "start" if state.trip.is_none() => {
+            state.trip = Some(Trip {
+                id: format!("exo-{now}"),
+                name: valid_name(&data)?,
+                status: TripStatus::Active,
+                started_at: now,
+                status_at: now,
+                ended_at: None,
+                tracked_ms: 0,
+                systems: BTreeMap::new(),
+                bodies: BTreeSet::new(),
+                signal_counts: BTreeMap::new(),
+                species: BTreeSet::new(),
+                analyses: 0,
+                interrupted_chains: 0,
+                base_sales: 0,
+                bonuses: 0,
+                incomplete_sales: 0,
+            });
+        }
+        "rename" => {
+            state
+                .trip
+                .as_mut()
+                .ok_or("Start an expedition first.")?
+                .name = valid_name(&data)?
+        }
+        "pause" | "resume" | "awaitSale" | "complete" => {
+            let trip = state.trip.as_mut().ok_or("No open expedition.")?;
+            let next = match (action, trip.status) {
+                ("pause", TripStatus::Active) => TripStatus::Paused,
+                (
+                    "resume",
+                    TripStatus::Paused | TripStatus::Interrupted | TripStatus::AwaitingSale,
+                ) => TripStatus::Active,
+                (
+                    "awaitSale",
+                    TripStatus::Active | TripStatus::Paused | TripStatus::Interrupted,
+                ) => TripStatus::AwaitingSale,
+                ("complete", _) => TripStatus::Completed,
+                _ => {
+                    return Err(
+                        "This expedition action is unavailable in the current state.".into(),
+                    )
+                }
+            };
+            trip.change(next, now);
+            if next == TripStatus::Completed {
+                state
+                    .trips
+                    .push_front(state.trip.take().expect("completed expedition"));
+                state.trips.truncate(state.settings.history_limit);
+            }
+        }
+        "reconcile" => {
+            let id = data["id"].as_str().ok_or("Choose a record to reconcile.")?;
+            let record = state
+                .ledger
+                .get_mut(id)
+                .filter(|entry| entry.status == Balance::Uncertain)
+                .ok_or("The record is no longer unresolved.")?;
+            let after = match data["status"].as_str() {
+                Some("lost") => Balance::Lost,
+                Some("unsold") => Balance::Unsold,
+                Some("sold") => Balance::Sold,
+                _ => return Err("Choose a reconciliation outcome.".into()),
+            };
+            record.status = after;
+            state.audit.push_front(
+                json!({"at":now,"event":"Manual reconciliation","record":id,"status":after}),
+            );
+            state.audit.truncate(200);
+        }
+        _ => return Err("Unknown or unavailable Exobiology action.".into()),
+    }
+    // A replay of older events must not change who was in a manually controlled trip.
+    if matches!(
+        action,
+        "start" | "pause" | "resume" | "awaitSale" | "complete"
+    ) {
+        state.floor = state.floor.max(now.div_euclid(1000) * 1000);
+    }
+    Ok(())
+}
+
+fn fixture_event(base: i64, offset: i64, mut event: Value) -> Value {
+    let time = chrono::DateTime::from_timestamp_millis(base + offset).expect("fixture timestamp");
+    event["timestamp"] = json!(time.to_rfc3339());
+    event
+}
+
+pub fn replay(scenario: &str, cursor: usize) -> Result<Value> {
+    let base = 1_767_268_800_000;
+    let species = |stage: &str| {
+        json!({"event":"ScanOrganic","ScanType":stage,"SystemAddress":42,"Body":3,
+        "Genus":"$Codex_Ent_Bacterial_Genus_Name;","Species":"$Codex_Ent_Bacterial_01_Name;",
+        "Species_Localised":"Bacterium Aurasus","Variant":"$Codex_Ent_Bacterial_01_A_Name;"})
+    };
+    let status = |longitude: f64| {
+        json!({"event":"Status","Flags":2097152,"Flags2":32785,
+        "GuiFocus":0,"BodyName":"Fixture A 3","Latitude":0.0,"Longitude":longitude,
+        "PlanetRadius":1_000_000.0,"Heading":90,"Oxygen":0.98,"Health":1.0})
+    };
+    let system = json!({"event":"Location","StarSystem":"Fixture A","SystemAddress":42,"Body":"Fixture A 3","BodyID":3});
+    let body = json!({"event":"Scan","SystemAddress":42,"BodyID":3,"BodyName":"Fixture A 3","Radius":1_000_000,
+        "SurfaceGravity":3.626,"Atmosphere":"thin carbon dioxide atmosphere","SurfaceTemperature":153.,"Landable":true});
+    let sale = json!({"event":"SellOrganicData","MarketID":7,"BioData":[{
+        "Species":"$Codex_Ent_Bacterial_01_Name;","Variant":"$Codex_Ent_Bacterial_01_A_Name;","Value":1_000_000,"Bonus":4_000_000}]});
+    let mut records = vec![
+        (
+            0,
+            json!({"event":"LoadGame","FID":"EXO-FIXTURE","Commander":"Exobiology fixture","ShipID":1}),
+        ),
+        (50, system),
+        (90, body),
+        (
+            100,
+            json!({"event":"SAASignalsFound","SystemAddress":42,"BodyID":3,"BodyName":"Fixture A 3",
+            "Signals":[{"Type":"$SAA_SignalType_Biological;","Count":2}]}),
+        ),
+    ];
+    match scenario {
+        "chain" => records.extend([
+            (1000,status(179.99)),(1500,species("Log")),(3000,status(-179.995)),(4000,status(-179.975)),
+            (4250,species("Sample")),(5400,status(-179.985)),(6400,status(-179.94)),
+            (6450,species("Sample")),(10_650,species("Analyse")),
+        ]),
+        "loss" => records.extend([
+            (1000,species("Analyse")),(1000,species("Analyse")),(2000,json!({"event":"Died"})),
+            (3000,json!({"event":"LoadGame","FID":"EXO-FIXTURE","Commander":"Exobiology fixture","ShipID":1})),
+        ]),
+        "sale" => records.extend([
+            (1000,species("Analyse")),(1200,json!({"event":"Docked","StationName":"Fixture Vista","StarSystem":"Fixture A","MarketID":7})),
+            (2000,sale),
+        ]),
+        "partial" => records.extend([(1000,species("Sample")),(1000,species("Sample")),(2500,species("Analyse"))]),
+        _ => return Err("Choose an available Exobiology replay.".into()),
+    }
+    let count = records.len();
+    if cursor > count {
+        return Err("Choose an available replay step.".into());
+    }
+    let mut state = crate::state::GalaxyState::default();
+    let mut now = base;
+    for (i, (offset, event)) in records.into_iter().take(cursor).enumerate() {
+        now = base + offset;
+        state.apply(
+            &fixture_event(base, offset, event),
+            &format!("phase-3-replay:{i}"),
+            false,
+        );
+        if i == 3 {
+            if let Some(c) = state
+                .active
+                .as_ref()
+                .and_then(|id| state.commanders.get_mut(id))
+            {
+                control(c, "start", json!("Fixture expedition"), now)?;
+            }
+        }
+    }
+    let mut out = state
+        .active
+        .as_ref()
+        .and_then(|id| state.commanders.get(id))
+        .map_or_else(
+            || view(&Commander::default(), now, true),
+            |c| view(c, now, true),
+        );
+    out["simulated"] = json!(true);
+    out["eventCount"] = json!(count);
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{db::Database, state::GalaxyState};
+
+    #[test]
+    fn great_circle_wraps_antimeridian_and_handles_degenerate_bearings() {
+        let start = Point {
+            latitude: 0.,
+            longitude: 179.99,
+            at: 0,
+        };
+        let next = Point {
+            longitude: -179.99,
+            ..start
+        };
+        assert!((distance(start, next, 1_000_000.) - 349.06585).abs() < 0.001);
+        assert!((bearing(start, next).unwrap() - 90.).abs() < 1e-8);
+        assert!(bearing(start, start).is_none());
+        let pole = Point {
+            latitude: 90.,
+            longitude: 11.,
+            at: 0,
+        };
+        assert!(
+            distance(
+                pole,
+                Point {
+                    longitude: -23.,
+                    ..pole
+                },
+                1_000_000.
+            )
+            .abs()
+                < 1e-8
+        );
+        assert!(bearing(
+            pole,
+            Point {
+                latitude: -90.,
+                ..pole
+            }
+        )
+        .is_none());
+        let to = project(start, 90., 550., 1_000_000.);
+        assert!((distance(start, to, 1_000_000.) - 550.).abs() < 1e-7);
+        assert!(to.longitude < 0.);
+    }
+
+    #[test]
+    fn all_applicable_samples_are_checked_and_completed_analysis_is_unique() {
+        let within = replay("chain", 7).unwrap();
+        assert_eq!(within["guidance"]["status"], "moreSeparation");
+        assert_eq!(within["guidance"]["referenceM"], 500.);
+        assert_eq!(
+            replay("chain", 8).unwrap()["guidance"]["status"],
+            "outsideRecorded"
+        );
+        let between = replay("chain", 10).unwrap();
+        assert_eq!(between["chain"]["progress"], 2);
+        assert_eq!(
+            between["guidance"]["distancePerSample"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(between["guidance"]["status"], "moreSeparation");
+        assert!(between["guidance"]["heading"].is_object());
+        let pending = replay("chain", 12).unwrap();
+        assert_eq!(pending["chain"]["progress"], 2);
+        assert_eq!(pending["details"]["ledgerCount"], 0);
+        let full = replay("chain", 13).unwrap();
+        assert_eq!(full["chain"]["status"], "analysed");
+        assert_eq!(full["details"]["ledgerCount"], 1);
+        assert_eq!(full["trip"]["analyses"], 1);
+        assert_eq!(full["chain"]["positions"][2]["longitude"], -179.94);
+        assert!(full["guidance"].is_null());
+    }
+
+    #[test]
+    fn partial_records_and_death_keep_inexact_inventory_out_of_estimates() {
+        let partial = replay("partial", 6).unwrap();
+        assert_eq!(partial["chain"]["status"], "unknownProgress");
+        assert!(partial["chain"]["progress"].is_null());
+        let loss = replay("loss", 8).unwrap();
+        assert_eq!(loss["details"]["ledgerCount"], 1);
+        assert_eq!(loss["inventory"]["uncertain"], 1);
+        assert!(loss["inventory"]["baseEstimate"].is_null());
+        assert_eq!(loss["trip"]["status"], "interrupted");
+    }
+
+    #[test]
+    fn recorded_sale_and_conditional_estimates_remain_separate() {
+        let sale = replay("sale", 7).unwrap();
+        assert_eq!(sale["baseSales"], 1_000_000);
+        assert_eq!(sale["bonuses"], 4_000_000);
+        assert_eq!(sale["inventory"]["unsold"], 0);
+        assert_eq!(sale["details"]["ledger"][0]["entry"]["status"], "sold");
+        assert_eq!(sale["trip"]["baseSales"], 1_000_000);
+    }
+
+    #[test]
+    fn ambiguous_sale_retains_authoritative_revenue_and_disputed_matches() {
+        let mut c = Commander {
+            id: "fixture".into(),
+            ..Commander::default()
+        };
+        for body in [3, 4] {
+            let event = json!({"event":"ScanOrganic","ScanType":"Analyse","SystemAddress":42,"Body":body,"Species":"bacterial_01"});
+            observe(&mut c, &event, false, 10_000 + body);
+        }
+        let sale = json!({"event":"SellOrganicData","BioData":[{"Species":"bacterial_01","Value":100,"Bonus":400}]});
+        observe(&mut c, &sale, false, 20_000);
+        observe(&mut c, &sale, true, 20_000);
+        let v = view(&c, 20_000, true);
+        assert_eq!(v["baseSales"], 100);
+        assert_eq!(v["bonuses"], 400);
+        assert_eq!(v["inventory"]["uncertain"], 2);
+        assert!(v["details"]["sales"][0]["lines"][0]["matched"].is_null());
+    }
+
+    #[test]
+    fn commander_scoped_expeditions_survive_reopening_the_database() {
+        let tmp = tempfile::tempdir().unwrap();
+        let file = tmp.path().join("exo.sqlite");
+        let mut state = GalaxyState::default();
+        for id in ["first", "second"] {
+            state.commanders.insert(
+                id.into(),
+                Commander {
+                    id: id.into(),
+                    ..Commander::default()
+                },
+            );
+        }
+        let c = state.commanders.get_mut("first").unwrap();
+        control(c, "start", json!("Expedition"), 1000).unwrap();
+        observe(
+            c,
+            &json!({"event":"ScanOrganic","ScanType":"Analyse","SystemAddress":42,"Body":3,"Species":"bacterial_01"}),
+            false,
+            1800,
+        );
+        control(c, "pause", Value::Null, 2000).unwrap();
+        Database::open(&file).unwrap().save_state(state).unwrap();
+        let db = Database::open(&file).unwrap();
+        let one = view(&db.state.commanders["first"], 3000, true);
+        let two = view(&db.state.commanders["second"], 3000, true);
+        assert_ne!(one["scope"], two["scope"]);
+        assert_eq!(one["trip"]["status"], "paused");
+        assert_eq!(one["trip"]["analyses"], 1);
+        assert!(two["trip"].is_null());
+        assert_eq!(two["details"]["ledgerCount"], 0);
+    }
+}

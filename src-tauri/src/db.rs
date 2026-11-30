@@ -386,6 +386,13 @@ impl Database {
         db.upgrade_operations_projection()?;
         db.upgrade_navigation_projection()?;
         db.upgrade_material_projection()?;
+        if db.state.commanders.values().any(crate::hud_exobiology::needs_hydration) {
+            let mut next = db.state.clone();
+            for commander in next.commanders.values_mut() {
+                crate::hud_exobiology::hydrate(commander);
+            }
+            db.save_state(next)?;
+        }
         Ok(db)
     }
     fn upgrade_material_projection(&mut self) -> Result<()> {

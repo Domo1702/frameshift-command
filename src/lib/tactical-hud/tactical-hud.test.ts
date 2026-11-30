@@ -190,6 +190,28 @@ describe('Tactical HUD layout model', () => {
     expect(scene.some(card => ['right', 'rail', 'demo'].includes(card.id))).toBe(false);
     expect(productionScene('mining', config, data, 1_201_000).map(card => card.id)).toEqual(['top']);
   });
+  it('shows observed Exobiology progress and removes position guidance when it expires', () => {
+    const config = defaults();
+    const data = {
+      facts: {}, active: [], sessionMs: 1,
+      exobiology: {
+        chain: { speciesName: 'Fixture species', variantName: null, progress: 2, status: 'sampling' },
+        survey: { body: 'Fixture A 3', signals: 2 },
+        position: { point: { latitude: 0, longitude: 1, at: 1000 }, heading: 90 },
+        guidance: { status: 'moreSeparation', referenceM: 500, nearestM: 300, heading: { degrees: 90 } },
+        freshnessSeconds: 10, distanceUnit: 'metric', showEnvironment: true,
+        inventory: { baseEstimate: 1000 },
+      },
+    } as unknown as Production;
+    const scene = productionScene('exobiology', config, data, 2000);
+    expect(scene.find(card => card.id === 'left')).toMatchObject({
+      title: 'SAMPLE TRACKING', angles: { twist: config.layouts.exobiology.left.twist, tilt: config.layouts.exobiology.left.tilt },
+    });
+    expect(JSON.stringify(scene)).toContain('EST. HEADING');
+    const stale = productionScene('exobiology', config, data, 12000);
+    expect(JSON.stringify(stale)).not.toContain('EST. HEADING');
+    expect(JSON.stringify(stale)).toContain('Fixture species');
+  });
   it('keeps the border and interior on one plane as the panel turns inward', () => {
     const width = 349, height = 345;
     const { project, unproject } = panelProjection(width, height, defaults().layouts.combat.left);

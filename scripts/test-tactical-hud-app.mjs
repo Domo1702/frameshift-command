@@ -230,6 +230,66 @@ try {
       await inspector.getByText('0 / 10', { exact: true }).waitFor();
       assert.equal((await production()).mining.trip.totalRefined, 2, 'replay does not write to the live trip');
     }
+
+    if (args.includes('--exobiology-fixture')) {
+      const nav = ui.getByRole('navigation', { name: 'Tactical HUD settings' });
+      await nav.getByRole('button', { name: 'Visibility', exact: true }).click();
+      await ui.getByRole('checkbox', { name: 'Allow eligible exterior on-foot views' }).check();
+      const system = { event: 'Location', StarSystem: 'Fixture A', SystemAddress: 42, Body: 'Fixture A 3', BodyID: 3 };
+      const planet = { event: 'Scan', BodyName: 'Fixture A 3', SystemAddress: 42, BodyID: 3, Radius: 1000000,
+        Landable: true, SurfaceGravity: 3.626, SurfaceTemperature: 175, Atmosphere: 'thin carbon dioxide atmosphere' };
+      appendFileSync(journal, lines(system, planet));
+      const surface = (longitude, focus = 0) => writeFileSync(join(directory, 'Status.json'), JSON.stringify({
+        timestamp: timestamp(), event: 'Status', Flags: 2097152, Flags2: 32785, GuiFocus: focus,
+        Latitude: 0, Longitude: longitude, Heading: 90, BodyName: 'Fixture A 3', PlanetRadius: 1000000, Oxygen: 0.98, Health: 1,
+      }));
+      surface(179.99);
+      await until(async () => (await production()).exobiology?.position?.point.longitude === 179.99, 'same-body surface observation');
+      await until(async () => (await status()).visible, 'on-foot HUD eligibility');
+      await nav.getByRole('button', { name: 'Exobiology Intelligence', exact: true }).click();
+      const inspector = ui.getByRole('region', { name: 'Exobiology Intelligence', exact: true });
+      await inspector.getByRole('button', { name: 'Expeditions', exact: true }).click();
+      await inspector.getByLabel('Expedition name').fill('Fixture expedition');
+      await inspector.getByRole('button', { name: 'Start expedition', exact: true }).click();
+      await inspector.getByRole('button', { name: 'Pause expedition', exact: true }).waitFor();
+      surface(179.99);
+      const species = { event: 'ScanOrganic', Genus: '$Codex_Ent_Bacterial_Genus_Name;',
+        Species: '$Codex_Ent_Bacterial_01_Name;', Species_Localised: 'Bacterium Aurasus',
+        Variant: '$Codex_Ent_Bacterial_01_A_Name;', SystemAddress: 42, Body: 3 };
+      const exoStart = performance.now();
+      appendFileSync(journal, lines({ ...species, ScanType: 'Log' }));
+      const logged = await until(async () => {
+        const value = await production();
+        return value.exobiology?.chain?.progress === 1 && value.exobiology.chain.positions[0] && value;
+      }, 'journal sample confirmation and safe position association');
+      productionFixture.exoAppendToObservationMs = performance.now() - exoStart;
+      productionFixture.exoProcessingMs = logged.diagnostics.processingMs;
+      surface(-179.975, 6);
+      await until(async () => {
+        const value = await status();
+        return !value.visible && value.reason === 'Galaxy map suppression';
+      }, 'on-foot menu suppression');
+      assert.equal((await production()).exobiology.chain.progress, 1, 'suppression retains sampling');
+      surface(-179.975);
+      await until(async () => (await production()).exobiology?.guidance?.status === 'outsideRecorded', 'antimeridian clearance');
+      appendFileSync(journal, lines({ ...species, ScanType: 'Sample' }));
+      await until(async () => (await production()).exobiology?.chain?.progress === 2, 'second sample');
+      surface(-179.935);
+      appendFileSync(journal, lines({ ...species, ScanType: 'Analyse' }));
+      await until(async () => {
+        const value = (await production()).exobiology;
+        return value?.chain?.status === 'analysed' && value?.trip?.analyses === 1;
+      }, 'completed organic analysis');
+      appendFileSync(journal, lines({ event: 'SellOrganicData', BioData: [
+        { Species: species.Species, Variant: species.Variant, Value: 1000000, Bonus: 4000000 },
+      ] }));
+      await until(async () => {
+        const value = (await production()).exobiology;
+        return value?.baseSales === 1000000 && value?.bonuses === 4000000 && value?.inventory?.unsold === 0;
+      }, 'Vista Genomics proceeds separate from unsold records');
+      await inspector.getByRole('button', { name: 'Ledger', exact: true }).click();
+      await inspector.getByRole('heading', { name: 'Vista Genomics sales', exact: true }).waitFor();
+    }
     appendFileSync(journal, JSON.stringify({ timestamp: timestamp(), event: 'Shutdown' }) + '\n');
     await until(async () => {
       const value = await status();
