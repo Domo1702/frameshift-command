@@ -17,6 +17,7 @@
   color: #ffd4aa; border-color: #a05428; background: #392417;
 }
 .tactical-hud-workbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(216px, 26%); gap: 12px; align-items: start; }
+.tactical-hud-workbench[data-exobiology] { grid-template-columns: minmax(0, 1fr) minmax(282px, 43%); }
 .tactical-hud-preview, .tactical-hud-inspector { padding: 11px; background: #161318; border: 1px solid #3e3035; border-radius: 8px; min-width: 0; }
 .tactical-hud-preview { display: grid; gap: 8px; }
 .tactical-hud-stage { position: relative; background-color: #100f13; background-size: cover; background-position: center; overflow: hidden; border-radius: 4px; }
@@ -39,12 +40,16 @@
 .mining-profile-rule > label:first-of-type { grid-column: 1 / -1; }
 .bio-compass { position: relative; justify-self: center; inline-size: 112px; block-size: 112px; border: 1px solid #aa672e; border-radius: 50%; background: radial-gradient(circle, #2b1d16, #141116); }
 .bio-compass-marker { position: absolute; inset: 3px; text-align: center; color: #ffb155; font-size: 12px; }
+.bio-compass-marker b { display: inline-block; }
 .bio-compass-sample { inset: 17px; color: #ede3d9; }
 .bio-compass-suggested { inset: 25px; color: #65e7e2; font-size: 23px; }
 .tactical-hud-readout { display: grid; gap: 4px; margin: 0; }
 .tactical-hud-readout div { display: flex; justify-content: space-between; gap: 9px; font-size: 11px; }
 .tactical-hud-readout dt { color: #b7acb2; flex: 0 0 auto; }
 .tactical-hud-readout dd { margin: 0; text-align: right; overflow-wrap: anywhere; color: #f0e5e6; }
+.tactical-hud-workbench[data-exobiology] .tactical-hud-readout dt { flex: 1 1 55%; min-width: 0; overflow-wrap: anywhere; }
+.tactical-hud-workbench[data-exobiology] .tactical-hud-readout dd { flex: 1 1 45%; min-width: 0; }
+.tactical-hud-workbench[data-exobiology] .tactical-hud-inspector details { min-width: 0; overflow-wrap: anywhere; }
 .tactical-hud-field, .tactical-hud-range { display: grid; gap: 4px; min-width: 0; font-size: 12px; }
 .tactical-hud-field select, .tactical-hud-field input:not([type="range"]), .tactical-hud-resolution select {
   border: 1px solid #503b41; border-radius: 5px; background-color: #211a20; color: #f1e8eb;
@@ -63,7 +68,7 @@
 .tactical-hud-history span { display: block; color: #c9a99b; }
 .tactical-hud-error { padding: 7px; color: #ffc0b6; border: 1px solid #834845; border-radius: 4px; font-size: 12px; }
 @media (max-width: 990px) {
-  .tactical-hud-workbench { grid-template-columns: minmax(0, 1fr); }
+  .tactical-hud-workbench, .tactical-hud-workbench[data-exobiology] { grid-template-columns: minmax(0, 1fr); }
   .tactical-hud-inspector { max-height: none; }
 }
 

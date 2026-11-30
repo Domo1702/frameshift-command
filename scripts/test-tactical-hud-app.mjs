@@ -272,6 +272,14 @@ try {
       assert.equal((await production()).exobiology.chain.progress, 1, 'suppression retains sampling');
       surface(-179.975);
       await until(async () => (await production()).exobiology?.guidance?.status === 'outsideRecorded', 'antimeridian clearance');
+      if (process.env.FRAMESHIFT_HUD_SCREENSHOTS) {
+        await inspector.getByRole('button', { name: 'Navigation', exact: true }).click();
+        await inspector.getByText('Outside recorded sample ranges', { exact: true }).waitFor();
+        await ui.getByRole('group', { name: 'Preview activity' }).getByRole('button', { name: 'Exobiology', exact: true }).click();
+        const dismiss = page.getByRole('button', { name: 'Dismiss popup' }).first();
+        if (await dismiss.isVisible()) await dismiss.click();
+        await page.screenshot({ path: join(process.env.FRAMESHIFT_HUD_SCREENSHOTS, 'phase-3-navigation.png') });
+      }
       appendFileSync(journal, lines({ ...species, ScanType: 'Sample' }));
       await until(async () => (await production()).exobiology?.chain?.progress === 2, 'second sample');
       surface(-179.935);

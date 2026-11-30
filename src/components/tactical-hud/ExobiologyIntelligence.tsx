@@ -51,14 +51,16 @@ function Compass({ position, guidance, distanceUnit, northUp, waypoints }: Exobi
   const suggestion = guidance.heading;
   return <>
     <div className="bio-compass" aria-hidden="true">
-      <span className="bio-compass-marker" style={{ transform: 'rotate(' + -offset + 'deg)' }}><b>N</b></span>
+      <span className="bio-compass-marker" style={{ transform: 'rotate(' + -offset + 'deg)' }}><b style={{ transform: 'rotate(' + offset + 'deg)' }}>N</b></span>
       {guidance.distancePerSample.map(sample => sample.bearingTo === null ? null :
         <span key={sample.index} className="bio-compass-marker bio-compass-sample" style={{ transform: 'rotate(' + (sample.bearingTo - offset) + 'deg)' }}>
-          <b>{sample.index}</b>
+          <b style={{ transform: 'rotate(' + (offset - sample.bearingTo) + 'deg)' }}>{sample.index}</b>
         </span>)}
       {suggestion && <span className="bio-compass-marker bio-compass-suggested" style={{ transform: 'rotate(' + (suggestion.degrees - offset) + 'deg)' }}><b>↑</b></span>}
       {waypoints?.filter(point => point.bearing !== null).map((point, index) =>
-        <span key={point.id} className="bio-compass-marker bio-compass-sample" style={{ transform: 'rotate(' + (point.bearing! - offset) + 'deg)' }}><b>W{index + 1}</b></span>)}
+        <span key={point.id} className="bio-compass-marker bio-compass-sample" style={{ transform: 'rotate(' + (point.bearing! - offset) + 'deg)' }}>
+          <b style={{ transform: 'rotate(' + (offset - point.bearing!) + 'deg)' }}>W{index + 1}</b>
+        </span>)}
     </div>
     <Readout values={[
       ['Separation', separationLabels[guidance.status]], ['Reference spacing', surfaceDistance(guidance.referenceM, distanceUnit)],

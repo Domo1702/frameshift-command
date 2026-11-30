@@ -111,7 +111,7 @@ export default function TacticalHudSettings() {
     <section className="tactical-hud">
       <header className="tactical-hud-header">
         <div className="tactical-hud-heading"><Crosshair size={23} aria-hidden="true" /><div>
-          <h2>Tactical HUD</h2><p>Experimental · Phase 1</p>
+          <h2>Tactical HUD</h2><p>Experimental · Phase 3</p>
         </div></div>
         <Toggle label="Enable Tactical HUD" checked={config.enabled} change={(enabled) => set('enabled', enabled)} />
       </header>
@@ -119,7 +119,7 @@ export default function TacticalHudSettings() {
         {tabs.map((item) => <button type="button" key={item} aria-pressed={item === tab} onClick={() => setTab(item)}>{item}</button>)}
       </nav>
       {(error || status.error) && <p className="tactical-hud-error" role="alert">{error ?? status.error}</p>}
-      <div className="tactical-hud-workbench">
+      <div className="tactical-hud-workbench" data-exobiology={tab === 'Exobiology Intelligence' ? '' : undefined}>
         <section className="tactical-hud-preview" aria-labelledby="tactical-hud-preview-heading">
           <div className="tactical-hud-preview-bar">
             <h3 id="tactical-hud-preview-heading">Cockpit preview</h3>
