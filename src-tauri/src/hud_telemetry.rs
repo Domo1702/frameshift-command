@@ -418,6 +418,7 @@ pub struct View {
     pub lifecycle: &'static str,
     pub session: String,
     pub session_ms: i64,
+    mining: Value,
     facts: BTreeMap<&'static str, Reading>,
     active: Vec<Notice>,
     history: VecDeque<Notice>,
@@ -435,6 +436,7 @@ pub struct Production {
     lifecycle: &'static str,
     session: String,
     session_ms: i64,
+    mining: Value,
     cursor: i64,
     order: Option<(String, i64)>,
     flags: Option<(u64, bool, i64)>,
@@ -453,6 +455,7 @@ impl Default for Production {
             lifecycle: "Disconnected",
             session: String::new(),
             session_ms: 0,
+            mining: Value::Null,
             cursor: 0,
             order: None,
             flags: None,
@@ -535,6 +538,7 @@ impl Production {
     fn reset(&mut self) {
         self.session.clear();
         self.session_ms = 0;
+        self.mining = Value::Null;
         self.order = None;
         self.flags = None;
         self.context_since = 0;
@@ -607,6 +611,7 @@ impl Production {
             lifecycle: self.lifecycle,
             session: self.session.clone(),
             session_ms: self.session_ms,
+            mining: self.mining.clone(),
             facts: self
                 .facts
                 .iter()
@@ -769,28 +774,7 @@ impl Production {
                 Some((at, limpets))
             });
         if let Some((at, count)) = cargo {
-            let low = count <= 5
-                && self
-                    .facts
-                    .get("mining.limpets")
-                    .and_then(|v| v.value.as_u64())
-                    .is_some_and(|old| old > 5);
             self.fact("mining.limpets", "Cargo.json", at, Some(json!(count)), None);
-            if low && !historical && timely(now, at) {
-                self.deliver(
-                    Candidate::new(
-                        "mining",
-                        Priority::Warning,
-                        "LOW LIMPETS",
-                        format!("{count} reported"),
-                        "limpet",
-                        "limpets",
-                    ),
-                    &format!("cargo-{at}"),
-                    now,
-                    eligible,
-                );
-            }
         } else {
             self.clear(&["mining.limpets"]);
         }
@@ -833,6 +817,7 @@ impl Production {
         } else {
             self.clear(&["nav.destination"]);
         }
+        self.refresh_mining(db, now, !historical, eligible);
         self.phase(if self.session_ms == 0 {
             "Discovering"
         } else if status.is_some() {
@@ -844,6 +829,60 @@ impl Production {
             self.diagnostics.processing_ms = start.elapsed().as_secs_f64() * 1000.;
         }
         Ok(())
+    }
+
+    pub fn refresh_mining(&mut self, db: &Database, now: i64, notify: bool, eligible: bool) {
+        let next = db.state.active.as_ref().and_then(|id| db.state.commanders.get(id))
+            .filter(|_| self.session_ms > 0)
+            .map_or(Value::Null, |commander| crate::mining_intel::view(commander, now, false));
+        if self.mining == next { return; }
+        let previous = std::mem::replace(&mut self.mining, next);
+        self.changed();
+        if !notify || self.mining["notices"] != true { return; }
+        let current = &self.mining;
+        let scan = &current["scan"];
+        let mut candidates = Vec::new();
+        if scan["id"].is_string() && scan["id"] != previous["scan"]["id"]
+            && scan["at"].as_i64().is_some_and(|at| at >= self.session_ms && timely(now, at)) {
+            let title = match current["advice"]["tier"].as_str() {
+                Some("excellent") => "EXCELLENT YIELD",
+                Some("recommended") => "RECOMMENDED",
+                Some("optional") => "OPTIONAL",
+                Some("skip") => "SKIP",
+                _ => "INSUFFICIENT DATA",
+            };
+            let reason = current["advice"]["reason"].as_str().unwrap_or_default();
+            let success = matches!(current["advice"]["tier"].as_str(), Some("excellent" | "recommended"));
+            candidates.push((Candidate::new("mining", if success { Priority::Success } else { Priority::Information },
+                title, reason.into(), "limpet", "prospector"), scan["id"].as_str().unwrap_or_default().to_owned()));
+        }
+        if let Some(at) = current["cargoAt"].as_i64().filter(|at| *at >= self.session_ms && timely(now, *at)) {
+            let shipments_match = previous["ship"] == current["ship"] && previous["profile"] == current["profile"];
+            let remembered = |name| self.facts.get(name).map(|fact| &fact.value);
+            let previous_level = if shipments_match { remembered("mining.limpetLevel").and_then(Value::as_str) } else { None };
+            let level = current["limpetLevel"].as_str();
+            let mining_context = current["trip"].is_object() || current["scan"].is_object();
+            if mining_context && previous_level != level {
+                if let Some(title) = match level {
+                    Some("advisory") => Some("LIMPET ADVISORY"), Some("low") => Some("LOW LIMPETS"),
+                    Some("empty") => Some("NO LIMPETS REMAIN"), _ => None,
+                } {
+                    let units = current["limpets"].as_u64().unwrap_or_default();
+                    candidates.push((Candidate::new("mining", Priority::Warning, title, format!("{units} reported"),
+                        "limpet", "limpets"), format!("cargo-limpets-{at}")));
+                }
+            }
+            let warning = current["cargoWarning"] == true;
+            if mining_context && warning && !(shipments_match && remembered("mining.cargoWarning").is_some_and(|v| *v == true)) {
+                let used = current["used"].as_u64().unwrap_or_default();
+                candidates.push((Candidate::new("mining", Priority::Warning, "CARGO HOLD FILLING",
+                    format!("{used} t reported"), "cargo", "cargo-capacity"), format!("cargo-space-{at}")));
+            }
+            let stock = current["limpetLevel"].clone();
+            self.fact("mining.limpetLevel", "Cargo.json", at, Some(stock), None);
+            self.fact("mining.cargoWarning", "Cargo.json", at, Some(json!(warning)), None);
+        }
+        for (candidate, source) in candidates { self.deliver(candidate, &source, now, eligible); }
     }
 
     fn ingest(
@@ -1334,8 +1373,10 @@ impl Production {
             | "Interdiction" | "FuelScoop" | "RefuelAll" | "RefuelPartial" | "JetConeBoost" => true,
             _ => false,
         };
-        let rule =
-            arrival.or_else(|| notification_rule(kind, raw, &payload, self.prefs.mine_threshold));
+        let rule = arrival.or_else(|| {
+            if kind == "ProspectedAsteroid" && !replay { return None; }
+            notification_rule(kind, raw, &payload, self.prefs.mine_threshold)
+        });
         if !known && rule.is_none() {
             self.diagnostics.ignored += 1;
             return;

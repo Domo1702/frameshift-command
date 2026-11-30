@@ -19,7 +19,7 @@ type Graphic =
   | { kind: 'notice'; icon: Icon; detail: string; tone: Tone; age?: string }
   | { kind: 'notice-list' }
   | { kind: 'notice-row'; item: ReferenceNotice }
-  | { kind: 'prospect-cue'; advice: string; subject?: string };
+  | { kind: 'prospect-cue'; advice: string; subject?: string; positive?: boolean };
 export type Card = Rect & {
   id: string; title: string; graphic: Graphic; expiresAt: number; design: Rect; angles?: PanelAngles;
   accent: string; opacity: number; background: number; fontSize: number; border: number; glow: number;

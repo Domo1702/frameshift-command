@@ -136,8 +136,11 @@ try {
     }));
     const lines = (...events) => events.map((event) => JSON.stringify({ timestamp: timestamp(), ...event })).join('\n') + '\n';
     const material = { event: 'MaterialCollected', Name: 'iron', Name_Localised: 'Iron', Category: 'Raw', Count: 2 };
-    writeFileSync(journal, lines({ event: 'LoadGame', FID: 'HUD-FIXTURE', Commander: 'HUD fixture', Ship: 'CobraMkIV' },
-      { event: 'Location', StarSystem: 'Sol' }, material));
+    writeFileSync(journal, lines({ event: 'LoadGame', FID: 'HUD-FIXTURE', Commander: 'HUD fixture', Ship: 'CobraMkIV', ShipID: 1 },
+      { event: 'Location', StarSystem: 'Sol' },
+      { event: 'Loadout', Ship: 'CobraMkIV', ShipID: 1, CargoCapacity: 64 },
+      { event: 'Cargo', Vessel: 'Ship', Count: 15, Inventory: [{ Name: 'drones', Count: 15, Stolen: 0 }] },
+      material));
     updateStatus(0);
     await page.evaluate((path) => window.__TAURI_INTERNALS__.invoke('connect_journal', { directory: path }), directory);
     await until(async () => (await status()).visible, 'journal and window eligibility');
@@ -179,6 +182,52 @@ try {
     updateStatus(0);
     await until(async () => (await status()).visible, 'restored game view');
     assert.equal((await production()).active.length, 0, 'restoring the gate does not republish suppressed events');
+    if (args.includes('--mining-fixture')) {
+      const main = ui.getByRole('navigation', { name: 'Tactical HUD settings' });
+      await main.getByRole('button', { name: 'Mining Intelligence' }).click();
+      const inspector = ui.getByRole('region', { name: 'Mining Intelligence', exact: true });
+      await inspector.getByRole('button', { name: 'Start trip', exact: true }).click();
+      await inspector.getByText('Active', { exact: true }).waitFor();
+      const miningStart = performance.now();
+      appendFileSync(journal, lines({
+        event: 'ProspectedAsteroid', Content: '$AsteroidMaterialContent_High;', Remaining: 90,
+        Materials: [{ Name: 'Platinum', Proportion: 46.5 }, { Name: 'Osmium', Proportion: 12.5 }],
+      }));
+      const scanned = await until(async () => {
+        const value = await production();
+        return value.mining?.scan?.minerals[0]?.id === 'platinum' && value;
+      }, 'verified prospector scan from production journal');
+      productionFixture.miningAppendToObservationMs = performance.now() - miningStart;
+      productionFixture.miningProcessingMs = scanned.diagnostics.processingMs;
+      assert.equal(scanned.mining.advice.tier, 'excellent');
+      assert.equal(scanned.mining.scan.minerals[0].percent, 46.5);
+      assert.equal(scanned.mining.trip.scans, 1);
+      appendFileSync(journal, lines({ event: 'MiningRefined', Type: 'Platinum' },
+        { event: 'MiningRefined', Type: 'Platinum' }));
+      await until(async () => {
+        const v = (await production()).mining;
+        return v?.trip?.totalRefined === 2 && v?.limpets === null;
+      }, 'two refinery events before cargo reconciliation');
+      writeFileSync(join(directory, 'Cargo.json'), JSON.stringify({
+        timestamp: timestamp(), event: 'Cargo', Vessel: 'Ship', Count: 3,
+        Inventory: [{ Name: 'drones', Count: 1, Stolen: 0 }, { Name: 'platinum', Count: 2, Stolen: 0 }],
+      }));
+      await until(async () => {
+        const value = await production();
+        return value.mining?.used === 3 && value.mining?.limpetLevel === 'low'
+          && value.history.some(notice => notice.title === 'LOW LIMPETS');
+      }, 'cargo companion reconciliation and low-limpet notification');
+      await inspector.getByRole('button', { name: 'Trips', exact: true }).click();
+      await inspector.getByRole('heading', { name: 'Production', exact: true }).waitFor();
+      await inspector.getByText('platinum · 2 t', { exact: true }).waitFor();
+      await inspector.getByRole('button', { name: 'Profiles', exact: true }).click();
+      await inspector.getByRole('button', { name: 'Duplicate profile', exact: true }).click();
+      await until(async () => (await inspector.getByLabel('Profile name').inputValue()).endsWith('copy'), 'copy a mining profile');
+      await inspector.getByRole('button', { name: 'Diagnostics', exact: true }).click();
+      await inspector.getByRole('button', { name: 'Load replay', exact: true }).click();
+      await inspector.getByText('0 / 10', { exact: true }).waitFor();
+      assert.equal((await production()).mining.trip.totalRefined, 2, 'replay does not write to the live trip');
+    }
     appendFileSync(journal, JSON.stringify({ timestamp: timestamp(), event: 'Shutdown' }) + '\n');
     await until(async () => {
       const value = await status();

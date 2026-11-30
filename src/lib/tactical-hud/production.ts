@@ -1,4 +1,5 @@
 import type { Priority } from './model';
+import type { MiningView } from './mining';
 
 export const categories = {
   safety: 'Ship safety', navigation: 'Navigation', mining: 'Mining', exobiology: 'Exobiology',
@@ -95,6 +96,7 @@ export type Notice = {
 };
 export type Production = {
   revision: number; lifecycle: string; session: string; sessionMs: number;
+  mining?: MiningView | null;
   facts: Record<string, Fact | undefined>; active: Notice[]; history: Notice[];
   diagnostics: {
     directory: string; journalFile: string; checkpoint: number; statusAt: number | null;

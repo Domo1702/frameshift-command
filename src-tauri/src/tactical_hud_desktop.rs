@@ -495,6 +495,45 @@ pub fn tactical_hud_status(runtime: State<'_, HudRuntime>) -> Result<HudStatus> 
 pub fn tactical_hud_production(runtime: State<'_, HudRuntime>) -> Result<View> {
     runtime.with(|inner| inner.production.latest(now_ms()))
 }
+
+#[tauri::command]
+pub fn tactical_hud_mining(app: tauri::AppHandle) -> Result<Option<Value>> {
+    let runtime = app.state::<crate::desktop::Runtime>();
+    if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) { return Ok(None); }
+    let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+    Ok(db.state.active.as_ref().and_then(|id| db.state.commanders.get(id))
+        .map(|commander| crate::mining_intel::view(commander, now_ms(), true)))
+}
+
+#[tauri::command]
+pub fn tactical_hud_mining_replay(cursor: usize) -> Result<Value> {
+    crate::mining_intel::replay(cursor)
+}
+
+#[tauri::command]
+pub fn tactical_hud_mining_control(app: tauri::AppHandle, action: String, payload: Value) -> Result<Value> {
+    let runtime = app.state::<crate::desktop::Runtime>();
+    if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
+        return Err("Choose a live Commander to edit mining intelligence.".into());
+    }
+    let mut db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+    let mut next = db.state.clone();
+    let commander = next.active.as_ref().and_then(|id| next.commanders.get_mut(id))
+        .ok_or("Select an imported Commander.")?;
+    let now = now_ms();
+    crate::mining_intel::control(commander, &action, payload, now)?;
+    let data = crate::mining_intel::view(commander, now, true);
+    db.save_state(next)?;
+    let runtime = app.state::<HudRuntime>();
+    let view = runtime.with(|state| {
+        state.production.refresh_mining(&db, now, false, false);
+        state.production.latest(now)
+    })?;
+    drop(db);
+    emit(&app, view);
+    crate::desktop::publish(&app);
+    Ok(data)
+}
 #[tauri::command]
 pub fn tactical_hud_capabilities() -> &'static [crate::hud_telemetry::Capability] {
     crate::hud_telemetry::CAPABILITIES
