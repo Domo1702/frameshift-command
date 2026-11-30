@@ -2,7 +2,7 @@
 
 ## Implementation and branch
 
-Phase 1 adds a production telemetry and notification provider to the combined FrameShift Command Preview. Build source **c7e115e** is on **feature/tactical-hud-production-telemetry**, based on **2f3aa7d** on **feature/tactical-hud-prototype**. That base contains Phase 0 and the approved side-panel placement and HUD Upgrade changes. Phase 0 had controlled Windows acceptance and Linux packages, with actual Windows and Proton gameplay acceptance still pending. The stable source, shared Preview branch and separate Elite Intel integration branch were outside this change.
+Phase 1 adds production telemetry and notifications to FrameShift Command Preview. Installer source `c7e115e` and its Phase 0 base `2f3aa7d` are part of the consolidated `2.0.0` branch. The base includes the approved side-panel placement and HUD Upgrade changes. Phase 0 had controlled Windows acceptance and Linux packages, with Windows and Proton gameplay acceptance still pending. [Phase 1 installer snapshot](https://github.com/Domo1702/frameshift-command/tree/2.0.0-hud-phase1)
 
 The production path reuses the existing read-only journal watcher, SQLite checkpoints, active Commander projection, visibility rules, native process supervisor, artwork painter and local voice queue. The new adapter adds a current-session state projection, a capability registry, normalized event receipts and bounded notification delivery and history. Separate replay and demo providers use explicit fixtures. Phase 1 preserves the Preview app identity and existing HUD layout profiles.
 

@@ -6,7 +6,7 @@ The [mockup artwork update](MOCKUP-ARTWORK.md) describes the current layout and 
 
 ## Repository and design
 
-Repository Domo1702/frameshift-command. Local branch feature/tactical-hud-prototype is based on current preview commit 07322b07a182a9ca11ccbf521119fa9cff69dd86. Initial baseline checks ran at d2011890e42fa242d7e52cfdf643e421b32a0cbb. The fetched preview tip added only Linux icons and its bundle configuration. Master and the separate Elite Intel branch were left untouched. Work stayed local and the Windows package is for internal testing.
+Phase 0 was based on Preview commit `07322b0`, which added Linux icons and bundle configuration. Initial baseline checks ran at `d201189`. The original Windows package was built for internal testing. The Phase 0 source now lives on the consolidated branch. [FrameShift Command 2.0.0](https://github.com/Domo1702/frameshift-command/tree/2.0.0)
 
 The React UI and native C++20 helper consume a common scene model. Rust supervises the renderer, validates presentation frames, binds the overlay to a matching game session, and reuses the live journal watcher for visibility. SQLite remains the settings store. The Windows helper uses D3D11, DirectComposition, Direct2D and DirectWrite. The Linux implementation uses OpenGL/GLX, XShape input regions, XRandR monitor geometry and a connected Unix socket pair. Windows uses process-inherited private pipes. The future Elite Intel and VR adapter boundaries are documented in [Architecture](ARCHITECTURE.md) and the [IPC protocol](OVERLAY-IPC-PROTOCOL.md).
 

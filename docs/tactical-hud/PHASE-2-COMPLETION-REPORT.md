@@ -2,7 +2,7 @@
 
 ## Build and scope
 
-Phase 2 adds Mining Intelligence to FrameShift Command Preview **0.12.4-preview.2**. Installer source is **d0d0309** on **feature/tactical-hud-mining-intelligence**, based on the Phase 1 production telemetry branch. The Windows and Linux builds use the existing Preview identity and retain Tactical HUD Experimental status. Both phases use the private [2.0.0 downloads page](https://github.com/Domo1702/frameshift-command/tree/2.0.0).
+Phase 2 adds Mining Intelligence to FrameShift Command Preview **0.12.4-preview.2**. Installer source `d0d0309` is part of the consolidated `2.0.0` branch. The Windows and Linux builds use the existing Preview identity and retain Tactical HUD Experimental status. [2.0.0 downloads](https://github.com/Domo1702/frameshift-command/tree/2.0.0) · [Phase 2 installer snapshot](https://github.com/Domo1702/frameshift-command/tree/2.0.0-hud-phase2)
 
 The mining overlay uses reported scans, inventory snapshots and trip totals. The inspector includes configurable laser and core profiles, scan history and filters, cargo and limpet reconciliation, trip controls and history, separate production estimates and recorded sales, and JSON, CSV and text trip exports. Surface, subsurface and generic modes retain verified production and cargo readings. The native overlay still uses the Phase 0 position controls and Phase 1 presentation and visibility rules. [Implementation, sources and capability table](PHASE-2-IMPLEMENTATION.md)
 

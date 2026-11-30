@@ -2,7 +2,7 @@
 
 ## Base and application boundary
 
-The private source repository is Domo1702/frameshift-command. This checkout uses preview because AGENTS.md identifies it as the integrated development channel. Baseline tests ran at d2011890e42fa242d7e52cfdf643e421b32a0cbb. The feature branch was fast-forwarded to current preview tip 07322b07a182a9ca11ccbf521119fa9cff69dd86 after confirming the only upstream change added Linux bundle configuration and icons. The brief explicitly requests feature/tactical-hud-prototype. The separate Elite Intel integration branch is outside the changes. Its development documentation describes an acknowledged local WebSocket registration and a narrow page-opening tool. Phase 0 adds no Elite Intel tool or server.
+The private source repository is Domo1702/frameshift-command. Phase 0 baseline tests ran at `d201189`. The Phase 0 work used Preview commit `07322b0`, which added Linux bundle configuration and icons. The current `2.0.0` branch combines Tactical HUD with Elite Intel. The Elite Intel development documentation describes an acknowledged local WebSocket registration and a narrow page-opening tool. [FrameShift Command 2.0.0](https://github.com/Domo1702/frameshift-command/tree/2.0.0)
 
 The application is React and TypeScript under Vite, with a Tauri 2 and Rust host. The host already watches the configured journal directory, validates companion files, and persists preferences in SQLite. Tactical HUD consumes a narrow live visibility projection from the journal host and keeps labelled simulation in its own controller. The user can opt in through Settings. The helper ships with the existing application.
 
