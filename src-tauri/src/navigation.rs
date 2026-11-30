@@ -15,6 +15,11 @@ pub struct Waypoint {
     pub neutron: bool,
     pub refuel: bool,
     pub jumps: Option<u32>,
+    /// Spansh's `has_icy_ring` / "Icy Ring", for carrier routes: where tritium can be mined. `None` is unknown
+    /// (a route saved before the field, or a file without the column), never "no".
+    pub icy_ring: Option<bool>,
+    /// Spansh's `is_system_pristine` / "Pristine", for carrier routes. `None` is unknown.
+    pub pristine: Option<bool>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(default)]
@@ -368,14 +373,27 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
                 }
                 r.ship_id = c.current_ship.clone();
             }
+            // A saved route is used again and again: tracking a finished one starts it over, as save does.
+            if r.next >= r.waypoints.len() {
+                r.next = 1;
+                r.completed.clear();
+                r.observed_jumps = 0;
+            }
             r.reviewed = true;
             r.activated = at.into();
-            r.status = if r.next >= r.waypoints.len() {
-                "completed"
-            } else {
-                "active"
+            // validate_route keeps at least two waypoints, so after the restart above the route has a next stop.
+            r.status = "active".into();
+            // The route tracked before this one is paused, keeping its progress, so only one reads "active".
+            if let Some(old) = n.active.clone().filter(|old| old != id) {
+                if let Some(o) = n
+                    .routes
+                    .iter_mut()
+                    .find(|r| r.id == old && (r.status == "active" || r.status == "scheduled"))
+                {
+                    o.status = "paused".into();
+                    log(n, "pause", at, json!({"id":old}));
+                }
             }
-            .into();
             n.active = Some(id.into());
             log(n, "resumed", at, json!({"id":id}));
             notice(

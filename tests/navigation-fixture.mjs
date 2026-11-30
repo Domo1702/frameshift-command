@@ -120,8 +120,13 @@ export function installNavigationBridge() {
           r.status = args.action === 'pause' ? 'paused' : 'cancelled';
           n.active = null;
           break;
-        case 'track':
-          n.routes.find((r) => r.id === v).reviewed = true;
+        case 'track': {
+          const t = n.routes.find((r) => r.id === v);
+          t.reviewed = true;
+          // As the backend does: tracking a finished route starts it over.
+          if (t.next >= t.waypoints.length) Object.assign(t, { next: 1, completed: [] });
+        }
+        // falls through
         case 'activate':
           n.active = v;
           n.routes.find((r) => r.id === v).status = 'active';

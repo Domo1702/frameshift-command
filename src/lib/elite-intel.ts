@@ -2,6 +2,7 @@ import type { Page } from './types';
 import { coveringRadius, hgeVoiceMaterials, type HgeVoiceOutcome } from './hge-voice-search';
 import type { SearchRadius } from './search-preferences';
 import type { ShipBuildVoice } from './ship-build-voice';
+import type { RouteVoice } from './route-voice';
 
 export const eliteIntelPreference = 'elite_intel_integration_v1';
 export const eliteIntelDefaultAddress = 'ws://127.0.0.1:7497';
@@ -99,6 +100,15 @@ export const eliteIntelHgeTimeoutMs = 25000;
 /** The saved ship builds Elite Intel may list, and the parts one of them still needs; declared at registration. */
 export const eliteIntelListBuildsTool = 'frameshift_list_builds';
 export const eliteIntelBuildPartsTool = 'frameshift_build_parts';
+/** The saved routes Elite Intel may list, read and ask FrameShift to track; declared at registration. */
+export const eliteIntelListRoutesTool = 'frameshift_list_routes';
+export const eliteIntelRouteWaypointsTool = 'frameshift_route_waypoints';
+export const eliteIntelTrackRouteTool = 'frameshift_track_route';
+const routeTools: readonly string[] = [
+  eliteIntelListRoutesTool,
+  eliteIntelRouteWaypointsTool,
+  eliteIntelTrackRouteTool,
+];
 /** One Spansh page of results, which is all the HGE Finder shows. */
 const maxHgeSystems = 50;
 export type EliteIntelConfig = { enabled: boolean; address: string; autoReconnect: boolean };
@@ -222,6 +232,8 @@ export class EliteIntelClient {
        * Answers the ship-build tools from the saved builds. Without it, they are not declared to Elite Intel.
        */
       shipBuilds?: ShipBuildVoice;
+      /** Answers the route tools from the saved routes. Without it, they are not declared to Elite Intel. */
+      routes?: RouteVoice;
       createSocket?: (address: string) => Socket;
     },
   ) {}
@@ -512,6 +524,10 @@ export class EliteIntelClient {
       this.shipBuildCall(id, value.tool, value.arguments, fail);
       return;
     }
+    if (typeof value.tool === 'string' && routeTools.includes(value.tool) && this.deps.routes) {
+      this.routeCall(id, value.tool, value.arguments, fail);
+      return;
+    }
     if (value.tool !== 'frameshift_open_page') {
       fail('unknown_tool', 'Only the tools FrameShift registered are supported.');
       return;
@@ -669,7 +685,58 @@ export class EliteIntelClient {
       ...(this.deps.shipBuilds
         ? [{ name: eliteIntelListBuildsTool }, { name: eliteIntelBuildPartsTool }]
         : []),
+      ...(this.deps.routes ? routeTools.map((name) => ({ name })) : []),
     ];
+  }
+  /**
+   * Lists the saved routes, reads one, or tracks one as the Track or Restart button does, showing the Route Planner
+   * meanwhile.
+   * Elite Intel never sends a route here.
+   */
+  private routeCall(
+    id: string,
+    tool: string,
+    args: unknown,
+    fail: (code: string, message: string) => void,
+  ) {
+    const list = tool === eliteIntelListRoutesTool;
+    if (
+      !object(args) ||
+      Object.keys(args).some((k) => k !== 'id') ||
+      (list ? 'id' in args : typeof args.id !== 'string' || !args.id.length || args.id.length > 128)
+    ) {
+      fail('invalid_arguments', list ? 'Supply no arguments.' : 'Supply a route id from the list.');
+      return;
+    }
+    const voice = this.deps.routes!;
+    const answer = list
+      ? voice.list()
+      : tool === eliteIntelRouteWaypointsTool
+        ? voice.waypoints(args.id as string)
+        : voice.track(args.id as string);
+    try {
+      this.deps.navigate('Navigation');
+    } catch {
+      /* The answer does not depend on the page. */
+    }
+    answer.then(
+      (outcome) => {
+        if (!outcome.ok) {
+          fail(outcome.code, outcome.message);
+          return;
+        }
+        const { ok: _ok, ...data } = outcome;
+        this.send({
+          version: 1,
+          type: 'tool_result',
+          id,
+          source: 'frameshift-command',
+          ok: true,
+          data,
+        } satisfies Result);
+      },
+      () => fail('lookup_failed', 'FrameShift could not read or track its saved routes.'),
+    );
   }
   /**
    * Lists the saved builds, or what one still needs, and shows Saved Builds while doing so. The build is not

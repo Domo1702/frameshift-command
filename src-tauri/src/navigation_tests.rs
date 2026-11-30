@@ -338,3 +338,35 @@ fn serialized_restart_and_seed_preserve_progress() {
     );
     assert!(Commander::default().navigation.routes.is_empty());
 }
+#[test]
+fn tracking_a_finished_route_starts_it_over_and_pauses_the_one_tracked_before() {
+    let mut c = c("galaxy");
+    action(&mut c, "confirm", Value::Null, "2026-11-02T10:01:00Z").unwrap();
+    action(&mut c, "confirm", Value::Null, "2026-11-02T10:02:00Z").unwrap();
+    assert_eq!(c.navigation.routes[0].status, "completed");
+    action(&mut c, "track", json!("r"), "2026-11-02T10:03:00Z").unwrap();
+    let r = &c.navigation.routes[0];
+    assert_eq!((r.next, r.status.as_str(), r.completed.len()), (1, "active", 0));
+
+    let other = Route {
+        id: "other".into(),
+        ..c.navigation.routes[0].clone()
+    };
+    action(&mut c, "save", json!(other), "2026-11-02T10:04:00Z").unwrap();
+    action(&mut c, "confirm", Value::Null, "2026-11-02T10:05:00Z").unwrap();
+    action(&mut c, "track", json!("other"), "2026-11-02T10:06:00Z").unwrap();
+    let old = c.navigation.routes.iter().find(|r| r.id == "r").unwrap();
+    assert_eq!((old.status.as_str(), old.next), ("paused", 2));
+    assert_eq!(c.navigation.active.as_deref(), Some("other"));
+    let kinds: Vec<_> = c.navigation.history[..2].iter().map(|h| h["kind"].clone()).collect();
+    assert_eq!(kinds, [json!("resumed"), json!("pause")]);
+    assert_eq!(c.navigation.history[1]["detail"]["id"], "r");
+}
+#[test]
+fn waypoints_saved_before_the_tritium_fields_read_them_as_unknown() {
+    let w: Waypoint = serde_json::from_value(json!({"system":"A","neutron":false,"refuel":false})).unwrap();
+    assert_eq!((w.icy_ring, w.pristine), (None, None));
+    let w: Waypoint =
+        serde_json::from_value(json!({"system":"A","icy_ring":true,"pristine":false})).unwrap();
+    assert_eq!((w.icy_ring, w.pristine), (Some(true), Some(false)));
+}

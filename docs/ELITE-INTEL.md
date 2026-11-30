@@ -208,6 +208,38 @@ Errors: `invalid_arguments`, `simulated` (replay data), `not_ready` (no snapshot
 
 The comparison is `buildParts` in `src/lib/build-parts.ts`. The tools are wired in `src/lib/ship-build-voice.ts`.
 
+## Saved routes
+
+Registration also declares three route tools, with no further fields: `{ "name": "frameshift_list_routes" }`, `{ "name": "frameshift_route_waypoints" }` and `{ "name": "frameshift_track_route" }`. Elite Intel offers them only when all three are there. Elite Intel flies the route with its own route handling. It never writes a route into FrameShift.
+
+All three read the commander the game is running and their saved routes, and open the Route Planner. Galaxy Plotter routes are left out, because Elite Intel cannot put a route into the game.
+
+`frameshift_list_routes` takes no arguments. It answers with the carrier and neutron routes in the order the Navigation screen lists them. `position` is the route's place in that on-screen list, counted from 1. The screen also lists Galaxy Plotter routes, so positions can skip numbers; "route 3" is the route with `position` 3, not the third entry in `routes`:
+
+```json
+{ "fid": "F1234567", "routes": [ { "id": "<route id>", "position": 1, "name": "Bubble to Colonia", "kind": "carrier", "origin": "Sol", "destination": "Colonia", "waypoints": 46 } ] }
+```
+
+`frameshift_route_waypoints` takes `id` and answers with the full list from origin to destination, whatever the saved progress, because a reused route's progress can be weeks old:
+
+```json
+{ "fid": "F1234567", "id": "<route id>", "kind": "carrier", "waypoints": [
+    { "system": "Sol", "address": "10477373803", "coords": [0, 0, 0], "distance": null, "fuel": null,
+      "neutron": false, "refuel": false, "jumps": null, "icy_ring": false, "pristine": false } ] }
+```
+
+`address` is the system address as a string of digits, and `coords` is `[x, y, z]`; both are `null` when the file had none (a Spansh CSV route). `icy_ring` and `pristine` are `null` when unknown: a route saved before the fields, or a neutron route. Elite Intel refuses to fly a route with any waypoint missing its address or coordinates, and tells the user to import the Spansh JSON file.
+
+`frameshift_track_route` takes `id` and does what the Track, Resume or Restart button does. It answers `{ "fid": "F1234567", "id": "<route id>" }`. When FrameShift refuses, the error is `track_refused` and the message is FrameShift's own text ("Switch to the plan's ship or duplicate it for the current ship", "This plan belongs to another carrier", a range error), which Elite Intel speaks as it is. Elite Intel asks for tracking only for ship routes and the commander's own carrier, never for a squadron carrier.
+
+Tracking a route that is already completed starts it over, as the Restart route button does. Tracking a route pauses the one tracked before it, which keeps its progress.
+
+Any other failure while tracking is `lookup_failed`, never `track_refused`, so Elite Intel does not speak an internal error as a refusal.
+
+Errors: `invalid_arguments`, `simulated`, `not_ready`, `no_commander`, `unknown_route`, `track_refused` and `lookup_failed`.
+
+The tools are wired in `src/lib/route-voice.ts`.
+
 ## Advertised pages
 
 | ID | Page |
@@ -250,7 +282,7 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Validation and execution limits
 
-- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds` or `frameshift_build_parts` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
+- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_list_routes`, `frameshift_route_waypoints` or `frameshift_track_route` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the route tools open the Route Planner, read the saved routes and track one; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
 - IDs must be nonempty strings of at most 128 characters, without control characters. Invalid JSON, binary frames, oversized text (over 65,536 characters), chatter, missing/invalid IDs and messages for other targets are ignored.
 - A call before acknowledgement gets `not_ready`. Other errors are `unsupported_version`, `unknown_tool`, `invalid_arguments`, `unsupported_page`, `unsupported_tab`, `duplicate_request_id`, `busy`, `navigation_timeout` and `navigation_failed`.
 - Only one opening can be pending. Another gets `busy`; no work is queued. A local page commit exceeding two seconds gets `navigation_timeout`, leaving time for Elite Intel's five-second timeout. An acknowledgement confirms navigation, not completion of background lookups or data loading.

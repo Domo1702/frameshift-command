@@ -12,9 +12,10 @@ import {
   Check,
   ArrowLeft,
   Trash2,
+  RotateCcw,
 } from 'lucide-react';
 import type { Commander } from '../lib/types';
-import { command } from '../lib/bridge';
+import { navigationAction, useNavigationActionPending } from '../lib/navigation-action';
 import { ownedCarrier } from '../lib/carrier';
 import {
   currentRoute,
@@ -52,8 +53,10 @@ export function NavigationWorkspace({
 }) {
   const [error, setError] = useState(''),
     [message, setMessage] = useState(''),
-    [busy, setBusy] = useState(false),
+    [acting, setActing] = useState(false),
     [reading, setReading] = useState(false);
+  // Busy also while Elite Intel runs a route action, so the screen never acts on state about to change.
+  const busy = useNavigationActionPending() || acting;
   const [selected, setSelected] = useState<string | null>(null),
     [settings, setSettings] = useState(false);
   const [pending, setPending] = useState<{ scope: string; result: NavigationImport } | null>(null);
@@ -80,7 +83,7 @@ export function NavigationWorkspace({
     setSelected(null);
     setError('');
     setMessage('');
-    setBusy(false);
+    setActing(false);
     setReading(false);
     return () => {
       generation.current++;
@@ -90,17 +93,17 @@ export function NavigationWorkspace({
   async function act(action: string, value: unknown = null) {
     if (!c) return false;
     const owner = scope;
-    setBusy(true);
+    setActing(true);
     setError('');
     setMessage('');
     try {
-      await command('navigation_action', { commanderId: c.id, demo, action, value });
+      await navigationAction({ commanderId: c.id, demo, action, value });
       return true;
     } catch (e) {
       if (scopeRef.current === owner) setError(String(e));
       return false;
     } finally {
-      if (scopeRef.current === owner) setBusy(false);
+      if (scopeRef.current === owner) setActing(false);
     }
   }
   async function copy(system: string) {
@@ -154,6 +157,8 @@ export function NavigationWorkspace({
   }
   const imported = pending?.scope === scope ? pending.result : null;
   const tracking = !!route && route.id === active?.id;
+  // A finished route can be tracked again from the start, by this button or by Elite Intel.
+  const finished = !!route && route.next >= route.waypoints.length;
   const total = route ? route.waypoints.length - 1 : 0,
     reached = route ? new Set(route.completed.map((x) => x.index)).size : 0;
   const totals = route ? routeTotals(route, n.settings) : null;
@@ -356,16 +361,13 @@ export function NavigationWorkspace({
                           Copy next system
                         </button>
                       )}
-                      {tracking ? (
+                      {tracking && !finished ? (
                         <>
                           <button disabled={busy} onClick={() => void act('pause')}>
                             <Pause size={16} />
                             Pause
                           </button>
-                          <button
-                            disabled={busy || route.next >= route.waypoints.length}
-                            onClick={() => void act('confirm')}
-                          >
+                          <button disabled={busy} onClick={() => void act('confirm')}>
                             <Check size={16} />
                             Mark reached
                           </button>
@@ -373,11 +375,15 @@ export function NavigationWorkspace({
                       ) : (
                         <button
                           className="primary"
-                          disabled={busy || route.next >= route.waypoints.length}
+                          disabled={busy}
                           onClick={() => void act('track', route.id)}
                         >
-                          <Play size={16} />
-                          {route.status === 'paused' ? 'Resume route' : 'Track route'}
+                          {finished ? <RotateCcw size={16} /> : <Play size={16} />}
+                          {finished
+                            ? 'Restart route'
+                            : route.status === 'paused'
+                              ? 'Resume route'
+                              : 'Track route'}
                         </button>
                       )}
                     </div>
