@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   build:
+    if: github.ref != 'refs/heads/2.0.0'
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -41,3 +42,75 @@ jobs:
             src-tauri/target/release/bundle/appimage/*.AppImage
           if-no-files-found: error
           retention-days: 14
+
+  combined-preview:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/2.0.0'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: '1'
+      NO_STRIP: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake file libssl-dev libwebkit2gtk-4.1-dev libgtk-3-dev \
+            librsvg2-dev libayatana-appindicator3-dev libxdo-dev patchelf libfuse2 \
+            libgl1-mesa-dev libx11-dev libxext-dev libxrender-dev libxrandr-dev xfonts-base rpm xvfb xauth xcompmgr libgl1-mesa-dri
+          rustup default stable
+      - run: npm ci
+      - name: Build Debian, RPM and AppImage packages
+        run: npm run desktop:preview:linux -- --all-bundles
+      - name: Test FrameShift and production telemetry on Linux
+        run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml --features preview --lib
+      - name: Check managed X11 transport with a headless display
+        continue-on-error: true
+        run: |
+          xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +extension RENDER' bash -c '
+            xcompmgr -n &
+            compositor=$!
+            trap "kill $compositor" EXIT
+            sleep 1
+            node scripts/test-tactical-hud-native.mjs
+          '
+      - name: Verify package contents and HUD helper
+        shell: bash
+        run: |
+          ctest --test-dir .tools/tactical-hud/linux-x64 --output-on-failure
+          bundle=src-tauri/target/release/bundle
+          deb=("$bundle"/deb/*.deb)
+          rpm=("$bundle"/rpm/*.rpm)
+          appimage=("$bundle"/appimage/*.AppImage)
+          test -f "$deb" && test -f "$rpm" && test -f "$appimage"
+          stage=.tools/hud-linux
+          mkdir -p "$stage"
+          dpkg-deb --contents "$deb" > "$RUNNER_TEMP/deb-files"
+          grep -E '^-rwx.*tactical-hud/frameshift-tactical-hud$' "$RUNNER_TEMP/deb-files"
+          rpm -qp --dump "$rpm" > "$RUNNER_TEMP/rpm-files"
+          grep -E 'tactical-hud/frameshift-tactical-hud .* 0100755 ' "$RUNNER_TEMP/rpm-files"
+          (
+            cd "$RUNNER_TEMP"
+            "$GITHUB_WORKSPACE/$appimage" --appimage-extract > /dev/null
+            helper="$(find squashfs-root -path '*/tactical-hud/frameshift-tactical-hud' -type f -print -quit)"
+            test -n "$helper" && test -x "$helper"
+            "$helper" --self-test
+          )
+          cp "$deb" "$stage/FrameShift-Command-Preview-linux-x86_64.deb"
+          cp "$rpm" "$stage/FrameShift-Command-Preview-linux-x86_64.rpm"
+          cp "$appimage" "$stage/FrameShift-Command-Preview-linux-x86_64.AppImage"
+          ( cd "$stage" && sha256sum ./* > linux-sha256.txt )
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frameshift-2.0.0-preview-linux-x86_64
+          path: .tools/hud-linux/*
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
