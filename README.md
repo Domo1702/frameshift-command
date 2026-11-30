@@ -3,6 +3,7 @@
 ## Tactical HUD internal downloads
 
 - [Phase 1 installers](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase1) for Windows x64 (EXE) and Linux x86-64 (DEB, RPM and AppImage).
+- [Phase 2 installers](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase2) for Windows x64 (EXE) and Linux x86-64 (DEB, RPM and AppImage).
 
 A local-first Windows and Linux desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
 
