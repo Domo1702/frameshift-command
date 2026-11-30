@@ -16,6 +16,26 @@ type Row = Record<string, unknown>;
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const object = (v: unknown): Row | null =>
   v != null && typeof v === 'object' && !Array.isArray(v) ? (v as Row) : null;
+/** The row fields a system address is read from, and the only fields `exactAddresses` quotes. */
+const addressFields = ['id64', 'systemaddress'] as const;
+/**
+ * Spansh writes `id64` as a JSON number, and one above 2^53 loses digits in `JSON.parse`. Quoting the digits of every
+ * address field first keeps them exact; the row reader takes the string as it stands.
+ * WHY: this is a textual pre-pass over the whole file, so `"id64": 123` written inside a JSON string value would
+ * be rewritten too. Spansh route exports never contain one; do not reuse this on free text.
+ */
+const numericAddress = new RegExp(
+  `("(?:${addressFields.join('|')})"\\s*:\\s*)(\\d+)(?=\\s*[,}\\]])`,
+  'g',
+);
+const exactAddresses = (text: string) => text.replace(numericAddress, '$1"$2"');
+/** Spansh Fleet Carrier rows carry these; Galaxy Plotter rows carry `fuel_in_tank` without any of them. */
+const carrierRow = (r: Row | null) =>
+  r != null &&
+  (r.must_restock != null ||
+    r.has_icy_ring != null ||
+    r.is_system_pristine != null ||
+    r.tritium_in_market != null);
 
 /** Local file conversion only. Never submits a route or calls provider endpoints. */
 export function importNavigationFile(
@@ -34,7 +54,7 @@ export function importNavigationFile(
   if (/^[{[]/.test(text)) {
     let value: unknown;
     try {
-      value = JSON.parse(text);
+      value = JSON.parse(exactAddresses(text));
     } catch {
       throw Error('Invalid JSON route file');
     }
@@ -50,7 +70,7 @@ export function importNavigationFile(
       if (
         rows.some(
           (r) =>
-            object(r)?.fuel_in_tank != null ||
+            (object(r)?.fuel_in_tank != null && !carrierRow(object(r))) ||
             object(r)?.must_inject != null ||
             object(r)?.has_neutron != null,
         )
@@ -126,6 +146,9 @@ export function importNavigationFile(
         return false;
       throw Error(`Row ${i + 1}: invalid ${field} flag; use JSON or English CSV`);
     };
+    /** A flag that may be unknown: a missing column or blank cell stays null rather than reading as no. */
+    const known = (value: unknown, field: string) =>
+      value == null || value === '' ? null : flag(value, field);
     const system = get('system', 'name', 'systemname', 'starsystem');
     if (typeof system !== 'string') throw Error(`Row ${i + 1}: missing system name`);
     const leg = num(
@@ -157,21 +180,13 @@ export function importNavigationFile(
           typeof v === 'string' && /^[-+]?\d+(?:\.\d+)?$/.test(v.trim()) ? Number(v) : v,
         )
       : coords;
-    const address = get('id64', 'systemaddress');
-    if (typeof address === 'number' && !Number.isSafeInteger(address))
-      warnings.push(
-        'An imprecise numeric system address was omitted; system names remain available.',
-      );
+    // Never an imprecise number: exactAddresses quoted JSON addresses, and CSV cells are strings.
+    const address = get(...addressFields);
     const jumps = num(get('jumps'), 'jump count');
     return {
       system,
       coords: convertedCoords as Waypoint['coords'],
-      address:
-        address == null ||
-        address === '' ||
-        (typeof address === 'number' && !Number.isSafeInteger(address))
-          ? null
-          : String(address),
+      address: address == null || address === '' ? null : String(address),
       distance: i ? leg : null,
       fuel:
         kind === 'carrier' && i
@@ -180,6 +195,9 @@ export function importNavigationFile(
       jumps: i && jumps != null ? jumps : null,
       neutron: flag(get('neutron_star', 'neutronstar', 'neutron'), 'neutron'),
       refuel: flag(get('must_restock', 'restocktritium', 'must_refuel', 'refuel'), 'refuel'),
+      icy_ring: kind === 'carrier' ? known(get('has_icy_ring', 'icyring'), 'icy ring') : null,
+      pristine:
+        kind === 'carrier' ? known(get('is_system_pristine', 'pristine'), 'pristine') : null,
     };
   });
   const suppliedFuel = waypoints.some((w) => w.fuel != null);
@@ -202,6 +220,10 @@ export function importNavigationFile(
   if (kind === 'neutron')
     warnings.push(
       'Neutron entries are waypoints, not necessarily every jump. Verify boost and refuelling choices in Spansh.',
+    );
+  if (format === 'Spansh CSV')
+    warnings.push(
+      'JSON keeps system addresses and coordinates. CSV does not, and Elite Intel cannot fly a route without them.',
     );
   if (kind === 'carrier')
     warnings.push(

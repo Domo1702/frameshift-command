@@ -580,3 +580,106 @@ it('refuses bad ship-build arguments before reading anything', async () => {
   expect(shipBuilds.list).not.toHaveBeenCalled();
   expect(shipBuilds.parts).not.toHaveBeenCalled();
 });
+
+async function routesReady(
+  routes = {
+    list: vi.fn().mockResolvedValue({
+      ok: true,
+      fid: 'F1',
+      routes: [
+        {
+          id: 'r1',
+          position: 1,
+          name: 'Colonia',
+          kind: 'carrier',
+          origin: 'Sol',
+          destination: 'Colonia',
+          waypoints: 46,
+        },
+      ],
+    }),
+    waypoints: vi.fn().mockResolvedValue({
+      ok: true,
+      fid: 'F1',
+      id: 'r1',
+      kind: 'carrier',
+      waypoints: [{ system: 'Sol', address: '10477373803' }],
+    }),
+    track: vi.fn().mockResolvedValue({ ok: true, fid: 'F1', id: 'r1' }),
+  },
+) {
+  const sockets: FakeSocket[] = [],
+    navigate = vi.fn();
+  const client = new EliteIntelClient({
+    load: vi.fn().mockResolvedValue(config),
+    save: vi.fn(),
+    navigate,
+    routes,
+    createSocket: () => {
+      const socket = new FakeSocket();
+      sockets.push(socket);
+      return socket as unknown as WebSocket;
+    },
+  });
+  clients.push(client);
+  await client.start();
+  sockets[0].open();
+  sockets[0].acknowledge();
+  return { socket: sockets[0], navigate, routes };
+}
+
+it('declares the three route tools only when it can answer them', async () => {
+  const { socket } = await routesReady();
+  expect(socket.sent[0].tools).toEqual([
+    { name: 'frameshift_list_routes' },
+    { name: 'frameshift_route_waypoints' },
+    { name: 'frameshift_track_route' },
+  ]);
+  const { socket: none } = await buildsReady();
+  expect(none.sent[0].tools.map((t: { name: string }) => t.name)).not.toContain(
+    'frameshift_list_routes',
+  );
+});
+
+it('lists, reads and tracks routes on the Route Planner, passing refusals back', async () => {
+  const { socket, navigate, routes } = await routesReady();
+  socket.message(buildRequest('frameshift_list_routes', {}, 'l1'));
+  expect(navigate).toHaveBeenLastCalledWith('Navigation');
+  await vi.waitFor(() => expect(socket.sent.at(-1)?.data?.routes?.[0]?.id).toBe('r1'));
+  expect(socket.sent.at(-1)?.data.fid).toBe('F1');
+
+  socket.message(buildRequest('frameshift_route_waypoints', { id: 'r1' }, 'w1'));
+  expect(routes.waypoints).toHaveBeenCalledWith('r1');
+  await vi.waitFor(() =>
+    expect(socket.sent.at(-1)?.data?.waypoints?.[0]?.address).toBe('10477373803'),
+  );
+
+  routes.track.mockResolvedValueOnce({ ok: false, code: 'track_refused', message: 'Switch ships' });
+  socket.message(buildRequest('frameshift_track_route', { id: 'r1' }, 't1'));
+  expect(routes.track).toHaveBeenCalledWith('r1');
+  await vi.waitFor(() =>
+    expect(socket.sent.at(-1)?.error).toEqual({ code: 'track_refused', message: 'Switch ships' }),
+  );
+
+  routes.track.mockRejectedValueOnce(new Error('IPC unavailable'));
+  socket.message(buildRequest('frameshift_track_route', { id: 'r1' }, 't2'));
+  await vi.waitFor(() => expect(socket.sent.at(-1)?.error?.code).toBe('lookup_failed'));
+  expect(socket.sent.at(-1)?.error.message).not.toContain('IPC');
+});
+
+it('refuses bad route arguments before reading anything', async () => {
+  const { socket, routes } = await routesReady();
+  for (const [tool, args] of [
+    ['frameshift_list_routes', { id: 'r1' }],
+    ['frameshift_route_waypoints', {}],
+    ['frameshift_route_waypoints', { id: 5 }],
+    ['frameshift_track_route', { id: '' }],
+    ['frameshift_track_route', { id: 'r1', force: true }],
+  ] as const) {
+    socket.message(buildRequest(tool, args, `${tool}${JSON.stringify(args)}`));
+    expect(socket.sent.at(-1)?.error.code).toBe('invalid_arguments');
+  }
+  expect(routes.list).not.toHaveBeenCalled();
+  expect(routes.waypoints).not.toHaveBeenCalled();
+  expect(routes.track).not.toHaveBeenCalled();
+});

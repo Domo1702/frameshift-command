@@ -9,6 +9,10 @@ export type Waypoint = {
   neutron: boolean;
   refuel: boolean;
   jumps?: number | null;
+  /** Spansh's has_icy_ring / "Icy Ring" (carrier routes): where tritium can be mined. Absent is unknown, not no. */
+  icy_ring?: boolean | null;
+  /** Spansh's is_system_pristine / "Pristine" (carrier routes). Absent is unknown, not no. */
+  pristine?: boolean | null;
 };
 export type RoutePlan = {
   id: string;
@@ -142,9 +146,11 @@ export function validatePlan(value: unknown): RoutePlan {
       throw Error(`Invalid distance, fuel or jumps at row ${i + 1}`);
     if (
       (w.neutron != null && typeof w.neutron !== 'boolean') ||
-      (w.refuel != null && typeof w.refuel !== 'boolean')
+      (w.refuel != null && typeof w.refuel !== 'boolean') ||
+      (w.icy_ring != null && typeof w.icy_ring !== 'boolean') ||
+      (w.pristine != null && typeof w.pristine !== 'boolean')
     )
-      throw Error('Neutron and refuel flags must be booleans');
+      throw Error('Neutron, refuel, icy ring and pristine flags must be booleans');
     return {
       system: w.system.trim(),
       address: w.address,
@@ -154,6 +160,8 @@ export function validatePlan(value: unknown): RoutePlan {
       neutron: !!w.neutron,
       refuel: !!w.refuel,
       jumps: w.jumps,
+      icy_ring: w.icy_ring ?? null,
+      pristine: w.pristine ?? null,
     };
   });
   if (

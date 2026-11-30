@@ -74,20 +74,69 @@ describe('local Spansh Navigation import', () => {
     expect(imported.plan.reviewed).toBe(false);
     expect(imported.plan.id).not.toBe(original.id);
   });
-  it('preserves supplied coordinates and exact string addresses while dropping imprecise numeric IDs', () => {
-    const result = {
-      system_jumps: [
-        { system: 'A', coords: { x: -1, y: 0, z: 1 }, id64: '72057594037927935' },
-        { system: 'B', x: 2, y: 3, z: 4, id64: 72057594037927935 },
-      ],
-    };
-    const imported = importNavigationFile(JSON.stringify({ result }));
-    expect(imported.plan.waypoints[0]).toMatchObject({
-      coords: [-1, 0, 1],
-      address: '72057594037927935',
-    });
-    expect(imported.plan.waypoints[1].address).toBeNull();
-    expect(imported.warnings.join(' ')).toContain('imprecise numeric');
+  it('keeps every digit of a system address in either address field, as a string or a number', () => {
+    // Written by hand: JSON.stringify of the number would already have lost the digits.
+    const text = `{"result":{"system_jumps":[
+      {"system":"A","coords":{"x":-1,"y":0,"z":1},"id64":"72057594037927935"},
+      {"system":"B","x":2,"y":3,"z":4,"id64":72057594037927935},
+      {"system":"C","x":5,"y":6,"z":7,"id64": 10477373803 },
+      {"system":"D","x":8,"y":9,"z":10,"systemaddress":72057594037927934}]}}`;
+    const imported = importNavigationFile(text);
+    expect(imported.plan.waypoints.map((w) => w.address)).toEqual([
+      '72057594037927935',
+      '72057594037927935',
+      '10477373803',
+      '72057594037927934',
+    ]);
+    expect(imported.plan.waypoints[0].coords).toEqual([-1, 0, 1]);
+  });
+  it('reads icy ring and pristine for carrier routes, unknown when the file does not say', () => {
+    const csv = importNavigationFile(fixture('spansh-carrier.csv'), 'carrier', at).plan;
+    expect(csv.waypoints.map((w) => [w.icy_ring, w.pristine])).toEqual([
+      [false, false],
+      [true, true],
+      [false, false],
+    ]);
+    const json = importNavigationFile(fixture('spansh-carrier.json'), 'carrier', at).plan;
+    expect(json.waypoints[1]).toMatchObject({ icy_ring: null, pristine: null });
+    const spansh = importNavigationFile(
+      JSON.stringify({
+        result: {
+          jumps: [
+            {
+              name: 'A',
+              distance: 0,
+              fuel_in_tank: 1000,
+              fuel_used: 0,
+              has_icy_ring: false,
+              is_system_pristine: false,
+              must_restock: false,
+            },
+            {
+              name: 'B',
+              distance: 450,
+              fuel_in_tank: 1000,
+              fuel_used: 70,
+              has_icy_ring: true,
+              is_system_pristine: true,
+              must_restock: false,
+            },
+          ],
+        },
+      }),
+      'neutron',
+      at,
+    ).plan;
+    expect(spansh.kind).toBe('carrier');
+    expect(spansh.waypoints[1]).toMatchObject({ icy_ring: true, pristine: true, fuel: 70 });
+    const neutron = importNavigationFile(fixture('spansh-neutron.json'), 'carrier', at).plan;
+    expect(neutron.waypoints[1]).toMatchObject({ icy_ring: null, pristine: null });
+  });
+  it('tells a CSV importer that Elite Intel needs the JSON file', () => {
+    const csv = importNavigationFile(fixture('spansh-carrier.csv'), 'carrier', at);
+    expect(csv.warnings.join(' ')).toContain('Elite Intel cannot fly');
+    const json = importNavigationFile(fixture('spansh-carrier.json'), 'carrier', at);
+    expect(json.warnings.join(' ')).not.toContain('Elite Intel');
   });
   it.each([
     '',

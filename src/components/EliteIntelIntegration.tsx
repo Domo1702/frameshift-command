@@ -5,6 +5,7 @@ import { useApp } from '../lib/store';
 import { requestTab, useRoutedTabs } from '../lib/routed-tab';
 import { requestHgeSearch } from '../lib/hge-voice-search';
 import { shipBuildVoice } from '../lib/ship-build-voice';
+import { routeVoice } from '../lib/route-voice';
 import type { Page } from '../lib/types';
 import {
   EliteIntelClient,
@@ -26,6 +27,7 @@ export const eliteIntel = new EliteIntelClient({
   },
   findHge: requestHgeSearch,
   shipBuilds: shipBuildVoice,
+  routes: routeVoice,
 });
 
 // Mount only in App, never in overlay windows or just while Settings is open.

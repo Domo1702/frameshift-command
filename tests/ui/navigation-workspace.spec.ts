@@ -70,6 +70,20 @@ test('pause, resume, rename and manual correction preserve the selected itinerar
   await page.getByRole('button', { name: 'Set next stop', exact: true }).click();
   await expect(page.locator('.nav-next-system')).toContainText('SYNTHETIC LONG SYSTEM 4');
 });
+test('a finished route offers Restart route, which tracks it again from the start', async ({
+  page,
+}) => {
+  await setup(page);
+  await page.getByText('Route actions', { exact: true }).click();
+  await page.getByLabel('Correct next stop', { exact: true }).selectOption('14');
+  await page.getByRole('button', { name: 'Set next stop', exact: true }).click();
+  await page.getByRole('button', { name: 'Mark reached', exact: true }).click();
+  await expect(page.locator('.nav-next-system')).toContainText('DESTINATION REACHED');
+  await expect(page.getByRole('button', { name: 'Mark reached', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Restart route', exact: true }).click();
+  await expect(page.locator('.nav-next-system')).toContainText('SYNTHETIC LONG SYSTEM 2');
+  await expect(page.getByRole('button', { name: 'Mark reached', exact: true })).toBeEnabled();
+});
 test('portable JSON remains exportable and the saved library does not switch tracking on selection', async ({
   page,
 }) => {
