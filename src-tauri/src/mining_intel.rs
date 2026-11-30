@@ -46,6 +46,10 @@ pub struct Profile {
     pub auto_start: bool,
     pub auto_complete_sale: bool,
     pub notifications: bool,
+    pub low_yield_notices: bool,
+    pub production_milestone: u32,
+    pub value_milestone: u64,
+    pub scan_retention: usize,
     pub advisory_limpets: u64,
     pub low_limpets: u64,
     pub cargo_warning: u8,
@@ -69,6 +73,10 @@ impl Default for Profile {
             auto_start: false,
             auto_complete_sale: false,
             notifications: true,
+            low_yield_notices: false,
+            production_milestone: 25,
+            value_milestone: 0,
+            scan_retention: MAX_SCANS,
             advisory_limpets: 10,
             low_limpets: 4,
             cargo_warning: 90,
@@ -121,6 +129,9 @@ impl Profile {
             || self.ignored.len() > 24
             || self.motherlodes.len() > 24
             || self.low_limpets > self.advisory_limpets
+            || self.production_milestone > 10_000
+            || self.value_milestone > 10_000_000_000
+            || !(20..=MAX_SCANS).contains(&self.scan_retention)
             || self.advisory_limpets > 4096
             || !(1..=100).contains(&self.cargo_warning)
             || !(2..=240).contains(&self.inactivity_minutes)
@@ -233,6 +244,10 @@ pub struct Scan {
     pub motherlode_name: Option<String>,
     pub remaining: Option<f64>,
     pub cached: bool,
+    #[serde(default)]
+    advice: Option<Advice>,
+    #[serde(default)]
+    trip_id: Option<String>,
 }
 
 fn scan(
@@ -293,6 +308,8 @@ fn scan(
         motherlode_name,
         remaining,
         cached,
+        advice: None,
+        trip_id: None,
     })
 }
 
@@ -367,7 +384,7 @@ fn capacity(c: &Commander) -> Option<u64> {
     c.ships.get(c.current_ship.as_ref()?)?["CargoCapacity"].as_u64()
 }
 
-#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "camelCase")]
 enum Tier {
     InsufficientData,
@@ -377,11 +394,11 @@ enum Tier {
     Excellent,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Advice {
     tier: Tier,
-    label: &'static str,
+    label: String,
     reason: String,
 }
 
@@ -395,7 +412,7 @@ fn advice(tier: Tier, reason: impl Into<String>) -> Advice {
     };
     Advice {
         tier,
-        label,
+        label: label.into(),
         reason: reason.into(),
     }
 }
@@ -487,7 +504,7 @@ fn recommend(scan: &Scan, profile: &Profile, free: Option<u64>, limpets: Option<
         }
         if limpets == Some(0) {
             result.tier = Tier::Optional;
-            result.label = "OPTIONAL";
+            result.label = "OPTIONAL".into();
             result.reason.push_str(" No limpets reported.");
         }
     }
@@ -510,6 +527,15 @@ struct Concentrations {
     count: u64,
     sum: f64,
     high: f64,
+    #[serde(default)]
+    distribution: [u64; 5],
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+struct ProductionSample {
+    at: i64,
+    total: u64,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -545,6 +571,16 @@ struct Trip {
     locations: Vec<String>,
     scans: u64,
     qualifying_scans: u64,
+    #[serde(default)]
+    excellent_scans: u64,
+    #[serde(default)]
+    skipped_scans: u64,
+    #[serde(default)]
+    eligible_scans: u64,
+    #[serde(default)]
+    motherlodes: u64,
+    #[serde(default)]
+    production_timeline: VecDeque<ProductionSample>,
     cracked: u64,
     refined: BTreeMap<String, u64>,
     concentrations: BTreeMap<String, Concentrations>,
@@ -617,6 +653,18 @@ impl Trip {
                 if quality.is_some_and(|tier| tier >= Tier::Recommended) {
                     self.qualifying_scans = self.qualifying_scans.saturating_add(1);
                 }
+                if quality == Some(Tier::Excellent) {
+                    self.excellent_scans = self.excellent_scans.saturating_add(1);
+                }
+                if quality == Some(Tier::Skip) {
+                    self.skipped_scans = self.skipped_scans.saturating_add(1);
+                }
+                if quality.is_some_and(|tier| tier != Tier::InsufficientData) {
+                    self.eligible_scans = self.eligible_scans.saturating_add(1);
+                }
+                if scan.motherlode.is_some() {
+                    self.motherlodes = self.motherlodes.saturating_add(1);
+                }
                 for row in &scan.minerals {
                     if self.concentrations.len() < 256 || self.concentrations.contains_key(&row.id)
                     {
@@ -624,6 +672,8 @@ impl Trip {
                         stats.count += 1;
                         stats.sum += row.percent;
                         stats.high = stats.high.max(row.percent);
+                        let band = ((row.percent / 20.) as usize).min(stats.distribution.len() - 1);
+                        stats.distribution[band] = stats.distribution[band].saturating_add(1);
                     }
                 }
             }
@@ -638,6 +688,21 @@ impl Trip {
                     if self.status == Status::Active {
                         add(&mut self.refined, &name, 1);
                         add(&mut self.open_production, &name, 1);
+                        let total = self
+                            .refined
+                            .values()
+                            .copied()
+                            .fold(0u64, u64::saturating_add);
+                        let sample = ProductionSample { at, total };
+                        if self
+                            .production_timeline
+                            .front()
+                            .is_some_and(|row| row.at / 60_000 == at / 60_000)
+                        {
+                            self.production_timeline.pop_front();
+                        }
+                        self.production_timeline.push_front(sample);
+                        self.production_timeline.truncate(240);
                     } else {
                         self.mixed_cargo.insert(name);
                     }
@@ -823,6 +888,11 @@ impl MiningIntel {
             locations: vec![],
             scans: 0,
             qualifying_scans: 0,
+            excellent_scans: 0,
+            skipped_scans: 0,
+            eligible_scans: 0,
+            motherlodes: 0,
+            production_timeline: VecDeque::new(),
             cracked: 0,
             refined: BTreeMap::new(),
             concentrations: BTreeMap::new(),
@@ -941,11 +1011,7 @@ impl MiningIntel {
                 self.cargo_pending = true;
             }
         }
-        let profile = self
-            .trip
-            .as_ref()
-            .filter(|trip| trip.ship == ship)
-            .map_or_else(|| self.profile(), |trip| trip.profile.clone());
+        let profile = self.profile();
         let found = if event == "ProspectedAsteroid" {
             scan(c, v, &event_id, at, ship, &profile, historical)
         } else {
@@ -956,9 +1022,10 @@ impl MiningIntel {
         }
         let cargo = self.ship_cargo(ship);
         let free = cargo.and_then(|cargo| capacity(c)?.checked_sub(cargo.used));
-        let quality = found
+        let recommendation = found
             .as_ref()
-            .map(|scan| recommend(scan, &profile, free, cargo.map(|c| c.limpets)).tier);
+            .map(|scan| recommend(scan, &profile, free, cargo.map(|c| c.limpets)));
+        let quality = recommendation.as_ref().map(|advice| advice.tier);
         if !historical
             && self.trip.is_none()
             && profile.auto_start
@@ -992,10 +1059,16 @@ impl MiningIntel {
         {
             self.cargo_pending = true;
         }
-        if let Some(scan) = found {
+        if let Some(mut scan) = found {
+            scan.advice = recommendation;
+            scan.trip_id = self
+                .trip
+                .as_ref()
+                .filter(|trip| trip.ship == ship)
+                .map(|trip| trip.id.clone());
             self.last_scan = (!historical).then(|| scan.clone());
             self.scans.push_front(scan);
-            self.scans.truncate(MAX_SCANS);
+            self.scans.truncate(profile.scan_retention);
         }
     }
 }
@@ -1164,7 +1237,7 @@ fn trip_summary(trip: &Trip, now: i64) -> Value {
         .map(|(key, x)| {
             (
                 key,
-                json!({"scans": x.count, "average": x.sum / x.count as f64, "highest": x.high}),
+                json!({"scans": x.count, "average": x.sum / x.count as f64, "highest": x.high, "distribution": x.distribution}),
             )
         })
         .collect::<BTreeMap<_, _>>();
@@ -1175,13 +1248,24 @@ fn trip_summary(trip: &Trip, now: i64) -> Value {
         (i128::from(trip.attributed_revenue) - i128::from(trip.limpet_expenses))
             .clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64
     });
-    json!({"id":trip.id, "status":trip.status, "profile":trip.profile.name,
+    let launches = trip
+        .launched_limpets
+        .values()
+        .copied()
+        .fold(0u64, u64::saturating_add);
+    let success_rate = (trip.eligible_scans > 0)
+        .then(|| 100. * trip.qualifying_scans as f64 / trip.eligible_scans as f64);
+    json!({"id":trip.id, "status":trip.status, "statusAt":trip.status_at, "profile":trip.profile.name,
         "totalRefined":total, "refined":trip.refined, "scans":trip.scans, "qualifyingScans":trip.qualifying_scans,
+        "excellentScans":trip.excellent_scans, "skippedScans":trip.skipped_scans, "motherlodes":trip.motherlodes,
+        "eligibleScans":trip.eligible_scans,"successRate":success_rate,
+        "tonnesPerLimpet": (launches > 0).then(|| total as f64 / launches as f64),
         "cracked":trip.cracked, "elapsedMs":elapsed, "trackedMs":trip.tracked_ms, "pausedMs":paused,
         "tonnesPerHour": rate, "concentrations": avg, "saleRevenue":trip.sale_revenue, "attributedRevenue":trip.attributed_revenue,
         "attributionComplete": sale_complete,
         "recordedMargin": margin,
-        "limpetExpenses":trip.limpet_expenses, "launches":trip.launched_limpets })
+        "limpetExpenses":trip.limpet_expenses, "launches":trip.launched_limpets,
+        "lastSaleAt":trip.sales.front().map(|sale| sale.at)})
 }
 
 fn visible_scan<'a>(state: &'a MiningIntel, ship: &str, now: i64) -> Option<&'a Scan> {
@@ -1189,6 +1273,10 @@ fn visible_scan<'a>(state: &'a MiningIntel, ship: &str, now: i64) -> Option<&'a 
         .last_scan
         .as_ref()
         .filter(|scan| scan.ship == ship && (now - SCAN_AGE_MS..=now + 10_000).contains(&scan.at))
+}
+
+pub fn commander_scope(c: &Commander) -> String {
+    crate::db::digest(c.id.as_bytes())[..16].to_owned()
 }
 
 pub fn view(c: &Commander, now: i64, detail: bool) -> Value {
@@ -1236,6 +1324,10 @@ pub fn view(c: &Commander, now: i64, detail: bool) -> Value {
                 .retain(|key, _| {
                     [
                         "status",
+                        "id",
+                        "statusAt",
+                        "saleRevenue",
+                        "lastSaleAt",
                         "totalRefined",
                         "scans",
                         "qualifyingScans",
@@ -1253,11 +1345,17 @@ pub fn view(c: &Commander, now: i64, detail: bool) -> Value {
     let usage = cargo.zip(hold).and_then(|(cargo, n)| {
         (n > 0 && cargo.used <= n).then(|| 100. * cargo.used as f64 / n as f64)
     });
-    let mut result = json!({"ship":ship, "method":profile.method, "profile":profile.name, "scan":scan,
+    let last_completed = state
+        .trips
+        .front()
+        .and_then(|trip| trip.ended_at.map(|at| json!({"id":trip.id,"at":at})));
+    let mut result = json!({"scope":commander_scope(c), "ship":ship, "method":profile.method, "profile":profile.name, "scan":scan,
         "advice":recommendation, "capacity":hold, "used":cargo.map(|cargo| cargo.used), "free":free,
         "usage":usage, "limpets":count, "limpetLevel":limpet_level, "cargoAt":cargo.map(|cargo| cargo.at),
         "cargoWarning":usage.is_some_and(|pct| pct >= f64::from(profile.cargo_warning)),
-        "notices":profile.notifications, "trip":summary, "valuation":value});
+        "notices":profile.notifications, "lowYieldNotices":profile.low_yield_notices,
+        "productionMilestone":profile.production_milestone, "valueMilestone":profile.value_milestone,
+        "trip":summary, "lastCompleted":last_completed, "valuation":value});
     if detail {
         let profiles = if state.profiles.is_empty() {
             defaults()
@@ -1381,18 +1479,17 @@ pub fn control(c: &mut Commander, action: &str, payload: Value, now: i64) -> cra
     result
 }
 
-pub const REPLAY_LENGTH: usize = 10;
-
-pub fn replay(cursor: usize) -> crate::db::Result<Value> {
-    if cursor > REPLAY_LENGTH {
-        return Err("Choose a valid mining replay event.".into());
-    }
+pub fn replay(scenario: &str, cursor: usize) -> crate::db::Result<Value> {
     let base = 1_767_268_800_000;
     let mut c = fixture_commander();
-    let mut profile = c.operations.mining_intel.profile();
+    let mut profile = if scenario == "core" {
+        defaults().remove("core").expect("core profile")
+    } else {
+        c.operations.mining_intel.profile()
+    };
     profile.auto_start = true;
     control(&mut c, "saveProfile", json!(profile), base)?;
-    let events = [
+    let mut events = vec![
         (
             0,
             json!({"event":"Cargo","Vessel":"Ship","Count":6,"Inventory":[{"Name":"drones","Count":6,"Stolen":0}]}),
@@ -1422,13 +1519,90 @@ pub fn replay(cursor: usize) -> crate::db::Result<Value> {
             json!({"event":"Cargo","Vessel":"Ship","Count":5,"Inventory":[{"Name":"drones","Count":5,"Stolen":0}]}),
         ),
     ];
+    let full =
+        json!({"event":"Cargo","Count":64,"Inventory":[{"Name":"platinum","Count":64,"Stolen":0}]});
+    let rocky_scan = |concentration: f64, remaining: f64| {
+        json!({"event":"ProspectedAsteroid",
+        "Materials":[{"Name":"Platinum","Proportion":concentration},{"Name":"Osmium","Proportion":8.9}],
+        "Remaining":remaining})
+    };
+    match scenario {
+        "laser" => {}
+        "core" => {
+            events.truncate(1);
+            events.extend([
+                (5, json!({"event":"ProspectedAsteroid","MotherlodeMaterial":"Monazite","Remaining":100})),
+                (8, json!({"event":"AsteroidCracked","Body":"Fixture A Ring"})),
+                (125, json!({"event":"MiningRefined","Type":"Monazite"})),
+                (135, json!({"event":"ProspectedAsteroid","Materials":[{"Name":"Monazite","Proportion":-1}]})),
+            ]);
+        }
+        "stock" => {
+            events.truncate(2);
+            events.extend([
+                (6, rocky_scan(9., 85.)),
+                (7, rocky_scan(48., 12.)),
+                (8, rocky_scan(48., 100.)),
+                (9, rocky_scan(48., 100.)),
+                (10, json!({"event":"Cargo","Count":59,"Inventory":[{"Name":"platinum","Count":59}]})),
+                (11, full),
+                (12, rocky_scan(48., 100.)),
+                (13, json!({"event":"EjectCargo","Type":"platinum","Count":25})),
+                (14, json!({"event":"Synthesis","Name":"Limpet"})),
+                (15, json!({"event":"BuyDrones","Count":6,"TotalCost":606})),
+                (16, json!({"event":"CargoTransfer","Transfers":[{"Type":"platinum","Count":6,"Direction":"toship"}]})),
+                (17, json!({"event":"Cargo","Count":41,"Inventory":[{"Name":"drones","Count":10},{"Name":"platinum","Count":31}]})),
+            ]);
+        }
+        "sale" => {
+            events.truncate(6);
+            events.extend([
+                (131, json!({"event":"MarketBuy","Type":"platinum","Count":4,"TotalCost":150_000})),
+                (132, json!({"event":"SupercruiseEntry"})),
+                (260, json!({"event":"Docked","StationName":"Fixture station","MarketID":42})),
+                (269, json!({"event":"MarketSell","Type":"platinum","Count":1,"SellPrice":103_000,"TotalSale":103_000,"MarketID":42})),
+                (270, json!({"event":"Cargo","Count":10,"Inventory":[{"Name":"drones","Count":5},{"Name":"platinum","Count":5}]})),
+                (176400, json!({"event":"Docked","StationName":"Fixture base","MarketID":55})),
+            ]);
+        }
+        "recovery" => {
+            events.truncate(3);
+            events.extend([
+                (9, json!({"control":"pause"})),
+                (15, json!({"control":"resume"})),
+                (125, json!({"event":"MiningRefined","Type":"Platinum"})),
+                (
+                    125,
+                    json!({"duplicate":true,"event":"MiningRefined","Type":"Platinum"}),
+                ),
+                (130, json!({"event":"Died"})),
+                (135, json!({"event":"LoadGame"})),
+                (140, json!({"control":"resume"})),
+            ]);
+        }
+        _ => return Err("Choose an available mining replay.".into()),
+    }
+    let count = events.len();
+    if cursor > count {
+        return Err("Choose a valid mining replay event.".into());
+    }
     let mut now = base;
-    for (i, (seconds, event)) in events.into_iter().take(cursor).enumerate() {
+    for (i, (seconds, mut event)) in events.into_iter().take(cursor).enumerate() {
         now = base + seconds * 1000;
-        observe(&mut c, &event, &format!("fixture:{i}"), false, now);
+        if let Some(action) = event["control"].as_str() {
+            control(&mut c, action, Value::Null, now)?;
+        } else {
+            let duplicate = event
+                .as_object_mut()
+                .and_then(|obj| obj.remove("duplicate"))
+                .is_some();
+            let source = if duplicate { i - 1 } else { i };
+            observe(&mut c, &event, &format!("fixture:{source}"), false, now);
+        }
     }
     let mut result = view(&c, now, true);
     result["simulated"] = json!(true);
+    result["eventCount"] = json!(count);
     Ok(result)
 }
 
@@ -1453,7 +1627,7 @@ mod tests {
 
     #[test]
     fn same_timestamp_refinery_events_and_a_sale_keep_production_separate() {
-        let value = replay(REPLAY_LENGTH).unwrap();
+        let value = replay("laser", 10).unwrap();
         assert_eq!(value["trip"]["totalRefined"], 2);
         assert_eq!(value["used"], 5);
         assert_eq!(value["limpets"], 5);
@@ -1463,6 +1637,25 @@ mod tests {
         assert_eq!(value["trip"]["tonnesPerHour"], 60.0);
         assert!(value["scan"].is_null());
         assert_eq!(value["details"]["scans"][0]["minerals"][0]["percent"], 41.3);
+    }
+
+    #[test]
+    fn replay_exercises_depletion_price_age_core_and_interruption() {
+        assert_eq!(replay("core", 4).unwrap()["trip"]["cracked"], 1);
+        assert_eq!(replay("stock", 4).unwrap()["advice"]["tier"], "skip");
+        assert_eq!(replay("stock", 8).unwrap()["free"], 0);
+        assert_eq!(replay("stock", 14).unwrap()["limpets"], 10);
+        assert_eq!(replay("sale", 11).unwrap()["trip"]["attributedRevenue"], 0);
+        assert_eq!(
+            replay("sale", 12).unwrap()["valuation"]["cargo"]["stale"],
+            json!(["platinum"])
+        );
+        assert_eq!(replay("recovery", 7).unwrap()["trip"]["totalRefined"], 1);
+        assert_eq!(
+            replay("recovery", 8).unwrap()["trip"]["status"],
+            "interrupted"
+        );
+        assert_eq!(replay("recovery", 10).unwrap()["trip"]["status"], "active");
     }
 
     #[test]

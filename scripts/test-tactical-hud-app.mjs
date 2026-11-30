@@ -208,6 +208,8 @@ try {
         const v = (await production()).mining;
         return v?.trip?.totalRefined === 2 && v?.limpets === null;
       }, 'two refinery events before cargo reconciliation');
+      const lastMiningNotice = (await production()).history.find(notice => notice.category === 'mining');
+      if (lastMiningNotice) await until(() => Date.now() - lastMiningNotice.createdAt >= 2200, 'mining notification cooldown');
       writeFileSync(join(directory, 'Cargo.json'), JSON.stringify({
         timestamp: timestamp(), event: 'Cargo', Vessel: 'Ship', Count: 3,
         Inventory: [{ Name: 'drones', Count: 1, Stolen: 0 }, { Name: 'platinum', Count: 2, Stolen: 0 }],

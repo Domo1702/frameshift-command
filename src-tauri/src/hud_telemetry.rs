@@ -841,48 +841,118 @@ impl Production {
         if !notify || self.mining["notices"] != true { return; }
         let current = &self.mining;
         let scan = &current["scan"];
+        let previous_trip = &previous["trip"];
         let mut candidates = Vec::new();
         if scan["id"].is_string() && scan["id"] != previous["scan"]["id"]
             && scan["at"].as_i64().is_some_and(|at| at >= self.session_ms && timely(now, at)) {
-            let title = match current["advice"]["tier"].as_str() {
-                Some("excellent") => "EXCELLENT YIELD",
-                Some("recommended") => "RECOMMENDED",
-                Some("optional") => "OPTIONAL",
-                Some("skip") => "SKIP",
-                _ => "INSUFFICIENT DATA",
+            let tier = current["advice"]["tier"].as_str();
+            let title = match tier {
+                _ if scan["motherlodeName"].is_string() => Some("MOTHERLODE DETECTED"),
+                Some("excellent") => Some("EXCELLENT YIELD"),
+                Some("recommended") => Some("PREFERRED MINERAL DETECTED"),
+                Some("optional" | "skip") if current["lowYieldNotices"] == true => Some("PROSPECTOR ADVISORY"),
+                _ => None,
             };
-            let reason = current["advice"]["reason"].as_str().unwrap_or_default();
-            let success = matches!(current["advice"]["tier"].as_str(), Some("excellent" | "recommended"));
-            candidates.push((Candidate::new("mining", if success { Priority::Success } else { Priority::Information },
-                title, reason.into(), "limpet", "prospector"), scan["id"].as_str().unwrap_or_default().to_owned()));
+            if let Some(title) = title {
+                let reason = scan["motherlodeName"].as_str().or(current["advice"]["reason"].as_str()).unwrap_or_default();
+                let success = scan["motherlode"].is_string() || matches!(tier, Some("excellent" | "recommended"));
+                candidates.push((Candidate::new("mining", if success { Priority::Success } else { Priority::Information },
+                    title, reason.into(), "limpet", "prospector"), scan["id"].as_str().unwrap_or_default().to_owned()));
+            }
         }
         if let Some(at) = current["cargoAt"].as_i64().filter(|at| *at >= self.session_ms && timely(now, *at)) {
-            let shipments_match = previous["ship"] == current["ship"] && previous["profile"] == current["profile"];
+            let shipments_match = previous["scope"] == current["scope"] && previous["ship"] == current["ship"]
+                && previous["profile"] == current["profile"];
             let remembered = |name| self.facts.get(name).map(|fact| &fact.value);
             let previous_level = if shipments_match { remembered("mining.limpetLevel").and_then(Value::as_str) } else { None };
             let level = current["limpetLevel"].as_str();
             let mining_context = current["trip"].is_object() || current["scan"].is_object();
             if mining_context && previous_level != level {
-                if let Some(title) = match level {
-                    Some("advisory") => Some("LIMPET ADVISORY"), Some("low") => Some("LOW LIMPETS"),
-                    Some("empty") => Some("NO LIMPETS REMAIN"), _ => None,
+                if let Some((title, priority)) = match level {
+                    Some("advisory") => Some(("LIMPET ADVISORY", Priority::Warning)),
+                    Some("low") => Some(("LOW LIMPETS", Priority::Warning)),
+                    Some("empty") => Some(("NO LIMPETS REMAIN", Priority::Critical)),
+                    Some("normal") if matches!(previous_level, Some("empty" | "low" | "advisory")) =>
+                        Some(("LIMPETS REPLENISHED", Priority::Success)),
+                    _ => None,
                 } {
                     let units = current["limpets"].as_u64().unwrap_or_default();
-                    candidates.push((Candidate::new("mining", Priority::Warning, title, format!("{units} reported"),
+                    candidates.push((Candidate::new("mining", priority, title, format!("{units} reported"),
                         "limpet", "limpets"), format!("cargo-limpets-{at}")));
                 }
             }
             let warning = current["cargoWarning"] == true;
-            if mining_context && warning && !(shipments_match && remembered("mining.cargoWarning").is_some_and(|v| *v == true)) {
+            let full = current["free"] == 0;
+            let cargo_level = if full { "full" } else if warning { "filling" } else { "normal" };
+            let previous_cargo = shipments_match.then(|| remembered("mining.cargoLevel").and_then(Value::as_str)).flatten();
+            if mining_context && cargo_level != "normal" && previous_cargo != Some(cargo_level) {
                 let used = current["used"].as_u64().unwrap_or_default();
-                candidates.push((Candidate::new("mining", Priority::Warning, "CARGO HOLD FILLING",
+                let (title, priority) = if full { ("CARGO HOLD FULL", Priority::Critical) }
+                    else { ("CARGO HOLD FILLING", Priority::Warning) };
+                candidates.push((Candidate::new("mining", priority, title,
                     format!("{used} t reported"), "cargo", "cargo-capacity"), format!("cargo-space-{at}")));
             }
             let stock = current["limpetLevel"].clone();
             self.fact("mining.limpetLevel", "Cargo.json", at, Some(stock), None);
-            self.fact("mining.cargoWarning", "Cargo.json", at, Some(json!(warning)), None);
+            self.fact("mining.cargoLevel", "Cargo.json", at, Some(json!(cargo_level)), None);
         }
-        for (candidate, source) in candidates { self.deliver(candidate, &source, now, eligible); }
+        let current = &self.mining;
+        let trip = &current["trip"];
+        let trip_id = trip["id"].as_str().unwrap_or_default();
+        let same_trip = trip["id"].is_string() && trip["id"] == previous_trip["id"];
+        let status = trip["status"].as_str();
+        if let Some(at) = trip["statusAt"].as_i64().filter(|at| *at >= self.session_ms && timely(now, *at)) {
+            if !same_trip || trip["status"] != previous_trip["status"] {
+                let title = match status {
+                    Some("active") if same_trip => Some("MINING TRIP RESUMED"),
+                    Some("active") => Some("MINING TRIP STARTED"),
+                    Some("paused") => Some("MINING TRIP PAUSED"),
+                    Some("awaitingSale") => Some("AWAITING MINING SALE"),
+                    _ => None,
+                };
+                if let Some(title) = title {
+                    candidates.push((Candidate::new("mining", Priority::Information, title, String::new(), "refinery", "trip-status"),
+                        format!("trip-status-{trip_id}-{at}")));
+                }
+            }
+        }
+        let completed = &current["lastCompleted"];
+        if completed.is_object() && *completed != previous["lastCompleted"]
+            && completed["at"].as_i64().is_some_and(|at| at >= self.session_ms && timely(now, at)) {
+            candidates.push((Candidate::new("mining", Priority::Success, "MINING TRIP COMPLETED",
+                String::new(), "refinery", "trip-status"), format!("trip-finished-{}", completed["id"])));
+        }
+        if same_trip {
+            let sale = trip["saleRevenue"].as_u64().unwrap_or(0);
+            let previous_sale = previous_trip["saleRevenue"].as_u64().unwrap_or(0);
+            if sale > previous_sale && trip["lastSaleAt"].as_i64().is_some_and(|at| timely(now, at)) {
+                candidates.push((Candidate::new("mining", Priority::Success, "COMMODITY SALE RECORDED",
+                    format!("{} Cr recorded", sale - previous_sale), "coins", "trip-sale"),
+                    format!("trip-sale-{trip_id}-{sale}")));
+            }
+            let previous_total = previous_trip["totalRefined"].as_u64().unwrap_or(0);
+            let total = trip["totalRefined"].as_u64().unwrap_or(0);
+            if let Some(step) = current["productionMilestone"].as_u64().filter(|n| *n > 0) {
+                if total / step > previous_total / step {
+                    candidates.push((Candidate::new("mining", Priority::Success, "PRODUCTION MILESTONE",
+                        format!("{total} t refined"), "refinery", "trip-production"),
+                        format!("trip-production-{trip_id}-{}", total / step)));
+                }
+            }
+            let value = current["valuation"]["production"]["estimatedCr"].as_f64().unwrap_or_default();
+            let previous_value = previous["valuation"]["production"]["estimatedCr"].as_f64().unwrap_or_default();
+            if let Some(step) = current["valueMilestone"].as_f64().filter(|n| *n > 0.) {
+                if value >= step && previous_value < step {
+                    candidates.push((Candidate::new("mining", Priority::Success, "ESTIMATED VALUE MILESTONE",
+                        format!("Approx. {value:.0} Cr"), "coins", "trip-value"), format!("trip-value-{trip_id}")));
+                }
+            }
+        }
+        candidates.sort_by_key(|(candidate, _)| std::cmp::Reverse(candidate.priority));
+        for (mut candidate, source) in candidates {
+            candidate.distinct_transition = candidate.key != "prospector";
+            self.deliver(candidate, &source, now, eligible);
+        }
     }
 
     fn ingest(
@@ -1374,7 +1444,10 @@ impl Production {
             _ => false,
         };
         let rule = arrival.or_else(|| {
-            if kind == "ProspectedAsteroid" && !replay { return None; }
+            if !replay && (kind == "ProspectedAsteroid"
+                || (matches!(kind, "MiningRefined" | "AsteroidCracked") && self.mining["notices"] == false)) {
+                return None;
+            }
             notification_rule(kind, raw, &payload, self.prefs.mine_threshold)
         });
         if !known && rule.is_none() {

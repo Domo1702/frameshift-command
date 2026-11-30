@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Crosshair, EyeOff, Play, RefreshCw, Square } from 'lucide-react';
 import { command, desktop } from '../../lib/bridge';
 import {
@@ -55,6 +55,7 @@ export default function TacticalHudSettings() {
   const { config, ready, simulation, previewMode, now, emergency, status, error, busy, production,
     update, setPreview, simulate, scenario, action } = useHud();
   const [tab, setTab] = useState<(typeof tabs)[number]>('Overview');
+  const openMiningLayout = useCallback(() => { setPreview('mining'); setTab('Layout editor'); }, [setPreview]);
   const [resolution, setResolution] = useState<keyof typeof sizes>('1920 × 1080');
   const [selectedPanel, setPanel] = useState<Panel>('left');
   const [alert, setAlert] = useState<AlertId>('material');
@@ -259,7 +260,7 @@ export default function TacticalHudSettings() {
               <Button variant="outline" size="sm" disabled={!emergency} onClick={() => void action('resume')}>Resume when eligible</Button>
             </div>
           </>}
-          {tab === 'Mining Intelligence' && <MiningIntelligence />}
+          {tab === 'Mining Intelligence' && <MiningIntelligence openLayout={openMiningLayout} />}
           {tab === 'Diagnostics' && <>
             <h3>Production telemetry</h3>
             {production && <Readout values={[
