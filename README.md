@@ -2,8 +2,10 @@
 
 ## Tactical HUD internal downloads
 
-- Phase 1 Preview `0.12.4-preview.1` for Windows x64 (EXE) and Linux x86-64 (DEB, RPM and AppImage). [Phase 1 installers](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase1)
-- Phase 2 Preview `0.12.4-preview.2` for Windows x64 (EXE) and Linux x86-64 (DEB, RPM and AppImage). [Phase 2 installers](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase2)
+| Build | App version | Windows x64 | Debian/Ubuntu x86-64 | RPM x86-64 | Linux x86-64 |
+| --- | --- | --- | --- | --- | --- |
+| [HUD Phase 1](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase1) | `0.12.4-preview.1` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase1/FrameShift-Command-Preview-Tactical-HUD-Phase-1-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase1/FrameShift-Command-Preview-Tactical-HUD-Phase-1-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase1/FrameShift-Command-Preview-Tactical-HUD-Phase-1-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase1/FrameShift-Command-Preview-Tactical-HUD-Phase-1-linux-x86_64.AppImage) |
+| [HUD Phase 2](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase2) | `0.12.4-preview.2` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase2/FrameShift-Command-Preview-Tactical-HUD-Phase-2-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase2/FrameShift-Command-Preview-Tactical-HUD-Phase-2-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase2/FrameShift-Command-Preview-Tactical-HUD-Phase-2-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase2/FrameShift-Command-Preview-Tactical-HUD-Phase-2-linux-x86_64.AppImage) |
 
 A local-first Windows and Linux desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
 
