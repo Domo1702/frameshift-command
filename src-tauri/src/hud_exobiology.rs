@@ -1693,4 +1693,70 @@ mod tests {
         assert!(two["trip"].is_null());
         assert_eq!(two["details"]["ledgerCount"], 0);
     }
+
+    #[test]
+    fn delayed_status_delivery_respects_body_and_capture_time() {
+        let base = 1_767_268_800_000;
+        let mut state = GalaxyState::default();
+        for (i,event) in [
+            json!({"event":"LoadGame","FID":"SAMPLE-FIXTURE","Commander":"Fixture"}),
+            json!({"event":"Location","StarSystem":"Fixture","SystemAddress":42,"Body":"Fixture 3","BodyID":3}),
+            json!({"event":"Scan","BodyID":3,"BodyName":"Fixture 3","SystemAddress":42,"Radius":1_000_000}),
+            json!({"event":"Status","Flags":2097152,"Flags2":32785,"BodyName":"Other body","Latitude":1.0,"Longitude":2.0}),
+        ].into_iter().enumerate() {
+            state.apply(&fixture_event(base,i as i64*100,event),"synthetic",false);
+        }
+        let log = json!({"event":"ScanOrganic","ScanType":"Log","SystemAddress":42,"Body":3,"Species":"bacterial_01"});
+        state.apply(&fixture_event(base, 500, log), "synthetic-log", false);
+        let id = state.active.clone().unwrap();
+        let chain = |s: &GalaxyState| {
+            view(&s.commanders[&id], base + 1000, false)["chain"]["positions"][0].clone()
+        };
+        assert!(chain(&state).is_null());
+        let status = json!({"event":"Status","Flags":2097152,"Flags2":32785,"BodyName":"Fixture 3","Latitude":1.0,"Longitude":2.0});
+        state.apply(
+            &fixture_event(base, 510, status.clone()),
+            "synthetic-future",
+            false,
+        );
+        assert!(chain(&state).is_null());
+        state.apply(
+            &fixture_event(base, 490, status),
+            "synthetic-delayed",
+            false,
+        );
+        assert_eq!(chain(&state)["latitude"], 1.0);
+    }
+
+    #[test]
+    fn legacy_inventory_import_preserves_sales_and_is_idempotent() {
+        let file = tempfile::tempdir().unwrap();
+        let path = file.path().join("legacy-exo.sqlite");
+        let mut state = GalaxyState::default();
+        let mut c = Commander {
+            id: "fixture".into(),
+            ..Commander::default()
+        };
+        c.explorer.organics.insert("legacy-analysis".into(),json!({
+            "complete":true,"Species":"bacterial_01","system_address":42,"body_id":3,"completed_at":"2026-01-01T10:00:00Z"
+        }));
+        c.explorer.sales.insert("legacy-sale".into(),json!({
+            "event":"SellOrganicData","timestamp":"2026-01-01T12:00:00Z","BioData":[{"Species":"bacterial_01","Value":100,"Bonus":400}]
+        }));
+        state.commanders.insert(c.id.clone(), c);
+        Database::open(&path).unwrap().save_state(state).unwrap();
+        for _ in 0..2 {
+            let restored = Database::open(&path).unwrap();
+            let output = view(
+                &restored.state.commanders["fixture"],
+                1_767_268_800_000,
+                true,
+            );
+            assert_eq!(output["baseSales"], 100);
+            assert_eq!(output["bonuses"], 400);
+            assert_eq!(output["details"]["ledgerCount"], 1);
+            assert_eq!(output["details"]["ledger"][0]["entry"]["status"], "sold");
+            assert!(output["chain"].is_null());
+        }
+    }
 }

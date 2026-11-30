@@ -278,6 +278,7 @@ try {
         await ui.getByRole('group', { name: 'Preview activity' }).getByRole('button', { name: 'Exobiology', exact: true }).click();
         const dismiss = page.getByRole('button', { name: 'Dismiss popup' }).first();
         if (await dismiss.isVisible()) await dismiss.click();
+        await dismiss.waitFor({ state: 'hidden' });
         await page.screenshot({ path: join(process.env.FRAMESHIFT_HUD_SCREENSHOTS, 'phase-3-navigation.png') });
       }
       appendFileSync(journal, lines({ ...species, ScanType: 'Sample' }));
