@@ -1,0 +1,67 @@
+.tactical-hud { display: grid; gap: 14px; color: #dedbde; }
+.tactical-hud-header, .tactical-hud-heading, .tactical-hud-preview-bar,
+.tactical-hud-footer, .tactical-hud-preview-tools { display: flex; align-items: center; gap: 12px; }
+.tactical-hud-header, .tactical-hud-preview-bar, .tactical-hud-footer { justify-content: space-between; }
+.tactical-hud-heading { color: #ffad58; }
+.tactical-hud h2, .tactical-hud h3, .tactical-hud p { margin: 0; }
+.tactical-hud h2 { color: #f3edee; font-size: 19px; font-weight: 700; }
+.tactical-hud h3 { font-size: 13px; font-weight: 700; color: #f2e8e1; }
+.tactical-hud-heading p, .tactical-hud-note, .tactical-hud-footer { color: #aaa1a6; font-size: 12px; }
+.tactical-hud-tabs, .tactical-hud-mode-row, .tactical-hud-actions, .tactical-hud-checks { display: flex; gap: 6px; flex-wrap: wrap; }
+.tactical-hud-tabs { padding-bottom: 8px; border-bottom: 1px solid #3c2c2c; }
+.tactical-hud-tabs button, .tactical-hud-mode-row button {
+  border: 1px solid #413132; border-radius: 5px; background: #1a1619; color: #d0c5c7;
+  cursor: pointer; padding: 6px 9px; font-size: 12px; font-weight: 600;
+}
+.tactical-hud-tabs button[aria-pressed="true"], .tactical-hud-mode-row button[aria-pressed="true"] {
+  color: #ffd4aa; border-color: #a05428; background: #392417;
+}
+.tactical-hud-workbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(216px, 26%); gap: 12px; align-items: start; }
+.tactical-hud-preview, .tactical-hud-inspector { padding: 11px; background: #161318; border: 1px solid #3e3035; border-radius: 8px; min-width: 0; }
+.tactical-hud-preview { display: grid; gap: 8px; }
+.tactical-hud-stage { position: relative; background-color: #100f13; background-size: cover; background-position: center; overflow: hidden; border-radius: 4px; }
+.tactical-hud-stage > svg { display: block; width: 100%; height: 100%; }
+.tactical-hud-draggable { cursor: grab; touch-action: none; outline: none; }
+.tactical-hud-draggable:focus-visible > .tactical-hud-hit-area { stroke: #f6dfc3; stroke-width: 4px; }
+.tactical-hud-draggable:active { cursor: grabbing; }
+.tactical-hud-suppression {
+  position: absolute; inset: auto auto 16px 50%; transform: translateX(-50%); color: #f9ede4;
+  border: 1px solid #76523f; border-radius: 5px; padding: 6px 12px; background: #1c1413eb;
+  display: grid; gap: 1px; text-align: center; min-width: max-content; font-size: 12px;
+}
+.tactical-hud-suppression span { color: #d4b6a1; }
+.tactical-hud-preview-tools { flex-wrap: wrap; justify-content: space-between; }
+.tactical-hud-preview-tools .tactical-hud-field { display: flex; align-items: center; }
+.tactical-hud-inspector { display: grid; gap: 8px; max-height: 560px; overflow-y: auto; }
+.tactical-hud-inspector h3:not(:first-child) { margin-top: 6px; }
+.tactical-hud-readout { display: grid; gap: 4px; margin: 0; }
+.tactical-hud-readout div { display: flex; justify-content: space-between; gap: 9px; font-size: 11px; }
+.tactical-hud-readout dt { color: #b7acb2; flex: 0 0 auto; }
+.tactical-hud-readout dd { margin: 0; text-align: right; overflow-wrap: anywhere; color: #f0e5e6; }
+.tactical-hud-field, .tactical-hud-range { display: grid; gap: 4px; min-width: 0; font-size: 12px; }
+.tactical-hud-field select, .tactical-hud-field input:not([type="range"]), .tactical-hud-resolution select {
+  border: 1px solid #503b41; border-radius: 5px; background-color: #211a20; color: #f1e8eb;
+  padding: 4px 6px; min-height: 26px; min-width: 0; font-size: 12px;
+}
+.tactical-hud-field input[type="color"] { width: 45px; }
+.tactical-hud-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tactical-hud-range span { display: flex; justify-content: space-between; gap: 6px; }
+.tactical-hud-range input, .tactical-hud-toggle input { accent-color: #f4a166; }
+.tactical-hud-toggle { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+.tactical-hud-toggle input { flex: 0 0 auto; }
+.tactical-hud-checks { font-variant: small-caps; }
+.tactical-hud-footer { flex-wrap: wrap; }
+.tactical-hud-history { margin: 0; padding-left: 14px; font-size: 11px; }
+.tactical-hud-history li { padding: 4px 0; }
+.tactical-hud-history span { display: block; color: #c9a99b; }
+.tactical-hud-error { padding: 7px; color: #ffc0b6; border: 1px solid #834845; border-radius: 4px; font-size: 12px; }
+@media (max-width: 990px) {
+  .tactical-hud-workbench { grid-template-columns: minmax(0, 1fr); }
+  .tactical-hud-inspector { max-height: none; }
+}
+
+.tactical-hud-enlarged { position: fixed; inset: 0; margin: auto; padding: 0; width: min(96vw, 178vh); max-height: 92vh;
+  border: 1px solid #6f502b; border-radius: 8px; color: #ffe6bc; background: #0d0907; box-shadow: 0 10px 42px #000b; }
+.tactical-hud-enlarged::backdrop { background: #080507de; }
+.tactical-hud-close-preview { display: block; margin: 6px 8px 6px auto; padding: 4px 9px;
+  color: #ffddb1; background: #190e09e6; border: 1px solid #704b29; border-radius: 4px; cursor: pointer; }

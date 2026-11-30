@@ -65,3 +65,12 @@ mod snapshot_stream;
 mod renderer_recovery;
 #[cfg(feature = "desktop")]
 pub use desktop::run;
+
+#[cfg(any(test, feature = "desktop"))]
+mod tactical_hud;
+#[cfg(any(test, feature = "desktop"))]
+mod hud_notifications;
+#[cfg(any(test, feature = "desktop"))]
+mod hud_telemetry;
+#[cfg(feature = "desktop")]
+mod tactical_hud_desktop;

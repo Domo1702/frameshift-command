@@ -1,0 +1,204 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawn } from 'node:child_process';
+import { appendFileSync, copyFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { once } from 'node:events';
+import { join, resolve } from 'node:path';
+import { chromium } from 'playwright';
+
+if (process.platform !== 'win32') throw Error('The WebView2 desktop test requires Windows.');
+const output = resolve('.tools/tactical-hud');
+mkdirSync(output, { recursive: true });
+const profile = mkdtempSync(join(output, 'app-smoke-'));
+const port = 19362;
+const args = process.argv.slice(2);
+const executable = resolve(args.find((arg) => !arg.startsWith('--')) ?? 'src-tauri/target/release/frameshift-command.exe');
+const checkJournal = args.includes('--journal-fixture');
+
+const app = spawn(executable, [], { stdio: 'ignore', windowsHide: true, env: {
+  ...process.env,
+  FRAMESHIFT_PREVIEW_DATA_DIR: join(profile, 'data'),
+  WEBVIEW2_USER_DATA_FOLDER: join(profile, 'webview'),
+  WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=' + port + ' --remote-debugging-address=127.0.0.1',
+} });
+const ended = once(app, 'exit');
+const powershell = (script) => execFileSync('powershell.exe', ['-NoProfile', '-Command', script], {
+  windowsHide: true, encoding: 'utf8',
+}).trim();
+const hudPid = () => Number(powershell(
+  '(Get-CimInstance Win32_Process -Filter "ParentProcessId=' + app.pid +
+  ' AND Name=\'frameshift-tactical-hud.exe\'").ProcessId',
+));
+let browser;
+let fixture;
+const pause = (ms) => new Promise((resolveDelay) => setTimeout(resolveDelay, ms));
+async function until(fn, description, timeout = 10000) {
+  const stopAt = Date.now() + timeout;
+  while (Date.now() < stopAt) {
+    const value = await fn();
+    if (value) return value;
+    await pause(80);
+  }
+  throw Error('Timed out waiting for ' + description);
+}
+try {
+  browser = await until(async () => {
+    try { return await chromium.connectOverCDP('http://127.0.0.1:' + port, { timeout: 600 }); }
+    catch { return null; }
+  }, 'isolated WebView2 context');
+  const page = await until(() => browser.contexts().flatMap((context) => context.pages()).find((target) =>
+    target.url().includes('tauri.localhost')), 'FrameShift page');
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('button', { name: 'Tactical HUD — Experimental' }).click();
+  const ui = page.locator('.tactical-hud');
+  const optIn = ui.getByRole('checkbox', { name: 'Enable Tactical HUD' });
+  assert.equal(await optIn.isChecked(), false);
+  await optIn.check();
+  const status = () => page.evaluate(() => window.__TAURI_INTERNALS__.invoke('tactical_hud_status'));
+  const production = () => page.evaluate(() => window.__TAURI_INTERNALS__.invoke('tactical_hud_production'));
+  await ui.getByRole('button', { name: 'Launch prototype test mode' }).click();
+  const running = await until(async () => {
+    const value = await status();
+    if (value.error) throw Error(value.error);
+    return value.visible && value.connection === 'Connected' && value;
+  }, 'native demo frame');
+  const picker = ui.getByRole('group', { name: 'Preview activity' });
+  for (const [mode, title] of [
+    ['Exobiology', 'SAMPLE TRACKING'], ['Combat', 'TARGET INTELLIGENCE'],
+    ['Notifications', 'LIVE NOTIFICATIONS'], ['Mining', 'PROSPECTOR ANALYSIS'],
+  ]) {
+    const previous = await status();
+    await picker.getByRole('button', { name: mode, exact: true }).click();
+    await ui.locator('.tactical-hud-preview > .tactical-hud-stage g[aria-label*=' + JSON.stringify(title) + '] image').waitFor();
+    await until(async () => {
+      const value = await status();
+      if (value.error) throw Error(value.error);
+      return value.visible && value.test && value.ack !== previous.ack;
+    }, mode + ' native artwork');
+  }
+  await ui.getByRole('button', { name: 'Layout editor' }).click();
+  const previous = await status();
+  await ui.getByRole('slider', { name: /^Twist \(Y axis\)/ }).fill('20');
+  await until(async () => {
+    const value = await status();
+    if (value.error) throw Error(value.error);
+    return value.visible && value.test && value.ack !== previous.ack;
+  }, 'adjusted side-panel artwork');
+  await ui.getByRole('button', { name: 'Restore this layout' }).click();
+  const menu = ui.getByLabel('Simulated game menu');
+  await menu.selectOption('6');
+  await until(async () => {
+    const value = await status();
+    return !value.visible && value.reason === 'Galaxy map suppression';
+  }, 'menu suppression');
+  await menu.selectOption('0');
+  await until(async () => (await status()).visible, 'layout restoration');
+  await ui.getByRole('button', { name: 'Visibility', exact: true }).click();
+  await ui.getByRole('button', { name: 'Emergency hide', exact: true }).click();
+  await until(async () => {
+    const value = await status();
+    return value.emergency && !value.visible;
+  }, 'emergency hide');
+  await ui.getByRole('button', { name: 'Resume when eligible' }).click();
+  await until(async () => (await status()).visible, 'emergency release');
+  await ui.getByRole('button', { name: 'Overview', exact: true }).click();
+  await ui.getByRole('button', { name: 'Restart', exact: true }).click();
+  const restarted = await until(async () => {
+    const value = await status();
+    return value.connection === 'Connected' && value.visible && value;
+  }, 'renderer restart');
+  const oldRenderer = hudPid();
+  assert.ok(oldRenderer > 0, 'renderer belongs to the temporary FrameShift host');
+  powershell('Stop-Process -Id ' + oldRenderer);
+  const recovered = await until(async () => {
+    const value = await status();
+    return value.visible && value.connection === 'Connected' && hudPid() !== oldRenderer;
+  }, 'automatic recovery from a renderer exit');
+  assert.ok(recovered);
+  await ui.getByRole('button', { name: 'Start', exact: true }).click();
+  await until(async () => {
+    const value = await status();
+    return value.connection === 'Connected' && !value.test && !value.visible && value.reason === 'Game window unavailable';
+  }, 'game-mode fallback');
+  let productionFixture;
+  if (checkJournal) {
+    const sandboxTarget = join(profile, 'EliteDangerous64.exe');
+    copyFileSync(join(output, 'win32-x64', 'frameshift-tactical-hud-probe.exe'), sandboxTarget);
+    fixture = spawn(sandboxTarget, ['--tracking-fixture'], { stdio: 'ignore', windowsHide: true });
+    await until(async () => (await status()).gameDetected, 'synthetic game window');
+    await ui.getByRole('button', { name: 'Visibility', exact: true }).click();
+    await ui.getByRole('checkbox', { name: 'Hide when game loses focus' }).uncheck();
+    const directory = join(profile, 'journal');
+    mkdirSync(directory);
+    const journal = join(directory, 'Journal.fixture.log');
+    const timestamp = () => new Date().toISOString();
+    const updateStatus = (focus) => writeFileSync(join(directory, 'Status.json'), JSON.stringify({
+      timestamp: timestamp(), event: 'Status', Flags: 16777216, Flags2: 0, GuiFocus: focus,
+    }));
+    const lines = (...events) => events.map((event) => JSON.stringify({ timestamp: timestamp(), ...event })).join('\n') + '\n';
+    const material = { event: 'MaterialCollected', Name: 'iron', Name_Localised: 'Iron', Category: 'Raw', Count: 2 };
+    writeFileSync(journal, lines({ event: 'LoadGame', FID: 'HUD-FIXTURE', Commander: 'HUD fixture', Ship: 'CobraMkIV' },
+      { event: 'Location', StarSystem: 'Sol' }, material));
+    updateStatus(0);
+    await page.evaluate((path) => window.__TAURI_INTERNALS__.invoke('connect_journal', { directory: path }), directory);
+    await until(async () => (await status()).visible, 'journal and window eligibility');
+    const initial = await production();
+    assert.equal(initial.lifecycle, 'Live');
+    assert.equal(initial.facts['nav.system'].value, 'Sol');
+    assert.equal(initial.history.length, 0, 'startup journal history does not announce');
+    const appended = performance.now();
+    const appendWallTime = Date.now();
+    appendFileSync(journal, lines(material, material));
+    const live = await until(async () => {
+      const value = await production();
+      return value.active.some((notice) => notice.message === 'Iron +4') && value;
+    }, 'aggregate a real journal append in the production queue');
+    const collected = live.active.find((notice) => notice.message === 'Iron +4');
+    productionFixture = { appendToFirstEnqueueMs: collected.createdAt - appendWallTime,
+      observedAppendToQueueMs: performance.now() - appended, processingMs: live.diagnostics.processingMs };
+    assert.equal(live.history.length, 1);
+    await ui.getByRole('navigation', { name: 'Tactical HUD settings' }).getByRole('button', { name: 'Notifications' }).click();
+    await ui.getByText('MATERIAL COLLECTED', { exact: true }).waitFor();
+    if (process.env.FRAMESHIFT_HUD_SCREENSHOTS) {
+      await ui.getByText('MATERIAL COLLECTED', { exact: true }).scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(process.env.FRAMESHIFT_HUD_SCREENSHOTS, 'phase-1-notification-history.png') });
+    }
+    await ui.getByRole('button', { name: 'Overview', exact: true }).click();
+    await ui.getByRole('button', { name: 'Restart', exact: true }).click();
+    await until(async () => (await status()).visible, 'renderer restart with production snapshot');
+    assert.equal((await production()).active.length, 0, 'renderer restart does not replay a transient');
+    updateStatus(5);
+    await until(async () => {
+      const value = await status();
+      return value.guiFocus === 5 && !value.visible && value.reason === 'Station services suppression';
+    }, 'station services suppression from Status.json');
+    appendFileSync(journal, lines({ event: 'ShieldState', ShieldsUp: false }));
+    await until(async () => {
+      const value = await production();
+      return value.history.some((notice) => notice.title === 'SHIELDS OFFLINE' && notice.suppressed);
+    }, 'critical journal event recorded during menu suppression');
+    updateStatus(0);
+    await until(async () => (await status()).visible, 'restored game view');
+    assert.equal((await production()).active.length, 0, 'restoring the gate does not republish suppressed events');
+    appendFileSync(journal, JSON.stringify({ timestamp: timestamp(), event: 'Shutdown' }) + '\n');
+    await until(async () => {
+      const value = await status();
+      return !value.visible && value.reason === 'Essential game state unknown';
+    }, 'shutdown journal invalidation');
+    fixture.kill();
+    await until(async () => !(await status()).gameDetected, 'closed synthetic game window');
+  }
+  await optIn.uncheck();
+  await until(async () => (await status()).process === 'Stopped', 'runtime disabled');
+  const stored = await page.evaluate(() => window.__TAURI_INTERNALS__.invoke('get_preference', { key: 'tactical_hud_v1' }));
+  assert.equal(stored.enabled, false);
+  powershell('(Get-Process -Id ' + app.pid + ').CloseMainWindow()');
+  const [code] = await Promise.race([ended, pause(5000).then(() => { throw Error('FrameShift did not exit'); })]);
+  assert.equal(code, 0);
+  assert.equal(hudPid(), 0, 'FrameShift exit leaves no renderer child');
+  console.log(JSON.stringify({ backend: running.backend, frameMs: running.frameMs,
+    acknowledgementMs: restarted.ackMs, memoryMiB: running.memoryMib, journalFixturePassed: checkJournal, productionFixture, cleanExit: true }, null, 2));
+} finally {
+  if (fixture?.exitCode === null) fixture.kill();
+  if (app.exitCode === null) app.kill();
+  if (browser) await browser.close().catch(() => undefined);
+}

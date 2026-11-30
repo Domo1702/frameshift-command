@@ -20,7 +20,13 @@ pub fn default_directory() -> Option<PathBuf> {
 #[cfg(not(windows))]
 pub fn default_directory() -> Option<PathBuf> {
     let home = std::env::var_os("HOME").map(PathBuf::from)?;
-    let candidates = proton_journal_candidates(&home);
+    let mut candidates = proton_journal_candidates(&home);
+    if let Some(data) = std::env::var_os("XDG_DATA_HOME") {
+        let xdg_journal = PathBuf::from(data).join("Steam/steamapps/compatdata/359320/pfx/drive_c/users/steamuser/Saved Games/Frontier Developments/Elite Dangerous");
+        if !candidates.contains(&xdg_journal) {
+            candidates.insert(0, xdg_journal);
+        }
+    }
     candidates
         .iter()
         .find(|p| p.is_dir())
@@ -118,22 +124,20 @@ pub fn import_file(db: &mut Database, path: &Path, historical: bool) -> Result<u
         let mut errors = Vec::new();
         let batch_start = offset;
         loop {
-            let mut bytes = Vec::new();
-            let n = reader
-                .read_until(b'\n', &mut bytes)
-                .map_err(|e| e.to_string())?;
-            if n == 0 || !bytes.ends_with(b"\n") {
+            let (n, complete, bytes) = journal_line(&mut reader).map_err(|e| e.to_string())?;
+            if !complete {
                 break;
             }
             let position = offset;
-            offset += n as u64;
+            offset += n;
             // Complete malformed lines are quarantined; JSON-fragment tails wait for newline.
-            match serde_json::from_slice::<Value>(&bytes) {
-                Ok(v) if v.is_object() && v["event"].is_string() && v["timestamp"].is_string() => {
+            match bytes.as_deref().map(serde_json::from_slice::<Value>) {
+                Some(Ok(v)) if v.is_object() && v["event"].is_string() && v["timestamp"].is_string() => {
                     lines.push((position, v))
                 }
-                Ok(_) => errors.push((position, "Missing journal event or timestamp".into())),
-                Err(e) => errors.push((position, format!("Malformed complete JSON line: {e}"))),
+                Some(Ok(_)) => errors.push((position, "Missing journal event or timestamp".into())),
+                Some(Err(e)) => errors.push((position, format!("Malformed complete JSON line: {e}"))),
+                None => errors.push((position, "Journal line exceeds 8 MiB".into())),
             }
             if offset - batch_start >= 1024 * 1024 {
                 break;
@@ -157,6 +161,22 @@ pub fn import_file(db: &mut Database, path: &Path, historical: bool) -> Result<u
         )?;
     }
     Ok(total)
+}
+fn journal_line(reader: &mut impl BufRead) -> std::io::Result<(u64, bool, Option<Vec<u8>>)> {
+    const LIMIT: u64 = 8 * 1024 * 1024;
+    let mut length = 0;
+    let mut bytes = Some(Vec::new());
+    loop {
+        let chunk = reader.fill_buf()?;
+        if chunk.is_empty() { return Ok((length, false, None)); }
+        let newline = chunk.iter().position(|&b| b == b'\n');
+        let count = newline.map_or(chunk.len(), |n| n + 1);
+        length += count as u64;
+        if length > LIMIT { bytes = None; }
+        if let Some(line) = &mut bytes { line.extend_from_slice(&chunk[..count]); }
+        reader.consume(count);
+        if newline.is_some() { return Ok((length, true, bytes)); }
+    }
 }
 pub fn scan(db: &mut Database, dir: &Path, historical: bool) -> Result<usize> {
     let mut total = 0;
@@ -193,16 +213,21 @@ pub const COMPANION_FILES: &[&str] = &[
     "ShipLocker.json",
     "NavRoute.json",
 ];
+#[cfg(test)]
 pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
+    reconcile_companions_with_status(db, dir).map(|(changed, _)| changed)
+}
+pub fn reconcile_companions_with_status(db: &mut Database, dir: &Path) -> Result<(bool, Option<Value>)> {
     let Some(active) = db.state.active.clone() else {
-        return Ok(false);
+        return Ok((false, None));
     };
+    let mut hud_status = None;
     let mut next = None;
     let mut changed = false;
     let mut hashes = Vec::new();
     for name in COMPANION_FILES {
         let path = dir.join(name);
-        let Ok(bytes) = fs::read(&path) else {
+        let Ok(mut bytes) = fs::read(&path) else {
             if *name == "Status.json" {
                 let status=next.as_ref().unwrap_or(&db.state).commanders.get(&active).and_then(|c|c.companion.get("Status"));
                 if status.is_some_and(|s|s["frameshift_available"] != serde_json::json!(false)) {
@@ -212,9 +237,22 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
             }
             continue
         };
-        let Ok(mut event) = serde_json::from_slice::<Value>(&bytes) else {
+        let mut parsed = serde_json::from_slice::<Value>(&bytes);
+        if *name == "Status.json" && parsed.is_err() {
+            // The game may be replacing the snapshot while the watcher is reading it.
+            for _ in 0..2 {
+                std::thread::sleep(std::time::Duration::from_millis(12));
+                if let Ok(replacement) = fs::read(&path) {
+                    parsed = serde_json::from_slice::<Value>(&replacement);
+                    bytes = replacement;
+                    if parsed.is_ok() { break; }
+                }
+            }
+        }
+        let Ok(mut event) = parsed else {
             continue;
         };
+        if *name == "Status.json" { hud_status = Some(event.clone()); }
         // Some game versions call the companion event Route. The journal marker
         // contains no waypoints; normalize only the read-only companion file.
         if *name == "NavRoute.json" && event["Route"].is_array() {event["event"]=serde_json::json!("NavRoute");}
@@ -261,7 +299,7 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
     if changed {
         db.save_state_and_prefs(next.expect("changed companion state"), &hashes)?;
     }
-    Ok(changed)
+    Ok((changed, hud_status))
 }
 
 #[cfg(test)]
@@ -287,6 +325,18 @@ mod tests {
         assert_eq!(candidates.iter().filter(|c| **c == library.join(tail)).count(), 1);
         fs::create_dir_all(library.join(tail)).unwrap();
         assert_eq!(candidates.iter().find(|p| p.is_dir()), Some(&library.join(tail)));
+    }
+    #[test]
+    fn oversized_and_incomplete_records_leave_following_complete_records_available() {
+        let mut data = vec![b'x'; 8 * 1024 * 1024 + 1];
+        data.extend_from_slice(b"\n{}\n{");
+        let mut reader = BufReader::new(data.as_slice());
+        let (offset, complete, line) = journal_line(&mut reader).unwrap();
+        assert_eq!(offset, 8 * 1024 * 1024 + 2);
+        assert!(complete && line.is_none());
+        let (n, complete, line) = journal_line(&mut reader).unwrap();
+        assert_eq!((n, complete, line.as_deref()), (3, true, Some(b"{}\n".as_slice())));
+        assert_eq!(journal_line(&mut reader).unwrap(), (1, false, None));
     }
     #[test]
     fn surface_status_replacement_partial_write_removal_recovery_and_sessions() {

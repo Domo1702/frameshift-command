@@ -1,0 +1,185 @@
+import { describe, expect, it } from 'vitest';
+import { activities, decide, defaults, demoGame, effectiveMode, readConfig } from './model';
+import { panelProjection } from './perspective';
+import { activeNotices, applyFixture, event, newSimulation, runScenario } from './simulation';
+import { buildScene } from './skin';
+import { productionScene } from './live-scene';
+import { applyPreset, defaultNotifications, type Production } from './production';
+
+describe('Tactical HUD controller', () => {
+  it('defaults off, keeps manual selection on simulation activity and restores after menus', () => {
+    const config = { ...defaults(), mode: 'mining' as const };
+    expect(decide(config, demoGame(), false)).toBe('Feature disabled');
+    config.enabled = true;
+    expect(effectiveMode(config.mode, 'combat')).toBe('mining');
+    expect(effectiveMode('automatic', 'combat')).toBe('combat');
+    for (let guiFocus = 1; guiFocus <= 11; guiFocus++) {
+      expect(decide(config, { ...demoGame(), guiFocus }, false)).toMatch(/suppression/);
+    }
+    expect(decide(config, { ...demoGame(), guiFocus: 99 }, false)).toBe('Essential game state unknown');
+    expect(decide(config, demoGame(), false)).toBe('Eligible to render');
+  });
+  it('honours precedence, eligibility, and configured menu exceptions', () => {
+    const config = defaults();
+    expect(decide(config, { ...demoGame(), running: false }, true)).toBe('Emergency hide is active');
+    config.enabled = true;
+    expect(decide(config, { ...demoGame(), running: false, valid: false }, false)).toBe('Game window unavailable');
+    expect(decide(config, { ...demoGame(), valid: false }, false)).toBe('Essential game state unknown');
+    expect(decide(config, { ...demoGame(), surface: true, minimized: true }, false)).toBe('Unsupported player context');
+    expect(decide(config, { ...demoGame(), minimized: true }, false)).toBe('Game minimized');
+    expect(decide(config, { ...demoGame(), focused: false }, false)).toBe('Game inactive');
+    expect(decide(config, { ...demoGame(), hyperspace: true }, false)).toBe('Hyperspace suppression');
+    config.visibility.services = false;
+    expect(decide(config, { ...demoGame(), guiFocus: 5 }, false)).toBe('Eligible to render');
+  });
+});
+
+describe('production HUD presentation', () => {
+  it('keeps unknown live values empty and excludes expired snapshots and demo artwork', () => {
+    const config = defaults();
+    const data = { sessionMs: 1, facts: {
+      'ship.shields': { value: false, at: 100, expiresAt: null, source: 'Status.json' },
+      'ship.cargo': { value: 0, at: 100, expiresAt: null, source: 'Status.json' },
+      'combat.target': { value: { ship: 'Anaconda', shieldPercent: 25 }, at: 100, expiresAt: 105, source: 'Player Journal' },
+    }, active: [] } as unknown as Production;
+    expect(productionScene('combat', config, null, 100)).toEqual([]);
+    const scene = productionScene('combat', config, data, 110);
+    const visible = JSON.stringify(scene);
+    expect(scene.some((card) => card.id === 'demo' || card.id === 'left')).toBe(false);
+    expect(visible).toContain('Offline');
+    expect(visible).toContain('0.0 t');
+    expect(visible).not.toContain('Anaconda');
+    expect(visible).not.toContain('FUEL');
+  });
+  it('keeps a custom rule while switching presets and leaves activity profiles independent', () => {
+    const original = defaultNotifications();
+    const custom = { ...original, preset: 'Custom' as const, categories: {
+      ...original.categories, missions: { ...original.categories.missions, cooldownSeconds: 37, enabled: false },
+    } };
+    const critical = applyPreset(custom, 'Critical only');
+    expect(critical.categories.missions.minimum).toBe('critical');
+    expect(applyPreset(critical, 'Custom').categories.missions).toEqual(custom.categories.missions);
+  });
+});
+
+describe('Tactical HUD simulation', () => {
+  it('plays all reproducible scenarios, preserves relevant fields, and isolates malformed or stale input', () => {
+    const config = defaults();
+    const initial = newSimulation();
+    const scenario = runScenario(initial, 'mining', 1000, config);
+    expect(scenario).toEqual(runScenario(newSimulation(), 'mining', 1000, config));
+    expect(scenario).toMatchObject({ prospect: 58.6, limpets: 37, cargo: 58, refined: 56 });
+    expect(runScenario(initial, 'exobiology', 1000, config)).toMatchObject({ samples: 2, heading: 131 });
+    expect(runScenario(initial, 'combat', 1000, config)).toMatchObject({ target: 1, scanAt: 1000, kills: 2, shields: false });
+    expect(runScenario(initial, 'notifications', 1000, config).history).toHaveLength(3);
+    expect(applyFixture(scenario, { ...event(scenario, 'sample', 999) }, config)).toBe(scenario);
+    expect(applyFixture(scenario, { ...event(scenario, 'sample', 1000), seq: scenario.seq }, config)).toBe(scenario);
+    expect(applyFixture(scenario, event(scenario, 'menu', 1001, 'bad'), config)).toBe(scenario);
+    expect(applyFixture(scenario, { type: 'cargo' }, config)).toBe(scenario);
+    const lost = applyFixture(scenario, event(scenario, 'missing', 1100), config);
+    expect(lost.game.valid).toBe(false);
+    const recovered = applyFixture(lost, event(lost, 'connect', 1200), config);
+    expect(recovered.game).toEqual(demoGame());
+  });
+  it('deduplicates, expires, enforces priority and maximum, and retains history', () => {
+    const config = defaults();
+    let s = newSimulation();
+    for (const id of ['mission', 'material', 'fuel', 'shields', 'shields']) {
+      s = applyFixture(s, event(s, 'alert', 1000, id), config);
+    }
+    expect(s.history).toHaveLength(4);
+    expect(activeNotices(s, config, 1001).map((item) => item.id)).toEqual(['shields', 'fuel', 'material']);
+    expect(activeNotices(s, config, 6000)).toHaveLength(0);
+    config.priorities.critical = false;
+    expect(activeNotices(s, config, 1001).map((item) => item.id)).toEqual(['fuel', 'material', 'mission']);
+  });
+});
+
+describe('Tactical HUD layout model', () => {
+  it('round-trips saved settings and sanitizes invalid geometry, opacity, theme and shortcuts', () => {
+    const config = defaults();
+    config.layouts.mining.left.y = .54;
+    config.fontSize = 20;
+    config.accent = '#34aaed';
+    expect(readConfig(JSON.parse(JSON.stringify(config)))).toEqual(config);
+    const migrated = readConfig({ version: 1, notificationLimit: 100, enabled: 1, fontSize: Infinity,
+      layouts: { mining: { right: { x: 7, y: -7, scale: 3, opacity: .01 } } }, hotkey: 'Ctrl+W', accent: 'invalid' });
+    expect(migrated.enabled).toBe(false);
+    expect(migrated.notificationLimit).toBe(3);
+    expect(migrated.accent).toBe(defaults().accent);
+    expect(migrated.hotkey).toBe('');
+    expect(migrated.layouts.mining.right).toMatchObject({ y: .139, scale: 1.3, opacity: .2 });
+    expect(readConfig({ version: 99 })).toEqual(defaults());
+  });
+  it('keeps the center clear with reference geometry and names all fixture data', () => {
+    const config = defaults();
+    for (const mode of activities) {
+      const scene = buildScene(mode, config, newSimulation(), 0);
+      expect(scene.find(({ id }) => id === 'demo')?.title).toBe('DEMO DATA');
+      for (const card of scene) {
+        expect(card.height).toBeLessThanOrEqual(.46);
+        expect(card.x + card.width).toBeLessThanOrEqual(1);
+        expect(card.y + card.height).toBeLessThanOrEqual(1);
+        if (card.id === 'left') expect(card.x + card.width).toBeLessThanOrEqual(.227);
+        if (card.id === 'right') expect(card.x).toBeGreaterThanOrEqual(.773);
+      }
+      if (mode === 'notifications') {
+        expect(scene.some((card) => card.graphic.kind === 'notice-list')).toBe(false);
+        const reference = buildScene(mode, config, newSimulation(), 0, true);
+        expect(reference.filter((card) => card.graphic.kind === 'notice-row')).toHaveLength(6);
+        expect(reference).toContainEqual(expect.objectContaining({ title: 'Wing invite' }));
+      }
+    }
+    expect(buildScene('disabled', config, newSimulation(), 0)).toEqual([]);
+  });
+  it('preserves user accent, scale and alpha in the shared display list', () => {
+    const config = defaults();
+    config.accent = '#112233';
+    config.layouts.mining.left.scale = .7;
+    config.layouts.mining.left.opacity = .5;
+    const card = buildScene('mining', config, newSimulation(), 0).find(({ id }) => id === 'left');
+    expect(card).toMatchObject({ accent: '#112233', opacity: .47 });
+    expect(card?.width).toBeCloseTo(324 * .7 / 1672);
+  });
+  it('adds reference angles to earlier layouts and preserves valid saved angles', () => {
+    const priorLayouts = { combat: { left: { x: .012, y: .3 } } };
+    const config = readConfig({ version: 1, skin: 2, layouts: priorLayouts, profiles: { Custom: priorLayouts } });
+    const left = defaults().layouts.combat.left;
+    expect(config.layouts.combat.left).toMatchObject({ ...left, x: .012, y: .3 });
+    expect(config.profiles.Custom.combat.left).toEqual(config.layouts.combat.left);
+    config.profiles.Custom.combat.left.twist = -22;
+    config.layouts.combat.right.tilt = 100;
+    config.layouts.combat.top.twist = 15;
+    const loaded = readConfig(config);
+    expect(loaded.profiles.Custom.combat.left.twist).toBe(-22);
+    expect(loaded.layouts.combat.right.tilt).toBe(10);
+    expect(loaded.layouts.combat.top.twist).toBe(0);
+  });
+  it('retains the old advisory visibility until a separate Mining preference is saved', () => {
+    const config = readConfig({ version: 1, skin: 3, layouts: { mining: { left: { enabled: false } } } });
+    const slot = config.layouts.mining['prospect-cue']!;
+    expect(slot).toMatchObject({ enabled: false, twist: -2, tilt: -3 });
+    slot.enabled = true;
+    slot.opacity = .5;
+    slot.y = .65;
+    const loaded = readConfig(config);
+    const scene = buildScene('mining', loaded, newSimulation(), 0);
+    expect(scene.some(({ id }) => id === 'left' || id === 'rail')).toBe(false);
+    expect(scene.find(({ id }) => id === 'prospect-cue')).toMatchObject({
+      y: .65, opacity: .47, angles: { twist: -2, tilt: -3 },
+    });
+    expect(loaded.layouts.combat['prospect-cue']).toBeUndefined();
+  });
+  it('keeps the border and interior on one plane as the panel turns inward', () => {
+    const width = 349, height = 345;
+    const { project, unproject } = panelProjection(width, height, defaults().layouts.combat.left);
+    expect(project(width / 2, height / 2)).toEqual({ x: width / 2, y: height / 2 });
+    expect(project(width, 0).y).toBeGreaterThan(project(0, 0).y);
+    expect(project(width, height).y).toBeLessThan(project(0, height).y);
+    const start = project(0, 38), middle = project(77, 38), end = project(width, 38);
+    expect((middle.y - start.y) / (middle.x - start.x)).toBeCloseTo((end.y - start.y) / (end.x - start.x), 10);
+    const original = unproject(middle.x, middle.y);
+    expect(original.x).toBeCloseTo(77);
+    expect(original.y).toBeCloseTo(38);
+  });
+});

@@ -1,0 +1,50 @@
+{
+  "Flight and missions": [
+    {"offset":0,"data":{"event":"LoadGame","FID":"REPLAY01","Commander":"Replay Pilot","Ship":"CobraMkIV"}},
+    {"offset":1000,"data":{"event":"Location","StarSystem":"Sol"}},
+    {"offset":2400,"data":{"event":"MissionAccepted","MissionID":7,"LocalisedName":"Training delivery"}},
+    {"offset":5000,"data":{"event":"FSDJump","StarSystem":"Alpha Centauri"}},
+    {"offset":6500,"data":{"event":"Docked","StationName":"Training Station"}},
+    {"offset":9000,"data":{"event":"MissionCompleted","MissionID":7,"LocalisedName":"Training delivery"}},
+    {"offset":10500,"data":{"event":"Undocked","StationName":"Training Station"}},
+    {"offset":12000,"data":{"event":"Shutdown"}}
+  ],
+  "Mining and signals": [
+    {"offset":0,"data":{"event":"LoadGame","FID":"REPLAY01","Commander":"Replay Pilot"}},
+    {"offset":1200,"data":{"event":"Location","StarSystem":"HIP 12"}},
+    {"offset":3000,"data":{"event":"FSSSignalDiscovered","SignalName":"$USS_Type_VeryValuableSalvage;"}},
+    {"offset":5100,"data":{"event":"ProspectedAsteroid","Remaining":85,"Materials":[{"Name":"platinum","Name_Localised":"Platinum","Proportion":38}]}},
+    {"offset":7200,"data":{"event":"MaterialCollected","Name":"iron","Category":"Raw","Count":1}},
+    {"offset":7250,"data":{"event":"MaterialCollected","Name":"iron","Category":"Raw","Count":2}},
+    {"offset":9800,"data":{"event":"MiningRefined","Type":"platinum","Type_Localised":"Platinum"}}
+  ],
+  "Surface survey": [
+    {"offset":0,"data":{"event":"LoadGame","FID":"REPLAY01","Commander":"Replay Pilot"}},
+    {"offset":1000,"data":{"event":"ApproachBody","Body":"HIP 12 A 1"}},
+    {"offset":2900,"data":{"event":"Touchdown","Body":"HIP 12 A 1","PlayerControlled":true}},
+    {"offset":4500,"data":{"event":"ScanOrganic","ScanType":"Log","Species_Localised":"Fixture species"}},
+    {"offset":6100,"data":{"event":"ScanOrganic","ScanType":"Sample","Species_Localised":"Fixture species"}},
+    {"offset":8700,"data":{"event":"ScanOrganic","ScanType":"Analyse","Species_Localised":"Fixture species"}}
+  ],
+  "Combat and menus": [
+    {"offset":0,"data":{"event":"LoadGame","FID":"REPLAY02","Commander":"Replay Pilot"}},
+    {"offset":900,"data":{"event":"Status","Flags":16777224,"GuiFocus":0}},
+    {"offset":2500,"data":{"event":"UnderAttack","Target":"You"}},
+    {"offset":3800,"data":{"event":"ShieldState","ShieldsUp":false}},
+    {"offset":5000,"data":{"event":"Status","Flags":16777216,"GuiFocus":6}},
+    {"offset":5200,"data":{"event":"HullDamage","Health":0.72,"PlayerPilot":true,"Fighter":false}},
+    {"offset":8000,"data":{"event":"Status","Flags":16777216,"GuiFocus":0}},
+    {"offset":9500,"data":{"event":"Bounty","TotalReward":38250}}
+  ],
+  "Recovery and rotation": [
+    {"offset":0,"data":{"event":"LoadGame","FID":"REPLAY01","Commander":"Replay Pilot"}},
+    {"offset":1200,"data":{"event":"MaterialCollected","Name":"iron","Count":2},"id":"same"},
+    {"offset":1300,"data":{"event":"MaterialCollected","Name":"iron","Count":2},"id":"same"},
+    {"offset":1400,"data":"{\"broken\":"},
+    {"offset":2200,"data":{"event":"FileHeader","part":2,"gameversion":"4.3"}},
+    {"offset":3000,"data":{"event":"Bounty","TotalReward":2000},"delay":180000},
+    {"offset":5100,"data":{"event":"ShutDown"}},
+    {"offset":6000,"data":{"event":"LoadGame","FID":"REPLAY02","Commander":"Second Replay Pilot"}},
+    {"offset":7600,"data":{"event":"Location","StarSystem":"Achenar"}}
+  ]
+}

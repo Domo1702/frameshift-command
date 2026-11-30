@@ -1,0 +1,47 @@
+FRAMESHIFT COMMAND — TACTICAL HUD PHASE 0
+Third-party inventory and redistribution notices
+
+Windows helper, verified build toolchain
+  Microsoft Visual C++ 19.44.35229, toolset 14.44.35207.
+  Microsoft Windows SDK 10.0.26100.0.
+  D3D11, DXGI, DirectComposition, Direct2D, DirectWrite, User32, GDI32
+  and PSAPI are supplied by Windows. The helper statically links the
+  supported C++ runtime and ships no Microsoft SDK or graphics DLL.
+  https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files
+  https://learn.microsoft.com/visualstudio/releases/2022/redistribution
+
+Linux helper, system dependencies
+  libX11, libXext, libXrender and libXrandr are dynamically linked X.Org
+  libraries with permissive MIT/X11 and component-specific notices.
+  OpenGL/GLX is system-provided via GLVND or an installed vendor stack.
+  The Debian packaging script declares installed system dependencies.
+  These libraries, their headers and fonts are not copied into the package.
+  Exact installed versions and distribution notices are acceptance evidence
+  to collect with the first Linux build.
+  https://gitlab.freedesktop.org/xorg/lib/libx11/-/blob/master/COPYING
+  https://gitlab.freedesktop.org/xorg/lib/libxext/-/blob/master/COPYING
+  https://gitlab.freedesktop.org/xorg/lib/libxrender/-/blob/master/COPYING
+  https://gitlab.freedesktop.org/xorg/lib/libxrandr/-/blob/master/COPYING
+  https://github.com/NVIDIA/libglvnd/blob/master/README.md
+
+Preview and identity
+  Four original illustrative scene plates are bundled as WebP. They were
+  generated for this feature using OpenAI ImageGen. No game files were used
+  to make these assets. The proposal figures are design references and
+  are not redistributed. The HUD imports its icon and illustration sprites
+  from the user-provided mockups. The existing application supplies its
+  Lucide icons and FrameShift application identity.
+  Roboto Condensed by the Roboto Project Authors is used to paint HUD artwork.
+  The bundled upright and italic files are licensed under SIL OFL 1.1.
+  Full licence: public/art/tactical-hud/skin/OFL.txt
+  https://github.com/google/fonts/tree/main/ofl/robotocondensed
+
+Existing FrameShift notices remain applicable, including
+  data/licenses/EDDI-Apache-2.0.md
+  data/licenses/EliteDangerousRegionMap-MIT.txt
+  data/SHIP-CATALOG-NOTICES.md
+  public/ships/UPSTREAM-NOTICES.md and folder-specific asset notices
+
+Elite Dangerous is a Frontier Developments game. FrameShift Command is
+independent of Frontier Developments. See docs/tactical-hud/LICENSING.md
+for packaging and evidence status.

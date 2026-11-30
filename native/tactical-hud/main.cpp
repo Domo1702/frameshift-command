@@ -1,0 +1,296 @@
+#include "platform.hpp"
+#include <algorithm>
+#include <charconv>
+#include <chrono>
+#include <cmath>
+#include <deque>
+#include <iostream>
+#include <memory>
+#include <mutex>
+#include <string_view>
+#include <thread>
+
+std::shared_ptr<const Artwork> decode_artwork(std::string_view);
+
+namespace {
+using Clock = std::chrono::steady_clock;
+using namespace std::chrono_literals;
+constexpr std::size_t max_bytes = 4 * 1024 * 1024;
+
+
+template<class T> bool number(std::string_view value, T& out) {
+    if (value.empty()) return false;
+    const auto end = value.data() + value.size();
+    const auto parsed = std::from_chars(value.data(), end, out);
+    return parsed.ec == std::errc{} && parsed.ptr == end;
+}
+class Fields {
+    std::string_view rest_;
+    bool complete_{};
+public:
+    explicit Fields(std::string_view input) : rest_(input) {}
+    std::string_view take() {
+        auto pos = rest_.find('\t');
+        auto value = rest_.substr(0, pos);
+        if (pos == std::string_view::npos) {
+            rest_ = {};
+            complete_ = true;
+        } else rest_.remove_prefix(pos + 1);
+        return value;
+    }
+    bool complete() const { return complete_; }
+    template<class T> bool read(T& out) { return number(take(), out); }
+    bool flag(bool& out) {
+        auto value = take();
+        out = value == "1";
+        return value == "0" || out;
+    }
+};
+bool range(double n, double lo, double hi) { return std::isfinite(n) && n >= lo && n <= hi; }
+bool valid_text(std::string_view value) {
+    return !value.empty() && value.size() <= 116 && std::all_of(value.begin(), value.end(),
+        [](unsigned char byte) { return byte >= 32 && byte != 127; });
+}
+bool valid_hotkey(std::string_view value) {
+    int f{};
+    return value.empty() || (value.starts_with("Ctrl+Shift+F") && number(value.substr(12), f)
+        && f >= 1 && f <= 12);
+}
+bool parse_frame(Fields& fields, Frame& frame) {
+    int count{};
+    if (!fields.flag(frame.test) || !fields.flag(frame.visible) || !fields.flag(frame.allow_inactive)
+        || !fields.read(frame.expected_start) || !fields.read(frame.monitor) || frame.monitor < -1 || frame.monitor > 31) return false;
+    frame.hotkey = fields.take();
+    if (!valid_hotkey(frame.hotkey) || !fields.read(count) || count < 0 || count > 18) return false;
+    std::size_t total_pixels = 0;
+    for (int i = 0; i < count; ++i) {
+        Card c;
+        int rows{};
+        if (!fields.read(c.x) || !fields.read(c.y) || !fields.read(c.width) || !fields.read(c.height)
+            || !fields.read(c.font) || !fields.read(c.border) || !fields.read(c.glow)
+            || !fields.read(c.accent) || !fields.read(c.text) || !fields.read(c.background)
+            || !fields.read(c.expires_at)
+            || !range(c.x, 0, 1) || !range(c.y, 0, 1)
+            || !range(c.width, .01, 1.000001 - c.x) || !range(c.height, .01, 1.000001 - c.y)
+            || !range(c.font, .003, .045) || !range(c.border, .0001, .01)
+            || !range(c.glow, 0, 1)) return false;
+        c.title = fields.take();
+        if (!valid_text(c.title) || !fields.read(rows) || rows < 0 || rows > 12) return false;
+        for (int row = 0; row < rows; ++row) {
+            auto line = fields.take();
+            if (!valid_text(line)) return false;
+            c.lines.emplace_back(line);
+        }
+        const auto texture = fields.take();
+        if (texture != "-") {
+            c.artwork = decode_artwork(texture);
+            if (!c.artwork) return false;
+            total_pixels += c.artwork->pixels.size() / 4;
+            if (total_pixels > 850000) return false;
+        }
+        frame.cards.push_back(std::move(c));
+    }
+    return fields.complete();
+}
+struct Inbox {
+    std::mutex mutex;
+    std::deque<std::string> messages;
+    bool closed{};
+};
+void read_messages(const std::shared_ptr<Inbox>& inbox) {
+    std::string line;
+    char ch;
+    bool oversized{};
+    while (std::cin.get(ch)) {
+        if (ch == '\n') {
+            std::lock_guard lock(inbox->mutex);
+            if (inbox->messages.size() >= 4) break;
+            inbox->messages.push_back(oversized ? "oversized" : std::move(line));
+            line.clear();
+            oversized = false;
+        } else if (line.size() == max_bytes) oversized = true;
+        else if (!oversized) line += ch;
+    }
+    std::lock_guard lock(inbox->mutex);
+    inbox->closed = true;
+}
+void ack(std::uint64_t id, std::string_view value) {
+    std::cout << "ACK\t2\t" << id << '\t' << value << std::endl;
+}
+void status(Platform& backend, const WindowState& game, bool shown, double frame_ms,
+    std::size_t fps, std::string_view reason, bool key_ok) {
+    std::cout << "STATUS\t2\t" << game.detected << '\t' << game.focused << '\t' << game.minimized
+        << '\t' << shown << '\t' << game.instance << '\t' << game.started_ms << '\t' << frame_ms << '\t' << fps << '\t'
+        << backend.memory_mib() << '\t' << reason << '\t' << key_ok << std::endl;
+}
+std::uint64_t wall_ms() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+}
+int self_test() {
+    Frame frame;
+    Fields good("1\t1\t0\t0\t-1\tCtrl+Shift+F11\t0"), unknown("1\t2\t0\t0\t-1\t\t0"),
+        injected("1\t1\t0\t0\t-1\tCtrl+Shift+F99\t0"), trailing("1\t1\t0\t0\t-1\t\t0\t"),
+        offscreen("1\t1\t0\t0\t-1\t\t1\t.9\t.1\t.2\t.1\t.016\t.001\t0\t1\t1\t1\t0\tTitle\t0");
+    const auto artwork = decode_artwork("AQABAAAAAP//");
+    const auto overfilled = decode_artwork("AQABAAEAAP///////w==");
+    return !(artwork && artwork->width == 1 && artwork->pixels[3] == 255 && !overfilled
+        && !decode_artwork("AQABAP//") && !decode_artwork("AQABAAAAAP/!")
+        && parse_frame(good, frame) && frame.test && frame.visible
+        && !parse_frame(unknown, frame) && !parse_frame(injected, frame)
+        && !parse_frame(trailing, frame) && !parse_frame(offscreen, frame));
+}
+}
+
+int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--self-test") return self_test();
+    if (argc != 2 || std::string_view(argv[1]) != "--managed") return 64;
+    auto& backend = platform();
+    std::string error;
+    if (!backend.initialize(error)) {
+        std::cout << "ERROR\t2\t" << error << std::endl;
+        return 1;
+    }
+    std::cout << "READY\t2\t" << backend.name() << std::endl;
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    auto inbox = std::make_shared<Inbox>();
+    std::thread(read_messages, inbox).detach();
+    Frame active;
+    bool frame_ready{};
+    std::vector<Card> previous_cards;
+    Bounds previous_bounds{};
+    std::string hotkey;
+    std::uint64_t last_id{};
+    bool shown{}, key_pressed{}, emergency_latched{}, key_ok{true};
+    double frame_ms{};
+    std::deque<Clock::time_point> draws;
+    auto last_heartbeat = Clock::now(), last_report = Clock::time_point{};
+    while (true) {
+        std::deque<std::string> messages;
+        {
+            std::lock_guard lock(inbox->mutex);
+            if (inbox->closed && inbox->messages.empty()) break;
+            messages.swap(inbox->messages);
+        }
+        for (const auto& message : messages) {
+            Fields fields(message);
+            if (fields.take() != "HUD") {
+                ack(0, "invalid envelope");
+                continue;
+            }
+            auto version = fields.take();
+            std::uint64_t id{};
+            if (!fields.read(id) || id == 0 || id <= last_id) {
+                ack(id, "invalid identifier");
+                continue;
+            }
+            if (version != "2") {
+                ack(id, "unsupported protocol version");
+                continue;
+            }
+            auto type = fields.take();
+            if (type == "Stop" && fields.complete()) {
+                backend.hide();
+                ack(id, "ok");
+                return 0;
+            }
+            if (type == "Gate" && frame_ready) {
+                bool visible{};
+                std::uint64_t expected{};
+                if (!fields.flag(visible) || !fields.read(expected) || !fields.complete()) {
+                    ack(id, "invalid visibility gate");
+                    continue;
+                }
+                active.visible = visible;
+                active.expected_start = expected;
+                if (!visible) emergency_latched = false;
+                last_id = id;
+                last_heartbeat = Clock::now();
+                ack(id, "ok");
+                continue;
+            }
+            Frame next;
+            if (type != "Frame" || !parse_frame(fields, next)) {
+                ack(id, "invalid command or payload");
+                continue;
+            }
+            last_id = id;
+            last_heartbeat = Clock::now();
+            if (!next.visible) emergency_latched = false;
+            for (auto& card : next.cards) {
+                if (!card.expires_at || !card.artwork) continue;
+                const auto previous = std::find_if(active.cards.begin(), active.cards.end(), [&](const Card& old) {
+                    return old.title == card.title && old.expires_at == card.expires_at;
+                });
+                card.appeared_at = previous == active.cards.end() ? wall_ms() : previous->appeared_at;
+            }
+            active = std::move(next);
+            frame_ready = true;
+            if (active.hotkey != hotkey) {
+                hotkey = active.hotkey;
+                key_ok = backend.hotkey(hotkey);
+            }
+            ack(id, "ok");
+        }
+
+        if (!backend.pump(key_pressed)) break;
+        if (key_pressed) {
+            backend.hide();
+            shown = false;
+            emergency_latched = true;
+            key_pressed = false;
+            std::cout << "EMERGENCY\t2" << std::endl;
+        }
+        const auto now = Clock::now();
+        if (now - last_heartbeat > 1600ms) break;
+        const auto game = backend.game();
+        const auto target = active.test ? backend.demo(active.monitor) : game;
+        const bool eligible = active.visible && !emergency_latched && target.detected && !target.minimized &&
+            (active.test || (active.expected_start && active.expected_start == target.started_ms)) &&
+            (target.focused || active.allow_inactive) && target.bounds.width > 0 && target.bounds.height > 0;
+        auto visible_cards = active.cards;
+        const auto millis = wall_ms();
+        std::erase_if(visible_cards, [millis](const Card& card) {
+            return card.expires_at != 0 && card.expires_at <= millis;
+        });
+        if (eligible) {
+            for (auto& card : visible_cards) {
+                if (!card.expires_at || !card.artwork) continue;
+                const auto elapsed = millis > card.appeared_at ? millis - card.appeared_at : 0;
+                const auto in = std::min(elapsed / 20, std::uint64_t{8});
+                const auto out = (std::min(card.expires_at - millis, std::uint64_t{240}) + 19) / 20;
+                card.animation_opacity = std::min(in / 8.f, out / 12.f);
+            }
+        }
+        if (eligible && !visible_cards.empty()) {
+            if (!shown || previous_bounds != target.bounds || previous_cards != visible_cards) {
+                const auto before = Clock::now();
+                if (!backend.draw(target.bounds, visible_cards)) {
+                    backend.hide();
+                    std::cout << "ERROR\t2\tRenderer lost the composition surface" << std::endl;
+                    return 2;
+                }
+                frame_ms = std::chrono::duration<double, std::milli>(Clock::now() - before).count();
+                draws.push_back(now);
+                previous_bounds = target.bounds;
+                previous_cards = std::move(visible_cards);
+                shown = true;
+            }
+        } else if (shown) {
+            backend.hide();
+            shown = false;
+        }
+        while (!draws.empty() && now - draws.front() >= 1s) draws.pop_front();
+        if (now - last_report >= 80ms) {
+            const auto reason = shown ? "rendering" : !active.visible || emergency_latched ? "parent-suppressed"
+                : !target.detected ? "game-not-running" : target.minimized ? "game-minimized"
+                : !target.focused && !active.allow_inactive ? "game-inactive"
+                : !eligible ? "client-unavailable" : "empty-scene";
+            status(backend, game, shown, frame_ms, draws.size(), reason, key_ok);
+            last_report = now;
+        }
+        std::this_thread::sleep_for(shown ? 16ms : 40ms);
+    }
+    backend.hide();
+}

@@ -268,6 +268,45 @@ pub fn voice_enqueue(app: tauri::AppHandle, event: Value) -> Result<bool, String
     wake(&r);
     Ok(accepted)
 }
+
+pub(crate) fn hud_announcements(app: &tauri::AppHandle, notices: Vec<crate::hud_notifications::Announcement>) {
+    let Some(runtime) = app.try_state::<VoiceRuntime>() else { return };
+    sync_context(app);
+    let Ok(mut state) = runtime.inner.lock() else { return };
+    if !state.settings.enabled || state.settings.categories.get("other") != Some(&true)
+        || !state.scheduler.context.live || state.catalog.voices.is_empty() { return; }
+    let time = now();
+    for notice in notices {
+        use crate::hud_notifications::Priority;
+        let priority = match notice.priority { Priority::Critical => 0, Priority::Warning => 1, Priority::Success => 3, Priority::Information => 4 };
+        if notice.expires_at <= time || (state.settings.important_only && priority > 1) { continue; }
+        let id = format!("hud:{}", notice.id);
+        if state.scheduler.seen.contains(&id) { continue; }
+        let context = state.scheduler.context.clone();
+        state.scheduler.seen.push_back(id.clone());
+        while state.scheduler.seen.len() > 2000 { state.scheduler.seen.pop_front(); }
+        state.scheduler.push(Job { id, script: Script {
+            category: "other".into(), kind: format!("hud-{}", notice.category), text: notice.spoken,
+            priority, repeat: notice.repeat, due: time,
+        }, context, created: notice.created_at, expires: notice.expires_at,
+            test: false, protected: false, preview_voice: None });
+    }
+    drop(state);
+    wake(&runtime);
+}
+
+pub(crate) fn cancel_hud(app: &tauri::AppHandle, id: Option<&str>) {
+    let Some(runtime) = app.try_state::<VoiceRuntime>() else { return };
+    let Ok(mut state) = runtime.inner.lock() else { return };
+    let id = id.map(|value| format!("hud:{value}"));
+    let matches = |value: &str| value.starts_with("hud:") && id.as_deref().is_none_or(|id| id == value);
+    state.scheduler.queue.retain(|job| !matches(&job.id));
+    if state.active.as_ref().and_then(|value| value["id"].as_str()).is_some_and(matches) {
+        state.generation += 1;
+    }
+    drop(state);
+    wake(&runtime);
+}
 #[tauri::command]
 pub fn voice_stop(runtime: State<VoiceRuntime>) -> Result<(), String> {
     let mut s = runtime.inner.lock().map_err(|_| "Speech lock failed")?;
