@@ -1,6 +1,7 @@
 import type { Page } from './types';
 import { coveringRadius, hgeVoiceMaterials, type HgeVoiceOutcome } from './hge-voice-search';
 import type { SearchRadius } from './search-preferences';
+import type { ShipBuildVoice } from './ship-build-voice';
 
 export const eliteIntelPreference = 'elite_intel_integration_v1';
 export const eliteIntelDefaultAddress = 'ws://127.0.0.1:7497';
@@ -95,6 +96,9 @@ export const eliteIntelPages: readonly EliteIntelPage[] = [
 export const eliteIntelHgeTool = 'frameshift_find_hge';
 /** Elite Intel waits 30 seconds for a search; this answers first, so it hears why. */
 export const eliteIntelHgeTimeoutMs = 25000;
+/** The saved ship builds Elite Intel may list, and the parts one of them still needs; declared at registration. */
+export const eliteIntelListBuildsTool = 'frameshift_list_builds';
+export const eliteIntelBuildPartsTool = 'frameshift_build_parts';
 /** One Spansh page of results, which is all the HGE Finder shows. */
 const maxHgeSystems = 50;
 export type EliteIntelConfig = { enabled: boolean; address: string; autoReconnect: boolean };
@@ -130,7 +134,7 @@ type Result = {
   id: string;
   source: 'frameshift-command';
   ok: boolean;
-  data?: { page: string; label: string; tab?: string; tabLabel?: string } | HgeData;
+  data?: { page: string; label: string; tab?: string; tabLabel?: string } | HgeData | object;
   error?: { code: string; message: string };
 };
 type CacheEntry = { fingerprint: string; result?: Result };
@@ -214,6 +218,10 @@ export class EliteIntelClient {
         radius: SearchRadius | undefined,
         signal: AbortSignal,
       ) => Promise<HgeVoiceOutcome>;
+      /**
+       * Answers the ship-build tools from the saved builds. Without it, they are not declared to Elite Intel.
+       */
+      shipBuilds?: ShipBuildVoice;
       createSocket?: (address: string) => Socket;
     },
   ) {}
@@ -378,9 +386,7 @@ export class EliteIntelClient {
               ? { id, label, tabs: tabs.map((t) => ({ id: t.id, label: t.label })) }
               : { id, label },
           ),
-          ...(this.deps.findHge
-            ? { tools: [{ name: eliteIntelHgeTool, materials: [...hgeVoiceMaterials] }] }
-            : {}),
+          ...(this.tools().length ? { tools: this.tools() } : {}),
         })
       )
         return;
@@ -497,6 +503,13 @@ export class EliteIntelClient {
     }
     if (value.tool === eliteIntelHgeTool && this.deps.findHge) {
       this.findHge(id, value.arguments, fail);
+      return;
+    }
+    if (
+      (value.tool === eliteIntelListBuildsTool || value.tool === eliteIntelBuildPartsTool) &&
+      this.deps.shipBuilds
+    ) {
+      this.shipBuildCall(id, value.tool, value.arguments, fail);
       return;
     }
     if (value.tool !== 'frameshift_open_page') {
@@ -646,6 +659,73 @@ export class EliteIntelClient {
         message: 'FrameShift could not open the HGE Finder.',
       });
     }
+  }
+  /** The tools beyond page opening that this FrameShift can run, as declared at registration. */
+  private tools() {
+    return [
+      ...(this.deps.findHge
+        ? [{ name: eliteIntelHgeTool, materials: [...hgeVoiceMaterials] }]
+        : []),
+      ...(this.deps.shipBuilds
+        ? [{ name: eliteIntelListBuildsTool }, { name: eliteIntelBuildPartsTool }]
+        : []),
+    ];
+  }
+  /**
+   * Lists the saved builds, or what one still needs, and shows Saved Builds while doing so. The build is not
+   * loaded into the planner: that would replace a draft the commander may not have saved.
+   */
+  private shipBuildCall(
+    id: string,
+    tool: string,
+    args: unknown,
+    fail: (code: string, message: string) => void,
+  ) {
+    const list = tool === eliteIntelListBuildsTool;
+    const allowed = list ? ['hull'] : ['buildId', 'shipId'];
+    if (
+      !object(args) ||
+      Object.keys(args).some((k) => !allowed.includes(k)) ||
+      ('hull' in args && (typeof args.hull !== 'string' || args.hull.length > 64)) ||
+      (!list &&
+        (typeof args.buildId !== 'string' || !args.buildId.length || args.buildId.length > 128)) ||
+      ('shipId' in args && (!Number.isInteger(args.shipId) || (args.shipId as number) < 0))
+    ) {
+      fail(
+        'invalid_arguments',
+        list
+          ? 'Supply only an optional hull.'
+          : 'Supply a build id from the list, and optionally the ShipID to compare with.',
+      );
+      return;
+    }
+    const voice = this.deps.shipBuilds!;
+    const answer = list
+      ? voice.list(args.hull as string | undefined)
+      : voice.parts(args.buildId as string, args.shipId as number | undefined);
+    try {
+      this.deps.navigate('Ships & Builds', 'saved-builds');
+    } catch {
+      /* The answer does not depend on the page. */
+    }
+    answer.then(
+      (outcome) => {
+        if (!outcome.ok) {
+          fail(outcome.code, outcome.message);
+          return;
+        }
+        const { ok: _ok, ...data } = outcome;
+        this.send({
+          version: 1,
+          type: 'tool_result',
+          id,
+          source: 'frameshift-command',
+          ok: true,
+          data,
+        } satisfies Result);
+      },
+      () => fail('lookup_failed', 'FrameShift could not read its saved builds.'),
+    );
   }
   private shows(destination: EliteIntelPage, tab: EliteIntelTab | undefined) {
     return this.visiblePage === destination.page && (!tab || this.visibleTab === tab.id);

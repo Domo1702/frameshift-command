@@ -489,3 +489,94 @@ it('passes the page refusal on, and answers a search that never finishes before 
   expect(stuck.socket.sent.at(-1)?.error.code).toBe('search_timeout');
   expect(signal?.aborted).toBe(true);
 });
+
+const buildRequest = (tool: string, args: unknown, id = 'b1') =>
+  request('ships-builds', id, { tool, arguments: args });
+async function buildsReady(
+  shipBuilds = {
+    list: vi.fn().mockResolvedValue({
+      ok: true,
+      fid: 'F1',
+      builds: [{ id: 'x', name: 'Core mining', hull: 'anaconda', shipId: 12 }],
+    }),
+    parts: vi.fn().mockResolvedValue({
+      ok: true,
+      fid: 'F1',
+      parts: { build: { id: 'x' }, hullOwned: true, toBuy: [], inStorage: [], engineeringOnly: 0 },
+    }),
+  },
+) {
+  const sockets: FakeSocket[] = [],
+    navigate = vi.fn();
+  const client = new EliteIntelClient({
+    load: vi.fn().mockResolvedValue(config),
+    save: vi.fn(),
+    navigate,
+    shipBuilds,
+    createSocket: () => {
+      const socket = new FakeSocket();
+      sockets.push(socket);
+      return socket as unknown as WebSocket;
+    },
+  });
+  clients.push(client);
+  await client.start();
+  sockets[0].open();
+  sockets[0].acknowledge();
+  return { socket: sockets[0], navigate, shipBuilds };
+}
+
+it('declares the two ship-build tools only when it can answer them', async () => {
+  const { socket } = await buildsReady();
+  expect(socket.sent[0].tools).toEqual([
+    { name: 'frameshift_list_builds' },
+    { name: 'frameshift_build_parts' },
+  ]);
+});
+
+it('lists builds on Saved Builds and answers with the account they belong to', async () => {
+  const { socket, navigate, shipBuilds } = await buildsReady();
+  socket.message(buildRequest('frameshift_list_builds', { hull: 'anaconda' }));
+  expect(navigate).toHaveBeenLastCalledWith('Ships & Builds', 'saved-builds');
+  expect(shipBuilds.list).toHaveBeenCalledWith('anaconda');
+  await vi.waitFor(() => expect(socket.sent.at(-1)?.type).toBe('tool_result'));
+  expect(socket.sent.at(-1)).toEqual({
+    version: 1,
+    type: 'tool_result',
+    id: 'b1',
+    source: 'frameshift-command',
+    ok: true,
+    data: { fid: 'F1', builds: [{ id: 'x', name: 'Core mining', hull: 'anaconda', shipId: 12 }] },
+  });
+});
+
+it('passes the build and ship on, and the refusal back', async () => {
+  const { socket, shipBuilds } = await buildsReady();
+  socket.message(buildRequest('frameshift_build_parts', { buildId: 'x', shipId: 12 }));
+  expect(shipBuilds.parts).toHaveBeenCalledWith('x', 12);
+  await vi.waitFor(() => expect(socket.sent.at(-1)?.data?.parts?.hullOwned).toBe(true));
+
+  shipBuilds.parts.mockResolvedValueOnce({ ok: false, code: 'hull_mismatch', message: 'no' });
+  socket.message(buildRequest('frameshift_build_parts', { buildId: 'x', shipId: 3 }, 'b2'));
+  await vi.waitFor(() => expect(socket.sent.at(-1)?.error?.code).toBe('hull_mismatch'));
+
+  shipBuilds.list.mockRejectedValueOnce(Error('db'));
+  socket.message(buildRequest('frameshift_list_builds', {}, 'b3'));
+  await vi.waitFor(() => expect(socket.sent.at(-1)?.error?.code).toBe('lookup_failed'));
+});
+
+it('refuses bad ship-build arguments before reading anything', async () => {
+  const { socket, shipBuilds } = await buildsReady();
+  for (const [tool, args] of [
+    ['frameshift_build_parts', {}],
+    ['frameshift_build_parts', { buildId: 'x', shipId: -1 }],
+    ['frameshift_build_parts', { buildId: 'x', shipId: 1.5 }],
+    ['frameshift_list_builds', { hull: 5 }],
+    ['frameshift_list_builds', { buildId: 'x' }],
+  ] as const) {
+    socket.message(buildRequest(tool, args, `${tool}${JSON.stringify(args)}`));
+    expect(socket.sent.at(-1)?.error.code).toBe('invalid_arguments');
+  }
+  expect(shipBuilds.list).not.toHaveBeenCalled();
+  expect(shipBuilds.parts).not.toHaveBeenCalled();
+});

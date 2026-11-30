@@ -173,6 +173,41 @@ The search's own errors:
 
 The client is `findHge` in `src/lib/elite-intel.ts`. It hands the request to the page through `src/lib/hge-voice-search.ts`, which `HgeOperations` picks up once it is mounted.
 
+## Ship builds
+
+Registration also declares two ship-build tools, with no further fields: `{ "name": "frameshift_list_builds" }` and `{ "name": "frameshift_build_parts" }`. Elite Intel offers them only when both are there. Elite Intel decides where to buy the parts. FrameShift only says what the build still needs.
+
+Both read the commander the game is running (the snapshot's active commander) and their **saved** builds, never the unsaved draft. Both open Ships & Builds on its Saved Builds tab. The build is not loaded into the planner, because that would replace a draft the user may not have saved.
+
+`frameshift_list_builds` takes an optional `hull`, as the journal names it (`anaconda`, `type9`), matched to the catalog's hull. It answers with at most 40 builds, newest first:
+
+```json
+{ "fid": "F1234567", "builds": [ { "id": "<build id>", "name": "Core mining", "hull": "anaconda", "shipId": 12, "updatedAt": "2026-11-20T18:02:00Z" } ] }
+```
+
+`fid` is the game account, the commander key without FrameShift's `:Live` or `:Legacy` suffix. Elite Intel refuses a list for another account. `shipId` is the journal ShipID of the ship the build was made from (`recordedSource.ShipID`), left out for a build that began as an empty hull.
+
+`frameshift_build_parts` takes `buildId` and an optional `shipId`, the ship to compare with. It answers:
+
+```json
+{ "fid": "F1234567", "parts": {
+    "build": { "id": "<build id>", "name": "Core mining", "hull": "anaconda" },
+    "hullOwned": true,
+    "toBuy": [ { "slot": "core:2", "symbol": "Int_Hyperdrive_Size6_Class5", "name": "Frame shift drive",
+                 "size": 6, "rating": "A", "cost": 16179531, "kind": "standard" } ],
+    "inStorage": [ { "symbol": "Int_Refinery_Size4_Class5", "name": "Refinery", "system": "Borann" } ],
+    "engineeringOnly": 3 } }
+```
+
+- `toBuy` holds every module of the build that is neither fitted on the compared ship (in any slot) nor in storage, plus the bulkheads when they differ. `symbol` is the game's own module symbol, which Elite Intel matches against Spansh's `ed_symbol`. `mount` (`F`, `G`, `T`) is added for weapons. `kind` is `guardian` for a Guardian module and `powerplay` for a catalog `powerplay` module, because both are sold under conditions of their own.
+- A stored or fitted module counts once. A hot stored module is no substitute.
+- `engineeringOnly` counts fitted modules that have the right base but not the blueprint or grade the build asks for.
+- With no `shipId`, nothing counts as fitted.
+
+Errors: `invalid_arguments`, `simulated` (replay data), `not_ready` (no snapshot yet), `no_commander`, `unknown_build`, `build_needs_review` (the build fails the schema check), `unknown_ship`, `hull_mismatch`, `loadout_unknown` (no recorded loadout for that ship) and `lookup_failed`. On `hull_mismatch` or `unknown_ship`, Elite Intel asks again without a ship.
+
+The comparison is `buildParts` in `src/lib/build-parts.ts`. The tools are wired in `src/lib/ship-build-voice.ts`.
+
 ## Advertised pages
 
 | ID | Page |
@@ -215,7 +250,7 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Validation and execution limits
 
-- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page` or `frameshift_find_hge` can act. The HGE search opens the HGE Finder and searches; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
+- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds` or `frameshift_build_parts` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
 - IDs must be nonempty strings of at most 128 characters, without control characters. Invalid JSON, binary frames, oversized text (over 65,536 characters), chatter, missing/invalid IDs and messages for other targets are ignored.
 - A call before acknowledgement gets `not_ready`. Other errors are `unsupported_version`, `unknown_tool`, `invalid_arguments`, `unsupported_page`, `unsupported_tab`, `duplicate_request_id`, `busy`, `navigation_timeout` and `navigation_failed`.
 - Only one opening can be pending. Another gets `busy`; no work is queued. A local page commit exceeding two seconds gets `navigation_timeout`, leaving time for Elite Intel's five-second timeout. An acknowledgement confirms navigation, not completion of background lookups or data loading.
