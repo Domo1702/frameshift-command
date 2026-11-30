@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Crosshair, EyeOff, Play, RefreshCw, Square } from 'lucide-react';
 import { command, desktop } from '../../lib/bridge';
 import {
@@ -12,9 +12,10 @@ import { applyPreset, categories, categoryKeys, presets, type Capability, type C
 import { buildScene } from '../../lib/tactical-hud/skin';
 import { Button } from '../ui/button';
 import { HudPreview } from './HudPreview';
+import { MiningIntelligence } from './MiningIntelligence';
 import './tactical-hud.css';
 
-const tabs = ['Overview', 'Layout editor', 'Notifications', 'Visibility', 'Diagnostics'] as const;
+const tabs = ['Overview', 'Layout editor', 'Notifications', 'Visibility', 'Diagnostics', 'Mining Intelligence'] as const;
 const sizes = {
   '1920 × 1080': [1920, 1080], '2560 × 1440': [2560, 1440], '3840 × 2160': [3840, 2160],
   '3440 × 1440': [3440, 1440], '1280 × 1024': [1280, 1024],
@@ -54,6 +55,7 @@ export default function TacticalHudSettings() {
   const { config, ready, simulation, previewMode, now, emergency, status, error, busy, production,
     update, setPreview, simulate, scenario, action } = useHud();
   const [tab, setTab] = useState<(typeof tabs)[number]>('Overview');
+  const openMiningLayout = useCallback(() => { setPreview('mining'); setTab('Layout editor'); }, [setPreview]);
   const [resolution, setResolution] = useState<keyof typeof sizes>('1920 × 1080');
   const [selectedPanel, setPanel] = useState<Panel>('left');
   const [alert, setAlert] = useState<AlertId>('material');
@@ -206,7 +208,7 @@ export default function TacticalHudSettings() {
             <Range label="Font size at 1080p" value={config.fontSize} min={10} max={23} step={1} suffix=" px" change={(v) => set('fontSize', v)} />
             <Range label="Border thickness" value={config.border} min={.5} max={3} step={.1} suffix=" px" change={(v) => set('border', v)} />
             <Range label="Glow intensity" value={Math.round(config.glow * 100)} min={0} max={100} step={1} suffix="%" change={(v) => set('glow', v / 100)} />
-            {previewMode === 'mining' && <Range label="Platinum mine threshold" value={config.mineThreshold} min={0} max={100} step={1} suffix="%" change={(v) => set('mineThreshold', v)} />}
+            {previewMode === 'mining' && <Range label="Preview platinum threshold" value={config.mineThreshold} min={0} max={100} step={1} suffix="%" change={(v) => set('mineThreshold', v)} />}
             <h3>Notifications</h3>
             <Field label="Notification position">
               <select value={config.notificationAnchor} onChange={(e) => set('notificationAnchor', e.target.value as Config['notificationAnchor'])}>
@@ -258,6 +260,7 @@ export default function TacticalHudSettings() {
               <Button variant="outline" size="sm" disabled={!emergency} onClick={() => void action('resume')}>Resume when eligible</Button>
             </div>
           </>}
+          {tab === 'Mining Intelligence' && <MiningIntelligence openLayout={openMiningLayout} />}
           {tab === 'Diagnostics' && <>
             <h3>Production telemetry</h3>
             {production && <Readout values={[

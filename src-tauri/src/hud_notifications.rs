@@ -150,6 +150,7 @@ pub struct Candidate {
     pub key: String,
     pub aggregate: Option<(String, u64)>,
     pub valid_until: Option<i64>,
+    pub distinct_transition: bool,
 }
 
 impl Candidate {
@@ -170,6 +171,7 @@ impl Candidate {
             key: key.into(),
             aggregate: None,
             valid_until: None,
+            distinct_transition: false,
         }
     }
 }
@@ -290,7 +292,7 @@ impl Engine {
                 }
             }
         }
-        let cooldown_key = if item.priority == Priority::Critical || item.aggregate.is_some() {
+        let cooldown_key = if item.priority == Priority::Critical || item.aggregate.is_some() || item.distinct_transition {
             key.clone()
         } else {
             item.category.into()

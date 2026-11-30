@@ -34,6 +34,9 @@
 .tactical-hud-preview-tools .tactical-hud-field { display: flex; align-items: center; }
 .tactical-hud-inspector { display: grid; gap: 8px; max-height: 560px; overflow-y: auto; }
 .tactical-hud-inspector h3:not(:first-child) { margin-top: 6px; }
+.mining-profile-rule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; padding: 8px; border: 1px solid #544337; }
+.mining-profile-rule legend { padding: 0 4px; font-size: 12px; }
+.mining-profile-rule > label:first-of-type { grid-column: 1 / -1; }
 .tactical-hud-readout { display: grid; gap: 4px; margin: 0; }
 .tactical-hud-readout div { display: flex; justify-content: space-between; gap: 9px; font-size: 11px; }
 .tactical-hud-readout dt { color: #b7acb2; flex: 0 0 auto; }

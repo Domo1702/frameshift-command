@@ -170,6 +170,26 @@ describe('Tactical HUD layout model', () => {
     });
     expect(loaded.layouts.combat['prospect-cue']).toBeUndefined();
   });
+  it('uses the independent advisory position for a live scan and expires both scan cards', () => {
+    const config = defaults();
+    const slot = config.layouts.mining['prospect-cue']!;
+    Object.assign(slot, { y: .65, twist: 12, tilt: -4 });
+    const data = {
+      facts: {}, active: [], sessionMs: 1,
+      mining: {
+        scan: { at: 1000, minerals: [{ name: 'Platinum', percent: 46.5 }], remaining: 80 },
+        advice: { label: 'EXCELLENT YIELD', tier: 'excellent' },
+        used: null, capacity: null, limpets: null, trip: null,
+      },
+    } as unknown as Production;
+    const scene = productionScene('mining', config, data, 2000);
+    expect(scene.find(card => card.id === 'left')?.title).toBe('LAST PROSPECTOR SCAN');
+    expect(scene.find(card => card.id === 'prospect-cue')).toMatchObject({
+      y: .65, angles: { twist: 12, tilt: -4 }, graphic: { advice: 'EXCELLENT YIELD', subject: 'Platinum 46.5%' },
+    });
+    expect(scene.some(card => ['right', 'rail', 'demo'].includes(card.id))).toBe(false);
+    expect(productionScene('mining', config, data, 1_201_000).map(card => card.id)).toEqual(['top']);
+  });
   it('keeps the border and interior on one plane as the panel turns inward', () => {
     const width = 349, height = 345;
     const { project, unproject } = panelProjection(width, height, defaults().layouts.combat.left);

@@ -1,5 +1,6 @@
 import { panelBounds, referenceSize, hasPanelAngles, type Activity, type Config, type Panel } from './model';
 import { severity, type Production } from './production';
+import { tripLabels } from './mining';
 import { type Card, type Icon } from './skin';
 import sprites from './sprites.json';
 
@@ -52,18 +53,36 @@ export function productionScene(mode: Activity | 'minimal' | 'disabled', config:
       ['FUEL WARNING', fact('ship.lowFuel') === true ? 'Low fuel' : undefined],
     ];
     if (mode === 'mining') {
-      const prospector = fact('mining.prospector') as { motherlode?: unknown; remaining?: unknown; materials?: { name?: unknown; percent?: unknown; id?: unknown }[] } | undefined;
-      const materials = prospector?.materials?.slice(0, 3) ?? [];
-      rows('left', 'PROSPECTOR SNAPSHOT', 'aim', [
-        ['MOTHERLODE', text(prospector?.motherlode)], ['REMAINING', formatted(prospector?.remaining, '%', 1)],
-        ...materials.flatMap((item): [string, string | undefined][] => typeof item.name === 'string' ? [[item.name, formatted(item.percent, '%', 1)]] : []),
-      ]);
-      rows('right', 'SHIP READOUT', 'graph', [...shipRows, ['LIMPETS', formatted(fact('mining.limpets'), '')]]);
-      const platinum = prospector?.materials?.find((item) => text(item.id)?.toLowerCase() === 'platinum');
-      if (typeof platinum?.percent === 'number') {
-        panel('prospect-cue', 'Prospector snapshot', { kind: 'prospect-cue',
-          subject: 'Platinum ' + platinum.percent.toFixed(1) + '%',
-          advice: platinum.percent >= config.mineThreshold ? 'THRESHOLD MET' : 'BELOW THRESHOLD' });
+      const mining = data.mining;
+      const scan = mining?.scan;
+      const trip = mining?.trip;
+      const age = scan ? Math.floor(Math.max(0, now - scan.at) / 60_000) : 0;
+      if (scan && age < 20) {
+        rows('left', 'LAST PROSPECTOR SCAN', 'aim', [
+          ['OBSERVED', age === 0 ? '<1 min ago' : age + ' min ago'],
+          ['MATERIAL CONTENT', scan.content ?? undefined],
+          ['MOTHERLODE', scan.motherlodeName ?? undefined], ['REMAINING', formatted(scan.remaining, '%', 1)],
+          ...scan.minerals.slice(0, 3).map((item): [string, string | undefined] => [item.name, formatted(item.percent, '%', 1)]),
+        ]);
+        const advice = mining?.advice;
+        if (advice) panel('prospect-cue', 'Prospector advisory', { kind: 'prospect-cue',
+          subject: scan.motherlodeName ?? (scan.minerals[0] ? scan.minerals[0].name + ' ' + scan.minerals[0].percent.toFixed(1) + '%' : 'Last scan'),
+          advice: advice.label, positive: advice.tier === 'excellent' || advice.tier === 'recommended' });
+      }
+      if (mining) {
+        const cargo = mining.used === null ? undefined : mining.used + (mining.capacity === null ? ' t' : ' / ' + mining.capacity + ' t');
+        const value = mining.valuation?.production;
+        rows('right', 'MINING SESSION', 'graph', [
+          ['CARGO AT REPORT', cargo], ['LIMPETS AT REPORT', formatted(mining.limpets, '')],
+          ['REFINED THIS TRIP', formatted(trip?.totalRefined, ' t')], ['CORES CRACKED', trip && mining.method === 'core' ? formatted(trip.cracked, '') : undefined],
+          ['MINING RATE', formatted(trip?.tonnesPerHour, ' t/h', 1)],
+          [value?.partial ? 'PARTIAL VALUE EST.' : 'PRODUCTION VALUE EST.', value?.estimatedCr == null ? undefined : '≈ ' + value.estimatedCr.toLocaleString() + ' Cr'],
+        ]);
+        if (trip) panel('bottom', 'Mining trip', { kind: 'footer', segments: [
+          { icon: 'refinery', label: 'MINING TRIP', value: tripLabels[trip.status] },
+          { label: 'SCANS', value: String(trip.scans) }, { label: 'REFINED', value: trip.totalRefined + ' t' },
+          ...(mining.limpets === null ? [] : [{ icon: 'limpet' as const, label: 'LIMPETS', value: String(mining.limpets) }]),
+        ] });
       }
     } else if (mode === 'exobiology') {
       const sample = fact('exo.sample') as { species?: unknown; stage?: unknown } | undefined;
@@ -85,7 +104,7 @@ export function productionScene(mode: Activity | 'minimal' | 'disabled', config:
       rows('left', 'SHIP READOUT', 'cobra', shipRows);
       rows('right', 'NAVIGATION', 'route', [['DESTINATION', field('nav.destination')], ...reading.slice(1)]);
     }
-    if (system) panel('bottom', 'Location', { kind: 'footer', segments: [
+    if (system && (mode !== 'mining' || !data.mining?.trip)) panel('bottom', 'Location', { kind: 'footer', segments: [
       { icon: 'route', label: 'SYSTEM', value: system }, ...(body ? [{ label: 'BODY', value: body }] : []),
     ] });
   }

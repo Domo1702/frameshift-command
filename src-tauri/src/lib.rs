@@ -44,6 +44,7 @@ pub mod markets;
 pub mod state;
 pub mod carrier;
 pub mod operations;
+pub mod mining_intel;
 pub mod navigation;
 #[cfg(test)]
 mod navigation_tests;
