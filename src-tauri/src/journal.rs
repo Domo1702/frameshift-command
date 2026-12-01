@@ -132,11 +132,15 @@ pub fn import_file(db: &mut Database, path: &Path, historical: bool) -> Result<u
             offset += n;
             // Complete malformed lines are quarantined; JSON-fragment tails wait for newline.
             match bytes.as_deref().map(serde_json::from_slice::<Value>) {
-                Some(Ok(v)) if v.is_object() && v["event"].is_string() && v["timestamp"].is_string() => {
+                Some(Ok(v))
+                    if v.is_object() && v["event"].is_string() && v["timestamp"].is_string() =>
+                {
                     lines.push((position, v))
                 }
                 Some(Ok(_)) => errors.push((position, "Missing journal event or timestamp".into())),
-                Some(Err(e)) => errors.push((position, format!("Malformed complete JSON line: {e}"))),
+                Some(Err(e)) => {
+                    errors.push((position, format!("Malformed complete JSON line: {e}")))
+                }
                 None => errors.push((position, "Journal line exceeds 8 MiB".into())),
             }
             if offset - batch_start >= 1024 * 1024 {
@@ -168,14 +172,22 @@ fn journal_line(reader: &mut impl BufRead) -> std::io::Result<(u64, bool, Option
     let mut bytes = Some(Vec::new());
     loop {
         let chunk = reader.fill_buf()?;
-        if chunk.is_empty() { return Ok((length, false, None)); }
+        if chunk.is_empty() {
+            return Ok((length, false, None));
+        }
         let newline = chunk.iter().position(|&b| b == b'\n');
         let count = newline.map_or(chunk.len(), |n| n + 1);
         length += count as u64;
-        if length > LIMIT { bytes = None; }
-        if let Some(line) = &mut bytes { line.extend_from_slice(&chunk[..count]); }
+        if length > LIMIT {
+            bytes = None;
+        }
+        if let Some(line) = &mut bytes {
+            line.extend_from_slice(&chunk[..count]);
+        }
         reader.consume(count);
-        if newline.is_some() { return Ok((length, true, bytes)); }
+        if newline.is_some() {
+            return Ok((length, true, bytes));
+        }
     }
 }
 pub fn scan(db: &mut Database, dir: &Path, historical: bool) -> Result<usize> {
@@ -191,11 +203,17 @@ pub fn scan_changed(db: &mut Database, dir: &Path, paths: &[PathBuf]) -> Result<
     if paths.is_empty() || paths.iter().any(|path| path == dir) {
         return scan(db, dir, false);
     }
-    let files: std::collections::BTreeSet<_> = paths.iter().filter(|path| {
-        path.parent() == Some(dir) && path.is_file() && path.file_name()
-            .and_then(|name| name.to_str())
-            .is_some_and(|name| name.starts_with("Journal.") && name.ends_with(".log"))
-    }).collect();
+    let files: std::collections::BTreeSet<_> = paths
+        .iter()
+        .filter(|path| {
+            path.parent() == Some(dir)
+                && path.is_file()
+                && path
+                    .file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| name.starts_with("Journal.") && name.ends_with(".log"))
+        })
+        .collect();
     let mut total = 0;
     for file in files {
         total += import_file(db, file, false)?;
@@ -217,7 +235,10 @@ pub const COMPANION_FILES: &[&str] = &[
 pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
     reconcile_companions_with_status(db, dir).map(|(changed, _)| changed)
 }
-pub fn reconcile_companions_with_status(db: &mut Database, dir: &Path) -> Result<(bool, Option<Value>)> {
+pub fn reconcile_companions_with_status(
+    db: &mut Database,
+    dir: &Path,
+) -> Result<(bool, Option<Value>)> {
     let Some(active) = db.state.active.clone() else {
         return Ok((false, None));
     };
@@ -229,13 +250,25 @@ pub fn reconcile_companions_with_status(db: &mut Database, dir: &Path) -> Result
         let path = dir.join(name);
         let Ok(mut bytes) = fs::read(&path) else {
             if *name == "Status.json" {
-                let status=next.as_ref().unwrap_or(&db.state).commanders.get(&active).and_then(|c|c.companion.get("Status"));
-                if status.is_some_and(|s|s["frameshift_available"] != serde_json::json!(false)) {
-                    let state=next.get_or_insert_with(||db.state.clone());
-                    state.commanders.get_mut(&active).unwrap().companion.get_mut("Status").unwrap()["frameshift_available"]=serde_json::json!(false); changed=true;
+                let status = next
+                    .as_ref()
+                    .unwrap_or(&db.state)
+                    .commanders
+                    .get(&active)
+                    .and_then(|c| c.companion.get("Status"));
+                if status.is_some_and(|s| s["frameshift_available"] != serde_json::json!(false)) {
+                    let state = next.get_or_insert_with(|| db.state.clone());
+                    state
+                        .commanders
+                        .get_mut(&active)
+                        .unwrap()
+                        .companion
+                        .get_mut("Status")
+                        .unwrap()["frameshift_available"] = serde_json::json!(false);
+                    changed = true;
                 }
             }
-            continue
+            continue;
         };
         let mut parsed = serde_json::from_slice::<Value>(&bytes);
         if *name == "Status.json" && parsed.is_err() {
@@ -245,17 +278,23 @@ pub fn reconcile_companions_with_status(db: &mut Database, dir: &Path) -> Result
                 if let Ok(replacement) = fs::read(&path) {
                     parsed = serde_json::from_slice::<Value>(&replacement);
                     bytes = replacement;
-                    if parsed.is_ok() { break; }
+                    if parsed.is_ok() {
+                        break;
+                    }
                 }
             }
         }
         let Ok(mut event) = parsed else {
             continue;
         };
-        if *name == "Status.json" { hud_status = Some(event.clone()); }
+        if *name == "Status.json" {
+            hud_status = Some(event.clone());
+        }
         // Some game versions call the companion event Route. The journal marker
         // contains no waypoints; normalize only the read-only companion file.
-        if *name == "NavRoute.json" && event["Route"].is_array() {event["event"]=serde_json::json!("NavRoute");}
+        if *name == "NavRoute.json" && event["Route"].is_array() {
+            event["event"] = serde_json::json!("NavRoute");
+        }
         let stamp = text(&event, "timestamp");
         if stamp.is_empty() {
             continue;
@@ -274,25 +313,56 @@ pub fn reconcile_companions_with_status(db: &mut Database, dir: &Path) -> Result
             continue;
         }
         if *name == "NavRoute.json" {
-            let known=&c.explorer.route_updated;
-            let same=stamp==*known && c.explorer.route.is_object();
-            let session=c.companion.get("SurfaceSession").and_then(|s|s["timestamp"].as_str()).unwrap_or("");
-            if (!same && stamp.as_str()<session) || (!known.is_empty() && stamp<*known) {continue;}
+            let known = &c.explorer.route_updated;
+            let same = stamp == *known && c.explorer.route.is_object();
+            let session = c
+                .companion
+                .get("SurfaceSession")
+                .and_then(|s| s["timestamp"].as_str())
+                .unwrap_or("");
+            if (!same && stamp.as_str() < session) || (!known.is_empty() && stamp < *known) {
+                continue;
+            }
         }
-        if ["Status.json","Cargo.json","Market.json"].contains(name) && c.companion.get("SurfaceSession").and_then(|s|s["timestamp"].as_str()).and_then(|s|chrono::DateTime::parse_from_rfc3339(s).ok()).is_some_and(|session|t<session){continue;}
-        let inventory = match *name {"Backpack.json" => Some(&c.backpack),"ShipLocker.json" => c.companion.get("ShipLocker"),_=>None};
-        if let Some(observed)=inventory.and_then(|v|v["evidence"]["observed_at"].as_str()).and_then(|s|chrono::DateTime::parse_from_rfc3339(s).ok()) {
-            if t < observed {continue;}
+        if ["Status.json", "Cargo.json", "Market.json"].contains(name)
+            && c.companion
+                .get("SurfaceSession")
+                .and_then(|s| s["timestamp"].as_str())
+                .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+                .is_some_and(|session| t < session)
+        {
+            continue;
+        }
+        let inventory = match *name {
+            "Backpack.json" => Some(&c.backpack),
+            "ShipLocker.json" => c.companion.get("ShipLocker"),
+            _ => None,
+        };
+        if let Some(observed) = inventory
+            .and_then(|v| v["evidence"]["observed_at"].as_str())
+            .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+        {
+            if t < observed {
+                continue;
+            }
         }
         let key = format!("companion:{active}:{name}");
         let hash = digest(&bytes);
         if db.get_pref(&key)?.as_ref().and_then(Value::as_str) == Some(hash.as_str())
-            && !(*name=="Status.json" && c.companion.get("Status").is_some_and(|s|s["frameshift_available"]==serde_json::json!(false))) {
+            && !(*name == "Status.json"
+                && c.companion
+                    .get("Status")
+                    .is_some_and(|s| s["frameshift_available"] == serde_json::json!(false)))
+        {
             continue;
         }
         let historical =
             t.with_timezone(&chrono::Utc) < chrono::Utc::now() - chrono::Duration::minutes(2);
-        next.get_or_insert_with(||db.state.clone()).apply(&event, &path.to_string_lossy(), historical);
+        next.get_or_insert_with(|| db.state.clone()).apply(
+            &event,
+            &path.to_string_lossy(),
+            historical,
+        );
         hashes.push((key, serde_json::json!(hash)));
         changed = true;
     }
@@ -320,11 +390,23 @@ mod tests {
         .unwrap();
         let tail = "steamapps/compatdata/359320/pfx/drive_c/users/steamuser/Saved Games/Frontier Developments/Elite Dangerous";
         let candidates = proton_journal_candidates(home.path());
-        assert_eq!(candidates[0], home.path().join(".local/share/Steam").join(tail));
+        assert_eq!(
+            candidates[0],
+            home.path().join(".local/share/Steam").join(tail)
+        );
         assert!(candidates.contains(&library.join(tail)));
-        assert_eq!(candidates.iter().filter(|c| **c == library.join(tail)).count(), 1);
+        assert_eq!(
+            candidates
+                .iter()
+                .filter(|c| **c == library.join(tail))
+                .count(),
+            1
+        );
         fs::create_dir_all(library.join(tail)).unwrap();
-        assert_eq!(candidates.iter().find(|p| p.is_dir()), Some(&library.join(tail)));
+        assert_eq!(
+            candidates.iter().find(|p| p.is_dir()),
+            Some(&library.join(tail))
+        );
     }
     #[test]
     fn oversized_and_incomplete_records_leave_following_complete_records_available() {
@@ -335,30 +417,66 @@ mod tests {
         assert_eq!(offset, 8 * 1024 * 1024 + 2);
         assert!(complete && line.is_none());
         let (n, complete, line) = journal_line(&mut reader).unwrap();
-        assert_eq!((n, complete, line.as_deref()), (3, true, Some(b"{}\n".as_slice())));
+        assert_eq!(
+            (n, complete, line.as_deref()),
+            (3, true, Some(b"{}\n".as_slice()))
+        );
         assert_eq!(journal_line(&mut reader).unwrap(), (1, false, None));
     }
     #[test]
     fn surface_status_replacement_partial_write_removal_recovery_and_sessions() {
-        let dir=tempfile::tempdir().unwrap();
-        fs::write(dir.path().join("Journal.1.log"),fixture()+&event("Location",",\"StarSystem\":\"HIP 36601\"" )).unwrap();
-        let mut db=Database::memory().unwrap();scan(&mut db,dir.path(),true).unwrap();
-        let path=dir.path().join("Status.json");
-        let status=serde_json::json!({"timestamp":"2026-10-11T00:00:01Z","event":"Status","BodyName":"HIP 36601 C 1 A","Latitude":1.0,"Longitude":2.0,"Heading":90,"PlanetRadius":1000000,"Flags":2097152});
-        fs::write(&path,status.to_string()).unwrap();assert!(reconcile_companions(&mut db,dir.path()).unwrap());
-        assert_eq!(db.state.commanders["F1:Live"].companion["Status"]["frameshift_system"],"HIP 36601");
-        assert!(!reconcile_companions(&mut db,dir.path()).unwrap());
-        fs::write(&path,"{\"timestamp\":").unwrap();assert!(!reconcile_companions(&mut db,dir.path()).unwrap());
-        assert_eq!(db.state.commanders["F1:Live"].companion["Status"]["Heading"],90);
-        fs::remove_file(&path).unwrap();assert!(reconcile_companions(&mut db,dir.path()).unwrap());
-        assert_eq!(db.state.commanders["F1:Live"].companion["Status"]["frameshift_available"],false);
-        fs::write(&path,status.to_string()).unwrap();assert!(reconcile_companions(&mut db,dir.path()).unwrap());
-        assert_eq!(db.state.commanders["F1:Live"].companion["Status"]["frameshift_available"],true);
-        let mut updated=status.clone();updated["Heading"]=serde_json::json!(180);updated["timestamp"]=serde_json::json!("2026-10-11T00:00:02Z");
-        let temp=dir.path().join("Status.tmp");fs::write(&temp,updated.to_string()).unwrap();fs::remove_file(&path).unwrap();fs::rename(&temp,&path).unwrap();
-        assert!(reconcile_companions(&mut db,dir.path()).unwrap());assert_eq!(db.state.commanders["F1:Live"].companion["Status"]["Heading"],180);
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(
+            dir.path().join("Journal.1.log"),
+            fixture() + &event("Location", ",\"StarSystem\":\"HIP 36601\""),
+        )
+        .unwrap();
+        let mut db = Database::memory().unwrap();
+        scan(&mut db, dir.path(), true).unwrap();
+        let path = dir.path().join("Status.json");
+        let status = serde_json::json!({"timestamp":"2026-10-11T00:00:01Z","event":"Status","BodyName":"HIP 36601 C 1 A","Latitude":1.0,"Longitude":2.0,"Heading":90,"PlanetRadius":1000000,"Flags":2097152});
+        fs::write(&path, status.to_string()).unwrap();
+        assert!(reconcile_companions(&mut db, dir.path()).unwrap());
+        assert_eq!(
+            db.state.commanders["F1:Live"].companion["Status"]["frameshift_system"],
+            "HIP 36601"
+        );
+        assert!(!reconcile_companions(&mut db, dir.path()).unwrap());
+        fs::write(&path, "{\"timestamp\":").unwrap();
+        assert!(!reconcile_companions(&mut db, dir.path()).unwrap());
+        assert_eq!(
+            db.state.commanders["F1:Live"].companion["Status"]["Heading"],
+            90
+        );
+        fs::remove_file(&path).unwrap();
+        assert!(reconcile_companions(&mut db, dir.path()).unwrap());
+        assert_eq!(
+            db.state.commanders["F1:Live"].companion["Status"]["frameshift_available"],
+            false
+        );
+        fs::write(&path, status.to_string()).unwrap();
+        assert!(reconcile_companions(&mut db, dir.path()).unwrap());
+        assert_eq!(
+            db.state.commanders["F1:Live"].companion["Status"]["frameshift_available"],
+            true
+        );
+        let mut updated = status.clone();
+        updated["Heading"] = serde_json::json!(180);
+        updated["timestamp"] = serde_json::json!("2026-10-11T00:00:02Z");
+        let temp = dir.path().join("Status.tmp");
+        fs::write(&temp, updated.to_string()).unwrap();
+        fs::remove_file(&path).unwrap();
+        fs::rename(&temp, &path).unwrap();
+        assert!(reconcile_companions(&mut db, dir.path()).unwrap());
+        assert_eq!(
+            db.state.commanders["F1:Live"].companion["Status"]["Heading"],
+            180
+        );
         db.state.apply(&serde_json::json!({"event":"LoadGame","FID":"F2","Commander":"Second","timestamp":"2026-10-11T00:00:03Z"}),"live",false);
-        assert!(!reconcile_companions(&mut db,dir.path()).unwrap());assert!(!db.state.commanders["F2:Live"].companion.contains_key("Status"));
+        assert!(!reconcile_companions(&mut db, dir.path()).unwrap());
+        assert!(!db.state.commanders["F2:Live"]
+            .companion
+            .contains_key("Status"));
     }
     fn event(name: &str, extra: &str) -> String {
         format!("{{\"timestamp\":\"2026-10-11T00:00:00Z\",\"event\":\"{name}\"{extra}}}\n")
@@ -382,12 +500,31 @@ mod tests {
         let mut db = Database::memory().unwrap();
         scan(&mut db, dir.path(), true).unwrap();
         let old_checkpoint = db.checkpoint(&old.to_string_lossy()).unwrap();
-        fs::OpenOptions::new().append(true).open(&old).unwrap().write_all(b"malformed\n").unwrap();
-        let delta = event("MaterialCollected", ",\"Name\":\"iron\",\"Category\":\"Raw\",\"Count\":1");
-        fs::OpenOptions::new().append(true).open(&live).unwrap().write_all(delta.as_bytes()).unwrap();
-        assert_eq!(scan_changed(&mut db, dir.path(), &[live.clone(), live]).unwrap(), 1);
+        fs::OpenOptions::new()
+            .append(true)
+            .open(&old)
+            .unwrap()
+            .write_all(b"malformed\n")
+            .unwrap();
+        let delta = event(
+            "MaterialCollected",
+            ",\"Name\":\"iron\",\"Category\":\"Raw\",\"Count\":1",
+        );
+        fs::OpenOptions::new()
+            .append(true)
+            .open(&live)
+            .unwrap()
+            .write_all(delta.as_bytes())
+            .unwrap();
+        assert_eq!(
+            scan_changed(&mut db, dir.path(), &[live.clone(), live]).unwrap(),
+            1
+        );
         assert_eq!(count(&db), 11);
-        assert_eq!(db.checkpoint(&old.to_string_lossy()).unwrap(), old_checkpoint);
+        assert_eq!(
+            db.checkpoint(&old.to_string_lossy()).unwrap(),
+            old_checkpoint
+        );
         assert!(db.diagnostics().unwrap().is_empty());
         scan_changed(&mut db, dir.path(), &[]).unwrap();
         assert_eq!(db.diagnostics().unwrap().len(), 1);
@@ -400,12 +537,35 @@ mod tests {
         fs::write(&first, fixture()).unwrap();
         let mut db = Database::memory().unwrap();
         scan(&mut db, dir.path(), true).unwrap();
-        let delta = event("MaterialCollected", ",\"Name\":\"iron\",\"Category\":\"Raw\",\"Count\":1");
-        fs::OpenOptions::new().append(true).open(&first).unwrap().write_all(delta.trim_end().as_bytes()).unwrap();
-        assert_eq!(scan_changed(&mut db, dir.path(), &[first.clone()]).unwrap(), 0);
-        fs::OpenOptions::new().append(true).open(&first).unwrap().write_all(b"\n").unwrap();
-        fs::write(&second, event("Materials", ",\"Raw\":[{\"Name\":\"iron\",\"Count\":42}]")).unwrap();
-        assert_eq!(scan_changed(&mut db, dir.path(), &[second, first]).unwrap(), 2);
+        let delta = event(
+            "MaterialCollected",
+            ",\"Name\":\"iron\",\"Category\":\"Raw\",\"Count\":1",
+        );
+        fs::OpenOptions::new()
+            .append(true)
+            .open(&first)
+            .unwrap()
+            .write_all(delta.trim_end().as_bytes())
+            .unwrap();
+        assert_eq!(
+            scan_changed(&mut db, dir.path(), &[first.clone()]).unwrap(),
+            0
+        );
+        fs::OpenOptions::new()
+            .append(true)
+            .open(&first)
+            .unwrap()
+            .write_all(b"\n")
+            .unwrap();
+        fs::write(
+            &second,
+            event("Materials", ",\"Raw\":[{\"Name\":\"iron\",\"Count\":42}]"),
+        )
+        .unwrap();
+        assert_eq!(
+            scan_changed(&mut db, dir.path(), &[second, first]).unwrap(),
+            2
+        );
         assert_eq!(count(&db), 42);
         assert!(db.diagnostics().unwrap().is_empty());
     }
@@ -420,9 +580,15 @@ mod tests {
         let status = dir.path().join("Status.json");
         fs::write(&status, "{}").unwrap();
         let mut db = Database::memory().unwrap();
-        assert_eq!(scan_changed(&mut db, dir.path(), &[status, other]).unwrap(), 0);
+        assert_eq!(
+            scan_changed(&mut db, dir.path(), &[status, other]).unwrap(),
+            0
+        );
         assert!(db.state.commanders.is_empty());
-        assert_eq!(scan_changed(&mut db, dir.path(), &[dir.path().to_path_buf()]).unwrap(), 2);
+        assert_eq!(
+            scan_changed(&mut db, dir.path(), &[dir.path().to_path_buf()]).unwrap(),
+            2
+        );
     }
     #[test]
     fn failed_commit_rolls_back_events_state_and_offset() {
@@ -573,16 +739,21 @@ mod market_companion_tests {
     use serde_json::json;
     #[test]
     fn cargo_and_market_files_cannot_cross_a_commander_session_boundary() {
-        let dir=tempfile::tempdir().unwrap();
-        let mut db=Database::memory().unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let mut db = Database::memory().unwrap();
         db.state.apply(&json!({"event":"LoadGame","FID":"FIRST","Commander":"First","ShipID":1,"timestamp":"2026-10-16T08:00:00Z"}),"synthetic",false);
         fs::write(dir.path().join("Cargo.json"),json!({"event":"Cargo","Vessel":"Ship","timestamp":"2026-10-16T08:00:01Z","Inventory":[{"Name":"gold","Count":10}]}).to_string()).unwrap();
         fs::write(dir.path().join("Market.json"),json!({"event":"Market","timestamp":"2026-10-16T08:00:01Z","MarketID":42,"Items":[{"Name":"gold","BuyPrice":100}]}).to_string()).unwrap();
-        reconcile_companions(&mut db,dir.path()).unwrap();
-        assert_eq!(db.state.commanders["FIRST:Live"].cargo["Inventory"][0]["Count"],10);
+        reconcile_companions(&mut db, dir.path()).unwrap();
+        assert_eq!(
+            db.state.commanders["FIRST:Live"].cargo["Inventory"][0]["Count"],
+            10
+        );
         db.state.apply(&json!({"event":"LoadGame","FID":"SECOND","Commander":"Second","ShipID":2,"timestamp":"2026-10-16T08:00:02Z"}),"synthetic",false);
-        reconcile_companions(&mut db,dir.path()).unwrap();
+        reconcile_companions(&mut db, dir.path()).unwrap();
         assert!(db.state.commanders["SECOND:Live"].cargo.is_null());
-        assert!(!db.state.commanders["SECOND:Live"].companion.contains_key("Market"));
+        assert!(!db.state.commanders["SECOND:Live"]
+            .companion
+            .contains_key("Market"));
     }
 }

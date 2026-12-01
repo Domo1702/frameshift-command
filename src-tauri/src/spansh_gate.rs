@@ -70,7 +70,11 @@ struct Gate {
 
 impl Gate {
     const fn new() -> Self {
-        Gate { next_start: None, cooldown_until: None, backoff: Duration::ZERO }
+        Gate {
+            next_start: None,
+            cooldown_until: None,
+            backoff: Duration::ZERO,
+        }
     }
 
     /// Claims the next request slot, or returns how long to wait first.
@@ -87,7 +91,12 @@ impl Gate {
     }
 
     /// Records a throttled response and returns the cool-down it imposes.
-    fn throttled(&mut self, now: Instant, retry_after: Option<Duration>, jitter: Duration) -> Duration {
+    fn throttled(
+        &mut self,
+        now: Instant,
+        retry_after: Option<Duration>,
+        jitter: Duration,
+    ) -> Duration {
         self.backoff = if self.backoff.is_zero() {
             BACKOFF_START
         } else {
@@ -165,7 +174,10 @@ where
             return Ok(response);
         }
         let delay = gate().throttled(Instant::now(), retry_after(&response), jitter());
-        eprintln!("Spansh returned HTTP {status}; pausing Spansh requests for {}ms", delay.as_millis());
+        eprintln!(
+            "Spansh returned HTTP {status}; pausing Spansh requests for {}ms",
+            delay.as_millis()
+        );
         if attempt >= RETRIES {
             return Ok(response);
         }
@@ -208,7 +220,10 @@ mod tests {
         let hint = Duration::from_millis(30);
         assert_eq!(g.throttled(now, Some(hint), Duration::ZERO), hint);
         let mut g = Gate::new();
-        assert_eq!(g.throttled(now, Some(Duration::from_secs(3_600)), Duration::ZERO), BACKOFF_MAX);
+        assert_eq!(
+            g.throttled(now, Some(Duration::from_secs(3_600)), Duration::ZERO),
+            BACKOFF_MAX
+        );
     }
 
     #[test]
@@ -217,7 +232,10 @@ mod tests {
         let now = Instant::now();
         g.throttled(now, Some(Duration::from_millis(70)), Duration::ZERO);
         g.throttled(now, Some(Duration::from_millis(10)), Duration::ZERO);
-        assert_eq!(g.claim(now, Duration::ZERO), Some(Duration::from_millis(70)));
+        assert_eq!(
+            g.claim(now, Duration::ZERO),
+            Some(Duration::from_millis(70))
+        );
     }
 
     #[test]

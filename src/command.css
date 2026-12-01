@@ -2076,7 +2076,9 @@
   background:
     linear-gradient(90deg, #05111bf2 0%, #06141cc7 52%, #06141c45),
     url('/art/station-strip.png') 75% center / cover no-repeat;
-  box-shadow: inset 0 1px 0 #8db9cc17, 0 4px 12px #02091144;
+  box-shadow:
+    inset 0 1px 0 #8db9cc17,
+    0 4px 12px #02091144;
   gap: 8px;
   min-height: 42px;
   flex-wrap: nowrap;

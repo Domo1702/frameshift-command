@@ -321,23 +321,36 @@ fn script(
 }
 pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
     if e["navigation"].is_object() {
-        if e["navigation"]["speech"] != true || !s.option("navigationAnnouncements") {return vec![];}
-        let kind=e["navigation"]["kind"].as_str().unwrap_or("");
-        let text=match kind {
-            "calculated"=>"Route plan saved. Review it before departure.",
-            "waypoint"=>"Next navigation waypoint ready.",
-            "boost"=>"Supercharge confirmed. Check the next jump and escape range.",
-            "refuel"=>"Planned refuelling stop reached.",
-            "fsd"=>"F S D warning. Inspect the module before another boost.",
-            "scheduled"=>"Carrier jump scheduled. Awaiting arrival confirmation.",
-            "approaching"=>"Carrier departure is approaching.",
-            "arrival"=>"Carrier arrival confirmed.",
-            "fuel"=>"Insufficient recorded Tritium for the remaining estimate and reserve.",
-            "completed"=>"Route complete.",
-            "deviated"=>"Route deviation. Review the next waypoint.",
-            _=>return vec![],
+        if e["navigation"]["speech"] != true || !s.option("navigationAnnouncements") {
+            return vec![];
+        }
+        let kind = e["navigation"]["kind"].as_str().unwrap_or("");
+        let text = match kind {
+            "calculated" => "Route plan saved. Review it before departure.",
+            "waypoint" => "Next navigation waypoint ready.",
+            "boost" => "Supercharge confirmed. Check the next jump and escape range.",
+            "refuel" => "Planned refuelling stop reached.",
+            "fsd" => "F S D warning. Inspect the module before another boost.",
+            "scheduled" => "Carrier jump scheduled. Awaiting arrival confirmation.",
+            "approaching" => "Carrier departure is approaching.",
+            "arrival" => "Carrier arrival confirmed.",
+            "fuel" => "Insufficient recorded Tritium for the remaining estimate and reserve.",
+            "completed" => "Route complete.",
+            "deviated" => "Route deviation. Review the next waypoint.",
+            _ => return vec![],
         };
-        return vec![script("other",kind,text.into(),if ["fsd","fuel"].contains(&kind){0}else{2},format!("navigation:{}",e["id"].as_str().unwrap_or_default()),now)];
+        return vec![script(
+            "other",
+            kind,
+            text.into(),
+            if ["fsd", "fuel"].contains(&kind) {
+                0
+            } else {
+                2
+            },
+            format!("navigation:{}", e["id"].as_str().unwrap_or_default()),
+            now,
+        )];
     }
     if e["operation"].is_object() {
         if e["operation"]["speech"] != true || e["verification"] != "journal" {

@@ -352,7 +352,10 @@ try {
   assert.equal(state.carrier.location, 'Sirius');
   await findOverlay();
   assert.equal(await invoke('plugin:window|is_visible', { label: 'carrier-overlay' }), true);
-  assert.deepEqual(await invoke('plugin:window|outer_position', { label: 'carrier-overlay' }), savedPosition);
+  assert.deepEqual(
+    await invoke('plugin:window|outer_position', { label: 'carrier-overlay' }),
+    savedPosition,
+  );
   assert.deepEqual(fs.readFileSync(file), original);
   report.checks.restartAndReadOnly = true;
   report.passed = true;

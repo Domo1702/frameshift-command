@@ -86,8 +86,25 @@ const navigation: { name: Page; label?: string; icon: typeof Home; section?: str
 ];
 export default function App() {
   useTacticalHudRuntime();
-  const [navigationSettingsRequest,setNavigationSettingsRequest]=useState(0);
-  useEffect(()=>{let disposed=false;let off:(()=>void)|undefined;if(desktop)void listen('navigation-settings',()=>{if(!disposed){useApp.getState().setPage('Navigation');setNavigationSettingsRequest(n=>n+1);}}).then(stop=>{if(disposed)stop();else off=stop;});return()=>{disposed=true;off?.();};},[]);
+  const [navigationSettingsRequest, setNavigationSettingsRequest] = useState(0);
+  useEffect(() => {
+    let disposed = false;
+    let off: (() => void) | undefined;
+    if (desktop)
+      void listen('navigation-settings', () => {
+        if (!disposed) {
+          useApp.getState().setPage('Navigation');
+          setNavigationSettingsRequest((n) => n + 1);
+        }
+      }).then((stop) => {
+        if (disposed) stop();
+        else off = stop;
+      });
+    return () => {
+      disposed = true;
+      off?.();
+    };
+  }, []);
   const [carrierSettingsRequest, setCarrierSettingsRequest] = useState(0);
   useEffect(() => {
     if (!desktop) return;
@@ -234,7 +251,14 @@ export default function App() {
   function content() {
     switch (page) {
       case 'Navigation':
-        return <NavigationWorkspace key={`${c?.id}:${demo}`} c={c} demo={demo} settingsRequest={navigationSettingsRequest}/>;
+        return (
+          <NavigationWorkspace
+            key={`${c?.id}:${demo}`}
+            c={c}
+            demo={demo}
+            settingsRequest={navigationSettingsRequest}
+          />
+        );
       case 'Combat Operations':
         return <OperationsCockpit key={`${c?.id}:${demo}`} c={c} demo={demo} kind="combat" />;
       case 'Explorer':
@@ -575,8 +599,18 @@ export default function App() {
         </footer>
       </div>
       <NotificationsHost c={c} demo={demo} watching={snapshot?.connection.status === 'Watching'} />
-      <OperationsRuntime c={c} demo={demo} watching={snapshot?.connection.status === 'Watching'} active={c?.id === snapshot?.state.active} />
-      <NavigationRuntime c={c} demo={demo} watching={snapshot?.connection.status === 'Watching'} active={c?.id === snapshot?.state.active}/>
+      <OperationsRuntime
+        c={c}
+        demo={demo}
+        watching={snapshot?.connection.status === 'Watching'}
+        active={c?.id === snapshot?.state.active}
+      />
+      <NavigationRuntime
+        c={c}
+        demo={demo}
+        watching={snapshot?.connection.status === 'Watching'}
+        active={c?.id === snapshot?.state.active}
+      />
       <ArrivalAlerts
         c={c}
         demo={demo}

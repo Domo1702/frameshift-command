@@ -330,7 +330,9 @@ export async function command<T>(name: string, args: JournalRecord = {}): Promis
     case 'powerplay_key_configured':
       return false as T;
     case 'set_powerplay_key':
-      throw new Error('EliteHub credentials require the desktop app and a system credential store.');
+      throw new Error(
+        'EliteHub credentials require the desktop app and a system credential store.',
+      );
     case 'query_exobiology':
       throw new Error(
         'Canonn lookups require the desktop Preview; local journal evidence is available.',

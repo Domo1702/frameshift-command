@@ -35,7 +35,11 @@ pub fn create(
 /// Applies click-through and visibility together. On Linux (GTK), cursor-event changes
 /// require a realised GdkWindow, which a hidden window does not have yet, so they
 /// are applied after showing and skipped while hidden.
-pub fn apply_visibility(w: &tauri::WebviewWindow, click_through: bool, visible: bool) -> Result<()> {
+pub fn apply_visibility(
+    w: &tauri::WebviewWindow,
+    click_through: bool,
+    visible: bool,
+) -> Result<()> {
     #[cfg(windows)]
     w.set_ignore_cursor_events(click_through)
         .map_err(|e| e.to_string())?;

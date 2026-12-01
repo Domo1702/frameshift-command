@@ -64,7 +64,14 @@ test('reference console stays readable at all supported client sizes with access
     expect(geometry.font).toBeGreaterThanOrEqual(15);
     await page.getByRole('textbox', { name: 'AI quick search' }).scrollIntoViewIfNeeded();
     await expect(page.getByRole('textbox', { name: 'AI quick search' })).toBeInViewport();
-    await page.evaluate(() => {let n: HTMLElement | null = document.querySelector('.widget-banner'); while(n){n.scrollTop=0;n=n.parentElement;}window.scrollTo(0,0);});
+    await page.evaluate(() => {
+      let n: HTMLElement | null = document.querySelector('.widget-banner');
+      while (n) {
+        n.scrollTop = 0;
+        n = n.parentElement;
+      }
+      window.scrollTo(0, 0);
+    });
     await page.screenshot({
       path: 'docs/screenshots/panel-reference/browser-client-' + width + 'x' + height + '.png',
       fullPage: true,

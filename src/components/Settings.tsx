@@ -662,9 +662,13 @@ export function Settings({
           ))}
         </div>
         <div className="settings-category">
-          {section === tacticalSection
-            ? <Suspense fallback={<p role="status">Loading Tactical HUD…</p>}><TacticalHudSettings /></Suspense>
-            : <h2>{section}</h2>}
+          {section === tacticalSection ? (
+            <Suspense fallback={<p role="status">Loading Tactical HUD…</p>}>
+              <TacticalHudSettings />
+            </Suspense>
+          ) : (
+            <h2>{section}</h2>
+          )}
           {groups[section].map((group) => (
             <SettingsDisclosure
               key={group.title}

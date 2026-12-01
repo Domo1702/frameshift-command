@@ -15,7 +15,9 @@
     "tauri": "tauri",
     "desktop:dev": "tauri dev --features desktop",
     "desktop:build": "tauri build --features desktop",
-    "check": "tsc -b"
+    "check": "tsc -b",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.3",

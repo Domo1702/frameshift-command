@@ -104,7 +104,11 @@ fn configure_window(app: &tauri::AppHandle, s: &Value) -> Result<()> {
         w.set_resizable(s["locked"] != true)
             .map_err(|e| e.to_string())?;
         crate::companion_window::place(app, &w, "navigation_overlay_position")?;
-        crate::companion_window::apply_visibility(&w, s["clickThrough"] == true, s["visible"] == true)?;
+        crate::companion_window::apply_visibility(
+            &w,
+            s["clickThrough"] == true,
+            s["visible"] == true,
+        )?;
     }
     Ok(())
 }

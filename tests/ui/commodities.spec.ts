@@ -11,13 +11,25 @@ async function setup(page: import('@playwright/test').Page) {
   await page.getByRole('button', { name: 'Commodities', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Search Markets', exact: true })).toBeEnabled();
 }
-test('provider failure remains explicit without invented quotes or disabled navigation',async({page})=>{
- await setup(page);
- await page.evaluate(()=>{const f=(window as any).__dashboardFixture,s=f.snapshot();s.demo=false;f.update(s);const original=(window as any).__TAURI_INTERNALS__.invoke;(window as any).__TAURI_INTERNALS__.invoke=async(name:string,args:unknown)=>{if(name==='query_markets')throw Error('Synthetic provider unavailable (503)');return original(name,args)};});
- await page.getByRole('button',{name:'Search Markets',exact:true}).click();
- await expect(page.locator('.market-message')).toContainText('provider unavailable');
- await expect(page.getByRole('button',{name:'Search Markets',exact:true})).toBeEnabled();
- await expect(page.locator('.market-results')).toContainText('No matching reports');
+test('provider failure remains explicit without invented quotes or disabled navigation', async ({
+  page,
+}) => {
+  await setup(page);
+  await page.evaluate(() => {
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot();
+    s.demo = false;
+    f.update(s);
+    const original = (window as any).__TAURI_INTERNALS__.invoke;
+    (window as any).__TAURI_INTERNALS__.invoke = async (name: string, args: unknown) => {
+      if (name === 'query_markets') throw Error('Synthetic provider unavailable (503)');
+      return original(name, args);
+    };
+  });
+  await page.getByRole('button', { name: 'Search Markets', exact: true }).click();
+  await expect(page.locator('.market-message')).toContainText('provider unavailable');
+  await expect(page.getByRole('button', { name: 'Search Markets', exact: true })).toBeEnabled();
+  await expect(page.locator('.market-results')).toContainText('No matching reports');
 });
 test('reference market composition and all four trading views operate with clearly simulated quotes', async ({
   page,
@@ -78,9 +90,9 @@ test('clipboard, docked market handoffs, factual assistant and saved alerts work
   await expect(page.locator('.market-answer')).toContainText('Reported buyers');
   await expect(page.locator('.market-answer')).toContainText('Bresnik Port');
   await page.locator('.market-answer button').first().click();
-  await expect(page.getByRole('dialog',{name:'Market details'})).toContainText('Observed');
+  await expect(page.getByRole('dialog', { name: 'Market details' })).toContainText('Observed');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog',{name:'Market details'})).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Market details' })).toHaveCount(0);
   await page.screenshot({
     path: 'docs/screenshots/commodities/browser/assistant.png',
     fullPage: true,

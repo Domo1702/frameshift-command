@@ -6,14 +6,26 @@ import assert from 'node:assert/strict';
 
 // Native acceptance against synthetic journals only. No production app/database is opened.
 const stable = process.env.CONSOLE_TEST_STABLE === '1';
-const config = JSON.parse(readFileSync(stable ? 'src-tauri/tauri.conf.json' : 'src-tauri/tauri.console-preview.conf.json', 'utf8'));
+const config = JSON.parse(
+  readFileSync(
+    stable ? 'src-tauri/tauri.conf.json' : 'src-tauri/tauri.console-preview.conf.json',
+    'utf8',
+  ),
+);
 const app = resolve(
-  process.env.CONSOLE_TEST_APP || (stable ? 'src-tauri/target/release/frameshift-command.exe' : '.tools/console-preview/FrameShift-Command-Console-Preview.exe'),
+  process.env.CONSOLE_TEST_APP ||
+    (stable
+      ? 'src-tauri/target/release/frameshift-command.exe'
+      : '.tools/console-preview/FrameShift-Command-Console-Preview.exe'),
 );
 const root = resolve('.tools/console-native-' + Date.now()),
   journals = resolve(root, 'journals'),
   webview = resolve(root, 'webview');
-const shots = resolve(stable ? `docs/screenshots/release-${config.version}/console` : 'docs/screenshots/notification-history/native');
+const shots = resolve(
+  stable
+    ? `docs/screenshots/release-${config.version}/console`
+    : 'docs/screenshots/notification-history/native',
+);
 mkdirSync(journals, { recursive: true });
 mkdirSync(shots, { recursive: true });
 const journal = resolve(journals, 'Journal.2026-10-15T080000.01.log');
@@ -244,7 +256,9 @@ async function resize(width, height, capture = false) {
       ]),
     'Native viewport resize',
   );
-  await execute('let n=document.querySelector(".widget-banner");while(n){n.scrollTop=0;n=n.parentElement;}window.scrollTo(0,0);');
+  await execute(
+    'let n=document.querySelector(".widget-banner");while(n){n.scrollTop=0;n=n.parentElement;}window.scrollTo(0,0);',
+  );
   if (capture) {
     await pause(200);
     const captured = spawnSync(
@@ -310,12 +324,24 @@ try {
     station.StationFaction.Name,
   );
   assert.ok((await body()).includes('Material Trader — type unknown'));
-  append({event:'Rank', Combat:8});
-  append({event:'PowerplayJoin',Power:'Synthetic Test Power'});
-  append({event:'SquadronStartup',SquadronName:'Synthetic Test Squadron'});
-  append({event:'FSSDiscoveryScan',SystemAddress:1,BodyCount:20});
-  await eventually(() => body().then(t => t.includes('Synthetic Test Squadron') && t.includes('20 BODIES') && t.includes('192 T')), 'Commander membership, loadout and surveyed body total');
-  assert.equal(await execute('return document.querySelectorAll(".arrival-alert-layer .arrival-alert-card").length'), 0);
+  append({ event: 'Rank', Combat: 8 });
+  append({ event: 'PowerplayJoin', Power: 'Synthetic Test Power' });
+  append({ event: 'SquadronStartup', SquadronName: 'Synthetic Test Squadron' });
+  append({ event: 'FSSDiscoveryScan', SystemAddress: 1, BodyCount: 20 });
+  await eventually(
+    () =>
+      body().then(
+        (t) =>
+          t.includes('Synthetic Test Squadron') && t.includes('20 BODIES') && t.includes('192 T'),
+      ),
+    'Commander membership, loadout and surveyed body total',
+  );
+  assert.equal(
+    await execute(
+      'return document.querySelectorAll(".arrival-alert-layer .arrival-alert-card").length',
+    ),
+    0,
+  );
   report.checks.push(
     `${stable ? 'Production identity with isolated synthetic test storage and updater enabled' : 'Separate preview identity/storage and updater disabled'}; historical import quiet; all four sections and offline artwork present`,
   );
@@ -345,8 +371,14 @@ try {
     assert.equal(geometry.ordered, true);
     assert.deepEqual(geometry.clipped, []);
     await execute('document.querySelector(".widget-ai input").scrollIntoView({block: "center"});');
-    assert.ok(await execute('const r=document.querySelector(".widget-ai input").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;'));
-    await execute('let n=document.querySelector(".widget-banner");while(n){n.scrollTop=0;n=n.parentElement;}window.scrollTo(0,0);');
+    assert.ok(
+      await execute(
+        'const r=document.querySelector(".widget-ai input").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;',
+      ),
+    );
+    await execute(
+      'let n=document.querySelector(".widget-banner");while(n){n.scrollTop=0;n=n.parentElement;}window.scrollTo(0,0);',
+    );
     report.measurements.push({ requested: { width, height }, actual, geometry });
     await screen('client-' + width + 'x' + height + '.png');
   }
@@ -403,11 +435,18 @@ try {
     TimeRemaining: 600,
   });
   await eventually(
-    () => execute('return !!document.querySelector(".arrival-alert-layer [data-alert-kind=hge-confirmed]")'),
+    () =>
+      execute(
+        'return !!document.querySelector(".arrival-alert-layer [data-alert-kind=hge-confirmed]")',
+      ),
     'Confirmed HGE banner',
   );
   assert.ok((await body()).includes('Journal Confirmed'));
-  assert.ok(await execute('const r=document.querySelector(".arrival-alert-layer").getBoundingClientRect();return Math.abs(r.left+r.width/2-innerWidth/2)<2&&Math.abs(r.top+r.height/2-innerHeight/2)<2;'));
+  assert.ok(
+    await execute(
+      'const r=document.querySelector(".arrival-alert-layer").getBoundingClientRect();return Math.abs(r.left+r.width/2-innerWidth/2)<2&&Math.abs(r.top+r.height/2-innerHeight/2)<2;',
+    ),
+  );
   await screen('hge-confirmed.png');
   await execute(
     'document.querySelector(".arrival-alert-layer [data-alert-kind=hge-confirmed] .arrival-notice-open").click()',
@@ -426,16 +465,34 @@ try {
     TimeRemaining: 700,
   });
   await eventually(
-    () => execute('return !!document.querySelector(".arrival-alert-layer [data-alert-kind=hge-confirmed]")'),
+    () =>
+      execute(
+        'return !!document.querySelector(".arrival-alert-layer [data-alert-kind=hge-confirmed]")',
+      ),
     'Distinct second HGE same category',
   );
   const opened = Date.now();
   await pause(3100);
-  assert.equal(await execute('return document.querySelectorAll(".arrival-alert-layer .arrival-alert-card").length'), 0);
+  assert.equal(
+    await execute(
+      'return document.querySelectorAll(".arrival-alert-layer .arrival-alert-card").length',
+    ),
+    0,
+  );
   assert.ok(Date.now() - opened >= 3000);
-  assert.ok(await execute('return document.querySelectorAll(".system-notification-history [role=article]").length>=2'));
-  assert.ok(await execute('return document.querySelector(".system-notification-history").getBoundingClientRect().top>=document.querySelector(".widget-ai").getBoundingClientRect().bottom'));
-  await execute('document.querySelector(".system-notification-history").scrollIntoView({block:"center"})');
+  assert.ok(
+    await execute(
+      'return document.querySelectorAll(".system-notification-history [role=article]").length>=2',
+    ),
+  );
+  assert.ok(
+    await execute(
+      'return document.querySelector(".system-notification-history").getBoundingClientRect().top>=document.querySelector(".widget-ai").getBoundingClientRect().bottom',
+    ),
+  );
+  await execute(
+    'document.querySelector(".system-notification-history").scrollIntoView({block:"center"})',
+  );
   await screen('below-ai-history.png');
   append({
     event: 'Scan',
@@ -452,7 +509,9 @@ try {
     'Reserve-only observation',
   );
   assert.equal(
-    await execute('return document.querySelectorAll(".arrival-alert-layer [data-alert-kind=mining-pristine]").length'),
+    await execute(
+      'return document.querySelectorAll(".arrival-alert-layer [data-alert-kind=mining-pristine]").length',
+    ),
     0,
   );
   append({
@@ -469,11 +528,16 @@ try {
     Signals: [{ Type: 'Platinum', Count: 2 }],
   });
   await eventually(
-    () => execute('return !!document.querySelector(".arrival-alert-layer [data-alert-kind=mining-info]")'),
+    () =>
+      execute(
+        'return !!document.querySelector(".arrival-alert-layer [data-alert-kind=mining-info]")',
+      ),
     'Ordinary hotspot amber',
   );
   assert.equal(
-    await execute('return document.querySelectorAll(".arrival-alert-layer [data-alert-kind=mining-pristine]").length'),
+    await execute(
+      'return document.querySelectorAll(".arrival-alert-layer [data-alert-kind=mining-pristine]").length',
+    ),
     0,
   );
   await screen('mining-information.png');
@@ -486,7 +550,10 @@ try {
     Rings: [{ Name: 'Sirius 1 A Ring', RingClass: 'eRingClass_Metallic' }],
   });
   await eventually(
-    () => execute('return !!document.querySelector(".arrival-alert-layer [data-alert-kind=mining-pristine]")'),
+    () =>
+      execute(
+        'return !!document.querySelector(".arrival-alert-layer [data-alert-kind=mining-pristine]")',
+      ),
     'Validated pristine reserve + known hotspot red',
   );
   await screen('mining-pristine.png');
@@ -508,7 +575,8 @@ try {
     ],
   });
   await eventually(
-    () => execute('return !!document.querySelector(".arrival-alert-layer [data-alert-kind=hge-info]")'),
+    () =>
+      execute('return !!document.querySelector(".arrival-alert-layer [data-alert-kind=hge-info]")'),
     'Predicted HGE amber',
   );
   await screen('hge-predicted.png');
@@ -605,7 +673,12 @@ try {
     ),
     true,
   );
-  assert.equal(await execute('return document.querySelectorAll(".arrival-alert-layer .arrival-alert-card").length'), 0);
+  assert.equal(
+    await execute(
+      'return document.querySelectorAll(".arrival-alert-layer .arrival-alert-card").length',
+    ),
+    0,
+  );
   await click('Customize');
   await click('Reset default');
   await click('Load saved');
@@ -623,7 +696,10 @@ try {
     () => body().then((t) => t.includes('CMDR Replay Commander')),
     'Replay isolation',
   );
-  assert.equal(await execute('return !!document.querySelector(".arrival-alert-layer .arrival-alert-card")'), false);
+  assert.equal(
+    await execute('return !!document.querySelector(".arrival-alert-layer .arrival-alert-card")'),
+    false,
+  );
   assert.equal(
     await execute(
       'return document.querySelector(".widget-station").innerText.includes("Synthetic Surface Base")',
@@ -648,7 +724,9 @@ try {
   report.liveStateBytes = liveBefore.length;
   report.verifiedAt = new Date().toISOString();
   writeFileSync(
-    stable ? `docs/release-${config.version}-console-verification.json` : 'docs/dashboard-notification-history-native-verification.json',
+    stable
+      ? `docs/release-${config.version}-console-verification.json`
+      : 'docs/dashboard-notification-history-native-verification.json',
     JSON.stringify(report, null, 2) + '\n',
   );
   console.log(

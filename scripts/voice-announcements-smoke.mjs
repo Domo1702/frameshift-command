@@ -581,7 +581,9 @@ try {
   await execute(
     `[...document.querySelectorAll('.settings-sections button')].find(e=>e.textContent==='Voice Announcements').click();`,
   );
-  await execute(`document.querySelector('.settings-category button[aria-label="Voice and audio"]')?.click()`);
+  await execute(
+    `document.querySelector('.settings-category button[aria-label="Voice and audio"]')?.click()`,
+  );
   await until(
     () => execute('return !!document.querySelector(".voice-settings")'),
     'voice settings',

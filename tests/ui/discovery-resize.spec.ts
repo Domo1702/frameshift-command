@@ -59,14 +59,12 @@ test('keyboard resizing respects minimums, saved layout and narrow-window scroll
   await page.getByRole('button', { name: 'Load saved', exact: true }).click();
   await expect(handle).toHaveAttribute('aria-valuenow', '900');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const rows = await page
-    .locator('.discovery-panel')
-    .evaluateAll((es) =>
-      es.map((e) => ({
-        h: e.getBoundingClientRect().height,
-        scroll: e.querySelector('.current-system-history')?.clientHeight,
-      })),
-    );
+  const rows = await page.locator('.discovery-panel').evaluateAll((es) =>
+    es.map((e) => ({
+      h: e.getBoundingClientRect().height,
+      scroll: e.querySelector('.current-system-history')?.clientHeight,
+    })),
+  );
   expect(rows.every((r) => r.h > 220 && r.scroll! > 0)).toBe(true);
   await page.getByRole('button', { name: 'Reset default', exact: true }).click();
   await expect(panel).not.toHaveAttribute('data-resized', 'true');

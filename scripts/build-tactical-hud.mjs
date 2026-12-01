@@ -19,7 +19,14 @@ function run(args) {
   }
 }
 
-const options = ['-S', source, '-B', work, '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_TRY_COMPILE_CONFIGURATION=Release'];
+const options = [
+  '-S',
+  source,
+  '-B',
+  work,
+  '-DCMAKE_BUILD_TYPE=Release',
+  '-DCMAKE_TRY_COMPILE_CONFIGURATION=Release',
+];
 if (process.platform === 'win32' && !process.env.CMAKE_GENERATOR) {
   const toolsReady = spawnSync('where.exe', ['nmake.exe'], { stdio: 'ignore' }).status === 0;
   if (toolsReady) options.push('-G', 'NMake Makefiles');

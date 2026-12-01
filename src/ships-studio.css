@@ -906,22 +906,62 @@
   min-height: 26px;
   padding-block: 3px;
 }
-.ships-studio .panel-heading { background:linear-gradient(90deg,#04131d,#01090f); }
-.studio-fleet-row { padding:5px; margin-bottom:5px; }
-.studio-fleet-row .studio-ship-art { height:55px; }
-.studio-fleet-facts dl>div { padding:3px 0; }
-.studio-fleet-hero { min-height:385px; }
-.studio-fleet-list .panel-body { max-height:430px; }
-.studio-fleet-facts dl { margin:7px 0; }
-.studio-hero-actions { padding-top:9px; }
-.studio-page-header { padding-top:9px; }
-.studio-page-header p { margin:2px 0; }
-.studio-tabs { margin-top:7px; }
-.studio-saved-card>.studio-ship-art { float:left; width:95px; height:72px; margin:8px 9px 8px 0; }
-.studio-saved-card .studio-detail-lines { clear:both; padding-top:4px; }
-.studio-saved-card .studio-detail-lines>div { grid-template-columns:68px minmax(0,1fr); padding:3px 0; }
-.studio-saved-card>h3:nth-of-type(2) { font-size:14px; margin-top:8px; }
-.studio-saved-card>p { min-height:52px; font-size:12px; }
+.ships-studio .panel-heading {
+  background: linear-gradient(90deg, #04131d, #01090f);
+}
+.studio-fleet-row {
+  padding: 5px;
+  margin-bottom: 5px;
+}
+.studio-fleet-row .studio-ship-art {
+  height: 55px;
+}
+.studio-fleet-facts dl > div {
+  padding: 3px 0;
+}
+.studio-fleet-hero {
+  min-height: 385px;
+}
+.studio-fleet-list .panel-body {
+  max-height: 430px;
+}
+.studio-fleet-facts dl {
+  margin: 7px 0;
+}
+.studio-hero-actions {
+  padding-top: 9px;
+}
+.studio-page-header {
+  padding-top: 9px;
+}
+.studio-page-header p {
+  margin: 2px 0;
+}
+.studio-tabs {
+  margin-top: 7px;
+}
+.studio-saved-card > .studio-ship-art {
+  float: left;
+  width: 95px;
+  height: 72px;
+  margin: 8px 9px 8px 0;
+}
+.studio-saved-card .studio-detail-lines {
+  clear: both;
+  padding-top: 4px;
+}
+.studio-saved-card .studio-detail-lines > div {
+  grid-template-columns: 68px minmax(0, 1fr);
+  padding: 3px 0;
+}
+.studio-saved-card > h3:nth-of-type(2) {
+  font-size: 14px;
+  margin-top: 8px;
+}
+.studio-saved-card > p {
+  min-height: 52px;
+  font-size: 12px;
+}
 .studio-modal-content {
   display: block;
 }

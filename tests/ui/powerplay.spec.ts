@@ -48,7 +48,9 @@ test('pledge, merits, local history, sources and current-system intelligence rem
   await expect(page.locator('.pp-side-stack').first()).toContainText('Jerome Archer');
 });
 
-test('pledged portraits cover every power and follow Commander switching without external image requests', async ({ page }) => {
+test('pledged portraits cover every power and follow Commander switching without external image requests', async ({
+  page,
+}) => {
   const remoteImages: string[] = [];
   page.on('request', (request) => {
     if (request.resourceType() === 'image' && new URL(request.url()).hostname !== '127.0.0.1')
@@ -58,18 +60,38 @@ test('pledged portraits cover every power and follow Commander switching without
   const pledge = page.locator('.pp-pledge-identity');
   for (const portrait of powerMedia.portraits) {
     await page.evaluate((name) => {
-      const f = (window as any).__dashboardFixture, s = f.snapshot(), c = s.state.commanders[s.state.active];
-      c.powerplay = { ...c.powerplay, power: name, pledge_known: true, revision: c.powerplay.revision + 1 };
+      const f = (window as any).__dashboardFixture,
+        s = f.snapshot(),
+        c = s.state.commanders[s.state.active];
+      c.powerplay = {
+        ...c.powerplay,
+        power: name,
+        pledge_known: true,
+        revision: c.powerplay.revision + 1,
+      };
       f.update(s);
     }, portrait.name);
     const image = pledge.getByRole('img', { name: `${portrait.name} portrait` });
     await expect(image).toHaveAttribute('src', portrait.local);
-    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 100)).toBe(true);
+    await expect
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 100))
+      .toBe(true);
   }
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture, s = f.snapshot(), first = s.state.commanders[s.state.active];
-    first.powerplay = { ...first.powerplay, power: 'Aisling Duval', revision: first.powerplay.revision + 1 };
-    s.state.commanders['SECOND:Live'] = { ...structuredClone(first), id: 'SECOND:Live', name: 'SECOND SYNTHETIC CMDR', powerplay: { ...first.powerplay, power: 'Nakato Kaine' } };
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      first = s.state.commanders[s.state.active];
+    first.powerplay = {
+      ...first.powerplay,
+      power: 'Aisling Duval',
+      revision: first.powerplay.revision + 1,
+    };
+    s.state.commanders['SECOND:Live'] = {
+      ...structuredClone(first),
+      id: 'SECOND:Live',
+      name: 'SECOND SYNTHETIC CMDR',
+      powerplay: { ...first.powerplay, power: 'Nakato Kaine' },
+    };
     f.update(s);
   });
   await page.getByLabel('Commander profile').selectOption('SECOND:Live');
@@ -80,11 +102,20 @@ test('pledged portraits cover every power and follow Commander switching without
   await page.screenshot({ path: '.tools/power-portraits/pledge-1080x960.png' });
   for (const width of [760, 560]) {
     await page.setViewportSize({ width, height: 960 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+      true,
+    );
   }
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture, s = f.snapshot(), c = s.state.commanders[s.state.active];
-    c.powerplay = { ...c.powerplay, power: null, pledge_known: true, revision: c.powerplay.revision + 1 };
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      c = s.state.commanders[s.state.active];
+    c.powerplay = {
+      ...c.powerplay,
+      power: null,
+      pledge_known: true,
+      revision: c.powerplay.revision + 1,
+    };
     f.update(s);
   });
   await expect(pledge).toContainText('Not pledged');

@@ -80,7 +80,8 @@ test('stored inventory combines filters, leaves unknown estimates unknown and re
   ).toContainText('Arrange any transfer inside Elite Dangerous');
   await page.keyboard.press('Escape');
   await page.evaluate(() => {
-    const b = (window as any).__dashboardFixture, s = b.snapshot();
+    const b = (window as any).__dashboardFixture,
+      s = b.snapshot();
     s.state.commanders[s.state.active].stored_modules.forEach((m: any) => delete m.StarSystem);
     b.update(s);
   });
@@ -246,13 +247,11 @@ test('optimizer remains reviewable and FrameShift/SLEF exchange round-trips thro
     const download = await pending;
     const data = await readFile((await download.path())!);
     expect(JSON.parse(data.toString())).toBeTruthy();
-    await page
-      .getByLabel('Import build file')
-      .setInputFiles({
-        name: download.suggestedFilename(),
-        mimeType: 'application/json',
-        buffer: data,
-      });
+    await page.getByLabel('Import build file').setInputFiles({
+      name: download.suggestedFilename(),
+      mimeType: 'application/json',
+      buffer: data,
+    });
     const confirmation = page.getByRole('dialog', { name: 'Replace Unsaved Draft?' });
     if (await confirmation.isVisible())
       await confirmation.getByRole('button', { name: 'Confirm', exact: true }).click();
@@ -310,11 +309,19 @@ test('drafts and pending edits remain isolated across Commander and replay scope
   await expect(page.getByLabel('Build name', { exact: true })).toHaveValue('Live scoped work');
 });
 
-test('grade-one recipes cannot select G5 and imported meshes remain local and persist per hull', async ({ page }) => {
-  await start(page); await tab(page, 'Build Planner');
+test('grade-one recipes cannot select G5 and imported meshes remain local and persist per hull', async ({
+  page,
+}) => {
+  await start(page);
+  await tab(page, 'Build Planner');
   await page.getByLabel('Build preset').selectOption('Combat');
-  await page.getByRole('button', { name: /^Configure Utility mount/ }).first().click();
-  await page.getByLabel('Engineering blueprint', { exact: true }).selectOption('Misc_HeatSinkCapacity');
+  await page
+    .getByRole('button', { name: /^Configure Utility mount/ })
+    .first()
+    .click();
+  await page
+    .getByLabel('Engineering blueprint', { exact: true })
+    .selectOption('Misc_HeatSinkCapacity');
   await expect(page.getByLabel('Engineering grade').locator('option')).toHaveCount(1);
   await expect(page.getByLabel('Engineering grade')).toHaveValue('1');
   await expect(page.getByRole('dialog')).toContainText('Ram Tah');
@@ -323,14 +330,25 @@ test('grade-one recipes cannot select G5 and imported meshes remain local and pe
   await tab(page, 'My Fleet');
   await page.getByRole('button', { name: 'View Ship Model', exact: true }).click();
   const mesh = `solid synthetic\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 1\nendloop\nendfacet\nendsolid synthetic\n`;
-  await page.getByLabel('Import 3D model for Krait Mk II').setInputFiles({ name: 'synthetic-test.stl', mimeType: 'model/stl', buffer: Buffer.from(mesh) });
-  await expect(page.getByRole('button', { name: 'Auto rotate', exact: true })).toBeEnabled({ timeout:30000 });
+  await page.getByLabel('Import 3D model for Krait Mk II').setInputFiles({
+    name: 'synthetic-test.stl',
+    mimeType: 'model/stl',
+    buffer: Buffer.from(mesh),
+  });
+  await expect(page.getByRole('button', { name: 'Auto rotate', exact: true })).toBeEnabled({
+    timeout: 30000,
+  });
   await expect(page.getByRole('dialog')).toContainText('Saved for this hull.');
   await page.getByRole('button', { name: 'Auto rotate', exact: true }).click();
   await page.getByRole('button', { name: 'Reset view', exact: true }).click();
   await page.keyboard.press('Escape');
-  await page.reload(); await page.locator('.sidebar').getByRole('button', { name: 'Ships & Builds', exact: true }).click();
-  await tab(page, 'My Fleet'); await page.getByRole('button', { name: 'View Ship Model', exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('synthetic-test.stl', {timeout:30000});
+  await page.reload();
+  await page
+    .locator('.sidebar')
+    .getByRole('button', { name: 'Ships & Builds', exact: true })
+    .click();
+  await tab(page, 'My Fleet');
+  await page.getByRole('button', { name: 'View Ship Model', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('synthetic-test.stl', { timeout: 30000 });
   await expect(page.getByRole('button', { name: 'Auto rotate', exact: true })).toBeEnabled();
 });

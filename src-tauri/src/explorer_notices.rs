@@ -199,7 +199,9 @@ impl NoticeGate {
             .map(str::to_string)
             .collect();
         if self.scope != scope || !active || !self.watching {
-            if self.scope != scope || !active { self.opportunities.clear(); }
+            if self.scope != scope || !active {
+                self.opportunities.clear();
+            }
             self.scope = scope.into();
             self.seen = ids;
             self.watching = active;
@@ -224,19 +226,50 @@ impl NoticeGate {
             if now - stamp > 15000 || stamp - now > 5000 {
                 continue;
             }
-            let candidate=&r["exobiology"];
-            let settings=&preferences["intelligence"];
-            let predicted=candidate["confirmed"]!=true;
-            if settings["enabled"]!=false && settings["notifications"]!=false &&
-                (!predicted || settings["predictions"]!=false) {
-                if let (Some(signature),Some(credits))=(candidate["signature"].as_str(),candidate["value"].as_u64()) {
-                    if credits>=settings["minimumValue"].as_u64().unwrap_or(10_000_000) && self.opportunities.insert(signature.into()) {
-                        notices.push(Notice { id:format!("exobiology:{signature}"),scope:scope.into(),
-                            kind:if predicted {"exobiology-potential"} else {"exobiology-high"}.into(),
-                            title:if predicted {"EXOBIOLOGY · Valuable candidate"} else {"EXOBIOLOGY · High-value species confirmed"}.into(),
-                            detail:format!("{} · {} · {}",candidate["body"].as_str().unwrap_or("Unknown body"),
-                                candidate["species"].as_str().unwrap_or("Unknown species"),if predicted {"Predicted · verify on surface"} else {"Journal species identification"}),
-                            test:false,estimated_value:Some(ValueEstimate {credits,basis:"organic"}) });
+            let candidate = &r["exobiology"];
+            let settings = &preferences["intelligence"];
+            let predicted = candidate["confirmed"] != true;
+            if settings["enabled"] != false
+                && settings["notifications"] != false
+                && (!predicted || settings["predictions"] != false)
+            {
+                if let (Some(signature), Some(credits)) =
+                    (candidate["signature"].as_str(), candidate["value"].as_u64())
+                {
+                    if credits >= settings["minimumValue"].as_u64().unwrap_or(10_000_000)
+                        && self.opportunities.insert(signature.into())
+                    {
+                        notices.push(Notice {
+                            id: format!("exobiology:{signature}"),
+                            scope: scope.into(),
+                            kind: if predicted {
+                                "exobiology-potential"
+                            } else {
+                                "exobiology-high"
+                            }
+                            .into(),
+                            title: if predicted {
+                                "EXOBIOLOGY · Valuable candidate"
+                            } else {
+                                "EXOBIOLOGY · High-value species confirmed"
+                            }
+                            .into(),
+                            detail: format!(
+                                "{} · {} · {}",
+                                candidate["body"].as_str().unwrap_or("Unknown body"),
+                                candidate["species"].as_str().unwrap_or("Unknown species"),
+                                if predicted {
+                                    "Predicted · verify on surface"
+                                } else {
+                                    "Journal species identification"
+                                }
+                            ),
+                            test: false,
+                            estimated_value: Some(ValueEstimate {
+                                credits,
+                                basis: "organic",
+                            }),
+                        });
                     }
                 }
             }
@@ -501,22 +534,59 @@ mod tests {
     }
     #[test]
     fn opportunity_notices_use_thresholds_and_deduplicate_without_dropping_other_events() {
-        let mut gate=NoticeGate::default();
-        let now=chrono::DateTime::parse_from_rfc3339("2026-10-23T10:00:01Z").unwrap().timestamp_millis();
-        let prefs=json!({"intelligence":{"minimumValue":10000000}});
-        gate.inspect("A",&[],true,&prefs,now,false,&HashMap::new());
-        let mut scan=row("one","Scan");
-        scan["exobiology"]=json!({"signature":"1:2:stratum:predicted","species":"Stratum Tectonicas", "body":"A 1","value":19010800,"confirmed":false});
-        let notices=gate.inspect("A",&[scan.clone()],true,&prefs,now,false,&HashMap::new());
-        assert_eq!(notices.len(),1);assert_eq!(notices[0].kind,"exobiology-potential");
-        scan["id"]=json!("two");
-        assert!(gate.inspect("A",&[scan.clone()],true,&prefs,now,false,&HashMap::new()).is_empty());
-        scan["id"]=json!("three");scan["event"]=json!("ScanOrganic");scan["scan_type"]=json!("Log");
-        scan["exobiology"]["confirmed"]=json!(true);scan["exobiology"]["signature"]=json!("1:2:stratum:confirmed");
-        let notices=gate.inspect("A",&[scan.clone()],true,&prefs,now,false,&HashMap::new());
-        assert_eq!(notices.len(),2);assert_eq!(notices[0].kind,"exobiology-high");assert_eq!(notices[1].kind,"sampling");
-        scan["id"]=json!("four");scan["exobiology"]["signature"]=json!("1:3:other:confirmed");
-        let quiet=json!({"sampling":false,"intelligence":{"minimumValue":20000000}});
-        assert!(gate.inspect("A",&[scan],true,&quiet,now,false,&HashMap::new()).is_empty());
+        let mut gate = NoticeGate::default();
+        let now = chrono::DateTime::parse_from_rfc3339("2026-10-23T10:00:01Z")
+            .unwrap()
+            .timestamp_millis();
+        let prefs = json!({"intelligence":{"minimumValue":10000000}});
+        gate.inspect("A", &[], true, &prefs, now, false, &HashMap::new());
+        let mut scan = row("one", "Scan");
+        scan["exobiology"] = json!({"signature":"1:2:stratum:predicted","species":"Stratum Tectonicas", "body":"A 1","value":19010800,"confirmed":false});
+        let notices = gate.inspect(
+            "A",
+            &[scan.clone()],
+            true,
+            &prefs,
+            now,
+            false,
+            &HashMap::new(),
+        );
+        assert_eq!(notices.len(), 1);
+        assert_eq!(notices[0].kind, "exobiology-potential");
+        scan["id"] = json!("two");
+        assert!(gate
+            .inspect(
+                "A",
+                &[scan.clone()],
+                true,
+                &prefs,
+                now,
+                false,
+                &HashMap::new()
+            )
+            .is_empty());
+        scan["id"] = json!("three");
+        scan["event"] = json!("ScanOrganic");
+        scan["scan_type"] = json!("Log");
+        scan["exobiology"]["confirmed"] = json!(true);
+        scan["exobiology"]["signature"] = json!("1:2:stratum:confirmed");
+        let notices = gate.inspect(
+            "A",
+            &[scan.clone()],
+            true,
+            &prefs,
+            now,
+            false,
+            &HashMap::new(),
+        );
+        assert_eq!(notices.len(), 2);
+        assert_eq!(notices[0].kind, "exobiology-high");
+        assert_eq!(notices[1].kind, "sampling");
+        scan["id"] = json!("four");
+        scan["exobiology"]["signature"] = json!("1:3:other:confirmed");
+        let quiet = json!({"sampling":false,"intelligence":{"minimumValue":20000000}});
+        assert!(gate
+            .inspect("A", &[scan], true, &quiet, now, false, &HashMap::new())
+            .is_empty());
     }
 }

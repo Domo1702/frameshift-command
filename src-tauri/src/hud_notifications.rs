@@ -292,7 +292,10 @@ impl Engine {
                 }
             }
         }
-        let cooldown_key = if item.priority == Priority::Critical || item.aggregate.is_some() || item.distinct_transition {
+        let cooldown_key = if item.priority == Priority::Critical
+            || item.aggregate.is_some()
+            || item.distinct_transition
+        {
             key.clone()
         } else {
             item.category.into()

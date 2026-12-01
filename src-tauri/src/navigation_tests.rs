@@ -3,20 +3,23 @@ use serde_json::{json, Value};
 #[test]
 fn direct_tracking_keeps_paused_progress_and_validates_the_vehicle() {
     let mut c = c("galaxy");
-    action(&mut c,"confirm",Value::Null,"2026-11-02T10:01:00Z").unwrap();
-    action(&mut c,"pause",Value::Null,"2026-11-02T10:02:00Z").unwrap();
-    c.navigation.routes[0].reviewed=false;
-    let progress=c.navigation.routes[0].completed.clone();
-    assert!(action(&mut c,"activate",json!("r"),"2026-11-02T10:03:00Z").is_err());
-    action(&mut c,"track",json!("r"),"2026-11-02T10:04:00Z").unwrap();
-    assert_eq!(c.navigation.routes[0].next,2);
-    assert_eq!(serde_json::to_value(&c.navigation.routes[0].completed).unwrap(),serde_json::to_value(progress).unwrap());
+    action(&mut c, "confirm", Value::Null, "2026-11-02T10:01:00Z").unwrap();
+    action(&mut c, "pause", Value::Null, "2026-11-02T10:02:00Z").unwrap();
+    c.navigation.routes[0].reviewed = false;
+    let progress = c.navigation.routes[0].completed.clone();
+    assert!(action(&mut c, "activate", json!("r"), "2026-11-02T10:03:00Z").is_err());
+    action(&mut c, "track", json!("r"), "2026-11-02T10:04:00Z").unwrap();
+    assert_eq!(c.navigation.routes[0].next, 2);
+    assert_eq!(
+        serde_json::to_value(&c.navigation.routes[0].completed).unwrap(),
+        serde_json::to_value(progress).unwrap()
+    );
     assert!(c.navigation.routes[0].reviewed);
-    action(&mut c,"pause",Value::Null,"2026-11-02T10:05:00Z").unwrap();
-    c.current_ship=Some("different".into());
-    assert!(action(&mut c,"track",json!("r"),"2026-11-02T10:06:00Z").is_err());
+    action(&mut c, "pause", Value::Null, "2026-11-02T10:05:00Z").unwrap();
+    c.current_ship = Some("different".into());
+    assert!(action(&mut c, "track", json!("r"), "2026-11-02T10:06:00Z").is_err());
     assert!(c.navigation.active.is_none());
-    assert_eq!(c.navigation.routes[0].next,2);
+    assert_eq!(c.navigation.routes[0].next, 2);
 }
 #[test]
 fn a_duplicate_can_be_reviewed_and_bound_to_the_current_ship() {
@@ -346,7 +349,10 @@ fn tracking_a_finished_route_starts_it_over_and_pauses_the_one_tracked_before() 
     assert_eq!(c.navigation.routes[0].status, "completed");
     action(&mut c, "track", json!("r"), "2026-11-02T10:03:00Z").unwrap();
     let r = &c.navigation.routes[0];
-    assert_eq!((r.next, r.status.as_str(), r.completed.len()), (1, "active", 0));
+    assert_eq!(
+        (r.next, r.status.as_str(), r.completed.len()),
+        (1, "active", 0)
+    );
 
     let other = Route {
         id: "other".into(),
@@ -358,13 +364,17 @@ fn tracking_a_finished_route_starts_it_over_and_pauses_the_one_tracked_before() 
     let old = c.navigation.routes.iter().find(|r| r.id == "r").unwrap();
     assert_eq!((old.status.as_str(), old.next), ("paused", 2));
     assert_eq!(c.navigation.active.as_deref(), Some("other"));
-    let kinds: Vec<_> = c.navigation.history[..2].iter().map(|h| h["kind"].clone()).collect();
+    let kinds: Vec<_> = c.navigation.history[..2]
+        .iter()
+        .map(|h| h["kind"].clone())
+        .collect();
     assert_eq!(kinds, [json!("resumed"), json!("pause")]);
     assert_eq!(c.navigation.history[1]["detail"]["id"], "r");
 }
 #[test]
 fn waypoints_saved_before_the_tritium_fields_read_them_as_unknown() {
-    let w: Waypoint = serde_json::from_value(json!({"system":"A","neutron":false,"refuel":false})).unwrap();
+    let w: Waypoint =
+        serde_json::from_value(json!({"system":"A","neutron":false,"refuel":false})).unwrap();
     assert_eq!((w.icy_ring, w.pristine), (None, None));
     let w: Waypoint =
         serde_json::from_value(json!({"system":"A","icy_ring":true,"pristine":false})).unwrap();

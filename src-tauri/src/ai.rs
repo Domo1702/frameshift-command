@@ -60,16 +60,30 @@ fn tool_data(name: &str, c: &Commander) -> Value {
             json!({"scope":"local journal history only","observations":c.hotspots})
         }
         "search_hge_candidates" => {
-            let observations: std::collections::BTreeMap<_, _> = c.signals.iter().filter(|(_, s)|
-                crate::state::text(s, "USSType").to_lowercase().contains("veryvaluable") ||
-                crate::state::label(s, "SignalName").to_lowercase().contains("high grade emissions")
-            ).collect();
+            let observations: std::collections::BTreeMap<_, _> = c
+                .signals
+                .iter()
+                .filter(|(_, s)| {
+                    crate::state::text(s, "USSType")
+                        .to_lowercase()
+                        .contains("veryvaluable")
+                        || crate::state::label(s, "SignalName")
+                            .to_lowercase()
+                            .contains("high grade emissions")
+                })
+                .collect();
             json!({"predictions":"This tool returns local observations only. The HGE view can search community faction-condition candidates with separate Spansh consent; candidate conditions do not confirm a signal or drop.","observations":observations})
         }
         _ => json!({"error":"Tool unavailable"}),
     }
 }
-pub async fn ask(question: String, model: String, commander: Commander, builds: Vec<Value>, reports: Vec<Value>) -> Result<Value> {
+pub async fn ask(
+    question: String,
+    model: String,
+    commander: Commander,
+    builds: Vec<Value>,
+    reports: Vec<Value>,
+) -> Result<Value> {
     if !["gpt-6-luna", "gpt-6.1-sol"].contains(&model.as_str()) {
         return Err("Unsupported configured model".into());
     }
@@ -126,11 +140,20 @@ pub async fn ask(question: String, model: String, commander: Commander, builds: 
         input.extend(output.iter().cloned());
         for call in calls {
             let name = call["name"].as_str().unwrap_or("");
-            let args: Value = serde_json::from_str(call["arguments"].as_str().unwrap_or("{}")).unwrap_or(Value::Null);
-            let data = if TOOLS.iter().any(|(n,_)|*n == name) {
-                if args == json!({}) {tool_data(name,&commander)} else {json!({"error":"This tool accepts no arguments"})}
-            } else {crate::ai_tools::execute(name,&args,&builds,&reports)};
-            if name == "propose_build" && data["status"] == "PROPOSAL_ONLY" && proposals.len() < 3 { proposals.push(data.clone()); }
+            let args: Value = serde_json::from_str(call["arguments"].as_str().unwrap_or("{}"))
+                .unwrap_or(Value::Null);
+            let data = if TOOLS.iter().any(|(n, _)| *n == name) {
+                if args == json!({}) {
+                    tool_data(name, &commander)
+                } else {
+                    json!({"error":"This tool accepts no arguments"})
+                }
+            } else {
+                crate::ai_tools::execute(name, &args, &builds, &reports)
+            };
+            if name == "propose_build" && data["status"] == "PROPOSAL_ONLY" && proposals.len() < 3 {
+                proposals.push(data.clone());
+            }
             let serialized = data.to_string();
             let safe_output = if serialized.len() > 100_000 {
                 json!({"error":"Tool output too large; narrow the question"}).to_string()

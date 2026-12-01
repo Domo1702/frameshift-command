@@ -43,7 +43,7 @@ export function StoredModulesView({
   const types = [...new Set(rows.map(componentType))].sort();
   const sizes = [...new Set(rows.map((m) => String(componentSize(m) ?? 'unknown')))].sort();
   const locations = [...new Set(rows.map((m) => m.StarSystem || 'Unknown'))].sort();
-  const knownLocationCount = locations.filter(location => location !== 'Unknown').length;
+  const knownLocationCount = locations.filter((location) => location !== 'Unknown').length;
   const filtered = rows
     .map((m, i) => ({ m, i }))
     .filter(

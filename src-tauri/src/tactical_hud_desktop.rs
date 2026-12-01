@@ -10,7 +10,10 @@ use std::{
     io::{BufRead, BufReader, Read, Write},
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
-    sync::{mpsc::{self, Receiver, SyncSender}, Arc, Condvar, Mutex},
+    sync::{
+        mpsc::{self, Receiver, SyncSender},
+        Arc, Condvar, Mutex,
+    },
     thread::{self, JoinHandle},
     time::{Duration, Instant},
 };
@@ -43,19 +46,39 @@ pub struct HudStatus {
 impl Default for HudStatus {
     fn default() -> Self {
         Self {
-            process: "Stopped", backend: "Pending".into(), connection: "Disconnected",
-            game_detected: false, focused: false, minimized: false, visible: false,
-            reason: "Runtime stopped".into(), gui_focus: None, telemetry_status: "Status unavailable", frame_ms: 0.0, fps: 0, memory_mib: 0,
-            ack: "None".into(), ack_ms: None, error: None, emergency: false, hotkey_ready: false, test: false,
+            process: "Stopped",
+            backend: "Pending".into(),
+            connection: "Disconnected",
+            game_detected: false,
+            focused: false,
+            minimized: false,
+            visible: false,
+            reason: "Runtime stopped".into(),
+            gui_focus: None,
+            telemetry_status: "Status unavailable",
+            frame_ms: 0.0,
+            fps: 0,
+            memory_mib: 0,
+            ack: "None".into(),
+            ack_ms: None,
+            error: None,
+            emergency: false,
+            hotkey_ready: false,
+            test: false,
             production_revision: 0,
         }
     }
 }
 
 #[derive(Clone, Copy)]
-enum Run { Game, Test }
+enum Run {
+    Game,
+    Test,
+}
 impl Run {
-    fn test(self) -> bool { matches!(self, Self::Test) }
+    fn test(self) -> bool {
+        matches!(self, Self::Test)
+    }
 }
 
 #[derive(Default)]
@@ -74,7 +97,10 @@ struct Inner {
 }
 impl Inner {
     fn status(&self) -> HudStatus {
-        HudStatus { production_revision: self.production.revision(), ..self.status.clone() }
+        HudStatus {
+            production_revision: self.production.revision(),
+            ..self.status.clone()
+        }
     }
     fn clear_notices(&mut self) {
         self.production.clear_active();
@@ -93,7 +119,11 @@ pub struct HudRuntime {
 }
 impl HudRuntime {
     fn with<T>(&self, f: impl FnOnce(&mut Inner) -> T) -> Result<T> {
-        let mut state = self.shared.state.lock().map_err(|_| "Tactical HUD state unavailable")?;
+        let mut state = self
+            .shared
+            .state
+            .lock()
+            .map_err(|_| "Tactical HUD state unavailable")?;
         let result = f(&mut state);
         self.shared.wake.notify_one();
         Ok(result)
@@ -106,30 +136,67 @@ impl HudRuntime {
             state.production.lifecycle(lifecycle);
             state.clear_notices();
             state.production.latest(now_ms())
-        }) { emit(app, view); }
+        }) {
+            emit(app, view);
+        }
     }
 
-    pub fn observe(&self, app: &tauri::AppHandle, db: &Database, path: &Path, status: Option<&Value>,
-        session: i64, historical: bool, journal_changed: bool) -> Vec<Announcement> {
+    pub fn observe(
+        &self,
+        app: &tauri::AppHandle,
+        db: &Database,
+        path: &Path,
+        status: Option<&Value>,
+        session: i64,
+        historical: bool,
+        journal_changed: bool,
+    ) -> Vec<Announcement> {
         if let Ok(Some((view, speech))) = self.with(|state| {
-            let parsed = status.map_or_else(Telemetry::default, |v| Telemetry::from_status(v, session));
+            let parsed =
+                status.map_or_else(Telemetry::default, |v| Telemetry::from_status(v, session));
             state.telemetry = parsed;
             state.status.gui_focus = parsed.gui_focus;
             state.status.telemetry_status = telemetry_label(parsed);
-            let eligible = state.desired.is_some_and(|mode| !mode.test()) && state.frame.as_ref().is_some_and(|f|
-                decision(f.enabled, state.status.emergency, f.mode == "disabled", f.visibility, parsed, state.game)
-                    == "Eligible to render");
+            let eligible = state.desired.is_some_and(|mode| !mode.test())
+                && state.frame.as_ref().is_some_and(|f| {
+                    decision(
+                        f.enabled,
+                        state.status.emergency,
+                        f.mode == "disabled",
+                        f.visibility,
+                        parsed,
+                        state.game,
+                    ) == "Eligible to render"
+                });
             let before = state.production.revision();
-            if state.production.advance(db, path, status, session, historical, journal_changed, eligible, now_ms()).is_err() {
+            if state
+                .production
+                .advance(
+                    db,
+                    path,
+                    status,
+                    session,
+                    historical,
+                    journal_changed,
+                    eligible,
+                    now_ms(),
+                )
+                .is_err()
+            {
                 state.production.lifecycle("Degraded");
                 state.telemetry = Telemetry::default();
                 state.status.gui_focus = None;
                 state.status.telemetry_status = "Status unavailable";
                 state.clear_notices();
             }
-            if before == state.production.revision() { return None; }
+            if before == state.production.revision() {
+                return None;
+            }
             persist_history(db, &state.production);
-            Some((state.production.latest(now_ms()), std::mem::take(&mut state.production.engine.speech)))
+            Some((
+                state.production.latest(now_ms()),
+                std::mem::take(&mut state.production.engine.speech),
+            ))
         }) {
             emit(app, view);
             return speech;
@@ -143,7 +210,8 @@ fn emit(app: &tauri::AppHandle, view: View) {
 }
 
 fn read_preferences(raw: &Value) -> Preferences {
-    let mut prefs: Preferences = serde_json::from_value(raw["notifications"].clone()).unwrap_or_default();
+    let mut prefs: Preferences =
+        serde_json::from_value(raw["notifications"].clone()).unwrap_or_default();
     prefs.enabled = raw["enabled"].as_bool().unwrap_or_default();
     prefs.mine_threshold = raw["mineThreshold"].as_f64().unwrap_or(30.).clamp(0., 100.);
     prefs.priorities = serde_json::from_value(raw["priorities"].clone()).unwrap_or_default();
@@ -170,10 +238,14 @@ pub fn update_preferences(app: &tauri::AppHandle, db: &Database, raw: &Value) {
             let _ = db.set_pref(HISTORY_PREF, &Value::Null);
         }
         state.production.preferences(prefs, now_ms());
-        if !state.production.prefs.enabled { state.clear_notices(); }
+        if !state.production.prefs.enabled {
+            state.clear_notices();
+        }
         persist_history(db, &state.production);
         state.production.latest(now_ms())
-    }) { emit(app, view); }
+    }) {
+        emit(app, view);
+    }
 }
 
 struct Running {
@@ -190,11 +262,17 @@ struct Running {
     ready: bool,
 }
 
-fn channel(program: &mut Command) -> std::io::Result<(Child, Box<dyn Write + Send>, Box<dyn Read + Send>)> {
+fn channel(
+    program: &mut Command,
+) -> std::io::Result<(Child, Box<dyn Write + Send>, Box<dyn Read + Send>)> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        let mut child = program.creation_flags(0x08000000).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn()?;
+        let mut child = program
+            .creation_flags(0x08000000)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()?;
         let writer = child.stdin.take().expect("piped HUD stdin");
         let reader = child.stdout.take().expect("piped HUD stdout");
         Ok((child, Box::new(writer), Box::new(reader)))
@@ -206,13 +284,19 @@ fn channel(program: &mut Command) -> std::io::Result<(Child, Box<dyn Write + Sen
         let child_in: OwnedFd = child.try_clone()?.into();
         let child_out: OwnedFd = child.into();
         let reader = parent.try_clone()?;
-        let process = program.stdin(Stdio::from(child_in)).stdout(Stdio::from(child_out)).spawn()?;
+        let process = program
+            .stdin(Stdio::from(child_in))
+            .stdout(Stdio::from(child_out))
+            .spawn()?;
         Ok((process, Box::new(parent), Box::new(reader)))
     }
     #[cfg(not(any(windows, target_os = "linux")))]
     {
         let _ = program;
-        Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "Unsupported desktop"))
+        Err(std::io::Error::new(
+            std::io::ErrorKind::Unsupported,
+            "Unsupported desktop",
+        ))
     }
 }
 
@@ -224,29 +308,60 @@ impl Running {
         let (incoming, rx) = mpsc::sync_channel(64);
         thread::spawn(move || {
             while let Ok(record) = out.recv() {
-                if writer.write_all(record.as_bytes()).and_then(|()| writer.flush()).is_err() { break; }
+                if writer
+                    .write_all(record.as_bytes())
+                    .and_then(|()| writer.flush())
+                    .is_err()
+                {
+                    break;
+                }
             }
         });
         thread::spawn(move || {
             let mut watcher = BufReader::new(reader);
             loop {
                 let mut bytes = Vec::new();
-                let got = Read::by_ref(&mut watcher).take(513).read_until(b'\n', &mut bytes);
-                if !got.is_ok_and(|n| (1..=512).contains(&n)) || bytes.pop() != Some(b'\n') { break; }
-                let Ok(mut line) = String::from_utf8(bytes) else { break };
-                if line.ends_with('\r') { line.pop(); }
-                if incoming.send(line).is_err() { break; }
+                let got = Read::by_ref(&mut watcher)
+                    .take(513)
+                    .read_until(b'\n', &mut bytes);
+                if !got.is_ok_and(|n| (1..=512).contains(&n)) || bytes.pop() != Some(b'\n') {
+                    break;
+                }
+                let Ok(mut line) = String::from_utf8(bytes) else {
+                    break;
+                };
+                if line.ends_with('\r') {
+                    line.pop();
+                }
+                if incoming.send(line).is_err() {
+                    break;
+                }
             }
         });
         let now = Instant::now();
-        Ok(Self { child, tx, rx, created: now, last_message: now, last_sent: now,
-            last_scene: None, last_gate: (false, 0), pending: None, id: 0, ready: false })
+        Ok(Self {
+            child,
+            tx,
+            rx,
+            created: now,
+            last_message: now,
+            last_sent: now,
+            last_scene: None,
+            last_gate: (false, 0),
+            pending: None,
+            id: 0,
+            ready: false,
+        })
     }
     fn stop(mut self) {
-        let _ = self.tx.try_send(format!("HUD\t{PROTOCOL}\t{}\tStop\n", self.id + 1));
+        let _ = self
+            .tx
+            .try_send(format!("HUD\t{PROTOCOL}\t{}\tStop\n", self.id + 1));
         let deadline = Instant::now() + Duration::from_millis(250);
         while Instant::now() < deadline {
-            if self.child.try_wait().ok().flatten().is_some() { return; }
+            if self.child.try_wait().ok().flatten().is_some() {
+                return;
+            }
             thread::sleep(Duration::from_millis(10));
         }
         let _ = self.child.kill();
@@ -257,20 +372,30 @@ impl Running {
             let line = match self.rx.try_recv() {
                 Ok(line) => line,
                 Err(mpsc::TryRecvError::Empty) => break,
-                Err(mpsc::TryRecvError::Disconnected) => return Err("Renderer IPC disconnected".into()),
+                Err(mpsc::TryRecvError::Disconnected) => {
+                    return Err("Renderer IPC disconnected".into())
+                }
             };
             let fields: Vec<_> = line.split('\t').collect();
-            if fields.get(1) != Some(&PROTOCOL) { return Err("Incompatible renderer IPC version".into()); }
+            if fields.get(1) != Some(&PROTOCOL) {
+                return Err("Incompatible renderer IPC version".into());
+            }
             self.last_message = Instant::now();
             match fields.as_slice() {
-                ["READY", _, backend] if ["D3D11/DirectComposition", "OpenGL/GLX/X11"].contains(backend) && !self.ready => {
+                ["READY", _, backend]
+                    if ["D3D11/DirectComposition", "OpenGL/GLX/X11"].contains(backend)
+                        && !self.ready =>
+                {
                     self.ready = true;
                     state.status.process = "Running";
                     state.status.connection = "Connected";
                     state.status.backend = (*backend).into();
                 }
-                ["ERROR", _, message] if message.len() <= 160 && !message.chars().any(char::is_control) =>
-                    return Err((*message).into()),
+                ["ERROR", _, message]
+                    if message.len() <= 160 && !message.chars().any(char::is_control) =>
+                {
+                    return Err((*message).into())
+                }
                 ["EMERGENCY", _] if self.ready => {
                     state.clear_notices();
                     state.status.emergency = true;
@@ -279,26 +404,48 @@ impl Running {
                 }
                 ["ACK", _, id, response] if self.ready => {
                     let parsed = id.parse::<u64>().ok();
-                    let Some((expected, sent)) = self.pending else { return Err("Unexpected IPC acknowledgement".into()); };
+                    let Some((expected, sent)) = self.pending else {
+                        return Err("Unexpected IPC acknowledgement".into());
+                    };
                     if parsed != Some(expected) || *response != "ok" {
-                        return Err("Renderer rejected a frame or returned an invalid acknowledgement".into());
+                        return Err(
+                            "Renderer rejected a frame or returned an invalid acknowledgement"
+                                .into(),
+                        );
                     }
                     state.status.ack = format!("HUD update {id} acknowledged");
                     state.status.ack_ms = Some(sent.elapsed().as_secs_f64() * 1000.0);
                     self.pending = None;
                 }
-                ["STATUS", _, found, focused, minimized, visible, instance, start, ms, fps, memory, reason, key] if self.ready => {
-                    let flag = |s: &str| match s { "0" => Ok(false), "1" => Ok(true), _ => Err("Invalid renderer status") };
-                    let _: u64 = instance.parse().map_err(|_| "Invalid renderer window state")?;
-                    state.game = Game { detected: flag(found)?, focused: flag(focused)?, minimized: flag(minimized)?,
-                        started_ms: start.parse().map_err(|_| "Invalid renderer game session")? };
+                ["STATUS", _, found, focused, minimized, visible, instance, start, ms, fps, memory, reason, key]
+                    if self.ready =>
+                {
+                    let flag = |s: &str| match s {
+                        "0" => Ok(false),
+                        "1" => Ok(true),
+                        _ => Err("Invalid renderer status"),
+                    };
+                    let _: u64 = instance
+                        .parse()
+                        .map_err(|_| "Invalid renderer window state")?;
+                    state.game = Game {
+                        detected: flag(found)?,
+                        focused: flag(focused)?,
+                        minimized: flag(minimized)?,
+                        started_ms: start.parse().map_err(|_| "Invalid renderer game session")?,
+                    };
                     state.status.game_detected = state.game.detected;
                     state.status.focused = state.game.focused;
                     state.status.minimized = state.game.minimized;
                     state.status.visible = flag(visible)? && !state.status.emergency;
-                    state.status.frame_ms = ms.parse::<f64>().ok().filter(|v| v.is_finite() && *v >= 0.0).ok_or("Invalid frame time")?;
+                    state.status.frame_ms = ms
+                        .parse::<f64>()
+                        .ok()
+                        .filter(|v| v.is_finite() && *v >= 0.0)
+                        .ok_or("Invalid frame time")?;
                     state.status.fps = fps.parse().map_err(|_| "Invalid present count")?;
-                    state.status.memory_mib = memory.parse().map_err(|_| "Invalid renderer memory")?;
+                    state.status.memory_mib =
+                        memory.parse().map_err(|_| "Invalid renderer memory")?;
                     state.status.hotkey_ready = flag(key)?;
                     if *reason == "empty-scene" && state.status.reason == "Eligible to render" {
                         state.status.reason = "No visible cards".into();
@@ -309,41 +456,85 @@ impl Running {
         }
         if (!self.ready && self.created.elapsed() > Duration::from_millis(1450))
             || self.last_message.elapsed() > Duration::from_millis(1400)
-            || self.pending.is_some_and(|(_, at)| at.elapsed() > Duration::from_millis(900)) {
+            || self
+                .pending
+                .is_some_and(|(_, at)| at.elapsed() > Duration::from_millis(900))
+        {
             return Err("Renderer heartbeat or frame acknowledgement timed out".into());
         }
-        if self.child.try_wait().map_err(|_| "Could not monitor Tactical HUD renderer")?.is_some() {
+        if self
+            .child
+            .try_wait()
+            .map_err(|_| "Could not monitor Tactical HUD renderer")?
+            .is_some()
+        {
             return Err("Renderer exited unexpectedly".into());
         }
         Ok(())
     }
 
     fn send(&mut self, state: &mut Inner, mode: Run) -> Result<()> {
-        if !self.ready || self.pending.is_some() { return Ok(()); }
-        let Some(frame) = &state.frame else { return Err("Tactical HUD settings are unavailable".into()); };
-        let live = decision(frame.enabled, state.status.emergency, frame.mode == "disabled",
-            frame.visibility, state.telemetry, state.game);
-        let reason = if !mode.test() && live == "Eligible to render"
-            && frame.production_session_ms != state.telemetry.session_ms { "Waiting for production frame" }
-            else if !mode.test() || !frame.enabled || state.status.emergency { live }
-            else if frame.mode == "disabled" { "Display mode disabled" }
-            else if frame.fixture_eligible { "Eligible to render" }
-            else { &frame.fixture_reason };
+        if !self.ready || self.pending.is_some() {
+            return Ok(());
+        }
+        let Some(frame) = &state.frame else {
+            return Err("Tactical HUD settings are unavailable".into());
+        };
+        let live = decision(
+            frame.enabled,
+            state.status.emergency,
+            frame.mode == "disabled",
+            frame.visibility,
+            state.telemetry,
+            state.game,
+        );
+        let reason = if !mode.test()
+            && live == "Eligible to render"
+            && frame.production_session_ms != state.telemetry.session_ms
+        {
+            "Waiting for production frame"
+        } else if !mode.test() || !frame.enabled || state.status.emergency {
+            live
+        } else if frame.mode == "disabled" {
+            "Display mode disabled"
+        } else if frame.fixture_eligible {
+            "Eligible to render"
+        } else {
+            &frame.fixture_reason
+        };
         state.status.reason = reason.into();
         let visible = reason == "Eligible to render";
-        let started = if mode.test() { 0 } else { state.game.started_ms.max(0) };
+        let started = if mode.test() {
+            0
+        } else {
+            state.game.started_ms.max(0)
+        };
         let gate = (visible, started);
         let changed = self.last_scene != Some(state.frame_revision);
-        if changed || gate != self.last_gate || self.last_sent.elapsed() >= Duration::from_millis(350) {
+        if changed
+            || gate != self.last_gate
+            || self.last_sent.elapsed() >= Duration::from_millis(350)
+        {
             self.id += 1;
             let line = if changed {
-                frame.encode_filtered(self.id, mode.test(), visible, started,
+                frame.encode_filtered(
+                    self.id,
+                    mode.test(),
+                    visible,
+                    started,
                     frame.production_revision >= state.minimum_notice_revision
-                    && frame.production_session_ms == state.telemetry.session_ms)?
+                        && frame.production_session_ms == state.telemetry.session_ms,
+                )?
             } else {
-                format!("HUD\t{PROTOCOL}\t{}\tGate\t{}\t{started}\n", self.id, u8::from(visible))
+                format!(
+                    "HUD\t{PROTOCOL}\t{}\tGate\t{}\t{started}\n",
+                    self.id,
+                    u8::from(visible)
+                )
             };
-            self.tx.try_send(line).map_err(|_| "Renderer IPC is blocked")?;
+            self.tx
+                .try_send(line)
+                .map_err(|_| "Renderer IPC is blocked")?;
             self.last_sent = Instant::now();
             self.pending = Some((self.id, self.last_sent));
             self.last_scene = Some(state.frame_revision);
@@ -358,8 +549,12 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
     let mut active_epoch = 0;
     let mut retry_at = Instant::now();
     loop {
-        let Ok(mut state) = shared.state.lock() else { break };
-        if state.closing { break; }
+        let Ok(mut state) = shared.state.lock() else {
+            break;
+        };
+        if state.closing {
+            break;
+        }
         if state.desired.is_none() || active_epoch != state.epoch {
             active_epoch = state.epoch;
             if let Some(old) = process.take() {
@@ -370,14 +565,26 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
         }
         if let Some(mode) = state.desired {
             if process.is_none() && Instant::now() >= retry_at {
-                let opened = executable.as_deref().ok_or_else(|| "Tactical HUD runtime binary is missing from this FrameShift build".to_string())
+                let opened = executable
+                    .as_deref()
+                    .ok_or_else(|| {
+                        "Tactical HUD runtime binary is missing from this FrameShift build"
+                            .to_string()
+                    })
                     .and_then(Running::open);
                 match opened {
                     Ok(runtime) => {
                         state.game = Game::default();
-                        state.status = HudStatus { process: "Starting", connection: "Handshaking",
-                            reason: "Starting renderer".into(), test: mode.test(), emergency: state.status.emergency,
-                            gui_focus: state.telemetry.gui_focus, telemetry_status: telemetry_label(state.telemetry), ..HudStatus::default() };
+                        state.status = HudStatus {
+                            process: "Starting",
+                            connection: "Handshaking",
+                            reason: "Starting renderer".into(),
+                            test: mode.test(),
+                            emergency: state.status.emergency,
+                            gui_focus: state.telemetry.gui_focus,
+                            telemetry_status: telemetry_label(state.telemetry),
+                            ..HudStatus::default()
+                        };
                         process = Some(runtime);
                     }
                     Err(error) => {
@@ -392,7 +599,10 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
                 }
             }
             if let Some(running) = process.as_mut() {
-                match running.read(&mut state).and_then(|()| running.send(&mut state, mode)) {
+                match running
+                    .read(&mut state)
+                    .and_then(|()| running.send(&mut state, mode))
+                {
                     Ok(()) => {}
                     Err(error) => {
                         state.status.error = Some(error);
@@ -403,7 +613,8 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
                         if retry {
                             state.retries += 1;
                             state.status.process = "Recovering";
-                            retry_at = Instant::now() + Duration::from_millis(400 * state.retries as u64);
+                            retry_at =
+                                Instant::now() + Duration::from_millis(400 * state.retries as u64);
                         } else {
                             state.status.process = "Failed";
                             state.desired = None;
@@ -417,23 +628,49 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
                 }
             }
         }
-        let timeout = if state.desired.is_some() { Duration::from_millis(22) } else { Duration::from_secs(3) };
-        if shared.wake.wait_timeout(state, timeout).is_err() { break; }
+        let timeout = if state.desired.is_some() {
+            Duration::from_millis(22)
+        } else {
+            Duration::from_secs(3)
+        };
+        if shared.wake.wait_timeout(state, timeout).is_err() {
+            break;
+        }
     }
-    if let Some(old) = process { old.stop(); }
+    if let Some(old) = process {
+        old.stop();
+    }
 }
 
 fn telemetry_label(telemetry: Telemetry) -> &'static str {
-    if telemetry.gui_focus.is_some() { "Status.json reconciled" } else { "Status unavailable" }
+    if telemetry.gui_focus.is_some() {
+        "Status.json reconciled"
+    } else {
+        "Status unavailable"
+    }
 }
 
 fn executable(app: &tauri::AppHandle) -> Option<PathBuf> {
-    let name = if cfg!(windows) { "frameshift-tactical-hud.exe" } else { "frameshift-tactical-hud" };
-    let bundle = app.path().resource_dir().ok().map(|p| p.join("tactical-hud").join(name));
-    if let Some(path) = bundle.filter(|p| p.is_file()) { return Some(path); }
+    let name = if cfg!(windows) {
+        "frameshift-tactical-hud.exe"
+    } else {
+        "frameshift-tactical-hud"
+    };
+    let bundle = app
+        .path()
+        .resource_dir()
+        .ok()
+        .map(|p| p.join("tactical-hud").join(name));
+    if let Some(path) = bundle.filter(|p| p.is_file()) {
+        return Some(path);
+    }
     if cfg!(any(debug_assertions, feature = "preview")) {
-        let development = Path::new(env!("CARGO_MANIFEST_DIR")).join("../.tools/tactical-hud/bundle").join(name);
-        if development.is_file() { return Some(development); }
+        let development = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../.tools/tactical-hud/bundle")
+            .join(name);
+        if development.is_file() {
+            return Some(development);
+        }
     }
     None
 }
@@ -444,28 +681,51 @@ pub fn initialize(app: &tauri::AppHandle) {
     let path = executable(app);
     if let Ok(mut inner) = shared.state.lock() {
         if let Ok(db) = app.state::<crate::desktop::Runtime>().live.lock() {
-            let raw = db.get_pref("tactical_hud_v1").ok().flatten().unwrap_or_default();
+            let raw = db
+                .get_pref("tactical_hud_v1")
+                .ok()
+                .flatten()
+                .unwrap_or_default();
             let prefs = read_preferences(&raw);
             if prefs.persist {
-                inner.production.engine.history = db.get_pref(HISTORY_PREF).ok().flatten()
-                    .and_then(|value| serde_json::from_value(value).ok()).unwrap_or_default();
+                inner.production.engine.history = db
+                    .get_pref(HISTORY_PREF)
+                    .ok()
+                    .flatten()
+                    .and_then(|value| serde_json::from_value(value).ok())
+                    .unwrap_or_default();
             }
             inner.production.preferences(prefs, now_ms());
         }
-        inner.status.backend = if cfg!(windows) { "D3D11/DirectComposition" }
-            else if cfg!(target_os = "linux") { "OpenGL/GLX/X11" } else { "Unsupported desktop" }.into();
-        if path.is_none() { inner.status.process = "Runtime not bundled"; }
+        inner.status.backend = if cfg!(windows) {
+            "D3D11/DirectComposition"
+        } else if cfg!(target_os = "linux") {
+            "OpenGL/GLX/X11"
+        } else {
+            "Unsupported desktop"
+        }
+        .into();
+        if path.is_none() {
+            inner.status.process = "Runtime not bundled";
+        }
     }
-    let worker = thread::Builder::new().name("tactical-hud-supervisor".into())
-        .spawn(move || supervisor(work, path)).ok();
-    app.manage(HudRuntime { shared, worker: Mutex::new(worker) });
+    let worker = thread::Builder::new()
+        .name("tactical-hud-supervisor".into())
+        .spawn(move || supervisor(work, path))
+        .ok();
+    app.manage(HudRuntime {
+        shared,
+        worker: Mutex::new(worker),
+    });
 }
 
 pub fn shutdown(app: &tauri::AppHandle) {
     if let Some(runtime) = app.try_state::<HudRuntime>() {
         let _ = runtime.with(|inner| inner.closing = true);
         if let Ok(mut worker) = runtime.worker.lock() {
-            if let Some(thread) = worker.take() { let _ = thread.join(); }
+            if let Some(thread) = worker.take() {
+                let _ = thread.join();
+            }
         }
     }
 }
@@ -474,13 +734,21 @@ pub fn shutdown(app: &tauri::AppHandle) {
 pub fn tactical_hud_sync(runtime: State<'_, HudRuntime>, frame: Presentation) -> Result<HudStatus> {
     frame.validate()?;
     runtime.with(|inner| {
-        if frame.enabled && !inner.frame.as_ref().is_some_and(|previous| previous.enabled) {
+        if frame.enabled
+            && !inner
+                .frame
+                .as_ref()
+                .is_some_and(|previous| previous.enabled)
+        {
             inner.desired = Some(Run::Game);
         }
         if !frame.enabled {
             inner.desired = None;
-            inner.status = HudStatus { reason: "Feature disabled".into(),
-                emergency: inner.status.emergency, ..HudStatus::default() };
+            inner.status = HudStatus {
+                reason: "Feature disabled".into(),
+                emergency: inner.status.emergency,
+                ..HudStatus::default()
+            };
         }
         inner.frame = Some(frame);
         inner.frame_revision = inner.frame_revision.wrapping_add(1);
@@ -489,7 +757,12 @@ pub fn tactical_hud_sync(runtime: State<'_, HudRuntime>, frame: Presentation) ->
 }
 #[tauri::command]
 pub fn tactical_hud_status(runtime: State<'_, HudRuntime>) -> Result<HudStatus> {
-    runtime.shared.state.lock().map(|inner| inner.status()).map_err(|_| "Tactical HUD state unavailable".into())
+    runtime
+        .shared
+        .state
+        .lock()
+        .map(|inner| inner.status())
+        .map_err(|_| "Tactical HUD state unavailable".into())
 }
 #[tauri::command]
 pub fn tactical_hud_production(runtime: State<'_, HudRuntime>) -> Result<View> {
@@ -499,9 +772,15 @@ pub fn tactical_hud_production(runtime: State<'_, HudRuntime>) -> Result<View> {
 #[tauri::command]
 pub fn tactical_hud_mining(app: tauri::AppHandle) -> Result<Option<Value>> {
     let runtime = app.state::<crate::desktop::Runtime>();
-    if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) { return Ok(None); }
+    if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
+        return Ok(None);
+    }
     let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
-    Ok(db.state.active.as_ref().and_then(|id| db.state.commanders.get(id))
+    Ok(db
+        .state
+        .active
+        .as_ref()
+        .and_then(|id| db.state.commanders.get(id))
         .map(|commander| crate::mining_intel::view(commander, now_ms(), true)))
 }
 
@@ -511,14 +790,22 @@ pub fn tactical_hud_mining_replay(scenario: Option<String>, cursor: usize) -> Re
 }
 
 #[tauri::command]
-pub fn tactical_hud_mining_control(app: tauri::AppHandle, scope: String, action: String, payload: Value) -> Result<Value> {
+pub fn tactical_hud_mining_control(
+    app: tauri::AppHandle,
+    scope: String,
+    action: String,
+    payload: Value,
+) -> Result<Value> {
     let runtime = app.state::<crate::desktop::Runtime>();
     if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
         return Err("Choose a live Commander to edit mining intelligence.".into());
     }
     let mut db = runtime.live.lock().map_err(|_| "Database lock failed")?;
     let mut next = db.state.clone();
-    let commander = next.active.as_ref().and_then(|id| next.commanders.get_mut(id))
+    let commander = next
+        .active
+        .as_ref()
+        .and_then(|id| next.commanders.get_mut(id))
         .ok_or("Select an imported Commander.")?;
     if crate::mining_intel::commander_scope(commander) != scope {
         return Err("The active Commander changed. Refresh the mining inspector and retry.".into());
@@ -529,16 +816,29 @@ pub fn tactical_hud_mining_control(app: tauri::AppHandle, scope: String, action:
     db.save_state(next)?;
     let runtime = app.state::<HudRuntime>();
     let (view, speech) = runtime.with(|state| {
-        let eligible = state.desired.is_some_and(|mode| !mode.test()) && state.frame.as_ref().is_some_and(|f|
-            decision(f.enabled, state.status.emergency, f.mode == "disabled", f.visibility, state.telemetry, state.game)
-                == "Eligible to render");
+        let eligible = state.desired.is_some_and(|mode| !mode.test())
+            && state.frame.as_ref().is_some_and(|f| {
+                decision(
+                    f.enabled,
+                    state.status.emergency,
+                    f.mode == "disabled",
+                    f.visibility,
+                    state.telemetry,
+                    state.game,
+                ) == "Eligible to render"
+            });
         state.production.refresh_mining(&db, now, true, eligible);
         persist_history(&db, &state.production);
-        (state.production.latest(now), std::mem::take(&mut state.production.engine.speech))
+        (
+            state.production.latest(now),
+            std::mem::take(&mut state.production.engine.speech),
+        )
     })?;
     drop(db);
     emit(&app, view);
-    if !speech.is_empty() { crate::voice::hud_announcements(&app, speech); }
+    if !speech.is_empty() {
+        crate::voice::hud_announcements(&app, speech);
+    }
     crate::desktop::publish(&app);
     Ok(data)
 }
@@ -546,9 +846,15 @@ pub fn tactical_hud_mining_control(app: tauri::AppHandle, scope: String, action:
 #[tauri::command]
 pub fn tactical_hud_exobiology(app: tauri::AppHandle) -> Result<Option<Value>> {
     let runtime = app.state::<crate::desktop::Runtime>();
-    if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) { return Ok(None); }
+    if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
+        return Ok(None);
+    }
     let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
-    Ok(db.state.active.as_ref().and_then(|id| db.state.commanders.get(id))
+    Ok(db
+        .state
+        .active
+        .as_ref()
+        .and_then(|id| db.state.commanders.get(id))
         .map(|c| crate::hud_exobiology::view(c, now_ms(), true)))
 }
 
@@ -558,28 +864,57 @@ pub fn tactical_hud_exobiology_replay(scenario: String, cursor: usize) -> Result
 }
 
 #[tauri::command]
-pub fn tactical_hud_exobiology_control(app: tauri::AppHandle, scope: String, action: String, payload: Value) -> Result<Value> {
+pub fn tactical_hud_exobiology_control(
+    app: tauri::AppHandle,
+    scope: String,
+    action: String,
+    payload: Value,
+) -> Result<Value> {
     let runtime = app.state::<crate::desktop::Runtime>();
-    if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) { return Err("Choose a live Commander.".into()); }
+    if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
+        return Err("Choose a live Commander.".into());
+    }
     let mut db = runtime.live.lock().map_err(|_| "Database lock failed")?;
     let mut next = db.state.clone();
-    let c = next.active.as_ref().and_then(|id| next.commanders.get_mut(id)).ok_or("Select an imported Commander.")?;
-    if crate::hud_exobiology::scope(c) != scope { return Err("The active Commander changed. Refresh the inspector and retry.".into()); }
+    let c = next
+        .active
+        .as_ref()
+        .and_then(|id| next.commanders.get_mut(id))
+        .ok_or("Select an imported Commander.")?;
+    if crate::hud_exobiology::scope(c) != scope {
+        return Err("The active Commander changed. Refresh the inspector and retry.".into());
+    }
     let now = now_ms();
     crate::hud_exobiology::control(c, &action, payload, now)?;
     let data = crate::hud_exobiology::view(c, now, true);
     db.save_state(next)?;
     let runtime = app.state::<HudRuntime>();
     let (view, speech) = runtime.with(|state| {
-        let eligible = state.desired.is_some_and(|mode| !mode.test()) && state.frame.as_ref().is_some_and(|f|
-            decision(f.enabled, state.status.emergency, f.mode == "disabled", f.visibility, state.telemetry, state.game) == "Eligible to render");
-        state.production.refresh_exobiology(&db, now, true, eligible);
+        let eligible = state.desired.is_some_and(|mode| !mode.test())
+            && state.frame.as_ref().is_some_and(|f| {
+                decision(
+                    f.enabled,
+                    state.status.emergency,
+                    f.mode == "disabled",
+                    f.visibility,
+                    state.telemetry,
+                    state.game,
+                ) == "Eligible to render"
+            });
+        state
+            .production
+            .refresh_exobiology(&db, now, true, eligible);
         persist_history(&db, &state.production);
-        (state.production.latest(now), std::mem::take(&mut state.production.engine.speech))
+        (
+            state.production.latest(now),
+            std::mem::take(&mut state.production.engine.speech),
+        )
     })?;
     drop(db);
     emit(&app, view);
-    if !speech.is_empty() { crate::voice::hud_announcements(&app, speech); }
+    if !speech.is_empty() {
+        crate::voice::hud_announcements(&app, speech);
+    }
     crate::desktop::publish(&app);
     Ok(data)
 }
@@ -592,13 +927,20 @@ pub fn tactical_hud_export(runtime: State<'_, HudRuntime>) -> Result<Value> {
     runtime.with(|inner| inner.production.diagnostics_export())
 }
 #[tauri::command]
-pub fn tactical_hud_replay(scenario: String, cursor: usize) -> Result<crate::hud_telemetry::ReplayFrame> {
+pub fn tactical_hud_replay(
+    scenario: String,
+    cursor: usize,
+) -> Result<crate::hud_telemetry::ReplayFrame> {
     crate::hud_telemetry::replay(&scenario, cursor)
 }
 #[tauri::command]
 pub fn tactical_hud_notice(app: tauri::AppHandle, action: String, id: String) -> Result<View> {
-    if action == "dismiss" { crate::voice::cancel_hud(&app, Some(&id)); }
-    if action == "clear-active" { crate::voice::cancel_hud(&app, None); }
+    if action == "dismiss" {
+        crate::voice::cancel_hud(&app, Some(&id));
+    }
+    if action == "clear-active" {
+        crate::voice::cancel_hud(&app, None);
+    }
     let state = app.state::<crate::desktop::Runtime>();
     let db = state.live.lock().map_err(|_| "Database lock failed")?;
     app.state::<HudRuntime>().with(|inner| {
@@ -609,8 +951,14 @@ pub fn tactical_hud_notice(app: tauri::AppHandle, action: String, id: String) ->
 }
 
 #[tauri::command]
-pub fn tactical_hud_action(app: tauri::AppHandle, runtime: State<'_, HudRuntime>, action: String) -> Result<HudStatus> {
-    if matches!(action.as_str(), "hide" | "stop" | "test" | "restart") { crate::voice::cancel_hud(&app, None); }
+pub fn tactical_hud_action(
+    app: tauri::AppHandle,
+    runtime: State<'_, HudRuntime>,
+    action: String,
+) -> Result<HudStatus> {
+    if matches!(action.as_str(), "hide" | "stop" | "test" | "restart") {
+        crate::voice::cancel_hud(&app, None);
+    }
     let (status, view) = runtime.with(|inner| -> Result<_> {
         match action.as_str() {
             "hide" => {
@@ -623,7 +971,10 @@ pub fn tactical_hud_action(app: tauri::AppHandle, runtime: State<'_, HudRuntime>
             "stop" => {
                 inner.desired = None;
                 inner.clear_notices();
-                inner.status = HudStatus { emergency: inner.status.emergency, ..HudStatus::default() };
+                inner.status = HudStatus {
+                    emergency: inner.status.emergency,
+                    ..HudStatus::default()
+                };
             }
             "start" | "test" | "restart" => {
                 if !inner.frame.as_ref().is_some_and(|frame| frame.enabled) {
@@ -634,7 +985,11 @@ pub fn tactical_hud_action(app: tauri::AppHandle, runtime: State<'_, HudRuntime>
                     "restart" => inner.desired.unwrap_or(Run::Game),
                     _ => Run::Game,
                 };
-                if action == "restart" || inner.desired.is_none_or(|active| active.test() != mode.test()) {
+                if action == "restart"
+                    || inner
+                        .desired
+                        .is_none_or(|active| active.test() != mode.test())
+                {
                     inner.epoch += 1;
                     inner.clear_notices();
                     inner.retries = 0;

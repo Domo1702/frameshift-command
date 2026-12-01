@@ -116,7 +116,7 @@ try {
   await eventually(
     () =>
       execute(
-        "return document.querySelectorAll(\".hge-candidate-state\").length>0 && !document.querySelector(\".hge-candidate-context button\").disabled",
+        'return document.querySelectorAll(".hge-candidate-state").length>0 && !document.querySelector(".hge-candidate-context button").disabled',
       ),
     'Dashboard results',
   );

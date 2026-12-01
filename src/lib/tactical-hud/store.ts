@@ -2,29 +2,76 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 import { listen } from '@tauri-apps/api/event';
 import { command, desktop } from '../bridge';
-import { defaults, decide, effectiveMode, preferenceKey, readConfig, type Activity, type Config } from './model';
+import {
+  defaults,
+  decide,
+  effectiveMode,
+  preferenceKey,
+  readConfig,
+  type Activity,
+  type Config,
+} from './model';
 import { applyFixture, newSimulation, type Simulation } from './simulation';
 import { buildScene } from './skin';
 import { productionScene } from './live-scene';
 import type { Production } from './production';
 
 export type NativeStatus = {
-  process: string; backend: string; connection: string; gameDetected: boolean; focused: boolean;
-  minimized: boolean; visible: boolean; reason: string; guiFocus: number | null; telemetryStatus: string; frameMs: number;
-  fps: number; memoryMib: number; ack: string; ackMs: number | null; error: string | null;
-  emergency: boolean; hotkeyReady: boolean; test: boolean; productionRevision: number;
+  process: string;
+  backend: string;
+  connection: string;
+  gameDetected: boolean;
+  focused: boolean;
+  minimized: boolean;
+  visible: boolean;
+  reason: string;
+  guiFocus: number | null;
+  telemetryStatus: string;
+  frameMs: number;
+  fps: number;
+  memoryMib: number;
+  ack: string;
+  ackMs: number | null;
+  error: string | null;
+  emergency: boolean;
+  hotkeyReady: boolean;
+  test: boolean;
+  productionRevision: number;
 };
 const browserStatus: NativeStatus = {
-  process: 'Browser preview', backend: 'Browser', connection: 'Desktop required', gameDetected: false,
-  focused: false, minimized: false, visible: false, reason: 'Desktop runtime unavailable',
-  guiFocus: null, telemetryStatus: 'Status unavailable', frameMs: 0, fps: 0, memoryMib: 0, ack: 'None', ackMs: null, error: null,
-  emergency: false, hotkeyReady: false, test: false, productionRevision: 0,
+  process: 'Browser preview',
+  backend: 'Browser',
+  connection: 'Desktop required',
+  gameDetected: false,
+  focused: false,
+  minimized: false,
+  visible: false,
+  reason: 'Desktop runtime unavailable',
+  guiFocus: null,
+  telemetryStatus: 'Status unavailable',
+  frameMs: 0,
+  fps: 0,
+  memoryMib: 0,
+  ack: 'None',
+  ackMs: null,
+  error: null,
+  emergency: false,
+  hotkeyReady: false,
+  test: false,
+  productionRevision: 0,
 };
 
 type State = {
-  config: Config; ready: boolean; simulation: Simulation; previewMode: Activity; now: number;
+  config: Config;
+  ready: boolean;
+  simulation: Simulation;
+  previewMode: Activity;
+  now: number;
   production: Production | null;
-  emergency: boolean; status: NativeStatus; error: string | null; busy: boolean;
+  emergency: boolean;
+  status: NativeStatus;
+  error: string | null;
+  busy: boolean;
   update: (change: (config: Config) => Config) => void;
   setPreview: (mode: Activity) => void;
   simulate: (input: unknown) => void;
@@ -35,19 +82,35 @@ let writes = Promise.resolve();
 let boot: Promise<void> | undefined;
 let sceneSync: (() => Promise<void>) | undefined;
 export const useHud = create<State>((set, get) => ({
-  config: defaults(), ready: false, simulation: newSimulation(), now: Date.now(), previewMode: 'mining', production: null,
-  emergency: false, status: desktop ? { ...browserStatus, process: 'Stopped', backend: 'Pending', connection: 'Disconnected' } : browserStatus,
-  error: null, busy: false,
+  config: defaults(),
+  ready: false,
+  simulation: newSimulation(),
+  now: Date.now(),
+  previewMode: 'mining',
+  production: null,
+  emergency: false,
+  status: desktop
+    ? { ...browserStatus, process: 'Stopped', backend: 'Pending', connection: 'Disconnected' }
+    : browserStatus,
+  error: null,
+  busy: false,
   update(change) {
     if (!get().ready) return;
     const next = readConfig(change(get().config));
     set({ config: next, error: null });
-    writes = writes.catch(() => undefined).then(() => command('set_preference', { key: preferenceKey, value: next }));
+    writes = writes
+      .catch(() => undefined)
+      .then(() => command('set_preference', { key: preferenceKey, value: next }));
     void writes.catch(() => set({ error: 'The Tactical HUD preference could not be saved.' }));
   },
-  setPreview(previewMode) { set({ previewMode }); },
+  setPreview(previewMode) {
+    set({ previewMode });
+  },
   simulate(input) {
-    set((state) => ({ simulation: applyFixture(state.simulation, input, state.config), now: Date.now() }));
+    set((state) => ({
+      simulation: applyFixture(state.simulation, input, state.config),
+      now: Date.now(),
+    }));
   },
   scenario(run) {
     set((state) => {
@@ -84,18 +147,26 @@ export function applyProduction(view: Production) {
 }
 
 function loadPreferences() {
-  return boot ??= command<unknown>('get_preference', { key: preferenceKey }).then(
+  return (boot ??= command<unknown>('get_preference', { key: preferenceKey }).then(
     (value) => useHud.setState({ ready: true, config: readConfig(value) }),
-    () => useHud.setState({ ready: true, error: 'Saved HUD settings could not be read. Defaults are in use.' }),
-  );
+    () =>
+      useHud.setState({
+        ready: true,
+        error: 'Saved HUD settings could not be read. Defaults are in use.',
+      }),
+  ));
 }
 function payload(state: State) {
   const { config, simulation, previewMode, production, now } = state;
   const testConfig = { ...config, mode: previewMode };
   const mode = effectiveMode(config.mode, 'notifications');
   return {
-    enabled: config.enabled, mode, visibility: config.visibility,
-    monitor: config.monitor, hotkey: config.hotkey, fixtureEligible: decide(testConfig, simulation.game, false, true) === 'Eligible to render',
+    enabled: config.enabled,
+    mode,
+    visibility: config.visibility,
+    monitor: config.monitor,
+    hotkey: config.hotkey,
+    fixtureEligible: decide(testConfig, simulation.game, false, true) === 'Eligible to render',
     fixtureReason: decide(testConfig, simulation.game, false, true),
     productionSessionMs: production?.sessionMs ?? 0,
     productionRevision: production?.revision ?? 0,
@@ -109,10 +180,16 @@ export function useTacticalHudRuntime() {
     let mounted = true;
     const clock = window.setInterval(() => {
       const state = useHud.getState();
-      const expired = (at: number | null | undefined) => at != null && state.now < at && at <= Date.now();
-      const liveExpiry = state.production?.active.some((notice) => expired(notice.expiresAt)) ||
+      const expired = (at: number | null | undefined) =>
+        at != null && state.now < at && at <= Date.now();
+      const liveExpiry =
+        state.production?.active.some((notice) => expired(notice.expiresAt)) ||
         Object.values(state.production?.facts ?? {}).some((value) => expired(value?.expiresAt));
-      if (liveExpiry || state.simulation.notices.length || (state.config.enabled && state.simulation.scanAt)) {
+      if (
+        liveExpiry ||
+        state.simulation.notices.length ||
+        (state.config.enabled && state.simulation.scanAt)
+      ) {
         useHud.setState({ now: Date.now() });
       }
     }, 500);
@@ -122,45 +199,67 @@ export function useTacticalHudRuntime() {
     let dirty = false;
     let condition = false;
     let unlisten: (() => void) | undefined;
-    const refresh = () => command<Production>('tactical_hud_production').then((view) => {
-      if (mounted) applyProduction(view);
-    });
+    const refresh = () =>
+      command<Production>('tactical_hud_production').then((view) => {
+        if (mounted) applyProduction(view);
+      });
     void listen<Production>('tactical-hud-production', (event) => {
       if (mounted) applyProduction(event.payload);
-    }).then((stop) => {
-      if (!mounted) { stop(); return; }
-      unlisten = stop;
-      return refresh();
-    }).catch(() => { if (mounted) useHud.setState({ error: 'Production telemetry is unavailable.' }); });
+    })
+      .then((stop) => {
+        if (!mounted) {
+          stop();
+          return;
+        }
+        unlisten = stop;
+        return refresh();
+      })
+      .catch(() => {
+        if (mounted) useHud.setState({ error: 'Production telemetry is unavailable.' });
+      });
     function sync() {
       const state = useHud.getState();
       if (!state.ready || (!state.config.enabled && !condition)) return Promise.resolve();
       condition = state.config.enabled;
       dirty = true;
-      queued ??= Promise.resolve().then(async () => {
-        while (mounted && dirty) {
-          dirty = false;
-          const next = payload(useHud.getState());
-          // History, diagnostics and status timestamps do not change a native scene.
-          const key = JSON.stringify({ ...next, productionRevision: undefined });
-          if (key === accepted) continue;
-          const { cards, fixtureCards, ...settings } = next;
-          const textures = next.enabled
-            ? await (await import('./paint')).rendererArtwork(cards, fixtureCards)
-            : { cards: [], fixtureCards: [] };
-          if (!mounted) return;
-          const response = await command<NativeStatus>('tactical_hud_sync', { frame: { ...settings, ...textures } });
-          accepted = key;
-          if (mounted) useHud.setState({ status: response, emergency: response.emergency });
-        }
-      }).finally(() => { queued = undefined; });
+      queued ??= Promise.resolve()
+        .then(async () => {
+          while (mounted && dirty) {
+            dirty = false;
+            const next = payload(useHud.getState());
+            // History, diagnostics and status timestamps do not change a native scene.
+            const key = JSON.stringify({ ...next, productionRevision: undefined });
+            if (key === accepted) continue;
+            const { cards, fixtureCards, ...settings } = next;
+            const textures = next.enabled
+              ? await (await import('./paint')).rendererArtwork(cards, fixtureCards)
+              : { cards: [], fixtureCards: [] };
+            if (!mounted) return;
+            const response = await command<NativeStatus>('tactical_hud_sync', {
+              frame: { ...settings, ...textures },
+            });
+            accepted = key;
+            if (mounted) useHud.setState({ status: response, emergency: response.emergency });
+          }
+        })
+        .finally(() => {
+          queued = undefined;
+        });
       return queued;
     }
     sceneSync = sync;
     const forget = useHud.subscribe((next, prev) => {
-      if (next.config !== prev.config || next.ready !== prev.ready || next.simulation !== prev.simulation ||
-          next.previewMode !== prev.previewMode || next.now !== prev.now || next.production !== prev.production) {
-        void sync().catch(() => useHud.setState({ error: 'Tactical HUD state did not reach the desktop runtime.' }));
+      if (
+        next.config !== prev.config ||
+        next.ready !== prev.ready ||
+        next.simulation !== prev.simulation ||
+        next.previewMode !== prev.previewMode ||
+        next.now !== prev.now ||
+        next.production !== prev.production
+      ) {
+        void sync().catch(() =>
+          useHud.setState({ error: 'Tactical HUD state did not reach the desktop runtime.' }),
+        );
       }
     });
     void sync().catch(() => undefined);
@@ -171,10 +270,13 @@ export function useTacticalHudRuntime() {
       try {
         const status = await command<NativeStatus>('tactical_hud_status');
         if (mounted) useHud.setState({ status, emergency: status.emergency });
-        if (status.productionRevision > (useHud.getState().production?.revision ?? -1)) await refresh();
+        if (status.productionRevision > (useHud.getState().production?.revision ?? -1))
+          await refresh();
       } catch {
         if (mounted) useHud.setState({ error: 'Tactical HUD status unavailable.' });
-      } finally { polling = false; }
+      } finally {
+        polling = false;
+      }
     }, 350);
     return () => {
       mounted = false;

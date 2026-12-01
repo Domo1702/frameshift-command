@@ -2,12 +2,15 @@ export type PanelAngles = { twist: number; tilt: number };
 type Point = { x: number; y: number };
 
 export function panelProjection(width: number, height: number, { twist, tilt }: PanelAngles) {
-  const yaw = twist * Math.PI / 180;
-  const roll = tilt * Math.PI / 180;
+  const yaw = (twist * Math.PI) / 180;
+  const roll = (tilt * Math.PI) / 180;
   const focal = width * 2.25;
-  const cx = width / 2, cy = height / 2;
-  const projectedX = Math.cos(yaw), depth = Math.sin(yaw);
-  const cosRoll = Math.cos(roll), sinRoll = Math.sin(roll);
+  const cx = width / 2,
+    cy = height / 2;
+  const projectedX = Math.cos(yaw),
+    depth = Math.sin(yaw);
+  const cosRoll = Math.cos(roll),
+    sinRoll = Math.sin(roll);
 
   function camera(x: number, y: number): Point {
     const sizing = focal / (focal + depth * x);
@@ -29,16 +32,20 @@ export function panelProjection(width: number, height: number, { twist, tilt }: 
       return { x: cx + fit * point.x, y: cy + fit * point.y };
     },
     unproject(x: number, y: number): Point {
-      const screenX = (x - cx) / fit, screenY = (y - cy) / fit;
+      const screenX = (x - cx) / fit,
+        screenY = (y - cy) / fit;
       const horizontal = screenX * cosRoll + screenY * sinRoll;
       const vertical = screenY * cosRoll - screenX * sinRoll;
-      const localX = focal * horizontal / (focal * projectedX - depth * horizontal);
-      return { x: cx + localX, y: cy + vertical * (focal + depth * localX) / focal };
+      const localX = (focal * horizontal) / (focal * projectedX - depth * horizontal);
+      return { x: cx + localX, y: cy + (vertical * (focal + depth * localX)) / focal };
     },
   };
 }
 
-export function projectPanelArtwork(source: HTMLCanvasElement, angles: PanelAngles): HTMLCanvasElement {
+export function projectPanelArtwork(
+  source: HTMLCanvasElement,
+  angles: PanelAngles,
+): HTMLCanvasElement {
   if (angles.twist === 0 && angles.tilt === 0) return source;
   const { width, height } = source;
   const { unproject } = panelProjection(width, height, angles);
@@ -52,11 +59,14 @@ export function projectPanelArtwork(source: HTMLCanvasElement, angles: PanelAngl
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const sample = unproject(x + .5, y + .5);
+      const sample = unproject(x + 0.5, y + 0.5);
       if (sample.x < 0 || sample.y < 0 || sample.x >= width || sample.y >= height) continue;
-      const sx = Math.max(0, sample.x - .5), sy = Math.max(0, sample.y - .5);
-      const left = Math.floor(sx), top = Math.floor(sy);
-      const fx = sx - left, fy = sy - top;
+      const sx = Math.max(0, sample.x - 0.5),
+        sy = Math.max(0, sample.y - 0.5);
+      const left = Math.floor(sx),
+        top = Math.floor(sy);
+      const fx = sx - left,
+        fy = sy - top;
       const a = (top * width + left) * 4;
       const b = left + 1 < width ? a + 4 : a;
       const c = top + 1 < height ? a + width * 4 : a;
@@ -68,13 +78,16 @@ export function projectPanelArtwork(source: HTMLCanvasElement, angles: PanelAngl
       const wc = (1 - fx) * fy * input[c + 3];
       const wd = fx * fy * input[d + 3];
       const alpha = wa + wb + wc + wd;
-      if (alpha < .5) continue;
+      if (alpha < 0.5) continue;
 
       const target = (y * width + x) * 4;
       for (let channel = 0; channel < 3; channel++) {
-        pixels[target + channel] = (
-          wa * input[a + channel] + wb * input[b + channel] + wc * input[c + channel] + wd * input[d + channel]
-        ) / alpha;
+        pixels[target + channel] =
+          (wa * input[a + channel] +
+            wb * input[b + channel] +
+            wc * input[c + channel] +
+            wd * input[d + channel]) /
+          alpha;
       }
       pixels[target + 3] = alpha;
     }

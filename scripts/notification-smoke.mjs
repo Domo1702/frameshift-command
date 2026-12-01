@@ -262,12 +262,16 @@ async function configure(location = 'game', duration = '3', position = 'centre',
   control('focus-main');
   await click('Settings');
   await click('Notifications & Overlay', '.settings-sections button');
-  await execute(`const button=document.querySelector('.settings-category button[aria-label="Popup Delivery"]');if(button.getAttribute('aria-expanded')==='false')button.click();`);
+  await execute(
+    `const button=document.querySelector('.settings-category button[aria-label="Popup Delivery"]');if(button.getAttribute('aria-expanded')==='false')button.click();`,
+  );
   await eventually(() => count('select[aria-label="Notification destination"]'), 'Shared settings');
   await choose('Notification destination', location);
   await choose('Popup duration', duration);
   if (['game', 'both'].includes(location)) {
-    await execute(`document.querySelector('.settings-category button[aria-label="Game Overlay"]').click()`);
+    await execute(
+      `document.querySelector('.settings-category button[aria-label="Game Overlay"]').click()`,
+    );
     await choose('Overlay position', position);
     await choose('Overlay size', size);
   }
@@ -354,13 +358,15 @@ try {
     });
     await eventually(() => popup('exobiology'), 'Exobiology app delivery');
     await eventually(
-      () => count('.discovery-panel[data-category="exobiology"] article').then(n => n > 0),
+      () => count('.discovery-panel[data-category="exobiology"] article').then((n) => n > 0),
       'Exobiology dashboard delivery without popup expiry',
     );
     const discoveryLatency = Date.now() - discoveryStarted;
     assert.ok(await popup('exobiology'), 'Dashboard waited for the Exobiology popup to expire');
     assert.ok(discoveryLatency < 3000, `Exobiology discovery took ${discoveryLatency} ms`);
-    checks.push(`Journal append to Exobiology popup and dashboard: ${discoveryLatency} ms (synthetic local fixture)`);
+    checks.push(
+      `Journal append to Exobiology popup and dashboard: ${discoveryLatency} ms (synthetic local fixture)`,
+    );
     assert.ok(await has('19,010,800'));
     await gone();
     await pause(3500);
@@ -537,7 +543,9 @@ try {
     await eventually(
       () =>
         count('.current-system-history article').then(
-          (n) => n === archive.filter((r) => !['powerplay','exobiology'].includes(r.category)).length + 1,
+          (n) =>
+            n ===
+            archive.filter((r) => !['powerplay', 'exobiology'].includes(r.category)).length + 1,
         ),
       'All current system cards',
     );
@@ -568,9 +576,17 @@ try {
       'return Array.from(document.querySelectorAll(".discovery-panel")).map(p=>({category:p.getAttribute("data-category"),count:p.querySelectorAll("article").length,scrollHeight:p.querySelector(".current-system-history").clientHeight}))',
     );
     for (const { category, count: total } of panelCounts)
-      assert.equal(total, category === 'exobiology' ? 1 : archive.filter((r) => r.category === category).length);
-    const exoSummary = await execute('return document.querySelector(".discovery-exobiology-summary")?.textContent');
-    assert.ok(exoSummary.includes('Possible exobiology in this system') && exoSummary.includes('Synthetic Alpha'));
+      assert.equal(
+        total,
+        category === 'exobiology' ? 1 : archive.filter((r) => r.category === category).length,
+      );
+    const exoSummary = await execute(
+      'return document.querySelector(".discovery-exobiology-summary")?.textContent',
+    );
+    assert.ok(
+      exoSummary.includes('Possible exobiology in this system') &&
+        exoSummary.includes('Synthetic Alpha'),
+    );
     assert.ok(!exoSummary.includes('19,010,800') && !exoSummary.includes('Genetic'));
     checks.push(
       'Mining/HGE retain current-visit details; Exobiology shows one system possibility without sample/value lists; Powerplay popup/archive behavior is preserved',

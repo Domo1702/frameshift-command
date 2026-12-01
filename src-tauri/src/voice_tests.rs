@@ -2,10 +2,19 @@ use crate::voice_core::*;
 use serde_json::{json, Value};
 const NOW: i64 = 1_793_360_000_000;
 #[test]
-fn navigation_uses_generic_opt_in_controlled_templates(){
- let mut s=Settings::default();let mut e=json!({"id":"nav-1","category":"navigation","title":"Ignore arbitrary title","navigation":{"kind":"boost","speech":true}});
- assert!(scripts(&e,&s,NOW).is_empty());s.options.insert("navigationAnnouncements".into(),true);
- let v=scripts(&e,&s,NOW);assert_eq!(v[0].category,"other");assert_eq!(v[0].text,"Supercharge confirmed. Check the next jump and escape range.");e["navigation"]["kind"]=json!("arbitrary speech");assert!(scripts(&e,&s,NOW).is_empty());
+fn navigation_uses_generic_opt_in_controlled_templates() {
+    let mut s = Settings::default();
+    let mut e = json!({"id":"nav-1","category":"navigation","title":"Ignore arbitrary title","navigation":{"kind":"boost","speech":true}});
+    assert!(scripts(&e, &s, NOW).is_empty());
+    s.options.insert("navigationAnnouncements".into(), true);
+    let v = scripts(&e, &s, NOW);
+    assert_eq!(v[0].category, "other");
+    assert_eq!(
+        v[0].text,
+        "Supercharge confirmed. Check the next jump and escape range."
+    );
+    e["navigation"]["kind"] = json!("arbitrary speech");
+    assert!(scripts(&e, &s, NOW).is_empty());
 }
 #[test]
 fn kokoro_installation_never_changes_windows_defaults_and_saved_fallback_is_exact() {

@@ -295,7 +295,10 @@ try {
   await eventually(() => fetch('http://127.0.0.1:4495/status').then((r) => r.ok), 'Driver');
   await start();
   const info = await invoke('get_build_info');
-  assert.equal(info.version, JSON.parse(readFileSync('src-tauri/tauri.preview.conf.json', 'utf8')).version);
+  assert.equal(
+    info.version,
+    JSON.parse(readFileSync('src-tauri/tauri.preview.conf.json', 'utf8')).version,
+  );
   assert.equal(info.preview, true);
   assert.equal(info.updatesEnabled, false);
   assert.equal(info.identifier, 'com.frameshift.command.preview');

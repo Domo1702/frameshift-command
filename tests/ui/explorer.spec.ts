@@ -114,7 +114,9 @@ test('body details, evidence, history, sampling and pop-out action work', async 
 });
 test('empty data stays Unknown and profile/replay sessions stay isolated', async ({ page }) => {
   await open(page, true);
-  await expect(page.getByRole('region', { name: 'Current system body list' })).toContainText('No body observations');
+  await expect(page.getByRole('region', { name: 'Current system body list' })).toContainText(
+    'No body observations',
+  );
   await tab(page, 'Active Route').click();
   await page.getByLabel('Manual destination system').fill('Local Destination');
   await page.getByRole('button', { name: 'Add destination', exact: true }).click();
@@ -130,15 +132,56 @@ test('empty data stays Unknown and profile/replay sessions stay isolated', async
   await expect(page.getByLabel('Route mode')).toHaveValue('In-game Route');
   await expect(page.locator('tbody')).not.toContainText('Local Destination');
 });
-test('route updates stay silent while findings and potential-world alerts remain enabled',async({page})=>{
- await open(page);
- const emit=async(event:string,id:string,extra:Record<string,unknown>={})=>page.evaluate(({event,id,extra})=>{const f=(window as any).__dashboardFixture,s=f.snapshot(),c=s.state.commanders[s.state.active];c.explorer.recent=[{event,id,timestamp:new Date().toISOString(),system:'Synthetic Alpha',system_key:'1',evidence:{classification:'LIVE_CONFIRMED'},...extra}];c.explorer.revision++;f.update(s);},{event,id,extra});
- await emit('NavRoute','quiet-route-1');await page.waitForTimeout(350);await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
- await emit('Route','quiet-route-2');await page.waitForTimeout(350);await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
- await page.getByRole('button',{name:'Explorer notification settings'}).click();
- await expect(page.getByRole('checkbox',{name:'Route detected or replaced'})).toHaveCount(0);await expect(page.getByRole('checkbox',{name:'Route destination reached'})).toHaveCount(0);await expect(page.getByRole('checkbox',{name:'Confirmed biological signals'})).toBeChecked();await page.keyboard.press('Escape');
- await emit('Scan','world-finding',{body:'Synthetic Alpha 1',exobiology:{signature:'quiet-route-world',body:'Synthetic Alpha 1',species:'Stratum Tectonicas',confirmed:false,value:19010800}});
- await expect(page.locator('.unified-notice-layer')).toContainText('Valuable candidate');await expect(page.locator('.unified-notice-layer')).toContainText('Synthetic Alpha 1');await expect(page.locator('.unified-notice-layer')).toContainText('Predicted');
+test('route updates stay silent while findings and potential-world alerts remain enabled', async ({
+  page,
+}) => {
+  await open(page);
+  const emit = async (event: string, id: string, extra: Record<string, unknown> = {}) =>
+    page.evaluate(
+      ({ event, id, extra }) => {
+        const f = (window as any).__dashboardFixture,
+          s = f.snapshot(),
+          c = s.state.commanders[s.state.active];
+        c.explorer.recent = [
+          {
+            event,
+            id,
+            timestamp: new Date().toISOString(),
+            system: 'Synthetic Alpha',
+            system_key: '1',
+            evidence: { classification: 'LIVE_CONFIRMED' },
+            ...extra,
+          },
+        ];
+        c.explorer.revision++;
+        f.update(s);
+      },
+      { event, id, extra },
+    );
+  await emit('NavRoute', 'quiet-route-1');
+  await page.waitForTimeout(350);
+  await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
+  await emit('Route', 'quiet-route-2');
+  await page.waitForTimeout(350);
+  await expect(page.locator('.unified-notice-layer')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Explorer notification settings' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Route detected or replaced' })).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { name: 'Route destination reached' })).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { name: 'Confirmed biological signals' })).toBeChecked();
+  await page.keyboard.press('Escape');
+  await emit('Scan', 'world-finding', {
+    body: 'Synthetic Alpha 1',
+    exobiology: {
+      signature: 'quiet-route-world',
+      body: 'Synthetic Alpha 1',
+      species: 'Stratum Tectonicas',
+      confirmed: false,
+      value: 19010800,
+    },
+  });
+  await expect(page.locator('.unified-notice-layer')).toContainText('Valuable candidate');
+  await expect(page.locator('.unified-notice-layer')).toContainText('Synthetic Alpha 1');
+  await expect(page.locator('.unified-notice-layer')).toContainText('Predicted');
 });
 test('discovery alerts show base estimates without inferring values from biological counts', async ({
   page,

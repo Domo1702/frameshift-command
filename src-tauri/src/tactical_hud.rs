@@ -17,24 +17,34 @@ pub struct Telemetry {
 
 impl Telemetry {
     pub fn from_status(status: &Value, session_ms: i64) -> Self {
-        let Some(status_ms) = status["timestamp"].as_str()
+        let Some(status_ms) = status["timestamp"]
+            .as_str()
             .and_then(|stamp| chrono::DateTime::parse_from_rfc3339(stamp).ok())
             .map(|stamp| stamp.timestamp_millis())
-        else { return Self::default() };
+        else {
+            return Self::default();
+        };
         if session_ms == 0 || status_ms < session_ms || status["event"] != "Status" {
             return Self::default();
         }
-        let Some(flags) = status["Flags"].as_u64().filter(|n| *n <= u32::MAX as u64)
-        else { return Self::default() };
+        let Some(flags) = status["Flags"].as_u64().filter(|n| *n <= u32::MAX as u64) else {
+            return Self::default();
+        };
         let flags2 = match status.get("Flags2") {
-            Some(value) => match value.as_u64() { Some(n) => n, None => return Self::default() },
+            Some(value) => match value.as_u64() {
+                Some(n) => n,
+                None => return Self::default(),
+            },
             None => 0,
         };
         let in_ship_or_srv = flags & ((1 << 24) | (1 << 25) | (1 << 26)) != 0;
         let surface = flags2 & 1 != 0 && flags2 & (1 << 15) != 0;
         let excluded = flags2 & ((1 << 1) | (1 << 13) | (1 << 14) | (1 << 17) | (1 << 18)) != 0;
         Self {
-            gui_focus: status["GuiFocus"].as_u64().and_then(|v| u8::try_from(v).ok()).filter(|v| *v <= 11),
+            gui_focus: status["GuiFocus"]
+                .as_u64()
+                .and_then(|v| u8::try_from(v).ok())
+                .filter(|v| *v <= 11),
             session_ms,
             player_supported: (in_ship_or_srv || surface) && !excluded,
             surface,
@@ -47,13 +57,23 @@ impl Telemetry {
 #[derive(Clone, Copy, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Visibility {
-    galaxy: bool, system: bool, services: bool, panels: bool, communications: bool,
-    scanners: bool, other: bool, pub inactive: bool, hyperspace: bool, surface: bool,
+    galaxy: bool,
+    system: bool,
+    services: bool,
+    panels: bool,
+    communications: bool,
+    scanners: bool,
+    other: bool,
+    pub inactive: bool,
+    hyperspace: bool,
+    surface: bool,
     #[serde(default = "allow_srv")]
     srv: bool,
 }
 
-fn allow_srv() -> bool { true }
+fn allow_srv() -> bool {
+    true
+}
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Game {
@@ -63,17 +83,35 @@ pub struct Game {
     pub started_ms: i64,
 }
 
-pub fn decision(enabled: bool, emergency: bool, disabled_mode: bool, visibility: Visibility,
-    telemetry: Telemetry, game: Game) -> &'static str {
-    if emergency { return "Emergency hide is active"; }
-    if !enabled { return "Feature disabled"; }
-    if !game.detected { return "Game window unavailable"; }
-    let Some(focus) = telemetry.gui_focus else { return "Essential game state unknown"; };
+pub fn decision(
+    enabled: bool,
+    emergency: bool,
+    disabled_mode: bool,
+    visibility: Visibility,
+    telemetry: Telemetry,
+    game: Game,
+) -> &'static str {
+    if emergency {
+        return "Emergency hide is active";
+    }
+    if !enabled {
+        return "Feature disabled";
+    }
+    if !game.detected {
+        return "Game window unavailable";
+    }
+    let Some(focus) = telemetry.gui_focus else {
+        return "Essential game state unknown";
+    };
     if game.started_ms <= 0 || telemetry.session_ms < game.started_ms.saturating_sub(1000) {
         return "Waiting for matching game session";
     }
-    if !telemetry.player_supported || (telemetry.surface && !visibility.surface)
-        || (telemetry.srv && !visibility.srv) { return "Unsupported player context"; }
+    if !telemetry.player_supported
+        || (telemetry.surface && !visibility.surface)
+        || (telemetry.srv && !visibility.srv)
+    {
+        return "Unsupported player context";
+    }
     match focus {
         1 | 2 | 4 if visibility.panels => return "Cockpit panel suppression",
         3 if visibility.communications => return "Communications suppression",
@@ -84,10 +122,18 @@ pub fn decision(enabled: bool, emergency: bool, disabled_mode: bool, visibility:
         9 | 10 if visibility.scanners => return "Scanner suppression",
         _ => {}
     }
-    if telemetry.hyperspace && visibility.hyperspace { return "Hyperspace suppression"; }
-    if game.minimized { return "Game minimized"; }
-    if !game.focused && visibility.inactive { return "Game inactive"; }
-    if disabled_mode { return "Display mode disabled"; }
+    if telemetry.hyperspace && visibility.hyperspace {
+        return "Hyperspace suppression";
+    }
+    if game.minimized {
+        return "Game minimized";
+    }
+    if !game.focused && visibility.inactive {
+        return "Game inactive";
+    }
+    if disabled_mode {
+        return "Display mode disabled";
+    }
     "Eligible to render"
 }
 
@@ -113,9 +159,16 @@ pub struct Presentation {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Card {
     id: String,
-    x: f64, y: f64, width: f64, height: f64,
-    font: f64, border: f64, glow: f64,
-    accent: String, text: String, background: String,
+    x: f64,
+    y: f64,
+    width: f64,
+    height: f64,
+    font: f64,
+    border: f64,
+    glow: f64,
+    accent: String,
+    text: String,
+    background: String,
     title: String,
     lines: Vec<String>,
     expires_at: u64,
@@ -127,40 +180,76 @@ fn plain(value: &str) -> bool {
 }
 fn color(v: &str) -> Option<u32> {
     let hex = v.strip_prefix('#')?;
-    if hex.len() != 8 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) { return None; }
+    if hex.len() != 8 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
     u32::from_str_radix(hex, 16).ok()
 }
 
 impl Presentation {
     pub fn validate(&self) -> Result<(), String> {
-        if !["mining", "exobiology", "combat", "notifications", "minimal", "disabled"].contains(&self.mode.as_str())
-            || !(-1..=31).contains(&self.monitor) || !plain(&self.fixture_reason) {
+        if ![
+            "mining",
+            "exobiology",
+            "combat",
+            "notifications",
+            "minimal",
+            "disabled",
+        ]
+        .contains(&self.mode.as_str())
+            || !(-1..=31).contains(&self.monitor)
+            || !plain(&self.fixture_reason)
+        {
             return Err("Invalid Tactical HUD mode, monitor or visibility state".into());
         }
-        if !self.hotkey.is_empty() &&
-            !self.hotkey.strip_prefix("Ctrl+Shift+F").and_then(|f| f.parse::<u8>().ok())
-                .is_some_and(|f| (1..=12).contains(&f)) {
+        if !self.hotkey.is_empty()
+            && !self
+                .hotkey
+                .strip_prefix("Ctrl+Shift+F")
+                .and_then(|f| f.parse::<u8>().ok())
+                .is_some_and(|f| (1..=12).contains(&f))
+        {
             return Err("Invalid Tactical HUD shortcut".into());
         }
         for (test, cards) in [(false, &self.cards), (true, &self.fixture_cards)] {
-            let demo = cards.iter().any(|c| c.id == "demo" && c.title == "DEMO DATA" && c.expires_at == 0);
-            if cards.len() > 18 || (!cards.is_empty() && test != demo)
-                || (!test && !cards.is_empty() && self.production_session_ms <= 0) {
+            let demo = cards
+                .iter()
+                .any(|c| c.id == "demo" && c.title == "DEMO DATA" && c.expires_at == 0);
+            if cards.len() > 18
+                || (!cards.is_empty() && test != demo)
+                || (!test && !cards.is_empty() && self.production_session_ms <= 0)
+            {
                 return Err("Invalid Tactical HUD provider or scene size".into());
             }
             for c in cards {
-                let in_bounds = (0.0..=1.0).contains(&c.x) && (0.0..=1.0).contains(&c.y)
-                    && (0.01..=1.000001-c.x).contains(&c.width) && (0.01..=1.000001-c.y).contains(&c.height);
+                let in_bounds = (0.0..=1.0).contains(&c.x)
+                    && (0.0..=1.0).contains(&c.y)
+                    && (0.01..=1.000001 - c.x).contains(&c.width)
+                    && (0.01..=1.000001 - c.y).contains(&c.height);
                 let edge = c.x + c.width <= 0.227001 || c.x >= 0.772999;
                 let strip = c.y + c.height <= 0.110001 || c.y >= 0.864999;
                 let toast = c.height <= 0.069 && (c.x + c.width <= 0.27 || c.x >= 0.73);
-                if !in_bounds || !(edge || strip || toast) || c.height > 0.46 || !plain(&c.id)
-                    || !(0.003..=0.045).contains(&c.font) || !(0.0001..=0.01).contains(&c.border)
-                    || !(0.0..=1.0).contains(&c.glow) || !plain(&c.title) || c.lines.len() > 12
+                if !in_bounds
+                    || !(edge || strip || toast)
+                    || c.height > 0.46
+                    || !plain(&c.id)
+                    || !(0.003..=0.045).contains(&c.font)
+                    || !(0.0001..=0.01).contains(&c.border)
+                    || !(0.0..=1.0).contains(&c.glow)
+                    || !plain(&c.title)
+                    || c.lines.len() > 12
                     || c.lines.iter().any(|line| !plain(line))
-                    || c.packed.is_empty() || c.packed.len() % 4 != 0 || c.packed.len() > 2 * 1024 * 1024
-                    || !c.packed.bytes().all(|v| v.is_ascii_alphanumeric() || matches!(v, b'+' | b'/' | b'='))
-                    || [&c.accent, &c.text, &c.background].iter().any(|v| color(v).is_none()) {
+                    || c.packed.is_empty()
+                    || c.packed.len() % 4 != 0
+                    || c.packed.len() > 2 * 1024 * 1024
+                    || !c
+                        .packed
+                        .bytes()
+                        .all(|v| v.is_ascii_alphanumeric() || matches!(v, b'+' | b'/' | b'='))
+                    || [&c.accent, &c.text, &c.background]
+                        .iter()
+                        .any(|v| color(v).is_none())
+                {
                     return Err("Invalid or obstructive Tactical HUD card".into());
                 }
             }
@@ -168,29 +257,79 @@ impl Presentation {
         }
         Ok(())
     }
-    pub fn encode(&self, id: u64, test: bool, visible: bool, game_started_ms: i64) -> Result<String, String> {
-        self.encode_filtered(id,test,visible,game_started_ms,true)
+    pub fn encode(
+        &self,
+        id: u64,
+        test: bool,
+        visible: bool,
+        game_started_ms: i64,
+    ) -> Result<String, String> {
+        self.encode_filtered(id, test, visible, game_started_ms, true)
     }
-    pub fn encode_filtered(&self, id: u64, test: bool, visible: bool, game_started_ms: i64,
-        transients: bool) -> Result<String, String> {
-        let cards = if test { &self.fixture_cards } else { &self.cards };
-        let cards: Vec<_> = cards.iter().filter(|card| test || transients || card.expires_at == 0).collect();
-        let mut parts = vec!["HUD".into(), PROTOCOL.into(), id.to_string(), "Frame".into(),
-            u8::from(test).to_string(), u8::from(visible).to_string(),
-            u8::from(!self.visibility.inactive).to_string(), game_started_ms.max(0).to_string(), self.monitor.to_string(),
-            self.hotkey.clone(), cards.len().to_string()];
+    pub fn encode_filtered(
+        &self,
+        id: u64,
+        test: bool,
+        visible: bool,
+        game_started_ms: i64,
+        transients: bool,
+    ) -> Result<String, String> {
+        let cards = if test {
+            &self.fixture_cards
+        } else {
+            &self.cards
+        };
+        let cards: Vec<_> = cards
+            .iter()
+            .filter(|card| test || transients || card.expires_at == 0)
+            .collect();
+        let mut parts = vec![
+            "HUD".into(),
+            PROTOCOL.into(),
+            id.to_string(),
+            "Frame".into(),
+            u8::from(test).to_string(),
+            u8::from(visible).to_string(),
+            u8::from(!self.visibility.inactive).to_string(),
+            game_started_ms.max(0).to_string(),
+            self.monitor.to_string(),
+            self.hotkey.clone(),
+            cards.len().to_string(),
+        ];
         let mut line = parts.join("\t");
         for card in cards {
             parts.clear();
-            parts.extend([card.x, card.y, card.width, card.height, card.font, card.border, card.glow].map(|v| format!("{v:.7}")));
+            parts.extend(
+                [
+                    card.x,
+                    card.y,
+                    card.width,
+                    card.height,
+                    card.font,
+                    card.border,
+                    card.glow,
+                ]
+                .map(|v| format!("{v:.7}")),
+            );
             for value in [&card.accent, &card.text, &card.background] {
-                parts.push(color(value).ok_or("Invalid Tactical HUD colour")?.to_string());
+                parts.push(
+                    color(value)
+                        .ok_or("Invalid Tactical HUD colour")?
+                        .to_string(),
+                );
             }
-            parts.extend([card.expires_at.to_string(), card.title.clone(), card.lines.len().to_string()]);
+            parts.extend([
+                card.expires_at.to_string(),
+                card.title.clone(),
+                card.lines.len().to_string(),
+            ]);
             parts.extend(card.lines.iter().cloned());
-            write!(&mut line, "\t{}\t{}", parts.join("\t"), card.packed).expect("writing to a String");
+            write!(&mut line, "\t{}\t{}", parts.join("\t"), card.packed)
+                .expect("writing to a String");
         }
-        if line.len() > MAX_MESSAGE_BYTES { return Err("Tactical HUD message too large".into()); }
+        if line.len() > MAX_MESSAGE_BYTES {
+            return Err("Tactical HUD message too large".into());
+        }
         line.push('\n');
         Ok(line)
     }
@@ -205,32 +344,109 @@ mod tests {
             "communications":true,"scanners":true,"other":true,"inactive":true,"hyperspace":true,"surface":false})).unwrap()
     }
     fn game() -> Game {
-        Game { detected: true, focused: true, started_ms: 5000, ..Game::default() }
+        Game {
+            detected: true,
+            focused: true,
+            started_ms: 5000,
+            ..Game::default()
+        }
     }
     fn telemetry(focus: u8) -> Telemetry {
-        Telemetry { gui_focus: Some(focus), session_ms: 10000, player_supported: true, ..Telemetry::default() }
+        Telemetry {
+            gui_focus: Some(focus),
+            session_ms: 10000,
+            player_supported: true,
+            ..Telemetry::default()
+        }
     }
     #[test]
     fn defaults_hide_every_documented_interface_and_restore_on_return() {
         for value in 1..=11 {
-            assert_ne!(decision(true, false, false, visibility(), telemetry(value), game()), "Eligible to render");
+            assert_ne!(
+                decision(true, false, false, visibility(), telemetry(value), game()),
+                "Eligible to render"
+            );
         }
-        assert_eq!(decision(true, false, false, visibility(), telemetry(0), game()), "Eligible to render");
+        assert_eq!(
+            decision(true, false, false, visibility(), telemetry(0), game()),
+            "Eligible to render"
+        );
     }
     #[test]
     fn precedence_and_matching_session_fail_closed() {
-        assert_eq!(decision(false, true, true, visibility(), Telemetry::default(), Game::default()), "Emergency hide is active");
-        assert_eq!(decision(false, false, false, visibility(), telemetry(0), game()), "Feature disabled");
-        assert_eq!(decision(true, false, false, visibility(), telemetry(0), Game::default()), "Game window unavailable");
-        assert_eq!(decision(true, false, false, visibility(), Telemetry::default(), game()), "Essential game state unknown");
+        assert_eq!(
+            decision(
+                false,
+                true,
+                true,
+                visibility(),
+                Telemetry::default(),
+                Game::default()
+            ),
+            "Emergency hide is active"
+        );
+        assert_eq!(
+            decision(false, false, false, visibility(), telemetry(0), game()),
+            "Feature disabled"
+        );
+        assert_eq!(
+            decision(
+                true,
+                false,
+                false,
+                visibility(),
+                telemetry(0),
+                Game::default()
+            ),
+            "Game window unavailable"
+        );
+        assert_eq!(
+            decision(
+                true,
+                false,
+                false,
+                visibility(),
+                Telemetry::default(),
+                game()
+            ),
+            "Essential game state unknown"
+        );
         let mut current = game();
         current.started_ms = 20000;
-        assert_eq!(decision(true, false, false, visibility(), telemetry(0), current), "Waiting for matching game session");
-        current = Game { minimized: true, ..game() };
-        assert_eq!(decision(true, false, false, visibility(), telemetry(6), current), "Galaxy map suppression");
-        assert_eq!(decision(true, false, false, visibility(), telemetry(0), current), "Game minimized");
-        assert_eq!(decision(true, false, true, visibility(), telemetry(0), game()), "Display mode disabled");
-        assert_eq!(decision(true, false, false, visibility(), telemetry(0), Game { focused: false, ..game() }), "Game inactive");
+        assert_eq!(
+            decision(true, false, false, visibility(), telemetry(0), current),
+            "Waiting for matching game session"
+        );
+        current = Game {
+            minimized: true,
+            ..game()
+        };
+        assert_eq!(
+            decision(true, false, false, visibility(), telemetry(6), current),
+            "Galaxy map suppression"
+        );
+        assert_eq!(
+            decision(true, false, false, visibility(), telemetry(0), current),
+            "Game minimized"
+        );
+        assert_eq!(
+            decision(true, false, true, visibility(), telemetry(0), game()),
+            "Display mode disabled"
+        );
+        assert_eq!(
+            decision(
+                true,
+                false,
+                false,
+                visibility(),
+                telemetry(0),
+                Game {
+                    focused: false,
+                    ..game()
+                }
+            ),
+            "Game inactive"
+        );
     }
     #[test]
     fn reads_status_flags_and_rejects_stale_session_or_unknown_interface() {

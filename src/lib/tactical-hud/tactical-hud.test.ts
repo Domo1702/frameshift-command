@@ -16,19 +16,31 @@ describe('Tactical HUD controller', () => {
     for (let guiFocus = 1; guiFocus <= 11; guiFocus++) {
       expect(decide(config, { ...demoGame(), guiFocus }, false)).toMatch(/suppression/);
     }
-    expect(decide(config, { ...demoGame(), guiFocus: 99 }, false)).toBe('Essential game state unknown');
+    expect(decide(config, { ...demoGame(), guiFocus: 99 }, false)).toBe(
+      'Essential game state unknown',
+    );
     expect(decide(config, demoGame(), false)).toBe('Eligible to render');
   });
   it('honours precedence, eligibility, and configured menu exceptions', () => {
     const config = defaults();
-    expect(decide(config, { ...demoGame(), running: false }, true)).toBe('Emergency hide is active');
+    expect(decide(config, { ...demoGame(), running: false }, true)).toBe(
+      'Emergency hide is active',
+    );
     config.enabled = true;
-    expect(decide(config, { ...demoGame(), running: false, valid: false }, false)).toBe('Game window unavailable');
-    expect(decide(config, { ...demoGame(), valid: false }, false)).toBe('Essential game state unknown');
-    expect(decide(config, { ...demoGame(), surface: true, minimized: true }, false)).toBe('Unsupported player context');
+    expect(decide(config, { ...demoGame(), running: false, valid: false }, false)).toBe(
+      'Game window unavailable',
+    );
+    expect(decide(config, { ...demoGame(), valid: false }, false)).toBe(
+      'Essential game state unknown',
+    );
+    expect(decide(config, { ...demoGame(), surface: true, minimized: true }, false)).toBe(
+      'Unsupported player context',
+    );
     expect(decide(config, { ...demoGame(), minimized: true }, false)).toBe('Game minimized');
     expect(decide(config, { ...demoGame(), focused: false }, false)).toBe('Game inactive');
-    expect(decide(config, { ...demoGame(), hyperspace: true }, false)).toBe('Hyperspace suppression');
+    expect(decide(config, { ...demoGame(), hyperspace: true }, false)).toBe(
+      'Hyperspace suppression',
+    );
     config.visibility.services = false;
     expect(decide(config, { ...demoGame(), guiFocus: 5 }, false)).toBe('Eligible to render');
   });
@@ -37,11 +49,20 @@ describe('Tactical HUD controller', () => {
 describe('production HUD presentation', () => {
   it('keeps unknown live values empty and excludes expired snapshots and demo artwork', () => {
     const config = defaults();
-    const data = { sessionMs: 1, facts: {
-      'ship.shields': { value: false, at: 100, expiresAt: null, source: 'Status.json' },
-      'ship.cargo': { value: 0, at: 100, expiresAt: null, source: 'Status.json' },
-      'combat.target': { value: { ship: 'Anaconda', shieldPercent: 25 }, at: 100, expiresAt: 105, source: 'Player Journal' },
-    }, active: [] } as unknown as Production;
+    const data = {
+      sessionMs: 1,
+      facts: {
+        'ship.shields': { value: false, at: 100, expiresAt: null, source: 'Status.json' },
+        'ship.cargo': { value: 0, at: 100, expiresAt: null, source: 'Status.json' },
+        'combat.target': {
+          value: { ship: 'Anaconda', shieldPercent: 25 },
+          at: 100,
+          expiresAt: 105,
+          source: 'Player Journal',
+        },
+      },
+      active: [],
+    } as unknown as Production;
     expect(productionScene('combat', config, null, 100)).toEqual([]);
     const scene = productionScene('combat', config, data, 110);
     const visible = JSON.stringify(scene);
@@ -53,9 +74,14 @@ describe('production HUD presentation', () => {
   });
   it('keeps a custom rule while switching presets and leaves activity profiles independent', () => {
     const original = defaultNotifications();
-    const custom = { ...original, preset: 'Custom' as const, categories: {
-      ...original.categories, missions: { ...original.categories.missions, cooldownSeconds: 37, enabled: false },
-    } };
+    const custom = {
+      ...original,
+      preset: 'Custom' as const,
+      categories: {
+        ...original.categories,
+        missions: { ...original.categories.missions, cooldownSeconds: 37, enabled: false },
+      },
+    };
     const critical = applyPreset(custom, 'Critical only');
     expect(critical.categories.missions.minimum).toBe('critical');
     expect(applyPreset(critical, 'Custom').categories.missions).toEqual(custom.categories.missions);
@@ -69,11 +95,21 @@ describe('Tactical HUD simulation', () => {
     const scenario = runScenario(initial, 'mining', 1000, config);
     expect(scenario).toEqual(runScenario(newSimulation(), 'mining', 1000, config));
     expect(scenario).toMatchObject({ prospect: 58.6, limpets: 37, cargo: 58, refined: 56 });
-    expect(runScenario(initial, 'exobiology', 1000, config)).toMatchObject({ samples: 2, heading: 131 });
-    expect(runScenario(initial, 'combat', 1000, config)).toMatchObject({ target: 1, scanAt: 1000, kills: 2, shields: false });
+    expect(runScenario(initial, 'exobiology', 1000, config)).toMatchObject({
+      samples: 2,
+      heading: 131,
+    });
+    expect(runScenario(initial, 'combat', 1000, config)).toMatchObject({
+      target: 1,
+      scanAt: 1000,
+      kills: 2,
+      shields: false,
+    });
     expect(runScenario(initial, 'notifications', 1000, config).history).toHaveLength(3);
     expect(applyFixture(scenario, { ...event(scenario, 'sample', 999) }, config)).toBe(scenario);
-    expect(applyFixture(scenario, { ...event(scenario, 'sample', 1000), seq: scenario.seq }, config)).toBe(scenario);
+    expect(
+      applyFixture(scenario, { ...event(scenario, 'sample', 1000), seq: scenario.seq }, config),
+    ).toBe(scenario);
     expect(applyFixture(scenario, event(scenario, 'menu', 1001, 'bad'), config)).toBe(scenario);
     expect(applyFixture(scenario, { type: 'cargo' }, config)).toBe(scenario);
     const lost = applyFixture(scenario, event(scenario, 'missing', 1100), config);
@@ -88,27 +124,42 @@ describe('Tactical HUD simulation', () => {
       s = applyFixture(s, event(s, 'alert', 1000, id), config);
     }
     expect(s.history).toHaveLength(4);
-    expect(activeNotices(s, config, 1001).map((item) => item.id)).toEqual(['shields', 'fuel', 'material']);
+    expect(activeNotices(s, config, 1001).map((item) => item.id)).toEqual([
+      'shields',
+      'fuel',
+      'material',
+    ]);
     expect(activeNotices(s, config, 6000)).toHaveLength(0);
     config.priorities.critical = false;
-    expect(activeNotices(s, config, 1001).map((item) => item.id)).toEqual(['fuel', 'material', 'mission']);
+    expect(activeNotices(s, config, 1001).map((item) => item.id)).toEqual([
+      'fuel',
+      'material',
+      'mission',
+    ]);
   });
 });
 
 describe('Tactical HUD layout model', () => {
   it('round-trips saved settings and sanitizes invalid geometry, opacity, theme and shortcuts', () => {
     const config = defaults();
-    config.layouts.mining.left.y = .54;
+    config.layouts.mining.left.y = 0.54;
     config.fontSize = 20;
     config.accent = '#34aaed';
     expect(readConfig(JSON.parse(JSON.stringify(config)))).toEqual(config);
-    const migrated = readConfig({ version: 1, notificationLimit: 100, enabled: 1, fontSize: Infinity,
-      layouts: { mining: { right: { x: 7, y: -7, scale: 3, opacity: .01 } } }, hotkey: 'Ctrl+W', accent: 'invalid' });
+    const migrated = readConfig({
+      version: 1,
+      notificationLimit: 100,
+      enabled: 1,
+      fontSize: Infinity,
+      layouts: { mining: { right: { x: 7, y: -7, scale: 3, opacity: 0.01 } } },
+      hotkey: 'Ctrl+W',
+      accent: 'invalid',
+    });
     expect(migrated.enabled).toBe(false);
     expect(migrated.notificationLimit).toBe(3);
     expect(migrated.accent).toBe(defaults().accent);
     expect(migrated.hotkey).toBe('');
-    expect(migrated.layouts.mining.right).toMatchObject({ y: .139, scale: 1.3, opacity: .2 });
+    expect(migrated.layouts.mining.right).toMatchObject({ y: 0.139, scale: 1.3, opacity: 0.2 });
     expect(readConfig({ version: 99 })).toEqual(defaults());
   });
   it('keeps the center clear with reference geometry and names all fixture data', () => {
@@ -117,11 +168,11 @@ describe('Tactical HUD layout model', () => {
       const scene = buildScene(mode, config, newSimulation(), 0);
       expect(scene.find(({ id }) => id === 'demo')?.title).toBe('DEMO DATA');
       for (const card of scene) {
-        expect(card.height).toBeLessThanOrEqual(.46);
+        expect(card.height).toBeLessThanOrEqual(0.46);
         expect(card.x + card.width).toBeLessThanOrEqual(1);
         expect(card.y + card.height).toBeLessThanOrEqual(1);
-        if (card.id === 'left') expect(card.x + card.width).toBeLessThanOrEqual(.227);
-        if (card.id === 'right') expect(card.x).toBeGreaterThanOrEqual(.773);
+        if (card.id === 'left') expect(card.x + card.width).toBeLessThanOrEqual(0.227);
+        if (card.id === 'right') expect(card.x).toBeGreaterThanOrEqual(0.773);
       }
       if (mode === 'notifications') {
         expect(scene.some((card) => card.graphic.kind === 'notice-list')).toBe(false);
@@ -135,17 +186,22 @@ describe('Tactical HUD layout model', () => {
   it('preserves user accent, scale and alpha in the shared display list', () => {
     const config = defaults();
     config.accent = '#112233';
-    config.layouts.mining.left.scale = .7;
-    config.layouts.mining.left.opacity = .5;
+    config.layouts.mining.left.scale = 0.7;
+    config.layouts.mining.left.opacity = 0.5;
     const card = buildScene('mining', config, newSimulation(), 0).find(({ id }) => id === 'left');
-    expect(card).toMatchObject({ accent: '#112233', opacity: .47 });
-    expect(card?.width).toBeCloseTo(324 * .7 / 1672);
+    expect(card).toMatchObject({ accent: '#112233', opacity: 0.47 });
+    expect(card?.width).toBeCloseTo((324 * 0.7) / 1672);
   });
   it('adds reference angles to earlier layouts and preserves valid saved angles', () => {
-    const priorLayouts = { combat: { left: { x: .012, y: .3 } } };
-    const config = readConfig({ version: 1, skin: 2, layouts: priorLayouts, profiles: { Custom: priorLayouts } });
+    const priorLayouts = { combat: { left: { x: 0.012, y: 0.3 } } };
+    const config = readConfig({
+      version: 1,
+      skin: 2,
+      layouts: priorLayouts,
+      profiles: { Custom: priorLayouts },
+    });
     const left = defaults().layouts.combat.left;
-    expect(config.layouts.combat.left).toMatchObject({ ...left, x: .012, y: .3 });
+    expect(config.layouts.combat.left).toMatchObject({ ...left, x: 0.012, y: 0.3 });
     expect(config.profiles.Custom.combat.left).toEqual(config.layouts.combat.left);
     config.profiles.Custom.combat.left.twist = -22;
     config.layouts.combat.right.tilt = 100;
@@ -156,56 +212,89 @@ describe('Tactical HUD layout model', () => {
     expect(loaded.layouts.combat.top.twist).toBe(0);
   });
   it('retains the old advisory visibility until a separate Mining preference is saved', () => {
-    const config = readConfig({ version: 1, skin: 3, layouts: { mining: { left: { enabled: false } } } });
+    const config = readConfig({
+      version: 1,
+      skin: 3,
+      layouts: { mining: { left: { enabled: false } } },
+    });
     const slot = config.layouts.mining['prospect-cue']!;
     expect(slot).toMatchObject({ enabled: false, twist: -2, tilt: -3 });
     slot.enabled = true;
-    slot.opacity = .5;
-    slot.y = .65;
+    slot.opacity = 0.5;
+    slot.y = 0.65;
     const loaded = readConfig(config);
     const scene = buildScene('mining', loaded, newSimulation(), 0);
     expect(scene.some(({ id }) => id === 'left' || id === 'rail')).toBe(false);
     expect(scene.find(({ id }) => id === 'prospect-cue')).toMatchObject({
-      y: .65, opacity: .47, angles: { twist: -2, tilt: -3 },
+      y: 0.65,
+      opacity: 0.47,
+      angles: { twist: -2, tilt: -3 },
     });
     expect(loaded.layouts.combat['prospect-cue']).toBeUndefined();
   });
   it('uses the independent advisory position for a live scan and expires both scan cards', () => {
     const config = defaults();
     const slot = config.layouts.mining['prospect-cue']!;
-    Object.assign(slot, { y: .65, twist: 12, tilt: -4 });
+    Object.assign(slot, { y: 0.65, twist: 12, tilt: -4 });
     const data = {
-      facts: {}, active: [], sessionMs: 1,
+      facts: {},
+      active: [],
+      sessionMs: 1,
       mining: {
         scan: { at: 1000, minerals: [{ name: 'Platinum', percent: 46.5 }], remaining: 80 },
         advice: { label: 'EXCELLENT YIELD', tier: 'excellent' },
-        used: null, capacity: null, limpets: null, trip: null,
+        used: null,
+        capacity: null,
+        limpets: null,
+        trip: null,
       },
     } as unknown as Production;
     const scene = productionScene('mining', config, data, 2000);
-    expect(scene.find(card => card.id === 'left')?.title).toBe('LAST PROSPECTOR SCAN');
-    expect(scene.find(card => card.id === 'prospect-cue')).toMatchObject({
-      y: .65, angles: { twist: 12, tilt: -4 }, graphic: { advice: 'EXCELLENT YIELD', subject: 'Platinum 46.5%' },
+    expect(scene.find((card) => card.id === 'left')?.title).toBe('LAST PROSPECTOR SCAN');
+    expect(scene.find((card) => card.id === 'prospect-cue')).toMatchObject({
+      y: 0.65,
+      angles: { twist: 12, tilt: -4 },
+      graphic: { advice: 'EXCELLENT YIELD', subject: 'Platinum 46.5%' },
     });
-    expect(scene.some(card => ['right', 'rail', 'demo'].includes(card.id))).toBe(false);
-    expect(productionScene('mining', config, data, 1_201_000).map(card => card.id)).toEqual(['top']);
+    expect(scene.some((card) => ['right', 'rail', 'demo'].includes(card.id))).toBe(false);
+    expect(productionScene('mining', config, data, 1_201_000).map((card) => card.id)).toEqual([
+      'top',
+    ]);
   });
   it('shows observed Exobiology progress and removes position guidance when it expires', () => {
     const config = defaults();
     const data = {
-      facts: {}, active: [], sessionMs: 1,
+      facts: {},
+      active: [],
+      sessionMs: 1,
       exobiology: {
-        chain: { speciesName: 'Fixture species', variantName: null, progress: 2, status: 'sampling' },
+        chain: {
+          speciesName: 'Fixture species',
+          variantName: null,
+          progress: 2,
+          status: 'sampling',
+        },
         survey: { body: 'Fixture A 3', signals: 2 },
         position: { point: { latitude: 0, longitude: 1, at: 1000 }, heading: 90 },
-        guidance: { status: 'moreSeparation', referenceM: 500, nearestM: 300, heading: { degrees: 90 } },
-        freshnessSeconds: 10, distanceUnit: 'metric', showEnvironment: true,
+        guidance: {
+          status: 'moreSeparation',
+          referenceM: 500,
+          nearestM: 300,
+          heading: { degrees: 90 },
+        },
+        freshnessSeconds: 10,
+        distanceUnit: 'metric',
+        showEnvironment: true,
         inventory: { baseEstimate: 1000 },
       },
     } as unknown as Production;
     const scene = productionScene('exobiology', config, data, 2000);
-    expect(scene.find(card => card.id === 'left')).toMatchObject({
-      title: 'SAMPLE TRACKING', angles: { twist: config.layouts.exobiology.left.twist, tilt: config.layouts.exobiology.left.tilt },
+    expect(scene.find((card) => card.id === 'left')).toMatchObject({
+      title: 'SAMPLE TRACKING',
+      angles: {
+        twist: config.layouts.exobiology.left.twist,
+        tilt: config.layouts.exobiology.left.tilt,
+      },
     });
     expect(JSON.stringify(scene)).toContain('EST. HEADING');
     const stale = productionScene('exobiology', config, data, 12000);
@@ -213,13 +302,19 @@ describe('Tactical HUD layout model', () => {
     expect(JSON.stringify(stale)).toContain('Fixture species');
   });
   it('keeps the border and interior on one plane as the panel turns inward', () => {
-    const width = 349, height = 345;
+    const width = 349,
+      height = 345;
     const { project, unproject } = panelProjection(width, height, defaults().layouts.combat.left);
     expect(project(width / 2, height / 2)).toEqual({ x: width / 2, y: height / 2 });
     expect(project(width, 0).y).toBeGreaterThan(project(0, 0).y);
     expect(project(width, height).y).toBeLessThan(project(0, height).y);
-    const start = project(0, 38), middle = project(77, 38), end = project(width, 38);
-    expect((middle.y - start.y) / (middle.x - start.x)).toBeCloseTo((end.y - start.y) / (end.x - start.x), 10);
+    const start = project(0, 38),
+      middle = project(77, 38),
+      end = project(width, 38);
+    expect((middle.y - start.y) / (middle.x - start.x)).toBeCloseTo(
+      (end.y - start.y) / (end.x - start.x),
+      10,
+    );
     const original = unproject(middle.x, middle.y);
     expect(original.x).toBeCloseTo(77);
     expect(original.y).toBeCloseTo(38);

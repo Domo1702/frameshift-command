@@ -8,9 +8,12 @@ const family = 'FrameShift HUD';
 const light = '#fff1dc';
 let assets: Promise<HTMLImageElement> | undefined;
 function artwork() {
-  return assets ??= Promise.all([
+  return (assets ??= Promise.all([
     new FontFace(family, 'url(' + root + 'RobotoCondensed.ttf)', { weight: '100 900' }).load(),
-    new FontFace(family, 'url(' + root + 'RobotoCondensed-Italic.ttf)', { weight: '100 900', style: 'italic' }).load(),
+    new FontFace(family, 'url(' + root + 'RobotoCondensed-Italic.ttf)', {
+      weight: '100 900',
+      style: 'italic',
+    }).load(),
     (() => {
       const image = new Image();
       image.src = root + 'sprites.png';
@@ -20,24 +23,61 @@ function artwork() {
     document.fonts.add(upright);
     document.fonts.add(italic);
     return atlas;
-  });
+  }));
 }
 
 type Context = CanvasRenderingContext2D;
 type Graphic = Card['graphic'];
 class Painter {
-  constructor(readonly ctx: Context, readonly image: HTMLImageElement, readonly card: Card, readonly w: number, readonly h: number) {}
-  get accent() { return this.card.accent; }
-  color(tone?: keyof typeof tones) { return tone ? tones[tone] : light; }
+  constructor(
+    readonly ctx: Context,
+    readonly image: HTMLImageElement,
+    readonly card: Card,
+    readonly w: number,
+    readonly h: number,
+  ) {}
+  get accent() {
+    return this.card.accent;
+  }
+  color(tone?: keyof typeof tones) {
+    return tone ? tones[tone] : light;
+  }
   icon(key: Icon, x: number, y: number, w: number, h = w) {
     const [sx, sy, sw, sh] = sprites[key];
     const scale = Math.min(w / sw, h / sh);
-    this.ctx.drawImage(this.image, sx, sy, sw, sh, x + (w - sw * scale) / 2, y + (h - sh * scale) / 2, sw * scale, sh * scale);
+    this.ctx.drawImage(
+      this.image,
+      sx,
+      sy,
+      sw,
+      sh,
+      x + (w - sw * scale) / 2,
+      y + (h - sh * scale) / 2,
+      sw * scale,
+      sh * scale,
+    );
   }
   font(size: number, weight = 400, italic = false) {
-    this.ctx.font = (italic ? 'italic ' : '') + weight + ' ' + size * (this.card.fontSize / 15) + 'px "' + family + '"';
+    this.ctx.font =
+      (italic ? 'italic ' : '') +
+      weight +
+      ' ' +
+      size * (this.card.fontSize / 15) +
+      'px "' +
+      family +
+      '"';
   }
-  text(value: string, x: number, y: number, size = 16, color = light, fit?: number, align: CanvasTextAlign = 'left', weight = 400, italic = false) {
+  text(
+    value: string,
+    x: number,
+    y: number,
+    size = 16,
+    color = light,
+    fit?: number,
+    align: CanvasTextAlign = 'left',
+    weight = 400,
+    italic = false,
+  ) {
     if (!value || (fit !== undefined && fit <= 0)) return;
     this.font(size, weight, italic);
     this.ctx.fillStyle = color;
@@ -52,8 +92,12 @@ class Painter {
   }
   line(x: number, y: number, x2: number, y2: number, color: string, width = 1) {
     const ctx = this.ctx;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2);
-    ctx.lineWidth = width; ctx.strokeStyle = color; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x2, y2);
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.stroke();
   }
   path(x: number, y: number, w: number, h: number, cut: number) {
     const shape = new Path2D();
@@ -68,7 +112,13 @@ class Painter {
     shape.closePath();
     return shape;
   }
-  bevel(x: number, y: number, w: number, h: number, options: { cut?: number; color?: string; soft?: boolean; glow?: number } = {}) {
+  bevel(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    options: { cut?: number; color?: string; soft?: boolean; glow?: number } = {},
+  ) {
     if (w <= 0 || h <= 0) return;
     const ctx = this.ctx;
     const color = options.color ?? this.accent;
@@ -76,26 +126,31 @@ class Painter {
     ctx.save();
     // A dark center keeps cockpit detail through the plate while the metal edges pick up the rim light.
     const base = ctx.createLinearGradient(0, y, 0, y + h);
-    const opacity = (alpha: number) => Math.round(this.card.background * alpha).toString(16).padStart(2, '0');
+    const opacity = (alpha: number) =>
+      Math.round(this.card.background * alpha)
+        .toString(16)
+        .padStart(2, '0');
     base.addColorStop(0, '#261709' + opacity(222));
-    base.addColorStop(.18, '#0e0907' + opacity(234));
-    base.addColorStop(.83, '#030407' + opacity(246));
+    base.addColorStop(0.18, '#0e0907' + opacity(234));
+    base.addColorStop(0.83, '#030407' + opacity(246));
     base.addColorStop(1, '#1c0d06' + opacity(226));
     ctx.fillStyle = '#070503' + opacity(options.soft ? 84 : 135);
     ctx.fill(shape);
     ctx.fillStyle = base;
     ctx.fill(shape);
-    ctx.lineWidth = this.card.border * (options.soft ? .72 : 1);
+    ctx.lineWidth = this.card.border * (options.soft ? 0.72 : 1);
     const glow = (options.glow ?? 1) * this.card.glow;
     if (glow > 0) {
-      ctx.shadowColor = color; ctx.shadowBlur = 4 + glow * 14;
-      ctx.strokeStyle = color + '99'; ctx.stroke(shape);
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 4 + glow * 14;
+      ctx.strokeStyle = color + '99';
+      ctx.stroke(shape);
       ctx.shadowBlur = 0;
     }
     const edge = ctx.createLinearGradient(x, y, x + w, y + h);
     edge.addColorStop(0, color);
-    edge.addColorStop(.28, color + '75');
-    edge.addColorStop(.66, color);
+    edge.addColorStop(0.28, color + '75');
+    edge.addColorStop(0.66, color);
     edge.addColorStop(1, color + 'bd');
     ctx.strokeStyle = edge;
     ctx.stroke(shape);
@@ -105,20 +160,37 @@ class Painter {
     const ctx = this.ctx;
     if (length <= 0) return;
     const spread = ctx.createLinearGradient(x, 0, x + length, 0);
-    spread.addColorStop(0, color + '00'); spread.addColorStop(.28, color + '75');
-    spread.addColorStop(.51, '#ffdf9f'); spread.addColorStop(.61, color + 'bb'); spread.addColorStop(1, color + '00');
+    spread.addColorStop(0, color + '00');
+    spread.addColorStop(0.28, color + '75');
+    spread.addColorStop(0.51, '#ffdf9f');
+    spread.addColorStop(0.61, color + 'bb');
+    spread.addColorStop(1, color + '00');
     ctx.save();
     ctx.globalAlpha *= power * this.card.glow;
-    if (ctx.globalAlpha > 0) { ctx.shadowColor = color; ctx.shadowBlur = 7; ctx.fillStyle = spread; ctx.fillRect(x, y, length, 2); }
+    if (ctx.globalAlpha > 0) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 7;
+      ctx.fillStyle = spread;
+      ctx.fillRect(x, y, length, 2);
+    }
     ctx.restore();
   }
   header(icon?: Icon, title = this.card.title) {
     const start = 22;
     const y = 30;
     if (icon) this.icon(icon, start, y - 14, icon === 'cobra' ? 57 : 30, 29);
-    this.text(title, icon === 'cobra' ? 97 : icon ? 63 : start, y, 21, icon === 'cobra' ? tones.amber : light, this.w - (icon ? 80 : 44), 'left', 450);
+    this.text(
+      title,
+      icon === 'cobra' ? 97 : icon ? 63 : start,
+      y,
+      21,
+      icon === 'cobra' ? tones.amber : light,
+      this.w - (icon ? 80 : 44),
+      'left',
+      450,
+    );
     this.line(10, 51, this.w - 10, 51, this.accent + '80');
-    this.streak(this.w * .47, 50, this.w * .37);
+    this.streak(this.w * 0.47, 50, this.w * 0.37);
   }
   insetImage(icon: Icon, x: number, y: number, w: number, h: number) {
     this.ctx.save();
@@ -129,22 +201,45 @@ class Painter {
     this.ctx.lineWidth = 1;
     this.ctx.stroke(this.path(x, y, w, h, 9));
   }
-  meter(x: number, y: number, w: number, value: number, segments = 10, color = '#ffc364', slope = true) {
+  meter(
+    x: number,
+    y: number,
+    w: number,
+    value: number,
+    segments = 10,
+    color = '#ffc364',
+    slope = true,
+  ) {
     const ctx = this.ctx;
     ctx.save();
-    const gap = slope ? 3 : 4, slot = w / segments, high = 11;
+    const gap = slope ? 3 : 4,
+      slot = w / segments,
+      high = 11;
     for (let i = 0; i < segments; i++) {
-      const start = x + i * slot, end = start + slot - gap;
+      const start = x + i * slot,
+        end = start + slot - gap;
       const skew = slope ? 5 : 0;
       const slant = new Path2D();
-      slant.moveTo(start + skew, y); slant.lineTo(end + skew, y);
-      slant.lineTo(end, y + high); slant.lineTo(start, y + high); slant.closePath();
-      if (!slope) { ctx.beginPath(); ctx.roundRect(start, y, slot - gap, high, 5); }
+      slant.moveTo(start + skew, y);
+      slant.lineTo(end + skew, y);
+      slant.lineTo(end, y + high);
+      slant.lineTo(start, y + high);
+      slant.closePath();
+      if (!slope) {
+        ctx.beginPath();
+        ctx.roundRect(start, y, slot - gap, high, 5);
+      }
       const level = i < Math.round(value * segments);
       ctx.fillStyle = level ? color : '#59504a70';
-      ctx.shadowColor = color; ctx.shadowBlur = level && !slope ? 6 : 0;
-      if (slope) ctx.fill(slant); else ctx.fill();
-      if (!slope) { ctx.lineWidth = .9; ctx.strokeStyle = level ? '#c9ffe288' : '#f5e9dd90'; ctx.stroke(); }
+      ctx.shadowColor = color;
+      ctx.shadowBlur = level && !slope ? 6 : 0;
+      if (slope) ctx.fill(slant);
+      else ctx.fill();
+      if (!slope) {
+        ctx.lineWidth = 0.9;
+        ctx.strokeStyle = level ? '#c9ffe288' : '#f5e9dd90';
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }
@@ -157,18 +252,32 @@ class Painter {
     const step = (this.h - top - 14) / rows.length;
     const valueColumn = columns === 'ship' ? 115 : columns === 'route' ? 139 : undefined;
     for (const [i, row] of rows.entries()) {
-      const y = top + (i + .53) * step;
+      const y = top + (i + 0.53) * step;
       const small = !hasHeader ? 14 : this.w < 310 ? 16 : step < 34 ? 14 : 15;
       const x = columns === 'route' ? 55 : row.icon ? 61 : 25;
       if (row.icon) this.icon(row.icon, 22, y - 12, 29, 24);
-      if (!columns && !row.large && i > 0) this.line(18, top + i * step, this.w - 17, top + i * step, this.accent + '33', .8);
-      this.text(row.label, x, y - (row.large ? 12 : 0), small, row.tone === 'amber' && !row.value ? tones.amber : light,
-        valueColumn ? valueColumn - x - 8 : this.w - x - (row.value && !row.large ? 104 : 20));
-      this.text(row.value ?? '', valueColumn ?? this.w - 22, y + (row.large ? 4 : 0), row.large ? 21 : 17,
-        this.color(row.tone), valueColumn ? this.w - valueColumn - 22 : row.large ? this.w - 44 : 137,
-        columns ? 'left' : 'right', row.large ? 550 : 400);
+      if (!columns && !row.large && i > 0)
+        this.line(18, top + i * step, this.w - 17, top + i * step, this.accent + '33', 0.8);
+      this.text(
+        row.label,
+        x,
+        y - (row.large ? 12 : 0),
+        small,
+        row.tone === 'amber' && !row.value ? tones.amber : light,
+        valueColumn ? valueColumn - x - 8 : this.w - x - (row.value && !row.large ? 104 : 20),
+      );
+      this.text(
+        row.value ?? '',
+        valueColumn ?? this.w - 22,
+        y + (row.large ? 4 : 0),
+        row.large ? 21 : 17,
+        this.color(row.tone),
+        valueColumn ? this.w - valueColumn - 22 : row.large ? this.w - 44 : 137,
+        columns ? 'left' : 'right',
+        row.large ? 550 : 400,
+      );
     }
-    this.streak(this.w * .05, this.h - 9, this.w * .38, this.accent, .82);
+    this.streak(this.w * 0.05, this.h - 9, this.w * 0.38, this.accent, 0.82);
   }
   samples(progress: number, body: string) {
     this.bevel(5, 6, this.w - 11, this.h - 13, { cut: 19 });
@@ -181,14 +290,28 @@ class Painter {
     this.text('SAMPLE PROGRESS', right, 141, 15, light, this.w - right - 62);
     this.text(progress + ' / 3', this.w - 25, 142, 17, light, undefined, 'right');
     this.meter(right, 164, this.w - right - 22, progress / 3, 3, '#39fcb0', false);
-    for (const [i, [icon, label, value]] of ([['sign', 'BIOLOGICAL SIGNALS', '5'], ['planet', 'CURRENT BODY', body], ['info', progress === 3 ? 'Sample chain complete.' : progress === 2 ? 'One more valid sample required.' : 'Two more valid samples required.', '']] as const).entries()) {
+    for (const [i, [icon, label, value]] of (
+      [
+        ['sign', 'BIOLOGICAL SIGNALS', '5'],
+        ['planet', 'CURRENT BODY', body],
+        [
+          'info',
+          progress === 3
+            ? 'Sample chain complete.'
+            : progress === 2
+              ? 'One more valid sample required.'
+              : 'Two more valid samples required.',
+          '',
+        ],
+      ] as const
+    ).entries()) {
       const y = 212 + i * 39;
       this.line(22, y - 18, this.w - 24, y - 18, this.accent + '44');
       this.icon(icon, 28, y - 14, 33, 28);
       this.text(label, 79, y, i === 2 ? 17 : 15, light, i === 2 ? this.w - 108 : 139);
       this.text(value, this.w - 22, y, 17, light, 99, 'right');
     }
-    this.streak(22, this.h - 8, this.w * .48);
+    this.streak(22, this.h - 8, this.w * 0.48);
   }
   target(graphic: Extract<Graphic, { kind: 'target' }>) {
     this.bevel(5, 6, this.w - 11, this.h - 12, { cut: 20 });
@@ -197,10 +320,14 @@ class Painter {
     this.text(graphic.age, this.w - 23, 69, 12, tones.muted, 70, 'right');
     if (graphic.name === 'Federal Gunship') this.insetImage('ship', 22, 88, 128, 93);
     else this.insetImage('cobra', 22, 88, 128, 93);
-    for (const [i, [name, value, color]] of ([
-      ['TYPE:', graphic.name, light], ['STATUS:', graphic.scan ? 'Wanted' : '—', tones.red],
-      ['COMBAT RANK:', graphic.scan ? 'Dangerous' : '—', tones.red], ['BOUNTY VALUE:', graphic.scan ? '2,460,000 CR' : '—', tones.amber],
-    ] as const).entries()) {
+    for (const [i, [name, value, color]] of (
+      [
+        ['TYPE:', graphic.name, light],
+        ['STATUS:', graphic.scan ? 'Wanted' : '—', tones.red],
+        ['COMBAT RANK:', graphic.scan ? 'Dangerous' : '—', tones.red],
+        ['BOUNTY VALUE:', graphic.scan ? '2,460,000 CR' : '—', tones.amber],
+      ] as const
+    ).entries()) {
       const y = 101 + i * 22;
       const labelWidth = Math.min(85, this.width(name, 14));
       this.text(name, 164, y, 14, light, labelWidth);
@@ -217,7 +344,15 @@ class Painter {
       this.line(20, y - 11, this.w - 18, y - 11, this.accent + '43');
       this.icon(row.icon, 25, y - 2, 29, 25);
       this.text(row.title, 67, y + 5, 15, light, this.w - 126);
-      this.text(graphic.scan ? row.value + '%' : '—', this.w - 20, y + 5, 18, tones.amber, 38, 'right');
+      this.text(
+        graphic.scan ? row.value + '%' : '—',
+        this.w - 20,
+        y + 5,
+        18,
+        tones.amber,
+        38,
+        'right',
+      );
       this.meter(69, y + 21, this.w - 104, graphic.scan ? row.value / 100 : 0, 10, row.color);
     }
   }
@@ -229,7 +364,13 @@ class Painter {
       this.text(name, 63, y, 15, light, this.w - max - 76);
       this.text(text, this.w - 21, y, 18, color, max, 'right');
     };
-    value('OWN SHIELDS', graphic.shields ? 'Online' : 'Offline', 'shieldBlue', 75, graphic.shields ? tones.cyan : tones.red);
+    value(
+      'OWN SHIELDS',
+      graphic.shields ? 'Online' : 'Offline',
+      'shieldBlue',
+      75,
+      graphic.shields ? tones.cyan : tones.red,
+    );
     this.line(19, 89, this.w - 18, 89, this.accent + '44');
     value('OWN HULL', graphic.hull + '%', 'hull', 107, tones.amber);
     this.meter(this.w - 185, 113, 116, graphic.hull / 100, 6, '#ffbb49');
@@ -238,13 +379,16 @@ class Painter {
     this.text('PIPS (SYS / ENG / WEP)', 63, 151, 15);
     for (const [i, system] of ['SYS', 'ENG', 'WEP'].entries()) {
       const x = 69 + i * 96;
-      this.meter(x + 4, 170, 53, i === 1 ? .67 : .8, 3, '#ffbb49');
+      this.meter(x + 4, 170, 53, i === 1 ? 0.67 : 0.8, 3, '#ffbb49');
       this.text(system, x + 31, 195, 16, tones.amber, 38, 'center');
     }
-    for (const [i, [name, reading, icon]] of ([
-      ['BOUNTIES EARNED (SESSION)', graphic.bounties, 'credits'], ['REWARDED KILLS', String(graphic.kills), 'aim'],
-      ['WING (2)', '', 'pips'],
-    ] as const).entries()) {
+    for (const [i, [name, reading, icon]] of (
+      [
+        ['BOUNTIES EARNED (SESSION)', graphic.bounties, 'credits'],
+        ['REWARDED KILLS', String(graphic.kills), 'aim'],
+        ['WING (2)', '', 'pips'],
+      ] as const
+    ).entries()) {
       const y = 223 + i * 33;
       this.line(19, y - 15, this.w - 18, y - 15, this.accent + '44');
       value(name, reading, icon, y, tones.amber);
@@ -252,19 +396,27 @@ class Painter {
     this.text('CMDR Rayden, CMDR Vela', 65, 311, 16, light, this.w - 90);
   }
   banner(graphic: Extract<Graphic, { kind: 'banner' }>) {
-    const main = Math.min(this.w - 23, this.w * .69);
+    const main = Math.min(this.w - 23, this.w * 0.69);
     const x = (this.w - main) / 2;
     this.bevel(x, 4, main, this.h - 13, { cut: 17, color: '#ff7f17' });
     const ctx = this.ctx;
     for (const sign of [-1, 1]) {
-      ctx.save(); ctx.translate(this.w / 2, 0); ctx.scale(sign, 1);
+      ctx.save();
+      ctx.translate(this.w / 2, 0);
+      ctx.scale(sign, 1);
       const wedge = new Path2D();
-      wedge.moveTo(main / 2 + 8, this.h - 9); wedge.lineTo(main / 2 + 21, this.h - 9);
-      wedge.lineTo(main / 2 + 29, this.h * .56); wedge.lineTo(this.w / 2 - 5, this.h * .56);
-      wedge.lineTo(main / 2 + 17, this.h * .49); wedge.closePath();
+      wedge.moveTo(main / 2 + 8, this.h - 9);
+      wedge.lineTo(main / 2 + 21, this.h - 9);
+      wedge.lineTo(main / 2 + 29, this.h * 0.56);
+      wedge.lineTo(this.w / 2 - 5, this.h * 0.56);
+      wedge.lineTo(main / 2 + 17, this.h * 0.49);
+      wedge.closePath();
       const color = ctx.createLinearGradient(main / 2, 0, this.w / 2, 0);
-      color.addColorStop(0, '#ff7919'); color.addColorStop(1, '#cc560800');
-      ctx.fillStyle = color; ctx.fill(wedge); ctx.restore();
+      color.addColorStop(0, '#ff7919');
+      color.addColorStop(1, '#cc560800');
+      ctx.fillStyle = color;
+      ctx.fill(wedge);
+      ctx.restore();
     }
     const textSize = 21;
     const words = graphic.label + '  //  ';
@@ -274,15 +426,39 @@ class Painter {
     const factor = Math.min(1, (main - 39 - iconWidth) / (labelWidth + detailWidth));
     const textX = (this.w - (labelWidth + detailWidth) * factor - iconWidth) / 2;
     this.icon(graphic.icon, textX, this.h / 2 - 20, 32, 33);
-    this.text(words, textX + iconWidth, this.h / 2 - 2, textSize, this.accent, labelWidth * factor, 'left', 550);
-    this.text(graphic.detail, textX + iconWidth + labelWidth * factor, this.h / 2 - 2, textSize,
-      this.color(graphic.tone), detailWidth * factor, 'left', 450);
-    this.streak(x + main * .17, this.h - 10, main * .64);
+    this.text(
+      words,
+      textX + iconWidth,
+      this.h / 2 - 2,
+      textSize,
+      this.accent,
+      labelWidth * factor,
+      'left',
+      550,
+    );
+    this.text(
+      graphic.detail,
+      textX + iconWidth + labelWidth * factor,
+      this.h / 2 - 2,
+      textSize,
+      this.color(graphic.tone),
+      detailWidth * factor,
+      'left',
+      450,
+    );
+    this.streak(x + main * 0.17, this.h - 10, main * 0.64);
   }
   footer(graphic: Extract<Graphic, { kind: 'footer' }>) {
     this.bevel(6, 6, this.w - 12, this.h - 12, { cut: 18 });
     const textSize = 16;
-    const slots = graphic.segments.map((part) => this.width(part.label ?? '', textSize, 500) + this.width(part.value, textSize) + (part.icon ? 36 : 0) + (part.progress !== undefined ? 140 : 0) + 20);
+    const slots = graphic.segments.map(
+      (part) =>
+        this.width(part.label ?? '', textSize, 500) +
+        this.width(part.value, textSize) +
+        (part.icon ? 36 : 0) +
+        (part.progress !== undefined ? 140 : 0) +
+        20,
+    );
     const full = slots.reduce((a, b) => a + b, 0);
     const scale = Math.min(1, (this.w - 66) / full);
     const remainder = (this.w - 64 - full * scale) / graphic.segments.length;
@@ -291,7 +467,10 @@ class Painter {
       const slot = slots[i] * scale + remainder;
       let x = left;
       if (i) this.line(x - 13, 13, x - 13, this.h - 13, this.accent + '85');
-      if (part.icon) { this.icon(part.icon, x, this.h / 2 - 14, 28); x += 35; }
+      if (part.icon) {
+        this.icon(part.icon, x, this.h / 2 - 14, 28);
+        x += 35;
+      }
       if (part.label) {
         const length = this.width(part.label, textSize, 500) * scale;
         this.text(part.label, x, this.h / 2, textSize, tones.amber, length, 'left', 500);
@@ -299,29 +478,43 @@ class Painter {
       }
       if (part.progress !== undefined) {
         const y = this.h / 2;
-        const start = x + 17, end = Math.min(left + slot - 19, start + 105);
+        const start = x + 17,
+          end = Math.min(left + slot - 19, start + 105);
         this.line(start, y, end, y, '#dfc99b9a', 1.2);
-        this.line(start, y, start + (end - start) * (part.progress - 1) / 2, y, '#39fcb0', 2);
+        this.line(start, y, start + ((end - start) * (part.progress - 1)) / 2, y, '#39fcb0', 2);
         for (let dot = 0; dot < 3; dot++) {
-          const center = start + (end - start) * dot / 2;
+          const center = start + ((end - start) * dot) / 2;
           this.ctx.beginPath();
           this.ctx.arc(center, y, 6, 0, Math.PI * 2);
           this.ctx.fillStyle = dot < part.progress ? '#39fcb0' : '#0c0c10';
           this.ctx.strokeStyle = dot < part.progress ? '#8afcc4' : '#ffe8cd';
           this.ctx.lineWidth = 1;
-          this.ctx.fill(); this.ctx.stroke();
+          this.ctx.fill();
+          this.ctx.stroke();
         }
       } else {
         this.text(part.value, x, this.h / 2, textSize, this.color(part.tone), left + slot - x - 9);
       }
       left += slot;
     }
-    this.streak(this.w * .33, 6, this.w * .37);
+    this.streak(this.w * 0.33, 6, this.w * 0.37);
   }
   chrome(graphic: Extract<Graphic, { kind: 'chrome' }>) {
-    if (graphic.role === 'brand') { this.icon('brand', 0, 0, this.w, this.h); return; }
+    if (graphic.role === 'brand') {
+      this.icon('brand', 0, 0, this.w, this.h);
+      return;
+    }
     this.bevel(2, 3, this.w - 5, this.h - 6, { cut: 5, color: '#bb701b', soft: true });
-    this.text('D E M O   D A T A', this.w / 2, this.h / 2, 11, tones.amber, this.w - 14, 'center', 600);
+    this.text(
+      'D E M O   D A T A',
+      this.w / 2,
+      this.h / 2,
+      11,
+      tones.amber,
+      this.w - 14,
+      'center',
+      600,
+    );
   }
   alert(graphic: Extract<Graphic, { kind: 'notice' }>) {
     const color = this.color(graphic.tone);
@@ -330,21 +523,37 @@ class Painter {
     const text = this.card.title;
     const width = this.w - 91;
     const titleWidth = this.width(text + ' // ', 17, 550);
-    const sideBySide = titleWidth < width * .53 && (this.width(graphic.detail, 15) + titleWidth < width);
-    this.text(text + (sideBySide ? '  //' : ''), 69, this.h / 2 + (sideBySide ? 0 : -8), 17, light, width, 'left', 550);
-    this.text(graphic.detail, sideBySide ? 78 + titleWidth : 69, this.h / 2 + (sideBySide ? 0 : 12),
-      16, light, sideBySide ? width - titleWidth - 9 : width);
-    this.streak(this.w * .1, this.h - 9, this.w * .75, color, .8);
+    const sideBySide =
+      titleWidth < width * 0.53 && this.width(graphic.detail, 15) + titleWidth < width;
+    this.text(
+      text + (sideBySide ? '  //' : ''),
+      69,
+      this.h / 2 + (sideBySide ? 0 : -8),
+      17,
+      light,
+      width,
+      'left',
+      550,
+    );
+    this.text(
+      graphic.detail,
+      sideBySide ? 78 + titleWidth : 69,
+      this.h / 2 + (sideBySide ? 0 : 12),
+      16,
+      light,
+      sideBySide ? width - titleWidth - 9 : width,
+    );
+    this.streak(this.w * 0.1, this.h - 9, this.w * 0.75, color, 0.8);
   }
   notifications() {
     this.bevel(5, 5, this.w - 10, this.h - 10, { cut: 15, soft: true });
     this.icon('radio', 25, 16, 36, 27);
     this.text('LIVE NOTIFICATIONS', 74, 27, 20, light, 241, 'left', 550);
-    this.streak(this.w * .09, 45, this.w * .84);
+    this.streak(this.w * 0.09, 45, this.w * 0.84);
   }
   noticeRow(notice: Extract<Graphic, { kind: 'notice-row' }>['item']) {
     const color = this.color(notice.tone);
-    this.bevel(4, 4, this.w - 8, 53, { cut: 10, color, soft: true, glow: .32 });
+    this.bevel(4, 4, this.w - 8, 53, { cut: 10, color, soft: true, glow: 0.32 });
     this.icon(notice.icon, 16, 14, 35, 35);
     this.text(notice.title, 65, 20, 17, light, this.w - 125, 'left', 500);
     this.text(notice.detail, 65, 41, 14, '#e9dfd0', this.w - 75);
@@ -354,22 +563,49 @@ class Painter {
     const graphic = this.card.graphic;
     this.ctx.globalAlpha = this.card.opacity;
     switch (graphic.kind) {
-      case 'panel': this.rows(graphic); break;
-      case 'samples': this.samples(graphic.progress, graphic.body); break;
-      case 'target': this.target(graphic); break;
-      case 'session': this.session(graphic); break;
-      case 'banner': this.banner(graphic); break;
-      case 'footer': this.footer(graphic); break;
-      case 'chrome': this.chrome(graphic); break;
-      case 'notice': this.alert(graphic); break;
-      case 'notice-list': this.notifications(); break;
-      case 'notice-row': this.noticeRow(graphic.item); break;
+      case 'panel':
+        this.rows(graphic);
+        break;
+      case 'samples':
+        this.samples(graphic.progress, graphic.body);
+        break;
+      case 'target':
+        this.target(graphic);
+        break;
+      case 'session':
+        this.session(graphic);
+        break;
+      case 'banner':
+        this.banner(graphic);
+        break;
+      case 'footer':
+        this.footer(graphic);
+        break;
+      case 'chrome':
+        this.chrome(graphic);
+        break;
+      case 'notice':
+        this.alert(graphic);
+        break;
+      case 'notice-list':
+        this.notifications();
+        break;
+      case 'notice-row':
+        this.noticeRow(graphic.item);
+        break;
       case 'prospect-cue':
         this.bevel(5, 6, this.w - 10, this.h - 13, { cut: 13, soft: true });
         this.icon('aim', 17, 32, 31);
         this.text('PROSPECTOR  //', 56, 37, 18, tones.amber, 131, 'left', 500);
         this.text(graphic.subject ?? 'Metallic asteroid', 57, 59, 16, light, this.w - 72);
-        this.text(graphic.advice, 57, 82, 19, (graphic.positive ?? graphic.advice === 'MINE') ? tones.green : tones.amber, this.w - 72);
+        this.text(
+          graphic.advice,
+          57,
+          82,
+          19,
+          (graphic.positive ?? graphic.advice === 'MINE') ? tones.green : tones.amber,
+          this.w - 72,
+        );
         break;
     }
   }
@@ -377,8 +613,22 @@ class Painter {
 type Art = { canvas: HTMLCanvasElement; image?: string; packed?: string };
 const cache = new Map<string, Art>();
 function render(card: Card, atlas: HTMLImageElement) {
-  const { design, title, graphic, accent, opacity, background, fontSize, border, glow, angles } = card;
-  const key = JSON.stringify([design.width, design.height, title, graphic, accent, opacity, background, fontSize, border, glow, angles?.twist ?? 0, angles?.tilt ?? 0]);
+  const { design, title, graphic, accent, opacity, background, fontSize, border, glow, angles } =
+    card;
+  const key = JSON.stringify([
+    design.width,
+    design.height,
+    title,
+    graphic,
+    accent,
+    opacity,
+    background,
+    fontSize,
+    border,
+    glow,
+    angles?.twist ?? 0,
+    angles?.tilt ?? 0,
+  ]);
   const saved = cache.get(key);
   if (saved) return saved;
   if (cache.size >= 48) cache.delete(cache.keys().next().value!);
@@ -397,7 +647,7 @@ export async function previewArtwork(cards: Card[]) {
   const atlas = await artwork();
   return cards.map((card) => {
     const art = render(card, atlas);
-    return art.image ??= art.canvas.toDataURL();
+    return (art.image ??= art.canvas.toDataURL());
   });
 }
 
@@ -405,12 +655,23 @@ export async function rendererArtwork(live: Card[], fixture: Card[]) {
   const atlas = await artwork();
   const pack = (card: Card) => {
     const art = render(card, atlas);
-    const packed = art.packed ??= packCanvas(art.canvas);
+    const packed = (art.packed ??= packCanvas(art.canvas));
     return {
-      id: card.id, x: card.x, y: card.y, width: card.width, height: card.height,
-      font: card.fontSize / 1080, border: card.border / 1080, glow: card.glow,
-      accent: card.accent + 'ff', text: light + 'ff', background: '#00000000',
-      expiresAt: card.expiresAt, title: card.title, lines: [], packed,
+      id: card.id,
+      x: card.x,
+      y: card.y,
+      width: card.width,
+      height: card.height,
+      font: card.fontSize / 1080,
+      border: card.border / 1080,
+      glow: card.glow,
+      accent: card.accent + 'ff',
+      text: light + 'ff',
+      background: '#00000000',
+      expiresAt: card.expiresAt,
+      title: card.title,
+      lines: [],
+      packed,
     };
   };
   return { cards: live.map(pack), fixtureCards: fixture.map(pack) };
@@ -421,16 +682,19 @@ function packCanvas(canvas: HTMLCanvasElement) {
   const pixels = new Uint32Array(width * height);
   // Premultiplied BGRA is accepted by both the Direct2D and OpenGL texture paths.
   for (let i = 0; i < pixels.length; i++) {
-    const at = i * 4, alpha = rgba[at + 3];
-    const r = Math.round(rgba[at] * alpha / 255);
-    const g = Math.round(rgba[at + 1] * alpha / 255);
-    const b = Math.round(rgba[at + 2] * alpha / 255);
+    const at = i * 4,
+      alpha = rgba[at + 3];
+    const r = Math.round((rgba[at] * alpha) / 255);
+    const g = Math.round((rgba[at + 1] * alpha) / 255);
+    const b = Math.round((rgba[at + 2] * alpha) / 255);
     pixels[i] = (alpha << 24) | (r << 16) | (g << 8) | b;
   }
   const packed = new Uint8Array(4 + pixels.length * 5);
   const view = new DataView(packed.buffer);
-  view.setUint16(0, width, true); view.setUint16(2, height, true);
-  let at = 4, pixel = 0;
+  view.setUint16(0, width, true);
+  view.setUint16(2, height, true);
+  let at = 4,
+    pixel = 0;
   const repeats = (index: number) => {
     let end = index + 1;
     while (end < pixels.length && end < index + 128 && pixels[end] === pixels[index]) end++;
@@ -441,7 +705,8 @@ function packCanvas(canvas: HTMLCanvasElement) {
     if (run >= 3) {
       packed[at++] = 127 + run;
       view.setUint32(at, pixels[pixel], true);
-      at += 4; pixel += run;
+      at += 4;
+      pixel += run;
       continue;
     }
     const first = pixel++;
@@ -450,6 +715,7 @@ function packCanvas(canvas: HTMLCanvasElement) {
     for (let i = first; i < pixel; i++, at += 4) view.setUint32(at, pixels[i], true);
   }
   let bytes = '';
-  for (let i = 0; i < at; i += 8192) bytes += String.fromCharCode(...packed.subarray(i, Math.min(at, i + 8192)));
+  for (let i = 0; i < at; i += 8192)
+    bytes += String.fromCharCode(...packed.subarray(i, Math.min(at, i + 8192)));
   return btoa(bytes);
 }

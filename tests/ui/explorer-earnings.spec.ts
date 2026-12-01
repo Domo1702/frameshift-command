@@ -74,7 +74,10 @@ test('collected estimates update across systems and views; sales, loss and reloa
   const afterSale = await page.evaluate(() => (window as any).__dashboardFixture.snapshot());
   await page.reload();
   await page.evaluate((s) => (window as any).__dashboardFixture.update(s), afterSale);
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Explorer', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('button', { name: 'Explorer', exact: true })
+    .click();
   await expect(value(page, 'Estimated Exobiology')).toHaveText('0 Cr');
   await expect(value(page, 'Estimated Cartographics')).toHaveText(before);
   await page.evaluate(() => {
@@ -112,7 +115,10 @@ test('unknown values, Commander/replay isolation and compact layout remain reada
   });
   await expect(value(page, 'Estimated Exobiology')).toHaveText('Unknown');
   await expect(strip(page).locator('.ex-earnings-bonus-total')).toHaveText('Unknown');
-  await expect(strip(page).locator('.ex-earnings-dual [title]')).toHaveAttribute('title', /^Potential additional bonus: Unknown\./);
+  await expect(strip(page).locator('.ex-earnings-dual [title]')).toHaveAttribute(
+    'title',
+    /^Potential additional bonus: Unknown\./,
+  );
   await expect(strip(page)).toContainText('1 unvalued');
   for (const [width, height] of [
     [1920, 1080],
@@ -158,9 +164,11 @@ test('unknown values, Commander/replay isolation and compact layout remain reada
   await expect(strip(page)).toContainText('Replay estimates');
 });
 
-test('base and conditional first-bonus total are distinct and readable at the primary and narrow sizes', async ({ page }) => {
+test('base and conditional first-bonus total are distinct and readable at the primary and narrow sizes', async ({
+  page,
+}) => {
   await open(page);
-  const exo = strip(page).getByRole('group', {name: 'Estimated Exobiology'});
+  const exo = strip(page).getByRole('group', { name: 'Estimated Exobiology' });
   await expect(exo.locator('strong')).toHaveText('7,025,800 Cr');
   await expect(exo.locator('.ex-earnings-bonus-total')).toHaveText('35,129,000 Cr');
   await strip(page).locator('.ex-earnings-basis summary').click();
@@ -168,24 +176,41 @@ test('base and conditional first-bonus total are distinct and readable at the pr
   await expect(strip(page)).toContainText('assuming every included analysis qualifies');
   await strip(page).locator('.ex-earnings-basis summary').click();
   await page.evaluate(() => {
-    const f=(window as any).__dashboardFixture,s=f.snapshot(),c=s.state.commanders[s.state.active];
-    c.explorer.organics = Object.fromEntries(Array.from({length:200},(_,i)=>[String(i),{
-      id:String(i),system_key:'1',body_id:i,Species:'$Codex_Ent_Stratum_07_Name;',
-      complete:true,completed_at:new Date().toISOString(),
-    }]));
-    c.explorer.revision++;f.update(s);
+    const f = (window as any).__dashboardFixture,
+      s = f.snapshot(),
+      c = s.state.commanders[s.state.active];
+    c.explorer.organics = Object.fromEntries(
+      Array.from({ length: 200 }, (_, i) => [
+        String(i),
+        {
+          id: String(i),
+          system_key: '1',
+          body_id: i,
+          Species: '$Codex_Ent_Stratum_07_Name;',
+          complete: true,
+          completed_at: new Date().toISOString(),
+        },
+      ]),
+    );
+    c.explorer.revision++;
+    f.update(s);
   });
-  for (const [width,height] of [[1064,921],[744,961],[544,561]]) {
-    await page.setViewportSize({width,height});
+  for (const [width, height] of [
+    [1064, 921],
+    [744, 961],
+    [544, 561],
+  ]) {
+    await page.setViewportSize({ width, height });
     await strip(page).scrollIntoViewIfNeeded();
-    const fits=await exo.evaluate(el=>{
-      const b=el.getBoundingClientRect();
-      return [...el.querySelectorAll('strong,.ex-earnings-bonus-total')].every(v=>{
-        const r=v.getBoundingClientRect();return r.right<=b.right+1&&r.bottom<=b.bottom+1;
+    const fits = await exo.evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      return [...el.querySelectorAll('strong,.ex-earnings-bonus-total')].every((v) => {
+        const r = v.getBoundingClientRect();
+        return r.right <= b.right + 1 && r.bottom <= b.bottom + 1;
       });
     });
-    expect(fits,`${width}px large-credit layout`).toBe(true);
+    expect(fits, `${width}px large-credit layout`).toBe(true);
   }
-  await page.setViewportSize({width:1064,height:921});
-  await strip(page).screenshot({path:'.tools/explorer-bonus/bonus-strip-1064.png'});
+  await page.setViewportSize({ width: 1064, height: 921 });
+  await strip(page).screenshot({ path: '.tools/explorer-bonus/bonus-strip-1064.png' });
 });

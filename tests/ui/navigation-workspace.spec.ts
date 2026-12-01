@@ -90,15 +90,13 @@ test('portable JSON remains exportable and the saved library does not switch tra
   await setup(page);
   const plan = navigationSnapshot().state.commanders['QA:Live'].navigation.routes[0];
   plan.name = 'Portable test route';
-  await page
-    .getByLabel('Navigation route file', { exact: true })
-    .setInputFiles({
-      name: 'portable.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(
-        JSON.stringify({ format: 'frameshift-navigation', version: 1, route: plan }),
-      ),
-    });
+  await page.getByLabel('Navigation route file', { exact: true }).setInputFiles({
+    name: 'portable.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({ format: 'frameshift-navigation', version: 1, route: plan }),
+    ),
+  });
   await page.getByRole('button', { name: 'Save for later', exact: true }).click();
   await expect(page.locator('.nav-route-hero')).toContainText('portable');
   await page.getByText('Route actions', { exact: true }).click();

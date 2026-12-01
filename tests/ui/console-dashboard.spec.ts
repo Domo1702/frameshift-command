@@ -58,7 +58,10 @@ test('console retains exactly four ordered sections, fits primary windows and ke
   await expect(page.locator('.commander-system-background')).toHaveAttribute('src', artwork!);
   await page.getByRole('button', { name: 'Star station i Sola Ring' }).click();
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Unstar station i Sola Ring' })).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByRole('button', { name: 'Unstar station i Sola Ring' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await page.getByRole('button', { name: 'Copy system Karama' }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Karama');
   await page
@@ -157,6 +160,8 @@ test('alert banners overlay the dashboard without shifting it and predictions na
   await expect(notice).toHaveClass(/severity-potential/);
   await notice.locator('.notification-open').click();
   await expect(page.getByRole('heading', { name: 'HGE Finder', exact: true })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Find candidate systems', exact: true })).toBeFocused();
+  await expect(
+    page.getByRole('region', { name: 'Find candidate systems', exact: true }),
+  ).toBeFocused();
   await expect(page.getByLabel('HGE desired material')).toHaveValue('Pharmaceutical Isolators');
 });

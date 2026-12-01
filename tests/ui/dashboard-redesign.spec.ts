@@ -47,7 +47,9 @@ test('all cinematic ship backgrounds load locally and preserve banner readings a
       true,
     );
     await expect(banner.locator('.banner-ship-stats')).toBeVisible();
-    await banner.screenshot({ path: `docs/screenshots/panel-reference/cinematic-banner-${width}.png` });
+    await banner.screenshot({
+      path: `docs/screenshots/panel-reference/cinematic-banner-${width}.png`,
+    });
   }
   expect(externalRequests).toEqual([]);
 });

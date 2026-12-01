@@ -46,7 +46,10 @@ test('settings persist and click-through can be recovered from main tab', async 
   await page.getByLabel('Width', { exact: true }).selectOption('380');
   await page.getByLabel('Background opacity').selectOption('0.6');
   await page.reload();
-  await page.locator('.sidebar').getByRole('button', { name: 'Fleet Carrier', exact: true }).click();
+  await page
+    .locator('.sidebar')
+    .getByRole('button', { name: 'Fleet Carrier', exact: true })
+    .click();
   await page.getByRole('button', { name: 'Overlay settings', exact: true }).click();
   await expect(page.getByLabel('Width', { exact: true })).toHaveValue('380');
   await expect(page.getByLabel('Click through to game')).toBeChecked();
@@ -62,12 +65,10 @@ for (const width of [380, 420, 440])
     await expect(page.locator('.carrier-destination')).toHaveText('LHS 20');
     await expect(page.locator('.carrier-service')).toHaveCount(4);
     expect(
-      await page
-        .locator('.carrier-floating')
-        .evaluate((e) => ({
-          w: e.scrollWidth <= e.clientWidth,
-          h: e.scrollHeight <= e.clientHeight,
-        })),
+      await page.locator('.carrier-floating').evaluate((e) => ({
+        w: e.scrollWidth <= e.clientWidth,
+        h: e.scrollHeight <= e.clientHeight,
+      })),
     ).toEqual({ w: true, h: true });
     await page.screenshot({
       path: `docs/screenshots/carrier/overlay-${width}.png`,

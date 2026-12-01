@@ -1,4 +1,4 @@
-use crate::state::{GalaxyState, text};
+use crate::state::{text, GalaxyState};
 use chrono::Utc;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::Value;
@@ -13,35 +13,47 @@ pub fn digest(bytes: &[u8]) -> String {
 // buffer, preserving the existing database format without serializing the large
 // exploration history twice on every live scan/Status update.
 fn persist_projection(tx: &Connection, state: &GalaxyState) -> Result<()> {
-    let mut bytes=serde_json::to_vec(&serde_json::json!({"active":state.active,"mode":state.mode,
-        "events_processed":state.events_processed,"last_source":state.last_source})).map_err(|e|e.to_string())?;
-    bytes.pop();bytes.extend_from_slice(b",\"commanders\":{");
-    let mut profiles=Vec::new();
-    for (id,c) in &state.commanders {
-        if !profiles.is_empty(){bytes.push(b',');}
-        serde_json::to_writer(&mut bytes,id).map_err(|e|e.to_string())?;bytes.push(b':');
-        let start=bytes.len();serde_json::to_writer(&mut bytes,c).map_err(|e|e.to_string())?;
-        profiles.push((id,start,bytes.len()));
+    let mut bytes =
+        serde_json::to_vec(&serde_json::json!({"active":state.active,"mode":state.mode,
+        "events_processed":state.events_processed,"last_source":state.last_source}))
+        .map_err(|e| e.to_string())?;
+    bytes.pop();
+    bytes.extend_from_slice(b",\"commanders\":{");
+    let mut profiles = Vec::new();
+    for (id, c) in &state.commanders {
+        if !profiles.is_empty() {
+            bytes.push(b',');
+        }
+        serde_json::to_writer(&mut bytes, id).map_err(|e| e.to_string())?;
+        bytes.push(b':');
+        let start = bytes.len();
+        serde_json::to_writer(&mut bytes, c).map_err(|e| e.to_string())?;
+        profiles.push((id, start, bytes.len()));
     }
     bytes.extend_from_slice(b"}}");
-    let raw=std::str::from_utf8(&bytes).map_err(|e|e.to_string())?;
+    let raw = std::str::from_utf8(&bytes).map_err(|e| e.to_string())?;
     tx.execute("INSERT INTO projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",[raw]).map_err(|e|e.to_string())?;
-    for (id,start,end) in profiles {
+    for (id, start, end) in profiles {
         tx.execute("INSERT INTO commander_profiles(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",params![id,&raw[start..end]]).map_err(|e|e.to_string())?;
     }
     Ok(())
 }
 fn index_explorer(tx: &Connection, previous: &GalaxyState, next: &GalaxyState) -> Result<()> {
-    for (id,c) in &next.commanders {
-        let old=previous.commanders.get(id).map(|c|&c.explorer);
-        if old.is_some_and(|o|o.revision==c.explorer.revision) {continue;}
-        for (kind,records,before) in [
-            ("system",&c.explorer.systems,old.map(|o|&o.systems)),
-            ("organic",&c.explorer.organics,old.map(|o|&o.organics)),
-            ("history",&c.explorer.history,old.map(|o|&o.history)),
-            ("sale",&c.explorer.sales,old.map(|o|&o.sales))] {
-            for (key,record) in records {
-                if before.and_then(|b|b.get(key))==Some(record){continue;}
+    for (id, c) in &next.commanders {
+        let old = previous.commanders.get(id).map(|c| &c.explorer);
+        if old.is_some_and(|o| o.revision == c.explorer.revision) {
+            continue;
+        }
+        for (kind, records, before) in [
+            ("system", &c.explorer.systems, old.map(|o| &o.systems)),
+            ("organic", &c.explorer.organics, old.map(|o| &o.organics)),
+            ("history", &c.explorer.history, old.map(|o| &o.history)),
+            ("sale", &c.explorer.sales, old.map(|o| &o.sales)),
+        ] {
+            for (key, record) in records {
+                if before.and_then(|b| b.get(key)) == Some(record) {
+                    continue;
+                }
                 tx.execute("INSERT INTO explorer_records(commander,kind,id,system,body,timestamp,data) VALUES(?,?,?,?,?,?,?) ON CONFLICT(commander,kind,id) DO UPDATE SET system=excluded.system,body=excluded.body,timestamp=excluded.timestamp,data=excluded.data",params![id,kind,key,record["system"].as_str().or(record["name"].as_str()).unwrap_or(""),text(record,"body"),record["timestamp"].as_str().or(record["last_recorded"].as_str()).or(record["visited_at"].as_str()).unwrap_or(""),record.to_string()]).map_err(|e|e.to_string())?;
             }
         }
@@ -53,191 +65,534 @@ mod tests {
     #[test]
     fn carrier_upgrade_preserves_other_data_and_persists_separate_profiles() {
         use serde_json::json;
-        let mut db=super::Database::memory().unwrap();
-        let rows=[
+        let mut db = super::Database::memory().unwrap();
+        let rows = [
             json!({"event":"LoadGame","FID":"F1","Commander":"QA","Credits":777}),
             json!({"event":"CarrierStats","CarrierID":42,"Name":"QA Carrier","Callsign":"ABC-123"}),
             json!({"event":"CarrierJumpRequest","CarrierID":42,"SystemName":"Sirius","DepartureTime":"2026-10-30T14:00:00Z"}),
             json!({"event":"CarrierJumpCancelled","CarrierID":42}),
             json!({"event":"LoadGame","FID":"F2","Commander":"Other","Credits":888}),
-            json!({"event":"CarrierStats","CarrierID":99,"Name":"Other Carrier"})];
-        let rows=rows.into_iter().enumerate().map(|(i,mut e)|{e["timestamp"]=json!(format!("2026-10-30T12:{i:02}:00Z"));(i as u64,e)}).collect::<Vec<_>>();
-        db.ingest("Journal.Carrier.log",1000,"offset",&rows,&[],true).unwrap();
-        let mut old=db.state.clone();
-        for c in old.commanders.values_mut(){c.carrier=Default::default();}
-        db.save_state_and_prefs(old.clone(),&[("carrier_projection_version".into(),json!(0)),("keep-layout".into(),json!(["saved"]))]).unwrap();
-        let db=super::Database::from_connection(db.connection).unwrap();
-        assert_eq!(db.state.commanders["F1:Live"].carrier.owned_id.as_deref(),Some("42"));
-        assert_eq!(db.state.commanders["F2:Live"].carrier.owned_id.as_deref(),Some("99"));
-        assert_eq!(crate::carrier::owned(&db.state.commanders["F1:Live"].carrier).unwrap().jump["status"],"cancelled");
-        let mut expected=db.state.clone();for c in expected.commanders.values_mut(){c.carrier=Default::default();}
-        assert_eq!(serde_json::to_value(expected).unwrap(),serde_json::to_value(old).unwrap());
-        assert_eq!(db.get_pref("keep-layout").unwrap(),Some(json!(["saved"])));
-        assert_eq!(db.checkpoint("Journal.Carrier.log").unwrap(),(1000,"offset".into()));
-        let restored=super::Database::from_connection(db.connection).unwrap();
-        assert_eq!(restored.state.commanders["F2:Live"].credits,Some(888));
+            json!({"event":"CarrierStats","CarrierID":99,"Name":"Other Carrier"}),
+        ];
+        let rows = rows
+            .into_iter()
+            .enumerate()
+            .map(|(i, mut e)| {
+                e["timestamp"] = json!(format!("2026-10-30T12:{i:02}:00Z"));
+                (i as u64, e)
+            })
+            .collect::<Vec<_>>();
+        db.ingest("Journal.Carrier.log", 1000, "offset", &rows, &[], true)
+            .unwrap();
+        let mut old = db.state.clone();
+        for c in old.commanders.values_mut() {
+            c.carrier = Default::default();
+        }
+        db.save_state_and_prefs(
+            old.clone(),
+            &[
+                ("carrier_projection_version".into(), json!(0)),
+                ("keep-layout".into(), json!(["saved"])),
+            ],
+        )
+        .unwrap();
+        let db = super::Database::from_connection(db.connection).unwrap();
+        assert_eq!(
+            db.state.commanders["F1:Live"].carrier.owned_id.as_deref(),
+            Some("42")
+        );
+        assert_eq!(
+            db.state.commanders["F2:Live"].carrier.owned_id.as_deref(),
+            Some("99")
+        );
+        assert_eq!(
+            crate::carrier::owned(&db.state.commanders["F1:Live"].carrier)
+                .unwrap()
+                .jump["status"],
+            "cancelled"
+        );
+        let mut expected = db.state.clone();
+        for c in expected.commanders.values_mut() {
+            c.carrier = Default::default();
+        }
+        assert_eq!(
+            serde_json::to_value(expected).unwrap(),
+            serde_json::to_value(old).unwrap()
+        );
+        assert_eq!(db.get_pref("keep-layout").unwrap(), Some(json!(["saved"])));
+        assert_eq!(
+            db.checkpoint("Journal.Carrier.log").unwrap(),
+            (1000, "offset".into())
+        );
+        let restored = super::Database::from_connection(db.connection).unwrap();
+        assert_eq!(restored.state.commanders["F2:Live"].credits, Some(888));
     }
     use super::*;
     use serde_json::json;
     #[test]
     fn shared_projection_encoding_preserves_profiles_and_transaction_rollback() {
-        let mut db=Database::memory().unwrap();
-        db.state.apply(&json!({"event":"LoadGame","FID":"F1","Commander":"Commander \"Ω\""}),"fixture",true);
-        db.state.apply(&json!({"event":"LoadGame","FID":"F2","Commander":"Second"}),"fixture",true);
-        let before=db.state.clone();db.save_state(before.clone()).unwrap();
-        let raw:String=db.connection.query_row("SELECT data FROM projection WHERE id=1",[],|r|r.get(0)).unwrap();
-        assert_eq!(serde_json::from_str::<Value>(&raw).unwrap(),serde_json::to_value(&before).unwrap());
-        for (id,c) in &before.commanders {
-            let profile:String=db.connection.query_row("SELECT data FROM commander_profiles WHERE id=?",[id],|r|r.get(0)).unwrap();
-            assert_eq!(serde_json::from_str::<Value>(&profile).unwrap(),serde_json::to_value(c).unwrap());
+        let mut db = Database::memory().unwrap();
+        db.state.apply(
+            &json!({"event":"LoadGame","FID":"F1","Commander":"Commander \"Ω\""}),
+            "fixture",
+            true,
+        );
+        db.state.apply(
+            &json!({"event":"LoadGame","FID":"F2","Commander":"Second"}),
+            "fixture",
+            true,
+        );
+        let before = db.state.clone();
+        db.save_state(before.clone()).unwrap();
+        let raw: String = db
+            .connection
+            .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(
+            serde_json::from_str::<Value>(&raw).unwrap(),
+            serde_json::to_value(&before).unwrap()
+        );
+        for (id, c) in &before.commanders {
+            let profile: String = db
+                .connection
+                .query_row(
+                    "SELECT data FROM commander_profiles WHERE id=?",
+                    [id],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            assert_eq!(
+                serde_json::from_str::<Value>(&profile).unwrap(),
+                serde_json::to_value(c).unwrap()
+            );
         }
         db.connection.execute_batch("CREATE TRIGGER reject_profile BEFORE UPDATE ON commander_profiles BEGIN SELECT RAISE(ABORT,'test failure'); END;").unwrap();
-        let event=json!({"event":"FSSDiscoveryScan","timestamp":"2026-10-28T10:00:00Z","SystemAddress":1,"BodyCount":4});
-        assert!(db.ingest("new.log",100,"prefix",&[(0,event)],&[],false).is_err());
-        assert_eq!(serde_json::to_value(&db.state).unwrap(),serde_json::to_value(&before).unwrap());
-        assert_eq!(db.checkpoint("new.log").unwrap(),(0,String::new()));
-        let restored:String=db.connection.query_row("SELECT data FROM projection WHERE id=1",[],|r|r.get(0)).unwrap();
-        assert_eq!(restored,raw);
-        let count:i64=db.connection.query_row("SELECT COUNT(*) FROM journal_events WHERE source='new.log'",[],|r|r.get(0)).unwrap();assert_eq!(count,0);
+        let event = json!({"event":"FSSDiscoveryScan","timestamp":"2026-10-28T10:00:00Z","SystemAddress":1,"BodyCount":4});
+        assert!(db
+            .ingest("new.log", 100, "prefix", &[(0, event)], &[], false)
+            .is_err());
+        assert_eq!(
+            serde_json::to_value(&db.state).unwrap(),
+            serde_json::to_value(&before).unwrap()
+        );
+        assert_eq!(db.checkpoint("new.log").unwrap(), (0, String::new()));
+        let restored: String = db
+            .connection
+            .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(restored, raw);
+        let count: i64 = db
+            .connection
+            .query_row(
+                "SELECT COUNT(*) FROM journal_events WHERE source='new.log'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(count, 0);
     }
     #[test]
     #[ignore = "local read-only saved-state benchmark; set FRAMESHIFT_BENCH_STATE"]
     fn explorer_scan_latency_profile() {
         use std::time::Instant;
-        let input=std::env::var("FRAMESHIFT_BENCH_STATE").expect("benchmark state path");
-        let state:GalaxyState=serde_json::from_slice(&std::fs::read(input).unwrap()).unwrap();
-        let started=Instant::now();let copy=state.clone();let clone_ms=started.elapsed().as_millis();
-        let started=Instant::now();let snapshot=serde_json::to_value(&state).unwrap();let snapshot_ms=started.elapsed().as_millis();
-        let started=Instant::now();let next_snapshot=serde_json::to_value(&copy).unwrap();assert!(crate::snapshot_stream::difference(&snapshot,&next_snapshot).is_none());let transport_ms=started.elapsed().as_millis();
-        let mut db=Database::memory().unwrap();db.save_state(copy).unwrap();
-        let id=db.state.active.clone().unwrap();let c=&db.state.commanders[&id];
-        let address=c.system["SystemAddress"].as_u64().unwrap();
-        let name=c.system["StarSystem"].as_str().unwrap().to_string();
-        let mut scans=vec![];
+        let input = std::env::var("FRAMESHIFT_BENCH_STATE").expect("benchmark state path");
+        let state: GalaxyState = serde_json::from_slice(&std::fs::read(input).unwrap()).unwrap();
+        let started = Instant::now();
+        let copy = state.clone();
+        let clone_ms = started.elapsed().as_millis();
+        let started = Instant::now();
+        let snapshot = serde_json::to_value(&state).unwrap();
+        let snapshot_ms = started.elapsed().as_millis();
+        let started = Instant::now();
+        let next_snapshot = serde_json::to_value(&copy).unwrap();
+        assert!(crate::snapshot_stream::difference(&snapshot, &next_snapshot).is_none());
+        let transport_ms = started.elapsed().as_millis();
+        let mut db = Database::memory().unwrap();
+        db.save_state(copy).unwrap();
+        let id = db.state.active.clone().unwrap();
+        let c = &db.state.commanders[&id];
+        let address = c.system["SystemAddress"].as_u64().unwrap();
+        let name = c.system["StarSystem"].as_str().unwrap().to_string();
+        let mut scans = vec![];
         for n in 0..3 {
-            let event=json!({"event":"FSSBodySignals","timestamp":Utc::now().to_rfc3339(),"SystemAddress":address,"BodyID":999,"BodyName":format!("{name} Benchmark"),"Signals":[{"Type":"Biological","Count":n+1}]});
-            let started=Instant::now();db.ingest("zz-benchmark",n+1,"bench",&[(n,event)],&[],false).unwrap();scans.push(started.elapsed().as_millis());
+            let event = json!({"event":"FSSBodySignals","timestamp":Utc::now().to_rfc3339(),"SystemAddress":address,"BodyID":999,"BodyName":format!("{name} Benchmark"),"Signals":[{"Type":"Biological","Count":n+1}]});
+            let started = Instant::now();
+            db.ingest("zz-benchmark", n + 1, "bench", &[(n, event)], &[], false)
+                .unwrap();
+            scans.push(started.elapsed().as_millis());
         }
-        let empty=tempfile::tempdir().unwrap();crate::journal::reconcile_companions(&mut db,empty.path()).unwrap();let started=Instant::now();assert!(!crate::journal::reconcile_companions(&mut db,empty.path()).unwrap());let companions_ms=started.elapsed().as_millis();
+        let empty = tempfile::tempdir().unwrap();
+        crate::journal::reconcile_companions(&mut db, empty.path()).unwrap();
+        let started = Instant::now();
+        assert!(!crate::journal::reconcile_companions(&mut db, empty.path()).unwrap());
+        let companions_ms = started.elapsed().as_millis();
         println!("BENCH {{\"clone_ms\":{clone_ms},\"snapshot_ms\":{snapshot_ms},\"transport_ms\":{transport_ms},\"ingest_ms\":{scans:?},\"unchanged_companions_ms\":{companions_ms}}}");
     }
     #[test]
     fn saved_build_mutations_enforce_owner_and_never_change_recorded_ship_state() {
-        let mut db=Database::memory().unwrap();
-        db.state.apply(&json!({"event":"LoadGame","FID":"F1","Commander":"QA"}),"test",true);
-        db.state.apply(&json!({"event":"LoadGame","FID":"F2","Commander":"Second"}),"test",true);
-        let before=serde_json::to_value(&db.state).unwrap();
-        let b=json!({"id":"build-1","name":"QA draft","schema":1});
-        db.save_build(&b,"F1:Live").unwrap();
-        assert!(db.save_build(&b,"F2:Live").is_err());
-        assert!(db.delete_build("build-1","F2:Live").is_err());
-        db.save_build(&json!({"id":"local-1"}),"local").unwrap();
-        assert!(db.save_build(&json!({"id":"local-1"}),"F1:Live").is_err());
-        db.delete_build("local-1","F1:Live").unwrap();
-        db.delete_build("build-1","F1:Live").unwrap();
-        assert!(db.delete_build("build-1","F1:Live").is_err());
-        assert_eq!(serde_json::to_value(&db.state).unwrap(),before);
+        let mut db = Database::memory().unwrap();
+        db.state.apply(
+            &json!({"event":"LoadGame","FID":"F1","Commander":"QA"}),
+            "test",
+            true,
+        );
+        db.state.apply(
+            &json!({"event":"LoadGame","FID":"F2","Commander":"Second"}),
+            "test",
+            true,
+        );
+        let before = serde_json::to_value(&db.state).unwrap();
+        let b = json!({"id":"build-1","name":"QA draft","schema":1});
+        db.save_build(&b, "F1:Live").unwrap();
+        assert!(db.save_build(&b, "F2:Live").is_err());
+        assert!(db.delete_build("build-1", "F2:Live").is_err());
+        db.save_build(&json!({"id":"local-1"}), "local").unwrap();
+        assert!(db.save_build(&json!({"id":"local-1"}), "F1:Live").is_err());
+        db.delete_build("local-1", "F1:Live").unwrap();
+        db.delete_build("build-1", "F1:Live").unwrap();
+        assert!(db.delete_build("build-1", "F1:Live").is_err());
+        assert_eq!(serde_json::to_value(&db.state).unwrap(), before);
     }
 
     #[test]
     fn ship_readings_upgrade_repairs_cached_heat_sink_craft_without_replaying_inventory() {
-        let mut db=Database::memory().unwrap();
-        let events=[json!({"event":"LoadGame","FID":"F1","Commander":"QA","ShipID":10,"Ship":"lakonminer","Credits":500}),
+        let mut db = Database::memory().unwrap();
+        let events = [
+            json!({"event":"LoadGame","FID":"F1","Commander":"QA","ShipID":10,"Ship":"lakonminer","Credits":500}),
             json!({"event":"Materials","Raw":[{"Name":"iron","Count":20}]}),
             json!({"event":"Loadout","timestamp":"2026-10-16T14:25:08Z","ShipID":10,"Ship":"lakonminer","CargoCapacity":235,"Modules":[{"Slot":"TinyHardpoint2","Item":"hpt_heatsinklauncher_turret_tiny"}]}),
             json!({"event":"EngineerCraft","Slot":"TinyHardpoint2","Module":"hpt_heatsinklauncher_turret_tiny","Ingredients":[{"Name":"iron","Count":1}]}),
-            json!({"event":"Status","Cargo":10})];
-        db.ingest("Journal.QA.log",1000,"keep-offset",&events.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
-        let mut old=db.state.clone();
-        old.commanders.get_mut("F1:Live").unwrap().ships.get_mut("10").unwrap().as_object_mut().unwrap().remove("loadout_stale_stats");
-        db.save_state_and_prefs(old.clone(),&[("ship_readings_projection_version".into(),json!(0)),("keep-layout".into(),json!({"widgets":["ship"]}))]).unwrap();
-        let db=Database::from_connection(db.connection).unwrap();
-        let mut expected=old;
-        expected.commanders.get_mut("F1:Live").unwrap().ships.get_mut("10").unwrap()["loadout_stale_stats"]=json!(["range"]);
-        assert_eq!(serde_json::to_value(&db.state).unwrap(),serde_json::to_value(expected).unwrap());
-        assert_eq!(db.checkpoint("Journal.QA.log").unwrap(),(1000,"keep-offset".into()));
-        assert_eq!(db.get_pref("keep-layout").unwrap(),Some(json!({"widgets":["ship"]})));
-        let before=serde_json::to_value(&db.state).unwrap();
-        let db=Database::from_connection(db.connection).unwrap();
-        assert_eq!(serde_json::to_value(&db.state).unwrap(),before);
+            json!({"event":"Status","Cargo":10}),
+        ];
+        db.ingest(
+            "Journal.QA.log",
+            1000,
+            "keep-offset",
+            &events
+                .into_iter()
+                .enumerate()
+                .map(|(i, e)| (i as u64, e))
+                .collect::<Vec<_>>(),
+            &[],
+            true,
+        )
+        .unwrap();
+        let mut old = db.state.clone();
+        old.commanders
+            .get_mut("F1:Live")
+            .unwrap()
+            .ships
+            .get_mut("10")
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .remove("loadout_stale_stats");
+        db.save_state_and_prefs(
+            old.clone(),
+            &[
+                ("ship_readings_projection_version".into(), json!(0)),
+                ("keep-layout".into(), json!({"widgets":["ship"]})),
+            ],
+        )
+        .unwrap();
+        let db = Database::from_connection(db.connection).unwrap();
+        let mut expected = old;
+        expected
+            .commanders
+            .get_mut("F1:Live")
+            .unwrap()
+            .ships
+            .get_mut("10")
+            .unwrap()["loadout_stale_stats"] = json!(["range"]);
+        assert_eq!(
+            serde_json::to_value(&db.state).unwrap(),
+            serde_json::to_value(expected).unwrap()
+        );
+        assert_eq!(
+            db.checkpoint("Journal.QA.log").unwrap(),
+            (1000, "keep-offset".into())
+        );
+        assert_eq!(
+            db.get_pref("keep-layout").unwrap(),
+            Some(json!({"widgets":["ship"]}))
+        );
+        let before = serde_json::to_value(&db.state).unwrap();
+        let db = Database::from_connection(db.connection).unwrap();
+        assert_eq!(serde_json::to_value(&db.state).unwrap(), before);
     }
     #[test]
     fn material_upgrade_repairs_overflow_then_consumption_without_changing_other_state() {
-        let mut db=Database::memory().unwrap();
-        let events=[json!({"event":"LoadGame","FID":"F1","Commander":"QA","Credits":500}),
+        let mut db = Database::memory().unwrap();
+        let events = [
+            json!({"event":"LoadGame","FID":"F1","Commander":"QA","Credits":500}),
             json!({"event":"Materials","Raw":[{"Name":"cadmium","Count":199}],"Manufactured":[{"Name":"pharmaceuticalisolators","Count":99}],"Encoded":[{"Name":"dataminedwake","Count":99}]}),
             json!({"event":"MaterialCollected","Name":"cadmium","Category":"Raw","Count":3}),
             json!({"event":"MaterialCollected","Name":"pharmaceuticalisolators","Category":"Manufactured","Count":3}),
             json!({"event":"MaterialCollected","Name":"dataminedwake","Category":"Encoded","Count":3}),
-            json!({"event":"EngineerCraft","Ingredients":[{"Name":"cadmium","Count":4},{"Name":"pharmaceuticalisolators","Count":4},{"Name":"dataminedwake","Count":4}]})];
-        db.ingest("Journal.Materials.log",1000,"keep-offset",&events.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
-        let expected=db.state.clone();
-        let mut old=expected.clone();
-        for name in ["cadmium","pharmaceuticalisolators","dataminedwake"] {
-            let row=old.commanders.get_mut("F1:Live").unwrap().materials.get_mut(name).unwrap();
-            row["count"]=json!(row["count"].as_i64().unwrap()+2);
+            json!({"event":"EngineerCraft","Ingredients":[{"Name":"cadmium","Count":4},{"Name":"pharmaceuticalisolators","Count":4},{"Name":"dataminedwake","Count":4}]}),
+        ];
+        db.ingest(
+            "Journal.Materials.log",
+            1000,
+            "keep-offset",
+            &events
+                .into_iter()
+                .enumerate()
+                .map(|(i, e)| (i as u64, e))
+                .collect::<Vec<_>>(),
+            &[],
+            true,
+        )
+        .unwrap();
+        let expected = db.state.clone();
+        let mut old = expected.clone();
+        for name in ["cadmium", "pharmaceuticalisolators", "dataminedwake"] {
+            let row = old
+                .commanders
+                .get_mut("F1:Live")
+                .unwrap()
+                .materials
+                .get_mut(name)
+                .unwrap();
+            row["count"] = json!(row["count"].as_i64().unwrap() + 2);
         }
-        db.save_state_and_prefs(old,&[("material_projection_version".into(),json!(0)),("keep-layout".into(),json!({"cards":["saved"]}))]).unwrap();
-        let db=Database::from_connection(db.connection).unwrap();
+        db.save_state_and_prefs(
+            old,
+            &[
+                ("material_projection_version".into(), json!(0)),
+                ("keep-layout".into(), json!({"cards":["saved"]})),
+            ],
+        )
+        .unwrap();
+        let db = Database::from_connection(db.connection).unwrap();
         // Evidence retrieval times are fresh; only those timestamps may differ.
-        for name in ["cadmium","pharmaceuticalisolators","dataminedwake"] {
-            assert_eq!(db.state.commanders["F1:Live"].materials[name]["count"],expected.commanders["F1:Live"].materials[name]["count"]);
+        for name in ["cadmium", "pharmaceuticalisolators", "dataminedwake"] {
+            assert_eq!(
+                db.state.commanders["F1:Live"].materials[name]["count"],
+                expected.commanders["F1:Live"].materials[name]["count"]
+            );
         }
-        let mut restored=db.state.clone();
-        restored.commanders.get_mut("F1:Live").unwrap().materials=expected.commanders["F1:Live"].materials.clone();
-        assert_eq!(serde_json::to_value(restored).unwrap(),serde_json::to_value(&expected).unwrap());
-        assert_eq!(db.checkpoint("Journal.Materials.log").unwrap(),(1000,"keep-offset".into()));
-        assert_eq!(db.get_pref("keep-layout").unwrap(),Some(json!({"cards":["saved"]})));
-        let before=serde_json::to_value(&db.state).unwrap();
-        let db=Database::from_connection(db.connection).unwrap();
-        assert_eq!(serde_json::to_value(&db.state).unwrap(),before);
+        let mut restored = db.state.clone();
+        restored.commanders.get_mut("F1:Live").unwrap().materials =
+            expected.commanders["F1:Live"].materials.clone();
+        assert_eq!(
+            serde_json::to_value(restored).unwrap(),
+            serde_json::to_value(&expected).unwrap()
+        );
+        assert_eq!(
+            db.checkpoint("Journal.Materials.log").unwrap(),
+            (1000, "keep-offset".into())
+        );
+        assert_eq!(
+            db.get_pref("keep-layout").unwrap(),
+            Some(json!({"cards":["saved"]}))
+        );
+        let before = serde_json::to_value(&db.state).unwrap();
+        let db = Database::from_connection(db.connection).unwrap();
+        assert_eq!(serde_json::to_value(&db.state).unwrap(), before);
     }
 
     #[test]
     fn late_history_does_not_rotate_the_existing_console_art_for_the_same_location() {
-        let mut db=Database::memory().unwrap();
-        let latest=[json!({"event":"LoadGame","FID":"F1","Commander":"QA"}),json!({"event":"Location","StarSystem":"Sol","SystemAddress":1,"Docked":true,"StationName":"Galileo","MarketID":42})];
-        db.ingest("Journal.02.log",200,"latest",&latest.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
-        let art=db.state.commanders["F1:Live"].companion["DashboardArtwork"].clone();
-        let older=[json!({"event":"LoadGame","FID":"F1","Commander":"QA"}),json!({"event":"Location","StarSystem":"Lave","SystemAddress":2}),json!({"event":"Docked","StationName":"Lave Port","MarketID":1}),json!({"event":"FSDJump","StarSystem":"Sirius","SystemAddress":3}),json!({"event":"Docked","StationName":"Sirius Port","MarketID":2})];
-        db.ingest("Journal.01.log",200,"older",&older.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
-        assert_eq!(db.state.commanders["F1:Live"].companion["DashboardArtwork"],art);
-        db.ingest("Journal.02.log",400,"latest2",&[(300,json!({"event":"FSDJump","StarSystem":"Achenar","SystemAddress":4}))],&[],false).unwrap();
-        assert_eq!(db.state.commanders["F1:Live"].companion["DashboardArtwork"]["systemIndex"],1);
+        let mut db = Database::memory().unwrap();
+        let latest = [
+            json!({"event":"LoadGame","FID":"F1","Commander":"QA"}),
+            json!({"event":"Location","StarSystem":"Sol","SystemAddress":1,"Docked":true,"StationName":"Galileo","MarketID":42}),
+        ];
+        db.ingest(
+            "Journal.02.log",
+            200,
+            "latest",
+            &latest
+                .into_iter()
+                .enumerate()
+                .map(|(i, e)| (i as u64, e))
+                .collect::<Vec<_>>(),
+            &[],
+            true,
+        )
+        .unwrap();
+        let art = db.state.commanders["F1:Live"].companion["DashboardArtwork"].clone();
+        let older = [
+            json!({"event":"LoadGame","FID":"F1","Commander":"QA"}),
+            json!({"event":"Location","StarSystem":"Lave","SystemAddress":2}),
+            json!({"event":"Docked","StationName":"Lave Port","MarketID":1}),
+            json!({"event":"FSDJump","StarSystem":"Sirius","SystemAddress":3}),
+            json!({"event":"Docked","StationName":"Sirius Port","MarketID":2}),
+        ];
+        db.ingest(
+            "Journal.01.log",
+            200,
+            "older",
+            &older
+                .into_iter()
+                .enumerate()
+                .map(|(i, e)| (i as u64, e))
+                .collect::<Vec<_>>(),
+            &[],
+            true,
+        )
+        .unwrap();
+        assert_eq!(
+            db.state.commanders["F1:Live"].companion["DashboardArtwork"],
+            art
+        );
+        db.ingest(
+            "Journal.02.log",
+            400,
+            "latest2",
+            &[(
+                300,
+                json!({"event":"FSDJump","StarSystem":"Achenar","SystemAddress":4}),
+            )],
+            &[],
+            false,
+        )
+        .unwrap();
+        assert_eq!(
+            db.state.commanders["F1:Live"].companion["DashboardArtwork"]["systemIndex"],
+            1
+        );
     }
     #[test]
     fn console_upgrade_recovers_station_without_reapplying_balances_stock_or_goals() {
-        let mut db=Database::memory().unwrap();
-        let events=[json!({"event":"LoadGame","FID":"F1","Commander":"QA","Credits":500}),json!({"event":"Location","StarSystem":"Sol","SystemAddress":1}),json!({"event":"Materials","Raw":[{"Name":"iron","Count":20}]}),json!({"event":"ModuleBuy","BuyPrice":50}),json!({"event":"Docked","StationName":"Galileo","StationType":"Coriolis","StationServices":["refuel","repair"],"StationGovernment":"Democracy","MarketID":42,"timestamp":"2026-10-15T08:00:00Z"})];
-        db.ingest("Journal.Console.log",1000,"keep-offset",&events.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
-        let stock=db.state.commanders["F1:Live"].materials.clone();
-        let mut old=db.state.clone();let c=old.commanders.get_mut("F1:Live").unwrap();
-        c.companion.remove("StationLocation");c.companion.remove("DashboardArtwork");c.system.as_object_mut().unwrap().remove("StationGovernment");
-        c.credits=Some(777);
-        db.save_state_and_prefs(old,&[("console_projection_version".into(),json!(0)),("engineering_goals:local:F1:Live".into(),json!({"goal":"keep"}))]).unwrap();
-        let db=Database::from_connection(db.connection).unwrap();let c=&db.state.commanders["F1:Live"];
-        assert_eq!(c.credits,Some(777));assert_eq!(c.materials,stock);
-        assert_eq!(c.companion["StationLocation"]["MarketID"],42);
-        assert_eq!(c.companion["StationLocation"]["StationGovernment"],"Democracy");
-        assert_eq!(c.companion["StationLocation"]["evidence"]["classification"],"CACHED");
-        assert_eq!(c.companion["DashboardArtwork"]["systemIndex"],0);
-        assert_eq!(db.checkpoint("Journal.Console.log").unwrap(),(1000,"keep-offset".into()));
-        assert_eq!(db.get_pref("engineering_goals:local:F1:Live").unwrap(),Some(json!({"goal":"keep"})));
-        let before=serde_json::to_value(&db.state).unwrap();let db=Database::from_connection(db.connection).unwrap();
-        assert_eq!(serde_json::to_value(&db.state).unwrap(),before);
+        let mut db = Database::memory().unwrap();
+        let events = [
+            json!({"event":"LoadGame","FID":"F1","Commander":"QA","Credits":500}),
+            json!({"event":"Location","StarSystem":"Sol","SystemAddress":1}),
+            json!({"event":"Materials","Raw":[{"Name":"iron","Count":20}]}),
+            json!({"event":"ModuleBuy","BuyPrice":50}),
+            json!({"event":"Docked","StationName":"Galileo","StationType":"Coriolis","StationServices":["refuel","repair"],"StationGovernment":"Democracy","MarketID":42,"timestamp":"2026-10-15T08:00:00Z"}),
+        ];
+        db.ingest(
+            "Journal.Console.log",
+            1000,
+            "keep-offset",
+            &events
+                .into_iter()
+                .enumerate()
+                .map(|(i, e)| (i as u64, e))
+                .collect::<Vec<_>>(),
+            &[],
+            true,
+        )
+        .unwrap();
+        let stock = db.state.commanders["F1:Live"].materials.clone();
+        let mut old = db.state.clone();
+        let c = old.commanders.get_mut("F1:Live").unwrap();
+        c.companion.remove("StationLocation");
+        c.companion.remove("DashboardArtwork");
+        c.system
+            .as_object_mut()
+            .unwrap()
+            .remove("StationGovernment");
+        c.credits = Some(777);
+        db.save_state_and_prefs(
+            old,
+            &[
+                ("console_projection_version".into(), json!(0)),
+                (
+                    "engineering_goals:local:F1:Live".into(),
+                    json!({"goal":"keep"}),
+                ),
+            ],
+        )
+        .unwrap();
+        let db = Database::from_connection(db.connection).unwrap();
+        let c = &db.state.commanders["F1:Live"];
+        assert_eq!(c.credits, Some(777));
+        assert_eq!(c.materials, stock);
+        assert_eq!(c.companion["StationLocation"]["MarketID"], 42);
+        assert_eq!(
+            c.companion["StationLocation"]["StationGovernment"],
+            "Democracy"
+        );
+        assert_eq!(
+            c.companion["StationLocation"]["evidence"]["classification"],
+            "CACHED"
+        );
+        assert_eq!(c.companion["DashboardArtwork"]["systemIndex"], 0);
+        assert_eq!(
+            db.checkpoint("Journal.Console.log").unwrap(),
+            (1000, "keep-offset".into())
+        );
+        assert_eq!(
+            db.get_pref("engineering_goals:local:F1:Live").unwrap(),
+            Some(json!({"goal":"keep"}))
+        );
+        let before = serde_json::to_value(&db.state).unwrap();
+        let db = Database::from_connection(db.connection).unwrap();
+        assert_eq!(serde_json::to_value(&db.state).unwrap(), before);
     }
     #[test]
     fn engineering_upgrade_preserves_inventory_goals_profiles_and_offsets() {
-        let mut db=Database::memory().unwrap();
-        let events=[json!({"event":"LoadGame","FID":"F1","Commander":"QA","Credits":500}),json!({"event":"Materials","Raw":[{"Name":"iron","Count":10}]}),json!({"event":"EngineerProgress","EngineerID":1,"Engineer":"Felicity Farseer","Progress":"Unlocked","Rank":3}),json!({"event":"EngineerProgress","EngineerID":1,"Engineer":"Felicity Farseer","Rank":4}),json!({"event":"EngineerContribution","EngineerID":1,"Engineer":"Felicity Farseer","Type":"Commodity","Commodity":"metaalloy","TotalQuantity":1}),json!({"event":"Statistics","Mining":{"Quantity_Mined":250}})];
-        db.ingest("Journal.QA.log",1000,"unchanged",&events.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
-        let before_inventory=db.state.commanders["F1:Live"].materials.clone();
-        let mut old=db.state.clone();old.commanders.get_mut("F1:Live").unwrap().companion.clear();old.commanders.get_mut("F1:Live").unwrap().engineers.get_mut("1").unwrap().as_object_mut().unwrap().remove("Progress");
-        db.save_state_and_prefs(old,&[("engineering_projection_version".into(),json!(0)),("engineering_goals:local:F1:Live".into(),json!({"manual":"keep"})),("engineer_plan:local:F1:Live".into(),json!({"pin":"keep"}))]).unwrap();
-        let db=Database::from_connection(db.connection).unwrap();let c=&db.state.commanders["F1:Live"];
-        assert_eq!(c.materials,before_inventory);assert_eq!(c.credits,Some(500));assert_eq!(c.engineers["1"]["Progress"],"Unlocked");assert_eq!(c.companion["Statistics"]["Mining"]["Quantity_Mined"],250);
-        assert_eq!(db.checkpoint("Journal.QA.log").unwrap(),(1000,"unchanged".into()));assert_eq!(db.get_pref("engineering_goals:local:F1:Live").unwrap(),Some(json!({"manual":"keep"})));assert_eq!(db.get_pref("engineer_plan:local:F1:Live").unwrap(),Some(json!({"pin":"keep"})));
-        let snapshot=serde_json::to_value(&db.state).unwrap();let db=Database::from_connection(db.connection).unwrap();assert_eq!(serde_json::to_value(&db.state).unwrap(),snapshot);
+        let mut db = Database::memory().unwrap();
+        let events = [
+            json!({"event":"LoadGame","FID":"F1","Commander":"QA","Credits":500}),
+            json!({"event":"Materials","Raw":[{"Name":"iron","Count":10}]}),
+            json!({"event":"EngineerProgress","EngineerID":1,"Engineer":"Felicity Farseer","Progress":"Unlocked","Rank":3}),
+            json!({"event":"EngineerProgress","EngineerID":1,"Engineer":"Felicity Farseer","Rank":4}),
+            json!({"event":"EngineerContribution","EngineerID":1,"Engineer":"Felicity Farseer","Type":"Commodity","Commodity":"metaalloy","TotalQuantity":1}),
+            json!({"event":"Statistics","Mining":{"Quantity_Mined":250}}),
+        ];
+        db.ingest(
+            "Journal.QA.log",
+            1000,
+            "unchanged",
+            &events
+                .into_iter()
+                .enumerate()
+                .map(|(i, e)| (i as u64, e))
+                .collect::<Vec<_>>(),
+            &[],
+            true,
+        )
+        .unwrap();
+        let before_inventory = db.state.commanders["F1:Live"].materials.clone();
+        let mut old = db.state.clone();
+        old.commanders.get_mut("F1:Live").unwrap().companion.clear();
+        old.commanders
+            .get_mut("F1:Live")
+            .unwrap()
+            .engineers
+            .get_mut("1")
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .remove("Progress");
+        db.save_state_and_prefs(
+            old,
+            &[
+                ("engineering_projection_version".into(), json!(0)),
+                (
+                    "engineering_goals:local:F1:Live".into(),
+                    json!({"manual":"keep"}),
+                ),
+                ("engineer_plan:local:F1:Live".into(), json!({"pin":"keep"})),
+            ],
+        )
+        .unwrap();
+        let db = Database::from_connection(db.connection).unwrap();
+        let c = &db.state.commanders["F1:Live"];
+        assert_eq!(c.materials, before_inventory);
+        assert_eq!(c.credits, Some(500));
+        assert_eq!(c.engineers["1"]["Progress"], "Unlocked");
+        assert_eq!(c.companion["Statistics"]["Mining"]["Quantity_Mined"], 250);
+        assert_eq!(
+            db.checkpoint("Journal.QA.log").unwrap(),
+            (1000, "unchanged".into())
+        );
+        assert_eq!(
+            db.get_pref("engineering_goals:local:F1:Live").unwrap(),
+            Some(json!({"manual":"keep"}))
+        );
+        assert_eq!(
+            db.get_pref("engineer_plan:local:F1:Live").unwrap(),
+            Some(json!({"pin":"keep"}))
+        );
+        let snapshot = serde_json::to_value(&db.state).unwrap();
+        let db = Database::from_connection(db.connection).unwrap();
+        assert_eq!(serde_json::to_value(&db.state).unwrap(), snapshot);
     }
     #[test]
     fn upgrade_surface_scans_preserves_inventory_and_merges_separate_observations() {
@@ -251,29 +606,68 @@ mod tests {
             json!({"event":"Scan","timestamp":"2026-10-12T12:01:00Z","SystemAddress":1,"BodyName":"Sol 1","Landable":true,"ReserveLevel":"PristineResources","Rings":[{"Name":"Sol 1 A Ring","RingClass":"eRingClass_MetalRich"}],"Materials":[{"Name":"selenium","Percent":2.4}]}),
             json!({"event":"Scan","timestamp":"2026-10-12T12:02:00Z","SystemAddress":1,"BodyName":"Sol 1","Landable":true}),
         ];
-        db.ingest("Journal.01.log",1000,"prefix",&events.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
+        db.ingest(
+            "Journal.01.log",
+            1000,
+            "prefix",
+            &events
+                .into_iter()
+                .enumerate()
+                .map(|(i, e)| (i as u64, e))
+                .collect::<Vec<_>>(),
+            &[],
+            true,
+        )
+        .unwrap();
         assert!(db.state.commanders["F1:Live"].hotspots.is_empty());
         let original_materials = db.state.commanders["F1:Live"].materials.clone();
         let mut old = serde_json::to_value(&db.state).unwrap();
-        old["commanders"]["F1:Live"].as_object_mut().unwrap().remove("surface_bodies");
-        db.connection.execute("UPDATE projection SET data=? WHERE id=1",[old.to_string()]).unwrap();
-        db.set_pref("surface_projection_version",&json!(1)).unwrap();
+        old["commanders"]["F1:Live"]
+            .as_object_mut()
+            .unwrap()
+            .remove("surface_bodies");
+        db.connection
+            .execute("UPDATE projection SET data=? WHERE id=1", [old.to_string()])
+            .unwrap();
+        db.set_pref("surface_projection_version", &json!(1))
+            .unwrap();
         let db = Database::from_connection(db.connection).unwrap();
         let c = &db.state.commanders["F1:Live"];
         assert_eq!(c.materials, original_materials);
         assert_eq!(c.credits, Some(500));
-        assert_eq!(c.surface_bodies["1:Sol 1"]["reserve_level"], "PristineResources");
-        assert_eq!(c.surface_bodies["1:Sol 1"]["rings"][0]["Name"], "Sol 1 A Ring");
-        assert_eq!(c.surface_bodies["1:Sol 1"]["ring_evidence"]["observed_at"], "2026-10-12T12:01:00Z");
-        assert_eq!(db.get_pref("surface_projection_version").unwrap(), Some(json!(2)));
+        assert_eq!(
+            c.surface_bodies["1:Sol 1"]["reserve_level"],
+            "PristineResources"
+        );
+        assert_eq!(
+            c.surface_bodies["1:Sol 1"]["rings"][0]["Name"],
+            "Sol 1 A Ring"
+        );
+        assert_eq!(
+            c.surface_bodies["1:Sol 1"]["ring_evidence"]["observed_at"],
+            "2026-10-12T12:01:00Z"
+        );
+        assert_eq!(
+            db.get_pref("surface_projection_version").unwrap(),
+            Some(json!(2))
+        );
         assert_eq!(c.surface_bodies["1:Sol 1"]["materials"][0]["Percent"], 2.4);
         assert_eq!(c.surface_bodies["1:Sol 1"]["signals"][0]["Count"], 4);
-        assert_eq!(c.surface_bodies["1:Sol 1"]["composition_evidence"]["observed_at"], "2026-10-12T12:01:00Z");
-        assert_eq!(c.surface_bodies["1:Sol 1"]["signal_evidence"]["observed_at"], "2026-10-12T12:00:00Z");
-        assert_eq!(db.checkpoint("Journal.01.log").unwrap(),(1000,"prefix".into()));
+        assert_eq!(
+            c.surface_bodies["1:Sol 1"]["composition_evidence"]["observed_at"],
+            "2026-10-12T12:01:00Z"
+        );
+        assert_eq!(
+            c.surface_bodies["1:Sol 1"]["signal_evidence"]["observed_at"],
+            "2026-10-12T12:00:00Z"
+        );
+        assert_eq!(
+            db.checkpoint("Journal.01.log").unwrap(),
+            (1000, "prefix".into())
+        );
         let before = serde_json::to_value(&db.state).unwrap();
         let db = Database::from_connection(db.connection).unwrap();
-        assert_eq!(serde_json::to_value(&db.state).unwrap(),before);
+        assert_eq!(serde_json::to_value(&db.state).unwrap(), before);
     }
     #[test]
     fn upgrade_recovers_non_hge_signals_without_reapplying_inventory_or_checkpoints() {
@@ -286,20 +680,43 @@ mod tests {
             json!({"event":"Location","timestamp":"2026-10-12T12:00:02Z","StarSystem":"Sol","SystemAddress":1}),
             json!({"event":"NavBeaconScan","timestamp":"2026-10-12T12:00:03Z","NumBodies":10}),
         ];
-        db.ingest("Journal.01.log", 1000, "prefix", &events.into_iter().enumerate().map(|(i, e)| (i as u64, e)).collect::<Vec<_>>(), &[], true).unwrap();
+        db.ingest(
+            "Journal.01.log",
+            1000,
+            "prefix",
+            &events
+                .into_iter()
+                .enumerate()
+                .map(|(i, e)| (i as u64, e))
+                .collect::<Vec<_>>(),
+            &[],
+            true,
+        )
+        .unwrap();
         db.state.commanders.get_mut("F1:Live").unwrap().credits = Some(1234);
         let mut old = serde_json::to_value(&db.state).unwrap();
         old["commanders"]["F1:Live"]["signals"] = json!({});
-        old["commanders"]["F1:Live"].as_object_mut().unwrap().remove("signal_scan");
-        old["commanders"]["F1:Live"].as_object_mut().unwrap().remove("pending_signals");
-        db.connection.execute("UPDATE projection SET data=? WHERE id=1", [old.to_string()]).unwrap();
+        old["commanders"]["F1:Live"]
+            .as_object_mut()
+            .unwrap()
+            .remove("signal_scan");
+        old["commanders"]["F1:Live"]
+            .as_object_mut()
+            .unwrap()
+            .remove("pending_signals");
+        db.connection
+            .execute("UPDATE projection SET data=? WHERE id=1", [old.to_string()])
+            .unwrap();
         db.set_pref("signal_projection_version", &json!(1)).unwrap();
         db.set_pref("keep", &json!("my preference")).unwrap();
         let db = Database::from_connection(db.connection).unwrap();
         assert_eq!(db.state.commanders["F1:Live"].signals.len(), 2);
         assert_eq!(db.state.commanders["F1:Live"].credits, Some(1234));
         assert_eq!(db.state.commanders["F1:Live"].signal_scan["NumBodies"], 10);
-        assert_eq!(db.checkpoint("Journal.01.log").unwrap(), (1000, "prefix".into()));
+        assert_eq!(
+            db.checkpoint("Journal.01.log").unwrap(),
+            (1000, "prefix".into())
+        );
         assert_eq!(db.get_pref("keep").unwrap(), Some(json!("my preference")));
         let before = serde_json::to_value(&db.state).unwrap();
         let db = Database::from_connection(db.connection).unwrap();
@@ -308,31 +725,72 @@ mod tests {
     #[test]
     fn credit_upgrade_rebuilds_only_balances_and_is_idempotent() {
         let mut db = Database::memory().unwrap();
-        let events = [json!({"event":"LoadGame","FID":"F1","Commander":"Test","Credits":500}),
+        let events = [
+            json!({"event":"LoadGame","FID":"F1","Commander":"Test","Credits":500}),
             json!({"event":"Materials","Raw":[{"Name":"iron","Count":10}]}),
-            json!({"event":"ModuleBuy","BuyPrice":100,"SellPrice":40})];
-        db.ingest("Journal.01.log",1000,"prefix",&events.into_iter().enumerate().map(|(i,e)|(i as u64,e)).collect::<Vec<_>>(),&[],true).unwrap();
-        let mut old = db.state.clone(); old.commanders.get_mut("F1:Live").unwrap().credits=Some(500);
-        db.save_state_and_prefs(old,&[("credit_projection_version".into(),json!(0)),("keep".into(),json!("saved"))]).unwrap();
-        let db=Database::from_connection(db.connection).unwrap();
-        assert_eq!(db.state.commanders["F1:Live"].credits,Some(440));
-        assert_eq!(db.state.commanders["F1:Live"].materials["iron"]["count"],10);
-        assert_eq!(db.checkpoint("Journal.01.log").unwrap(),(1000,"prefix".into()));
-        assert_eq!(db.get_pref("keep").unwrap(),Some(json!("saved")));
-        let before=serde_json::to_value(&db.state).unwrap();
-        let db=Database::from_connection(db.connection).unwrap();
-        assert_eq!(serde_json::to_value(&db.state).unwrap(),before);
+            json!({"event":"ModuleBuy","BuyPrice":100,"SellPrice":40}),
+        ];
+        db.ingest(
+            "Journal.01.log",
+            1000,
+            "prefix",
+            &events
+                .into_iter()
+                .enumerate()
+                .map(|(i, e)| (i as u64, e))
+                .collect::<Vec<_>>(),
+            &[],
+            true,
+        )
+        .unwrap();
+        let mut old = db.state.clone();
+        old.commanders.get_mut("F1:Live").unwrap().credits = Some(500);
+        db.save_state_and_prefs(
+            old,
+            &[
+                ("credit_projection_version".into(), json!(0)),
+                ("keep".into(), json!("saved")),
+            ],
+        )
+        .unwrap();
+        let db = Database::from_connection(db.connection).unwrap();
+        assert_eq!(db.state.commanders["F1:Live"].credits, Some(440));
+        assert_eq!(
+            db.state.commanders["F1:Live"].materials["iron"]["count"],
+            10
+        );
+        assert_eq!(
+            db.checkpoint("Journal.01.log").unwrap(),
+            (1000, "prefix".into())
+        );
+        assert_eq!(db.get_pref("keep").unwrap(), Some(json!("saved")));
+        let before = serde_json::to_value(&db.state).unwrap();
+        let db = Database::from_connection(db.connection).unwrap();
+        assert_eq!(serde_json::to_value(&db.state).unwrap(), before);
     }
-
 }
-fn index_powerplay_event(tx: &Connection, state: &GalaxyState, event: &Value, source: &str) -> Result<()> {
-    let Some(c)=state.active.as_ref().and_then(|id|state.commanders.get(id)) else { return Ok(()); };
-    if let Some(row)=c.powerplay.recent.last().filter(|r|r.id==source) {
+fn index_powerplay_event(
+    tx: &Connection,
+    state: &GalaxyState,
+    event: &Value,
+    source: &str,
+) -> Result<()> {
+    let Some(c) = state
+        .active
+        .as_ref()
+        .and_then(|id| state.commanders.get(id))
+    else {
+        return Ok(());
+    };
+    if let Some(row) = c.powerplay.recent.last().filter(|r| r.id == source) {
         tx.execute("INSERT OR REPLACE INTO powerplay_activity(commander,id,timestamp,session,system,event,power,data) VALUES(?,?,?,?,?,?,?,?)", params![c.id,row.id,row.timestamp,row.session,row.system.as_deref().unwrap_or(""),row.event,row.power.as_deref().unwrap_or(""),serde_json::to_string(row).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
     }
-    if ["Location","FSDJump","CarrierJump"].contains(&event["event"].as_str().unwrap_or("")) {
-        let id=event["SystemAddress"].as_u64().map(|n|n.to_string()).unwrap_or_else(||format!("name:{}",text(event,"StarSystem").to_lowercase()));
-        if let Some(row)=c.powerplay.systems.get(&id) {
+    if ["Location", "FSDJump", "CarrierJump"].contains(&event["event"].as_str().unwrap_or("")) {
+        let id = event["SystemAddress"]
+            .as_u64()
+            .map(|n| n.to_string())
+            .unwrap_or_else(|| format!("name:{}", text(event, "StarSystem").to_lowercase()));
+        if let Some(row) = c.powerplay.systems.get(&id) {
             tx.execute("INSERT OR REPLACE INTO powerplay_systems(commander,id,name,observed,power,state,data) VALUES(?,?,?,?,?,?,?)",params![c.id,row.id,row.name,row.observed_at,row.power.as_deref().unwrap_or(""),row.state.as_deref().unwrap_or(""),serde_json::to_string(row).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
         }
     }
@@ -344,7 +802,9 @@ pub struct Database {
 }
 impl Database {
     #[cfg(test)]
-    pub(crate) fn open_for_powerplay_test(connection: Connection) -> Result<Self> { Self::from_connection(connection) }
+    pub(crate) fn open_for_powerplay_test(connection: Connection) -> Result<Self> {
+        Self::from_connection(connection)
+    }
     pub fn open(path: &Path) -> Result<Self> {
         Self::from_connection(Connection::open(path).map_err(|e| e.to_string())?)
     }
@@ -362,8 +822,12 @@ impl Database {
         connection
             .execute_batch(include_str!("../migrations/001_initial.sql"))
             .map_err(|e| e.to_string())?;
-        connection.execute_batch(include_str!("../migrations/002_powerplay.sql")).map_err(|e|e.to_string())?;
-        connection.execute_batch(include_str!("../migrations/002_explorer.sql")).map_err(|e|e.to_string())?;
+        connection
+            .execute_batch(include_str!("../migrations/002_powerplay.sql"))
+            .map_err(|e| e.to_string())?;
+        connection
+            .execute_batch(include_str!("../migrations/002_explorer.sql"))
+            .map_err(|e| e.to_string())?;
         let raw: Option<String> = connection
             .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
             .optional()
@@ -386,7 +850,12 @@ impl Database {
         db.upgrade_operations_projection()?;
         db.upgrade_navigation_projection()?;
         db.upgrade_material_projection()?;
-        if db.state.commanders.values().any(crate::hud_exobiology::needs_hydration) {
+        if db
+            .state
+            .commanders
+            .values()
+            .any(crate::hud_exobiology::needs_hydration)
+        {
             let mut next = db.state.clone();
             for commander in next.commanders.values_mut() {
                 crate::hud_exobiology::hydrate(commander);
@@ -396,120 +865,290 @@ impl Database {
         Ok(db)
     }
     fn upgrade_material_projection(&mut self) -> Result<()> {
-        if self.get_pref("material_projection_version")? == Some(serde_json::json!(1)) { return Ok(()); }
+        if self.get_pref("material_projection_version")? == Some(serde_json::json!(1)) {
+            return Ok(());
+        }
         // Rebuild retained material events without reapplying credits, ships or
         // notifications to saved state. Repair consumption after over-cap
         // pickups too, rather than just hiding excessive totals in the UI.
         let mut history = GalaxyState::default();
         {
             let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Materials','MaterialCollected','MaterialDiscarded','MaterialTrade','EngineerCraft','Synthesis','TechnologyBroker','MissionCompleted') ORDER BY source,position").map_err(|e|e.to_string())?;
-            let rows = stmt.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
             for row in rows {
-                let (source,pos,raw) = row.map_err(|e|e.to_string())?;
-                history.apply(&serde_json::from_str(&raw).map_err(|e|e.to_string())?,&format!("{source}:{pos}"),true);
+                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
+                history.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{pos}"),
+                    true,
+                );
             }
         }
         let mut next = self.state.clone();
         for (id, rebuilt) in history.commanders {
-            if !rebuilt.companion.contains_key("MaterialsSnapshot") { continue; }
+            if !rebuilt.companion.contains_key("MaterialsSnapshot") {
+                continue;
+            }
             if let Some(current) = next.commanders.get_mut(&id) {
                 current.materials = rebuilt.materials;
-                current.companion.insert("MaterialsSnapshot".into(),rebuilt.companion["MaterialsSnapshot"].clone());
+                current.companion.insert(
+                    "MaterialsSnapshot".into(),
+                    rebuilt.companion["MaterialsSnapshot"].clone(),
+                );
             }
         }
-        self.save_state_and_prefs(next,&[("material_projection_version".into(),serde_json::json!(1))])
+        self.save_state_and_prefs(
+            next,
+            &[("material_projection_version".into(), serde_json::json!(1))],
+        )
     }
-    fn upgrade_navigation_projection(&mut self)->Result<()> {
-        if self.get_pref("navigation_projection_version")?==Some(serde_json::json!(1)){return Ok(());}
-        let mut next=self.state.clone();
+    fn upgrade_navigation_projection(&mut self) -> Result<()> {
+        if self.get_pref("navigation_projection_version")? == Some(serde_json::json!(1)) {
+            return Ok(());
+        }
+        let mut next = self.state.clone();
         // Reuse already persisted, dated journal records. Do not rebuild other projections
         // or import historical route controls/announcements into the live channel.
-        for c in next.commanders.values_mut(){
-            let ship=c.current_ship.as_ref().and_then(|id|c.ships.get(id)).cloned();
-            let carrier=crate::carrier::owned(&c.carrier).map(|c|c.stats.clone());
-            for (label,record) in [("Cached ship Loadout",ship),("Cached CarrierStats",carrier)] {
-                if let Some(record)=record {crate::navigation::apply(c,&record,label,true);}
+        for c in next.commanders.values_mut() {
+            let ship = c
+                .current_ship
+                .as_ref()
+                .and_then(|id| c.ships.get(id))
+                .cloned();
+            let carrier = crate::carrier::owned(&c.carrier).map(|c| c.stats.clone());
+            for (label, record) in [
+                ("Cached ship Loadout", ship),
+                ("Cached CarrierStats", carrier),
+            ] {
+                if let Some(record) = record {
+                    crate::navigation::apply(c, &record, label, true);
+                }
             }
         }
-        self.save_state_and_prefs(next,&[("navigation_projection_version".into(),serde_json::json!(1))])
+        self.save_state_and_prefs(
+            next,
+            &[("navigation_projection_version".into(), serde_json::json!(1))],
+        )
     }
-    fn upgrade_operations_projection(&mut self)->Result<()> {
-        if self.get_pref("operations_projection_version")?==Some(serde_json::json!(2)){return Ok(());}
-        let mut history=GalaxyState::default();crate::operations::seed_controls(&self.state,&mut history);
-        {
-            let mut stmt=self.connection.prepare("SELECT source,position,data FROM journal_events ORDER BY source,position").map_err(|e|e.to_string())?;
-            let rows=stmt.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
-            for row in rows {let(source,pos,raw)=row.map_err(|e|e.to_string())?;history.apply(&serde_json::from_str(&raw).map_err(|e|e.to_string())?,&format!("{source}:{pos}"),true);}
+    fn upgrade_operations_projection(&mut self) -> Result<()> {
+        if self.get_pref("operations_projection_version")? == Some(serde_json::json!(2)) {
+            return Ok(());
         }
-        let mut next=self.state.clone();
-        for(id,c)in history.commanders{if let Some(current)=next.commanders.get_mut(&id){current.operations=c.operations;}}
-        self.save_state_and_prefs(next,&[("operations_projection_version".into(),serde_json::json!(2))])
+        let mut history = GalaxyState::default();
+        crate::operations::seed_controls(&self.state, &mut history);
+        {
+            let mut stmt = self
+                .connection
+                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
+                .map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
+                history.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{pos}"),
+                    true,
+                );
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, c) in history.commanders {
+            if let Some(current) = next.commanders.get_mut(&id) {
+                current.operations = c.operations;
+            }
+        }
+        self.save_state_and_prefs(
+            next,
+            &[("operations_projection_version".into(), serde_json::json!(2))],
+        )
     }
     fn upgrade_carrier_projection(&mut self) -> Result<()> {
-        if self.get_pref("carrier_projection_version")? == Some(serde_json::json!(1)) { return Ok(()); }
+        if self.get_pref("carrier_projection_version")? == Some(serde_json::json!(1)) {
+            return Ok(());
+        }
         let mut history = GalaxyState::default();
         {
             let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','Docked') OR event LIKE 'Carrier%' ORDER BY source,position").map_err(|e|e.to_string())?;
-            let rows = stmt.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
-            for row in rows { let (source,pos,raw)=row.map_err(|e|e.to_string())?; history.apply(&serde_json::from_str(&raw).map_err(|e|e.to_string())?,&format!("{source}:{pos}"),true); }
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
+                history.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{pos}"),
+                    true,
+                );
+            }
         }
-        let mut next=self.state.clone();
-        for (id,observed) in history.commanders { if let Some(c)=next.commanders.get_mut(&id) { c.carrier=observed.carrier; } }
-        self.save_state_and_prefs(next,&[("carrier_projection_version".into(),serde_json::json!(1))])
+        let mut next = self.state.clone();
+        for (id, observed) in history.commanders {
+            if let Some(c) = next.commanders.get_mut(&id) {
+                c.carrier = observed.carrier;
+            }
+        }
+        self.save_state_and_prefs(
+            next,
+            &[("carrier_projection_version".into(), serde_json::json!(1))],
+        )
     }
     fn upgrade_powerplay_projection(&mut self) -> Result<()> {
-        if self.get_pref("powerplay_projection_version")?==Some(serde_json::json!(1)){return Ok(());}
-        let mut history=GalaxyState::default();
-        let tx=self.connection.transaction().map_err(|e|e.to_string())?;
-        tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;").map_err(|e|e.to_string())?;
+        if self.get_pref("powerplay_projection_version")? == Some(serde_json::json!(1)) {
+            return Ok(());
+        }
+        let mut history = GalaxyState::default();
+        let tx = self.connection.transaction().map_err(|e| e.to_string())?;
+        tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;")
+            .map_err(|e| e.to_string())?;
         {
             let mut stmt=tx.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump') OR event LIKE 'Powerplay%' ORDER BY source,position").map_err(|e|e.to_string())?;
-            let rows=stmt.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
-            for row in rows {let(source,pos,raw)=row.map_err(|e|e.to_string())?;let event:Value=serde_json::from_str(&raw).map_err(|e|e.to_string())?;let key=format!("{source}:{pos}");history.apply(&event,&key,true);index_powerplay_event(&tx,&history,&event,&key)?;}
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
+                let event: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+                let key = format!("{source}:{pos}");
+                history.apply(&event, &key, true);
+                index_powerplay_event(&tx, &history, &event, &key)?;
+            }
         }
-        let mut next=self.state.clone();
-        for (id,c) in history.commanders {if let Some(current)=next.commanders.get_mut(&id){current.powerplay=c.powerplay;if let Some(v)=c.companion.get("Powerplay"){current.companion.insert("Powerplay".into(),v.clone());}}}
-        persist_projection(&tx,&next)?;
-        tx.execute("INSERT OR REPLACE INTO preferences(key,data) VALUES('powerplay_projection_version','1')",[]).map_err(|e|e.to_string())?;
-        tx.commit().map_err(|e|e.to_string())?;self.state=next;Ok(())
-    }
-    fn upgrade_explorer_projection(&mut self) -> Result<()> {
-        if self.get_pref("explorer_projection_version")? == Some(serde_json::json!(crate::explorer::VERSION)) { return Ok(()); }
-        let mut history=GalaxyState::default();
-        {
-            let mut stmt=self.connection.prepare("SELECT source,position,data FROM journal_events ORDER BY source,position").map_err(|e|e.to_string())?;
-            let rows=stmt.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
-            for row in rows {let (source,pos,raw)=row.map_err(|e|e.to_string())?;history.apply(&serde_json::from_str(&raw).map_err(|e|e.to_string())?,&format!("{source}:{pos}"),true);}
-        }
-        let mut next=self.state.clone();
-        for (id,observed) in history.commanders {
-            if let Some(c)=next.commanders.get_mut(&id) {
-                let persisted_route=c.companion.get("NavRoute").cloned();
-                c.explorer=observed.explorer;
-                // Existing persisted companion snapshots may be newer than retained
-                // journal route markers. Reconcile only a genuinely newer snapshot.
-                if let Some(route)=persisted_route.filter(|r|r["Route"].is_array() && text(r,"timestamp")>c.explorer.route_updated) {
-                    crate::explorer::apply(c,&route,&crate::state::Evidence::journal("Persisted NavRoute",&text(&route,"timestamp"),true));
-                }
-                for (key,row) in observed.surface_bodies {
-                    let target=c.surface_bodies.entry(key).or_insert(serde_json::json!({}));
-                    if let (Some(a),Some(b))=(target.as_object_mut(),row.as_object()){ for (key,value) in b {a.entry(key.clone()).or_insert_with(||value.clone());} }
+        let mut next = self.state.clone();
+        for (id, c) in history.commanders {
+            if let Some(current) = next.commanders.get_mut(&id) {
+                current.powerplay = c.powerplay;
+                if let Some(v) = c.companion.get("Powerplay") {
+                    current.companion.insert("Powerplay".into(), v.clone());
                 }
             }
         }
-        self.save_state_and_prefs(next,&[("explorer_projection_version".into(),serde_json::json!(crate::explorer::VERSION))])
+        persist_projection(&tx, &next)?;
+        tx.execute("INSERT OR REPLACE INTO preferences(key,data) VALUES('powerplay_projection_version','1')",[]).map_err(|e|e.to_string())?;
+        tx.commit().map_err(|e| e.to_string())?;
+        self.state = next;
+        Ok(())
+    }
+    fn upgrade_explorer_projection(&mut self) -> Result<()> {
+        if self.get_pref("explorer_projection_version")?
+            == Some(serde_json::json!(crate::explorer::VERSION))
+        {
+            return Ok(());
+        }
+        let mut history = GalaxyState::default();
+        {
+            let mut stmt = self
+                .connection
+                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
+                .map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
+                history.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{pos}"),
+                    true,
+                );
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, observed) in history.commanders {
+            if let Some(c) = next.commanders.get_mut(&id) {
+                let persisted_route = c.companion.get("NavRoute").cloned();
+                c.explorer = observed.explorer;
+                // Existing persisted companion snapshots may be newer than retained
+                // journal route markers. Reconcile only a genuinely newer snapshot.
+                if let Some(route) = persisted_route.filter(|r| {
+                    r["Route"].is_array() && text(r, "timestamp") > c.explorer.route_updated
+                }) {
+                    crate::explorer::apply(
+                        c,
+                        &route,
+                        &crate::state::Evidence::journal(
+                            "Persisted NavRoute",
+                            &text(&route, "timestamp"),
+                            true,
+                        ),
+                    );
+                }
+                for (key, row) in observed.surface_bodies {
+                    let target = c.surface_bodies.entry(key).or_insert(serde_json::json!({}));
+                    if let (Some(a), Some(b)) = (target.as_object_mut(), row.as_object()) {
+                        for (key, value) in b {
+                            a.entry(key.clone()).or_insert_with(|| value.clone());
+                        }
+                    }
+                }
+            }
+        }
+        self.save_state_and_prefs(
+            next,
+            &[(
+                "explorer_projection_version".into(),
+                serde_json::json!(crate::explorer::VERSION),
+            )],
+        )
     }
     // Repair only loadout freshness metadata. Do not reapply material/credit
     // deltas or replace profiles, current ship pointers, status, layouts or offsets.
     fn upgrade_ship_readings_projection(&mut self) -> Result<()> {
-        if self.get_pref("ship_readings_projection_version")? == Some(serde_json::json!(1)) { return Ok(()); }
+        if self.get_pref("ship_readings_projection_version")? == Some(serde_json::json!(1)) {
+            return Ok(());
+        }
         let mut history = GalaxyState::default();
         {
             let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Loadout','ShipyardSwap','ShipyardNew','ShipyardSell','StoredShips','ModuleBuy','ModuleSell','ModuleStore','ModuleRetrieve','MassModuleStore','ModuleSwap','EngineerCraft') ORDER BY source,position").map_err(|e| e.to_string())?;
-            let rows = stmt.query_map([], |r| Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
             for row in rows {
-                let (source,position,raw)=row.map_err(|e|e.to_string())?;
-                history.apply(&serde_json::from_str(&raw).map_err(|e|e.to_string())?,&format!("{source}:{position}"),true);
+                let (source, position, raw) = row.map_err(|e| e.to_string())?;
+                history.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{position}"),
+                    true,
+                );
             }
         }
         let mut next = self.state.clone();
@@ -517,8 +1156,10 @@ impl Database {
             if let Some(c) = next.commanders.get_mut(&id) {
                 for (ship_id, fresh) in observed.ships {
                     if let Some(ship) = c.ships.get_mut(&ship_id) {
-                        if ship["Modules"] == fresh["Modules"] && ship["timestamp"] == fresh["timestamp"]
-                            && ship["loadout_status"] == fresh["loadout_status"] {
+                        if ship["Modules"] == fresh["Modules"]
+                            && ship["timestamp"] == fresh["timestamp"]
+                            && ship["loadout_status"] == fresh["loadout_status"]
+                        {
                             if fresh["loadout_stale_stats"].is_array() {
                                 ship["loadout_stale_stats"] = fresh["loadout_stale_stats"].clone();
                             }
@@ -527,110 +1168,224 @@ impl Database {
                 }
             }
         }
-        self.save_state_and_prefs(next,&[("ship_readings_projection_version".into(),serde_json::json!(1))])
+        self.save_state_and_prefs(
+            next,
+            &[(
+                "ship_readings_projection_version".into(),
+                serde_json::json!(1),
+            )],
+        )
     }
     // Recover only location/artwork metadata from retained history. Never apply
     // inventory deltas, credit transactions, goals, plans or journal checkpoints.
     fn upgrade_console_projection(&mut self) -> Result<()> {
-        if self.get_pref("console_projection_version")? == Some(serde_json::json!(2)) { return Ok(()); }
+        if self.get_pref("console_projection_version")? == Some(serde_json::json!(2)) {
+            return Ok(());
+        }
         let mut history = GalaxyState::default();
         {
             let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','Docked','Undocked','Disembark','Embark','ApproachSettlement','Loadout','ShipyardSwap','ShipyardNew','Powerplay','PowerplayJoin','PowerplayLeave','PowerplayDefect','SquadronStartup','SquadronCreated','JoinedSquadron','LeftSquadron','KickedFromSquadron','DisbandedSquadron','FSSDiscoveryScan') ORDER BY source,position").map_err(|e| e.to_string())?;
-            let rows = stmt.query_map([], |r| Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
             for row in rows {
-                let (source,position,raw)=row.map_err(|e|e.to_string())?;
-                history.apply(&serde_json::from_str(&raw).map_err(|e|e.to_string())?,&format!("{source}:{position}"),true);
+                let (source, position, raw) = row.map_err(|e| e.to_string())?;
+                history.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{position}"),
+                    true,
+                );
             }
         }
         let mut next = self.state.clone();
-        for (id,observed) in history.commanders {
-            if let Some(c)=next.commanders.get_mut(&id) {
-                for key in ["Powerplay","Squadron","SystemSurvey"] {
-                    if let Some(value)=observed.companion.get(key) { c.companion.insert(key.into(),value.clone()); }
-                }
-                if c.system["StarSystem"] == observed.system["StarSystem"] && c.system["SystemAddress"] == observed.system["SystemAddress"] {
-                    for key in ["StationLocation","LastDockedLocation","DashboardArtwork","NearbySettlement"] {
-                        if let Some(value)=observed.companion.get(key) {
-                            // Existing persisted selections win for the same current identity.
-                            if key == "DashboardArtwork" && c.companion.get(key).is_some_and(|old| old["systemKey"] == value["systemKey"]) { continue; }
-                            c.companion.insert(key.into(),value.clone());
-                        } else { c.companion.remove(key); }
+        for (id, observed) in history.commanders {
+            if let Some(c) = next.commanders.get_mut(&id) {
+                for key in ["Powerplay", "Squadron", "SystemSurvey"] {
+                    if let Some(value) = observed.companion.get(key) {
+                        c.companion.insert(key.into(), value.clone());
                     }
-                    if let Some(system)=c.system.as_object_mut() {
-                        for field in crate::state::STATION_FIELDS.iter().copied().chain(std::iter::once("Docked")) {
-                            if observed.system[field].is_null() { system.remove(field); } else { system.insert(field.into(),observed.system[field].clone()); }
+                }
+                if c.system["StarSystem"] == observed.system["StarSystem"]
+                    && c.system["SystemAddress"] == observed.system["SystemAddress"]
+                {
+                    for key in [
+                        "StationLocation",
+                        "LastDockedLocation",
+                        "DashboardArtwork",
+                        "NearbySettlement",
+                    ] {
+                        if let Some(value) = observed.companion.get(key) {
+                            // Existing persisted selections win for the same current identity.
+                            if key == "DashboardArtwork"
+                                && c.companion
+                                    .get(key)
+                                    .is_some_and(|old| old["systemKey"] == value["systemKey"])
+                            {
+                                continue;
+                            }
+                            c.companion.insert(key.into(), value.clone());
+                        } else {
+                            c.companion.remove(key);
+                        }
+                    }
+                    if let Some(system) = c.system.as_object_mut() {
+                        for field in crate::state::STATION_FIELDS
+                            .iter()
+                            .copied()
+                            .chain(std::iter::once("Docked"))
+                        {
+                            if observed.system[field].is_null() {
+                                system.remove(field);
+                            } else {
+                                system.insert(field.into(), observed.system[field].clone());
+                            }
                         }
                     }
                 }
-                for (ship_id,identity) in observed.ships {
-                    if let Some(ship)=c.ships.get_mut(&ship_id) {
-                        if ship["Ship"].is_null() && identity["Ship"].is_string() { ship["Ship"]=identity["Ship"].clone(); }
+                for (ship_id, identity) in observed.ships {
+                    if let Some(ship) = c.ships.get_mut(&ship_id) {
+                        if ship["Ship"].is_null() && identity["Ship"].is_string() {
+                            ship["Ship"] = identity["Ship"].clone();
+                        }
                     }
                 }
             }
         }
-        self.save_state_and_prefs(next,&[("console_projection_version".into(),serde_json::json!(2))])
+        self.save_state_and_prefs(
+            next,
+            &[("console_projection_version".into(), serde_json::json!(2))],
+        )
     }
     // Backfill only engineering evidence. Do not replay material consumption or touch
     // builds, manual goals, preferences, journal checkpoints or other projections.
     fn upgrade_engineering_projection(&mut self) -> Result<()> {
-        if self.get_pref("engineering_projection_version")? == Some(serde_json::json!(2)) { return Ok(()); }
+        if self.get_pref("engineering_projection_version")? == Some(serde_json::json!(2)) {
+            return Ok(());
+        }
         let mut history = GalaxyState::default();
         {
             let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Loadout','ShipyardSwap','ShipyardNew','EngineerProgress','EngineerContribution','EngineerCraft','Statistics') ORDER BY source,position").map_err(|e| e.to_string())?;
-            let rows = stmt.query_map([], |r| Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
             for row in rows {
                 let (source, position, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(&serde_json::from_str(&raw).map_err(|e|e.to_string())?, &format!("{source}:{position}"), true);
+                history.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{position}"),
+                    true,
+                );
             }
         }
         let mut next = self.state.clone();
         for (id, observed) in history.commanders {
             if let Some(c) = next.commanders.get_mut(&id) {
                 for (key, value) in observed.companion {
-                    if key == "Statistics" || key.starts_with("EngineerContribution:") || key.starts_with("EngineerCraft:") { c.companion.insert(key,value); }
+                    if key == "Statistics"
+                        || key.starts_with("EngineerContribution:")
+                        || key.starts_with("EngineerCraft:")
+                    {
+                        c.companion.insert(key, value);
+                    }
                 }
-                for (key,value) in observed.engineers { c.engineers.insert(key,value); }
+                for (key, value) in observed.engineers {
+                    c.engineers.insert(key, value);
+                }
             }
         }
-        self.save_state_and_prefs(next, &[("engineering_projection_version".into(),serde_json::json!(2))])
+        self.save_state_and_prefs(
+            next,
+            &[(
+                "engineering_projection_version".into(),
+                serde_json::json!(2),
+            )],
+        )
     }
     // Recalculate only credit balances from retained events once. Inventory,
     // journal offsets and manually saved preferences remain untouched.
     fn upgrade_credit_projection(&mut self) -> Result<()> {
-        if self.get_pref("credit_projection_version")? == Some(serde_json::json!(1)) { return Ok(()); }
+        if self.get_pref("credit_projection_version")? == Some(serde_json::json!(1)) {
+            return Ok(());
+        }
         let mut ledger = GalaxyState::default();
         {
-            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events ORDER BY source,position").map_err(|e|e.to_string())?;
-            let rows = stmt.query_map([], |r| Ok((r.get::<_,String>(0)?,r.get::<_,u64>(1)?,r.get::<_,String>(2)?))).map_err(|e|e.to_string())?;
+            let mut stmt = self
+                .connection
+                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
+                .map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
             for row in rows {
-                let (source, position, raw) = row.map_err(|e|e.to_string())?;
-                let event = serde_json::from_str(&raw).map_err(|e|e.to_string())?;
+                let (source, position, raw) = row.map_err(|e| e.to_string())?;
+                let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
                 ledger.apply(&event, &format!("{source}:{position}"), true);
             }
         }
         let mut next = self.state.clone();
         for (id, c) in &mut next.commanders {
-            if let Some(rebuilt) = ledger.commanders.get(id) { c.credits = rebuilt.credits; }
+            if let Some(rebuilt) = ledger.commanders.get(id) {
+                c.credits = rebuilt.credits;
+            }
         }
-        self.save_state_and_prefs(next, &[("credit_projection_version".into(),serde_json::json!(1))])
+        self.save_state_and_prefs(
+            next,
+            &[("credit_projection_version".into(), serde_json::json!(1))],
+        )
     }
     fn upgrade_surface_projection(&mut self) -> Result<()> {
-        if self.get_pref("surface_projection_version")? == Some(serde_json::json!(2)) { return Ok(()); }
+        if self.get_pref("surface_projection_version")? == Some(serde_json::json!(2)) {
+            return Ok(());
+        }
         let mut surface = GalaxyState::default();
         {
             let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','Scan','SAASignalsFound') ORDER BY source,position").map_err(|e| e.to_string())?;
-            let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, u64>(1)?, r.get::<_, String>(2)?))).map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
             for row in rows {
-                let (source,position,raw) = row.map_err(|e| e.to_string())?;
-                surface.apply(&serde_json::from_str(&raw).map_err(|e| e.to_string())?, &format!("{source}:{position}"), true);
+                let (source, position, raw) = row.map_err(|e| e.to_string())?;
+                surface.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{position}"),
+                    true,
+                );
             }
         }
         let mut next = self.state.clone();
         for (id, observations) in surface.commanders {
-            if let Some(c) = next.commanders.get_mut(&id) { c.surface_bodies = observations.surface_bodies; }
+            if let Some(c) = next.commanders.get_mut(&id) {
+                c.surface_bodies = observations.surface_bodies;
+            }
         }
-        self.save_state_and_prefs(next, &[("surface_projection_version".into(),serde_json::json!(2))])
+        self.save_state_and_prefs(
+            next,
+            &[("surface_projection_version".into(), serde_json::json!(2))],
+        )
     }
     // Older versions retained only HGEs in the projection. Recover the wider signal
     // list from retained raw events once, without replaying inventory or preferences.
@@ -643,7 +1398,14 @@ impl Database {
             let mut stmt = self.connection.prepare(
                 "SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','NavBeaconScan','FSSSignalDiscovered','SupercruiseEntry','SupercruiseExit') ORDER BY source,position"
             ).map_err(|e| e.to_string())?;
-            let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, u64>(1)?, r.get::<_, String>(2)?)))
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
                 .map_err(|e| e.to_string())?;
             for row in rows {
                 let (source, position, raw) = row.map_err(|e| e.to_string())?;
@@ -660,7 +1422,10 @@ impl Database {
                 c.signal_flight = observations.signal_flight;
             }
         }
-        self.save_state_and_prefs(next, &[("signal_projection_version".into(), serde_json::json!(3))])
+        self.save_state_and_prefs(
+            next,
+            &[("signal_projection_version".into(), serde_json::json!(3))],
+        )
     }
     pub fn checkpoint(&self, source: &str) -> Result<(u64, String)> {
         self.connection
@@ -693,16 +1458,17 @@ impl Database {
             let n=tx.execute("INSERT OR IGNORE INTO journal_events(source,position,digest,timestamp,event,data) VALUES(?,?,?,?,?,?)",params![source,*position,digest(raw.as_bytes()),event["timestamp"].as_str().unwrap_or(""),event["event"].as_str().unwrap_or("Unknown"),raw]).map_err(|e|e.to_string())?;
             if n > 0 {
                 next.apply(event, &format!("{source}:{position}"), historical);
-                index_powerplay_event(&tx,&next,event,&format!("{source}:{position}"))?;
+                index_powerplay_event(&tx, &next, event, &format!("{source}:{position}"))?;
                 added += 1;
             }
         }
         // A previously missed historical file must be replayed in source order.
         if added > 0 && latest.as_deref().is_some_and(|last| source < last) {
-            tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;").map_err(|e|e.to_string())?;
+            tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;")
+                .map_err(|e| e.to_string())?;
             next = GalaxyState::default();
-            crate::operations::seed_controls(&self.state,&mut next);
-            crate::navigation::seed(&self.state,&mut next);
+            crate::operations::seed_controls(&self.state, &mut next);
+            crate::navigation::seed(&self.state, &mut next);
             let mut stmt = tx
                 .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
                 .map_err(|e| e.to_string())?;
@@ -719,16 +1485,28 @@ impl Database {
                 let (src, pos, raw) = row.map_err(|e| e.to_string())?;
                 let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
                 next.apply(&event, &format!("{src}:{pos}"), true);
-                index_powerplay_event(&tx,&next,&event,&format!("{src}:{pos}"))?;
+                index_powerplay_event(&tx, &next, &event, &format!("{src}:{pos}"))?;
             }
             // Late history can add old jumps without changing the current location.
             // Preserve the displayed selection for that same identity; the next
             // actual transition still advances normally from this persisted index.
             for (id, commander) in &mut next.commanders {
-                if let (Some(previous), Some(art)) = (self.state.commanders.get(id).and_then(|c|c.companion.get("DashboardArtwork")), commander.companion.get_mut("DashboardArtwork")) {
+                if let (Some(previous), Some(art)) = (
+                    self.state
+                        .commanders
+                        .get(id)
+                        .and_then(|c| c.companion.get("DashboardArtwork")),
+                    commander.companion.get_mut("DashboardArtwork"),
+                ) {
                     for kind in ["system", "station"] {
-                        let key = format!("{kind}Key"); let index = format!("{kind}Index");
-                        if previous[&key].is_string() && previous[&key] == art[&key] && previous[&index].is_u64() { art[&index] = previous[&index].clone(); }
+                        let key = format!("{kind}Key");
+                        let index = format!("{kind}Index");
+                        if previous[&key].is_string()
+                            && previous[&key] == art[&key]
+                            && previous[&index].is_u64()
+                        {
+                            art[&index] = previous[&index].clone();
+                        }
                     }
                 }
             }
@@ -741,8 +1519,8 @@ impl Database {
             .map_err(|e| e.to_string())?;
         }
         tx.execute("INSERT INTO checkpoints(source,position,prefix) VALUES(?,?,?) ON CONFLICT(source) DO UPDATE SET position=excluded.position,prefix=excluded.prefix",params![source,end,prefix]).map_err(|e|e.to_string())?;
-        persist_projection(&tx,&next)?;
-        index_explorer(&tx,&self.state,&next)?;
+        persist_projection(&tx, &next)?;
+        index_explorer(&tx, &self.state, &next)?;
         tx.commit().map_err(|e| e.to_string())?;
         self.state = next;
         Ok(added)
@@ -756,11 +1534,11 @@ impl Database {
         preferences: &[(String, Value)],
     ) -> Result<()> {
         let tx = self.connection.transaction().map_err(|e| e.to_string())?;
-        persist_projection(&tx,&state)?;
+        persist_projection(&tx, &state)?;
         for (key, value) in preferences {
             tx.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
         }
-        index_explorer(&tx,&self.state,&state)?;
+        index_explorer(&tx, &self.state, &state)?;
         tx.commit().map_err(|e| e.to_string())?;
         self.state = state;
         Ok(())
@@ -777,18 +1555,46 @@ impl Database {
             .transpose()
     }
     pub fn save_build(&self, build: &Value, owner: &str) -> Result<()> {
-        let id = build["id"].as_str().filter(|s| !s.is_empty()).ok_or("Build must have an ID")?;
-        if build.to_string().len() > 500_000 { return Err("Build exceeds size limit".into()); }
-        if owner != "local" && !self.state.commanders.contains_key(owner) { return Err("Unknown build owner".into()); }
-        let existing: Option<String> = self.connection.query_row("SELECT commander FROM saved_builds WHERE id=?", [id], |r| r.get(0)).optional().map_err(|e|e.to_string())?;
-        if existing.as_deref().is_some_and(|previous| previous != owner) { return Err("Build belongs to a different owner; duplicate it before saving".into()); }
+        let id = build["id"]
+            .as_str()
+            .filter(|s| !s.is_empty())
+            .ok_or("Build must have an ID")?;
+        if build.to_string().len() > 500_000 {
+            return Err("Build exceeds size limit".into());
+        }
+        if owner != "local" && !self.state.commanders.contains_key(owner) {
+            return Err("Unknown build owner".into());
+        }
+        let existing: Option<String> = self
+            .connection
+            .query_row("SELECT commander FROM saved_builds WHERE id=?", [id], |r| {
+                r.get(0)
+            })
+            .optional()
+            .map_err(|e| e.to_string())?;
+        if existing
+            .as_deref()
+            .is_some_and(|previous| previous != owner)
+        {
+            return Err("Build belongs to a different owner; duplicate it before saving".into());
+        }
         self.connection.execute("INSERT INTO saved_builds(id,commander,data,updated) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,updated=excluded.updated",params![id,owner,build.to_string(),Utc::now().to_rfc3339()]).map_err(|e|e.to_string())?;
         Ok(())
     }
     pub fn delete_build(&self, id: &str, owner: &str) -> Result<()> {
-        if owner != "local" && !self.state.commanders.contains_key(owner) { return Err("Unknown build owner".into()); }
-        let count = self.connection.execute("DELETE FROM saved_builds WHERE id=? AND (commander=? OR commander='local')",params![id,owner]).map_err(|e|e.to_string())?;
-        if count == 0 { return Err("Build not found for this Commander".into()); }
+        if owner != "local" && !self.state.commanders.contains_key(owner) {
+            return Err("Unknown build owner".into());
+        }
+        let count = self
+            .connection
+            .execute(
+                "DELETE FROM saved_builds WHERE id=? AND (commander=? OR commander='local')",
+                params![id, owner],
+            )
+            .map_err(|e| e.to_string())?;
+        if count == 0 {
+            return Err("Build not found for this Commander".into());
+        }
         Ok(())
     }
     pub fn set_pref(&self, key: &str, value: &Value) -> Result<()> {

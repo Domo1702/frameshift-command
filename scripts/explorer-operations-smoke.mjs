@@ -13,7 +13,9 @@ import assert from 'node:assert/strict';
 const app = resolve(
   process.env.EXPLORER_TEST_APP || '.tools/preview/FrameShift-Command-Preview.exe',
 );
-const testConfig = JSON.parse(readFileSync(process.env.EXPLORER_TEST_CONFIG || 'src-tauri/tauri.preview.conf.json','utf8'));
+const testConfig = JSON.parse(
+  readFileSync(process.env.EXPLORER_TEST_CONFIG || 'src-tauri/tauri.preview.conf.json', 'utf8'),
+);
 const productionTest = testConfig.identifier === 'com.frameshift.command';
 const root = resolve('.tools/explorer/native-' + Date.now()),
   journals = resolve(root, 'journals'),
@@ -82,7 +84,7 @@ for (let i = 1; i < 10; i++) {
     SurfaceGravity: 2,
     SurfaceTemperature: 190,
     MassEM: 0.5,
-    ...(i < 3 ? {WasDiscovered: i === 1} : {}),
+    ...(i < 3 ? { WasDiscovered: i === 1 } : {}),
     TerraformState: i === 5 ? 'Terraformable' : '',
     Atmosphere: 'Thin carbon dioxide atmosphere',
     AtmosphereType: 'CarbonDioxide',
@@ -278,12 +280,25 @@ async function capture(view, width, height) {
       viewport: innerHeight
     }`);
     assert.equal(summary.panels, 3);
-    assert.equal(summary.routeMarkers, summary.routeRows, "Every system waypoint has an arrival-star marker");
-    assert.equal(summary.routeNumbersHorizontal, true, "Route digits remain horizontal inside their column");
+    assert.equal(
+      summary.routeMarkers,
+      summary.routeRows,
+      'Every system waypoint has an arrival-star marker',
+    );
+    assert.equal(
+      summary.routeNumbersHorizontal,
+      true,
+      'Route digits remain horizontal inside their column',
+    );
     assert.equal(summary.tableOverflow, false);
     assert.deepEqual(summary.clipped, []);
-    if (width >= 1080) assert.equal(summary.cardsBeside, true, 'System and Route must share the upper row');
-    if (width === 1080 && height === 960) assert.ok(summary.bottom <= summary.viewport, 'Three panels do not fit the primary half-screen window');
+    if (width >= 1080)
+      assert.equal(summary.cardsBeside, true, 'System and Route must share the upper row');
+    if (width === 1080 && height === 960)
+      assert.ok(
+        summary.bottom <= summary.viewport,
+        'Three panels do not fit the primary half-screen window',
+      );
     geometry.simpleOverview = summary;
   }
   nativeWindow(['-Screenshot', resolve(shots, `${view}-${width}x${height}.png`)]);
@@ -349,7 +364,9 @@ try {
   assert.ok(diagnostic.database_path.toLowerCase().startsWith(root.toLowerCase()));
   assert.equal(existsSync(resolve(root, 'production-must-not-be-used')), false);
   assert.deepEqual(readFileSync(log), initialJournal);
-  checks.push('Isolated DB, correct release-channel updater settings and journal content preserved');
+  checks.push(
+    'Isolated DB, correct release-channel updater settings and journal content preserved',
+  );
   writeStatus(179.9);
   await eventually(
     async () => (await body()).companion.Status?.Longitude === 179.9,
@@ -554,13 +571,21 @@ try {
     'organic analysis',
   );
   await click('Exobiology', '.ex-tabs button');
-  const estimated = (kind) => execute(
-    'return document.querySelector(arguments[0])?.textContent',
-    [`.ex-earnings-${kind} strong`],
+  const estimated = (kind) =>
+    execute('return document.querySelector(arguments[0])?.textContent', [
+      `.ex-earnings-${kind} strong`,
+    ]);
+  await eventually(
+    async () => (await estimated('exo')) === '19,010,800 Cr',
+    'Completed analysis in earnings strip',
   );
-  await eventually(async () => (await estimated('exo')) === '19,010,800 Cr', 'Completed analysis in earnings strip');
-  const bonusTotal = () => execute('return document.querySelector(".ex-earnings-bonus-total")?.textContent');
-  assert.equal(await bonusTotal(), '95,054,000 Cr', 'Conditional bonus total must include base plus 4x additional bonus');
+  const bonusTotal = () =>
+    execute('return document.querySelector(".ex-earnings-bonus-total")?.textContent');
+  assert.equal(
+    await bonusTotal(),
+    '95,054,000 Cr',
+    'Conditional bonus total must include base plus 4x additional bonus',
+  );
   let cartographicEstimate = await estimated('carto');
   assert.ok(cartographicEstimate && cartographicEstimate !== '0 Cr');
   await capture('earnings-exobiology', 1080, 960);
@@ -572,101 +597,290 @@ try {
     async () => Object.keys((await body()).explorer.sales).length === 1,
     'confirmed sale',
   );
-  await eventually(async () => (await estimated('exo')) === '0 Cr', 'Organic sale clears collected base estimate');
+  await eventually(
+    async () => (await estimated('exo')) === '0 Cr',
+    'Organic sale clears collected base estimate',
+  );
   assert.equal(await bonusTotal(), '0 Cr', 'Sale did not clear the conditional bonus total');
-  checks.push('Exobiology strip separates 19,010,800 Cr base from 95,054,000 Cr conditional first-bonus total; both clear on sale');
-  assert.equal(await estimated('carto'), cartographicEstimate, 'Organic sale changed Cartographics');
-  checks.push('Live completed analysis adds 19,010,800 Cr; recorded organic sale clears Exobiology without changing Cartographics');
+  checks.push(
+    'Exobiology strip separates 19,010,800 Cr base from 95,054,000 Cr conditional first-bonus total; both clear on sale',
+  );
+  assert.equal(
+    await estimated('carto'),
+    cartographicEstimate,
+    'Organic sale changed Cartographics',
+  );
+  checks.push(
+    'Live completed analysis adds 19,010,800 Cr; recorded organic sale clears Exobiology without changing Cartographics',
+  );
   checks.push('Completed analysis and confirmed sale stored independently');
   await click('Overview', '.ex-tabs button');
   assert.equal(await count('.ex-intelligence-layout'), 0);
-  append({ event: 'FSSBodySignals', SystemAddress: 1, BodyID: 99,
-    BodyName: 'Synthetic Alpha 99', Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 1 }] });
-  const scanValue = () => execute(`const row=[...document.querySelectorAll('.ex-summary-bodies tbody tr')].find(r=>r.cells[0]?.textContent.trim()==='99');return row?.cells[5]?.textContent.trim()`);
-  await eventually(async () => (await scanValue()) === 'Scan needed', 'Signals alone do not invent Cartographic credits');
-  append({ event: 'Scan', ScanType: 'Basic', SystemAddress: 1, BodyID: 99,
-    BodyName: 'Synthetic Alpha 99', PlanetClass: 'Icy body', Landable: true,
-    Atmosphere: 'thin neon atmosphere', AtmosphereType: 'Neon',
-    SurfaceTemperature: 20, SurfaceGravity: 2.6, MassEM: 0.190769, DistanceFromArrivalLS: 1500 });
-  await eventually(async () => /^\d[\d,]*$/.test(await scanValue()), 'Basic planet scan receives a numeric estimate without TerraformState');
-  await eventually(async () => (await execute(`return document.querySelector('.ex-summary-biology')?.textContent`)).includes('Bacterium Acies'), 'Neon icy body receives predicted biology value');
-  assert.equal(await estimated('exo'), '0 Cr', 'Potential biology was counted as collected credits');
+  append({
+    event: 'FSSBodySignals',
+    SystemAddress: 1,
+    BodyID: 99,
+    BodyName: 'Synthetic Alpha 99',
+    Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 1 }],
+  });
+  const scanValue = () =>
+    execute(
+      `const row=[...document.querySelectorAll('.ex-summary-bodies tbody tr')].find(r=>r.cells[0]?.textContent.trim()==='99');return row?.cells[5]?.textContent.trim()`,
+    );
+  await eventually(
+    async () => (await scanValue()) === 'Scan needed',
+    'Signals alone do not invent Cartographic credits',
+  );
+  append({
+    event: 'Scan',
+    ScanType: 'Basic',
+    SystemAddress: 1,
+    BodyID: 99,
+    BodyName: 'Synthetic Alpha 99',
+    PlanetClass: 'Icy body',
+    Landable: true,
+    Atmosphere: 'thin neon atmosphere',
+    AtmosphereType: 'Neon',
+    SurfaceTemperature: 20,
+    SurfaceGravity: 2.6,
+    MassEM: 0.190769,
+    DistanceFromArrivalLS: 1500,
+  });
+  await eventually(
+    async () => /^\d[\d,]*$/.test(await scanValue()),
+    'Basic planet scan receives a numeric estimate without TerraformState',
+  );
+  await eventually(
+    async () =>
+      (await execute(`return document.querySelector('.ex-summary-biology')?.textContent`)).includes(
+        'Bacterium Acies',
+      ),
+    'Neon icy body receives predicted biology value',
+  );
+  assert.equal(
+    await estimated('exo'),
+    '0 Cr',
+    'Potential biology was counted as collected credits',
+  );
   await pause(3500);
   await capture('basic-scan-valued', 1080, 960);
   cartographicEstimate = await estimated('carto');
-  checks.push('Signals-only body shows Scan needed; Basic scan without optional TerraformState produces a numeric Cartographic estimate and labelled Bacterium Acies candidate without collected credits');
-  for (const id of [96, 97, 98]) append({
-    event: 'Scan', ScanType: 'Basic', SystemAddress: 1, BodyID: id,
-    BodyName: `Synthetic Alpha ${id}`, PlanetClass: 'High metal content body', Landable: true,
-    Atmosphere: 'thin carbon dioxide atmosphere', AtmosphereType: 'CarbonDioxide',
-    SurfaceTemperature: 180, SurfaceGravity: 4.5, MassEM: 0.2, DistanceFromArrivalLS: 1600,
-  });
-  await eventually(async () => Object.values((await body()).surface_bodies).some(b => b.BodyID === 98), 'Environmental-only scans imported');
-  const findingGroup = (id) => execute(`const g=document.querySelector('tbody[aria-label="Findings on Synthetic Alpha '+arguments[0]+'"]');return g?{text:g.textContent,rows:g.querySelectorAll('.ex-summary-species-row').length,bodyCells:g.querySelectorAll('.ex-summary-group-name').length}:null`, [id]);
+  checks.push(
+    'Signals-only body shows Scan needed; Basic scan without optional TerraformState produces a numeric Cartographic estimate and labelled Bacterium Acies candidate without collected credits',
+  );
+  for (const id of [96, 97, 98])
+    append({
+      event: 'Scan',
+      ScanType: 'Basic',
+      SystemAddress: 1,
+      BodyID: id,
+      BodyName: `Synthetic Alpha ${id}`,
+      PlanetClass: 'High metal content body',
+      Landable: true,
+      Atmosphere: 'thin carbon dioxide atmosphere',
+      AtmosphereType: 'CarbonDioxide',
+      SurfaceTemperature: 180,
+      SurfaceGravity: 4.5,
+      MassEM: 0.2,
+      DistanceFromArrivalLS: 1600,
+    });
+  await eventually(
+    async () => Object.values((await body()).surface_bodies).some((b) => b.BodyID === 98),
+    'Environmental-only scans imported',
+  );
+  const findingGroup = (id) =>
+    execute(
+      `const g=document.querySelector('tbody[aria-label="Findings on Synthetic Alpha '+arguments[0]+'"]');return g?{text:g.textContent,rows:g.querySelectorAll('.ex-summary-species-row').length,bodyCells:g.querySelectorAll('.ex-summary-group-name').length}:null`,
+      [id],
+    );
   await pause(300);
-  for (const id of [96, 97, 98]) assert.equal(await findingGroup(id), null, 'Environmental suitability alone is not a finding');
-  for (const id of [97, 98]) append({ event: 'FSSBodySignals', SystemAddress: 1, BodyID: id,
-    BodyName: `Synthetic Alpha ${id}`, Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 1 }] });
-  await eventually(async () => (await findingGroup(98))?.text.includes('2 possibilities'), 'One signal, two alternatives grouped after live observation');
+  for (const id of [96, 97, 98])
+    assert.equal(await findingGroup(id), null, 'Environmental suitability alone is not a finding');
+  for (const id of [97, 98])
+    append({
+      event: 'FSSBodySignals',
+      SystemAddress: 1,
+      BodyID: id,
+      BodyName: `Synthetic Alpha ${id}`,
+      Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 1 }],
+    });
+  await eventually(
+    async () => (await findingGroup(98))?.text.includes('2 possibilities'),
+    'One signal, two alternatives grouped after live observation',
+  );
   const alternatives = await findingGroup(98);
   assert.equal(alternatives.rows, 2);
   assert.equal(alternatives.bodyCells, 1);
-  assert.ok(alternatives.text.includes('1 signal') && alternatives.text.includes('Bacterium Aurasus'));
-  assert.ok(alternatives.text.includes('FSS') && alternatives.text.includes('1–19.01 M Cr'), 'FSS range must respect one signal rather than sum alternatives');
-  await execute(`document.querySelector('tbody[aria-label="Findings on Synthetic Alpha 98"]').scrollIntoView({block:'nearest'});document.querySelector('[aria-label="Dismiss popup"]')?.click()`);
+  assert.ok(
+    alternatives.text.includes('1 signal') && alternatives.text.includes('Bacterium Aurasus'),
+  );
+  assert.ok(
+    alternatives.text.includes('FSS') && alternatives.text.includes('1–19.01 M Cr'),
+    'FSS range must respect one signal rather than sum alternatives',
+  );
+  await execute(
+    `document.querySelector('tbody[aria-label="Findings on Synthetic Alpha 98"]').scrollIntoView({block:'nearest'});document.querySelector('[aria-label="Dismiss popup"]')?.click()`,
+  );
   await capture('fss-body-range', 1080, 960);
-  append({ event: 'SAASignalsFound', SystemAddress: 1, BodyID: 98,
-    BodyName: 'Synthetic Alpha 98', Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 1 }],
-    Genuses: [{ Genus: '$Codex_Ent_Bacterial_Genus_Name;', Genus_Localised: 'Bacterium' }] });
-  await eventually(async () => (await findingGroup(98))?.rows === 1, 'DSS genus narrows FSS alternatives');
+  append({
+    event: 'SAASignalsFound',
+    SystemAddress: 1,
+    BodyID: 98,
+    BodyName: 'Synthetic Alpha 98',
+    Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 1 }],
+    Genuses: [{ Genus: '$Codex_Ent_Bacterial_Genus_Name;', Genus_Localised: 'Bacterium' }],
+  });
+  await eventually(
+    async () => (await findingGroup(98))?.rows === 1,
+    'DSS genus narrows FSS alternatives',
+  );
   const narrowed = await findingGroup(98);
   assert.ok(narrowed.text.includes('DSS') && /Body base\s*1 M Cr/.test(narrowed.text));
   assert.ok(narrowed.text.includes('Bacterium Aurasus') && !narrowed.text.includes('Stratum'));
-  await execute(`document.querySelector('tbody[aria-label="Findings on Synthetic Alpha 98"]').scrollIntoView({block:'nearest'});document.querySelector('[aria-label="Dismiss popup"]')?.click()`);
+  await execute(
+    `document.querySelector('tbody[aria-label="Findings on Synthetic Alpha 98"]').scrollIntoView({block:'nearest'});document.querySelector('[aria-label="Dismiss popup"]')?.click()`,
+  );
   await capture('dss-body-range', 1080, 960);
-  checks.push('FSS one-signal range is 1–19.01 M Cr; live DSS Bacterium genus narrows to one possibility and 1 M Cr without adding collected credits');
-  append({ event: 'FSSBodySignals', SystemAddress: 1, BodyID: 97,
-    BodyName: 'Synthetic Alpha 97', Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 0 }] });
-  await eventually(async () => (await findingGroup(97)) === null, 'Explicit zero removes unverified findings');
+  checks.push(
+    'FSS one-signal range is 1–19.01 M Cr; live DSS Bacterium genus narrows to one possibility and 1 M Cr without adding collected credits',
+  );
+  append({
+    event: 'FSSBodySignals',
+    SystemAddress: 1,
+    BodyID: 97,
+    BodyName: 'Synthetic Alpha 97',
+    Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 0 }],
+  });
+  await eventually(
+    async () => (await findingGroup(97)) === null,
+    'Explicit zero removes unverified findings',
+  );
   assert.equal(await findingGroup(96), null);
   await capture('signal-evidence-grouped', 1080, 960);
-  checks.push('Environmental-only bodies excluded from Findings; live biological signal adds one body with two alternatives, zero survey removes unverified findings, collected credits stay unchanged');
+  checks.push(
+    'Environmental-only bodies excluded from Findings; live biological signal adds one body with two alternatives, zero survey removes unverified findings, collected credits stay unchanged',
+  );
   assert.equal(await estimated('exo'), '0 Cr');
-  append({event:'FSDJump',StarSystem:'Synthetic Regional',SystemAddress:2,StarPos:[-5000,1000,-6500]});
-  append({event:'Scan',SystemAddress:2,BodyID:0,BodyName:'Synthetic Regional A',StarType:'F',StellarMass:1});
-  append({event:'Scan',SystemAddress:2,BodyID:22,BodyName:'Synthetic Regional 1 e',ScanType:'Detailed',
-    PlanetClass:'Rocky body',Landable:true,Atmosphere:'thin carbon dioxide atmosphere',AtmosphereType:'CarbonDioxide',
-    SurfaceGravity:1.788134,SurfaceTemperature:178.764923,SurfacePressure:6289.107422,MassEM:0.2,
-    AtmosphereComposition:[{Name:'CarbonDioxide',Percent:99.009911},{Name:'SulphurDioxide',Percent:0.990099}],
-    Volcanism:'',DistanceFromArrivalLS:2690.709443,Parents:[{Star:0}],WasDiscovered:false,WasMapped:false});
-  const fssStarted=Date.now();
-  append({event:'FSSBodySignals',SystemAddress:2,BodyID:22,BodyName:'Synthetic Regional 1 e',Signals:[{Type:'$SAA_SignalType_Biological;',Count:3}]});
-  const regional=()=>execute(`const g=document.querySelector('tbody[aria-label="Findings on Synthetic Regional 1 e"]');return g?{rows:g.querySelectorAll('.ex-summary-species-row').length,text:g.textContent}:null`);
-  await eventually(async()=>(await regional())?.rows===6,'Regional conditions narrow the live body to six possibilities');
-  timings.push({phase:'FSS journal append to six findings',ms:Date.now()-fssStarted});
-  const regionalRows=await regional();
-  assert.equal(await count('tbody[aria-label="Findings on Synthetic Regional 1 e"] [aria-label="Not previously discovered"]'),1);
-  assert.ok(regionalRows.text.includes('3 signals') && regionalRows.text.includes('6 possibilities') && regionalRows.text.includes('Osseus Cornibus') && regionalRows.text.includes('Tentative'));
-  for(const name of ['Frutexa Acus','Frutexa Fera','Tussock Propagito','Tussock Pennatis','Stratum Excutitus','Stratum Limaxus'])assert.ok(!regionalRows.text.includes(name));
+  append({
+    event: 'FSDJump',
+    StarSystem: 'Synthetic Regional',
+    SystemAddress: 2,
+    StarPos: [-5000, 1000, -6500],
+  });
+  append({
+    event: 'Scan',
+    SystemAddress: 2,
+    BodyID: 0,
+    BodyName: 'Synthetic Regional A',
+    StarType: 'F',
+    StellarMass: 1,
+  });
+  append({
+    event: 'Scan',
+    SystemAddress: 2,
+    BodyID: 22,
+    BodyName: 'Synthetic Regional 1 e',
+    ScanType: 'Detailed',
+    PlanetClass: 'Rocky body',
+    Landable: true,
+    Atmosphere: 'thin carbon dioxide atmosphere',
+    AtmosphereType: 'CarbonDioxide',
+    SurfaceGravity: 1.788134,
+    SurfaceTemperature: 178.764923,
+    SurfacePressure: 6289.107422,
+    MassEM: 0.2,
+    AtmosphereComposition: [
+      { Name: 'CarbonDioxide', Percent: 99.009911 },
+      { Name: 'SulphurDioxide', Percent: 0.990099 },
+    ],
+    Volcanism: '',
+    DistanceFromArrivalLS: 2690.709443,
+    Parents: [{ Star: 0 }],
+    WasDiscovered: false,
+    WasMapped: false,
+  });
+  const fssStarted = Date.now();
+  append({
+    event: 'FSSBodySignals',
+    SystemAddress: 2,
+    BodyID: 22,
+    BodyName: 'Synthetic Regional 1 e',
+    Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 3 }],
+  });
+  const regional = () =>
+    execute(
+      `const g=document.querySelector('tbody[aria-label="Findings on Synthetic Regional 1 e"]');return g?{rows:g.querySelectorAll('.ex-summary-species-row').length,text:g.textContent}:null`,
+    );
+  await eventually(
+    async () => (await regional())?.rows === 6,
+    'Regional conditions narrow the live body to six possibilities',
+  );
+  timings.push({ phase: 'FSS journal append to six findings', ms: Date.now() - fssStarted });
+  const regionalRows = await regional();
+  assert.equal(
+    await count(
+      'tbody[aria-label="Findings on Synthetic Regional 1 e"] [aria-label="Not previously discovered"]',
+    ),
+    1,
+  );
+  assert.ok(
+    regionalRows.text.includes('3 signals') &&
+      regionalRows.text.includes('6 possibilities') &&
+      regionalRows.text.includes('Osseus Cornibus') &&
+      regionalRows.text.includes('Tentative'),
+  );
+  for (const name of [
+    'Frutexa Acus',
+    'Frutexa Fera',
+    'Tussock Propagito',
+    'Tussock Pennatis',
+    'Stratum Excutitus',
+    'Stratum Limaxus',
+  ])
+    assert.ok(!regionalRows.text.includes(name));
   await execute(`document.querySelector('[aria-label="Dismiss popup"]')?.click()`);
-  await capture('regional-six-candidates',1080,960);
-  const readable = await execute(`const p=document.querySelector('.ex-summary-biology .ex-summary-scroll').getBoundingClientRect();const rows=[...document.querySelectorAll('.ex-summary-species-row')];return {visible:rows.every(r=>r.getBoundingClientRect().bottom<=p.bottom+1),font:parseFloat(getComputedStyle(rows[0].querySelector('strong')).fontSize)}`);
-  assert.equal(readable.visible,true,'Six alternatives fit without scrolling at the primary native size');
-  assert.ok(readable.font>=15,'Species remain readable');
+  await capture('regional-six-candidates', 1080, 960);
+  const readable = await execute(
+    `const p=document.querySelector('.ex-summary-biology .ex-summary-scroll').getBoundingClientRect();const rows=[...document.querySelectorAll('.ex-summary-species-row')];return {visible:rows.every(r=>r.getBoundingClientRect().bottom<=p.bottom+1),font:parseFloat(getComputedStyle(rows[0].querySelector('strong')).fontSize)}`,
+  );
+  assert.equal(
+    readable.visible,
+    true,
+    'Six alternatives fit without scrolling at the primary native size',
+  );
+  assert.ok(readable.font >= 15, 'Species remain readable');
   await click('Collapse findings for Synthetic Regional 1 e');
-  await eventually(async()=>(await regional())?.rows===0,'Body group collapses');
+  await eventually(async () => (await regional())?.rows === 0, 'Body group collapses');
   await click('Expand findings for Synthetic Regional 1 e');
-  await eventually(async()=>(await regional())?.rows===6,'Body group expands');
-  checks.push('Balanced layout: System and Route beside each other, six readable alternatives visible at 1080x960, functional body collapse/expand');
-  const dssStarted=Date.now();
-  append({event:'SAASignalsFound',SystemAddress:2,BodyID:22,BodyName:'Synthetic Regional 1 e',Signals:[{Type:'$SAA_SignalType_Biological;',Count:3}],
-    Genuses:['Aleoids','Bacterial','Conchas'].map(g=>({Genus:`$Codex_Ent_${g}_Genus_Name;`}))});
-  await eventually(async()=>(await regional())?.rows===3,'DSS removes the other regional possibilities');
-  timings.push({phase:'DSS journal append to narrowed findings',ms:Date.now()-dssStarted});
-  assert.equal(await estimated('exo'),'0 Cr');
-  checks.push('Live Elysian Shore context produces six alternatives for three signals, flags Cornibus tentative, excludes six incompatible species and narrows to three after DSS without collected credits');
-  append({event:'FSDJump',StarSystem:'Synthetic Alpha',SystemAddress:1,StarPos:[0,0,0]});
-  await eventually(async()=>(await body()).explorer.current_system==='1','Return to original synthetic system');
+  await eventually(async () => (await regional())?.rows === 6, 'Body group expands');
+  checks.push(
+    'Balanced layout: System and Route beside each other, six readable alternatives visible at 1080x960, functional body collapse/expand',
+  );
+  const dssStarted = Date.now();
+  append({
+    event: 'SAASignalsFound',
+    SystemAddress: 2,
+    BodyID: 22,
+    BodyName: 'Synthetic Regional 1 e',
+    Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 3 }],
+    Genuses: ['Aleoids', 'Bacterial', 'Conchas'].map((g) => ({
+      Genus: `$Codex_Ent_${g}_Genus_Name;`,
+    })),
+  });
+  await eventually(
+    async () => (await regional())?.rows === 3,
+    'DSS removes the other regional possibilities',
+  );
+  timings.push({ phase: 'DSS journal append to narrowed findings', ms: Date.now() - dssStarted });
+  assert.equal(await estimated('exo'), '0 Cr');
+  checks.push(
+    'Live Elysian Shore context produces six alternatives for three signals, flags Cornibus tentative, excludes six incompatible species and narrows to three after DSS without collected credits',
+  );
+  append({ event: 'FSDJump', StarSystem: 'Synthetic Alpha', SystemAddress: 1, StarPos: [0, 0, 0] });
+  await eventually(
+    async () => (await body()).explorer.current_system === '1',
+    'Return to original synthetic system',
+  );
   cartographicEstimate = await estimated('carto');
   const before = (await body()).explorer.history;
   await invoke('disconnect_journal');
@@ -678,18 +892,33 @@ try {
   assert.equal(Object.keys((await body()).explorer.history).length, Object.keys(before).length);
   checks.push('Reimport idempotence');
   const legacyScope = 'live:EXPLORER-QA:Live';
-  const legacyWorkspace = await invoke('get_preference', { key: `explorer_workspace:${legacyScope}` });
-  await invoke('set_explorer_workspace', { scope: legacyScope, value: { ...legacyWorkspace, view: 'Overview', overviewDetails: true } });
+  const legacyWorkspace = await invoke('get_preference', {
+    key: `explorer_workspace:${legacyScope}`,
+  });
+  await invoke('set_explorer_workspace', {
+    scope: legacyScope,
+    value: { ...legacyWorkspace, view: 'Overview', overviewDetails: true },
+  });
   await stop();
   await start();
   await click('Explorer', '.sidebar button');
-  await eventually(() => count('.ex-simple-overview').then(n => n === 1), 'Legacy advanced preference ignored after restart');
+  await eventually(
+    () => count('.ex-simple-overview').then((n) => n === 1),
+    'Legacy advanced preference ignored after restart',
+  );
   assert.equal(await count('.ex-intelligence-layout'), 0);
-  checks.push('Legacy advanced preference cannot reopen the removed advanced Overview after restart');
+  checks.push(
+    'Legacy advanced preference cannot reopen the removed advanced Overview after restart',
+  );
   await click('Exobiology', '.ex-tabs button');
-  await eventually(async () => (await estimated('exo')) === '0 Cr', 'Sold estimate remains cleared after restart');
+  await eventually(
+    async () => (await estimated('exo')) === '0 Cr',
+    'Sold estimate remains cleared after restart',
+  );
   assert.equal(await estimated('carto'), cartographicEstimate);
-  checks.push('Restart preserves sold Exobiology cutoff and still-unsold Cartographic base estimate');
+  checks.push(
+    'Restart preserves sold Exobiology cutoff and still-unsold Cartographic base estimate',
+  );
   await invoke('start_demo');
   await eventually(() => has('SIMULATED REPLAY'), 'replay');
   await click('Explorer', '.sidebar button');
@@ -698,15 +927,23 @@ try {
   if (process.env.EXPLORER_TEST_RENDERER_RECOVERY === '1') {
     // Destructive fault injection is restricted to this isolated synthetic WebView.
     const escaped = resolve(root, 'webview').replaceAll("'", "''");
-    const crash = spawnSync('powershell.exe', ['-NoProfile', '-Command',
-      `$taskWebView='${escaped}'; $taskProcesses=Get-CimInstance Win32_Process | Where-Object {$_.Name -eq 'msedgewebview2.exe' -and $_.CommandLine.Contains($taskWebView) -and $_.CommandLine.Contains('--type=renderer')}; if(-not $taskProcesses){throw 'No isolated test renderer found'}; $taskProcesses | ForEach-Object {Stop-Process -Id $_.ProcessId -Force}; Write-Output $taskProcesses.Count`],
-      { encoding: 'utf8', windowsHide: true });
+    const crash = spawnSync(
+      'powershell.exe',
+      [
+        '-NoProfile',
+        '-Command',
+        `$taskWebView='${escaped}'; $taskProcesses=Get-CimInstance Win32_Process | Where-Object {$_.Name -eq 'msedgewebview2.exe' -and $_.CommandLine.Contains($taskWebView) -and $_.CommandLine.Contains('--type=renderer')}; if(-not $taskProcesses){throw 'No isolated test renderer found'}; $taskProcesses | ForEach-Object {Stop-Process -Id $_.ProcessId -Force}; Write-Output $taskProcesses.Count`,
+      ],
+      { encoding: 'utf8', windowsHide: true },
+    );
     assert.equal(crash.status, 0, crash.stderr);
     // EdgeDriver marks a killed tab as permanently crashed. Attach a fresh CDP
     // observer to verify the host's automatic reload, without navigating/reloading.
     const { chromium } = await import('@playwright/test');
-    const portFile = [resolve(root, 'webview', 'DevToolsActivePort'),
-      resolve(root, 'webview', 'EBWebView', 'DevToolsActivePort')].find(existsSync);
+    const portFile = [
+      resolve(root, 'webview', 'DevToolsActivePort'),
+      resolve(root, 'webview', 'EBWebView', 'DevToolsActivePort'),
+    ].find(existsSync);
     assert.ok(portFile, 'Missing isolated WebView debugging port');
     const port = Number(readFileSync(portFile, 'utf8').split(/\r?\n/)[0]);
     let observer, restored;
@@ -715,18 +952,24 @@ try {
         // Attaching before the deferred host reload can inherit the old crashed
         // target. Reconnect the observer if necessary; never reload via the test.
         observer ??= await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
-        restored = observer.contexts().flatMap(c => c.pages()).find(p =>
-          p.url().includes('tauri.localhost') && !p.url().includes('view='));
-        if (restored && await restored.locator('nav').count() > 0) return true;
+        restored = observer
+          .contexts()
+          .flatMap((c) => c.pages())
+          .find((p) => p.url().includes('tauri.localhost') && !p.url().includes('view='));
+        if (restored && (await restored.locator('nav').count()) > 0) return true;
       } catch {}
       await observer?.close();
       observer = undefined;
       return false;
     }, 'Native automatic renderer recovery');
     await restored.getByText('SIMULATED REPLAY', { exact: false }).first().waitFor();
-    const persisted = await restored.evaluate(() => window.__TAURI_INTERNALS__.invoke('get_snapshot'));
+    const persisted = await restored.evaluate(() =>
+      window.__TAURI_INTERNALS__.invoke('get_snapshot'),
+    );
     assert.equal(persisted.demo, true, 'Renderer recovery switched database mode');
-    checks.push('Forced termination of isolated renderer automatically reloads application with replay scope and database preserved');
+    checks.push(
+      'Forced termination of isolated renderer automatically reloads application with replay scope and database preserved',
+    );
     await observer.close();
   }
   const report = {

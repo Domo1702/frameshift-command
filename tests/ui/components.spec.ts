@@ -18,7 +18,7 @@ test('components use module type/size filters and keep portrait overflow inside 
     expect(text).toMatch(/^5[A-I] Frame Shift Drive/);
   await expect(page.getByRole('columnheader', { name: 'Category', exact: true })).toHaveCount(0);
   await expect(
-    page.getByRole('columnheader', { name: 'Nearest reported seller', exact:true }),
+    page.getByRole('columnheader', { name: 'Nearest reported seller', exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText('Seller searches are disabled during simulated replay.'),

@@ -17,13 +17,48 @@ const config = {
     ...linux,
     targets: allBundles ? ['deb', 'rpm', 'appimage'] : ['deb'],
     linux: {
-      deb: { depends: [...system, 'libgl1', 'libx11-6', 'libxext6', 'libxrender1', 'libxrandr2', 'xfonts-base'] },
-      rpm: { depends: ['webkit2gtk4.1', 'gtk3', 'libglvnd-glx', 'libX11', 'libXext', 'libXrender', 'libXrandr', 'xorg-x11-fonts-misc'] },
+      deb: {
+        depends: [
+          ...system,
+          'libgl1',
+          'libx11-6',
+          'libxext6',
+          'libxrender1',
+          'libxrandr2',
+          'xfonts-base',
+        ],
+      },
+      rpm: {
+        depends: [
+          'webkit2gtk4.1',
+          'gtk3',
+          'libglvnd-glx',
+          'libX11',
+          'libXext',
+          'libXrender',
+          'libXrandr',
+          'xorg-x11-fonts-misc',
+        ],
+      },
     },
   },
 };
-const result = spawnSync('npm', ['exec', 'tauri', '--', 'build', '--features', 'preview', '--config', JSON.stringify(config), '--ci'], {
-  stdio: 'inherit',
-  env: { ...process.env, FRAMESHIFT_PREVIEW_VERSION: preview.version },
-});
+const result = spawnSync(
+  'npm',
+  [
+    'exec',
+    'tauri',
+    '--',
+    'build',
+    '--features',
+    'preview',
+    '--config',
+    JSON.stringify(config),
+    '--ci',
+  ],
+  {
+    stdio: 'inherit',
+    env: { ...process.env, FRAMESHIFT_PREVIEW_VERSION: preview.version },
+  },
+);
 process.exit(result.status ?? 1);

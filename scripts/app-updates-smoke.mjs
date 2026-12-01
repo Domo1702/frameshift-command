@@ -115,7 +115,9 @@ try {
     await click('Settings', 'nav button');
     if (await execute('return !!document.querySelector(".settings-workspace")')) {
       await click('Data & Updates', '.settings-sections button');
-      await execute(`const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`);
+      await execute(
+        `const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`,
+      );
     }
     await pause(3500);
     await click('Check for updates');
@@ -173,7 +175,9 @@ try {
     await click('Settings', 'nav button');
     if (await execute('return !!document.querySelector(".settings-workspace")')) {
       await click('Data & Updates', '.settings-sections button');
-      await execute(`const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`);
+      await execute(
+        `const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`,
+      );
     }
     await click('Check for updates');
     await eventually(
@@ -191,7 +195,9 @@ try {
     await click('Settings', 'nav button');
     if (await execute('return !!document.querySelector(".settings-workspace")')) {
       await click('Data & Updates', '.settings-sections button');
-      await execute(`const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`);
+      await execute(
+        `const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`,
+      );
     }
     assert.equal(
       await execute(

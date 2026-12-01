@@ -98,16 +98,14 @@ test('overview keeps long system/body text inside its cells and clearly labels p
     .getByRole('navigation', { name: 'Explorer workspace views' })
     .getByRole('button', { name: 'Active Route', exact: true })
     .click();
-  await page
-    .getByLabel('Import Spansh CSV')
-    .setInputFiles({
-      name: 'planets.csv',
-      mimeType: 'text/csv',
-      buffer: Buffer.from(
-        'System Name,System Address,Body Name\n' +
-          ['AB 1234 b', 'C 15', 'D 2', '999'].map((body) => `${name},1,${name} ${body}`).join('\n'),
-      ),
-    });
+  await page.getByLabel('Import Spansh CSV').setInputFiles({
+    name: 'planets.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      'System Name,System Address,Body Name\n' +
+        ['AB 1234 b', 'C 15', 'D 2', '999'].map((body) => `${name},1,${name} ${body}`).join('\n'),
+    ),
+  });
   await page
     .getByRole('navigation', { name: 'Explorer workspace views' })
     .getByRole('button', { name: 'Overview', exact: true })
