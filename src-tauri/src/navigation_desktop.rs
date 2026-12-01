@@ -221,16 +221,12 @@ async fn fetch_system(
     if !response.status().is_success() {
         return Err(format!("Spansh returned HTTP {status}"));
     }
-    if response.content_length().is_some_and(|n| n > 8_000_000) {
-        return Err("System response exceeds limit".into());
-    }
-    let mut bytes = Vec::new();
-    while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
-        if bytes.len() + chunk.len() > 8_000_000 {
-            return Err("System response exceeds limit".into());
-        }
-        bytes.extend_from_slice(&chunk);
-    }
+    let bytes = crate::http::read_capped(&mut response, 8_000_000)
+        .await
+        .map_err(|e| match e {
+            crate::http::BodyError::Incomplete => "Incomplete system response",
+            crate::http::BodyError::TooLarge => "System response exceeds limit",
+        })?;
     normalize_system(
         &serde_json::from_slice::<Value>(&bytes).map_err(|_| "Invalid system JSON")?,
         address,

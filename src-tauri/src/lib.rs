@@ -48,6 +48,7 @@ mod powerplay_intelligence_desktop;
 pub mod powerplay_provider;
 #[cfg(test)]
 mod powerplay_tests;
+pub mod provider_cache;
 pub mod providers;
 mod renderer_recovery;
 pub mod route_knowledge;

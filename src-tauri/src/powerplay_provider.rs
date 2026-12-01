@@ -32,14 +32,11 @@ impl Search {
         Ok(())
     }
 }
-pub struct FetchError {
-    pub message: String,
-    pub retry_after: i64,
-}
+pub use crate::http::FetchError;
 fn error(message: &str) -> FetchError {
     FetchError {
         message: message.into(),
-        retry_after: 30,
+        retry_after: Some(30),
     }
 }
 pub fn throttle_delay(retry: Option<&str>, reset: Option<&str>, now: i64) -> i64 {
@@ -153,12 +150,12 @@ async fn request(
         .map_err(|_| error("EliteHub is offline or timed out"))?;
     let status = res.status().as_u16();
     if status == 401 || status == 403 {
-        return Err(FetchError{message:"EliteHub rejected the optional API key. Remove it to use anonymous access or replace it in Settings.".into(),retry_after:300});
+        return Err(FetchError{message:"EliteHub rejected the optional API key. Remove it to use anonymous access or replace it in Settings.".into(),retry_after: Some(300)});
     }
     if status == 429 {
         return Err(FetchError {
             message: "EliteHub usage limit reached; refresh paused".into(),
-            retry_after: throttle_delay(
+            retry_after: Some(throttle_delay(
                 res.headers()
                     .get("retry-after")
                     .and_then(|v| v.to_str().ok()),
@@ -166,7 +163,7 @@ async fn request(
                     .get("x-ratelimit-reset")
                     .and_then(|v| v.to_str().ok()),
                 Utc::now().timestamp(),
-            ),
+            )),
         });
     }
     if !res.status().is_success() {
@@ -176,28 +173,25 @@ async fn request(
             "EliteHub service unavailable"
         }));
     }
-    let mut bytes = Vec::new();
-    while let Some(chunk) = res
-        .chunk()
+    let bytes = crate::http::read_capped(&mut res, 2_000_000)
         .await
-        .map_err(|_| error("Incomplete EliteHub response"))?
-    {
-        if bytes.len() + chunk.len() > 2_000_000 {
-            return Err(error("EliteHub response exceeds safety limit"));
-        }
-        bytes.extend_from_slice(&chunk);
-    }
+        .map_err(|e| {
+            error(match e {
+                crate::http::BodyError::Incomplete => "Incomplete EliteHub response",
+                crate::http::BodyError::TooLarge => "EliteHub response exceeds safety limit",
+            })
+        })?;
     let raw =
         serde_json::from_slice(&bytes).map_err(|_| error("Invalid EliteHub JSON response"))?;
     graphql_data(raw).map_err(|s| FetchError {
         message: s,
-        retry_after: 300,
+        retry_after: Some(300),
     })
 }
 pub async fn fetch(search: &Search, key: Option<&str>) -> std::result::Result<Value, FetchError> {
     search.validate().map_err(|s| FetchError {
         message: s,
-        retry_after: 30,
+        retry_after: Some(30),
     })?;
     let client = crate::http::client("Powerplay lookup", std::time::Duration::from_secs(15))
         .redirect(reqwest::redirect::Policy::none())
@@ -284,7 +278,7 @@ pub async fn fetch(search: &Search, key: Option<&str>) -> std::result::Result<Va
     };
     let normalized: Result<Vec<_>> = rows.iter().map(|r| normalize(r, &retrieved)).collect();
     Ok(
-        json!({"provider":"EliteHub Vault","source_id":ENDPOINT,"retrieved_at":retrieved,"expires_at":(Utc::now()+Duration::minutes(10)).to_rfc3339(),"classification":"COMMUNITY_REPORTED","powers":powers,"rows":normalized.map_err(|s|FetchError{message:s,retry_after:300})?,"reference":normalize(reference,&retrieved).map_err(|s|FetchError{message:s,retry_after:300})?,"page":page,"warning":"25 reports per page, ordered by provider distance. Radius is applied to these records locally. Missing controller/vulnerability is unavailable, not unclaimed. updatedAt is a general system timestamp."}),
+        json!({"provider":"EliteHub Vault","source_id":ENDPOINT,"retrieved_at":retrieved,"expires_at":(Utc::now()+Duration::minutes(10)).to_rfc3339(),"classification":"COMMUNITY_REPORTED","powers":powers,"rows":normalized.map_err(|s|FetchError{message:s,retry_after: Some(300)})?,"reference":normalize(reference,&retrieved).map_err(|s|FetchError{message:s,retry_after: Some(300)})?,"page":page,"warning":"25 reports per page, ordered by provider distance. Radius is applied to these records locally. Missing controller/vulnerability is unavailable, not unclaimed. updatedAt is a general system timestamp."}),
     )
 }
 

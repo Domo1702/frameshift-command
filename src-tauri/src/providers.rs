@@ -688,17 +688,12 @@ pub async fn spansh(q: &NearbySearch) -> Result<ProviderResult> {
                 e.status().map(|s| s.to_string()).unwrap_or_default()
             )
         })?;
-    let mut bytes = Vec::new();
-    while let Some(chunk) = response
-        .chunk()
+    let bytes = crate::http::read_capped(&mut response, 8_000_000)
         .await
-        .map_err(|_| "Incomplete Spansh response")?
-    {
-        if bytes.len() + chunk.len() > 8_000_000 {
-            return Err("Spansh response exceeds size limit".into());
-        }
-        bytes.extend_from_slice(&chunk);
-    }
+        .map_err(|e| match e {
+            crate::http::BodyError::Incomplete => "Incomplete Spansh response",
+            crate::http::BodyError::TooLarge => "Spansh response exceeds size limit",
+        })?;
     let data: Value = serde_json::from_slice(&bytes).map_err(|_| "Invalid Spansh response")?;
     let data = normalize_spansh(q, data)?;
     Ok(ProviderResult { provider:"Spansh".into(),retrieved_at:Utc::now().to_rfc3339(),expires_at:(Utc::now()+Duration::minutes(if q.kind == "markets" || q.kind == "outfitting" {15} else {60})).to_rfc3339(),classification:"COMMUNITY_REPORTED".into(),source_id:url,data,warning:Some("Community reports can be incomplete. Observation dates belong to source records; retrieval does not establish current availability.".into()) })
@@ -769,7 +764,7 @@ pub async fn edsm(kind: &str, system: &str, search_radius: u32) -> Result<Provid
         params.push(("showInformation", "1"));
         params.push(("showPermit", "1"));
     }
-    let response = client
+    let mut response = client
         .get(url)
         .query(&params)
         .send()
@@ -784,10 +779,14 @@ pub async fn edsm(kind: &str, system: &str, search_radius: u32) -> Result<Provid
                 e.status().map(|s| s.to_string()).unwrap_or_default()
             )
         })?;
-    let data = response
-        .json::<Value>()
+    let bytes = crate::http::read_capped(&mut response, 8_000_000)
         .await
-        .map_err(|_| "Invalid EDSM response".to_string())?;
+        .map_err(|e| match e {
+            crate::http::BodyError::Incomplete => "Incomplete EDSM response",
+            crate::http::BodyError::TooLarge => "EDSM response exceeds size limit",
+        })?;
+    let data: Value =
+        serde_json::from_slice(&bytes).map_err(|_| "Invalid EDSM response".to_string())?;
     validate(kind, &data)?;
     let source_id = response_source(kind, system, search_radius)?;
     Ok(ProviderResult {provider:"EDSM".into(),retrieved_at:Utc::now().to_rfc3339(),expires_at:(Utc::now()+Duration::hours(6)).to_rfc3339(),classification:"COMMUNITY_REPORTED".into(),source_id,data,warning:Some("Community observations may be incomplete or stale; retrieval time is not observation time.".into())})

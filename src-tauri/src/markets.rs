@@ -262,17 +262,12 @@ pub async fn fetch(q: &MarketSearch, provider: &str) -> Result<ProviderResult> {
             response.status().as_u16()
         ));
     }
-    let mut bytes = Vec::new();
-    while let Some(chunk) = response
-        .chunk()
+    let bytes = crate::http::read_capped(&mut response, 12_000_000)
         .await
-        .map_err(|_| "Incomplete market response")?
-    {
-        if bytes.len() + chunk.len() > 12_000_000 {
-            return Err("Market response exceeds size limit".into());
-        }
-        bytes.extend_from_slice(&chunk);
-    }
+        .map_err(|e| match e {
+            crate::http::BodyError::Incomplete => "Incomplete market response",
+            crate::http::BodyError::TooLarge => "Market response exceeds size limit",
+        })?;
     let raw: Value = serde_json::from_slice(&bytes).map_err(|_| "Invalid market JSON")?;
     let data = normalize(q, raw, provider)?;
     Ok(ProviderResult{provider:provider.into(),retrieved_at:Utc::now().to_rfc3339(),expires_at:(Utc::now()+Duration::minutes(10)).to_rfc3339(),classification:"COMMUNITY_REPORTED".into(),source_id:url,data,warning:Some("Reported prices can change. Check freshness, demand, bulk-sale effects, permits and station access in game. Distances are straight-line, not plotted routes.".into())})

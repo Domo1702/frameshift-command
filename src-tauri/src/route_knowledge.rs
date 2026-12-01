@@ -46,7 +46,7 @@ pub fn normalize(systems: &[String], data: Value) -> Result<Value> {
 }
 pub async fn fetch(systems: &[String]) -> Result<ProviderResult> {
     let source = url(systems)?;
-    let response = crate::http::client("route lookup", std::time::Duration::from_secs(20))
+    let mut response = crate::http::client("route lookup", std::time::Duration::from_secs(20))
         .build()
         .map_err(|e| e.to_string())?
         .get(source.clone())
@@ -55,12 +55,15 @@ pub async fn fetch(systems: &[String]) -> Result<ProviderResult> {
         .map_err(|_| "EDSM route lookup could not be reached")?
         .error_for_status()
         .map_err(|_| "EDSM route lookup is unavailable")?;
+    let bytes = crate::http::read_capped(&mut response, 8_000_000)
+        .await
+        .map_err(|e| match e {
+            crate::http::BodyError::Incomplete => "Incomplete EDSM route response",
+            crate::http::BodyError::TooLarge => "EDSM route response exceeds size limit",
+        })?;
     let data = normalize(
         systems,
-        response
-            .json::<Value>()
-            .await
-            .map_err(|_| "Invalid EDSM route response")?,
+        serde_json::from_slice::<Value>(&bytes).map_err(|_| "Invalid EDSM route response")?,
     )?;
     Ok(ProviderResult {
         provider: "EDSM".into(),

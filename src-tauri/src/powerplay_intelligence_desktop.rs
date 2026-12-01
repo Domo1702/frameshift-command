@@ -205,7 +205,11 @@ pub async fn query_powerplay_intelligence(
                 .saturating_add(1)
                 .min(5);
             db.set_pref("powerplay_elitehub_failures", &json!(failures))?;
-            let delay = e.retry_after.max(15 * (1_i64 << failures)).min(604800);
+            let delay = e
+                .retry_after
+                .unwrap_or(0)
+                .max(15 * (1_i64 << failures))
+                .min(604800);
             db.set_pref(
                 "powerplay_elitehub_retry_after",
                 &json!(Utc::now().timestamp() + delay),

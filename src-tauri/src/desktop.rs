@@ -1,13 +1,12 @@
 use crate::{
     ai,
     db::{Database, Result},
-    journal,
+    journal, provider_cache,
     providers::{self, ProviderResult},
     state::GalaxyState,
 };
 use chrono::Utc;
 use notify::{RecursiveMode, Watcher};
-use rusqlite::{params, OptionalExtension};
 use serde_json::{json, Value};
 use std::{
     path::PathBuf,
@@ -18,6 +17,8 @@ use std::{
     time::Duration,
 };
 use tauri::{Emitter, Manager, State};
+/// Minimum gap between two requests to the same outside service (provider_cache::try_start).
+const THROTTLE: Duration = Duration::from_secs(2);
 
 /// Which database a command uses:
 /// - `state_db()`: the game state the screens show. It follows the mode: the in-memory replay database while the
@@ -478,47 +479,42 @@ async fn query_exobiology(
     let cached = {
         let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         exobiology_access(&runtime, &db, &scope, &system, &address)?;
-        let raw: Option<String> = db
-            .connection
-            .query_row("SELECT data FROM external_cache WHERE key=?", [&key], |r| {
-                r.get(0)
-            })
-            .optional()
-            .map_err(|e| e.to_string())?;
-        raw.and_then(|s| serde_json::from_str::<ProviderResult>(&s).ok())
+        provider_cache::read(&db, &key)?
     };
+    let now = Utc::now();
     if cache_only
         || (!refresh
             && cached
                 .as_ref()
-                .is_some_and(|c| c.expires_at > Utc::now().to_rfc3339()))
+                .is_some_and(|c| provider_cache::is_fresh(c, now)))
     {
         return cached
-            .map(|mut c| {
-                c.classification = "CACHED".into();
-                if c.expires_at < Utc::now().to_rfc3339() {
-                    c.warning =
-                        Some("Offline/automatic refresh disabled; stale Canonn cache".into());
-                }
-                c
+            .map(|c| {
+                let stale = !provider_cache::is_fresh(&c, now);
+                provider_cache::as_cached(
+                    c,
+                    stale.then(|| "Offline/automatic refresh disabled; stale Canonn cache".into()),
+                )
             })
             .ok_or("No cached Canonn data; journal evidence remains available".into());
     }
     {
+        // Canonn pacing is a "not before" time: 5 seconds after each request, or longer when Canonn asks for it.
         let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-        let now = Utc::now().timestamp();
+        let now = now.timestamp();
         let retry = db
             .get_pref("exobiology_canonn_retry_after")?
             .and_then(|v| v.as_i64())
             .unwrap_or(0);
         if now < retry {
             return cached
-                .map(|mut c| {
-                    c.classification = "CACHED".into();
-                    c.warning = Some(format!(
-                        "Canonn refresh throttled until {retry}; showing cached data"
-                    ));
-                    c
+                .map(|c| {
+                    provider_cache::as_cached(
+                        c,
+                        Some(format!(
+                            "Canonn refresh throttled until {retry}; showing cached data"
+                        )),
+                    )
                 })
                 .ok_or("Canonn refresh throttled; retry shortly".into());
         }
@@ -529,7 +525,7 @@ async fn query_exobiology(
     exobiology_access(&runtime, &db, &scope, &system, &address)?;
     match response {
         Ok(result) => {
-            db.connection.execute("INSERT INTO external_cache(key,provider,retrieved,expires,data) VALUES(?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET retrieved=excluded.retrieved,expires=excluded.expires,data=excluded.data",params![key,result.provider,result.retrieved_at,result.expires_at,serde_json::to_string(&result).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+            provider_cache::store(&db, &key, &result)?;
             Ok(result)
         }
         Err(error) => {
@@ -540,10 +536,11 @@ async fn query_exobiology(
                 )?;
             }
             cached
-                .map(|mut c| {
-                    c.classification = "CACHED".into();
-                    c.warning = Some(format!("{}; showing stale community cache", error.message));
-                    c
+                .map(|c| {
+                    provider_cache::as_cached(
+                        c,
+                        Some(format!("{}; showing stale community cache", error.message)),
+                    )
                 })
                 .ok_or(error.message)
         }
@@ -583,23 +580,15 @@ async fn query_route_systems(
         }
         Ok(())
     };
-    {
+    let cached = {
         let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         allowed(&db)?;
-        let cached: Option<String> = db
-            .connection
-            .query_row("SELECT data FROM external_cache WHERE key=?", [&key], |r| {
-                r.get(0)
-            })
-            .optional()
-            .map_err(|e| e.to_string())?;
-        if let Some(mut report) =
-            cached.and_then(|s| serde_json::from_str::<ProviderResult>(&s).ok())
+        let cached = provider_cache::read(&db, &key)?;
+        if let Some(report) = cached
+            .clone()
+            .filter(|c| provider_cache::is_fresh(c, Utc::now()))
         {
-            if report.expires_at > Utc::now().to_rfc3339() {
-                report.classification = "CACHED".into();
-                return Ok(report);
-            }
+            return Ok(provider_cache::as_cached(report, None));
         }
         if cache_only {
             return Err(
@@ -607,21 +596,36 @@ async fn query_route_systems(
                     .into(),
             );
         }
-        let previous = db
-            .get_pref("route_edsm_last_request")?
-            .and_then(|v| v.as_i64())
-            .unwrap_or(0);
-        let now = Utc::now().timestamp_millis();
-        if now - previous < 2000 {
-            return Err("EDSM route checks are throttled; retry shortly".into());
+        if !provider_cache::try_start(&db, "route_edsm_last_request", THROTTLE, Utc::now())? {
+            return cached
+                .map(|c| {
+                    provider_cache::as_cached(
+                        c,
+                        Some("EDSM route checks are throttled; showing the last report".into()),
+                    )
+                })
+                .ok_or("EDSM route checks are throttled; retry shortly".into());
         }
-        db.set_pref("route_edsm_last_request", &json!(now))?;
-    }
-    let result = crate::route_knowledge::fetch(&systems).await?;
+        cached
+    };
+    let response = crate::route_knowledge::fetch(&systems).await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     allowed(&db)?;
-    db.connection.execute("INSERT INTO external_cache(key,provider,retrieved,expires,data) VALUES(?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET retrieved=excluded.retrieved,expires=excluded.expires,data=excluded.data",params![key,result.provider,result.retrieved_at,result.expires_at,serde_json::to_string(&result).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
-    Ok(result)
+    match response {
+        Ok(result) => {
+            provider_cache::store(&db, &key, &result)?;
+            Ok(result)
+        }
+        Err(error) => cached
+            .map(|c| {
+                let warning = format!(
+                    "{error}. Showing the last report; retrieved {}",
+                    c.retrieved_at
+                );
+                provider_cache::as_cached(c, Some(warning))
+            })
+            .ok_or(error),
+    }
 }
 #[tauri::command]
 async fn query_galaxy(
@@ -632,82 +636,57 @@ async fn query_galaxy(
     radius: Option<u32>,
 ) -> Result<ProviderResult> {
     providers::endpoint(&kind)?;
-    if runtime.simulated.load(Ordering::SeqCst) {
-        return Err("External galaxy lookups are disabled during replay".into());
-    }
     let radius = providers::radius(radius)?;
     let system = system.trim().to_string();
     let key = format!("EDSM:{kind}:{system}:{radius}");
-    let cached = {
-        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
+    let allowed = |db: &Database| -> Result<()> {
+        if runtime.simulated.load(Ordering::SeqCst) {
+            return Err("External galaxy lookups are disabled during replay".into());
+        }
         if db.get_pref("external_opt_in")? != Some(json!(true)) {
             return Err("Enable EDSM system lookups in Settings. This sends the queried system name to EDSM.".into());
         }
-        let raw: Option<String> = db
-            .connection
-            .query_row("SELECT data FROM external_cache WHERE key=?", [&key], |r| {
-                r.get(0)
-            })
-            .optional()
-            .map_err(|e| e.to_string())?;
-        raw.and_then(|s| serde_json::from_str::<ProviderResult>(&s).ok())
+        Ok(())
     };
-    if !refresh {
-        if let Some(c) = &cached {
-            if c.expires_at > Utc::now().to_rfc3339() {
-                let mut c = c.clone();
-                c.classification = "CACHED".into();
-                return Ok(c);
-            }
-        }
-    }
-    {
+    let cached = {
         let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-        let throttle_key = format!("provider_last_request:{kind}:{system}");
-        let previous = db
-            .get_pref(&throttle_key)?
-            .and_then(|v| v.as_i64())
-            .unwrap_or(0);
-        let now = Utc::now().timestamp();
-        if now - previous < 2 {
-            if let Some(mut c) = cached {
-                c.classification = "CACHED".into();
-                c.warning = Some("Refresh throttled; showing cached community data.".into());
-                return Ok(c);
-            }
-            return Err("EDSM requests are throttled. Wait two seconds before retrying.".into());
-        }
-        db.set_pref(&throttle_key, &json!(now))?;
-    }
-    match providers::edsm(&kind, &system, radius).await {
-        Ok(result) => {
-            let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-            if runtime.simulated.load(Ordering::SeqCst)
-                || db.get_pref("external_opt_in")? != Some(json!(true))
+        allowed(&db)?;
+        let cached = provider_cache::read(&db, &key)?;
+        if !refresh {
+            if let Some(c) = cached
+                .clone()
+                .filter(|c| provider_cache::is_fresh(c, Utc::now()))
             {
-                return Err("Galaxy consent or replay state changed".into());
+                return Ok(provider_cache::as_cached(c, None));
             }
-            db.connection.execute("INSERT INTO external_cache(key,provider,retrieved,expires,data) VALUES(?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET retrieved=excluded.retrieved,expires=excluded.expires,data=excluded.data",params![key,result.provider,result.retrieved_at,result.expires_at,serde_json::to_string(&result).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+        }
+        let throttle_key = format!("provider_last_request:{kind}:{system}");
+        if !provider_cache::try_start(&db, &throttle_key, THROTTLE, Utc::now())? {
+            return cached
+                .map(|c| {
+                    provider_cache::as_cached(
+                        c,
+                        Some("Refresh throttled; showing cached community data.".into()),
+                    )
+                })
+                .ok_or("EDSM requests are throttled. Wait two seconds before retrying.".into());
+        }
+        cached
+    };
+    let response = providers::edsm(&kind, &system, radius).await;
+    let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
+    allowed(&db).map_err(|_| "Galaxy consent or replay state changed".to_string())?;
+    match response {
+        Ok(result) => {
+            provider_cache::store(&db, &key, &result)?;
             Ok(result)
         }
-        Err(e) => {
-            let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-            if runtime.simulated.load(Ordering::SeqCst)
-                || db.get_pref("external_opt_in")? != Some(json!(true))
-            {
-                return Err("Galaxy consent or replay state changed".into());
-            }
-            if let Some(mut c) = cached {
-                c.classification = "CACHED".into();
-                c.warning = Some(format!(
-                    "{e} Showing stale cache; retrieved {}",
-                    c.retrieved_at
-                ));
-                Ok(c)
-            } else {
-                Err(e)
-            }
-        }
+        Err(error) => cached
+            .map(|c| {
+                let warning = format!("{error} Showing stale cache; retrieved {}", c.retrieved_at);
+                provider_cache::as_cached(c, Some(warning))
+            })
+            .ok_or(error),
     }
 }
 #[tauri::command]
@@ -724,79 +703,70 @@ async fn query_markets(
         "Markets:{}",
         serde_json::to_string(&search).map_err(|e| e.to_string())?
     );
-    let (cached, spansh, eddata) = {
-        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-        let spansh = db.get_pref("spansh_opt_in")? == Some(json!(true));
-        let eddata = db.get_pref("eddata_opt_in")? == Some(json!(true));
-        let raw: Option<String> = db
-            .connection
-            .query_row("SELECT data FROM external_cache WHERE key=?", [&key], |r| {
-                r.get(0)
-            })
-            .optional()
-            .map_err(|e| e.to_string())?;
-        (
-            raw.and_then(|s| serde_json::from_str::<ProviderResult>(&s).ok()),
-            spansh,
-            eddata,
-        )
+    let consent = |provider: &str| {
+        if provider == "Spansh" {
+            "spansh_opt_in"
+        } else {
+            "eddata_opt_in"
+        }
     };
-    let allowed = |p: &str| if p == "Spansh" { spansh } else { eddata };
-    let cached = cached.filter(|c| allowed(&c.provider));
-    if !refresh {
-        if let Some(mut c) = cached
-            .clone()
-            .filter(|c| c.expires_at > Utc::now().to_rfc3339())
-        {
-            c.classification = "CACHED".into();
-            return Ok(c);
-        }
-    }
-    let providers: Vec<&str> = if search.provider == "Spansh" || search.provider == "EDData" {
-        vec![search.provider.as_str()]
-    } else {
-        vec!["Spansh", "EDData"]
-    }
-    .into_iter()
-    .filter(|p| allowed(p))
-    .collect();
-    if providers.is_empty() {
-        return Err("Enable Spansh in Settings or grant EDData consent in Commodities. Only search filters are sent.".into());
-    }
-    {
+    // Consent and replay are checked again after every await, because either can change during a request.
+    let allowed = |db: &Database, provider: &str| -> Result<bool> {
+        Ok(!runtime.simulated.load(Ordering::SeqCst)
+            && db.get_pref(consent(provider))? == Some(json!(true)))
+    };
+    let (cached, providers) = {
         let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-        let now = Utc::now().timestamp_millis();
-        let previous = db
-            .get_pref("market_last_request")?
-            .and_then(|v| v.as_i64())
-            .unwrap_or(0);
-        if now - previous < 2000 {
-            if let Some(mut c) = cached.clone() {
-                c.classification = "CACHED".into();
-                c.warning = Some("Market refresh throttled; cached observations shown".into());
-                return Ok(c);
+        let cached = provider_cache::read(&db, &key)?;
+        let cached = match cached {
+            Some(c) if allowed(&db, &c.provider)? => Some(c),
+            _ => None,
+        };
+        if !refresh {
+            if let Some(c) = cached
+                .clone()
+                .filter(|c| provider_cache::is_fresh(c, Utc::now()))
+            {
+                return Ok(provider_cache::as_cached(c, None));
             }
-            return Err("Market searches are throttled. Wait two seconds.".into());
         }
-        db.set_pref("market_last_request", &json!(now))?;
-    }
+        let requested: &[&str] = if search.provider == "Spansh" || search.provider == "EDData" {
+            &[search.provider.as_str()]
+        } else {
+            &["Spansh", "EDData"]
+        };
+        let mut providers = Vec::new();
+        for provider in requested {
+            if allowed(&db, provider)? {
+                providers.push(provider.to_string());
+            }
+        }
+        if providers.is_empty() {
+            return Err("Enable Spansh in Settings or grant EDData consent in Commodities. Only search filters are sent.".into());
+        }
+        if !provider_cache::try_start(&db, "market_last_request", THROTTLE, Utc::now())? {
+            return cached
+                .map(|c| {
+                    provider_cache::as_cached(
+                        c,
+                        Some("Market refresh throttled; cached observations shown".into()),
+                    )
+                })
+                .ok_or("Market searches are throttled. Wait two seconds.".into());
+        }
+        (cached, providers)
+    };
     let mut errors = Vec::new();
     for provider in providers {
         {
             let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-            if runtime.simulated.load(Ordering::SeqCst)
-                || db.get_pref(if provider == "Spansh" {
-                    "spansh_opt_in"
-                } else {
-                    "eddata_opt_in"
-                })? != Some(json!(true))
-            {
+            if !allowed(&db, &provider)? {
                 return Err(
                     "Market consent or replay state changed before provider fallback".into(),
                 );
             }
         }
-        match crate::markets::fetch(&search, provider).await {
+        match crate::markets::fetch(&search, &provider).await {
             Ok(mut result) => {
                 if !errors.is_empty() {
                     result.warning = Some(format!(
@@ -806,40 +776,27 @@ async fn query_markets(
                     ));
                 }
                 let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-                if db.get_pref(if provider == "Spansh" {
-                    "spansh_opt_in"
-                } else {
-                    "eddata_opt_in"
-                })? != Some(json!(true))
-                    || runtime.simulated.load(Ordering::SeqCst)
-                {
+                if !allowed(&db, &provider)? {
                     return Err("Market consent or replay state changed".into());
                 }
-                db.connection.execute("INSERT INTO external_cache(key,provider,retrieved,expires,data) VALUES(?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET provider=excluded.provider,retrieved=excluded.retrieved,expires=excluded.expires,data=excluded.data",params![key,result.provider,result.retrieved_at,result.expires_at,serde_json::to_string(&result).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+                provider_cache::store(&db, &key, &result)?;
                 return Ok(result);
             }
             Err(e) => errors.push(e),
         }
     }
-    if let Some(mut c) = cached {
-        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-        if runtime.simulated.load(Ordering::SeqCst)
-            || db.get_pref(if c.provider == "Spansh" {
-                "spansh_opt_in"
-            } else {
-                "eddata_opt_in"
-            })? != Some(json!(true))
-        {
-            return Err("Market consent or replay state changed".into());
-        }
-        c.classification = "CACHED".into();
-        c.warning = Some(format!(
-            "{}; stale cache shown. Observation times are unchanged.",
-            errors.join("; ")
-        ));
-        return Ok(c);
+    let Some(c) = cached else {
+        return Err(errors.join("; "));
+    };
+    let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
+    if !allowed(&db, &c.provider)? {
+        return Err("Market consent or replay state changed".into());
     }
-    Err(errors.join("; "))
+    let warning = format!(
+        "{}; stale cache shown. Observation times are unchanged.",
+        errors.join("; ")
+    );
+    Ok(provider_cache::as_cached(c, Some(warning)))
 }
 #[tauri::command]
 async fn query_spansh(
@@ -848,66 +805,47 @@ async fn query_spansh(
     refresh: bool,
 ) -> Result<ProviderResult> {
     providers::spansh_payload(&search)?;
-    if runtime.simulated.load(Ordering::SeqCst) {
-        return Err("External searches are disabled during simulated replay".into());
-    }
     let key = format!(
         "Spansh:{}",
         serde_json::to_string(&search).map_err(|e| e.to_string())?
     );
-    let cached = {
-        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
+    let allowed = |db: &Database| -> Result<()> {
+        if runtime.simulated.load(Ordering::SeqCst) {
+            return Err("External searches are disabled during simulated replay".into());
+        }
         if db.get_pref("spansh_opt_in")? != Some(json!(true)) {
             return Err("Enable Spansh nearby searches in Settings. Only reference system and search filters are shared.".into());
         }
-        let raw: Option<String> = db
-            .connection
-            .query_row("SELECT data FROM external_cache WHERE key=?", [&key], |r| {
-                r.get(0)
-            })
-            .optional()
-            .map_err(|e| e.to_string())?;
-        raw.and_then(|s| serde_json::from_str::<ProviderResult>(&s).ok())
+        Ok(())
+    };
+    let cached = {
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
+        allowed(&db)?;
+        provider_cache::read(&db, &key)?
     };
     if !refresh {
-        if let Some(c) = &cached {
-            if c.expires_at > Utc::now().to_rfc3339() {
-                let mut c = c.clone();
-                c.classification = "CACHED".into();
-                return Ok(c);
-            }
+        if let Some(c) = cached
+            .clone()
+            .filter(|c| provider_cache::is_fresh(c, Utc::now()))
+        {
+            return Ok(provider_cache::as_cached(c, None));
         }
     }
-    // Pacing and backoff are shared with every other Spansh request in spansh_gate.
-    match providers::spansh(&search).await {
+    // Pacing and back-off are shared with every other Spansh request in spansh_gate.
+    let response = providers::spansh(&search).await;
+    let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
+    allowed(&db).map_err(|_| "Search consent or replay state changed".to_string())?;
+    match response {
         Ok(result) => {
-            let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-            if runtime.simulated.load(Ordering::SeqCst)
-                || db.get_pref("spansh_opt_in")? != Some(json!(true))
-            {
-                return Err("Search consent or replay state changed".into());
-            }
-            db.connection.execute("INSERT INTO external_cache(key,provider,retrieved,expires,data) VALUES(?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET retrieved=excluded.retrieved,expires=excluded.expires,data=excluded.data", params![key,result.provider,result.retrieved_at,result.expires_at,serde_json::to_string(&result).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+            provider_cache::store(&db, &key, &result)?;
             Ok(result)
         }
-        Err(e) => {
-            let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-            if runtime.simulated.load(Ordering::SeqCst)
-                || db.get_pref("spansh_opt_in")? != Some(json!(true))
-            {
-                return Err("Search consent or replay state changed".into());
-            }
-            if let Some(mut c) = cached {
-                c.classification = "CACHED".into();
-                c.warning = Some(format!(
-                    "{e}. Stale cache shown; retrieved {}",
-                    c.retrieved_at
-                ));
-                Ok(c)
-            } else {
-                Err(e)
-            }
-        }
+        Err(error) => cached
+            .map(|c| {
+                let warning = format!("{error}. Stale cache shown; retrieved {}", c.retrieved_at);
+                provider_cache::as_cached(c, Some(warning))
+            })
+            .ok_or(error),
     }
 }
 #[tauri::command]

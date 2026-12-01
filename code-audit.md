@@ -503,6 +503,14 @@ Worth keeping through any refactor:
     every system ever searched; throttles use seconds in one place and milliseconds in others. Fix: one
     `cached_lookup` helper taking the consent key, cache key, throttle and fetch future, so policy changes happen
     once. Labels: `duplication`, `consistency`.
+    **Status: resolved** (step 3b). `src-tauri/src/provider_cache.rs` holds the steps the five commands repeated:
+    `read`, `store` (the one cache upsert), `is_fresh`, `as_cached` and `try_start` (request pacing, always in
+    milliseconds). The five commands are rewritten on it and check consent and replay through one `allowed` closure each,
+    before the request and again after it. Drift fixed: `query_route_systems` now falls back to the last report when
+    throttled or when EDSM fails, like the others; the EDSM galaxy throttle is stored in milliseconds like the rest.
+    Kept on purpose: Canonn's "not before" back-off, markets' provider fallback, and the per-system galaxy throttle
+    (its rows are pruned at startup, finding 32). Navigation and Powerplay intelligence caches store their own raw
+    formats with a 200-row cap and keep their own code. Tested.
 
 28. `src-tauri/src/desktop.rs:54-64`: **Snapshot publishing fails silently.** `publish_main` ignores a poisoned lock
     (`if let Ok` with no `else`), a failed `snapshot()` and a failed `emit_to` (`let _ =`). If any of these fails, the
@@ -713,6 +721,11 @@ that touch the outside world (network, OpenAI, Windows APIs, child processes, ov
 
     Fix: generalise `spansh_gate` into a small per-host gate, and add one `fetch_json_capped(request, limit)` helper
     plus one provider error type, used by all providers. Labels: `duplication`, `consistency`, `robustness`.
+    **Status: mostly resolved** (step 3b). Capped body reading is `http::read_capped` (refuses an oversized
+    `Content-Length` before reading), used by all five readers and now also by the two EDSM readers that had no cap.
+    One `http::FetchError` (`retry_after: Option<i64>`) replaces the two structs. Request pacing goes through
+    `provider_cache::try_start`. Left as designed: the in-memory `spansh_gate` (shared by every Spansh call) and
+    EliteHub's exponential back-off.
 
 44. Tauri commands: **About a dozen commands take `action: String` plus `payload: Value` and dispatch on the
     string inside.** Examples: `navigation_action`, `operations_control`, `tactical_hud_mining_control`,

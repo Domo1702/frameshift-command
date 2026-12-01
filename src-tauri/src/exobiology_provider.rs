@@ -75,10 +75,7 @@ pub fn normalize(data: &Value, system: &str, address: &str) -> Result<Value> {
     )
 }
 
-pub struct FetchError {
-    pub message: String,
-    pub retry_after: Option<i64>,
-}
+pub use crate::http::FetchError;
 pub fn retry_delay(header: &str, now: i64) -> i64 {
     header
         .parse::<i64>()
@@ -124,17 +121,14 @@ pub async fn fetch(system: &str, address: &str) -> std::result::Result<ProviderR
             response.status()
         )));
     }
-    let mut bytes = Vec::new();
-    while let Some(chunk) = response
-        .chunk()
+    let bytes = crate::http::read_capped(&mut response, 5_000_000)
         .await
-        .map_err(|_| failure("Incomplete Canonn response".into()))?
-    {
-        if bytes.len() + chunk.len() > 5_000_000 {
-            return Err(failure("Canonn response exceeds limit".into()));
-        }
-        bytes.extend_from_slice(&chunk);
-    }
+        .map_err(|e| {
+            failure(match e {
+                crate::http::BodyError::Incomplete => "Incomplete Canonn response".into(),
+                crate::http::BodyError::TooLarge => "Canonn response exceeds limit".into(),
+            })
+        })?;
     let raw: Value =
         serde_json::from_slice(&bytes).map_err(|_| failure("Invalid Canonn JSON".into()))?;
     let data = normalize(&raw, system, address).map_err(failure)?;
