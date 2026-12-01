@@ -1266,3 +1266,18 @@ sound poor, and Supertonic 3 is being considered as a replacement. That is its o
 refactoring. If it goes ahead, it replaces L2 and L3, and the Linux question becomes whether that engine runs there.
 
 **Not possible on Wayland:** following the game window (L4) and global hotkeys through the Tauri plugin (L1).
+
+## Windows runtime checks (for the maintainer)
+
+Compiling and linting the Windows-only code is automatic: `.github/workflows/windows-check.yml` runs Clippy and the
+Rust tests on a GitHub Windows runner whenever `src-tauri/` changes. What a compiler cannot check is listed here, to
+be confirmed once in a Windows Preview build after each refactoring step that touches it.
+
+| Since | Check | Expected |
+| --- | --- | --- |
+| Step 2 | After starting the Preview, open `%LOCALAPPDATA%\com.frameshift.command.preview\logs` | A file `frameshift.<date>.log` with a "FrameShift Command started" line |
+| Step 2 | Enable voice, let it speak once, then quit the app | The app closes normally (no hang, no crash dialog) |
+| Step 1 | Navigation: turn on hotkeys, press the copy-next-system hotkey, paste somewhere | The next system name is pasted |
+| Step 1 | Open a link from Navigation (it opens through `rundll32`) | The browser opens, no console window flashes |
+| Step 1 | Start the Tactical HUD | It starts, no console window flashes |
+| Step 1 | Explorer overlay with the game running in a window | The overlay follows the game window |
