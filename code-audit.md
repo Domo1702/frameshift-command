@@ -1068,6 +1068,13 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     pass (hand it each accepted event, or let it observe through `operations::apply` the way `mining_intel` and
     `hud_exobiology` already do), and keep the SQL read only for the initial catch-up. Labels: `design`,
     `duplication`, `performance`.
+    **Status: performance measured, design deferred** (step 5, maintainer choice). On a database file with the real
+    journal (39,000 events), a new journal event costs the HUD about 0.3 ms (session-boundary query about 0.2 ms,
+    the HUD step about 0.1 ms), and only when journal events arrive; Status.json updates do not run it. Why the two
+    consumers agree today: both read the one stored event stream, and copies are skipped when events are stored
+    (finding 61), so the HUD sees exactly the events the projection applied. The single-pipeline rework (handing the
+    HUD the events each import applied, SQL only for catch-up and session changes) changes live HUD behaviour for no
+    speed gain, so it is left for when the Tactical HUD is next worked on, with in-game testing of its own.
 
 54. `src-tauri/src/hud_telemetry.rs:1640-1650`, `src/lib/operations-alerts.ts:112-123`, `src/lib/notification-core.ts`:
     **The same journal events become alerts under different rules in different places.** Hull damage is one
