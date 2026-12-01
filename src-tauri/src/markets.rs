@@ -46,14 +46,14 @@ pub fn validate(q: &MarketSearch) -> Result<()> {
 pub fn commodity(name: &str) -> Option<Value> {
     static C: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
     let c = C.get_or_init(|| {
-        let mut rows: Vec<Value> =
-            serde_json::from_str(include_str!("../../data/commodities.json"))
-                .expect("Commodity catalog");
-        rows.extend(
-            serde_json::from_str::<Vec<Value>>(include_str!("../../data/rare-commodities.json"))
-                .expect("Rare commodity catalog"),
-        );
-        Value::Array(rows)
+        let reference = crate::reference_data::commodities()
+            .as_array()
+            .into_iter()
+            .chain(crate::reference_data::rare_commodities().as_array())
+            .flatten()
+            .cloned()
+            .collect();
+        Value::Array(reference)
     });
     c.as_array()?
         .iter()

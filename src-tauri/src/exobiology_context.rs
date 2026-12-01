@@ -1,6 +1,5 @@
 //! Independently represented factual context filters; no OD implementation dependency.
 use serde_json::Value;
-use std::sync::OnceLock;
 
 fn norm(v: &str) -> String {
     v.to_ascii_lowercase()
@@ -20,10 +19,7 @@ fn star(v: &str) -> String {
     }
 }
 fn table() -> &'static Value {
-    static DATA: OnceLock<Value> = OnceLock::new();
-    DATA.get_or_init(|| {
-        serde_json::from_str(include_str!("../../data/exobiology-context.json")).unwrap()
-    })
+    crate::reference_data::exobiology_context()
 }
 pub fn rule(id: &str) -> &'static Value {
     &table()["species"][id]
@@ -32,10 +28,7 @@ pub fn version() -> &'static str {
     table()["version"].as_str().unwrap()
 }
 pub fn region(coords: &Value) -> Option<(u64, &'static str)> {
-    static MAP: OnceLock<Value> = OnceLock::new();
-    let map = MAP.get_or_init(|| {
-        serde_json::from_str(include_str!("../../data/galactic-region-map.json")).unwrap()
-    });
+    let map = crate::reference_data::galactic_region_map();
     let pos = coords.as_array()?;
     if pos.len() != 3
         || pos

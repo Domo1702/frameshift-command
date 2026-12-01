@@ -1,3 +1,4 @@
+use crate::status_flags::{flags, flags2, is_set};
 use crate::{
     db::{digest, Database, Result},
     hud_notifications::{Candidate, Engine, Notice, Preferences, Priority},
@@ -560,9 +561,6 @@ pub(super) fn number(value: &Value, lo: f64, hi: f64) -> Option<f64> {
 }
 fn timely(now: i64, at: i64) -> bool {
     (now - 120_000..=now + 10_000).contains(&at)
-}
-fn bit(flags: u64, index: u8) -> bool {
-    flags & (1 << index) != 0
 }
 /// The half-open SQL range `[lo, hi)` of journal sources in `directory`, for `source >= lo AND source < hi`.
 // WHY: `hi` swaps the final '.' of ".../Journal." for '/', the next byte after '.', so every
@@ -1415,15 +1413,15 @@ impl Production {
         let at = stamp(v).unwrap_or_default();
         let flags = v["Flags"].as_u64().unwrap_or_default();
         let flags2 = v["Flags2"].as_u64().unwrap_or_default();
-        let context = if bit(flags2, 1) {
+        let context = if is_set(flags2, flags2::IN_TAXI) {
             "Taxi"
-        } else if bit(flags2, 0) {
+        } else if is_set(flags2, flags2::ON_FOOT) {
             "On foot"
-        } else if bit(flags, 26) {
+        } else if is_set(flags, flags::IN_SRV) {
             "SRV"
-        } else if bit(flags, 25) {
+        } else if is_set(flags, flags::IN_FIGHTER) {
             "Fighter"
-        } else if bit(flags, 24) {
+        } else if is_set(flags, flags::IN_MAIN_SHIP) {
             "Cockpit"
         } else {
             "Unknown"
@@ -1433,14 +1431,28 @@ impl Production {
             if at < previous_at {
                 return;
             }
-            if !historical && was_ship && ship && !bit(flags, 0) && timely(now, at) {
+            if !historical && was_ship && ship && !is_set(flags, flags::DOCKED) && timely(now, at) {
                 use Priority::{Information, Success, Warning};
                 for (index, on, category, title, priority, icon) in [
-                    (19, true, "safety", "LOW FUEL", Warning, "fuel"),
-                    (19, false, "safety", "LOW FUEL CLEARED", Success, "fuel"),
-                    (20, true, "safety", "OVERHEATING", Warning, "alert"),
+                    (flags::LOW_FUEL, true, "safety", "LOW FUEL", Warning, "fuel"),
                     (
-                        18,
+                        flags::LOW_FUEL,
+                        false,
+                        "safety",
+                        "LOW FUEL CLEARED",
+                        Success,
+                        "fuel",
+                    ),
+                    (
+                        flags::OVERHEATING,
+                        true,
+                        "safety",
+                        "OVERHEATING",
+                        Warning,
+                        "alert",
+                    ),
+                    (
+                        flags::FSD_COOLDOWN,
                         false,
                         "navigation",
                         "FSD COOLDOWN COMPLETE",
@@ -1448,7 +1460,7 @@ impl Production {
                         "cooldown",
                     ),
                 ] {
-                    if bit(old, index) != on && bit(flags, index) == on {
+                    if is_set(old, index) != on && is_set(flags, index) == on {
                         self.deliver(
                             Candidate::new(category, priority, title, String::new(), icon, title),
                             &format!("status-{at}-{index}-{on}"),
@@ -1461,7 +1473,7 @@ impl Production {
         }
         self.flags = Some((flags, ship, at));
         self.diagnostics.status_at = Some(at);
-        let position = bit(flags, 21);
+        let position = is_set(flags, flags::HAS_LAT_LONG);
         let num = |show: bool, key: &str, min: f64, max: f64, multiple: f64| -> Option<Value> {
             show.then(|| number(&v[key], min, max))
                 .flatten()
@@ -1479,17 +1491,44 @@ impl Production {
         for (key, val) in [
             ("player.context", Some(json!(context))),
             ("interface.focus", v["GuiFocus"].as_u64().map(|n| json!(n))),
-            ("nav.docked", ship.then(|| json!(bit(flags, 0)))),
-            ("nav.landed", ship.then(|| json!(bit(flags, 1)))),
-            ("nav.supercruise", ship.then(|| json!(bit(flags, 4)))),
+            (
+                "nav.docked",
+                ship.then(|| json!(is_set(flags, flags::DOCKED))),
+            ),
+            (
+                "nav.landed",
+                ship.then(|| json!(is_set(flags, flags::LANDED))),
+            ),
+            (
+                "nav.supercruise",
+                ship.then(|| json!(is_set(flags, flags::SUPERCRUISE))),
+            ),
             (
                 "nav.jumping",
-                ship.then(|| json!(bit(flags, 17) || bit(flags, 30) || bit(flags2, 19))),
+                ship.then(|| {
+                    json!(
+                        is_set(flags, flags::FSD_CHARGING)
+                            || is_set(flags, flags::FSD_JUMP)
+                            || is_set(flags2, flags2::FSD_HYPERDRIVE_CHARGING)
+                    )
+                }),
             ),
-            ("ship.shields", ship.then(|| json!(bit(flags, 3)))),
-            ("ship.hardpoints", ship.then(|| json!(bit(flags, 6)))),
-            ("ship.lowFuel", ship.then(|| json!(bit(flags, 19)))),
-            ("ship.overheating", ship.then(|| json!(bit(flags, 20)))),
+            (
+                "ship.shields",
+                ship.then(|| json!(is_set(flags, flags::SHIELDS_UP))),
+            ),
+            (
+                "ship.hardpoints",
+                ship.then(|| json!(is_set(flags, flags::HARDPOINTS_DEPLOYED))),
+            ),
+            (
+                "ship.lowFuel",
+                ship.then(|| json!(is_set(flags, flags::LOW_FUEL))),
+            ),
+            (
+                "ship.overheating",
+                ship.then(|| json!(is_set(flags, flags::OVERHEATING))),
+            ),
             (
                 "ship.fuel",
                 ship.then(|| number(&v["Fuel"]["FuelMain"], 0., 1e5))

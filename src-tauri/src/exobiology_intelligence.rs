@@ -27,9 +27,8 @@ fn signals(body: &Value) -> Option<u64> {
 fn reference() -> &'static (Value, HashMap<String, Value>) {
     static DATA: OnceLock<(Value, HashMap<String, Value>)> = OnceLock::new();
     DATA.get_or_init(|| {
-        let rules = serde_json::from_str(include_str!("../../data/exobiology-rules.json")).unwrap();
-        let facts: Value =
-            serde_json::from_str(include_str!("../../data/exobiology-reference.json")).unwrap();
+        let rules = crate::reference_data::exobiology_rules().clone();
+        let facts = crate::reference_data::exobiology_reference();
         let species = facts["species"]
             .as_array()
             .unwrap()

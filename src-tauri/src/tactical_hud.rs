@@ -37,9 +37,19 @@ impl Telemetry {
             },
             None => 0,
         };
-        let in_ship_or_srv = flags & ((1 << 24) | (1 << 25) | (1 << 26)) != 0;
-        let surface = flags2 & 1 != 0 && flags2 & (1 << 15) != 0;
-        let excluded = flags2 & ((1 << 1) | (1 << 13) | (1 << 14) | (1 << 17) | (1 << 18)) != 0;
+        use crate::status_flags::{any_set, flags as f, flags2 as f2, is_set};
+        let in_ship_or_srv = any_set(flags, &[f::IN_MAIN_SHIP, f::IN_FIGHTER, f::IN_SRV]);
+        let surface = is_set(flags2, f2::ON_FOOT) && is_set(flags2, f2::ON_FOOT_EXTERIOR);
+        let excluded = any_set(
+            flags2,
+            &[
+                f2::IN_TAXI,
+                f2::ON_FOOT_IN_HANGAR,
+                f2::ON_FOOT_SOCIAL_SPACE,
+                f2::TELEPRESENCE_MULTICREW,
+                f2::PHYSICAL_MULTICREW,
+            ],
+        );
         Self {
             gui_focus: status["GuiFocus"]
                 .as_u64()
@@ -48,8 +58,8 @@ impl Telemetry {
             session_ms,
             player_supported: (in_ship_or_srv || surface) && !excluded,
             surface,
-            srv: flags & (1 << 26) != 0,
-            hyperspace: flags & (1 << 30) != 0 || flags2 & (1 << 19) != 0,
+            srv: is_set(flags, f::IN_SRV),
+            hyperspace: is_set(flags, f::FSD_JUMP) || is_set(flags2, f2::FSD_HYPERDRIVE_CHARGING),
         }
     }
 }

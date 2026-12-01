@@ -55,10 +55,7 @@ pub struct NearbySearch {
 // Only bundled regular modules can form outfitting queries. FDevIDs supplies
 // Spansh's display name; the returned ed_symbol proves the exact variant.
 fn outfitting_module(q: &NearbySearch) -> Result<(String, String, String, String, String)> {
-    static CATALOG: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
-    let catalog = CATALOG.get_or_init(|| {
-        serde_json::from_str(include_str!("../../data/catalog.json")).expect("Bundled catalog")
-    });
+    let catalog = crate::reference_data::catalog();
     let module = catalog["modules"]
         .as_array()
         .and_then(|a| a.iter().find(|m| m["id"].as_str() == Some(&q.module_id)))
@@ -410,11 +407,7 @@ fn intelligence_filters(q: &NearbySearch, filters: &mut Value) -> Result<()> {
     Ok(())
 }
 fn mining_catalog() -> &'static Value {
-    static CATALOG: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
-    CATALOG.get_or_init(|| {
-        serde_json::from_str(include_str!("../../data/mining.json"))
-            .expect("Bundled mining catalog")
-    })
+    crate::reference_data::mining()
 }
 fn mining_resource(name: &str) -> Result<&'static Value> {
     mining_catalog()["commodities"]
@@ -425,10 +418,7 @@ fn mining_resource(name: &str) -> Result<&'static Value> {
         .ok_or_else(|| "Choose a supported mining resource".into())
 }
 fn hge_conditions(q: &NearbySearch) -> Result<(Vec<String>, Vec<String>)> {
-    static RULES: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
-    let rules = RULES.get_or_init(|| {
-        serde_json::from_str(include_str!("../../data/hge-rules.json")).expect("Bundled HGE rules")
-    });
+    let rules = crate::reference_data::hge_rules();
     let rule = rules
         .as_array()
         .and_then(|a| {
@@ -1071,7 +1061,7 @@ mod tests {
     }
     fn outfitting_search() -> NearbySearch {
         let mut q = search("outfitting");
-        let catalog: Value = serde_json::from_str(include_str!("../../data/catalog.json")).unwrap();
+        let catalog = crate::reference_data::catalog();
         q.module_id = catalog["modules"]
             .as_array()
             .unwrap()

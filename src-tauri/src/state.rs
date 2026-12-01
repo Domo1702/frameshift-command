@@ -103,12 +103,19 @@ pub fn number(v: &Value, key: &str) -> i64 {
 fn fid_is_missing(v: &Value) -> bool {
     text(v, "FID").is_empty()
 }
-fn id(v: &Value, key: &str) -> String {
-    if let Some(s) = v[key].as_str() {
-        s.into()
-    } else {
-        v[key].to_string()
+/// The identifier in field `key` (a string, or a number as its decimal text), or `None` when the field is missing
+/// or null, so an event without an ID never creates a record keyed "null".
+fn id(v: &Value, key: &str) -> Option<String> {
+    match &v[key] {
+        Value::Null => None,
+        Value::String(s) => Some(s.clone()),
+        other => Some(other.to_string()),
     }
+}
+/// An identifier used as one part of a longer key. A missing part keeps the text "null" it always had, so keys
+/// already stored still match.
+fn key_part(v: &Value, key: &str) -> String {
+    id(v, key).unwrap_or_else(|| "null".into())
 }
 fn rows(v: &Value, key: &str) -> Vec<Value> {
     v[key]
@@ -467,10 +474,9 @@ impl GalaxyState {
                 c.signal_flight = Value::Null;
                 c.credits = v["Credits"].as_i64();
                 if v["ShipID"].is_number() {
-                    c.current_ship = Some(id(v, "ShipID"));
+                    c.current_ship = id(v, "ShipID");
                 }
-                if v["Ship"].is_string() {
-                    let ship_key = id(v, "ShipID");
+                if let (true, Some(ship_key)) = (v["Ship"].is_string(), id(v, "ShipID")) {
                     let row = c.ships.entry(ship_key).or_insert(json!({}));
                     row["Ship"] = v["Ship"].clone();
                     row["ShipID"] = v["ShipID"].clone();
@@ -684,43 +690,49 @@ impl GalaxyState {
                 }
             }
             "Loadout" => {
-                let key = id(v, "ShipID");
-                c.current_ship = Some(key.clone());
-                let mut ship = v.clone();
-                ship["StarSystem"] = c.system["StarSystem"].clone();
-                ship["loadout_status"] = json!(if historical {
-                    "Cached journal loadout"
-                } else {
-                    "Verified at event time"
-                });
-                ship["evidence"] = json!(evidence);
-                c.assets = v["ShipValue"].as_i64();
-                c.ships.insert(key, ship);
+                if let Some(key) = id(v, "ShipID") {
+                    c.current_ship = Some(key.clone());
+                    let mut ship = v.clone();
+                    ship["StarSystem"] = c.system["StarSystem"].clone();
+                    ship["loadout_status"] = json!(if historical {
+                        "Cached journal loadout"
+                    } else {
+                        "Verified at event time"
+                    });
+                    ship["evidence"] = json!(evidence);
+                    c.assets = v["ShipValue"].as_i64();
+                    c.ships.insert(key, ship);
+                }
             }
             "ShipyardSwap" | "ShipyardNew" => {
-                let ship_key = id(v, "ShipID");
-                c.current_ship = Some(ship_key.clone());
-                if v["ShipType"].is_string() {
-                    let ship = c.ships.entry(ship_key).or_insert(json!({}));
-                    ship["Ship"] = v["ShipType"].clone();
-                    ship["ShipID"] = v["ShipID"].clone();
-                    ship["evidence"] = json!(evidence);
+                if let Some(ship_key) = id(v, "ShipID") {
+                    c.current_ship = Some(ship_key.clone());
+                    if v["ShipType"].is_string() {
+                        let ship = c.ships.entry(ship_key).or_insert(json!({}));
+                        ship["Ship"] = v["ShipType"].clone();
+                        ship["ShipID"] = v["ShipID"].clone();
+                        ship["evidence"] = json!(evidence);
+                    }
                 }
             }
             "ShipyardSell" => {
-                c.ships.remove(&id(v, "SellShipID"));
+                if let Some(key) = id(v, "SellShipID") {
+                    c.ships.remove(&key);
+                }
             }
             "StoredShips" => {
                 let owned = rows(v, "ShipsHere")
                     .into_iter()
                     .chain(rows(v, "ShipsRemote"))
-                    .map(|s| id(&s, "ShipID"))
+                    .filter_map(|s| id(&s, "ShipID"))
                     .collect::<Vec<_>>();
                 c.ships
                     .retain(|key, _| owned.contains(key) || c.current_ship.as_ref() == Some(key));
                 for field in ["ShipsHere", "ShipsRemote"] {
                     for mut ship in rows(v, field) {
-                        let key = id(&ship, "ShipID");
+                        let Some(key) = id(&ship, "ShipID") else {
+                            continue;
+                        };
                         let old = c.ships.get(&key).cloned().unwrap_or(json!({}));
                         if field == "ShipsHere" {
                             ship["StarSystem"] = c.system["StarSystem"].clone();
@@ -755,7 +767,9 @@ impl GalaxyState {
                     vec![v.clone()]
                 };
                 for mut row in engineers {
-                    let key = id(&row, "EngineerID");
+                    let Some(key) = id(&row, "EngineerID") else {
+                        continue;
+                    };
                     // Rank-only updates omit Progress. Retain the last explicit access state.
                     let mut merged = c
                         .engineers
@@ -776,7 +790,7 @@ impl GalaxyState {
                 if v["TotalQuantity"].as_u64().is_some() {
                     let key = format!(
                         "EngineerContribution:{}:{}:{}:{}:{}",
-                        id(v, "EngineerID"),
+                        key_part(v, "EngineerID"),
                         text(v, "Type"),
                         text(v, "Commodity").to_lowercase(),
                         text(v, "Material").to_lowercase(),
@@ -796,19 +810,25 @@ impl GalaxyState {
                 let mut row = v.clone();
                 row["status"] = json!("Active");
                 row["evidence"] = json!(evidence);
-                c.missions.insert(id(v, "MissionID"), row);
+                if let Some(key) = id(v, "MissionID") {
+                    c.missions.insert(key, row);
+                }
             }
             "Missions" => {
                 let active = rows(v, "Active");
                 for (mid, row) in &mut c.missions {
                     if row["status"] == "Active"
-                        && !active.iter().any(|r| id(r, "MissionID") == *mid)
+                        && !active
+                            .iter()
+                            .any(|r| id(r, "MissionID").as_ref() == Some(mid))
                     {
                         row["status"] = json!("Not in latest active snapshot");
                     }
                 }
                 for mut row in active {
-                    let key = id(&row, "MissionID");
+                    let Some(key) = id(&row, "MissionID") else {
+                        continue;
+                    };
                     let old = c.missions.get(&key).cloned().unwrap_or(json!({}));
                     let mut merged = old.as_object().cloned().unwrap_or_default();
                     for (k, val) in row.as_object().into_iter().flatten() {
@@ -827,17 +847,19 @@ impl GalaxyState {
             }
             "MissionCompleted" | "MissionFailed" | "MissionAbandoned" | "MissionRedirected"
             | "CargoDepot" => {
-                let row = c
-                    .missions
-                    .entry(id(v, "MissionID"))
-                    .or_insert(json!({"MissionID":v["MissionID"]}));
-                row["last_progress"] = v.clone();
-                row["evidence"] = json!(evidence);
-                if event == "MissionRedirected" {
-                    row["DestinationSystem"] = v["NewDestinationSystem"].clone();
-                    row["DestinationStation"] = v["NewDestinationStation"].clone();
-                } else if event != "CargoDepot" {
-                    row["status"] = json!(event.trim_start_matches("Mission"));
+                if let Some(key) = id(v, "MissionID") {
+                    let row = c
+                        .missions
+                        .entry(key)
+                        .or_insert(json!({"MissionID":v["MissionID"]}));
+                    row["last_progress"] = v.clone();
+                    row["evidence"] = json!(evidence);
+                    if event == "MissionRedirected" {
+                        row["DestinationSystem"] = v["NewDestinationSystem"].clone();
+                        row["DestinationStation"] = v["NewDestinationStation"].clone();
+                    } else if event != "CargoDepot" {
+                        row["status"] = json!(event.trim_start_matches("Mission"));
+                    }
                 }
                 if event == "MissionCompleted" {
                     for m in rows(v, "MaterialsReward") {
@@ -891,7 +913,7 @@ impl GalaxyState {
                     let key = if named_object && !text(v, "SignalName").is_empty() {
                         format!(
                             "object:{}:{}:{}",
-                            id(v, "SystemAddress"),
+                            key_part(v, "SystemAddress"),
                             text(v, "SignalType"),
                             text(v, "SignalName")
                         )
@@ -965,7 +987,7 @@ impl GalaxyState {
                         if kind.starts_with('$') {
                             continue;
                         }
-                        c.hotspots.insert(format!("{}:{body}:{kind}",id(v,"SystemAddress")),json!({"system":c.system["StarSystem"],"system_address":v["SystemAddress"],"body":body,"type":label(&signal,"Type"),"count":signal["Count"],"evidence":evidence}));
+                        c.hotspots.insert(format!("{}:{body}:{kind}",key_part(v,"SystemAddress")),json!({"system":c.system["StarSystem"],"system_address":v["SystemAddress"],"body":body,"type":label(&signal,"Type"),"count":signal["Count"],"evidence":evidence}));
                     }
                 } else if !body.is_empty() {
                     let address = v
@@ -1219,6 +1241,29 @@ fn credit_delta(event: &str, v: &Value) -> i64 {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn events_without_an_id_never_create_null_records() {
+        let mut s = super::GalaxyState::default();
+        for v in [
+            json!({"event":"LoadGame","FID":"F1","Commander":"QA","Ship":"python"}),
+            json!({"event":"Loadout","Ship":"python","Modules":[]}),
+            json!({"event":"ShipyardSwap","ShipType":"anaconda"}),
+            json!({"event":"MissionAccepted","Name":"Mission_Courier"}),
+            json!({"event":"MissionCompleted","Name":"Mission_Courier","MaterialsReward":[{"Name":"iron","Category":"Raw","Count":2}]}),
+            json!({"event":"EngineerProgress","Engineers":[{"Engineer":"Nobody","Progress":"Known"}]}),
+        ] {
+            s.apply(&v, "fixture", true);
+        }
+        let c = &s.commanders["F1:Live"];
+        assert!(c.ships.is_empty(), "{:?}", c.ships.keys());
+        assert_eq!(c.current_ship, None);
+        assert!(c.missions.is_empty());
+        assert!(c.engineers.is_empty());
+        assert_eq!(
+            c.materials["iron"]["count"], 2,
+            "rewards still apply without a mission ID"
+        );
+    }
     #[test]
     fn rings_are_recognised_by_the_journal_suffix_only() {
         assert!(super::is_ring("Sol 5 A Ring"));

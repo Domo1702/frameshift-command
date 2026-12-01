@@ -813,6 +813,10 @@ pub struct MiningIntel {
     invalid_cargo: u64,
 }
 
+/// Events after which the commander is no longer at the same mining location (left by jump or supercruise, docked,
+/// launched a vehicle, changed ship, died, or the game session ended). Not the same question as the game-session
+/// boundary in `hud_telemetry` (`LoadGame`, `Shutdown`, `Died`, `Resurrect`) or the Operations context change in
+/// `operations::observe`; the lists differ on purpose.
 const LOCATION_BOUNDARIES: &[&str] = &[
     "LoadGame",
     "Shutdown",

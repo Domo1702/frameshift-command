@@ -50,6 +50,7 @@ pub mod powerplay_provider;
 mod powerplay_tests;
 pub mod provider_cache;
 pub mod providers;
+pub mod reference_data;
 mod renderer_recovery;
 pub mod route_knowledge;
 mod snapshot_stream;
@@ -59,6 +60,7 @@ mod speech_local;
 #[cfg(all(feature = "desktop", windows))]
 mod speech_windows;
 pub mod state;
+pub mod status_flags;
 #[cfg(feature = "desktop")]
 mod surface;
 #[cfg(feature = "desktop")]

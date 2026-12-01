@@ -270,6 +270,8 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
     let ship_changed = !ops.context.is_empty()
         && ops.context.rsplit(':').next().unwrap_or_default()
             != c.current_ship.as_deref().unwrap_or_default();
+    // Events that end the current Operations context (a new place or a new ship). Different from a mining location
+    // boundary (`mining_intel::LOCATION_BOUNDARIES`, which also ends on docking) and the game session (`hud_telemetry`).
     let transition = matches!(
         event.as_str(),
         "LoadGame"

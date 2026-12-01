@@ -1,6 +1,7 @@
 //! Original, incremental journal projection. Body facts live in the shared
 //! surface_bodies index; Explorer retains only system/body keys and observations.
 use crate::state::{is_ring, label, text, Commander, Evidence};
+use crate::status_flags::{flags, is_set};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -399,7 +400,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
                 && s["Longitude"].as_f64().is_some_and(|n| n.abs() <= 180.0)
                 && s["Flags"]
                     .as_u64()
-                    .is_some_and(|n| n & (1 << 21) != 0 && n & (1 << 30) == 0)
+                    .is_some_and(|n| is_set(n, flags::HAS_LAT_LONG) && !is_set(n, flags::FSD_JUMP))
         }) {
             if let (Ok(a), Ok(b)) = (
                 chrono::DateTime::parse_from_rfc3339(&stamp),

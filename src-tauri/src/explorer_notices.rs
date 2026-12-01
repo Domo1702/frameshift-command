@@ -1,15 +1,11 @@
 //! Exobiology species base values from the bundled reference table.
-use serde_json::Value;
 use std::{collections::HashMap, sync::OnceLock};
 
 pub fn organic_base_value(species: &str) -> Option<u64> {
     static VALUES: OnceLock<HashMap<String, u64>> = OnceLock::new();
     let values = VALUES.get_or_init(|| {
         // Same licensed factual table used by the Explorer page; no bonus inferred.
-        let reference: Value =
-            serde_json::from_str(include_str!("../../data/exobiology-reference.json"))
-                .expect("bundled biological reference");
-        reference["species"]
+        crate::reference_data::exobiology_reference()["species"]
             .as_array()
             .into_iter()
             .flatten()

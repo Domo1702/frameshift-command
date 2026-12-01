@@ -1,12 +1,7 @@
 use serde_json::{json, Value};
-use std::sync::OnceLock;
 
 fn catalog() -> &'static Value {
-    static CATALOG: OnceLock<Value> = OnceLock::new();
-    CATALOG.get_or_init(|| {
-        serde_json::from_str(include_str!("../../data/catalog.json"))
-            .expect("Bundled catalog is valid JSON")
-    })
+    crate::reference_data::catalog()
 }
 pub fn definitions() -> Vec<Value> {
     let query = json!({"type":"object","properties":{"query":{"type":"string"}},"required":["query"],"additionalProperties":false});

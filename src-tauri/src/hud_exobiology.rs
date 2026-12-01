@@ -1,4 +1,5 @@
 //! Tactical HUD projections built from the Commander journal and surface index.
+use crate::status_flags::{any_set, flags, flags2, is_set};
 use crate::{
     db::Result,
     operations::time,
@@ -39,11 +40,7 @@ fn symbol(raw: &str) -> Option<String> {
 }
 
 fn reference() -> &'static Value {
-    static DATA: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
-    DATA.get_or_init(|| {
-        serde_json::from_str(include_str!("../../data/exobiology-reference.json"))
-            .expect("biological reference")
-    })
+    crate::reference_data::exobiology_reference()
 }
 fn separation(genus: Option<&str>, species: &str) -> Option<f64> {
     let data = reference();
@@ -143,10 +140,20 @@ fn project(from: Point, heading: f64, metres: f64, radius: f64) -> Point {
 
 fn foot(status: &Value) -> bool {
     status["Flags2"].as_u64().is_some_and(|n| {
-        n & 1 != 0
-            && n & (1 << 4) != 0
-            && n & (1 << 15) != 0
-            && n & ((1 << 1) | (1 << 3) | (1 << 13) | (1 << 14) | (1 << 17) | (1 << 18)) == 0
+        is_set(n, flags2::ON_FOOT)
+            && is_set(n, flags2::ON_FOOT_ON_PLANET)
+            && is_set(n, flags2::ON_FOOT_EXTERIOR)
+            && !any_set(
+                n,
+                &[
+                    flags2::IN_TAXI,
+                    flags2::ON_FOOT_IN_STATION,
+                    flags2::ON_FOOT_IN_HANGAR,
+                    flags2::ON_FOOT_SOCIAL_SPACE,
+                    flags2::TELEPRESENCE_MULTICREW,
+                    flags2::PHYSICAL_MULTICREW,
+                ],
+            )
     })
 }
 fn site_position<'a>(
@@ -171,9 +178,9 @@ fn site_position<'a>(
             .as_u64()
             .is_none_or(|n| n.to_string() != body.address)
         || status["frameshift_system_address"] != body.address
-        || flags & (1 << 21) == 0
-        || flags & ((1 << 4) | (1 << 30)) != 0
-        || !foot(status) && (sample || flags & ((1 << 1) | (1 << 26)) == 0)
+        || !is_set(flags, flags::HAS_LAT_LONG)
+        || any_set(flags, &[flags::SUPERCRUISE, flags::FSD_JUMP])
+        || !foot(status) && (sample || !any_set(flags, &[flags::LANDED, flags::IN_SRV]))
     {
         return None;
     }
@@ -1045,7 +1052,8 @@ fn active_body(c: &Commander) -> Option<BodyKey> {
                     .and_then(time)
                     .is_some_and(|at| at >= state.located_at)
                 && row["Flags"].as_u64().is_some_and(|flags| {
-                    flags & (1 << 21) != 0 && flags & ((1 << 4) | (1 << 30)) == 0
+                    is_set(flags, flags::HAS_LAT_LONG)
+                        && !any_set(flags, &[flags::SUPERCRUISE, flags::FSD_JUMP])
                 })
         })
         .and_then(|row| row["BodyName"].as_str())
@@ -1263,7 +1271,7 @@ pub fn view(c: &Commander, now: i64, detail: bool) -> Value {
         "health":status["Health"].as_f64().filter(|v|(0. ..=1.).contains(v)),
         "oxygen":status["Oxygen"].as_f64().filter(|v|(0. ..=1.).contains(v)),
         "temperatureK":status["Temperature"].as_f64().filter(|v|*v>0.),
-        "context":if foot(status) {"onFoot"} else if status["Flags"].as_u64().unwrap_or_default() & (1 << 26) != 0 {"srv"} else {"landed"}}));
+        "context":if foot(status) {"onFoot"} else if is_set(status["Flags"].as_u64().unwrap_or_default(), flags::IN_SRV) {"srv"} else {"landed"}}));
     let survey = row.map(|row|json!({"body":row["body"],"system":row["system"],"signals":signals(row),"genera":row["genuses"],
         "gravityG":row["SurfaceGravity"].as_f64().filter(|v|*v>=0.).map(|v|v/9.80665),
         "atmosphere":row["Atmosphere"],"surfaceTemperatureK":row["SurfaceTemperature"],

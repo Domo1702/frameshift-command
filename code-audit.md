@@ -326,6 +326,9 @@ code reached in this stage. Each finding names the stage where the detailed work
     `data/*.json` panics at first use, with no message saying which file or field. Fix: deserialise each file into a
     typed struct (so `serde` names the failing field), and add one test per file that parses it, so a bad edit fails
     in CI instead of at runtime. Labels: `robustness`, `design`. Stage 3.
+    **Status: partly resolved** (step 3d). Every bundled JSON file loads through `src-tauri/src/reference_data.rs`:
+    parsed once, a broken file names itself in the panic, and `every_bundled_file_parses` fails CI on a bad edit.
+    Typed structs per file (so field errors are named too) stay with step 4.
 
 ### Low
 
@@ -567,6 +570,11 @@ Worth keeping through any refactor:
     returns `Option`, and skip or quarantine events where the ID is missing. `unverified`: whether the game ever
     omits `ShipID` on these events; the Frontier journal manual or the stored `journal_events` table would confirm.
     Labels: `consistency`, `robustness`.
+    **Status: mostly resolved** (step 3d). `state::id` returns `Option`: an event without `ShipID`, `MissionID` or
+    `EngineerID` no longer creates a "null" ship, mission or engineer or sets `current_ship` to "null" (mission material
+    rewards still apply). Two compound keys (engineer contribution, signal object, hotspot) keep "null" for a missing
+    part through `key_part`, so stored keys still match. Tested. Left for step 4: one typed system key instead of the
+    four formats.
 
 ### Low
 
@@ -892,6 +900,12 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `n & (1 << 21)`, `1 << 30`) in at least three modules. Fix: one module for journal vocabulary: event-name
     constants with the spelling normalised once at ingest, a `StatusFlags` type with named bits, and named boundary
     sets with a comment where a module deliberately differs. Labels: `consistency`, `clarity`.
+    **Status: mostly resolved** (step 3d). `src-tauri/src/status_flags.rs` names the documented `Flags`/`Flags2`
+    bits with `is_set`/`any_set`; `explorer`, `tactical_hud`, `hud_exobiology` and `hud_telemetry` use it (the HUD's
+    stored notification ids, built from the bit number, are unchanged). The boundary lists turned out to answer
+    different questions (game session, mining location, Operations context); each is now documented where it is
+    defined instead of merged. Left: the `Shutdown`/`ShutDown` spelling handling in `hud_exobiology` and
+    `mining_intel`, to move with the shared journal helpers (finding 60).
 
 57. `src-tauri/src/operations.rs:113-121` (`Operations.mining: Session`) vs `mining_intel.rs` (`Trip`): **Two
     models of a mining session, both live.** `operations` counts refined and collected cargo in its own `Session`,
@@ -926,6 +940,9 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `hud_exobiology.rs:44`) and `catalog.json` twice (`ai_tools.rs:6`, `providers.rs:38`), each into its own
     `OnceLock`. Fix: one helpers module for reading journal JSON, and one reference-data module with typed statics
     (this pairs with finding 15). Labels: `duplication`.
+    **Status: partly resolved** (step 3d). Reference data is parsed once (`reference_data`): `catalog.json` and
+    `exobiology-reference.json` were each parsed three times. Left: the ~25 re-declared small JSON helpers, best moved
+    into one journal-helpers module alongside the typed-projection work in step 4.
 
 61. `src-tauri/src/explorer.rs:157`, `navigation.rs:613-656`, `hud_telemetry.rs:1116`: **Duplicate events are
     detected three ways.** Explorer hashes the event text, so the same event copied into two journal files counts
@@ -933,6 +950,11 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `source:position:digest`. Fix: decide whether a copied journal is a duplicate, then use one event identity
     everywhere, ideally assigned once at ingest. Labels: `consistency`.
     **Status: moved to step 3** (consistency). Needs a decision on whether a copied journal is a duplicate.
+    **Status: resolved** (step 3d, decision: a copied journal counts once). `Database::ingest` skips an event whose
+    content (digest) is already stored under a different journal file; identical lines within one file are still
+    separate events (two pickups in one second). Migration 004 indexes `digest`. `replay` applies the same rule in SQL
+    (the first file holding an event owns it), so databases that already stored a copy rebuild correctly. Explorer,
+    Navigation and the HUD now see each event once, whatever identity they use. Reproduced first, then tested.
 
 62. `src-tauri/src/hud_telemetry.rs:513-519,697-703`: **Two quiet tricks in the HUD.** `source_range` builds a SQL
     prefix range by replacing the final `.` of `"…Journal."` with `/`, relying on `/` being the next character after

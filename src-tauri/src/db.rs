@@ -92,6 +92,7 @@ const MIGRATIONS: &[(i64, &str)] = &[
     (1, include_str!("../migrations/001_initial.sql")),
     (2, include_str!("../migrations/002_explorer.sql")),
     (3, include_str!("../migrations/003_powerplay.sql")),
+    (4, include_str!("../migrations/004_event_digest_index.sql")),
 ];
 
 /// Brings the schema up to date: applies every migration newer than the highest recorded `schema_version`.
@@ -150,13 +151,13 @@ fn replay(
 ) -> Result<GalaxyState> {
     let marks = |n: usize| vec!["?"; n].join(",");
     let (filter, args): (String, Vec<String>) = match events {
-        Events::All => (String::new(), vec![]),
+        Events::All => ("1".into(), vec![]),
         Events::Named(names) => (
-            format!(" WHERE event IN ({})", marks(names.len())),
+            format!("event IN ({})", marks(names.len())),
             names.iter().map(|n| n.to_string()).collect(),
         ),
         Events::NamedOrPrefixed(names, prefix) => (
-            format!(" WHERE event IN ({}) OR event LIKE ?", marks(names.len())),
+            format!("(event IN ({}) OR event LIKE ?)", marks(names.len())),
             names
                 .iter()
                 .map(|n| n.to_string())
@@ -166,7 +167,10 @@ fn replay(
     };
     let mut stmt = connection
         .prepare(&format!(
-            "SELECT source,position,data FROM journal_events{filter} ORDER BY source,position"
+            // Databases from before the copied-journal rule may hold a copy: the first file holding an event owns it.
+            "SELECT source,position,data FROM journal_events AS e WHERE {filter} AND NOT EXISTS \
+             (SELECT 1 FROM journal_events AS earlier WHERE earlier.digest=e.digest AND earlier.source<e.source) \
+             ORDER BY source,position"
         ))
         .map_err(|e| e.to_string())?;
     let rows = stmt
@@ -828,14 +832,36 @@ impl Database {
             .map_err(|e| e.to_string())?;
         let mut next = self.state.clone();
         let mut added = 0;
+        let mut copied = 0;
         for (position, event) in lines {
             let raw = event.to_string();
-            let n=tx.execute("INSERT OR IGNORE INTO journal_events(source,position,digest,timestamp,event,data) VALUES(?,?,?,?,?,?)",params![source,*position,digest(raw.as_bytes()),event["timestamp"].as_str().unwrap_or(""),event["event"].as_str().unwrap_or("Unknown"),raw]).map_err(|e|e.to_string())?;
+            let event_digest = digest(raw.as_bytes());
+            // A copied journal counts once: an event already stored from another file is skipped. Identical lines
+            // within one file are separate events (two pickups in the same second) and are kept.
+            let elsewhere: bool = tx
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM journal_events WHERE digest=?1 AND source<>?2)",
+                    params![event_digest, source],
+                    |r| r.get(0),
+                )
+                .map_err(|e| e.to_string())?;
+            if elsewhere {
+                copied += 1;
+                continue;
+            }
+            let n=tx.execute("INSERT OR IGNORE INTO journal_events(source,position,digest,timestamp,event,data) VALUES(?,?,?,?,?,?)",params![source,*position,event_digest,event["timestamp"].as_str().unwrap_or(""),event["event"].as_str().unwrap_or("Unknown"),raw]).map_err(|e|e.to_string())?;
             if n > 0 {
                 next.apply(event, &format!("{source}:{position}"), historical);
                 index_powerplay_event(&tx, &next, event, &format!("{source}:{position}"))?;
                 added += 1;
             }
+        }
+        if copied > 0 {
+            tracing::info!(
+                source,
+                copied,
+                "Skipped events already imported from another journal file"
+            );
         }
         // A previously missed historical file must be replayed in source order.
         if added > 0 && latest.as_deref().is_some_and(|last| source < last) {
@@ -982,6 +1008,65 @@ impl Database {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn a_copied_journal_counts_once_but_repeats_within_a_file_count() {
+        let pickup = json!({"event":"MaterialCollected","Category":"Raw","Name":"iron","Count":3,"timestamp":"2026-10-16T08:00:01Z"});
+        let rows = vec![
+            (
+                0,
+                json!({"event":"LoadGame","FID":"F1","Commander":"QA","timestamp":"2026-10-16T08:00:00Z"}),
+            ),
+            (1, pickup.clone()),
+            (2, pickup),
+        ];
+        let iron =
+            |db: &Database| db.state.commanders["F1:Live"].materials["iron"]["count"].as_u64();
+        let mut db = Database::memory().unwrap();
+        assert_eq!(
+            db.ingest("Journal.A.log", 3, "a", &rows, &[], true)
+                .unwrap(),
+            3
+        );
+        assert_eq!(
+            iron(&db),
+            Some(6),
+            "two identical pickups in one file are two pickups"
+        );
+        assert_eq!(
+            db.ingest("Journal.B-copy.log", 3, "b", &rows, &[], true)
+                .unwrap(),
+            0
+        );
+        assert_eq!(iron(&db), Some(6), "the copy adds nothing");
+        assert_eq!(
+            db.checkpoint("Journal.B-copy.log").unwrap(),
+            (3, "b".into())
+        );
+        // A database that stored a copy before this rule: a rebuild still counts it once.
+        let mut old = Database::memory().unwrap();
+        old.ingest("Journal.A.log", 3, "a", &rows, &[], true)
+            .unwrap();
+        for (position, event) in &rows {
+            let raw = event.to_string();
+            old.connection
+                .execute(
+                    "INSERT INTO journal_events(source,position,digest,timestamp,event,data) VALUES('Journal.B-copy.log',?,?,?,?,?)",
+                    params![*position, digest(raw.as_bytes()), text(event, "timestamp"), text(event, "event"), raw],
+                )
+                .unwrap();
+        }
+        let rebuilt = super::replay(
+            &old.connection,
+            super::Events::All,
+            GalaxyState::default(),
+            super::nothing,
+        )
+        .unwrap();
+        assert_eq!(
+            rebuilt.commanders["F1:Live"].materials["iron"]["count"].as_u64(),
+            Some(6)
+        );
+    }
+    #[test]
     fn the_simulated_replay_fixture_imports_like_a_journal() {
         let events: Vec<(u64, Value)> = include_str!("../../fixtures/demo.jsonl")
             .lines()
@@ -1013,9 +1098,9 @@ mod tests {
                 .unwrap()
         };
         let fresh = Database::memory().unwrap();
-        assert_eq!(versions(&fresh.connection), [1, 2, 3]);
+        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4]);
         super::migrate(&fresh.connection).unwrap();
-        assert_eq!(versions(&fresh.connection), [1, 2, 3]);
+        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4]);
         // A database from before the runner: versions 1 and 2 recorded, Powerplay tables already present.
         let old = Connection::open_in_memory().unwrap();
         old.execute_batch(super::MIGRATIONS[0].1).unwrap();
@@ -1023,7 +1108,7 @@ mod tests {
         old.execute_batch(super::MIGRATIONS[1].1).unwrap();
         assert_eq!(versions(&old), [1, 2]);
         super::migrate(&old).unwrap();
-        assert_eq!(versions(&old), [1, 2, 3]);
+        assert_eq!(versions(&old), [1, 2, 3, 4]);
         let foreign_keys: i64 = old
             .query_row("PRAGMA foreign_keys", [], |r| r.get(0))
             .unwrap();
