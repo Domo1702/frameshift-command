@@ -460,6 +460,7 @@ try {
           .click();
         const dismiss = page.getByRole('button', { name: 'Dismiss popup' }).first();
         if (await dismiss.isVisible()) await dismiss.click();
+        await dismiss.waitFor({ state: 'hidden' });
         await page.screenshot({
           path: join(process.env.FRAMESHIFT_HUD_SCREENSHOTS, 'phase-3-navigation.png'),
         });

@@ -8,6 +8,26 @@ async function openHud(page: Page) {
     timeout: 12000,
   });
 }
+test('keeps the Exobiology catalogue readable at desktop and minimum widths', async ({ page }) => {
+  await page.setViewportSize({ width: 1064, height: 921 });
+  await openHud(page);
+  await page
+    .getByRole('navigation', { name: 'Tactical HUD settings' })
+    .getByRole('button', { name: 'Exobiology Intelligence' })
+    .click();
+  const inspector = page.getByRole('region', { name: 'Exobiology Intelligence', exact: true });
+  await inspector.getByRole('button', { name: 'Catalogue', exact: true }).click();
+  await inspector.getByLabel('Search biological reference').fill('Bacterium Aurasus');
+  await inspector.getByText('Bacterium Aurasus', { exact: true }).click();
+  await expect(inspector.getByText('Base payout reference', { exact: true })).toBeVisible();
+  for (const width of [1064, 560]) {
+    await page.setViewportSize({ width, height: 921 });
+    await expect
+      .poll(() => inspector.evaluate((element) => element.scrollWidth - element.clientWidth))
+      .toBeLessThanOrEqual(1);
+    await expect(inspector.getByText('Sample spacing', { exact: true })).toBeVisible();
+  }
+});
 test('persists notification presets and restores custom category rules', async ({ page }) => {
   await openHud(page);
   const tab = page

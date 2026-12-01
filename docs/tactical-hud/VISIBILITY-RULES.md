@@ -6,7 +6,7 @@ The Rust parent gates gameplay using the existing live journal watcher. It reuse
 2. The feature opt-in must be enabled.
 3. The game window must be detected.
 4. Live status and the process/session match must be valid.
-5. Ship, fighter and SRV contexts are eligible. Exterior on-foot rendering requires opt-in. Taxi, social interiors and multicrew are excluded.
+5. Ship and fighter contexts are eligible. The Visibility controls allow SRV rendering by default and offer an opt-in for exterior on-foot rendering. Taxi, social interiors and multicrew are excluded.
 6. Configured reported GUI interfaces and hyperspace charging or transit suppress rendering.
 7. Minimized windows always suppress rendering. Loss of focus suppresses by default.
 8. The requested overlay mode must permit display.
