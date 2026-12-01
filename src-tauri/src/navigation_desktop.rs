@@ -12,11 +12,10 @@ pub fn navigation_action(
     app: tauri::AppHandle,
     commander_id: String,
     demo: bool,
-    action: String,
-    value: Value,
+    request: navigation::NavigationAction,
 ) -> crate::error::CommandResult<()> {
     use crate::error::{AppError, Classify, ErrorCode};
-    if value.to_string().len() > 2_000_000 {
+    if serde_json::to_string(&request).map_or(0, |s| s.len()) > 2_000_000 {
         return Err(AppError::new(
             ErrorCode::InvalidInput,
             "Navigation input exceeds 2 MB",
@@ -42,7 +41,7 @@ pub fn navigation_action(
         .code(ErrorCode::NotFound)?;
     // WHY: everything the route rules reject is a refusal of a well-formed request (the plan belongs to another
     // ship, the route is finished, ...); Elite Intel reports these to the commander as "refused".
-    navigation::action(commander, &action, value, &chrono::Utc::now().to_rfc3339())
+    navigation::apply_action(commander, &request, &chrono::Utc::now().to_rfc3339())
         .code(ErrorCode::Refused)?;
     db.save_state(next).code(ErrorCode::Storage)?;
     drop(db);

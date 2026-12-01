@@ -90,7 +90,12 @@ export function NavigationRuntime({
         });
       const fuel = carrierFuel(n, now),
         required = routeTotals(route, n.settings).fuel,
-        budget = tritiumBudget(required, fuel.tank, n.settings.cargo_tritium, n.settings.reserve),
+        budget = tritiumBudget(
+          required,
+          fuel.tank,
+          n.settings.cargo_tritium ?? null,
+          n.settings.reserve,
+        ),
         low = route.kind === 'carrier' && !fuel.stale && (budget.deficit ?? 0) > 0;
       if (low && !state.low)
         pending.push({

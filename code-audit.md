@@ -793,6 +793,14 @@ that touch the outside world (network, OpenAI, Windows APIs, child processes, ov
     `tactical_hud_sync(Presentation)`, `query_spansh(NearbySearch)` with `deny_unknown_fields`). Fix:
     `#[serde(tag = "action")]` enums per command, so Tauri rejects unknown actions and malformed payloads before the
     handler runs. Part of finding 2. Labels: `contract`, `api`, `design`.
+    **Status: started** (step 4d). `navigation_action` takes a typed `navigation::NavigationAction` (`{ action, value }`,
+    14 actions, each with its payload type), generated for TypeScript along with `NavigationSettings`; a misspelt
+    action or a wrong payload is refused when the request arrives. The existing dispatcher is reached through
+    `navigation::apply_action`, which is tested to behave exactly like the old string form. Updated callers: the
+    Navigation screen, Elite Intel's route code in FrameShift (the WebSocket protocol to Elite Intel is unchanged), the
+    overlay hotkeys, the navigation test fixture, one Playwright spec and `navigation-workspace-smoke.mjs`. The other
+    action-string commands (overlays, HUD controls, voice library, operations) follow the same pattern as each module
+    is worked on.
 
 ### Low
 

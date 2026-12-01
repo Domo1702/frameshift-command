@@ -21,28 +21,8 @@ export const navigationEvents = [
   'deviated',
 ] as const;
 export type NavigationEvent = (typeof navigationEvents)[number];
-export type NavigationSettings = {
-  network: boolean;
-  carrier_range: number;
-  ship_range: number | null;
-  ship_reserve: number | null;
-  tank: number | null;
-  cargo_tritium: number | null;
-  cargo_load: number | null;
-  reserve: number;
-  manual_carrier_location: string;
-  manual_ship_location: string;
-  values_at: string;
-  preparation_minutes: number;
-  transit_minutes: number;
-  cooldown_minutes: number;
-  ship_seconds: number;
-  notifications: Partial<Record<NavigationEvent, boolean>>;
-  game: Partial<Record<NavigationEvent, boolean>>;
-  voice: Partial<Record<NavigationEvent, boolean>>;
-  fsd_threshold: number;
-  reminders: boolean;
-};
+import type { NavigationSettings } from './generated/NavigationSettings';
+export type { NavigationSettings };
 export type NavigationState = {
   routes: RoutePlan[];
   active: string | null;

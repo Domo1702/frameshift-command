@@ -15,7 +15,11 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import type { Commander } from '../lib/types';
-import { navigationAction, useNavigationActionPending } from '../lib/navigation-action';
+import {
+  navigationAction,
+  type NavigationAction,
+  useNavigationActionPending,
+} from '../lib/navigation-action';
 import { ownedCarrier } from '../lib/carrier';
 import {
   currentRoute,
@@ -90,14 +94,14 @@ export function NavigationWorkspace({
       if (scopeRef.current === scope) scopeRef.current = '';
     };
   }, [scope]);
-  async function act(action: string, value: unknown = null) {
+  async function act(request: NavigationAction) {
     if (!c) return false;
     const owner = scope;
     setActing(true);
     setError('');
     setMessage('');
     try {
-      await navigationAction({ commanderId: c.id, demo, action, value });
+      await navigationAction({ commanderId: c.id, demo, request });
       return true;
     } catch (e) {
       if (scopeRef.current === owner) setError(String(e));
@@ -146,12 +150,16 @@ export function NavigationWorkspace({
     const owner = scope,
       ticket = generation.current,
       plan = pending.result.plan;
-    if (!(await act('save', plan)) || owner !== scopeRef.current || ticket !== generation.current)
+    if (
+      !(await act({ action: 'save', value: plan })) ||
+      owner !== scopeRef.current ||
+      ticket !== generation.current
+    )
       return;
     setPending(null);
     setSelected(plan.id);
     if (track) {
-      if ((await act('track', plan.id)) && owner === scopeRef.current)
+      if ((await act({ action: 'track', value: plan.id })) && owner === scopeRef.current)
         setMessage('Route saved and tracking');
     } else setMessage('Route saved');
   }
@@ -363,11 +371,11 @@ export function NavigationWorkspace({
                       )}
                       {tracking && !finished ? (
                         <>
-                          <button disabled={busy} onClick={() => void act('pause')}>
+                          <button disabled={busy} onClick={() => void act({ action: 'pause' })}>
                             <Pause size={16} />
                             Pause
                           </button>
-                          <button disabled={busy} onClick={() => void act('confirm')}>
+                          <button disabled={busy} onClick={() => void act({ action: 'confirm' })}>
                             <Check size={16} />
                             Mark reached
                           </button>
@@ -376,7 +384,7 @@ export function NavigationWorkspace({
                         <button
                           className="primary"
                           disabled={busy}
-                          onClick={() => void act('track', route.id)}
+                          onClick={() => void act({ action: 'track', value: route.id })}
                         >
                           {finished ? <RotateCcw size={16} /> : <Play size={16} />}
                           {finished
@@ -428,7 +436,9 @@ export function NavigationWorkspace({
                   {tracking && n.telemetry?.warning && (
                     <div className="nav-warning">
                       {n.telemetry.warning.text}
-                      <button onClick={() => void act('dismiss_warning')}>Dismiss</button>
+                      <button onClick={() => void act({ action: 'dismiss_warning' })}>
+                        Dismiss
+                      </button>
                     </div>
                   )}
                   {route.kind === 'carrier' && route.carrier_id && !ownedCarrier(c.carrier)?.id && (
@@ -535,7 +545,7 @@ function RouteActions({
   plan: RoutePlan;
   tracking: boolean;
   busy: boolean;
-  act: (action: string, value?: unknown) => Promise<boolean>;
+  act: (request: NavigationAction) => Promise<boolean>;
 }) {
   const [name, setName] = useState(r.name),
     [next, setNext] = useState<number | null>(null);
@@ -555,7 +565,7 @@ function RouteActions({
         </label>
         <button
           disabled={busy || name === r.name || !name.trim()}
-          onClick={() => void act('rename', { id: r.id, name })}
+          onClick={() => void act({ action: 'rename', value: { id: r.id, name } })}
         >
           Rename
         </button>
@@ -563,14 +573,17 @@ function RouteActions({
           <Download size={15} />
           Export
         </button>
-        <button disabled={busy || tracking} onClick={() => void act('delete', r.id)}>
+        <button
+          disabled={busy || tracking}
+          onClick={() => void act({ action: 'delete', value: r.id })}
+        >
           <Trash2 size={15} />
           Delete
         </button>
       </div>
       {tracking && (
         <div className="nav-actions">
-          <button disabled={busy || r.next <= 1} onClick={() => void act('previous')}>
+          <button disabled={busy || r.next <= 1} onClick={() => void act({ action: 'previous' })}>
             <ArrowLeft size={15} />
             Previous stop
           </button>
@@ -591,7 +604,7 @@ function RouteActions({
           <button
             disabled={busy}
             onClick={async () => {
-              if (await act('set_next', nextStop)) setNext(null);
+              if (await act({ action: 'set_next', value: nextStop })) setNext(null);
             }}
           >
             Set next stop

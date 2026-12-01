@@ -112,12 +112,13 @@ export function installNavigationBridge() {
     }
     if (name === 'navigation_overlay_action') return;
     if (name === 'navigation_action') {
-      const v = args.value,
+      // The backend's typed request: `{ action, value }` (navigation::NavigationAction).
+      const { action, value: v } = args.request,
         r = n.routes.find((r) => r.id === n.active);
-      switch (args.action) {
+      switch (action) {
         case 'pause':
         case 'cancel':
-          r.status = args.action === 'pause' ? 'paused' : 'cancelled';
+          r.status = action === 'pause' ? 'paused' : 'cancelled';
           n.active = null;
           break;
         case 'track': {

@@ -109,15 +109,21 @@ pub struct Route {
     pub reviewed: bool,
     pub observed_jumps: u32,
 }
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
 #[serde(default)]
+#[ts(export, rename = "NavigationSettings")]
 pub struct Settings {
     pub network: bool,
     pub carrier_range: f64,
+    #[ts(optional = nullable)]
     pub ship_range: Option<f64>,
+    #[ts(optional = nullable)]
     pub ship_reserve: Option<f64>,
+    #[ts(optional = nullable)]
     pub tank: Option<f64>,
+    #[ts(optional = nullable)]
     pub cargo_tritium: Option<f64>,
+    #[ts(optional = nullable)]
     pub cargo_load: Option<f64>,
     pub reserve: f64,
     pub manual_carrier_location: String,
@@ -346,6 +352,53 @@ fn notice(
     n.notices.insert(0,json!({"id":format!("{source}:{kind}"),"kind":kind,"timestamp":at,"title":title,"description":description}));
     n.notices.truncate(30);
 }
+/// One change to a commander's navigation, as the front end and Elite Intel send it: `{ action, value }`.
+/// A misspelt action or a payload of the wrong shape is refused when the request arrives.
+#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
+#[serde(tag = "action", content = "value", rename_all = "snake_case")]
+#[ts(export)]
+pub enum NavigationAction {
+    Settings(Settings),
+    Save(Route),
+    /// Make a saved route the active one (route ID).
+    Activate(String),
+    /// Follow a route, starting a finished one over (route ID).
+    Track(String),
+    Pause,
+    Cancel,
+    Rename {
+        id: String,
+        name: String,
+    },
+    /// Route ID.
+    Delete(String),
+    Duplicate {
+        id: String,
+        new_id: String,
+    },
+    Reverse {
+        id: String,
+        new_id: String,
+    },
+    /// Mark the next waypoint reached by hand.
+    Confirm,
+    Previous,
+    /// Waypoint index to continue from.
+    SetNext(usize),
+    DismissWarning,
+}
+
+/// Applies a typed navigation request.
+pub fn apply_action(c: &mut Commander, request: &NavigationAction, at: &str) -> Result<()> {
+    // WHY: the dispatcher below predates the typed request; converting back to its `{ action, value }` form keeps
+    // its behaviour exactly while the boundary is typed.
+    let parts = serde_json::to_value(request).map_err(|e| e.to_string())?;
+    let name = parts["action"]
+        .as_str()
+        .ok_or("Navigation action missing")?;
+    action(c, name, parts["value"].clone(), at)
+}
+
 pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result<()> {
     let n = &mut c.navigation;
     match action {

@@ -400,3 +400,49 @@ fn stored_routes_keep_their_strings_and_unknown_values_still_load() {
     let future: Route = serde_json::from_value(json!({"id":"r","status":"archived"})).unwrap();
     assert_eq!(future.status, RouteStatus::Unknown);
 }
+#[test]
+fn navigation_requests_arrive_in_the_shape_the_front_end_sends() {
+    let parse = |v: Value| serde_json::from_value::<NavigationAction>(v);
+    assert!(
+        matches!(parse(json!({"action":"track","value":"r1"})).unwrap(), NavigationAction::Track(id) if id == "r1")
+    );
+    assert!(matches!(
+        parse(json!({"action":"pause","value":null})).unwrap(),
+        NavigationAction::Pause
+    ));
+    assert!(matches!(
+        parse(json!({"action":"confirm"})).unwrap(),
+        NavigationAction::Confirm
+    ));
+    assert!(matches!(
+        parse(json!({"action":"set_next","value":3})).unwrap(),
+        NavigationAction::SetNext(3)
+    ));
+    assert!(matches!(
+        parse(json!({"action":"rename","value":{"id":"r1","name":"Home"}})).unwrap(),
+        NavigationAction::Rename { .. }
+    ));
+    assert!(
+        parse(json!({"action":"trak","value":"r1"})).is_err(),
+        "misspelt action"
+    );
+    assert!(
+        parse(json!({"action":"set_next","value":"three"})).is_err(),
+        "wrong payload"
+    );
+}
+
+#[test]
+fn a_typed_request_behaves_exactly_like_the_old_action() {
+    let mut typed = c("galaxy");
+    let mut untyped = c("galaxy");
+    let at = "2026-11-02T10:01:00Z";
+    apply_action(&mut typed, &NavigationAction::Confirm, at).unwrap();
+    action(&mut untyped, "confirm", Value::Null, at).unwrap();
+    assert_eq!(
+        serde_json::to_value(&typed.navigation.routes).unwrap(),
+        serde_json::to_value(&untyped.navigation.routes).unwrap()
+    );
+    apply_action(&mut typed, &NavigationAction::SetNext(1), at).unwrap();
+    assert_eq!(typed.navigation.routes[0].next, 1);
+}

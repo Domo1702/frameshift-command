@@ -134,8 +134,7 @@ export const routeVoice: RouteVoice = {
       await navigationAction({
         commanderId: commander.id,
         demo: false,
-        action: 'track',
-        value: id,
+        request: { action: 'track', value: id },
       });
     } catch (e) {
       // WHY: a refusal carries the route rules' own text ("Switch to the plan's ship ..."), which the commander

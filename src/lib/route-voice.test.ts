@@ -127,8 +127,7 @@ describe('routeVoice', () => {
     expect(command).toHaveBeenCalledWith('navigation_action', {
       commanderId: 'F1:Live',
       demo: false,
-      action: 'track',
-      value: 'a',
+      request: { action: 'track', value: 'a' },
     });
   });
 

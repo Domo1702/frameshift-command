@@ -223,12 +223,16 @@ pub async fn navigation_overlay_action(
         }
         "previous" | "confirm" => {
             let v = payload(&app)?;
+            let request = if action == "previous" {
+                crate::navigation::NavigationAction::Previous
+            } else {
+                crate::navigation::NavigationAction::Confirm
+            };
             crate::navigation_desktop::navigation_action(
                 app.clone(),
                 v["commanderId"].as_str().unwrap_or_default().into(),
                 v["demo"] == true,
-                action,
-                Value::Null,
+                request,
             )?;
         }
         "settings" => {

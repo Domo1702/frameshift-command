@@ -140,8 +140,8 @@ test('switching Commander while saving cannot start tracking in the abandoned pr
     (window as any).__routeActions = [];
     api.invoke = async (name: string, args: any) => {
       if (name === 'navigation_action') {
-        (window as any).__routeActions.push(args.action);
-        if (args.action === 'save')
+        (window as any).__routeActions.push(args.request.action);
+        if (args.request.action === 'save')
           await new Promise<void>((resolve) => ((window as any).__releaseSave = resolve));
       }
       return base(name, args);

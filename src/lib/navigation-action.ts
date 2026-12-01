@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from 'react';
 import { command } from './bridge';
 import { serialQueue } from './serial-queue';
+import type { NavigationAction } from './generated/NavigationAction';
+export type { NavigationAction };
 
 export type NavigationActionArgs = {
   commanderId: string;
   demo: boolean;
-  action: string;
-  value: unknown;
+  /** What to change, typed by the backend (`navigation::NavigationAction`). */
+  request: NavigationAction;
 };
 
 const actions = serialQueue();
