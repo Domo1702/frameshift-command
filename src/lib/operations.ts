@@ -53,6 +53,8 @@ export type Operations = {
   warning: JournalRecord | null;
   context: string;
   body: string | null;
+  /** Alerts the backend decided, newest first. */
+  alerts?: import('./operations-alerts').OperationAlert[];
 };
 export const cockpitDefaults = (): CockpitPreferences => ({
   auto_start: true,

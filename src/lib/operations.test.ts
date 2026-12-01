@@ -10,7 +10,7 @@ import {
   contentClass,
   collectorEstimate,
 } from './operations';
-import { operationAlert, miningCargoAlert } from './operations-alerts';
+import { alertNotification } from './operations-alerts';
 const now = Date.parse('2026-11-01T12:00:00Z'),
   stamp = new Date(now).toISOString();
 function commander(): Commander {
@@ -191,35 +191,26 @@ describe('trustworthy operations telemetry', () => {
     c.system!.SystemAddress = 2;
     expect(miningLocation(c).reserve).toBe('Unknown');
   });
-  it('alerts are opt-in, fresh, scoped and ignore imports; no minor hull spam', () => {
-    const c = commander(),
-      o = c.operations!,
-      r = {
-        id: 'source:1',
-        event: 'ProspectedAsteroid',
-        kind: 'mining' as const,
-        timestamp: stamp,
-        system: 'Sol',
-        ship: '1',
-        historical: false,
-        data: { MotherlodeMaterial: 'voidopals' },
-      };
-    expect(operationAlert(c, r, now)).toBeNull();
-    o.mining_settings.notifications = true;
-    expect(operationAlert(c, r, now)?.operation?.kind).toBe('core');
-    expect(operationAlert(c, { ...r, historical: true }, now)).toBeNull();
-    expect(operationAlert(c, r, now + 10001)).toBeNull();
-    expect(operationAlert(c, { ...r, system: 'Other' }, now)).toBeNull();
-    o.combat_settings.notifications = true;
-    expect(
-      operationAlert(c, { ...r, event: 'HullDamage', kind: 'combat', data: { Health: 0.8 } }, now),
-    ).toBeNull();
-    expect(
-      operationAlert(c, { ...r, event: 'HullDamage', kind: 'combat', data: { Health: 0.2 } }, now)
-        ?.severity,
-    ).toBe('high');
-    o.mining.started = stamp;
-    expect(miningCargoAlert(c, true, false, now)?.operation?.kind).toBe('cargo');
-    expect(miningCargoAlert(c, true, true, now)).toBeNull();
+  it('presents a backend alert without deciding anything', () => {
+    const c = commander();
+    const event = alertNotification(c, {
+      id: 'source:1:hull',
+      timestamp: stamp,
+      system: 'Sol',
+      kind: 'hull',
+      category: 'combat',
+      severity: 'critical',
+      title: 'Hull damage',
+      detail: 'Hull at 20%',
+      popup: true,
+      speech: true,
+    });
+    expect(event).toMatchObject({
+      id: 'operations:source:1:hull',
+      severity: 'high',
+      title: 'Hull damage',
+      destination: { module: 'Combat Operations' },
+      operation: { kind: 'hull', speech: true },
+    });
   });
 });

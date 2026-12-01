@@ -129,6 +129,63 @@ pub struct Operations {
     pub warning: Option<Value>,
     pub context: String,
     pub body: Option<String>,
+    /// Alerts decided here (`alert_rules`), newest first, for the screens and voice to deliver.
+    pub alerts: Vec<OperationAlert>,
+    /// When each alert kind last fired, in event milliseconds, for the per-kind cooldown.
+    pub alert_cooldowns: BTreeMap<String, i64>,
+    /// The hold level last seen, so a cargo alert fires only when the hold gets fuller.
+    pub cargo_level: crate::mining_intel::CargoLevel,
+}
+/// An alert ready for delivery: the rule's decision, where it happened, and which channels the commander allows.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct OperationAlert {
+    pub id: String,
+    pub timestamp: String,
+    pub system: String,
+    #[serde(flatten)]
+    pub alert: crate::alert_rules::Alert,
+    pub popup: bool,
+    pub speech: bool,
+}
+/// The same alert kind fires at most once per this many milliseconds.
+const ALERT_COOLDOWN_MS: i64 = 30_000;
+/// Only events this recent raise alerts; older ones are catching up, not happening now.
+const ALERT_MAX_AGE_MS: i64 = 10_000;
+fn raise(
+    ops: &mut Operations,
+    alert: crate::alert_rules::Alert,
+    id: String,
+    stamp: &str,
+    at: i64,
+    system: &str,
+) {
+    let prefs = if alert.category == "mining" {
+        &ops.mining_settings
+    } else {
+        &ops.combat_settings
+    };
+    let (popup, speech) = (prefs.notifications, prefs.speech);
+    if !popup && !speech {
+        return;
+    }
+    let last = ops.alert_cooldowns.get(&alert.kind).copied();
+    if last.is_some_and(|last| (0..ALERT_COOLDOWN_MS).contains(&(at - last))) {
+        return;
+    }
+    ops.alert_cooldowns.insert(alert.kind.clone(), at);
+    ops.alerts.insert(
+        0,
+        OperationAlert {
+            id,
+            timestamp: stamp.into(),
+            system: system.into(),
+            alert,
+            popup,
+            speech,
+        },
+    );
+    ops.alerts.truncate(20);
 }
 pub fn time(v: &str) -> Option<i64> {
     chrono::DateTime::parse_from_rfc3339(v)
@@ -258,9 +315,26 @@ pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
 pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
     let stamp = string(v, "timestamp");
     let Some(at) = time(&stamp) else { return };
-    crate::mining_intel::observe(c, v, source, historical, at);
+    // Mining facts (scans, motherlodes, refined units) count only when mining intelligence accepted the same event
+    // (decision D3); this session keeps its own window, controls and the counts mining intelligence does not keep.
+    let mining_fact = crate::mining_intel::observe(c, v, source, historical, at);
     crate::hud_exobiology::observe(c, v, historical, at);
     let event = string(v, "event");
+    let live = !historical && chrono::Utc::now().timestamp_millis() - at <= ALERT_MAX_AGE_MS;
+    let system = c.system["StarSystem"]
+        .as_str()
+        .unwrap_or_default()
+        .to_owned();
+    if let Some(reading) = crate::mining_intel::cargo_reading(c) {
+        let previous = std::mem::replace(&mut c.operations.cargo_level, reading.level);
+        let mining = c.operations.mining.started.is_some() && c.operations.mining.ended.is_none();
+        if live && mining {
+            if let Some(alert) = crate::alert_rules::cargo(previous, &reading) {
+                let id = format!("{source}:{}", alert.kind);
+                raise(&mut c.operations, alert, id, &stamp, at, &system);
+            }
+        }
+    }
     let context = format!(
         "{}:{}",
         c.system["StarSystem"].as_str().unwrap_or_default(),
@@ -479,7 +553,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
             &mut ops.combat
         };
         match event.as_str() {
-            "ProspectedAsteroid" => {
+            "ProspectedAsteroid" if mining_fact => {
                 session.count("prospected", 1);
                 if v["MotherlodeMaterial"]
                     .as_str()
@@ -488,12 +562,11 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
                     session.count("motherlodes", 1);
                 }
             }
-            "MiningRefined" => {
-                session.count("refined", 1);
-                *session
-                    .refined
-                    .entry(string(v, "Type").to_lowercase())
-                    .or_default() += 1;
+            "MiningRefined" if mining_fact => {
+                if let Some(mineral) = crate::mining_intel::mineral(&string(v, "Type")) {
+                    session.count("refined", 1);
+                    *session.refined.entry(mineral).or_default() += 1;
+                }
             }
             "AsteroidCracked" => session.count("cracked", 1),
             "CollectCargo" => {
@@ -540,6 +613,23 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
             _ => {}
         }
     }
+    if live {
+        let mining_heat = ops.mining.started.is_some()
+            && ops.mining.ended.is_none()
+            && !ops.combat.counts.contains_key("attacks");
+        let found = if event == "ProspectedAsteroid" {
+            crate::mining_intel::scan_finding(c, at)
+                .as_ref()
+                .and_then(crate::alert_rules::scan)
+        } else {
+            crate::alert_rules::journal(v, mining_heat)
+        };
+        if let Some(alert) = found {
+            let id = format!("{source}:{}", alert.kind);
+            raise(&mut c.operations, alert, id, &stamp, at, &system);
+        }
+    }
+    let ops = &mut c.operations;
     ops.recent.insert(
         0,
         Record {

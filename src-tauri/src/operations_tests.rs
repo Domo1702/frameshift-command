@@ -477,3 +477,59 @@ fn starting_active_combat_is_idempotent_and_reset_still_excludes_old_awards() {
         200
     );
 }
+
+#[test]
+fn live_events_raise_one_rust_decided_alert_per_kind_and_cooldown() {
+    let mut s = GalaxyState::default();
+    let at =
+        |offset_s: i64| (chrono::Utc::now() + chrono::Duration::seconds(offset_s)).to_rfc3339();
+    let mut send =
+        |seq: u64, v: Value, historical: bool| s.apply(&v, &format!("live:{seq}"), historical);
+    send(
+        0,
+        json!({"event":"LoadGame","FID":"F1","Commander":"QA","ShipID":1,"Ship":"python","timestamp":at(-5)}),
+        true,
+    );
+    send(
+        1,
+        json!({"event":"Location","StarSystem":"Sol","timestamp":at(-5)}),
+        true,
+    );
+    {
+        let ops = &mut s.commanders.get_mut("F1:Live").unwrap().operations;
+        ops.combat_settings.notifications = true;
+    }
+    let hull = |health: f64, when: String| json!({"event":"HullDamage","Health":health,"PlayerPilot":true,"Fighter":false,"timestamp":when});
+    let mut send =
+        |seq: u64, v: Value, historical: bool| s.apply(&v, &format!("live:{seq}"), historical);
+    send(2, hull(0.2, at(-4)), true);
+    send(3, hull(0.9, at(-3)), false);
+    send(4, hull(0.2, at(-2)), false);
+    send(5, hull(0.1, at(-1)), false);
+    let ops = &s.commanders["F1:Live"].operations;
+    assert_eq!(
+        ops.alerts.len(),
+        1,
+        "replayed, above-threshold and cooled-down events add nothing"
+    );
+    let alert = &ops.alerts[0];
+    assert_eq!(alert.id, "live:4:hull");
+    assert_eq!(alert.alert.severity, crate::alert_rules::Severity::Critical);
+    assert!(alert.popup && !alert.speech);
+    assert_eq!(alert.system, "Sol");
+}
+
+#[test]
+fn alerts_respect_the_commanders_channels() {
+    let mut s = state();
+    let now = chrono::Utc::now().to_rfc3339();
+    s.apply(
+        &json!({"event":"UnderAttack","timestamp":now}),
+        "live:9",
+        false,
+    );
+    assert!(
+        s.commanders["F1:Live"].operations.alerts.is_empty(),
+        "both channels off"
+    );
+}

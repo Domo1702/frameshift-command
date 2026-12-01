@@ -1913,61 +1913,49 @@ fn notification_rule(
     use Priority::{Critical, Information, Success, Warning};
     let detail = |keys: &[&str]| name(raw, keys);
     let optional = |keys: &[&str]| detail(keys).unwrap_or_default();
-    let (category, priority, title, icon, message) = match kind {
-        "ShieldState" => {
-            if raw["ShieldsUp"].as_bool()? {
-                (
-                    "safety",
-                    Success,
-                    "SHIELDS RESTORED",
-                    "shieldBlue",
-                    String::new(),
-                )
-            } else {
-                (
-                    "safety",
-                    Critical,
-                    "SHIELDS OFFLINE",
-                    "shield",
-                    "Ship shields lost".into(),
-                )
+    // Ship-safety and combat alerts: whether they fire and how serious they are is decided once, in alert_rules,
+    // for the HUD, the Operations popup and voice alike. The HUD only chooses its wording and icon.
+    if matches!(
+        kind,
+        "ShieldState"
+            | "HullDamage"
+            | "HeatWarning"
+            | "HeatDamage"
+            | "Interdicted"
+            | "UnderAttack"
+            | "Bounty"
+            | "FactionKillBond"
+            | "CapShipBond"
+    ) {
+        let alert = crate::alert_rules::journal(raw, false)?;
+        let (category, title, icon) = match alert.kind.as_str() {
+            "shield-up" => ("safety", "SHIELDS RESTORED", "shieldBlue"),
+            "shield-down" => ("safety", "SHIELDS OFFLINE", "shield"),
+            "hull" => ("safety", "HULL DAMAGE REPORTED", "hull"),
+            "heat" | "heat-mining" if kind == "HeatDamage" => {
+                ("safety", "HEAT DAMAGE REPORTED", "alert")
             }
-        }
-        "HullDamage"
-            if raw["PlayerPilot"] == true && raw["Fighter"] == false && raw["SRV"] != true =>
-        {
-            let health = number(&raw["Health"], 0., 1.)? * 100.;
-            (
-                "safety",
-                if health <= 25. { Critical } else { Warning },
-                "HULL DAMAGE REPORTED",
-                "hull",
-                format!("Hull at event {health:.0}%"),
-            )
-        }
-        "HeatWarning" => ("safety", Warning, "HEAT WARNING", "alert", String::new()),
-        "HeatDamage" => (
-            "safety",
-            Warning,
-            "HEAT DAMAGE REPORTED",
-            "alert",
-            String::new(),
-        ),
-        "Interdicted" => (
-            "safety",
-            Warning,
-            "INTERDICTION REPORTED",
-            "alert",
-            String::new(),
-        ),
-        "UnderAttack" => ("combat", Critical, "UNDER ATTACK", "alert", String::new()),
-        "Bounty" => (
-            "combat",
-            Success,
-            "BOUNTY AWARDED",
-            "credits",
-            format!("{} Cr", raw["TotalReward"].as_u64()?),
-        ),
+            "heat" | "heat-mining" => ("safety", "HEAT WARNING", "alert"),
+            "interdicted" => ("safety", "INTERDICTION REPORTED", "alert"),
+            "attack" => ("combat", "UNDER ATTACK", "alert"),
+            "bounty" => ("combat", "BOUNTY AWARDED", "credits"),
+            _ => ("combat", "COMBAT BOND AWARDED", "credits"),
+        };
+        let priority = match alert.severity {
+            crate::alert_rules::Severity::Critical => Critical,
+            crate::alert_rules::Severity::Warning => Warning,
+            crate::alert_rules::Severity::Success => Success,
+            crate::alert_rules::Severity::Info => Information,
+        };
+        let message = match alert.value {
+            Some(credits) => format!("{credits} Cr"),
+            None => alert.detail,
+        };
+        return Some(Candidate::new(
+            category, priority, title, message, icon, title,
+        ));
+    }
+    let (category, priority, title, icon, message) = match kind {
         "FSDJump" | "CarrierJump" => (
             "navigation",
             Information,
@@ -2212,6 +2200,35 @@ mod tests {
         journal,
     };
     use std::{fs::OpenOptions, io::Write};
+    #[test]
+    fn hud_cards_use_the_shared_alert_rules() {
+        let card = |raw: Value| {
+            notification_rule(raw["event"].as_str().unwrap(), &raw, &Value::Null, 30.)
+                .map(|c| (c.title, c.priority))
+        };
+        let hull = |health: f64| json!({"event":"HullDamage","Health":health,"PlayerPilot":true,"Fighter":false});
+        assert_eq!(
+            card(hull(0.8)),
+            None,
+            "no card above 40%, as for the popup and voice"
+        );
+        assert_eq!(
+            card(hull(0.35)),
+            Some(("HULL DAMAGE REPORTED", Priority::Warning))
+        );
+        assert_eq!(
+            card(hull(0.2)),
+            Some(("HULL DAMAGE REPORTED", Priority::Critical))
+        );
+        assert_eq!(
+            card(json!({"event":"FactionKillBond","Reward":4000})),
+            Some(("COMBAT BOND AWARDED", Priority::Success))
+        );
+        assert_eq!(
+            card(json!({"event":"Interdicted"})),
+            Some(("INTERDICTION REPORTED", Priority::Warning))
+        );
+    }
 
     fn append(file: &Path, events: &[Value]) {
         let mut file = OpenOptions::new()

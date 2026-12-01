@@ -89,7 +89,8 @@ impl Default for Profile {
     }
 }
 
-fn mineral(raw: &str) -> Option<String> {
+/// The canonical mineral id for a journal commodity name, or `None` for anything mining intelligence does not track.
+pub fn mineral(raw: &str) -> Option<String> {
     let name = raw.trim();
     if name.is_empty() || name.len() > 96 || name.chars().any(char::is_control) {
         return None;
@@ -923,9 +924,16 @@ impl MiningIntel {
         }
     }
 
-    fn observe(&mut self, c: &Commander, v: &Value, source: &str, historical: bool, at: i64) {
+    fn observe(
+        &mut self,
+        c: &Commander,
+        v: &Value,
+        source: &str,
+        historical: bool,
+        at: i64,
+    ) -> bool {
         let Some(event) = v["event"].as_str() else {
-            return;
+            return false;
         };
         if !LOCATION_BOUNDARIES.contains(&event)
             && !CARGO_EVENTS.contains(&event)
@@ -934,14 +942,14 @@ impl MiningIntel {
                 "Cargo" | "ProspectedAsteroid" | "AsteroidCracked" | "Loadout"
             )
         {
-            return;
+            return false;
         }
         if c.mode.eq_ignore_ascii_case("demo") || v["Taxi"] == true || v["Multicrew"] == true {
-            return;
+            return false;
         }
         let ship = c.current_ship.as_deref().unwrap_or_default();
         if ship.is_empty() {
-            return;
+            return false;
         }
         if historical && self.cursor.is_none() && self.trip.is_none() {
             if event == "Cargo" {
@@ -952,10 +960,10 @@ impl MiningIntel {
             {
                 self.cargo_pending = true;
             }
-            return;
+            return true;
         }
         if self.cursor.is_some_and(|prev| at < prev) {
-            return;
+            return false;
         }
         if self.cursor != Some(at) {
             self.same_time_ids.clear();
@@ -966,7 +974,7 @@ impl MiningIntel {
             if !historical {
                 self.ignored_duplicate = self.ignored_duplicate.saturating_add(1);
             }
-            return;
+            return false;
         }
         let ship_changed = self.cargo.as_ref().is_some_and(|cargo| cargo.ship != ship)
             || self
@@ -1074,10 +1082,14 @@ impl MiningIntel {
             self.scans.push_front(scan);
             self.scans.truncate(profile.scan_retention);
         }
+        true
     }
 }
 
-pub fn observe(c: &mut Commander, v: &Value, source: &str, historical: bool, at: i64) {
+/// Applies one journal event. Returns whether mining intelligence accepted it as a genuine observation (not a
+/// demo, taxi or multicrew event, not out of order, not a duplicate), so the Operations session counts the same
+/// facts (decision D3). Events it does not track return false.
+pub fn observe(c: &mut Commander, v: &Value, source: &str, historical: bool, at: i64) -> bool {
     if v["event"].as_str().is_none_or(|event| {
         !LOCATION_BOUNDARIES.contains(&event)
             && !CARGO_EVENTS.contains(&event)
@@ -1086,11 +1098,12 @@ pub fn observe(c: &mut Commander, v: &Value, source: &str, historical: bool, at:
                 "Cargo" | "ProspectedAsteroid" | "AsteroidCracked" | "Loadout"
             )
     }) {
-        return;
+        return false;
     }
     let mut state = std::mem::take(&mut c.operations.mining_intel);
-    state.observe(c, v, source, historical, at);
+    let accepted = state.observe(c, v, source, historical, at);
     c.operations.mining_intel = state;
+    accepted
 }
 
 fn quantities(cargo: &Cargo) -> BTreeMap<String, u64> {
@@ -1281,6 +1294,83 @@ fn visible_scan<'a>(state: &'a MiningIntel, ship: &str, now: i64) -> Option<&'a 
 
 pub fn commander_scope(c: &Commander) -> String {
     crate::db::digest(c.id.as_bytes())[..16].to_owned()
+}
+
+/// How full the hold is, for mining alerts: "filling" from the active profile's warning percentage, "full" at no
+/// free space. One reading for the Tactical HUD, the Operations popup and voice.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum CargoLevel {
+    #[default]
+    Normal,
+    Filling,
+    Full,
+}
+
+/// The current ship's hold as `mining_intel` sees it.
+pub struct CargoReading {
+    pub level: CargoLevel,
+    pub used: u64,
+    pub capacity: u64,
+}
+
+pub fn cargo_reading(c: &Commander) -> Option<CargoReading> {
+    let state = &c.operations.mining_intel;
+    let profile = state.profile();
+    let cargo = state.ship_cargo(c.current_ship.as_deref().unwrap_or_default())?;
+    let capacity = capacity(c).filter(|n| *n > 0 && cargo.used <= *n)?;
+    let level = if cargo.used == capacity {
+        CargoLevel::Full
+    } else if 100. * cargo.used as f64 / capacity as f64 >= f64::from(profile.cargo_warning) {
+        CargoLevel::Filling
+    } else {
+        CargoLevel::Normal
+    };
+    Some(CargoReading {
+        level,
+        used: cargo.used,
+        capacity,
+    })
+}
+
+/// What a prospector scan found, rated by the active mining profile.
+pub struct ScanFinding {
+    /// The motherlode (core) material's display name, when the scan reported one.
+    pub motherlode: Option<String>,
+    /// True when the profile rates the scan Excellent; false for Recommended.
+    pub excellent: bool,
+    /// True when the profile rates the scan Recommended or better.
+    pub worth_mining: bool,
+    /// The highest-concentration mineral the profile is looking for, as (name, percent).
+    pub best: Option<(String, f64)>,
+}
+
+/// The latest scan's finding, if `event_at` is that scan's time (so callers rate the event they just applied).
+pub fn scan_finding(c: &Commander, event_at: i64) -> Option<ScanFinding> {
+    let state = &c.operations.mining_intel;
+    let scan = state
+        .last_scan
+        .as_ref()
+        .filter(|scan| scan.at == event_at)?;
+    let profile = state.profile();
+    let cargo = state.ship_cargo(&scan.ship);
+    let free = cargo.and_then(|cargo| capacity(c)?.checked_sub(cargo.used));
+    let tier = recommend(scan, &profile, free, cargo.map(|c| c.limpets)).tier;
+    let best = scan
+        .minerals
+        .iter()
+        .filter(|m| profile.rules.iter().any(|rule| rule.mineral == m.id))
+        .max_by(|a, b| a.percent.total_cmp(&b.percent))
+        .map(|m| (m.name.clone(), m.percent));
+    Some(ScanFinding {
+        motherlode: scan
+            .motherlode_name
+            .clone()
+            .or_else(|| scan.motherlode.clone()),
+        excellent: tier == Tier::Excellent,
+        worth_mining: tier >= Tier::Recommended,
+        best,
+    })
 }
 
 pub fn view(c: &Commander, now: i64, detail: bool) -> Value {

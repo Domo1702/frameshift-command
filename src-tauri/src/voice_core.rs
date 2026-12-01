@@ -371,8 +371,14 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
             "cargo" if s.option("miningOperations") => {
                 ("mining", "Mining cargo is nearly full.".into(), 2)
             }
+            "cargo-full" if s.option("miningOperations") => {
+                ("mining", "Cargo hold is full.".into(), 1)
+            }
             "heat-mining" if s.option("miningOperations") => {
                 ("mining", "Overheating warning. Check your ship.".into(), 0)
+            }
+            "interdicted" if s.option("combatOperations") => {
+                ("other", "Interdiction reported.".into(), 0)
             }
             "attack" if s.option("combatOperations") => {
                 ("other", "Incoming attack reported.".into(), 0)

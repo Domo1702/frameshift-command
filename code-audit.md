@@ -881,6 +881,16 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     owner for "which events become alerts, at which thresholds" (the Rust side already has the HUD's preferences and
     priorities), and let voice, HUD and toast surfaces subscribe to that one decision. Labels: `logic`,
     `consistency`, `duplication`.
+    **Status: resolved for combat and mining** (step 3e, decision D4, rule set confirmed 2026-12-01).
+    `src-tauri/src/alert_rules.rs` decides ship-safety, combat, scan and cargo alerts once: hull only for the ship being
+    flown (warning at 40% or less, critical at 25% or less); shields; heat (filed under mining while a mining session runs
+    without attacks); attack; interdiction; bounty and both bond types; asteroid cores; scans the active mining profile
+    rates Recommended or better; hold filling then full. `operations::apply` raises them for live events (at most 10 s
+    old) with a 30 s per-kind cooldown and the commander's allowed channels into `operations.alerts`; the Tactical HUD
+    takes the same decisions for its cards and keeps only its wording and icons. Voice phrases the two new kinds.
+    `OperationsRuntime.tsx` now only delivers new alerts. Tested in `alert_rules`, `operations_tests` and the HUD tests.
+    Left for a later step: the other front-end alert producers (arrival, Explorer discovery, Navigation, Powerplay,
+    community exobiology, HGE).
 
 55. `src-tauri/src/hud_telemetry.rs:846-1029`: **Typed results are flattened to JSON and read back by string
     keys.** `mining_intel::view` and `hud_exobiology::view` build their output from typed structs, return it as
@@ -915,6 +925,12 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     (`MiningIntelligence.tsx`), so two screens can report different totals for the same session. Fix: decide which
     model is authoritative (the typed `mining_intel` one looks like the successor), derive the other from it, then
     remove the duplicate. Labels: `duplication`, `consistency`, `design`.
+    **Status: resolved** (step 3e, decision D3). `mining_intel::observe` reports whether it accepted an event (not
+    a demo, taxi or multicrew event, not out of order, not a duplicate). The Operations session counts scans,
+    motherlodes and refined units only for accepted events, and refined only for minerals mining intelligence tracks,
+    so both screens count the same facts; the session keeps its own window, controls (start, pause, auto-start) and the
+    counts mining intelligence does not keep (cracked, pickups, combat). The HUD's single platinum threshold now only
+    drives its built-in replay scenarios.
 
 58. `src-tauri/src/mining_intel.rs` and `hud_exobiology.rs`: **Two parallel feature modules with the same
     skeleton.** Each defines `Trip`, `Sale`, a trip status enum, `observe`, `view(c, now, detail)`,
@@ -1074,6 +1090,9 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     90% full; notable composition at 20% or more platinum, painite or low-temperature diamonds) sit alongside the
     Rust `mining_intel` recommendation tiers and the HUD's cargo warnings. They read `operations.mining` (finding 57)
     and feed voice (finding 54). Resolve together with findings 54 and 57. Labels: `duplication`, `consistency`.
+    **Status: resolved** (step 3e). The TypeScript rules in `operations-alerts.ts` are gone; the file only presents a
+    backend alert as a notification. Composition uses the mining profile's per-mineral rating, cargo uses mining
+    intelligence's levels.
 
 70. `src/lib/slef.ts:96-115`: **The SLEF import treats unknown input as `any`.** `raw.map((entry: JournalRecord) =>
     ...)` turns the `unknown` file content into `Record<string, any>`, so `appCustomProperties.plannedFuel` and

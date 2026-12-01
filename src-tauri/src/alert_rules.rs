@@ -1,0 +1,290 @@
+//! Which journal observations become gameplay alerts, and how serious each is (maintainer decision D4: Rust owns
+//! alert rules). The Tactical HUD cards, the Operations popup and voice all take their decision from here; the
+//! front end only displays an alert and handles the commander's response.
+
+use crate::mining_intel::{CargoLevel, CargoReading, ScanFinding};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Severity {
+    Info,
+    Success,
+    Warning,
+    Critical,
+}
+
+/// One alert decision. `kind` is stable (voice phrasing, cooldowns and deduplication key on it).
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Alert {
+    pub kind: String,
+    /// `"mining"` or `"combat"`: which Operations settings choose its delivery channels.
+    pub category: String,
+    pub severity: Severity,
+    pub title: String,
+    pub detail: String,
+    /// A material or commodity the alert is about, for voice.
+    pub name: Option<String>,
+    /// Credits awarded, for voice.
+    pub value: Option<u64>,
+}
+
+fn alert(kind: &str, category: &str, severity: Severity, title: &str, detail: String) -> Alert {
+    Alert {
+        kind: kind.into(),
+        category: category.into(),
+        severity,
+        title: title.into(),
+        detail,
+        name: None,
+        value: None,
+    }
+}
+
+/// Ship-safety and combat alerts from one journal event. `mining` is whether a mining session is running with no
+/// attack recorded, which files heat under mining rather than combat.
+pub fn journal(v: &Value, mining: bool) -> Option<Alert> {
+    use Severity::{Critical, Success, Warning};
+    let event = v["event"].as_str()?;
+    match event {
+        "ShieldState" => Some(if v["ShieldsUp"].as_bool()? {
+            alert(
+                "shield-up",
+                "combat",
+                Success,
+                "Shields restored",
+                String::new(),
+            )
+        } else {
+            alert(
+                "shield-down",
+                "combat",
+                Critical,
+                "Shields offline",
+                "Ship shields lost".into(),
+            )
+        }),
+        // Only the ship you are flying: not a fighter, an SRV, or the ship while you are away from its controls.
+        "HullDamage" if v["PlayerPilot"] == true && v["Fighter"] != true && v["SRV"] != true => {
+            let health = v["Health"].as_f64().filter(|n| (0. ..=1.).contains(n))?;
+            let severity = if health <= 0.25 {
+                Critical
+            } else if health <= 0.40 {
+                Warning
+            } else {
+                return None;
+            };
+            let percent = (health * 100.).round();
+            Some(alert(
+                "hull",
+                "combat",
+                severity,
+                "Hull damage",
+                format!("Hull at {percent}%"),
+            ))
+        }
+        "HeatWarning" | "HeatDamage" => {
+            let (kind, category) = if mining {
+                ("heat-mining", "mining")
+            } else {
+                ("heat", "combat")
+            };
+            let title = if event == "HeatDamage" {
+                "Heat damage"
+            } else {
+                "Overheating warning"
+            };
+            Some(alert(
+                kind,
+                category,
+                Warning,
+                title,
+                "Check your ship".into(),
+            ))
+        }
+        "UnderAttack" => Some(alert(
+            "attack",
+            "combat",
+            Critical,
+            "Under attack",
+            "Incoming attack reported".into(),
+        )),
+        "Interdicted" => Some(alert(
+            "interdicted",
+            "combat",
+            Warning,
+            "Interdicted",
+            "Interdiction reported".into(),
+        )),
+        "Bounty" | "FactionKillBond" | "CapShipBond" => {
+            let credits = v["TotalReward"].as_u64().or_else(|| v["Reward"].as_u64())?;
+            let (kind, title) = if event == "Bounty" {
+                ("bounty", "Bounty awarded")
+            } else {
+                ("bond", "Combat bond awarded")
+            };
+            let mut found = alert(
+                kind,
+                "combat",
+                Success,
+                title,
+                format!("{credits} Cr · awarded, not redeemed"),
+            );
+            found.value = Some(credits);
+            Some(found)
+        }
+        _ => None,
+    }
+}
+
+/// A prospector scan worth an alert: an asteroid core, or a scan the active mining profile rates Recommended or
+/// better (its per-mineral thresholds).
+pub fn scan(finding: &ScanFinding) -> Option<Alert> {
+    if let Some(material) = &finding.motherlode {
+        let mut found = alert(
+            "core",
+            "mining",
+            Severity::Success,
+            "Asteroid core detected",
+            material.clone(),
+        );
+        found.name = Some(material.clone());
+        return Some(found);
+    }
+    if !finding.worth_mining {
+        return None;
+    }
+    let (name, percent) = finding.best.clone()?;
+    let mut found = alert(
+        "composition",
+        "mining",
+        if finding.excellent {
+            Severity::Success
+        } else {
+            Severity::Info
+        },
+        if finding.excellent {
+            "Excellent prospector composition"
+        } else {
+            "Recommended prospector composition"
+        },
+        format!("{name} · {percent:.1}% reported"),
+    );
+    found.name = Some(name);
+    Some(found)
+}
+
+/// A hold that has just become fuller than before ("filling", then "full").
+pub fn cargo(previous: CargoLevel, now: &CargoReading) -> Option<Alert> {
+    let detail = format!("{} / {} t", now.used, now.capacity);
+    match (previous, now.level) {
+        (CargoLevel::Normal, CargoLevel::Filling) => Some(alert(
+            "cargo",
+            "mining",
+            Severity::Warning,
+            "Cargo hold filling",
+            detail,
+        )),
+        (CargoLevel::Normal | CargoLevel::Filling, CargoLevel::Full) => Some(alert(
+            "cargo-full",
+            "mining",
+            Severity::Critical,
+            "Cargo hold full",
+            detail,
+        )),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use Severity::*;
+
+    fn severity(v: Value) -> Option<Severity> {
+        journal(&v, false).map(|a| a.severity)
+    }
+
+    #[test]
+    fn hull_alerts_only_for_the_flown_ship_at_40_and_25_percent() {
+        let hull = |health: f64, extra: Value| {
+            let mut v =
+                json!({"event":"HullDamage","Health":health,"PlayerPilot":true,"Fighter":false});
+            for (k, val) in extra.as_object().unwrap() {
+                v[k] = val.clone();
+            }
+            severity(v)
+        };
+        assert_eq!(hull(0.8, json!({})), None);
+        assert_eq!(hull(0.4, json!({})), Some(Warning));
+        assert_eq!(hull(0.25, json!({})), Some(Critical));
+        assert_eq!(hull(0.2, json!({"Fighter":true})), None);
+        assert_eq!(hull(0.2, json!({"SRV":true})), None);
+        assert_eq!(hull(0.2, json!({"PlayerPilot":false})), None);
+    }
+
+    #[test]
+    fn combat_events_map_to_one_severity_each() {
+        assert_eq!(
+            severity(json!({"event":"ShieldState","ShieldsUp":false})),
+            Some(Critical)
+        );
+        assert_eq!(
+            severity(json!({"event":"ShieldState","ShieldsUp":true})),
+            Some(Success)
+        );
+        assert_eq!(severity(json!({"event":"UnderAttack"})), Some(Critical));
+        assert_eq!(severity(json!({"event":"Interdicted"})), Some(Warning));
+        assert_eq!(severity(json!({"event":"HeatWarning"})), Some(Warning));
+        assert_eq!(
+            journal(&json!({"event":"HeatDamage"}), true).unwrap().kind,
+            "heat-mining"
+        );
+        let bond = journal(&json!({"event":"FactionKillBond","Reward":5000}), false).unwrap();
+        assert_eq!((bond.kind.as_str(), bond.value), ("bond", Some(5000)));
+        let bounty = journal(&json!({"event":"Bounty","TotalReward":800}), false).unwrap();
+        assert_eq!((bounty.kind.as_str(), bounty.value), ("bounty", Some(800)));
+        assert_eq!(
+            severity(json!({"event":"Bounty"})),
+            None,
+            "no value, no alert"
+        );
+    }
+
+    #[test]
+    fn scans_alert_for_cores_and_profile_rated_compositions() {
+        let finding = |motherlode: Option<&str>, worth: bool, excellent: bool| ScanFinding {
+            motherlode: motherlode.map(str::to_owned),
+            excellent,
+            worth_mining: worth,
+            best: Some(("Platinum".into(), 31.5)),
+        };
+        assert_eq!(
+            scan(&finding(Some("Painite"), false, false)).unwrap().kind,
+            "core"
+        );
+        assert!(scan(&finding(None, false, false)).is_none());
+        let good = scan(&finding(None, true, false)).unwrap();
+        assert_eq!((good.kind.as_str(), good.severity), ("composition", Info));
+        assert_eq!(good.detail, "Platinum · 31.5% reported");
+        assert_eq!(scan(&finding(None, true, true)).unwrap().severity, Success);
+    }
+
+    #[test]
+    fn cargo_alerts_when_the_hold_gets_fuller() {
+        let reading = |level| CargoReading {
+            level,
+            used: 90,
+            capacity: 100,
+        };
+        use CargoLevel::*;
+        assert_eq!(cargo(Normal, &reading(Filling)).unwrap().kind, "cargo");
+        assert_eq!(cargo(Filling, &reading(Full)).unwrap().kind, "cargo-full");
+        assert_eq!(cargo(Normal, &reading(Full)).unwrap().severity, Critical);
+        assert!(cargo(Filling, &reading(Filling)).is_none());
+        assert!(cargo(Full, &reading(Filling)).is_none());
+    }
+}

@@ -1,6 +1,7 @@
 #[cfg(feature = "desktop")]
 mod ai;
 pub mod ai_tools;
+pub mod alert_rules;
 pub mod carrier;
 #[cfg(feature = "desktop")]
 mod carrier_overlay;

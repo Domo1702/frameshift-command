@@ -204,16 +204,22 @@ test('optional alerts ignore baseline and imports and do not create another dash
   await page.evaluate(() => {
     const s = window.__dashboardFixture.snapshot(),
       c = s.state.commanders[s.state.active];
-    c.operations.recent.unshift({
-      id: 'new-live-attack',
-      event: 'UnderAttack',
-      kind: 'combat',
-      timestamp: new Date().toISOString(),
-      system: c.system.StarSystem,
-      ship: c.current_ship,
-      historical: false,
-      data: {},
-    });
+    // The backend decides alerts (alert_rules.rs); the fixture plays the backend's decision.
+    c.operations.alerts = [
+      {
+        id: 'new-live-attack:attack',
+        timestamp: new Date().toISOString(),
+        system: c.system.StarSystem,
+        kind: 'attack',
+        category: 'combat',
+        severity: 'critical',
+        title: 'Under attack',
+        detail: 'Incoming attack reported',
+        popup: true,
+        speech: false,
+      },
+      ...(c.operations.alerts ?? []),
+    ];
     window.__dashboardFixture.update(s);
   });
   await expect(page.locator('.unified-notice')).toContainText('Under attack');
