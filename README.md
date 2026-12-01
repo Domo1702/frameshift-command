@@ -123,6 +123,8 @@ npm run desktop:dev
 `npm run dev` runs a simulated browser version without native journal or credential access.
 
 ```powershell
+npm run format:check
+npm run lint
 npm run check
 npm test -- --maxWorkers=2
 npm run test:ui -- --workers=2
