@@ -13,7 +13,7 @@ const evidence = journalEvidence({ observed_at: stamp, classification: 'CACHED' 
 function observed() {
   const c = commander();
   c.system = { StarSystem: 'Sol', SystemAddress: 1, StarPos: [0, 0, 0] };
-  c.known_systems = { other: { name: 'Other', coords: [3, 4, 0] } };
+  c.known_systems = { other: { name: 'Other', coords: [3, 4, 0], evidence: journalEvidence() } };
   c.hotspots = {
     a: {
       system: 'Sol',

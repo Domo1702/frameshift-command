@@ -185,6 +185,33 @@ impl CurrentSystem {
     }
 }
 
+/// A system the commander has been in, with its galactic position (from Location, FSDJump and CarrierJump).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct KnownSystem {
+    pub name: String,
+    /// Galactic coordinates in light years (the journal's `StarPos`).
+    pub coords: [f64; 3],
+    pub evidence: Evidence,
+}
+
+impl KnownSystem {
+    /// The system an arrival event names, when it has a name and a complete `StarPos`.
+    pub fn from_arrival(event: &Value, evidence: &Evidence) -> Option<Self> {
+        let name = event["StarSystem"].as_str().filter(|n| !n.is_empty())?;
+        let position = event["StarPos"].as_array().filter(|p| p.len() == 3)?;
+        let mut coords = [0.0; 3];
+        for (coordinate, value) in coords.iter_mut().zip(position) {
+            *coordinate = value.as_f64()?;
+        }
+        Some(Self {
+            name: name.to_owned(),
+            coords,
+            evidence: evidence.clone(),
+        })
+    }
+}
+
 /// The station the commander is docked at or walking in, as the system record carries it while there.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, ts_rs::TS)]
 #[ts(export)]

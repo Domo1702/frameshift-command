@@ -11,7 +11,18 @@ import {
   scheduleStatus,
   validatePlan,
 } from './navigation-plan';
+import type { Commander } from './types';
+import { journalEvidence } from '../test/arrival-fixtures';
 describe('navigation evidence and budgets', () => {
+  it('takes waypoint coordinates from systems the commander has visited', () => {
+    const c = {
+      known_systems: { Sol: { name: 'Sol', coords: [0, 0, 0], evidence: journalEvidence() } },
+    } as Partial<Commander> as Commander;
+    const r = manualPlan('Test', 'carrier', ['sol', 'Unvisited']);
+    expect(r.waypoints.map((w) => w.coords)).toEqual([undefined, undefined]);
+    const known = manualPlan('Test', 'carrier', ['sol', 'Unvisited'], c);
+    expect(known.waypoints.map((w) => w.coords ?? null)).toEqual([[0, 0, 0], null]);
+  });
   it('exports and imports a portable plan without trusting progress or safety review', () => {
     const r = manualPlan('Test', 'carrier', ['A', 'B']);
     r.reviewed = true;

@@ -168,10 +168,7 @@ function localDistance(c: Commander, origin: string, system: string) {
   const point = (name: string) =>
     same(c.system?.StarSystem, name)
       ? coordinates(c.system?.StarPos)
-      : coordinates(
-          Object.values(c.known_systems ?? {}).find((r) => same(r.name ?? r.StarSystem, name))
-            ?.coords,
-        );
+      : coordinates(Object.values(c.known_systems ?? {}).find((r) => same(r.name, name))?.coords);
   const from = point(origin),
     to = point(system);
   return same(origin, system) ? 0 : from && to ? distance(from, to) : null;

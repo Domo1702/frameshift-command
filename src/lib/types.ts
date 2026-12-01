@@ -10,6 +10,8 @@ import type { Signal } from './generated/Signal';
 import type { NavBeaconScan } from './generated/NavBeaconScan';
 import type { SignalFlight } from './generated/SignalFlight';
 import type { Hotspot } from './generated/Hotspot';
+import type { KnownSystem } from './generated/KnownSystem';
+export type { KnownSystem };
 export type { Signal, NavBeaconScan, SignalFlight, Hotspot };
 export type { Inventory, Ranks, Reputation, StoredModule };
 export type { Evidence, Cargo };
@@ -54,7 +56,7 @@ export type Commander = {
   ranks: Ranks | null;
   reputation: Reputation | null;
   companion: Record<string, JournalRecord>;
-  known_systems?: Record<string, JournalRecord>;
+  known_systems?: Record<string, KnownSystem>;
   explorer?: {
     systems: Record<string, JournalRecord>;
     organics: Record<string, JournalRecord>;

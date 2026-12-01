@@ -230,7 +230,18 @@ code reached in this stage. Each finding names the stage where the detailed work
    only the fields they read (`SignalNaming`), and tests build complete evidence with `journalEvidence`
    (src/test/arrival-fixtures.ts); one test case that fed evidence without `observed_at`, which Rust never writes,
    was removed.
-   Remaining for finding 1: `companion`, `surface_bodies`, `known_systems` and `explorer`.
+
+   Group 2, known systems: `known_systems` holds `KnownSystem` (name, coordinates as `[f64; 3]`, evidence; in
+   `current_system.rs`, built by `KnownSystem::from_arrival`). The save builds a large map's rows only when the map
+   may have changed (`map_entries`, serialising typed entries), and the snapshot stream's per-map step is generic
+   (`changed`). Checked on the real journal (304 changes) and synthetic journals (integer and float positions, short
+   or text positions, empty or missing names, CarrierJump): identical; the save and stream equivalence tests pass and
+   the live-update benchmark is unchanged (19, 35 and 73 ms per event on the month, 10x and 30x saves). Typing found
+   two bugs, both fixed with a behaviour change: Market Utilities and manual route plans read `StarPos` (and
+   `SystemAddress`) from known systems, which only ever held `coords`, so the Market Utilities list always said
+   "Coordinates unknown" and hand-entered waypoints never got coordinates. Both read `coords` now (test added for
+   the plan); a manual waypoint's address stays empty, as known systems do not record one.
+   Remaining for finding 1: `companion`, `surface_bodies` and `explorer`.
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and

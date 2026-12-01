@@ -10,7 +10,7 @@ import {
 } from './mining-spots';
 import { queuedSpansh } from './spansh-queue';
 import { useApp } from './store';
-import type { Commander, ProviderResult } from './types';
+import type { Commander, KnownSystem, ProviderResult } from './types';
 import { journalEvidence } from '../test/arrival-fixtures';
 vi.mock('./spansh-queue', () => ({ queuedSpansh: vi.fn() }));
 const now = Date.parse('2026-10-13T12:00:00Z');
@@ -59,6 +59,7 @@ function report(mineral = 'Platinum', system = 'Nearby', ly = 10): ProviderResul
     },
   };
 }
+const nearby: KnownSystem = { name: 'Nearby', coords: [3, 4, 0], evidence: journalEvidence() };
 function mapped(system = 'Sol', material = 'Platinum') {
   return {
     system,
@@ -125,7 +126,9 @@ describe('Nearby dashboard mining', () => {
         near: mapped('Nearby', 'Painite'),
         unknown: mapped('Unknown', 'Tritium'),
       },
-      known_systems: { Nearby: { name: 'Nearby', coords: [3, 4, 0] } },
+      known_systems: {
+        Nearby: nearby,
+      },
     };
     expect(
       nearestMiningSpot(report(), 'Platinum', commander, 100, false, false, now),

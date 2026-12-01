@@ -4,6 +4,7 @@ use chrono::{DateTime, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -19,18 +20,27 @@ const MAP_PARTS: [&str; 5] = [
     "explorer.organics",
     "explorer.sales",
 ];
-/// A commander's large maps as (part name, entries).
-fn map_parts(c: &crate::state::Commander) -> [(&'static str, Vec<(&String, &Value)>); 5] {
-    [
-        (
-            MAP_PARTS[0],
-            c.surface_bodies.iter().map(|(k, v)| (k, &**v)).collect(),
-        ),
-        (MAP_PARTS[1], c.known_systems.iter().collect()),
-        (MAP_PARTS[2], c.explorer.systems.iter().collect()),
-        (MAP_PARTS[3], c.explorer.organics.iter().collect()),
-        (MAP_PARTS[4], c.explorer.sales.iter().collect()),
-    ]
+/// The entries of one large map (`MAP_PARTS[part]`) as JSON: borrowed where the map holds JSON, serialised where
+/// it holds typed records. Built only for maps that may have changed.
+fn map_entries(c: &crate::state::Commander, part: usize) -> Vec<(&String, Cow<'_, Value>)> {
+    fn borrowed<'a>(map: &'a BTreeMap<String, Value>) -> Vec<(&'a String, Cow<'a, Value>)> {
+        map.iter().map(|(k, v)| (k, Cow::Borrowed(v))).collect()
+    }
+    match part {
+        0 => c
+            .surface_bodies
+            .iter()
+            .map(|(k, v)| (k, Cow::Borrowed(&**v)))
+            .collect(),
+        1 => c
+            .known_systems
+            .iter()
+            .map(|(k, v)| (k, Cow::Owned(serde_json::json!(v))))
+            .collect(),
+        2 => borrowed(&c.explorer.systems),
+        3 => borrowed(&c.explorer.organics),
+        _ => borrowed(&c.explorer.sales),
+    }
 }
 /// Whether a large map is certainly unchanged: still the very same allocation as in the previous save.
 fn same_map(part: &str, before: &crate::state::Commander, after: &crate::state::Commander) -> bool {
@@ -105,23 +115,23 @@ fn persist_projection(
             }
         }
         light.insert(id.clone(), fields);
-        let old_maps = before.map(map_parts);
-        for (i, (part, entries)) in map_parts(c).into_iter().enumerate() {
+        for (i, part) in MAP_PARTS.into_iter().enumerate() {
             if before.is_some_and(|b| same_map(part, b, c)) {
                 continue;
             }
-            let old: BTreeMap<&String, &Value> = old_maps
-                .as_ref()
-                .map(|m| m[i].1.iter().copied().collect())
-                .unwrap_or_default();
+            let entries = map_entries(c, i);
+            let old_entries = before.map(|b| map_entries(b, i)).unwrap_or_default();
+            let old: BTreeMap<&String, &Value> =
+                old_entries.iter().map(|(k, v)| (*k, &**v)).collect();
             for (key, value) in &entries {
+                let value: &Value = value;
                 // A body still shared with the previous save is unchanged; skip comparing its contents.
                 let shared = i == 0
                     && before
                         .and_then(|b| b.surface_bodies.get(*key))
                         .zip(c.surface_bodies.get(*key))
                         .is_some_and(|(a, b)| crate::shared::Shared::same(a, b));
-                if !shared && old.get(key) != Some(value) {
+                if !shared && old.get(key) != Some(&value) {
                     write(id, part, key, value)?;
                 }
             }

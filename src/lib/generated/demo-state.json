@@ -626,20 +626,20 @@
       },
       "known_systems": {
         "Sol": {
+          "name": "Sol",
           "coords": [
-            0,
-            0,
-            0
+            0.0,
+            0.0,
+            0.0
           ],
           "evidence": {
-            "classification": "CACHED",
-            "expires_at": null,
-            "observed_at": "2026-10-11T12:00:02Z",
             "provider": "Journal",
+            "source_id": "Simulated replay fixture:2",
             "retrieved_at": "2026-10-11T12:00:10+00:00",
-            "source_id": "Simulated replay fixture:2"
-          },
-          "name": "Sol"
+            "observed_at": "2026-10-11T12:00:02Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
         }
       },
       "explorer": {

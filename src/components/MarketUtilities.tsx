@@ -16,12 +16,10 @@ export function MarketUtilities({ c }: { page: 'Galaxy Map'; c?: Commander }) {
       <div className="market-known-systems">
         {systems.map((s, i) => (
           <article key={i}>
-            <strong>{s.StarSystem ?? s.name ?? 'Unknown'}</strong>
-            <span>
-              {Array.isArray(s.StarPos) ? s.StarPos.map(n).join(' / ') : 'Coordinates unknown'}
-            </span>
-            <CopyButton text={s.StarSystem ?? s.name ?? ''} />
-            <button onClick={() => openCommodities('Buy', undefined, s.StarSystem ?? s.name)}>
+            <strong>{s.name}</strong>
+            <span>{s.coords.map(n).join(' / ')}</span>
+            <CopyButton text={s.name} />
+            <button onClick={() => openCommodities('Buy', undefined, s.name)}>
               Search markets here
             </button>
           </article>

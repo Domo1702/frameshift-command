@@ -237,13 +237,12 @@ export function manualPlan(
     granularity: kind === 'neutron' ? 'waypoints' : 'jumps',
     range,
     waypoints: systems.map((system) => {
-      const k = known.find(
-        (k) => String(k.StarSystem ?? k.name ?? '').toLowerCase() === system.trim().toLowerCase(),
-      );
+      const k = known.find((k) => k.name.toLowerCase() === system.trim().toLowerCase());
       return {
         system,
-        coords: k?.StarPos,
-        address: k?.SystemAddress != null ? String(k.SystemAddress) : null,
+        coords: k?.coords,
+        // WHY: known systems do not record their address.
+        address: null,
         neutron: false,
         refuel: false,
       };

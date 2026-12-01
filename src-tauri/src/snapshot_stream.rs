@@ -51,7 +51,7 @@ pub fn difference(before: &Value, after: &Value) -> Option<Value> {
 #[derive(Clone)]
 struct Published {
     surface_bodies: Shared<BTreeMap<String, Shared<Value>>>,
-    known_systems: Shared<BTreeMap<String, Value>>,
+    known_systems: Shared<BTreeMap<String, crate::current_system::KnownSystem>>,
     systems: Shared<BTreeMap<String, Value>>,
     organics: Shared<BTreeMap<String, Value>>,
     sales: Shared<BTreeMap<String, Value>>,
@@ -156,29 +156,28 @@ impl SnapshotStream {
                 .cloned()
                 .unwrap_or_else(Published::fresh);
             let now = Published::of(c);
-            let maps = [
-                (SHARED_PATHS[1], &old.known_systems, &now.known_systems),
-                (SHARED_PATHS[2], &old.systems, &now.systems),
-                (SHARED_PATHS[3], &old.organics, &now.organics),
-                (SHARED_PATHS[4], &old.sales, &now.sales),
-            ];
-            for (i, (path, was, is)) in maps.into_iter().enumerate() {
-                let previous = std::mem::take(&mut old_parts[i + 1]);
-                let current = if Shared::same(was, is) {
-                    previous
-                } else {
-                    let current = json!(**is);
-                    if let Some(change) = difference(&previous, &current) {
-                        set_patch(
-                            &mut patch,
-                            &[&["state", "commanders", id.as_str()], path].concat(),
-                            change,
-                        );
+            let mut map = |i: usize, current: Option<Value>| {
+                let previous = std::mem::take(&mut old_parts[i]);
+                let path = SHARED_PATHS[i];
+                let current = match current {
+                    None => previous,
+                    Some(current) => {
+                        if let Some(change) = difference(&previous, &current) {
+                            set_patch(
+                                &mut patch,
+                                &[&["state", "commanders", id.as_str()], path].concat(),
+                                change,
+                            );
+                        }
+                        current
                     }
-                    current
                 };
                 put(target, path, current);
-            }
+            };
+            map(1, changed(&old.known_systems, &now.known_systems));
+            map(2, changed(&old.systems, &now.systems));
+            map(3, changed(&old.organics, &now.organics));
+            map(4, changed(&old.sales, &now.sales));
             // Surface bodies: unchanged bodies are moved over, changed ones serialised and compared.
             let previous = std::mem::take(&mut old_parts[0]);
             let bodies = if Shared::same(&old.surface_bodies, &now.surface_bodies) {
@@ -258,6 +257,10 @@ const SHARED_PATHS: [&[&str]; 5] = [
     &["explorer", "sales"],
 ];
 /// Takes the value at `path` out of `value`, leaving the key absent.
+/// A shared map's JSON when it may have changed (another allocation than before), or none when it certainly has not.
+fn changed<T: serde::Serialize>(was: &Shared<T>, is: &Shared<T>) -> Option<Value> {
+    (!Shared::same(was, is)).then(|| json!(**is))
+}
 fn take(value: &mut Value, path: &[&str]) -> Value {
     let (last, parents) = path.split_last().expect("non-empty path");
     let mut node = value;

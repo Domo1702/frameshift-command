@@ -325,7 +325,7 @@ pub struct Commander {
     pub reputation: Option<crate::profile::Reputation>,
     pub companion: BTreeMap<String, Value>,
     #[serde(default)]
-    pub known_systems: Shared<BTreeMap<String, Value>>,
+    pub known_systems: Shared<BTreeMap<String, crate::current_system::KnownSystem>>,
     #[serde(default)]
     pub explorer: crate::explorer::ExplorerState,
     pub last_event: Option<String>,
@@ -770,15 +770,9 @@ impl GalaxyState {
                 } else {
                     c.companion.remove("StationLocation");
                 }
-                if !text(v, "StarSystem").is_empty()
-                    && v["StarPos"]
-                        .as_array()
-                        .is_some_and(|a| a.len() == 3 && a.iter().all(|x| x.is_number()))
+                if let Some(known) = crate::current_system::KnownSystem::from_arrival(v, &evidence)
                 {
-                    c.known_systems.insert(
-                        text(v, "StarSystem"),
-                        json!({"name":v["StarSystem"],"coords":v["StarPos"],"evidence":evidence}),
-                    );
+                    c.known_systems.insert(known.name.clone(), known);
                 }
                 if let Some(ship_key) = &c.current_ship {
                     if let Some(s) = c.ships.get_mut(ship_key) {
@@ -1627,6 +1621,7 @@ mod tests {
                     "signal_scan" => serde_json::to_value(&c.signal_scan),
                     "signal_flight" => serde_json::to_value(&c.signal_flight),
                     "hotspots" => serde_json::to_value(&c.hotspots),
+                    "known_systems" => serde_json::to_value(&c.known_systems),
                     other => panic!("No trace arm for {other}"),
                 }
                 .unwrap();
@@ -2099,8 +2094,8 @@ mod tests {
             true,
         );
         assert_eq!(
-            s.commanders["F1:Live"].known_systems["Sol"]["coords"],
-            json!([0, 0, 0])
+            s.commanders["F1:Live"].known_systems["Sol"].coords,
+            [0.0; 3]
         );
         let mut raw = serde_json::to_value(&s.commanders["F1:Live"]).unwrap();
         raw.as_object_mut().unwrap().remove("known_systems");
