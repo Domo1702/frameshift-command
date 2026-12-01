@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-vi.mock('./bridge', () => ({ command: vi.fn() }));
+vi.mock('./bridge', () => ({ command: vi.fn(), desktop: false }));
 import { command } from './bridge';
 import { routeVoice, voiceRoutes, voiceWaypoints } from './route-voice';
 import { emptyNavigation, type RoutePlan } from './navigation-plan';

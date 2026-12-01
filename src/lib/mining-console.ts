@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { settingsStorage } from './settings-storage';
 import type { Commander, JournalRecord, ProviderResult } from './types';
 import { miningCatalogue, miningName, reportedHotspots } from './intelligence';
 import { miningBodyRows } from './mining';
@@ -83,7 +84,7 @@ export const useMiningWorkspace = create(
           };
         }),
     }),
-    { name: 'frameshift-mining-console-v1' },
+    { name: 'frameshift-mining-console-v1', storage: createJSONStorage(() => settingsStorage) },
   ),
 );
 export function miningFilters(raw?: Partial<MiningFilters>): MiningFilters {

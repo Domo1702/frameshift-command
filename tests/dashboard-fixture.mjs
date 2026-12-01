@@ -161,6 +161,7 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
       if (name === 'select_commander') return;
       if (name === 'get_preference') {
         if (
+          args.key.startsWith('ui:') ||
           args.key.startsWith('engineering_goals:') ||
           args.key.startsWith('engineer_plan:') ||
           args.key.startsWith('notifications_') ||
@@ -171,6 +172,7 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
       }
       if (name === 'set_preference') {
         if (
+          args.key.startsWith('ui:') ||
           args.key.startsWith('engineering_goals:') ||
           args.key.startsWith('engineer_plan:') ||
           args.key.startsWith('notifications_') ||

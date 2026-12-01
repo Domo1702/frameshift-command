@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { settingsStorage } from './settings-storage';
 import { hgeRules, matchingFactions } from './intelligence';
 import { compareNearbyReports, type SearchRadius } from './search-preferences';
 import type { JournalRecord, ProviderResult } from './types';
@@ -53,7 +54,11 @@ export const useHgeWorkspace = create<{
           };
         }),
     }),
-    { name: 'frameshift-hge-operations-v1', version: 1 },
+    {
+      name: 'frameshift-hge-operations-v1',
+      storage: createJSONStorage(() => settingsStorage),
+      version: 1,
+    },
   ),
 );
 

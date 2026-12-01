@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { command } from './bridge';
+import { serialQueue } from './serial-queue';
 
 export type NavigationActionArgs = {
   commanderId: string;
@@ -8,13 +9,9 @@ export type NavigationActionArgs = {
   value: unknown;
 };
 
-let queue: Promise<unknown> = Promise.resolve();
-let running = 0;
+const actions = serialQueue();
 const listeners = new Set<() => void>();
-const changed = (by: number) => {
-  running += by;
-  listeners.forEach((listener) => listener());
-};
+const changed = () => listeners.forEach((listener) => listener());
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -26,14 +23,13 @@ const subscribe = (listener: () => void) => {
  * the commander started on screen. A refusal rejects only its own action; the next still runs.
  */
 export function navigationAction(args: NavigationActionArgs): Promise<void> {
-  changed(1);
-  const run = queue.then(() => command<void>('navigation_action', args));
-  queue = run.catch(() => undefined);
-  return run.finally(() => changed(-1));
+  const run = actions.run('route', () => command<void>('navigation_action', args));
+  changed();
+  return run.finally(changed);
 }
 
 /** Whether a route action, from any caller, is queued or running. */
-export const navigationActionPending = () => running > 0;
+export const navigationActionPending = () => actions.pending() > 0;
 
 /** The Navigation screen disables its actions while this is true, including while Elite Intel tracks a route. */
 export function useNavigationActionPending(): boolean {

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { command, desktop } from './bridge';
+import { serialQueue } from './serial-queue';
 
 export const voiceCategories = ['hge', 'exobiology', 'mining', 'other'] as const;
 export type VoiceCategory = (typeof voiceCategories)[number];
@@ -32,14 +33,13 @@ export type VoiceStatus = {
 export const useVoice = create<{ status: VoiceStatus | null; error: string; pending: boolean }>(
   () => ({ status: null, error: '', pending: false }),
 );
-let writes = Promise.resolve();
-let pending = 0;
+const writes = serialQueue();
 export async function loadVoiceStatus() {
   if (!desktop) return;
   try {
     const status = await command<VoiceStatus | null>('voice_status');
     if (!status?.settings) return;
-    if (pending) status.settings = useVoice.getState().status?.settings ?? status.settings;
+    if (writes.pending()) status.settings = useVoice.getState().status?.settings ?? status.settings;
     useVoice.setState({ status });
   } catch (e) {
     useVoice.setState({ error: String(e) });
@@ -49,10 +49,8 @@ export function configureVoice(settings: VoiceSettings) {
   const state = useVoice.getState();
   if (!state.status) return;
   useVoice.setState({ status: { ...state.status, settings }, pending: true, error: '' });
-  pending++;
-  writes = writes
-    .catch(() => {})
-    .then(() => command('voice_configure', { settings }))
+  void writes
+    .run('settings', () => command('voice_configure', { settings }))
     .then(
       () => {},
       (e) => {
@@ -60,9 +58,8 @@ export function configureVoice(settings: VoiceSettings) {
       },
     )
     .finally(() => {
-      pending--;
-      useVoice.setState({ pending: pending > 0 });
-      if (!pending) void loadVoiceStatus();
+      useVoice.setState({ pending: writes.pending() > 0 });
+      if (!writes.pending()) void loadVoiceStatus();
     });
 }
 export async function voiceAction(
@@ -70,8 +67,8 @@ export async function voiceAction(
   category?: VoiceCategory,
 ) {
   try {
-    await writes;
-    await command(action, category ? { category } : {});
+    // Queued behind any settings save, so a test or refresh uses the settings just chosen.
+    await writes.run('settings', () => command(action, category ? { category } : {}));
     useVoice.setState({ error: '' });
     await loadVoiceStatus();
   } catch (e) {

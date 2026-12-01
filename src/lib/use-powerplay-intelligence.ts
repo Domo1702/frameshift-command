@@ -4,6 +4,7 @@ import { command } from './bridge';
 import { useApp } from './store';
 import { systemScope } from './system-workspace';
 import type { Commander } from './types';
+import { serialQueue } from './serial-queue';
 import {
   intelligencePrefs,
   powerIntelligenceDefaults,
@@ -16,8 +17,8 @@ export const usePowerIntelligencePrefs = create<{
   prefs: PowerIntelligencePrefs;
   error: string;
 }>(() => ({ loaded: false, prefs: powerIntelligenceDefaults, error: '' }));
-let loading: Promise<void> | undefined,
-  saving = Promise.resolve();
+let loading: Promise<void> | undefined;
+const saves = serialQueue();
 export function loadPowerIntelligencePrefs() {
   if (usePowerIntelligencePrefs.getState().loaded) return Promise.resolve();
   return (loading ??= (async () => {
@@ -40,18 +41,15 @@ export function loadPowerIntelligencePrefs() {
 export function savePowerIntelligencePrefs(patch: Partial<PowerIntelligencePrefs>) {
   const prefs = intelligencePrefs({ ...usePowerIntelligencePrefs.getState().prefs, ...patch });
   usePowerIntelligencePrefs.setState({ prefs });
-  saving = saving
-    .catch(() => {})
-    .then(async () => {
-      try {
-        await command('set_preference', { key: 'powerplay_intelligence', value: prefs });
-        usePowerIntelligencePrefs.setState({ error: '' });
-      } catch (e) {
-        usePowerIntelligencePrefs.setState({ error: `Settings were not saved: ${String(e)}` });
-        throw e;
-      }
-    });
-  return saving;
+  return saves.run('prefs', async () => {
+    try {
+      await command('set_preference', { key: 'powerplay_intelligence', value: prefs });
+      usePowerIntelligencePrefs.setState({ error: '' });
+    } catch (e) {
+      usePowerIntelligencePrefs.setState({ error: `Settings were not saved: ${String(e)}` });
+      throw e;
+    }
+  });
 }
 const pending = new Map<string, Promise<VaultReport>>();
 export function usePowerplayIntelligence(

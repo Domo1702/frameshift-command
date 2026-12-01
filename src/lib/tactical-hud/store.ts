@@ -15,6 +15,7 @@ import { applyFixture, newSimulation, type Simulation } from './simulation';
 import { buildScene } from './skin';
 import { productionScene } from './live-scene';
 import type { Production } from './production';
+import { serialQueue } from '../serial-queue';
 
 export type NativeStatus = {
   process: string;
@@ -78,7 +79,7 @@ type State = {
   scenario: (run: (state: Simulation, config: Config, at: number) => Simulation) => void;
   action: (action: string) => Promise<void>;
 };
-let writes = Promise.resolve();
+const writes = serialQueue();
 let boot: Promise<void> | undefined;
 let sceneSync: (() => Promise<void>) | undefined;
 export const useHud = create<State>((set, get) => ({
@@ -98,10 +99,9 @@ export const useHud = create<State>((set, get) => ({
     if (!get().ready) return;
     const next = readConfig(change(get().config));
     set({ config: next, error: null });
-    writes = writes
-      .catch(() => undefined)
-      .then(() => command('set_preference', { key: preferenceKey, value: next }));
-    void writes.catch(() => set({ error: 'The Tactical HUD preference could not be saved.' }));
+    void writes
+      .run('config', () => command('set_preference', { key: preferenceKey, value: next }))
+      .catch(() => set({ error: 'The Tactical HUD preference could not be saved.' }));
   },
   setPreview(previewMode) {
     set({ previewMode });
@@ -127,7 +127,9 @@ export const useHud = create<State>((set, get) => ({
     if (action !== 'hide') set({ busy: true, error: null });
     try {
       if (['start', 'test', 'restart'].includes(action)) {
-        await writes;
+        // Start from the settings just chosen: wait for any queued settings save first. A failed save has
+        // already shown its own error and does not block starting the HUD.
+        await writes.run('config', () => Promise.resolve());
         await sceneSync?.();
       }
       const status = await command<NativeStatus>('tactical_hud_action', { action });

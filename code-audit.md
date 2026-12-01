@@ -283,6 +283,9 @@ code reached in this stage. Each finding names the stage where the detailed work
     in this session and repeats the pattern. Nine occurrences is well past the standard's rule of three. Fix: one small
     `serialQueue()` helper that returns a queue object (owned by the caller, not the module), with its tests, and
     migrate the sites. Labels: `duplication`, `design`. Stage 4.
+    **Status: resolved** (step 3f). `src/lib/serial-queue.ts` (`serialQueue()`: `run(key, task)` and `pending()`, with a
+    test) replaces all nine hand-rolled queues. Migrating it found two places that awaited the old queue variable to
+    wait for pending saves (`voiceAction`, the HUD's start/test/restart); they now wait inside the queue.
 
 11. `src/components/ArrivalAlerts.tsx`, `SystemSearch.tsx` and 4 more (React Query) versus `App.tsx`,
     `Commodities.tsx`, `MaterialDetails.tsx`, `Settings.tsx` and at least 8 more (`useEffect` + `command`):
@@ -292,6 +295,9 @@ code reached in this stage. Each finding names the stage where the detailed work
     are where races between overlapping requests appear. Fix: decide which mechanism is the standard one (React Query
     is already a dependency), document it, and move effect-based loads to it as those screens are touched. Labels:
     `consistency`, `concurrency`. Stages 4 and 5.
+    **Status: decided, moving as screens are touched** (step 3f). TanStack React Query is the one mechanism for loading
+    backend data (written into `CODING_STANDARD.md`); consent reads already moved (finding 72). The remaining
+    `useEffect` + `command` loaders move when their screen is worked on, alongside the ESLint rollout.
 
 12. `src-tauri/src/db.rs:15-32`: **Every state save rewrites the whole projection.** `persist_projection` serialises
     all commanders, including full exploration history, into one JSON row on each save, and companion reconciliation
@@ -1063,6 +1069,14 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     SQLite backup (`export_backup`) and is lost if the WebView data is reset, so a restored backup brings back only
     half of a user's settings. Fix: keep user settings in SQLite through Rust, with one owner for each value, and use
     `localStorage` only for per-device conveniences such as panel sizes. Labels: `consistency`, `design`.
+    **Status: resolved** (step 3f, decision D5). `src/lib/settings-storage.ts` is the storage for all six persisted
+    stores: before the first render `main.tsx` reads each from SQLite (`ui:<store name>`) and rehydrates the stores, so
+    screens never draw with defaults first; changes write through to SQLite in order. A store found only in WebView
+    storage is moved once and removed there; when both exist SQLite wins; a failed move keeps the WebView copy and
+    shows an error. Preview and stable stay separate (separate databases). The browser preview keeps WebView storage.
+    Tested (`settings-storage.test.ts`); the Playwright fixture keeps `ui:` keys like the database. Settings are now in
+    the SQLite backup. Known limit: one stored preference is capped at 1 MB; a larger Ships Studio draft set would fail
+    to save and show an error.
 
 67. `src/lib/store.ts`: **One global store holds unrelated concerns, plus dead state.** `useApp` holds the backend
     snapshot, the current page, dashboard layout, three favourites lists (`favorites`, `favoriteSystems`,

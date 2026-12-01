@@ -1,0 +1,84 @@
+import { create } from 'zustand';
+import type { StateStorage } from 'zustand/middleware';
+import { command, desktop } from './bridge';
+import { serialQueue } from './serial-queue';
+
+/**
+ * Where the persisted UI stores keep their settings (maintainer decision D5): the desktop app's SQLite database,
+ * under `ui:<store name>`, so they are part of a backup and survive a WebView reset. The browser preview keeps using
+ * WebView storage. Preview and stable builds have separate databases, so their settings stay separate.
+ */
+export const persistedStores = [
+  'frameshift-ui-v1',
+  'frameshift-explorer-v1',
+  'frameshift-hge-operations-v1',
+  'frameshift-mining-console-v1',
+  'frameshift-ships-studio-v1',
+  'frameshift-system-intelligence-v1',
+] as const;
+
+const key = (name: string) => `ui:${name}`;
+const cache = new Map<string, string>();
+const writes = serialQueue();
+
+/** The last settings save or load failure, for the app to show. */
+export const useSettingsStorage = create<{ error: string }>(() => ({ error: '' }));
+const report = (what: string, e: unknown) =>
+  useSettingsStorage.setState({ error: `Settings could not be ${what}: ${String(e)}` });
+
+/**
+ * Reads every persisted store's settings from SQLite before the first render, so stores hydrate synchronously from
+ * memory. A store that has nothing in SQLite yet is migrated once from WebView storage; when both exist, SQLite wins.
+ */
+export async function loadSettings(): Promise<void> {
+  if (!desktop) return;
+  await Promise.all(
+    persistedStores.map(async (name) => {
+      const legacy = localStorage.getItem(name);
+      let stored: unknown;
+      try {
+        stored = await command<unknown>('get_preference', { key: key(name) });
+      } catch (e) {
+        // WHY: without the database, the old WebView copy is the best available; it is kept for a later migration.
+        if (legacy !== null) cache.set(name, legacy);
+        report('loaded', e);
+        return;
+      }
+      if (stored != null) {
+        cache.set(name, JSON.stringify(stored));
+        if (legacy !== null) localStorage.removeItem(name);
+        return;
+      }
+      if (legacy === null) return;
+      cache.set(name, legacy);
+      try {
+        const value: unknown = JSON.parse(legacy);
+        await command('set_preference', { key: key(name), value });
+        localStorage.removeItem(name);
+      } catch (e) {
+        report('moved to the database', e);
+      }
+    }),
+  );
+}
+
+/** Storage for zustand `persist`: memory first (filled by `loadSettings`), written through to SQLite in order. */
+export const settingsStorage: StateStorage = {
+  getItem: (name) => (desktop ? (cache.get(name) ?? null) : localStorage.getItem(name)),
+  setItem: (name, value) => {
+    if (!desktop) return localStorage.setItem(name, value);
+    cache.set(name, value);
+    const parsed: unknown = JSON.parse(value);
+    void writes
+      .run(name, () => command('set_preference', { key: key(name), value: parsed }))
+      .then(() => useSettingsStorage.setState({ error: '' }))
+      .catch((e) => report('saved', e));
+  },
+  removeItem: (name) => {
+    if (!desktop) return localStorage.removeItem(name);
+    cache.delete(name);
+    void writes
+      .run(name, () => command('set_preference', { key: key(name), value: null }))
+      .catch((e) => report('saved', e));
+  },
+};

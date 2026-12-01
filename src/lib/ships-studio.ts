@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { settingsStorage } from './settings-storage';
 import {
   catalog,
   componentName,
@@ -40,6 +41,7 @@ export const useShipsStudio = create<{
     }),
     {
       name: 'frameshift-ships-studio-v1',
+      storage: createJSONStorage(() => settingsStorage),
       partialize: (s) => ({ sessions: s.sessions }),
       merge: (raw, current) => {
         const sessions: Record<string, StudioSession> = {};

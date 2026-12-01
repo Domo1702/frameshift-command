@@ -6,7 +6,7 @@ import { useHgeWorkspace } from '../lib/hge-workspace';
 import { requestHgeSearch } from '../lib/hge-voice-search';
 import type { Commander } from '../lib/types';
 
-vi.mock('../lib/bridge', () => ({ command: vi.fn() }));
+vi.mock('../lib/bridge', () => ({ command: vi.fn(), desktop: false }));
 const now = Date.parse('2026-10-17T12:00:00Z');
 const c = {
   id: 'QA',

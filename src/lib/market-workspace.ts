@@ -5,6 +5,7 @@ import { useApp } from './store';
 import type { Commander } from './types';
 import type { MarketAlert, MarketQuery, TradeRoute, TradingTab } from './markets';
 import { marketScope } from './markets';
+import { serialQueue } from './serial-queue';
 
 export type Workspace = {
   alerts: MarketAlert[];
@@ -30,7 +31,7 @@ type State = {
   load: (scope: string) => Promise<void>;
   save: (scope: string, change: Partial<Workspace>) => void;
 };
-const queues = new Map<string, Promise<unknown>>();
+const writes = serialQueue();
 export const useMarkets = create<State>((set, get) => ({
   entries: {},
   load: async (scope) => {
@@ -64,15 +65,13 @@ export const useMarkets = create<State>((set, get) => ({
     if (!old?.ready) return;
     const value = { ...old.value, ...change };
     set((s) => ({ entries: { ...s.entries, [scope]: { ready: true, value } } }));
-    const pending = (queues.get(scope) ?? Promise.resolve())
-      .catch(() => {})
-      .then(() => command('set_preference', { key: scope, value }))
+    void writes
+      .run(scope, () => command('set_preference', { key: scope, value }))
       .catch((e) =>
         set((s) => ({
           entries: { ...s.entries, [scope]: { ...s.entries[scope], error: String(e) } },
         })),
       );
-    queues.set(scope, pending);
   },
 }));
 export function useMarketWorkspace(c: Commander | undefined, demo: boolean) {

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { command, desktop } from './bridge';
 import { defaultPowerFilters, type PowerFilters, type PowerSystem } from './powerplay';
+import { serialQueue } from './serial-queue';
 export const powerViews = ['My Power', 'Intelligence', 'Systems', 'Targets', 'Strategy'] as const;
 export type SavedPowerTarget = {
   id: string;
@@ -32,7 +33,7 @@ export const usePowerWorkspace = create<{
   errors: Record<string, string>;
 }>(() => ({ entries: {}, loaded: {}, errors: {} }));
 const loads = new Map<string, Promise<void>>(),
-  saves = new Map<string, Promise<unknown>>();
+  saves = serialQueue();
 export function loadPowerWorkspace(scope: string, force = false) {
   if (!force && usePowerWorkspace.getState().loaded[scope]) return Promise.resolve();
   if (loads.has(scope)) return loads.get(scope)!;
@@ -74,9 +75,8 @@ export function updatePowerWorkspace(scope: string, patch: Partial<PowerWorkspac
     entries: { ...s.entries, [scope]: value },
     errors: { ...s.errors, [scope]: '' },
   }));
-  const pending = (saves.get(scope) ?? Promise.resolve())
-    .catch(() => {})
-    .then(() =>
+  return saves
+    .run(scope, () =>
       desktop
         ? command('set_powerplay_workspace', { scope, value })
         : command('set_preference', { key: `powerplay_workspace:${scope}`, value }),
@@ -88,8 +88,6 @@ export function updatePowerWorkspace(scope: string, patch: Partial<PowerWorkspac
       }));
       return false;
     });
-  saves.set(scope, pending);
-  return pending;
 }
 export function savePowerTarget(
   scope: string,

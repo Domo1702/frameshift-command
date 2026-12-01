@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { settingsStorage } from './settings-storage';
 import type { Snapshot, Page } from './types';
 import type { MaterialCategory } from './replenishment';
 import type { SystemNotification } from './arrival-alerts';
@@ -336,6 +337,7 @@ export const useApp = create<Store>()(
     }),
     {
       name: 'frameshift-ui-v1',
+      storage: createJSONStorage(() => settingsStorage),
       version: 5,
       migrate: (persisted, version) => {
         const previous = persisted as Partial<Store>;

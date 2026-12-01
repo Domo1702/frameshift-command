@@ -59,6 +59,7 @@ import { OperationsRuntime } from './components/OperationsRuntime';
 import { NavigationWorkspace } from './components/NavigationWorkspace';
 import { NavigationRuntime } from './components/NavigationRuntime';
 import { useTauriEvent } from './lib/use-tauri-event';
+import { useSettingsStorage } from './lib/settings-storage';
 import { ExplorerOperations } from './components/ExplorerOperations';
 import { ExplorerNotifications } from './components/explorer/ExplorerNotifications';
 import { PowerplayIntelligenceRuntime } from './components/powerplay/PowerplayIntelligenceRuntime';
@@ -139,6 +140,10 @@ export function App() {
     if (desktop && c?.id)
       void command('select_commander', { id: c.id }).catch((e) => setError(errorText(e)));
   }, [c?.id, demo, setError]);
+  const settingsError = useSettingsStorage((s) => s.error);
+  useEffect(() => {
+    if (settingsError) setError(settingsError);
+  }, [settingsError, setError]);
   const hgeCandidates = useHgeCandidates(c, demo, preferences.spansh);
   const miningSpots = useMiningSpots(c, demo, preferences.spansh);
   const arrivalAlerts = useApp((s) => s.arrivalAlerts);

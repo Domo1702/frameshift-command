@@ -2,6 +2,13 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { App } from './App';
+import { loadSettings, useSettingsStorage } from './lib/settings-storage';
+import { useApp } from './lib/store';
+import { useExplorerWorkspace } from './lib/explorer-workspace';
+import { useHgeWorkspace } from './lib/hge-workspace';
+import { useMiningWorkspace } from './lib/mining-console';
+import { useShipsStudio } from './lib/ships-studio';
+import { useSystemWorkspace } from './lib/system-workspace';
 import { SurfaceTracker } from './components/SurfaceTracker';
 import { ExobiologyTracker } from './components/explorer/ExobiologyTracker';
 import { NotificationGameOverlay } from './components/Notifications';
@@ -36,22 +43,41 @@ document.documentElement.classList.toggle(
   'explorer-overlay-window',
   view === 'notification-overlay',
 );
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      {view === 'navigation-overlay' ? (
-        <NavigationOverlay />
-      ) : view === 'carrier-overlay' ? (
-        <CarrierOverlay />
-      ) : view === 'notification-overlay' ? (
-        <NotificationGameOverlay />
-      ) : view === 'exobiology-tracker' ? (
-        <ExobiologyTracker />
-      ) : trackerView ? (
-        <SurfaceTracker />
-      ) : (
-        <App />
-      )}
-    </QueryClientProvider>
-  </React.StrictMode>,
-);
+// Settings come from the database before the first render, so screens never draw with defaults and then jump.
+void loadSettings()
+  .then(() =>
+    Promise.all(
+      [
+        useApp,
+        useExplorerWorkspace,
+        useHgeWorkspace,
+        useMiningWorkspace,
+        useShipsStudio,
+        useSystemWorkspace,
+      ].map((store) => Promise.resolve(store.persist.rehydrate())),
+    ),
+  )
+  .catch((e) =>
+    useSettingsStorage.setState({ error: `Settings could not be loaded: ${String(e)}` }),
+  )
+  .finally(() => {
+    ReactDOM.createRoot(document.getElementById('root')!).render(
+      <React.StrictMode>
+        <QueryClientProvider client={queryClient}>
+          {view === 'navigation-overlay' ? (
+            <NavigationOverlay />
+          ) : view === 'carrier-overlay' ? (
+            <CarrierOverlay />
+          ) : view === 'notification-overlay' ? (
+            <NotificationGameOverlay />
+          ) : view === 'exobiology-tracker' ? (
+            <ExobiologyTracker />
+          ) : trackerView ? (
+            <SurfaceTracker />
+          ) : (
+            <App />
+          )}
+        </QueryClientProvider>
+      </React.StrictMode>,
+    );
+  });

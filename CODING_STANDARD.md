@@ -236,7 +236,8 @@ function handle(item: Item): void {
 - **Modules:** named exports over default exports; `import type` for type-only imports; no circular imports.
 - **Prefer plain functions** and data over classes when there is no state to encapsulate.
 - **Framework code (React or equivalent):** components render, hooks hold stateful logic, plain modules hold domain
-  logic. Server state (fetched data) is managed by one established mechanism, not by ad hoc `useEffect` plus `useState`.
+  logic. Server state (fetched data) is managed by one established mechanism (here TanStack React Query), not by ad hoc
+  `useEffect` plus `useState`.
   Effects have complete dependency lists and cleanup. Do not store derived data in state. Lists have stable, meaningful
   keys. Never inject unsanitized strings as HTML (`innerHTML`, `dangerouslySetInnerHTML`).
 - **Tooling gates:** `tsc --noEmit`, the project linter (ESLint with `typescript-eslint` and

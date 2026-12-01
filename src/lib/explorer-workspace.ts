@@ -1,8 +1,10 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { settingsStorage } from './settings-storage';
 import { command, desktop } from './bridge';
 import type { Waypoint } from './explorer';
 import { defaultIntelligencePreferences, type IntelligencePreferences } from './exobiology-prefs';
+import { serialQueue } from './serial-queue';
 export const explorerViews = ['Overview', 'Active Route', 'System & Bodies', 'Exobiology'] as const;
 export type ExplorerView = (typeof explorerViews)[number];
 export type RouteMode = 'In-game Route' | 'Imported CSV' | 'Saved Destinations';
@@ -67,18 +69,18 @@ export const useExplorerWorkspace = create<{
           },
         })),
     }),
-    { name: 'frameshift-explorer-v1', version: 1 },
+    {
+      name: 'frameshift-explorer-v1',
+      storage: createJSONStorage(() => settingsStorage),
+      version: 1,
+    },
   ),
 );
-const writes = new Map<string, Promise<unknown>>();
+const writes = serialQueue();
 export async function saveExplorerWorkspace(scope: string) {
   if (!desktop) return;
   const data = useExplorerWorkspace.getState().entries[scope];
-  const next = (writes.get(scope) ?? Promise.resolve())
-    .catch(() => {})
-    .then(() => command('set_explorer_workspace', { scope, value: data }));
-  writes.set(scope, next);
-  await next;
+  await writes.run(scope, () => command('set_explorer_workspace', { scope, value: data }));
 }
 export async function loadExplorerWorkspace(scope: string) {
   if (!desktop) return;

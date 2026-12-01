@@ -3,6 +3,7 @@ export const notificationSystemKey = (c?: Commander) =>
   String(c?.system?.SystemAddress ?? c?.system?.StarSystem ?? '');
 import { create } from 'zustand';
 import { command, desktop } from './bridge';
+import { serialQueue } from './serial-queue';
 import {
   NotificationManager,
   normalizeNotificationSettings,
@@ -31,23 +32,21 @@ export const useNotifications = create<{
   overlay: { supported: false, gameDetected: false, gameAvailable: false, displays: [] },
 }));
 let settingsLoad: Promise<void> | undefined;
-const writes = new Map<string, Promise<unknown>>(),
+const writes = serialQueue(),
   saved = new Map<string, string>(),
   loads = new Map<string, Promise<void>>();
 function persist(key: string, value: unknown) {
   const serialized = JSON.stringify(value);
   if (saved.get(key) === serialized) return;
   saved.set(key, serialized);
-  const next = (writes.get(key) ?? Promise.resolve())
-    .catch(() => {})
-    .then(() => command('set_preference', { key, value }))
+  void writes
+    .run(key, () => command('set_preference', { key, value }))
     .catch((e) => {
       saved.delete(key);
       useNotifications.setState({
         error: `Notification history/settings could not be saved: ${String(e)}`,
       });
     });
-  writes.set(key, next);
 }
 const voiceDecisions = new Map<string, Promise<boolean>>();
 export async function notificationBeep(id: string) {
