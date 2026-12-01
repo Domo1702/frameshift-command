@@ -63,8 +63,12 @@ impl BodyKey {
         })
     }
     fn row<'a>(&self, c: &'a Commander) -> Option<&'a crate::surface_body::SurfaceBody> {
-        let key =
-            c.explorer.systems.get(&self.address)?["body_ids"][self.id.to_string()].as_str()?;
+        let key = c
+            .explorer
+            .systems
+            .get(&self.address)?
+            .body_ids
+            .get(&self.id.to_string())?;
         c.surface_bodies.get(key).map(|row| &**row)
     }
 }
@@ -826,7 +830,7 @@ impl ExoHud {
                     .explorer
                     .systems
                     .get(&key)
-                    .and_then(|row| name(row, "name"));
+                    .and_then(|row| crate::journal_fields::display_name(&row.name, 100));
                 trip.systems
                     .entry(key)
                     .or_insert_with(|| system.unwrap_or_default());
@@ -911,15 +915,11 @@ pub fn observe(c: &mut Commander, v: &Value, historical: bool, at: i64) {
 
 pub fn needs_hydration(c: &Commander) -> bool {
     !c.operations.exo_hud.hydrated
-        && (c
-            .explorer
-            .organics
-            .values()
-            .any(|row| row["complete"] == true)
+        && (c.explorer.organics.values().any(|row| row.complete)
             || c.explorer
                 .sales
                 .values()
-                .any(|row| row["event"] == "SellOrganicData"))
+                .any(|row| row.event == "SellOrganicData"))
 }
 
 /// Rebuilds the exobiology ledger from the explorer records of a save made before it existed. `deaths` are the times
@@ -934,39 +934,46 @@ pub fn hydrate(c: &mut Commander, deaths: &[String]) {
         c.operations.exo_hud = state;
         return;
     }
+    // Records in time order: analyses, then organic sales, then deaths at the same time. Each is identified by the
+    // digest of its stored JSON (`Value` objects serialise with sorted keys), as before it was typed.
+    enum Hydrated<'a> {
+        Analysis(&'a crate::explorer_records::Organic),
+        Sale(&'a crate::explorer_records::Sale),
+        Death,
+    }
     let mut records = Vec::new();
-    for row in c
-        .explorer
-        .organics
-        .values()
-        .filter(|row| row["complete"] == true)
-    {
-        if let Some(at) = row["completed_at"].as_str().and_then(timestamp_ms) {
-            records.push((at, 0, row));
+    for row in c.explorer.organics.values().filter(|row| row.complete) {
+        if let Some(at) = row.completed_at.as_deref().and_then(timestamp_ms) {
+            records.push((at, 0, Hydrated::Analysis(row)));
         }
     }
     for row in c
         .explorer
         .sales
         .values()
-        .filter(|row| row["event"] == "SellOrganicData")
+        .filter(|row| row.event == "SellOrganicData")
     {
-        if let Some(at) = row["timestamp"].as_str().and_then(timestamp_ms) {
-            records.push((at, 1, row));
+        if let Some(at) = timestamp_ms(&row.timestamp) {
+            records.push((at, 1, Hydrated::Sale(row)));
         }
     }
     for at in deaths.iter().filter_map(|stamp| timestamp_ms(stamp)) {
-        records.push((at, 2, &Value::Null));
+        records.push((at, 2, Hydrated::Death));
     }
     records.sort_by_key(|(at, rank, _)| (*at, *rank));
-    for (at, kind, row) in records {
-        let id = crate::db::digest(row.to_string().as_bytes());
-        match kind {
-            0 => {
+    for (at, _, record) in records {
+        let stored = match record {
+            Hydrated::Analysis(row) => json!(row),
+            Hydrated::Sale(row) => json!(row),
+            Hydrated::Death => Value::Null,
+        };
+        let id = crate::db::digest(stored.to_string().as_bytes());
+        match record {
+            Hydrated::Analysis(row) => {
                 let (Some(address), Some(body), Some(species)) = (
-                    row["system_address"].as_u64(),
-                    row["body_id"].as_u64(),
-                    symbol(&text(row, "Species")),
+                    row.system_address,
+                    row.body_id,
+                    symbol(row.species.as_deref().unwrap_or_default()),
                 ) else {
                     continue;
                 };
@@ -977,9 +984,10 @@ pub fn hydrate(c: &mut Commander, deaths: &[String]) {
                         id: body,
                     },
                     species: species.clone(),
-                    species_name: name(row, "Species").unwrap_or_else(|| species.clone()),
-                    genus: symbol(&text(row, "Genus")),
-                    variant: symbol(&text(row, "Variant")),
+                    species_name: organic_name(&row.species_localised, &row.species)
+                        .unwrap_or_else(|| species.clone()),
+                    genus: symbol(row.genus.as_deref().unwrap_or_default()),
+                    variant: symbol(row.variant.as_deref().unwrap_or_default()),
                     at,
                     base_estimate: crate::explorer_notices::organic_base_value(&species),
                     status: Balance::Unsold,
@@ -988,8 +996,8 @@ pub fn hydrate(c: &mut Commander, deaths: &[String]) {
                     cached: true,
                 });
             }
-            1 => state.record_sale(c, row, id, at),
-            _ => {
+            Hydrated::Sale(_) => state.record_sale(c, &stored, id, at),
+            Hydrated::Death => {
                 for entry in state
                     .ledger
                     .values_mut()
@@ -1041,15 +1049,23 @@ fn active_body(c: &Commander) -> Option<BodyKey> {
                 })
                 .flatten()
         })?;
-    let id = sys["body_ids"].as_object()?.iter().find_map(|(id, key)| {
+    let id = sys.body_ids.iter().find_map(|(id, key)| {
         c.surface_bodies
-            .get(key.as_str()?)
+            .get(key)
             .filter(|row| row.body == wanted)
             .and_then(|_| id.parse().ok())
     })?;
     Some(BodyKey { address: addr, id })
 }
 
+/// An organism's display name: the localised name when the game gave one, otherwise the symbol.
+fn organic_name(localised: &Option<String>, symbol: &Option<String>) -> Option<String> {
+    let name = localised
+        .as_deref()
+        .filter(|n| !n.is_empty())
+        .or(symbol.as_deref())?;
+    crate::journal_fields::display_name(name, 100)
+}
 fn body_name(c: &Commander, body: &BodyKey) -> Option<String> {
     body.row(c)
         .and_then(|row| crate::journal_fields::display_name(&row.body, 100))
@@ -1431,15 +1447,16 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> ExobiologyView {
     });
     let details = detail.then(|| {
         let bodies:Vec<_> = c.explorer.current_system.parse::<u64>().ok().and_then(|addr| c.explorer.systems.get(&addr.to_string()).map(|sys| (addr,sys)))
-            .into_iter().flat_map(|(addr,sys)| sys["body_ids"].as_object().into_iter().flatten().filter_map(move |(id,key)| {
-                let row = c.surface_bodies.get(key.as_str()?)?;
+            .into_iter().flat_map(|(addr,sys)| sys.body_ids.iter().filter_map(move |(id,key)| {
+                let row = c.surface_bodies.get(key)?;
                 let count = row.biological_signals();
                 if count.is_none() && row.landable != Some(true) && row.mapped_at.is_none() { return None; }
                 let body = BodyKey{address:addr.to_string(),id:id.parse().ok()?};
                 let prefix = format!("{}:{}:",body.address,body.id);
                 let identified = c.explorer.organics.range(prefix.clone()..)
                     .take_while(|(key,_)|key.starts_with(&prefix))
-                    .map(|(_,r)|json!({"species":name(r,"Species"),"variant":name(r,"Variant"),"complete":r["complete"]})).collect::<Vec<_>>();
+                    .map(|(_,r)|json!({"species":organic_name(&r.species_localised,&r.species),
+                        "variant":organic_name(&r.variant_localised,&r.variant),"complete":r.complete})).collect::<Vec<_>>();
                 Some(json!({"key":body,"body":row.body,"signals":count,"identified":identified,
                     "genera":row.genuses,"analysed":identified.iter().filter(|r|r["complete"]==true).count(),
                     "radius":row.radius,"landable":row.landable,"atmosphere":row.atmosphere,"mappedAt":row.mapped_at}))
@@ -1915,12 +1932,12 @@ mod tests {
         let path = file.path().join("legacy-exo.sqlite");
         let mut state = GalaxyState::default();
         let mut c = Commander::fixture("fixture");
-        c.explorer.organics.insert("legacy-analysis".into(),json!({
+        c.explorer.organics.insert("legacy-analysis".into(),serde_json::from_value(json!({
             "complete":true,"Species":"bacterial_01","system_address":42,"body_id":3,"completed_at":"2026-01-01T10:00:00Z"
-        }));
-        c.explorer.sales.insert("legacy-sale".into(),json!({
+        })).unwrap());
+        c.explorer.sales.insert("legacy-sale".into(),serde_json::from_value(json!({
             "event":"SellOrganicData","timestamp":"2026-01-01T12:00:00Z","BioData":[{"Species":"bacterial_01","Value":100,"Bonus":400}]
-        }));
+        })).unwrap());
         state.commanders.insert(c.id.clone(), c);
         Database::open(&path).unwrap().save_state(state).unwrap();
         for _ in 0..2 {

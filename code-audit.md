@@ -286,7 +286,27 @@ code reached in this stage. Each finding names the stage where the detailed work
    null. On the front end, `pledgedPower` reads `Power` (the backend stores a defection's new Power there), and the
    engineer-contribution lookup narrows keys with a type guard. A unit test and a UI spec that built a defection
    without `Power`, a shape the backend never stores, now build the stored shape.
-   Remaining for finding 1: `explorer`.
+
+   Group 2, Explorer (type pass 2): `explorer` is typed (`explorer_records.rs`): `ExplorerSystem`, `Organic` with
+   `SamplePosition`, `Sale` with `SoldOrganic` and `DiscoveredSystem`, `Observation` with `Collection` (recent
+   observations, the history records and the `explorer_history` command), and the route as
+   `Option<NavigationRoute>` with `RouteStop`. The maps load leniently like the other projections, and record ids and
+   names default to empty so records from older saves still load. The prediction candidate attached to an
+   observation stays JSON (the rule engine's output). HUD hydration keeps its ledger ids: they are digests of each
+   record's JSON as a `Value`, which the typed records reproduce. Fixed along the way: an empty route was stored as
+   `{"Route": null}`, because reconciling it indexed a null value mutably; it is now null, and old saves read it as
+   none. Checked on the real journal (9,244 explorer changes, 3,120 HUD exobiology views, 541 prediction
+   opportunities, every one of 3,504 history observations read back by `explorer_history`), six synthetic journals
+   (one written for this: full and partial sampling with Status positions, analyses without a log, all three sale
+   kinds, death, route plotting, re-plotting, clearing, older and malformed routes), the synthetic exobiology
+   scenarios, the reference-data trace, the rebuild from history and a reload of an older save: identical apart
+   from the route quirk and a malformed text StarPos no longer stored. The live-update benchmark is unchanged.
+   Remaining for finding 1, inside the feature states the commander holds: `carrier` (`stats`, `jump`, `history`),
+   `operations` (`data`, `collector_launches`, `sessions`, `targets`, `prospector`, `target`, `hull`, `shields`,
+   `warning`), `navigation` (`telemetry`, `history`, `notices`), a mission's `last_progress` and the station's
+   `station_economies`. Deliberately JSON: journal fields a record does not declare (`other`), the engineer records
+   in `companion.keyed`, the prediction candidates, and legacy read-only inputs (`legacy_history`,
+   `companion.nav_route`).
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and

@@ -858,9 +858,9 @@ impl Production {
             .as_ref()
             .and_then(|id| db.state.commanders.get(id))
             .and_then(|c| {
-                let route = &c.explorer.route;
-                let at = stamp(route)?;
-                let destination = name(route["Route"].as_array()?.last()?, &["StarSystem"])?;
+                let route = c.explorer.route.as_ref()?;
+                let at = timestamp_ms(&route.timestamp)?;
+                let destination = display_name(&route.stops.last()?.star_system, 80)?;
                 (self.session_ms > 0 && (self.session_ms..=now + 10_000).contains(&at))
                     .then_some((at, destination))
             });

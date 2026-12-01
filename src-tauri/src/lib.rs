@@ -27,6 +27,7 @@ mod explorer;
 mod explorer_notices;
 #[cfg(feature = "desktop")]
 mod explorer_overlay;
+mod explorer_records;
 #[cfg(test)]
 mod explorer_tests;
 mod http;

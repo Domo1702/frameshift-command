@@ -238,7 +238,9 @@ where
 }
 
 /// `lenient_map` for a map shared between state copies (see `shared`).
-fn lenient_shared_map<'de, D, T>(d: D) -> std::result::Result<Shared<BTreeMap<String, T>>, D::Error>
+pub(crate) fn lenient_shared_map<'de, D, T>(
+    d: D,
+) -> std::result::Result<Shared<BTreeMap<String, T>>, D::Error>
 where
     D: serde::Deserializer<'de>,
     T: serde::de::DeserializeOwned,
@@ -247,7 +249,7 @@ where
 }
 
 /// Reads a stored map of projections, dropping (and logging) any entry that no longer matches its type.
-fn lenient_map<'de, D, T>(d: D) -> std::result::Result<BTreeMap<String, T>, D::Error>
+pub(crate) fn lenient_map<'de, D, T>(d: D) -> std::result::Result<BTreeMap<String, T>, D::Error>
 where
     D: serde::Deserializer<'de>,
     T: serde::de::DeserializeOwned,
@@ -1591,6 +1593,9 @@ mod tests {
         let mut bodies_before = Shared::default();
         let mut bodies_last = BTreeMap::<String, Value>::new();
         let mut companion_last = serde_json::Map::new();
+        let mut explorer_before = crate::explorer::ExplorerState::default();
+        let mut explorer_entries: BTreeMap<String, Value> = BTreeMap::new();
+        let mut explorer_fields = Value::Null;
         for file in files {
             let text = std::fs::read_to_string(&file).unwrap_or_default();
             for (line, event) in text.lines().enumerate() {
@@ -1626,6 +1631,64 @@ mod tests {
                         }
                         bodies_before = now.clone();
                     }
+                    continue;
+                }
+                if field == "explorer" {
+                    // Map entries are traced one by one, only for maps that changed; the newest observation once.
+                    let e = &c.explorer;
+                    let maps: [(&str, Value, bool); 3] = [
+                        (
+                            "systems",
+                            serde_json::to_value(&*e.systems).unwrap(),
+                            Shared::same(&e.systems, &explorer_before.systems),
+                        ),
+                        (
+                            "organics",
+                            serde_json::to_value(&*e.organics).unwrap_or_default(),
+                            Shared::same(&e.organics, &explorer_before.organics),
+                        ),
+                        (
+                            "sales",
+                            serde_json::to_value(&*e.sales).unwrap_or_default(),
+                            Shared::same(&e.sales, &explorer_before.sales),
+                        ),
+                    ];
+                    for (map, value, same) in maps {
+                        if same {
+                            continue;
+                        }
+                        let entries = value.as_object().cloned().unwrap_or_default();
+                        for (key, entry) in &entries {
+                            let id = format!("{map}/{key}");
+                            if explorer_entries.get(&id) != Some(entry) {
+                                trace.push(json!({"event":event["event"],"timestamp":event["timestamp"],"key":id,"value":entry}));
+                                explorer_entries.insert(id, entry.clone());
+                            }
+                        }
+                        let prefix = format!("{map}/");
+                        let gone: Vec<String> = explorer_entries
+                            .keys()
+                            .filter(|k| {
+                                k.starts_with(&prefix) && !entries.contains_key(&k[prefix.len()..])
+                            })
+                            .cloned()
+                            .collect();
+                        for id in gone {
+                            trace.push(json!({"event":event["event"],"timestamp":event["timestamp"],"key":id,"removed":true}));
+                            explorer_entries.remove(&id);
+                        }
+                    }
+                    let fields = json!({"route":e.route,"route_updated":e.route_updated,"active_sample":e.active_sample,
+                        "revision":e.revision,"latest_id":e.latest_id,"current_system":e.current_system,
+                        "last_death":e.last_death,"recent_len":e.recent.len()});
+                    if fields != explorer_fields {
+                        trace.push(json!({"event":event["event"],"timestamp":event["timestamp"],"key":"fields","value":fields}));
+                        explorer_fields = fields;
+                    }
+                    if e.latest_id != explorer_before.latest_id {
+                        trace.push(json!({"event":event["event"],"timestamp":event["timestamp"],"key":"observation","value":e.recent.last()}));
+                    }
+                    explorer_before = e.clone();
                     continue;
                 }
                 if field == "companion" {

@@ -316,7 +316,7 @@ pub fn reconcile_companions_with_status(
         }
         if *name == "NavRoute.json" {
             let known = &c.explorer.route_updated;
-            let same = stamp == *known && c.explorer.route.is_object();
+            let same = stamp == *known && c.explorer.route.is_some();
             let session = c
                 .companion
                 .surface_session
@@ -828,7 +828,7 @@ mod tests {
         assert!(reconcile_companions(&mut db, dir.path()).unwrap());
         let before = db.state.commanders["F1:Live"].clone();
         assert!(before.cargo.is_some());
-        assert!(before.explorer.route.is_object());
+        assert!(before.explorer.route.is_some());
         assert!(before.companion.market.is_some());
         assert!(before.companion.ship_locker.is_some());
 

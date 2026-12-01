@@ -835,8 +835,8 @@ mod tests {
                         .explorer
                         .systems
                         .get(system)
-                        .map(|s| s["coords"].clone())
-                        .unwrap_or_default();
+                        .and_then(|s| s.coords.as_ref())
+                        .map_or(Value::Null, |c| json!(c));
                     let mut variants = vec![("full".to_owned(), (*body).clone())];
                     for field in [
                         "SurfaceTemperature",
@@ -862,7 +862,7 @@ mod tests {
                     }
                 }
                 for organic in c.explorer.organics.values() {
-                    let event = json!({"event":"ScanOrganic","Body":organic["body_id"],"SystemAddress":organic["system_key"].as_str().and_then(|s| s.parse::<u64>().ok())});
+                    let event = json!({"event":"ScanOrganic","Body":organic.body_id,"SystemAddress":organic.system_key.parse::<u64>().ok()});
                     predictions.push(json!({"opportunity":crate::exobiology_intelligence::opportunity(c, &event)}));
                 }
             }

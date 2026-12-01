@@ -1,48 +1,48 @@
 [
   {
-    "biological_confirmed": false,
+    "id": "8d1ae7a9f2934c574b4ec711d277da937e8f10a8db80606ad3f98aabb44c84f1",
+    "event": "SAASignalsFound",
+    "timestamp": "2026-10-11T12:00:08Z",
+    "system": "Sol",
+    "system_key": "10477373803",
     "body": "Sol 6 A Ring",
     "body_id": 6,
-    "event": "SAASignalsFound",
-    "evidence": {
-      "classification": "CACHED",
-      "expires_at": null,
-      "observed_at": "2026-10-11T12:00:08Z",
-      "provider": "Journal",
-      "retrieved_at": "2026-10-11T12:00:10+00:00",
-      "source_id": "Simulated replay fixture:8"
-    },
-    "id": "8d1ae7a9f2934c574b4ec711d277da937e8f10a8db80606ad3f98aabb44c84f1",
+    "species": "",
+    "species_id": null,
     "name": "",
     "region": "",
     "scan_type": null,
-    "species": "",
-    "species_id": null,
-    "system": "Sol",
-    "system_key": "10477373803",
-    "timestamp": "2026-10-11T12:00:08Z"
+    "biological_confirmed": false,
+    "evidence": {
+      "provider": "Journal",
+      "source_id": "Simulated replay fixture:8",
+      "retrieved_at": "2026-10-11T12:00:10+00:00",
+      "observed_at": "2026-10-11T12:00:08Z",
+      "classification": "CACHED",
+      "expires_at": null
+    }
   },
   {
-    "biological_confirmed": false,
+    "id": "9edc1bf6eed748a3a63860644f15478c7f2a68bb64a7c81ee4ffac1123ac8557",
+    "event": "Location",
+    "timestamp": "2026-10-11T12:00:02Z",
+    "system": "Sol",
+    "system_key": "10477373803",
     "body": "",
     "body_id": null,
-    "event": "Location",
-    "evidence": {
-      "classification": "CACHED",
-      "expires_at": null,
-      "observed_at": "2026-10-11T12:00:02Z",
-      "provider": "Journal",
-      "retrieved_at": "2026-10-11T12:00:10+00:00",
-      "source_id": "Simulated replay fixture:2"
-    },
-    "id": "9edc1bf6eed748a3a63860644f15478c7f2a68bb64a7c81ee4ffac1123ac8557",
+    "species": "",
+    "species_id": null,
     "name": "",
     "region": "",
     "scan_type": null,
-    "species": "",
-    "species_id": null,
-    "system": "Sol",
-    "system_key": "10477373803",
-    "timestamp": "2026-10-11T12:00:02Z"
+    "biological_confirmed": false,
+    "evidence": {
+      "provider": "Journal",
+      "source_id": "Simulated replay fixture:2",
+      "retrieved_at": "2026-10-11T12:00:10+00:00",
+      "observed_at": "2026-10-11T12:00:02Z",
+      "classification": "CACHED",
+      "expires_at": null
+    }
   }
 ]

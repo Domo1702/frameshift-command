@@ -6,6 +6,7 @@ import { environmentPredictions, type PredictionContext } from './exobiology-pre
 import { biologyBodies } from './exobiology-intelligence';
 import { explorerIndex } from './explorer';
 import type { Commander, JournalRecord, ProviderResult } from './types';
+import { organic } from '../test/arrival-fixtures';
 
 const baselines = new Map(comparison.cases.map((c) => [c.name, c]));
 const radialem = comparison.cases.find((c) => c.species === 'electricae_02' && c.expected)!;
@@ -83,13 +84,13 @@ describe('special restrictions and independent observation evidence', () => {
     } as unknown as Commander;
     const rows = () => biologyBodies([body], explorerIndex(commander), undefined, '1', true);
     expect(rows()[0].species.map((s) => s.status)).toEqual(['Signals Confirmed']);
-    commander.explorer!.organics.r = {
+    commander.explorer!.organics.r = organic({
       id: 'r',
       system_key: '1',
       body_id: 1,
       Genus: '$Codex_Ent_Electricae_Genus_Name;',
       Species: '$Codex_Ent_Electricae_02_Name;',
-    };
+    });
     commander.explorer!.revision++;
     expect(rows()[0].species.map((s) => [s.name, s.status])).toEqual([
       ['Electricae Radialem', 'Species Confirmed'],

@@ -10,6 +10,7 @@ vi.mock('../../lib/notifications', async (importOriginal) => ({
   emitNotification: vi.fn(),
 }));
 import type { Commander, Snapshot } from '../../lib/types';
+import { navigationRoute } from '../../test/arrival-fixtures';
 let revision = 0;
 it('FSS and DSS attach compact species data and emit one card per scan refinement', () => {
   useExplorerWorkspace.getState().entries['live:QA:Live'].notifications.biology = true;
@@ -22,7 +23,7 @@ it('FSS and DSS attach compact species data and emit one card per scan refinemen
       body: 'Synthetic A AB 1 e',
       biological_confirmed: true,
     });
-    c.explorer!.recent![0].exobiology.body = 'Synthetic A AB 1 e';
+    c.explorer!.recent![0].exobiology!.body = 'Synthetic A AB 1 e';
     view.rerender(<ExplorerNotifications c={c} demo={false} watching />);
   }
   expect(emitNotification).toHaveBeenCalledTimes(2);
@@ -166,7 +167,7 @@ it('ignores route and arrival status even with legacy preferences enabled while 
     const c = commander(event);
     delete c.explorer!.recent![0].exobiology;
     c.explorer!.recent![0].event = event;
-    c.explorer!.route = { Route: [{ current: true }] };
+    c.explorer!.route = navigationRoute([{ current: true }]);
     view.rerender(<ExplorerNotifications c={c} demo={false} watching />);
   }
   expect(emitNotification).not.toHaveBeenCalled();

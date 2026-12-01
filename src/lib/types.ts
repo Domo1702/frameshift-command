@@ -13,6 +13,12 @@ import type { Hotspot } from './generated/Hotspot';
 import type { KnownSystem } from './generated/KnownSystem';
 import type { SurfaceBody } from './generated/SurfaceBody';
 import type { Companion } from './generated/Companion';
+import type { ExplorerSystem } from './generated/ExplorerSystem';
+import type { Organic } from './generated/Organic';
+import type { Sale } from './generated/Sale';
+import type { NavigationRoute } from './generated/NavigationRoute';
+import type { Observation } from './generated/Observation';
+export type { ExplorerSystem, Organic, Sale, NavigationRoute, Observation };
 export type { SurfaceBody };
 export type { KnownSystem };
 export type { Signal, NavBeaconScan, SignalFlight, Hotspot };
@@ -64,14 +70,14 @@ export type Commander = {
   };
   known_systems?: Record<string, KnownSystem>;
   explorer?: {
-    systems: Record<string, JournalRecord>;
-    organics: Record<string, JournalRecord>;
-    sales: Record<string, JournalRecord>;
-    route: JournalRecord | null;
+    systems: Record<string, ExplorerSystem>;
+    organics: Record<string, Organic>;
+    sales: Record<string, Sale>;
+    route: NavigationRoute | null;
     route_updated: string;
     active_sample?: string | null;
     revision: number;
-    recent?: JournalRecord[];
+    recent?: Observation[];
     latest_id?: string;
     current_system?: string;
     /** When the commander last died; unsold data recorded before it was lost. */

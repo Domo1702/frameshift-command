@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { command } from '../../lib/bridge';
-import type { Commander, JournalRecord } from '../../lib/types';
+import type { Commander, JournalRecord, Observation } from '../../lib/types';
 import { csv, known, organicName, text, type ExplorerIndex } from '../../lib/explorer';
 import { exportCsv } from '../../lib/explorer-workspace';
 import { StudioModal } from '../studio/StudioModal';
@@ -19,11 +19,12 @@ export function ExplorerHistory({
   // The full history stays in the database; it is read when this view opens, and again when a new observation arrives.
   const history = useQuery({
     queryKey: ['explorer_history', commander?.id, commander?.explorer?.latest_id],
-    queryFn: () => command<JournalRecord[]>('explorer_history', { commander: commander?.id }),
+    queryFn: () => command<Observation[]>('explorer_history', { commander: commander?.id }),
     enabled: !!commander,
     placeholderData: (previous) => previous,
   });
-  const historyRows = useMemo(() => history.data ?? [], [history.data]);
+  // The table shows observations, checklist organics and sales through the same row code.
+  const historyRows = useMemo((): JournalRecord[] => history.data ?? [], [history.data]);
   const [tab, setTab] = useState('History'),
     [search, setSearch] = useState(''),
     [category, setCategory] = useState('All categories'),

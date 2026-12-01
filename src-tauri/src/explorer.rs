@@ -1,5 +1,9 @@
 //! Original, incremental journal projection. Body facts live in the shared
 //! surface_bodies index; Explorer retains only system/body keys and observations.
+use crate::explorer_records::{
+    Collection, ExplorerSystem, NavigationRoute, Observation, Organic, RouteStop, Sale,
+    SamplePosition,
+};
 use crate::journal_fields::{label, text};
 use crate::shared::Shared;
 use crate::state::{is_ring, Commander, Evidence};
@@ -7,25 +11,29 @@ use crate::status_flags::{flags, is_set};
 use crate::surface_body::{field, set, SurfaceBody};
 use crate::system_address::{body_key, system_key, SystemAddress};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 
 pub const VERSION: u32 = 1;
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ExplorerState {
-    pub systems: Shared<BTreeMap<String, Value>>,
-    pub organics: Shared<BTreeMap<String, Value>>,
+    #[serde(default, deserialize_with = "crate::state::lenient_shared_map")]
+    pub systems: Shared<BTreeMap<String, ExplorerSystem>>,
+    #[serde(default, deserialize_with = "crate::state::lenient_shared_map")]
+    pub organics: Shared<BTreeMap<String, Organic>>,
     /// Observations from saves made before the history moved to the `explorer_records` table. Read only, and moved
     /// to the table when the database opens (`db::move_explorer_history`).
     #[serde(default, rename = "history", skip_serializing)]
     pub legacy_history: BTreeMap<String, Value>,
-    pub sales: Shared<BTreeMap<String, Value>>,
-    pub route: Value,
+    #[serde(default, deserialize_with = "crate::state::lenient_shared_map")]
+    pub sales: Shared<BTreeMap<String, Sale>>,
+    #[serde(default, deserialize_with = "crate::explorer_records::stored_route")]
+    pub route: Option<NavigationRoute>,
     pub route_updated: String,
     pub active_sample: Option<String>,
     pub revision: u64,
     #[serde(default)]
-    pub recent: Vec<Value>,
+    pub recent: Vec<Observation>,
     #[serde(default)]
     pub latest_id: String,
     #[serde(default)]
@@ -39,7 +47,7 @@ pub struct ExplorerState {
     pub seen: HashSet<u128>,
     /// Observations recorded since the last save; the save writes them to `explorer_records` and clears this.
     #[serde(skip)]
-    pub new_history: Vec<(String, Value)>,
+    pub new_history: Vec<(String, Observation)>,
 }
 /// The compact form of an event digest kept in `ExplorerState::seen`.
 pub fn seen_key(digest: &str) -> u128 {
@@ -79,30 +87,35 @@ pub fn relevant(event: &str) -> bool {
             | "Embark"
     )
 }
-fn same_system(a: &Value, b: &Value) -> bool {
-    if a["SystemAddress"].is_number() && b["SystemAddress"].is_number() {
-        a["SystemAddress"] == b["SystemAddress"]
-    } else {
-        !text(a, "StarSystem").is_empty()
-            && text(a, "StarSystem").eq_ignore_ascii_case(&text(b, "StarSystem"))
+/// Whether a route stop is the system a location record names: by address when both have one, otherwise by name.
+fn same_system(stop: &RouteStop, location: &Value) -> bool {
+    match (stop.system_address, location["SystemAddress"].as_u64()) {
+        (Some(a), Some(b)) => a == b,
+        _ => {
+            !stop.star_system.is_empty()
+                && stop
+                    .star_system
+                    .eq_ignore_ascii_case(&text(location, "StarSystem"))
+        }
     }
 }
-pub fn reconcile_route(route: &mut Value, location: &Value, stamp: &str) {
-    let Some(rows) = route["Route"].as_array_mut() else {
+/// Marks the stop the commander is at (and when it was reached) on the plotted route.
+pub fn reconcile_route(route: &mut Option<NavigationRoute>, location: &Value, stamp: &str) {
+    let Some(route) = route.as_mut() else {
         return;
     };
     let mut current = None;
-    for (i, row) in rows.iter_mut().enumerate() {
-        row["current"] = json!(false);
-        if same_system(row, location) {
+    for (i, stop) in route.stops.iter_mut().enumerate() {
+        stop.current = Some(false);
+        if same_system(stop, location) {
             current = Some(i);
         }
     }
     if let Some(i) = current {
-        rows[i]["visited_at"] = json!(stamp);
-        rows[i]["current"] = json!(true);
+        route.stops[i].visited_at = Some(stamp.to_owned());
+        route.stops[i].current = Some(true);
     }
-    route["current_index"] = json!(current);
+    route.current_index = current;
 }
 fn body_row<'a>(
     c: &'a mut Commander,
@@ -118,8 +131,8 @@ fn body_row<'a>(
         c.explorer
             .systems
             .get(system_key)
-            .and_then(|s| s["body_ids"][id.to_string()].as_str())
-            .map(str::to_string)
+            .and_then(|s| s.body_ids.get(&id.to_string()))
+            .cloned()
     });
     let named_key = body_key(address, &body_name);
     let key = if !body_name.is_empty() {
@@ -128,9 +141,7 @@ fn body_row<'a>(
                 c.surface_bodies.entry(named_key.clone()).or_insert(old_row);
             }
             if let Some(sys) = c.explorer.systems.get_mut(system_key) {
-                if let Some(keys) = sys["body_keys"].as_object_mut() {
-                    keys.remove(old);
-                }
+                sys.body_keys.remove(old);
             }
         }
         named_key
@@ -145,10 +156,10 @@ fn body_row<'a>(
         .explorer
         .systems
         .entry(system_key.into())
-        .or_insert(json!({"name":name,"address":address,"body_keys":{},"body_ids":{}}));
-    sys["body_keys"][&key] = json!(true);
+        .or_insert_with(|| ExplorerSystem::new(name, address.map(|a| a.0)));
+    sys.body_keys.insert(key.clone(), true);
     if let Some(id) = body_id.filter(|id| id.is_number()) {
-        sys["body_ids"][id.to_string()] = json!(key);
+        sys.body_ids.insert(id.to_string(), key.clone());
     }
     let row = c.surface_bodies.entry(key).or_insert_with(|| {
         SurfaceBody::new(&body_name, Some(name.to_owned()), address.map(|a| a.0)).into()
@@ -175,7 +186,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
     // Logical duplicates can occur in copied/imported journals at different paths, and companion files are
     // re-read with unchanged content.
     let event_key = crate::db::digest(v.to_string().as_bytes());
-    let mut collection = Value::Null;
+    let mut collection = None;
     if !c.explorer.seen.insert(seen_key(&event_key)) {
         return;
     }
@@ -189,7 +200,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
     } else {
         address
             .and_then(|address| c.explorer.systems.get(&address.to_string()))
-            .map(|s| text(s, "name"))
+            .map(|s| s.name.clone())
             .unwrap_or_default()
     };
     let skey = system_key(address, &name);
@@ -198,25 +209,36 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
             return;
         }
         if event == "NavRouteClear" || v["Route"].as_array().is_some_and(|a| a.is_empty()) {
-            c.explorer.route = Value::Null;
+            c.explorer.route = None;
             c.explorer.route_updated = stamp.clone();
             c.companion.nav_route.take();
         } else if let Some(rows) = v["Route"].as_array() {
             if rows.len() > 20000 || rows.iter().any(|r| text(r, "StarSystem").is_empty()) {
                 return;
             }
-            let previous = c.explorer.route.clone();
-            let mut route =
-                json!({"Route":rows,"timestamp":stamp,"source":"Journal","current_index":null});
-            if let Some(rows) = route["Route"].as_array_mut() {
-                for row in rows {
-                    if let Some(address) = SystemAddress::of(row) {
-                        row["address_id"] = json!(address.to_string());
-                    }
-                }
+            let Some(mut stops) = serde_json::from_value::<Vec<RouteStop>>(Value::Array(
+                rows.clone(),
+            ))
+            .map_err(|e| tracing::warn!(error = %e, "Route with an unexpected shape was ignored"))
+            .ok() else {
+                return;
+            };
+            for stop in &mut stops {
+                stop.address_id = stop.system_address.map(|a| a.to_string());
             }
+            let mut route = Some(NavigationRoute {
+                stops,
+                timestamp: stamp.clone(),
+                source: Some("Journal".into()),
+                current_index: None,
+                other: Default::default(),
+            });
             // Preserve arrivals only for the same plotted snapshot, never across a recalculation.
-            if previous["timestamp"] == v["timestamp"] {
+            let previous = c.explorer.route.take();
+            if previous
+                .as_ref()
+                .is_some_and(|p| v["timestamp"].as_str() == Some(p.timestamp.as_str()))
+            {
                 route = previous;
             }
             reconcile_route(&mut route, &c.system_identity(), &stamp);
@@ -232,23 +254,24 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
             return;
         }
         c.explorer.current_system = skey.clone();
-        let sys = c.explorer.systems.entry(skey.clone()).or_insert(
-            json!({"name":name,"address":address,"body_keys":{},"body_ids":{},"visits":0}),
-        );
-        sys["visits"] = json!(sys["visits"].as_u64().unwrap_or(0) + 1);
-        sys["visited_at"] = json!(stamp);
-        sys["evidence"] = json!(evidence);
-        if v["StarPos"].is_array() {
-            sys["coords"] = v["StarPos"].clone();
+        let sys = c
+            .explorer
+            .systems
+            .entry(skey.clone())
+            .or_insert_with(|| ExplorerSystem {
+                visits: Some(0),
+                ..ExplorerSystem::new(&name, address.map(|a| a.0))
+            });
+        sys.visits = Some(sys.visits.unwrap_or(0) + 1);
+        sys.visited_at = Some(stamp.clone());
+        sys.evidence = Some(evidence.clone());
+        set(&mut sys.coords, field(v, "StarPos"));
+        if sys.first_visit.is_none() {
+            sys.first_visit = Some(stamp.clone());
         }
-        if sys["first_visit"].is_null() {
-            sys["first_visit"] = json!(stamp);
-        }
-        if let Some(keys) = sys["body_keys"].as_object() {
-            for key in keys.keys() {
-                if let Some(body) = c.surface_bodies.get_mut(key) {
-                    body.system = Some(name.clone());
-                }
+        for key in sys.body_keys.keys() {
+            if let Some(body) = c.surface_bodies.get_mut(key) {
+                body.system = Some(name.clone());
             }
         }
         let prefix = body_key(address, "");
@@ -259,7 +282,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
             .take_while(|(key, _)| key.starts_with(&prefix))
         {
             let _ = key;
-            organic["system"] = json!(name);
+            organic.system = name.clone();
         }
         reconcile_route(&mut c.explorer.route, v, &stamp);
     } else if matches!(
@@ -270,18 +293,14 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
             .explorer
             .systems
             .entry(skey.clone())
-            .or_insert(json!({"name":name,"address":address,"body_keys":{},"body_ids":{}}));
-        if v["BodyCount"].is_number() {
-            sys["total_bodies"] = v["BodyCount"].clone();
-        }
-        if v["NonBodyCount"].is_number() {
-            sys["non_bodies"] = v["NonBodyCount"].clone();
-        }
+            .or_insert_with(|| ExplorerSystem::new(&name, address.map(|a| a.0)));
+        set(&mut sys.total_bodies, v["BodyCount"].as_u64());
+        set(&mut sys.non_bodies, v["NonBodyCount"].as_u64());
         if event == "FSSAllBodiesFound" {
-            sys["fss_complete"] = json!(true);
+            sys.fss_complete = Some(true);
         }
-        sys["survey_at"] = json!(stamp);
-        sys["evidence"] = json!(evidence);
+        sys.survey_at = Some(stamp.clone());
+        sys.evidence = Some(evidence.clone());
     } else if matches!(
         event.as_str(),
         "Scan" | "SAAScanComplete" | "SAASignalsFound" | "FSSBodySignals"
@@ -347,9 +366,9 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
                 .range_mut(prefix.clone()..)
                 .take_while(|(key, _)| key.starts_with(&prefix))
             {
-                organic["body"] = v["BodyName"].clone();
+                organic.body = text(v, "BodyName");
                 if !name.is_empty() {
-                    organic["system"] = json!(name);
+                    organic.system = name.clone();
                 }
             }
         }
@@ -373,39 +392,55 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         );
         let kind = text(v, "ScanType").to_lowercase();
         let active = c.explorer.active_sample.as_deref() == Some(&key);
-        let row=c.explorer.organics.entry(key.clone()).or_insert(json!({"id":key,"system":name,"system_key":skey,"system_address":address,"body_id":v["Body"],"body":body,"first_recorded":stamp,"samples":[],"progress":null,"complete":false,"model_version":"explorer-1"}));
-        for field in ["Genus", "Species", "Variant"] {
-            if v[field].is_string() {
-                row[field] = v[field].clone();
-                row[format!("{field}_Localised")] = json!(label(v, field));
+        let row = c
+            .explorer
+            .organics
+            .entry(key.clone())
+            .or_insert_with(|| Organic {
+                id: key.clone(),
+                system: name.clone(),
+                system_key: skey.clone(),
+                system_address: address.map(|a| a.0),
+                body_id: v["Body"].as_u64(),
+                body: body.clone(),
+                first_recorded: Some(stamp.clone()),
+                model_version: Some("explorer-1".into()),
+                ..Default::default()
+            });
+        for (field, value, localised) in [
+            ("Genus", &mut row.genus, &mut row.genus_localised),
+            ("Species", &mut row.species, &mut row.species_localised),
+            ("Variant", &mut row.variant, &mut row.variant_localised),
+        ] {
+            if let Some(symbol) = v[field].as_str() {
+                *value = Some(symbol.to_owned());
+                *localised = Some(label(v, field));
             }
         }
-        if kind == "log" && row["complete"] != true {
-            row["progress"] = json!(1);
-            row["samples"] = json!([]);
-            row["partial"] = json!(false);
-        } else if kind == "sample" && row["complete"] != true {
-            row["progress"] = if active {
-                row["progress"]
-                    .as_u64()
-                    .map(|p| json!((p + 1).min(2)))
-                    .unwrap_or(Value::Null)
-            } else {
-                Value::Null
-            };
-            if row["progress"].is_null() {
-                row["partial"] = json!(true);
+        if kind == "log" && !row.complete {
+            row.progress = Some(1);
+            row.samples.clear();
+            row.partial = Some(false);
+        } else if kind == "sample" && !row.complete {
+            row.progress = row.progress.filter(|_| active).map(|p| (p + 1).min(2));
+            if row.progress.is_none() {
+                row.partial = Some(true);
             }
         } else if kind == "analyse" || kind == "analyze" {
-            row["progress"] = json!(3);
-            row["complete"] = json!(true);
-            row["completed_at"] = json!(stamp);
+            row.progress = Some(3);
+            row.complete = true;
+            row.completed_at = Some(stamp.clone());
         } else if kind != "log" && kind != "sample" {
             return;
         }
-        row["last_recorded"] = json!(stamp);
-        row["evidence"] = json!(evidence);
-        collection = json!({"progress":row["progress"],"complete":row["complete"],"variant":row["Variant_Localised"],"variant_id":row["Variant"]});
+        row.last_recorded = Some(stamp.clone());
+        row.evidence = Some(evidence.clone());
+        collection = Some(Collection {
+            progress: row.progress,
+            complete: row.complete,
+            variant: row.variant_localised.clone(),
+            variant_id: row.variant.clone(),
+        });
         // Organic events lack coordinates. Only associate a recent same-body Status,
         // never a historical/stale/future position from another planet or session.
         let status = c.companion.status.as_ref();
@@ -423,18 +458,24 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
                 chrono::DateTime::parse_from_rfc3339(s.timestamp.as_deref().unwrap_or_default()),
             ) {
                 if (0..=10).contains(&(a - b).num_seconds()) {
-                    if let Some(samples) = row["samples"].as_array_mut() {
-                        if !samples.last().is_some_and(|p| {
-                            p["latitude"].as_f64() == s.latitude
-                                && p["longitude"].as_f64() == s.longitude
-                        }) {
-                            samples.push(json!({"latitude":s.latitude,"longitude":s.longitude,"radius":s.planet_radius,"timestamp":stamp}));
+                    if let (Some(latitude), Some(longitude)) = (s.latitude, s.longitude) {
+                        if !row
+                            .samples
+                            .last()
+                            .is_some_and(|p| p.latitude == latitude && p.longitude == longitude)
+                        {
+                            row.samples.push(SamplePosition {
+                                latitude,
+                                longitude,
+                                radius: s.planet_radius,
+                                timestamp: stamp.clone(),
+                            });
                         }
                     }
                 }
             }
         }
-        if row["complete"] == true {
+        if row.complete {
             c.explorer.active_sample = None;
         } else {
             c.explorer.active_sample = Some(key);
@@ -461,7 +502,20 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
                     .map(|n| n.saturating_add(v["Bonus"].as_i64().unwrap_or(0)))
             })
         };
-        c.explorer.sales.insert(event_key.clone(),json!({"id":event_key,"event":event,"timestamp":stamp,"total":total,"BioData":v["BioData"],"Systems":v["Systems"],"Discovered":v["Discovered"],"evidence":evidence}));
+        c.explorer.sales.insert(
+            event_key.clone(),
+            Sale {
+                id: event_key.clone(),
+                event: event.clone(),
+                timestamp: stamp.clone(),
+                total,
+                bio_data: field(v, "BioData"),
+                systems: field(v, "Systems"),
+                discovered: field(v, "Discovered"),
+                evidence: Some(evidence.clone()),
+                other: Default::default(),
+            },
+        );
         // Sales lack per-body IDs. Preserve uncertainty instead of assigning a sale
         // to a guessed organism; UI excludes pre-sale unmatched estimates.
     } else if event == "Died" {
@@ -474,13 +528,28 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
                 && r["Count"].as_u64().unwrap_or(0) > 0
         })
     });
-    let mut observation = json!({"id":event_key,"event":event,"timestamp":stamp,"system":name,"system_key":skey,"body":body,"body_id":v.get("BodyID").or_else(||v.get("Body")).unwrap_or(&Value::Null),"species":label(v,"Species"),"species_id":v["Species"],"name":label(v,"Name"),"region":label(v,"Region"),"scan_type":v["ScanType"],"biological_confirmed":biological_confirmed,"evidence":evidence});
-    if !collection.is_null() {
-        observation["collection"] = collection;
-    }
-    if let Some(candidate) = crate::exobiology_intelligence::opportunity(c, v) {
-        observation["exobiology"] = candidate;
-    }
+    let observation = Observation {
+        id: event_key.clone(),
+        event: event.clone(),
+        timestamp: stamp.clone(),
+        system: name,
+        system_key: skey,
+        body,
+        body_id: v
+            .get("BodyID")
+            .or_else(|| v.get("Body"))
+            .and_then(Value::as_u64),
+        species: label(v, "Species"),
+        species_id: v["Species"].as_str().map(str::to_owned),
+        name: label(v, "Name"),
+        region: label(v, "Region"),
+        scan_type: v["ScanType"].as_str().map(str::to_owned),
+        biological_confirmed,
+        evidence: Some(evidence.clone()),
+        collection,
+        exobiology: crate::exobiology_intelligence::opportunity(c, v),
+        other: Default::default(),
+    };
     if event == "Died" && stamp > c.explorer.last_death {
         c.explorer.last_death = stamp.clone();
     }

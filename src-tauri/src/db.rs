@@ -42,9 +42,21 @@ fn map_entry<'a>(c: &'a crate::state::Commander, part: usize, key: &str) -> Opti
             .known_systems
             .get(key)
             .map(|s| Cow::Owned(serde_json::json!(s))),
-        2 => c.explorer.systems.get(key).map(Cow::Borrowed),
-        3 => c.explorer.organics.get(key).map(Cow::Borrowed),
-        _ => c.explorer.sales.get(key).map(Cow::Borrowed),
+        2 => c
+            .explorer
+            .systems
+            .get(key)
+            .map(|s| Cow::Owned(serde_json::json!(s))),
+        3 => c
+            .explorer
+            .organics
+            .get(key)
+            .map(|o| Cow::Owned(serde_json::json!(o))),
+        _ => c
+            .explorer
+            .sales
+            .get(key)
+            .map(|s| Cow::Owned(serde_json::json!(s))),
     }
 }
 /// Whether a large map is certainly unchanged: still the very same allocation as in the previous save.
@@ -228,23 +240,30 @@ fn write_explorer_record(
 fn index_explorer(tx: &Connection, previous: &GalaxyState, next: &mut GalaxyState) -> Result<()> {
     for (id, c) in &mut next.commanders {
         for (key, record) in std::mem::take(&mut c.explorer.new_history) {
-            write_explorer_record(tx, id, "history", &key, &record)?;
+            write_explorer_record(tx, id, "history", &key, &serde_json::json!(record))?;
         }
         let old = previous.commanders.get(id).map(|c| &c.explorer);
         if old.is_some_and(|o| o.revision == c.explorer.revision) {
             continue;
         }
-        for (kind, records, before) in [
-            ("system", &c.explorer.systems, old.map(|o| &o.systems)),
-            ("organic", &c.explorer.organics, old.map(|o| &o.organics)),
-            ("sale", &c.explorer.sales, old.map(|o| &o.sales)),
-        ] {
-            for (key, record) in records.iter() {
-                if before.and_then(|b| b.get(key)) == Some(record) {
-                    continue;
-                }
-                write_explorer_record(tx, id, kind, key, record)?;
-            }
+        let e = &c.explorer;
+        write_changed(tx, id, "system", &e.systems, old.map(|o| &*o.systems))?;
+        write_changed(tx, id, "organic", &e.organics, old.map(|o| &*o.organics))?;
+        write_changed(tx, id, "sale", &e.sales, old.map(|o| &*o.sales))?;
+    }
+    Ok(())
+}
+/// Writes the records of one explorer map that differ from `before`.
+fn write_changed<T: serde::Serialize + PartialEq>(
+    tx: &Connection,
+    commander: &str,
+    kind: &str,
+    records: &BTreeMap<String, T>,
+    before: Option<&BTreeMap<String, T>>,
+) -> Result<()> {
+    for (key, record) in records {
+        if before.and_then(|b| b.get(key)) != Some(record) {
+            write_explorer_record(tx, commander, kind, key, &serde_json::json!(record))?;
         }
     }
     Ok(())
@@ -1187,7 +1206,10 @@ impl Database {
     }
     /// The commander's explorer history (every jump, scan, sale and other exploration observation), newest first.
     /// Kept in `explorer_records` only, and read when the History view opens.
-    pub fn explorer_history(&self, commander: &str) -> Result<Vec<Value>> {
+    pub fn explorer_history(
+        &self,
+        commander: &str,
+    ) -> Result<Vec<crate::explorer_records::Observation>> {
         let mut statement = self
             .connection
             .prepare(
@@ -1197,10 +1219,16 @@ impl Database {
         let rows = statement
             .query_map([commander], |r| r.get::<_, String>(0))
             .map_err(|e| e.to_string())?;
-        rows.map(|row| {
-            serde_json::from_str(&row.map_err(|e| e.to_string())?).map_err(|e| e.to_string())
-        })
-        .collect()
+        let mut history = vec![];
+        for row in rows {
+            let text = row.map_err(|e| e.to_string())?;
+            match serde_json::from_str(&text) {
+                Ok(observation) => history.push(observation),
+                // WHY: one unreadable stored observation must not hide the rest of the history.
+                Err(e) => tracing::warn!(error = %e, "A stored explorer observation was skipped"),
+            }
+        }
+        Ok(history)
     }
     /// When the commander died, from the explorer history in `explorer_records`.
     fn recorded_deaths(&self, commander: &str) -> Result<Vec<String>> {
@@ -1728,6 +1756,28 @@ mod tests {
             )
             .unwrap();
         assert_eq!(count, 0);
+    }
+    /// Imports a journal folder (read-only) and checks the History view reads every stored observation. Run with
+    /// FRAMESHIFT_JOURNAL_DIR=<folder>.
+    #[test]
+    #[ignore = "manual check against real journals"]
+    fn explorer_history_reads_every_stored_observation() {
+        let dir = std::env::var("FRAMESHIFT_JOURNAL_DIR").expect("FRAMESHIFT_JOURNAL_DIR");
+        let mut db = Database::memory().unwrap();
+        crate::journal::scan(&mut db, std::path::Path::new(&dir), true).unwrap();
+        for id in db.state.commanders.keys() {
+            let stored: usize = db
+                .connection
+                .query_row(
+                    "SELECT COUNT(*) FROM explorer_records WHERE commander=? AND kind='history'",
+                    [id],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            let read = db.explorer_history(id).unwrap().len();
+            println!("{id}: {read} of {stored} observations read");
+            assert_eq!(read, stored);
+        }
     }
     // The benchmark also times publishing to the screens, which is desktop only.
     #[cfg(feature = "desktop")]

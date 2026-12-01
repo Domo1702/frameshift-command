@@ -328,7 +328,7 @@ fn disconnect_journal(app: tauri::AppHandle) {
 fn explorer_history(
     app: tauri::AppHandle,
     commander: String,
-) -> crate::error::CommandResult<Vec<Value>> {
+) -> crate::error::CommandResult<Vec<crate::explorer_records::Observation>> {
     let db = app.state::<Runtime>().state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     if !db.state.commanders.contains_key(&commander) {

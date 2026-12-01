@@ -157,13 +157,13 @@ pub fn opportunity(c: &Commander, event: &Value) -> Option<Value> {
         .explorer
         .organics
         .values()
-        .filter(|r| r["body_id"].as_u64() == Some(id) && r["system_key"] == system)
+        .filter(|r| r.body_id == Some(id) && r.system_key == system)
         .collect();
     let mut candidates: Vec<Value> = records
         .iter()
-        .filter(|r| r["complete"] != true)
+        .filter(|r| !r.complete)
         .filter_map(|r| {
-            let raw = r["Species"].as_str()?;
+            let raw = r.species.as_deref()?;
             let species_id = raw
                 .trim_start_matches('$')
                 .to_ascii_lowercase()
@@ -182,21 +182,21 @@ pub fn opportunity(c: &Commander, event: &Value) -> Option<Value> {
     let context: Vec<&Value> = context_json.iter().collect();
     let observed_species: HashSet<_> = records
         .iter()
-        .filter_map(|r| r["Species"].as_str())
+        .filter_map(|r| r.species.as_deref())
         .collect();
     let signals = signals(&body_json);
     let coords = c
         .explorer
         .systems
         .get(&system)
-        .map(|s| &s["coords"])
-        .unwrap_or(&Value::Null);
-    for candidate in environment_with_system(&body_json, &context, coords) {
+        .and_then(|s| s.coords.as_ref())
+        .map_or(Value::Null, |c| json!(c));
+    for candidate in environment_with_system(&body_json, &context, &coords) {
         if signals.is_some_and(|count| observed_species.len() >= count as usize) {
             continue;
         }
         if records.iter().any(|r| {
-            normalized(r["Genus"].as_str().unwrap_or(""))
+            normalized(r.genus.as_deref().unwrap_or(""))
                 .contains(&normalized(candidate["genus"].as_str().unwrap_or("")))
         }) {
             continue;
@@ -476,7 +476,7 @@ mod tests {
             body["DistanceToNebula"] = json!(distance);
             assert_eq!(environment(&body)[0]["species_id"], "electricae_02");
         }
-        c.explorer.organics.insert("sample".into(),json!({"body_id":1,"system_key":"1","Genus":"$Codex_Ent_Electricae_Genus_Name;","Species":"$Codex_Ent_Electricae_02_Name;"}));
+        c.explorer.organics.insert("sample".into(),serde_json::from_value(json!({"body_id":1,"system_key":"1","Genus":"$Codex_Ent_Electricae_Genus_Name;","Species":"$Codex_Ent_Electricae_02_Name;"})).unwrap());
         let observed = opportunity(&c, &event).unwrap();
         assert_eq!(observed["species_id"], "electricae_02");
         assert_eq!(observed["confirmed"], true);

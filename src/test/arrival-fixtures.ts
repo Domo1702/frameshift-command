@@ -1,4 +1,14 @@
-import type { Commander, Evidence, ProviderResult, SurfaceBody } from '../lib/types';
+import type {
+  Commander,
+  Evidence,
+  ExplorerSystem,
+  NavigationRoute,
+  Organic,
+  ProviderResult,
+  Sale,
+  SurfaceBody,
+} from '../lib/types';
+import type { RouteStop } from '../lib/generated/RouteStop';
 export const now = Date.parse('2026-10-12T12:00:00Z');
 export const iso = (offset: number) => new Date(now + offset).toISOString();
 /** Complete journal evidence for tests, with the fields a test cares about overridden. */
@@ -16,6 +26,42 @@ export function journalEvidence(fields: Partial<Evidence> = {}): Evidence {
 /** A complete surface body row for tests, with the fields a test cares about. */
 export function surfaceBody(fields: Partial<SurfaceBody> = {}): SurfaceBody {
   return { body: '', system: null, system_address: null, ...fields };
+}
+/** Complete Explorer records for tests, with the fields a test cares about. */
+export function organic(fields: Partial<Organic> = {}): Organic {
+  return {
+    id: '',
+    system: '',
+    system_key: '',
+    system_address: null,
+    body: '',
+    progress: null,
+    complete: false,
+    samples: [],
+    ...fields,
+  };
+}
+export function sale(fields: Partial<Sale> = {}): Sale {
+  return {
+    id: '',
+    event: '',
+    timestamp: '',
+    total: null,
+    BioData: null,
+    Systems: null,
+    Discovered: null,
+    ...fields,
+  };
+}
+export function explorerSystem(fields: Partial<ExplorerSystem> = {}): ExplorerSystem {
+  return { name: '', address: null, body_keys: {}, body_ids: {}, ...fields };
+}
+export function navigationRoute(stops: Partial<RouteStop>[]): NavigationRoute {
+  return {
+    Route: stops.map((stop) => ({ StarSystem: '', ...stop })),
+    timestamp: '',
+    current_index: null,
+  };
 }
 export const evidence = journalEvidence({ source_id: 'live:1', expires_at: iso(600000) });
 export function commander(system = 'Sol', event = 'Location'): Commander {

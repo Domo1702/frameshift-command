@@ -19,12 +19,9 @@ fn ring_hotspot_events_cannot_rename_or_remap_the_parent_planet_or_reannounce_bi
     let c = &s.commanders["F1:Live"];
     assert!(c.surface_bodies.contains_key("1:A 2"));
     assert_eq!(c.surface_bodies["1:A 2"].body, "A 2");
-    assert_eq!(c.explorer.systems["1"]["body_ids"]["2"], "1:A 2");
+    assert_eq!(c.explorer.systems["1"].body_ids["2"], "1:A 2");
     assert_eq!(c.hotspots.len(), 1);
-    assert_eq!(
-        c.explorer.recent.last().unwrap()["biological_confirmed"],
-        false
-    );
+    assert!(!c.explorer.recent.last().unwrap().biological_confirmed);
 }
 fn setup() -> GalaxyState {
     let mut s = GalaxyState::default();
@@ -49,16 +46,16 @@ fn route_reconciliation_marks_only_actual_arrivals_and_clears() {
         &mut s,
         json!({"event":"CarrierJump","StarSystem":"D","SystemAddress":4,"timestamp":"2026-10-23T10:02:00Z"}),
     );
-    let r = &s.commanders["F1:Live"].explorer.route;
-    assert_eq!(r["current_index"], 3);
-    assert!(r["Route"][1]["visited_at"].is_null());
-    assert!(r["Route"][2]["visited_at"].is_null());
-    assert!(r["Route"][3]["visited_at"].is_string());
+    let r = s.commanders["F1:Live"].explorer.route.as_ref().unwrap();
+    assert_eq!(r.current_index, Some(3));
+    assert!(r.stops[1].visited_at.is_none());
+    assert!(r.stops[2].visited_at.is_none());
+    assert!(r.stops[3].visited_at.is_some());
     run(
         &mut s,
         json!({"event":"NavRouteClear","timestamp":"2026-10-23T10:03:00Z"}),
     );
-    assert!(s.commanders["F1:Live"].explorer.route.is_null());
+    assert!(s.commanders["F1:Live"].explorer.route.is_none());
     assert!(s.commanders["F1:Live"].companion.nav_route.is_none());
     assert_eq!(s.commanders["F1:Live"].explorer.systems.len(), 2);
 }
@@ -67,15 +64,24 @@ fn addresses_override_names_and_recalculation_does_not_retain_future_visits() {
     let mut s = setup();
     run(&mut s, jump("A", 9, "2026-10-23T10:00:30Z"));
     run(&mut s, route());
-    assert!(s.commanders["F1:Live"].explorer.route["current_index"].is_null());
+    assert_eq!(
+        s.commanders["F1:Live"]
+            .explorer
+            .route
+            .as_ref()
+            .unwrap()
+            .current_index,
+        None
+    );
     run(&mut s, jump("B", 2, "2026-10-23T10:02:00Z"));
     let mut r = route();
     r["timestamp"] = json!("2026-10-23T10:03:00Z");
     r["Route"] = json!([{"StarSystem":"B","SystemAddress":2},{"StarSystem":"E","SystemAddress":5}]);
     run(&mut s, r);
     let c = &s.commanders["F1:Live"];
-    assert_eq!(c.explorer.route["Route"].as_array().unwrap().len(), 2);
-    assert_eq!(c.explorer.route["current_index"], 0);
+    let route = c.explorer.route.as_ref().unwrap();
+    assert_eq!(route.stops.len(), 2);
+    assert_eq!(route.current_index, Some(0));
 }
 #[test]
 fn companion_route_older_than_last_journal_event_is_valid_but_not_older_than_clear() {
@@ -86,15 +92,20 @@ fn companion_route_older_than_last_journal_event_is_valid_but_not_older_than_cle
     std::fs::write(dir.path().join("NavRoute.json"), route().to_string()).unwrap();
     assert!(journal::reconcile_companions(&mut db, dir.path()).unwrap());
     assert_eq!(
-        db.state.commanders["F1:Live"].explorer.route["current_index"],
-        0
+        db.state.commanders["F1:Live"]
+            .explorer
+            .route
+            .as_ref()
+            .unwrap()
+            .current_index,
+        Some(0)
     );
     run(
         &mut db.state,
         json!({"event":"NavRouteClear","timestamp":"2026-10-23T10:03:00Z"}),
     );
     assert!(!journal::reconcile_companions(&mut db, dir.path()).unwrap());
-    assert!(db.state.commanders["F1:Live"].explorer.route.is_null());
+    assert!(db.state.commanders["F1:Live"].explorer.route.is_none());
 }
 #[test]
 fn scan_merges_partial_physical_fields_with_mapping_and_signals() {
@@ -124,8 +135,14 @@ fn organic_transitions_duplicates_partial_history_body_isolation_and_analysis() 
     let log = organic("Log", 2, "2026-10-23T10:01:00Z");
     run(&mut s, log.clone());
     assert_eq!(
-        s.commanders["F1:Live"].explorer.recent.last().unwrap()["species_id"],
-        log["Species"]
+        s.commanders["F1:Live"]
+            .explorer
+            .recent
+            .last()
+            .unwrap()
+            .species_id
+            .as_deref(),
+        log["Species"].as_str()
     );
     run(&mut s, log);
     run(&mut s, organic("Sample", 2, "2026-10-23T10:02:00Z"));
@@ -136,26 +153,29 @@ fn organic_transitions_duplicates_partial_history_body_isolation_and_analysis() 
         c.explorer
             .organics
             .values()
-            .find(|r| r["body_id"] == 2)
-            .unwrap()["progress"],
-        2
+            .find(|r| r.body_id == Some(2))
+            .unwrap()
+            .progress,
+        Some(2)
     );
     assert!(c
         .explorer
         .organics
         .values()
-        .find(|r| r["body_id"] == 3)
-        .unwrap()["progress"]
-        .is_null());
+        .find(|r| r.body_id == Some(3))
+        .unwrap()
+        .progress
+        .is_none());
     run(&mut s, organic("Analyze", 2, "2026-10-23T10:04:00Z"));
     assert_eq!(
         s.commanders["F1:Live"]
             .explorer
             .organics
             .values()
-            .find(|r| r["body_id"] == 2)
-            .unwrap()["progress"],
-        3
+            .find(|r| r.body_id == Some(2))
+            .unwrap()
+            .progress,
+        Some(3)
     );
 }
 #[test]
@@ -176,9 +196,8 @@ fn organic_positions_require_recent_same_planet_status() {
         .organics
         .values()
         .next()
-        .unwrap()["samples"]
-        .as_array()
         .unwrap()
+        .samples
         .is_empty());
     run(
         &mut s,
@@ -191,9 +210,8 @@ fn organic_positions_require_recent_same_planet_status() {
             .organics
             .values()
             .next()
-            .unwrap()["samples"]
-            .as_array()
             .unwrap()
+            .samples
             .len(),
         1
     );
@@ -211,8 +229,9 @@ fn sales_and_commanders_are_idempotent_and_isolated() {
             .sales
             .values()
             .next()
-            .unwrap()["total"],
-        500
+            .unwrap()
+            .total,
+        Some(500)
     );
     run(
         &mut s,

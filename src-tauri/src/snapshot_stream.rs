@@ -52,9 +52,9 @@ pub fn difference(before: &Value, after: &Value) -> Option<Value> {
 struct Published {
     surface_bodies: Shared<BTreeMap<String, Shared<crate::surface_body::SurfaceBody>>>,
     known_systems: Shared<BTreeMap<String, crate::current_system::KnownSystem>>,
-    systems: Shared<BTreeMap<String, Value>>,
-    organics: Shared<BTreeMap<String, Value>>,
-    sales: Shared<BTreeMap<String, Value>>,
+    systems: Shared<BTreeMap<String, crate::explorer_records::ExplorerSystem>>,
+    organics: Shared<BTreeMap<String, crate::explorer_records::Organic>>,
+    sales: Shared<BTreeMap<String, crate::explorer_records::Sale>>,
 }
 impl Published {
     fn fresh() -> Self {
@@ -316,12 +316,14 @@ mod tests {
             heading: Some(20.0),
             ..Default::default()
         });
-        c.explorer
-            .sales
-            .insert("large".into(), json!({"details":"x".repeat(1_000_000)}));
-        c.explorer
-            .organics
-            .insert("sample".into(), json!({"id":"sample","progress":2}));
+        c.explorer.sales.insert(
+            "large".into(),
+            serde_json::from_value(json!({"details":"x".repeat(1_000_000)})).unwrap(),
+        );
+        c.explorer.organics.insert(
+            "sample".into(),
+            serde_json::from_value(json!({"id":"sample","progress":2})).unwrap(),
+        );
         state.commanders.insert("QA".into(), c);
         state.active = Some("QA".into());
         state
