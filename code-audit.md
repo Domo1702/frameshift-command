@@ -1229,6 +1229,18 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     done, keep one table of test vectors that both test suites run. Labels: `duplication`, `consistency`, `contract`.
     **Update (step 1c):** the Rust cartographic formula turned out to be dead code (finding 84) and was deleted, so
     the overlay/screen disagreement described above never reached users. The exobiology half of this finding stands.
+    **Status: exobiology checked** (step 4f), using the interim fix above ("one table of test vectors that both test
+    suites run"). `exobiology_intelligence::tests::export_exobiology_prediction_vectors` (part of `npm run types`,
+    checked for staleness in CI) takes every species' baseline body from the OD comparison corpus and applies 37
+    changes, stored as data: each input removed in turn, no system context or coordinates, temperature, gravity and
+    pressure on and just past each rule bound, matching and other genus, zero and two biological signals,
+    non-landable, mismatched atmosphere type, two other galactic regions, an M-star-only and a white-dwarf-only
+    system, water-magma volcanism and a polonium surface. It records what the Rust engine predicts (species,
+    tentative, supported): 3,544 vectors, about 1.1 MB, used only by tests. `src/lib/exobiology-prediction-vectors.test.ts`
+    applies the same changes to the TypeScript engine; all 3,544 match, and every kind of change alters some
+    species' prediction, so the vectors exercise the rules rather than pass trivially. The two engines remain; the
+    long-term fix (one owner, Rust, sending results to the screens) is left for when the exobiology screens are next
+    reworked.
 
 66. `src/lib/store.ts:337-339`, `explorer-workspace.ts`, `hge-workspace.ts`, `mining-console.ts`, `ships-studio.ts`,
     `system-workspace.ts` vs `set_preference` users: **User settings are persisted two ways, and some in both.** Six
@@ -1549,6 +1561,13 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     (finding 15); kept unchanged there so that step stays behaviour-preserving. Fix: test
     `m.pre_engineered.is_some()`, as `providers::outfitting_module` does. A related quirk: the search matches the
     query against the JSON form of name and symbol (with quotes). Labels: `logic`. Severity: low.
+
+88. `src/lib/navigation-plan.ts:127` (and `builder.ts:116`, `EngineeringWorkbench.tsx`, `MaterialDetails.tsx`,
+    `Commodities.tsx`): **Records the backend stores get their ids from the front end (`crypto.randomUUID()`).** The
+    backend accepts whatever id it is sent, and tests cannot predict the ids, which is why finding 80 used test
+    vectors rather than canned responses. Possible improvement, tabled by the maintainer (2026-12-01): let the backend
+    assign ids when it first saves a route, build or goal and return them; this may not need a new dependency.
+    Labels: `design`, `testing`. Severity: low.
 
 ## Linux parity (not part of the refactoring)
 

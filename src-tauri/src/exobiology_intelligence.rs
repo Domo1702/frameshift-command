@@ -218,6 +218,158 @@ pub fn opportunity(c: &Commander, event: &Value) -> Option<Value> {
 
 #[cfg(test)]
 mod tests {
+    /// Writes prediction vectors for the TypeScript engine (`src/lib/exobiology-predictions.ts`), which implements
+    /// the same rules for the screens (finding 65): every species' baseline body from the OD comparison corpus, changed
+    /// in each listed way, with the species this engine predicts. The changes are data, so
+    /// `src/lib/exobiology-prediction-vectors.test.ts` applies exactly the same ones. Part of `npm run types`; CI fails
+    /// when the committed file is stale.
+    #[test]
+    fn export_exobiology_prediction_vectors() {
+        let corpus: Value =
+            serde_json::from_str(include_str!("../../fixtures/exobiology-od-comparison.json"))
+                .unwrap();
+        let rules = crate::reference_data::exobiology_rules();
+        let nudge = |x: f64| (x.abs() * 1e-4).max(1e-4);
+        let mut vectors = Vec::new();
+        for case in corpus["cases"].as_array().unwrap() {
+            let name = case["name"].as_str().unwrap();
+            if !name.ends_with(":baseline") {
+                continue;
+            }
+            let mut changes: Vec<(String, Value)> = vec![("baseline".into(), json!({}))];
+            for field in [
+                "SurfaceTemperature",
+                "SurfaceGravity",
+                "SurfacePressure",
+                "AtmosphereComposition",
+                "Volcanism",
+                "Materials",
+                "DistanceFromArrivalLS",
+                "DistanceToNebula",
+                "SystemAddress",
+                "AtmosphereType",
+                "PlanetClass",
+                "Atmosphere",
+                "Landable",
+            ] {
+                changes.push((format!("without {field}"), json!({"remove":[field]})));
+            }
+            changes.push(("without system context".into(), json!({"context":false})));
+            changes.push(("without coordinates".into(), json!({"coords":false})));
+            changes.push(("not landable".into(), json!({"set":{"Landable":false}})));
+            changes.push((
+                "mismatched atmosphere type".into(),
+                json!({"set":{"AtmosphereType":"Argon"}}),
+            ));
+            changes.push(("matching genus".into(), json!({"set":{"genuses":[{"Genus":format!("$Codex_Ent_{}_Genus_Name;", case["species"].as_str().unwrap().split('_').next().unwrap())}]}})));
+            changes.push((
+                "other genus".into(),
+                json!({"set":{"genuses":[{"Genus":"$Codex_Ent_Unknown_Genus_Name;"}]}}),
+            ));
+            changes.push((
+                "no biological signals".into(),
+                json!({"set":{"signals":[{"Type":"$SAA_SignalType_Biological;","Count":0}]}}),
+            ));
+            changes.push((
+                "two biological signals".into(),
+                json!({"set":{"signals":[{"Type":"$SAA_SignalType_Biological;","Count":2}]}}),
+            ));
+            for (variant, change) in [
+                (
+                    "coordinates near Sol",
+                    json!({"coordinates":[0.0, 0.0, 0.0]}),
+                ),
+                (
+                    "coordinates far north-west",
+                    json!({"coordinates":[-30000.0, 0.0, 40000.0]}),
+                ),
+                (
+                    "only an M star",
+                    json!({"bodies":[{"StarType":"M","BodyID":0}]}),
+                ),
+                (
+                    "only a white dwarf",
+                    json!({"bodies":[{"StarType":"DA","BodyID":0}]}),
+                ),
+                (
+                    "water magma volcanism",
+                    json!({"set":{"Volcanism":"minor water magma volcanism"}}),
+                ),
+                (
+                    "polonium surface",
+                    json!({"set":{"Materials":[{"Name":"polonium","Percent":1.2},{"Name":"iron","Percent":20.0}]}}),
+                ),
+            ] {
+                changes.push((variant.into(), change));
+            }
+            if let Some(rule) = rules
+                .rules
+                .iter()
+                .find(|r| r.species.as_deref() == case["species"].as_str())
+            {
+                for (range, field, scale) in [
+                    (&rule.temperature, "SurfaceTemperature", 1.0),
+                    (&rule.gravity, "SurfaceGravity", 9.80665),
+                    (&rule.pressure, "SurfacePressure", 101325.0),
+                ] {
+                    for (bound, edge) in [(range.min, "min"), (range.max, "max")] {
+                        let Some(bound) = bound else { continue };
+                        for (offset, label) in [
+                            (0.0, "on"),
+                            (-nudge(bound), "below"),
+                            (nudge(bound), "above"),
+                        ] {
+                            let value = (bound + offset) * scale;
+                            changes.push((
+                                format!("{field} {label} {edge}"),
+                                json!({"set":{field:value}}),
+                            ));
+                        }
+                    }
+                }
+            }
+            for (variant, change) in changes {
+                let mut body = case["body"].clone();
+                for field in change["remove"].as_array().into_iter().flatten() {
+                    body.as_object_mut()
+                        .unwrap()
+                        .remove(field.as_str().unwrap());
+                }
+                for (field, value) in change["set"].as_object().into_iter().flatten() {
+                    body[field] = value.clone();
+                }
+                let context: Vec<&Value> = if change["context"] == false {
+                    vec![]
+                } else if let Some(bodies) = change["bodies"].as_array() {
+                    bodies.iter().collect()
+                } else {
+                    case["context"].as_array().unwrap().iter().collect()
+                };
+                let coords = if change["coords"] == false {
+                    Value::Null
+                } else if change["coordinates"].is_array() {
+                    change["coordinates"].clone()
+                } else {
+                    case["coords"].clone()
+                };
+                let mut predicted: Vec<Value> = environment_with_system(&body, &context, &coords)
+                    .into_iter()
+                    .map(|r| json!({"id":r["species_id"],"tentative":r["tentative"],"supported":r["supported"]}))
+                    .collect();
+                predicted.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
+                vectors.push(
+                    json!({"case":name,"variant":variant,"change":change,"predicted":predicted}),
+                );
+            }
+        }
+        let dir = std::path::Path::new(env!("TS_RS_EXPORT_DIR"));
+        std::fs::create_dir_all(dir).unwrap();
+        std::fs::write(
+            dir.join("exobiology-prediction-vectors.json"),
+            serde_json::to_string(&vectors).unwrap() + "\n",
+        )
+        .unwrap();
+    }
     use super::*;
     #[test]
     fn required_inputs_are_not_assumed_for_any_eligible_species() {
