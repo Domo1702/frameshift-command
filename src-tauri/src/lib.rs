@@ -30,6 +30,7 @@ mod explorer_overlay;
 mod explorer_tests;
 mod http;
 mod hud_exobiology;
+mod inventory;
 pub mod journal;
 mod journal_fields;
 #[cfg(feature = "desktop")]
@@ -59,6 +60,7 @@ mod powerplay_intelligence_desktop;
 mod powerplay_provider;
 #[cfg(test)]
 mod powerplay_tests;
+mod profile;
 mod provider_cache;
 mod providers;
 mod reference_data;

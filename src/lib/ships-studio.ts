@@ -12,7 +12,7 @@ import {
 } from './catalog';
 import { importBuild, newBuild, type Build, type Assignment } from './builder';
 import { importSlef } from './slef';
-import type { Commander, JournalRecord } from './types';
+import type { Commander, JournalRecord, StoredModule } from './types';
 
 export const studioTabs = ['My Fleet', 'Stored Modules', 'Build Planner', 'Saved Builds'] as const;
 export type StudioTab = (typeof studioTabs)[number];
@@ -116,21 +116,21 @@ export function recordedDraft(ship: JournalRecord): Build {
   return draft;
 }
 
-export function storedBase(record: JournalRecord) {
+/** The catalog module for a stored module (`Name`) or a fitted one (`Item`). */
+export function storedBase(record: { Name?: string; Item?: string }) {
   return moduleBySymbol.get(journalSymbol(record.Name ?? record.Item));
 }
-export function storedEngineering(record: JournalRecord) {
-  const e = record.Engineering;
+/** A stored module's engineering, as StoredModules reports it (no experimental effect is reported). */
+export function storedEngineering(record: StoredModule) {
   return {
-    engineered: !!e || !!record.EngineerModifications || Number(record.Level) > 0,
-    blueprint: e?.BlueprintName ?? record.EngineerModifications,
-    grade: e?.Level ?? record.Level,
-    experimental: e?.ExperimentalEffect,
+    engineered: !!record.EngineerModifications || (record.Level ?? 0) > 0,
+    blueprint: record.EngineerModifications,
+    grade: record.Level,
   };
 }
-export function moduleInformation(record: JournalRecord) {
+export function moduleInformation(record: StoredModule) {
   const e = storedEngineering(record);
-  return `${componentName(record)}\n${record.StarSystem || 'System unknown'} · ${record.StationName || record.Name_Localised_Station || 'Station unknown'}\n${e.blueprint || 'Engineering unknown / unengineered'}${e.grade ? ` G${e.grade}` : ''}`;
+  return `${componentName(record)}\n${record.StarSystem || 'System unknown'} · ${record.StationName || 'Station unknown'}\n${e.blueprint || 'Engineering unknown / unengineered'}${e.grade ? ` G${e.grade}` : ''}`;
 }
 
 export function materialShortages(requirements: Record<string, number>, c?: Commander) {

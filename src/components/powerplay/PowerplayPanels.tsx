@@ -198,7 +198,7 @@ export function PowerRewards({ c }: { c?: Commander }) {
       ),
   );
   const stored = (c?.stored_modules ?? []).some((m) =>
-    ids.has(moduleBySymbol.get(String(m.Name ?? m.Item).toLowerCase())?.id ?? ''),
+    ids.has(moduleBySymbol.get(m.Name.toLowerCase())?.id ?? ''),
   );
   const eligible =
     p.model === 'powerplay-2' && meta && p.rank != null ? p.rank >= meta.rank : undefined;

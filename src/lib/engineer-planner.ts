@@ -1,4 +1,4 @@
-import { engineerReferences, engineerReference, engineerKey } from './engineers';
+import { engineerReferences, engineerReference, engineerKey, commanderRank } from './engineers';
 import { engineerServices, moduleNames } from './engineer-services';
 import { engineerDistance } from './engineer-distances';
 import {
@@ -263,8 +263,7 @@ export function requirements(
     });
   });
   if (r.rank && r.minimumRank != null) {
-    const category = r.rank === 'Exploration' ? 'Explore' : r.rank;
-    const current = finite(c?.ranks?.Promotion?.[category] ?? c?.ranks?.Rank?.[category]);
+    const current = commanderRank(c, r.rank);
     result.push({
       id: 'rank',
       text: `${r.rank} rank: ${
@@ -407,8 +406,8 @@ export function recordedStock(c: Commander | undefined, name: string): number | 
     found = false;
   for (const record of [c?.companion?.ShipLocker, c?.backpack]) {
     if (!record || record.pending_refresh_at) continue;
-    for (const group of ['Items', 'Components', 'Consumables', 'Data'])
-      for (const item of record[group] ?? []) {
+    for (const group of [record.Items, record.Components, record.Consumables, record.Data])
+      for (const item of group ?? []) {
         if (
           [item.Name, item.Name_Localised].some(
             (v) =>
@@ -533,7 +532,6 @@ export function recordedModules(c: Commander | undefined, builds: Build[]) {
         key: `stored:${row.StorageSlot ?? i}`,
         moduleId: module.id,
         label: `${componentName(module.symbol)} · stored (recorded)`,
-        engineering: row.Engineering,
       });
   }
   for (const build of builds.filter((b) => b.commanderId === c?.id))

@@ -2,6 +2,11 @@
 export type JournalRecord = Record<string, any>;
 import type { Evidence } from './generated/Evidence';
 import type { Cargo } from './generated/Cargo';
+import type { Inventory } from './generated/Inventory';
+import type { Ranks } from './generated/Ranks';
+import type { Reputation } from './generated/Reputation';
+import type { StoredModule } from './generated/StoredModule';
+export type { Inventory, Ranks, Reputation, StoredModule };
 export type { Evidence, Cargo };
 export type { CargoItem } from './generated/CargoItem';
 import type { Ship } from './generated/Ship';
@@ -30,7 +35,7 @@ export type Commander = {
   current_ship?: string | null;
   materials: Record<string, Material>;
   ships: Record<string, Ship>;
-  stored_modules: JournalRecord[];
+  stored_modules: StoredModule[];
   engineers: Record<string, Engineer>;
   missions: Record<string, Mission>;
   signals: Record<string, JournalRecord>;
@@ -39,9 +44,9 @@ export type Commander = {
   hotspots: Record<string, JournalRecord>;
   surface_bodies?: Record<string, JournalRecord>;
   cargo: Cargo | null;
-  backpack: JournalRecord | null;
-  ranks: JournalRecord | null;
-  reputation: JournalRecord | null;
+  backpack: Inventory | null;
+  ranks: Ranks | null;
+  reputation: Reputation | null;
   companion: Record<string, JournalRecord>;
   known_systems?: Record<string, JournalRecord>;
   explorer?: {

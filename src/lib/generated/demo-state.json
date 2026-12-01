@@ -472,17 +472,17 @@
       "stored_modules": [
         {
           "Name": "int_hyperdrive_size5_class5",
-          "StarSystem": "Shinrarta Dezhra",
           "StorageSlot": 3,
+          "StarSystem": "Shinrarta Dezhra",
           "TransferCost": 9000,
           "TransferTime": 300,
           "evidence": {
-            "classification": "CACHED",
-            "expires_at": null,
-            "observed_at": "2026-10-11T12:00:06Z",
             "provider": "Journal",
+            "source_id": "Simulated replay fixture:6",
             "retrieved_at": "2026-10-11T12:00:10+00:00",
-            "source_id": "Simulated replay fixture:6"
+            "observed_at": "2026-10-11T12:00:06Z",
+            "classification": "CACHED",
+            "expires_at": null
           }
         }
       ],
@@ -598,12 +598,12 @@
       "ranks": {
         "Rank": {
           "Combat": 4,
-          "Empire": 2,
-          "Explore": 8,
-          "Federation": 5,
           "Trade": 7,
-          "event": "Rank",
-          "timestamp": "2026-10-11T12:00:10Z"
+          "Explore": 8,
+          "Empire": 2,
+          "Federation": 5,
+          "timestamp": "2026-10-11T12:00:10Z",
+          "event": "Rank"
         }
       },
       "reputation": null,

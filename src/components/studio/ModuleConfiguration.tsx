@@ -126,17 +126,17 @@ export function ModuleConfiguration({
           onChange={(e) => {
             const record = c?.stored_modules[Number(e.target.value)];
             const match = candidates.find(
-              (m) => m.symbol.toLowerCase() === journalSymbol(record?.Name ?? record?.Item),
+              (m) => m.symbol.toLowerCase() === journalSymbol(record?.Name),
             );
             if (match) change({ moduleId: match.id, enabled: true, priority: 1 });
           }}
         >
           <option value="">Choose a compatible recorded module…</option>
           {c?.stored_modules.map((m, i) =>
-            candidates.some((v) => v.symbol.toLowerCase() === journalSymbol(m.Name ?? m.Item)) ? (
+            candidates.some((v) => v.symbol.toLowerCase() === journalSymbol(m.Name)) ? (
               <option key={i} value={i}>
                 {componentName(m)} · {m.StarSystem || 'Unknown location'}
-                {m.Engineering || m.EngineerModifications
+                {m.EngineerModifications
                   ? ' · observed engineering retained in inventory, not applied'
                   : ''}
               </option>

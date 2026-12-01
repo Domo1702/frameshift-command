@@ -368,7 +368,25 @@ export function engineerRankCheck(
   reference: (typeof engineerReferences)[number],
 ) {
   if (!reference.rank || reference.minimumRank == null) return null;
-  const category = reference.rank === 'Exploration' ? 'Explore' : reference.rank;
-  const rank = c?.ranks?.Promotion?.[category] ?? c?.ranks?.Rank?.[category];
-  return typeof rank === 'number' ? rank >= reference.minimumRank : null;
+  const rank = commanderRank(c, reference.rank);
+  return rank != null ? rank >= reference.minimumRank : null;
+}
+const rankFields = [
+  'Combat',
+  'Trade',
+  'Explore',
+  'Soldier',
+  'Exobiologist',
+  'Empire',
+  'Federation',
+  'CQC',
+] as const;
+/**
+ * The commander's rank in the category an engineer reference names ("Exploration" is the journal's Explore): the
+ * last promotion when there is one, otherwise the Rank table.
+ */
+export function commanderRank(c: Commander | undefined, rank: string): number | undefined {
+  const category = rank === 'Exploration' ? 'Explore' : rank;
+  const field = rankFields.find((f) => f === category);
+  return field ? (c?.ranks?.Promotion?.[field] ?? c?.ranks?.Rank?.[field]) : undefined;
 }

@@ -85,11 +85,10 @@ export function shipsSnapshot() {
         ...(i === 11 ? {} : { TransferTime: i * 300 + 120, TransferCost: i * 1200 }),
         ...(i % 2
           ? {
-              Engineering: {
-                BlueprintName: group === 'sg' ? 'ShieldGenerator_Reinforced' : 'FSD_LongRange',
-                Level: 3,
-                Quality: 1,
-              },
+              EngineerModifications:
+                group === 'sg' ? 'ShieldGenerator_Reinforced' : 'FSD_LongRange',
+              Level: 3,
+              Quality: 1,
             }
           : {}),
         evidence: c.system.evidence,

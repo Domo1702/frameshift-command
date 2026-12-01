@@ -80,7 +80,7 @@ export function commanderDetails(c?: Commander) {
       ];
   return {
     rank:
-      Number.isInteger(combat) && combat >= 0
+      combat != null && Number.isInteger(combat) && combat >= 0
         ? (combatNames[combat] ?? `Combat rank ${combat}`)
         : 'Rank unknown',
     powerAllegiance:

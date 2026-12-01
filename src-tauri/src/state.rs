@@ -218,6 +218,23 @@ where
         .ok())
 }
 
+/// Reads a stored list of projections, dropping (and logging) any entry that no longer matches its type.
+fn lenient_vec<'de, D, T>(d: D) -> std::result::Result<Vec<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::de::DeserializeOwned,
+{
+    let rows = Option::<Vec<Value>>::deserialize(d)?.unwrap_or_default();
+    Ok(rows
+        .into_iter()
+        .filter_map(|value| {
+            serde_json::from_value(value)
+                .map_err(|e| tracing::warn!(error = %e, "A stored record no longer matches its type and was dropped"))
+                .ok()
+        })
+        .collect())
+}
+
 /// Reads a stored map of projections, dropping (and logging) any entry that no longer matches its type.
 fn lenient_map<'de, D, T>(d: D) -> std::result::Result<BTreeMap<String, T>, D::Error>
 where
@@ -277,7 +294,8 @@ pub struct Commander {
     pub materials: BTreeMap<String, Material>,
     #[serde(deserialize_with = "lenient_map")]
     pub ships: BTreeMap<String, crate::ships::Ship>,
-    pub stored_modules: Vec<Value>,
+    #[serde(default, deserialize_with = "lenient_vec")]
+    pub stored_modules: Vec<crate::inventory::StoredModule>,
     #[serde(deserialize_with = "lenient_map")]
     pub engineers: BTreeMap<String, Engineer>,
     #[serde(deserialize_with = "lenient_map")]
@@ -295,9 +313,12 @@ pub struct Commander {
     pub surface_bodies: Shared<BTreeMap<String, Shared<Value>>>,
     #[serde(default, deserialize_with = "lenient")]
     pub cargo: Option<Cargo>,
-    pub backpack: Value,
-    pub ranks: Value,
-    pub reputation: Value,
+    #[serde(default, deserialize_with = "lenient")]
+    pub backpack: Option<crate::inventory::Inventory>,
+    #[serde(default, deserialize_with = "lenient")]
+    pub ranks: Option<crate::profile::Ranks>,
+    #[serde(default, deserialize_with = "lenient")]
+    pub reputation: Option<crate::profile::Reputation>,
     pub companion: BTreeMap<String, Value>,
     #[serde(default)]
     pub known_systems: Shared<BTreeMap<String, Value>>,
@@ -407,14 +428,23 @@ fn warn(c: &mut Commander, message: &str) {
     }
 }
 fn backpack_changes(c: &mut Commander, event: &Value, evidence: &Evidence) {
-    if !c.backpack.is_object() {
-        c.backpack =
-            json!({"Items":[],"Components":[],"Consumables":[],"Data":[],"incomplete":true});
-        warn(
-            c,
-            "Backpack changes without an initial snapshot: quantities may be incomplete.",
-        );
-    }
+    let mut backpack = match c.backpack.take() {
+        Some(backpack) => backpack,
+        None => {
+            warn(
+                c,
+                "Backpack changes without an initial snapshot: quantities may be incomplete.",
+            );
+            crate::inventory::Inventory {
+                items: Some(vec![]),
+                components: Some(vec![]),
+                consumables: Some(vec![]),
+                data: Some(vec![]),
+                incomplete: Some(true),
+                ..Default::default()
+            }
+        }
+    };
     for (field, sign) in [("Added", 1), ("Removed", -1)] {
         for row in rows(event, field) {
             let kind = text(&row, "Type")
@@ -437,29 +467,29 @@ fn backpack_changes(c: &mut Commander, event: &Value, evidence: &Evidence) {
             if number(&row, "Count") <= 0 || text(&row, "Name").is_empty() {
                 continue;
             }
-            if !c.backpack[category].is_array() {
-                c.backpack[category] = json!([]);
-            }
-            let items = c.backpack[category]
-                .as_array_mut()
-                .expect("Array initialized");
+            let items = backpack.category_mut(category).get_or_insert_with(Vec::new);
+            let name = text(&row, "Name");
+            let (owner, mission) = (row["OwnerID"].as_u64(), row["MissionID"].as_u64());
             let index = items.iter().position(|r| {
-                text(r, "Name").eq_ignore_ascii_case(&text(&row, "Name"))
-                    && r["OwnerID"] == row["OwnerID"]
-                    && r["MissionID"] == row["MissionID"]
+                r.name.eq_ignore_ascii_case(&name) && r.owner_id == owner && r.mission_id == mission
             });
-            let previous = index.map(|i| number(&items[i], "Count")).unwrap_or(0);
+            let previous = index.map(|i| items[i].count).unwrap_or(0);
             let next = previous + sign * number(&row, "Count");
             if let Some(i) = index {
                 if next > 0 {
-                    items[i]["Count"] = json!(next);
+                    items[i].count = next;
                 } else {
                     items.remove(i);
                 }
             } else if next > 0 {
                 let mut added = row.clone();
                 added["Count"] = json!(next);
-                items.push(added);
+                match serde_json::from_value(added) {
+                    Ok(item) => items.push(item),
+                    Err(e) => {
+                        tracing::warn!(error = %e, "Backpack change with an unexpected shape was ignored")
+                    }
+                }
             }
             if next < 0 {
                 warn(
@@ -469,7 +499,8 @@ fn backpack_changes(c: &mut Commander, event: &Value, evidence: &Evidence) {
             }
         }
     }
-    c.backpack["evidence"] = json!(evidence);
+    backpack.evidence = Some(evidence.clone());
+    c.backpack = Some(backpack);
 }
 fn material_delta(c: &mut Commander, name: &str, category: &str, count: i64, evidence: &Evidence) {
     let key = name.to_lowercase();
@@ -976,10 +1007,18 @@ impl GalaxyState {
                 }
             }
             "StoredModules" => {
-                c.stored_modules = rows(v, "Items");
-                for row in &mut c.stored_modules {
-                    row["evidence"] = json!(evidence);
-                }
+                c.stored_modules = rows(v, "Items")
+                    .into_iter()
+                    .filter_map(|row| {
+                        serde_json::from_value::<crate::inventory::StoredModule>(row)
+                            .map_err(|e| tracing::warn!(error = %e, "Stored module with an unexpected shape was ignored"))
+                            .ok()
+                    })
+                    .map(|mut module| {
+                        module.evidence = Some(evidence.clone());
+                        module
+                    })
+                    .collect();
             }
             "EngineerProgress" => {
                 let engineers = if v["Engineers"].is_array() {
@@ -1351,9 +1390,12 @@ impl GalaxyState {
                 }
             }
             "Backpack" | "BackpackMaterials" | "Resupply" => {
-                if v["Items"].is_array() || v["Components"].is_array() {
-                    c.backpack = v.clone();
-                    c.backpack["evidence"] = json!(evidence);
+                let snapshot = (v["Items"].is_array() || v["Components"].is_array())
+                    .then(|| crate::inventory::Inventory::from_record(v))
+                    .flatten();
+                if let Some(mut backpack) = snapshot {
+                    backpack.evidence = Some(evidence.clone());
+                    c.backpack = Some(backpack);
                     c.warnings.retain(|w| {
                         !w.starts_with("Backpack changes")
                             && !w.starts_with("Backpack delta")
@@ -1376,10 +1418,9 @@ impl GalaxyState {
                 }
             }
             "Rank" | "Promotion" | "Progress" => {
-                if !c.ranks.is_object() {
-                    c.ranks = json!({});
-                }
-                c.ranks[&event] = v.clone();
+                c.ranks
+                    .get_or_insert_with(Default::default)
+                    .record(&event, v);
             }
             "Powerplay" | "PowerplayJoin" | "PowerplayDefect" | "PowerplayLeave" => {
                 let mut row = v.clone();
@@ -1415,7 +1456,7 @@ impl GalaxyState {
                 }
             }
             "Reputation" => {
-                c.reputation = v.clone();
+                c.reputation = Some(crate::profile::Reputation::from_record(v));
             }
             "Status" => {
                 let mut status = v.clone();
@@ -1535,6 +1576,11 @@ mod tests {
                     "materials" => serde_json::to_value(&c.materials),
                     "engineers" => serde_json::to_value(&c.engineers),
                     "system" => serde_json::to_value(&c.system),
+                    "ranks" => serde_json::to_value(&c.ranks),
+                    "reputation" => serde_json::to_value(&c.reputation),
+                    "backpack" => serde_json::to_value(&c.backpack),
+                    "stored_modules" => serde_json::to_value(&c.stored_modules),
+                    "warnings" => serde_json::to_value(&c.warnings),
                     other => panic!("No trace arm for {other}"),
                 }
                 .unwrap();
@@ -1962,18 +2008,16 @@ mod tests {
             true,
         );
         s.apply(&json!({"event":"BackpackChange","Added":[{"Name":"circuit","Count":2,"Type":"Component","OwnerID":0}]}),"fixture",true);
-        assert_eq!(
-            s.commanders["F1:Live"].backpack["Components"][0]["Count"],
-            6
-        );
-        s.apply(&json!({"event":"BackpackChange","Added":[{"Name":"circuit","Count":3,"Type":"Component","OwnerID":7,"MissionID":12}]}),"fixture",true);
-        assert_eq!(
-            s.commanders["F1:Live"].backpack["Components"]
-                .as_array()
+        let components = |s: &GalaxyState| {
+            s.commanders["F1:Live"]
+                .backpack
+                .as_ref()
+                .and_then(|b| b.components.clone())
                 .unwrap()
-                .len(),
-            2
-        );
+        };
+        assert_eq!(components(&s)[0].count, 6);
+        s.apply(&json!({"event":"BackpackChange","Added":[{"Name":"circuit","Count":3,"Type":"Component","OwnerID":7,"MissionID":12}]}),"fixture",true);
+        assert_eq!(components(&s).len(), 2);
         s.apply(&json!({"event":"ShipLocker","Items":[],"Components":[{"Name":"circuit","Count":9}],"Consumables":[],"Data":[]}),"fixture",true);
         s.apply(
             &json!({"event":"ShipLocker","timestamp":"2026-10-11T12:00:00Z"}),

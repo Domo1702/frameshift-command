@@ -207,8 +207,19 @@ code reached in this stage. Each finding names the stage where the detailed work
    carrier jumps while docked, embark/disembark, malformed coordinates), the final import and a reloaded old state:
    identical except that explicit nulls the station routines used to leave (`Docked` after LoadGame,
    `StationAllegiance`, `StationState`, `DistFromStarLS`, `LandingPads` copied from events without them) are now
-   left out; every reader already treated them as missing. Remaining for finding 1: `companion`, `signals`,
-   `hotspots`, `surface_bodies`, `explorer` and the other `Value` maps, to be typed when their features are worked on.
+   left out; every reader already treated them as missing.
+
+   Group 2 (after step 5), profile and inventory: `ranks` (`Ranks` with one `RankTable` per Rank, Progress and
+   Promotion event), `reputation` (`Reputation`), `backpack` (`Inventory`, `InventoryItem`; the ship locker in
+   `companion` uses the same shape when `companion` is typed) and `stored_modules` (`StoredModule`), in
+   `profile.rs` and `inventory.rs`. Backpack changes now edit typed stacks. Checked on the real journal (106 rank,
+   53 reputation, 177 backpack and 96 stored-module changes) and a synthetic journal (changes before any snapshot,
+   unknown resource types, over-removal, mission-owned stacks, empty and zero-count rows, Resupply, an empty
+   StoredModules): identical. On the front end, `commanderRank` (engineers.ts) replaces two string-indexed rank
+   lookups, and fallbacks for fields StoredModules never contains (`Item`, `Engineering`, `Name_Localised_Station`,
+   an experimental effect) are gone, with the Ships Studio fixture corrected to the journal's shape.
+   Remaining for finding 1: `companion`, `signals`, `pending_signals`, `signal_scan`, `signal_flight`, `hotspots`,
+   `surface_bodies`, `known_systems` and `explorer`.
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and

@@ -11,7 +11,7 @@ import { compatible, slotsFor, type Build } from '../../lib/builder';
 import { moduleInformation, storedBase, storedEngineering } from '../../lib/ships-studio';
 import { formatNumber, formatTime, formatTransferTime } from '../../lib/utils';
 import { openStudioFeature } from '../../lib/studio-navigation';
-import type { Commander, JournalRecord } from '../../lib/types';
+import type { Commander, StoredModule } from '../../lib/types';
 import { Panel } from '../ui/panel';
 import { Button } from '../ui/button';
 import { StudioModal } from './StudioModal';
@@ -26,7 +26,7 @@ export function StoredModulesView({
   c?: Commander;
   demo: boolean;
   draft: Build;
-  onReuse: (record: JournalRecord, slot: string) => void;
+  onReuse: (record: StoredModule, slot: string) => void;
   onError: (s: string) => void;
 }) {
   const rows = c?.stored_modules ?? [];
@@ -73,7 +73,7 @@ export function StoredModulesView({
         .filter(([key]) => slotsFor(key).some((s) => compatible(s, base)))
         .map(([, hull]) => hull.properties.name)
     : [];
-  async function copy(m: JournalRecord) {
+  async function copy(m: StoredModule) {
     try {
       await navigator.clipboard.writeText(moduleInformation(m));
       setNotice('Module information copied.');
@@ -99,9 +99,7 @@ export function StoredModulesView({
             rows.some((m) => typeof m.TransferTime === 'number')
               ? formatTransferTime(
                   Math.min(
-                    ...rows
-                      .filter((m) => typeof m.TransferTime === 'number')
-                      .map((m) => m.TransferTime),
+                    ...rows.flatMap((m) => (m.TransferTime != null ? [m.TransferTime] : [])),
                   ),
                 )
               : 'Unknown',
@@ -345,7 +343,8 @@ export function StoredModulesView({
                   : 'None / unknown',
               ],
               ['Grade', storedEngineering(record).grade ?? 'Unknown'],
-              ['Experimental', storedEngineering(record).experimental || 'Not recorded'],
+              // WHY: StoredModules does not report experimental effects.
+              ['Experimental', 'Not recorded'],
               ['System', record.StarSystem || 'Unknown'],
               ['Station', record.StationName || 'Unknown'],
               [

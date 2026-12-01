@@ -69,17 +69,16 @@ it('does not invent full engineering quality when a journal field is absent', ()
   expect(b.modules['core:2'].blueprint).toBeUndefined();
   expect(b.importWarnings?.join(' ')).toContain('Incomplete observed engineering');
 });
-it('recognizes legacy and structured stored engineering and normalizes exact module identities', () => {
+it('reads stored engineering as StoredModules reports it and normalizes exact module identities', () => {
   expect(storedBase({ Name: '$Int_Hyperdrive_Size5_Class5_name;' })?.group).toBe('fsd');
   expect(storedBase({ Name: 'future_unsupported_module' })).toBeUndefined();
-  expect(storedEngineering({ EngineerModifications: 'FSD_LongRange', Level: 3 })).toMatchObject({
+  expect(
+    storedEngineering({ Name: 'x', EngineerModifications: 'FSD_LongRange', Level: 3 }),
+  ).toMatchObject({
     engineered: true,
     blueprint: 'FSD_LongRange',
     grade: 3,
   });
-  expect(
-    storedEngineering({ Engineering: { BlueprintName: 'FSD_LongRange', Level: 5 } }).grade,
-  ).toBe(5);
 });
 it('keeps unobserved inventory unknown and isolates commander and replay scopes', () => {
   const c = { id: 'QA:Live', materials: { iron: { count: 2 } } } as unknown as Commander;

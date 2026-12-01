@@ -333,14 +333,19 @@ pub fn reconcile_companions_with_status(
         {
             continue;
         }
-        let inventory = match *name {
-            "Backpack.json" => Some(&c.backpack),
-            "ShipLocker.json" => c.companion.get("ShipLocker"),
+        let observed = match *name {
+            "Backpack.json" => c
+                .backpack
+                .as_ref()
+                .and_then(|b| b.evidence.as_ref())
+                .map(|e| e.observed_at.as_str()),
+            "ShipLocker.json" => c
+                .companion
+                .get("ShipLocker")
+                .and_then(|v| v["evidence"]["observed_at"].as_str()),
             _ => None,
         };
-        if let Some(observed) = inventory
-            .and_then(|v| v["evidence"]["observed_at"].as_str())
-            .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+        if let Some(observed) = observed.and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
         {
             if t < observed {
                 continue;
