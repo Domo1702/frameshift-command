@@ -366,6 +366,13 @@ code reached in this stage. Each finding names the stage where the detailed work
     reduced by encoding once. Cost grows with history size. `unverified`: the ignored benchmark at `db.rs:104`
     (`FRAMESHIFT_BENCH_STATE`) can measure this against a large real save. If it is significant, persist live-changing
     parts (status, cargo) separately from history. Labels: `performance`. Stage 2.
+    **Status: measured, light fix done** (step 5, phase B). On a database file at 30 times a month's save, one save
+    took about 380 ms: serialising the projection about 105 ms, writing the `projection` row about 170 ms, and writing
+    every commander's JSON a second time into `commander_profiles` about 150 ms. Nothing read `commander_profiles`
+    (only a test), so the second write is gone and migration 5 drops the table; `persist_projection` now serialises
+    the state once with `serde_json::to_string`. Saving is about 20% of the remaining per-event cost, so per-part
+    saving (store each commander field, and large maps per entry, and write only what changed) was left for after
+    phase C (maintainer choice), to be revisited if saves still matter.
 
 13. `src-tauri/src/providers.rs:301,364`, `ai.rs:84`, `route_knowledge.rs:49`, `voice_library.rs:292`,
     `markets.rs:86`, `exobiology_provider.rs:64`, `powerplay_provider.rs:202`, `navigation_desktop.rs:155,295`: **HTTP

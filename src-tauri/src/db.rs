@@ -10,33 +10,11 @@ pub type Result<T> = std::result::Result<T, String>;
 pub fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
-// Encode each Commander once. Both durable tables use slices of the same JSON
-// buffer, preserving the existing database format without serializing the large
-// exploration history twice on every live scan/Status update.
+/// Saves the whole projection as one JSON row. (It used to be written a second time, per commander, into
+/// `commander_profiles`, which nothing read; migration 5 drops that table.)
 fn persist_projection(tx: &Connection, state: &GalaxyState) -> Result<()> {
-    let mut bytes =
-        serde_json::to_vec(&serde_json::json!({"active":state.active,"mode":state.mode,
-        "events_processed":state.events_processed,"last_source":state.last_source}))
-        .map_err(|e| e.to_string())?;
-    bytes.pop();
-    bytes.extend_from_slice(b",\"commanders\":{");
-    let mut profiles = Vec::new();
-    for (id, c) in &state.commanders {
-        if !profiles.is_empty() {
-            bytes.push(b',');
-        }
-        serde_json::to_writer(&mut bytes, id).map_err(|e| e.to_string())?;
-        bytes.push(b':');
-        let start = bytes.len();
-        serde_json::to_writer(&mut bytes, c).map_err(|e| e.to_string())?;
-        profiles.push((id, start, bytes.len()));
-    }
-    bytes.extend_from_slice(b"}}");
-    let raw = std::str::from_utf8(&bytes).map_err(|e| e.to_string())?;
+    let raw = serde_json::to_string(state).map_err(|e| e.to_string())?;
     tx.execute("INSERT INTO projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",[raw]).map_err(|e|e.to_string())?;
-    for (id, start, end) in profiles {
-        tx.execute("INSERT INTO commander_profiles(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",params![id,&raw[start..end]]).map_err(|e|e.to_string())?;
-    }
     Ok(())
 }
 /// Writes one explorer record (a system, organic, history observation or sale) to `explorer_records`.
@@ -165,6 +143,10 @@ const MIGRATIONS: &[(i64, &str)] = &[
     (2, include_str!("../migrations/002_explorer.sql")),
     (3, include_str!("../migrations/003_powerplay.sql")),
     (4, include_str!("../migrations/004_event_digest_index.sql")),
+    (
+        5,
+        include_str!("../migrations/005_drop_commander_profiles.sql"),
+    ),
 ];
 
 /// Brings the schema up to date: applies every migration newer than the highest recorded `schema_version`.
@@ -1254,9 +1236,9 @@ mod tests {
                 .unwrap()
         };
         let fresh = Database::memory().unwrap();
-        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4]);
+        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4, 5]);
         super::migrate(&fresh.connection).unwrap();
-        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4]);
+        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4, 5]);
         // A database from before the runner: versions 1 and 2 recorded, Powerplay tables already present.
         let old = Connection::open_in_memory().unwrap();
         old.execute_batch(super::MIGRATIONS[0].1).unwrap();
@@ -1264,11 +1246,19 @@ mod tests {
         old.execute_batch(super::MIGRATIONS[1].1).unwrap();
         assert_eq!(versions(&old), [1, 2]);
         super::migrate(&old).unwrap();
-        assert_eq!(versions(&old), [1, 2, 3, 4]);
+        assert_eq!(versions(&old), [1, 2, 3, 4, 5]);
         let foreign_keys: i64 = old
             .query_row("PRAGMA foreign_keys", [], |r| r.get(0))
             .unwrap();
         assert_eq!(foreign_keys, 1);
+        let profiles: i64 = old
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE name='commander_profiles'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(profiles, 0);
     }
     #[test]
     fn replay_reads_the_selected_events_in_journal_order() {
@@ -1446,7 +1436,7 @@ mod tests {
     use super::*;
     use serde_json::json;
     #[test]
-    fn shared_projection_encoding_preserves_profiles_and_transaction_rollback() {
+    fn projection_round_trips_and_a_failed_save_rolls_back() {
         let mut db = Database::memory().unwrap();
         db.state.apply(
             &json!({"event":"LoadGame","FID":"F1","Commander":"Commander \"Ω\""}),
@@ -1468,21 +1458,7 @@ mod tests {
             serde_json::from_str::<Value>(&raw).unwrap(),
             serde_json::to_value(&before).unwrap()
         );
-        for (id, c) in &before.commanders {
-            let profile: String = db
-                .connection
-                .query_row(
-                    "SELECT data FROM commander_profiles WHERE id=?",
-                    [id],
-                    |r| r.get(0),
-                )
-                .unwrap();
-            assert_eq!(
-                serde_json::from_str::<Value>(&profile).unwrap(),
-                serde_json::to_value(c).unwrap()
-            );
-        }
-        db.connection.execute_batch("CREATE TRIGGER reject_profile BEFORE UPDATE ON commander_profiles BEGIN SELECT RAISE(ABORT,'test failure'); END;").unwrap();
+        db.connection.execute_batch("CREATE TRIGGER reject_projection BEFORE UPDATE ON projection BEGIN SELECT RAISE(ABORT,'test failure'); END;").unwrap();
         let event = json!({"event":"FSSDiscoveryScan","timestamp":"2026-10-28T10:00:00Z","SystemAddress":1,"BodyCount":4});
         assert!(db
             .ingest("new.log", 100, "prefix", &[(0, event)], &[], false)
