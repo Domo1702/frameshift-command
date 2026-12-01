@@ -675,6 +675,14 @@ Worth keeping through any refactor:
     Labels: `design`.
     **Status: deferred to step 4.** `Commander` has about 50 fields, `#[serde(default)]` loading of old schemas and 13
     construction sites; a constructor belongs with the typed-projection work.
+    **Status: done** (step 4e). `Commander` no longer derives `Default`; `Commander::new(id, name, mode)` is the only
+    way to make one. The journal (LoadGame/Commander) creates commanders through it, and the rebuild seeding
+    (`navigation::seed`, `operations::seed_controls`) now carries the previous commander's name and game mode instead
+    of blanks. The mining and exobiology replays use it too (the exobiology replay's "no commander loaded yet" view
+    builds an explicitly unnamed one, with a WHY note). Tests use `Commander::fixture(id)`. Checked on a real
+    39,000-event journal folder (read-only, through links) with one older file arriving late, which forces the
+    rebuild: identical state before and after, apart from read times (`journal_rebuild_state_trace`, ignored, Unix
+    only).
 
 39. `src-tauri/src/db.rs:51-326`, `state.rs:870,1195`, `journal.rs:216`: **Test code is interleaved with production
     code.** `db.rs` puts its test module before most of the production code (Clippy "items after a test module");

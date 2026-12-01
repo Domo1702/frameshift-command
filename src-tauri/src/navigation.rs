@@ -674,10 +674,7 @@ pub fn seed(previous: &GalaxyState, next: &mut GalaxyState) {
     for (id, c) in &previous.commanders {
         next.commanders
             .entry(id.clone())
-            .or_insert_with(|| Commander {
-                id: id.clone(),
-                ..Default::default()
-            })
+            .or_insert_with(|| Commander::new(id.clone(), c.name.clone(), c.mode))
             .navigation = c.navigation.clone();
     }
 }

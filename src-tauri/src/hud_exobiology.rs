@@ -1671,7 +1671,15 @@ pub fn replay(scenario: &str, cursor: usize) -> Result<Value> {
         .as_ref()
         .and_then(|id| state.commanders.get(id))
         .map_or_else(
-            || view(&Commander::default(), now, true),
+            // WHY: before the replay's LoadGame there is no commander; the screen shows the empty view of an unnamed one.
+            || {
+                let nobody = Commander::new(
+                    String::new(),
+                    String::new(),
+                    crate::state::GameMode::Unknown,
+                );
+                view(&nobody, now, true)
+            },
             |c| view(c, now, true),
         );
     out["simulated"] = json!(true);
@@ -1861,10 +1869,7 @@ mod tests {
 
     #[test]
     fn ambiguous_sale_retains_authoritative_revenue_and_disputed_matches() {
-        let mut c = Commander {
-            id: "fixture".into(),
-            ..Commander::default()
-        };
+        let mut c = Commander::fixture("fixture");
         for body in [3, 4] {
             let event = json!({"event":"ScanOrganic","ScanType":"Analyse","SystemAddress":42,"Body":body,"Species":"bacterial_01"});
             observe(&mut c, &event, false, 10_000 + body);
@@ -1885,13 +1890,7 @@ mod tests {
         let file = tmp.path().join("exo.sqlite");
         let mut state = GalaxyState::default();
         for id in ["first", "second"] {
-            state.commanders.insert(
-                id.into(),
-                Commander {
-                    id: id.into(),
-                    ..Commander::default()
-                },
-            );
+            state.commanders.insert(id.into(), Commander::fixture(id));
         }
         let c = state.commanders.get_mut("first").unwrap();
         control(c, "start", json!("Expedition"), 1000).unwrap();
@@ -1952,10 +1951,7 @@ mod tests {
         let file = tempfile::tempdir().unwrap();
         let path = file.path().join("legacy-exo.sqlite");
         let mut state = GalaxyState::default();
-        let mut c = Commander {
-            id: "fixture".into(),
-            ..Commander::default()
-        };
+        let mut c = Commander::fixture("fixture");
         c.explorer.organics.insert("legacy-analysis".into(),json!({
             "complete":true,"Species":"bacterial_01","system_address":42,"body_id":3,"completed_at":"2026-01-01T10:00:00Z"
         }));

@@ -76,9 +76,8 @@ mod tests {
     fn tracker_keeps_live_navigation_and_samples_without_carrying_history_or_other_commanders() {
         let mut state = crate::state::GalaxyState::default();
         let mut c = crate::state::Commander {
-            id: "QA".into(),
             system: json!({"StarSystem":"Synthetic"}),
-            ..Default::default()
+            ..crate::state::Commander::fixture("QA")
         };
         c.companion
             .insert("Status".into(), json!({"Latitude":1,"Heading":20}));
@@ -90,7 +89,9 @@ mod tests {
             .insert("sample".into(), json!({"id":"sample","progress":2}));
         state.commanders.insert("QA".into(), c);
         state.active = Some("QA".into());
-        state.commanders.insert("other".into(), Default::default());
+        state
+            .commanders
+            .insert("other".into(), crate::state::Commander::fixture("other"));
         let packet = tracker_snapshot(&state, "QA", true, json!({"status":"Watching"}));
         assert!(packet.to_string().len() < 1000);
         assert_eq!(

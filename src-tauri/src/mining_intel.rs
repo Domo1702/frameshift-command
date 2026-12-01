@@ -1911,12 +1911,14 @@ pub(crate) fn replay_commander(
 
 fn fixture_commander() -> Commander {
     Commander {
-        id: "mining-fixture".into(),
-        name: "Mining replay".into(),
         current_ship: Some("1".into()),
         system: json!({"StarSystem":"Fixture mining system"}),
         ships: BTreeMap::from([("1".into(), json!({"CargoCapacity":64}))]),
-        ..Commander::default()
+        ..Commander::new(
+            "mining-fixture".into(),
+            "Mining replay".into(),
+            crate::state::GameMode::Unknown,
+        )
     }
 }
 

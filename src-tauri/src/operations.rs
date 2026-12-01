@@ -306,10 +306,7 @@ pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
         }
         next.commanders
             .entry(id.clone())
-            .or_insert_with(|| Commander {
-                id: id.clone(),
-                ..Default::default()
-            })
+            .or_insert_with(|| Commander::new(id.clone(), c.name.clone(), c.mode))
             .operations = ops;
     }
 }

@@ -106,9 +106,8 @@ fn database_upgrade_rotation_and_restart_preserve_only_navigation_controls() {
 }
 fn c(kind: &str) -> Commander {
     let mut c = Commander {
-        id: "test".into(),
         current_ship: Some("7".into()),
-        ..Default::default()
+        ..Commander::fixture("test")
     };
     let r = Route {
         id: "r".into(),
@@ -342,7 +341,7 @@ fn serialized_restart_and_seed_preserve_progress() {
         next.commanders["test"].navigation.routes[0].completed[0].method,
         CompletionMethod::Manual
     );
-    assert!(Commander::default().navigation.routes.is_empty());
+    assert!(Commander::fixture("QA").navigation.routes.is_empty());
 }
 #[test]
 fn tracking_a_finished_route_starts_it_over_and_pauses_the_one_tracked_before() {

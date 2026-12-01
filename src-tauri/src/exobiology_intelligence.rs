@@ -293,7 +293,7 @@ mod tests {
     }
     #[test]
     fn radialem_distance_and_observed_species_are_independent() {
-        let mut c = Commander::default();
+        let mut c = Commander::fixture("QA");
         let mut body = json!({"BodyID":1,"body":"QA 1","explorer_system_key":"1","Landable":true,"PlanetClass":"Icy body","Atmosphere":"thin argon atmosphere","AtmosphereType":"Argon","SurfaceGravity":1,"Materials":[{"Name":"polonium","Percent":1}],"genuses":[{"Genus":"$Codex_Ent_Electricae_Genus_Name;"}],"signals":[{"Type":"Biological","Count":1}]});
         let event = json!({"event":"SAASignalsFound","BodyID":1,"SystemAddress":1});
         c.surface_bodies.insert("QA".into(), body.clone());

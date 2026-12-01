@@ -84,7 +84,7 @@ impl Evidence {
         }
     }
 }
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Commander {
     #[serde(default)]
     pub navigation: crate::navigation::Navigation,
@@ -128,6 +128,51 @@ pub struct Commander {
     pub last_event: Option<String>,
     pub evidence: Option<Evidence>,
     pub warnings: Vec<String>,
+}
+impl Commander {
+    /// A commander as the journal first names it: its key (`<FID or name>:<game mode>`), name and game mode.
+    /// Everything else starts empty and fills in from events.
+    /// A named Live commander for tests.
+    #[cfg(test)]
+    pub fn fixture(id: &str) -> Self {
+        Self::new(id.into(), "QA".into(), GameMode::Live)
+    }
+    pub fn new(id: String, name: String, mode: GameMode) -> Self {
+        Self {
+            navigation: Default::default(),
+            operations: Default::default(),
+            carrier: Default::default(),
+            powerplay: Default::default(),
+            id,
+            name,
+            mode,
+            credits: Default::default(),
+            assets: Default::default(),
+            system: Default::default(),
+            current_ship: Default::default(),
+            materials: Default::default(),
+            ships: Default::default(),
+            stored_modules: Default::default(),
+            engineers: Default::default(),
+            missions: Default::default(),
+            signals: Default::default(),
+            pending_signals: Default::default(),
+            signal_scan: Default::default(),
+            signal_flight: Default::default(),
+            hotspots: Default::default(),
+            surface_bodies: Default::default(),
+            cargo: Default::default(),
+            backpack: Default::default(),
+            ranks: Default::default(),
+            reputation: Default::default(),
+            companion: Default::default(),
+            known_systems: Default::default(),
+            explorer: Default::default(),
+            last_event: Default::default(),
+            evidence: Default::default(),
+            warnings: Default::default(),
+        }
+    }
 }
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct GalaxyState {
@@ -491,8 +536,10 @@ impl GalaxyState {
                     format!("{identity}:{mode}")
                 };
                 self.active = Some(key.clone());
-                let c = self.commanders.entry(key.clone()).or_default();
-                c.id = key;
+                let c = self
+                    .commanders
+                    .entry(key.clone())
+                    .or_insert_with(|| Commander::new(key, name.clone(), self.mode));
                 if !name.is_empty() {
                     c.name = name;
                 }
@@ -1291,6 +1338,38 @@ fn credit_delta(event: &str, v: &Value) -> i64 {
 
 #[cfg(test)]
 mod tests {
+    /// Imports a journal folder (read-only, through links) with one older file held back, then adds that file so the
+    /// state is rebuilt from history, and writes the result. Run with FRAMESHIFT_JOURNAL_DIR=<folder>
+    /// FRAMESHIFT_STATE_TRACE=<file>.
+    #[cfg(unix)]
+    #[test]
+    #[ignore = "manual before/after comparison"]
+    fn journal_rebuild_state_trace() {
+        let dir = std::path::PathBuf::from(
+            std::env::var("FRAMESHIFT_JOURNAL_DIR").expect("FRAMESHIFT_JOURNAL_DIR"),
+        );
+        let mut files: Vec<_> = std::fs::read_dir(&dir)
+            .unwrap()
+            .filter_map(|e| e.ok().map(|e| e.path()))
+            .filter(|p| {
+                p.file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| n.starts_with("Journal."))
+            })
+            .collect();
+        files.sort();
+        let late = files.remove(files.len() / 2);
+        let links = tempfile::tempdir().unwrap();
+        for file in &files {
+            std::os::unix::fs::symlink(file, links.path().join(file.file_name().unwrap())).unwrap();
+        }
+        let mut db = crate::db::Database::memory().unwrap();
+        crate::journal::scan(&mut db, links.path(), true).unwrap();
+        std::os::unix::fs::symlink(&late, links.path().join(late.file_name().unwrap())).unwrap();
+        crate::journal::scan(&mut db, links.path(), true).unwrap();
+        let path = std::env::var("FRAMESHIFT_STATE_TRACE").expect("FRAMESHIFT_STATE_TRACE");
+        std::fs::write(path, serde_json::to_string_pretty(&db.state).unwrap()).unwrap();
+    }
     /// Imports a journal folder (read-only) into an in-memory database and writes the resulting state, for comparing
     /// two versions on real play. Run with FRAMESHIFT_JOURNAL_DIR=<folder> FRAMESHIFT_STATE_TRACE=<file>.
     #[test]
