@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { open } from '@tauri-apps/plugin-dialog';
 import { command } from '../lib/bridge';
+import type { CommandName } from '../lib/generated/commands';
 import {
   configureVoice,
   voiceCategories,
@@ -35,7 +36,7 @@ export function VoiceLibrary({
     [category, setCategory] = useState<VoiceCategory>('hge'),
     [error, setError] = useState(''),
     [pending, setPending] = useState(false);
-  async function action(name: string, args: Record<string, unknown> = {}) {
+  async function action(name: CommandName, args: Record<string, unknown> = {}) {
     setPending(true);
     setError('');
     try {

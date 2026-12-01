@@ -93,6 +93,18 @@ fn is_absolute_path(text: &str) -> bool {
         && matches!(bytes[2], b'\\' | b'/');
     drive || text.starts_with("\\\\") || text.starts_with('/')
 }
+/// The OpenAI models the assistant may use; the first is the default.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS,
+)]
+#[ts(export)]
+pub enum AiModel {
+    #[default]
+    #[serde(rename = "gpt-6-luna")]
+    Luna,
+    #[serde(rename = "gpt-6.1-sol")]
+    Sol,
+}
 pub async fn ask(
     question: String,
     model: String,
@@ -100,9 +112,8 @@ pub async fn ask(
     builds: Vec<Value>,
     reports: Vec<Value>,
 ) -> Result<Value> {
-    if !["gpt-6-luna", "gpt-6.1-sol"].contains(&model.as_str()) {
-        return Err("Unsupported configured model".into());
-    }
+    let model: AiModel = serde_json::from_value(serde_json::Value::String(model))
+        .map_err(|_| "Unsupported configured model")?;
     if question.trim().is_empty() || question.len() > 4000 {
         return Err("Ask a question of 1–4000 characters".into());
     }
@@ -188,6 +199,19 @@ pub async fn ask(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn models_travel_as_their_openai_names() {
+        assert_eq!(
+            serde_json::to_value(AiModel::default()).unwrap(),
+            json!("gpt-6-luna")
+        );
+        assert_eq!(
+            serde_json::from_value::<AiModel>(json!("gpt-6.1-sol")).unwrap(),
+            AiModel::Sol
+        );
+        assert!(serde_json::from_value::<AiModel>(json!("gpt-4")).is_err());
+    }
     use crate::state::GalaxyState;
 
     #[test]

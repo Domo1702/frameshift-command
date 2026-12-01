@@ -834,6 +834,10 @@ that touch the outside world (network, OpenAI, Windows APIs, child processes, ov
     models are listed in Rust and again in two front-end places.** Fix: a `get_ai_models` command or one shared
     constant. Labels: `duplication`.
     **Status: moved to step 4** (contract). Belongs with the `ts-rs` shared types.
+    **Status: resolved** (step 4d). `ai::AiModel` is the one list (serialised as the OpenAI model names; the first is the
+    default) and is generated for TypeScript. `src/lib/ai-models.ts` keeps the display order for the Settings menu and
+    the default, checked at compile time against the generated type both ways; `App.tsx` and `Settings.tsx` use it, and
+    a stored model that is no longer offered falls back to the default.
 
 49. `src-tauri/src/tactical_hud_desktop.rs:197`, `speech_local.rs:193`, `navigation_hotkeys.rs` (`SetClipboardData(13,
     ...)`): **Win32 values as bare numbers** (`0x08000000` is `CREATE_NO_WINDOW`, `0x00004000` is
@@ -1251,6 +1255,11 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     and 72 (consent) take root. Four of the `query_galaxy` sites are in the dead `Galaxy` component (finding 18).
     Fix: small typed client functions or hooks in `src/lib` per feature (for example `useEdsm(kind, system)`), so
     screens call those and the contract lives in one place. Labels: `design`, `contract`, `duplication`.
+    **Status: started** (step 4d). A Rust test reads the commands registered in `generate_handler!` and writes
+    `src/lib/generated/commands.ts`; `command()` accepts only those names, so a misspelt, renamed or removed command no
+    longer compiles (all 77 current call names matched). The CI staleness check covers the file. Next: typed arguments and
+    results per command, and moving inline calls out of components into feature modules or React Query hooks as each
+    screen is worked on.
 
 ### Low
 

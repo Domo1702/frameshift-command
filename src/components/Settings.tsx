@@ -33,11 +33,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { setConsent, type ConsentKey } from '../lib/consent';
 import './powerplay/powerplay-intelligence.css';
 import './settings.css';
+import { aiModel, aiModels } from '../lib/ai-models';
 export type Preferences = {
   external: boolean;
   spansh: boolean;
   ai: boolean;
-  model: string;
+  model: import('../lib/generated/AiModel').AiModel;
   keyConfigured: boolean;
 };
 const TacticalHudSettings = lazy(() => import('./tactical-hud/TacticalHudSettings'));
@@ -517,11 +518,15 @@ export function Settings({
                 aria-label="AI model"
                 value={preferences.model}
                 onChange={(e) =>
-                  action(() => preference('ai_model', e.target.value, { model: e.target.value }))
+                  action(() => {
+                    const model = aiModel(e.target.value);
+                    return preference('ai_model', model, { model });
+                  })
                 }
               >
-                <option>gpt-6-luna</option>
-                <option>gpt-6.1-sol</option>
+                {aiModels.map((model) => (
+                  <option key={model}>{model}</option>
+                ))}
               </select>
             </label>
             <p className="subtle">

@@ -63,6 +63,8 @@ import { useSettingsStorage } from './lib/settings-storage';
 import { ExplorerOperations } from './components/ExplorerOperations';
 import { ExplorerNotifications } from './components/explorer/ExplorerNotifications';
 import { PowerplayIntelligenceRuntime } from './components/powerplay/PowerplayIntelligenceRuntime';
+import { aiModel, defaultAiModel } from './lib/ai-models';
+import type { CommandName } from './lib/generated/commands';
 const navigation: { name: Page; label?: string; icon: typeof Home; section?: string }[] = [
   { name: 'Dashboard', icon: Home },
   { name: 'Live Galaxy', label: 'System Search', icon: Search, section: 'GALAXY INTELLIGENCE' },
@@ -112,7 +114,7 @@ export function App() {
       external: false,
       spansh: false,
       ai: false,
-      model: 'gpt-6-luna',
+      model: defaultAiModel,
       keyConfigured: false,
     }),
     [builds, setBuilds] = useState<Build[]>([]),
@@ -180,7 +182,7 @@ export function App() {
             external: !!external,
             spansh: !!spansh,
             ai: !!ai,
-            model: model || 'gpt-6-luna',
+            model: aiModel(model),
             keyConfigured,
           });
           setDetected(directory);
@@ -211,7 +213,7 @@ export function App() {
       disposed = true;
     };
   }, [activeId, demo, setError]);
-  async function act(name: string, args = {}) {
+  async function act(name: CommandName, args = {}) {
     try {
       await command(name, args);
     } catch (e) {
