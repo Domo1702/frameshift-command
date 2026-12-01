@@ -2,6 +2,7 @@
 //! surface_bodies index; Explorer retains only system/body keys and observations.
 use crate::state::{is_ring, label, text, Commander, Evidence};
 use crate::status_flags::{flags, is_set};
+use crate::system_address::{body_key, system_key, SystemAddress};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -55,13 +56,6 @@ pub fn relevant(event: &str) -> bool {
             | "Embark"
     )
 }
-pub fn address_key(address: &Value, name: &str) -> String {
-    if address.is_number() {
-        address.to_string()
-    } else {
-        format!("name:{}", name.to_lowercase())
-    }
-}
 fn same_system(a: &Value, b: &Value) -> bool {
     if a["SystemAddress"].is_number() && b["SystemAddress"].is_number() {
         a["SystemAddress"] == b["SystemAddress"]
@@ -90,7 +84,7 @@ pub fn reconcile_route(route: &mut Value, location: &Value, stamp: &str) {
 fn body_row<'a>(
     c: &'a mut Commander,
     event: &Value,
-    address: &Value,
+    address: Option<SystemAddress>,
     name: &str,
     system_key: &str,
 ) -> Option<&'a mut Value> {
@@ -104,7 +98,7 @@ fn body_row<'a>(
             .and_then(|s| s["body_ids"][id.to_string()].as_str())
             .map(str::to_string)
     });
-    let named_key = format!("{address}:{body_name}");
+    let named_key = body_key(address, &body_name);
     let key = if !body_name.is_empty() {
         if let Some(old) = existing.as_ref().filter(|key| **key != named_key) {
             if let Some(old_row) = c.surface_bodies.remove(old) {
@@ -118,7 +112,8 @@ fn body_row<'a>(
         }
         named_key
     } else {
-        existing.unwrap_or_else(|| format!("{address}:#{}", body_id.unwrap_or(&Value::Null)))
+        existing
+            .unwrap_or_else(|| body_key(address, format!("#{}", body_id.unwrap_or(&Value::Null))))
     };
     if body_name.is_empty() && body_id.is_none_or(|v| !v.is_number()) {
         return None;
@@ -160,25 +155,20 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
     if c.explorer.history.contains_key(&event_key) {
         return;
     }
-    let address = v
-        .get("SystemAddress")
-        .filter(|v| v.is_number())
-        .unwrap_or(&c.system["SystemAddress"])
-        .clone();
+    let address = SystemAddress::of(v).or_else(|| SystemAddress::of(&c.system));
     let name = if v["StarSystem"].is_string() {
         text(v, "StarSystem")
     } else if v["System"].is_string() {
         text(v, "System")
-    } else if address == c.system["SystemAddress"] {
+    } else if address == SystemAddress::of(&c.system) {
         text(&c.system, "StarSystem")
     } else {
-        c.explorer
-            .systems
-            .get(&address.to_string())
+        address
+            .and_then(|address| c.explorer.systems.get(&address.to_string()))
             .map(|s| text(s, "name"))
             .unwrap_or_default()
     };
-    let skey = address_key(&address, &name);
+    let skey = system_key(address, &name);
     if matches!(event.as_str(), "NavRoute" | "Route" | "NavRouteClear") {
         if !c.explorer.route_updated.is_empty() && stamp < c.explorer.route_updated {
             return;
@@ -196,8 +186,8 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
                 json!({"Route":rows,"timestamp":stamp,"source":"Journal","current_index":null});
             if let Some(rows) = route["Route"].as_array_mut() {
                 for row in rows {
-                    if row["SystemAddress"].is_number() {
-                        row["address_id"] = json!(row["SystemAddress"].to_string());
+                    if let Some(address) = SystemAddress::of(row) {
+                        row["address_id"] = json!(address.to_string());
                     }
                 }
             }
@@ -237,7 +227,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
                 }
             }
         }
-        let prefix = format!("{address}:");
+        let prefix = body_key(address, "");
         for (key, organic) in c
             .explorer
             .organics
@@ -274,7 +264,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
     ) {
         let ring = is_ring(&text(v, "BodyName"));
         if !ring {
-            if let Some(row) = body_row(c, v, &address, &name, &skey) {
+            if let Some(row) = body_row(c, v, address, &name, &skey) {
                 if event == "Scan" {
                     // Merge partial scans; omission must never erase older detailed facts.
                     for field in [
@@ -328,7 +318,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
             }
         }
         if !ring && v["BodyID"].is_number() && v["BodyName"].is_string() {
-            let prefix = format!("{address}:{}:", v["BodyID"]);
+            let prefix = body_key(address, format!("{}:", v["BodyID"]));
             for (_, organic) in c
                 .explorer
                 .organics
@@ -342,17 +332,22 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
             }
         }
     } else if event == "ScanOrganic" {
-        if !v["Body"].is_number() || text(v, "Species").is_empty() || !address.is_number() {
+        let Some(system) =
+            address.filter(|_| v["Body"].is_number() && !text(v, "Species").is_empty())
+        else {
             return;
-        }
-        let body = body_row(c, v, &address, &name, &skey)
+        };
+        let body = body_row(c, v, address, &name, &skey)
             .map(|r| text(r, "body"))
             .unwrap_or_default();
-        let key = format!(
-            "{address}:{}:{}:{}",
-            v["Body"],
-            text(v, "Species"),
-            text(v, "Variant")
+        let key = body_key(
+            Some(system),
+            format!(
+                "{}:{}:{}",
+                v["Body"],
+                text(v, "Species"),
+                text(v, "Variant")
+            ),
         );
         let kind = text(v, "ScanType").to_lowercase();
         let active = c.explorer.active_sample.as_deref() == Some(&key);

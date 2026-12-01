@@ -77,10 +77,11 @@ fn index_powerplay_event(
         tx.execute("INSERT OR REPLACE INTO powerplay_activity(commander,id,timestamp,session,system,event,power,data) VALUES(?,?,?,?,?,?,?,?)", params![c.id,row.id,row.timestamp,row.session,row.system.as_deref().unwrap_or(""),row.event,row.power.as_deref().unwrap_or(""),serde_json::to_string(row).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
     }
     if ["Location", "FSDJump", "CarrierJump"].contains(&event["event"].as_str().unwrap_or("")) {
-        let id = event["SystemAddress"]
-            .as_u64()
-            .map(|n| n.to_string())
-            .unwrap_or_else(|| format!("name:{}", text(event, "StarSystem").to_lowercase()));
+        // The same key Powerplay stored the system under.
+        let id = crate::system_address::system_key(
+            crate::system_address::SystemAddress::of(event),
+            &text(event, "StarSystem"),
+        );
         if let Some(row) = c.powerplay.systems.get(&id) {
             tx.execute("INSERT OR REPLACE INTO powerplay_systems(commander,id,name,observed,power,state,data) VALUES(?,?,?,?,?,?,?)",params![c.id,row.id,row.name,row.observed_at,row.power.as_deref().unwrap_or(""),row.state.as_deref().unwrap_or(""),serde_json::to_string(row).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
         }

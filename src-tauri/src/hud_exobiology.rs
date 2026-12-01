@@ -69,7 +69,7 @@ pub struct BodyKey {
 impl BodyKey {
     fn from_scan(v: &Value) -> Option<Self> {
         Some(Self {
-            address: v["SystemAddress"].as_u64()?.to_string(),
+            address: crate::system_address::SystemAddress::of(v)?.to_string(),
             id: v["Body"].as_u64()?,
         })
     }

@@ -1,3 +1,4 @@
+use crate::system_address::{body_key, SystemAddress};
 use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -991,18 +992,15 @@ impl GalaxyState {
                 {
                     let body = text(v, "BodyName");
                     if !body.is_empty() {
-                        let address = v
-                            .get("SystemAddress")
-                            .cloned()
-                            .unwrap_or_else(|| c.system["SystemAddress"].clone());
-                        let system = if address == c.system["SystemAddress"] {
+                        let address = SystemAddress::of(v).or_else(|| SystemAddress::of(&c.system));
+                        let system = if address == SystemAddress::of(&c.system) {
                             c.system["StarSystem"].clone()
                         } else {
                             Value::Null
                         };
                         let row = c
                             .surface_bodies
-                            .entry(format!("{address}:{body}"))
+                            .entry(body_key(address, &body))
                             .or_insert(json!({"body":body,"system_address":address}));
                         if system.is_string() || row.get("system").is_none() {
                             row["system"] = system;
@@ -1042,21 +1040,18 @@ impl GalaxyState {
                         if kind.starts_with('$') {
                             continue;
                         }
-                        c.hotspots.insert(format!("{}:{body}:{kind}",key_part(v,"SystemAddress")),json!({"system":c.system["StarSystem"],"system_address":v["SystemAddress"],"body":body,"type":label(&signal,"Type"),"count":signal["Count"],"evidence":evidence}));
+                        c.hotspots.insert(body_key(SystemAddress::of(v), format!("{body}:{kind}")),json!({"system":c.system["StarSystem"],"system_address":v["SystemAddress"],"body":body,"type":label(&signal,"Type"),"count":signal["Count"],"evidence":evidence}));
                     }
                 } else if !body.is_empty() {
-                    let address = v
-                        .get("SystemAddress")
-                        .cloned()
-                        .unwrap_or_else(|| c.system["SystemAddress"].clone());
-                    let system = if address == c.system["SystemAddress"] {
+                    let address = SystemAddress::of(v).or_else(|| SystemAddress::of(&c.system));
+                    let system = if address == SystemAddress::of(&c.system) {
                         c.system["StarSystem"].clone()
                     } else {
                         Value::Null
                     };
                     let row = c
                         .surface_bodies
-                        .entry(format!("{address}:{body}"))
+                        .entry(body_key(address, &body))
                         .or_insert(json!({"body":body,"system_address":address}));
                     if system.is_string() || row.get("system").is_none() {
                         row["system"] = system;
@@ -1210,8 +1205,8 @@ impl GalaxyState {
                 c.companion.insert("Squadron".into(), row);
             }
             "FSSDiscoveryScan" => {
-                let address = v.get("SystemAddress").unwrap_or(&c.system["SystemAddress"]);
-                if !address.is_null() {
+                if let Some(address) = SystemAddress::of(v).or_else(|| SystemAddress::of(&c.system))
+                {
                     let survey = c
                         .companion
                         .entry("SystemSurvey".into())
@@ -1230,7 +1225,7 @@ impl GalaxyState {
                 status["frameshift_commander_id"] = json!(key);
                 status["frameshift_system"] = c.system["StarSystem"].clone();
                 status["frameshift_system_address"] =
-                    json!(c.system["SystemAddress"].as_u64().map(|n| n.to_string()));
+                    json!(SystemAddress::of(&c.system).map(|a| a.to_string()));
                 status["frameshift_available"] = json!(true);
                 c.companion.insert(event.clone(), status);
             }
@@ -1296,6 +1291,74 @@ fn credit_delta(event: &str, v: &Value) -> i64 {
 
 #[cfg(test)]
 mod tests {
+    /// Imports a journal folder (read-only) into an in-memory database and writes the resulting state, for comparing
+    /// two versions on real play. Run with FRAMESHIFT_JOURNAL_DIR=<folder> FRAMESHIFT_STATE_TRACE=<file>.
+    #[test]
+    #[ignore = "manual before/after comparison"]
+    fn journal_state_trace() {
+        let dir = std::env::var("FRAMESHIFT_JOURNAL_DIR").expect("FRAMESHIFT_JOURNAL_DIR");
+        let mut db = crate::db::Database::memory().unwrap();
+        crate::journal::scan(&mut db, std::path::Path::new(&dir), true).unwrap();
+        let path = std::env::var("FRAMESHIFT_STATE_TRACE").expect("FRAMESHIFT_STATE_TRACE");
+        std::fs::write(path, serde_json::to_string_pretty(&db.state).unwrap()).unwrap();
+    }
+    /// Applies a journal that exercises every system and body key (with and without `SystemAddress`) and writes the
+    /// resulting state, for comparing two versions. Run with FRAMESHIFT_KEY_TRACE=<file>.
+    #[test]
+    #[ignore = "manual before/after comparison"]
+    fn system_key_state_trace() {
+        let at = chrono::DateTime::parse_from_rfc3339("2026-11-30T12:00:00Z")
+            .unwrap()
+            .with_timezone(&chrono::Utc);
+        let mut events: Vec<Value> = include_str!("../../fixtures/demo.jsonl")
+            .lines()
+            .filter_map(|l| serde_json::from_str(l).ok())
+            .collect();
+        let organic = |address: Option<u64>, kind: &str| {
+            let mut e = json!({"event":"ScanOrganic","ScanType":kind,"Body":3,"Genus":"$Codex_Ent_Bacterial_Genus_Name;",
+                "Species":"$Codex_Ent_Bacterial_01_Name;","Species_Localised":"Bacterium Aurasus","Variant":"$Codex_Ent_Bacterial_01_A_Name;"});
+            if let Some(a) = address {
+                e["SystemAddress"] = json!(a);
+            }
+            e
+        };
+        events.extend([
+            json!({"event":"LoadGame","FID":"F-KEYS","Commander":"Keys","ShipID":1,"GameMode":"Solo"}),
+            // A legacy journal: no addresses anywhere.
+            json!({"event":"Location","StarSystem":"Old Sys","Body":"Old Sys A","BodyID":1,"StarPos":[1.0,2.0,3.0]}),
+            json!({"event":"Scan","BodyName":"Old Sys A 1","BodyID":4,"Landable":true,"Materials":[{"Name":"iron","Percent":20.0}],"Radius":1000.0}),
+            json!({"event":"SAASignalsFound","BodyName":"Old Sys A 1","BodyID":4,"Signals":[{"Type":"$SAA_SignalType_Biological;","Count":1}]}),
+            json!({"event":"FSSDiscoveryScan","BodyCount":5,"SystemName":"Old Sys"}),
+            organic(None, "Log"),
+            json!({"event":"Status","Flags":2097152,"Latitude":1.0,"Longitude":2.0,"BodyName":"Old Sys A 1"}),
+            // Current journals.
+            json!({"event":"FSDJump","StarSystem":"Fixture A","SystemAddress":42,"StarPos":[4.0,5.0,6.0],"Body":"Fixture A","BodyID":0,
+                "ControllingPower":"Zemina Torval","PowerplayState":"Fortified","Powers":["Zemina Torval"]}),
+            json!({"event":"FSSDiscoveryScan","SystemAddress":42,"BodyCount":20}),
+            json!({"event":"Scan","SystemAddress":42,"BodyID":3,"BodyName":"Fixture A 3","Landable":true,"Radius":1000000.0,
+                "Materials":[{"Name":"carbon","Percent":20.0}],"SurfaceGravity":3.6}),
+            json!({"event":"Scan","SystemAddress":42,"BodyID":5,"BodyName":"Fixture A 5 A Ring","ReserveLevel":"Pristine"}),
+            json!({"event":"FSSBodySignals","SystemAddress":42,"BodyID":3,"BodyName":"Fixture A 3","Signals":[{"Type":"$SAA_SignalType_Biological;","Count":2}]}),
+            json!({"event":"SAASignalsFound","SystemAddress":42,"BodyID":6,"BodyName":"Fixture A 5 A Ring","Signals":[{"Type":"Platinum","Count":3}]}),
+            json!({"event":"SAASignalsFound","SystemAddress":42,"BodyID":3,"BodyName":"Fixture A 3","Signals":[{"Type":"$SAA_SignalType_Biological;","Count":2}],"Genuses":[{"Genus":"$Codex_Ent_Bacterial_Genus_Name;"}]}),
+            organic(Some(42), "Log"), organic(Some(42), "Sample"),
+            json!({"event":"Scan","BodyID":7,"BodyName":"Fixture A 7","Landable":true}),
+            json!({"event":"NavRoute","Route":[{"StarSystem":"Fixture A","SystemAddress":42,"StarPos":[4.0,5.0,6.0]},{"StarSystem":"Fixture B","SystemAddress":43,"StarPos":[5.0,5.0,6.0]}]}),
+            json!({"event":"Status","Flags":2097152,"Latitude":1.0,"Longitude":2.0,"BodyName":"Fixture A 3"}),
+            json!({"event":"CarrierJump","StarSystem":"Fixture B","SystemAddress":43,"StarPos":[5.0,5.0,6.0]}),
+            json!({"event":"Location","StarSystem":"No Address Again"}),
+            json!({"event":"Scan","BodyName":"Elsewhere 1","BodyID":2,"SystemAddress":44,"Landable":true}),
+        ]);
+        let mut state = GalaxyState::default();
+        for (i, mut event) in events.into_iter().enumerate() {
+            if event["timestamp"].is_null() {
+                event["timestamp"] = json!(format!("2026-11-30T11:{:02}:00Z", i % 60));
+            }
+            state.apply_at(&event, &format!("keys:{i}"), false, at);
+        }
+        let path = std::env::var("FRAMESHIFT_KEY_TRACE").expect("FRAMESHIFT_KEY_TRACE");
+        std::fs::write(path, serde_json::to_string_pretty(&state).unwrap()).unwrap();
+    }
     #[test]
     fn the_same_events_read_at_the_same_time_give_the_same_state() {
         let read_at = chrono::DateTime::parse_from_rfc3339("2026-11-01T12:00:00Z")

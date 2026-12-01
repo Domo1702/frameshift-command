@@ -97,10 +97,7 @@ fn switch(p: &mut Powerplay, power: Option<String>) {
 }
 fn observation(v: &Value, evidence: &Evidence, mode: GameMode) -> Option<SystemObservation> {
     let name = string(v, "StarSystem")?;
-    let id = v["SystemAddress"]
-        .as_u64()
-        .map(|n| n.to_string())
-        .unwrap_or_else(|| format!("name:{}", name.to_lowercase()));
+    let id = crate::system_address::system_key(crate::system_address::SystemAddress::of(v), &name);
     let coords = v["StarPos"]
         .as_array()
         .filter(|a| a.len() == 3)

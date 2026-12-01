@@ -606,6 +606,15 @@ Worth keeping through any refactor:
     rewards still apply). Two compound keys (engineer contribution, signal object, hotspot) keep "null" for a missing
     part through `key_part`, so stored keys still match. Tested. Left for step 4: one typed system key instead of the
     four formats.
+    **Status: done** (step 4e). New `system_address.rs`: a `SystemAddress` newtype (`SystemAddress::of(event)`),
+    `system_key` (the address, or `name:<lower-case name>` for journals without addresses) and `body_key`
+    (`<address>:<rest>`, keeping `null:` for rows seen without any address, as stored). The explorer, surface bodies,
+    hotspots, organic samples, system surveys, the Status companion, Powerplay and its database row all build their
+    keys through them; `explorer::address_key` is gone. Every stored key keeps its format: a synthetic journal covering
+    each key form (`system_key_state_trace`) and a 39,000-event real journal import (`journal_state_trace`, run on a
+    read-only journal folder) gave identical state before and after, apart from the import's own read time. Both
+    harnesses are ignored by default. Not changed: the exobiology `BodyKey` keeps its address as text, and `ShipId`
+    needed no newtype after step 3d (`state::id` already returns `Option`).
 
 ### Low
 
