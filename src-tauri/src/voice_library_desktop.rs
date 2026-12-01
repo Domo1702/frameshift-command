@@ -6,7 +6,7 @@ pub const PREF: &str = "voice_library_v1";
 pub fn initialize(app: &tauri::AppHandle) -> Result<SharedLibrary, String> {
     let runtime = app.state::<Runtime>();
     let v = runtime
-        .live
+        .disk
         .lock()
         .map_err(|_| "Database lock failed")?
         .get_pref(PREF)?
@@ -39,7 +39,7 @@ fn persist(
     settings: &EngineSettings,
 ) -> Result<(), String> {
     app.state::<Runtime>()
-        .live
+        .disk
         .lock()
         .map_err(|_| "Database lock failed")?
         .set_pref(PREF, &json!({"root":root,"settings":settings}))
@@ -113,7 +113,7 @@ pub async fn voice_library_maintain(app: tauri::AppHandle, action: String) -> Re
     if action == "remove" {
         let settings = app
             .state::<Runtime>()
-            .live
+            .disk
             .lock()
             .map_err(|_| "Database lock failed")?
             .get_pref("voice_announcements_v1")?

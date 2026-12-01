@@ -307,6 +307,10 @@ code reached in this stage. Each finding names the stage where the detailed work
     "FrameShiftCommand/0.5 ...", "FrameShiftCommand (read-only route lookup)"), and the versions are stale. Fix: one client constructor taking a timeout, with the app version from
     `CARGO_PKG_VERSION`; keep `voice_library`'s redirect policy as its own option. Labels: `duplication`,
     `consistency`. Stage 3.
+    **Status: resolved** (step 3a). `src-tauri/src/http.rs::client(purpose, timeout)` sets the user agent
+    `FrameShiftCommand/<app version> (read-only <purpose>)` and the timeout; each caller keeps its own redirect policy
+    and connect timeout, which differ on purpose. All nine production clients use it (one test client is separate).
+    The OpenAI client now also sends a user agent.
 
 14. `src-tauri/src/powerplay_desktop.rs:50-63` vs `:69`: **The activity filter is implemented twice**, once in Rust
     for simulated data and once in SQL for live data. A filter change made in one place leaves simulated and live
@@ -549,6 +553,9 @@ Worth keeping through any refactor:
     and Spansh cache keys embed the whole search as JSON (511, 560), so each distinct search adds a row. Together with
     the per-system throttle preferences from finding 27, both tables grow without limit. Fix: delete expired rows at
     startup. Labels: `performance`.
+    **Status: resolved** (step 3a). `db::prune_caches` runs when the database opens: it deletes cache rows that
+    expired more than 30 days ago (younger expired rows stay, as the offline fallback) and all
+    `provider_last_request:*` throttle rows (2-second throttles). Tested.
 
 33. `src-tauri/src/desktop.rs:22-38`: **Which database a command uses is an unwritten rule.** `Runtime` has a `live`
     and an in-memory `demo` database. Game state follows the mode (`runtime.db()`), while preferences, caches and
@@ -557,6 +564,10 @@ Worth keeping through any refactor:
     saved builds follow the mode, so builds saved during the simulated replay vanish when it restarts. Fix: two named
     accessors (for example `state_db()` and `settings_db()`) and a doc comment on `Runtime` stating the rule. Labels:
     `clarity`, `consistency`.
+    **Status: resolved** (step 3a). `Runtime` documents the rule; the fields are now `disk` (always the on-disk
+    database: settings, consents, caches, window positions, the watcher's live journal state) and `replay` (the
+    in-memory replay database), and `db()` is `state_db()` (the game state for the current mode). The
+    `select_commander` split is intended: the selection follows the mode, so a replay never changes the live one.
 
 34. `src-tauri/src/state.rs:716` vs `explorer.rs:277`: **Rings are detected two ways**: `ends_with("ring")` and
     `ends_with(" ring")`. Fix: one `is_ring(body_name)` helper. Labels: `consistency`.
@@ -726,6 +737,11 @@ that touch the outside world (network, OpenAI, Windows APIs, child processes, ov
     `explorer_overlay.rs:493-512` builds its window by hand instead of using `companion_window::create`, repeating
     the attribute list. Fix: reuse the throttled write and the shared builder. Labels: `consistency`, `performance`,
     `duplication`.
+    **Status: mostly resolved** (step 3a). `companion_window::remember_position` writes a window position at most
+    once per 250 ms while it moves and always writes the final one, off the event thread; failures are logged.
+    The navigation overlay, carrier overlay and surface windows use it (the surface still writes immediately on
+    close). Left: the Explorer overlay window is still built by hand; it differs from `companion_window::create`
+    (not focusable, starts visible), so moving it needs a Windows check.
 
 47. `src-tauri/src/ai.rs:5-9` vs `powerplay_intelligence_desktop.rs:13-16`: **Preview credentials use two
     identities.** The OpenAI key in Preview is stored under the legacy `com.frameshift.command.engineering-preview`,

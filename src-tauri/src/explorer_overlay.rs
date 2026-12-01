@@ -289,7 +289,7 @@ fn relevant(app: &tauri::AppHandle, p: &Value) -> bool {
     {
         return false;
     }
-    let Ok(db) = r.live.lock() else {
+    let Ok(db) = r.disk.lock() else {
         return false;
     };
     let active = db.state.active.as_deref().unwrap_or("");

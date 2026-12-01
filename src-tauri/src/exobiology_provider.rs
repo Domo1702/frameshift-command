@@ -97,10 +97,8 @@ pub async fn fetch(system: &str, address: &str) -> std::result::Result<ProviderR
         retry_after: None,
     };
     let url = source(system, address).map_err(failure)?;
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(18))
+    let client = crate::http::client("exobiology lookup", std::time::Duration::from_secs(18))
         .redirect(reqwest::redirect::Policy::none())
-        .user_agent("FrameShiftCommand (read-only exobiology lookup)")
         .build()
         .map_err(|e| failure(e.to_string()))?;
     let mut response = client.get(&url).send().await.map_err(|_| {

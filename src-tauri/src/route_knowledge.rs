@@ -46,9 +46,7 @@ pub fn normalize(systems: &[String], data: Value) -> Result<Value> {
 }
 pub async fn fetch(systems: &[String]) -> Result<ProviderResult> {
     let source = url(systems)?;
-    let response = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(20))
-        .user_agent("FrameShiftCommand (read-only route lookup)")
+    let response = crate::http::client("route lookup", std::time::Duration::from_secs(20))
         .build()
         .map_err(|e| e.to_string())?
         .get(source.clone())

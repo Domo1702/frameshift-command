@@ -210,9 +210,7 @@ pub fn normalize(q: &MarketSearch, raw: Value, provider: &str) -> Result<Value> 
 }
 pub async fn fetch(q: &MarketSearch, provider: &str) -> Result<ProviderResult> {
     validate(q)?;
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(25))
-        .user_agent("FrameShiftCommand/0.5 (read-only commodity search)")
+    let client = crate::http::client("commodity search", std::time::Duration::from_secs(25))
         .build()
         .map_err(|e| e.to_string())?;
     let (url, response) = if provider == "Spansh" {

@@ -38,7 +38,7 @@ pub fn valid_shortcut(s: &str) -> bool {
 pub fn settings(app: &tauri::AppHandle) -> Result<Value> {
     Ok(normalize(
         &app.state::<Runtime>()
-            .live
+            .disk
             .lock()
             .map_err(|_| "Preferences lock failed")?
             .get_pref(KEY)?
@@ -47,7 +47,7 @@ pub fn settings(app: &tauri::AppHandle) -> Result<Value> {
 }
 fn save(app: &tauri::AppHandle, s: &Value) -> Result<()> {
     app.state::<Runtime>()
-        .live
+        .disk
         .lock()
         .map_err(|_| "Preferences lock failed")?
         .set_pref(KEY, s)
@@ -55,7 +55,7 @@ fn save(app: &tauri::AppHandle, s: &Value) -> Result<()> {
 pub fn payload(app: &tauri::AppHandle) -> Result<Value> {
     let runtime = app.state::<Runtime>();
     let s = settings(app)?;
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database unavailable")?;
     let selected = db.get_pref("selected_commander")?;
     let id = selected
@@ -129,9 +129,11 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     let handle = app.clone();
     w.on_window_event(move |e| {
         if let tauri::WindowEvent::Moved(p) = e {
-            if let Ok(db) = handle.state::<Runtime>().live.lock() {
-                let _ = db.set_pref("navigation_overlay_position", &json!({"x":p.x,"y":p.y}));
-            }
+            crate::companion_window::remember_position(
+                &handle,
+                "navigation_overlay_position",
+                json!({"x":p.x,"y":p.y}),
+            );
         }
         if let tauri::WindowEvent::Resized(size) = e {
             if let Some(w) = handle.get_webview_window(LABEL) {
@@ -201,7 +203,7 @@ pub async fn navigation_overlay_action(app: tauri::AppHandle, action: String) ->
             s["locked"] = json!(false);
             s["clickThrough"] = json!(false);
             app.state::<Runtime>()
-                .live
+                .disk
                 .lock()
                 .map_err(|_| "Preferences unavailable")?
                 .set_pref("navigation_overlay_position", &Value::Null)?;

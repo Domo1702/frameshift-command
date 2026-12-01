@@ -1,5 +1,5 @@
 use crate::state::{text, GalaxyState};
-use chrono::Utc;
+use chrono::{DateTime, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -87,6 +87,22 @@ fn index_powerplay_event(
     }
     Ok(())
 }
+/// Removes outside-service data nobody will use again, so the cache and throttle rows cannot grow without limit.
+/// Expired cache rows are kept for 30 days because providers fall back to them when a fresh lookup fails.
+fn prune_caches(connection: &Connection, now: DateTime<Utc>) -> Result<()> {
+    let cutoff = (now - chrono::Duration::days(30)).to_rfc3339();
+    connection
+        .execute("DELETE FROM external_cache WHERE expires < ?1", [cutoff])
+        .map_err(|e| e.to_string())?;
+    // Per-search throttles cover a few seconds; none is still active when the app starts.
+    connection
+        .execute(
+            "DELETE FROM preferences WHERE key LIKE 'provider_last_request:%'",
+            [],
+        )
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
 /// Whether a preference key is written only by the backend: data-upgrade markers, provider back-off state,
 /// companion-file hashes, and keys that have their own validated command. `set_preference` refuses these.
 pub fn is_backend_preference(key: &str) -> bool {
@@ -165,6 +181,7 @@ impl Database {
         connection
             .execute_batch(include_str!("../migrations/002_explorer.sql"))
             .map_err(|e| e.to_string())?;
+        prune_caches(&connection, Utc::now())?;
         let raw: Option<String> = connection
             .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
             .optional()
@@ -957,6 +974,44 @@ impl Database {
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn startup_prunes_long_expired_cache_rows_and_search_throttles() {
+        let db = Database::memory().unwrap();
+        let now = Utc::now();
+        for (key, expires) in [
+            ("old", now - chrono::Duration::days(31)),
+            ("stale-but-recent", now - chrono::Duration::days(2)),
+            ("fresh", now + chrono::Duration::hours(1)),
+        ] {
+            db.connection
+                .execute(
+                    "INSERT INTO external_cache(key,provider,retrieved,expires,data) VALUES(?1,'Test',?2,?3,'{}')",
+                    rusqlite::params![key, now.to_rfc3339(), expires.to_rfc3339()],
+                )
+                .unwrap();
+        }
+        db.set_pref("provider_last_request:stations:Sol", &json!(1))
+            .unwrap();
+        db.set_pref("route_edsm_last_request", &json!(1)).unwrap();
+        super::prune_caches(&db.connection, now).unwrap();
+        let keys = db
+            .connection
+            .prepare("SELECT key FROM external_cache ORDER BY key")
+            .unwrap()
+            .query_map([], |r| r.get::<_, String>(0))
+            .unwrap()
+            .collect::<std::result::Result<Vec<_>, _>>()
+            .unwrap();
+        assert_eq!(keys, ["fresh", "stale-but-recent"]);
+        assert_eq!(
+            db.get_pref("provider_last_request:stations:Sol").unwrap(),
+            None
+        );
+        assert_eq!(
+            db.get_pref("route_edsm_last_request").unwrap(),
+            Some(json!(1))
+        );
+    }
     #[test]
     fn backend_preferences_are_recognised_and_ui_keys_are_not() {
         for key in [

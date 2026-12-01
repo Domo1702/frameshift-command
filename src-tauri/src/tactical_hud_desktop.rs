@@ -687,7 +687,7 @@ pub fn initialize(app: &tauri::AppHandle) {
     let work = shared.clone();
     let path = executable(app);
     if let Ok(mut inner) = shared.state.lock() {
-        if let Ok(db) = app.state::<crate::desktop::Runtime>().live.lock() {
+        if let Ok(db) = app.state::<crate::desktop::Runtime>().disk.lock() {
             let raw = db
                 .get_pref("tactical_hud_v1")
                 .unwrap_or_else(|error| {
@@ -783,7 +783,7 @@ pub fn tactical_hud_mining(app: tauri::AppHandle) -> Result<Option<Value>> {
     if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
         return Ok(None);
     }
-    let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+    let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     Ok(db
         .state
         .active
@@ -808,7 +808,7 @@ pub fn tactical_hud_mining_control(
     if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
         return Err("Choose a live Commander to edit mining intelligence.".into());
     }
-    let mut db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+    let mut db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     let mut next = db.state.clone();
     let commander = next
         .active
@@ -857,7 +857,7 @@ pub fn tactical_hud_exobiology(app: tauri::AppHandle) -> Result<Option<Value>> {
     if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
         return Ok(None);
     }
-    let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+    let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     Ok(db
         .state
         .active
@@ -882,7 +882,7 @@ pub fn tactical_hud_exobiology_control(
     if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
         return Err("Choose a live Commander.".into());
     }
-    let mut db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+    let mut db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     let mut next = db.state.clone();
     let c = next
         .active
@@ -950,7 +950,7 @@ pub fn tactical_hud_notice(app: tauri::AppHandle, action: String, id: String) ->
         crate::voice::cancel_hud(&app, None);
     }
     let state = app.state::<crate::desktop::Runtime>();
-    let db = state.live.lock().map_err(|_| "Database lock failed")?;
+    let db = state.disk.lock().map_err(|_| "Database lock failed")?;
     app.state::<HudRuntime>().with(|inner| {
         inner.production.history_action(&action, &id)?;
         persist_history(&db, &inner.production);

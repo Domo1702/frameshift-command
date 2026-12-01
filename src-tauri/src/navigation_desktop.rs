@@ -22,7 +22,7 @@ pub fn navigation_action(
     if demo != runtime.simulated.load(Ordering::SeqCst) {
         return Err("Profile mode changed; retry".into());
     }
-    let db = runtime.db();
+    let db = runtime.state_db();
     let mut db = db.lock().map_err(|_| "Database unavailable")?;
     let mut next = db.state.clone();
     navigation::action(
@@ -93,7 +93,7 @@ fn access(runtime: &Runtime, commander_id: &str, demo: bool) -> navigation::Resu
     if demo || runtime.simulated.load(Ordering::SeqCst) {
         return Err("Network lookup is disabled in replay".into());
     }
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database unavailable")?;
     if !db
         .state
@@ -125,7 +125,7 @@ pub async fn navigation_lookup(
     let cache_key = format!("Navigation:Spansh:system:{address}");
     {
         use rusqlite::OptionalExtension;
-        let db = runtime.db();
+        let db = runtime.state_db();
         let db = db.lock().map_err(|_| "Database unavailable")?;
         let cached: Option<String> = db
             .connection
@@ -156,13 +156,12 @@ pub async fn navigation_lookup(
             return Err("Another lookup is busy; cancel or wait".into());
         }
         let job = tauri::async_runtime::spawn(async move {
-            let client = reqwest::Client::builder()
-                .timeout(std::time::Duration::from_secs(15))
-                .connect_timeout(std::time::Duration::from_secs(5))
-                .redirect(reqwest::redirect::Policy::none())
-                .user_agent("FrameShiftCommand-Navigation")
-                .build()
-                .map_err(|e| e.to_string())?;
+            let client =
+                crate::http::client("navigation lookup", std::time::Duration::from_secs(15))
+                    .connect_timeout(std::time::Duration::from_secs(5))
+                    .redirect(reqwest::redirect::Policy::none())
+                    .build()
+                    .map_err(|e| e.to_string())?;
             fetch_system(
                 &client,
                 &format!("https://spansh.co.uk/api/system/{address}"),
@@ -182,7 +181,7 @@ pub async fn navigation_lookup(
         .remove(&lookup_key);
     let value = result.map_err(|_| "Lookup cancelled")??;
     access(&runtime, &commander_id, demo)?;
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database unavailable")?;
     let now = chrono::Utc::now();
     db.connection.execute("INSERT OR REPLACE INTO external_cache(key,provider,retrieved,expires,data) VALUES(?1,'Spansh',?2,?3,?4)",rusqlite::params![cache_key,now.to_rfc3339(),(now+chrono::Duration::hours(24)).to_rfc3339(),value.to_string()]).map_err(|e|e.to_string())?;

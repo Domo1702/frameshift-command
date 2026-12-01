@@ -1,18 +1,15 @@
 use crate::{db::Result, desktop::Runtime};
 use serde_json::{json, Value};
-use std::{
-    sync::{atomic::Ordering, Mutex},
-    time::{Duration, Instant},
-};
+use std::sync::atomic::Ordering;
 use tauri::{Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 
 fn owner(runtime: &Runtime) -> Result<(String, bool)> {
     let selected = runtime
-        .live
+        .disk
         .lock()
         .map_err(|_| "Preferences lock failed")?
         .get_pref("surface_selected")?;
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     let id = selected
         .as_ref()
@@ -32,7 +29,7 @@ fn preference(id: &str, demo: bool) -> String {
 pub fn payload(runtime: &Runtime) -> Result<Value> {
     let (id, demo) = owner(runtime)?;
     let snapshot = {
-        let source = runtime.db();
+        let source = runtime.state_db();
         let db = source.lock().map_err(|_| "Database lock failed")?;
         crate::snapshot_stream::tracker_snapshot(
             &db.state,
@@ -45,7 +42,7 @@ pub fn payload(runtime: &Runtime) -> Result<Value> {
                 .clone(),
         )
     };
-    let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+    let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     Ok(
         json!({"snapshot":snapshot,"commanderId":id,"target":db.get_pref(&preference(&id,demo))?,"settings":db.get_pref("surface_settings")?,"exobiologyId":db.get_pref(&format!("exobiology_target:{}:{id}",if demo{"simulated"}else{"local"}))?,"exobiologySettings":db.get_pref("exobiology_settings")?}),
     )
@@ -71,7 +68,7 @@ pub fn set_exobiology_target(
         return Err("Profile mode changed; select the species again".into());
     }
     {
-        let db = runtime.db();
+        let db = runtime.state_db();
         let db = db.lock().map_err(|_| "Database lock failed")?;
         let c = db
             .state
@@ -85,7 +82,7 @@ pub fn set_exobiology_target(
             return Err("Select a journal-recorded organism first".into());
         }
     }
-    let db = runtime.live.lock().map_err(|_| "Preferences lock failed")?;
+    let db = runtime.disk.lock().map_err(|_| "Preferences lock failed")?;
     db.set_pref("surface_selected", &json!(commander_id))?;
     db.set_pref(
         &format!(
@@ -110,7 +107,7 @@ pub fn set_surface_target(
         return Err("Profile mode changed; select the location again".into());
     }
     {
-        let db = runtime.db();
+        let db = runtime.state_db();
         let db = db.lock().map_err(|_| "Database lock failed")?;
         if !db.state.commanders.contains_key(&commander_id) {
             return Err("Select an imported Commander first".into());
@@ -138,7 +135,7 @@ pub fn set_surface_target(
         }
     }
     {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         db.set_pref("surface_selected", &json!(commander_id))?;
         db.set_pref(
             &preference(&commander_id, demo),
@@ -157,7 +154,7 @@ pub fn set_surface_settings(app: tauri::AppHandle, settings: Value) -> Result<()
     let settings = json!({"arrival":arrival,"alwaysOnTop":settings["alwaysOnTop"]==true,"compact":settings["compact"]==true,"restore":settings["restore"]==true});
     let changed_compact = {
         let runtime = app.state::<Runtime>();
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         let old = db.get_pref("surface_settings")?.unwrap_or(json!({}));
         db.set_pref("surface_settings", &settings)?;
         old["compact"] != settings["compact"]
@@ -218,7 +215,7 @@ pub async fn surface_window(
     }
     let runtime = app.state::<Runtime>();
     let (settings, geometry) = {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         (
             db.get_pref(if exobiology {
                 "exobiology_settings"
@@ -304,14 +301,19 @@ pub async fn surface_window(
     }
     let app_handle = app.clone();
     let w = window.clone();
-    let last_write = Mutex::new(Instant::now() - Duration::from_secs(1));
-    window.on_window_event(move |event|{
-        let closing=matches!(event,tauri::WindowEvent::CloseRequested{..});
-        if closing||matches!(event,tauri::WindowEvent::Moved(_)|tauri::WindowEvent::Resized(_)) {
-            let Ok(mut last)=last_write.lock() else{return};if !closing&&last.elapsed()<Duration::from_millis(250){return}*last=Instant::now();
-            if let(Ok(p),Ok(s),Ok(outer))=(w.outer_position(),w.inner_size(),w.outer_size()) {
-                if let Ok(db)=app_handle.state::<Runtime>().live.lock(){let _=db.set_pref(geometry_key,&json!({"x":p.x,"y":p.y,"width":s.width,"height":s.height,"outerWidth":outer.width,"outerHeight":outer.height}));}
-            }
+    window.on_window_event(move |event| {
+        let closing = matches!(event, tauri::WindowEvent::CloseRequested { .. });
+        if !closing && !matches!(event, tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_)) {
+            return;
+        }
+        let (Ok(p), Ok(s), Ok(outer)) = (w.outer_position(), w.inner_size(), w.outer_size()) else {
+            return;
+        };
+        let geometry = json!({"x":p.x,"y":p.y,"width":s.width,"height":s.height,"outerWidth":outer.width,"outerHeight":outer.height});
+        if closing {
+            crate::companion_window::save_position(&app_handle, geometry_key, &geometry);
+        } else {
+            crate::companion_window::remember_position(&app_handle, geometry_key, geometry);
         }
     });
     Ok(())

@@ -19,6 +19,7 @@ pub mod explorer_notices;
 mod explorer_overlay;
 #[cfg(test)]
 mod explorer_tests;
+mod http;
 pub mod hud_exobiology;
 pub mod journal;
 #[cfg(feature = "desktop")]

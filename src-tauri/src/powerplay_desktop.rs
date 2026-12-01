@@ -36,7 +36,7 @@ pub fn powerplay_history(
     {
         return Err("Invalid Powerplay history filters".into());
     }
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     let c = db
         .state
@@ -89,7 +89,7 @@ pub fn set_powerplay_workspace(runtime: State<Runtime>, scope: String, value: Va
         return Err("Profile mode changed; save again".into());
     }
     {
-        let db = runtime.db();
+        let db = runtime.state_db();
         let db = db.lock().map_err(|_| "Database lock failed")?;
         if id != "unassigned" && !db.state.commanders.contains_key(id) {
             return Err("Unknown Commander".into());
@@ -105,7 +105,7 @@ pub fn set_powerplay_workspace(runtime: State<Runtime>, scope: String, value: Va
         return Err("Target notes or target limit exceeded".into());
     }
     runtime
-        .live
+        .disk
         .lock()
         .map_err(|_| "Preferences lock failed")?
         .set_pref(&format!("powerplay_workspace:{scope}"), &value)

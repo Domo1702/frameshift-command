@@ -298,13 +298,13 @@ fn download(
                 }
             }
         }
-        let client = reqwest::Client::builder()
-            .redirect(policy)
-            .connect_timeout(std::time::Duration::from_secs(10))
-            .read_timeout(std::time::Duration::from_secs(15))
-            .timeout(std::time::Duration::from_secs(600))
-            .build()
-            .map_err(|e| e.to_string())?;
+        let client =
+            crate::http::client("voice pack download", std::time::Duration::from_secs(600))
+                .redirect(policy)
+                .connect_timeout(std::time::Duration::from_secs(10))
+                .read_timeout(std::time::Duration::from_secs(15))
+                .build()
+                .map_err(|e| e.to_string())?;
         let mut response = cancellable(manager, client.get(url).send())
             .await?
             .error_for_status()

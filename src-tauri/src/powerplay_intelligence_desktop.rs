@@ -110,7 +110,7 @@ pub async fn query_powerplay_intelligence(
         )
     );
     let (old, epoch) = {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         access(&runtime, &db, &scope, &location)?;
         let raw: Option<String> = db
             .connection
@@ -138,7 +138,7 @@ pub async fn query_powerplay_intelligence(
         return old.map(|c|cached(c,"Previously retrieved EliteHub reports; inspect source/retrieval times. Offline or automatic refresh disabled may show older data.")).ok_or("No cached EliteHub reports for this search".into());
     }
     {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         let retry = db
             .get_pref("powerplay_elitehub_retry_after")?
             .and_then(|n| n.as_i64())
@@ -180,7 +180,7 @@ pub async fn query_powerplay_intelligence(
         Err(_) => return Err("Could not read EliteHub credential".into()),
     };
     let result = powerplay_provider::fetch(&search, key_secret.as_deref()).await;
-    let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+    let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     access(&runtime, &db, &scope, &location)?;
     if db
         .get_pref("powerplay_cache_epoch")?
@@ -217,7 +217,7 @@ pub async fn query_powerplay_intelligence(
 }
 #[tauri::command]
 pub fn clear_powerplay_cache(runtime: State<Runtime>) -> Result<usize> {
-    let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+    let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     let epoch = db
         .get_pref("powerplay_cache_epoch")?
         .and_then(|v| v.as_u64())
@@ -249,8 +249,8 @@ mod tests {
             true,
         );
         let r = Runtime {
-            live: Arc::new(Mutex::new(Database::memory().unwrap())),
-            demo: Arc::new(Mutex::new(Database::memory().unwrap())),
+            disk: Arc::new(Mutex::new(Database::memory().unwrap())),
+            replay: Arc::new(Mutex::new(Database::memory().unwrap())),
             simulated: AtomicBool::new(false),
             stop: Mutex::new(None),
             status: Mutex::new(json!({})),

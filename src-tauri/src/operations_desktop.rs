@@ -20,7 +20,7 @@ pub fn operations_control(
     if demo != runtime.simulated.load(Ordering::SeqCst) {
         return Err("Commander mode changed; retry in the selected profile".into());
     }
-    let db = runtime.db();
+    let db = runtime.state_db();
     let mut db = db.lock().map_err(|_| "Database lock failed")?;
     let mut next = db.state.clone();
     let c = next

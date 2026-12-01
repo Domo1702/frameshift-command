@@ -670,9 +670,7 @@ fn station_search_match(q: &NearbySearch, row: &Value) -> bool {
 pub async fn spansh(q: &NearbySearch) -> Result<ProviderResult> {
     let (kind, payload) = spansh_payload(q)?;
     let url = format!("https://spansh.co.uk/api/{kind}/search");
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(25))
-        .user_agent("FrameShiftCommand/0.1 (read-only desktop companion)")
+    let client = crate::http::client("galaxy lookup", std::time::Duration::from_secs(25))
         .build()
         .map_err(|e| e.to_string())?;
     let mut response = crate::spansh_gate::send(|| client.post(&url).json(&payload))
@@ -753,9 +751,7 @@ pub async fn edsm(kind: &str, system: &str, search_radius: u32) -> Result<Provid
         return Err("Enter a valid system name".into());
     }
     let url = endpoint(kind)?;
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(20))
-        .user_agent("FrameShiftCommand/0.1 (read-only desktop companion)")
+    let client = crate::http::client("galaxy lookup", std::time::Duration::from_secs(20))
         .build()
         .map_err(|e| e.to_string())?;
     let mut params = vec![

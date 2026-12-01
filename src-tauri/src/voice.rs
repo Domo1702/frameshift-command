@@ -49,7 +49,7 @@ fn context(app: &tauri::AppHandle) -> Context {
         .lock()
         .map(|s| s["status"] == "Watching")
         .unwrap_or(false);
-    let Ok(db) = r.live.lock() else {
+    let Ok(db) = r.disk.lock() else {
         return Context::default();
     };
     let active = db.state.active.as_deref().unwrap_or("");
@@ -104,7 +104,7 @@ pub fn owns_sound(app: &tauri::AppHandle, id: &str) -> bool {
 pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
     let raw = app
         .state::<Runtime>()
-        .live
+        .disk
         .lock()
         .map_err(|_| "Database lock failed")?
         .get_pref(PREF)?;
@@ -231,7 +231,7 @@ pub fn voice_status(app: tauri::AppHandle, runtime: State<VoiceRuntime>) -> Resu
 pub fn voice_configure(app: tauri::AppHandle, settings: Settings) -> Result<(), String> {
     let settings = settings.normalized();
     app.state::<Runtime>()
-        .live
+        .disk
         .lock()
         .map_err(|_| "Database lock failed")?
         .set_pref(PREF, &json!(settings))?;

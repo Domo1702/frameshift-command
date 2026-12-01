@@ -199,10 +199,8 @@ pub async fn fetch(search: &Search, key: Option<&str>) -> std::result::Result<Va
         message: s,
         retry_after: 30,
     })?;
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(15))
+    let client = crate::http::client("Powerplay lookup", std::time::Duration::from_secs(15))
         .redirect(reqwest::redirect::Policy::none())
-        .user_agent("FrameShiftCommand/0.10.1 read-only Powerplay")
         .build()
         .map_err(|_| error("HTTP client unavailable"))?;
     let retrieved = Utc::now().to_rfc3339();

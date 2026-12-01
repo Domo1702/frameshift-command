@@ -19,9 +19,15 @@ use std::{
 };
 use tauri::{Emitter, Manager, State};
 
+/// Which database a command uses:
+/// - `state_db()`: the game state the screens show. It follows the mode: the in-memory replay database while the
+///   simulated replay runs, otherwise the on-disk database. Saved builds and the selected commander follow it too, so
+///   nothing done during a replay leaks into real data.
+/// - `disk`: the on-disk database, always. Preferences, consents, provider caches and throttles, window positions,
+///   and the live journal state the watcher writes live here, whatever the mode.
 pub struct Runtime {
-    pub live: Arc<Mutex<Database>>,
-    pub demo: Arc<Mutex<Database>>,
+    pub disk: Arc<Mutex<Database>>,
+    pub replay: Arc<Mutex<Database>>,
     pub simulated: AtomicBool,
     pub stop: Mutex<Option<Arc<AtomicBool>>>,
     pub status: Mutex<Value>,
@@ -29,15 +35,15 @@ pub struct Runtime {
     pub publication: Mutex<crate::snapshot_stream::SnapshotStream>,
 }
 impl Runtime {
-    pub(crate) fn db(&self) -> Arc<Mutex<Database>> {
+    pub(crate) fn state_db(&self) -> Arc<Mutex<Database>> {
         if self.simulated.load(Ordering::SeqCst) {
-            self.demo.clone()
+            self.replay.clone()
         } else {
-            self.live.clone()
+            self.disk.clone()
         }
     }
     pub(crate) fn snapshot(&self) -> Result<Value> {
-        let db = self.db();
+        let db = self.state_db();
         let db = db.lock().map_err(|_| "Database lock failed")?;
         Ok(
             json!({"state":db.state,"demo":self.simulated.load(Ordering::SeqCst),"connection":self.status.lock().map_err(|_|"Status lock failed")?.clone()}),
@@ -111,7 +117,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
     runtime.simulated.store(false, Ordering::SeqCst);
     let flag = Arc::new(AtomicBool::new(false));
     *runtime.stop.lock().map_err(|_| "Watcher lock failed")? = Some(flag.clone());
-    let live = runtime.live.clone();
+    let live = runtime.disk.clone();
     let app = app.clone();
     live.lock()
         .map_err(|_| "Database lock failed")?
@@ -260,7 +266,7 @@ fn disconnect_journal(app: tauri::AppHandle) {
 #[tauri::command]
 fn select_commander(app: tauri::AppHandle, id: String) -> Result<()> {
     let runtime = app.state::<Runtime>();
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     if !db.state.commanders.contains_key(&id) {
         return Err("Commander not found".into());
@@ -269,7 +275,7 @@ fn select_commander(app: tauri::AppHandle, id: String) -> Result<()> {
     db.set_pref("selected_commander", &json!(id))?;
     drop(db);
     runtime
-        .live
+        .disk
         .lock()
         .map_err(|_| "Preferences lock failed")?
         .set_pref("surface_selected", &json!(id))?;
@@ -283,7 +289,7 @@ fn select_commander(app: tauri::AppHandle, id: String) -> Result<()> {
 #[tauri::command]
 fn get_preference(runtime: State<Runtime>, key: String) -> Result<Option<Value>> {
     runtime
-        .live
+        .disk
         .lock()
         .map_err(|_| "Database lock failed")?
         .get_pref(&key)
@@ -301,7 +307,7 @@ fn set_preference(
     if crate::db::is_backend_preference(&key) {
         return Err("This setting is managed by the app and cannot be changed here".into());
     }
-    let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+    let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     db.set_pref(&key, &value)?;
     if key == "tactical_hud_v1" {
         crate::tactical_hud_desktop::update_preferences(&app, &db, &value);
@@ -325,14 +331,14 @@ fn set_explorer_workspace(
     if (mode == "replay") != runtime.simulated.load(Ordering::SeqCst) {
         return Err("Commander mode changed; save the plan again".into());
     }
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     if !db.state.commanders.contains_key(id) && id != "unassigned" {
         return Err("Unknown Explorer Commander".into());
     }
     drop(db);
     runtime
-        .live
+        .disk
         .lock()
         .map_err(|_| "Preferences lock failed")?
         .set_pref(&format!("explorer_workspace:{scope}"), &value)?;
@@ -341,7 +347,7 @@ fn set_explorer_workspace(
 }
 #[tauri::command]
 fn diagnostics(runtime: State<Runtime>) -> Result<Value> {
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     Ok(
         json!({"database_path":runtime.database_path,"events_processed":db.state.events_processed,"errors":db.diagnostics()?,"mode":if runtime.simulated.load(Ordering::SeqCst){"Simulated"}else{"Local journals"}}),
@@ -365,7 +371,7 @@ fn export_backup(runtime: State<Runtime>, path: String) -> Result<()> {
         .canonicalize()
         .map_err(|_| "The backup folder does not exist")?;
     let connected = {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         db.get_pref("journal_directory")?
             .and_then(|v| v.as_str().map(PathBuf::from))
     };
@@ -378,7 +384,7 @@ fn export_backup(runtime: State<Runtime>, path: String) -> Result<()> {
             return Err("Backups cannot be written into the game journal directory".into());
         }
     }
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     db.backup(&target)
 }
@@ -387,7 +393,7 @@ fn start_demo(app: tauri::AppHandle) -> Result<()> {
     let r = app.state::<Runtime>();
     r.stop();
     r.simulated.store(true, Ordering::SeqCst);
-    let mut db = r.demo.lock().map_err(|_| "Database lock failed")?;
+    let mut db = r.replay.lock().map_err(|_| "Database lock failed")?;
     *db = Database::memory()?;
     let events: Vec<Value> = include_str!("../../fixtures/demo.jsonl")
         .lines()
@@ -411,7 +417,7 @@ fn advance_demo(app: tauri::AppHandle) -> Result<()> {
     if !r.simulated.load(Ordering::SeqCst) {
         return Err("Replay controls are available only in simulated mode".into());
     }
-    let mut db = r.demo.lock().map_err(|_| "Database lock failed")?;
+    let mut db = r.replay.lock().map_err(|_| "Database lock failed")?;
     let mut next = db.state.clone();
     let stamp = Utc::now().to_rfc3339();
     next.apply(&json!({"event":"MaterialCollected","timestamp":stamp,"Name":"iron","Category":"Raw","Count":3}),"Simulated replay step",false);
@@ -470,7 +476,7 @@ async fn query_exobiology(
         system.trim().to_lowercase()
     );
     let cached = {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         exobiology_access(&runtime, &db, &scope, &system, &address)?;
         let raw: Option<String> = db
             .connection
@@ -499,7 +505,7 @@ async fn query_exobiology(
             .ok_or("No cached Canonn data; journal evidence remains available".into());
     }
     {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         let now = Utc::now().timestamp();
         let retry = db
             .get_pref("exobiology_canonn_retry_after")?
@@ -519,7 +525,7 @@ async fn query_exobiology(
         db.set_pref("exobiology_canonn_retry_after", &json!(now + 5))?;
     }
     let response = crate::exobiology_provider::fetch(&system, &address).await;
-    let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+    let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     exobiology_access(&runtime, &db, &scope, &system, &address)?;
     match response {
         Ok(result) => {
@@ -546,7 +552,7 @@ async fn query_exobiology(
 #[tauri::command]
 fn clear_exobiology_cache(runtime: State<Runtime>) -> Result<()> {
     runtime
-        .live
+        .disk
         .lock()
         .map_err(|_| "Database lock failed")?
         .connection
@@ -578,7 +584,7 @@ async fn query_route_systems(
         Ok(())
     };
     {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         allowed(&db)?;
         let cached: Option<String> = db
             .connection
@@ -612,7 +618,7 @@ async fn query_route_systems(
         db.set_pref("route_edsm_last_request", &json!(now))?;
     }
     let result = crate::route_knowledge::fetch(&systems).await?;
-    let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+    let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     allowed(&db)?;
     db.connection.execute("INSERT INTO external_cache(key,provider,retrieved,expires,data) VALUES(?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET retrieved=excluded.retrieved,expires=excluded.expires,data=excluded.data",params![key,result.provider,result.retrieved_at,result.expires_at,serde_json::to_string(&result).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
     Ok(result)
@@ -633,7 +639,7 @@ async fn query_galaxy(
     let system = system.trim().to_string();
     let key = format!("EDSM:{kind}:{system}:{radius}");
     let cached = {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         if db.get_pref("external_opt_in")? != Some(json!(true)) {
             return Err("Enable EDSM system lookups in Settings. This sends the queried system name to EDSM.".into());
         }
@@ -656,7 +662,7 @@ async fn query_galaxy(
         }
     }
     {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         let throttle_key = format!("provider_last_request:{kind}:{system}");
         let previous = db
             .get_pref(&throttle_key)?
@@ -675,7 +681,7 @@ async fn query_galaxy(
     }
     match providers::edsm(&kind, &system, radius).await {
         Ok(result) => {
-            let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+            let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
             if runtime.simulated.load(Ordering::SeqCst)
                 || db.get_pref("external_opt_in")? != Some(json!(true))
             {
@@ -685,7 +691,7 @@ async fn query_galaxy(
             Ok(result)
         }
         Err(e) => {
-            let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+            let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
             if runtime.simulated.load(Ordering::SeqCst)
                 || db.get_pref("external_opt_in")? != Some(json!(true))
             {
@@ -719,7 +725,7 @@ async fn query_markets(
         serde_json::to_string(&search).map_err(|e| e.to_string())?
     );
     let (cached, spansh, eddata) = {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         let spansh = db.get_pref("spansh_opt_in")? == Some(json!(true));
         let eddata = db.get_pref("eddata_opt_in")? == Some(json!(true));
         let raw: Option<String> = db
@@ -758,7 +764,7 @@ async fn query_markets(
         return Err("Enable Spansh in Settings or grant EDData consent in Commodities. Only search filters are sent.".into());
     }
     {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         let now = Utc::now().timestamp_millis();
         let previous = db
             .get_pref("market_last_request")?
@@ -777,7 +783,7 @@ async fn query_markets(
     let mut errors = Vec::new();
     for provider in providers {
         {
-            let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+            let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
             if runtime.simulated.load(Ordering::SeqCst)
                 || db.get_pref(if provider == "Spansh" {
                     "spansh_opt_in"
@@ -799,7 +805,7 @@ async fn query_markets(
                         result.warning.unwrap_or_default()
                     ));
                 }
-                let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+                let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
                 if db.get_pref(if provider == "Spansh" {
                     "spansh_opt_in"
                 } else {
@@ -816,7 +822,7 @@ async fn query_markets(
         }
     }
     if let Some(mut c) = cached {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         if runtime.simulated.load(Ordering::SeqCst)
             || db.get_pref(if c.provider == "Spansh" {
                 "spansh_opt_in"
@@ -850,7 +856,7 @@ async fn query_spansh(
         serde_json::to_string(&search).map_err(|e| e.to_string())?
     );
     let cached = {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         if db.get_pref("spansh_opt_in")? != Some(json!(true)) {
             return Err("Enable Spansh nearby searches in Settings. Only reference system and search filters are shared.".into());
         }
@@ -875,7 +881,7 @@ async fn query_spansh(
     // Pacing and backoff are shared with every other Spansh request in spansh_gate.
     match providers::spansh(&search).await {
         Ok(result) => {
-            let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+            let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
             if runtime.simulated.load(Ordering::SeqCst)
                 || db.get_pref("spansh_opt_in")? != Some(json!(true))
             {
@@ -885,7 +891,7 @@ async fn query_spansh(
             Ok(result)
         }
         Err(e) => {
-            let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+            let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
             if runtime.simulated.load(Ordering::SeqCst)
                 || db.get_pref("spansh_opt_in")? != Some(json!(true))
             {
@@ -906,7 +912,7 @@ async fn query_spansh(
 }
 #[tauri::command]
 fn save_build(runtime: State<Runtime>, build: Value) -> Result<()> {
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     let owner = build["commanderId"]
         .as_str()
@@ -915,13 +921,13 @@ fn save_build(runtime: State<Runtime>, build: Value) -> Result<()> {
 }
 #[tauri::command]
 fn delete_build(runtime: State<Runtime>, id: String, commander_id: String) -> Result<()> {
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     db.delete_build(&id, &commander_id)
 }
 #[tauri::command]
 fn list_builds(runtime: State<Runtime>, commander_id: Option<String>) -> Result<Vec<Value>> {
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     let mut stmt = db
         .connection
@@ -958,12 +964,12 @@ async fn ask_ai(
     commander_id: String,
 ) -> Result<Value> {
     let commander = {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         if db.get_pref("ai_opt_in")? != Some(json!(true)) {
             return Err("Enable on-demand AI sharing consent in Settings first".into());
         }
         drop(db);
-        let active = runtime.db();
+        let active = runtime.state_db();
         let db = active.lock().map_err(|_| "Database lock failed")?;
         db.state
             .commanders
@@ -972,7 +978,7 @@ async fn ask_ai(
             .ok_or("Select an imported commander first")?
     };
     let (builds, reports) = {
-        let active = runtime.db();
+        let active = runtime.state_db();
         let db = active.lock().map_err(|_| "Database lock failed")?;
         let mut statement=db.connection.prepare("SELECT data FROM saved_builds WHERE commander=? OR commander='local' ORDER BY updated DESC LIMIT 10").map_err(|e|e.to_string())?;
         let rows = statement
@@ -983,7 +989,7 @@ async fn ask_ai(
             .collect();
         drop(statement);
         drop(db);
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         let edsm = db.get_pref("external_opt_in")? == Some(json!(true));
         let spansh = db.get_pref("spansh_opt_in")? == Some(json!(true));
         let eddata = db.get_pref("eddata_opt_in")? == Some(json!(true));
@@ -1098,8 +1104,8 @@ pub fn run() {
                 .map_err(std::io::Error::other)?
                 .and_then(|v| v.as_str().map(PathBuf::from));
             app.manage(Runtime {
-                live: Arc::new(Mutex::new(database)),
-                demo: Arc::new(Mutex::new(
+                disk: Arc::new(Mutex::new(database)),
+                replay: Arc::new(Mutex::new(
                     Database::memory().map_err(std::io::Error::other)?,
                 )),
                 simulated: AtomicBool::new(false),
