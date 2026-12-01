@@ -114,7 +114,7 @@ pub fn copy_next(app: &tauri::AppHandle) -> Result<()> {
         .ok_or("Main window unavailable")?
         .hwnd()
         .map_err(|e| e.to_string())?
-        .0 as *mut core::ffi::c_void;
+        .0;
     // SAFETY: `mem` holds `wide.len()` UTF-16 units (including the terminating 0) and is written only while
     // locked. On success the clipboard owns `mem`; on every failure path it is freed here exactly once.
     unsafe {
