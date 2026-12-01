@@ -391,7 +391,10 @@ export function localIntelligenceIndex(c?: Commander): ReadonlyMap<string, Syste
     const base = systems.get(systemKey(row.StarSystem ?? ''));
     if (!base) continue;
     const station = stationIntel(
-      { ...row, evidence: row.station_evidence ?? row.evidence },
+      {
+        ...row,
+        evidence: ('station_evidence' in row ? row.station_evidence : undefined) ?? row.evidence,
+      },
       base.name,
     );
     if (station) base.stations = mergeStations(base.stations, [station]);

@@ -761,9 +761,8 @@ impl Trip {
                 let market = c.companion.market.as_ref();
                 let market_id = v["MarketID"].as_u64();
                 let station = market
-                    .filter(|m| market_id.is_some() && m["MarketID"].as_u64() == market_id)
-                    .and_then(|m| m["StationName"].as_str())
-                    .map(str::to_owned);
+                    .filter(|m| market_id.is_some() && m.market_id == market_id)
+                    .and_then(|m| m.station_name.clone());
                 self.sales.push_front(Sale {
                     at,
                     mineral,
@@ -1136,8 +1135,8 @@ fn quotes(
 ) -> BTreeMap<String, Quote> {
     let fresh = |t| (now - i64::from(max_hours) * 3_600_000..=now).contains(&t);
     let market = c.companion.market.as_ref().and_then(|m| {
-        let at = timestamp_ms(m["timestamp"].as_str()?)?;
-        Some((m, at, m["Items"].as_array()?))
+        let at = timestamp_ms(m.timestamp.as_deref()?)?;
+        Some((m, at, m.items.as_ref()?))
     });
     keys.keys()
         .filter_map(|name| {
@@ -1158,20 +1157,14 @@ fn quotes(
                     })
                 });
             let local = market.and_then(|(market, at, items)| {
-                let row = items.iter().find(|r| {
-                    r["Name"]
-                        .as_str()
-                        .is_some_and(|id| id.eq_ignore_ascii_case(name))
-                })?;
-                let price = row["SellPrice"]
-                    .as_u64()
-                    .filter(|n| *n > 0 && *n <= 1_000_000_000)? as f64;
+                let row = items.iter().find(|r| r.name.eq_ignore_ascii_case(name))?;
+                let price = row.sell_price.filter(|n| *n > 0 && *n <= 1_000_000_000)? as f64;
                 Some(Quote {
                     price,
                     at,
                     source: "Market.json".into(),
-                    location: market["StationName"].as_str().map(str::to_owned),
-                    demand: row["Demand"].as_u64(),
+                    location: market.station_name.clone(),
+                    demand: row.demand,
                     quality: "recordedMarket",
                 })
             });
@@ -2026,10 +2019,11 @@ mod tests {
         let cargo = json!({"event":"Cargo","Vessel":"Ship","Inventory":[{"Name":"platinum","Count":2},{"Name":"osmium","Count":1}]});
         observe(&mut c, &cargo, "j:1", false, 2000);
         let now = 172_800_000;
-        c.companion.market = Some(
+        c.companion.market = serde_json::from_value(
             json!({"timestamp":"1970-01-03T00:00:00Z","StationName":"Fixture",
             "Items":[{"Name":"platinum","SellPrice":1_234,"Demand":1}]}),
-        );
+        )
+        .unwrap();
         let value = view(&c, now, true);
         assert_eq!(value["valuation"]["cargo"]["estimatedCr"], 1234.);
         assert_eq!(value["valuation"]["cargo"]["partial"], true);

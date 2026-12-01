@@ -270,7 +270,23 @@ code reached in this stage. Each finding names the stage where the detailed work
    record changes), five synthetic journals (one written for this, reaching every record except
    MaterialCollections), the rebuild from history on the real and synthetic journals, and a reload of an older saved
    state: identical. The full UI suite passes (263 tests).
-   Remaining for finding 1: the records inside `companion`, and `explorer`.
+
+   Group 2, companion records (type pass 1): every record in `companion` is typed: `Status` (flags, pips, fuel,
+   position, on-foot readings and the `frameshift_*` fields), `StationLocation` (also LastDockedLocation),
+   `Market` with `MarketItem`, `Statistics` (the sections the screens read), `PowerplayPledge`, `Squadron`,
+   `SystemSurvey`, `MaterialsSnapshot`, `MaterialPickup`, `CargoCost`, `DashboardArtwork` (with `rotate`, replacing
+   field names built at run time), `SurfaceSession`, the ship locker as `Inventory`, and `Snapshot` for the records
+   nothing reads field by field (Outfitting, Shipyard, ModuleInfo, the carrier records, NearbySettlement). Each keeps
+   undeclared journal fields in `other`. Still JSON: the engineer records in `keyed` and the legacy `NavRoute` copy,
+   which is only removed. The HUD's site position, the Explorer's sample positions, mining quotes and the companion
+   reconciliation read typed fields. Checked on the real journal (4,984 record changes), five synthetic journals,
+   the rebuild from history, a reload of an older saved state, and the real companion files (Status, Market,
+   ShipLocker, Outfitting, Shipyard, ModulesInfo round-trip through their types, `real_companion_files_round_trip`):
+   identical, except that a merged Powerplay pledge leaves out `Rank` and `Merits` when unknown instead of writing
+   null. On the front end, `pledgedPower` reads `Power` (the backend stores a defection's new Power there), and the
+   engineer-contribution lookup narrows keys with a type guard. A unit test and a UI spec that built a defection
+   without `Power`, a shape the backend never stores, now build the stored shape.
+   Remaining for finding 1: `explorer`.
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and

@@ -133,7 +133,7 @@ describe('Surface telemetry state machine', () => {
   it('supports approach/SRV/on-foot, threshold arrival, loss and automatic recovery', () => {
     const c = commander();
     const s = c.companion.Status!;
-    s.Flags |= 1 << 26;
+    s.Flags = (s.Flags ?? 0) | (1 << 26);
     expect(surfaceNavigation(target, c, options).context).toBe('SRV');
     s.Flags2 = 1;
     expect(surfaceNavigation(target, c, options).context).toBe('On foot');

@@ -24,7 +24,7 @@ export function currentStation(c: Commander | undefined, demo: boolean): Journal
       row.evidence.source_id.startsWith('Simulated replay'));
   if (
     (demo ? !simulated : row.evidence?.provider !== 'Journal' || simulated) ||
-    !Number.isFinite(Date.parse(row.evidence?.observed_at))
+    !Number.isFinite(Date.parse(row.evidence?.observed_at ?? ''))
   )
     return null;
   return row;

@@ -887,14 +887,14 @@ impl Database {
         for (id, observed) in history.commanders {
             if let Some(c) = next.commanders.get_mut(&id) {
                 let (to, from) = (&mut c.companion, &observed.companion);
-                for (to, from) in [
-                    (&mut to.powerplay, &from.powerplay),
-                    (&mut to.squadron, &from.squadron),
-                    (&mut to.system_survey, &from.system_survey),
-                ] {
-                    if from.is_some() {
-                        to.clone_from(from);
-                    }
+                if from.powerplay.is_some() {
+                    to.powerplay.clone_from(&from.powerplay);
+                }
+                if from.squadron.is_some() {
+                    to.squadron.clone_from(&from.squadron);
+                }
+                if from.system_survey.is_some() {
+                    to.system_survey.clone_from(&from.system_survey);
                 }
                 if c.system_name() == observed.system_name()
                     && c.system_address() == observed.system_address()
@@ -907,7 +907,7 @@ impl Database {
                     // Existing persisted selections win for the same current identity.
                     let same_artwork = matches!(
                         (&to.dashboard_artwork, &from.dashboard_artwork),
-                        (Some(old), Some(new)) if old["systemKey"] == new["systemKey"]
+                        (Some(old), Some(new)) if old.system_key == new.system_key
                     );
                     if !same_artwork {
                         to.dashboard_artwork.clone_from(&from.dashboard_artwork);
@@ -1155,15 +1155,17 @@ impl Database {
                         .and_then(|c| c.companion.dashboard_artwork.as_ref()),
                     commander.companion.dashboard_artwork.as_mut(),
                 ) {
-                    for kind in ["system", "station"] {
-                        let key = format!("{kind}Key");
-                        let index = format!("{kind}Index");
-                        if previous[&key].is_string()
-                            && previous[&key] == art[&key]
-                            && previous[&index].is_u64()
-                        {
-                            art[&index] = previous[&index].clone();
-                        }
+                    if previous.system_key.is_some()
+                        && previous.system_key == art.system_key
+                        && previous.system_index.is_some()
+                    {
+                        art.system_index = previous.system_index;
+                    }
+                    if previous.station_key.is_some()
+                        && previous.station_key == art.station_key
+                        && previous.station_index.is_some()
+                    {
+                        art.station_index = previous.station_index;
                     }
                 }
             }
@@ -2010,8 +2012,9 @@ mod tests {
                 .companion
                 .dashboard_artwork
                 .as_ref()
-                .unwrap()["systemIndex"],
-            1
+                .unwrap()
+                .system_index,
+            Some(1)
         );
     }
     #[test]
@@ -2060,20 +2063,29 @@ mod tests {
         assert_eq!(c.credits, Some(777));
         assert_eq!(c.materials, stock);
         assert_eq!(
-            c.companion.station_location.as_ref().unwrap()["MarketID"],
-            42
+            c.companion.station_location.as_ref().unwrap().market_id,
+            Some(42)
         );
         assert_eq!(
-            c.companion.station_location.as_ref().unwrap()["StationGovernment"],
-            "Democracy"
+            c.companion
+                .station_location
+                .as_ref()
+                .unwrap()
+                .station_government
+                .as_deref(),
+            Some("Democracy")
         );
         assert_eq!(
-            c.companion.station_location.as_ref().unwrap()["evidence"]["classification"],
-            "CACHED"
+            c.companion
+                .station_location
+                .as_ref()
+                .and_then(|s| s.evidence.as_ref())
+                .map(|e| e.classification),
+            Some(crate::state::Classification::Cached)
         );
         assert_eq!(
-            c.companion.dashboard_artwork.as_ref().unwrap()["systemIndex"],
-            0
+            c.companion.dashboard_artwork.as_ref().unwrap().system_index,
+            Some(0)
         );
         assert_eq!(
             db.checkpoint("Journal.Console.log").unwrap(),
@@ -2142,7 +2154,13 @@ mod tests {
             Some(crate::state::EngineerAccess::Unlocked)
         );
         assert_eq!(
-            c.companion.statistics.as_ref().unwrap()["Mining"]["Quantity_Mined"],
+            c.companion
+                .statistics
+                .as_ref()
+                .unwrap()
+                .mining
+                .as_ref()
+                .unwrap()["Quantity_Mined"],
             250
         );
         assert_eq!(

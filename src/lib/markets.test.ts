@@ -19,6 +19,9 @@ import {
   type MarketRow,
 } from './markets';
 import type { Commander } from './types';
+import type { Market } from './generated/Market';
+import type { StationLocation } from './generated/StationLocation';
+import { journalEvidence } from '../test/arrival-fixtures';
 it('recognises rare goods by journal symbol and name without treating salvage artwork as a rare trade good', () => {
   expect(rareCommodities).toHaveLength(142);
   expect(new Set(commodities.map((c) => c.id)).size).toBe(commodities.length);
@@ -191,35 +194,39 @@ describe('shared commodity markets', () => {
   it('keeps cargo cost unknown until complete matching quantity and ship evidence exists', () => {
     const c = commander();
     expect(cargoRows(c)[0].cost).toBeNull();
-    c.companion.CargoCosts = { platinum: { quantity: 10, cost: 400, ship: '1' } };
+    const platinum = { quantity: 10, cost: 400, ship: '1', timestamp: '2026-10-12T12:00:00Z' };
+    c.companion.CargoCosts = { platinum };
     expect(cargoRows(c)[0].cost).toBe(400);
-    c.companion.CargoCosts.platinum.quantity = 9;
+    platinum.quantity = 9;
     expect(cargoRows(c)[0].cost).toBeNull();
     c.current_ship = '2';
     expect(cargoRows(c)).toEqual([]);
   });
   it('never presents an old Market.json as currently docked station data', () => {
     const c = commander();
-    c.companion.StationLocation = {
+    const observed = row.observedAt ?? '';
+    const station: StationLocation = {
       Docked: true,
       StationName: 'Port',
       StarSystem: 'Sol',
       SystemAddress: 1,
       MarketID: 42,
-      evidence: { provider: 'Journal', observed_at: row.observedAt },
+      evidence: journalEvidence({ observed_at: observed, classification: 'CACHED' }),
     };
-    c.companion.Market = {
+    const market: Market = {
       MarketID: 42,
       StationName: 'Port',
       StarSystem: 'Sol',
-      timestamp: row.observedAt,
+      timestamp: observed,
       Items: [{ Name: 'platinum', BuyPrice: 100, SellPrice: 90, Stock: 20, Demand: 10 }],
     };
+    c.companion.StationLocation = station;
+    c.companion.Market = market;
     expect(localMarket(c, false)[0].buy).toBe(100);
-    c.companion.Market.MarketID = 43;
+    market.MarketID = 43;
     expect(localMarket(c, false)).toEqual([]);
-    c.companion.Market.MarketID = 42;
-    c.companion.StationLocation.Docked = false;
+    market.MarketID = 42;
+    station.Docked = false;
     expect(localMarket(c, false)).toEqual([]);
   });
   it('keeps saved-search scopes separate for Commander and replay', () => {

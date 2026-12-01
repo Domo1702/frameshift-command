@@ -612,16 +612,16 @@
           "timestamp": "2026-10-11T12:00:01Z"
         },
         "DashboardArtwork": {
-          "systemIndex": 0,
-          "systemKey": "sol"
+          "systemKey": "sol",
+          "systemIndex": 0
         },
         "MaterialsSnapshot": {
+          "timestamp": "2026-10-11T12:00:03Z",
           "categories": [
             "Raw",
             "Manufactured",
             "Encoded"
-          ],
-          "timestamp": "2026-10-11T12:00:03Z"
+          ]
         }
       },
       "known_systems": {

@@ -143,7 +143,9 @@ export function statusTelemetry(
               : 'Live status',
     pips,
     firegroup:
-      available && Number.isInteger(raw.FireGroup) && raw.FireGroup >= 0 ? raw.FireGroup + 1 : null,
+      available && raw.FireGroup != null && Number.isInteger(raw.FireGroup) && raw.FireGroup >= 0
+        ? raw.FireGroup + 1
+        : null,
     fuel: available && numeric(raw?.Fuel?.FuelMain) ? raw.Fuel.FuelMain : null,
     cargo: available && numeric(raw.Cargo) ? raw.Cargo : null,
     shields: available ? bit(3) : null,

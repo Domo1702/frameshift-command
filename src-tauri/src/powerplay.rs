@@ -1,7 +1,7 @@
 //! Original, observation-only Powerplay projection. Schema audit: docs/powerplay-sources.md.
 use crate::state::{Commander, Evidence, GameMode};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -281,8 +281,21 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
     }
     // Preserve existing Dashboard pledge/allegiance behavior with a merged snapshot.
     if p.pledge_known {
-        c.companion.powerplay = Some(
-            json!({"event":if p.power.is_none(){"PowerplayLeave"}else{"Powerplay"},"Power":p.power,"Rank":p.rank,"Merits":p.merits,"timestamp":evidence.observed_at,"evidence":evidence}),
-        );
+        c.companion.powerplay = Some(crate::companion::PowerplayPledge {
+            event: Some(
+                if p.power.is_none() {
+                    "PowerplayLeave"
+                } else {
+                    "Powerplay"
+                }
+                .into(),
+            ),
+            timestamp: Some(evidence.observed_at.clone()),
+            power: p.power.clone(),
+            rank: p.rank.map(u64::from),
+            merits: p.merits,
+            evidence: Some(evidence.clone()),
+            other: Default::default(),
+        });
     }
 }

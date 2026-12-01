@@ -1,4 +1,5 @@
 //! Tactical HUD projections built from the Commander journal and surface index.
+use crate::companion::Status;
 use crate::status_flags::{any_set, flags, flags2, is_set};
 use crate::{
     db::Result,
@@ -76,14 +77,10 @@ pub struct Point {
     pub at: i64,
 }
 
-fn point(v: &Value, at: i64) -> Option<Point> {
+fn point(latitude: Option<f64>, longitude: Option<f64>, at: i64) -> Option<Point> {
     Some(Point {
-        latitude: v["Latitude"]
-            .as_f64()
-            .filter(|n| (-90. ..=90.).contains(n))?,
-        longitude: v["Longitude"]
-            .as_f64()
-            .filter(|n| (-180. ..=180.).contains(n))?,
+        latitude: latitude.filter(|n| (-90. ..=90.).contains(n))?,
+        longitude: longitude.filter(|n| (-180. ..=180.).contains(n))?,
         at,
     })
 }
@@ -126,8 +123,8 @@ fn project(from: Point, heading: f64, metres: f64, radius: f64) -> Point {
     }
 }
 
-fn foot(status: &Value) -> bool {
-    status["Flags2"].as_u64().is_some_and(|n| {
+fn foot(status: &Status) -> bool {
+    status.flags2.is_some_and(|n| {
         is_set(n, flags2::ON_FOOT)
             && is_set(n, flags2::ON_FOOT_ON_PLANET)
             && is_set(n, flags2::ON_FOOT_EXTERIOR)
@@ -151,27 +148,27 @@ fn site_position<'a>(
     floor: i64,
     sample: bool,
     freshness: i64,
-) -> Option<(&'a Value, Point)> {
+) -> Option<(&'a Status, Point)> {
     let status = c.companion.status.as_ref()?;
-    let at = timestamp_ms(status["timestamp"].as_str()?)?;
+    let at = timestamp_ms(status.timestamp.as_deref()?)?;
     let window = if sample { COORDINATE_WINDOW } else { freshness };
-    let flags = status["Flags"].as_u64()?;
+    let flags = status.flags?;
     let body_name = Some(body.row(c)?.body.as_str()).filter(|n| !n.is_empty())?;
     if at < floor
         || !(now - window..=now).contains(&at)
-        || status["frameshift_available"] != true
-        || status["frameshift_commander_id"] != c.id
-        || status["BodyName"] != body_name
+        || status.frameshift_available != Some(true)
+        || status.frameshift_commander_id.as_deref() != Some(c.id.as_str())
+        || status.body_name.as_deref() != Some(body_name)
         || c.system_address()
             .is_none_or(|n| n.to_string() != body.address)
-        || status["frameshift_system_address"] != body.address
+        || status.frameshift_system_address.as_deref() != Some(body.address.as_str())
         || !is_set(flags, flags::HAS_LAT_LONG)
         || any_set(flags, &[flags::SUPERCRUISE, flags::FSD_JUMP])
         || !foot(status) && (sample || !any_set(flags, &[flags::LANDED, flags::IN_SRV]))
     {
         return None;
     }
-    Some((status, point(status, at)?))
+    Some((status, point(status.latitude, status.longitude, at)?))
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -1020,18 +1017,19 @@ fn active_body(c: &Commander) -> Option<BodyKey> {
         .status
         .as_ref()
         .filter(|row| {
-            row["frameshift_available"] == true
-                && row["frameshift_system_address"] == addr
-                && row["timestamp"]
-                    .as_str()
+            row.frameshift_available == Some(true)
+                && row.frameshift_system_address.as_deref() == Some(addr.as_str())
+                && row
+                    .timestamp
+                    .as_deref()
                     .and_then(timestamp_ms)
                     .is_some_and(|at| at >= state.located_at)
-                && row["Flags"].as_u64().is_some_and(|flags| {
+                && row.flags.is_some_and(|flags| {
                     is_set(flags, flags::HAS_LAT_LONG)
                         && !any_set(flags, &[flags::SUPERCRUISE, flags::FSD_JUMP])
                 })
         })
-        .and_then(|row| row["BodyName"].as_str())
+        .and_then(|row| row.body_name.as_deref())
         .filter(|n| !n.is_empty())
         .or_else(|| {
             (!state.surface_left)
@@ -1362,8 +1360,7 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> ExobiologyView {
                 c.companion
                     .surface_session
                     .as_ref()
-                    .and_then(|row| row["timestamp"].as_str())
-                    .and_then(timestamp_ms)
+                    .and_then(|row| timestamp_ms(&row.timestamp))
                     .unwrap_or_default(),
             ),
             false,
@@ -1372,7 +1369,7 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> ExobiologyView {
     });
     let row = current_body.as_ref().and_then(|body| body.row(c));
     let radius = current
-        .and_then(|(status, _)| status["PlanetRadius"].as_f64().filter(|m| *m > 0.))
+        .and_then(|(status, _)| status.planet_radius.filter(|m| *m > 0.))
         .or_else(|| row.and_then(|row| row.radius).filter(|m| *m > 0.));
     let guidance = chain
         .filter(|chain| chain.status != ChainStatus::Analysed)
@@ -1405,16 +1402,14 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> ExobiologyView {
         .collect();
     let position = current.map(|(status, point)| Position {
         point,
-        heading: status["Heading"]
-            .as_f64()
-            .filter(|v| (0. ..=360.).contains(v)),
-        altitude_m: status["Altitude"].as_f64(),
-        health: status["Health"].as_f64().filter(|v| (0. ..=1.).contains(v)),
-        oxygen: status["Oxygen"].as_f64().filter(|v| (0. ..=1.).contains(v)),
-        temperature_k: status["Temperature"].as_f64().filter(|v| *v > 0.),
+        heading: status.heading.filter(|v| (0. ..=360.).contains(v)),
+        altitude_m: status.altitude,
+        health: status.health.filter(|v| (0. ..=1.).contains(v)),
+        oxygen: status.oxygen.filter(|v| (0. ..=1.).contains(v)),
+        temperature_k: status.temperature.filter(|v| *v > 0.),
         context: if foot(status) {
             Context::OnFoot
-        } else if is_set(status["Flags"].as_u64().unwrap_or_default(), flags::IN_SRV) {
+        } else if is_set(status.flags.unwrap_or_default(), flags::IN_SRV) {
             Context::Srv
         } else {
             Context::Landed
@@ -1528,11 +1523,8 @@ pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> Result
             }
             let body = waypoint_body.ok_or("A journal-resolved planetary body is required.")?;
             let name = valid_name(&data["name"])?;
-            let point = point(
-                &json!({"Latitude":data["latitude"],"Longitude":data["longitude"]}),
-                now,
-            )
-            .ok_or("Enter valid latitude and longitude.")?;
+            let point = point(data["latitude"].as_f64(), data["longitude"].as_f64(), now)
+                .ok_or("Enter valid latitude and longitude.")?;
             state.waypoints.push(Waypoint {
                 id: format!("waypoint-{now}"),
                 name,

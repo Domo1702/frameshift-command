@@ -199,22 +199,29 @@ function contribution(
   const symbol = materialByName.get(normalize(item))?.symbol;
   const aliases = new Set([normalize(item), symbol ? normalize(symbol) : '']);
   const observed = engineerObservation(c, name);
-  const rows = Object.entries(c?.companion ?? {})
-    .filter(([key]) => key.startsWith('EngineerContribution:'))
-    .map(([, v]) => v)
-    .filter(
-      (v) =>
-        (v.Engineer
-          ? engineerKey(v.Engineer) === engineerKey(name)
-          : observed?.EngineerID != null && observed.EngineerID === v.EngineerID) &&
-        (credit
-          ? normalize(String(v.Type)) === type
-          : aliases.has(normalize(String(v.Material ?? v.Commodity ?? ''))) &&
-            ['commodity', 'materials', 'material'].includes(normalize(String(v.Type)))),
-    );
+  const companion = c?.companion;
+  const rows = (
+    companion
+      ? Object.keys(companion)
+          .filter(isContributionKey)
+          .map((key) => companion[key])
+      : []
+  ).filter(
+    (v) =>
+      (v.Engineer
+        ? engineerKey(v.Engineer) === engineerKey(name)
+        : observed?.EngineerID != null && observed.EngineerID === v.EngineerID) &&
+      (credit
+        ? normalize(String(v.Type)) === type
+        : aliases.has(normalize(String(v.Material ?? v.Commodity ?? ''))) &&
+          ['commodity', 'materials', 'material'].includes(normalize(String(v.Type)))),
+  );
   // A single absolute counter; no summing duplicate snapshots or mixing factions.
   return { required, current: rows.length === 1 ? finite(rows[0].TotalQuantity) : undefined };
 }
+/** An `EngineerContribution:<engineer>:…` record key in `Commander.companion`. */
+const isContributionKey = (key: string): key is `EngineerContribution:${string}` =>
+  key.startsWith('EngineerContribution:');
 export function requirements(
   c: Commander | undefined,
   name: string,

@@ -1,6 +1,6 @@
 import catalog from '../../data/commodities.json';
 import rareCatalog from '../../data/rare-commodities.json';
-import type { Commander, JournalRecord, ProviderResult } from './types';
+import type { Commander, ProviderResult } from './types';
 import { command } from './bridge';
 import { currentStation } from './station-location';
 import { catalog as shipCatalog, shipCatalogKey } from './catalog';
@@ -137,8 +137,8 @@ export function localMarket(c: Commander | undefined, demo: boolean): MarketRow[
   )
     return [];
   const stamp = market.timestamp ?? market.evidence?.observed_at;
-  if (!Number.isFinite(Date.parse(stamp))) return [];
-  return market.Items.flatMap((r: JournalRecord) => {
+  if (!stamp || !Number.isFinite(Date.parse(stamp))) return [];
+  return market.Items.flatMap((r) => {
     const item = findCommodity(r.Name);
     if (!item) return [];
     return [

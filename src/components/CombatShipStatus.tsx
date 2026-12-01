@@ -45,7 +45,8 @@ export function CombatShipStatus({
   const report =
     ops.shields && String(ops.shields.ship) === String(c?.current_ship) ? ops.shields : null;
   const eventNewer =
-    report && (!telemetry.available || Date.parse(report.timestamp) > Date.parse(telemetry.stamp));
+    report &&
+    (!telemetry.available || Date.parse(report.timestamp) > Date.parse(telemetry.stamp ?? ''));
   const shields = eventNewer ? report.up : telemetry.shields;
   const liveShields = telemetry.available && !eventNewer;
   return (

@@ -75,7 +75,7 @@ it('derives the pledged Power allegiance without borrowing the local system or s
   c.system = { SystemAllegiance: 'Federation' };
   c.companion = {
     Powerplay: { event: 'Powerplay', Power: 'Aisling Duval', Rank: 35 },
-    Squadron: { SquadronName: 'Actual Squadron', Allegiance: 'Alliance' },
+    Squadron: { SquadronName: 'Actual Squadron' },
   };
   expect(commanderDetails(c)).toMatchObject({ power: 'Aisling Duval', powerAllegiance: 'Empire' });
   c.companion.Powerplay = { event: 'Powerplay', Power: 'New Unrecognised Power' };
@@ -88,11 +88,8 @@ it('updates the Power and its allegiance together when joining, defecting or lea
   const c = commander();
   c.companion = { Powerplay: { event: 'PowerplayJoin', Power: 'Nakato Kaine' } };
   expect(commanderDetails(c)).toMatchObject({ power: 'Nakato Kaine', powerAllegiance: 'Alliance' });
-  c.companion.Powerplay = {
-    event: 'PowerplayDefect',
-    FromPower: 'Nakato Kaine',
-    ToPower: 'Jerome Archer',
-  };
+  // As the backend stores a defection: the new Power in Power.
+  c.companion.Powerplay = { event: 'PowerplayDefect', Power: 'Jerome Archer' };
   expect(commanderDetails(c)).toMatchObject({
     power: 'Jerome Archer',
     powerAllegiance: 'Federation',

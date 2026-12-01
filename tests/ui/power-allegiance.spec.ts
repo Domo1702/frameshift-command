@@ -27,7 +27,13 @@ test('Commander Power Allegiance follows live pledges independently of the syste
   await expect(page.locator('.widget-system')).toContainText('Federation');
   for (const [record, expectedPower, expectedAllegiance] of [
     [
-      { event: 'PowerplayDefect', FromPower: 'Aisling Duval', ToPower: 'Jerome Archer' },
+      // As the backend stores a defection: the new Power in Power (ToPower kept as written).
+      {
+        event: 'PowerplayDefect',
+        FromPower: 'Aisling Duval',
+        ToPower: 'Jerome Archer',
+        Power: 'Jerome Archer',
+      },
       'Jerome Archer',
       'Federation',
     ],

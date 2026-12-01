@@ -610,21 +610,10 @@ fn leave_station(c: &mut Commander) {
     }
 }
 fn rotate_console_art(c: &mut Commander, kind: &str, key: String) {
-    let state = c
-        .companion
+    c.companion
         .dashboard_artwork
-        .get_or_insert_with(|| json!({}));
-    let key_field = format!("{kind}Key");
-    let index_field = format!("{kind}Index");
-    if state[&key_field].as_str() != Some(&key) {
-        let next = if state[&key_field].is_string() {
-            state[&index_field].as_u64().unwrap_or(0).saturating_add(1)
-        } else {
-            0
-        };
-        state[&key_field] = json!(key);
-        state[&index_field] = json!(next);
-    }
+        .get_or_insert_with(Default::default)
+        .rotate(kind, key);
 }
 fn observe_station(c: &mut Commander, event: &Value, evidence: &Evidence, docked: bool) {
     let mut station = event.clone();
@@ -652,7 +641,7 @@ fn observe_station(c: &mut Commander, event: &Value, evidence: &Evidence, docked
             }
         ),
     );
-    c.companion.station_location = Some(station);
+    c.companion.station_location = typed(station, "Station record");
     let mut fields = crate::current_system::StationFields::from_event(event);
     fields.station_services_name = event["StationName"].as_str().map(str::to_owned);
     fields.station_evidence = Some(evidence.clone());
@@ -737,7 +726,9 @@ impl GalaxyState {
                 // The docked state is unknown until the game reports it.
                 c.system_mut().docked = None;
                 c.companion.status.take();
-                c.companion.surface_session = Some(json!({"timestamp":timestamp}));
+                c.companion.surface_session = Some(crate::companion::SurfaceSession {
+                    timestamp: timestamp.clone(),
+                });
                 c.signals.clear();
                 c.pending_signals.clear();
                 c.signal_scan = None;
@@ -758,7 +749,7 @@ impl GalaxyState {
                 if event == "CarrierJump" {
                     let mut row = v.clone();
                     row["evidence"] = json!(evidence);
-                    c.companion.carrier_jump = Some(row);
+                    c.companion.carrier_jump = typed(row, "CarrierJump");
                 }
                 if !text(v, "StarSystem").is_empty() {
                     rotate_console_art(c, "system", text(v, "StarSystem").to_lowercase());
@@ -839,12 +830,12 @@ impl GalaxyState {
             "Disembark" => {
                 if v["StationName"].is_string() && (v["OnStation"] == true || v["OnPlanet"] == true)
                 {
+                    // The merge overlays this event's fields on the stored record, so it works on the JSON.
                     let old = c
                         .companion
                         .station_location
                         .as_ref()
-                        .cloned()
-                        .unwrap_or(Value::Null);
+                        .map_or(Value::Null, |s| json!(s));
                     let same = old["StationName"] == v["StationName"]
                         && (v["MarketID"].is_null() || old["MarketID"] == v["MarketID"]);
                     let mut location = if same { old } else { json!({}) };
@@ -860,7 +851,9 @@ impl GalaxyState {
             }
             "Embark" => {
                 if v["OnStation"] == true {
-                    if let Some(mut location) = c.companion.station_location.as_ref().cloned() {
+                    if let Some(mut location) =
+                        c.companion.station_location.as_ref().map(|s| json!(s))
+                    {
                         if v["MarketID"].is_null() || location["MarketID"] == v["MarketID"] {
                             location["OnFoot"] = json!(false);
                             observe_station(c, &location, &evidence, true);
@@ -875,15 +868,17 @@ impl GalaxyState {
             "ApproachSettlement" => {
                 let mut nearby = v.clone();
                 nearby["evidence"] = json!(evidence);
-                c.companion.nearby_settlement = Some(nearby);
+                c.companion.nearby_settlement = typed(nearby, "ApproachSettlement");
             }
             "Materials" => {
                 let categories: Vec<_> = ["Raw", "Manufactured", "Encoded"]
                     .into_iter()
                     .filter(|k| v[*k].is_array())
                     .collect();
-                c.companion.materials_snapshot =
-                    Some(json!({"timestamp":timestamp,"categories":categories}));
+                c.companion.materials_snapshot = Some(crate::companion::MaterialsSnapshot {
+                    timestamp: timestamp.clone(),
+                    categories: categories.iter().map(|c| (*c).to_owned()).collect(),
+                });
                 c.materials.clear();
                 c.warnings.retain(|x| !x.starts_with("Material changes"));
                 for category in ["Raw", "Manufactured", "Encoded"] {
@@ -917,20 +912,18 @@ impl GalaxyState {
                     && number(v, "Count") > 0
                     && !text(v, "Name").is_empty()
                 {
-                    let mut pickups = c
-                        .companion
-                        .material_collections
-                        .as_ref()
-                        .and_then(Value::as_array)
-                        .cloned()
-                        .unwrap_or_default();
-                    pickups.push(json!({"id":format!("{source}:{}", self.events_processed),
-                        "name":text(v,"Name"),"category":text(v,"Category"),
-                        "collected":number(v,"Count"),"evidence":evidence}));
+                    let mut pickups = c.companion.material_collections.take().unwrap_or_default();
+                    pickups.push(crate::companion::MaterialPickup {
+                        id: format!("{source}:{}", self.events_processed),
+                        name: text(v, "Name"),
+                        category: text(v, "Category"),
+                        collected: number(v, "Count"),
+                        evidence: evidence.clone(),
+                    });
                     if pickups.len() > 8 {
                         pickups.drain(..pickups.len() - 8);
                     }
-                    c.companion.material_collections = Some(json!(pickups));
+                    c.companion.material_collections = Some(pickups);
                 }
             }
             "MaterialTrade" => {
@@ -1114,7 +1107,7 @@ impl GalaxyState {
             "Statistics" => {
                 let mut row = v.clone();
                 row["evidence"] = json!(evidence);
-                c.companion.statistics = Some(row);
+                c.companion.statistics = typed(row, "Statistics");
             }
             "MissionAccepted" => {
                 if let (Some(key), Some(mut mission)) =
@@ -1332,12 +1325,7 @@ impl GalaxyState {
                             tracing::warn!(error = %e, source, "Cargo record with an unexpected shape was ignored")
                         }
                     }
-                    if let Some(ledger) = c
-                        .companion
-                        .cargo_costs
-                        .as_mut()
-                        .and_then(Value::as_object_mut)
-                    {
+                    if let Some(ledger) = c.companion.cargo_costs.as_mut() {
                         for (name, basis) in ledger {
                             let count = v["Inventory"]
                                 .as_array()
@@ -1346,9 +1334,9 @@ impl GalaxyState {
                                 .find(|r| text(r, "Name").eq_ignore_ascii_case(name))
                                 .and_then(|r| r["Count"].as_u64())
                                 .unwrap_or(0);
-                            if basis["quantity"].as_u64() != Some(count) {
-                                basis["cost"] = Value::Null;
-                                basis["quantity"] = json!(count);
+                            if basis.quantity != Some(count) {
+                                basis.cost = None;
+                                basis.quantity = Some(count);
                             }
                         }
                     }
@@ -1366,13 +1354,13 @@ impl GalaxyState {
                         .as_ref()
                         .filter(|cargo| cargo.frameshift_ship_id == c.current_ship)
                         .map(|cargo| cargo.units(&name).unwrap_or(0));
-                    let ledger = c.companion.cargo_costs.get_or_insert_with(|| json!({}));
-                    let basis = if ledger[&name]["ship"] == json!(c.current_ship) {
-                        ledger[&name].clone()
-                    } else {
-                        Value::Null
-                    };
-                    let previous = basis["quantity"].as_u64().or(owned);
+                    let ledger = c.companion.cargo_costs.get_or_insert_with(Default::default);
+                    let basis = ledger
+                        .get(&name)
+                        .filter(|b| b.ship == c.current_ship)
+                        .cloned()
+                        .unwrap_or_default();
+                    let previous = basis.quantity.or(owned);
                     let remove = event == "MarketSell" || event == "EjectCargo";
                     let quantity = previous.map(|n| {
                         if remove {
@@ -1383,21 +1371,24 @@ impl GalaxyState {
                     });
                     let cost = if event == "MarketBuy" && previous == Some(0) {
                         v["TotalCost"].as_f64()
-                    } else if event == "MarketBuy" && basis["quantity"].as_u64() == previous {
-                        basis["cost"]
-                            .as_f64()
-                            .zip(v["TotalCost"].as_f64())
-                            .map(|(a, b)| a + b)
+                    } else if event == "MarketBuy" && basis.quantity == previous {
+                        basis.cost.zip(v["TotalCost"].as_f64()).map(|(a, b)| a + b)
                     } else if let (true, Some(before), Some(after)) =
                         (remove, previous.filter(|n| *n >= count && *n > 0), quantity)
                     {
-                        basis["cost"]
-                            .as_f64()
-                            .map(|n| n * after as f64 / before as f64)
+                        basis.cost.map(|n| n * after as f64 / before as f64)
                     } else {
                         None
                     };
-                    ledger[&name] = json!({"quantity":quantity,"cost":cost,"timestamp":timestamp,"ship":c.current_ship});
+                    ledger.insert(
+                        name.clone(),
+                        crate::companion::CargoCost {
+                            quantity,
+                            cost,
+                            timestamp: timestamp.clone(),
+                            ship: c.current_ship.clone(),
+                        },
+                    );
                     if let Some(cargo) = c.cargo.as_mut() {
                         if let Some(row) = cargo
                             .inventory
@@ -1441,12 +1432,17 @@ impl GalaxyState {
                     .iter()
                     .all(|k| v[k].is_array())
                 {
-                    let mut row = v.clone();
-                    row["evidence"] = json!(evidence);
-                    c.companion.ship_locker = Some(row);
+                    if let Some(mut locker) = crate::inventory::Inventory::from_record(v) {
+                        locker.evidence = Some(evidence.clone());
+                        c.companion.ship_locker = Some(locker);
+                    }
                 } else if let Some(old) = c.companion.ship_locker.as_mut() {
-                    old["pending_refresh_at"] = json!(timestamp);
-                    old["evidence"]["classification"] = json!("CACHED");
+                    // An empty ShipLocker event announces a newer ShipLocker.json; until it is read, the stored one is
+                    // only cached.
+                    old.pending_refresh_at = Some(timestamp.clone());
+                    if let Some(evidence) = old.evidence.as_mut() {
+                        evidence.classification = Classification::Cached;
+                    }
                 }
             }
             "Rank" | "Promotion" | "Progress" => {
@@ -1463,7 +1459,7 @@ impl GalaxyState {
                     row["Power"] = v["ToPower"].clone();
                 }
                 row["evidence"] = json!(evidence);
-                c.companion.powerplay = Some(row);
+                c.companion.powerplay = typed(row, "Powerplay");
             }
             "SquadronStartup" | "SquadronCreated" | "JoinedSquadron" | "LeftSquadron"
             | "KickedFromSquadron" | "DisbandedSquadron" => {
@@ -1474,14 +1470,18 @@ impl GalaxyState {
                     row["SquadronName"] = Value::Null;
                 }
                 row["evidence"] = json!(evidence);
-                c.companion.squadron = Some(row);
+                c.companion.squadron = typed(row, "Squadron");
             }
             "FSSDiscoveryScan" => {
                 if let Some(address) = SystemAddress::of(v).or_else(|| c.system_address()) {
-                    let survey = c.companion.system_survey.get_or_insert_with(|| json!({}));
                     let mut row = v.clone();
                     row["evidence"] = json!(evidence);
-                    survey[address.to_string()] = row;
+                    if let Some(row) = typed(row, "FSSDiscoveryScan") {
+                        c.companion
+                            .system_survey
+                            .get_or_insert_with(Default::default)
+                            .insert(address.to_string(), row);
+                    }
                 }
             }
             "Reputation" => {
@@ -1495,16 +1495,18 @@ impl GalaxyState {
                 status["frameshift_system_address"] =
                     json!(c.system_address().map(|a| a.to_string()));
                 status["frameshift_available"] = json!(true);
-                c.companion.status = Some(status);
+                c.companion.status = typed(status, "Status");
             }
             "Market" | "Outfitting" | "Shipyard" | "ModuleInfo" | "CarrierStats"
             | "CarrierTradeOrder" | "CarrierBuy"
                 if event != "Market" || v["Items"].is_array() =>
             {
-                if let Some(slot) = c.companion.latest_mut(&event) {
-                    let mut row = v.clone();
-                    row["evidence"] = json!(evidence);
-                    *slot = Some(row);
+                let mut row = v.clone();
+                row["evidence"] = json!(evidence);
+                if event == "Market" {
+                    c.companion.market = typed(row, "Market");
+                } else if let Some(slot) = c.companion.latest_mut(&event) {
+                    *slot = typed(row, "Station record");
                 }
             }
             _ => {}
@@ -1895,16 +1897,19 @@ mod tests {
                 .companion
                 .powerplay
                 .as_ref()
-                .unwrap()["Power"],
-            "Aisling Duval"
+                .unwrap()
+                .power
+                .as_deref(),
+            Some("Aisling Duval")
         );
         assert_eq!(
             s.commanders["F1:Live"]
                 .companion
                 .system_survey
                 .as_ref()
-                .unwrap()["1"]["BodyCount"],
-            20
+                .unwrap()["1"]
+                .body_count,
+            Some(20)
         );
         s.apply(
             &json!({"event":"PowerplayLeave","Power":"Aisling Duval"}),
@@ -1920,11 +1925,16 @@ mod tests {
             .companion
             .powerplay
             .as_ref()
-            .unwrap()["Power"]
-            .is_null());
-        assert!(
-            s.commanders["F1:Live"].companion.squadron.as_ref().unwrap()["SquadronName"].is_null()
-        );
+            .unwrap()
+            .power
+            .is_none());
+        assert!(s.commanders["F1:Live"]
+            .companion
+            .squadron
+            .as_ref()
+            .unwrap()
+            .squadron_name
+            .is_none());
         s.apply(
             &json!({"event":"LoadGame","FID":"F2","Commander":"Second"}),
             "synthetic",
@@ -1972,7 +1982,10 @@ mod tests {
                 .companion
                 .statistics
                 .as_ref()
-                .unwrap()["Exploration"]["Greatest_Distance_From_Start"],
+                .unwrap()
+                .exploration
+                .as_ref()
+                .unwrap()["Greatest_Distance_From_Start"],
             1200
         );
         s.apply(
@@ -2044,16 +2057,13 @@ mod tests {
             );
         }
         let c = &s.commanders["F1:Live"];
-        let feed = c
-            .companion
-            .material_collections
-            .as_ref()
-            .unwrap()
-            .as_array()
-            .unwrap();
+        let feed = c.companion.material_collections.as_ref().unwrap();
         assert_eq!(feed.len(), 8);
-        assert_ne!(feed[0]["id"], feed[1]["id"]);
-        assert_eq!(feed[0]["evidence"]["classification"], "LIVE_CONFIRMED");
+        assert_ne!(feed[0].id, feed[1].id);
+        assert_eq!(
+            feed[0].evidence.classification,
+            Classification::LiveConfirmed
+        );
         assert_eq!(c.materials["iron"].count, 300);
         let original = c.companion.material_collections.as_ref().unwrap().clone();
         s.apply(
@@ -2156,7 +2166,11 @@ mod tests {
                 .companion
                 .ship_locker
                 .as_ref()
-                .unwrap()["Components"][0]["Count"],
+                .unwrap()
+                .components
+                .as_ref()
+                .unwrap()[0]
+                .count,
             9
         );
         assert_eq!(
@@ -2164,8 +2178,9 @@ mod tests {
                 .companion
                 .ship_locker
                 .as_ref()
-                .unwrap()["evidence"]["classification"],
-            "CACHED"
+                .and_then(|l| l.evidence.as_ref())
+                .map(|e| e.classification),
+            Some(Classification::Cached)
         );
         s.apply(
             &json!({"event":"BuyMicroResources","Price":20}),
@@ -2441,13 +2456,25 @@ mod tests {
             false,
         );
         assert_eq!(
-            s.commanders["F1:Live"].companion.status.as_ref().unwrap()["frameshift_ship_id"],
-            "1"
+            s.commanders["F1:Live"]
+                .companion
+                .status
+                .as_ref()
+                .unwrap()
+                .frameshift_ship_id
+                .as_deref(),
+            Some("1")
         );
         s.apply(&json!({"event":"ShipyardSwap","ShipID":2}), "live", false);
         assert_eq!(
-            s.commanders["F1:Live"].companion.status.as_ref().unwrap()["frameshift_ship_id"],
-            "1"
+            s.commanders["F1:Live"]
+                .companion
+                .status
+                .as_ref()
+                .unwrap()
+                .frameshift_ship_id
+                .as_deref(),
+            Some("1")
         );
     }
 
@@ -2599,16 +2626,20 @@ mod tests {
                 .companion
                 .station_location
                 .as_ref()
-                .unwrap()["StationFaction"]["Name"],
-            "Faction"
+                .unwrap()
+                .station_faction
+                .as_ref()
+                .map(|f| f.name.as_str()),
+            Some("Faction")
         );
         assert_eq!(
             s.commanders["F1:Live"]
                 .companion
                 .dashboard_artwork
                 .as_ref()
-                .unwrap()["systemIndex"],
-            0
+                .unwrap()
+                .system_index,
+            Some(0)
         );
         s.apply(&json!({"event":"Docked","StationName":"New Port","StationType":"OnFootSettlement","StarSystem":"Sirius","SystemAddress":2,"MarketID":43,"Taxi":true,"timestamp":"2026-10-15T08:01:00Z"}),"fixture:2",false);
         let c = &s.commanders["F1:Live"];
@@ -2620,23 +2651,28 @@ mod tests {
             .station
             .station_services
             .is_none());
-        assert_eq!(c.companion.station_location.as_ref().unwrap()["Taxi"], true);
+        assert_eq!(
+            c.companion.station_location.as_ref().unwrap().taxi,
+            Some(true)
+        );
         s.apply(&json!({"event":"Disembark","OnPlanet":true,"StationName":"New Port","MarketID":43,"timestamp":"2026-10-15T08:01:01Z"}),"fixture:3",false);
         assert_eq!(
             s.commanders["F1:Live"]
                 .companion
                 .station_location
                 .as_ref()
-                .unwrap()["OnFoot"],
-            true
+                .unwrap()
+                .on_foot,
+            Some(true)
         );
         assert_eq!(
             s.commanders["F1:Live"]
                 .companion
                 .station_location
                 .as_ref()
-                .unwrap()["Docked"],
-            false
+                .unwrap()
+                .docked,
+            Some(false)
         );
         s.apply(&json!({"event":"Location","StarSystem":"Sirius","SystemAddress":2,"OnFoot":true,"StationName":"New Port","StationType":"OnFootSettlement","timestamp":"2026-10-15T08:02:00Z"}),"fixture:4",true);
         assert_eq!(
@@ -2644,8 +2680,9 @@ mod tests {
                 .companion
                 .dashboard_artwork
                 .as_ref()
-                .unwrap()["systemIndex"],
-            1
+                .unwrap()
+                .system_index,
+            Some(1)
         );
         s.apply(
             &json!({"event":"Location","StarSystem":"Sirius","SystemAddress":2,"Docked":false}),
@@ -2663,8 +2700,9 @@ mod tests {
                 .companion
                 .dashboard_artwork
                 .as_ref()
-                .unwrap()["systemIndex"],
-            1
+                .unwrap()
+                .system_index,
+            Some(1)
         );
         let mut restored: GalaxyState =
             serde_json::from_value(serde_json::to_value(s).unwrap()).unwrap();
@@ -2683,8 +2721,9 @@ mod tests {
                 .companion
                 .dashboard_artwork
                 .as_ref()
-                .unwrap()["systemIndex"],
-            1
+                .unwrap()
+                .system_index,
+            Some(1)
         );
         restored.apply(
             &json!({"event":"ShipyardSwap","ShipID":99,"ShipType":"federation_corvette"}),
@@ -2705,8 +2744,9 @@ mod tests {
                 .companion
                 .dashboard_artwork
                 .as_ref()
-                .unwrap()["systemIndex"],
-            2
+                .unwrap()
+                .system_index,
+            Some(2)
         );
     }
 
@@ -2723,8 +2763,8 @@ mod tests {
         let c = &s.commanders["T1:Live"];
         assert_eq!(c.cargo.as_ref().unwrap().inventory[0].count, 10);
         assert_eq!(
-            c.companion.cargo_costs.as_ref().unwrap()["gold"]["cost"],
-            1000.0
+            c.companion.cargo_costs.as_ref().unwrap()["gold"].cost,
+            Some(1000.0)
         );
         s.apply(
             &json!({"event":"MarketSell","Type":"gold","Count":4,"TotalSale":800}),
@@ -2736,8 +2776,9 @@ mod tests {
                 .companion
                 .cargo_costs
                 .as_ref()
-                .unwrap()["gold"]["cost"],
-            600.0
+                .unwrap()["gold"]
+                .cost,
+            Some(600.0)
         );
         s.apply(
             &json!({"event":"Cargo","Vessel":"Ship","Inventory":[{"Name":"gold","Count":8}]}),
@@ -2748,8 +2789,9 @@ mod tests {
             .companion
             .cargo_costs
             .as_ref()
-            .unwrap()["gold"]["cost"]
-            .is_null());
+            .unwrap()["gold"]
+            .cost
+            .is_none());
         s.apply(
             &json!({"event":"Cargo","Vessel":"SRV","Inventory":[{"Name":"gold","Count":1}]}),
             "synthetic",
@@ -2773,8 +2815,9 @@ mod tests {
             .companion
             .cargo_costs
             .as_ref()
-            .unwrap()["gold"]["cost"]
-            .is_null());
+            .unwrap()["gold"]
+            .cost
+            .is_none());
     }
     #[test]
     fn market_journal_pointer_never_overwrites_authoritative_items() {
@@ -2791,8 +2834,16 @@ mod tests {
         );
         s.apply(&json!({"event":"Market","MarketID":42}), "synthetic", false);
         assert_eq!(
-            s.commanders["T1:Live"].companion.market.as_ref().unwrap()["Items"][0]["BuyPrice"],
-            100
+            s.commanders["T1:Live"]
+                .companion
+                .market
+                .as_ref()
+                .unwrap()
+                .items
+                .as_ref()
+                .unwrap()[0]
+                .buy_price,
+            Some(100)
         );
         s.apply(
             &json!({"event":"LoadGame","FID":"T2","Commander":"Second"}),

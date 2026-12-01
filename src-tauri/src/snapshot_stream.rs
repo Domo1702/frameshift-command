@@ -311,7 +311,11 @@ mod tests {
             }),
             ..crate::state::Commander::fixture("QA")
         };
-        c.companion.status = Some(json!({"Latitude":1,"Heading":20}));
+        c.companion.status = Some(crate::companion::Status {
+            latitude: Some(1.0),
+            heading: Some(20.0),
+            ..Default::default()
+        });
         c.explorer
             .sales
             .insert("large".into(), json!({"details":"x".repeat(1_000_000)}));
@@ -326,8 +330,8 @@ mod tests {
         let packet = tracker_snapshot(&state, "QA", true, json!({"status":"Watching"}));
         assert!(packet.to_string().len() < 1000);
         assert_eq!(
-            packet["state"]["commanders"]["QA"]["companion"]["Status"]["Heading"],
-            20
+            packet["state"]["commanders"]["QA"]["companion"]["Status"]["Heading"].as_f64(),
+            Some(20.0)
         );
         assert_eq!(
             packet["state"]["commanders"]["QA"]["explorer"]["organics"]["sample"]["progress"],

@@ -410,25 +410,25 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         // never a historical/stale/future position from another planet or session.
         let status = c.companion.status.as_ref();
         if let Some(s) = status.filter(|s| {
-            s["frameshift_available"] == true
-                && s["frameshift_system"] == json!(name)
-                && text(s, "BodyName") == body
-                && s["Latitude"].as_f64().is_some_and(|n| n.abs() <= 90.0)
-                && s["Longitude"].as_f64().is_some_and(|n| n.abs() <= 180.0)
-                && s["Flags"]
-                    .as_u64()
+            s.frameshift_available == Some(true)
+                && s.frameshift_system.as_deref() == Some(name.as_str())
+                && s.body_name.as_deref().unwrap_or_default() == body
+                && s.latitude.is_some_and(|n| n.abs() <= 90.0)
+                && s.longitude.is_some_and(|n| n.abs() <= 180.0)
+                && s.flags
                     .is_some_and(|n| is_set(n, flags::HAS_LAT_LONG) && !is_set(n, flags::FSD_JUMP))
         }) {
             if let (Ok(a), Ok(b)) = (
                 chrono::DateTime::parse_from_rfc3339(&stamp),
-                chrono::DateTime::parse_from_rfc3339(&text(s, "timestamp")),
+                chrono::DateTime::parse_from_rfc3339(s.timestamp.as_deref().unwrap_or_default()),
             ) {
                 if (0..=10).contains(&(a - b).num_seconds()) {
                     if let Some(samples) = row["samples"].as_array_mut() {
                         if !samples.last().is_some_and(|p| {
-                            p["latitude"] == s["Latitude"] && p["longitude"] == s["Longitude"]
+                            p["latitude"].as_f64() == s.latitude
+                                && p["longitude"].as_f64() == s.longitude
                         }) {
-                            samples.push(json!({"latitude":s["Latitude"],"longitude":s["Longitude"],"radius":s["PlanetRadius"],"timestamp":stamp}));
+                            samples.push(json!({"latitude":s.latitude,"longitude":s.longitude,"radius":s.planet_radius,"timestamp":stamp}));
                         }
                     }
                 }

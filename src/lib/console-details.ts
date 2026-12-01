@@ -1,4 +1,5 @@
 import type { Commander, JournalRecord } from './types';
+import type { PowerplayPledge } from './generated/PowerplayPledge';
 import { moduleBySymbol, journalSymbol } from './catalog';
 import { formatNumber, humanize } from './utils';
 import { loadoutStatAvailable } from './loadout-freshness';
@@ -23,10 +24,10 @@ const powerAllegiances = new Map(
   ].map(([name, allegiance]) => [name.toLowerCase().replace(/[\s-]+/g, ''), allegiance] as const),
 );
 
-function pledgedPower(record?: JournalRecord) {
+/** The pledged Power's name (the backend stores a defection's new Power as `Power`), "None" or "Unknown". */
+function pledgedPower(record?: PowerplayPledge) {
   if (record?.event === 'PowerplayLeave') return 'None';
-  const name =
-    record?.event === 'PowerplayDefect' ? (record.ToPower ?? record.Power) : record?.Power;
+  const name = record?.Power;
   return typeof name === 'string' ? name.trim() || 'None' : 'Unknown';
 }
 
@@ -91,8 +92,9 @@ export function commanderDetails(c?: Commander) {
     squadron:
       typeof squadron?.SquadronName === 'string' && squadron.SquadronName.trim()
         ? squadron.SquadronName
-        : ['LeftSquadron', 'KickedFromSquadron', 'DisbandedSquadron'].includes(squadron?.event) ||
-            squadron?.SquadronName === ''
+        : ['LeftSquadron', 'KickedFromSquadron', 'DisbandedSquadron'].includes(
+              squadron?.event ?? '',
+            ) || squadron?.SquadronName === ''
           ? 'None'
           : 'Unknown',
     localRep:

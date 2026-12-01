@@ -254,7 +254,7 @@ pub fn reconcile_companions_with_status(
                     .commanders
                     .get(&active)
                     .and_then(|c| c.companion.status.as_ref());
-                if status.is_some_and(|s| s["frameshift_available"] != serde_json::json!(false)) {
+                if status.is_some_and(|s| s.frameshift_available != Some(false)) {
                     let state = next.get_or_insert_with(|| db.state.clone());
                     state
                         .commanders
@@ -263,7 +263,8 @@ pub fn reconcile_companions_with_status(
                         .companion
                         .status
                         .as_mut()
-                        .unwrap()["frameshift_available"] = serde_json::json!(false);
+                        .expect("checked above")
+                        .frameshift_available = Some(false);
                     changed = true;
                 }
             }
@@ -320,7 +321,7 @@ pub fn reconcile_companions_with_status(
                 .companion
                 .surface_session
                 .as_ref()
-                .and_then(|s| s["timestamp"].as_str())
+                .map(|s| s.timestamp.as_str())
                 .unwrap_or("");
             if (!same && stamp.as_str() < session) || (!known.is_empty() && stamp < *known) {
                 continue;
@@ -330,7 +331,7 @@ pub fn reconcile_companions_with_status(
             && c.companion
                 .surface_session
                 .as_ref()
-                .and_then(|s| s["timestamp"].as_str())
+                .map(|s| s.timestamp.as_str())
                 .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
                 .is_some_and(|session| t < session)
         {
@@ -346,7 +347,8 @@ pub fn reconcile_companions_with_status(
                 .companion
                 .ship_locker
                 .as_ref()
-                .and_then(|v| v["evidence"]["observed_at"].as_str()),
+                .and_then(|l| l.evidence.as_ref())
+                .map(|e| e.observed_at.as_str()),
             _ => None,
         };
         if let Some(observed) = observed.and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
@@ -362,7 +364,7 @@ pub fn reconcile_companions_with_status(
                 && c.companion
                     .status
                     .as_ref()
-                    .is_some_and(|s| s["frameshift_available"] == serde_json::json!(false)))
+                    .is_some_and(|s| s.frameshift_available == Some(false)))
         {
             continue;
         }
@@ -458,8 +460,10 @@ mod tests {
                 .companion
                 .status
                 .as_ref()
-                .unwrap()["frameshift_system"],
-            "HIP 36601"
+                .unwrap()
+                .frameshift_system
+                .as_deref(),
+            Some("HIP 36601")
         );
         assert!(!reconcile_companions(&mut db, dir.path()).unwrap());
         fs::write(&path, "{\"timestamp\":").unwrap();
@@ -469,8 +473,9 @@ mod tests {
                 .companion
                 .status
                 .as_ref()
-                .unwrap()["Heading"],
-            90
+                .unwrap()
+                .heading,
+            Some(90.0)
         );
         fs::remove_file(&path).unwrap();
         assert!(reconcile_companions(&mut db, dir.path()).unwrap());
@@ -479,8 +484,9 @@ mod tests {
                 .companion
                 .status
                 .as_ref()
-                .unwrap()["frameshift_available"],
-            false
+                .unwrap()
+                .frameshift_available,
+            Some(false)
         );
         fs::write(&path, status.to_string()).unwrap();
         assert!(reconcile_companions(&mut db, dir.path()).unwrap());
@@ -489,8 +495,9 @@ mod tests {
                 .companion
                 .status
                 .as_ref()
-                .unwrap()["frameshift_available"],
-            true
+                .unwrap()
+                .frameshift_available,
+            Some(true)
         );
         let mut updated = status.clone();
         updated["Heading"] = serde_json::json!(180);
@@ -505,8 +512,9 @@ mod tests {
                 .companion
                 .status
                 .as_ref()
-                .unwrap()["Heading"],
-            180
+                .unwrap()
+                .heading,
+            Some(180.0)
         );
         db.state.apply(&serde_json::json!({"event":"LoadGame","FID":"F2","Commander":"Second","timestamp":"2026-10-11T00:00:03Z"}),"live",false);
         assert!(!reconcile_companions(&mut db, dir.path()).unwrap());

@@ -240,8 +240,17 @@ mod tests {
             s.apply(&event, &format!("{source}:{i}"), false);
         }
         let mut c = s.commanders["F1:Live"].clone();
-        c.companion.market =
-            Some(json!({"evidence":{"source_id":format!(r"{folder}\Market.json")}}));
+        c.companion.market = Some(crate::companion::Market {
+            evidence: Some(crate::state::Evidence {
+                provider: "Journal".into(),
+                source_id: format!(r"{folder}\Market.json"),
+                retrieved_at: String::new(),
+                observed_at: String::new(),
+                classification: crate::state::Classification::Cached,
+                expires_at: None,
+            }),
+            ..Default::default()
+        });
         let raw = TOOLS
             .iter()
             .map(|(name, _)| tool_data(name, &c))
