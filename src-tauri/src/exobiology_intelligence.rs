@@ -1,4 +1,5 @@
 use crate::exobiology_context;
+use crate::reference_data::SpeciesFact;
 use crate::state::Commander;
 use serde_json::{json, Value};
 use std::{
@@ -24,18 +25,15 @@ fn signals(body: &Value) -> Option<u64> {
     rows.into_iter()
         .try_fold(0u64, |total, r| total.checked_add(r["Count"].as_u64()?))
 }
-fn reference() -> &'static (Value, HashMap<String, Value>) {
-    static DATA: OnceLock<(Value, HashMap<String, Value>)> = OnceLock::new();
+/// Species facts by id.
+fn facts() -> &'static HashMap<&'static str, &'static SpeciesFact> {
+    static DATA: OnceLock<HashMap<&'static str, &'static SpeciesFact>> = OnceLock::new();
     DATA.get_or_init(|| {
-        let rules = crate::reference_data::exobiology_rules().clone();
-        let facts = crate::reference_data::exobiology_reference();
-        let species = facts["species"]
-            .as_array()
-            .unwrap()
+        crate::reference_data::exobiology_reference()
+            .species
             .iter()
-            .map(|s| (s["id"].as_str().unwrap().to_string(), s.clone()))
-            .collect();
-        (rules, species)
+            .map(|s| (s.id.as_str(), s))
+            .collect()
     })
 }
 pub fn environment(body: &Value) -> Vec<Value> {
@@ -107,22 +105,22 @@ pub fn environment_with_system(body: &Value, context: &[&Value], coords: &Value)
             return vec![];
         }
     }
-    let (table, facts) = reference();
+    let table = crate::reference_data::exobiology_rules();
     let stars = governing_stars(body, context);
-    table["rules"].as_array().unwrap().iter().filter_map(|rule| {
-        let id=rule["species"].as_str()?; let s=facts.get(id)?;
+    table.rules.iter().filter_map(|rule| {
+        let id=rule.species.as_deref()?; let s=facts().get(id)?;
         let genera=body["genuses"].as_array();
-        let supported=genera.is_some_and(|g|g.iter().any(|r|norm(r["Genus"].as_str().unwrap_or("")).contains(&norm(s["genus"].as_str().unwrap_or("")))));
+        let supported=genera.is_some_and(|g|g.iter().any(|r|norm(r["Genus"].as_str().unwrap_or("")).contains(&norm(&s.genus))));
         if genera.is_some_and(|g|!g.is_empty()) && !supported {return None;}
         let mut missing=crate::exobiology_conditions::evaluate(rule,body,context)?;
         missing.extend(exobiology_context::evaluate(id,body,&stars,coords)?);
         missing.sort();missing.dedup();
         // Match the display engine: every required input must be known. An
         // explicit audited advisory is not a missing environmental input.
-        if missing.iter().any(|reason| !table["predictionPolicy"]["allowedAdvisories"].as_array().is_some_and(|a|a.iter().any(|v|v.as_str()==Some(reason.as_str())))) {return None;}
-        Some(json!({"species_id":id,"species":s["name"],"genus":s["genus"],"value":s["value"],
+        if missing.iter().any(|reason| !table.prediction_policy.allowed_advisories.contains(reason)) {return None;}
+        Some(json!({"species_id":id,"species":s.name,"genus":s.genus,"value":s.value,
           "supported":supported&&missing.is_empty(),"tentative":!missing.is_empty(),"missing_context":missing,
-          "model":format!("{}+{}",table["version"].as_str().unwrap(),exobiology_context::version()),"source":table["source"]}))
+          "model":format!("{}+{}",table.version,exobiology_context::version()),"source":table.source}))
     }).collect()
 }
 pub fn opportunity(c: &Commander, event: &Value) -> Option<Value> {
@@ -156,12 +154,20 @@ pub fn opportunity(c: &Commander, event: &Value) -> Option<Value> {
         .values()
         .filter(|r| r["body_id"].as_u64() == Some(id) && r["system_key"] == system)
         .collect();
-    let mut candidates:Vec<Value>=records.iter().filter(|r|r["complete"]!=true).filter_map(|r| {
-        let raw=r["Species"].as_str()?;
-        let species_id=raw.trim_start_matches('$').to_ascii_lowercase().replace("codex_ent_","").replace("_name;","");
-        let (_,facts)=reference(); let s=facts.get(&species_id)?;
-        Some(json!({"species_id":species_id,"species":s["name"],"value":s["value"],"confirmed":true}))
-    }).collect();
+    let mut candidates: Vec<Value> = records
+        .iter()
+        .filter(|r| r["complete"] != true)
+        .filter_map(|r| {
+            let raw = r["Species"].as_str()?;
+            let species_id = raw
+                .trim_start_matches('$')
+                .to_ascii_lowercase()
+                .replace("codex_ent_", "")
+                .replace("_name;", "");
+            let s = facts().get(species_id.as_str())?;
+            Some(json!({"species_id":species_id,"species":s.name,"value":s.value,"confirmed":true}))
+        })
+        .collect();
     let context: Vec<_> = c
         .surface_bodies
         .values()

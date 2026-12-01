@@ -56,15 +56,16 @@ pub struct NearbySearch {
 // Spansh's display name; the returned ed_symbol proves the exact variant.
 fn outfitting_module(q: &NearbySearch) -> Result<(String, String, String, String, String)> {
     let catalog = crate::reference_data::catalog();
-    let module = catalog["modules"]
-        .as_array()
-        .and_then(|a| a.iter().find(|m| m["id"].as_str() == Some(&q.module_id)))
+    let module = catalog
+        .modules
+        .iter()
+        .find(|m| m.id == q.module_id)
         .ok_or("Unknown catalog module")?;
-    if module.get("preEngineered").is_some() {
+    if module.pre_engineered.is_some() {
         return Err("Pre-engineered rewards are not verified station outfitting stock".into());
     }
-    let id = module["edID"]
-        .as_u64()
+    let id = module
+        .ed_id
         .ok_or("No verified outfitting identity for this module")?
         .to_string();
     for line in include_str!("../../data/outfitting.csv").lines().skip(1) {
@@ -88,7 +89,7 @@ fn outfitting_module(q: &NearbySearch) -> Result<(String, String, String, String
         }
         fields.push(field);
         if fields.len() >= 9
-            && fields[1].eq_ignore_ascii_case(module["symbol"].as_str().unwrap_or(""))
+            && fields[1].eq_ignore_ascii_case(&module.symbol)
             && fields[2] != "mercgear"
         {
             return Ok((
@@ -221,7 +222,7 @@ pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
         "hotspots" | "markets" => {
             let resource = mining_resource(&q.mineral)?;
             if q.kind == "hotspots" {
-                if resource["hotspot"] != true {
+                if !resource.hotspot {
                     return Err(
                         "No indexed ring hotspot for this commodity; use ring candidates".into(),
                     );
@@ -236,8 +237,7 @@ pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
         }
         "rings" => {
             let resource = mining_resource(&q.mineral)?;
-            let types = resource["rings"]
-                .as_array()
+            let types = Some(&resource.rings)
                 .filter(|r| !r.is_empty())
                 .ok_or("No verified ring-type reference for this resource")?;
             // Ring composition identifies candidates, never a material observation.
@@ -245,13 +245,12 @@ pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
             "bodies"
         }
         "raw" => {
-            let resource = mining_catalog()["raw"]
-                .as_array()
-                .unwrap()
+            let resource = mining_catalog()
+                .raw
                 .iter()
-                .find(|r| r["name"] == q.mineral)
+                .find(|r| r.name == q.mineral)
                 .ok_or("Choose a catalog raw material")?;
-            if resource["indexed"] != true {
+            if !resource.indexed {
                 return Err("This material has no indexed planetary composition search".into());
             }
             filters["is_landable"] = json!({"value":true});
@@ -406,38 +405,24 @@ fn intelligence_filters(q: &NearbySearch, filters: &mut Value) -> Result<()> {
     }
     Ok(())
 }
-fn mining_catalog() -> &'static Value {
+fn mining_catalog() -> &'static crate::reference_data::MiningReference {
     crate::reference_data::mining()
 }
-fn mining_resource(name: &str) -> Result<&'static Value> {
-    mining_catalog()["commodities"]
-        .as_array()
-        .unwrap()
+fn mining_resource(name: &str) -> Result<&'static crate::reference_data::MiningCommodity> {
+    mining_catalog()
+        .commodities
         .iter()
-        .find(|r| r["name"] == name)
+        .find(|r| r.name == name)
         .ok_or_else(|| "Choose a supported mining resource".into())
 }
 fn hge_conditions(q: &NearbySearch) -> Result<(Vec<String>, Vec<String>)> {
     let rules = crate::reference_data::hge_rules();
     let rule = rules
-        .as_array()
-        .and_then(|a| {
-            a.iter()
-                .find(|r| r["material"].as_str() == Some(q.mineral.as_str()))
-        })
+        .iter()
+        .find(|r| r.material == q.mineral)
         .ok_or("Choose a supported HGE material")?;
-    let mut states = rule["states"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter_map(|s| s.as_str().map(str::to_owned))
-        .collect::<Vec<_>>();
-    let allegiances = rule["allegiances"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter_map(|s| s.as_str().map(str::to_owned))
-        .collect::<Vec<_>>();
+    let mut states = rule.states.clone();
+    let allegiances = rule.allegiances.clone();
     if !q.state.is_empty() && q.state != "All" {
         if !states.contains(&q.state) {
             return Err("State does not match this HGE rule".into());
@@ -581,7 +566,7 @@ pub fn normalize_spansh(q: &NearbySearch, data: Value) -> Result<Value> {
         if q.kind == "hotspots" && !r["rings"].as_array().is_some_and(|rings| rings.iter().any(|ring| ring["name"].as_str().is_some_and(|s| !s.trim().is_empty()) && ring["signals"].as_array().is_some_and(|signals| signals.iter().any(|s| s["name"] == q.mineral && s["count"].as_u64().is_some_and(|n| n > 0))))) { return None; }
         if q.kind == "raw" && (r["is_landable"] != true || !r["materials"].as_array().is_some_and(|a| a.iter().any(|m| m["name"] == q.mineral && m["share"].as_f64().is_some_and(|p| p > 0.0 && p <= 100.0)))) { return None; }
         if q.kind == "planetary" && (r["is_landable"] != true || !r["signals"].as_array().is_some_and(|a| a.iter().any(|s| s["name"] == "Planetary Mining Location" && s["count"].as_u64().is_some_and(|n| n > 0)))) { return None; }
-        if q.kind == "rings" && !r["rings"].as_array().is_some_and(|a| a.iter().any(|ring| mining_resource(&q.mineral).ok().is_some_and(|m| m["rings"].as_array().unwrap().contains(&ring["type"])))) { return None; }
+        if q.kind == "rings" && !r["rings"].as_array().is_some_and(|a| a.iter().any(|ring| mining_resource(&q.mineral).ok().is_some_and(|m| ring["type"].as_str().is_some_and(|t| m.rings.iter().any(|r| r == t))))) { return None; }
         if let Some((states, allegiances)) = &hge {
             if !hge_match(r, states, allegiances) || (q.exclude_permit && r["needs_permit"].as_bool() != Some(false)) || r["name"].as_str().is_none_or(|s| s.trim().is_empty()) { return None; }
         }
@@ -816,6 +801,202 @@ mod tests {
         assert!(response_source("nearby", "Sol & Test", 100)
             .unwrap()
             .contains("radius=100"));
+    }
+    /// Records everything computed from the bundled reference data (exobiology predictions over a journal folder's
+    /// bodies, regions, species values, Spansh and market queries, AI catalog searches), for comparing two versions.
+    /// Run with FRAMESHIFT_REFERENCE_TRACE=<file> and, optionally, FRAMESHIFT_JOURNAL_DIR=<read-only folder>.
+    #[test]
+    #[ignore = "manual before/after comparison"]
+    fn reference_data_trace() {
+        let data = |file: &str| -> Value {
+            serde_json::from_str(&std::fs::read_to_string(format!("../data/{file}")).unwrap())
+                .unwrap()
+        };
+        let mut out = serde_json::Map::new();
+        // Exobiology predictions.
+        let mut predictions = Vec::new();
+        if let Ok(dir) = std::env::var("FRAMESHIFT_JOURNAL_DIR") {
+            let mut db = crate::db::Database::memory().unwrap();
+            crate::journal::scan(&mut db, std::path::Path::new(&dir), true).unwrap();
+            for c in db.state.commanders.values() {
+                for (key, body) in &c.surface_bodies {
+                    let system = body["explorer_system_key"].as_str().unwrap_or_default();
+                    let context: Vec<&Value> = c
+                        .surface_bodies
+                        .values()
+                        .filter(|b| b["explorer_system_key"].as_str() == Some(system))
+                        .collect();
+                    let coords = c
+                        .explorer
+                        .systems
+                        .get(system)
+                        .map(|s| s["coords"].clone())
+                        .unwrap_or_default();
+                    let mut variants = vec![("full".to_owned(), body.clone())];
+                    for field in [
+                        "SurfaceTemperature",
+                        "AtmosphereComposition",
+                        "Volcanism",
+                        "Materials",
+                        "SurfacePressure",
+                        "SurfaceGravity",
+                        "genuses",
+                        "PlanetClass",
+                        "Atmosphere",
+                    ] {
+                        let mut b = body.clone();
+                        if let Some(o) = b.as_object_mut() {
+                            o.remove(field);
+                        }
+                        variants.push((format!("without {field}"), b));
+                    }
+                    for (name, b) in variants {
+                        predictions.push(json!({"body":key,"variant":name,
+                            "withSystem":crate::exobiology_intelligence::environment_with_system(&b, &context, &coords),
+                            "alone":crate::exobiology_intelligence::environment_with_system(&b, &[], &Value::Null)}));
+                    }
+                }
+                for organic in c.explorer.organics.values() {
+                    let event = json!({"event":"ScanOrganic","Body":organic["body_id"],"SystemAddress":organic["system_key"].as_str().and_then(|s| s.parse::<u64>().ok())});
+                    predictions.push(json!({"opportunity":crate::exobiology_intelligence::opportunity(c, &event)}));
+                }
+            }
+        }
+        out.insert("predictions".into(), json!(predictions));
+        // Regions.
+        let mut regions = Vec::new();
+        for x in (-50_000..50_000).step_by(997) {
+            for z in (-25_000..70_000).step_by(1013) {
+                regions.push(json!(crate::exobiology_context::region(&json!([
+                    x as f64, 0.0, z as f64
+                ]))));
+            }
+        }
+        out.insert("regions".into(), json!(regions));
+        // Species values.
+        let reference = data("exobiology-reference.json");
+        let values: Vec<_> = reference["species"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|s| {
+                let id = s["id"].as_str().unwrap();
+                json!([
+                    crate::explorer_notices::organic_base_value(&format!("$Codex_Ent_{id}_Name;")),
+                    crate::explorer_notices::organic_base_value(id)
+                ])
+            })
+            .collect();
+        out.insert("values".into(), json!(values));
+        // Market queries and symbols.
+        let mut markets = Vec::new();
+        for file in ["commodities.json", "rare-commodities.json"] {
+            for c in data(file).as_array().unwrap() {
+                for name in [&c["name"], &c["symbol"]] {
+                    let name = name.as_str().unwrap();
+                    for side in ["buy", "sell"] {
+                        let q: crate::markets::MarketSearch = serde_json::from_value(
+                            json!({"system":"Sol","commodity":name,"side":side,"radius":100}),
+                        )
+                        .unwrap();
+                        let response = json!({"results":[{"name":"Port","system_name":"Sol","market_id":1,"distance":0,"is_planetary":false,"has_large_pad":true,"market_updated_at":"2026-10-16T10:00:00Z",
+                            "market":[{"commodity":c["name"],"buy_price":200,"sell_price":180,"supply":50,"demand":20}]}]});
+                        markets.push(json!({"payload":crate::markets::payload(&q).map_err(|e| e.to_string()),
+                            "normalize":crate::markets::normalize(&q, response, "Spansh").map(|mut v| { v.as_object_mut().map(|o| o.remove("retrieved")); v }).map_err(|e| e.to_string()),
+                            "mineral":crate::mining_intel::mineral(name)}));
+                    }
+                }
+            }
+        }
+        markets.push(json!(crate::markets::payload(
+            &serde_json::from_value(
+                json!({"system":"Sol","commodity":"Unobtainium","side":"buy","radius":100})
+            )
+            .unwrap()
+        )
+        .map_err(|e| e.to_string())));
+        out.insert("markets".into(), json!(markets));
+        // Spansh queries.
+        let mut spansh = Vec::new();
+        let mining = data("mining.json");
+        let mut minerals: Vec<String> = mining["commodities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .chain(mining["raw"].as_array().unwrap())
+            .map(|r| r["name"].as_str().unwrap().to_owned())
+            .collect();
+        minerals.extend(
+            data("hge-rules.json")
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|r| r["material"].as_str().unwrap().to_owned()),
+        );
+        minerals.push("Unobtainium".into());
+        for kind in ["hotspots", "markets", "rings", "raw", "hge"] {
+            for mineral in &minerals {
+                for state in ["", "All", "Boom", "Outbreak"] {
+                    let mut q = search(kind);
+                    q.mineral = mineral.clone();
+                    q.state = state.into();
+                    let payload = spansh_payload(&q).map_err(|e| e.to_string());
+                    let response = json!({"count":1,"results":[{"name":"Body","system_name":"Sol","distance":1,"is_landable":true,
+                        "rings":[{"name":"A Ring","type":"Icy","signals":[{"name":mineral,"count":2}]},{"name":"B Ring","type":"Metal Rich"}],
+                        "materials":[{"name":mineral,"share":5.0}],
+                        "minor_faction_presences":[{"name":"F","state":"Outbreak","allegiance":"Independent","influence":0.5,"active_states":[{"name":"Outbreak"}]}],
+                        "controlling_minor_faction":"F","allegiance":"Independent","needs_permit":false}]});
+                    let normalized = normalize_spansh(&q, response)
+                        .map(|mut v| {
+                            v.as_object_mut().map(|o| o.remove("retrieved"));
+                            v
+                        })
+                        .map_err(|e| e.to_string());
+                    spansh.push(json!({"kind":kind,"mineral":mineral,"state":state,"payload":payload,"normalized":normalized}));
+                }
+            }
+        }
+        for module in data("catalog.json")["modules"].as_array().unwrap() {
+            let mut q = search("outfitting");
+            q.module_id = module["id"].as_str().unwrap().into();
+            spansh.push(json!({"module":module["id"],"payload":spansh_payload(&q).map_err(|e| e.to_string())}));
+        }
+        out.insert("spansh".into(), json!(spansh));
+        // AI catalog tool.
+        let mut ai = Vec::new();
+        for query in [
+            "fsd",
+            "frame shift",
+            "\"",
+            "pulse",
+            "anaconda",
+            "python",
+            "cobra",
+            "shield",
+            "engineered",
+            "a",
+            "",
+            "zzz",
+            "drive\" \"int",
+        ] {
+            ai.push(crate::ai_tools::execute(
+                "search_catalog",
+                &json!({"query":query}),
+                &[],
+                &[],
+            ));
+        }
+        for ship in ["anaconda", "python", "nope"] {
+            ai.push(crate::ai_tools::execute(
+                "propose_build",
+                &json!({"ship":ship,"role":"Combat","name":"Test"}),
+                &[],
+                &[],
+            ));
+        }
+        out.insert("ai".into(), json!(ai));
+        let path = std::env::var("FRAMESHIFT_REFERENCE_TRACE").expect("FRAMESHIFT_REFERENCE_TRACE");
+        std::fs::write(path, serde_json::to_string_pretty(&out).unwrap()).unwrap();
     }
     fn search(kind: &str) -> NearbySearch {
         serde_json::from_value(json!({"kind":kind,"system":"Sol","radius":100})).unwrap()
@@ -1066,13 +1247,11 @@ mod tests {
     fn outfitting_search() -> NearbySearch {
         let mut q = search("outfitting");
         let catalog = crate::reference_data::catalog();
-        q.module_id = catalog["modules"]
-            .as_array()
-            .unwrap()
+        q.module_id = catalog
+            .modules
             .iter()
-            .find(|m| m["edID"] == 128064122)
-            .unwrap()["id"]
-            .as_str()
+            .find(|m| m.ed_id == Some(128064122))
+            .map(|m| m.id.as_str())
             .unwrap()
             .into();
         q

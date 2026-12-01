@@ -353,6 +353,19 @@ code reached in this stage. Each finding names the stage where the detailed work
     **Status: partly resolved** (step 3d). Every bundled JSON file loads through `src-tauri/src/reference_data.rs`:
     parsed once, a broken file names itself in the panic, and `every_bundled_file_parses` fails CI on a bad edit.
     Typed structs per file (so field errors are named too) stay with step 4.
+    **Status: done** (step 4e). `reference_data.rs` parses each file into a typed struct holding the fields Rust
+    reads (the front end reads the same files and may use more): `Catalog` and `CatalogModule`, `Commodity`,
+    `ExobiologyReference`, `ExobiologyRules` with `SpeciesRule`/`Range`/`Composition`, `ExobiologyContext` with
+    `ContextRule`, `GalacticRegionMap`, `HgeRule`, and `MiningReference`. A mismatch panics naming the file and the
+    serde error (field, line, column), and `every_bundled_file_parses` fails CI. The two exobiology rule files refuse
+    unknown fields, because the front end evaluates the same rules and a condition only one engine understood would
+    make them disagree. No bare `unwrap()` on bundled data remains in the readers (exobiology conditions, context,
+    intelligence and HUD, explorer notices, markets, providers, mining, AI tools). Ship definitions in the catalog
+    stay JSON: the AI tool passes them on and the planner owns their shape. Checked with `reference_data_trace`
+    (ignored): exobiology predictions for every body of a 39,000-event real journal import, with each input field
+    removed in turn, plus regions, species values, market and Spansh queries for every commodity, mineral, HGE
+    material and catalog module, and AI catalog searches; identical before and after apart from retrieval times.
+    New finding 87 (the AI catalog search keeps pre-engineered modules) was kept as is.
 
 ### Low
 
@@ -1447,6 +1460,14 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     dependency and only matter while Vitest's server runs. Nothing runs `npm audit` or `cargo audit` routinely.
     Fix: update Vitest (`npm audit fix`), re-run the suite, and add a dependency audit step to `checks.yml`.
     Labels: `security`, `tooling`. Severity: low.
+
+87. `src-tauri/src/ai_tools.rs` (`search_catalog`): **The AI catalog search never leaves out pre-engineered modules.**
+    It filters on `preEngineered` being `true`, but in `data/catalog.json` that field is an object (29 modules) or
+    absent, so the filter never applies and engineer reward modules, which no station sells, are offered to the
+    model. The provider search already treats any `preEngineered` value as excluded. Found while typing the catalog
+    (finding 15); kept unchanged there so that step stays behaviour-preserving. Fix: test
+    `m.pre_engineered.is_some()`, as `providers::outfitting_module` does. A related quirk: the search matches the
+    query against the JSON form of name and symbol (with quotes). Labels: `logic`. Severity: low.
 
 ## Linux parity (not part of the refactoring)
 

@@ -1,4 +1,5 @@
 //! Read-only commodity providers. Prices use the commander's viewpoint.
+use crate::reference_data::Commodity;
 use crate::{db::Result, providers::ProviderResult};
 use chrono::{Duration, Utc};
 use serde::{Deserialize, Serialize};
@@ -43,29 +44,12 @@ pub fn validate(q: &MarketSearch) -> Result<()> {
     }
     Ok(())
 }
-pub fn commodity(name: &str) -> Option<Value> {
-    static C: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
-    let c = C.get_or_init(|| {
-        let reference = crate::reference_data::commodities()
-            .as_array()
-            .into_iter()
-            .chain(crate::reference_data::rare_commodities().as_array())
-            .flatten()
-            .cloned()
-            .collect();
-        Value::Array(reference)
-    });
-    c.as_array()?
+/// The bundled commodity (regular or rare) with this name or symbol, ignoring case.
+pub fn commodity(name: &str) -> Option<&'static Commodity> {
+    crate::reference_data::commodities()
         .iter()
-        .find(|r| {
-            r["name"]
-                .as_str()
-                .is_some_and(|s| s.eq_ignore_ascii_case(name))
-                || r["symbol"]
-                    .as_str()
-                    .is_some_and(|s| s.eq_ignore_ascii_case(name))
-        })
-        .cloned()
+        .chain(crate::reference_data::rare_commodities())
+        .find(|r| r.name.eq_ignore_ascii_case(name) || r.symbol.eq_ignore_ascii_case(name))
 }
 pub fn payload(q: &MarketSearch) -> Result<Value> {
     validate(q)?;
@@ -76,7 +60,7 @@ pub fn payload(q: &MarketSearch) -> Result<Value> {
         "sell_price"
     };
     let volume = if q.side == "buy" { "supply" } else { "demand" };
-    filters["marketplace"] = json!([{"commodity":{"value":[commodity(&q.commodity).ok_or("Choose a commodity from the catalog")?["name"]]},price:{"comparison":"<=>","value":[1,1_000_000_000]},volume:{"comparison":"<=>","value":[q.min_volume.max(1),1_000_000_000]}}]);
+    filters["marketplace"] = json!([{"commodity":{"value":[commodity(&q.commodity).ok_or("Choose a commodity from the catalog")?.name]},price:{"comparison":"<=>","value":[1,1_000_000_000]},volume:{"comparison":"<=>","value":[q.min_volume.max(1),1_000_000_000]}}]);
     if q.large_pad {
         filters["has_large_pad"] = json!({"value":true});
     }
@@ -106,12 +90,8 @@ pub fn normalize(q: &MarketSearch, raw: Value, provider: &str) -> Result<Value> 
     }
     .ok_or("Unrecognized market response")?;
     let catalog = commodity(&q.commodity).ok_or("Choose a commodity from the catalog")?;
-    let target = catalog["name"]
-        .as_str()
-        .ok_or("Commodity catalog entry has no name")?;
-    let symbol = catalog["symbol"]
-        .as_str()
-        .ok_or("Commodity catalog entry has no symbol")?;
+    let target = catalog.name.as_str();
+    let symbol = catalog.symbol.as_str();
     let retrieved = Utc::now().to_rfc3339();
     let mut output = Vec::new();
     for r in rows.iter().take(2000) {
@@ -231,7 +211,7 @@ pub async fn fetch(q: &MarketSearch, provider: &str) -> Result<ProviderResult> {
             .pop_if_empty()
             .push(q.system.trim())
             .extend(["commodity", "name"])
-            .push(commodity(&q.commodity).unwrap()["symbol"].as_str().unwrap())
+            .push(&commodity(&q.commodity).unwrap().symbol)
             .extend([
                 "nearby",
                 if q.side == "sell" {
@@ -283,13 +263,13 @@ mod tests {
         q.side = "buy".into();
         assert!(validate(&q).is_ok());
         let rare = commodity("lavianbrandy").unwrap();
-        assert_eq!(rare["rare"], true);
-        assert_eq!(rare["marketId"], 128106744);
+        assert!(rare.rare);
+        assert_eq!(rare.market_id, Some(128106744));
         assert_eq!(
             payload(&q).unwrap()["filters"]["marketplace"][0]["commodity"]["value"][0],
             "Lavian Brandy"
         );
-        assert_ne!(commodity("Rare Artwork").unwrap()["rare"], true);
+        assert!(!commodity("Rare Artwork").unwrap().rare);
         let rows=normalize(&q,json!({"results":[{"name":"Rare Port","system_name":"Lave","distance":10,"has_large_pad":true,"is_planetary":false,"market":[{"commodity":"Lavian Brandy","buy_price":3500,"sell_price":1000,"supply":12,"demand":0}]}]}),"Spansh").unwrap();
         assert_eq!(rows["results"][0]["commodity"], "Lavian Brandy");
         assert_eq!(rows["results"][0]["supply"], 12.0);

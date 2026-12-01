@@ -1,6 +1,6 @@
 use serde_json::{json, Value};
 
-fn catalog() -> &'static Value {
+fn catalog() -> &'static crate::reference_data::Catalog {
     crate::reference_data::catalog()
 }
 pub fn definitions() -> Vec<Value> {
@@ -28,7 +28,7 @@ pub fn execute(name: &str, args: &Value, builds: &[Value], reports: &[Value]) ->
         let ship = args["ship"].as_str().unwrap_or("");
         let role = args["role"].as_str().unwrap_or("");
         let title = args["name"].as_str().unwrap_or("");
-        if catalog()["ships"].get(ship).is_none()
+        if !catalog().ships.contains_key(ship)
             || ![
                 "Combat",
                 "Exploration",
@@ -60,13 +60,17 @@ pub fn execute(name: &str, args: &Value, builds: &[Value], reports: &[Value]) ->
                 return json!({"error":"Enter a name or symbol fragment"});
             }
             let c = catalog();
-            let modules: Vec<Value> = c["modules"]
-                .as_array()
-                .into_iter()
-                .flatten()
+            let modules: Vec<Value> = c
+                .modules
+                .iter()
                 .filter(|m| {
-                    !m["preEngineered"].as_bool().unwrap_or(false)
-                        && format!("{} {}", m["name"], m["symbol"])
+                    // NOTE: `preEngineered` is an object, never `true`, so this keeps pre-engineered modules listed
+                    // (finding 87). The name and symbol are matched in their JSON form, with quotes, as before.
+                    !m.pre_engineered
+                        .as_ref()
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false)
+                        && format!("{} {}", json!(m.name), json!(m.symbol))
                             .to_lowercase()
                             .contains(&query)
                 })
@@ -77,17 +81,22 @@ pub fn execute(name: &str, args: &Value, builds: &[Value], reports: &[Value]) ->
                         "id", "name", "symbol", "group", "category", "class", "rating", "mass",
                         "power", "pgen", "cost", "cargo", "fuel",
                     ] {
-                        if let Some(v) = m.get(key) {
-                            output.insert(key.into(), v.clone());
+                        let value = match key {
+                            "id" => Some(json!(m.id)),
+                            "name" => Some(json!(m.name)),
+                            "symbol" => Some(json!(m.symbol)),
+                            _ => m.facts.get(key).cloned(),
+                        };
+                        if let Some(v) = value {
+                            output.insert(key.into(), v);
                         }
                     }
                     Value::Object(output)
                 })
                 .collect();
-            let ships: Vec<Value> = c["ships"]
-                .as_object()
-                .into_iter()
-                .flatten()
+            let ships: Vec<Value> = c
+                .ships
+                .iter()
                 .filter(|(id, s)| {
                     format!("{} {}", id, s["properties"]["name"])
                         .to_lowercase()
@@ -96,7 +105,7 @@ pub fn execute(name: &str, args: &Value, builds: &[Value], reports: &[Value]) ->
                 .take(10)
                 .map(|(id, s)| json!({"symbol":id,"properties":s["properties"],"slots":s["slots"]}))
                 .collect();
-            json!({"catalog_version":c["version"],"source":c["source"],"retrieved":c["retrieved"],"modules":modules,"ships":ships,"note":"Catalog facts only; bounded matches, no stock or ownership assertion."})
+            json!({"catalog_version":c.version,"source":c.source,"retrieved":c.retrieved,"modules":modules,"ships":ships,"note":"Catalog facts only; bounded matches, no stock or ownership assertion."})
         }
         "get_saved_builds" => {
             json!({"drafts":builds.iter().filter(|b|b["name"].as_str().unwrap_or("").to_lowercase().contains(&query)).take(5).collect::<Vec<_>>(),"calculated_statistics":"Not supplied; use the deterministic planner. A draft does not establish ownership."})

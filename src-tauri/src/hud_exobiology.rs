@@ -39,23 +39,16 @@ fn symbol(raw: &str) -> Option<String> {
     .then(|| code.to_owned())
 }
 
-fn reference() -> &'static Value {
+fn reference() -> &'static crate::reference_data::ExobiologyReference {
     crate::reference_data::exobiology_reference()
 }
 fn separation(genus: Option<&str>, species: &str) -> Option<f64> {
     let data = reference();
-    let genus = genus.or_else(|| {
-        data["species"]
-            .as_array()?
-            .iter()
-            .find(|r| r["id"] == species)?["genus"]
-            .as_str()
-    })?;
-    data["genera"]
-        .as_array()?
+    let genus = genus.or_else(|| Some(data.species(species)?.genus.as_str()))?;
+    data.genera
         .iter()
-        .find(|r| r["id"] == genus)?["distance"]
-        .as_f64()
+        .find(|r| r.id == genus)
+        .map(|r| r.distance)
         .filter(|m| *m > 0.)
 }
 
@@ -484,14 +477,7 @@ impl ExoHud {
         if !existing || event == "log" {
             self.retire_chain(ChainStatus::Abandoned, at);
             let species_name = name(v, "Species_Localised")
-                .or_else(|| {
-                    reference()["species"]
-                        .as_array()?
-                        .iter()
-                        .find(|r| r["id"] == species)?["name"]
-                        .as_str()
-                        .map(str::to_owned)
-                })
+                .or_else(|| reference().species(&species).map(|s| s.name.clone()))
                 .unwrap_or_else(|| species.clone());
             self.chain = Some(Chain {
                 id: id.clone(),

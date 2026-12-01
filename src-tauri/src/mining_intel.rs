@@ -96,7 +96,7 @@ pub fn mineral(raw: &str) -> Option<String> {
         return None;
     }
     let symbol = crate::markets::commodity(name)
-        .and_then(|entry| entry["symbol"].as_str().map(str::to_owned))
+        .map(|entry| entry.symbol.clone())
         .unwrap_or_else(|| name.to_owned())
         .to_ascii_lowercase();
     Some(if symbol == "limpet" || symbol == "limpets" {

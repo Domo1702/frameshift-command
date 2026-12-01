@@ -5,11 +5,10 @@ pub fn organic_base_value(species: &str) -> Option<u64> {
     static VALUES: OnceLock<HashMap<String, u64>> = OnceLock::new();
     let values = VALUES.get_or_init(|| {
         // Same licensed factual table used by the Explorer page; no bonus inferred.
-        crate::reference_data::exobiology_reference()["species"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|r| Some((r["id"].as_str()?.to_string(), r["value"].as_u64()?)))
+        crate::reference_data::exobiology_reference()
+            .species
+            .iter()
+            .map(|r| (r.id.clone(), r.value))
             .collect()
     });
     let id = species.trim().to_ascii_lowercase();
