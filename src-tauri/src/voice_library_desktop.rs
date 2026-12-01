@@ -22,7 +22,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<SharedLibrary, String> {
         .normalized();
     let warning = safe_path(&root).err();
     let manager = crate::voice_library::Manager::new(root, settings);
-    manager.inner.lock().unwrap().error = warning;
+    manager.library().error = warning;
     Ok(manager)
 }
 #[tauri::command]
@@ -102,7 +102,7 @@ pub fn voice_library_install(
     std::thread::Builder::new().name("voice-pack-installer".into()).spawn(move||{
         let result=install(&library,archives.map(|v|v.into_iter().map(PathBuf::from).collect()));
         let ok=result.is_ok();
-        {let mut l=library.inner.lock().unwrap();l.busy=false;l.verified=ok;l.error=result.err();l.progress=json!({"phase":if ok{"Installed"}else if library.stopped(){"Cancelled"}else{"Failed"},"done":if ok{155628110u64}else{0},"total":155628110u64});}
+        {let mut l=library.library();l.busy=false;l.verified=ok;l.error=result.err();l.progress=json!({"phase":if ok{"Installed"}else if library.stopped(){"Cancelled"}else{"Failed"},"done":if ok{155628110u64}else{0},"total":155628110u64});}
         if let Some(r)=app.try_state::<VoiceRuntime>(){let _=crate::voice::voice_refresh(r);}
     }).map_err(|e|e.to_string())?;
     Ok(())
@@ -141,7 +141,7 @@ pub async fn voice_library_maintain(app: tauri::AppHandle, action: String) -> Re
         l.busy = true;
     }
     let result = tauri::async_runtime::spawn_blocking(move || {
-        let root = library.inner.lock().unwrap().root.clone();
+        let root = library.library().root.clone();
         let result = match action.as_str() {
             "verify" => library.verify().map(|_| ()),
             "remove" => remove(&root),
@@ -155,7 +155,7 @@ pub async fn voice_library_maintain(app: tauri::AppHandle, action: String) -> Re
             _ => Err("Unknown library action".into()),
         };
         {
-            let mut l = library.inner.lock().unwrap();
+            let mut l = library.library();
             l.busy = false;
             l.error = result.as_ref().err().cloned();
             if action == "remove" && result.is_ok() {

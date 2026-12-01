@@ -31,7 +31,6 @@ import {
   type TradingTab,
 } from '../lib/markets';
 import { useMarkets, useMarketWorkspace } from '../lib/market-workspace';
-import { command } from '../lib/bridge';
 import { shipReadings } from '../lib/ship-readings';
 import { formatNumber as n } from '../lib/utils';
 import { MarketResults } from './MarketResults';
@@ -43,6 +42,7 @@ import {
   TradeRouteCard,
 } from './MarketPanels';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
+import { useConsent } from '../lib/consent';
 const tradingTabs = [
   'Buy',
   'Sell',
@@ -92,7 +92,8 @@ export function Commodities({
     [route, setRoute] = useState<TradeRoute>(),
     [budget, setBudget] = useState(c?.credits ?? 0),
     [minimum, setMinimum] = useState(1),
-    [eddata, setEddata] = useState(false),
+    eddataConsent = useConsent('eddata_opt_in'),
+    eddata = eddataConsent.enabled,
     [routeSort, setRouteSort] = useState('profit'),
     [details, setDetails] = useState<MarketRow[]>();
   const generation = useRef(0),
@@ -147,15 +148,6 @@ export function Commodities({
   useEffect(() => {
     if (!manualSystem.current) setQuery((q) => ({ ...q, system: c?.system?.StarSystem ?? '' }));
   }, [c?.system?.StarSystem]);
-  useEffect(() => {
-    let active = true;
-    void command<boolean | null>('get_preference', { key: 'eddata_opt_in' }).then((v) => {
-      if (active) setEddata(!!v);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
   useEffect(() => {
     if (!request || !workspace.ready) return;
     if (request.owner && request.owner !== c?.id) {
@@ -733,10 +725,11 @@ export function Commodities({
               <input
                 type="checkbox"
                 checked={eddata}
+                disabled={eddataConsent.loading}
                 onChange={(e) => {
-                  const value = e.target.checked;
-                  setEddata(value);
-                  void command('set_preference', { key: 'eddata_opt_in', value });
+                  eddataConsent
+                    .set(e.target.checked)
+                    .catch((failure) => setError(`Could not save EDData consent: ${failure}`));
                 }}
               />
               Allow EDData queries (system and filters)

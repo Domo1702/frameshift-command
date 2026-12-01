@@ -94,6 +94,8 @@ impl Drop for Sapi {
                 let _ = v.Speak(PCWSTR::null(), SPF_PURGEBEFORESPEAK.0 as u32, None);
                 drop(v);
             }
+            // Release every COM object before leaving the apartment; `stream` would otherwise outlive it.
+            drop(self.stream.take());
             CoUninitialize();
         }
     }

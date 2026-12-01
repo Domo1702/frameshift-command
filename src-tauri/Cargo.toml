@@ -11,7 +11,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 [features]
 preview = ["desktop"]
 default = []
-desktop = ["dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-updater", "dep:keyring", "dep:tauri-build", "dep:windows-sys", "dep:webview2-com", "dep:windows"]
+desktop = ["dep:tracing-subscriber", "dep:tracing-appender", "dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-updater", "dep:keyring", "dep:tauri-build", "dep:windows-sys", "dep:webview2-com", "dep:windows"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [], optional = true }
@@ -31,6 +31,9 @@ tauri = { version = "2", features = [], optional = true }
 tauri-plugin-dialog = { version = "2", optional = true }
 keyring = { version = "3", features = ["windows-native"], optional = true }
 tauri-plugin-updater = { version = "2.13.3", optional = true }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"], optional = true }
+tracing-appender = { version = "0.2", optional = true }
 
 [dev-dependencies]
 tempfile = "3"

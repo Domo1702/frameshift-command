@@ -244,6 +244,8 @@ pub fn reconcile_companions_with_status(
     let mut hashes = Vec::new();
     for name in COMPANION_FILES {
         let path = dir.join(name);
+        // WHY: a missing file is normal (the game writes each one only when it is relevant). Only Status.json's
+        // absence means something: the game is not running, so its last reading is marked unavailable.
         let Ok(mut bytes) = fs::read(&path) else {
             if *name == "Status.json" {
                 let status = next
@@ -280,6 +282,7 @@ pub fn reconcile_companions_with_status(
                 }
             }
         }
+        // WHY: an unparsable file is usually one the game is rewriting; it is read again on the next pass.
         let Ok(mut event) = parsed else {
             continue;
         };
@@ -291,6 +294,7 @@ pub fn reconcile_companions_with_status(
         if *name == "NavRoute.json" && event["Route"].is_array() {
             event["event"] = serde_json::json!("NavRoute");
         }
+        // WHY: without a valid timestamp a file cannot be attributed to the current session, so it is not trusted.
         let stamp = text(&event, "timestamp");
         if stamp.is_empty() {
             continue;

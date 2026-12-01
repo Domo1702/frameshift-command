@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { command, desktop } from '../../lib/bridge';
 import { useApp } from '../../lib/store';
 import { systemScope } from '../../lib/system-workspace';
@@ -12,6 +12,7 @@ import { intelligencePreferences, type IntelligencePreferences } from '../../lib
 import type { Commander } from '../../lib/types';
 import { Note } from './ExplorerShared';
 import { useExobiologyCommunity } from '../../lib/use-exobiology-community';
+import { useConsent } from '../../lib/consent';
 
 export function ExobiologySettings({
   commander,
@@ -31,11 +32,7 @@ export function ExobiologySettings({
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState('');
-  const consent = useQuery({
-    queryKey: ['exobiology-consent'],
-    queryFn: () => command<boolean | null>('get_preference', { key: 'exobiology_canonn_opt_in' }),
-    staleTime: Infinity,
-  });
+  const consent = useConsent('exobiology_canonn_opt_in');
   useEffect(() => {
     void loadExplorerWorkspace(scope).catch((e) => setError(String(e)));
   }, [scope]);
@@ -49,8 +46,7 @@ export function ExobiologySettings({
     setBusy(true);
     setError('');
     try {
-      await command('set_preference', { key: 'exobiology_canonn_opt_in', value: enabled });
-      client.setQueryData(['exobiology-consent'], enabled);
+      await consent.set(enabled);
     } catch (e) {
       setError(String(e));
     } finally {
@@ -108,8 +104,8 @@ export function ExobiologySettings({
       <label className="ex-checkbox">
         <input
           type="checkbox"
-          disabled={busy || consent.isPending || !desktop}
-          checked={consent.data === true}
+          disabled={busy || consent.loading || !desktop}
+          checked={consent.enabled}
           onChange={(e) => void provider(e.target.checked)}
         />
         Allow Canonn read-only system lookups

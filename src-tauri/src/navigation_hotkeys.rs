@@ -15,6 +15,8 @@ pub struct Keys {
     error: Mutex<String>,
 }
 fn register(app: &tauri::AppHandle) {
+    // SAFETY: called only on the shortcut thread (see `initialize`), which owns the registrations; the calls take
+    // plain integers and a null window handle.
     unsafe {
         UnregisterHotKey(std::ptr::null_mut(), 1);
         UnregisterHotKey(std::ptr::null_mut(), 2);
@@ -54,6 +56,8 @@ pub fn initialize(app: tauri::AppHandle) -> Result<()> {
     let handle = app.clone();
     std::thread::Builder::new()
         .name("navigation-shortcuts".into())
+        // SAFETY: this thread owns its message queue and hotkey registrations; `msg` is a zeroed plain-data MSG
+        // written only by the system.
         .spawn(move || unsafe {
             let mut msg: MSG = std::mem::zeroed();
             PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_NOREMOVE);
@@ -88,6 +92,7 @@ pub fn initialize(app: tauri::AppHandle) -> Result<()> {
 }
 pub fn update(app: &tauri::AppHandle) -> Result<()> {
     let keys = app.state::<Keys>();
+    // SAFETY: posting a message to a thread id only queues it; a failed post is reported as an error.
     unsafe {
         if PostThreadMessageW(keys.thread, WM_APP, 0, 0) == 0 {
             return Err("Could not configure Navigation shortcuts".into());
@@ -110,6 +115,8 @@ pub fn copy_next(app: &tauri::AppHandle) -> Result<()> {
         .hwnd()
         .map_err(|e| e.to_string())?
         .0 as *mut core::ffi::c_void;
+    // SAFETY: `mem` holds `wide.len()` UTF-16 units (including the terminating 0) and is written only while
+    // locked. On success the clipboard owns `mem`; on every failure path it is freed here exactly once.
     unsafe {
         let mem = GlobalAlloc(GMEM_MOVEABLE, wide.len() * 2);
         if mem.is_null() {

@@ -57,6 +57,22 @@ describe('Progression, constrained fitting and loadout exchange', () => {
     raw[0].data.Modules.push({ ...raw[0].data.Modules[1] });
     expect(() => importSlef(raw)).toThrow('Duplicate');
   });
+  it('imports planned fuel and cargo only as finite non-negative numbers', () => {
+    const build = { ...preset(newBuild(), 'Trading'), fuel: 8, cargo: 64 };
+    expect(importSlef(exportSlef(build))[0]).toMatchObject({ fuel: 8, cargo: 64 });
+    for (const [fuel, cargo] of [
+      ['8', { many: 1 }],
+      [-1, Number.NaN],
+      [null, undefined],
+    ]) {
+      // A loosely typed copy, as a file read from disk would be.
+      const raw: { header: { appCustomProperties: unknown } }[] = JSON.parse(
+        JSON.stringify(exportSlef(build)),
+      );
+      raw[0].header.appCustomProperties = { plannedFuel: fuel, plannedCargo: cargo };
+      expect(importSlef(raw)[0]).toMatchObject({ fuel: 0, cargo: 0 });
+    }
+  });
   it('bounds fitting search and never changes the input draft', () => {
     const original = preset(newBuild(), 'Trading');
     const before = structuredClone(original);

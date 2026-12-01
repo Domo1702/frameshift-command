@@ -76,7 +76,7 @@ pub fn payload(q: &MarketSearch) -> Result<Value> {
         "sell_price"
     };
     let volume = if q.side == "buy" { "supply" } else { "demand" };
-    filters["marketplace"] = json!([{"commodity":{"value":[commodity(&q.commodity).unwrap()["name"]]},price:{"comparison":"<=>","value":[1,1_000_000_000]},volume:{"comparison":"<=>","value":[q.min_volume.max(1),1_000_000_000]}}]);
+    filters["marketplace"] = json!([{"commodity":{"value":[commodity(&q.commodity).ok_or("Choose a commodity from the catalog")?["name"]]},price:{"comparison":"<=>","value":[1,1_000_000_000]},volume:{"comparison":"<=>","value":[q.min_volume.max(1),1_000_000_000]}}]);
     if q.large_pad {
         filters["has_large_pad"] = json!({"value":true});
     }
@@ -105,9 +105,13 @@ pub fn normalize(q: &MarketSearch, raw: Value, provider: &str) -> Result<Value> 
         raw.as_array()
     }
     .ok_or("Unrecognized market response")?;
-    let catalog = commodity(&q.commodity).unwrap();
-    let target = catalog["name"].as_str().unwrap();
-    let symbol = catalog["symbol"].as_str().unwrap();
+    let catalog = commodity(&q.commodity).ok_or("Choose a commodity from the catalog")?;
+    let target = catalog["name"]
+        .as_str()
+        .ok_or("Commodity catalog entry has no name")?;
+    let symbol = catalog["symbol"]
+        .as_str()
+        .ok_or("Commodity catalog entry has no symbol")?;
     let retrieved = Utc::now().to_rfc3339();
     let mut output = Vec::new();
     for r in rows.iter().take(2000) {

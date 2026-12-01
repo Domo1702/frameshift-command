@@ -38,7 +38,7 @@ export function createUpdateController(
   try {
     automatic = storage?.getItem(preferenceKey) !== 'false';
   } catch {
-    /* storage unavailable */
+    // WHY: browser storage can be unavailable; automatic checks then stay on, the default.
   }
   let state: UpdateState = {
     phase: 'idle',
@@ -86,7 +86,7 @@ export function createUpdateController(
           dismissed: manual || !same ? false : state.dismissed,
         });
       } catch (error) {
-        // A temporary network failure does not discard an already discovered update.
+        // WHY: A temporary network failure does not discard an already discovered update.
         set({ phase: 'error', error: errorText(error) });
       } finally {
         busy = false;
@@ -128,7 +128,7 @@ export function createUpdateController(
       try {
         storage?.setItem(preferenceKey, String(value));
       } catch {
-        /* keep session preference */
+        // WHY: browser storage can be unavailable; the choice then lasts for this session only.
       }
       set({ automatic: value });
     },

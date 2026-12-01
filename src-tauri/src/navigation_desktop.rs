@@ -124,6 +124,7 @@ pub async fn navigation_lookup(
     access(&runtime, &commander_id, demo)?;
     let cache_key = format!("Navigation:Spansh:system:{address}");
     {
+        use rusqlite::OptionalExtension;
         let db = runtime.db();
         let db = db.lock().map_err(|_| "Database unavailable")?;
         let cached: Option<String> = db
@@ -133,8 +134,10 @@ pub async fn navigation_lookup(
                 rusqlite::params![cache_key, chrono::Utc::now().to_rfc3339()],
                 |r| r.get(0),
             )
-            .ok();
+            .optional()
+            .map_err(|e| e.to_string())?;
         if let Some(raw) = cached {
+            // WHY: an unreadable cache entry is treated as a miss; the fresh lookup below overwrites it.
             if let Ok(mut v) = serde_json::from_str::<Value>(&raw) {
                 v["cached"] = json!(true);
                 return Ok(v);

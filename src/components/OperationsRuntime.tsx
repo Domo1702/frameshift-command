@@ -39,6 +39,7 @@ export function OperationsRuntime({
       state.cooldowns.set('cargo', now);
       const p = c.operations!.mining_settings;
       if (p.notifications) void emitNotification(cargo);
+      // WHY: an announcement that fails to queue is dropped; the voice engine reports its own errors in Settings.
       else if (p.speech) void command('voice_enqueue', { event: cargo }).catch(() => {});
     }
     state.cargoHigh = !!cargo;
@@ -53,6 +54,7 @@ export function OperationsRuntime({
       const prefs =
         event.category === 'mining' ? c.operations!.mining_settings : c.operations!.combat_settings;
       if (prefs.notifications) void emitNotification(event);
+      // WHY: see the cargo announcement above; a failed queue drops this one announcement only.
       else if (prefs.speech) void command('voice_enqueue', { event }).catch(() => {});
     }
     state.seen = new Set(rows.map((r) => r.id));

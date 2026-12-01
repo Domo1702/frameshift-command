@@ -55,7 +55,7 @@ export const useShipsStudio = create<{
               editor: undefined,
             };
           } catch {
-            /* Invalid recovered drafts do not replace valid saved builds. */
+            // WHY: Invalid recovered drafts do not replace valid saved builds.
           }
         }
         return { ...current, sessions };

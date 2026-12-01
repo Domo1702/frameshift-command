@@ -59,7 +59,7 @@ export function VoiceSettingsPanel() {
       const s = await loadLibrary();
       if (s?.voices) setLibrary(s);
     } catch {
-      /* Windows TTS remains usable if library discovery fails. */
+      // WHY: Windows TTS remains usable if library discovery fails.
     }
   };
 

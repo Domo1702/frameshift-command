@@ -29,6 +29,8 @@ import { VoiceSettingsPanel } from './VoiceSettings';
 import { ExobiologySettings } from './explorer/ExobiologySettings';
 import { PowerplaySettings } from './powerplay/PowerplaySettings';
 import { EliteIntelSettings } from './EliteIntelIntegration';
+import { useQueryClient } from '@tanstack/react-query';
+import { setConsent, type ConsentKey } from '../lib/consent';
 import './powerplay/powerplay-intelligence.css';
 import './settings.css';
 export type Preferences = {
@@ -115,6 +117,7 @@ export function Settings({
   preferences: Preferences;
   update: (p: Partial<Preferences>) => void;
 }) {
+  const queryClient = useQueryClient();
   const [section, setSection] = useState<Category>(initialSection);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [directoryDraft, setDirectory] = useState<string | null>(null),
@@ -160,6 +163,11 @@ export function Settings({
   }
   async function preference(key: string, value: unknown, state: Partial<Preferences>) {
     await command('set_preference', { key, value });
+    update(state);
+  }
+  /** Consents go through the shared consent store, so every screen sees the change at once. */
+  async function consent(key: ConsentKey, value: boolean, state: Partial<Preferences>) {
+    await setConsent(queryClient, key, value);
     update(state);
   }
   const groups: Record<Category, SettingsGroup[]> = {
@@ -379,7 +387,7 @@ export function Settings({
                 checked={preferences.external}
                 onChange={(e) =>
                   action(() =>
-                    preference('external_opt_in', e.target.checked, { external: e.target.checked }),
+                    consent('external_opt_in', e.target.checked, { external: e.target.checked }),
                   )
                 }
               />
@@ -406,7 +414,7 @@ export function Settings({
                 checked={preferences.spansh}
                 onChange={(e) =>
                   action(() =>
-                    preference('spansh_opt_in', e.target.checked, { spansh: e.target.checked }),
+                    consent('spansh_opt_in', e.target.checked, { spansh: e.target.checked }),
                   )
                 }
               />
@@ -453,7 +461,7 @@ export function Settings({
                 type="checkbox"
                 checked={preferences.ai}
                 onChange={(e) =>
-                  action(() => preference('ai_opt_in', e.target.checked, { ai: e.target.checked }))
+                  action(() => consent('ai_opt_in', e.target.checked, { ai: e.target.checked }))
                 }
               />
               Allow on-demand AI sharing of commander context

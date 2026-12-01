@@ -22,6 +22,7 @@ import { useApp } from '../lib/store';
 import { openSystemSearch, systemScope } from '../lib/system-workspace';
 import { formatNumber } from '../lib/utils';
 import { MaterialArtwork } from './MaterialArtwork';
+import { useConsent } from '../lib/consent';
 
 const tabs = ['Best locations', 'Details', 'Used in', 'Traders', 'Notes'];
 export function MaterialDetails({
@@ -599,23 +600,11 @@ function MaterialTraderLocations({
   demo: boolean;
   copy: (value: string, kind: 'System' | 'Coordinates') => Promise<void>;
 }) {
-  const [consent, setConsent] = useState(false),
+  const spansh = useConsent('spansh_opt_in'),
+    consent = spansh.enabled,
     [busy, setBusy] = useState(false),
     [result, setResult] = useState<ProviderResult | null>(null),
     [error, setError] = useState('');
-  useEffect(() => {
-    let disposed = false;
-    void command<boolean | null>('get_preference', { key: 'spansh_opt_in' })
-      .then((v) => {
-        if (!disposed) setConsent(v === true);
-      })
-      .catch((e) => {
-        if (!disposed) setError(String(e));
-      });
-    return () => {
-      disposed = true;
-    };
-  }, []);
   const supported = material.family !== 'None' && material.family !== '0';
   async function search() {
     setBusy(true);
@@ -685,7 +674,7 @@ function MaterialTraderLocations({
           ))}
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {(error || spansh.error) && <p role="alert">{error || spansh.error}</p>}
     </section>
   );
 }

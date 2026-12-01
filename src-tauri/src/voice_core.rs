@@ -387,16 +387,18 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
             "heat" if s.option("combatOperations") => {
                 ("other", "Overheating warning. Check your ship.".into(), 0)
             }
-            "bounty" if s.option("combatOperations") && value.is_some() => (
-                "other",
-                format!("Bounty awarded: {} credits.", value.unwrap()),
-                3,
-            ),
-            "bond" if s.option("combatOperations") && value.is_some() => (
-                "other",
-                format!("Combat bond awarded: {} credits.", value.unwrap()),
-                3,
-            ),
+            "bounty" if s.option("combatOperations") => match value {
+                Some(credits) => ("other", format!("Bounty awarded: {credits} credits."), 3),
+                None => return vec![],
+            },
+            "bond" if s.option("combatOperations") => match value {
+                Some(credits) => (
+                    "other",
+                    format!("Combat bond awarded: {credits} credits."),
+                    3,
+                ),
+                None => return vec![],
+            },
             _ => return vec![],
         };
         return vec![script(

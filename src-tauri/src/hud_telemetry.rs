@@ -749,12 +749,11 @@ impl Production {
                 .map_or(0,|t|t.timestamp_millis()),active:matches!(event.as_str(),"LoadGame"|"Resurrect")})
         }).optional().map_err(|e|e.to_string())
     }
-    pub fn session_boundary(db: &Database, directory: &Path) -> i64 {
-        Self::boundary(db, directory)
-            .ok()
-            .flatten()
+    /// Start of the current game session in Unix milliseconds, or 0 when no session is active.
+    pub fn session_boundary(db: &Database, directory: &Path) -> Result<i64> {
+        Ok(Self::boundary(db, directory)?
             .filter(|b| b.active)
-            .map_or(0, |b| b.stamp)
+            .map_or(0, |b| b.stamp))
     }
 
     pub fn advance(&mut self, poll: Poll, eligible: bool, now: i64) -> Result<()> {
@@ -2209,7 +2208,7 @@ mod tests {
         now: i64,
     ) {
         let added = journal::scan(db, dir, past).unwrap();
-        let session = Production::session_boundary(db, dir);
+        let session = Production::session_boundary(db, dir).unwrap();
         let poll = Poll {
             db,
             directory: dir,

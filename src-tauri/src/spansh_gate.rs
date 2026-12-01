@@ -174,9 +174,10 @@ where
             return Ok(response);
         }
         let delay = gate().throttled(Instant::now(), retry_after(&response), jitter());
-        eprintln!(
-            "Spansh returned HTTP {status}; pausing Spansh requests for {}ms",
-            delay.as_millis()
+        tracing::warn!(
+            %status,
+            pause_ms = delay.as_millis() as u64,
+            "Spansh throttled the request; pausing Spansh requests"
         );
         if attempt >= RETRIES {
             return Ok(response);

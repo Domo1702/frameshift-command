@@ -418,14 +418,12 @@ impl GalaxyState {
                     "Live"
                 };
                 let identity = if fid.is_empty() { name.clone() } else { fid };
-                let key = if fid_is_missing(v)
-                    && self
-                        .active
-                        .as_ref()
-                        .and_then(|k| self.commanders.get(k))
-                        .is_some_and(|c| c.name == name)
-                {
-                    self.active.clone().unwrap()
+                let same_commander = self
+                    .active
+                    .clone()
+                    .filter(|k| self.commanders.get(k).is_some_and(|c| c.name == name));
+                let key = if let (true, Some(active)) = (fid_is_missing(v), same_commander) {
+                    active
                 } else {
                     format!("{identity}:{mode}")
                 };
@@ -765,7 +763,7 @@ impl GalaxyState {
                         .and_then(Value::as_object)
                         .cloned()
                         .unwrap_or_default();
-                    for (field, value) in row.as_object().unwrap() {
+                    for (field, value) in row.as_object().into_iter().flatten() {
                         merged.insert(field.clone(), value.clone());
                     }
                     row = Value::Object(merged);
@@ -813,7 +811,7 @@ impl GalaxyState {
                     let key = id(&row, "MissionID");
                     let old = c.missions.get(&key).cloned().unwrap_or(json!({}));
                     let mut merged = old.as_object().cloned().unwrap_or_default();
-                    for (k, val) in row.as_object().unwrap() {
+                    for (k, val) in row.as_object().into_iter().flatten() {
                         merged.insert(k.clone(), val.clone());
                     }
                     row = Value::Object(merged);
@@ -1003,8 +1001,8 @@ impl GalaxyState {
                         for (name, basis) in ledger {
                             let count = v["Inventory"]
                                 .as_array()
-                                .unwrap()
-                                .iter()
+                                .into_iter()
+                                .flatten()
                                 .find(|r| text(r, "Name").eq_ignore_ascii_case(name))
                                 .and_then(|r| r["Count"].as_u64())
                                 .unwrap_or(0);
@@ -1055,10 +1053,12 @@ impl GalaxyState {
                             .as_f64()
                             .zip(v["TotalCost"].as_f64())
                             .map(|(a, b)| a + b)
-                    } else if remove && previous.is_some_and(|n| n >= count && n > 0) {
+                    } else if let (true, Some(before), Some(after)) =
+                        (remove, previous.filter(|n| *n >= count && *n > 0), quantity)
+                    {
                         basis["cost"]
                             .as_f64()
-                            .map(|n| n * quantity.unwrap() as f64 / previous.unwrap() as f64)
+                            .map(|n| n * after as f64 / before as f64)
                     } else {
                         None
                     };

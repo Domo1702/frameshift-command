@@ -185,24 +185,49 @@ impl HudRuntime {
 }
 
 fn emit(app: &tauri::AppHandle, view: View) {
-    let _ = app.emit_to("main", "tactical-hud-production", view);
+    if let Err(error) = app.emit_to("main", "tactical-hud-production", view) {
+        tracing::warn!(%error, "Could not send the Tactical HUD view to the main window");
+    }
+}
+
+/// Reads one stored setting; a missing value is the default, an unreadable one is logged and then defaulted.
+fn stored<T: Default + serde::de::DeserializeOwned>(value: &Value, name: &str) -> T {
+    if value.is_null() {
+        return T::default();
+    }
+    serde_json::from_value(value.clone()).unwrap_or_else(|error| {
+        tracing::warn!(setting = name, %error, "Stored Tactical HUD setting is unreadable; using the default");
+        T::default()
+    })
 }
 
 fn read_preferences(raw: &Value) -> Preferences {
-    let mut prefs: Preferences =
-        serde_json::from_value(raw["notifications"].clone()).unwrap_or_default();
+    let mut prefs: Preferences = stored(&raw["notifications"], "notifications");
     prefs.enabled = raw["enabled"].as_bool().unwrap_or_default();
     prefs.mine_threshold = raw["mineThreshold"].as_f64().unwrap_or(30.).clamp(0., 100.);
-    prefs.priorities = serde_json::from_value(raw["priorities"].clone()).unwrap_or_default();
+    prefs.priorities = stored(&raw["priorities"], "priorities");
     prefs
 }
 
 fn persist_history(db: &Database, production: &Production) {
-    if production.prefs.persist {
-        // The active delivery queue is always ephemeral.
-        let data = serde_json::to_value(&production.engine.history).unwrap_or_default();
-        if db.get_pref(HISTORY_PREF).ok().flatten().as_ref() != Some(&data) {
-            let _ = db.set_pref(HISTORY_PREF, &data);
+    if !production.prefs.persist {
+        return;
+    }
+    // The active delivery queue is always ephemeral.
+    let data = match serde_json::to_value(&production.engine.history) {
+        Ok(data) => data,
+        Err(error) => {
+            tracing::error!(%error, "Could not encode Tactical HUD notification history");
+            return;
+        }
+    };
+    let saved = db.get_pref(HISTORY_PREF).unwrap_or_else(|error| {
+        tracing::warn!(%error, "Could not read saved Tactical HUD notification history");
+        None
+    });
+    if saved.as_ref() != Some(&data) {
+        if let Err(error) = db.set_pref(HISTORY_PREF, &data) {
+            tracing::error!(%error, "Could not save Tactical HUD notification history");
         }
     }
 }
@@ -214,7 +239,9 @@ pub fn update_preferences(app: &tauri::AppHandle, db: &Database, raw: &Value) {
     if let Ok(view) = app.state::<HudRuntime>().with(|state| {
         let prefs = read_preferences(raw);
         if !prefs.persist && state.production.prefs.persist {
-            let _ = db.set_pref(HISTORY_PREF, &Value::Null);
+            if let Err(error) = db.set_pref(HISTORY_PREF, &Value::Null) {
+                tracing::error!(%error, "Could not clear Tactical HUD notification history");
+            }
         }
         state.production.preferences(prefs, now_ms());
         if !state.production.prefs.enabled {
@@ -663,17 +690,18 @@ pub fn initialize(app: &tauri::AppHandle) {
         if let Ok(db) = app.state::<crate::desktop::Runtime>().live.lock() {
             let raw = db
                 .get_pref("tactical_hud_v1")
-                .ok()
-                .flatten()
+                .unwrap_or_else(|error| {
+                    tracing::error!(%error, "Could not read Tactical HUD settings; using defaults");
+                    None
+                })
                 .unwrap_or_default();
             let prefs = read_preferences(&raw);
             if prefs.persist {
-                inner.production.engine.history = db
-                    .get_pref(HISTORY_PREF)
-                    .ok()
-                    .flatten()
-                    .and_then(|value| serde_json::from_value(value).ok())
-                    .unwrap_or_default();
+                let saved = db.get_pref(HISTORY_PREF).unwrap_or_else(|error| {
+                    tracing::error!(%error, "Could not read Tactical HUD notification history");
+                    None
+                });
+                inner.production.engine.history = stored(&saved.unwrap_or_default(), "history");
             }
             inner.production.preferences(prefs, now_ms());
         }

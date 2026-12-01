@@ -308,7 +308,7 @@ export class EliteIntelClient {
       try {
         socket.close();
       } catch {
-        /* Already closed. */
+        // WHY: the socket is already closed, which is the state this wants.
       }
     }
   }
@@ -474,6 +474,7 @@ export class EliteIntelClient {
     try {
       value = JSON.parse(text);
     } catch {
+      // WHY: non-JSON messages are the chatter described above and are ignored.
       return;
     }
     if (!object(value)) return;
@@ -717,7 +718,7 @@ export class EliteIntelClient {
     try {
       this.deps.navigate('Navigation');
     } catch {
-      /* The answer does not depend on the page. */
+      // WHY: The answer does not depend on the page.
     }
     answer.then(
       (outcome) => {
@@ -773,7 +774,7 @@ export class EliteIntelClient {
     try {
       this.deps.navigate('Ships & Builds', 'saved-builds');
     } catch {
-      /* The answer does not depend on the page. */
+      // WHY: The answer does not depend on the page.
     }
     answer.then(
       (outcome) => {

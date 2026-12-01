@@ -37,6 +37,7 @@ export function ExplorerNotifications({
   const seen = useRef({ connection: '', ids: new Set<string>() }),
     opportunitySeen = useRef({ ids: new Set<string>() });
   useLayoutEffect(() => {
+    // WHY: this background runtime has no screen; the Explorer screen loads the same workspace and shows the error.
     void loadExplorerWorkspace(scope).catch(() => {});
   }, [scope]);
   useLayoutEffect(() => {

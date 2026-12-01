@@ -184,6 +184,10 @@ code reached in this stage. Each finding names the stage where the detailed work
    `companion:{id}:{file}` hashes (`journal.rs`, companion reconciliation). A front-end bug writing one of these
    could skip or repeat a data upgrade, or bypass a provider back-off. Fix: give `set_preference` an allow-list of
    front-end keys (or a `ui:` prefix), and refuse the rest. Labels: `security`, `robustness`, `api`. Stage 2.
+    **Status: resolved** (step 2). `db::is_backend_preference` names the backend-only keys (`*_projection_version`,
+    `*_retry_after`, `*_last_request`, `*_failures`, `*_epoch`, `companion:*`, `journal_directory`,
+    `selected_commander`) and `set_preference` refuses them. A refusal list was chosen over an allow-list because the
+    front end builds many keys at run time; no front-end code writes any of the refused keys. Tested.
 
 4. `src/lib/explorer-workspace.ts:73-82`, `src/components/ExplorerOperations.tsx:104`,
    `src/components/explorer/ExplorerNotifications.tsx:40`: **Explorer workspace saves and loads fail silently.**
@@ -198,6 +202,9 @@ code reached in this stage. Each finding names the stage where the detailed work
    (`OperationsRuntime.tsx:42,56`, `NavigationRuntime.tsx:119`) are reasonable but carry no `// WHY:`. Fix: give
    the Explorer workspace the same `error` field and display; add `// WHY:` comments to the intentional
    fire-and-forget calls. The chain idiom itself is finding 10. Labels: `error-handling`. Stages 4 and 5.
+    **Status: resolved** (step 2). `ExplorerOperations` already shows save and load errors (lines 84-91); the two
+    remaining silent calls (the unmount-time scroll save, the background notification runtime's load) and the three
+    fire-and-forget voice calls now carry `// WHY:` comments.
 
 5. `src-tauri/src/db.rs:8` (with 50 `Result<_, String>` signatures): **Errors are plain strings everywhere.** The crate
    alias `Result<T> = Result<T, String>` is the de facto convention, used by every module and command. It works
@@ -240,6 +247,8 @@ code reached in this stage. Each finding names the stage where the detailed work
    diagnostic, so a commander whose `Market.json` never updates has no clue why. One retry loop has a good comment;
    the other skips have none. Fix: split into read-and-parse, is-stale, and apply steps; record a diagnostic for
    files that fail repeatedly; mark the intended skips `// WHY:`. Labels: `error-handling`, `readability`. Stage 2.
+    **Status: partly resolved** (step 2). The intended skips carry `// WHY:` comments. Splitting the function into
+    read, staleness and apply steps moves to step 6 (size).
 
 9. Tooling: **The standard's gates are not enforced.** rustfmt disagrees with 33 files (381 hunks), Prettier with
    23, Clippy reports 30 warnings (examples: 5 "field assignment outside of initializer", 4 "too many arguments", 2
@@ -318,11 +327,17 @@ code reached in this stage. Each finding names the stage where the detailed work
     `lock().unwrap()` appears 13 times in `speech_local.rs`, `voice_library.rs` and `voice_library_desktop.rs`, which
     turns one panicked thread into a cascade. Fix: `if let` / `let ... else` where guarded; `map_err` on locks like
     the rest of the code base (`desktop.rs:250`). Labels: `robustness`. Stages 2 and 3.
+    **Status: mostly resolved** (step 2). Voice library locks go through `Manager::library()`, which recovers from a
+    poisoned lock (documented); the guarded `unwrap()`s in `markets.rs`, `voice_core.rs` and `state.rs` are rewritten
+    so they no longer depend on the guard. Left: 7 `lock().unwrap()` in `speech_local.rs` (Windows voice engine, which
+    may be replaced; see the voice note in the Linux parity section).
 
 17. `src/lib/elite-intel.ts` (3), `src/lib/updates.ts` (2), `src/lib/ships-studio.ts`,
     `src/components/VoiceSettings.tsx`: **7 catch blocks contain only a comment.** The comments explain the intent,
     so these are probably deliberate, but they are not in the standard's `// WHY:` form. Fix: reword as `// WHY:`;
     confirm each one really is safe to ignore. Labels: `error-handling`, `convention`. Stage 4.
+    **Status: resolved** (step 2). The comment-only catch blocks use `// WHY:`, with the terse ones reworded; one more
+    (non-JSON Elite Intel messages) was documented.
 
 18. 34 unused imports and locals (`tsc --noUnusedLocals`), for example `App.tsx:25,40,43`,
     `OperationsCockpit.tsx:8-10,34`, `Commodities.tsx:3,200`. The `Galaxy` component (`src/components/Galaxy.tsx:15`) is
@@ -490,6 +505,9 @@ Worth keeping through any refactor:
     main window simply stops updating, with nothing on screen or in diagnostics. Fix: on failure, set the connection
     status to an error the UI already shows (`connection(app, {"status":"Error"...})`), or record a diagnostic; add a
     `// WHY:` if ignoring an emit failure during shutdown is intended. Labels: `error-handling`.
+    **Status: resolved** (step 2). `publish_main` logs a poisoned lock, a failed snapshot and a failed emit (finding
+    29 provides the log). The snapshot also carries the connection status, so the log is the only place such a failure
+    can surface; `connection()` now logs every connection error once.
 
 29. Whole crate: **There is no logging.** The Rust code has 3 `println!`/`eprintln!` calls outside tests and no logging library;
     background failures (watcher thread, overlays, voice, providers) surface only if they happen to be written into a
@@ -498,6 +516,11 @@ Worth keeping through any refactor:
     a rotating file in the app data directory, and log at the existing boundaries: the watcher loop
     (`desktop.rs:153,194`), `publish_main`, and command errors. A new dependency needs team approval. Labels:
     `error-handling`, `tooling`.
+    **Status: resolved** (step 2, decision D2). `tracing` with `tracing-subscriber` and `tracing-appender` (the
+    writer half of the same project): `src-tauri/src/logging.rs` writes `frameshift.<date>.log` to the app log folder,
+    daily, last 7 kept, INFO and above, no credentials or journal content. Logged so far: connection errors, snapshot
+    publication, Tactical HUD settings and history, Spansh throttling, renderer recovery. Further boundaries get log
+    calls as their modules are worked on.
 
 30. `src-tauri/src/state.rs:12,22-26,259-282`, `desktop.rs:27,75-81`: **Closed sets of values are strings.**
     `Evidence.classification` holds `"CACHED"` / `"LIVE_CONFIRMED"`; `GalaxyState.mode` holds `"Legacy"`,
@@ -553,6 +576,9 @@ Worth keeping through any refactor:
     preference), and compares paths without canonicalising them, so a custom or `..` path passes. Writing a new
     `.sqlite` file there does not modify journals, but it defeats the guard's intent. Fix: canonicalise and also check
     the saved journal directory. Labels: `security`, `robustness`.
+    **Status: resolved** (step 2). The backup folder is resolved with `canonicalize` and compared with both the
+    default and the connected journal folder (also resolved). The backup is still written to the path the user chose,
+    so SQLite never sees a Windows `\\?\` path.
 
 38. `src-tauri/src/state.rs:32`: **`Commander` derives `Default`**, and a default commander (empty `id`, `name`,
     `mode`) is not a valid one; `navigation::seed` (`navigation.rs:568`) creates such commanders during a rebuild. The
@@ -659,6 +685,10 @@ that touch the outside world (network, OpenAI, Windows APIs, child processes, ov
 
     Fix: add `// SAFETY:` comments, and consider moving the Win32 calls into one `win32` module with safe wrappers.
     Labels: `robustness`, `convention`.
+    **Status: mostly resolved** (step 2). The COM drop order is fixed (`stream` is released before
+    `CoUninitialize`). `// SAFETY:` comments added to every `unsafe` site in `explorer_overlay.rs`,
+    `navigation_hotkeys.rs` and `renderer_recovery.rs`. Left: the 12 sites in `speech_windows.rs` and
+    `speech_local.rs` (Windows voice engine, may be replaced). Not compiled on Linux; confirm with a Windows build.
 
 43. Network modules: **Provider plumbing is solved several different ways.** This extends findings 13 and 27.
     - **Rate limiting, three ways:** the in-memory `spansh_gate`; timestamps written to the `preferences` table on
@@ -726,6 +756,8 @@ that touch the outside world (network, OpenAI, Windows APIs, child processes, ov
     stored preference that no longer deserialises becomes the default with no message (`unwrap_or_default`), and
     history writes ignore errors (`let _`). Fix: report a preferences error in `HudStatus.error` (which the UI already
     shows), or add a `// WHY:` where silent defaulting is intended. Labels: `error-handling`.
+    **Status: resolved** (step 2). Unreadable stored HUD settings are logged and then defaulted (a missing value is
+    still a silent default); history encode, read, save and clear failures and the view emit are logged.
 
 52. `src-tauri/src/renderer_recovery.rs:4,7`, `explorer_overlay.rs:492`: **Correction to stage 1: three lint
     suppressions exist.** Stage 1 searched for `#[allow(` and missed `#[cfg_attr(not(windows), allow(...))]`. The two
@@ -862,6 +894,8 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     the comment, and propagate the error so the lifecycle becomes `Degraded`. Labels: `clarity`, `error-handling`.
     **Status: partly resolved** (step 1). `source_range` is documented. Propagating the `session_boundary` error moves
     to step 2 with the other error-handling fixes.
+    **Status: resolved** (step 2). `session_boundary` returns `Result`; the watcher propagates the error, which
+    becomes a connection error (shown, logged, HUD marked Degraded).
 
 63. `src-tauri/src/navigation_desktop.rs:125-140`: **The navigation lookup cache read hides database errors and uses
     a different database.** `.ok()` turns a query failure into a cache miss, and the read goes through
@@ -869,6 +903,8 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `optional()` with error propagation and the same database as the other caches. Labels: `error-handling`,
     `consistency`.
     **Status: moved to step 2** (error handling), with the database choice in finding 33.
+    **Status: partly resolved** (step 2). The cache read propagates database errors (`.optional()`); an unreadable
+    entry is a documented miss. The database choice stays with finding 33 (step 3).
 
 ---
 
@@ -960,6 +996,8 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `use-engineering-planner.ts` and others. These hold the save chains (finding 10), error reporting (finding 4) and
     stale-response guards, which is where regressions hide. Fix: tests with a mocked `command`, in the style of
     `route-voice.test.ts` and `navigation-action.test.ts`, starting with the workspace stores. Labels: `testing`.
+    **Status: ongoing.** Tests are added module by module as each comes off the ESLint list. Added in steps 1 and 2:
+    `use-tauri-event`, `consent`, `utils` (`fnv1a32`).
 
 ### Low
 
@@ -973,6 +1011,9 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `plannedCargo` are copied into the build without a type or range check. The structural checks around them are
     good. Fix: narrow from `unknown` (or a schema, if one is adopted under finding 6) and clamp the two numbers. This
     is a concrete instance of findings 1 and 20 at a user-input boundary. Labels: `robustness`.
+    **Status: resolved** (step 2). `plannedFuel` and `plannedCargo` are accepted only as finite non-negative numbers,
+    otherwise 0 (capacity is still checked by build validation). Tested in `planning.test.ts`. Narrowing the whole
+    envelope from `unknown` stays with findings 1 and 20.
 
 71. `src/lib/operations-alerts.ts:11-15`, `src/lib/scan-species.ts`, `src/components/NavigationRuntime.tsx`: **The
     same FNV-1a hash helper is written three times.** Fix: one exported `hashId()` in `utils.ts`. Labels:
@@ -1031,6 +1072,10 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     is sent without it, but the screens can say otherwise. Fix: one consent store, loaded once and written only
     through a function like Settings' `preference()` (update after success, show failure). Labels: `consistency`,
     `privacy`, `error-handling`.
+    **Status: resolved** (step 2). `src/lib/consent.ts`: `useConsent(key)` and `setConsent()` share one cached
+    value per consent, changed only after the backend stored it. `MaterialDetails`, `Commodities` (now showing a failed
+    write), `ExobiologySettings`, `use-exobiology-community` and the Settings consent toggles use it. `App` still loads
+    the three consents it passes down as props, and Settings updates both together. Tested.
 
 73. `.github/workflows/linux-build.yml`, `playwright.config.ts:7`: **The UI test suite never runs in CI.** Most
     UI behaviour is covered by 58 Playwright specs in `tests/ui/`; only 22 of 101 components have unit tests. CI runs
@@ -1039,6 +1084,10 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     at all. Fix: run Playwright's bundled Chromium in CI (keep Edge as an optional local project if Windows fidelity
     matters), and add `npm run test:ui` to the workflow. The fixture bridges those specs rely on are reviewed in
     stage 6. Labels: `testing`, `tooling`.
+    **Status: resolved** (step 2). `playwright.config.ts` uses Edge on Windows and the bundled Chromium elsewhere
+    (`PLAYWRIGHT_CHANNEL` overrides). All 262 tests pass on Chromium on Linux. New `ui` job in `checks.yml` runs them
+    and uploads `test-results/` as an artifact. `material-artwork.spec.ts` also wrote into tracked files
+    (`docs/artwork-previews/`); it now writes to `test-results/artwork-previews/` (completes finding 78 for specs).
 
 74. `src/components/` (78 call sites in 31 files, 36 distinct commands): **Screens call the backend directly.**
     Command names and argument shapes are written inline in components, for example `query_galaxy` in 15 places
@@ -1141,6 +1190,7 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `status = 'completed'`, which `navigation.rs` does. UI tests can therefore pass against behaviour the app does not
     have. Fix: generate fixture snapshots from Rust (the same mechanism proposed in finding 64), and limit fixtures
     to canned responses, with behaviour asserted in Rust tests. Labels: `testing`, `duplication`.
+    **Status: moved to step 4.** Generating fixture snapshots from Rust belongs with the `ts-rs` work (finding 64).
 
 81. `docs/` (14 feature docs, for example `MINING-COMPACT-CONSOLE.md`, `SHIPS-STUDIO.md`,
     `MATERIALS-SURFACE-TRACKER.md`, `ENGINEERING-PLANNER-PREVIEW.md`, `DASHBOARD-CONSOLE.md`, last edited 14-23
@@ -1208,7 +1258,7 @@ working on both systems: the journal folder (Linux looks under Proton and every 
 | L5 | Web view crash recovery (`renderer_recovery.rs`) | WebView2 renderer-exit hook | WebKitGTK "web process terminated" signal, reached through Tauri's `with_webview` | Per-system implementations, shared recovery budget |
 | L6 | Voice storage checks (`voice_library.rs`) | rejects reparse points and UNC paths | a link check through `symlink_metadata` works on both systems | One shared version |
 | L7 | Hidden child processes (`creation_flags`) | `CREATE_NO_WINDOW`, `BELOW_NORMAL_PRIORITY_CLASS` | not needed (no console windows); lower priority via `nice` is optional | Stays Windows-only |
-| L8 | Playwright UI tests (`playwright.config.ts`) | `channel: 'msedge'` | bundled Chromium; also unblocks Playwright in CI (finding 73) | One shared configuration |
+| L8 | Playwright UI tests (`playwright.config.ts`) (**done** in refactoring step 2) | `channel: 'msedge'` | bundled Chromium; also unblocks Playwright in CI (finding 73) | One shared configuration |
 | L9 | Native smoke scripts (`scripts/*-smoke.mjs`) | Windows `.exe` paths and `msedgedriver` | `tauri-driver` on Linux uses `WebKitWebDriver`; choose app path and driver per system (finding 79) | One shared set of scripts |
 
 **Voice note (L2, L3).** The voice engine itself is under separate discussion with the maintainer: the SAPI voices

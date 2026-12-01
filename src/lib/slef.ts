@@ -90,6 +90,12 @@ export function exportSlef(build: Build) {
     },
   ];
 }
+/** A planned fuel or cargo amount from an imported file: a finite, non-negative number, otherwise 0. */
+function plannedAmount(custom: unknown, key: 'plannedFuel' | 'plannedCargo'): number {
+  const value: unknown =
+    custom && typeof custom === 'object' ? (custom as Record<string, unknown>)[key] : undefined;
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0;
+}
 export function importSlef(raw: unknown): Build[] {
   if (!Array.isArray(raw) || !raw.length || raw.length > 50)
     throw new Error('Expected 1–50 SLEF loadouts');
@@ -108,8 +114,9 @@ export function importSlef(raw: unknown): Build[] {
       entry.data.ShipName || `${catalog.ships[ship].properties.name} imported`,
     ).slice(0, 200);
     if (entry.header.appName === 'FrameShift Command') {
-      build.fuel = entry.header.appCustomProperties?.plannedFuel ?? 0;
-      build.cargo = entry.header.appCustomProperties?.plannedCargo ?? 0;
+      const custom: unknown = entry.header.appCustomProperties;
+      build.fuel = plannedAmount(custom, 'plannedFuel');
+      build.cargo = plannedAmount(custom, 'plannedCargo');
     }
     const mapping = journalSlots(ship),
       warnings: string[] = [],

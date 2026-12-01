@@ -21,6 +21,8 @@ mod explorer_overlay;
 mod explorer_tests;
 pub mod hud_exobiology;
 pub mod journal;
+#[cfg(feature = "desktop")]
+mod logging;
 pub mod markets;
 pub mod mining_intel;
 pub mod navigation;

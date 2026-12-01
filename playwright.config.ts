@@ -4,7 +4,10 @@ export default defineConfig({
   fullyParallel: false,
   use: {
     baseURL: 'http://127.0.0.1:1420',
-    channel: 'msedge',
+    // Microsoft Edge on Windows (the WebView2 engine the app ships with); Playwright's bundled Chromium elsewhere,
+    // including CI. PLAYWRIGHT_CHANNEL overrides either.
+    channel:
+      process.env.PLAYWRIGHT_CHANNEL || (process.platform === 'win32' ? 'msedge' : undefined),
     viewport: { width: 1440, height: 960 },
     screenshot: 'only-on-failure',
   },

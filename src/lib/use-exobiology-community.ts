@@ -8,6 +8,7 @@ import { systemScope } from './system-workspace';
 import { systemId } from './explorer';
 import type { Commander, ProviderResult } from './types';
 import type { IntelligencePreferences } from './exobiology-prefs';
+import { useConsent } from './consent';
 export function useExobiologyCommunity(
   c: Commander | undefined,
   demo: boolean,
@@ -23,13 +24,9 @@ export function useExobiologyCommunity(
   const context = `${scope}:${id}:${name}`;
   const [error, setError] = useState({ context: '', message: '' }),
     [busy, setBusy] = useState(false);
-  const consent = useQuery({
-    queryKey: ['exobiology-consent'],
-    queryFn: () => command<boolean | null>('get_preference', { key: 'exobiology_canonn_opt_in' }),
-    staleTime: Infinity,
-  });
+  const consent = useConsent('exobiology_canonn_opt_in');
   const allowed =
-    !!c && !demo && !!name && desktop && prefs.enabled && prefs.community && consent.data === true;
+    !!c && !demo && !!name && desktop && prefs.enabled && prefs.community && consent.enabled;
   const key = ['exobiology-community', scope, id, name];
   const args = {
     scope,
@@ -105,7 +102,7 @@ export function useExobiologyCommunity(
   return {
     data: allowed ? query.data : undefined,
     allowed,
-    consent: consent.data === true,
+    consent: consent.enabled,
     loading: (allowed && query.isFetching) || busy,
     refresh,
     error: allowed
@@ -115,7 +112,7 @@ export function useExobiologyCommunity(
       ? 'Community lookups disabled during replay.'
       : !desktop
         ? 'Community lookups require the desktop Preview.'
-        : !consent.data
+        : !consent.enabled
           ? 'Canonn lookups are off. Enable the provider in Exobiology settings.'
           : !prefs.community
             ? 'Community lookups disabled for this Commander.'

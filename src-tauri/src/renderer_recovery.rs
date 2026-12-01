@@ -28,6 +28,8 @@ pub fn install(window: &tauri::WebviewWindow) -> crate::db::Result<()> {
         .app_log_dir()
         .ok()
         .map(|p| p.join("renderer-recovery.log"));
+    // SAFETY: `with_webview` runs the closure on the thread that owns the WebView2 controller, and the COM
+    // interfaces used here come from that controller and are not sent to another thread.
     window
         .with_webview(move |view| unsafe {
             let budget = Mutex::new(RecoveryBudget::default());
@@ -97,7 +99,7 @@ pub fn install(window: &tauri::WebviewWindow) -> crate::db::Result<()> {
             if let Ok(core) = view.controller().CoreWebView2() {
                 let mut token = 0;
                 if let Err(error) = core.add_ProcessFailed(&handler, &mut token) {
-                    eprintln!("Could not install renderer recovery: {error}");
+                    tracing::error!(%error, "Could not install renderer recovery");
                 }
             }
         })

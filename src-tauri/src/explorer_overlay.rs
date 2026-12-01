@@ -45,6 +45,8 @@ mod game {
             },
         },
     };
+    /// # Safety
+    /// `hwnd` must be a window handle; a stale handle only makes the Win32 calls fail, which returns `None`.
     unsafe fn bounds(hwnd: HWND) -> Option<GameWindow> {
         if IsWindowVisible(hwnd) == 0 || IsIconic(hwnd) != 0 {
             return None;
@@ -64,7 +66,12 @@ mod game {
             GetAncestor(GetForegroundWindow(), GA_ROOT) == hwnd,
         ))
     }
+    /// `EnumWindows` callback.
+    /// # Safety
+    /// `data` must be the address of an `Option<GameWindow>` that outlives the `EnumWindows` call (see `window`).
     unsafe extern "system" fn found(hwnd: HWND, data: LPARAM) -> BOOL {
+        // SAFETY: `window` passes `&mut result` and blocks in `EnumWindows` until every callback has returned, so
+        // the pointer is valid and nothing else accesses `result` meanwhile.
         let result = &mut *(data as *mut Option<GameWindow>);
         let mut pid = 0;
         GetWindowThreadProcessId(hwnd, &mut pid);
@@ -89,6 +96,8 @@ mod game {
         1
     }
     pub fn window() -> Option<GameWindow> {
+        // SAFETY: plain Win32 queries on window handles the system just returned. `result` lives on this stack frame
+        // for the whole synchronous `EnumWindows` call, which is what `found` requires.
         unsafe {
             #[cfg(feature = "preview")]
             if let Ok(title) = std::env::var("FRAMESHIFT_OVERLAY_TEST_WINDOW_TITLE") {
@@ -257,6 +266,7 @@ pub fn notification_sound(app: tauri::AppHandle, id: String) -> Result<()> {
     }
     drop(s);
     #[cfg(windows)]
+    // SAFETY: `MessageBeep` takes a plain integer and touches no memory of ours.
     unsafe {
         windows_sys::Win32::System::Diagnostics::Debug::MessageBeep(0);
     }
@@ -491,6 +501,8 @@ fn tick(app: &tauri::AppHandle) -> Result<()> {
     }
     Ok(())
 }
+/// WinEvent hook callback. It reads none of its arguments and only wakes the overlay loop, so it is sound for any
+/// values the system passes.
 #[cfg(windows)]
 unsafe extern "system" fn window_event(
     _: windows_sys::Win32::UI::Accessibility::HWINEVENTHOOK,
@@ -549,6 +561,8 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     #[cfg(windows)]
     let hook_thread = {
         let (id_tx, id_rx) = mpsc::channel();
+        // SAFETY: this thread owns its message queue and the hooks it installs; `msg` is a zeroed plain-data MSG
+        // written only by the system; the hooks are removed on this same thread before it exits.
         std::thread::spawn(move || unsafe {
             use windows_sys::Win32::UI::{
                 Accessibility::{SetWinEventHook, UnhookWinEvent},
@@ -615,6 +629,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
         }
         #[cfg(windows)]
         if let Some(id) = hook_thread {
+            // SAFETY: posting a message to a thread id only queues it; an id that has exited makes the call fail.
             unsafe {
                 windows_sys::Win32::UI::WindowsAndMessaging::PostThreadMessageW(
                     id,

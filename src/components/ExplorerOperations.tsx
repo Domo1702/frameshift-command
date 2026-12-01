@@ -101,6 +101,7 @@ export function ExplorerOperations({
             [view]: main.scrollTop,
           },
         });
+        // WHY: this runs while the screen unmounts, so there is nowhere to show an error; the next save retries.
         void saveExplorerWorkspace(scope).catch(() => {});
       }
     };

@@ -87,6 +87,20 @@ fn index_powerplay_event(
     }
     Ok(())
 }
+/// Whether a preference key is written only by the backend: data-upgrade markers, provider back-off state,
+/// companion-file hashes, and keys that have their own validated command. `set_preference` refuses these.
+pub fn is_backend_preference(key: &str) -> bool {
+    const SUFFIXES: &[&str] = &[
+        "_projection_version",
+        "_retry_after",
+        "_last_request",
+        "_failures",
+        "_epoch",
+    ];
+    key.starts_with("companion:")
+        || matches!(key, "journal_directory" | "selected_commander")
+        || SUFFIXES.iter().any(|suffix| key.ends_with(suffix))
+}
 /// Commander fields that hold the latest companion-file snapshot (`Market.json`, `ShipLocker.json`, ...).
 const COMPANION_SNAPSHOTS: &[&str] = &[
     "Status",
@@ -943,6 +957,30 @@ impl Database {
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn backend_preferences_are_recognised_and_ui_keys_are_not() {
+        for key in [
+            "carrier_projection_version",
+            "powerplay_elitehub_retry_after",
+            "route_edsm_last_request",
+            "powerplay_elitehub_failures",
+            "powerplay_cache_epoch",
+            "companion:F1:Live:Market.json",
+            "journal_directory",
+            "selected_commander",
+        ] {
+            assert!(super::is_backend_preference(key), "{key}");
+        }
+        for key in [
+            "surface_settings",
+            "eddata_opt_in",
+            "tactical_hud_v1",
+            "powerplay_workspace:live:F1",
+            "carrier_overlay_v1",
+        ] {
+            assert!(!super::is_backend_preference(key), "{key}");
+        }
+    }
     #[test]
     fn carrier_upgrade_preserves_other_data_and_persists_separate_profiles() {
         use serde_json::json;

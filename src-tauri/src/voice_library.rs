@@ -81,6 +81,14 @@ pub struct Manager {
 }
 pub type SharedLibrary = Arc<Manager>;
 impl Manager {
+    /// The library status, even after a panic on another thread.
+    // WHY: the lock guards plain status fields (paths, flags, progress), which stay meaningful if another thread
+    // panicked while holding it; recovering avoids turning one failed install into a crash on every status read.
+    pub fn library(&self) -> std::sync::MutexGuard<'_, Library> {
+        self.inner
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
     pub fn new(root: PathBuf, settings: EngineSettings) -> SharedLibrary {
         Arc::new(Self {
             inner: Mutex::new(Library {
@@ -112,17 +120,17 @@ impl Manager {
             .root
             .clone();
         if !root.join(PACK).exists() {
-            self.inner.lock().unwrap().verified = false;
+            self.library().verified = false;
             return Ok(false);
         }
         let result = verify_pack(&root.join(PACK), || self.shutdown.load(Ordering::SeqCst));
-        let mut l = self.inner.lock().unwrap();
+        let mut l = self.library();
         l.verified = result.is_ok();
         l.error = result.as_ref().err().cloned();
         result.map(|_| true)
     }
     pub fn status(&self) -> Value {
-        let l = self.inner.lock().unwrap();
+        let l = self.library();
         json!({"packId":PACK,"installed":l.verified,"present":l.root.join(PACK).exists(),"root":l.root,"settings":l.settings,"busy":l.busy,"progress":l.progress,"error":l.error,"metrics":l.metrics,"downloadBytes":ARCHIVES.iter().map(|a|a.1).sum::<u64>(),"installedBytes":if l.verified{assets().iter().map(|f|f.size).sum::<u64>()}else{0},"cacheBytes":cache_files(&l.root.join("cache")).iter().map(|(_,s,_)|s).sum::<u64>(),"voices":library_voices(l.verified)})
     }
 }
@@ -327,7 +335,7 @@ fn download(
     })
 }
 pub fn install(manager: &Manager, imports: Option<Vec<PathBuf>>) -> Result<(), String> {
-    let root = manager.inner.lock().unwrap().root.clone();
+    let root = manager.library().root.clone();
     owned(&root, true)?;
     if root.join(PACK).exists() {
         return Err("Remove the existing unused pack before reinstalling".into());

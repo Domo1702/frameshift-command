@@ -54,13 +54,24 @@ impl Runtime {
 fn publish_main(app: &tauri::AppHandle) {
     let runtime = app.state::<Runtime>();
     // Serialize comparison and dispatch so concurrent commands cannot reorder deltas.
-    if let Ok(mut stream) = runtime.publication.lock() {
-        if let Ok(snapshot) = runtime.snapshot() {
-            if let Some(frame) = stream.update(snapshot) {
-                let _ = app.emit_to("main", "commander-state", frame);
-            }
+    let Ok(mut stream) = runtime.publication.lock() else {
+        tracing::error!("Snapshot publication lock is poisoned; the main window will not update");
+        return;
+    };
+    // WHY: the snapshot also carries the connection status, so a failure here cannot be shown on screen; the log
+    // is the only place it can surface.
+    let snapshot = match runtime.snapshot() {
+        Ok(snapshot) => snapshot,
+        Err(error) => {
+            tracing::error!(%error, "Could not build the commander snapshot");
+            return;
         }
     };
+    if let Some(frame) = stream.update(snapshot) {
+        if let Err(error) = app.emit_to("main", "commander-state", frame) {
+            tracing::warn!(%error, "Could not send the commander snapshot to the main window");
+        }
+    }
 }
 pub(crate) fn publish(app: &tauri::AppHandle) {
     crate::voice::sync_context(app);
@@ -72,6 +83,9 @@ pub(crate) fn publish(app: &tauri::AppHandle) {
 }
 fn connection(app: &tauri::AppHandle, value: Value) {
     let runtime = app.state::<Runtime>();
+    if value["status"] == "Error" {
+        tracing::error!(message = %value["message"], "Journal connection error");
+    }
     if value["status"] != "Watching" {
         let phase = match value["status"].as_str() {
             Some("Importing") => "Initialising",
@@ -139,7 +153,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
                 None => journal::scan(&mut db, &directory, historical)?,
             };
             if changed.is_none() || added > 0 {
-                hud_session = crate::hud_telemetry::Production::session_boundary(&db, &directory);
+                hud_session = crate::hud_telemetry::Production::session_boundary(&db, &directory)?;
             }
             let (snapshots, status) =
                 journal::reconcile_companions_with_status(&mut db, &directory)?;
@@ -284,6 +298,9 @@ fn set_preference(
     if key.len() > 100 || value.to_string().len() > 1_000_000 {
         return Err("Preference exceeds size limit".into());
     }
+    if crate::db::is_backend_preference(&key) {
+        return Err("This setting is managed by the app and cannot be changed here".into());
+    }
     let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
     db.set_pref(&key, &value)?;
     if key == "tactical_hud_v1" {
@@ -336,8 +353,28 @@ fn export_backup(runtime: State<Runtime>, path: String) -> Result<()> {
     if target.extension().and_then(|x| x.to_str()) != Some("sqlite") {
         return Err("Use a .sqlite backup file".into());
     }
-    if let Some(dir) = journal::default_directory() {
-        if target.starts_with(dir) {
+    // Compare real locations, so `..` segments and links cannot slip a backup into a journal folder.
+    if target.file_name().is_none() {
+        return Err("Choose a backup file name".into());
+    }
+    let folder = match target.parent() {
+        Some(parent) if !parent.as_os_str().is_empty() => parent,
+        _ => return Err("Choose a folder for the backup".into()),
+    };
+    let folder = folder
+        .canonicalize()
+        .map_err(|_| "The backup folder does not exist")?;
+    let connected = {
+        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        db.get_pref("journal_directory")?
+            .and_then(|v| v.as_str().map(PathBuf::from))
+    };
+    let journal_folders = [journal::default_directory(), connected]
+        .into_iter()
+        .flatten()
+        .filter_map(|dir| dir.canonicalize().ok());
+    for journals in journal_folders {
+        if folder.starts_with(&journals) {
             return Err("Backups cannot be written into the game journal directory".into());
         }
     }
@@ -1008,6 +1045,11 @@ pub fn run() {
             }
         })
         .setup(|app| {
+            if let Ok(directory) = app.path().app_log_dir() {
+                if let Some(guard) = crate::logging::init(&directory) {
+                    app.manage(guard);
+                }
+            }
             if cfg!(feature = "preview")
                 && ![
                     "com.frameshift.command.engineering-preview",
