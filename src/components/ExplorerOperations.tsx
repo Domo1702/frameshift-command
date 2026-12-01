@@ -338,7 +338,7 @@ export function ExplorerOperations({
           onBiology={biology}
         />
       )}
-      {history && <ExplorerHistory index={index} onClose={() => setHistory(false)} />}
+      {history && <ExplorerHistory commander={c} index={index} onClose={() => setHistory(false)} />}
       {settings && (
         <StudioModal title="Explorer Notifications" onClose={() => setSettings(false)}>
           <div className="explorer-operations">

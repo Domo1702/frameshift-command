@@ -84,10 +84,7 @@ test('collected estimates update across systems and views; sales, loss and reloa
     const f = (window as any).__dashboardFixture,
       s = f.snapshot(),
       c = s.state.commanders[s.state.active];
-    c.explorer.history.loss = {
-      event: 'Died',
-      timestamp: new Date(Date.now() + 2000).toISOString(),
-    };
+    c.explorer.last_death = new Date(Date.now() + 2000).toISOString();
     c.explorer.revision++;
     f.update(s);
   });

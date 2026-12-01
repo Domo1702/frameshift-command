@@ -66,7 +66,6 @@ function commander(): Commander {
     explorer: {
       systems: { '1': { name: 'Alpha', address: 1 } },
       organics: {},
-      history: {},
       sales: {},
       route: null,
       route_updated: '',
@@ -305,7 +304,7 @@ describe('Explorer evidence and progress', () => {
       cartographic: 0,
       cartographicCount: 0,
     });
-    c.explorer!.history.loss = { event: 'Died', timestamp: '2026-10-27T12:00:00Z' };
+    c.explorer!.last_death = '2026-10-27T12:00:00Z';
     c.explorer!.revision++;
     totals = earnings(explorerIndex(c));
     expect(totals).toMatchObject({ organic: 0, cartographic: 0, unknown: 0 });

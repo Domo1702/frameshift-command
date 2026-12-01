@@ -2,14 +2,14 @@ import { test, expect } from '@playwright/test';
 import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
 
-test('large exploration history stays shared across 200 live deltas; missing frames recover', async ({
+test('a large unchanged body index stays shared across 200 live deltas; missing frames recover', async ({
   page,
 }) => {
   const initial = explorerSnapshot();
   initial.stream_revision = 1;
   const commander = initial.state.commanders[initial.state.active];
   for (let i = 0; i < 24000; i++)
-    commander.explorer.history[`large-${i}`] = {
+    commander.surface_bodies[`large-${i}`] = {
       id: `large-${i}`,
       event: 'Scan',
       system_key: '1',
@@ -36,8 +36,8 @@ test('large exploration history stays shared across 200 live deltas; missing fra
     const f = (window as any).__dashboardFixture;
     const first = useApp.getState().snapshot!,
       id = first.state.active!;
-    const history = first.state.commanders[id].explorer!.history;
-    let sameHistory = true,
+    const bodies = first.state.commanders[id].surface_bodies!;
+    let sameBodies = true,
       totalTransportBytes = 0;
     for (let i = 2; i <= 201; i++) {
       const previous = useApp.getState().snapshot!,
@@ -66,8 +66,7 @@ test('large exploration history stays shared across 200 live deltas; missing fra
       };
       totalTransportBytes += JSON.stringify(frame).length;
       f.update(next, frame);
-      sameHistory &&=
-        useApp.getState().snapshot!.state.commanders[id].explorer!.history === history;
+      sameBodies &&= useApp.getState().snapshot!.state.commanders[id].surface_bodies === bodies;
       if (i % 20 === 0) await new Promise(requestAnimationFrame);
     }
     // The server has revision 203; revision 202 was missed by this listener.
@@ -77,10 +76,10 @@ test('large exploration history stays shared across 200 live deltas; missing fra
       base_revision: 202,
       patch: { fields: { demo: { value: true } } },
     });
-    return { sameHistory, totalTransportBytes, historyRecords: Object.keys(history).length };
+    return { sameBodies, totalTransportBytes, bodyRecords: Object.keys(bodies).length };
   });
-  expect(result.sameHistory).toBe(true);
-  expect(result.historyRecords).toBeGreaterThanOrEqual(24000);
+  expect(result.sameBodies).toBe(true);
+  expect(result.bodyRecords).toBeGreaterThanOrEqual(24000);
   expect(result.totalTransportBytes).toBeLessThan(50000);
   await expect(page.getByLabel('Simple Explorer overview')).toBeVisible();
   await expect

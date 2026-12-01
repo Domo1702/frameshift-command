@@ -39,8 +39,24 @@ fn persist_projection(tx: &Connection, state: &GalaxyState) -> Result<()> {
     }
     Ok(())
 }
-fn index_explorer(tx: &Connection, previous: &GalaxyState, next: &GalaxyState) -> Result<()> {
-    for (id, c) in &next.commanders {
+/// Writes one explorer record (a system, organic, history observation or sale) to `explorer_records`.
+fn write_explorer_record(
+    tx: &Connection,
+    commander: &str,
+    kind: &str,
+    key: &str,
+    record: &Value,
+) -> Result<()> {
+    tx.execute("INSERT INTO explorer_records(commander,kind,id,system,body,timestamp,data) VALUES(?,?,?,?,?,?,?) ON CONFLICT(commander,kind,id) DO UPDATE SET system=excluded.system,body=excluded.body,timestamp=excluded.timestamp,data=excluded.data",params![commander,kind,key,record["system"].as_str().or(record["name"].as_str()).unwrap_or(""),text(record,"body"),record["timestamp"].as_str().or(record["last_recorded"].as_str()).or(record["visited_at"].as_str()).unwrap_or(""),record.to_string()]).map_err(|e|e.to_string())?;
+    Ok(())
+}
+/// Writes the explorer records that changed, and the history observations recorded since the last save (which live
+/// only in `explorer_records`, not in the projection).
+fn index_explorer(tx: &Connection, previous: &GalaxyState, next: &mut GalaxyState) -> Result<()> {
+    for (id, c) in &mut next.commanders {
+        for (key, record) in std::mem::take(&mut c.explorer.new_history) {
+            write_explorer_record(tx, id, "history", &key, &record)?;
+        }
         let old = previous.commanders.get(id).map(|c| &c.explorer);
         if old.is_some_and(|o| o.revision == c.explorer.revision) {
             continue;
@@ -48,15 +64,41 @@ fn index_explorer(tx: &Connection, previous: &GalaxyState, next: &GalaxyState) -
         for (kind, records, before) in [
             ("system", &c.explorer.systems, old.map(|o| &o.systems)),
             ("organic", &c.explorer.organics, old.map(|o| &o.organics)),
-            ("history", &c.explorer.history, old.map(|o| &o.history)),
             ("sale", &c.explorer.sales, old.map(|o| &o.sales)),
         ] {
             for (key, record) in records {
                 if before.and_then(|b| b.get(key)) == Some(record) {
                     continue;
                 }
-                tx.execute("INSERT INTO explorer_records(commander,kind,id,system,body,timestamp,data) VALUES(?,?,?,?,?,?,?) ON CONFLICT(commander,kind,id) DO UPDATE SET system=excluded.system,body=excluded.body,timestamp=excluded.timestamp,data=excluded.data",params![id,kind,key,record["system"].as_str().or(record["name"].as_str()).unwrap_or(""),text(record,"body"),record["timestamp"].as_str().or(record["last_recorded"].as_str()).or(record["visited_at"].as_str()).unwrap_or(""),record.to_string()]).map_err(|e|e.to_string())?;
+                write_explorer_record(tx, id, kind, key, record)?;
             }
+        }
+    }
+    Ok(())
+}
+/// Moves history from saves that still carried it in the projection into `explorer_records`, and rebuilds each
+/// commander's set of applied events from the table.
+fn load_explorer_history(connection: &Connection, state: &mut GalaxyState) -> Result<()> {
+    for (id, c) in &mut state.commanders {
+        for (key, record) in std::mem::take(&mut c.explorer.legacy_history) {
+            if record["event"] == "Died" {
+                let at = text(&record, "timestamp");
+                if at > c.explorer.last_death {
+                    c.explorer.last_death = at;
+                }
+            }
+            write_explorer_record(connection, id, "history", &key, &record)?;
+        }
+        let mut statement = connection
+            .prepare("SELECT id FROM explorer_records WHERE commander=? AND kind='history'")
+            .map_err(|e| e.to_string())?;
+        let keys = statement
+            .query_map([id], |r| r.get::<_, String>(0))
+            .map_err(|e| e.to_string())?;
+        for key in keys {
+            c.explorer
+                .seen
+                .insert(crate::explorer::seen_key(&key.map_err(|e| e.to_string())?));
         }
     }
     Ok(())
@@ -326,11 +368,12 @@ impl Database {
             .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
             .optional()
             .map_err(|e| e.to_string())?;
-        let state = match raw {
+        let mut state = match raw {
             Some(s) => serde_json::from_str(&s)
                 .map_err(|e| format!("State projection is unreadable: {e}"))?,
             None => GalaxyState::default(),
         };
+        load_explorer_history(&connection, &mut state)?;
         let mut db = Self {
             connection,
             state,
@@ -356,7 +399,8 @@ impl Database {
         {
             let mut next = db.state.clone();
             for commander in next.commanders.values_mut() {
-                crate::hud_exobiology::hydrate(commander);
+                let deaths = db.recorded_deaths(&commander.id)?;
+                crate::hud_exobiology::hydrate(commander, &deaths);
             }
             db.save_state(next)?;
         }
@@ -949,17 +993,56 @@ impl Database {
         }
         tx.execute("INSERT INTO checkpoints(source,position,prefix) VALUES(?,?,?) ON CONFLICT(source) DO UPDATE SET position=excluded.position,prefix=excluded.prefix",params![source,end,prefix]).map_err(|e|e.to_string())?;
         persist_projection(&tx, &next)?;
-        index_explorer(&tx, &self.state, &next)?;
+        index_explorer(&tx, &self.state, &mut next)?;
         tx.commit().map_err(|e| e.to_string())?;
         self.state = next;
         Ok(added)
+    }
+    /// The commander's explorer history (every jump, scan, sale and other exploration observation), newest first.
+    /// Kept in `explorer_records` only, and read when the History view opens.
+    pub fn explorer_history(&self, commander: &str) -> Result<Vec<Value>> {
+        let mut statement = self
+            .connection
+            .prepare(
+                "SELECT data FROM explorer_records WHERE commander=? AND kind='history' ORDER BY timestamp DESC, id",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = statement
+            .query_map([commander], |r| r.get::<_, String>(0))
+            .map_err(|e| e.to_string())?;
+        rows.map(|row| {
+            serde_json::from_str(&row.map_err(|e| e.to_string())?).map_err(|e| e.to_string())
+        })
+        .collect()
+    }
+    /// When the commander died, from the explorer history in `explorer_records`.
+    fn recorded_deaths(&self, commander: &str) -> Result<Vec<String>> {
+        let mut statement = self
+            .connection
+            .prepare(
+                "SELECT timestamp, data FROM explorer_records WHERE commander=? AND kind='history'",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = statement
+            .query_map([commander], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+            })
+            .map_err(|e| e.to_string())?;
+        let mut deaths = Vec::new();
+        for row in rows {
+            let (timestamp, data) = row.map_err(|e| e.to_string())?;
+            if serde_json::from_str::<Value>(&data).is_ok_and(|v| v["event"] == "Died") {
+                deaths.push(timestamp);
+            }
+        }
+        Ok(deaths)
     }
     pub fn save_state(&mut self, state: GalaxyState) -> Result<()> {
         self.save_state_and_prefs(state, &[])
     }
     pub fn save_state_and_prefs(
         &mut self,
-        state: GalaxyState,
+        mut state: GalaxyState,
         preferences: &[(String, Value)],
     ) -> Result<()> {
         let tx = self.connection.transaction().map_err(|e| e.to_string())?;
@@ -967,7 +1050,7 @@ impl Database {
         for (key, value) in preferences {
             tx.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
         }
-        index_explorer(&tx, &self.state, &state)?;
+        index_explorer(&tx, &self.state, &mut state)?;
         tx.commit().map_err(|e| e.to_string())?;
         self.state = state;
         Ok(())
@@ -1069,6 +1152,15 @@ mod tests {
         std::fs::write(
             dir.join("demo-state.json"),
             serde_json::to_string_pretty(&db.state).unwrap() + "\n",
+        )
+        .unwrap();
+        // The explorer history lives in the database, not the state; the preview serves it on request.
+        let history = db
+            .explorer_history(db.state.active.as_ref().unwrap())
+            .unwrap();
+        std::fs::write(
+            dir.join("demo-explorer-history.json"),
+            serde_json::to_string_pretty(&history).unwrap() + "\n",
         )
         .unwrap();
     }

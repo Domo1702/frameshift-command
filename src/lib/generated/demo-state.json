@@ -668,54 +668,6 @@
           }
         },
         "organics": {},
-        "history": {
-          "8d1ae7a9f2934c574b4ec711d277da937e8f10a8db80606ad3f98aabb44c84f1": {
-            "biological_confirmed": false,
-            "body": "Sol 6 A Ring",
-            "body_id": 6,
-            "event": "SAASignalsFound",
-            "evidence": {
-              "classification": "CACHED",
-              "expires_at": null,
-              "observed_at": "2026-10-11T12:00:08Z",
-              "provider": "Journal",
-              "retrieved_at": "2026-10-11T12:00:10+00:00",
-              "source_id": "Simulated replay fixture:8"
-            },
-            "id": "8d1ae7a9f2934c574b4ec711d277da937e8f10a8db80606ad3f98aabb44c84f1",
-            "name": "",
-            "region": "",
-            "scan_type": null,
-            "species": "",
-            "species_id": null,
-            "system": "Sol",
-            "system_key": "10477373803",
-            "timestamp": "2026-10-11T12:00:08Z"
-          },
-          "9edc1bf6eed748a3a63860644f15478c7f2a68bb64a7c81ee4ffac1123ac8557": {
-            "biological_confirmed": false,
-            "body": "",
-            "body_id": null,
-            "event": "Location",
-            "evidence": {
-              "classification": "CACHED",
-              "expires_at": null,
-              "observed_at": "2026-10-11T12:00:02Z",
-              "provider": "Journal",
-              "retrieved_at": "2026-10-11T12:00:10+00:00",
-              "source_id": "Simulated replay fixture:2"
-            },
-            "id": "9edc1bf6eed748a3a63860644f15478c7f2a68bb64a7c81ee4ffac1123ac8557",
-            "name": "",
-            "region": "",
-            "scan_type": null,
-            "species": "",
-            "species_id": null,
-            "system": "Sol",
-            "system_key": "10477373803",
-            "timestamp": "2026-10-11T12:00:02Z"
-          }
-        },
         "sales": {},
         "route": {
           "Route": null
@@ -772,7 +724,8 @@
           }
         ],
         "latest_id": "8d1ae7a9f2934c574b4ec711d277da937e8f10a8db80606ad3f98aabb44c84f1",
-        "current_system": "10477373803"
+        "current_system": "10477373803",
+        "last_death": ""
       },
       "last_event": "2026-10-11T12:00:10Z",
       "evidence": {

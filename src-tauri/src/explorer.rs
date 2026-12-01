@@ -6,14 +6,17 @@ use crate::status_flags::{flags, is_set};
 use crate::system_address::{body_key, system_key, SystemAddress};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 pub const VERSION: u32 = 1;
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ExplorerState {
     pub systems: BTreeMap<String, Value>,
     pub organics: BTreeMap<String, Value>,
-    pub history: BTreeMap<String, Value>,
+    /// Observations from saves made before the history moved to the `explorer_records` table. Read only, and moved
+    /// to the table when the database opens (`db::move_explorer_history`).
+    #[serde(default, rename = "history", skip_serializing)]
+    pub legacy_history: BTreeMap<String, Value>,
     pub sales: BTreeMap<String, Value>,
     pub route: Value,
     pub route_updated: String,
@@ -25,6 +28,23 @@ pub struct ExplorerState {
     pub latest_id: String,
     #[serde(default)]
     pub current_system: String,
+    /// When the commander last died (unsold exploration and organic data were lost then).
+    #[serde(default)]
+    pub last_death: String,
+    /// The events already applied, by digest (see `apply`). Kept in memory only: rebuilt from `explorer_records` when
+    /// the database opens, so it is never saved into the projection or sent to the screens.
+    #[serde(skip)]
+    pub seen: HashSet<u128>,
+    /// Observations recorded since the last save; the save writes them to `explorer_records` and clears this.
+    #[serde(skip)]
+    pub new_history: Vec<(String, Value)>,
+}
+/// The compact form of an event digest kept in `ExplorerState::seen`.
+pub fn seen_key(digest: &str) -> u128 {
+    digest
+        .get(..32)
+        .and_then(|hex| u128::from_str_radix(hex, 16).ok())
+        .unwrap_or_default()
 }
 pub fn relevant(event: &str) -> bool {
     matches!(
@@ -150,10 +170,11 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         return;
     }
     let stamp = text(v, "timestamp");
-    // Logical duplicates can occur in copied/imported journals at different paths.
+    // Logical duplicates can occur in copied/imported journals at different paths, and companion files are
+    // re-read with unchanged content.
     let event_key = crate::db::digest(v.to_string().as_bytes());
     let mut collection = Value::Null;
-    if c.explorer.history.contains_key(&event_key) {
+    if !c.explorer.seen.insert(seen_key(&event_key)) {
         return;
     }
     let address = SystemAddress::of(v).or_else(|| c.system_address());
@@ -460,9 +481,12 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
     if let Some(candidate) = crate::exobiology_intelligence::opportunity(c, v) {
         observation["exobiology"] = candidate;
     }
+    if event == "Died" && stamp > c.explorer.last_death {
+        c.explorer.last_death = stamp.clone();
+    }
     c.explorer
-        .history
-        .insert(event_key.clone(), observation.clone());
+        .new_history
+        .push((event_key.clone(), observation.clone()));
     c.explorer.latest_id = event_key;
     c.explorer.recent.push(observation);
     if c.explorer.recent.len() > 64 {

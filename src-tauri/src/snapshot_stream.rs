@@ -85,7 +85,7 @@ mod tests {
         c.companion
             .insert("Status".into(), json!({"Latitude":1,"Heading":20}));
         c.explorer
-            .history
+            .sales
             .insert("large".into(), json!({"details":"x".repeat(1_000_000)}));
         c.explorer
             .organics
@@ -107,7 +107,7 @@ mod tests {
         );
         assert_eq!(packet["demo"], true);
         assert!(packet["state"]["commanders"].get("other").is_none());
-        assert_eq!(state.commanders["QA"].explorer.history.len(), 1);
+        assert_eq!(state.commanders["QA"].explorer.sales.len(), 1);
     }
     #[test]
     fn live_position_does_not_resend_large_unchanged_history() {

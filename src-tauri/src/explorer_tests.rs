@@ -288,3 +288,64 @@ fn status_updates_do_not_reindex_history() {
     assert_eq!(s.commanders["F1:Live"].explorer.revision, before);
     assert_eq!(s.commanders["F1:Live"].explorer.systems.len(), 1000);
 }
+#[test]
+fn history_from_an_older_save_moves_to_the_records_table_and_still_counts_as_seen() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("old.sqlite");
+    let mut db = Database::open(&path).unwrap();
+    let died = json!({"event":"Died","timestamp":"2026-11-01T10:00:00Z"});
+    db.state.apply(
+        &json!({"event":"LoadGame","FID":"F1","Commander":"QA","timestamp":"2026-11-01T09:00:00Z"}),
+        "test",
+        true,
+    );
+    db.state.apply(&died, "test", true);
+    let mut old = db.state.clone();
+    // An older save kept the history inside the projection.
+    let key = crate::db::digest(died.to_string().as_bytes());
+    let c = old.commanders.get_mut("F1:Live").unwrap();
+    c.explorer.new_history.clear();
+    c.explorer.last_death = String::new();
+    let mut raw = serde_json::to_value(&old).unwrap();
+    raw["commanders"]["F1:Live"]["explorer"]["history"] = json!({ key.clone(): {"id":key,"event":"Died","timestamp":"2026-11-01T10:00:00Z","system":""} });
+    db.connection
+        .execute(
+            "INSERT INTO projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",
+            [raw.to_string()],
+        )
+        .unwrap();
+    drop(db);
+    let mut db = Database::open(&path).unwrap();
+    assert_eq!(
+        db.state.commanders["F1:Live"].explorer.last_death,
+        "2026-11-01T10:00:00Z"
+    );
+    assert_eq!(db.explorer_history("F1:Live").unwrap().len(), 1);
+    // The same event again is recognised as already applied.
+    let mut next = db.state.clone();
+    next.apply(&died, "again", true);
+    assert!(next.commanders["F1:Live"].explorer.new_history.is_empty());
+    db.save_state(next).unwrap();
+    assert_eq!(db.explorer_history("F1:Live").unwrap().len(), 1);
+    // A new observation is written to the table, not the projection.
+    let mut next = db.state.clone();
+    next.apply(
+        &json!({"event":"Died","timestamp":"2026-11-02T10:00:00Z"}),
+        "new",
+        true,
+    );
+    db.save_state(next).unwrap();
+    assert_eq!(db.explorer_history("F1:Live").unwrap().len(), 2);
+    assert_eq!(
+        db.state.commanders["F1:Live"].explorer.last_death,
+        "2026-11-02T10:00:00Z"
+    );
+    let projection: String = db
+        .connection
+        .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
+        .unwrap();
+    let projection: Value = serde_json::from_str(&projection).unwrap();
+    assert!(projection["commanders"]["F1:Live"]["explorer"]
+        .get("history")
+        .is_none());
+}

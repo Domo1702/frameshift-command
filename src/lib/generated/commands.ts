@@ -13,6 +13,7 @@ export const commandNames = [
   'detect_directory',
   'diagnostics',
   'disconnect_journal',
+  'explorer_history',
   'export_backup',
   'get_build_info',
   'get_carrier_state',

@@ -2,6 +2,7 @@
 // (`src/lib/generated/demo-state.json`, written by `db::tests::export_demo_state`) and canned answers for the
 // commands the preview supports. Nothing here reimplements the journal projection.
 import demoState from './generated/demo-state.json';
+import demoHistory from './generated/demo-explorer-history.json';
 import type { Snapshot, JournalRecord } from './types';
 import type { CommandName } from './generated/commands';
 
@@ -82,6 +83,10 @@ export function previewCommand<T>(name: CommandName, args: JournalRecord = {}): 
       notify();
       return undefined as T;
     }
+    case 'explorer_history':
+      return (
+        preview.state.commanders[String(args.commander)] ? structuredClone(demoHistory) : []
+      ) as T;
     case 'detect_directory':
       return null as T;
     case 'get_preference':

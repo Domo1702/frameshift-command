@@ -47,7 +47,6 @@ export type Commander = {
   explorer?: {
     systems: Record<string, JournalRecord>;
     organics: Record<string, JournalRecord>;
-    history: Record<string, JournalRecord>;
     sales: Record<string, JournalRecord>;
     route: JournalRecord | null;
     route_updated: string;
@@ -56,6 +55,8 @@ export type Commander = {
     recent?: JournalRecord[];
     latest_id?: string;
     current_system?: string;
+    /** When the commander last died; unsold data recorded before it was lost. */
+    last_death?: string;
   };
   last_event?: string;
   evidence?: Evidence;

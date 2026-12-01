@@ -925,7 +925,9 @@ pub fn needs_hydration(c: &Commander) -> bool {
                 .any(|row| row["event"] == "SellOrganicData"))
 }
 
-pub fn hydrate(c: &mut Commander) {
+/// Rebuilds the exobiology ledger from the explorer records of a save made before it existed. `deaths` are the times
+/// of the commander's recorded deaths (from the explorer history), which make unsold data uncertain.
+pub fn hydrate(c: &mut Commander, deaths: &[String]) {
     if !needs_hydration(c) {
         return;
     }
@@ -956,15 +958,8 @@ pub fn hydrate(c: &mut Commander) {
             records.push((at, 1, row));
         }
     }
-    for row in c
-        .explorer
-        .history
-        .values()
-        .filter(|row| row["event"] == "Died")
-    {
-        if let Some(at) = row["timestamp"].as_str().and_then(timestamp_ms) {
-            records.push((at, 2, row));
-        }
+    for at in deaths.iter().filter_map(|stamp| timestamp_ms(stamp)) {
+        records.push((at, 2, &Value::Null));
     }
     records.sort_by_key(|(at, rank, _)| (*at, *rank));
     for (at, kind, row) in records {

@@ -1,10 +1,29 @@
 import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
+import { command } from '../../lib/bridge';
+import type { Commander, JournalRecord } from '../../lib/types';
 import { csv, known, organicName, text, type ExplorerIndex } from '../../lib/explorer';
 import { exportCsv } from '../../lib/explorer-workspace';
 import { StudioModal } from '../studio/StudioModal';
 import { CopyText, Note, Status } from './ExplorerShared';
-export function ExplorerHistory({ index, onClose }: { index: ExplorerIndex; onClose: () => void }) {
+export function ExplorerHistory({
+  commander,
+  index,
+  onClose,
+}: {
+  commander?: Commander;
+  index: ExplorerIndex;
+  onClose: () => void;
+}) {
+  // The full history stays in the database; it is read when this view opens, and again when a new observation arrives.
+  const history = useQuery({
+    queryKey: ['explorer_history', commander?.id, commander?.explorer?.latest_id],
+    queryFn: () => command<JournalRecord[]>('explorer_history', { commander: commander?.id }),
+    enabled: !!commander,
+    placeholderData: (previous) => previous,
+  });
+  const historyRows = useMemo(() => history.data ?? [], [history.data]);
   const [tab, setTab] = useState('History'),
     [search, setSearch] = useState(''),
     [category, setCategory] = useState('All categories'),
@@ -12,7 +31,7 @@ export function ExplorerHistory({ index, onClose }: { index: ExplorerIndex; onCl
     [page, setPage] = useState(0);
   const checklist = useMemo(() => [...index.organics.values()].flat(), [index]);
   const rows = (
-    tab === 'Checklist' ? checklist : tab === 'Sales' ? index.sales : index.history
+    tab === 'Checklist' ? checklist : tab === 'Sales' ? index.sales : historyRows
   ).filter(
     (r) =>
       (category === 'All categories' || r.event === category) &&
@@ -104,13 +123,16 @@ export function ExplorerHistory({ index, onClose }: { index: ExplorerIndex; onCl
               Category
               <select value={category} onChange={(e) => setCategory(e.target.value)}>
                 <option>All categories</option>
-                {[...new Set(index.history.map((r) => r.event))].sort().map((e) => (
+                {[...new Set(historyRows.map((r) => r.event))].sort().map((e) => (
                   <option key={e}>{e}</option>
                 ))}
               </select>
             </label>
           )}
         </div>
+        {tab === 'History' && history.isError && (
+          <Note>History could not be read: {String(history.error)}</Note>
+        )}
         <Note>
           Personal journal observations only. New to this Commander does not mean a new global
           discovery. Region completeness is unavailable; regions are displayed only where a Codex

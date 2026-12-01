@@ -128,8 +128,9 @@ export type ExplorerIndex = {
   byName: Map<string, JournalRecord>;
   bodies: Map<string, JournalRecord[]>;
   organics: Map<string, JournalRecord[]>;
-  history: JournalRecord[];
   sales: JournalRecord[];
+  /** When the commander last died (empty when never recorded). */
+  lastDeath: string;
 };
 const indexes = new Map<string, { fingerprint: string; index: ExplorerIndex }>();
 const emptyIndex: ExplorerIndex = {
@@ -137,8 +138,8 @@ const emptyIndex: ExplorerIndex = {
   byName: new Map(),
   bodies: new Map(),
   organics: new Map(),
-  history: [],
   sales: [],
+  lastDeath: '',
 };
 export function explorerIndex(c?: Commander, scope?: string): ExplorerIndex {
   if (!c) return emptyIndex;
@@ -171,9 +172,7 @@ export function explorerIndex(c?: Commander, scope?: string): ExplorerIndex {
     byName: new Map([...systems.values()].map((s) => [normalize(s.name), s])),
     bodies,
     organics,
-    history: Object.values(c.explorer?.history ?? {}).sort((a, b) =>
-      text(b.timestamp).localeCompare(text(a.timestamp)),
-    ),
+    lastDeath: c.explorer?.last_death ?? '',
     sales: Object.values(c.explorer?.sales ?? {}).sort((a, b) =>
       text(b.timestamp).localeCompare(text(a.timestamp)),
     ),
@@ -472,7 +471,7 @@ export function earnings(index: ExplorerIndex) {
     index.sales.find((s) =>
       event === 'organic' ? s.event === 'SellOrganicData' : s.event !== 'SellOrganicData',
     )?.timestamp ?? '';
-  const death = index.history.find((r) => r.event === 'Died')?.timestamp ?? '';
+  const death = index.lastDeath;
   const organicCutoff = [saleTime('organic'), death].sort().at(-1) ?? '';
   const cartoCutoff = [saleTime('cartographic'), death].sort().at(-1) ?? '';
   let organic = 0,

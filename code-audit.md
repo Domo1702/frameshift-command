@@ -563,6 +563,26 @@ Worth keeping through any refactor:
     are significant, keep archives (`explorer.history`, `sales`, `known_systems`, finished missions) in their SQLite
     tables (`explorer_records` already exists) and load them on demand, leaving the live projection small. Finding 12
     belongs with this. Labels: `performance`, `design`.
+    **Status: measured, phase A done** (step 5). Benchmark (`db.rs` `explorer_scan_latency_profile`, release build)
+    on a real save (about a month of play, 39,000 events) and on synthetic saves with 10 and 30 times its explorer
+    history and surface bodies. Per live journal event (import + snapshot + diff):
+
+    | Save | Before | After phase A |
+    | --- | --- | --- |
+    | real month (9 MB) | 137 ms | 86 ms |
+    | 10x (49 MB) | 1.16 s | 0.64 s |
+    | 30x (144 MB) | 3.55 s | 1.87 s |
+
+    Phase A (maintainer choice): `explorer.history` left the live state. Observations are written straight to
+    `explorer_records` by the save (`ExplorerState::new_history`, drained by `db::index_explorer`); the "already
+    applied" check uses a compact in-memory digest set (`ExplorerState::seen`, 16 bytes per event, rebuilt from the
+    table at load, never saved or sent); `last_death` replaces the screens' search of the history; saves that still
+    carry `history` in the projection are moved into the table once when opened (tested, including the last
+    death); the Explorer History view reads `explorer_history` when it opens; the exobiology hydration reads death
+    times from the table. Checked against the previous commit on the real journal (import and late-file rebuild),
+    the combined synthetic journal, and an old database opened by the new code: `explorer_records` identical row
+    for row, state identical apart from `history`. Still linear: phase B (save only changed parts, finding 12) and
+    phase C (no whole-state clone, snapshot and diff per event) are next.
 
 25. `src-tauri/src/db.rs:398-664` and `:706-723`: **The "replay stored events" routine is copied 13 times.** Each of
     the 12 `upgrade_*_projection` functions repeats the same steps: check a version preference, `SELECT` filtered

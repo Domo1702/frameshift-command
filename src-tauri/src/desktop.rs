@@ -316,6 +316,22 @@ fn disconnect_journal(app: tauri::AppHandle) {
     r.stop();
     connection(&app, Connection::default());
 }
+/// The commander's explorer history, newest first (the Explorer History view).
+#[tauri::command]
+fn explorer_history(
+    app: tauri::AppHandle,
+    commander: String,
+) -> crate::error::CommandResult<Vec<Value>> {
+    let db = app.state::<Runtime>().state_db();
+    let db = db.lock().map_err(|_| "Database lock failed")?;
+    if !db.state.commanders.contains_key(&commander) {
+        return Err(crate::error::AppError::new(
+            crate::error::ErrorCode::NotFound,
+            "Select a recorded Commander",
+        ));
+    }
+    Ok(db.explorer_history(&commander)?)
+}
 #[tauri::command]
 fn select_commander(app: tauri::AppHandle, id: String) -> crate::error::CommandResult<()> {
     let runtime = app.state::<Runtime>();
@@ -1243,6 +1259,7 @@ pub fn run() {
             crate::powerplay_intelligence_desktop::set_powerplay_key,
             crate::powerplay_intelligence_desktop::clear_powerplay_cache,
             crate::powerplay_desktop::powerplay_history,
+            explorer_history,
             crate::powerplay_desktop::set_powerplay_workspace,
             crate::explorer_overlay::notification_overlay_status,
             crate::explorer_overlay::notification_overlay_present,

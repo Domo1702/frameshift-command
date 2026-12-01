@@ -10,13 +10,14 @@ export function explorerSnapshot(empty = false) {
       retrieved_at: stamp,
     };
   c.name = 'SYNTHETIC EXPLORER QA';
+  // Not part of the snapshot the backend sends: the history rows its `explorer_history` command returns.
+  s.explorerHistory = [];
   c.companion = {};
   c.system = { StarSystem: 'Synthetic Alpha', SystemAddress: 1, StarPos: [0, 0, 0], evidence };
   c.surface_bodies = {};
   c.explorer = {
     systems: {},
     organics: {},
-    history: {},
     sales: {},
     revision: empty ? 0 : 1,
     latest_id: 'synthetic-1',
@@ -103,7 +104,7 @@ export function explorerSnapshot(empty = false) {
       body: `Synthetic Alpha ${(i % 10) + 1}`,
       evidence,
     };
-    c.explorer.history[r.id] = r;
+    s.explorerHistory.push(r);
   }
   c.explorer.sales['sale-1'] = {
     id: 'sale-1',
@@ -186,6 +187,8 @@ export function installExplorerBridge() {
       return;
     }
     if (name === 'surface_window') return;
+    // The backend keeps the history in its database and serves it on request.
+    if (name === 'explorer_history') return structuredClone(f.snapshot().explorerHistory ?? []);
     return original(name, args);
   };
 }
