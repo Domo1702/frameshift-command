@@ -271,7 +271,7 @@ export type Waypoint = {
   current?: boolean;
 };
 export function gameRoute(c?: Commander): Waypoint[] {
-  const route = c?.explorer ? c.explorer.route : c?.companion?.NavRoute;
+  const route = c?.explorer?.route;
   return (Array.isArray(route?.Route) ? route.Route : []).flatMap((r: JournalRecord) =>
     typeof r.StarSystem === 'string'
       ? [

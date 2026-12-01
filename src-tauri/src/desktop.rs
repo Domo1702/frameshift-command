@@ -3,7 +3,6 @@ use crate::{
     db::{Database, Result},
     journal, provider_cache,
     providers::{self, ProviderResult},
-    state::GalaxyState,
 };
 use chrono::Utc;
 use notify::{RecursiveMode, Watcher};
@@ -396,15 +395,25 @@ fn start_demo(app: tauri::AppHandle) -> Result<()> {
     r.simulated.store(true, Ordering::SeqCst);
     let mut db = r.replay.lock().map_err(|_| "Database lock failed")?;
     *db = Database::memory()?;
-    let events: Vec<Value> = include_str!("../../fixtures/demo.jsonl")
+    let events: Vec<(u64, Value)> = include_str!("../../fixtures/demo.jsonl")
         .lines()
-        .map(|line| serde_json::from_str(line).map_err(|e| e.to_string()))
+        .enumerate()
+        .map(|(i, line)| {
+            Ok((
+                i as u64,
+                serde_json::from_str(line).map_err(|e| e.to_string())?,
+            ))
+        })
         .collect::<Result<_>>()?;
-    let mut state = GalaxyState::default();
-    for event in events {
-        state.apply(&event, "Simulated replay fixture", true);
-    }
-    db.save_state(state)?;
+    // The replay goes through the same import as real journals, so its searchable indexes are built the same way.
+    db.ingest(
+        "Simulated replay fixture",
+        events.len() as u64,
+        "",
+        &events,
+        &[],
+        true,
+    )?;
     drop(db);
     connection(
         &app,

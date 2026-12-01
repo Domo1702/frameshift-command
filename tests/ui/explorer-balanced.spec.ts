@@ -176,7 +176,6 @@ test('unknown route distances remain separated from scan status', async ({ page 
       s = f.snapshot(),
       c = s.state.commanders[s.state.active];
     delete c.explorer.route.Route[1].StarPos;
-    c.companion.NavRoute = c.explorer.route;
     c.explorer.revision++;
     f.update(s);
   });

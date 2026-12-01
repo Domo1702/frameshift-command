@@ -316,6 +316,10 @@ code reached in this stage. Each finding names the stage where the detailed work
     for simulated data and once in SQL for live data. A filter change made in one place leaves simulated and live
     results different. Fix: run simulated data through the same SQL (an in-memory table), or test both paths against
     one shared table of cases. Labels: `duplication`, `consistency`. Stage 3.
+    **Status: resolved** (step 3c). `start_demo` now loads the replay fixture through `Database::ingest`, the same
+    import as real journals, so the replay database builds the same indexes; the Rust copy of the filter is deleted and
+    both modes use the one SQL filter. (The fixture has no Powerplay events, so the deleted copy only ever filtered an
+    empty list.) Tested: the fixture imports cleanly.
 
 15. Rust bundled-data readers: `exobiology_intelligence.rs:15-17,52`, `providers.rs:207-219`, `markets.rs:34-35`,
     `exobiology_context.rs:14-20`: **Bundled JSON is parsed into `Value` and read with bare `unwrap()`.** A bad edit to
@@ -483,6 +487,11 @@ Worth keeping through any refactor:
     what each one may and may not touch are good and should be kept. Fix: one `replay(filter) -> Result<GalaxyState>`
     helper; when several upgrades are pending, run one full replay and let each upgrade copy its fields from it.
     Labels: `duplication`, `performance`.
+    **Status: resolved** (step 3c). `db::replay(connection, Events, start, each)` is the one replay loop: `Events`
+    is all events, named events, or named events plus a name prefix; `each` runs per event (Powerplay indexing). All
+    12 upgrades and the late-history branch of `ingest` use it, with their event lists and comments unchanged.
+    Tested. Not done: running one shared replay when several upgrades are pending; that is a performance change for
+    step 5, to be measured first.
 
 26. `src-tauri/src/db.rs:362-366`, `src-tauri/migrations/`: **There is no real migration runner.** All three SQL files
     run on every start and rely on `CREATE ... IF NOT EXISTS`, which only works for adding tables and indexes; the
@@ -493,6 +502,11 @@ Worth keeping through any refactor:
     edited once applied. Fix: a small runner that reads `schema_version` and applies each higher-numbered file once;
     give the powerplay script its own number without changing its content; keep projection versions in a
     backend-only table. Labels: `api`, `robustness`, `tooling`.
+    **Status: resolved** (step 3c). `db::migrate` applies each file in `MIGRATIONS` once, in order, recording its
+    version; from version 2 each runs in a transaction with its version row (version 1 cannot, as it switches to WAL).
+    `002_powerplay.sql` is renamed `003_powerplay.sql`, content unchanged; existing databases (versions 1 and 2) run it
+    once, harmlessly. `foreign_keys` is now set on every open. Tested with a fresh and an older database. Projection
+    versions stay in `preferences`, now protected from the front end (finding 3).
 
 27. `src-tauri/src/desktop.rs:358-586`: **Five provider commands repeat one flow, and have drifted apart.**
     `query_exobiology`, `query_route_systems`, `query_galaxy`, `query_markets` and `query_spansh` each do: consent
@@ -584,6 +598,10 @@ Worth keeping through any refactor:
 35. `src-tauri/src/explorer.rs:208-209,249-252` and `db.rs:487`: **The plotted route is stored twice**, as
     `c.explorer.route` and `c.companion["NavRoute"]`, kept in step by hand at each write; the Explorer upgrade reads
     the companion copy. Fix: keep one and derive the other where it is read. Labels: `duplication`, `design`.
+    **Status: resolved** (step 3c). The plotted route lives in `explorer.route` only: `explorer::apply` no longer
+    writes `companion["NavRoute"]` (and removes a copy left by older versions when the route changes); the three
+    front-end readers and two test fixtures use `explorer.route`. The Explorer upgrade still reads a stored companion
+    copy, which only old databases have.
 
 36. `src-tauri/src/state.rs:20`: **Domain code reads the wall clock.** `Evidence::journal` sets `retrieved_at` from
     `Utc::now()` inside the projection, so replaying the same events gives different state, and tests cannot pin it.

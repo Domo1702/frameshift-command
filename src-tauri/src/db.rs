@@ -87,6 +87,111 @@ fn index_powerplay_event(
     }
     Ok(())
 }
+/// Schema migrations, in order. Each runs once and is never edited after it ships; a change is a new file.
+const MIGRATIONS: &[(i64, &str)] = &[
+    (1, include_str!("../migrations/001_initial.sql")),
+    (2, include_str!("../migrations/002_explorer.sql")),
+    (3, include_str!("../migrations/003_powerplay.sql")),
+];
+
+/// Brings the schema up to date: applies every migration newer than the highest recorded `schema_version`.
+fn migrate(connection: &Connection) -> Result<()> {
+    // `foreign_keys` is a per-connection setting, so it is set on every open, not only by migration 1.
+    connection
+        .execute_batch(
+            "PRAGMA foreign_keys=ON;
+             CREATE TABLE IF NOT EXISTS schema_version (version INTEGER PRIMARY KEY);",
+        )
+        .map_err(|e| e.to_string())?;
+    let current: i64 = connection
+        .query_row(
+            "SELECT COALESCE(MAX(version),0) FROM schema_version",
+            [],
+            |r| r.get(0),
+        )
+        .map_err(|e| e.to_string())?;
+    for (version, sql) in MIGRATIONS.iter().filter(|(v, _)| *v > current) {
+        let record = "INSERT OR IGNORE INTO schema_version(version) VALUES(?1)";
+        if *version == 1 {
+            // WHY: migration 1 switches the file to WAL, which SQLite refuses inside a transaction. It only creates
+            // tables with IF NOT EXISTS, so a failure part-way is safely repeated on the next start.
+            connection.execute_batch(sql).map_err(|e| e.to_string())?;
+            connection
+                .execute(record, [version])
+                .map_err(|e| e.to_string())?;
+            continue;
+        }
+        let tx = connection
+            .unchecked_transaction()
+            .map_err(|e| e.to_string())?;
+        tx.execute_batch(sql)
+            .map_err(|e| format!("Database migration {version} failed: {e}"))?;
+        tx.execute(record, [version]).map_err(|e| e.to_string())?;
+        tx.commit().map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// Which stored journal events a replay reads.
+enum Events<'a> {
+    All,
+    Named(&'a [&'a str]),
+    /// The named events plus every event whose name starts with the prefix (`Carrier`, `Powerplay`).
+    NamedOrPrefixed(&'a [&'a str], &'a str),
+}
+
+/// Replays stored journal events, in journal order, onto `state` as history and returns the result. `each` runs after
+/// every event, for work that must happen alongside the replay (for example indexing Powerplay rows).
+fn replay(
+    connection: &Connection,
+    events: Events,
+    mut state: GalaxyState,
+    mut each: impl FnMut(&GalaxyState, &Value, &str) -> Result<()>,
+) -> Result<GalaxyState> {
+    let marks = |n: usize| vec!["?"; n].join(",");
+    let (filter, args): (String, Vec<String>) = match events {
+        Events::All => (String::new(), vec![]),
+        Events::Named(names) => (
+            format!(" WHERE event IN ({})", marks(names.len())),
+            names.iter().map(|n| n.to_string()).collect(),
+        ),
+        Events::NamedOrPrefixed(names, prefix) => (
+            format!(" WHERE event IN ({}) OR event LIKE ?", marks(names.len())),
+            names
+                .iter()
+                .map(|n| n.to_string())
+                .chain([format!("{prefix}%")])
+                .collect(),
+        ),
+    };
+    let mut stmt = connection
+        .prepare(&format!(
+            "SELECT source,position,data FROM journal_events{filter} ORDER BY source,position"
+        ))
+        .map_err(|e| e.to_string())?;
+    let rows = stmt
+        .query_map(rusqlite::params_from_iter(args.iter()), |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, u64>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        })
+        .map_err(|e| e.to_string())?;
+    for row in rows {
+        let (source, position, raw) = row.map_err(|e| e.to_string())?;
+        let event: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+        let key = format!("{source}:{position}");
+        state.apply(&event, &key, true);
+        each(&state, &event, &key)?;
+    }
+    Ok(state)
+}
+/// No per-event work during a replay.
+fn nothing(_: &GalaxyState, _: &Value, _: &str) -> Result<()> {
+    Ok(())
+}
+
 /// Removes outside-service data nobody will use again, so the cache and throttle rows cannot grow without limit.
 /// Expired cache rows are kept for 30 days because providers fall back to them when a fresh lookup fails.
 fn prune_caches(connection: &Connection, now: DateTime<Utc>) -> Result<()> {
@@ -125,7 +230,6 @@ const COMPANION_SNAPSHOTS: &[&str] = &[
     "Shipyard",
     "ModuleInfo",
     "ShipLocker",
-    "NavRoute",
 ];
 /// Carries companion-file snapshots across a history rebuild.
 // WHY: the rebuild replays `journal_events`, which never hold companion-file contents, and reconciliation skips
@@ -145,6 +249,7 @@ fn keep_companion_snapshots(previous: &GalaxyState, next: &mut GalaxyState) {
         }
         commander.cargo = old.cargo.clone();
         commander.backpack = old.backpack.clone();
+        // The plotted route comes from NavRoute.json and lives in `explorer.route` only.
         commander.explorer.route = old.explorer.route.clone();
         commander.explorer.route_updated = old.explorer.route_updated.clone();
     }
@@ -172,15 +277,7 @@ impl Database {
         if health != "ok" {
             return Err(format!("Database is unhealthy ({health}); original file preserved. Restore a backup or move it aside and reimport."));
         }
-        connection
-            .execute_batch(include_str!("../migrations/001_initial.sql"))
-            .map_err(|e| e.to_string())?;
-        connection
-            .execute_batch(include_str!("../migrations/002_powerplay.sql"))
-            .map_err(|e| e.to_string())?;
-        connection
-            .execute_batch(include_str!("../migrations/002_explorer.sql"))
-            .map_err(|e| e.to_string())?;
+        migrate(&connection)?;
         prune_caches(&connection, Utc::now())?;
         let raw: Option<String> = connection
             .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
@@ -225,27 +322,24 @@ impl Database {
         // Rebuild retained material events without reapplying credits, ships or
         // notifications to saved state. Repair consumption after over-cap
         // pickups too, rather than just hiding excessive totals in the UI.
-        let mut history = GalaxyState::default();
-        {
-            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Materials','MaterialCollected','MaterialDiscarded','MaterialTrade','EngineerCraft','Synthesis','TechnologyBroker','MissionCompleted') ORDER BY source,position").map_err(|e|e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{pos}"),
-                    true,
-                );
-            }
-        }
+        let history = replay(
+            &self.connection,
+            Events::Named(&[
+                "Fileheader",
+                "Commander",
+                "LoadGame",
+                "Materials",
+                "MaterialCollected",
+                "MaterialDiscarded",
+                "MaterialTrade",
+                "EngineerCraft",
+                "Synthesis",
+                "TechnologyBroker",
+                "MissionCompleted",
+            ]),
+            GalaxyState::default(),
+            nothing,
+        )?;
         let mut next = self.state.clone();
         for (id, rebuilt) in history.commanders {
             if !rebuilt.companion.contains_key("MaterialsSnapshot") {
@@ -296,31 +390,9 @@ impl Database {
         if self.get_pref("operations_projection_version")? == Some(serde_json::json!(2)) {
             return Ok(());
         }
-        let mut history = GalaxyState::default();
-        crate::operations::seed_controls(&self.state, &mut history);
-        {
-            let mut stmt = self
-                .connection
-                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
-                .map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{pos}"),
-                    true,
-                );
-            }
-        }
+        let mut seed = GalaxyState::default();
+        crate::operations::seed_controls(&self.state, &mut seed);
+        let history = replay(&self.connection, Events::All, seed, nothing)?;
         let mut next = self.state.clone();
         for (id, c) in history.commanders {
             if let Some(current) = next.commanders.get_mut(&id) {
@@ -336,27 +408,15 @@ impl Database {
         if self.get_pref("carrier_projection_version")? == Some(serde_json::json!(1)) {
             return Ok(());
         }
-        let mut history = GalaxyState::default();
-        {
-            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','Docked') OR event LIKE 'Carrier%' ORDER BY source,position").map_err(|e|e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{pos}"),
-                    true,
-                );
-            }
-        }
+        let history = replay(
+            &self.connection,
+            Events::NamedOrPrefixed(
+                &["Fileheader", "Commander", "LoadGame", "Location", "Docked"],
+                "Carrier",
+            ),
+            GalaxyState::default(),
+            nothing,
+        )?;
         let mut next = self.state.clone();
         for (id, observed) in history.commanders {
             if let Some(c) = next.commanders.get_mut(&id) {
@@ -372,29 +432,25 @@ impl Database {
         if self.get_pref("powerplay_projection_version")? == Some(serde_json::json!(1)) {
             return Ok(());
         }
-        let mut history = GalaxyState::default();
         let tx = self.connection.transaction().map_err(|e| e.to_string())?;
         tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;")
             .map_err(|e| e.to_string())?;
-        {
-            let mut stmt=tx.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump') OR event LIKE 'Powerplay%' ORDER BY source,position").map_err(|e|e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
-                let event: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
-                let key = format!("{source}:{pos}");
-                history.apply(&event, &key, true);
-                index_powerplay_event(&tx, &history, &event, &key)?;
-            }
-        }
+        let history = replay(
+            &tx,
+            Events::NamedOrPrefixed(
+                &[
+                    "Fileheader",
+                    "Commander",
+                    "LoadGame",
+                    "Location",
+                    "FSDJump",
+                    "CarrierJump",
+                ],
+                "Powerplay",
+            ),
+            GalaxyState::default(),
+            |state, event, key| index_powerplay_event(&tx, state, event, key),
+        )?;
         let mut next = self.state.clone();
         for (id, c) in history.commanders {
             if let Some(current) = next.commanders.get_mut(&id) {
@@ -416,30 +472,12 @@ impl Database {
         {
             return Ok(());
         }
-        let mut history = GalaxyState::default();
-        {
-            let mut stmt = self
-                .connection
-                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
-                .map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{pos}"),
-                    true,
-                );
-            }
-        }
+        let history = replay(
+            &self.connection,
+            Events::All,
+            GalaxyState::default(),
+            nothing,
+        )?;
         let mut next = self.state.clone();
         for (id, observed) in history.commanders {
             if let Some(c) = next.commanders.get_mut(&id) {
@@ -484,27 +522,28 @@ impl Database {
         if self.get_pref("ship_readings_projection_version")? == Some(serde_json::json!(1)) {
             return Ok(());
         }
-        let mut history = GalaxyState::default();
-        {
-            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Loadout','ShipyardSwap','ShipyardNew','ShipyardSell','StoredShips','ModuleBuy','ModuleSell','ModuleStore','ModuleRetrieve','MassModuleStore','ModuleSwap','EngineerCraft') ORDER BY source,position").map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, position, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{position}"),
-                    true,
-                );
-            }
-        }
+        let history = replay(
+            &self.connection,
+            Events::Named(&[
+                "Fileheader",
+                "Commander",
+                "LoadGame",
+                "Loadout",
+                "ShipyardSwap",
+                "ShipyardNew",
+                "ShipyardSell",
+                "StoredShips",
+                "ModuleBuy",
+                "ModuleSell",
+                "ModuleStore",
+                "ModuleRetrieve",
+                "MassModuleStore",
+                "ModuleSwap",
+                "EngineerCraft",
+            ]),
+            GalaxyState::default(),
+            nothing,
+        )?;
         let mut next = self.state.clone();
         for (id, observed) in history.commanders {
             if let Some(c) = next.commanders.get_mut(&id) {
@@ -535,27 +574,38 @@ impl Database {
         if self.get_pref("console_projection_version")? == Some(serde_json::json!(2)) {
             return Ok(());
         }
-        let mut history = GalaxyState::default();
-        {
-            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','Docked','Undocked','Disembark','Embark','ApproachSettlement','Loadout','ShipyardSwap','ShipyardNew','Powerplay','PowerplayJoin','PowerplayLeave','PowerplayDefect','SquadronStartup','SquadronCreated','JoinedSquadron','LeftSquadron','KickedFromSquadron','DisbandedSquadron','FSSDiscoveryScan') ORDER BY source,position").map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, position, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{position}"),
-                    true,
-                );
-            }
-        }
+        let history = replay(
+            &self.connection,
+            Events::Named(&[
+                "Fileheader",
+                "Commander",
+                "LoadGame",
+                "Location",
+                "FSDJump",
+                "CarrierJump",
+                "Docked",
+                "Undocked",
+                "Disembark",
+                "Embark",
+                "ApproachSettlement",
+                "Loadout",
+                "ShipyardSwap",
+                "ShipyardNew",
+                "Powerplay",
+                "PowerplayJoin",
+                "PowerplayLeave",
+                "PowerplayDefect",
+                "SquadronStartup",
+                "SquadronCreated",
+                "JoinedSquadron",
+                "LeftSquadron",
+                "KickedFromSquadron",
+                "DisbandedSquadron",
+                "FSSDiscoveryScan",
+            ]),
+            GalaxyState::default(),
+            nothing,
+        )?;
         let mut next = self.state.clone();
         for (id, observed) in history.commanders {
             if let Some(c) = next.commanders.get_mut(&id) {
@@ -621,27 +671,23 @@ impl Database {
         if self.get_pref("engineering_projection_version")? == Some(serde_json::json!(2)) {
             return Ok(());
         }
-        let mut history = GalaxyState::default();
-        {
-            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Loadout','ShipyardSwap','ShipyardNew','EngineerProgress','EngineerContribution','EngineerCraft','Statistics') ORDER BY source,position").map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, position, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{position}"),
-                    true,
-                );
-            }
-        }
+        let history = replay(
+            &self.connection,
+            Events::Named(&[
+                "Fileheader",
+                "Commander",
+                "LoadGame",
+                "Loadout",
+                "ShipyardSwap",
+                "ShipyardNew",
+                "EngineerProgress",
+                "EngineerContribution",
+                "EngineerCraft",
+                "Statistics",
+            ]),
+            GalaxyState::default(),
+            nothing,
+        )?;
         let mut next = self.state.clone();
         for (id, observed) in history.commanders {
             if let Some(c) = next.commanders.get_mut(&id) {
@@ -672,27 +718,12 @@ impl Database {
         if self.get_pref("credit_projection_version")? == Some(serde_json::json!(1)) {
             return Ok(());
         }
-        let mut ledger = GalaxyState::default();
-        {
-            let mut stmt = self
-                .connection
-                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
-                .map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, position, raw) = row.map_err(|e| e.to_string())?;
-                let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
-                ledger.apply(&event, &format!("{source}:{position}"), true);
-            }
-        }
+        let ledger = replay(
+            &self.connection,
+            Events::All,
+            GalaxyState::default(),
+            nothing,
+        )?;
         let mut next = self.state.clone();
         for (id, c) in &mut next.commanders {
             if let Some(rebuilt) = ledger.commanders.get(id) {
@@ -708,27 +739,21 @@ impl Database {
         if self.get_pref("surface_projection_version")? == Some(serde_json::json!(2)) {
             return Ok(());
         }
-        let mut surface = GalaxyState::default();
-        {
-            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','Scan','SAASignalsFound') ORDER BY source,position").map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, position, raw) = row.map_err(|e| e.to_string())?;
-                surface.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{position}"),
-                    true,
-                );
-            }
-        }
+        let surface = replay(
+            &self.connection,
+            Events::Named(&[
+                "Fileheader",
+                "Commander",
+                "LoadGame",
+                "Location",
+                "FSDJump",
+                "CarrierJump",
+                "Scan",
+                "SAASignalsFound",
+            ]),
+            GalaxyState::default(),
+            nothing,
+        )?;
         let mut next = self.state.clone();
         for (id, observations) in surface.commanders {
             if let Some(c) = next.commanders.get_mut(&id) {
@@ -746,26 +771,23 @@ impl Database {
         if self.get_pref("signal_projection_version")? == Some(serde_json::json!(3)) {
             return Ok(());
         }
-        let mut signals = GalaxyState::default();
-        {
-            let mut stmt = self.connection.prepare(
-                "SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','NavBeaconScan','FSSSignalDiscovered','SupercruiseEntry','SupercruiseExit') ORDER BY source,position"
-            ).map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, position, raw) = row.map_err(|e| e.to_string())?;
-                let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
-                signals.apply(&event, &format!("{source}:{position}"), true);
-            }
-        }
+        let signals = replay(
+            &self.connection,
+            Events::Named(&[
+                "Fileheader",
+                "Commander",
+                "LoadGame",
+                "Location",
+                "FSDJump",
+                "CarrierJump",
+                "NavBeaconScan",
+                "FSSSignalDiscovered",
+                "SupercruiseEntry",
+                "SupercruiseExit",
+            ]),
+            GalaxyState::default(),
+            nothing,
+        )?;
         let mut next = self.state.clone();
         for (id, observations) in signals.commanders {
             if let Some(c) = next.commanders.get_mut(&id) {
@@ -819,27 +841,12 @@ impl Database {
         if added > 0 && latest.as_deref().is_some_and(|last| source < last) {
             tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;")
                 .map_err(|e| e.to_string())?;
-            next = GalaxyState::default();
-            crate::operations::seed_controls(&self.state, &mut next);
-            crate::navigation::seed(&self.state, &mut next);
-            let mut stmt = tx
-                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
-                .map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (src, pos, raw) = row.map_err(|e| e.to_string())?;
-                let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
-                next.apply(&event, &format!("{src}:{pos}"), true);
-                index_powerplay_event(&tx, &next, &event, &format!("{src}:{pos}"))?;
-            }
+            let mut seed = GalaxyState::default();
+            crate::operations::seed_controls(&self.state, &mut seed);
+            crate::navigation::seed(&self.state, &mut seed);
+            next = replay(&tx, Events::All, seed, |state, event, key| {
+                index_powerplay_event(&tx, state, event, key)
+            })?;
             keep_companion_snapshots(&self.state, &mut next);
             // Late history can add old jumps without changing the current location.
             // Preserve the displayed selection for that same identity; the next
@@ -974,6 +981,100 @@ impl Database {
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_simulated_replay_fixture_imports_like_a_journal() {
+        let events: Vec<(u64, Value)> = include_str!("../../fixtures/demo.jsonl")
+            .lines()
+            .enumerate()
+            .map(|(i, line)| (i as u64, serde_json::from_str(line).unwrap()))
+            .collect();
+        let mut db = Database::memory().unwrap();
+        let added = db
+            .ingest(
+                "Simulated replay fixture",
+                events.len() as u64,
+                "",
+                &events,
+                &[],
+                true,
+            )
+            .unwrap();
+        assert_eq!(added, events.len());
+        assert!(db.state.commanders.contains_key("DEMO:Live"));
+    }
+    #[test]
+    fn migrations_run_once_in_order_and_catch_up_older_databases() {
+        let versions = |c: &Connection| {
+            c.prepare("SELECT version FROM schema_version ORDER BY version")
+                .unwrap()
+                .query_map([], |r| r.get::<_, i64>(0))
+                .unwrap()
+                .collect::<std::result::Result<Vec<_>, _>>()
+                .unwrap()
+        };
+        let fresh = Database::memory().unwrap();
+        assert_eq!(versions(&fresh.connection), [1, 2, 3]);
+        super::migrate(&fresh.connection).unwrap();
+        assert_eq!(versions(&fresh.connection), [1, 2, 3]);
+        // A database from before the runner: versions 1 and 2 recorded, Powerplay tables already present.
+        let old = Connection::open_in_memory().unwrap();
+        old.execute_batch(super::MIGRATIONS[0].1).unwrap();
+        old.execute_batch(super::MIGRATIONS[2].1).unwrap();
+        old.execute_batch(super::MIGRATIONS[1].1).unwrap();
+        assert_eq!(versions(&old), [1, 2]);
+        super::migrate(&old).unwrap();
+        assert_eq!(versions(&old), [1, 2, 3]);
+        let foreign_keys: i64 = old
+            .query_row("PRAGMA foreign_keys", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(foreign_keys, 1);
+    }
+    #[test]
+    fn replay_reads_the_selected_events_in_journal_order() {
+        let mut db = Database::memory().unwrap();
+        let rows = [
+            json!({"event":"LoadGame","FID":"F1","Commander":"QA","timestamp":"2026-10-16T08:00:00Z"}),
+            json!({"event":"CarrierStats","CarrierID":1,"timestamp":"2026-10-16T08:00:01Z"}),
+            json!({"event":"Docked","StationName":"Hub","timestamp":"2026-10-16T08:00:02Z"}),
+        ];
+        let rows = rows
+            .into_iter()
+            .enumerate()
+            .map(|(i, e)| (i as u64, e))
+            .collect::<Vec<_>>();
+        db.ingest("Journal.1.log", 3, "p", &rows, &[], true)
+            .unwrap();
+        let seen = |events| {
+            let mut names = Vec::new();
+            super::replay(
+                &db.connection,
+                events,
+                GalaxyState::default(),
+                |_, e, key| {
+                    names.push(format!("{}@{key}", text(e, "event")));
+                    Ok(())
+                },
+            )
+            .unwrap();
+            names
+        };
+        assert_eq!(
+            seen(super::Events::All),
+            [
+                "LoadGame@Journal.1.log:0",
+                "CarrierStats@Journal.1.log:1",
+                "Docked@Journal.1.log:2"
+            ]
+        );
+        assert_eq!(
+            seen(super::Events::Named(&["Docked"])),
+            ["Docked@Journal.1.log:2"]
+        );
+        assert_eq!(
+            seen(super::Events::NamedOrPrefixed(&["LoadGame"], "Carrier")),
+            ["LoadGame@Journal.1.log:0", "CarrierStats@Journal.1.log:1"]
+        );
+    }
     #[test]
     fn startup_prunes_long_expired_cache_rows_and_search_throttles() {
         let db = Database::memory().unwrap();

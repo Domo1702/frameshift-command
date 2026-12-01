@@ -27,7 +27,7 @@ export function MissionRoute({
       (!m.Expiry || Date.parse(m.Expiry) > Date.now())
     )
       destinations.set(m.DestinationSystem, (destinations.get(m.DestinationSystem) ?? 0) + 1);
-  const routeRecords = c?.companion.NavRoute?.Route ?? [];
+  const routeRecords = c?.explorer?.route?.Route ?? [];
   const start = coordinates(c?.system?.StarPos);
   const candidates = [...destinations].map(([system, count]) => {
     const local = c?.known_systems?.[system];

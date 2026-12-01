@@ -120,7 +120,7 @@ export function ExplorerOperations({
     () => gameRoute(c),
     [
       c?.explorer?.revision,
-      c?.companion?.NavRoute?.timestamp,
+      c?.explorer?.route?.timestamp,
       c?.system?.SystemAddress,
       c?.system?.StarSystem,
     ],

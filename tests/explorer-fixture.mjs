@@ -124,7 +124,6 @@ export function explorerSnapshot(empty = false) {
       visited_at: i === 0 ? stamp : undefined,
     })),
   };
-  c.companion.NavRoute = c.explorer.route;
   c.companion.Status = {
     timestamp: stamp,
     BodyName: 'Synthetic Alpha 1',

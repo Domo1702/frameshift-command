@@ -205,7 +205,8 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
                 route = previous;
             }
             reconcile_route(&mut route, &c.system, &stamp);
-            c.companion.insert("NavRoute".into(), route.clone());
+            // The route lives in `explorer.route` only; drop the copy older versions also kept.
+            c.companion.remove("NavRoute");
             c.explorer.route = route;
             c.explorer.route_updated = stamp.clone();
         } else {
@@ -246,10 +247,6 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
             organic["system"] = json!(name);
         }
         reconcile_route(&mut c.explorer.route, v, &stamp);
-        if c.explorer.route.is_object() {
-            c.companion
-                .insert("NavRoute".into(), c.explorer.route.clone());
-        }
     } else if matches!(
         event.as_str(),
         "DiscoveryScan" | "FSSDiscoveryScan" | "FSSAllBodiesFound"
