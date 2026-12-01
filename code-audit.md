@@ -373,6 +373,17 @@ code reached in this stage. Each finding names the stage where the detailed work
     the state once with `serde_json::to_string`. Saving is about 20% of the remaining per-event cost, so per-part
     saving (store each commander field, and large maps per entry, and write only what changed) was left for after
     phase C (maintainer choice), to be revisited if saves still matter.
+    **Status: done** (step 5, full phase B after C). Migration 6 adds `projection_parts`: one row per commander field,
+    and one per entry of the five large maps; the `projection` row keeps the top-level fields marked `"format": 2`.
+    A save compares against its own copy of the last saved state (`Database::saved`, cheap because the large maps are
+    shared, and separate from `state` so a change made to `state` in place is still saved): small fields are written
+    when their JSON differs from the last save's, large maps still the same allocation are skipped, and in a changed
+    map only changed, new or removed entries are written (surface bodies still shared with the last save are not even
+    compared). An old single-row projection loads as before and the first save writes it in parts. Tested: a credits
+    change writes one row, one changed body writes a handful, an in-place change is saved; over the real journal, a
+    reopened database (after import, and after a late-file rebuild) has exactly the state it was closed with, and an
+    old-format database converted to 1,941 parts reloads unchanged. Per live event (import + publish): real month
+    20 ms, 10x 35 ms, 30x 72 ms (from 137 ms, 1.16 s and 3.55 s before step 5).
 
 13. `src-tauri/src/providers.rs:301,364`, `ai.rs:84`, `route_knowledge.rs:49`, `voice_library.rs:292`,
     `markets.rs:86`, `exobiology_provider.rs:64`, `powerplay_provider.rs:202`, `navigation_desktop.rs:155,295`: **HTTP

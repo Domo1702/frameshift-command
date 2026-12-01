@@ -4,18 +4,196 @@ use chrono::{DateTime, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
 use std::path::Path;
 
 pub type Result<T> = std::result::Result<T, String>;
 pub fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
-/// Saves the whole projection as one JSON row. (It used to be written a second time, per commander, into
-/// `commander_profiles`, which nothing read; migration 5 drops that table.)
-fn persist_projection(tx: &Connection, state: &GalaxyState) -> Result<()> {
-    let raw = serde_json::to_string(state).map_err(|e| e.to_string())?;
-    tx.execute("INSERT INTO projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",[raw]).map_err(|e|e.to_string())?;
-    Ok(())
+/// The large maps of a commander, stored one row per entry (see migration 6), with where they sit in its JSON.
+const MAP_PARTS: [&str; 5] = [
+    "surface_bodies",
+    "known_systems",
+    "explorer.systems",
+    "explorer.organics",
+    "explorer.sales",
+];
+/// A commander's large maps as (part name, entries).
+fn map_parts(c: &crate::state::Commander) -> [(&'static str, Vec<(&String, &Value)>); 5] {
+    [
+        (
+            MAP_PARTS[0],
+            c.surface_bodies.iter().map(|(k, v)| (k, &**v)).collect(),
+        ),
+        (MAP_PARTS[1], c.known_systems.iter().collect()),
+        (MAP_PARTS[2], c.explorer.systems.iter().collect()),
+        (MAP_PARTS[3], c.explorer.organics.iter().collect()),
+        (MAP_PARTS[4], c.explorer.sales.iter().collect()),
+    ]
+}
+/// Whether a large map is certainly unchanged: still the very same allocation as in the previous save.
+fn same_map(part: &str, before: &crate::state::Commander, after: &crate::state::Commander) -> bool {
+    use crate::shared::Shared;
+    match part {
+        "surface_bodies" => Shared::same(&before.surface_bodies, &after.surface_bodies),
+        "known_systems" => Shared::same(&before.known_systems, &after.known_systems),
+        "explorer.systems" => Shared::same(&before.explorer.systems, &after.explorer.systems),
+        "explorer.organics" => Shared::same(&before.explorer.organics, &after.explorer.organics),
+        _ => Shared::same(&before.explorer.sales, &after.explorer.sales),
+    }
+}
+/// A commander's fields other than the large maps, as JSON.
+fn light_fields(c: &crate::state::Commander) -> Result<serde_json::Map<String, Value>> {
+    let mut light = c.clone();
+    light.surface_bodies = Default::default();
+    light.known_systems = Default::default();
+    light.explorer.systems = Default::default();
+    light.explorer.organics = Default::default();
+    light.explorer.sales = Default::default();
+    let mut value = serde_json::to_value(&light).map_err(|e| e.to_string())?;
+    for part in MAP_PARTS {
+        if let Some((parent, key)) = part.split_once('.') {
+            value[parent].as_object_mut().map(|o| o.remove(key));
+        } else {
+            value.as_object_mut().map(|o| o.remove(part));
+        }
+    }
+    Ok(value.as_object().cloned().unwrap_or_default())
+}
+/// What a save compares against: the state as last written in parts, and its commanders' small fields as written.
+#[derive(Clone)]
+struct Saved {
+    state: GalaxyState,
+    light: BTreeMap<String, serde_json::Map<String, Value>>,
+}
+/// Saves the projection in parts, writing only what changed since `previous` (`None` writes everything), and returns
+/// what the next save compares against. Large maps still the same allocation as in `previous` are not compared; in a
+/// changed surface-body map, bodies still the same allocation are not compared either.
+fn persist_projection(
+    tx: &Connection,
+    previous: Option<&Saved>,
+    state: &GalaxyState,
+) -> Result<Saved> {
+    let meta = serde_json::json!({"format":2,"active":state.active,"mode":state.mode,
+        "events_processed":state.events_processed,"last_source":state.last_source});
+    tx.execute("INSERT INTO projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",[meta.to_string()]).map_err(|e|e.to_string())?;
+    let write = |commander: &str, part: &str, key: &str, value: &Value| -> Result<()> {
+        tx.execute("INSERT INTO projection_parts(commander,part,key,data) VALUES(?,?,?,?) ON CONFLICT(commander,part,key) DO UPDATE SET data=excluded.data",params![commander,part,key,value.to_string()]).map_err(|e|e.to_string())?;
+        Ok(())
+    };
+    let remove = |commander: &str, part: &str, key: &str| -> Result<()> {
+        tx.execute(
+            "DELETE FROM projection_parts WHERE commander=? AND part=? AND key=?",
+            params![commander, part, key],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(())
+    };
+    if previous.is_none() {
+        tx.execute("DELETE FROM projection_parts", [])
+            .map_err(|e| e.to_string())?;
+    }
+    let mut light = BTreeMap::new();
+    for (id, c) in &state.commanders {
+        let before = previous.and_then(|p| p.state.commanders.get(id));
+        let fields = light_fields(c)?;
+        let old_fields = previous.and_then(|p| p.light.get(id));
+        for (field, value) in &fields {
+            if old_fields.and_then(|old| old.get(field)) != Some(value) {
+                write(id, field, "", value)?;
+            }
+        }
+        light.insert(id.clone(), fields);
+        let old_maps = before.map(map_parts);
+        for (i, (part, entries)) in map_parts(c).into_iter().enumerate() {
+            if before.is_some_and(|b| same_map(part, b, c)) {
+                continue;
+            }
+            let old: BTreeMap<&String, &Value> = old_maps
+                .as_ref()
+                .map(|m| m[i].1.iter().copied().collect())
+                .unwrap_or_default();
+            for (key, value) in &entries {
+                // A body still shared with the previous save is unchanged; skip comparing its contents.
+                let shared = i == 0
+                    && before
+                        .and_then(|b| b.surface_bodies.get(*key))
+                        .zip(c.surface_bodies.get(*key))
+                        .is_some_and(|(a, b)| crate::shared::Shared::same(a, b));
+                if !shared && old.get(key) != Some(value) {
+                    write(id, part, key, value)?;
+                }
+            }
+            if old.len() + entries.len() > 0 {
+                let new: std::collections::BTreeSet<&String> =
+                    entries.iter().map(|(k, _)| *k).collect();
+                for key in old.keys().filter(|k| !new.contains(*k)) {
+                    remove(id, part, key)?;
+                }
+            }
+        }
+    }
+    for id in previous.into_iter().flat_map(|p| p.state.commanders.keys()) {
+        if !state.commanders.contains_key(id) {
+            tx.execute("DELETE FROM projection_parts WHERE commander=?", [id])
+                .map_err(|e| e.to_string())?;
+        }
+    }
+    Ok(Saved {
+        state: state.clone(),
+        light,
+    })
+}
+/// The projection as one JSON value: the `projection` row, with commanders assembled from `projection_parts` when it
+/// is in the parts format; `None` when nothing was saved yet. The flag says whether it was in parts.
+fn load_projection(connection: &Connection) -> Result<Option<(Value, bool)>> {
+    let raw: Option<String> = connection
+        .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
+        .optional()
+        .map_err(|e| e.to_string())?;
+    let Some(raw) = raw else { return Ok(None) };
+    let mut value: Value =
+        serde_json::from_str(&raw).map_err(|e| format!("State projection is unreadable: {e}"))?;
+    if value["format"] != 2 {
+        return Ok(Some((value, false)));
+    }
+    let mut commanders = serde_json::Map::new();
+    let mut statement = connection
+        .prepare("SELECT commander,part,key,data FROM projection_parts ORDER BY commander,part,key")
+        .map_err(|e| e.to_string())?;
+    let rows = statement
+        .query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+            ))
+        })
+        .map_err(|e| e.to_string())?;
+    for row in rows {
+        let (commander, part, key, data) = row.map_err(|e| e.to_string())?;
+        let c = commanders.entry(commander).or_insert_with(|| {
+            // Empty maps have no rows; every map is present in the JSON all the same.
+            serde_json::json!({"surface_bodies":{},"known_systems":{},"explorer":{"systems":{},"organics":{},"sales":{}}})
+        });
+        let data: Value = serde_json::from_str(&data)
+            .map_err(|e| format!("State projection is unreadable: {e}"))?;
+        if key.is_empty() {
+            match (c.get_mut(&part), data) {
+                // The explorer field without its maps: merge, keeping the map entries already read.
+                (Some(Value::Object(existing)), Value::Object(fields)) => existing.extend(fields),
+                (_, data) => c[&part] = data,
+            }
+        } else {
+            let node = part.split('.').fold(&mut *c, |node, step| &mut node[step]);
+            node[&key] = data;
+        }
+    }
+    value.as_object_mut().map(|o| o.remove("format"));
+    value["commanders"] = Value::Object(commanders);
+    Ok(Some((value, true)))
 }
 /// Writes one explorer record (a system, organic, history observation or sale) to `explorer_records`.
 fn write_explorer_record(
@@ -147,6 +325,7 @@ const MIGRATIONS: &[(i64, &str)] = &[
         5,
         include_str!("../migrations/005_drop_commander_profiles.sql"),
     ),
+    (6, include_str!("../migrations/006_projection_parts.sql")),
 ];
 
 /// Brings the schema up to date: applies every migration newer than the highest recorded `schema_version`.
@@ -319,6 +498,10 @@ pub struct Database {
     /// When set, imports use this as their read time instead of the clock, so the same journal always gives the same
     /// state (the browser preview's demo state is generated this way).
     read_time: Option<DateTime<Utc>>,
+    /// The state as last written in parts, which a save compares against to write only what changed; `None` when the
+    /// projection on disk is not in parts yet. Kept apart from `state`, so a change made to `state` in place is still
+    /// saved. Cheap to hold: the large maps are shared with `state`.
+    saved: Option<Saved>,
 }
 impl Database {
     #[cfg(test)]
@@ -346,21 +529,33 @@ impl Database {
         }
         migrate(&connection)?;
         prune_caches(&connection, Utc::now())?;
-        let raw: Option<String> = connection
-            .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
-            .optional()
-            .map_err(|e| e.to_string())?;
-        let mut state = match raw {
-            Some(s) => serde_json::from_str(&s)
-                .map_err(|e| format!("State projection is unreadable: {e}"))?,
-            None => GalaxyState::default(),
+        let (mut state, in_parts) = match load_projection(&connection)? {
+            Some((value, parts)) => (
+                serde_json::from_value(value)
+                    .map_err(|e| format!("State projection is unreadable: {e}"))?,
+                parts,
+            ),
+            None => (GalaxyState::default(), false),
         };
         load_explorer_history(&connection, &mut state)?;
         let mut db = Self {
             connection,
             state,
             read_time: None,
+            saved: None,
         };
+        if in_parts {
+            let light = db
+                .state
+                .commanders
+                .iter()
+                .map(|(id, c)| Ok((id.clone(), light_fields(c)?)))
+                .collect::<Result<_>>()?;
+            db.saved = Some(Saved {
+                state: db.state.clone(),
+                light,
+            });
+        }
         db.upgrade_signal_projection()?;
         db.upgrade_surface_projection()?;
         db.upgrade_credit_projection()?;
@@ -533,9 +728,10 @@ impl Database {
                 }
             }
         }
-        persist_projection(&tx, &next)?;
+        let saved = persist_projection(&tx, self.saved.as_ref(), &next)?;
         tx.execute("INSERT OR REPLACE INTO preferences(key,data) VALUES('powerplay_projection_version','1')",[]).map_err(|e|e.to_string())?;
         tx.commit().map_err(|e| e.to_string())?;
+        self.saved = Some(saved);
         self.state = next;
         Ok(())
     }
@@ -977,9 +1173,10 @@ impl Database {
             .map_err(|e| e.to_string())?;
         }
         tx.execute("INSERT INTO checkpoints(source,position,prefix) VALUES(?,?,?) ON CONFLICT(source) DO UPDATE SET position=excluded.position,prefix=excluded.prefix",params![source,end,prefix]).map_err(|e|e.to_string())?;
-        persist_projection(&tx, &next)?;
+        let saved = persist_projection(&tx, self.saved.as_ref(), &next)?;
         index_explorer(&tx, &self.state, &mut next)?;
         tx.commit().map_err(|e| e.to_string())?;
+        self.saved = Some(saved);
         self.state = next;
         Ok(added)
     }
@@ -1031,12 +1228,13 @@ impl Database {
         preferences: &[(String, Value)],
     ) -> Result<()> {
         let tx = self.connection.transaction().map_err(|e| e.to_string())?;
-        persist_projection(&tx, &state)?;
+        let saved = persist_projection(&tx, self.saved.as_ref(), &state)?;
         for (key, value) in preferences {
             tx.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
         }
         index_explorer(&tx, &self.state, &mut state)?;
         tx.commit().map_err(|e| e.to_string())?;
+        self.saved = Some(saved);
         self.state = state;
         Ok(())
     }
@@ -1239,9 +1437,9 @@ mod tests {
                 .unwrap()
         };
         let fresh = Database::memory().unwrap();
-        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4, 5]);
+        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4, 5, 6]);
         super::migrate(&fresh.connection).unwrap();
-        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4, 5]);
+        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4, 5, 6]);
         // A database from before the runner: versions 1 and 2 recorded, Powerplay tables already present.
         let old = Connection::open_in_memory().unwrap();
         old.execute_batch(super::MIGRATIONS[0].1).unwrap();
@@ -1249,7 +1447,7 @@ mod tests {
         old.execute_batch(super::MIGRATIONS[1].1).unwrap();
         assert_eq!(versions(&old), [1, 2]);
         super::migrate(&old).unwrap();
-        assert_eq!(versions(&old), [1, 2, 3, 4, 5]);
+        assert_eq!(versions(&old), [1, 2, 3, 4, 5, 6]);
         let foreign_keys: i64 = old
             .query_row("PRAGMA foreign_keys", [], |r| r.get(0))
             .unwrap();
@@ -1439,6 +1637,54 @@ mod tests {
     use super::*;
     use serde_json::json;
     #[test]
+    fn a_save_writes_only_what_changed_and_in_place_changes_are_kept() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("parts.sqlite");
+        let mut db = Database::open(&path).unwrap();
+        let mut next = db.state.clone();
+        next.apply(&json!({"event":"LoadGame","FID":"F1","Commander":"QA","timestamp":"2026-11-01T10:00:00Z"}), "t", true);
+        next.apply(&json!({"event":"Location","StarSystem":"Sol","SystemAddress":1,"StarPos":[0.0,0.0,0.0],"timestamp":"2026-11-01T10:00:01Z"}), "t", true);
+        for body in 0..50 {
+            next.apply(&json!({"event":"Scan","SystemAddress":1,"BodyID":body,"BodyName":format!("Sol {body}"),"Landable":true,"timestamp":"2026-11-01T10:00:02Z"}), "t", true);
+        }
+        db.save_state(next).unwrap();
+        db.connection
+            .execute_batch(
+                "CREATE TABLE writes(n INTEGER); INSERT INTO writes VALUES(0);
+                 CREATE TRIGGER count_insert AFTER INSERT ON projection_parts BEGIN UPDATE writes SET n=n+1; END;
+                 CREATE TRIGGER count_update AFTER UPDATE ON projection_parts BEGIN UPDATE writes SET n=n+1; END;",
+            )
+            .unwrap();
+        let writes = |db: &Database| -> i64 {
+            let n = db
+                .connection
+                .query_row("SELECT n FROM writes", [], |r| r.get(0))
+                .unwrap();
+            db.connection.execute("UPDATE writes SET n=0", []).unwrap();
+            n
+        };
+        // One small field: one row.
+        let mut next = db.state.clone();
+        next.commanders.get_mut("F1:Live").unwrap().credits = Some(1000);
+        db.save_state(next).unwrap();
+        assert_eq!(writes(&db), 1);
+        // One body changes: its row, and the small fields the scan touched, not the other 49 bodies.
+        let mut next = db.state.clone();
+        next.apply(&json!({"event":"Scan","SystemAddress":1,"BodyID":7,"BodyName":"Sol 7","Landable":false,"timestamp":"2026-11-01T10:00:03Z"}), "t", true);
+        db.save_state(next).unwrap();
+        let n = writes(&db);
+        assert!((1..10).contains(&n), "{n} rows written");
+        // A change made to the state in place is still saved.
+        db.state.commanders.get_mut("F1:Live").unwrap().credits = Some(2000);
+        let state = db.state.clone();
+        db.save_state(state).unwrap();
+        let expected = serde_json::to_value(&db.state).unwrap();
+        drop(db);
+        let db = Database::open(&path).unwrap();
+        assert_eq!(serde_json::to_value(&db.state).unwrap(), expected);
+        assert_eq!(db.state.commanders["F1:Live"].credits, Some(2000));
+    }
+    #[test]
     fn projection_round_trips_and_a_failed_save_rolls_back() {
         let mut db = Database::memory().unwrap();
         db.state.apply(
@@ -1453,14 +1699,9 @@ mod tests {
         );
         let before = db.state.clone();
         db.save_state(before.clone()).unwrap();
-        let raw: String = db
-            .connection
-            .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
-            .unwrap();
-        assert_eq!(
-            serde_json::from_str::<Value>(&raw).unwrap(),
-            serde_json::to_value(&before).unwrap()
-        );
+        let (raw, parts) = super::load_projection(&db.connection).unwrap().unwrap();
+        assert!(parts);
+        assert_eq!(raw, serde_json::to_value(&before).unwrap());
         db.connection.execute_batch("CREATE TRIGGER reject_projection BEFORE UPDATE ON projection BEGIN SELECT RAISE(ABORT,'test failure'); END;").unwrap();
         let event = json!({"event":"FSSDiscoveryScan","timestamp":"2026-10-28T10:00:00Z","SystemAddress":1,"BodyCount":4});
         assert!(db
@@ -1471,10 +1712,7 @@ mod tests {
             serde_json::to_value(&before).unwrap()
         );
         assert_eq!(db.checkpoint("new.log").unwrap(), (0, String::new()));
-        let restored: String = db
-            .connection
-            .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
-            .unwrap();
+        let (restored, _) = super::load_projection(&db.connection).unwrap().unwrap();
         assert_eq!(restored, raw);
         let count: i64 = db
             .connection
