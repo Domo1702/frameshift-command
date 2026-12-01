@@ -2,13 +2,7 @@ use crate::{db::Result, state::Commander};
 use serde_json::{json, Value};
 
 fn entry() -> Result<keyring::Entry> {
-    let service = if cfg!(feature = "preview") {
-        "com.frameshift.command.engineering-preview"
-    } else {
-        "com.frameshift.command"
-    };
-    keyring::Entry::new(service, "OpenAI")
-        .map_err(|_| "System credential storage is unavailable".into())
+    crate::credentials::entry("OpenAI")
 }
 pub fn save_key(key: &str) -> Result<()> {
     let e = entry()?;

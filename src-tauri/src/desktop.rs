@@ -1003,6 +1003,7 @@ pub fn run() {
                     app.manage(guard);
                 }
             }
+            crate::credentials::migrate_legacy_preview_ai_key();
             if cfg!(feature = "preview")
                 && ![
                     "com.frameshift.command.engineering-preview",

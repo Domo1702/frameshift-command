@@ -1,4 +1,4 @@
-import { act, cleanup, render } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 vi.mock('../../lib/bridge', () => ({ desktop: false, command: vi.fn(async () => null) }));
 import { ExplorerNotifications } from './ExplorerNotifications';
@@ -92,7 +92,6 @@ function commander(id = '', confirmed = false, cached = false): Commander {
 beforeEach(() => {
   vi.useFakeTimers();
   useApp.setState({
-    arrivalPopupActive: false,
     snapshot: { state: { active: 'QA:Live' }, connection: { status: 'Watching' } } as Snapshot,
   });
   useExplorerWorkspace.setState({
@@ -137,9 +136,8 @@ it('sends predicted and confirmed valuable candidates to the unified manager wit
   expect(emitNotification).toHaveBeenCalledTimes(count);
   expect(view.container).toBeEmptyDOMElement();
 });
-it('does not render its own popup or block behind legacy arrival state', () => {
+it('does not render its own popup', () => {
   const view = render(<ExplorerNotifications c={commander()} demo={false} watching />);
-  act(() => useApp.setState({ arrivalPopupActive: true }));
   view.rerender(<ExplorerNotifications c={commander('1')} demo={false} watching />);
   expect(emitNotification).toHaveBeenCalledTimes(1);
   expect(view.container).toBeEmptyDOMElement();

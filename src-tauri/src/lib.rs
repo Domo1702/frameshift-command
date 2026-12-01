@@ -7,6 +7,8 @@ pub mod carrier;
 mod carrier_overlay;
 #[cfg(feature = "desktop")]
 mod companion_window;
+#[cfg(feature = "desktop")]
+mod credentials;
 pub mod db;
 #[cfg(feature = "desktop")]
 mod desktop;

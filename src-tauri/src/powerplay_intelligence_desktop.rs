@@ -10,15 +10,7 @@ use std::sync::{Mutex, OnceLock};
 use tauri::State;
 
 fn credential() -> Result<keyring::Entry> {
-    keyring::Entry::new(
-        if cfg!(feature = "preview") {
-            "com.frameshift.command.preview"
-        } else {
-            "com.frameshift.command"
-        },
-        "EliteHubVault",
-    )
-    .map_err(|_| "System credential storage unavailable".into())
+    crate::credentials::entry("EliteHubVault")
 }
 #[tauri::command]
 pub fn powerplay_key_configured() -> bool {

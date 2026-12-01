@@ -794,6 +794,11 @@ that touch the outside world (network, OpenAI, Windows APIs, child processes, ov
     to the combined identity, migrating an existing Preview key once. Labels: `consistency`.
     **Status: moved to step 3** (consistency). Needs a one-time keyring migration. The `keyring` crate is
     cross-platform (Secret Service on Linux), so the migration can be tested here; a Windows check confirms it.
+    **Status: resolved** (step 3f). `src-tauri/src/credentials.rs` chooses the keyring service once per build (combined
+    Preview or stable) for both the OpenAI and EliteHub keys. At start-up a Preview build moves an OpenAI key stored
+    under the retired `engineering-preview` identity, once, and deletes the old entry; an existing key under the new
+    identity is never overwritten. Tested with the keyring crate's mock store. The setup check still accepts the retired
+    per-feature Preview identifiers; removing them is a release-workflow decision.
 
 48. `src-tauri/src/ai.rs:73` vs `src/App.tsx:127,191` and `src/components/Settings.tsx:515`: **The allowed OpenAI
     models are listed in Rust and again in two front-end places.** Fix: a `get_ai_models` command or one shared
@@ -1088,6 +1093,13 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     responsibility per unit. Fix: split into small feature stores (navigation, layout, favourites, discovery
     requests), delete the dead fields, and reduce the layout migration to the `sizes` it actually keeps. Labels:
     `design`, `dead-code`.
+    **Status: partly resolved** (step 3f). Dead state deleted (`systemNotifications`, `arrivalPopupActive`), and the
+    three superseded layout migrations with their two default layouts and three tests: they only fed
+    `migrateConsoleDashboardLayout`, which keeps the four console sections' sizes, so the version migration is now that
+    one step (checked by the console migration test and the four Playwright layout-version tests). `store.ts` went from
+    416 to 306 lines. Not done: splitting `useApp` into feature stores. It is used by 47 files and its remembered parts
+    would need a second migration out of `frameshift-ui-v1`; better done one slice at a time when a feature is worked
+    on.
 
 68. `src/lib/` untested modules: **The stateful and I/O layer is the untested part.** Without any test:
     `tactical-hud/paint.ts` (455 lines), `use-powerplay-intelligence.ts`, `surface-client.ts`, `notifications.ts`,
