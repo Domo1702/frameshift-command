@@ -3,12 +3,18 @@
 use crate::{db::Result, desktop::Runtime};
 use serde_json::{json, Value};
 use std::{
-    sync::{mpsc, Mutex, OnceLock},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        mpsc, Mutex, OnceLock,
+    },
     time::Duration,
 };
 use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 const LABEL: &str = "explorer-notification";
-static WAKE: OnceLock<mpsc::Sender<()>> = OnceLock::new();
+/// Wakes the overlay loop. Bounded to one pending wake: a burst of window events needs only one tick.
+static WAKE: OnceLock<mpsc::SyncSender<()>> = OnceLock::new();
+/// Set by commands (a notification to show, a setting changed), so the next wake always runs a tick.
+static REQUESTED: AtomicBool = AtomicBool::new(false);
 struct Inner {
     presentation: Option<Value>,
     ready: bool,
@@ -21,9 +27,18 @@ struct Inner {
 pub struct OverlayRuntime {
     inner: Mutex<Inner>,
 }
+/// Wakes the overlay loop for a command; the loop runs a tick even when nothing is showing.
 fn wake() {
+    REQUESTED.store(true, Ordering::SeqCst);
+    nudge();
+}
+/// Wakes the overlay loop for a window event (move, focus, minimise). With no notification showing, the loop ignores
+/// it rather than looking for the game window: such events arrive for every window on the desktop, cursor and caret
+/// included. The status the settings screen shows still refreshes on the loop's one-second timer.
+fn nudge() {
     if let Some(tx) = WAKE.get() {
-        let _ = tx.send(());
+        // A full channel already has a wake pending.
+        let _ = tx.try_send(());
     }
 }
 /// The game window: native handle, client area in screen pixels (x, y, width, height), and whether it has focus.
@@ -129,8 +144,8 @@ fn monitor_key(m: &tauri::Monitor) -> String {
         m.position().y
     )
 }
-fn status(app: &tauri::AppHandle) -> Result<Value> {
-    let game = game::window();
+/// The overlay status the settings screen shows, given the game window (looked up once by the caller).
+fn status(app: &tauri::AppHandle, game: Option<GameWindow>) -> Result<Value> {
     let monitors = app.available_monitors().map_err(|e| e.to_string())?;
     let error = app
         .state::<OverlayRuntime>()
@@ -145,7 +160,7 @@ fn status(app: &tauri::AppHandle) -> Result<Value> {
 }
 #[tauri::command]
 pub fn notification_overlay_status(app: tauri::AppHandle) -> crate::error::CommandResult<Value> {
-    (status(&app)).map_err(crate::error::AppError::from)
+    (status(&app, game::window())).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
 pub async fn notification_overlay_present(
@@ -409,7 +424,9 @@ fn tick(app: &tauri::AppHandle) -> Result<()> {
         }
         (s.presentation.clone(), s.ready, s.ack.clone())
     };
-    let value = status(app)?;
+    // One look for the game window per tick: it enumerates every top-level window.
+    let game = game::window();
+    let value = status(app, game)?;
     let text = value.to_string();
     let changed = {
         let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
@@ -427,7 +444,7 @@ fn tick(app: &tauri::AppHandle) -> Result<()> {
         let _ = w.hide();
         return Ok(());
     };
-    let Some(game) = game::window().filter(|g| g.2) else {
+    let Some(game) = game.filter(|g| g.2) else {
         if let Ok(mut s) = state.inner.lock() {
             s.shown.clear();
         }
@@ -516,7 +533,7 @@ unsafe extern "system" fn window_event(
     _: u32,
     _: u32,
 ) {
-    wake();
+    nudge();
 }
 pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     app.manage(OverlayRuntime {
@@ -559,7 +576,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     #[cfg(windows)]
     w.set_ignore_cursor_events(true)
         .map_err(|e| e.to_string())?;
-    let (tx, rx) = mpsc::channel();
+    let (tx, rx) = mpsc::sync_channel(1);
     let _ = WAKE.set(tx);
     #[cfg(windows)]
     let hook_thread = {
@@ -610,13 +627,22 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     };
     let handle = app.clone();
     std::thread::spawn(move || {
+        let mut timed_out = true;
         while handle.get_webview_window("main").is_some() {
-            if let Err(error) = tick(&handle) {
-                if let Some(w) = handle.get_webview_window(LABEL) {
-                    let _ = w.hide();
-                }
-                if let Ok(mut s) = handle.state::<OverlayRuntime>().inner.lock() {
-                    s.error = Some(error);
+            let showing = handle
+                .state::<OverlayRuntime>()
+                .inner
+                .lock()
+                .is_ok_and(|s| s.presentation.is_some());
+            let requested = REQUESTED.swap(false, Ordering::SeqCst);
+            if showing || requested || timed_out {
+                if let Err(error) = tick(&handle) {
+                    if let Some(w) = handle.get_webview_window(LABEL) {
+                        let _ = w.hide();
+                    }
+                    if let Ok(mut s) = handle.state::<OverlayRuntime>().inner.lock() {
+                        s.error = Some(error);
+                    }
                 }
             }
             let remaining = handle
@@ -627,8 +653,10 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
                 .and_then(|s| s.presentation.as_ref().and_then(|p| p["until"].as_i64()))
                 .map(|until| (until - chrono::Utc::now().timestamp_millis()).clamp(1, 1000) as u64)
                 .unwrap_or(1000);
-            let _ = rx.recv_timeout(Duration::from_millis(remaining));
-            while rx.try_recv().is_ok() {}
+            timed_out = matches!(
+                rx.recv_timeout(Duration::from_millis(remaining)),
+                Err(mpsc::RecvTimeoutError::Timeout)
+            );
         }
         #[cfg(windows)]
         if let Some(id) = hook_thread {

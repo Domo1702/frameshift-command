@@ -845,6 +845,12 @@ that touch the outside world (network, OpenAI, Windows APIs, child processes, ov
     skip `game::window()` when there is no presentation and no status request; remember the game's window handle and
     process id and re-check it with `IsWindow` instead of re-enumerating; use a bounded channel of 1 with `try_send`.
     Labels: `performance`.
+    **Status: partly resolved** (step 5, not measurable on Linux). Window-event wakes no longer cause a scan when no
+    notification is showing (`nudge`; command wakes set `REQUESTED` and always tick; the status the settings screen
+    shows refreshes on the one-second timer); each tick looks for the game window once instead of twice; the wake
+    channel is bounded to one pending wake (`sync_channel(1)` with `try_send`). Left: remembering the game window's
+    handle (new Windows-only `unsafe` code, not compiled here) and `notification_overlay_present`'s 25 ms polling
+    while a notification waits for acknowledgement. Measured by the maintainer on Windows: see the runtime checks.
 
 42. `src-tauri/src/speech_windows.rs`, `explorer_overlay.rs`, `navigation_hotkeys.rs`, `renderer_recovery.rs`,
     `speech_local.rs`: **About 24 `unsafe` sites across five modules, none with a `// SAFETY:` comment**, and one
@@ -959,6 +965,8 @@ that touch the outside world (network, OpenAI, Windows APIs, child processes, ov
     a deliberate integrity check (and a strength), but it reads every runtime file each time something is spoken.
     `unverified` cost. Fix if measurable: verify once per session and re-check only when file size or modification
     time changes. Labels: `performance`.
+    **Status: to be measured on Windows** (step 5): the runtime checks ask for the announcement delay and disk reads
+    with Kokoro. Voice work is separate from the refactoring (Supertonic may replace the engine), so no change here.
 
 51. `src-tauri/src/tactical_hud_desktop.rs:146,149,153-161,170`: **HUD preferences and history fail silently.** A
     stored preference that no longer deserialises becomes the default with no message (`unwrap_or_default`), and
@@ -1627,3 +1635,7 @@ be confirmed once in a Windows Preview build after each refactoring step that to
 | Step 1 | Open a link from Navigation (it opens through `rundll32`) | The browser opens, no console window flashes |
 | Step 1 | Start the Tactical HUD | It starts, no console window flashes |
 | Step 1 | Explorer overlay with the game running in a window | The overlay follows the game window |
+| Step 5 | With no notification showing, move the mouse continuously for a minute and watch the app in Task Manager (finding 41) | CPU stays near idle; before step 5 every mouse move made the overlay scan all windows |
+| Step 5 | Trigger a discovery notification while the game runs in a window, then move the game window | The notification appears and follows the game window |
+| Step 5 | Start and quit the game with Settings › notification overlay open | "Game detected" updates within about a second |
+| Step 5 | With Kokoro voice on, note the delay between an event and speech, and the app's disk reads per announcement in Resource Monitor (finding 50) | A number to decide whether verifying the voice files once per session is worth doing |
