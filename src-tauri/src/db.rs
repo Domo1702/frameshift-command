@@ -2254,7 +2254,13 @@ mod tests {
         let db = Database::from_connection(db.connection).unwrap();
         assert_eq!(db.state.commanders["F1:Live"].signals.len(), 2);
         assert_eq!(db.state.commanders["F1:Live"].credits, Some(1234));
-        assert_eq!(db.state.commanders["F1:Live"].signal_scan["NumBodies"], 10);
+        assert_eq!(
+            db.state.commanders["F1:Live"]
+                .signal_scan
+                .as_ref()
+                .and_then(|s| s.num_bodies),
+            Some(10)
+        );
         assert_eq!(
             db.checkpoint("Journal.01.log").unwrap(),
             (1000, "prefix".into())

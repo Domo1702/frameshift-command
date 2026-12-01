@@ -1,13 +1,19 @@
-import type { Commander, ProviderResult } from '../lib/types';
+import type { Commander, Evidence, ProviderResult } from '../lib/types';
 export const now = Date.parse('2026-10-12T12:00:00Z');
 export const iso = (offset: number) => new Date(now + offset).toISOString();
-export const evidence = {
-  provider: 'Journal',
-  classification: 'LIVE_CONFIRMED',
-  observed_at: iso(-1000),
-  source_id: 'live:1',
-  expires_at: iso(600000),
-};
+/** Complete journal evidence for tests, with the fields a test cares about overridden. */
+export function journalEvidence(fields: Partial<Evidence> = {}): Evidence {
+  return {
+    provider: 'Journal',
+    source_id: 'test',
+    retrieved_at: iso(-1000),
+    observed_at: iso(-1000),
+    classification: 'LIVE_CONFIRMED',
+    expires_at: null,
+    ...fields,
+  };
+}
+export const evidence = journalEvidence({ source_id: 'live:1', expires_at: iso(600000) });
 export function commander(system = 'Sol', event = 'Location'): Commander {
   return {
     id: 'F1:Live',
@@ -22,7 +28,7 @@ export function withHge(c: Commander): Commander {
     ...c,
     signals: {
       hge: {
-        system: c.system!.StarSystem,
+        system: c.system!.StarSystem ?? null,
         SystemAddress: c.system!.SystemAddress,
         USSType: '$USS_Type_VeryValuableSalvage;',
         evidence,
@@ -44,8 +50,8 @@ export function withMining(c: Commander): Commander {
     },
     hotspots: {
       spot: {
-        system: c.system!.StarSystem,
-        system_address: c.system!.SystemAddress,
+        system: c.system!.StarSystem ?? null,
+        system_address: c.system!.SystemAddress ?? null,
         body: 'Test A Ring',
         type: 'Platinum',
         count: 2,

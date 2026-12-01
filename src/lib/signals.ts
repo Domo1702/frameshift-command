@@ -1,7 +1,13 @@
-import type { Commander, JournalRecord } from './types';
+import type { Commander, Signal } from './types';
+
+/** The fields that name a signal. */
+type SignalNaming = Pick<
+  Signal,
+  'SignalName' | 'SignalName_Localised' | 'SignalType' | 'USSType' | 'USSType_Localised'
+>;
 import { humanize } from './utils';
 
-export function isHighGradeSignal(s: JournalRecord) {
+export function isHighGradeSignal(s: SignalNaming) {
   return (
     /veryvaluable/i.test(s.USSType ?? '') ||
     /high grade emissions/i.test(s.SignalName_Localised ?? s.SignalName ?? '')
@@ -19,7 +25,7 @@ const names: Record<string, string> = {
   missiontarget: 'Mission Signal Source',
   nonhuman: 'Non-Human Signal Source',
 };
-export function signalName(s: JournalRecord): string {
+export function signalName(s: SignalNaming): string {
   if (s.USSType_Localised) return s.USSType_Localised;
   if (s.SignalName_Localised) return s.SignalName_Localised;
   const type = (s.USSType ?? s.SignalName ?? '')
@@ -28,7 +34,7 @@ export function signalName(s: JournalRecord): string {
     .toLowerCase();
   return names[type] ?? humanize(s.SignalName || s.USSType || s.SignalType);
 }
-export const isUssSignal = (s: JournalRecord) =>
+export const isUssSignal = (s: SignalNaming) =>
   !!s.USSType ||
   s.SignalType === 'USS' ||
   /\$USS_|unidentified signal source/i.test(s.SignalName ?? '');
@@ -57,7 +63,7 @@ export function currentSignals(c: Commander | undefined, now: number, includeExp
     );
   });
 }
-export function signalRemaining(s: JournalRecord, now: number) {
+export function signalRemaining(s: Pick<Signal, 'evidence'>, now: number) {
   const expiry = Date.parse(s.evidence?.expires_at ?? '');
   if (!Number.isFinite(expiry)) return 'No expiry reported';
   const seconds = Math.max(0, Math.ceil((expiry - now) / 1000));

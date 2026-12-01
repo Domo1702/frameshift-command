@@ -14,7 +14,7 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
-import type { Commander, JournalRecord, ProviderResult } from '../lib/types';
+import type { Commander, JournalRecord, ProviderResult, Signal } from '../lib/types';
 import { command } from '../lib/bridge';
 import { useApp } from '../lib/store';
 import { hgeRules, hgeRuleSource, hgeRuleVersion, matchingFactions } from '../lib/intelligence';
@@ -49,8 +49,7 @@ import { errorText, formatNumber, formatTime } from '../lib/utils';
 import './hge-operations.css';
 
 type Detail =
-  | { kind: 'signal'; signal: JournalRecord }
-  | { kind: 'candidate'; row: JournalRecord; search: HgeSearch };
+  { kind: 'signal'; signal: Signal } | { kind: 'candidate'; row: JournalRecord; search: HgeSearch };
 const PAGE_SIZE = 4;
 export function HgeOperations({
   c,

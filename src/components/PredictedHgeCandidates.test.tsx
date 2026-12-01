@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { PredictedHgeCandidates } from './PredictedHgeCandidates';
 import { pinpointedHge, type HgeCandidateScan } from '../lib/hge-candidates';
 import type { Commander } from '../lib/types';
+import { journalEvidence } from '../test/arrival-fixtures';
 
 const now = Date.parse('2026-10-12T15:00:00Z');
 const candidate = { name: 'Sol', id64: 1, distance: 0, updated_at: '2026-10-11' };
@@ -63,7 +64,10 @@ describe('Polished dashboard HGE rows', () => {
           signals: {
             hge: {
               ...c.signals.hge,
-              evidence: { provider: 'Journal', observed_at: new Date(now).toISOString() },
+              evidence: journalEvidence({
+                observed_at: new Date(now).toISOString(),
+                classification: 'CACHED',
+              }),
             },
           },
         },

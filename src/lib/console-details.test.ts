@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { commanderDetails, systemCounts } from './console-details';
-import { commander } from '../test/arrival-fixtures';
+import { commander, journalEvidence } from '../test/arrival-fixtures';
 
 it('uses observed Commander and loadout values without confusing local system allegiance with personal affiliation', () => {
   const c = commander();
@@ -119,8 +119,8 @@ it('scopes survey totals and observed ringed/station counts to the active system
     b: { system_address: 2, rings: [{}] },
   };
   c.signals = {
-    a: { system: 'Sol', SignalName: 'A', IsStation: true },
-    b: { system: 'Elsewhere', SignalName: 'B', IsStation: true },
+    a: { system: 'Sol', SignalName: 'A', IsStation: true, evidence: journalEvidence() },
+    b: { system: 'Elsewhere', SignalName: 'B', IsStation: true, evidence: journalEvidence() },
   };
   expect(systemCounts(c)).toEqual({ bodies: '20 BODIES', ringed: 1, stations: 1 });
   c.system = { StarSystem: 'Unknown' };

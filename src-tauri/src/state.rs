@@ -1,6 +1,7 @@
 use crate::journal_fields::{id, label, number, text};
 use crate::missions::{Mission, MissionStatus};
 use crate::shared::Shared;
+use crate::signals::same_location;
 use crate::system_address::{body_key, SystemAddress};
 use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
@@ -300,14 +301,17 @@ pub struct Commander {
     pub engineers: BTreeMap<String, Engineer>,
     #[serde(deserialize_with = "lenient_map")]
     pub missions: BTreeMap<String, crate::missions::Mission>,
-    pub signals: BTreeMap<String, Value>,
-    #[serde(default)]
-    pub pending_signals: BTreeMap<String, Value>,
-    #[serde(default)]
-    pub signal_scan: Value,
-    #[serde(default)]
-    pub signal_flight: Value,
-    pub hotspots: BTreeMap<String, Value>,
+    #[serde(default, deserialize_with = "lenient_map")]
+    pub signals: BTreeMap<String, crate::signals::Signal>,
+    /// Discoveries reported for another system address, held until a Location or jump places them.
+    #[serde(default, deserialize_with = "lenient_map")]
+    pub pending_signals: BTreeMap<String, crate::signals::Signal>,
+    #[serde(default, deserialize_with = "lenient")]
+    pub signal_scan: Option<crate::signals::NavBeaconScan>,
+    #[serde(default, deserialize_with = "lenient")]
+    pub signal_flight: Option<crate::signals::SignalFlight>,
+    #[serde(default, deserialize_with = "lenient_map")]
+    pub hotspots: BTreeMap<String, crate::signals::Hotspot>,
     #[serde(default)]
     /// Shared per body as well, so a scan re-sends only the bodies it changed (see `shared`).
     pub surface_bodies: Shared<BTreeMap<String, Shared<Value>>>,
@@ -554,12 +558,13 @@ fn material_capacity(symbol: &str) -> Option<i64> {
         .get(symbol)
         .copied()
 }
-fn signal_matches_location(row: &Value, location: &Value) -> bool {
-    if !row["SystemAddress"].is_null() && !location["SystemAddress"].is_null() {
-        row["SystemAddress"] == location["SystemAddress"]
-    } else {
-        !text(row, "system").is_empty() && row["system"] == location["StarSystem"]
-    }
+/// A journal record read as its typed projection, or none (logged) when a declared field has an unexpected type.
+fn typed<T: serde::de::DeserializeOwned>(row: Value, what: &str) -> Option<T> {
+    serde_json::from_value(row)
+        .map_err(
+            |e| tracing::warn!(error = %e, what, "Record with an unexpected shape was ignored"),
+        )
+        .ok()
 }
 fn leave_station(c: &mut Commander) {
     if let Some(previous) = c.companion.remove("StationLocation") {
@@ -702,8 +707,8 @@ impl GalaxyState {
                     .insert("SurfaceSession".into(), json!({"timestamp":timestamp}));
                 c.signals.clear();
                 c.pending_signals.clear();
-                c.signal_scan = Value::Null;
-                c.signal_flight = Value::Null;
+                c.signal_scan = None;
+                c.signal_flight = None;
                 c.credits = v["Credits"].as_i64();
                 if v["ShipID"].is_number() {
                     c.current_ship = id(v, "ShipID");
@@ -727,22 +732,31 @@ impl GalaxyState {
                 }
                 // The game can emit discovery records before its Location record.
                 // Preserve this session's matching records; real jumps clear the old visit.
+                let (at_address, at_system) =
+                    (v["SystemAddress"].as_u64(), v["StarSystem"].as_str());
+                let here = |row: &crate::signals::Signal| {
+                    same_location(
+                        row.system_address,
+                        row.system.as_deref(),
+                        at_address,
+                        at_system,
+                    )
+                };
                 if event == "Location" {
-                    c.signals.retain(|_, row| signal_matches_location(row, v));
+                    c.signals.retain(|_, row| here(row));
                 } else {
                     c.signals.clear();
                 }
-                for (key, mut row) in std::mem::take(&mut c.pending_signals) {
-                    if signal_matches_location(&row, v) {
-                        row["system"] = v["StarSystem"].clone();
+                for (key, row) in std::mem::take(&mut c.pending_signals) {
+                    if here(&row) {
                         c.signals.insert(key, row);
                     }
                 }
                 for row in c.signals.values_mut() {
-                    row["system"] = v["StarSystem"].clone();
+                    row.system = at_system.map(str::to_owned);
                 }
-                c.signal_scan = Value::Null;
-                c.signal_flight = Value::Null;
+                c.signal_scan = None;
+                c.signal_flight = None;
                 let mut system = crate::current_system::CurrentSystem::from_record(v);
                 system.evidence = Some(evidence.clone());
                 c.system = Some(system);
@@ -1158,19 +1172,28 @@ impl GalaxyState {
                 }
             }
             "SupercruiseEntry" | "SupercruiseExit" => {
-                let mut row = v.clone();
-                row["system"] = v["StarSystem"].clone();
-                if signal_matches_location(&row, &c.system_identity()) {
+                if same_location(
+                    v["SystemAddress"].as_u64(),
+                    v["StarSystem"].as_str(),
+                    c.system_address().map(|a| a.0),
+                    c.system_name(),
+                ) {
+                    let mut row = v.clone();
                     row["system"] = json!(c.system_name());
                     row["in_supercruise"] = json!(event == "SupercruiseEntry");
                     row["evidence"] = json!(evidence);
-                    c.signal_flight = row;
+                    if let Some(flight) = typed(row, "Supercruise record") {
+                        c.signal_flight = Some(flight);
+                    }
                 }
             }
             "NavBeaconScan" => {
-                c.signal_scan = v.clone();
-                c.signal_scan["system"] = json!(c.system_name());
-                c.signal_scan["evidence"] = json!(evidence);
+                let mut row = v.clone();
+                row["system"] = json!(c.system_name());
+                row["evidence"] = json!(evidence);
+                if let Some(scan) = typed(row, "NavBeaconScan") {
+                    c.signal_scan = Some(scan);
+                }
             }
             "FSSSignalDiscovered" => {
                 // Preserve every reported signal, including named stations and carriers.
@@ -1204,11 +1227,18 @@ impl GalaxyState {
                     } else {
                         format!("{source}:{timestamp}:{}", text(v, "SignalName"))
                     };
-                    if signal_matches_location(&row, &c.system_identity()) {
-                        c.signals.insert(key, row);
-                    } else {
-                        row["system"] = Value::Null;
-                        c.pending_signals.insert(key, row);
+                    if let Some(mut signal) = typed::<crate::signals::Signal>(row, "Signal") {
+                        if same_location(
+                            signal.system_address,
+                            signal.system.as_deref(),
+                            c.system_address().map(|a| a.0),
+                            c.system_name(),
+                        ) {
+                            c.signals.insert(key, signal);
+                        } else {
+                            signal.system = None;
+                            c.pending_signals.insert(key, signal);
+                        }
                     }
                 }
             }
@@ -1270,7 +1300,18 @@ impl GalaxyState {
                         if kind.starts_with('$') {
                             continue;
                         }
-                        c.hotspots.insert(body_key(SystemAddress::of(v), format!("{body}:{kind}")),json!({"system":c.system_name(),"system_address":v["SystemAddress"],"body":body,"type":label(&signal,"Type"),"count":signal["Count"],"evidence":evidence}));
+                        let hotspot = crate::signals::Hotspot {
+                            system: c.system_name().map(str::to_owned),
+                            system_address: v["SystemAddress"].as_u64(),
+                            body: body.clone(),
+                            kind: label(&signal, "Type"),
+                            count: signal["Count"].as_u64(),
+                            evidence: evidence.clone(),
+                        };
+                        c.hotspots.insert(
+                            body_key(SystemAddress::of(v), format!("{body}:{kind}")),
+                            hotspot,
+                        );
                     }
                 } else if !body.is_empty() {
                     let address = SystemAddress::of(v).or_else(|| c.system_address());
@@ -1581,6 +1622,11 @@ mod tests {
                     "backpack" => serde_json::to_value(&c.backpack),
                     "stored_modules" => serde_json::to_value(&c.stored_modules),
                     "warnings" => serde_json::to_value(&c.warnings),
+                    "signals" => serde_json::to_value(&c.signals),
+                    "pending_signals" => serde_json::to_value(&c.pending_signals),
+                    "signal_scan" => serde_json::to_value(&c.signal_scan),
+                    "signal_flight" => serde_json::to_value(&c.signal_flight),
+                    "hotspots" => serde_json::to_value(&c.hotspots),
                     other => panic!("No trace arm for {other}"),
                 }
                 .unwrap();
@@ -2086,8 +2132,8 @@ mod tests {
         s.apply(&json!({"event":"FSSSignalDiscovered","timestamp":"2026-10-11T12:00:00Z","USSType":"$USS_Type_VeryValuableSalvage;","SignalName":"USS","TimeRemaining":600}),"fixture",true);
         let signal = s.commanders["F1:Live"].signals.values().next().unwrap();
         assert_eq!(
-            signal["evidence"]["expires_at"],
-            "2026-10-11T12:10:00+00:00"
+            signal.evidence.expires_at.as_deref(),
+            Some("2026-10-11T12:10:00+00:00")
         );
     }
     #[test]
@@ -2126,19 +2172,24 @@ mod tests {
         );
         let c = &s.commanders["F1:Live"];
         assert_eq!(c.signals.len(), 6);
-        assert_eq!(c.signal_scan["NumBodies"], 10);
+        assert_eq!(c.signal_scan.as_ref().and_then(|s| s.num_bodies), Some(10));
         assert!(c
             .signals
             .values()
-            .find(|r| r["SignalName"] == "Galileo")
-            .unwrap()["evidence"]["expires_at"]
-            .is_null());
+            .find(|r| r.signal_name.as_deref() == Some("Galileo"))
+            .unwrap()
+            .evidence
+            .expires_at
+            .is_none());
         assert_eq!(
             c.signals
                 .values()
-                .find(|r| r["USSType"] == "$USS_Type_ValuableSalvage;")
-                .unwrap()["evidence"]["expires_at"],
-            "2026-10-12T12:10:01.500+00:00"
+                .find(|r| r.uss_type.as_deref() == Some("$USS_Type_ValuableSalvage;"))
+                .unwrap()
+                .evidence
+                .expires_at
+                .as_deref(),
+            Some("2026-10-12T12:10:01.500+00:00")
         );
         s.apply(
             &json!({"event":"FSDJump","StarSystem":"Sirius","SystemAddress":2}),
@@ -2146,7 +2197,7 @@ mod tests {
             false,
         );
         assert!(s.commanders["F1:Live"].signals.is_empty());
-        assert!(s.commanders["F1:Live"].signal_scan.is_null());
+        assert!(s.commanders["F1:Live"].signal_scan.is_none());
         s.apply(
             &json!({"event":"FSDJump","StarSystem":"Sol","SystemAddress":1}),
             "fixture",
@@ -2178,8 +2229,14 @@ mod tests {
         );
         assert_eq!(s.commanders["F1:Live"].signals.len(), 1);
         assert_eq!(
-            s.commanders["F1:Live"].signals.values().next().unwrap()["system"],
-            "HIP 359"
+            s.commanders["F1:Live"]
+                .signals
+                .values()
+                .next()
+                .unwrap()
+                .system
+                .as_deref(),
+            Some("HIP 359")
         );
         assert!(s.commanders["F1:Live"].pending_signals.is_empty());
         // Same-address discoveries made before a session's Location also survive.
@@ -2221,9 +2278,12 @@ mod tests {
             false,
         );
         s.apply(&json!({"event":"SupercruiseEntry","timestamp":"2026-10-12T12:00:10Z","StarSystem":"Sol","SystemAddress":1}), "fixture", false);
-        assert_eq!(
-            s.commanders["F1:Live"].signal_flight["in_supercruise"],
-            true
+        assert!(
+            s.commanders["F1:Live"]
+                .signal_flight
+                .as_ref()
+                .unwrap()
+                .in_supercruise
         );
         assert_eq!(s.commanders["F1:Live"].system, system);
         assert_eq!(s.commanders["F1:Live"].signal_scan, scan);
@@ -2235,9 +2295,12 @@ mod tests {
             "fixture",
             false,
         );
-        assert_eq!(
-            s.commanders["F1:Live"].signal_flight["in_supercruise"],
-            false
+        assert!(
+            !s.commanders["F1:Live"]
+                .signal_flight
+                .as_ref()
+                .unwrap()
+                .in_supercruise
         );
         assert_eq!(s.commanders["F1:Live"].signals.len(), 2);
     }

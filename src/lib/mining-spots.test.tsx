@@ -11,6 +11,7 @@ import {
 import { queuedSpansh } from './spansh-queue';
 import { useApp } from './store';
 import type { Commander, ProviderResult } from './types';
+import { journalEvidence } from '../test/arrival-fixtures';
 vi.mock('./spansh-queue', () => ({ queuedSpansh: vi.fn() }));
 const now = Date.parse('2026-10-13T12:00:00Z');
 const c = {
@@ -65,7 +66,7 @@ function mapped(system = 'Sol', material = 'Platinum') {
     body: system + ' 1 A Ring',
     type: material,
     count: 1,
-    evidence: { provider: 'Journal', observed_at: '2026-10-10T12:00:00Z' },
+    evidence: journalEvidence({ observed_at: '2026-10-10T12:00:00Z', classification: 'CACHED' }),
   };
 }
 function wrapper({ children }: { children: ReactNode }) {

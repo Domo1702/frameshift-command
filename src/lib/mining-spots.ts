@@ -66,6 +66,7 @@ export function mappedMiningSpots(
       !h.body.trim() ||
       typeof h.type !== 'string' ||
       miningName(h.type ?? '') !== miningName(material) ||
+      h.count == null ||
       !Number.isInteger(h.count) ||
       h.count <= 0 ||
       h.evidence?.provider !== (demo ? 'Simulated' : 'Journal') ||

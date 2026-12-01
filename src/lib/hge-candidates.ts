@@ -34,7 +34,7 @@ export function pinpointedHge(
       Number.isFinite(Date.parse(s.evidence?.observed_at ?? '')) &&
       Date.parse(s.evidence.observed_at) <= now &&
       Number.isFinite(Date.parse(s.evidence?.expires_at ?? '')) &&
-      Date.parse(s.evidence.expires_at) > now,
+      Date.parse(s.evidence.expires_at ?? '') > now,
   );
 }
 const signature = (rule: (typeof hgeRules)[number]) =>

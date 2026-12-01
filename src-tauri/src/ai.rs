@@ -57,12 +57,18 @@ fn tool_data(name: &str, c: &Commander) -> Value {
                 .signals
                 .iter()
                 .filter(|(_, s)| {
-                    crate::journal_fields::text(s, "USSType")
+                    let name = s
+                        .signal_name_localised
+                        .as_deref()
+                        .filter(|n| !n.is_empty())
+                        .or(s.signal_name.as_deref())
+                        .unwrap_or_default();
+                    s.uss_type
+                        .as_deref()
+                        .unwrap_or_default()
                         .to_lowercase()
                         .contains("veryvaluable")
-                        || crate::journal_fields::label(s, "SignalName")
-                            .to_lowercase()
-                            .contains("high grade emissions")
+                        || name.to_lowercase().contains("high grade emissions")
                 })
                 .collect();
             json!({"predictions":"This tool returns local observations only. The HGE view can search community faction-condition candidates with separate Spansh consent; candidate conditions do not confirm a signal or drop.","observations":observations})

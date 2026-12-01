@@ -68,6 +68,7 @@ mod renderer_recovery;
 mod route_knowledge;
 mod shared;
 mod ships;
+mod signals;
 #[cfg(feature = "desktop")]
 mod snapshot_stream;
 mod spansh_gate;

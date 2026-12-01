@@ -228,6 +228,7 @@ export function localMiningRows(
         miningName(String(h.type ?? '')) !== miningName(resource) ||
         h.evidence?.provider !== source ||
         !date(h.evidence?.observed_at) ||
+        h.count == null ||
         !Number.isInteger(h.count) ||
         h.count <= 0
       )

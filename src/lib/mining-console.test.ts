@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { commander } from '../test/arrival-fixtures';
+import { commander, journalEvidence } from '../test/arrival-fixtures';
 import {
   localMiningRows,
   communityMiningRows,
@@ -9,7 +9,7 @@ import {
 } from './mining-console';
 import type { ProviderResult } from './types';
 const stamp = new Date().toISOString();
-const evidence = { provider: 'Journal', observed_at: stamp };
+const evidence = journalEvidence({ observed_at: stamp, classification: 'CACHED' });
 function observed() {
   const c = commander();
   c.system = { StarSystem: 'Sol', SystemAddress: 1, StarPos: [0, 0, 0] };

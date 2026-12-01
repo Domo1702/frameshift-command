@@ -1,3 +1,4 @@
+import type { Evidence } from './types';
 import { describe, expect, it } from 'vitest';
 import {
   ArrivalTracker,
@@ -82,15 +83,15 @@ describe('Confirmed arrival opportunities', () => {
   it('requires an unexpired live journal HGE with its original observation and lifetime', () => {
     const c = withHge(commander());
     expect(liveHgeSignals(c, now)).toHaveLength(1);
-    for (const change of [
+    const changes: Partial<Evidence>[] = [
       { classification: 'PREDICTED' },
       { classification: 'CACHED' },
       { provider: 'Spansh' },
-      { observed_at: undefined },
       { observed_at: iso(1) },
       { expires_at: undefined },
       { expires_at: iso(0) },
-    ]) {
+    ];
+    for (const change of changes) {
       expect(
         liveHgeSignals(
           { ...c, signals: { hge: { ...c.signals.hge, evidence: { ...evidence, ...change } } } },

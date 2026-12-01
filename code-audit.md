@@ -218,8 +218,19 @@ code reached in this stage. Each finding names the stage where the detailed work
    StoredModules): identical. On the front end, `commanderRank` (engineers.ts) replaces two string-indexed rank
    lookups, and fallbacks for fields StoredModules never contains (`Item`, `Engineering`, `Name_Localised_Station`,
    an experimental effect) are gone, with the Ships Studio fixture corrected to the journal's shape.
-   Remaining for finding 1: `companion`, `signals`, `pending_signals`, `signal_scan`, `signal_flight`, `hotspots`,
-   `surface_bodies`, `known_systems` and `explorer`.
+
+   Group 2, signals and hotspots (`signals.rs`): `signals` and `pending_signals` (`Signal`), `signal_scan`
+   (`NavBeaconScan`), `signal_flight` (`SignalFlight`) and `hotspots` (`Hotspot`). The location match is one typed
+   function, `same_location` (by address when both sides have one, otherwise by a non-empty system name), with a
+   unit test. Checked on the real journal (2,612 signal, 649 pending-signal, 32 beacon, 370 supercruise and 27
+   hotspot changes) and a synthetic journal (discoveries before Location for this and another address, named
+   stations and carriers refreshed, discoveries with no address, negative and huge `TimeRemaining`, beacon scans,
+   supercruise in and out of the current system and without an address, ring hotspots with `$` types and without an
+   address, docked Location and CarrierJump clearing, LoadGame): identical. On the front end the signal helpers take
+   only the fields they read (`SignalNaming`), and tests build complete evidence with `journalEvidence`
+   (src/test/arrival-fixtures.ts); one test case that fed evidence without `observed_at`, which Rust never writes,
+   was removed.
+   Remaining for finding 1: `companion`, `surface_bodies`, `known_systems` and `explorer`.
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and

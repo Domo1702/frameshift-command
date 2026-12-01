@@ -562,34 +562,34 @@
       "signal_flight": null,
       "hotspots": {
         "10477373803:Sol 6 A Ring:Painite": {
+          "system": "Sol",
+          "system_address": 10477373803,
           "body": "Sol 6 A Ring",
+          "type": "Painite",
           "count": 1,
           "evidence": {
-            "classification": "CACHED",
-            "expires_at": null,
-            "observed_at": "2026-10-11T12:00:08Z",
             "provider": "Journal",
+            "source_id": "Simulated replay fixture:8",
             "retrieved_at": "2026-10-11T12:00:10+00:00",
-            "source_id": "Simulated replay fixture:8"
-          },
-          "system": "Sol",
-          "system_address": 10477373803,
-          "type": "Painite"
+            "observed_at": "2026-10-11T12:00:08Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
         },
         "10477373803:Sol 6 A Ring:Platinum": {
-          "body": "Sol 6 A Ring",
-          "count": 2,
-          "evidence": {
-            "classification": "CACHED",
-            "expires_at": null,
-            "observed_at": "2026-10-11T12:00:08Z",
-            "provider": "Journal",
-            "retrieved_at": "2026-10-11T12:00:10+00:00",
-            "source_id": "Simulated replay fixture:8"
-          },
           "system": "Sol",
           "system_address": 10477373803,
-          "type": "Platinum"
+          "body": "Sol 6 A Ring",
+          "type": "Platinum",
+          "count": 2,
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:8",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:08Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
         }
       },
       "surface_bodies": {},

@@ -46,7 +46,7 @@ export function liveHgeSignals(c: Commander | undefined, now: number) {
       s.evidence.classification === 'LIVE_CONFIRMED' &&
       dateKnown(s.evidence.observed_at, now) &&
       Number.isFinite(Date.parse(s.evidence.expires_at ?? '')) &&
-      Date.parse(s.evidence.expires_at) > now,
+      Date.parse(s.evidence.expires_at ?? '') > now,
   );
 }
 export function pristineJournalSpots(c: Commander | undefined, now: number): PristineSpot[] {
@@ -70,6 +70,7 @@ export function pristineJournalSpots(c: Commander | undefined, now: number): Pri
           !mineral ||
           h.body !== ring.Name ||
           !sameName(h.system, c?.system?.StarSystem) ||
+          h.count == null ||
           !Number.isInteger(h.count) ||
           h.count <= 0 ||
           h.evidence?.provider !== 'Journal' ||
@@ -229,6 +230,7 @@ export class ArrivalTracker {
         !sameName(h.system, c?.system?.StarSystem) ||
         typeof h.body !== 'string' ||
         !h.body.trim() ||
+        h.count == null ||
         !Number.isInteger(h.count) ||
         h.count <= 0 ||
         h.evidence?.provider !== 'Journal' ||
