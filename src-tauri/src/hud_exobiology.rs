@@ -2,8 +2,9 @@
 use crate::status_flags::{any_set, flags, flags2, is_set};
 use crate::{
     db::Result,
-    operations::time,
-    state::{label, text, Commander},
+    journal_fields::{event_name, timestamp_ms},
+    journal_fields::{label, text},
+    state::Commander,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -15,15 +16,9 @@ const MAX_SALES: usize = 300;
 const MAX_EXPEDITIONS: usize = 50;
 const PI: f64 = std::f64::consts::PI;
 
+/// The displayable name in field `key` (its localised form when present; at most 100 characters).
 fn name(v: &Value, key: &str) -> Option<String> {
-    let source = label(v, key);
-    let value: String = source
-        .trim()
-        .chars()
-        .filter(|c| !c.is_control())
-        .take(100)
-        .collect();
-    (!value.is_empty()).then_some(value)
+    crate::journal_fields::display_name(&label(v, key), 100)
 }
 
 fn symbol(raw: &str) -> Option<String> {
@@ -158,7 +153,7 @@ fn site_position<'a>(
     freshness: i64,
 ) -> Option<(&'a Value, Point)> {
     let status = c.companion.get("Status")?;
-    let at = time(status["timestamp"].as_str()?)?;
+    let at = timestamp_ms(status["timestamp"].as_str()?)?;
     let window = if sample { COORDINATE_WINDOW } else { freshness };
     let flags = status["Flags"].as_u64()?;
     let body_name = body.row(c)?["body"].as_str().filter(|n| !n.is_empty())?;
@@ -704,7 +699,7 @@ impl ExoHud {
     }
 
     fn watch(&mut self, c: &Commander, v: &Value, cached: bool, at: i64) {
-        let event = v["event"].as_str().unwrap_or_default();
+        let event = event_name(v);
         if event == "Status" {
             if cached {
                 return;
@@ -754,7 +749,6 @@ impl ExoHud {
             event,
             "LoadGame"
                 | "Shutdown"
-                | "ShutDown"
                 | "Died"
                 | "Resurrect"
                 | "Location"
@@ -787,7 +781,6 @@ impl ExoHud {
                 | "CarrierJump"
                 | "SupercruiseEntry"
                 | "Shutdown"
-                | "ShutDown"
                 | "Died"
         ) {
             self.surface_left = true;
@@ -813,7 +806,7 @@ impl ExoHud {
             }
             self.retire_chain(ChainStatus::Interrupted, at);
         }
-        if matches!(event, "Shutdown" | "ShutDown" | "LoadGame" | "Died") {
+        if matches!(event, "Shutdown" | "LoadGame" | "Died") {
             if let Some(trip) = self
                 .trip
                 .as_mut()
@@ -886,11 +879,10 @@ impl ExoHud {
 
 pub fn observe(c: &mut Commander, v: &Value, historical: bool, at: i64) {
     if !matches!(
-        v["event"].as_str(),
+        Some(event_name(v)),
         Some(
             "LoadGame"
                 | "Shutdown"
-                | "ShutDown"
                 | "Died"
                 | "Resurrect"
                 | "Location"
@@ -950,7 +942,7 @@ pub fn hydrate(c: &mut Commander) {
         .values()
         .filter(|row| row["complete"] == true)
     {
-        if let Some(at) = row["completed_at"].as_str().and_then(time) {
+        if let Some(at) = row["completed_at"].as_str().and_then(timestamp_ms) {
             records.push((at, 0, row));
         }
     }
@@ -960,7 +952,7 @@ pub fn hydrate(c: &mut Commander) {
         .values()
         .filter(|row| row["event"] == "SellOrganicData")
     {
-        if let Some(at) = row["timestamp"].as_str().and_then(time) {
+        if let Some(at) = row["timestamp"].as_str().and_then(timestamp_ms) {
             records.push((at, 1, row));
         }
     }
@@ -970,7 +962,7 @@ pub fn hydrate(c: &mut Commander) {
         .values()
         .filter(|row| row["event"] == "Died")
     {
-        if let Some(at) = row["timestamp"].as_str().and_then(time) {
+        if let Some(at) = row["timestamp"].as_str().and_then(timestamp_ms) {
             records.push((at, 2, row));
         }
     }
@@ -1036,7 +1028,7 @@ fn active_body(c: &Commander) -> Option<BodyKey> {
                 && row["frameshift_system_address"] == addr
                 && row["timestamp"]
                     .as_str()
-                    .and_then(time)
+                    .and_then(timestamp_ms)
                     .is_some_and(|at| at >= state.located_at)
                 && row["Flags"].as_u64().is_some_and(|flags| {
                     is_set(flags, flags::HAS_LAT_LONG)
@@ -1383,7 +1375,7 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> ExobiologyView {
                 c.companion
                     .get("SurfaceSession")
                     .and_then(|row| row["timestamp"].as_str())
-                    .and_then(time)
+                    .and_then(timestamp_ms)
                     .unwrap_or_default(),
             ),
             false,

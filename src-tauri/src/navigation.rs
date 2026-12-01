@@ -1,4 +1,5 @@
 //! Navigation plans and journal evidence. Guidance only; never game-control commands.
+use crate::journal_fields::{id, text, timestamp_ms};
 use crate::state::{Commander, GalaxyState};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -189,19 +190,6 @@ pub const EVENTS: [&str; 10] = [
     "fuel",
     "completed",
 ];
-pub fn millis(s: &str) -> Option<i64> {
-    chrono::DateTime::parse_from_rfc3339(s)
-        .ok()
-        .map(|d| d.timestamp_millis())
-}
-fn text(v: &Value, k: &str) -> String {
-    v[k].as_str().unwrap_or_default().to_owned()
-}
-fn identity(v: &Value, k: &str) -> Option<String> {
-    v[k].as_str()
-        .map(str::to_owned)
-        .or_else(|| v[k].as_u64().map(|n| n.to_string()))
-}
 fn clean(s: &str, max: usize) -> bool {
     !s.trim().is_empty() && s.chars().count() <= max && !s.chars().any(char::is_control)
 }
@@ -301,7 +289,7 @@ pub fn validate_route(r: &Route) -> Result<()> {
         }
     }
     if r.waypoints.iter().skip(1).any(|w| w.fuel.is_some())
-        && (r.fuel_basis.trim().is_empty() || millis(&r.source_at).is_none())
+        && (r.fuel_basis.trim().is_empty() || timestamp_ms(&r.source_at).is_none())
     {
         return Err("Fuel estimates require a named source/basis and timestamp".into());
     }
@@ -660,7 +648,7 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
     Ok(())
 }
 fn matches(w: &Waypoint, v: &Value) -> bool {
-    if let (Some(a), Some(b)) = (&w.address, identity(v, "SystemAddress")) {
+    if let (Some(a), Some(b)) = (&w.address, id(v, "SystemAddress")) {
         return a == &b;
     }
     w.system
@@ -712,7 +700,9 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
         return;
     }
     let at = text(v, "timestamp");
-    let Some(time) = millis(&at) else { return };
+    let Some(time) = timestamp_ms(&at) else {
+        return;
+    };
     let ship = c.current_ship.clone();
     let owned = crate::carrier::owned(&c.carrier).map(|x| x.id.clone());
     let n = &mut c.navigation;
@@ -735,8 +725,8 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
     let key = if e.starts_with("Carrier") {
         format!(
             "{family}:{}",
-            identity(v, "CarrierID")
-                .or_else(|| identity(v, "MarketID"))
+            id(v, "CarrierID")
+                .or_else(|| id(v, "MarketID"))
                 .unwrap_or_default()
         )
     } else {
@@ -864,7 +854,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
     }
     if matches!(e, "CarrierStats" | "CarrierDepositFuel")
         && owned.is_some()
-        && identity(v, "CarrierID") == owned
+        && id(v, "CarrierID") == owned
     {
         n.telemetry["carrier_fuel"] = json!({"tank":if e=="CarrierStats"{v["FuelLevel"].clone()}else{v["Total"].clone()},"timestamp":at,"carrier":owned});
     }
@@ -875,7 +865,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
     else {
         return;
     };
-    if millis(&n.routes[index].activated).is_none_or(|floor| time < floor) {
+    if timestamp_ms(&n.routes[index].activated).is_none_or(|floor| time < floor) {
         return;
     }
     if n.routes[index].kind != RouteKind::Carrier && ship != n.routes[index].ship_id {
@@ -889,7 +879,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
         return;
     }
     if e.starts_with("Carrier") && carrier {
-        let event_id = identity(v, "CarrierID").or_else(|| identity(v, "MarketID"));
+        let event_id = id(v, "CarrierID").or_else(|| id(v, "MarketID"));
         if event_id.is_none() || event_id != n.routes[index].carrier_id || event_id != owned {
             return;
         }
@@ -923,8 +913,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
     let arrival = if carrier {
         n.routes[index].carrier_id.is_some()
             && matches!(e, "CarrierJump" | "Location" | "Docked")
-            && identity(v, "MarketID").or_else(|| identity(v, "CarrierID"))
-                == n.routes[index].carrier_id
+            && id(v, "MarketID").or_else(|| id(v, "CarrierID")) == n.routes[index].carrier_id
             && n.routes[index].carrier_id == owned
     } else {
         e == "FSDJump"
@@ -932,9 +921,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
     if !arrival {
         return;
     }
-    if v["StarSystem"].as_str().is_none_or(|s| s.is_empty())
-        && identity(v, "SystemAddress").is_none()
-    {
+    if v["StarSystem"].as_str().is_none_or(|s| s.is_empty()) && id(v, "SystemAddress").is_none() {
         return;
     }
     let position_key = format!("RouteArrival:{}", n.routes[index].id);

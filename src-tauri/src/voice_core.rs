@@ -289,9 +289,7 @@ fn name(v: &Value) -> String {
     clean_name(v.as_str().unwrap_or(""))
 }
 fn stamp(v: &Value) -> Option<i64> {
-    chrono::DateTime::parse_from_rfc3339(v.as_str()?)
-        .ok()
-        .map(|v| v.timestamp_millis())
+    crate::journal_fields::timestamp_ms(v.as_str()?)
 }
 #[derive(Clone, Debug)]
 pub struct Script {

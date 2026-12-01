@@ -27,6 +27,7 @@ mod explorer_tests;
 mod http;
 pub mod hud_exobiology;
 pub mod journal;
+pub mod journal_fields;
 #[cfg(feature = "desktop")]
 mod logging;
 pub mod markets;

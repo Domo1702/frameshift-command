@@ -1,4 +1,5 @@
 //! Owned-carrier projection. No game commands or wall-clock completion inference.
+use crate::journal_fields::{id, non_empty};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -23,15 +24,6 @@ pub struct Carrier {
     pub history: Vec<Value>,
     pub updated: String,
     clocks: BTreeMap<String, i64>,
-}
-fn string(v: &Value, key: &str) -> Option<String> {
-    v[key].as_str().filter(|s| !s.is_empty()).map(str::to_owned)
-}
-fn identity(v: &Value, key: &str) -> Option<String> {
-    v[key]
-        .as_u64()
-        .map(|n| n.to_string())
-        .or_else(|| string(v, key))
 }
 fn fresh(c: &mut Carrier, field: &str, at: i64) -> bool {
     if c.clocks.get(field).is_some_and(|old| *old >= at) {
@@ -59,9 +51,9 @@ pub fn apply(fleet: &mut Fleet, v: &Value) {
     {
         return;
     }
-    let Some(id) = identity(v, "CarrierID").or_else(|| {
+    let Some(id) = id(v, "CarrierID").or_else(|| {
         (v["StationType"] == "FleetCarrier")
-            .then(|| identity(v, "MarketID"))
+            .then(|| id(v, "MarketID"))
             .flatten()
     }) else {
         return;
@@ -100,10 +92,10 @@ pub fn apply(fleet: &mut Fleet, v: &Value) {
     match event {
         "CarrierBuy" | "CarrierStats" => {
             if fresh(c, "identity", at) {
-                if let Some(name) = string(v, "Name") {
+                if let Some(name) = non_empty(v, "Name") {
                     c.name = Some(name);
                 }
-                if let Some(callsign) = string(v, "Callsign") {
+                if let Some(callsign) = non_empty(v, "Callsign") {
                     c.callsign = Some(callsign);
                 }
             }
@@ -119,7 +111,7 @@ pub fn apply(fleet: &mut Fleet, v: &Value) {
                 }
                 if let Some(crew) = v["Crew"].as_array() {
                     for row in crew {
-                        if let Some(role) = string(row, "CrewRole") {
+                        if let Some(role) = non_empty(row, "CrewRole") {
                             if fresh(c, &format!("service:{role}"), at) {
                                 c.services.insert(role, row.clone());
                             }
@@ -127,7 +119,7 @@ pub fn apply(fleet: &mut Fleet, v: &Value) {
                     }
                 }
             }
-            if let Some(system) = string(v, "StarSystem").or_else(|| string(v, "Location")) {
+            if let Some(system) = non_empty(v, "StarSystem").or_else(|| non_empty(v, "Location")) {
                 if fresh(c, "location", at) {
                     c.location = Some(system);
                 }
@@ -135,7 +127,7 @@ pub fn apply(fleet: &mut Fleet, v: &Value) {
         }
         "CarrierNameChanged" => {
             if fresh(c, "identity", at) {
-                c.name = string(v, "Name").or_else(|| c.name.clone());
+                c.name = non_empty(v, "Name").or_else(|| c.name.clone());
             }
         }
         "CarrierJumpRequest" | "CarrierJumpCancelled" | "CarrierJump" => {
@@ -160,7 +152,7 @@ pub fn apply(fleet: &mut Fleet, v: &Value) {
             } else if event == "CarrierJumpCancelled" {
                 c.jump["status"] = json!("cancelled");
             } else {
-                let destination = string(v, "StarSystem");
+                let destination = non_empty(v, "StarSystem");
                 // A mismatched completion updates location but cannot finish a newer route.
                 if c.jump["status"] != "scheduled"
                     || c.jump["destination"].as_str() == destination.as_deref()
@@ -175,14 +167,14 @@ pub fn apply(fleet: &mut Fleet, v: &Value) {
             c.history.truncate(50);
         }
         "Location" | "Docked" => {
-            if let Some(system) = string(v, "StarSystem") {
+            if let Some(system) = non_empty(v, "StarSystem") {
                 if fresh(c, "location", at) {
                     c.location = Some(system);
                 }
             }
         }
         "CarrierCrewServices" => {
-            if let Some(role) = string(v, "CrewRole") {
+            if let Some(role) = non_empty(v, "CrewRole") {
                 if fresh(c, &format!("service:{role}"), at) {
                     let row = c
                         .services

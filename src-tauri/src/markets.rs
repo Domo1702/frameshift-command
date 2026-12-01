@@ -72,9 +72,7 @@ pub fn payload(q: &MarketSearch) -> Result<Value> {
     )
 }
 fn num(r: &Value, k: &str) -> Value {
-    r[k].as_f64()
-        .filter(|n| n.is_finite() && *n >= 0.0)
-        .map_or(Value::Null, |n| json!(n))
+    crate::journal_fields::non_negative(&r[k]).map_or(Value::Null, |n| json!(n))
 }
 fn stamp(v: &Value) -> Value {
     v.as_str()

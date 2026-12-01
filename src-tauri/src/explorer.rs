@@ -1,6 +1,7 @@
 //! Original, incremental journal projection. Body facts live in the shared
 //! surface_bodies index; Explorer retains only system/body keys and observations.
-use crate::state::{is_ring, label, text, Commander, Evidence};
+use crate::journal_fields::{label, text};
+use crate::state::{is_ring, Commander, Evidence};
 use crate::status_flags::{flags, is_set};
 use crate::system_address::{body_key, system_key, SystemAddress};
 use serde::{Deserialize, Serialize};

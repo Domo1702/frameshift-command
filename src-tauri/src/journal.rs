@@ -1,6 +1,6 @@
 use crate::{
     db::{digest, Database, Result},
-    state::text,
+    journal_fields::text,
 };
 use serde_json::Value;
 use std::{

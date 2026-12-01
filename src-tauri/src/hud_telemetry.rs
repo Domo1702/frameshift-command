@@ -1,3 +1,4 @@
+use crate::journal_fields::{display_name, timestamp_ms};
 use crate::status_flags::{flags, flags2, is_set};
 use crate::{
     db::{digest, Database, Result},
@@ -549,25 +550,12 @@ pub fn now_ms() -> i64 {
     Utc::now().timestamp_millis()
 }
 fn stamp(value: &Value) -> Option<i64> {
-    stamp_text(value["timestamp"].as_str()?)
+    timestamp_ms(value["timestamp"].as_str()?)
 }
-fn stamp_text(timestamp: &str) -> Option<i64> {
-    DateTime::parse_from_rfc3339(timestamp)
-        .ok()
-        .map(|d| d.timestamp_millis())
-}
+/// The first of `keys` holding a displayable name (at most 80 characters).
 pub(super) fn name(value: &Value, keys: &[&str]) -> Option<String> {
-    keys.iter().find_map(|key| {
-        value[*key].as_str().and_then(|s| {
-            let clean: String = s
-                .trim()
-                .chars()
-                .filter(|c| !c.is_control())
-                .take(80)
-                .collect();
-            (!clean.is_empty()).then_some(clean)
-        })
-    })
+    keys.iter()
+        .find_map(|key| value[*key].as_str().and_then(|s| display_name(s, 80)))
 }
 pub(super) fn number(value: &Value, lo: f64, hi: f64) -> Option<f64> {
     value
@@ -831,7 +819,7 @@ impl Production {
             .and_then(|id| db.state.commanders.get(id))
             .and_then(|c| {
                 let snapshot = c.cargo.as_ref()?;
-                let at = stamp_text(snapshot.timestamp.as_deref()?)?;
+                let at = timestamp_ms(snapshot.timestamp.as_deref()?)?;
                 if self.session_ms <= 0
                     || !(self.session_ms.max(self.ship_since)..=now + 10_000).contains(&at)
                     || snapshot.vessel.as_deref() != Some("Ship")

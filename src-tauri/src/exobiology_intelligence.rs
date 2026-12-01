@@ -7,17 +7,12 @@ use std::{
     sync::OnceLock,
 };
 
-fn norm(s: &str) -> String {
-    s.to_ascii_lowercase()
-        .chars()
-        .filter(char::is_ascii_alphanumeric)
-        .collect()
-}
+use crate::journal_fields::normalized;
 fn signals(body: &Value) -> Option<u64> {
     let rows: Vec<_> = body["signals"]
         .as_array()?
         .iter()
-        .filter(|r| norm(r["Type"].as_str().unwrap_or("")).contains("biological"))
+        .filter(|r| normalized(r["Type"].as_str().unwrap_or("")).contains("biological"))
         .collect();
     if rows.is_empty() {
         return None;
@@ -93,7 +88,7 @@ pub fn environment_with_system(body: &Value, context: &[&Value], coords: &Value)
     {
         return vec![];
     }
-    let description = norm(body["Atmosphere"].as_str().unwrap_or(""));
+    let description = normalized(body["Atmosphere"].as_str().unwrap_or(""));
     let description = ["hotthick", "thick", "thin"]
         .iter()
         .find_map(|p| description.strip_prefix(p))
@@ -101,7 +96,7 @@ pub fn environment_with_system(body: &Value, context: &[&Value], coords: &Value)
         .trim_end_matches("atmosphere")
         .replace("sulfur", "sulphur");
     if let Some(kind) = body["AtmosphereType"].as_str() {
-        if norm(kind).replace("sulfur", "sulphur") != description {
+        if normalized(kind).replace("sulfur", "sulphur") != description {
             return vec![];
         }
     }
@@ -110,7 +105,7 @@ pub fn environment_with_system(body: &Value, context: &[&Value], coords: &Value)
     table.rules.iter().filter_map(|rule| {
         let id=rule.species.as_deref()?; let s=facts().get(id)?;
         let genera=body["genuses"].as_array();
-        let supported=genera.is_some_and(|g|g.iter().any(|r|norm(r["Genus"].as_str().unwrap_or("")).contains(&norm(&s.genus))));
+        let supported=genera.is_some_and(|g|g.iter().any(|r|normalized(r["Genus"].as_str().unwrap_or("")).contains(&normalized(&s.genus))));
         if genera.is_some_and(|g|!g.is_empty()) && !supported {return None;}
         let mut missing=crate::exobiology_conditions::evaluate(rule,body,context)?;
         missing.extend(exobiology_context::evaluate(id,body,&stars,coords)?);
@@ -189,8 +184,8 @@ pub fn opportunity(c: &Commander, event: &Value) -> Option<Value> {
             continue;
         }
         if records.iter().any(|r| {
-            norm(r["Genus"].as_str().unwrap_or(""))
-                .contains(&norm(candidate["genus"].as_str().unwrap_or("")))
+            normalized(r["Genus"].as_str().unwrap_or(""))
+                .contains(&normalized(candidate["genus"].as_str().unwrap_or("")))
         }) {
             continue;
         }

@@ -1,4 +1,5 @@
-use crate::state::{text, GalaxyState};
+use crate::journal_fields::text;
+use crate::state::GalaxyState;
 use chrono::{DateTime, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::Value;

@@ -1,3 +1,4 @@
+use crate::journal_fields::{id, label, number, text};
 use crate::missions::{Mission, MissionStatus};
 use crate::system_address::{body_key, SystemAddress};
 use chrono::{DateTime, Duration, Utc};
@@ -376,35 +377,12 @@ pub struct GalaxyState {
     pub events_processed: u64,
     pub last_source: Option<String>,
 }
-pub fn text(v: &Value, key: &str) -> String {
-    v[key].as_str().unwrap_or_default().into()
-}
 /// Whether a journal `BodyName` names a planetary ring ("Sol 5 A Ring"); belt clusters and bodies never end in " Ring".
 pub fn is_ring(body_name: &str) -> bool {
     body_name.to_ascii_lowercase().ends_with(" ring")
 }
-pub fn label(v: &Value, key: &str) -> String {
-    let localized = text(v, &format!("{key}_Localised"));
-    if localized.is_empty() {
-        text(v, key)
-    } else {
-        localized
-    }
-}
-pub fn number(v: &Value, key: &str) -> i64 {
-    v[key].as_i64().unwrap_or(0)
-}
 fn fid_is_missing(v: &Value) -> bool {
     text(v, "FID").is_empty()
-}
-/// The identifier in field `key` (a string, or a number as its decimal text), or `None` when the field is missing
-/// or null, so an event without an ID never creates a record keyed "null".
-fn id(v: &Value, key: &str) -> Option<String> {
-    match &v[key] {
-        Value::Null => None,
-        Value::String(s) => Some(s.clone()),
-        other => Some(other.to_string()),
-    }
 }
 /// An identifier used as one part of a longer key. A missing part keeps the text "null" it always had, so keys
 /// already stored still match.

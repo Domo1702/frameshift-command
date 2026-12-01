@@ -2,14 +2,13 @@
 use crate::reference_data::{ContextRule, ExobiologyContext};
 use serde_json::Value;
 
-fn norm(v: &str) -> String {
-    v.to_ascii_lowercase()
-        .chars()
-        .filter(char::is_ascii_alphanumeric)
-        .collect::<String>()
-        .replace("sulfur", "sulphur")
+/// A name compared across the reference tables and the journal: letters and digits only, British spelling of
+/// sulphur (the tables use it, the journal does not).
+pub(crate) fn norm(v: &str) -> String {
+    crate::journal_fields::normalized(v).replace("sulfur", "sulphur")
 }
-fn star(v: &str) -> String {
+/// A star class for matching: every white dwarf (D...) and Wolf-Rayet (W...) class counts as one.
+pub(crate) fn star(v: &str) -> String {
     let n = norm(v);
     if n.starts_with('d') {
         "d".into()

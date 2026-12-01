@@ -57,10 +57,10 @@ fn tool_data(name: &str, c: &Commander) -> Value {
                 .signals
                 .iter()
                 .filter(|(_, s)| {
-                    crate::state::text(s, "USSType")
+                    crate::journal_fields::text(s, "USSType")
                         .to_lowercase()
                         .contains("veryvaluable")
-                        || crate::state::label(s, "SignalName")
+                        || crate::journal_fields::label(s, "SignalName")
                             .to_lowercase()
                             .contains("high grade emissions")
                 })

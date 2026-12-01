@@ -1,7 +1,7 @@
 //! Commander-scoped mining observations and trip accounting.
 use crate::{
-    operations::time,
-    state::{label, text, Commander},
+    journal_fields::{event_name, label, text, timestamp_ms},
+    state::Commander,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -629,7 +629,7 @@ impl Trip {
         quality: Option<Tier>,
         at: i64,
     ) {
-        let event = v["event"].as_str().unwrap_or_default();
+        let event = event_name(v);
         if self.status == Status::Active
             && (found.is_some()
                 || matches!(event, "MiningRefined" | "AsteroidCracked")
@@ -821,7 +821,6 @@ pub struct MiningIntel {
 const LOCATION_BOUNDARIES: &[&str] = &[
     "LoadGame",
     "Shutdown",
-    "ShutDown",
     "Died",
     "FSDJump",
     "StartJump",
@@ -932,9 +931,10 @@ impl MiningIntel {
         historical: bool,
         at: i64,
     ) -> bool {
-        let Some(event) = v["event"].as_str() else {
+        let event = event_name(v);
+        if event.is_empty() {
             return false;
-        };
+        }
         if !LOCATION_BOUNDARIES.contains(&event)
             && !CARGO_EVENTS.contains(&event)
             && !matches!(
@@ -986,7 +986,7 @@ impl MiningIntel {
             self.last_scan = None;
             if let Some(trip) = &mut self.trip {
                 trip.last_activity_at = None;
-                if ship_changed || matches!(event, "LoadGame" | "Shutdown" | "ShutDown" | "Died") {
+                if ship_changed || matches!(event, "LoadGame" | "Shutdown" | "Died") {
                     trip.status(Status::Interrupted, at);
                     if event == "Died" || ship_changed {
                         trip.uncertain = true;
@@ -1090,14 +1090,15 @@ impl MiningIntel {
 /// demo, taxi or multicrew event, not out of order, not a duplicate), so the Operations session counts the same
 /// facts (decision D3). Events it does not track return false.
 pub fn observe(c: &mut Commander, v: &Value, source: &str, historical: bool, at: i64) -> bool {
-    if v["event"].as_str().is_none_or(|event| {
+    let event = event_name(v);
+    if event.is_empty() || {
         !LOCATION_BOUNDARIES.contains(&event)
             && !CARGO_EVENTS.contains(&event)
             && !matches!(
                 event,
                 "Cargo" | "ProspectedAsteroid" | "AsteroidCracked" | "Loadout"
             )
-    }) {
+    } {
         return false;
     }
     let mut state = std::mem::take(&mut c.operations.mining_intel);
@@ -1135,7 +1136,7 @@ fn quotes(
 ) -> BTreeMap<String, Quote> {
     let fresh = |t| (now - i64::from(max_hours) * 3_600_000..=now).contains(&t);
     let market = c.companion.get("Market").and_then(|m| {
-        let at = time(m["timestamp"].as_str()?)?;
+        let at = timestamp_ms(m["timestamp"].as_str()?)?;
         Some((m, at, m["Items"].as_array()?))
     });
     keys.keys()
@@ -1149,7 +1150,7 @@ fn quotes(
                 .and_then(|q| {
                     Some(Quote {
                         price: q.price,
-                        at: time(&q.timestamp)?,
+                        at: timestamp_ms(&q.timestamp)?,
                         source: q.source.clone(),
                         location: None,
                         demand: None,

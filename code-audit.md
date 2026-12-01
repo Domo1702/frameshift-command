@@ -1064,6 +1064,9 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     different questions (game session, mining location, Operations context); each is now documented where it is
     defined instead of merged. Left: the `Shutdown`/`ShutDown` spelling handling in `hud_exobiology` and
     `mining_intel`, to move with the shared journal helpers (finding 60).
+    **Status: done** (step 4e): `journal_fields::event_name` settles `ShutDown` once; `operations`, `mining_intel`
+    and `hud_exobiology` read it and list only `Shutdown`. (`hud_telemetry`'s replay fixtures keep their own
+    `FileHeader` mapping, which renames for display rather than reading the journal.)
 
 57. `src-tauri/src/operations.rs:113-121` (`Operations.mining: Session`) vs `mining_intel.rs` (`Trip`): **Two
     models of a mining session, both live.** `operations` counts refined and collected cargo in its own `Session`,
@@ -1115,6 +1118,17 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     **Status: partly resolved** (step 3d). Reference data is parsed once (`reference_data`): `catalog.json` and
     `exobiology-reference.json` were each parsed three times. Left: the ~25 re-declared small JSON helpers, best moved
     into one journal-helpers module alongside the typed-projection work in step 4.
+    **Status: done** (step 4e). `src-tauri/src/journal_fields.rs` holds the shared readers: `event_name` (settles the
+    `ShutDown` spelling once), `text`, `non_empty`, `label`, `number`, `non_negative`, `id`, `timestamp_ms`,
+    `display_name` (trimmed, no control characters, length-capped) and `normalized`. `state`, `operations`,
+    `navigation`, `carrier`, `markets`, `powerplay_provider`, `hud_telemetry`, `hud_exobiology`, `voice_core` and the
+    exobiology modules use them; the exobiology modules share one `norm`/`star` pair in `exobiology_context`. Helpers
+    that differ on purpose stay local and say so by their behaviour (Powerplay's name rejects text over 200
+    characters instead of truncating; `voice_core::clean_name` strips markup for speech; `markets::stamp`
+    re-formats rather than parses). The two local `identity` readers became `id`; they only read game IDs, which are
+    whole numbers. Checked against the previous commit: real journal import, history rebuild, reference-data
+    trace, HUD mining and exobiology traces, system-key trace and a combined synthetic journal (all earlier
+    synthetic journals plus a session ending with `ShutDown` during mining, combat and exobiology): identical.
 
 61. `src-tauri/src/explorer.rs:157`, `navigation.rs:613-656`, `hud_telemetry.rs:1116`: **Duplicate events are
     detected three ways.** Explorer hashes the event text, so the same event copied into two journal files counts

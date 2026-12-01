@@ -63,9 +63,7 @@ pub fn timestamp(v: &Value) -> String {
         })
         .unwrap_or_default()
 }
-fn number(v: &Value) -> Option<f64> {
-    v.as_f64().filter(|n| n.is_finite() && *n >= 0.0)
-}
+use crate::journal_fields::non_negative;
 pub fn normalize(raw: &Value, retrieved: &str) -> Result<Value> {
     let name = raw["name"]
         .as_str()
@@ -104,7 +102,7 @@ pub fn normalize(raw: &Value, retrieved: &str) -> Result<Value> {
     {
         if let (Some(p), Some(n)) = (
             row["power"]["name"].as_str().filter(|s| s.len() <= 120),
-            number(&row["conflictProgress"]).filter(|n| *n <= 1.0),
+            non_negative(&row["conflictProgress"]).filter(|n| *n <= 1.0),
         ) {
             conflicts.insert(p.into(), json!(n));
         }
@@ -114,7 +112,7 @@ pub fn normalize(raw: &Value, retrieved: &str) -> Result<Value> {
         json!({"id":format!("vault:{id}"),"source_uuid":id,"name":name,"address":address,"coords":coords,
         "power":power,"powers":power.map(|p|vec![p]).unwrap_or_default(),"state":state,
         "control_progress":raw["powerplayStateControlProgress"].as_f64().filter(|n|n.is_finite()),
-        "reinforcement":number(&raw["powerplayStateReinforcement"]),"undermining":number(&raw["powerplayStateUndermining"]),
+        "reinforcement":non_negative(&raw["powerplayStateReinforcement"]),"undermining":non_negative(&raw["powerplayStateUndermining"]),
         "conflicts":conflicts,"model":"powerplay-2","observed_at":observed,
         "evidence":{"provider":"EliteHub Vault","source_id":format!("{ENDPOINT}#system/{id}"),"observed_at":observed,"retrieved_at":retrieved,"classification":"COMMUNITY_REPORTED"},
         "timestamp_note":"Provider system updatedAt; Powerplay-specific observation time unavailable","vulnerability":null}),

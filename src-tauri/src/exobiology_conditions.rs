@@ -1,28 +1,12 @@
 //! Independent evaluation of the shared factual occurrence table.
+use crate::exobiology_context::{norm as norm_text, star as star_text};
 use crate::reference_data::{Range, SpeciesRule};
 use serde_json::Value;
 fn norm(v: &Value) -> String {
     norm_text(v.as_str().unwrap_or(""))
 }
-fn norm_text(v: &str) -> String {
-    v.to_ascii_lowercase()
-        .chars()
-        .filter(char::is_ascii_alphanumeric)
-        .collect::<String>()
-        .replace("sulfur", "sulphur")
-}
 fn star(v: &Value) -> String {
     star_text(v.as_str().unwrap_or(""))
-}
-fn star_text(v: &str) -> String {
-    let s = norm_text(v);
-    if s.starts_with('d') {
-        "d".into()
-    } else if s.starts_with('w') {
-        "w".into()
-    } else {
-        s
-    }
 }
 pub fn evaluate(r: &SpeciesRule, b: &Value, system: &[&Value]) -> Option<Vec<String>> {
     let mut missing = vec![];

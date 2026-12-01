@@ -1,4 +1,5 @@
 //! Read-only mining/combat observations. Event snapshots are never simulated telemetry.
+use crate::journal_fields::{event_name, text, timestamp_ms};
 use crate::state::{Commander, GalaxyState};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -60,7 +61,7 @@ impl Preferences {
                 && v.price <= 1e9
                 && v.source.len() <= 160
                 && !v.source.chars().any(char::is_control)
-                && time(&v.timestamp).is_some()
+                && timestamp_ms(&v.timestamp).is_some()
         });
         while self.price_quotes.len() > 32 {
             self.price_quotes.pop_last();
@@ -188,14 +189,6 @@ fn raise(
     );
     ops.alerts.truncate(20);
 }
-pub fn time(v: &str) -> Option<i64> {
-    chrono::DateTime::parse_from_rfc3339(v)
-        .ok()
-        .map(|t| t.timestamp_millis())
-}
-fn string(v: &Value, k: &str) -> String {
-    v[k].as_str().unwrap_or_default().to_owned()
-}
 fn amount(v: &Value, k: &str) -> Option<u64> {
     v[k].as_u64()
 }
@@ -214,7 +207,7 @@ fn finish(ops: &mut Operations, kind: &str, stamp: &str) {
     } else {
         &mut ops.combat
     };
-    if time(stamp).is_some_and(|at| at < session.floor) {
+    if timestamp_ms(stamp).is_some_and(|at| at < session.floor) {
         return;
     }
     if session.started.is_some() && session.ended.is_none() {
@@ -251,7 +244,7 @@ pub fn control(ops: &mut Operations, kind: &str, action: &str, stamp: &str) {
         &mut ops.combat
     };
     *session = Session {
-        floor: time(stamp).unwrap_or(0),
+        floor: timestamp_ms(stamp).unwrap_or(0),
         paused: action == "stop",
         started: (action != "stop").then(|| stamp.into()),
         ..Default::default()
@@ -291,7 +284,7 @@ pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
                 };
                 row["session"]["ended"]
                     .as_str()
-                    .and_then(time)
+                    .and_then(timestamp_ms)
                     .is_some_and(|at| floor > 0 && at <= floor)
             })
             .take(20)
@@ -312,13 +305,15 @@ pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
 }
 /// `now` is when the event was read (Unix milliseconds), for deciding whether it is recent enough to alert.
 pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: i64) {
-    let stamp = string(v, "timestamp");
-    let Some(at) = time(&stamp) else { return };
+    let stamp = text(v, "timestamp");
+    let Some(at) = timestamp_ms(&stamp) else {
+        return;
+    };
     // Mining facts (scans, motherlodes, refined units) count only when mining intelligence accepted the same event
     // (decision D3); this session keeps its own window, controls and the counts mining intelligence does not keep.
     let mining_fact = crate::mining_intel::observe(c, v, source, historical, at);
     crate::hud_exobiology::observe(c, v, historical, at);
-    let event = string(v, "event");
+    let event = event_name(v).to_owned();
     let live = !historical && now - at <= ALERT_MAX_AGE_MS;
     let system = c.system_name().unwrap_or_default().to_owned();
     if let Some(reading) = crate::mining_intel::cargo_reading(c) {
@@ -346,7 +341,6 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
         event.as_str(),
         "LoadGame"
             | "Shutdown"
-            | "ShutDown"
             | "FSDJump"
             | "CarrierJump"
             | "StartJump"
@@ -367,7 +361,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
         if ship_changed
             || matches!(
                 event.as_str(),
-                "LoadGame" | "Shutdown" | "ShutDown" | "ShipyardSwap" | "ShipyardNew"
+                "LoadGame" | "Shutdown" | "ShipyardSwap" | "ShipyardNew"
             )
         {
             finish(ops, "combat", &stamp);
@@ -395,7 +389,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
             ops.collector_launches.retain(|r| {
                 r["timestamp"]
                     .as_str()
-                    .and_then(time)
+                    .and_then(timestamp_ms)
                     .is_some_and(|t| t >= at - 3_600_000)
             });
             ops.collector_launches.push(json!({"id":source,"timestamp":stamp,"ship":c.current_ship,"system":c.system.as_ref().and_then(|s| s.star_system.as_deref())}));
@@ -559,7 +553,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
                 }
             }
             "MiningRefined" if mining_fact => {
-                if let Some(mineral) = crate::mining_intel::mineral(&string(v, "Type")) {
+                if let Some(mineral) = crate::mining_intel::mineral(&text(v, "Type")) {
                     session.count("refined", 1);
                     *session.refined.entry(mineral).or_default() += 1;
                 }
@@ -570,7 +564,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
                 if let Some(n) = amount(v, "Count") {
                     *session
                         .collected
-                        .entry(string(v, "Type").to_lowercase())
+                        .entry(text(v, "Type").to_lowercase())
                         .or_default() += n;
                 } else {
                     session.count("unknown_pickup_quantity", 1);
@@ -593,7 +587,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
                 }
             }
             "RedeemVoucher" => {
-                let voucher = string(v, "Type").to_lowercase();
+                let voucher = text(v, "Type").to_lowercase();
                 if let Some(n) = amount(v, "Amount") {
                     if voucher == "bounty" {
                         session.count("bounty_redeemed", n);
