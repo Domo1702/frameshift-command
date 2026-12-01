@@ -646,6 +646,10 @@ Worth keeping through any refactor:
     `Utc::now()` inside the projection, so replaying the same events gives different state, and tests cannot pin it.
     Fix: pass the time in from the caller (ingest), as `navigation::action` already takes `at`. Labels: `design`,
     `testing`.
+    **Status: resolved** (step 4e). `GalaxyState::apply_at(v, source, historical, now)` holds the projection and never
+    reads the clock; `Evidence::journal` takes the read time, and Operations' live-alert check uses the same `now`.
+    `apply` remains as a thin wrapper that reads the clock once, at the edge. The import and the history replay use one
+    read time per batch. Tested: the same events read at the same time give identical state.
 
 37. `src-tauri/src/desktop.rs:286-299`: **The backup guard checks only the default journal folder.** `export_backup`
     refuses targets under `journal::default_directory()`, not the folder actually connected (the `journal_directory`

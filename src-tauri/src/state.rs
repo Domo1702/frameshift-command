@@ -67,11 +67,12 @@ pub struct Evidence {
     pub expires_at: Option<String>,
 }
 impl Evidence {
-    pub fn journal(source: &str, timestamp: &str, historical: bool) -> Self {
+    /// Evidence for a journal record observed at `timestamp` and read by the app at `retrieved_at`.
+    pub fn journal(source: &str, timestamp: &str, historical: bool, retrieved_at: &str) -> Self {
         Self {
             provider: "Journal".into(),
             source_id: source.into(),
-            retrieved_at: Utc::now().to_rfc3339(),
+            retrieved_at: retrieved_at.into(),
             observed_at: timestamp.into(),
             classification: if historical {
                 Classification::Cached
@@ -447,7 +448,13 @@ fn observe_station(c: &mut Commander, event: &Value, evidence: &Evidence, docked
     c.system["station_evidence"] = json!(evidence);
 }
 impl GalaxyState {
+    /// Applies one journal event, read now. Callers that apply a batch use `apply_at` with one time for all of it.
     pub fn apply(&mut self, v: &Value, source: &str, historical: bool) {
+        self.apply_at(v, source, historical, Utc::now());
+    }
+    /// Applies one journal event read at `now`. The projection never reads the clock itself, so the same events and
+    /// time always give the same state.
+    pub fn apply_at(&mut self, v: &Value, source: &str, historical: bool, now: DateTime<Utc>) {
         let event = text(v, "event");
         let timestamp = text(v, "timestamp");
         self.events_processed += 1;
@@ -498,7 +505,7 @@ impl GalaxyState {
             self.active = None;
             return;
         };
-        let evidence = Evidence::journal(source, &timestamp, historical);
+        let evidence = Evidence::journal(source, &timestamp, historical, &now.to_rfc3339());
         crate::carrier::apply(&mut c.carrier, v);
         crate::explorer::apply(c, v, &evidence);
         c.last_event = Some(timestamp.clone());
@@ -1238,7 +1245,7 @@ impl GalaxyState {
             _ => {}
         }
         crate::powerplay::apply(c, v, &evidence);
-        crate::operations::apply(c, v, source, historical);
+        crate::operations::apply(c, v, source, historical, now.timestamp_millis());
         crate::navigation::apply(c, v, source, historical);
         // Absolute journal balances reconcile the running ledger, including zero.
         if event == "CarrierBankTransfer" {
@@ -1289,6 +1296,31 @@ fn credit_delta(event: &str, v: &Value) -> i64 {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_same_events_read_at_the_same_time_give_the_same_state() {
+        let read_at = chrono::DateTime::parse_from_rfc3339("2026-11-01T12:00:00Z")
+            .unwrap()
+            .with_timezone(&chrono::Utc);
+        let events = [
+            json!({"event":"LoadGame","FID":"F1","Commander":"QA","timestamp":"2026-11-01T11:00:00Z"}),
+            json!({"event":"Location","StarSystem":"Sol","SystemAddress":1,"timestamp":"2026-11-01T11:00:01Z"}),
+            json!({"event":"MaterialCollected","Category":"Raw","Name":"iron","Count":3,"timestamp":"2026-11-01T11:00:02Z"}),
+        ];
+        let build = || {
+            let mut s = super::GalaxyState::default();
+            for (i, e) in events.iter().enumerate() {
+                s.apply_at(e, &format!("fixture:{i}"), false, read_at);
+            }
+            serde_json::to_value(&s).unwrap()
+        };
+        let first = build();
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        assert_eq!(first, build());
+        assert_eq!(
+            first["commanders"]["F1:Live"]["evidence"]["retrieved_at"],
+            json!(read_at.to_rfc3339())
+        );
+    }
     #[test]
     fn game_modes_and_classifications_keep_their_stored_words() {
         use super::{Classification, GameMode};

@@ -182,11 +182,12 @@ fn replay(
             ))
         })
         .map_err(|e| e.to_string())?;
+    let read_at = Utc::now();
     for row in rows {
         let (source, position, raw) = row.map_err(|e| e.to_string())?;
         let event: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
         let key = format!("{source}:{position}");
-        state.apply(&event, &key, true);
+        state.apply_at(&event, &key, true, read_at);
         each(&state, &event, &key)?;
     }
     Ok(state)
@@ -499,6 +500,7 @@ impl Database {
                             "Persisted NavRoute",
                             &text(&route, "timestamp"),
                             true,
+                            &chrono::Utc::now().to_rfc3339(),
                         ),
                     );
                 }
@@ -832,6 +834,8 @@ impl Database {
             .map_err(|e| e.to_string())?;
         let mut next = self.state.clone();
         let mut added = 0;
+        // One read time for the whole batch, so every record it produces carries the same retrieval time.
+        let read_at = Utc::now();
         let mut copied = 0;
         for (position, event) in lines {
             let raw = event.to_string();
@@ -851,7 +855,7 @@ impl Database {
             }
             let n=tx.execute("INSERT OR IGNORE INTO journal_events(source,position,digest,timestamp,event,data) VALUES(?,?,?,?,?,?)",params![source,*position,event_digest,event["timestamp"].as_str().unwrap_or(""),event["event"].as_str().unwrap_or("Unknown"),raw]).map_err(|e|e.to_string())?;
             if n > 0 {
-                next.apply(event, &format!("{source}:{position}"), historical);
+                next.apply_at(event, &format!("{source}:{position}"), historical, read_at);
                 index_powerplay_event(&tx, &next, event, &format!("{source}:{position}"))?;
                 added += 1;
             }

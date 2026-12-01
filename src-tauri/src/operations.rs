@@ -313,7 +313,8 @@ pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
             .operations = ops;
     }
 }
-pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
+/// `now` is when the event was read (Unix milliseconds), for deciding whether it is recent enough to alert.
+pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: i64) {
     let stamp = string(v, "timestamp");
     let Some(at) = time(&stamp) else { return };
     // Mining facts (scans, motherlodes, refined units) count only when mining intelligence accepted the same event
@@ -321,7 +322,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
     let mining_fact = crate::mining_intel::observe(c, v, source, historical, at);
     crate::hud_exobiology::observe(c, v, historical, at);
     let event = string(v, "event");
-    let live = !historical && chrono::Utc::now().timestamp_millis() - at <= ALERT_MAX_AGE_MS;
+    let live = !historical && now - at <= ALERT_MAX_AGE_MS;
     let system = c.system["StarSystem"]
         .as_str()
         .unwrap_or_default()
