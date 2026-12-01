@@ -1,13 +1,7 @@
 // Journal records preserve extensible Frontier JSON fields. Typed projections wrap these records.
 export type JournalRecord = Record<string, any>;
-export type Evidence = {
-  provider: string;
-  source_id: string;
-  retrieved_at: string;
-  observed_at: string;
-  classification: 'LIVE_CONFIRMED' | 'COMMUNITY_REPORTED' | 'PREDICTED' | 'CACHED' | 'UNKNOWN';
-  expires_at?: string | null;
-};
+import type { Evidence } from './generated/Evidence';
+export type { Evidence };
 export type Commander = {
   navigation?: import('./navigation-plan').NavigationState;
   operations?: import('./operations').Operations;
@@ -64,15 +58,7 @@ export type Snapshot = {
   demo: boolean;
   connection: { status: string; directory?: string; message?: string; last_sync?: string };
 };
-export type ProviderResult = {
-  provider: string;
-  retrieved_at: string;
-  expires_at: string;
-  classification: string;
-  source_id: string;
-  data: JournalRecord;
-  warning?: string;
-};
+export type { ProviderResult } from './generated/ProviderResult';
 export type Page =
   | 'Navigation'
   | 'Powerplay'

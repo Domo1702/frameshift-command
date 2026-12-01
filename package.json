@@ -18,7 +18,8 @@
     "check": "tsc -b",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "types": "node -e \"require('fs').rmSync('src/lib/generated',{recursive:true,force:true})\" && cargo test --manifest-path src-tauri/Cargo.toml --all-features --lib export_bindings"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.3",

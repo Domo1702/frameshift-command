@@ -3,13 +3,15 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
 pub struct Evidence {
     pub provider: String,
     pub source_id: String,
     pub retrieved_at: String,
     pub observed_at: String,
     pub classification: String,
+    #[ts(optional = nullable)]
     pub expires_at: Option<String>,
 }
 impl Evidence {

@@ -137,8 +137,9 @@ pub struct Operations {
     pub cargo_level: crate::mining_intel::CargoLevel,
 }
 /// An alert ready for delivery: the rule's decision, where it happened, and which channels the commander allows.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export)]
 pub struct OperationAlert {
     pub id: String,
     pub timestamp: String,
@@ -160,7 +161,7 @@ fn raise(
     at: i64,
     system: &str,
 ) {
-    let prefs = if alert.category == "mining" {
+    let prefs = if alert.category == crate::alert_rules::AlertCategory::Mining {
         &ops.mining_settings
     } else {
         &ops.combat_settings

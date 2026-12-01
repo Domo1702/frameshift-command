@@ -377,7 +377,7 @@ export function DockedLocation({
               <span>Services recorded {formatTime(station.services_evidence.observed_at)}</span>
             )}
             {report && (
-              <span title={report.source.warning}>
+              <span title={report.source.warning ?? undefined}>
                 EDSM Community Reported ·{' '}
                 {formatTime(report.row.updateTime?.information ?? report.source.retrieved_at)}
               </span>

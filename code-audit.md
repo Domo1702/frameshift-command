@@ -176,6 +176,12 @@ code reached in this stage. Each finding names the stage where the detailed work
    dependency needs team approval per the standard), and add a typed command map so `command('name', args)` checks
    both name and arguments. Runtime validation of the snapshot can follow once types are generated. Labels:
    `contract`, `api`, `design`. Stages 2 and 4.
+   **Status: started** (step 4a, decision D2). `ts-rs` 12 generates TypeScript into `src/lib/generated/` (set in
+   `.cargo/config.toml`) when the Rust tests run; `npm run types` regenerates it, and CI fails if the committed copy
+   is stale. Generated so far, replacing the hand-written copies: `ProviderResult`, `Evidence`, `OperationAlert`,
+   `Alert`, `Severity` and the new `AlertCategory` enum. Optional Rust fields are `optional = nullable`; `u64` values
+   that travel as JSON numbers are typed `number`. Generated files are excluded from Prettier and ESLint (never
+   edited by hand). More types follow in 4b to 4e.
 
 3. `src-tauri/src/desktop.rs:254-263`: **`set_preference` lets the front end write backend-owned keys.** It accepts
    any key up to 100 characters. The same `preferences` table holds keys only the backend should write:
@@ -1098,8 +1104,8 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `migrateConsoleDashboardLayout`, which keeps the four console sections' sizes, so the version migration is now that
     one step (checked by the console migration test and the four Playwright layout-version tests). `store.ts` went from
     416 to 306 lines. Not done: splitting `useApp` into feature stores. It is used by 47 files and its remembered parts
-    would need a second migration out of `frameshift-ui-v1`; better done one slice at a time when a feature is worked
-    on.
+    would need a second migration out of `frameshift-ui-v1`. Decision (2026-12-01): move one slice at a time when its
+    feature is worked on.
 
 68. `src/lib/` untested modules: **The stateful and I/O layer is the untested part.** Without any test:
     `tactical-hud/paint.ts` (455 lines), `use-powerplay-intelligence.ts`, `surface-client.ts`, `notifications.ts`,

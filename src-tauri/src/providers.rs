@@ -689,14 +689,18 @@ pub async fn spansh(q: &NearbySearch) -> Result<ProviderResult> {
     Ok(ProviderResult { provider:"Spansh".into(),retrieved_at:Utc::now().to_rfc3339(),expires_at:(Utc::now()+Duration::minutes(if q.kind == "markets" || q.kind == "outfitting" {15} else {60})).to_rfc3339(),classification:"COMMUNITY_REPORTED".into(),source_id:url,data,warning:Some("Community reports can be incomplete. Observation dates belong to source records; retrieval does not establish current availability.".into()) })
 }
 
-#[derive(Clone, Serialize, Deserialize, Debug)]
+#[derive(Clone, Serialize, Deserialize, Debug, ts_rs::TS)]
+#[ts(export)]
 pub struct ProviderResult {
     pub provider: String,
     pub retrieved_at: String,
     pub expires_at: String,
     pub classification: String,
     pub source_id: String,
+    // WHY: provider payloads are still untyped JSON; typed per provider in refactoring step 4e (finding 1).
+    #[ts(type = "Record<string, any>")]
     pub data: Value,
+    #[ts(optional = nullable)]
     pub warning: Option<String>,
 }
 pub fn endpoint(kind: &str) -> Result<&'static str> {

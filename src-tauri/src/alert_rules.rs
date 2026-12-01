@@ -6,8 +6,9 @@ use crate::mining_intel::{CargoLevel, CargoReading, ScanFinding};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
+#[ts(export)]
 pub enum Severity {
     Info,
     Success,
@@ -15,26 +16,44 @@ pub enum Severity {
     Critical,
 }
 
+/// The Operations area an alert belongs to.
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, ts_rs::TS)]
+#[serde(rename_all = "lowercase")]
+#[ts(export)]
+pub enum AlertCategory {
+    Mining,
+    Combat,
+}
+
 /// One alert decision. `kind` is stable (voice phrasing, cooldowns and deduplication key on it).
-#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export)]
 pub struct Alert {
     pub kind: String,
-    /// `"mining"` or `"combat"`: which Operations settings choose its delivery channels.
-    pub category: String,
+    /// Which Operations settings choose its delivery channels.
+    pub category: AlertCategory,
     pub severity: Severity,
     pub title: String,
     pub detail: String,
     /// A material or commodity the alert is about, for voice.
+    #[ts(optional = nullable)]
     pub name: Option<String>,
     /// Credits awarded, for voice.
+    #[ts(type = "number", optional = nullable)]
     pub value: Option<u64>,
 }
 
-fn alert(kind: &str, category: &str, severity: Severity, title: &str, detail: String) -> Alert {
+fn alert(
+    kind: &str,
+    category: AlertCategory,
+    severity: Severity,
+    title: &str,
+    detail: String,
+) -> Alert {
     Alert {
         kind: kind.into(),
-        category: category.into(),
+        category,
         severity,
         title: title.into(),
         detail,
@@ -52,7 +71,7 @@ pub fn journal(v: &Value, mining: bool) -> Option<Alert> {
         "ShieldState" => Some(if v["ShieldsUp"].as_bool()? {
             alert(
                 "shield-up",
-                "combat",
+                AlertCategory::Combat,
                 Success,
                 "Shields restored",
                 String::new(),
@@ -60,7 +79,7 @@ pub fn journal(v: &Value, mining: bool) -> Option<Alert> {
         } else {
             alert(
                 "shield-down",
-                "combat",
+                AlertCategory::Combat,
                 Critical,
                 "Shields offline",
                 "Ship shields lost".into(),
@@ -79,7 +98,7 @@ pub fn journal(v: &Value, mining: bool) -> Option<Alert> {
             let percent = (health * 100.).round();
             Some(alert(
                 "hull",
-                "combat",
+                AlertCategory::Combat,
                 severity,
                 "Hull damage",
                 format!("Hull at {percent}%"),
@@ -87,9 +106,9 @@ pub fn journal(v: &Value, mining: bool) -> Option<Alert> {
         }
         "HeatWarning" | "HeatDamage" => {
             let (kind, category) = if mining {
-                ("heat-mining", "mining")
+                ("heat-mining", AlertCategory::Mining)
             } else {
-                ("heat", "combat")
+                ("heat", AlertCategory::Combat)
             };
             let title = if event == "HeatDamage" {
                 "Heat damage"
@@ -106,14 +125,14 @@ pub fn journal(v: &Value, mining: bool) -> Option<Alert> {
         }
         "UnderAttack" => Some(alert(
             "attack",
-            "combat",
+            AlertCategory::Combat,
             Critical,
             "Under attack",
             "Incoming attack reported".into(),
         )),
         "Interdicted" => Some(alert(
             "interdicted",
-            "combat",
+            AlertCategory::Combat,
             Warning,
             "Interdicted",
             "Interdiction reported".into(),
@@ -127,7 +146,7 @@ pub fn journal(v: &Value, mining: bool) -> Option<Alert> {
             };
             let mut found = alert(
                 kind,
-                "combat",
+                AlertCategory::Combat,
                 Success,
                 title,
                 format!("{credits} Cr · awarded, not redeemed"),
@@ -145,7 +164,7 @@ pub fn scan(finding: &ScanFinding) -> Option<Alert> {
     if let Some(material) = &finding.motherlode {
         let mut found = alert(
             "core",
-            "mining",
+            AlertCategory::Mining,
             Severity::Success,
             "Asteroid core detected",
             material.clone(),
@@ -159,7 +178,7 @@ pub fn scan(finding: &ScanFinding) -> Option<Alert> {
     let (name, percent) = finding.best.clone()?;
     let mut found = alert(
         "composition",
-        "mining",
+        AlertCategory::Mining,
         if finding.excellent {
             Severity::Success
         } else {
@@ -182,14 +201,14 @@ pub fn cargo(previous: CargoLevel, now: &CargoReading) -> Option<Alert> {
     match (previous, now.level) {
         (CargoLevel::Normal, CargoLevel::Filling) => Some(alert(
             "cargo",
-            "mining",
+            AlertCategory::Mining,
             Severity::Warning,
             "Cargo hold filling",
             detail,
         )),
         (CargoLevel::Normal | CargoLevel::Filling, CargoLevel::Full) => Some(alert(
             "cargo-full",
-            "mining",
+            AlertCategory::Mining,
             Severity::Critical,
             "Cargo hold full",
             detail,

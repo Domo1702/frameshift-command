@@ -11,6 +11,7 @@ export default defineConfig(
       'src-tauri/**',
       'node_modules/**',
       '.tools/**',
+      'src/lib/generated/**',
       ...notYetLinted,
     ],
   },

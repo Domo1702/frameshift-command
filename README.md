@@ -126,6 +126,7 @@ npm run desktop:dev
 ```powershell
 npm run format:check
 npm run lint
+npm run types   # regenerate src/lib/generated from the Rust types (ts-rs)
 npm run check
 npm test -- --maxWorkers=2
 npm run test:ui -- --workers=2

@@ -1,21 +1,8 @@
 import type { Commander } from './types';
 import type { NotificationInput } from './notification-core';
 
-/** An alert the backend decided (`alert_rules.rs`): what fired, how serious, and where it may be delivered. */
-export type OperationAlert = {
-  id: string;
-  timestamp: string;
-  system: string;
-  kind: string;
-  category: 'mining' | 'combat';
-  severity: 'info' | 'success' | 'warning' | 'critical';
-  title: string;
-  detail: string;
-  name?: string | null;
-  value?: number | null;
-  popup: boolean;
-  speech: boolean;
-};
+import type { OperationAlert } from './generated/OperationAlert';
+export type { OperationAlert };
 
 /** Presents a backend alert as a notification. Decides nothing about whether it fires. */
 export function alertNotification(c: Commander, alert: OperationAlert): NotificationInput {

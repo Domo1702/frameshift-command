@@ -81,5 +81,16 @@ jobs:
         run: mkdir -p dist
       - name: Clippy
         run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets --all-features -- -D warnings
+      # The tests also write the TypeScript types generated from Rust (ts-rs); start from an empty folder so a
+      # type removed in Rust cannot leave a stale file behind.
+      - name: Clear generated TypeScript types
+        run: rm -rf src/lib/generated
       - name: Rust tests
         run: cargo test --locked --manifest-path src-tauri/Cargo.toml --all-features
+      - name: Generated TypeScript types are up to date
+        run: |
+          if [ -n "$(git status --porcelain -- src/lib/generated)" ]; then
+            git status --porcelain -- src/lib/generated
+            echo "Run 'npm run types' and commit src/lib/generated." >&2
+            exit 1
+          fi
