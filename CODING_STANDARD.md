@@ -1,8 +1,8 @@
 # CODING STANDARD
 
 Coding standard for an application with a Rust back end and a TypeScript/JavaScript front end. Hard architectural
-constraints (security boundaries, data-source rules, forbidden dependencies, branching model) live in `CLAUDE.md` and
-take precedence where they overlap with this document.
+constraints (branching model, release workflow, data-source rules such as read-only journal files, Preview isolation)
+live in `AGENTS.md` and take precedence where they overlap with this document.
 
 Where a rule says "the codebase already does X", the de facto convention in neighbouring code is binding even if this
 document does not name it. Check sibling modules before inventing a variant.
@@ -88,9 +88,9 @@ unexpected states**. The two are not in tension when applied deliberately.
   Value>`, `any`, or `Record<string, unknown>` around. Construct typed structs and types so typos and shape errors
   surface at compile time.
 - **Validate at the boundary, trust inside.** Rust: deserialize into typed structs and validate invariants at
-  construction. TypeScript: types are erased at runtime, so every external input (HTTP, WebSocket, IPC, storage, URL
-  params, `JSON.parse`) goes through a runtime schema (Zod, Valibot, or the project's chosen library) before it is
-  treated as typed.
+  construction. TypeScript: types are erased at runtime, so every untrusted input (HTTP, WebSocket, IPC, storage, URL
+  params, `JSON.parse`) is validated at runtime before it is treated as typed. A schema library such as Zod is
+  optional; a hand-written type guard or parser that checks every field it relies on is equally acceptable.
 - **Removing a validation guard requires replacing it** with an equivalent (a constructor check, a type constraint, a
   schema rule).
 
@@ -195,11 +195,11 @@ function handle(item: Item): void {
 
 ### Documentation
 
-- Project docs (`CLAUDE.md`, this file, READMEs, module docs, design notes) are part of the code. A change that makes one
-  of them wrong is an incomplete change: update the doc in the same change set.
+- Project docs (`AGENTS.md`, this file, READMEs, module docs, design notes) are part of the code. A change that makes
+  one of them wrong is an incomplete change: update the doc in the same change set.
 - A rule or description that names a type, function, table, migration, endpoint, or environment variable must name one
   that exists. A stale name is worse than no name.
-- Docs must not contradict each other or the implementation. Where two docs overlap, `CLAUDE.md` wins and the other is
+- Docs must not contradict each other or the implementation. Where two docs overlap, `AGENTS.md` wins and the other is
   corrected.
 
 ## Rust Specifics
@@ -239,14 +239,16 @@ function handle(item: Item): void {
   logic. Server state (fetched data) is managed by one established mechanism, not by ad hoc `useEffect` plus `useState`.
   Effects have complete dependency lists and cleanup. Do not store derived data in state. Lists have stable, meaningful
   keys. Never inject unsanitized strings as HTML (`innerHTML`, `dangerouslySetInnerHTML`).
-- **Tooling gates:** `tsc --noEmit`, the project linter (ESLint with `typescript-eslint`), the formatter, and the test
-  runner, all via the project's package scripts.
+- **Tooling gates:** `tsc --noEmit`, the project linter (ESLint with `typescript-eslint` and
+  `eslint-plugin-react-hooks`), the formatter (Prettier), and the test runner (Vitest), all via the project's package
+  scripts. The ESLint gate takes effect once ESLint is configured; until a module has been brought up to the lint
+  rules, it may be listed as excluded in the ESLint configuration, and that list only shrinks.
 
 ## Cross-Boundary Contract (Back End and Front End)
 
 - **One source of truth for shared types.** Request and response shapes, event payloads, and error shapes are defined
-  once and generated for the other side (OpenAPI or JSON Schema codegen, `ts-rs`, `specta`, or the project's chosen
-  tool). Hand-maintained mirrors of the same type in both languages are a violation.
+  once in Rust and generated for TypeScript with `ts-rs`, the project's single type generator. Hand-maintained mirrors
+  of the same type in both languages are a violation.
 - **Generated code is never edited by hand.** Review it only for staleness (does regenerating change it?).
 - **The front end validates what it receives** at the API client boundary, even from its own back end, so contract
   drift fails loudly in one place.
@@ -260,7 +262,7 @@ function handle(item: Item): void {
 ## Error Handling
 
 - Never silently skip or ignore errors, duplicates, or constraint violations.
-- Handle errors explicitly and log them with enough context to diagnose (structured logging, for example `tracing` in
+- Handle errors explicitly and log them with enough context to diagnose (structured logging with `tracing` in
   Rust). Log once at the boundary that handles the error, not at every layer it passes through.
 - Catch or match specific errors, not everything, except at a deliberate top-level boundary (task or thread entry
   point, request handler edge, React error boundary, `window.onerror`) where you log and keep the app alive. Comment why
@@ -282,9 +284,10 @@ function handle(item: Item): void {
 ## Testing
 
 - Add tests for new logic. Prefer testing pure functions directly; keep I/O at the edges so most tests need no mocks.
-- Test layout follows the one convention the project already uses: Rust unit tests in a `#[cfg(test)] mod tests` beside
-  the code and integration tests in `tests/`; TypeScript tests colocated or mirrored as the project already does. Do not
-  mix conventions.
+- Test layout follows the project's conventions. Rust: unit tests in a `#[cfg(test)] mod tests` beside the code; when a
+  module's tests outgrow the file, they move to a sibling `<module>_tests.rs` declared `#[cfg(test)] mod
+  <module>_tests;` in `lib.rs` (as `navigation_tests.rs` does). TypeScript: unit tests colocated as `<name>.test.ts`;
+  UI tests in `tests/ui/*.spec.ts` (Playwright) with their fixtures in `tests/`. Do not invent a third layout.
 - Tests follow the same standards as production code.
 - Avoid test duplication: if a case is a strict subset of a broader test, drop the redundant one.
 - Design for testability (constructor or parameter injection, pure helpers, seams at I/O boundaries).
@@ -318,7 +321,7 @@ DO NOT:
 - An additive field is not breaking, but it alters every payload it is serialized into (responses, broadcasts, stored
   documents). Call it out and check whether consumers need the new field.
 - Database schema changes go through a new versioned migration; never edit an applied migration.
-- Respect the branching model and diff base documented in `CLAUDE.md` or `DEVELOPERS.md`.
+- Respect the branching model and diff base documented in `AGENTS.md`.
 
 ## Security
 
@@ -332,7 +335,8 @@ DO NOT:
   policy are explicit; cookies and tokens use the project's established secure settings; user-supplied content is
   escaped or sanitized before rendering.
 - Error responses do not leak internals.
-- Honour any project-level hard constraints in `CLAUDE.md` (data sources, forbidden techniques, privacy).
+- Honour the project-level hard constraints in `AGENTS.md` (read-only journal files, Preview isolation from production
+  data and updates, release authorisation).
 - Dependencies are audited (see Dependencies).
 
 ## Performance
