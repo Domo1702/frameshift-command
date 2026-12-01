@@ -2,7 +2,7 @@ use crate::missions::{Mission, MissionStatus};
 use crate::system_address::{body_key, SystemAddress};
 use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 
 /// The game build a journal comes from, as its file header says. Stored and sent as the words shown; empty before
@@ -139,6 +139,57 @@ pub struct Material {
     pub evidence: Option<Evidence>,
 }
 
+/// How far the commander has got with an engineer, as EngineerProgress reports it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub enum EngineerAccess {
+    Known,
+    Invited,
+    Acquainted,
+    Unlocked,
+    Barred,
+    #[serde(other)]
+    Unknown,
+}
+
+/// One engineer's access and workshop grade. Rank-only updates keep the last reported access. Field names are the
+/// journal's; fields not declared here (the event name and time of a single-engineer update) stay in `other`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct Engineer {
+    /// The engineer's name (empty only if a record ever omits it).
+    #[serde(rename = "Engineer", default)]
+    pub engineer: String,
+    #[serde(
+        rename = "EngineerID",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[ts(optional, type = "number")]
+    pub engineer_id: Option<u64>,
+    #[serde(rename = "Progress", default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub progress: Option<EngineerAccess>,
+    /// The workshop grade unlocked (1 to 5), once unlocked.
+    #[serde(rename = "Rank", default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional, type = "number")]
+    pub rank: Option<u64>,
+    /// Percent towards the next grade.
+    #[serde(
+        rename = "RankProgress",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[ts(optional, type = "number")]
+    pub rank_progress: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub evidence: Option<Evidence>,
+    #[serde(flatten)]
+    #[ts(skip)]
+    pub other: Map<String, Value>,
+}
+
 impl Cargo {
     /// The units of `name` (any case) in the hold.
     pub fn units(&self, name: &str) -> Option<u64> {
@@ -224,7 +275,8 @@ pub struct Commander {
     #[serde(deserialize_with = "lenient_map")]
     pub ships: BTreeMap<String, crate::ships::Ship>,
     pub stored_modules: Vec<Value>,
-    pub engineers: BTreeMap<String, Value>,
+    #[serde(deserialize_with = "lenient_map")]
+    pub engineers: BTreeMap<String, Engineer>,
     #[serde(deserialize_with = "lenient_map")]
     pub missions: BTreeMap<String, crate::missions::Mission>,
     pub signals: BTreeMap<String, Value>,
@@ -949,23 +1001,32 @@ impl GalaxyState {
                 } else {
                     vec![v.clone()]
                 };
-                for mut row in engineers {
+                for row in engineers {
                     let Some(key) = id(&row, "EngineerID") else {
                         continue;
                     };
                     // Rank-only updates omit Progress. Retain the last explicit access state.
-                    let mut merged = c
-                        .engineers
-                        .get(&key)
-                        .and_then(Value::as_object)
-                        .cloned()
-                        .unwrap_or_default();
+                    let mut merged = match c.engineers.get(&key) {
+                        Some(old) => serde_json::to_value(old)
+                            .ok()
+                            .and_then(|v| v.as_object().cloned())
+                            .unwrap_or_default(),
+                        None => Map::new(),
+                    };
                     for (field, value) in row.as_object().into_iter().flatten() {
                         merged.insert(field.clone(), value.clone());
                     }
-                    row = Value::Object(merged);
-                    row["evidence"] = json!(evidence);
-                    c.engineers.insert(key, row);
+                    let Ok(mut engineer) =
+                        serde_json::from_value::<Engineer>(Value::Object(merged))
+                    else {
+                        tracing::warn!(
+                            source,
+                            "Engineer record with an unexpected shape was ignored"
+                        );
+                        continue;
+                    };
+                    engineer.evidence = Some(evidence.clone());
+                    c.engineers.insert(key, engineer);
                 }
             }
             "EngineerContribution" => {
@@ -1747,10 +1808,10 @@ mod tests {
         s.apply(&json!({"event":"EngineerProgress","EngineerID":1,"Engineer":"Felicity Farseer","Progress":"Unlocked","Rank":3}),"synthetic",false);
         s.apply(&json!({"event":"EngineerProgress","EngineerID":1,"Engineer":"Felicity Farseer","Rank":4,"RankProgress":20}),"synthetic",false);
         assert_eq!(
-            s.commanders["F1:Live"].engineers["1"]["Progress"],
-            "Unlocked"
+            s.commanders["F1:Live"].engineers["1"].progress,
+            Some(EngineerAccess::Unlocked)
         );
-        assert_eq!(s.commanders["F1:Live"].engineers["1"]["Rank"], 4);
+        assert_eq!(s.commanders["F1:Live"].engineers["1"].rank, Some(4));
         for total in [1, 2, 2] {
             s.apply(&json!({"event":"EngineerContribution","EngineerID":2,"Engineer":"Elvira Martuuk","Type":"Commodity","Commodity":"SoontillRelics","Quantity":1,"TotalQuantity":total}),"synthetic",false);
         }
@@ -1776,7 +1837,10 @@ mod tests {
             "synthetic",
             false,
         );
-        assert_eq!(s.commanders["F1:Live"].engineers["1"]["Progress"], "Barred");
+        assert_eq!(
+            s.commanders["F1:Live"].engineers["1"].progress,
+            Some(EngineerAccess::Barred)
+        );
         s.apply(
             &json!({"event":"LoadGame","Commander":"Other","FID":"F2"}),
             "synthetic",
@@ -1978,7 +2042,7 @@ mod tests {
             true,
         );
         assert!(s.commanders["F2:Live"].engineers.is_empty());
-        assert_eq!(s.commanders["F1:Live"].engineers["1"]["Rank"], 5);
+        assert_eq!(s.commanders["F1:Live"].engineers["1"].rank, Some(5));
     }
     #[test]
     fn expiry_is_original_event_time() {

@@ -60,7 +60,7 @@ function Status({ c, name }: { c?: Commander; name: string }) {
 }
 function engineerObservationRank(c: Commander | undefined, name: string) {
   return Object.values(c?.engineers ?? {}).find(
-    (r) => engineerKey(r.Engineer ?? '') === engineerKey(name),
+    (r) => engineerKey(r.Engineer) === engineerKey(name),
   )?.Rank;
 }
 
@@ -1024,13 +1024,12 @@ function UpgradePlanner({
                   </Button>
                 )}
             </fieldset>
-            {engineerObservationRank(c, name) != null &&
-              engineerObservationRank(c, name) < grade && (
-                <p className="orange">
-                  Recorded workshop access is below the planned grade. Improve access before
-                  applying this goal.
-                </p>
-              )}
+            {(engineerObservationRank(c, name) ?? Infinity) < grade && (
+              <p className="orange">
+                Recorded workshop access is below the planned grade. Improve access before applying
+                this goal.
+              </p>
+            )}
           </>
         )}
         {personal ? (

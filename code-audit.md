@@ -191,7 +191,12 @@ code reached in this stage. Each finding names the stage where the detailed work
    snapshot, the 300/250/200/150/100 caps, discards below zero, unknown materials, trades, engineer crafts,
    synthesis, Tech Broker unlocks, mission material rewards, an empty name, odd case, a fractional count and a
    reset snapshot: identical. The type exposed a dead `row.Count` fallback in `engineer-planner.ts` (Rust only ever
-   writes `count`), now removed. Next: engineers, then `system`.
+   writes `count`), now removed. **engineers** (`state::Engineer` with `EngineerAccess` for the five Frontier
+   access states; the rank-only merge still keeps the last reported access). Checked on the real journal (54
+   changes, identical) and a synthetic journal covering the list and single-engineer forms, rank-only updates,
+   Acquainted, Barred, a record without an ID and an unknown future state: identical, except that an access state
+   the game does not have today loads as `Unknown` (the project's convention for closed sets) instead of keeping its
+   text. `accessStatus` now returns the typed state. Next: `system`.
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and

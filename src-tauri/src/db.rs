@@ -1720,9 +1720,7 @@ mod tests {
             .engineers
             .get_mut("1")
             .unwrap()
-            .as_object_mut()
-            .unwrap()
-            .remove("Progress");
+            .progress = None;
         db.save_state_and_prefs(
             old,
             &[
@@ -1739,7 +1737,10 @@ mod tests {
         let c = &db.state.commanders["F1:Live"];
         assert_eq!(c.materials, before_inventory);
         assert_eq!(c.credits, Some(500));
-        assert_eq!(c.engineers["1"]["Progress"], "Unlocked");
+        assert_eq!(
+            c.engineers["1"].progress,
+            Some(crate::state::EngineerAccess::Unlocked)
+        );
         assert_eq!(c.companion["Statistics"]["Mining"]["Quantity_Mined"], 250);
         assert_eq!(
             db.checkpoint("Journal.QA.log").unwrap(),

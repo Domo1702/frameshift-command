@@ -28,7 +28,10 @@ describe('Engineer portraits and invited unlock requirements', () => {
       system: { StarSystem: 'Sol', StarPos: [0, 0, 0] },
       engineers: Object.fromEntries(
         ['Felicity Farseer', 'Elvira Martuuk', 'The Dweller', 'Colonel Bris Dekker'].map(
-          (name, index) => [index, { Engineer: name, EngineerID: index, Progress: 'Unlocked' }],
+          (name, index) => [
+            index,
+            { Engineer: name, EngineerID: index, Progress: 'Unlocked' as const },
+          ],
         ),
       ),
     };

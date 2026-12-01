@@ -92,15 +92,11 @@ export function prerequisites(name: string): string[] {
   return parent ? [parent.name] : [];
 }
 export const engineerObservation = (c: Commander | undefined, name: string) =>
-  Object.values(c?.engineers ?? {}).find(
-    (e) => engineerKey(String(e.Engineer ?? '')) === engineerKey(name),
-  );
+  Object.values(c?.engineers ?? {}).find((e) => engineerKey(e.Engineer) === engineerKey(name));
 export function accessStatus(c: Commander | undefined, name: string) {
   const progress = engineerObservation(c, name)?.Progress;
   // Acquainted and Barred are Frontier states. Missing records are not proof of Locked.
-  return ['Unlocked', 'Invited', 'Acquainted', 'Barred', 'Known'].includes(progress)
-    ? String(progress)
-    : 'Unknown';
+  return progress ?? 'Unknown';
 }
 export function relevantEngineers(focus: Focus, kind: 'ship' | 'personal') {
   const patterns: Partial<Record<Focus, RegExp>> = {

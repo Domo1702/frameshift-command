@@ -50,7 +50,7 @@ describe('verified engineering progression', () => {
   it('does not confuse missing records, acquainted, invited or barred with unlock', () => {
     const c = commander();
     expect(accessStatus(c, 'Felicity Farseer')).toBe('Unknown');
-    for (const state of ['Acquainted', 'Invited', 'Barred', 'Unlocked']) {
+    for (const state of ['Acquainted', 'Invited', 'Barred', 'Unlocked'] as const) {
       c.engineers = { one: { Engineer: 'Felicity Farseer', Progress: state } };
       expect(accessStatus(c, 'Felicity Farseer')).toBe(state);
     }

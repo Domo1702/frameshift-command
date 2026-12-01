@@ -11,6 +11,9 @@ import type { Mission } from './generated/Mission';
 export type { Mission };
 import type { Material } from './generated/Material';
 export type { Material };
+import type { Engineer } from './generated/Engineer';
+export type { Engineer };
+export type { EngineerAccess } from './generated/EngineerAccess';
 export type Commander = {
   navigation?: import('./navigation-plan').NavigationState;
   operations?: import('./operations').Operations;
@@ -26,7 +29,7 @@ export type Commander = {
   materials: Record<string, Material>;
   ships: Record<string, Ship>;
   stored_modules: JournalRecord[];
-  engineers: Record<string, JournalRecord>;
+  engineers: Record<string, Engineer>;
   missions: Record<string, Mission>;
   signals: Record<string, JournalRecord>;
   signal_scan?: JournalRecord | null;
