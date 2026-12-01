@@ -44,7 +44,7 @@ fn index_explorer(tx: &Connection, previous: &GalaxyState, next: &mut GalaxyStat
             ("organic", &c.explorer.organics, old.map(|o| &o.organics)),
             ("sale", &c.explorer.sales, old.map(|o| &o.sales)),
         ] {
-            for (key, record) in records {
+            for (key, record) in records.iter() {
                 if before.and_then(|b| b.get(key)) == Some(record) {
                     continue;
                 }
@@ -572,8 +572,11 @@ impl Database {
                         ),
                     );
                 }
-                for (key, row) in observed.surface_bodies {
-                    let target = c.surface_bodies.entry(key).or_insert(serde_json::json!({}));
+                for (key, row) in observed.surface_bodies.iter() {
+                    let target = c
+                        .surface_bodies
+                        .entry(key.clone())
+                        .or_insert_with(|| serde_json::json!({}).into());
                     if let (Some(a), Some(b)) = (target.as_object_mut(), row.as_object()) {
                         for (key, value) in b {
                             a.entry(key.clone()).or_insert_with(|| value.clone());
@@ -1506,19 +1509,29 @@ mod tests {
         let address = c.system_address().unwrap().0;
         let name = c.system_name().unwrap().to_string();
         let mut scans = vec![];
+        let mut publishes = vec![];
+        let mut stream = crate::snapshot_stream::SnapshotStream::default();
+        let connection = json!({"status":"Watching"});
+        stream.publish(&db.state.clone(), false, connection.clone());
         for n in 0..3 {
             let event = json!({"event":"FSSBodySignals","timestamp":Utc::now().to_rfc3339(),"SystemAddress":address,"BodyID":999,"BodyName":format!("{name} Benchmark"),"Signals":[{"Type":"Biological","Count":n+1}]});
             let started = Instant::now();
             db.ingest("zz-benchmark", n + 1, "bench", &[(n, event)], &[], false)
                 .unwrap();
             scans.push(started.elapsed().as_millis());
+            // What the app does next: publish to the main window (clone of the shared state, then compare).
+            let started = Instant::now();
+            assert!(stream
+                .publish(&db.state.clone(), false, connection.clone())
+                .is_some());
+            publishes.push(started.elapsed().as_millis());
         }
         let empty = tempfile::tempdir().unwrap();
         crate::journal::reconcile_companions(&mut db, empty.path()).unwrap();
         let started = Instant::now();
         assert!(!crate::journal::reconcile_companions(&mut db, empty.path()).unwrap());
         let companions_ms = started.elapsed().as_millis();
-        println!("BENCH {{\"clone_ms\":{clone_ms},\"snapshot_ms\":{snapshot_ms},\"transport_ms\":{transport_ms},\"ingest_ms\":{scans:?},\"unchanged_companions_ms\":{companions_ms}}}");
+        println!("BENCH {{\"clone_ms\":{clone_ms},\"full_snapshot_ms\":{snapshot_ms},\"full_compare_ms\":{transport_ms},\"ingest_ms\":{scans:?},\"publish_ms\":{publishes:?},\"unchanged_companions_ms\":{companions_ms}}}");
     }
     #[test]
     fn saved_build_mutations_enforce_owner_and_never_change_recorded_ship_state() {

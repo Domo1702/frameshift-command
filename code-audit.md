@@ -591,6 +591,25 @@ Worth keeping through any refactor:
     for row, state identical apart from `history`. Still linear: phase B (save only changed parts, finding 12) and
     phase C (no whole-state clone, snapshot and diff per event) are next.
 
+    **Phase C done** (step 5). The large maps (`surface_bodies`, `known_systems`, `explorer.systems`, `organics`,
+    `sales`) are held in `shared::Shared<T>` (copy on write over `Arc`, serialised exactly like `T`; surface bodies
+    are shared per body as well). Cloning the state now only shares them, and `SnapshotStream::publish` takes the
+    typed state: unchanged maps are recognised by allocation and moved over from the previous snapshot without
+    serialising or comparing, and surface bodies are compared body by body. The cache holds the previous maps
+    themselves, so a reused address can never pass a changed map as unchanged. Proven against the old full-JSON path:
+    identical frames after every event of a synthetic journal (`shared_publishing_sends_the_same_frames_as_full_comparison`)
+    and after every 25 events of the 39,000-event real journal (1,567 frames), with the receiving side's rebuilt state
+    equal to the full snapshot each time; the serialised state is unchanged. Per live event (import + publish):
+
+    | Save | Original | After A | After C |
+    | --- | --- | --- | --- |
+    | real month | 137 ms | 86 ms | 18 ms |
+    | 10x | 1.16 s | 0.64 s | 77 ms |
+    | 30x | 3.55 s | 1.87 s | 254 ms |
+
+    What remains grows with the save: the import's save serialises and writes the whole projection (about 220 ms at
+    30x). Saving only the changed parts (finding 12) would remove most of it.
+
 25. `src-tauri/src/db.rs:398-664` and `:706-723`: **The "replay stored events" routine is copied 13 times.** Each of
     the 12 `upgrade_*_projection` functions repeats the same steps: check a version preference, `SELECT` filtered
     events, `apply` each into a fresh `GalaxyState`, copy chosen fields back, save with the new version. The

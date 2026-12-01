@@ -64,7 +64,7 @@ impl BodyKey {
     fn row<'a>(&self, c: &'a Commander) -> Option<&'a Value> {
         let key =
             c.explorer.systems.get(&self.address)?["body_ids"][self.id.to_string()].as_str()?;
-        c.surface_bodies.get(key)
+        c.surface_bodies.get(key).map(|row| &**row)
     }
 }
 

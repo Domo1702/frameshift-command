@@ -819,12 +819,13 @@ mod tests {
             let mut db = crate::db::Database::memory().unwrap();
             crate::journal::scan(&mut db, std::path::Path::new(&dir), true).unwrap();
             for c in db.state.commanders.values() {
-                for (key, body) in &c.surface_bodies {
+                for (key, body) in c.surface_bodies.iter() {
                     let system = body["explorer_system_key"].as_str().unwrap_or_default();
                     let context: Vec<&Value> = c
                         .surface_bodies
                         .values()
                         .filter(|b| b["explorer_system_key"].as_str() == Some(system))
+                        .map(|b| &**b)
                         .collect();
                     let coords = c
                         .explorer

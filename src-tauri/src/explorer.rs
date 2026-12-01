@@ -1,6 +1,7 @@
 //! Original, incremental journal projection. Body facts live in the shared
 //! surface_bodies index; Explorer retains only system/body keys and observations.
 use crate::journal_fields::{label, text};
+use crate::shared::Shared;
 use crate::state::{is_ring, Commander, Evidence};
 use crate::status_flags::{flags, is_set};
 use crate::system_address::{body_key, system_key, SystemAddress};
@@ -11,13 +12,13 @@ use std::collections::{BTreeMap, HashSet};
 pub const VERSION: u32 = 1;
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ExplorerState {
-    pub systems: BTreeMap<String, Value>,
-    pub organics: BTreeMap<String, Value>,
+    pub systems: Shared<BTreeMap<String, Value>>,
+    pub organics: Shared<BTreeMap<String, Value>>,
     /// Observations from saves made before the history moved to the `explorer_records` table. Read only, and moved
     /// to the table when the database opens (`db::move_explorer_history`).
     #[serde(default, rename = "history", skip_serializing)]
     pub legacy_history: BTreeMap<String, Value>,
-    pub sales: BTreeMap<String, Value>,
+    pub sales: Shared<BTreeMap<String, Value>>,
     pub route: Value,
     pub route_updated: String,
     pub active_sample: Option<String>,
@@ -151,7 +152,7 @@ fn body_row<'a>(
     let row = c
         .surface_bodies
         .entry(key)
-        .or_insert(json!({"body":body_name,"system":name,"system_address":address}));
+        .or_insert_with(|| json!({"body":body_name,"system":name,"system_address":address}).into());
     row["explorer_system_key"] = json!(system_key);
     if !body_name.is_empty() {
         row["body"] = json!(body_name);

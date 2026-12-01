@@ -1,5 +1,6 @@
 use crate::journal_fields::{id, label, number, text};
 use crate::missions::{Mission, MissionStatus};
+use crate::shared::Shared;
 use crate::system_address::{body_key, SystemAddress};
 use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
@@ -290,7 +291,8 @@ pub struct Commander {
     pub signal_flight: Value,
     pub hotspots: BTreeMap<String, Value>,
     #[serde(default)]
-    pub surface_bodies: BTreeMap<String, Value>,
+    /// Shared per body as well, so a scan re-sends only the bodies it changed (see `shared`).
+    pub surface_bodies: Shared<BTreeMap<String, Shared<Value>>>,
     #[serde(default, deserialize_with = "lenient")]
     pub cargo: Option<Cargo>,
     pub backpack: Value,
@@ -298,7 +300,7 @@ pub struct Commander {
     pub reputation: Value,
     pub companion: BTreeMap<String, Value>,
     #[serde(default)]
-    pub known_systems: BTreeMap<String, Value>,
+    pub known_systems: Shared<BTreeMap<String, Value>>,
     #[serde(default)]
     pub explorer: crate::explorer::ExplorerState,
     pub last_event: Option<String>,
@@ -1188,7 +1190,9 @@ impl GalaxyState {
                         let row = c
                             .surface_bodies
                             .entry(body_key(address, &body))
-                            .or_insert(json!({"body":body,"system_address":address}));
+                            .or_insert_with(|| {
+                                json!({"body":body,"system_address":address}).into()
+                            });
                         if system.is_string() || row.get("system").is_none() {
                             row["system"] = system;
                         }
@@ -1239,7 +1243,7 @@ impl GalaxyState {
                     let row = c
                         .surface_bodies
                         .entry(body_key(address, &body))
-                        .or_insert(json!({"body":body,"system_address":address}));
+                        .or_insert_with(|| json!({"body":body,"system_address":address}).into());
                     if system.is_string() || row.get("system").is_none() {
                         row["system"] = system;
                     }

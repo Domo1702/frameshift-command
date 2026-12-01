@@ -43,12 +43,18 @@ impl Runtime {
             self.disk.clone()
         }
     }
-    pub(crate) fn snapshot(&self) -> Result<Value> {
-        let db = self.state_db();
-        let db = db.lock().map_err(|_| "Database lock failed")?;
-        Ok(
-            json!({"state":db.state,"demo":self.simulated.load(Ordering::SeqCst),"connection":self.status.lock().map_err(|_|"Status lock failed")?.clone()}),
-        )
+    /// The state and connection for the main window's snapshot stream. Cloning the state is cheap (its large maps
+    /// are shared), so the database lock is not held while the snapshot is compared.
+    fn published_parts(&self) -> Result<(crate::state::GalaxyState, Value)> {
+        let state = {
+            let db = self.state_db();
+            let db = db.lock().map_err(|_| "Database lock failed")?;
+            db.state.clone()
+        };
+        let connection =
+            serde_json::to_value(&*self.status.lock().map_err(|_| "Status lock failed")?)
+                .map_err(|e| e.to_string())?;
+        Ok((state, connection))
     }
     fn stop(&self) {
         if let Ok(mut stop) = self.stop.lock() {
@@ -67,14 +73,15 @@ fn publish_main(app: &tauri::AppHandle) {
     };
     // WHY: the snapshot also carries the connection status, so a failure here cannot be shown on screen; the log
     // is the only place it can surface.
-    let snapshot = match runtime.snapshot() {
-        Ok(snapshot) => snapshot,
+    let (state, connection) = match runtime.published_parts() {
+        Ok(parts) => parts,
         Err(error) => {
             tracing::error!(%error, "Could not build the commander snapshot");
             return;
         }
     };
-    if let Some(frame) = stream.update(snapshot) {
+    let demo = runtime.simulated.load(Ordering::SeqCst);
+    if let Some(frame) = stream.publish(&state, demo, connection) {
         if let Err(error) = app.emit_to("main", "commander-state", frame) {
             tracing::warn!(%error, "Could not send the commander snapshot to the main window");
         }

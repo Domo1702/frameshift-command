@@ -163,10 +163,11 @@ pub fn opportunity(c: &Commander, event: &Value) -> Option<Value> {
             Some(json!({"species_id":species_id,"species":s.name,"value":s.value,"confirmed":true}))
         })
         .collect();
-    let context: Vec<_> = c
+    let context: Vec<&Value> = c
         .surface_bodies
         .values()
         .filter(|b| b["explorer_system_key"].as_str() == Some(system.as_str()))
+        .map(|b| &**b)
         .collect();
     let observed_species: HashSet<_> = records
         .iter()
@@ -449,7 +450,7 @@ mod tests {
         let mut c = Commander::fixture("QA");
         let mut body = json!({"BodyID":1,"body":"QA 1","explorer_system_key":"1","Landable":true,"PlanetClass":"Icy body","Atmosphere":"thin argon atmosphere","AtmosphereType":"Argon","SurfaceGravity":1,"Materials":[{"Name":"polonium","Percent":1}],"genuses":[{"Genus":"$Codex_Ent_Electricae_Genus_Name;"}],"signals":[{"Type":"Biological","Count":1}]});
         let event = json!({"event":"SAASignalsFound","BodyID":1,"SystemAddress":1});
-        c.surface_bodies.insert("QA".into(), body.clone());
+        c.surface_bodies.insert("QA".into(), body.clone().into());
         assert!(opportunity(&c, &event).is_none());
         for distance in [-1.0, 500.001, 10000.0] {
             body["DistanceToNebula"] = json!(distance);
