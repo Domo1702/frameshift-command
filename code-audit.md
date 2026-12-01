@@ -889,8 +889,9 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     old) with a 30 s per-kind cooldown and the commander's allowed channels into `operations.alerts`; the Tactical HUD
     takes the same decisions for its cards and keeps only its wording and icons. Voice phrases the two new kinds.
     `OperationsRuntime.tsx` now only delivers new alerts. Tested in `alert_rules`, `operations_tests` and the HUD tests.
-    Left for a later step: the other front-end alert producers (arrival, Explorer discovery, Navigation, Powerplay,
-    community exobiology, HGE).
+    The other front-end alert producers (arrival, Explorer discovery, Navigation, Powerplay, community
+    exobiology, HGE) move to `alert_rules` when convenient during the refactoring, typically when their module is
+    worked on anyway (maintainer direction, 2026-12-01).
 
 55. `src-tauri/src/hud_telemetry.rs:846-1029`: **Typed results are flattened to JSON and read back by string
     keys.** `mining_intel::view` and `hud_exobiology::view` build their output from typed structs, return it as
@@ -929,8 +930,8 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     a demo, taxi or multicrew event, not out of order, not a duplicate). The Operations session counts scans,
     motherlodes and refined units only for accepted events, and refined only for minerals mining intelligence tracks,
     so both screens count the same facts; the session keeps its own window, controls (start, pause, auto-start) and the
-    counts mining intelligence does not keep (cracked, pickups, combat). The HUD's single platinum threshold now only
-    drives its built-in replay scenarios.
+    counts mining intelligence does not keep (cracked, pickups, combat). The HUD's "Preview platinum threshold" is a
+    preview-only control (simulated MINE/SKIP advice and built-in replay scenarios); it never affected live alerts.
 
 58. `src-tauri/src/mining_intel.rs` and `hud_exobiology.rs`: **Two parallel feature modules with the same
     skeleton.** Each defines `Trip`, `Sale`, a trip status enum, `observe`, `view(c, now, detail)`,
