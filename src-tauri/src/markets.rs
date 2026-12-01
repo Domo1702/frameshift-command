@@ -270,7 +270,7 @@ pub async fn fetch(q: &MarketSearch, provider: &str) -> Result<ProviderResult> {
         })?;
     let raw: Value = serde_json::from_slice(&bytes).map_err(|_| "Invalid market JSON")?;
     let data = normalize(q, raw, provider)?;
-    Ok(ProviderResult{provider:provider.into(),retrieved_at:Utc::now().to_rfc3339(),expires_at:(Utc::now()+Duration::minutes(10)).to_rfc3339(),classification:"COMMUNITY_REPORTED".into(),source_id:url,data,warning:Some("Reported prices can change. Check freshness, demand, bulk-sale effects, permits and station access in game. Distances are straight-line, not plotted routes.".into())})
+    Ok(ProviderResult{provider:provider.into(),retrieved_at:Utc::now().to_rfc3339(),expires_at:(Utc::now()+Duration::minutes(10)).to_rfc3339(),classification: crate::state::Classification::CommunityReported,source_id:url,data,warning:Some("Reported prices can change. Check freshness, demand, bulk-sale effects, permits and station access in game. Distances are straight-line, not plotted routes.".into())})
 }
 
 #[cfg(test)]

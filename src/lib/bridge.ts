@@ -20,7 +20,7 @@ function replay(): Snapshot {
   const c: Commander = {
     id: 'DEMO:Live',
     name: '',
-    mode: 'Simulated',
+    mode: 'Live Odyssey', // as the desktop app's replay of the same fixture reports
     materials: {},
     ships: {},
     stored_modules: [],

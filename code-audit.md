@@ -570,6 +570,13 @@ Worth keeping through any refactor:
     matched in `connection()`; mission status strings are set in `state.rs:591,601,634`. A typo compiles and fails
     silently. The standard: use a closed `enum` with exhaustive matching. Fix: enums with `#[serde(rename = ...)]` so
     the stored and wire formats do not change. Labels: `design`, `consistency`.
+    **Status: mostly resolved** (step 4b). Enums, stored and sent as the same words as before: `Classification` (used
+    by `Evidence` and `ProviderResult`; also `SIMULATED` and `LOCAL_ONLY`, which only the front end sets), `GameMode`
+    (`Legacy`, `Live`, `Live Odyssey`, empty before a file header; `key()` gives the commander-key word), and the journal
+    `Connection` struct with `ConnectionStatus` (empty fields are omitted, so the snapshot shape is unchanged). Each has
+    an `Unknown` catch-all where stored data is read, so older or newer records still load. All are generated for
+    TypeScript. The browser preview's demo commander now reports `Live Odyssey`, as the desktop replay of the same
+    fixture does (it said `Simulated`). Left for 4e: mission status, which lives in still-untyped mission records.
 
 31. `src-tauri/src/state.rs:102-108` and callers: **Identifiers are formed several different ways, and a missing one
     becomes the text `"null"`.** `id()` returns `v[key].to_string()` for non-strings, so an absent field becomes the
@@ -781,6 +788,11 @@ that touch the outside world (network, OpenAI, Windows APIs, child processes, ov
     status are strings.** `decision()` returns a `&'static str` that callers compare with `== "Eligible to render"`
     (10 places in the crate); `HudStatus.process` and `.connection` are free strings. Same theme as finding 30. Fix:
     an enum with a `Display` for the on-screen text. Labels: `design`, `consistency`.
+    **Status: mostly resolved** (step 4b). `tactical_hud::Decision` is an enum; `text()`/`Display` give the exact on-screen
+    words, and the ten `== "Eligible to render"` comparisons now compare enum values (tests may compare with the words
+    through a test-only `PartialEq<&str>`). The HUD status `reason` stays text because test mode passes through the
+    settings preview's own decision. Left as text on purpose: `HudStatus.process` and `.connection`, which are only set
+    and displayed, never compared.
 
 46. `src-tauri/src/navigation_overlay.rs` (`Moved` handler in `initialize`), `carrier_overlay.rs:94-97`: **Overlay
     positions are written to SQLite on every move event** while dragging, holding the database lock, and errors are
@@ -949,6 +961,9 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     so both screens count the same facts; the session keeps its own window, controls (start, pause, auto-start) and the
     counts mining intelligence does not keep (cracked, pickups, combat). The HUD's "Preview platinum threshold" is a
     preview-only control (simulated MINE/SKIP advice and built-in replay scenarios); it never affected live alerts.
+    **Correction (step 4b):** the note above says mining intelligence rejects demo events. Its check compared the game
+    mode with "demo", which the mode never is (the replay fixture is a Live Odyssey journal), so it never rejected
+    anything; the dead check was removed in 4b. Replay events are counted like live ones, as before.
 
 58. `src-tauri/src/mining_intel.rs` and `hud_exobiology.rs`: **Two parallel feature modules with the same
     skeleton.** Each defines `Trip`, `Sale`, a trip status enum, `observe`, `view(c, now, detail)`,
@@ -966,6 +981,11 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `Degraded`, `Discovering`, `Live`). `Navigation.telemetry` is an untyped `Value` with fixed keys (`fsd`, `boost`,
     `warning`, `schedule`, `game_route`, `carrier_fuel`). Same remedy as finding 30, with `serde` renames so stored
     routes still load. Labels: `design`.
+    **Status: mostly resolved** (step 4b). `RouteKind`, `RouteStatus`, `Granularity` and `CompletionMethod` are enums
+    with an `Unknown` catch-all (tested: stored routes keep their words, an unknown status still loads); `Route`,
+    `Waypoint` and `Completion` are generated for TypeScript and replace the hand-written `RoutePlan`. The HUD
+    `Lifecycle` is an enum serialised as the on-screen words. Left for 4e: `Navigation.telemetry`, still an untyped
+    `Value`.
 
 60. About 25 small JSON helpers are re-declared across 20 modules (`norm` 3 times in the exobiology modules, `star`
     twice, `string`/`identity`/`name` variants in `carrier`, `powerplay`, `operations`, `navigation`,

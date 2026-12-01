@@ -4,47 +4,106 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 pub type Result<T> = std::result::Result<T, String>;
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+
+/// Declares a closed set stored and sent as lowercase strings. `Unknown` catches any other stored value, so a route
+/// saved by a newer or older version still loads instead of failing the whole commander record.
+macro_rules! string_enum {
+    ($(#[$doc:meta])* $name:ident { $($variant:ident),+ $(,)? }) => {
+        $(#[$doc])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, ts_rs::TS)]
+        #[serde(rename_all = "lowercase")]
+        #[ts(export)]
+        pub enum $name {
+            $($variant,)+
+            #[default]
+            #[serde(other)]
+            Unknown,
+        }
+    };
+}
+string_enum!(
+    /// What a route is planned for.
+    RouteKind {
+        Carrier,
+        Neutron,
+        Galaxy
+    }
+);
+string_enum!(
+    /// Where a route is in its life.
+    RouteStatus {
+        Draft,
+        Saved,
+        Active,
+        Paused,
+        Scheduled,
+        Deviated,
+        Cancelled,
+        Completed
+    }
+);
+string_enum!(
+    /// Whether a route lists every jump or only the waypoints between plotted legs.
+    Granularity { Jumps, Waypoints }
+);
+string_enum!(
+    /// How a waypoint was marked done: confirmed by a journal arrival or marked by hand.
+    CompletionMethod { Confirmed, Manual }
+);
+#[derive(Debug, Clone, Serialize, Deserialize, Default, ts_rs::TS)]
 #[serde(default)]
+#[ts(export)]
 pub struct Waypoint {
     pub system: String,
+    #[ts(optional = nullable)]
     pub address: Option<String>,
+    #[ts(optional = nullable)]
     pub coords: Option<[f64; 3]>,
+    #[ts(optional = nullable)]
     pub distance: Option<f64>,
+    #[ts(optional = nullable)]
     pub fuel: Option<f64>,
     pub neutron: bool,
     pub refuel: bool,
+    #[ts(optional = nullable)]
     pub jumps: Option<u32>,
     /// Spansh's `has_icy_ring` / "Icy Ring", for carrier routes: where tritium can be mined. `None` is unknown
     /// (a route saved before the field, or a file without the column), never "no".
+    #[ts(optional = nullable)]
     pub icy_ring: Option<bool>,
     /// Spansh's `is_system_pristine` / "Pristine", for carrier routes. `None` is unknown.
+    #[ts(optional = nullable)]
     pub pristine: Option<bool>,
 }
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default, ts_rs::TS)]
 #[serde(default)]
+#[ts(export)]
 pub struct Completion {
     pub index: usize,
-    pub method: String,
+    pub method: CompletionMethod,
     pub at: String,
     pub source: String,
 }
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default, ts_rs::TS)]
 #[serde(default)]
+#[ts(export)]
 pub struct Route {
     pub id: String,
     pub name: String,
-    pub kind: String,
+    pub kind: RouteKind,
     pub source: String,
     pub source_at: String,
     pub waypoints: Vec<Waypoint>,
-    pub granularity: String,
+    pub granularity: Granularity,
+    #[ts(optional = nullable)]
     pub range: Option<f64>,
+    #[ts(optional = nullable)]
     pub ship_id: Option<String>,
+    #[ts(optional = nullable)]
     pub carrier_id: Option<String>,
     pub next: usize,
     pub completed: Vec<Completion>,
-    pub status: String,
+    pub status: RouteStatus,
     pub activated: String,
     pub fuel_basis: String,
     pub reviewed: bool,
@@ -187,8 +246,8 @@ pub fn validate_settings(s: &Settings) -> Result<()> {
 pub fn validate_route(r: &Route) -> Result<()> {
     if !clean(&r.id, 100)
         || !clean(&r.name, 120)
-        || !["carrier", "neutron", "galaxy"].contains(&r.kind.as_str())
-        || !["jumps", "waypoints"].contains(&r.granularity.as_str())
+        || r.kind == RouteKind::Unknown
+        || r.granularity == Granularity::Unknown
         || !clean(&r.source, 160)
     {
         return Err("Invalid route identity, kind, source or detail level".into());
@@ -196,13 +255,13 @@ pub fn validate_route(r: &Route) -> Result<()> {
     if r.waypoints.len() < 2 || r.waypoints.len() > 2000 {
         return Err("Routes need 2–2,000 systems including the origin".into());
     }
-    if r.kind == "carrier" && r.granularity != "jumps" {
+    if r.kind == RouteKind::Carrier && r.granularity != Granularity::Jumps {
         return Err("Carrier plans must list every planned jump".into());
     }
     if r.source_at.len() > 60 || r.fuel_basis.len() > 300 {
         return Err("Route evidence exceeds limit".into());
     }
-    if r.kind == "carrier"
+    if r.kind == RouteKind::Carrier
         && r.range
             .is_some_and(|n| !n.is_finite() || n <= 0. || n > 500.)
     {
@@ -259,7 +318,7 @@ pub fn leg_distance(r: &Route, i: usize) -> Option<f64> {
     w.distance
 }
 pub fn range_errors(r: &Route) -> Vec<usize> {
-    if r.kind != "carrier" {
+    if r.kind != RouteKind::Carrier {
         return vec![];
     }
     let limit = r.range.unwrap_or(500.).min(500.);
@@ -321,7 +380,7 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
             r.next = 1;
             r.completed.clear();
             r.activated = String::new();
-            r.status = "draft".into();
+            r.status = RouteStatus::Draft;
             r.observed_jumps = 0;
             n.routes.retain(|x| x.id != r.id);
             n.routes.insert(0, r);
@@ -353,7 +412,7 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
             if !r.reviewed && action != "track" {
                 return Err("Review the imported plan's range, fuel, permits and escape feasibility before activating it".into());
             }
-            if r.kind == "carrier" {
+            if r.kind == RouteKind::Carrier {
                 let owned = crate::carrier::owned(&c.carrier);
                 if let (Some(expected), Some(observed)) = (&r.carrier_id, owned) {
                     if expected != &observed.id {
@@ -382,15 +441,14 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
             r.reviewed = true;
             r.activated = at.into();
             // validate_route keeps at least two waypoints, so after the restart above the route has a next stop.
-            r.status = "active".into();
+            r.status = RouteStatus::Active;
             // The route tracked before this one is paused, keeping its progress, so only one reads "active".
             if let Some(old) = n.active.clone().filter(|old| old != id) {
-                if let Some(o) = n
-                    .routes
-                    .iter_mut()
-                    .find(|r| r.id == old && (r.status == "active" || r.status == "scheduled"))
-                {
-                    o.status = "paused".into();
+                if let Some(o) = n.routes.iter_mut().find(|r| {
+                    r.id == old
+                        && (r.status == RouteStatus::Active || r.status == RouteStatus::Scheduled)
+                }) {
+                    o.status = RouteStatus::Paused;
                     log(n, "pause", at, json!({"id":old}));
                 }
             }
@@ -416,11 +474,10 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
                 .and_then(|id| n.routes.iter_mut().find(|r| &r.id == id))
             {
                 r.status = if action == "pause" {
-                    "paused"
+                    RouteStatus::Paused
                 } else {
-                    "cancelled"
-                }
-                .into();
+                    RouteStatus::Cancelled
+                };
             }
             n.active = None;
             log(n, action, at, json!({}));
@@ -454,7 +511,7 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
                 .ok_or("Route not found")?
                 .clone();
             if action == "reverse" {
-                if r.kind != "carrier" && r.granularity != "jumps" {
+                if r.kind != RouteKind::Carrier && r.granularity != Granularity::Jumps {
                     return Err(
                         "Sparse neutron waypoints cannot be safely reversed. Replot externally"
                             .into(),
@@ -502,7 +559,7 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
                 if r.next < r.waypoints.len() {
                     r.completed.push(Completion {
                         index: r.next,
-                        method: "manual".into(),
+                        method: CompletionMethod::Manual,
                         at: at.into(),
                         source: "User confirmation".into(),
                     });
@@ -521,12 +578,11 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
                 r.completed.retain(|x| x.index < i);
             }
             r.status = if r.next >= r.waypoints.len() {
-                "completed"
+                RouteStatus::Completed
             } else {
-                "active"
-            }
-            .into();
-            let completed = r.status == "completed";
+                RouteStatus::Active
+            };
+            let completed = r.status == RouteStatus::Completed;
             log(n, "manual correction", at, json!({"action":action}));
             if completed && action == "confirm" {
                 notice(
@@ -772,13 +828,13 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
     if millis(&n.routes[index].activated).is_none_or(|floor| time < floor) {
         return;
     }
-    if n.routes[index].kind != "carrier" && ship != n.routes[index].ship_id {
+    if n.routes[index].kind != RouteKind::Carrier && ship != n.routes[index].ship_id {
         return;
     }
-    let carrier = n.routes[index].kind == "carrier";
+    let carrier = n.routes[index].kind == RouteKind::Carrier;
     if carrier
         && matches!(e, "CarrierJumpRequest" | "CarrierJumpCancelled")
-        && n.routes[index].status == "completed"
+        && n.routes[index].status == RouteStatus::Completed
     {
         return;
     }
@@ -789,7 +845,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
         }
         if e == "CarrierJumpRequest" {
             let r = &mut n.routes[index];
-            r.status = "scheduled".into();
+            r.status = RouteStatus::Scheduled;
             if r.waypoints.get(r.next).is_some_and(|w| {
                 !w.system
                     .eq_ignore_ascii_case(v["SystemName"].as_str().unwrap_or_default())
@@ -809,7 +865,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
             return;
         }
         if e == "CarrierJumpCancelled" {
-            n.routes[index].status = "active".into();
+            n.routes[index].status = RouteStatus::Active;
             n.telemetry["schedule"] = Value::Null;
             return;
         }
@@ -840,14 +896,14 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
     }
     n.clocks.insert(position_key, time);
     let r = &mut n.routes[index];
-    if r.status == "cancelled" || r.status == "paused" {
+    if r.status == RouteStatus::Cancelled || r.status == RouteStatus::Paused {
         return;
     }
-    if r.status == "completed"
+    if r.status == RouteStatus::Completed
         && !r
             .completed
             .iter()
-            .any(|d| d.method == "manual" && matches(&r.waypoints[d.index], v))
+            .any(|d| d.method == CompletionMethod::Manual && matches(&r.waypoints[d.index], v))
     {
         return;
     }
@@ -861,19 +917,18 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
         let refuel = r.waypoints[i].refuel;
         r.completed.push(Completion {
             index: i,
-            method: "confirmed".into(),
+            method: CompletionMethod::Confirmed,
             at: at.clone(),
             source: source.into(),
         });
         r.next += 1;
         r.status = if r.next >= r.waypoints.len() {
-            "completed"
+            RouteStatus::Completed
         } else {
-            "active"
-        }
-        .into();
+            RouteStatus::Active
+        };
         event_notice = Some((
-            if r.status == "completed" {
+            if r.status == RouteStatus::Completed {
                 "completed"
             } else if refuel {
                 "refuel"
@@ -893,15 +948,15 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
         .rev()
         .find(|d| matches(&r.waypoints[d.index], v))
     {
-        if done.method != "confirmed" {
-            done.method = "confirmed".into();
+        if done.method != CompletionMethod::Confirmed {
+            done.method = CompletionMethod::Confirmed;
             done.source = source.into();
             done.at = at.clone();
         }
-    } else if !carrier && r.granularity == "waypoints" {
-        r.status = "active".into();
+    } else if !carrier && r.granularity == Granularity::Waypoints {
+        r.status = RouteStatus::Active;
     } else if r.waypoints.first().is_none_or(|w| !matches(w, v)) {
-        r.status = "deviated".into();
+        r.status = RouteStatus::Deviated;
         event_notice = Some((
             "deviated",
             format!(

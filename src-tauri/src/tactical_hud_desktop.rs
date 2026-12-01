@@ -2,7 +2,7 @@ use crate::{
     db::{Database, Result},
     hud_notifications::{Announcement, Preferences},
     hud_telemetry::{now_ms, Poll, Production, View, HISTORY_PREF},
-    tactical_hud::{decision, Game, Presentation, Telemetry, PROTOCOL},
+    tactical_hud::{decision, Decision, Game, Presentation, Telemetry, PROTOCOL},
 };
 use serde::Serialize;
 use serde_json::Value;
@@ -128,7 +128,11 @@ impl HudRuntime {
         self.shared.wake.notify_one();
         Ok(result)
     }
-    pub fn source_lifecycle(&self, app: &tauri::AppHandle, lifecycle: &'static str) {
+    pub fn source_lifecycle(
+        &self,
+        app: &tauri::AppHandle,
+        lifecycle: crate::hud_telemetry::Lifecycle,
+    ) {
         if let Ok(view) = self.with(|state| {
             state.telemetry = Telemetry::default();
             state.status.gui_focus = None;
@@ -158,11 +162,13 @@ impl HudRuntime {
                         f.visibility,
                         parsed,
                         state.game,
-                    ) == "Eligible to render"
+                    ) == Decision::Eligible
                 });
             let before = state.production.revision();
             if state.production.advance(poll, eligible, now_ms()).is_err() {
-                state.production.lifecycle("Degraded");
+                state
+                    .production
+                    .lifecycle(crate::hud_telemetry::Lifecycle::Degraded);
                 state.telemetry = Telemetry::default();
                 state.status.gui_focus = None;
                 state.status.telemetry_status = "Status unavailable";
@@ -454,7 +460,8 @@ impl Running {
                     state.status.memory_mib =
                         memory.parse().map_err(|_| "Invalid renderer memory")?;
                     state.status.hotkey_ready = flag(key)?;
-                    if *reason == "empty-scene" && state.status.reason == "Eligible to render" {
+                    if *reason == "empty-scene" && state.status.reason == Decision::Eligible.text()
+                    {
                         state.status.reason = "No visible cards".into();
                     }
                 }
@@ -495,22 +502,22 @@ impl Running {
             state.telemetry,
             state.game,
         );
-        let reason = if !mode.test()
-            && live == "Eligible to render"
+        // Test mode shows the settings preview's own decision, which arrives as text from the front end.
+        let (visible, reason) = if !mode.test()
+            && live == Decision::Eligible
             && frame.production_session_ms != state.telemetry.session_ms
         {
-            "Waiting for production frame"
+            (false, Decision::WaitingForProductionFrame.to_string())
         } else if !mode.test() || !frame.enabled || state.status.emergency {
-            live
+            (live == Decision::Eligible, live.to_string())
         } else if frame.mode == "disabled" {
-            "Display mode disabled"
+            (false, Decision::DisplayModeDisabled.to_string())
         } else if frame.fixture_eligible {
-            "Eligible to render"
+            (true, Decision::Eligible.to_string())
         } else {
-            &frame.fixture_reason
+            (false, frame.fixture_reason.clone())
         };
-        state.status.reason = reason.into();
-        let visible = reason == "Eligible to render";
+        state.status.reason = reason;
         let started = if mode.test() {
             0
         } else {
@@ -833,7 +840,7 @@ pub fn tactical_hud_mining_control(
                     f.visibility,
                     state.telemetry,
                     state.game,
-                ) == "Eligible to render"
+                ) == Decision::Eligible
             });
         state.production.refresh_mining(&db, now, true, eligible);
         persist_history(&db, &state.production);
@@ -907,7 +914,7 @@ pub fn tactical_hud_exobiology_control(
                     f.visibility,
                     state.telemetry,
                     state.game,
-                ) == "Eligible to render"
+                ) == Decision::Eligible
             });
         state
             .production

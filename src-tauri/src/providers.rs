@@ -686,7 +686,7 @@ pub async fn spansh(q: &NearbySearch) -> Result<ProviderResult> {
         })?;
     let data: Value = serde_json::from_slice(&bytes).map_err(|_| "Invalid Spansh response")?;
     let data = normalize_spansh(q, data)?;
-    Ok(ProviderResult { provider:"Spansh".into(),retrieved_at:Utc::now().to_rfc3339(),expires_at:(Utc::now()+Duration::minutes(if q.kind == "markets" || q.kind == "outfitting" {15} else {60})).to_rfc3339(),classification:"COMMUNITY_REPORTED".into(),source_id:url,data,warning:Some("Community reports can be incomplete. Observation dates belong to source records; retrieval does not establish current availability.".into()) })
+    Ok(ProviderResult { provider:"Spansh".into(),retrieved_at:Utc::now().to_rfc3339(),expires_at:(Utc::now()+Duration::minutes(if q.kind == "markets" || q.kind == "outfitting" {15} else {60})).to_rfc3339(),classification:crate::state::Classification::CommunityReported,source_id:url,data,warning:Some("Community reports can be incomplete. Observation dates belong to source records; retrieval does not establish current availability.".into()) })
 }
 
 #[derive(Clone, Serialize, Deserialize, Debug, ts_rs::TS)]
@@ -695,7 +695,7 @@ pub struct ProviderResult {
     pub provider: String,
     pub retrieved_at: String,
     pub expires_at: String,
-    pub classification: String,
+    pub classification: crate::state::Classification,
     pub source_id: String,
     // WHY: provider payloads are still untyped JSON; typed per provider in refactoring step 4e (finding 1).
     #[ts(type = "Record<string, any>")]
@@ -783,7 +783,7 @@ pub async fn edsm(kind: &str, system: &str, search_radius: u32) -> Result<Provid
         serde_json::from_slice(&bytes).map_err(|_| "Invalid EDSM response".to_string())?;
     validate(kind, &data)?;
     let source_id = response_source(kind, system, search_radius)?;
-    Ok(ProviderResult {provider:"EDSM".into(),retrieved_at:Utc::now().to_rfc3339(),expires_at:(Utc::now()+Duration::hours(6)).to_rfc3339(),classification:"COMMUNITY_REPORTED".into(),source_id,data,warning:Some("Community observations may be incomplete or stale; retrieval time is not observation time.".into())})
+    Ok(ProviderResult {provider:"EDSM".into(),retrieved_at:Utc::now().to_rfc3339(),expires_at:(Utc::now()+Duration::hours(6)).to_rfc3339(),classification:crate::state::Classification::CommunityReported,source_id,data,warning:Some("Community observations may be incomplete or stale; retrieval time is not observation time.".into())})
 }
 fn response_source(kind: &str, system: &str, radius: u32) -> Result<String> {
     let mut url = reqwest::Url::parse(endpoint(kind)?).map_err(|e| e.to_string())?;

@@ -3,6 +3,58 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
+/// The game build a journal comes from, as its file header says. Stored and sent as the words shown; empty before
+/// the first file header.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub enum GameMode {
+    Legacy,
+    Live,
+    #[serde(rename = "Live Odyssey")]
+    LiveOdyssey,
+    #[default]
+    #[serde(rename = "", other)]
+    Unknown,
+}
+impl std::fmt::Display for GameMode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Legacy => "Legacy",
+            Self::Live => "Live",
+            Self::LiveOdyssey => "Live Odyssey",
+            Self::Unknown => "",
+        })
+    }
+}
+impl GameMode {
+    /// The mode word in a commander key ("F1:Live"): Legacy keeps its own profile, every live build shares one.
+    pub fn key(self) -> &'static str {
+        if self == Self::Legacy {
+            "Legacy"
+        } else {
+            "Live"
+        }
+    }
+}
+/// How much a record can be trusted: seen live in the journal, reported by a community service, predicted from
+/// rules, shown from cache, or unknown. Stored and sent as the upper-case words.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(export)]
+pub enum Classification {
+    LiveConfirmed,
+    CommunityReported,
+    Predicted,
+    Cached,
+    /// Set by the front end for its own simulated results; the backend never produces it.
+    Simulated,
+    /// Set by the front end for results computed only from local data; the backend never produces it.
+    LocalOnly,
+    /// Also any value this version does not know, so stored records always load.
+    #[default]
+    #[serde(other)]
+    Unknown,
+}
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
 #[ts(export)]
 pub struct Evidence {
@@ -10,7 +62,7 @@ pub struct Evidence {
     pub source_id: String,
     pub retrieved_at: String,
     pub observed_at: String,
-    pub classification: String,
+    pub classification: Classification,
     #[ts(optional = nullable)]
     pub expires_at: Option<String>,
 }
@@ -22,11 +74,10 @@ impl Evidence {
             retrieved_at: Utc::now().to_rfc3339(),
             observed_at: timestamp.into(),
             classification: if historical {
-                "CACHED"
+                Classification::Cached
             } else {
-                "LIVE_CONFIRMED"
-            }
-            .into(),
+                Classification::LiveConfirmed
+            },
             expires_at: None,
         }
     }
@@ -43,7 +94,7 @@ pub struct Commander {
     pub powerplay: crate::powerplay::Powerplay,
     pub id: String,
     pub name: String,
-    pub mode: String,
+    pub mode: GameMode,
     pub credits: Option<i64>,
     pub assets: Option<i64>,
     pub system: Value,
@@ -80,7 +131,7 @@ pub struct Commander {
 pub struct GalaxyState {
     pub commanders: BTreeMap<String, Commander>,
     pub active: Option<String>,
-    pub mode: String,
+    pub mode: GameMode,
     pub events_processed: u64,
     pub last_source: Option<String>,
 }
@@ -403,13 +454,12 @@ impl GalaxyState {
         self.last_source = Some(source.into());
         if event == "Fileheader" {
             self.mode = if text(v, "gameversion").starts_with("3.") {
-                "Legacy"
+                GameMode::Legacy
             } else if v["Odyssey"].as_bool() == Some(true) {
-                "Live Odyssey"
+                GameMode::LiveOdyssey
             } else {
-                "Live"
-            }
-            .into();
+                GameMode::Live
+            };
             self.active = None;
             return;
         }
@@ -421,11 +471,7 @@ impl GalaxyState {
                 text(v, "Name")
             };
             if !fid.is_empty() || !name.is_empty() {
-                let mode = if self.mode == "Legacy" {
-                    "Legacy"
-                } else {
-                    "Live"
-                };
+                let mode = self.mode.key();
                 let identity = if fid.is_empty() { name.clone() } else { fid };
                 let same_commander = self
                     .active
@@ -442,7 +488,7 @@ impl GalaxyState {
                 if !name.is_empty() {
                     c.name = name;
                 }
-                c.mode = self.mode.clone();
+                c.mode = self.mode;
             }
         }
         let Some(key) = self.active.clone() else {
@@ -1243,6 +1289,31 @@ fn credit_delta(event: &str, v: &Value) -> i64 {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn game_modes_and_classifications_keep_their_stored_words() {
+        use super::{Classification, GameMode};
+        for (mode, text) in [
+            (GameMode::Legacy, "Legacy"),
+            (GameMode::Live, "Live"),
+            (GameMode::LiveOdyssey, "Live Odyssey"),
+            (GameMode::Unknown, ""),
+        ] {
+            assert_eq!(serde_json::to_value(mode).unwrap(), json!(text));
+            assert_eq!(
+                serde_json::from_value::<GameMode>(json!(text)).unwrap(),
+                mode
+            );
+        }
+        assert_eq!(GameMode::LiveOdyssey.key(), "Live");
+        assert_eq!(
+            serde_json::from_value::<Classification>(json!("LIVE_CONFIRMED")).unwrap(),
+            Classification::LiveConfirmed
+        );
+        assert_eq!(
+            serde_json::from_value::<Classification>(json!("SOMETHING_NEW")).unwrap(),
+            Classification::Unknown
+        );
+    }
     #[test]
     fn events_without_an_id_never_create_null_records() {
         let mut s = super::GalaxyState::default();

@@ -93,6 +93,73 @@ pub struct Game {
     pub started_ms: i64,
 }
 
+/// Whether the HUD may draw now, and if not, why. `text()` is the wording shown on screen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Decision {
+    EmergencyHide,
+    FeatureDisabled,
+    GameUnavailable,
+    StateUnknown,
+    WaitingForSession,
+    UnsupportedContext,
+    CockpitPanels,
+    Communications,
+    StationServices,
+    GalaxyMap,
+    SystemMap,
+    OrreryOrCodex,
+    Scanners,
+    Hyperspace,
+    GameMinimized,
+    GameInactive,
+    DisplayModeDisabled,
+    Eligible,
+    /// Eligible, but the native HUD has not received the frame for this game session yet.
+    WaitingForProductionFrame,
+}
+impl Decision {
+    pub const fn text(self) -> &'static str {
+        match self {
+            Self::EmergencyHide => "Emergency hide is active",
+            Self::FeatureDisabled => "Feature disabled",
+            Self::GameUnavailable => "Game window unavailable",
+            Self::StateUnknown => "Essential game state unknown",
+            Self::WaitingForSession => "Waiting for matching game session",
+            Self::UnsupportedContext => "Unsupported player context",
+            Self::CockpitPanels => "Cockpit panel suppression",
+            Self::Communications => "Communications suppression",
+            Self::StationServices => "Station services suppression",
+            Self::GalaxyMap => "Galaxy map suppression",
+            Self::SystemMap => "System map suppression",
+            Self::OrreryOrCodex => "Orrery or Codex suppression",
+            Self::Scanners => "Scanner suppression",
+            Self::Hyperspace => "Hyperspace suppression",
+            Self::GameMinimized => "Game minimized",
+            Self::GameInactive => "Game inactive",
+            Self::DisplayModeDisabled => "Display mode disabled",
+            Self::Eligible => "Eligible to render",
+            Self::WaitingForProductionFrame => "Waiting for production frame",
+        }
+    }
+}
+/// Lets tests assert the on-screen wording directly; production code compares `Decision` values.
+#[cfg(test)]
+impl PartialEq<&str> for Decision {
+    fn eq(&self, other: &&str) -> bool {
+        self.text() == *other
+    }
+}
+#[cfg(test)]
+impl PartialEq<Decision> for &str {
+    fn eq(&self, other: &Decision) -> bool {
+        *self == other.text()
+    }
+}
+impl std::fmt::Display for Decision {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.text())
+    }
+}
 pub fn decision(
     enabled: bool,
     emergency: bool,
@@ -100,51 +167,51 @@ pub fn decision(
     visibility: Visibility,
     telemetry: Telemetry,
     game: Game,
-) -> &'static str {
+) -> Decision {
     if emergency {
-        return "Emergency hide is active";
+        return Decision::EmergencyHide;
     }
     if !enabled {
-        return "Feature disabled";
+        return Decision::FeatureDisabled;
     }
     if !game.detected {
-        return "Game window unavailable";
+        return Decision::GameUnavailable;
     }
     let Some(focus) = telemetry.gui_focus else {
-        return "Essential game state unknown";
+        return Decision::StateUnknown;
     };
     if game.started_ms <= 0 || telemetry.session_ms < game.started_ms.saturating_sub(1000) {
-        return "Waiting for matching game session";
+        return Decision::WaitingForSession;
     }
     if !telemetry.player_supported
         || (telemetry.surface && !visibility.surface)
         || (telemetry.srv && !visibility.srv)
     {
-        return "Unsupported player context";
+        return Decision::UnsupportedContext;
     }
     match focus {
-        1 | 2 | 4 if visibility.panels => return "Cockpit panel suppression",
-        3 if visibility.communications => return "Communications suppression",
-        5 if visibility.services => return "Station services suppression",
-        6 if visibility.galaxy => return "Galaxy map suppression",
-        7 if visibility.system => return "System map suppression",
-        8 | 11 if visibility.other => return "Orrery or Codex suppression",
-        9 | 10 if visibility.scanners => return "Scanner suppression",
+        1 | 2 | 4 if visibility.panels => return Decision::CockpitPanels,
+        3 if visibility.communications => return Decision::Communications,
+        5 if visibility.services => return Decision::StationServices,
+        6 if visibility.galaxy => return Decision::GalaxyMap,
+        7 if visibility.system => return Decision::SystemMap,
+        8 | 11 if visibility.other => return Decision::OrreryOrCodex,
+        9 | 10 if visibility.scanners => return Decision::Scanners,
         _ => {}
     }
     if telemetry.hyperspace && visibility.hyperspace {
-        return "Hyperspace suppression";
+        return Decision::Hyperspace;
     }
     if game.minimized {
-        return "Game minimized";
+        return Decision::GameMinimized;
     }
     if !game.focused && visibility.inactive {
-        return "Game inactive";
+        return Decision::GameInactive;
     }
     if disabled_mode {
-        return "Display mode disabled";
+        return Decision::DisplayModeDisabled;
     }
-    "Eligible to render"
+    Decision::Eligible
 }
 
 #[derive(Clone, Deserialize)]

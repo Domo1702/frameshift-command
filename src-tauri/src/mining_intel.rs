@@ -944,7 +944,7 @@ impl MiningIntel {
         {
             return false;
         }
-        if c.mode.eq_ignore_ascii_case("demo") || v["Taxi"] == true || v["Multicrew"] == true {
+        if v["Taxi"] == true || v["Multicrew"] == true {
             return false;
         }
         let ship = c.current_ship.as_deref().unwrap_or_default();

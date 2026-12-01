@@ -1,38 +1,12 @@
 import type { Commander, JournalRecord } from './types';
-export type NavigationKind = 'carrier' | 'neutron' | 'galaxy';
-export type Waypoint = {
-  system: string;
-  address?: string | null;
-  coords?: [number, number, number] | null;
-  distance?: number | null;
-  fuel?: number | null;
-  neutron: boolean;
-  refuel: boolean;
-  jumps?: number | null;
-  /** Spansh's has_icy_ring / "Icy Ring" (carrier routes): where tritium can be mined. Absent is unknown, not no. */
-  icy_ring?: boolean | null;
-  /** Spansh's is_system_pristine / "Pristine" (carrier routes). Absent is unknown, not no. */
-  pristine?: boolean | null;
-};
-export type RoutePlan = {
-  id: string;
-  name: string;
-  kind: NavigationKind;
-  source: string;
-  source_at: string;
-  fuel_basis: string;
-  waypoints: Waypoint[];
-  granularity: 'jumps' | 'waypoints';
-  range: number | null;
-  ship_id?: string | null;
-  carrier_id?: string | null;
-  next: number;
-  completed: { index: number; method: string; at: string; source: string }[];
-  status: string;
-  activated: string;
-  reviewed: boolean;
-  observed_jumps: number;
-};
+import type { Route } from './generated/Route';
+import type { RouteKind } from './generated/RouteKind';
+import type { Waypoint } from './generated/Waypoint';
+export type { Waypoint };
+/** The kinds of route a commander can plan; `unknown` only appears for a route saved by another version. */
+export type NavigationKind = Exclude<RouteKind, 'unknown'>;
+/** A saved route, as the backend stores and sends it (generated from Rust). */
+export type RoutePlan = Route;
 export const navigationEvents = [
   'calculated',
   'waypoint',

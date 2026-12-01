@@ -1,5 +1,5 @@
 //! Original, observation-only Powerplay projection. Schema audit: docs/powerplay-sources.md.
-use crate::state::{Commander, Evidence};
+use crate::state::{Commander, Evidence, GameMode};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -63,8 +63,8 @@ fn string(v: &Value, k: &str) -> Option<String> {
         .filter(|s| !s.is_empty() && s.len() <= 200)
         .map(str::to_string)
 }
-pub fn model(mode: &str, timestamp: &str) -> String {
-    if mode.contains("Legacy") || (!timestamp.is_empty() && timestamp < "2024-10-31") {
+pub fn model(mode: GameMode, timestamp: &str) -> String {
+    if mode == GameMode::Legacy || (!timestamp.is_empty() && timestamp < "2024-10-31") {
         "legacy"
     } else if timestamp.len() >= 10 {
         "powerplay-2"
@@ -95,7 +95,7 @@ fn switch(p: &mut Powerplay, power: Option<String>) {
     p.pledge_known = true;
     p.power = power;
 }
-fn observation(v: &Value, evidence: &Evidence, mode: &str) -> Option<SystemObservation> {
+fn observation(v: &Value, evidence: &Evidence, mode: GameMode) -> Option<SystemObservation> {
     let name = string(v, "StarSystem")?;
     let id = v["SystemAddress"]
         .as_u64()
@@ -149,7 +149,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         p.session_change = 0;
     }
     if matches!(event, "Location" | "FSDJump" | "CarrierJump") {
-        if let Some(row) = observation(v, evidence, &c.mode) {
+        if let Some(row) = observation(v, evidence, c.mode) {
             p.systems.insert(row.id.clone(), row);
             p.revision += 1;
         }
@@ -242,8 +242,8 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         }
         _ => {}
     }
-    p.model = model(&c.mode, &evidence.observed_at);
-    if ["PowerplayMerits", "PowerplayRank"].contains(&event) && !c.mode.contains("Legacy") {
+    p.model = model(c.mode, &evidence.observed_at);
+    if ["PowerplayMerits", "PowerplayRank"].contains(&event) && c.mode != GameMode::Legacy {
         p.model = "powerplay-2".into();
     }
     p.evidence = Some(evidence.clone());

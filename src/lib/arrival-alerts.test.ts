@@ -131,7 +131,7 @@ describe('Confirmed arrival opportunities', () => {
     expect(pristineCommunitySpots(r, 'Sirius', now)).toHaveLength(1);
     expect(pristineCommunitySpots(r, 'Sol', now)).toEqual([]);
     for (const change of [
-      { classification: 'PREDICTED' },
+      { classification: 'PREDICTED' as const },
       { provider: 'Unknown' },
       { expires_at: iso(0) },
     ]) {

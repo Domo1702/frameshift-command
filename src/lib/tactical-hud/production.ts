@@ -207,7 +207,7 @@ export type Notice = {
 };
 export type Production = {
   revision: number;
-  lifecycle: string;
+  lifecycle: import('../generated/Lifecycle').Lifecycle;
   session: string;
   sessionMs: number;
   mining?: MiningView | null;

@@ -9,7 +9,7 @@ export type Commander = {
   powerplay?: import('./powerplay').PowerProfile;
   id: string;
   name: string;
-  mode: string;
+  mode: import('./generated/GameMode').GameMode;
   credits?: number | null;
   assets?: number | null;
   system: JournalRecord | null;
@@ -56,7 +56,10 @@ export type Snapshot = {
     last_source?: string;
   };
   demo: boolean;
-  connection: { status: string; directory?: string; message?: string; last_sync?: string };
+  /** The backend's journal connection; the browser preview, which has no backend, reports `Browser preview`. */
+  connection: Omit<import('./generated/Connection').Connection, 'status'> & {
+    status: import('./generated/ConnectionStatus').ConnectionStatus | 'Browser preview';
+  };
 };
 export type { ProviderResult } from './generated/ProviderResult';
 export type Page =

@@ -96,7 +96,7 @@ fn database_upgrade_rotation_and_restart_preserve_only_navigation_controls() {
     assert_eq!(db.state.commanders["F1:Live"].credits, Some(777));
     assert_eq!(
         db.state.commanders["F1:Live"].navigation.routes[0].completed[0].method,
-        "manual"
+        CompletionMethod::Manual
     );
     assert_eq!(db.get_pref("test_layout").unwrap(), Some(json!("keep")));
     assert_eq!(
@@ -113,9 +113,9 @@ fn c(kind: &str) -> Commander {
     let r = Route {
         id: "r".into(),
         name: "Test".into(),
-        kind: kind.into(),
+        kind: serde_json::from_value(json!(kind)).unwrap(),
         source: "Test import".into(),
-        granularity: "jumps".into(),
+        granularity: Granularity::Jumps,
         reviewed: true,
         waypoints: vec![
             Waypoint {
@@ -184,7 +184,10 @@ fn manual_reconciles_and_completed_route_ignores_further_jumps() {
         "j",
     );
     assert_eq!(c.navigation.routes[0].next, 2);
-    assert_eq!(c.navigation.routes[0].completed[0].method, "confirmed");
+    assert_eq!(
+        c.navigation.routes[0].completed[0].method,
+        CompletionMethod::Confirmed
+    );
     event(
         &mut c,
         json!({"event":"FSDJump","StarSystem":"C"}),
@@ -197,7 +200,7 @@ fn manual_reconciles_and_completed_route_ignores_further_jumps() {
         "04:00",
         "z",
     );
-    assert_eq!(c.navigation.routes[0].status, "completed");
+    assert_eq!(c.navigation.routes[0].status, RouteStatus::Completed);
 }
 #[test]
 fn ship_switch_taxi_and_sparse_intermediate() {
@@ -217,22 +220,22 @@ fn ship_switch_taxi_and_sparse_intermediate() {
         "taxi",
     );
     assert_eq!(c.navigation.routes[0].next, 1);
-    c.navigation.routes[0].granularity = "waypoints".into();
+    c.navigation.routes[0].granularity = Granularity::Waypoints;
     event(
         &mut c,
         json!({"event":"FSDJump","StarSystem":"X"}),
         "03:00",
         "intermediate",
     );
-    assert_eq!(c.navigation.routes[0].status, "active");
-    c.navigation.routes[0].granularity = "jumps".into();
+    assert_eq!(c.navigation.routes[0].status, RouteStatus::Active);
+    c.navigation.routes[0].granularity = Granularity::Jumps;
     event(
         &mut c,
         json!({"event":"FSDJump","StarSystem":"Y"}),
         "04:00",
         "deviate",
     );
-    assert_eq!(c.navigation.routes[0].status, "deviated");
+    assert_eq!(c.navigation.routes[0].status, RouteStatus::Deviated);
 }
 #[test]
 fn boost_and_damage_never_invent_health() {
@@ -269,8 +272,8 @@ fn range_and_reverse_validation() {
     c.navigation.routes[0].waypoints[1].distance = Some(451.);
     assert!(!range_errors(&c.navigation.routes[0]).is_empty());
     assert!(action(&mut c, "activate", json!("r"), "2026-11-02T11:00:00Z").is_err());
-    c.navigation.routes[0].kind = "neutron".into();
-    c.navigation.routes[0].granularity = "waypoints".into();
+    c.navigation.routes[0].kind = RouteKind::Neutron;
+    c.navigation.routes[0].granularity = Granularity::Waypoints;
     assert!(action(
         &mut c,
         "reverse",
@@ -296,7 +299,7 @@ fn carrier_schedule_cancel_and_observation() {
         "s",
     );
     assert_eq!(c.navigation.routes[0].next, 1);
-    assert_eq!(c.navigation.routes[0].status, "scheduled");
+    assert_eq!(c.navigation.routes[0].status, RouteStatus::Scheduled);
     event(
         &mut c,
         json!({"event":"CarrierJumpCancelled","CarrierID":99}),
@@ -309,7 +312,7 @@ fn carrier_schedule_cancel_and_observation() {
         "02:30",
         "late",
     );
-    assert_eq!(c.navigation.routes[0].status, "active");
+    assert_eq!(c.navigation.routes[0].status, RouteStatus::Active);
     event(
         &mut c,
         json!({"event":"CarrierJump","MarketID":98,"StarSystem":"B"}),
@@ -337,7 +340,7 @@ fn serialized_restart_and_seed_preserve_progress() {
     seed(&old, &mut next);
     assert_eq!(
         next.commanders["test"].navigation.routes[0].completed[0].method,
-        "manual"
+        CompletionMethod::Manual
     );
     assert!(Commander::default().navigation.routes.is_empty());
 }
@@ -346,12 +349,12 @@ fn tracking_a_finished_route_starts_it_over_and_pauses_the_one_tracked_before() 
     let mut c = c("galaxy");
     action(&mut c, "confirm", Value::Null, "2026-11-02T10:01:00Z").unwrap();
     action(&mut c, "confirm", Value::Null, "2026-11-02T10:02:00Z").unwrap();
-    assert_eq!(c.navigation.routes[0].status, "completed");
+    assert_eq!(c.navigation.routes[0].status, RouteStatus::Completed);
     action(&mut c, "track", json!("r"), "2026-11-02T10:03:00Z").unwrap();
     let r = &c.navigation.routes[0];
     assert_eq!(
-        (r.next, r.status.as_str(), r.completed.len()),
-        (1, "active", 0)
+        (r.next, r.status, r.completed.len()),
+        (1, RouteStatus::Active, 0)
     );
 
     let other = Route {
@@ -362,7 +365,7 @@ fn tracking_a_finished_route_starts_it_over_and_pauses_the_one_tracked_before() 
     action(&mut c, "confirm", Value::Null, "2026-11-02T10:05:00Z").unwrap();
     action(&mut c, "track", json!("other"), "2026-11-02T10:06:00Z").unwrap();
     let old = c.navigation.routes.iter().find(|r| r.id == "r").unwrap();
-    assert_eq!((old.status.as_str(), old.next), ("paused", 2));
+    assert_eq!((old.status, old.next), (RouteStatus::Paused, 2));
     assert_eq!(c.navigation.active.as_deref(), Some("other"));
     let kinds: Vec<_> = c.navigation.history[..2]
         .iter()
@@ -379,4 +382,21 @@ fn waypoints_saved_before_the_tritium_fields_read_them_as_unknown() {
     let w: Waypoint =
         serde_json::from_value(json!({"system":"A","icy_ring":true,"pristine":false})).unwrap();
     assert_eq!((w.icy_ring, w.pristine), (Some(true), Some(false)));
+}
+#[test]
+fn stored_routes_keep_their_strings_and_unknown_values_still_load() {
+    let stored = json!({"id":"r","kind":"carrier","status":"active","granularity":"jumps",
+        "completed":[{"index":1,"method":"confirmed"}]});
+    let route: Route = serde_json::from_value(stored.clone()).unwrap();
+    assert_eq!(
+        (route.kind, route.status),
+        (RouteKind::Carrier, RouteStatus::Active)
+    );
+    let again = serde_json::to_value(&route).unwrap();
+    for key in ["kind", "status", "granularity"] {
+        assert_eq!(again[key], stored[key]);
+    }
+    assert_eq!(again["completed"][0]["method"], "confirmed");
+    let future: Route = serde_json::from_value(json!({"id":"r","status":"archived"})).unwrap();
+    assert_eq!(future.status, RouteStatus::Unknown);
 }

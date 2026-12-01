@@ -69,7 +69,7 @@ pub async fn fetch(systems: &[String]) -> Result<ProviderResult> {
         provider: "EDSM".into(),
         retrieved_at: Utc::now().to_rfc3339(),
         expires_at: (Utc::now() + Duration::hours(6)).to_rfc3339(),
-        classification: "COMMUNITY_REPORTED".into(),
+        classification: crate::state::Classification::CommunityReported,
         source_id: source.to_string(),
         data,
         warning: Some(

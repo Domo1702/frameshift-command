@@ -461,7 +461,7 @@ struct EventReceipt {
 #[serde(rename_all = "camelCase")]
 pub struct View {
     pub revision: u64,
-    pub lifecycle: &'static str,
+    pub lifecycle: Lifecycle,
     pub session: String,
     pub session_ms: i64,
     mining: Value,
@@ -477,6 +477,19 @@ struct Boundary {
     position: i64,
     stamp: i64,
     active: bool,
+}
+/// Where the HUD's journal source is, shown on screen with these exact words.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[ts(export)]
+pub enum Lifecycle {
+    Disconnected,
+    Initialising,
+    Replaying,
+    Discovering,
+    Live,
+    Degraded,
+    #[serde(rename = "Simulated replay")]
+    SimulatedReplay,
 }
 /// One poll of the journal folder: what the Tactical HUD reads on each pass of the journal watcher.
 #[derive(Clone, Copy)]
@@ -494,7 +507,7 @@ pub struct Poll<'a> {
 }
 pub struct Production {
     revision: u64,
-    lifecycle: &'static str,
+    lifecycle: Lifecycle,
     session: String,
     session_ms: i64,
     mining: Value,
@@ -514,7 +527,7 @@ impl Default for Production {
     fn default() -> Self {
         Self {
             revision: 0,
-            lifecycle: "Disconnected",
+            lifecycle: Lifecycle::Disconnected,
             session: String::new(),
             session_ms: 0,
             mining: Value::Null,
@@ -579,20 +592,23 @@ impl Production {
     fn changed(&mut self) {
         self.revision = self.revision.wrapping_add(1);
     }
-    fn phase(&mut self, value: &'static str) {
+    fn phase(&mut self, value: Lifecycle) {
         if self.lifecycle != value {
             self.lifecycle = value;
             self.changed();
         }
     }
-    pub fn lifecycle(&mut self, value: &'static str) {
+    pub fn lifecycle(&mut self, value: Lifecycle) {
         self.phase(value);
-        if matches!(value, "Disconnected" | "Replaying" | "Initialising") {
+        if matches!(
+            value,
+            Lifecycle::Disconnected | Lifecycle::Replaying | Lifecycle::Initialising
+        ) {
             self.reset();
             self.cursor = 0;
             self.diagnostics = Diagnostics::default();
         }
-        if value == "Degraded" {
+        if value == Lifecycle::Degraded {
             self.diagnostics.file_errors += 1;
             self.clear_active();
             self.changed();
@@ -880,11 +896,11 @@ impl Production {
         self.refresh_mining(db, now, !historical, eligible);
         self.refresh_exobiology(db, now, !historical, eligible);
         self.phase(if self.session_ms == 0 {
-            "Discovering"
+            Lifecycle::Discovering
         } else if status.is_some() {
-            "Live"
+            Lifecycle::Live
         } else {
-            "Degraded"
+            Lifecycle::Degraded
         });
         if self.revision != revision {
             self.diagnostics.processing_ms = start.elapsed().as_secs_f64() * 1000.;
@@ -2308,7 +2324,7 @@ mod tests {
         let mut p = enabled();
         let live = status(at, 0, 0);
         update(&mut p, &mut db, dir.path(), Some(&live), true, true, at);
-        assert_eq!(p.lifecycle, "Live");
+        assert_eq!(p.lifecycle, Lifecycle::Live);
         assert_eq!(p.text("nav.system"), Some("Sol"));
         assert_eq!(p.diagnostics.replayed, 3);
         assert!(p.engine.history.is_empty());
@@ -2401,7 +2417,7 @@ mod tests {
         assert_eq!(p.text("session.commander"), Some("Fixture Two"));
         assert_eq!(p.text("session.version"), Some("4.3"));
         assert!(!p.facts.contains_key("combat.target"));
-        assert_eq!(p.lifecycle, "Degraded");
+        assert_eq!(p.lifecycle, Lifecycle::Degraded);
         let new = status(at + 500, 0, 0);
         update(
             &mut p,
@@ -2412,7 +2428,7 @@ mod tests {
             true,
             at + 600,
         );
-        assert_eq!(p.lifecycle, "Live");
+        assert_eq!(p.lifecycle, Lifecycle::Live);
         append(&rotated, &[event("ShutDown", at + 710, json!({}))]);
         update(
             &mut p,
@@ -2477,7 +2493,7 @@ mod tests {
             true,
             at + 300_000,
         );
-        assert_eq!(p.lifecycle, "Live");
+        assert_eq!(p.lifecycle, Lifecycle::Live);
     }
     #[test]
     fn critical_preempts_privacy_redacts_and_voice_requires_both_opt_ins() {
@@ -2535,7 +2551,7 @@ mod tests {
     #[test]
     fn replay_recovers_without_announcing_duplicates_delayed_events_or_old_sessions() {
         let frame = replay("Recovery and rotation", usize::MAX).unwrap();
-        assert_eq!(frame.view.lifecycle, "Simulated replay");
+        assert_eq!(frame.view.lifecycle, Lifecycle::SimulatedReplay);
         assert_eq!(frame.cursor, frame.total);
         assert!(frame.next_delay_ms.is_none());
         assert_eq!(frame.view.diagnostics.invalid, 1);
@@ -2618,7 +2634,7 @@ pub fn replay(scenario: &str, cursor: usize) -> Result<ReplayFrame> {
     let mut visible = true;
     let mut last = String::new();
     let mut seen = std::collections::BTreeSet::new();
-    state.phase("Simulated replay");
+    state.phase(Lifecycle::SimulatedReplay);
     for (index, entry) in events.iter().take(cursor).enumerate() {
         now = origin + entry["offset"].as_i64().unwrap_or_default();
         let id = entry["id"]

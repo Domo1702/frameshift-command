@@ -47,7 +47,7 @@ fn context(app: &tauri::AppHandle) -> Context {
     let watching = r
         .status
         .lock()
-        .map(|s| s["status"] == "Watching")
+        .map(|s| s.status == crate::desktop::ConnectionStatus::Watching)
         .unwrap_or(false);
     let Ok(db) = r.disk.lock() else {
         return Context::default();

@@ -44,7 +44,7 @@ pub fn is_fresh(result: &ProviderResult, now: DateTime<Utc>) -> bool {
 
 /// A stored result as returned to the screen: marked cached, with an optional explanation.
 pub fn as_cached(mut result: ProviderResult, warning: Option<String>) -> ProviderResult {
-    result.classification = "CACHED".into();
+    result.classification = crate::state::Classification::Cached;
     if warning.is_some() {
         result.warning = warning;
     }
@@ -72,7 +72,7 @@ mod tests {
             provider: "EDSM".into(),
             retrieved_at: Utc::now().to_rfc3339(),
             expires_at: expires.to_rfc3339(),
-            classification: "COMMUNITY_REPORTED".into(),
+            classification: crate::state::Classification::CommunityReported,
             source_id: "test".into(),
             data: json!({"ok": true}),
             warning: Some("original".into()),
@@ -92,7 +92,7 @@ mod tests {
         assert_eq!(stored.provider, "Spansh");
         assert!(!is_fresh(&stored, now));
         let shown = as_cached(stored.clone(), None);
-        assert_eq!(shown.classification, "CACHED");
+        assert_eq!(shown.classification, crate::state::Classification::Cached);
         assert_eq!(shown.warning.as_deref(), Some("original"));
         let shown = as_cached(stored, Some("stale".into()));
         assert_eq!(shown.warning.as_deref(), Some("stale"));

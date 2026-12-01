@@ -6,9 +6,10 @@ use crate::{
 };
 use chrono::Utc;
 use notify::{RecursiveMode, Watcher};
+use serde::Serialize;
 use serde_json::{json, Value};
 use std::{
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{
         atomic::{AtomicBool, Ordering},
         Arc, Mutex,
@@ -30,7 +31,7 @@ pub struct Runtime {
     pub replay: Arc<Mutex<Database>>,
     pub simulated: AtomicBool,
     pub stop: Mutex<Option<Arc<AtomicBool>>>,
-    pub status: Mutex<Value>,
+    pub status: Mutex<Connection>,
     pub database_path: PathBuf,
     pub publication: Mutex<crate::snapshot_stream::SnapshotStream>,
 }
@@ -87,17 +88,68 @@ pub(crate) fn publish(app: &tauri::AppHandle) {
     crate::carrier_overlay::publish(app);
     crate::navigation_overlay::publish(app);
 }
-fn connection(app: &tauri::AppHandle, value: Value) {
-    let runtime = app.state::<Runtime>();
-    if value["status"] == "Error" {
-        tracing::error!(message = %value["message"], "Journal connection error");
+/// The journal connection as the screens show it.
+#[derive(Clone, Debug, Default, Serialize, ts_rs::TS)]
+#[ts(export)]
+pub struct Connection {
+    pub status: ConnectionStatus,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub directory: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub message: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub last_sync: Option<String>,
+}
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[ts(export)]
+pub enum ConnectionStatus {
+    #[default]
+    Disconnected,
+    Importing,
+    Watching,
+    Simulated,
+    Error,
+}
+impl Connection {
+    fn new(status: ConnectionStatus) -> Self {
+        Self {
+            status,
+            ..Default::default()
+        }
     }
-    if value["status"] != "Watching" {
-        let phase = match value["status"].as_str() {
-            Some("Importing") => "Initialising",
-            Some("Simulated") => "Replaying",
-            Some("Error") => "Degraded",
-            _ => "Disconnected",
+    fn in_directory(mut self, directory: &Path) -> Self {
+        self.directory = Some(directory.to_string_lossy().into());
+        self
+    }
+    fn synced_now(mut self) -> Self {
+        self.last_sync = Some(Utc::now().to_rfc3339());
+        self
+    }
+    fn error(message: impl std::fmt::Display) -> Self {
+        Self {
+            message: Some(message.to_string()),
+            ..Self::new(ConnectionStatus::Error)
+        }
+    }
+}
+fn connection(app: &tauri::AppHandle, value: Connection) {
+    let runtime = app.state::<Runtime>();
+    if value.status == ConnectionStatus::Error {
+        tracing::error!(
+            message = value.message.as_deref().unwrap_or_default(),
+            "Journal connection error"
+        );
+    }
+    if value.status != ConnectionStatus::Watching {
+        use crate::hud_telemetry::Lifecycle;
+        let phase = match value.status {
+            ConnectionStatus::Importing => Lifecycle::Initialising,
+            ConnectionStatus::Simulated => Lifecycle::Replaying,
+            ConnectionStatus::Error => Lifecycle::Degraded,
+            ConnectionStatus::Disconnected | ConnectionStatus::Watching => Lifecycle::Disconnected,
         };
         app.state::<crate::tactical_hud_desktop::HudRuntime>()
             .source_lifecycle(app, phase);
@@ -124,7 +176,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
         .set_pref("journal_directory", &json!(directory.to_string_lossy()))?;
     connection(
         &app,
-        json!({"status":"Importing","directory":directory.to_string_lossy()}),
+        Connection::new(ConnectionStatus::Importing).in_directory(&directory),
     );
     std::thread::spawn(move || {
         let (sender, receiver) = std::sync::mpsc::sync_channel(128);
@@ -137,12 +189,12 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
         }) {
             Ok(w) => w,
             Err(e) => {
-                connection(&app, json!({"status":"Error","message":e.to_string()}));
+                connection(&app, Connection::error(&e));
                 return;
             }
         };
         if let Err(e) = watcher.watch(&directory, RecursiveMode::NonRecursive) {
-            connection(&app, json!({"status":"Error","message":e.to_string()}));
+            connection(&app, Connection::error(&e));
             return;
         }
         let mut hud_session = 0;
@@ -184,7 +236,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
             Ok(added > 0 || snapshots)
         };
         if let Err(e) = scan_once(true, None) {
-            connection(&app, json!({"status":"Error","message":e}));
+            connection(&app, Connection::error(&e));
             return;
         }
         if flag.load(Ordering::SeqCst) {
@@ -192,7 +244,9 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
         }
         connection(
             &app,
-            json!({"status":"Watching","directory":directory.to_string_lossy(),"last_sync":Utc::now().to_rfc3339()}),
+            Connection::new(ConnectionStatus::Watching)
+                .in_directory(&directory)
+                .synced_now(),
         );
         let mut recovery = std::time::Instant::now();
         while !flag.load(Ordering::SeqCst) {
@@ -222,13 +276,12 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
             match scan_once(false, if full_scan { None } else { Some(&paths) }) {
                 Ok(true) => connection(
                     &app,
-                    json!({"status":"Watching","directory":directory.to_string_lossy(),"last_sync":Utc::now().to_rfc3339()}),
+                    Connection::new(ConnectionStatus::Watching)
+                        .in_directory(&directory)
+                        .synced_now(),
                 ),
                 Ok(false) => {}
-                Err(e) => connection(
-                    &app,
-                    json!({"status":"Error","message":e,"directory":directory.to_string_lossy()}),
-                ),
+                Err(e) => connection(&app, Connection::error(&e).in_directory(&directory)),
             }
             if full_scan {
                 recovery = std::time::Instant::now();
@@ -261,7 +314,7 @@ fn connect_journal(app: tauri::AppHandle, directory: String) -> Result<()> {
 fn disconnect_journal(app: tauri::AppHandle) {
     let r = app.state::<Runtime>();
     r.stop();
-    connection(&app, json!({"status":"Disconnected"}));
+    connection(&app, Connection::default());
 }
 #[tauri::command]
 fn select_commander(app: tauri::AppHandle, id: String) -> Result<()> {
@@ -417,7 +470,7 @@ fn start_demo(app: tauri::AppHandle) -> Result<()> {
     drop(db);
     connection(
         &app,
-        json!({"status":"Simulated","last_sync":Utc::now().to_rfc3339()}),
+        Connection::new(ConnectionStatus::Simulated).synced_now(),
     );
     Ok(())
 }
@@ -958,7 +1011,7 @@ async fn ask_ai(
             .filter_map(|(_, s)| serde_json::from_str::<ProviderResult>(&s).ok())
             .take(6)
             .map(|mut r| {
-                r.classification = "CACHED".into();
+                r.classification = crate::state::Classification::Cached;
                 if let Some(rows) = r.data["results"].as_array_mut() {
                     rows.truncate(10);
                 }
@@ -1058,7 +1111,7 @@ pub fn run() {
                 )),
                 simulated: AtomicBool::new(false),
                 stop: Mutex::new(None),
-                status: Mutex::new(json!({"status":"Disconnected"})),
+                status: Mutex::new(Connection::default()),
                 database_path,
                 publication: Mutex::new(Default::default()),
             });
@@ -1073,7 +1126,7 @@ pub fn run() {
             crate::voice::initialize(app.handle()).map_err(std::io::Error::other)?;
             if let Some(path) = saved.filter(|p| p.is_dir()) {
                 if let Err(e) = connect(app.handle(), path) {
-                    connection(app.handle(), json!({"status":"Error","message":e}));
+                    connection(app.handle(), Connection::error(&e));
                 }
             }
             Ok(())

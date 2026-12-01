@@ -133,7 +133,7 @@ pub async fn fetch(system: &str, address: &str) -> std::result::Result<ProviderR
         serde_json::from_slice(&bytes).map_err(|_| failure("Invalid Canonn JSON".into()))?;
     let data = normalize(&raw, system, address).map_err(failure)?;
     Ok(ProviderResult { provider:"Canonn".into(), retrieved_at:Utc::now().to_rfc3339(),
-        expires_at:(Utc::now()+Duration::hours(6)).to_rfc3339(), classification:"COMMUNITY_REPORTED".into(),
+        expires_at:(Utc::now()+Duration::hours(6)).to_rfc3339(), classification: crate::state::Classification::CommunityReported,
         source_id:url, data, warning:Some("Canonn sightings and Spansh physical data may be incomplete. Retrieval time is not discovery time. No first-footfall inference.".into()) })
 }
 

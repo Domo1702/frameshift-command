@@ -284,7 +284,7 @@ fn relevant(app: &tauri::AppHandle, p: &Value) -> bool {
     if !r
         .status
         .lock()
-        .map(|s| s["status"] == "Watching")
+        .map(|s| s.status == crate::desktop::ConnectionStatus::Watching)
         .unwrap_or(false)
     {
         return false;

@@ -58,7 +58,7 @@ fn access(runtime: &Runtime, db: &Database, scope: &str, location: &str) -> Resu
     if c.system["StarSystem"].as_str() != Some(location) {
         return Err("Current system changed; request discarded".into());
     }
-    if c.mode.contains("Legacy") {
+    if c.mode == crate::state::GameMode::Legacy {
         return Err("EliteHub supplies the live galaxy, not Legacy Powerplay".into());
     }
     Ok(())
@@ -249,7 +249,7 @@ mod tests {
             replay: Arc::new(Mutex::new(Database::memory().unwrap())),
             simulated: AtomicBool::new(false),
             stop: Mutex::new(None),
-            status: Mutex::new(json!({})),
+            status: Mutex::new(Default::default()),
             database_path: Default::default(),
             publication: Mutex::new(Default::default()),
         };

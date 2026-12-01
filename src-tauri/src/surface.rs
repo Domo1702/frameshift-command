@@ -35,11 +35,8 @@ pub fn payload(runtime: &Runtime) -> Result<Value> {
             &db.state,
             &id,
             demo,
-            runtime
-                .status
-                .lock()
-                .map_err(|_| "Status lock failed")?
-                .clone(),
+            serde_json::to_value(&*runtime.status.lock().map_err(|_| "Status lock failed")?)
+                .map_err(|e| e.to_string())?,
         )
     };
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
