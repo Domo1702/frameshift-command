@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  currentStation,
-  leaveStation,
-  observeStation,
-  rotateConsoleArtwork,
-  stationKind,
-} from './station-location';
+import { currentStation, stationKind } from './station-location';
 import { matchStationReport, stationServices } from './station-services';
 import {
   systemBackground,
@@ -60,11 +54,16 @@ const report = (): ProviderResult => ({
   },
 });
 describe('Docked location evidence', () => {
-  it('requires explicit current station evidence and clears all station fields on departure', () => {
+  it('requires explicit current station evidence, for the current system, until departure', () => {
     const c = commander();
     c.system!.StationName = 'Stale name';
     expect(currentStation(c, false)).toBeNull();
-    observeStation(c, station, stationEvidence, true);
+    // The station record the Rust projection writes on docking (`state.rs`, `observe_station`).
+    c.companion.StationLocation = {
+      ...station,
+      SystemAddress: c.system!.SystemAddress,
+      evidence: stationEvidence,
+    };
     expect(currentStation(c, false)?.StationName).toBe('Galileo');
     expect(currentStation(c, true)).toBeNull();
     const simulated = structuredClone(c);
@@ -75,11 +74,10 @@ describe('Docked location evidence', () => {
     const wrong = structuredClone(c);
     wrong.companion.StationLocation.SystemAddress = 2;
     expect(currentStation(wrong, false)).toBeNull();
-    leaveStation(c);
-    expect(c.system!.StationName).toBeUndefined();
-    expect(c.system!.StationType).toBeUndefined();
+    // On departure the projection moves the record to LastDockedLocation.
+    c.companion.LastDockedLocation = c.companion.StationLocation;
+    delete c.companion.StationLocation;
     expect(currentStation(c, false)).toBeNull();
-    expect(c.companion.LastDockedLocation.StationName).toBe('Galileo');
   });
   it('uses service identifiers and preserves unknown trader subtypes without guessing from economy', () => {
     const data = stationServices({ ...station, StationEconomy: 'High Tech' });
@@ -128,11 +126,10 @@ describe('Docked location evidence', () => {
   });
   it('rotates only on a different system and survives serialization, while surface art stays separate', () => {
     const c = commander();
-    rotateConsoleArtwork(c, 'system', 'sol');
-    const first = systemBackground(c);
-    rotateConsoleArtwork(c, 'system', 'sol');
-    expect(systemBackground(c)).toBe(first);
-    rotateConsoleArtwork(c, 'system', 'sirius');
+    // The artwork position the projection keeps (`rotate_console_art`): first system 0, next different system 1.
+    c.companion.DashboardArtwork = { systemKey: 'sol', systemIndex: 0 };
+    expect(systemBackground(c)).toBe(systemBackgrounds[0]);
+    c.companion.DashboardArtwork = { systemKey: 'sirius', systemIndex: 1 };
     expect(systemBackground(c)).toBe(systemBackgrounds[1]);
     expect(systemBackground(JSON.parse(JSON.stringify(c)))).toBe(systemBackgrounds[1]);
     for (const type of ['OnFootSettlement', 'CraterPort', 'CraterOutpost', 'PlanetaryPort']) {

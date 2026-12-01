@@ -1209,6 +1209,14 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     generate the demo snapshot from Rust (a test or small binary that applies `demo.jsonl` and writes the snapshot
     JSON), import that file as static data, and move the fake backend into its own `preview-backend.ts`. Labels:
     `duplication`, `design`, `contract`.
+    **Status: done** (step 4f). `db::demo` imports `fixtures/demo.jsonl` the way real journals are imported; the
+    desktop `start_demo` uses it, and `db::tests::export_demo_state` (part of `npm run types`, checked for
+    staleness in CI) writes the resulting state to `src/lib/generated/demo-state.json` with a fixed read time
+    (`Database::with_read_time`), so the file is the same on every run. The browser preview loads that file; the
+    TypeScript replay (about 250 lines) is gone, and so are the station routines in `station-location.ts` that only
+    it used (their tests now set up the state the Rust projection writes). The fake backend moved to
+    `preview-backend.ts`; `bridge.ts` is the Tauri adapter only (43 lines, now under the full lint rules). Left:
+    `advance_demo` in the preview still makes one hand-written step, because it stamps the current time.
 
 65. `src/lib/explorer.ts:59-95` vs `src-tauri/src/explorer_notices.rs:35-110`, and `src/lib/exobiology-predictions.ts`,
     `exobiology-context.ts`, `galactic-region.ts` vs `src-tauri/src/exobiology_context.rs`, `exobiology_conditions.rs`,

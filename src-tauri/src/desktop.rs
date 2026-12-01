@@ -451,26 +451,8 @@ fn start_demo(app: tauri::AppHandle) -> crate::error::CommandResult<()> {
     r.stop();
     r.simulated.store(true, Ordering::SeqCst);
     let mut db = r.replay.lock().map_err(|_| "Database lock failed")?;
-    *db = Database::memory()?;
-    let events: Vec<(u64, Value)> = include_str!("../../fixtures/demo.jsonl")
-        .lines()
-        .enumerate()
-        .map(|(i, line)| {
-            Ok((
-                i as u64,
-                serde_json::from_str(line).map_err(|e| e.to_string())?,
-            ))
-        })
-        .collect::<Result<_>>()?;
     // The replay goes through the same import as real journals, so its searchable indexes are built the same way.
-    db.ingest(
-        "Simulated replay fixture",
-        events.len() as u64,
-        "",
-        &events,
-        &[],
-        true,
-    )?;
+    *db = crate::db::demo(None)?;
     drop(db);
     connection(
         &app,

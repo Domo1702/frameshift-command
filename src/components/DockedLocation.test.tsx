@@ -2,9 +2,9 @@ import { afterEach, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DockedLocation } from './DockedLocation';
-import { observeStation, leaveStation } from '../lib/station-location';
 import { useApp } from '../lib/store';
 import { commander, evidence } from '../test/arrival-fixtures';
+import type { JournalRecord } from '../lib/types';
 const env = {
   ...evidence,
   classification: 'LIVE_CONFIRMED' as const,
@@ -12,19 +12,25 @@ const env = {
 };
 afterEach(cleanup);
 it('expands actual docking services and returns to compact undocked state without stale details', () => {
-  const c = { ...commander(), companion: {} };
-  observeStation(
-    c,
-    {
-      StationName: 'Actual Port',
-      StationType: 'Coriolis',
-      StationFaction: { Name: 'Actual Faction' },
-      StationServices: ['refuel', 'materialtrader', 'genomics'],
-      LandingPads: { Small: 2, Medium: 1, Large: 0 },
-    },
-    env,
-    true,
-  );
+  const c = { ...commander(), companion: {} as Record<string, JournalRecord> };
+  const undocked = c.system!;
+  const identity = { StarSystem: undocked.StarSystem, SystemAddress: undocked.SystemAddress };
+  const docked = {
+    StationName: 'Actual Port',
+    StationType: 'Coriolis',
+    StationFaction: { Name: 'Actual Faction' },
+    StationServices: ['refuel', 'materialtrader', 'genomics'],
+    LandingPads: { Small: 2, Medium: 1, Large: 0 },
+  };
+  // What the Rust projection writes on docking: the station record and the station fields on the system.
+  c.companion.StationLocation = { ...docked, ...identity, Docked: true, evidence: env };
+  c.system = {
+    ...c.system,
+    ...docked,
+    Docked: true,
+    station_services_name: 'Actual Port',
+    station_evidence: env,
+  };
   const client = new QueryClient();
   const tree = () => (
     <QueryClientProvider client={client}>
@@ -42,7 +48,9 @@ it('expands actual docking services and returns to compact undocked state withou
   useApp.getState().setShowUnavailableServices(true);
   view.rerender(tree());
   expect(screen.getAllByText('Not listed').length).toBeGreaterThan(0);
-  leaveStation(c);
+  // On departure: the record moves to LastDockedLocation and the system keeps only its own fields.
+  c.companion = { LastDockedLocation: c.companion.StationLocation };
+  c.system = { ...undocked, Docked: false };
   view.rerender(tree());
   expect(screen.getByRole('heading', { name: 'CURRENT LOCATION — NOT DOCKED' })).toBeVisible();
   expect(screen.queryByText('Actual Port')).toBeNull();

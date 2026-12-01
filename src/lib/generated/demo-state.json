@@ -1,0 +1,793 @@
+{
+  "commanders": {
+    "DEMO:Live": {
+      "navigation": {
+        "routes": [],
+        "active": null,
+        "settings": {
+          "network": false,
+          "carrier_range": 500.0,
+          "ship_range": null,
+          "ship_reserve": null,
+          "tank": null,
+          "cargo_tritium": null,
+          "cargo_load": null,
+          "reserve": 100.0,
+          "manual_carrier_location": "",
+          "manual_ship_location": "",
+          "values_at": "",
+          "preparation_minutes": 15.0,
+          "transit_minutes": 1.0,
+          "cooldown_minutes": 5.0,
+          "ship_seconds": 60.0,
+          "notifications": {},
+          "voice": {},
+          "game": {},
+          "fsd_threshold": 0.8,
+          "reminders": false
+        },
+        "telemetry": {
+          "boost": null,
+          "fsd": null,
+          "warning": null
+        },
+        "history": [],
+        "notices": [],
+        "clocks": {
+          "FsdHealth:42": 1791720004000,
+          "LoadGame:42": 1791720001000,
+          "Location:42": 1791720002000
+        },
+        "seen": [
+          "Simulated replay fixture:4",
+          "Simulated replay fixture:2",
+          "Simulated replay fixture:1"
+        ]
+      },
+      "operations": {
+        "mining_intel": {
+          "profiles": {},
+          "selected": null,
+          "scans": [],
+          "lastScan": null,
+          "cargo": null,
+          "cargoPending": true,
+          "suppressedAutoStart": false,
+          "trip": null,
+          "trips": [],
+          "cursor": null,
+          "sameTimeIds": [],
+          "unknownScans": 0,
+          "ignoredDuplicate": 0,
+          "invalidCargo": 0
+        },
+        "exo_hud": {
+          "settings": {
+            "guidance": true,
+            "estimates": true,
+            "notices": true,
+            "distanceUnit": "metric",
+            "heading": true,
+            "showEnvironment": true,
+            "conditionalBonus": true,
+            "northUp": false,
+            "marginM": 12,
+            "freshnessSeconds": 10,
+            "historyLimit": 50
+          },
+          "chain": null,
+          "chains": [],
+          "ledger": {},
+          "sales": [],
+          "baseSales": 0,
+          "bonuses": 0,
+          "incompleteSales": 0,
+          "audit": [],
+          "trip": null,
+          "trips": [],
+          "floor": 0,
+          "at": 1791720008000,
+          "seen": [
+            "8d1ae7a9f2934c574b4ec711d277da937e8f10a8db80606ad3f98aabb44c84f1"
+          ],
+          "ignored": 0,
+          "missingCoordinates": 0,
+          "hydrated": true,
+          "locatedAt": 1791720002000,
+          "lastAnalysis": null,
+          "waypoints": [],
+          "surfaceLeft": false
+        },
+        "collector_launches": [],
+        "collector_floor": 1791720002000,
+        "mining_settings": {
+          "auto_start": true,
+          "notifications": false,
+          "speech": false,
+          "compact": true,
+          "animations": false,
+          "estimates": false,
+          "retention": 100,
+          "hidden": [],
+          "price_quotes": {},
+          "collector_capacity": null,
+          "collector_lifetime": null
+        },
+        "combat_settings": {
+          "auto_start": true,
+          "notifications": false,
+          "speech": false,
+          "compact": true,
+          "animations": false,
+          "estimates": false,
+          "retention": 100,
+          "hidden": [],
+          "price_quotes": {},
+          "collector_capacity": null,
+          "collector_lifetime": null
+        },
+        "mining": {
+          "started": null,
+          "ended": null,
+          "floor": 0,
+          "paused": false,
+          "counts": {},
+          "refined": {},
+          "collected": {}
+        },
+        "combat": {
+          "started": null,
+          "ended": null,
+          "floor": 0,
+          "paused": false,
+          "counts": {},
+          "refined": {},
+          "collected": {}
+        },
+        "sessions": [],
+        "recent": [],
+        "targets": [],
+        "prospector": null,
+        "target": null,
+        "hull": null,
+        "shields": null,
+        "warning": null,
+        "context": "Sol:42",
+        "body": null,
+        "alerts": [],
+        "alert_cooldowns": {},
+        "cargo_level": "normal"
+      },
+      "carrier": {
+        "owned_id": null,
+        "ownership_at": 0,
+        "carriers": {},
+        "sightings": {}
+      },
+      "powerplay": {
+        "revision": 1,
+        "pledge_known": false,
+        "power": null,
+        "rank": null,
+        "merits": null,
+        "time_pledged": null,
+        "model": "",
+        "observed_change": 0,
+        "session_change": 0,
+        "session": "Simulated replay fixture:1",
+        "evidence": null,
+        "merits_at": null,
+        "rank_at": null,
+        "systems": {
+          "10477373803": {
+            "id": "10477373803",
+            "name": "Sol",
+            "coords": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "power": null,
+            "powers": [],
+            "state": null,
+            "control_progress": null,
+            "reinforcement": null,
+            "undermining": null,
+            "conflicts": {},
+            "faction": null,
+            "allegiance": "Federation",
+            "population": 22678000000,
+            "observed_at": "2026-10-11T12:00:02Z",
+            "evidence": {
+              "provider": "Journal",
+              "source_id": "Simulated replay fixture:2",
+              "retrieved_at": "2026-10-11T12:00:10+00:00",
+              "observed_at": "2026-10-11T12:00:02Z",
+              "classification": "CACHED",
+              "expires_at": null
+            },
+            "model": "powerplay-2"
+          }
+        },
+        "recent": []
+      },
+      "id": "DEMO:Live",
+      "name": "Replay Commander",
+      "mode": "Live Odyssey",
+      "credits": 1245082347,
+      "assets": 80978180,
+      "system": {
+        "event": "Location",
+        "timestamp": "2026-10-11T12:00:02Z",
+        "StarSystem": "Sol",
+        "SystemAddress": 10477373803,
+        "StarPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Population": 22678000000,
+        "SystemAllegiance": "Federation",
+        "SystemEconomy": "$economy_HighTech;",
+        "SystemEconomy_Localised": "High Tech",
+        "SystemSecurity": "$SYSTEM_SECURITY_high;",
+        "SystemSecurity_Localised": "High Security",
+        "Factions": [
+          {
+            "Name": "Federal Congress",
+            "FactionState": "Boom",
+            "Influence": 0.68
+          },
+          {
+            "Name": "Sol Workers' Party",
+            "FactionState": "None",
+            "Influence": 0.214
+          },
+          {
+            "Name": "Mother Gaia",
+            "FactionState": "None",
+            "Influence": 0.106
+          }
+        ],
+        "evidence": {
+          "provider": "Journal",
+          "source_id": "Simulated replay fixture:2",
+          "retrieved_at": "2026-10-11T12:00:10+00:00",
+          "observed_at": "2026-10-11T12:00:02Z",
+          "classification": "CACHED",
+          "expires_at": null
+        },
+        "StationName": "Galileo",
+        "station_services_name": "Galileo",
+        "station_evidence": {
+          "provider": "Journal",
+          "source_id": "Simulated replay fixture:2",
+          "retrieved_at": "2026-10-11T12:00:10+00:00",
+          "observed_at": "2026-10-11T12:00:02Z",
+          "classification": "CACHED",
+          "expires_at": null
+        }
+      },
+      "current_ship": "42",
+      "materials": {
+        "arsenic": {
+          "name": "arsenic",
+          "display_name": "arsenic",
+          "category": "Raw",
+          "count": 42,
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:3",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:03Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
+        },
+        "chemicalmanipulators": {
+          "name": "chemicalmanipulators",
+          "display_name": "chemicalmanipulators",
+          "category": "Manufactured",
+          "count": 9,
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:3",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:03Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
+        },
+        "chemicalprocessors": {
+          "name": "chemicalprocessors",
+          "display_name": "chemicalprocessors",
+          "category": "Manufactured",
+          "count": 38,
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:3",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:03Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
+        },
+        "dataminedwake": {
+          "name": "dataminedwake",
+          "display_name": "Datamined Wake Exceptions",
+          "category": "Encoded",
+          "count": 12,
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:3",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:03Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
+        },
+        "iron": {
+          "name": "iron",
+          "display_name": "iron",
+          "category": "Raw",
+          "count": 128,
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:3",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:03Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
+        },
+        "pharmaceuticalisolators": {
+          "name": "pharmaceuticalisolators",
+          "display_name": "pharmaceuticalisolators",
+          "category": "Manufactured",
+          "count": 3,
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:3",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:03Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
+        },
+        "polonium": {
+          "name": "polonium",
+          "display_name": "polonium",
+          "category": "Raw",
+          "count": 6,
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:3",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:03Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
+        },
+        "selenium": {
+          "name": "selenium",
+          "display_name": "selenium",
+          "category": "Raw",
+          "count": 24,
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:3",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:03Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
+        },
+        "tellurium": {
+          "name": "tellurium",
+          "display_name": "tellurium",
+          "category": "Raw",
+          "count": 17,
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:3",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:03Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
+        }
+      },
+      "ships": {
+        "11": {
+          "Ship": "asp",
+          "ShipID": 11,
+          "ShipType": "asp",
+          "Name": "Long Horizon",
+          "StarSystem": "Shinrarta Dezhra",
+          "loadout_status": "Stored ship; cached or unknown loadout",
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:5",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:05Z",
+            "classification": "CACHED",
+            "expires_at": null
+          },
+          "TransferPrice": 14300,
+          "TransferTime": 300
+        },
+        "42": {
+          "Ship": "python",
+          "ShipID": 42,
+          "ShipName": "Wayfarer",
+          "ShipIdent": "FS-042",
+          "StarSystem": "Sol",
+          "FuelCapacity": {
+            "Main": 32.0,
+            "Reserve": 0.63
+          },
+          "MaxJumpRange": 24.8,
+          "UnladenMass": 480.0,
+          "Modules": [
+            {
+              "Slot": "PowerPlant",
+              "Item": "int_powerplant_size7_class5",
+              "On": true,
+              "Priority": 0
+            },
+            {
+              "Slot": "FrameShiftDrive",
+              "Item": "int_hyperdrive_size5_class5",
+              "On": true,
+              "Priority": 0,
+              "Engineering": {
+                "BlueprintName": "FSD_LongRange",
+                "Level": 5,
+                "Quality": 1.0
+              }
+            },
+            {
+              "Slot": "Slot01_Size6",
+              "Item": "int_cargorack_size6_class1",
+              "On": true,
+              "Priority": 1
+            }
+          ],
+          "timestamp": "2026-10-11T12:00:04Z",
+          "loadout_status": "Cached journal loadout",
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:4",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:04Z",
+            "classification": "CACHED",
+            "expires_at": null
+          },
+          "HullValue": 56978180,
+          "ModulesValue": 24000000,
+          "ShipValue": 80978180,
+          "event": "Loadout"
+        }
+      },
+      "stored_modules": [
+        {
+          "Name": "int_hyperdrive_size5_class5",
+          "StarSystem": "Shinrarta Dezhra",
+          "StorageSlot": 3,
+          "TransferCost": 9000,
+          "TransferTime": 300,
+          "evidence": {
+            "classification": "CACHED",
+            "expires_at": null,
+            "observed_at": "2026-10-11T12:00:06Z",
+            "provider": "Journal",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "source_id": "Simulated replay fixture:6"
+          }
+        }
+      ],
+      "engineers": {
+        "300100": {
+          "Engineer": "Felicity Farseer",
+          "EngineerID": 300100,
+          "Progress": "Unlocked",
+          "Rank": 5,
+          "RankProgress": 100,
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:7",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:07Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
+        },
+        "300200": {
+          "Engineer": "Elvira Martuuk",
+          "EngineerID": 300200,
+          "Progress": "Invited",
+          "Rank": 0,
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:7",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:07Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
+        },
+        "300300": {
+          "Engineer": "Tod 'The Blaster' McQuinn",
+          "EngineerID": 300300,
+          "Progress": "Known",
+          "Rank": 0,
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:7",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:07Z",
+            "classification": "CACHED",
+            "expires_at": null
+          }
+        }
+      },
+      "missions": {
+        "1001": {
+          "MissionID": 1001,
+          "Name": "Mission_Delivery",
+          "LocalisedName": "Deliver superconductors",
+          "Faction": "Federal Congress",
+          "DestinationSystem": "Alpha Centauri",
+          "DestinationStation": "Hutton Orbital",
+          "Expiry": "2026-10-12T12:00:00Z",
+          "Reward": 1200000,
+          "Commodity": "superconductors",
+          "Count": 24,
+          "status": "Active",
+          "evidence": {
+            "provider": "Journal",
+            "source_id": "Simulated replay fixture:9",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "observed_at": "2026-10-11T12:00:09Z",
+            "classification": "CACHED",
+            "expires_at": null
+          },
+          "event": "MissionAccepted",
+          "timestamp": "2026-10-11T12:00:09Z"
+        }
+      },
+      "signals": {},
+      "pending_signals": {},
+      "signal_scan": null,
+      "signal_flight": null,
+      "hotspots": {
+        "10477373803:Sol 6 A Ring:Painite": {
+          "body": "Sol 6 A Ring",
+          "count": 1,
+          "evidence": {
+            "classification": "CACHED",
+            "expires_at": null,
+            "observed_at": "2026-10-11T12:00:08Z",
+            "provider": "Journal",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "source_id": "Simulated replay fixture:8"
+          },
+          "system": "Sol",
+          "system_address": 10477373803,
+          "type": "Painite"
+        },
+        "10477373803:Sol 6 A Ring:Platinum": {
+          "body": "Sol 6 A Ring",
+          "count": 2,
+          "evidence": {
+            "classification": "CACHED",
+            "expires_at": null,
+            "observed_at": "2026-10-11T12:00:08Z",
+            "provider": "Journal",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "source_id": "Simulated replay fixture:8"
+          },
+          "system": "Sol",
+          "system_address": 10477373803,
+          "type": "Platinum"
+        }
+      },
+      "surface_bodies": {},
+      "cargo": null,
+      "backpack": null,
+      "ranks": {
+        "Rank": {
+          "Combat": 4,
+          "Empire": 2,
+          "Explore": 8,
+          "Federation": 5,
+          "Trade": 7,
+          "event": "Rank",
+          "timestamp": "2026-10-11T12:00:10Z"
+        }
+      },
+      "reputation": null,
+      "companion": {
+        "DashboardArtwork": {
+          "systemIndex": 0,
+          "systemKey": "sol"
+        },
+        "MaterialsSnapshot": {
+          "categories": [
+            "Raw",
+            "Manufactured",
+            "Encoded"
+          ],
+          "timestamp": "2026-10-11T12:00:03Z"
+        },
+        "SurfaceSession": {
+          "timestamp": "2026-10-11T12:00:01Z"
+        }
+      },
+      "known_systems": {
+        "Sol": {
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "evidence": {
+            "classification": "CACHED",
+            "expires_at": null,
+            "observed_at": "2026-10-11T12:00:02Z",
+            "provider": "Journal",
+            "retrieved_at": "2026-10-11T12:00:10+00:00",
+            "source_id": "Simulated replay fixture:2"
+          },
+          "name": "Sol"
+        }
+      },
+      "explorer": {
+        "systems": {
+          "10477373803": {
+            "address": 10477373803,
+            "body_ids": {},
+            "body_keys": {},
+            "coords": [
+              0,
+              0,
+              0
+            ],
+            "evidence": {
+              "classification": "CACHED",
+              "expires_at": null,
+              "observed_at": "2026-10-11T12:00:02Z",
+              "provider": "Journal",
+              "retrieved_at": "2026-10-11T12:00:10+00:00",
+              "source_id": "Simulated replay fixture:2"
+            },
+            "first_visit": "2026-10-11T12:00:02Z",
+            "name": "Sol",
+            "visited_at": "2026-10-11T12:00:02Z",
+            "visits": 1
+          }
+        },
+        "organics": {},
+        "history": {
+          "8d1ae7a9f2934c574b4ec711d277da937e8f10a8db80606ad3f98aabb44c84f1": {
+            "biological_confirmed": false,
+            "body": "Sol 6 A Ring",
+            "body_id": 6,
+            "event": "SAASignalsFound",
+            "evidence": {
+              "classification": "CACHED",
+              "expires_at": null,
+              "observed_at": "2026-10-11T12:00:08Z",
+              "provider": "Journal",
+              "retrieved_at": "2026-10-11T12:00:10+00:00",
+              "source_id": "Simulated replay fixture:8"
+            },
+            "id": "8d1ae7a9f2934c574b4ec711d277da937e8f10a8db80606ad3f98aabb44c84f1",
+            "name": "",
+            "region": "",
+            "scan_type": null,
+            "species": "",
+            "species_id": null,
+            "system": "Sol",
+            "system_key": "10477373803",
+            "timestamp": "2026-10-11T12:00:08Z"
+          },
+          "9edc1bf6eed748a3a63860644f15478c7f2a68bb64a7c81ee4ffac1123ac8557": {
+            "biological_confirmed": false,
+            "body": "",
+            "body_id": null,
+            "event": "Location",
+            "evidence": {
+              "classification": "CACHED",
+              "expires_at": null,
+              "observed_at": "2026-10-11T12:00:02Z",
+              "provider": "Journal",
+              "retrieved_at": "2026-10-11T12:00:10+00:00",
+              "source_id": "Simulated replay fixture:2"
+            },
+            "id": "9edc1bf6eed748a3a63860644f15478c7f2a68bb64a7c81ee4ffac1123ac8557",
+            "name": "",
+            "region": "",
+            "scan_type": null,
+            "species": "",
+            "species_id": null,
+            "system": "Sol",
+            "system_key": "10477373803",
+            "timestamp": "2026-10-11T12:00:02Z"
+          }
+        },
+        "sales": {},
+        "route": {
+          "Route": null
+        },
+        "route_updated": "",
+        "active_sample": null,
+        "revision": 2,
+        "recent": [
+          {
+            "biological_confirmed": false,
+            "body": "",
+            "body_id": null,
+            "event": "Location",
+            "evidence": {
+              "classification": "CACHED",
+              "expires_at": null,
+              "observed_at": "2026-10-11T12:00:02Z",
+              "provider": "Journal",
+              "retrieved_at": "2026-10-11T12:00:10+00:00",
+              "source_id": "Simulated replay fixture:2"
+            },
+            "id": "9edc1bf6eed748a3a63860644f15478c7f2a68bb64a7c81ee4ffac1123ac8557",
+            "name": "",
+            "region": "",
+            "scan_type": null,
+            "species": "",
+            "species_id": null,
+            "system": "Sol",
+            "system_key": "10477373803",
+            "timestamp": "2026-10-11T12:00:02Z"
+          },
+          {
+            "biological_confirmed": false,
+            "body": "Sol 6 A Ring",
+            "body_id": 6,
+            "event": "SAASignalsFound",
+            "evidence": {
+              "classification": "CACHED",
+              "expires_at": null,
+              "observed_at": "2026-10-11T12:00:08Z",
+              "provider": "Journal",
+              "retrieved_at": "2026-10-11T12:00:10+00:00",
+              "source_id": "Simulated replay fixture:8"
+            },
+            "id": "8d1ae7a9f2934c574b4ec711d277da937e8f10a8db80606ad3f98aabb44c84f1",
+            "name": "",
+            "region": "",
+            "scan_type": null,
+            "species": "",
+            "species_id": null,
+            "system": "Sol",
+            "system_key": "10477373803",
+            "timestamp": "2026-10-11T12:00:08Z"
+          }
+        ],
+        "latest_id": "8d1ae7a9f2934c574b4ec711d277da937e8f10a8db80606ad3f98aabb44c84f1",
+        "current_system": "10477373803"
+      },
+      "last_event": "2026-10-11T12:00:10Z",
+      "evidence": {
+        "provider": "Journal",
+        "source_id": "Simulated replay fixture:10",
+        "retrieved_at": "2026-10-11T12:00:10+00:00",
+        "observed_at": "2026-10-11T12:00:10Z",
+        "classification": "CACHED",
+        "expires_at": null
+      },
+      "warnings": []
+    }
+  },
+  "active": "DEMO:Live",
+  "mode": "Live Odyssey",
+  "events_processed": 11,
+  "last_source": "Simulated replay fixture:10"
+}

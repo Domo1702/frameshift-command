@@ -93,7 +93,6 @@ export const notYetLinted = [
   'src/lib/arrival-alerts.ts',
   'src/lib/arrival-predictions.test.ts',
   'src/lib/bridge.test.ts',
-  'src/lib/bridge.ts',
   'src/lib/build-parts.test.ts',
   'src/lib/builder.test.ts',
   'src/lib/builder.ts',
