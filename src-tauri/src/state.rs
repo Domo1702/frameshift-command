@@ -2,6 +2,7 @@ use crate::journal_fields::{id, label, number, text};
 use crate::missions::{Mission, MissionStatus};
 use crate::shared::Shared;
 use crate::signals::same_location;
+use crate::surface_body::{field, set};
 use crate::system_address::{body_key, SystemAddress};
 use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
@@ -236,6 +237,15 @@ where
         .collect())
 }
 
+/// `lenient_map` for a map shared between state copies (see `shared`).
+fn lenient_shared_map<'de, D, T>(d: D) -> std::result::Result<Shared<BTreeMap<String, T>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::de::DeserializeOwned,
+{
+    lenient_map(d).map(Shared::new)
+}
+
 /// Reads a stored map of projections, dropping (and logging) any entry that no longer matches its type.
 fn lenient_map<'de, D, T>(d: D) -> std::result::Result<BTreeMap<String, T>, D::Error>
 where
@@ -312,9 +322,9 @@ pub struct Commander {
     pub signal_flight: Option<crate::signals::SignalFlight>,
     #[serde(default, deserialize_with = "lenient_map")]
     pub hotspots: BTreeMap<String, crate::signals::Hotspot>,
-    #[serde(default)]
     /// Shared per body as well, so a scan re-sends only the bodies it changed (see `shared`).
-    pub surface_bodies: Shared<BTreeMap<String, Shared<Value>>>,
+    #[serde(default, deserialize_with = "lenient_shared_map")]
+    pub surface_bodies: Shared<BTreeMap<String, Shared<crate::surface_body::SurfaceBody>>>,
     #[serde(default, deserialize_with = "lenient")]
     pub cargo: Option<Cargo>,
     #[serde(default, deserialize_with = "lenient")]
@@ -557,6 +567,29 @@ fn material_capacity(symbol: &str) -> Option<i64> {
         })
         .get(symbol)
         .copied()
+}
+/// The surface body row an event names, created if new. Its system name is the current one when the event is for
+/// the current system; a row for another system keeps the name it had (null when new).
+fn body_for_event<'a>(
+    c: &'a mut Commander,
+    v: &Value,
+    body: &str,
+) -> &'a mut crate::surface_body::SurfaceBody {
+    let address = SystemAddress::of(v).or_else(|| c.system_address());
+    let system = (address == c.system_address())
+        .then(|| c.system_name().map(str::to_owned))
+        .flatten();
+    let row = c
+        .surface_bodies
+        .entry(body_key(address, body))
+        .or_insert_with(|| {
+            crate::surface_body::SurfaceBody::new(body, None, address.map(|a| a.0)).into()
+        });
+    let row = &mut **row;
+    if system.is_some() {
+        row.system = system;
+    }
+    row
 }
 /// A journal record read as its typed projection, or none (logged) when a declared field has an unexpected type.
 fn typed<T: serde::de::DeserializeOwned>(row: Value, what: &str) -> Option<T> {
@@ -1244,45 +1277,20 @@ impl GalaxyState {
                 {
                     let body = text(v, "BodyName");
                     if !body.is_empty() {
-                        let address = SystemAddress::of(v).or_else(|| c.system_address());
-                        let system = if address == c.system_address() {
-                            json!(c.system_name())
-                        } else {
-                            Value::Null
-                        };
-                        let row = c
-                            .surface_bodies
-                            .entry(body_key(address, &body))
-                            .or_insert_with(|| {
-                                json!({"body":body,"system_address":address}).into()
-                            });
-                        if system.is_string() || row.get("system").is_none() {
-                            row["system"] = system;
-                        }
-                        for (source, target) in [
-                            ("Materials", "materials"),
-                            ("Landable", "landable"),
-                            ("SurfaceGravity", "surface_gravity"),
-                            ("Volcanism", "volcanism"),
-                        ] {
-                            if let Some(value) = v.get(source) {
-                                row[target] = value.clone();
-                            }
-                        }
-                        for (source, target) in
-                            [("Rings", "rings"), ("ReserveLevel", "reserve_level")]
-                        {
-                            if let Some(value) = v.get(source) {
-                                row[target] = value.clone();
-                            }
-                        }
+                        let row = body_for_event(c, v, &body);
+                        set(&mut row.materials_copy, field(v, "Materials"));
+                        set(&mut row.landable_copy, field(v, "Landable"));
+                        set(&mut row.surface_gravity_copy, field(v, "SurfaceGravity"));
+                        set(&mut row.volcanism_copy, field(v, "Volcanism"));
+                        set(&mut row.rings_copy, field(v, "Rings"));
+                        set(&mut row.reserve_level_copy, field(v, "ReserveLevel"));
                         if v["Rings"].is_array() || v.get("ReserveLevel").is_some() {
-                            row["ring_evidence"] = json!(evidence);
+                            row.ring_evidence = Some(evidence.clone());
                         }
                         if v["Materials"].is_array() {
-                            row["composition_evidence"] = json!(evidence);
+                            row.composition_evidence = Some(evidence.clone());
                         }
-                        row["body_evidence"] = json!(evidence);
+                        row.body_evidence = Some(evidence.clone());
                     }
                 }
             }
@@ -1308,21 +1316,9 @@ impl GalaxyState {
                         );
                     }
                 } else if !body.is_empty() {
-                    let address = SystemAddress::of(v).or_else(|| c.system_address());
-                    let system = if address == c.system_address() {
-                        json!(c.system_name())
-                    } else {
-                        Value::Null
-                    };
-                    let row = c
-                        .surface_bodies
-                        .entry(body_key(address, &body))
-                        .or_insert_with(|| json!({"body":body,"system_address":address}).into());
-                    if system.is_string() || row.get("system").is_none() {
-                        row["system"] = system;
-                    }
-                    row["signals"] = v["Signals"].clone();
-                    row["signal_evidence"] = json!(evidence);
+                    let row = body_for_event(c, v, &body);
+                    set(&mut row.signals, field(v, "Signals"));
+                    row.signal_evidence = Some(evidence.clone());
                 }
             }
             "Cargo" => {
@@ -1589,6 +1585,9 @@ mod tests {
         let mut state = GalaxyState::default();
         let mut trace = Vec::new();
         let mut last = Value::Null;
+        // Surface bodies are traced body by body: only bodies whose allocation changed are serialised.
+        let mut bodies_before = Shared::default();
+        let mut bodies_last = BTreeMap::<String, Value>::new();
         for file in files {
             let text = std::fs::read_to_string(&file).unwrap_or_default();
             for (line, event) in text.lines().enumerate() {
@@ -1603,6 +1602,29 @@ mod tests {
                 else {
                     continue;
                 };
+                if field == "surface_bodies" {
+                    let now = &c.surface_bodies;
+                    if !Shared::same(now, &bodies_before) {
+                        for (key, body) in now.iter() {
+                            if bodies_before
+                                .get(key)
+                                .is_none_or(|b| !Shared::same(b, body))
+                            {
+                                let value = serde_json::to_value(&**body).unwrap();
+                                if bodies_last.get(key) != Some(&value) {
+                                    trace.push(json!({"event":event["event"],"timestamp":event["timestamp"],"key":key,"value":value}));
+                                    bodies_last.insert(key.clone(), value);
+                                }
+                            }
+                        }
+                        for key in bodies_before.keys().filter(|k| !now.contains_key(*k)) {
+                            trace.push(json!({"event":event["event"],"timestamp":event["timestamp"],"key":key,"removed":true}));
+                            bodies_last.remove(key);
+                        }
+                        bodies_before = now.clone();
+                    }
+                    continue;
+                }
                 // Only the traced field is serialised; add an arm for each projection being compared.
                 let value = match field.as_str() {
                     "cargo" => serde_json::to_value(&c.cargo),
@@ -1622,6 +1644,17 @@ mod tests {
                     "signal_flight" => serde_json::to_value(&c.signal_flight),
                     "hotspots" => serde_json::to_value(&c.hotspots),
                     "known_systems" => serde_json::to_value(&c.known_systems),
+                    "exobiology_view" => Ok(crate::hud_exobiology::view(
+                        c,
+                        event["timestamp"]
+                            .as_str()
+                            .and_then(crate::journal_fields::timestamp_ms)
+                            .unwrap_or(0),
+                        true,
+                    )),
+                    "opportunity" => Ok(json!(crate::exobiology_intelligence::opportunity(
+                        c, &event
+                    ))),
                     other => panic!("No trace arm for {other}"),
                 }
                 .unwrap();

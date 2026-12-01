@@ -241,7 +241,24 @@ code reached in this stage. Each finding names the stage where the detailed work
    `SystemAddress`) from known systems, which only ever held `coords`, so the Market Utilities list always said
    "Coordinates unknown" and hand-entered waypoints never got coordinates. Both read `coords` now (test added for
    the plan); a manual waypoint's address stays empty, as known systems do not record one.
-   Remaining for finding 1: `companion`, `surface_bodies` and `explorer`.
+
+   Group 2, surface bodies: `surface_bodies` holds `SurfaceBody` (`surface_body.rs`, with `Proportion`,
+   `BodyComposition`, `BodyRing`, `BodySignal`, `BodyGenus`), still shared per body. Both writers (the import's Scan
+   and SAASignalsFound, the Explorer's merge) now set fields one by one through `field` and `set`, so a partial scan
+   still never erases a fact and a value of the wrong type is ignored instead of stored. The rebuild merge is
+   `SurfaceBody::fill_missing`; the HUD counts biological signals with `biological_signals`. The exobiology rule
+   engine stays on JSON (its rules name journal fields and the front end runs the same rules on the same JSON), so
+   `opportunity` serialises the current system's bodies for it. The save now serialises only bodies that changed
+   (`map_keys`, `map_entry`). Checked on the real journal (1,852 body changes, 3,120 HUD exobiology views, 541
+   prediction opportunities), a synthetic journal (stars with belts, belt clusters, signals before the scan, partial
+   rescans, mapping, organic scans by body ID, ring signals, null and wrongly typed values, unnamed and unaddressed
+   bodies, scans of another system before jumping there), the synthetic exobiology scenarios, the reference-data
+   trace (all predictions) and a reload of an older saved state: identical, except that the synthetic journal's
+   wrongly typed `SurfaceGravity: "heavy"` and explicit nulls are no longer stored. The live-update benchmark is
+   unchanged (20, 35 and 68 ms per event) and a full snapshot is faster (456 ms against 667 ms on the 30x save).
+   Follow-up: the import writes lowercase copies (`landable`, `surface_gravity`, `volcanism`, `materials`, `rings`,
+   `reserve_level`) of the Explorer's journal-named fields, and the front end reads both spellings; settle on one.
+   Remaining for finding 1: `companion` and `explorer`.
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and

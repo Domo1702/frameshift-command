@@ -11,6 +11,8 @@ import type { NavBeaconScan } from './generated/NavBeaconScan';
 import type { SignalFlight } from './generated/SignalFlight';
 import type { Hotspot } from './generated/Hotspot';
 import type { KnownSystem } from './generated/KnownSystem';
+import type { SurfaceBody } from './generated/SurfaceBody';
+export type { SurfaceBody };
 export type { KnownSystem };
 export type { Signal, NavBeaconScan, SignalFlight, Hotspot };
 export type { Inventory, Ranks, Reputation, StoredModule };
@@ -50,7 +52,7 @@ export type Commander = {
   signal_scan?: NavBeaconScan | null;
   signal_flight?: SignalFlight | null;
   hotspots: Record<string, Hotspot>;
-  surface_bodies?: Record<string, JournalRecord>;
+  surface_bodies?: Record<string, SurfaceBody>;
   cargo: Cargo | null;
   backpack: Inventory | null;
   ranks: Ranks | null;

@@ -11,7 +11,7 @@ import {
 import { queuedSpansh } from './spansh-queue';
 import { useApp } from './store';
 import type { Commander, KnownSystem, ProviderResult } from './types';
-import { journalEvidence } from '../test/arrival-fixtures';
+import { journalEvidence, surfaceBody } from '../test/arrival-fixtures';
 vi.mock('./spansh-queue', () => ({ queuedSpansh: vi.fn() }));
 const now = Date.parse('2026-10-13T12:00:00Z');
 const c = {
@@ -153,13 +153,16 @@ describe('Nearby dashboard mining', () => {
       ...c,
       hotspots: { here: mapped() },
       surface_bodies: {
-        parent: {
+        parent: surfaceBody({
           system: 'Sol',
           system_address: 1,
           reserve_level: 'PristineResources',
           rings: [{ Name: 'Sol 1 A Ring' }],
-          ring_evidence: { provider: 'Journal', observed_at: '2026-10-10T12:00:00Z' },
-        },
+          ring_evidence: journalEvidence({
+            observed_at: '2026-10-10T12:00:00Z',
+            classification: 'CACHED',
+          }),
+        }),
       },
     };
     expect(mappedMiningSpots(commander, 'Platinum', 100, false, now)[0].reserve).toBe(

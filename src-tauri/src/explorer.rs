@@ -4,6 +4,7 @@ use crate::journal_fields::{label, text};
 use crate::shared::Shared;
 use crate::state::{is_ring, Commander, Evidence};
 use crate::status_flags::{flags, is_set};
+use crate::surface_body::{field, set, SurfaceBody};
 use crate::system_address::{body_key, system_key, SystemAddress};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -109,7 +110,7 @@ fn body_row<'a>(
     address: Option<SystemAddress>,
     name: &str,
     system_key: &str,
-) -> Option<&'a mut Value> {
+) -> Option<&'a mut SurfaceBody> {
     let body_id = event.get("BodyID").or_else(|| event.get("Body"));
     let body_name = text(event, "BodyName");
     // Most events use BodyID; ScanOrganic uses Body. Resolve through the shared index.
@@ -149,19 +150,19 @@ fn body_row<'a>(
     if let Some(id) = body_id.filter(|id| id.is_number()) {
         sys["body_ids"][id.to_string()] = json!(key);
     }
-    let row = c
-        .surface_bodies
-        .entry(key)
-        .or_insert_with(|| json!({"body":body_name,"system":name,"system_address":address}).into());
-    row["explorer_system_key"] = json!(system_key);
+    let row = c.surface_bodies.entry(key).or_insert_with(|| {
+        SurfaceBody::new(&body_name, Some(name.to_owned()), address.map(|a| a.0)).into()
+    });
+    let row = &mut **row;
+    row.explorer_system_key = Some(system_key.to_owned());
     if !body_name.is_empty() {
-        row["body"] = json!(body_name);
+        row.body = body_name;
     }
     if !name.is_empty() {
-        row["system"] = json!(name);
+        row.system = Some(name.to_owned());
     }
-    if let Some(id) = body_id {
-        row["BodyID"] = id.clone();
+    if let Some(id) = body_id.and_then(Value::as_u64) {
+        row.body_id = Some(id);
     }
     Some(row)
 }
@@ -246,7 +247,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         if let Some(keys) = sys["body_keys"].as_object() {
             for key in keys.keys() {
                 if let Some(body) = c.surface_bodies.get_mut(key) {
-                    body["system"] = json!(name);
+                    body.system = Some(name.clone());
                 }
             }
         }
@@ -290,53 +291,51 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
             if let Some(row) = body_row(c, v, address, &name, &skey) {
                 if event == "Scan" {
                     // Merge partial scans; omission must never erase older detailed facts.
-                    for field in [
-                        "StarType",
-                        "Subclass",
-                        "Luminosity",
-                        "PlanetClass",
-                        "Parents",
-                        "DistanceFromArrivalLS",
-                        "MassEM",
-                        "StellarMass",
-                        "Radius",
-                        "SurfaceGravity",
-                        "SurfaceTemperature",
-                        "Atmosphere",
-                        "AtmosphereType",
-                        "AtmosphereComposition",
-                        "SurfacePressure",
-                        "Volcanism",
-                        "Landable",
-                        "TerraformState",
-                        "Composition",
-                        "WasDiscovered",
-                        "WasMapped",
-                        "Rings",
-                        "Materials",
-                        "ReserveLevel",
-                    ] {
-                        if let Some(value) = v.get(field) {
-                            row[field] = value.clone();
-                        }
-                    }
-                    row["scanned_at"] = json!(stamp);
-                    row["scan_type"] = v["ScanType"].clone();
-                    row["body_evidence"] = json!(evidence);
+                    set(&mut row.star_type, field(v, "StarType"));
+                    set(&mut row.subclass, field(v, "Subclass"));
+                    set(&mut row.luminosity, field(v, "Luminosity"));
+                    set(&mut row.planet_class, field(v, "PlanetClass"));
+                    set(&mut row.parents, field(v, "Parents"));
+                    set(
+                        &mut row.distance_from_arrival_ls,
+                        field(v, "DistanceFromArrivalLS"),
+                    );
+                    set(&mut row.mass_em, field(v, "MassEM"));
+                    set(&mut row.stellar_mass, field(v, "StellarMass"));
+                    set(&mut row.radius, field(v, "Radius"));
+                    set(&mut row.surface_gravity, field(v, "SurfaceGravity"));
+                    set(&mut row.surface_temperature, field(v, "SurfaceTemperature"));
+                    set(&mut row.atmosphere, field(v, "Atmosphere"));
+                    set(&mut row.atmosphere_type, field(v, "AtmosphereType"));
+                    set(
+                        &mut row.atmosphere_composition,
+                        field(v, "AtmosphereComposition"),
+                    );
+                    set(&mut row.surface_pressure, field(v, "SurfacePressure"));
+                    set(&mut row.volcanism, field(v, "Volcanism"));
+                    set(&mut row.landable, field(v, "Landable"));
+                    set(&mut row.terraform_state, field(v, "TerraformState"));
+                    set(&mut row.composition, field(v, "Composition"));
+                    set(&mut row.was_discovered, field(v, "WasDiscovered"));
+                    set(&mut row.was_mapped, field(v, "WasMapped"));
+                    set(&mut row.rings, field(v, "Rings"));
+                    set(&mut row.materials, field(v, "Materials"));
+                    set(&mut row.reserve_level, field(v, "ReserveLevel"));
+                    row.scanned_at = Some(stamp.clone());
+                    row.scan_type = v["ScanType"].as_str().map(str::to_owned);
+                    row.body_evidence = Some(evidence.clone());
                 } else if event == "SAAScanComplete" {
-                    row["mapped_at"] = json!(stamp);
-                    row["mapping_evidence"] = json!(evidence);
-                    row["ProbesUsed"] = v["ProbesUsed"].clone();
-                    row["EfficiencyTarget"] = v["EfficiencyTarget"].clone();
+                    row.mapped_at = Some(stamp.clone());
+                    row.mapping_evidence = Some(evidence.clone());
+                    row.probes_used = v["ProbesUsed"].as_u64();
+                    row.efficiency_target = v["EfficiencyTarget"].as_u64();
                 } else {
-                    if v["Signals"].is_array() {
-                        row["signals"] = v["Signals"].clone();
-                        row["signals_event"] = v["event"].clone();
+                    if let Some(signals) = field(v, "Signals") {
+                        row.signals = Some(signals);
+                        row.signals_event = Some(event.clone());
                     }
-                    if v["Genuses"].is_array() {
-                        row["genuses"] = v["Genuses"].clone();
-                    }
-                    row["signal_evidence"] = json!(evidence);
+                    set(&mut row.genuses, field(v, "Genuses"));
+                    row.signal_evidence = Some(evidence.clone());
                 }
             }
         }
@@ -361,7 +360,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
             return;
         };
         let body = body_row(c, v, address, &name, &skey)
-            .map(|r| text(r, "body"))
+            .map(|r| r.body.clone())
             .unwrap_or_default();
         let key = body_key(
             Some(system),

@@ -50,7 +50,7 @@ pub fn difference(before: &Value, after: &Value) -> Option<Value> {
 /// "unchanged": a freed allocation's address could be reused by a changed map.
 #[derive(Clone)]
 struct Published {
-    surface_bodies: Shared<BTreeMap<String, Shared<Value>>>,
+    surface_bodies: Shared<BTreeMap<String, Shared<crate::surface_body::SurfaceBody>>>,
     known_systems: Shared<BTreeMap<String, crate::current_system::KnownSystem>>,
     systems: Shared<BTreeMap<String, Value>>,
     organics: Shared<BTreeMap<String, Value>>,
@@ -198,7 +198,7 @@ impl SnapshotStream {
                     let value = match kept {
                         Some(value) => value,
                         None => {
-                            let value = (**body).clone();
+                            let value = json!(&**body);
                             let change = match previous.remove(key) {
                                 Some(old_value) => difference(&old_value, &value),
                                 None => Some(json!({"value":value})),

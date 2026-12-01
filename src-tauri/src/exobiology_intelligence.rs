@@ -143,10 +143,16 @@ pub fn opportunity(c: &Commander, event: &Value) -> Option<Value> {
         .and_then(Value::as_u64)
         .map(|v| v.to_string())
         .unwrap_or(c.explorer.current_system.clone());
-    let body = c.surface_bodies.values().find(|b| {
-        b["BodyID"].as_u64() == Some(id)
-            && b["explorer_system_key"].as_str() == Some(system.as_str())
-    })?;
+    let in_system = |b: &crate::surface_body::SurfaceBody| {
+        b.explorer_system_key.as_deref() == Some(system.as_str())
+    };
+    let body = c
+        .surface_bodies
+        .values()
+        .find(|b| b.body_id == Some(id) && in_system(b))?;
+    // WHY: the rules name body fields as the journal does, and the front end evaluates the same rules on the same
+    // JSON, so the engine reads bodies as JSON.
+    let body_json = json!(&**body);
     let records: Vec<_> = c
         .explorer
         .organics
@@ -167,24 +173,25 @@ pub fn opportunity(c: &Commander, event: &Value) -> Option<Value> {
             Some(json!({"species_id":species_id,"species":s.name,"value":s.value,"confirmed":true}))
         })
         .collect();
-    let context: Vec<&Value> = c
+    let context_json: Vec<Value> = c
         .surface_bodies
         .values()
-        .filter(|b| b["explorer_system_key"].as_str() == Some(system.as_str()))
-        .map(|b| &**b)
+        .filter(|b| in_system(b))
+        .map(|b| json!(&**b))
         .collect();
+    let context: Vec<&Value> = context_json.iter().collect();
     let observed_species: HashSet<_> = records
         .iter()
         .filter_map(|r| r["Species"].as_str())
         .collect();
-    let signals = signals(body);
+    let signals = signals(&body_json);
     let coords = c
         .explorer
         .systems
         .get(&system)
         .map(|s| &s["coords"])
         .unwrap_or(&Value::Null);
-    for candidate in environment_with_system(body, &context, coords) {
+    for candidate in environment_with_system(&body_json, &context, coords) {
         if signals.is_some_and(|count| observed_species.len() >= count as usize) {
             continue;
         }
@@ -211,7 +218,7 @@ pub fn opportunity(c: &Commander, event: &Value) -> Option<Value> {
     });
     let mut candidate = candidates.into_iter().next()?;
     let confirmed = candidate["confirmed"] == true;
-    candidate["body"] = body["body"].clone();
+    candidate["body"] = json!(body.body);
     candidate["signature"] = json!(format!(
         "{system}:{id}:{}:{}",
         candidate["species_id"].as_str()?,
@@ -454,7 +461,12 @@ mod tests {
         let mut c = Commander::fixture("QA");
         let mut body = json!({"BodyID":1,"body":"QA 1","explorer_system_key":"1","Landable":true,"PlanetClass":"Icy body","Atmosphere":"thin argon atmosphere","AtmosphereType":"Argon","SurfaceGravity":1,"Materials":[{"Name":"polonium","Percent":1}],"genuses":[{"Genus":"$Codex_Ent_Electricae_Genus_Name;"}],"signals":[{"Type":"Biological","Count":1}]});
         let event = json!({"event":"SAASignalsFound","BodyID":1,"SystemAddress":1});
-        c.surface_bodies.insert("QA".into(), body.clone().into());
+        c.surface_bodies.insert(
+            "QA".into(),
+            serde_json::from_value::<crate::surface_body::SurfaceBody>(body.clone())
+                .unwrap()
+                .into(),
+        );
         assert!(opportunity(&c, &event).is_none());
         for distance in [-1.0, 500.001, 10000.0] {
             body["DistanceToNebula"] = json!(distance);

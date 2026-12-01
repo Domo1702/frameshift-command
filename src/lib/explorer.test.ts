@@ -17,6 +17,7 @@ import {
   systemId,
 } from './explorer';
 import type { Commander, JournalRecord } from './types';
+import { surfaceBody } from '../test/arrival-fixtures';
 let serial = 0;
 it('discovery notification values require supported species or matching scanned body evidence', () => {
   const c = commander();
@@ -29,14 +30,14 @@ it('discovery notification values require supported species or matching scanned 
   expect(
     discoveryValue(c, { event: 'SAASignalsFound', biological_confirmed: true }),
   ).toBeUndefined();
-  c.surface_bodies!['1:Alpha 1'] = {
+  c.surface_bodies!['1:Alpha 1'] = surfaceBody({
     body: 'Alpha 1',
     system_address: 1,
     scanned_at: 'now',
     PlanetClass: 'Earthlike body',
     MassEM: 1,
     TerraformState: '',
-  };
+  });
   expect(discoveryValue(c, { event: 'Scan', body: 'Alpha 1', system_key: '1' })).toEqual({
     credits: 101520,
     basis: 'cartographic',
@@ -144,8 +145,7 @@ describe('Explorer evidence and progress', () => {
   });
   it('keeps genus confirmation distinct from documented environmental candidates', () => {
     const c = commander(),
-      body = {
-        key: '1:Alpha 1',
+      body = surfaceBody({
         system_address: 1,
         BodyID: 1,
         Landable: true,
@@ -155,11 +155,11 @@ describe('Explorer evidence and progress', () => {
         SurfaceTemperature: 190,
         SurfaceGravity: 2,
         genuses: [{ Genus: '$Codex_Ent_Stratum_Genus_Name;', Genus_Localised: 'Stratum' }],
-      };
+      });
     c.surface_bodies = {
-      star: { BodyID: 0, StarType: 'F', explorer_system_key: '1' },
+      star: surfaceBody({ BodyID: 0, StarType: 'F', explorer_system_key: '1' }),
       '1:Alpha 1': body,
-      '1:Alpha 2': { ...body, key: '1:Alpha 2', BodyID: 2, body: 'Alpha 2' },
+      '1:Alpha 2': { ...body, BodyID: 2, body: 'Alpha 2' },
     };
     c.explorer!.organics.r = {
       id: 'r',
@@ -242,13 +242,13 @@ describe('Explorer evidence and progress', () => {
   it('keeps collected base estimates separate by sale type and excludes partial samples, losses and unsupported values', () => {
     const c = commander();
     const timestamp = '2026-10-27T10:00:00Z';
-    c.surface_bodies!.body = {
+    c.surface_bodies!.body = surfaceBody({
       system_address: 1,
       scanned_at: timestamp,
       PlanetClass: 'Water world',
       MassEM: 1,
       TerraformState: '',
-    };
+    });
     c.explorer!.organics.known = {
       system_address: 1,
       body_id: 1,

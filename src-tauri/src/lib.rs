@@ -80,6 +80,7 @@ mod state;
 mod status_flags;
 #[cfg(feature = "desktop")]
 mod surface;
+mod surface_body;
 mod system_address;
 #[cfg(feature = "desktop")]
 mod voice;

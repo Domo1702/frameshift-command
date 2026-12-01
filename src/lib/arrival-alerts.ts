@@ -51,11 +51,12 @@ export function liveHgeSignals(c: Commander | undefined, now: number) {
 }
 export function pristineJournalSpots(c: Commander | undefined, now: number): PristineSpot[] {
   return Object.values(c?.surface_bodies ?? {}).flatMap((body) => {
+    const ringEvidence = body.ring_evidence;
     if (
       !sameName(body.system, c?.system?.StarSystem) ||
       !pristine(body.reserve_level) ||
-      body.ring_evidence?.provider !== 'Journal' ||
-      !dateKnown(body.ring_evidence.observed_at, now)
+      ringEvidence?.provider !== 'Journal' ||
+      !dateKnown(ringEvidence.observed_at, now)
     )
       return [];
     if (
@@ -63,7 +64,7 @@ export function pristineJournalSpots(c: Commander | undefined, now: number): Pri
       String(body.system_address) !== String(c.system.SystemAddress)
     )
       return [];
-    return (body.rings ?? []).flatMap((ring: JournalRecord) =>
+    return (body.rings ?? []).flatMap((ring) =>
       Object.values(c?.hotspots ?? {}).flatMap((h) => {
         const mineral = mappedMineral(h.type ?? '');
         if (
@@ -84,7 +85,7 @@ export function pristineJournalSpots(c: Commander | undefined, now: number): Pri
           return [];
         return [
           {
-            key: `${ring.Name}:${mineral}:${h.evidence.observed_at}:${body.ring_evidence.observed_at}`,
+            key: `${ring.Name}:${mineral}:${h.evidence.observed_at}:${ringEvidence.observed_at}`,
             ring: ring.Name,
             body: typeof body.body === 'string' ? body.body : undefined,
             mineral,
@@ -93,7 +94,7 @@ export function pristineJournalSpots(c: Commander | undefined, now: number): Pri
             observed: h.evidence.observed_at,
             freshLocal:
               h.evidence.classification === 'LIVE_CONFIRMED' ||
-              body.ring_evidence.classification === 'LIVE_CONFIRMED',
+              ringEvidence.classification === 'LIVE_CONFIRMED',
           },
         ];
       }),

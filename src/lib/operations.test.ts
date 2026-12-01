@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { Commander } from './types';
+import { surfaceBody } from '../test/arrival-fixtures';
 import {
   emptyOperations,
   composition,
@@ -183,12 +184,15 @@ describe('trustworthy operations telemetry', () => {
     expect(operationWarning(o, statusTelemetry(c, true, false, now), now + 12001)).toBeNull();
     expect(miningLocation(c).reserve).toBe('Unknown');
     c.operations!.body = 'Sol A 2';
-    c.surface_bodies = {
-      '1:Sol A 2': { body: 'Sol A 2', system_address: 1, reserve_level: 'PristineResources' },
-    };
+    const sol = surfaceBody({
+      body: 'Sol A 2',
+      system_address: 1,
+      reserve_level: 'PristineResources',
+    });
+    c.surface_bodies = { '1:Sol A 2': sol };
     expect(miningLocation(c).reserve).toBe('Pristine');
     c.operations!.body = 'Sol A 2 A Ring';
-    c.surface_bodies['1:Sol A 2'].rings = [{ Name: 'Sol A 2 A Ring' }];
+    sol.rings = [{ Name: 'Sol A 2 A Ring' }];
     expect(miningLocation(c).reserve).toBe('Pristine');
     c.system!.SystemAddress = 2;
     expect(miningLocation(c).reserve).toBe('Unknown');

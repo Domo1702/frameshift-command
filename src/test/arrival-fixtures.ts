@@ -1,4 +1,4 @@
-import type { Commander, Evidence, ProviderResult } from '../lib/types';
+import type { Commander, Evidence, ProviderResult, SurfaceBody } from '../lib/types';
 export const now = Date.parse('2026-10-12T12:00:00Z');
 export const iso = (offset: number) => new Date(now + offset).toISOString();
 /** Complete journal evidence for tests, with the fields a test cares about overridden. */
@@ -12,6 +12,10 @@ export function journalEvidence(fields: Partial<Evidence> = {}): Evidence {
     expires_at: null,
     ...fields,
   };
+}
+/** A complete surface body row for tests, with the fields a test cares about. */
+export function surfaceBody(fields: Partial<SurfaceBody> = {}): SurfaceBody {
+  return { body: '', system: null, system_address: null, ...fields };
 }
 export const evidence = journalEvidence({ source_id: 'live:1', expires_at: iso(600000) });
 export function commander(system = 'Sol', event = 'Location'): Commander {
@@ -40,13 +44,13 @@ export function withMining(c: Commander): Commander {
   return {
     ...c,
     surface_bodies: {
-      body: {
-        system: c.system!.StarSystem,
-        system_address: c.system!.SystemAddress,
+      body: surfaceBody({
+        system: c.system!.StarSystem ?? null,
+        system_address: c.system!.SystemAddress ?? null,
         rings: [{ Name: 'Test A Ring' }],
         reserve_level: 'PristineResources',
         ring_evidence: evidence,
-      },
+      }),
     },
     hotspots: {
       spot: {

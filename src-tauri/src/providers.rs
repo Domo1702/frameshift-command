@@ -819,13 +819,17 @@ mod tests {
             let mut db = crate::db::Database::memory().unwrap();
             crate::journal::scan(&mut db, std::path::Path::new(&dir), true).unwrap();
             for c in db.state.commanders.values() {
-                for (key, body) in c.surface_bodies.iter() {
+                // The engine reads bodies as JSON.
+                let bodies: std::collections::BTreeMap<&String, Value> = c
+                    .surface_bodies
+                    .iter()
+                    .map(|(k, b)| (k, json!(&**b)))
+                    .collect();
+                for (key, body) in &bodies {
                     let system = body["explorer_system_key"].as_str().unwrap_or_default();
-                    let context: Vec<&Value> = c
-                        .surface_bodies
+                    let context: Vec<&Value> = bodies
                         .values()
                         .filter(|b| b["explorer_system_key"].as_str() == Some(system))
-                        .map(|b| &**b)
                         .collect();
                     let coords = c
                         .explorer
@@ -833,7 +837,7 @@ mod tests {
                         .get(system)
                         .map(|s| s["coords"].clone())
                         .unwrap_or_default();
-                    let mut variants = vec![("full".to_owned(), body.clone())];
+                    let mut variants = vec![("full".to_owned(), (*body).clone())];
                     for field in [
                         "SurfaceTemperature",
                         "AtmosphereComposition",

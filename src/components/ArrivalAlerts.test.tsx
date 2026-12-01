@@ -74,7 +74,7 @@ describe('Arrival producers use unified manager', () => {
     expect(calls()).toHaveLength(1);
     expect(calls()[0].miningFindings).toHaveLength(2);
     const next = structuredClone(c);
-    next.surface_bodies!.body.rings.push({ Name: 'Test B Ring' });
+    next.surface_bodies!.body.rings!.push({ Name: 'Test B Ring' });
     next.hotspots.tritium = { ...next.hotspots.spot, body: 'Test B Ring', type: 'Tritium' };
     rerender(tree(next));
     expect(calls()).toHaveLength(2);

@@ -260,20 +260,21 @@ export function localMiningRows(
     });
   } else if (mode === 'Asteroid Mining') {
     const resourceTypes = asteroidResources.find((r) => r.name === resource)?.rings ?? [];
-    rows = bodies.flatMap((b) =>
-      b.ring_evidence?.provider !== source || !date(b.ring_evidence?.observed_at)
+    rows = bodies.flatMap((b) => {
+      const evidence = b.ring_evidence;
+      return evidence?.provider !== source || !date(evidence.observed_at)
         ? []
-        : (b.rings ?? []).flatMap((r: JournalRecord) => {
+        : (b.rings ?? []).flatMap((r) => {
             const composition = ringType(r.RingClass);
-            const row = base(b, b.ring_evidence.observed_at, true);
+            const row = base(b, evidence.observed_at, true);
             return row &&
               composition &&
               resourceTypes.includes(composition) &&
               typeof r.Name === 'string'
               ? [{ ...row, ring: r.Name, composition, resource }]
               : [];
-          }),
-    );
+          });
+    });
   } else {
     rows = bodies.flatMap((b) => {
       if (

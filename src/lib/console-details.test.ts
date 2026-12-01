@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { commanderDetails, systemCounts } from './console-details';
-import { commander, journalEvidence } from '../test/arrival-fixtures';
+import { commander, journalEvidence, surfaceBody } from '../test/arrival-fixtures';
 
 it('uses observed Commander and loadout values without confusing local system allegiance with personal affiliation', () => {
   const c = commander();
@@ -115,8 +115,8 @@ it('scopes survey totals and observed ringed/station counts to the active system
   c.system = { StarSystem: 'Sol', SystemAddress: 1 };
   c.companion.SystemSurvey = { '1': { BodyCount: 20 }, '2': { BodyCount: 99 } };
   c.surface_bodies = {
-    a: { system_address: 1, rings: [{}] },
-    b: { system_address: 2, rings: [{}] },
+    a: surfaceBody({ system_address: 1, rings: [{ Name: 'A 1 A Ring' }] }),
+    b: surfaceBody({ system_address: 2, rings: [{ Name: 'B 1 A Ring' }] }),
   };
   c.signals = {
     a: { system: 'Sol', SignalName: 'A', IsStation: true, evidence: journalEvidence() },

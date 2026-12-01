@@ -20,26 +20,31 @@ const MAP_PARTS: [&str; 5] = [
     "explorer.organics",
     "explorer.sales",
 ];
-/// The entries of one large map (`MAP_PARTS[part]`) as JSON: borrowed where the map holds JSON, serialised where
-/// it holds typed records. Built only for maps that may have changed.
-fn map_entries(c: &crate::state::Commander, part: usize) -> Vec<(&String, Cow<'_, Value>)> {
-    fn borrowed<'a>(map: &'a BTreeMap<String, Value>) -> Vec<(&'a String, Cow<'a, Value>)> {
-        map.iter().map(|(k, v)| (k, Cow::Borrowed(v))).collect()
+/// The keys of one large map (`MAP_PARTS[part]`).
+fn map_keys(c: &crate::state::Commander, part: usize) -> Vec<&String> {
+    match part {
+        0 => c.surface_bodies.keys().collect(),
+        1 => c.known_systems.keys().collect(),
+        2 => c.explorer.systems.keys().collect(),
+        3 => c.explorer.organics.keys().collect(),
+        _ => c.explorer.sales.keys().collect(),
     }
+}
+/// One entry of a large map as JSON: borrowed where the map holds JSON, serialised where it holds typed records, so
+/// only entries that may have changed are ever serialised.
+fn map_entry<'a>(c: &'a crate::state::Commander, part: usize, key: &str) -> Option<Cow<'a, Value>> {
     match part {
         0 => c
             .surface_bodies
-            .iter()
-            .map(|(k, v)| (k, Cow::Borrowed(&**v)))
-            .collect(),
+            .get(key)
+            .map(|b| Cow::Owned(serde_json::json!(&**b))),
         1 => c
             .known_systems
-            .iter()
-            .map(|(k, v)| (k, Cow::Owned(serde_json::json!(v))))
-            .collect(),
-        2 => borrowed(&c.explorer.systems),
-        3 => borrowed(&c.explorer.organics),
-        _ => borrowed(&c.explorer.sales),
+            .get(key)
+            .map(|s| Cow::Owned(serde_json::json!(s))),
+        2 => c.explorer.systems.get(key).map(Cow::Borrowed),
+        3 => c.explorer.organics.get(key).map(Cow::Borrowed),
+        _ => c.explorer.sales.get(key).map(Cow::Borrowed),
     }
 }
 /// Whether a large map is certainly unchanged: still the very same allocation as in the previous save.
@@ -119,26 +124,28 @@ fn persist_projection(
             if before.is_some_and(|b| same_map(part, b, c)) {
                 continue;
             }
-            let entries = map_entries(c, i);
-            let old_entries = before.map(|b| map_entries(b, i)).unwrap_or_default();
-            let old: BTreeMap<&String, &Value> =
-                old_entries.iter().map(|(k, v)| (*k, &**v)).collect();
-            for (key, value) in &entries {
-                let value: &Value = value;
-                // A body still shared with the previous save is unchanged; skip comparing its contents.
+            let keys = map_keys(c, i);
+            for key in &keys {
+                // A body still shared with the previous save is unchanged; skip serialising it.
                 let shared = i == 0
                     && before
                         .and_then(|b| b.surface_bodies.get(*key))
                         .zip(c.surface_bodies.get(*key))
                         .is_some_and(|(a, b)| crate::shared::Shared::same(a, b));
-                if !shared && old.get(key) != Some(&value) {
-                    write(id, part, key, value)?;
+                if shared {
+                    continue;
+                }
+                let value = map_entry(c, i, key).expect("a listed key");
+                if before.and_then(|b| map_entry(b, i, key)).as_deref() != Some(&*value) {
+                    write(id, part, key, &value)?;
                 }
             }
-            if old.len() + entries.len() > 0 {
-                let new: std::collections::BTreeSet<&String> =
-                    entries.iter().map(|(k, _)| *k).collect();
-                for key in old.keys().filter(|k| !new.contains(*k)) {
+            if let Some(before) = before {
+                let new: std::collections::BTreeSet<&String> = keys.iter().copied().collect();
+                for key in map_keys(before, i)
+                    .into_iter()
+                    .filter(|k| !new.contains(*k))
+                {
                     remove(id, part, key)?;
                 }
             }
@@ -779,13 +786,10 @@ impl Database {
                     );
                 }
                 for (key, row) in observed.surface_bodies.iter() {
-                    let target = c
-                        .surface_bodies
-                        .entry(key.clone())
-                        .or_insert_with(|| serde_json::json!({}).into());
-                    if let (Some(a), Some(b)) = (target.as_object_mut(), row.as_object()) {
-                        for (key, value) in b {
-                            a.entry(key.clone()).or_insert_with(|| value.clone());
+                    match c.surface_bodies.get_mut(key) {
+                        Some(target) => target.fill_missing(row),
+                        None => {
+                            c.surface_bodies.insert(key.clone(), row.clone());
                         }
                     }
                 }
@@ -2185,32 +2189,27 @@ mod tests {
             .unwrap();
         let db = Database::from_connection(db.connection).unwrap();
         let c = &db.state.commanders["F1:Live"];
+        let sol_1 = serde_json::json!(&*c.surface_bodies["1:Sol 1"]);
         assert_eq!(c.materials, original_materials);
         assert_eq!(c.credits, Some(500));
+        assert_eq!(sol_1["reserve_level"], "PristineResources");
+        assert_eq!(sol_1["rings"][0]["Name"], "Sol 1 A Ring");
         assert_eq!(
-            c.surface_bodies["1:Sol 1"]["reserve_level"],
-            "PristineResources"
-        );
-        assert_eq!(
-            c.surface_bodies["1:Sol 1"]["rings"][0]["Name"],
-            "Sol 1 A Ring"
-        );
-        assert_eq!(
-            c.surface_bodies["1:Sol 1"]["ring_evidence"]["observed_at"],
+            sol_1["ring_evidence"]["observed_at"],
             "2026-10-12T12:01:00Z"
         );
         assert_eq!(
             db.get_pref("surface_projection_version").unwrap(),
             Some(json!(2))
         );
-        assert_eq!(c.surface_bodies["1:Sol 1"]["materials"][0]["Percent"], 2.4);
-        assert_eq!(c.surface_bodies["1:Sol 1"]["signals"][0]["Count"], 4);
+        assert_eq!(sol_1["materials"][0]["Percent"], 2.4);
+        assert_eq!(sol_1["signals"][0]["Count"], 4);
         assert_eq!(
-            c.surface_bodies["1:Sol 1"]["composition_evidence"]["observed_at"],
+            sol_1["composition_evidence"]["observed_at"],
             "2026-10-12T12:01:00Z"
         );
         assert_eq!(
-            c.surface_bodies["1:Sol 1"]["signal_evidence"]["observed_at"],
+            sol_1["signal_evidence"]["observed_at"],
             "2026-10-12T12:00:00Z"
         );
         assert_eq!(

@@ -18,7 +18,7 @@ fn ring_hotspot_events_cannot_rename_or_remap_the_parent_planet_or_reannounce_bi
     );
     let c = &s.commanders["F1:Live"];
     assert!(c.surface_bodies.contains_key("1:A 2"));
-    assert_eq!(c.surface_bodies["1:A 2"]["body"], "A 2");
+    assert_eq!(c.surface_bodies["1:A 2"].body, "A 2");
     assert_eq!(c.explorer.systems["1"]["body_ids"]["2"], "1:A 2");
     assert_eq!(c.hotspots.len(), 1);
     assert_eq!(
@@ -109,10 +109,10 @@ fn scan_merges_partial_physical_fields_with_mapping_and_signals() {
         run(&mut s, v);
     }
     let b = &s.commanders["F1:Live"].surface_bodies["1:A 2"];
-    assert_eq!(b["Radius"], 1000000);
-    assert_eq!(b["signals"][0]["Count"], 4);
-    assert!(b["mapped_at"].is_string());
-    assert_eq!(b["genuses"].as_array().unwrap().len(), 1);
+    assert_eq!(b.radius, Some(1_000_000.0));
+    assert_eq!(b.biological_signals(), Some(4));
+    assert!(b.mapped_at.is_some());
+    assert_eq!(b.genuses.as_ref().map(Vec::len), Some(1));
 }
 fn organic(kind: &str, body: u64, t: &str) -> Value {
     json!({"event":"ScanOrganic","ScanType":kind,"SystemAddress":1,"Body":body,"Genus":"$Codex_Ent_Stratum_Genus_Name;","Species":"$Codex_Ent_Stratum_07_Name;","Variant":"$Codex_Ent_Stratum_07_A_Name;","timestamp":t})

@@ -61,7 +61,7 @@ impl BodyKey {
             id: v["Body"].as_u64()?,
         })
     }
-    fn row<'a>(&self, c: &'a Commander) -> Option<&'a Value> {
+    fn row<'a>(&self, c: &'a Commander) -> Option<&'a crate::surface_body::SurfaceBody> {
         let key =
             c.explorer.systems.get(&self.address)?["body_ids"][self.id.to_string()].as_str()?;
         c.surface_bodies.get(key).map(|row| &**row)
@@ -156,7 +156,7 @@ fn site_position<'a>(
     let at = timestamp_ms(status["timestamp"].as_str()?)?;
     let window = if sample { COORDINATE_WINDOW } else { freshness };
     let flags = status["Flags"].as_u64()?;
-    let body_name = body.row(c)?["body"].as_str().filter(|n| !n.is_empty())?;
+    let body_name = Some(body.row(c)?.body.as_str()).filter(|n| !n.is_empty())?;
     if at < floor
         || !(now - window..=now).contains(&at)
         || status["frameshift_available"] != true
@@ -1045,24 +1045,15 @@ fn active_body(c: &Commander) -> Option<BodyKey> {
     let id = sys["body_ids"].as_object()?.iter().find_map(|(id, key)| {
         c.surface_bodies
             .get(key.as_str()?)
-            .filter(|row| row["body"] == wanted)
+            .filter(|row| row.body == wanted)
             .and_then(|_| id.parse().ok())
     })?;
     Some(BodyKey { address: addr, id })
 }
 
 fn body_name(c: &Commander, body: &BodyKey) -> Option<String> {
-    body.row(c).and_then(|row| name(row, "body"))
-}
-fn signals(row: &Value) -> Option<u64> {
-    let items = row["signals"].as_array()?;
-    Some(
-        items
-            .iter()
-            .filter(|r| text(r, "Type").to_ascii_lowercase().contains("biological"))
-            .filter_map(|row| row["Count"].as_u64())
-            .sum(),
-    )
+    body.row(c)
+        .and_then(|row| crate::journal_fields::display_name(&row.body, 100))
 }
 
 fn navigation(
@@ -1380,10 +1371,7 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> ExobiologyView {
     let row = current_body.as_ref().and_then(|body| body.row(c));
     let radius = current
         .and_then(|(status, _)| status["PlanetRadius"].as_f64().filter(|m| *m > 0.))
-        .or_else(|| {
-            row.and_then(|row| row["Radius"].as_f64())
-                .filter(|m| *m > 0.)
-        });
+        .or_else(|| row.and_then(|row| row.radius).filter(|m| *m > 0.));
     let guidance = chain
         .filter(|chain| chain.status != ChainStatus::Analysed)
         .zip(current)
@@ -1430,11 +1418,13 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> ExobiologyView {
             Context::Landed
         },
     });
-    let survey = row.map(|row|json!({"body":row["body"],"system":row["system"],"signals":signals(row),"genera":row["genuses"],
-        "gravityG":row["SurfaceGravity"].as_f64().filter(|v|*v>=0.).map(|v|v/9.80665),
-        "atmosphere":row["Atmosphere"],"surfaceTemperatureK":row["SurfaceTemperature"],
-        "pressurePa":row["SurfacePressure"],"radiusM":radius,"landable":row["Landable"],
-        "scannedAt":row["scanned_at"],"mappedAt":row["mapped_at"]}));
+    let survey = row.map(|row| {
+        json!({"body":row.body,"system":row.system,"signals":row.biological_signals(),
+        "genera":row.genuses,"gravityG":row.surface_gravity.filter(|v|*v>=0.).map(|v|v/9.80665),
+        "atmosphere":row.atmosphere,"surfaceTemperatureK":row.surface_temperature,
+        "pressurePa":row.surface_pressure,"radiusM":radius,"landable":row.landable,
+        "scannedAt":row.scanned_at,"mappedAt":row.mapped_at})
+    });
     let inventory = state.settings.estimates.then(|| {
         let mut totals = value_summary(state.ledger.values());
         if !state.settings.conditional_bonus {
@@ -1446,16 +1436,16 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> ExobiologyView {
         let bodies:Vec<_> = c.explorer.current_system.parse::<u64>().ok().and_then(|addr| c.explorer.systems.get(&addr.to_string()).map(|sys| (addr,sys)))
             .into_iter().flat_map(|(addr,sys)| sys["body_ids"].as_object().into_iter().flatten().filter_map(move |(id,key)| {
                 let row = c.surface_bodies.get(key.as_str()?)?;
-                let count = signals(row);
-                if count.is_none() && row["Landable"] != true && row["mapped_at"].is_null() { return None; }
+                let count = row.biological_signals();
+                if count.is_none() && row.landable != Some(true) && row.mapped_at.is_none() { return None; }
                 let body = BodyKey{address:addr.to_string(),id:id.parse().ok()?};
                 let prefix = format!("{}:{}:",body.address,body.id);
                 let identified = c.explorer.organics.range(prefix.clone()..)
                     .take_while(|(key,_)|key.starts_with(&prefix))
                     .map(|(_,r)|json!({"species":name(r,"Species"),"variant":name(r,"Variant"),"complete":r["complete"]})).collect::<Vec<_>>();
-                Some(json!({"key":body,"body":row["body"],"signals":count,"identified":identified,
-                    "genera":row["genuses"],"analysed":identified.iter().filter(|r|r["complete"]==true).count(),
-                    "radius":row["Radius"],"landable":row["Landable"],"atmosphere":row["Atmosphere"],"mappedAt":row["mapped_at"]}))
+                Some(json!({"key":body,"body":row.body,"signals":count,"identified":identified,
+                    "genera":row.genuses,"analysed":identified.iter().filter(|r|r["complete"]==true).count(),
+                    "radius":row.radius,"landable":row.landable,"atmosphere":row.atmosphere,"mappedAt":row.mapped_at}))
             })).take(300).collect();
         let mut ledger: Vec<_> = state.ledger.values().collect();
         ledger.sort_by_key(|entry| std::cmp::Reverse(entry.at));

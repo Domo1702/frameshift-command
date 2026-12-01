@@ -56,7 +56,7 @@ it('requires matching journal ring evidence before claiming pristine and scopes 
     distance: 0,
   });
   expect(miningEvidence(rows[0])).toBe('JOURNAL CONFIRMED');
-  c.surface_bodies!.a.rings[0].Name = 'Different Ring';
+  c.surface_bodies!.a.rings![0].Name = 'Different Ring';
   expect(
     localMiningRows(c, false, 'Asteroid Mining', 'Reported Sites', 'Platinum', 'Sol', 100)[0]
       .reserve,

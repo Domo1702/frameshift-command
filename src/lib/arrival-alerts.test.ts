@@ -1,4 +1,4 @@
-import type { Evidence } from './types';
+import type { Evidence, SurfaceBody } from './types';
 import { describe, expect, it } from 'vitest';
 import {
   ArrivalTracker,
@@ -63,7 +63,7 @@ describe('Confirmed arrival opportunities', () => {
     expect(tracker.inspect(mining, true, false, now).opportunity?.spots).toHaveLength(1);
     const next = structuredClone(mining);
     next.hotspots.other = { ...next.hotspots.spot, body: 'Other B Ring' };
-    next.surface_bodies!.body.rings.push({ Name: 'Other B Ring' });
+    next.surface_bodies!.body.rings!.push({ Name: 'Other B Ring' });
     expect(tracker.inspect(next, true, false, now).opportunity?.spots).toHaveLength(1);
   });
   it('reports ordinary scanned hotspots as informational and never upgrades unknown reserves to Pristine', () => {
@@ -109,12 +109,13 @@ describe('Confirmed arrival opportunities', () => {
   it('joins pristine journal reserves with actual mapped signals on the same ring', () => {
     const c = withMining(commander());
     expect(pristineJournalSpots(c, now)).toHaveLength(1);
-    for (const change of [
+    const changes: Partial<SurfaceBody>[] = [
       { reserve_level: 'Major' },
       { rings: [{ Name: 'Other Ring' }] },
-      { ring_evidence: null },
+      { ring_evidence: undefined },
       { system_address: 9 },
-    ]) {
+    ];
+    for (const change of changes) {
       expect(
         pristineJournalSpots(
           { ...c, surface_bodies: { body: { ...c.surface_bodies!.body, ...change } } },
