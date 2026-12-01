@@ -143,7 +143,9 @@ describe('trustworthy operations telemetry', () => {
   });
   it('estimates the Mk II and ordinary collectors from recent launches, not inventory', () => {
     const c = commander();
-    c.ships['1'].Modules = [{ Item: 'int_multidronecontrol_miningv2_size5_class5', On: true }];
+    c.ships['1'].Modules = [
+      { Slot: 'Slot01_Size5', Item: 'int_multidronecontrol_miningv2_size5_class5', On: true },
+    ];
     c.operations!.collector_launches = [
       { timestamp: new Date(now - 100000).toISOString(), ship: '1', system: 'Sol' },
       { timestamp: new Date(now - 800000).toISOString(), ship: '1', system: 'Sol' },
@@ -157,9 +159,9 @@ describe('trustworthy operations telemetry', () => {
     });
     expect(collectorEstimate(c, now, false).count).toBeNull();
     c.ships['1'].Modules = [
-      { Item: 'int_dronecontrol_collection_size3_class5', On: true },
-      { Item: 'int_dronecontrol_collection_size5_class4', On: true },
-      { Item: 'int_dronecontrol_collection_size7_class5', On: false },
+      { Slot: 'Slot01_Size3', Item: 'int_dronecontrol_collection_size3_class5', On: true },
+      { Slot: 'Slot02_Size5', Item: 'int_dronecontrol_collection_size5_class4', On: true },
+      { Slot: 'Slot03_Size7', Item: 'int_dronecontrol_collection_size7_class5', On: false },
     ];
     expect(collectorEstimate(c, now)).toMatchObject({
       capacity: 5,

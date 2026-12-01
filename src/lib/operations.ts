@@ -185,7 +185,7 @@ export function commodityName(symbol: unknown, localized?: unknown): string {
 }
 export function shipOperational(c?: Commander) {
   const ship = c?.current_ship ? c.ships[c.current_ship] : undefined;
-  const modules = (Array.isArray(ship?.Modules) ? ship.Modules : []) as JournalRecord[];
+  const modules = ship?.Modules ?? [];
   const configured = modules
     .filter((r) => typeof r.Item === 'string' && !/^(null|empty|int_none)$/i.test(r.Item))
     .map((r) => {

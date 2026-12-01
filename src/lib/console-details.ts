@@ -67,7 +67,7 @@ export function commanderDetails(c?: Commander) {
     (f: JournalRecord) => f.Name === c.system?.SystemFaction?.Name,
   );
   const reputation = faction?.MyReputation;
-  const modules = Array.isArray(ship?.Modules) ? (ship.Modules as JournalRecord[]) : [];
+  const modules = ship?.Modules ?? [];
   const tags = !loadoutStatAvailable(ship, 'tags')
     ? []
     : [

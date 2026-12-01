@@ -4,6 +4,9 @@ import type { Evidence } from './generated/Evidence';
 import type { Cargo } from './generated/Cargo';
 export type { Evidence, Cargo };
 export type { CargoItem } from './generated/CargoItem';
+import type { Ship } from './generated/Ship';
+export type { Ship };
+export type { ShipModule } from './generated/ShipModule';
 export type Commander = {
   navigation?: import('./navigation-plan').NavigationState;
   operations?: import('./operations').Operations;
@@ -17,7 +20,7 @@ export type Commander = {
   system: JournalRecord | null;
   current_ship?: string | null;
   materials: Record<string, JournalRecord>;
-  ships: Record<string, JournalRecord>;
+  ships: Record<string, Ship>;
   stored_modules: JournalRecord[];
   engineers: Record<string, JournalRecord>;
   missions: Record<string, JournalRecord>;

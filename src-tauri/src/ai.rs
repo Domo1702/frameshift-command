@@ -42,8 +42,7 @@ fn tool_data(name: &str, c: &Commander) -> Value {
             .current_ship
             .as_ref()
             .and_then(|id| c.ships.get(id))
-            .cloned()
-            .unwrap_or(json!({"status":"UNKNOWN"})),
+            .map_or_else(|| json!({"status":"UNKNOWN"}), |ship| json!(ship)),
         "get_engineer_progress" => json!(c.engineers),
         "get_active_missions" => json!(c
             .missions

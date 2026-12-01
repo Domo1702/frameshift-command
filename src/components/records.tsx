@@ -143,7 +143,7 @@ export function CurrentShip({ c }: { c?: Commander }) {
         <h3>{ship.ShipName || shipName(ship.Ship)}</h3>
         <span className="cyan">{shipName(ship.Ship)}</span>
       </div>
-      <ShipVisual key={ship.Ship} symbol={ship.Ship} />
+      <ShipVisual key={ship.Ship} symbol={ship.Ship ?? ''} />
       <div className="ship-reading">
         <span>Journal jump range</span>
         <strong>

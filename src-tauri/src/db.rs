@@ -376,7 +376,7 @@ impl Database {
                 .current_ship
                 .as_ref()
                 .and_then(|id| c.ships.get(id))
-                .cloned();
+                .map(|ship| serde_json::json!(ship));
             let carrier = crate::carrier::owned(&c.carrier).map(|c| c.stats.clone());
             for (label, record) in [
                 ("Cached ship Loadout", ship),
@@ -556,12 +556,12 @@ impl Database {
             if let Some(c) = next.commanders.get_mut(&id) {
                 for (ship_id, fresh) in observed.ships {
                     if let Some(ship) = c.ships.get_mut(&ship_id) {
-                        if ship["Modules"] == fresh["Modules"]
-                            && ship["timestamp"] == fresh["timestamp"]
-                            && ship["loadout_status"] == fresh["loadout_status"]
-                            && fresh["loadout_stale_stats"].is_array()
+                        if ship.modules == fresh.modules
+                            && ship.timestamp == fresh.timestamp
+                            && ship.loadout_status == fresh.loadout_status
+                            && fresh.loadout_stale_stats.is_some()
                         {
-                            ship["loadout_stale_stats"] = fresh["loadout_stale_stats"].clone();
+                            ship.loadout_stale_stats = fresh.loadout_stale_stats.clone();
                         }
                     }
                 }
@@ -660,8 +660,8 @@ impl Database {
                 }
                 for (ship_id, identity) in observed.ships {
                     if let Some(ship) = c.ships.get_mut(&ship_id) {
-                        if ship["Ship"].is_null() && identity["Ship"].is_string() {
-                            ship["Ship"] = identity["Ship"].clone();
+                        if ship.ship.is_none() && identity.ship.is_some() {
+                            ship.ship = identity.ship.clone();
                         }
                     }
                 }
@@ -1449,9 +1449,7 @@ mod tests {
             .ships
             .get_mut("10")
             .unwrap()
-            .as_object_mut()
-            .unwrap()
-            .remove("loadout_stale_stats");
+            .loadout_stale_stats = None;
         db.save_state_and_prefs(
             old.clone(),
             &[
@@ -1468,7 +1466,8 @@ mod tests {
             .unwrap()
             .ships
             .get_mut("10")
-            .unwrap()["loadout_stale_stats"] = json!(["range"]);
+            .unwrap()
+            .loadout_stale_stats = Some(vec!["range".into()]);
         assert_eq!(
             serde_json::to_value(&db.state).unwrap(),
             serde_json::to_value(expected).unwrap()

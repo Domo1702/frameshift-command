@@ -382,7 +382,7 @@ fn inventory(v: &Value, at: i64, ship: &str, cached: bool) -> Option<Cargo> {
 }
 
 fn capacity(c: &Commander) -> Option<u64> {
-    c.ships.get(c.current_ship.as_ref()?)?["CargoCapacity"].as_u64()
+    c.ships.get(c.current_ship.as_ref()?)?.cargo_capacity
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
@@ -1913,7 +1913,13 @@ fn fixture_commander() -> Commander {
     Commander {
         current_ship: Some("1".into()),
         system: json!({"StarSystem":"Fixture mining system"}),
-        ships: BTreeMap::from([("1".into(), json!({"CargoCapacity":64}))]),
+        ships: BTreeMap::from([(
+            "1".into(),
+            crate::ships::Ship {
+                cargo_capacity: Some(64),
+                ..Default::default()
+            },
+        )]),
         ..Commander::new(
             "mining-fixture".into(),
             "Mining replay".into(),

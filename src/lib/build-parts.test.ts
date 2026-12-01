@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { catalog, type Module } from './catalog';
 import { newBuild, type Build } from './builder';
 import { buildParts, commanderFid, voiceBuilds, type BuildParts } from './build-parts';
-import type { Commander } from './types';
+import type { Commander, ShipModule } from './types';
 
 const base = (group: string, size: number, rating: string, guardian = false): Module =>
   catalog.modules.find(
@@ -39,7 +39,7 @@ function commander(extra: Partial<Commander> = {}): Commander {
     ...extra,
   };
 }
-function python(modules: Record<string, unknown>[], shipId = 7) {
+function python(modules: ShipModule[], shipId = 7) {
   return { [String(shipId)]: { Ship: 'python', ShipID: shipId, Modules: modules } };
 }
 function build(modules: Build['modules'], extra: Partial<Build> = {}): Build {

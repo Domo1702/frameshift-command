@@ -173,8 +173,14 @@ code reached in this stage. Each finding names the stage where the detailed work
    journal import), `state_round_trip` (a state saved by the old version loads and saves back unchanged) and
    `journal_field_trace` (the field after every event that changes it). Done: **cargo** (`Cargo`, `CargoItem`; 2,114
    changes across a 39,000-event real journal identical, the final import state and a reloaded old state identical;
-   readers in `state.rs`, `hud_telemetry.rs`, `operations.ts`, `markets.ts`). Next: ships, missions, materials,
-   engineers, then `system`.
+   readers in `state.rs`, `hud_telemetry.rs`, `operations.ts`, `markets.ts`). **ships** (`ships.rs`: `Ship`,
+   `ShipModule`, `Engineering`, `Modifier`, `FuelCapacity`; each keeps undeclared journal fields in a flattened `other`
+   map so records passed on to the planner, SLEF export and AI tools keep everything; stored ships load through
+   `state::lenient_map`, one ship at a time; `invalidate_engineered_readings` moved onto `Ship`). Checked: 961 ship
+   changes, the final import state and a reloaded old state identical except that `"Modules": null` (7,564
+   stored-ship snapshots) is now left out, which every reader already treated as absent. Typing caught three
+   undeclared front-end reads (`StationName`, `AmmoInClip`, `AmmoInHopper`), now declared. Next: missions,
+   materials, engineers, then `system`.
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and
@@ -417,7 +423,8 @@ code reached in this stage. Each finding names the stage where the detailed work
     data and will disappear with finding 1. Fix: handle as part of finding 1 rather than separately. Labels:
     `robustness`. Stages 4 and 5.
     **Status: in progress with finding 1.** Casts go as each projection is typed (cargo: the `as number` casts and
-    `JournalRecord` row annotations in `operations.ts` and `markets.ts`).
+    `JournalRecord` row annotations in `operations.ts` and `markets.ts`; ships: the `Modules`, `MaxJumpRange` and
+    `CargoCapacity` casts in `ship-readings.ts`, `markets.ts`, `operations.ts` and `console-details.ts`).
 
 21. Comment convention: the codebase explains intent in ordinary comments; only one `// WHY:` comment exists
     (`navigation-import.ts`, added this session). The standard's `// WHY:` form is not yet the house style. Fix: adopt

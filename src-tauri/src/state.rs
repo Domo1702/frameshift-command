@@ -144,6 +144,26 @@ where
         .ok())
 }
 
+/// Reads a stored map of projections, dropping (and logging) any entry that no longer matches its type.
+fn lenient_map<'de, D, T>(d: D) -> std::result::Result<BTreeMap<String, T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::de::DeserializeOwned,
+{
+    let rows = BTreeMap::<String, Value>::deserialize(d)?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|(key, value)| {
+            serde_json::from_value(value)
+                .map_err(|e| {
+                    tracing::warn!(error = %e, key, "A stored record no longer matches its type and was dropped")
+                })
+                .ok()
+                .map(|row| (key, row))
+        })
+        .collect())
+}
+
 impl Evidence {
     /// Evidence for a journal record observed at `timestamp` and read by the app at `retrieved_at`.
     pub fn journal(source: &str, timestamp: &str, historical: bool, retrieved_at: &str) -> Self {
@@ -179,7 +199,8 @@ pub struct Commander {
     pub system: Value,
     pub current_ship: Option<String>,
     pub materials: BTreeMap<String, Value>,
-    pub ships: BTreeMap<String, Value>,
+    #[serde(deserialize_with = "lenient_map")]
+    pub ships: BTreeMap<String, crate::ships::Ship>,
     pub stored_modules: Vec<Value>,
     pub engineers: BTreeMap<String, Value>,
     pub missions: BTreeMap<String, Value>,
@@ -305,69 +326,6 @@ fn rows(v: &Value, key: &str) -> Vec<Value> {
 // A craft changes one module, not cargo racks, fuel tanks or every fitted stat.
 // Keep affected calculations unavailable until the next complete Loadout. In
 // particular, all crafts may change mass, so live range must not use old mass.
-fn invalidate_engineered_readings(ship: &mut Value, craft: &Value) {
-    let scoped = !ship["loadout_status"]
-        .as_str()
-        .unwrap_or_default()
-        .to_lowercase()
-        .contains("changed")
-        && !ship["loadout_status"]
-            .as_str()
-            .unwrap_or_default()
-            .to_lowercase()
-            .contains("incomplete")
-        || ship["loadout_stale_stats"].is_array();
-    let slot = text(craft, "Slot");
-    let symbol = text(craft, "Module");
-    let matched = !slot.is_empty()
-        && !symbol.is_empty()
-        && ship["Modules"].as_array().is_some_and(|modules| {
-            modules
-                .iter()
-                .filter(|m| {
-                    m["Slot"]
-                        .as_str()
-                        .is_some_and(|s| s.eq_ignore_ascii_case(&slot))
-                        && m["Item"]
-                            .as_str()
-                            .is_some_and(|s| s.eq_ignore_ascii_case(&symbol))
-                })
-                .count()
-                == 1
-        });
-    if scoped && matched {
-        let mut stale = ship["loadout_stale_stats"]
-            .as_array()
-            .cloned()
-            .unwrap_or_default();
-        let lower_slot = slot.to_lowercase();
-        let lower_symbol = symbol.to_lowercase();
-        for stat in [
-            Some("range"),
-            [
-                "smallhardpoint",
-                "mediumhardpoint",
-                "largehardpoint",
-                "hugehardpoint",
-            ]
-            .iter()
-            .any(|s| lower_slot.starts_with(s))
-            .then_some("dps"),
-            lower_symbol.contains("shield").then_some("shield"),
-        ]
-        .into_iter()
-        .flatten()
-        {
-            if !stale.iter().any(|s| s == stat) {
-                stale.push(json!(stat));
-            }
-        }
-        ship["loadout_stale_stats"] = json!(stale);
-    } else if let Some(object) = ship.as_object_mut() {
-        object.remove("loadout_stale_stats");
-    }
-    ship["loadout_status"] = json!("Changed since last Loadout; cached");
-}
 fn warn(c: &mut Commander, message: &str) {
     if !c.warnings.iter().any(|x| x == message) {
         c.warnings.push(message.into());
@@ -658,11 +616,11 @@ impl GalaxyState {
                     c.current_ship = id(v, "ShipID");
                 }
                 if let (true, Some(ship_key)) = (v["Ship"].is_string(), id(v, "ShipID")) {
-                    let row = c.ships.entry(ship_key).or_insert(json!({}));
-                    row["Ship"] = v["Ship"].clone();
-                    row["ShipID"] = v["ShipID"].clone();
-                    row["ShipName"] = v["ShipName"].clone();
-                    row["evidence"] = json!(evidence);
+                    let row = c.ships.entry(ship_key).or_default();
+                    row.ship = v["Ship"].as_str().map(str::to_owned);
+                    row.ship_id = v["ShipID"].as_u64();
+                    row.ship_name = v["ShipName"].as_str().map(str::to_owned);
+                    row.evidence = Some(evidence.clone());
                 }
             }
             "Location" | "FSDJump" | "CarrierJump" => {
@@ -715,14 +673,14 @@ impl GalaxyState {
                 }
                 if let Some(ship_key) = &c.current_ship {
                     if let Some(s) = c.ships.get_mut(ship_key) {
-                        s["StarSystem"] = v["StarSystem"].clone();
-                        s["fuel_reading_after"] = v["timestamp"].clone();
+                        s.star_system = v["StarSystem"].as_str().map(str::to_owned);
+                        s.fuel_reading_after = v["timestamp"].as_str().map(str::to_owned);
                     }
                 }
             }
             "FuelScoop" | "RefuelAll" | "RefuelPartial" => {
                 if let Some(ship) = c.current_ship.as_ref().and_then(|s| c.ships.get_mut(s)) {
-                    ship["fuel_reading_after"] = v["timestamp"].clone();
+                    ship.fuel_reading_after = v["timestamp"].as_str().map(str::to_owned);
                 }
             }
             "Docked" => {
@@ -866,33 +824,37 @@ impl GalaxyState {
                             .insert(format!("EngineerCraft:{ship_id}:{slot}"), row);
                     }
                     if let Some(ship) = c.current_ship.as_ref().and_then(|s| c.ships.get_mut(s)) {
-                        invalidate_engineered_readings(ship, v);
+                        ship.invalidate_engineered_readings(v);
                     }
                 }
             }
             "Loadout" => {
                 if let Some(key) = id(v, "ShipID") {
                     c.current_ship = Some(key.clone());
-                    let mut ship = v.clone();
-                    ship["StarSystem"] = c.system["StarSystem"].clone();
-                    ship["loadout_status"] = json!(if historical {
-                        "Cached journal loadout"
-                    } else {
-                        "Verified at event time"
-                    });
-                    ship["evidence"] = json!(evidence);
                     c.assets = v["ShipValue"].as_i64();
-                    c.ships.insert(key, ship);
+                    if let Some(mut ship) = crate::ships::Ship::from_record(v) {
+                        ship.star_system = c.system["StarSystem"].as_str().map(str::to_owned);
+                        ship.loadout_status = Some(
+                            if historical {
+                                "Cached journal loadout"
+                            } else {
+                                "Verified at event time"
+                            }
+                            .into(),
+                        );
+                        ship.evidence = Some(evidence.clone());
+                        c.ships.insert(key, ship);
+                    }
                 }
             }
             "ShipyardSwap" | "ShipyardNew" => {
                 if let Some(ship_key) = id(v, "ShipID") {
                     c.current_ship = Some(ship_key.clone());
                     if v["ShipType"].is_string() {
-                        let ship = c.ships.entry(ship_key).or_insert(json!({}));
-                        ship["Ship"] = v["ShipType"].clone();
-                        ship["ShipID"] = v["ShipID"].clone();
-                        ship["evidence"] = json!(evidence);
+                        let ship = c.ships.entry(ship_key).or_default();
+                        ship.ship = v["ShipType"].as_str().map(str::to_owned);
+                        ship.ship_id = v["ShipID"].as_u64();
+                        ship.evidence = Some(evidence.clone());
                     }
                 }
             }
@@ -910,18 +872,20 @@ impl GalaxyState {
                 c.ships
                     .retain(|key, _| owned.contains(key) || c.current_ship.as_ref() == Some(key));
                 for field in ["ShipsHere", "ShipsRemote"] {
-                    for mut ship in rows(v, field) {
-                        let Some(key) = id(&ship, "ShipID") else {
+                    for row in rows(v, field) {
+                        let Some(key) = id(&row, "ShipID") else {
                             continue;
                         };
-                        let old = c.ships.get(&key).cloned().unwrap_or(json!({}));
+                        let Some(mut ship) = crate::ships::Ship::from_record(&row) else {
+                            continue;
+                        };
                         if field == "ShipsHere" {
-                            ship["StarSystem"] = c.system["StarSystem"].clone();
+                            ship.star_system = c.system["StarSystem"].as_str().map(str::to_owned);
                         }
-                        ship["Ship"] = ship["ShipType"].clone();
-                        ship["Modules"] = old["Modules"].clone();
-                        ship["loadout_status"] = json!("Stored ship; cached or unknown loadout");
-                        ship["evidence"] = json!(evidence);
+                        ship.ship = ship.ship_type.clone();
+                        ship.modules = c.ships.get(&key).and_then(|old| old.modules.clone());
+                        ship.loadout_status = Some("Stored ship; cached or unknown loadout".into());
+                        ship.evidence = Some(evidence.clone());
                         c.ships.insert(key, ship);
                     }
                 }
@@ -929,10 +893,8 @@ impl GalaxyState {
             "ModuleBuy" | "ModuleSell" | "ModuleStore" | "ModuleRetrieve" | "MassModuleStore"
             | "ModuleSwap" => {
                 if let Some(ship) = c.current_ship.as_ref().and_then(|s| c.ships.get_mut(s)) {
-                    if let Some(object) = ship.as_object_mut() {
-                        object.remove("loadout_stale_stats");
-                    }
-                    ship["loadout_status"] = json!("Changed since last Loadout; cached");
+                    ship.loadout_stale_stats = None;
+                    ship.loadout_status = Some("Changed since last Loadout; cached".into());
                 }
             }
             "StoredModules" => {
@@ -2200,38 +2162,51 @@ mod tests {
         s.apply(&loadout, "live", false);
         s.apply(&json!({"event":"EngineerCraft","Slot":"TinyHardpoint2","Module":"hpt_heatsinklauncher_turret_tiny"}),"live",false);
         assert_eq!(
-            s.commanders["F1:Live"].ships["10"]["loadout_stale_stats"],
-            json!(["range"])
+            s.commanders["F1:Live"].ships["10"].loadout_stale_stats,
+            Some(["range"].map(String::from).to_vec())
         );
-        assert_eq!(s.commanders["F1:Live"].ships["10"]["CargoCapacity"], 235);
+        assert_eq!(
+            s.commanders["F1:Live"].ships["10"].cargo_capacity,
+            Some(235)
+        );
         s.apply(&json!({"event":"EngineerCraft","Slot":"Slot06_Size4","Module":"int_shieldgenerator_size4_class2"}),"live",false);
         assert_eq!(
-            s.commanders["F1:Live"].ships["10"]["loadout_stale_stats"],
-            json!(["range", "shield"])
+            s.commanders["F1:Live"].ships["10"].loadout_stale_stats,
+            Some(["range", "shield"].map(String::from).to_vec())
         );
         s.apply(&json!({"event":"EngineerCraft","Slot":"SmallHardpoint1","Module":"hpt_beamlaser_fixed_small"}),"live",false);
         assert_eq!(
-            s.commanders["F1:Live"].ships["10"]["loadout_stale_stats"],
-            json!(["range", "shield", "dps"])
+            s.commanders["F1:Live"].ships["10"].loadout_stale_stats,
+            Some(["range", "shield", "dps"].map(String::from).to_vec())
         );
         s.apply(&json!({"event":"ModuleSwap"}), "live", false);
-        assert!(s.commanders["F1:Live"].ships["10"]["loadout_stale_stats"].is_null());
+        assert!(s.commanders["F1:Live"].ships["10"]
+            .loadout_stale_stats
+            .is_none());
         s.apply(&json!({"event":"EngineerCraft","Slot":"TinyHardpoint2","Module":"hpt_heatsinklauncher_turret_tiny"}),"live",false);
-        assert!(s.commanders["F1:Live"].ships["10"]["loadout_stale_stats"].is_null());
+        assert!(s.commanders["F1:Live"].ships["10"]
+            .loadout_stale_stats
+            .is_none());
         s.apply(&loadout, "live", false);
-        assert!(s.commanders["F1:Live"].ships["10"]["loadout_stale_stats"].is_null());
+        assert!(s.commanders["F1:Live"].ships["10"]
+            .loadout_stale_stats
+            .is_none());
         s.apply(
             &json!({"event":"EngineerCraft","Slot":"TinyHardpoint2","Module":"different_module"}),
             "live",
             false,
         );
-        assert!(s.commanders["F1:Live"].ships["10"]["loadout_stale_stats"].is_null());
+        assert!(s.commanders["F1:Live"].ships["10"]
+            .loadout_stale_stats
+            .is_none());
         s.apply(
             &json!({"event":"ShipyardSwap","ShipID":11,"ShipType":"Mamba"}),
             "live",
             false,
         );
-        assert!(s.commanders["F1:Live"].ships["11"]["loadout_stale_stats"].is_null());
+        assert!(s.commanders["F1:Live"].ships["11"]
+            .loadout_stale_stats
+            .is_none());
     }
 
     #[test]
@@ -2346,8 +2321,8 @@ mod tests {
             false,
         );
         assert_eq!(
-            restored.commanders["F1:Live"].ships["99"]["Ship"],
-            "federation_corvette"
+            restored.commanders["F1:Live"].ships["99"].ship.as_deref(),
+            Some("federation_corvette")
         );
         restored.apply(
             &json!({"event":"FSDJump","StarSystem":"Sol","SystemAddress":1}),

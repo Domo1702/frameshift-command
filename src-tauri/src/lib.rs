@@ -57,6 +57,7 @@ pub mod providers;
 pub mod reference_data;
 mod renderer_recovery;
 pub mod route_knowledge;
+pub mod ships;
 mod snapshot_stream;
 pub mod spansh_gate;
 #[cfg(all(feature = "desktop", windows))]

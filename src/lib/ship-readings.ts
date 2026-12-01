@@ -105,7 +105,8 @@ function weaponDps(r: JournalRecord, m?: Module): number | null {
 }
 export function shipReadings(c?: Commander) {
   const ship = c?.current_ship != null ? c.ships[c.current_ship] : undefined;
-  const max = finite(ship?.MaxJumpRange) ? (ship.MaxJumpRange as number) : null;
+  const range = ship?.MaxJumpRange;
+  const max = finite(range) ? range : null;
   const result = {
     range: max,
     rangeBasis: 'Last journal maximum jump range',
@@ -113,7 +114,7 @@ export function shipReadings(c?: Commander) {
     shield: null as number | null,
   };
   if (!ship || !Array.isArray(ship.Modules)) return result;
-  const rows = (ship.Modules as JournalRecord[]).filter(
+  const rows = ship.Modules.filter(
     (r) => typeof r.Item === 'string' && !/^(null|empty|int_none)$/i.test(r.Item),
   );
   const enabled = rows.filter((r) => r.On !== false && r.Health !== 0);

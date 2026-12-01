@@ -200,10 +200,9 @@ export function tradingShip(c?: Commander) {
   const pad =
     ({ 1: 'S', 2: 'M', 3: 'L' } as Record<number, string>)[Number(hull?.properties.class)] ??
     'Unknown';
+  const hold = ship?.CargoCapacity;
   const capacity =
-    validNumber(ship?.CargoCapacity) && !/changed|incomplete/i.test(ship?.loadout_status ?? '')
-      ? (ship.CargoCapacity as number)
-      : null;
+    validNumber(hold) && !/changed|incomplete/i.test(ship?.loadout_status ?? '') ? hold : null;
   const inventory = c?.cargo?.Inventory;
   const current =
     Array.isArray(inventory) &&
