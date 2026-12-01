@@ -5,6 +5,7 @@ import { routeVoice, voiceRoutes, voiceWaypoints } from './route-voice';
 import { emptyNavigation, type RoutePlan } from './navigation-plan';
 import { useApp } from './store';
 import type { Commander, Snapshot } from './types';
+import { CommandError } from './command-error';
 
 const route = (id: string, kind: RoutePlan['kind'], systems: string[]): RoutePlan => ({
   id,
@@ -138,7 +139,9 @@ describe('routeVoice', () => {
   });
 
   it("passes the backend's refusal text on as track_refused, and other failures on as failures", async () => {
-    vi.mocked(command).mockRejectedValueOnce('This plan belongs to another carrier');
+    vi.mocked(command).mockRejectedValueOnce(
+      new CommandError('refused', 'This plan belongs to another carrier'),
+    );
     expect(await routeVoice.track('a')).toEqual({
       ok: false,
       code: 'track_refused',
@@ -147,5 +150,8 @@ describe('routeVoice', () => {
     const broken = new TypeError('IPC unavailable');
     vi.mocked(command).mockRejectedValueOnce(broken);
     await expect(routeVoice.track('a')).rejects.toBe(broken);
+    const storage = new CommandError('storage', 'Database unavailable');
+    vi.mocked(command).mockRejectedValueOnce(storage);
+    await expect(routeVoice.track('a')).rejects.toBe(storage);
   });
 });

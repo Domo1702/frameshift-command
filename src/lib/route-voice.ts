@@ -2,6 +2,7 @@ import { commanderFid, type Refusal } from './build-parts';
 import { navigationAction } from './navigation-action';
 import type { NavigationState, RoutePlan, Waypoint } from './navigation-plan';
 import { activeCommander, refused } from './voice-commander';
+import { CommandError } from './command-error';
 
 /**
  * The saved routes Elite Intel reads and flies by voice, answered from the commander the game is running. Elite
@@ -137,10 +138,11 @@ export const routeVoice: RouteVoice = {
         value: id,
       });
     } catch (e) {
-      // WHY: the backend refuses with its own text ("Switch to the plan's ship ..."), which the commander should
-      // hear. Anything else is a failure, not a refusal, and must not be spoken as one: it reaches lookup_failed.
-      if (typeof e !== 'string') throw e;
-      return { ok: false, code: 'track_refused', message: e };
+      // WHY: a refusal carries the route rules' own text ("Switch to the plan's ship ..."), which the commander
+      // should hear. Anything else is a failure, not a refusal, and must not be spoken as one: it reaches
+      // lookup_failed. Elite Intel's protocol code for a refusal stays `track_refused`.
+      if (!(e instanceof CommandError) || e.code !== 'refused') throw e;
+      return { ok: false, code: 'track_refused', message: e.message };
     }
     return { ok: true, fid: commanderFid(commander), id };
   },

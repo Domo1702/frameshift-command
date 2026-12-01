@@ -37,19 +37,20 @@ fn persist(
     app: &tauri::AppHandle,
     root: &std::path::Path,
     settings: &EngineSettings,
-) -> Result<(), String> {
-    app.state::<Runtime>()
+) -> crate::error::CommandResult<()> {
+    (app.state::<Runtime>()
         .disk
         .lock()
         .map_err(|_| "Database lock failed")?
-        .set_pref(PREF, &json!({"root":root,"settings":settings}))
+        .set_pref(PREF, &json!({"root":root,"settings":settings})))
+    .map_err(crate::error::AppError::from)
 }
 #[tauri::command]
 pub fn voice_library_configure(
     app: tauri::AppHandle,
     settings: EngineSettings,
     folder: Option<String>,
-) -> Result<(), String> {
+) -> crate::error::CommandResult<()> {
     let runtime = app.state::<VoiceRuntime>();
     let mut l = runtime
         .library
@@ -83,7 +84,7 @@ pub fn voice_library_configure(
 pub fn voice_library_install(
     app: tauri::AppHandle,
     archives: Option<Vec<String>>,
-) -> Result<(), String> {
+) -> crate::error::CommandResult<()> {
     let runtime = app.state::<VoiceRuntime>();
     let library = runtime.library.clone();
     {
@@ -108,7 +109,10 @@ pub fn voice_library_install(
     Ok(())
 }
 #[tauri::command]
-pub async fn voice_library_maintain(app: tauri::AppHandle, action: String) -> Result<(), String> {
+pub async fn voice_library_maintain(
+    app: tauri::AppHandle,
+    action: String,
+) -> crate::error::CommandResult<()> {
     let runtime = app.state::<VoiceRuntime>();
     if action == "remove" {
         let settings = app
@@ -167,5 +171,5 @@ pub async fn voice_library_maintain(app: tauri::AppHandle, action: String) -> Re
     .await
     .map_err(|e| e.to_string())?;
     crate::voice::voice_refresh(app.state::<VoiceRuntime>())?;
-    result
+    (result).map_err(crate::error::AppError::from)
 }

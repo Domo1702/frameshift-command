@@ -4,6 +4,7 @@ import demoText from '../../fixtures/demo.jsonl?raw';
 import type { Commander, Snapshot, JournalRecord } from './types';
 import { leaveStation, observeStation, rotateConsoleArtwork } from './station-location';
 import { SnapshotReceiver, type SnapshotFrame } from './snapshot-stream';
+import { commandError } from './command-error';
 type BuildRecord = { commanderId?: string };
 export const desktop = isTauri();
 const listeners = new Set<(s: Snapshot) => void>();
@@ -277,9 +278,11 @@ function notify() {
 }
 export async function command<T>(name: string, args: JournalRecord = {}): Promise<T> {
   if (desktop)
-    return name === 'get_snapshot'
-      ? (snapshotReceiver.refresh() as Promise<T>)
-      : invoke<T>(name, args);
+    return (
+      name === 'get_snapshot' ? (snapshotReceiver.refresh() as Promise<T>) : invoke<T>(name, args)
+    ).catch((e: unknown) => {
+      throw commandError(e);
+    });
   switch (name) {
     case 'get_snapshot':
       return structuredClone(preview) as T;

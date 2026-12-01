@@ -746,9 +746,12 @@ pub fn shutdown(app: &tauri::AppHandle) {
 }
 
 #[tauri::command]
-pub fn tactical_hud_sync(runtime: State<'_, HudRuntime>, frame: Presentation) -> Result<HudStatus> {
+pub fn tactical_hud_sync(
+    runtime: State<'_, HudRuntime>,
+    frame: Presentation,
+) -> crate::error::CommandResult<HudStatus> {
     frame.validate()?;
-    runtime.with(|inner| {
+    (runtime.with(|inner| {
         if frame.enabled
             && !inner
                 .frame
@@ -768,10 +771,13 @@ pub fn tactical_hud_sync(runtime: State<'_, HudRuntime>, frame: Presentation) ->
         inner.frame = Some(frame);
         inner.frame_revision = inner.frame_revision.wrapping_add(1);
         inner.status()
-    })
+    }))
+    .map_err(crate::error::AppError::from)
 }
 #[tauri::command]
-pub fn tactical_hud_status(runtime: State<'_, HudRuntime>) -> Result<HudStatus> {
+pub fn tactical_hud_status(
+    runtime: State<'_, HudRuntime>,
+) -> crate::error::CommandResult<HudStatus> {
     runtime
         .shared
         .state
@@ -780,12 +786,14 @@ pub fn tactical_hud_status(runtime: State<'_, HudRuntime>) -> Result<HudStatus> 
         .map_err(|_| "Tactical HUD state unavailable".into())
 }
 #[tauri::command]
-pub fn tactical_hud_production(runtime: State<'_, HudRuntime>) -> Result<View> {
-    runtime.with(|inner| inner.production.latest(now_ms()))
+pub fn tactical_hud_production(
+    runtime: State<'_, HudRuntime>,
+) -> crate::error::CommandResult<View> {
+    (runtime.with(|inner| inner.production.latest(now_ms()))).map_err(crate::error::AppError::from)
 }
 
 #[tauri::command]
-pub fn tactical_hud_mining(app: tauri::AppHandle) -> Result<Option<Value>> {
+pub fn tactical_hud_mining(app: tauri::AppHandle) -> crate::error::CommandResult<Option<Value>> {
     let runtime = app.state::<crate::desktop::Runtime>();
     if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
         return Ok(None);
@@ -800,8 +808,12 @@ pub fn tactical_hud_mining(app: tauri::AppHandle) -> Result<Option<Value>> {
 }
 
 #[tauri::command]
-pub fn tactical_hud_mining_replay(scenario: Option<String>, cursor: usize) -> Result<Value> {
-    crate::mining_intel::replay(scenario.as_deref().unwrap_or("laser"), cursor)
+pub fn tactical_hud_mining_replay(
+    scenario: Option<String>,
+    cursor: usize,
+) -> crate::error::CommandResult<Value> {
+    (crate::mining_intel::replay(scenario.as_deref().unwrap_or("laser"), cursor))
+        .map_err(crate::error::AppError::from)
 }
 
 #[tauri::command]
@@ -810,7 +822,7 @@ pub fn tactical_hud_mining_control(
     scope: String,
     action: String,
     payload: Value,
-) -> Result<Value> {
+) -> crate::error::CommandResult<Value> {
     let runtime = app.state::<crate::desktop::Runtime>();
     if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
         return Err("Choose a live Commander to edit mining intelligence.".into());
@@ -859,7 +871,9 @@ pub fn tactical_hud_mining_control(
 }
 
 #[tauri::command]
-pub fn tactical_hud_exobiology(app: tauri::AppHandle) -> Result<Option<Value>> {
+pub fn tactical_hud_exobiology(
+    app: tauri::AppHandle,
+) -> crate::error::CommandResult<Option<Value>> {
     let runtime = app.state::<crate::desktop::Runtime>();
     if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
         return Ok(None);
@@ -874,8 +888,11 @@ pub fn tactical_hud_exobiology(app: tauri::AppHandle) -> Result<Option<Value>> {
 }
 
 #[tauri::command]
-pub fn tactical_hud_exobiology_replay(scenario: String, cursor: usize) -> Result<Value> {
-    crate::hud_exobiology::replay(&scenario, cursor)
+pub fn tactical_hud_exobiology_replay(
+    scenario: String,
+    cursor: usize,
+) -> crate::error::CommandResult<Value> {
+    (crate::hud_exobiology::replay(&scenario, cursor)).map_err(crate::error::AppError::from)
 }
 
 #[tauri::command]
@@ -884,7 +901,7 @@ pub fn tactical_hud_exobiology_control(
     scope: String,
     action: String,
     payload: Value,
-) -> Result<Value> {
+) -> crate::error::CommandResult<Value> {
     let runtime = app.state::<crate::desktop::Runtime>();
     if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
         return Err("Choose a live Commander.".into());
@@ -938,18 +955,23 @@ pub fn tactical_hud_capabilities() -> &'static [crate::hud_telemetry::Capability
     crate::hud_telemetry::CAPABILITIES
 }
 #[tauri::command]
-pub fn tactical_hud_export(runtime: State<'_, HudRuntime>) -> Result<Value> {
-    runtime.with(|inner| inner.production.diagnostics_export())
+pub fn tactical_hud_export(runtime: State<'_, HudRuntime>) -> crate::error::CommandResult<Value> {
+    (runtime.with(|inner| inner.production.diagnostics_export()))
+        .map_err(crate::error::AppError::from)
 }
 #[tauri::command]
 pub fn tactical_hud_replay(
     scenario: String,
     cursor: usize,
-) -> Result<crate::hud_telemetry::ReplayFrame> {
-    crate::hud_telemetry::replay(&scenario, cursor)
+) -> crate::error::CommandResult<crate::hud_telemetry::ReplayFrame> {
+    (crate::hud_telemetry::replay(&scenario, cursor)).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
-pub fn tactical_hud_notice(app: tauri::AppHandle, action: String, id: String) -> Result<View> {
+pub fn tactical_hud_notice(
+    app: tauri::AppHandle,
+    action: String,
+    id: String,
+) -> crate::error::CommandResult<View> {
     if action == "dismiss" {
         crate::voice::cancel_hud(&app, Some(&id));
     }
@@ -970,7 +992,7 @@ pub fn tactical_hud_action(
     app: tauri::AppHandle,
     runtime: State<'_, HudRuntime>,
     action: String,
-) -> Result<HudStatus> {
+) -> crate::error::CommandResult<HudStatus> {
     if matches!(action.as_str(), "hide" | "stop" | "test" | "restart") {
         crate::voice::cancel_hud(&app, None);
     }

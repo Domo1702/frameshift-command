@@ -62,8 +62,8 @@ pub fn publish(app: &tauri::AppHandle) {
     }
 }
 #[tauri::command]
-pub fn get_carrier_state(app: tauri::AppHandle) -> Result<Value> {
-    payload(&app)
+pub fn get_carrier_state(app: tauri::AppHandle) -> crate::error::CommandResult<Value> {
+    (payload(&app)).map_err(crate::error::AppError::from)
 }
 
 fn configure_window(app: &tauri::AppHandle, s: &Value) -> Result<()> {
@@ -113,15 +113,21 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     configure_window(app, &settings(app)?)
 }
 #[tauri::command]
-pub async fn configure_carrier_overlay(app: tauri::AppHandle, value: Value) -> Result<Value> {
+pub async fn configure_carrier_overlay(
+    app: tauri::AppHandle,
+    value: Value,
+) -> crate::error::CommandResult<Value> {
     let s = normalize(&value);
     save(&app, &s)?;
     configure_window(&app, &s)?;
     publish(&app);
-    payload(&app)
+    (payload(&app)).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
-pub async fn carrier_overlay_action(app: tauri::AppHandle, action: String) -> Result<()> {
+pub async fn carrier_overlay_action(
+    app: tauri::AppHandle,
+    action: String,
+) -> crate::error::CommandResult<()> {
     match action.as_str() {
         "top-right" | "bottom-right" => {
             let w = app

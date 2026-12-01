@@ -144,14 +144,14 @@ fn status(app: &tauri::AppHandle) -> Result<Value> {
     )
 }
 #[tauri::command]
-pub fn notification_overlay_status(app: tauri::AppHandle) -> Result<Value> {
-    status(&app)
+pub fn notification_overlay_status(app: tauri::AppHandle) -> crate::error::CommandResult<Value> {
+    (status(&app)).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
 pub async fn notification_overlay_present(
     app: tauri::AppHandle,
     presentation: Option<Value>,
-) -> Result<bool> {
+) -> crate::error::CommandResult<bool> {
     if let Some(ref p) = presentation {
         let until = p["until"].as_i64().ok_or("Missing notification deadline")?;
         let now = chrono::Utc::now().timestamp_millis();
@@ -231,7 +231,10 @@ pub async fn notification_overlay_present(
 }
 
 #[tauri::command]
-pub fn notification_overlay_ready(app: tauri::AppHandle, id: Option<String>) -> Result<()> {
+pub fn notification_overlay_ready(
+    app: tauri::AppHandle,
+    id: Option<String>,
+) -> crate::error::CommandResult<()> {
     let state = app.state::<OverlayRuntime>();
     let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
     s.ready = true;
@@ -248,7 +251,7 @@ pub fn notification_overlay_ready(app: tauri::AppHandle, id: Option<String>) -> 
     Ok(())
 }
 #[tauri::command]
-pub fn notification_sound(app: tauri::AppHandle, id: String) -> Result<()> {
+pub fn notification_sound(app: tauri::AppHandle, id: String) -> crate::error::CommandResult<()> {
     if id.is_empty() || id.len() > 200 {
         return Err("Invalid sound identity".into());
     }

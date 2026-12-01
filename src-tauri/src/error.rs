@@ -1,0 +1,102 @@
+//! The error every Tauri command returns: a stable code the front end can act on, and the message it shows
+//! (CODING_STANDARD.md, "Consistent error contract"). Modules keep using `crate::db::Result` with string
+//! messages; a plain message becomes `internal` until its module classifies it.
+
+use serde::Serialize;
+
+/// What kind of failure a command reports. Stable: the front end and integrations may branch on it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum ErrorCode {
+    /// The request cannot be accepted as given.
+    InvalidInput,
+    /// What was asked for does not exist.
+    NotFound,
+    /// A consent or opt-in is needed first.
+    ConsentRequired,
+    /// Not available during the simulated replay.
+    ReplayActive,
+    /// The context changed while the request ran; asking again is fine.
+    StateChanged,
+    /// Too soon after the last request; retry shortly.
+    Throttled,
+    /// A service, network or operating-system facility is not available.
+    Unavailable,
+    /// A valid request that the rules refuse.
+    Refused,
+    /// Stopped by the commander.
+    Cancelled,
+    /// The local database failed.
+    Storage,
+    /// Not classified yet.
+    Internal,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[ts(export)]
+pub struct AppError {
+    pub code: ErrorCode,
+    /// What the commander sees.
+    pub message: String,
+}
+
+impl AppError {
+    pub fn new(code: ErrorCode, message: impl Into<String>) -> Self {
+        Self {
+            code,
+            message: message.into(),
+        }
+    }
+}
+
+impl std::fmt::Display for AppError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+/// A message from a module that has not classified its errors yet.
+impl From<String> for AppError {
+    fn from(message: String) -> Self {
+        Self::new(ErrorCode::Internal, message)
+    }
+}
+
+impl From<&str> for AppError {
+    fn from(message: &str) -> Self {
+        Self::new(ErrorCode::Internal, message)
+    }
+}
+
+/// What every Tauri command returns.
+pub type CommandResult<T> = Result<T, AppError>;
+
+/// Gives a module's string error its code: `navigation::action(..).code(ErrorCode::Refused)?`.
+pub trait Classify<T> {
+    fn code(self, code: ErrorCode) -> CommandResult<T>;
+}
+
+impl<T, E: Into<String>> Classify<T> for Result<T, E> {
+    fn code(self, code: ErrorCode) -> CommandResult<T> {
+        self.map_err(|message| AppError::new(code, message))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn errors_reach_the_front_end_as_code_and_message() {
+        let error = AppError::new(ErrorCode::ConsentRequired, "Enable Spansh in Settings");
+        assert_eq!(
+            serde_json::to_value(&error).unwrap(),
+            serde_json::json!({"code":"consent_required","message":"Enable Spansh in Settings"})
+        );
+        assert_eq!(
+            AppError::from("Database lock failed").code,
+            ErrorCode::Internal
+        );
+        assert_eq!(error.to_string(), "Enable Spansh in Settings");
+    }
+}

@@ -220,6 +220,18 @@ code reached in this stage. Each finding names the stage where the detailed work
    errors with stable codes across the boundary. Only `spansh_gate.rs:48` has a typed error. Fix (large, staged):
    define one serialisable error type `{ code, message }` for commands, migrate per module, and map codes to messages
    in one place on the front end. Labels: `error-handling`, `contract`, `consistency`. Stages 2 to 4.
+   **Status: resolved in principle, classification ongoing** (step 4c, codes agreed 2026-12-01). Every Tauri command
+   returns `error::AppError { code, message }` with `ErrorCode` (`invalid_input`, `not_found`, `consent_required`,
+   `replay_active`, `state_changed`, `throttled`, `unavailable`, `refused`, `cancelled`, `storage`, `internal`), both
+   generated for TypeScript. Messages are unchanged; a module's plain string becomes `internal` until classified
+   (`.code(ErrorCode::..)` from `error::Classify`). Classified so far: `navigation_action` and the planner command
+   (route-rule rejections are `refused`), and the five provider lookups with their shared checks (`consent_required`,
+   `replay_active`, `throttled`, `state_changed`, `unavailable`). In TypeScript, `command()` turns the rejection into
+   `CommandError` (`src/lib/command-error.ts`), whose text is the message, so the ~100 `String(e)`/`errorText(e)`
+   sites show the same words; an unknown code reads as `internal`, and a compile-time check fails if Rust adds a code.
+   Elite Intel's route refusal now checks `code === 'refused'` instead of the error being a string; the WebSocket
+   protocol to Elite Intel is unchanged (still `track_refused`), so Elite Intel needs no change. Other commands are
+   classified as their modules are worked on.
 
 6. `CODING_STANDARD.md:4,92,242,285,321`: **The standard refers to files and tools the project does not have, and
    one rule contradicts the codebase.** It defers to `CLAUDE.md` (lines 4, 198, 202, 321, 335; absent, `AGENTS.md`

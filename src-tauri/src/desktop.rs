@@ -291,7 +291,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
     Ok(())
 }
 #[tauri::command]
-fn get_snapshot(app: tauri::AppHandle) -> Result<Value> {
+fn get_snapshot(app: tauri::AppHandle) -> crate::error::CommandResult<Value> {
     publish_main(&app);
     app.state::<Runtime>()
         .publication
@@ -307,8 +307,8 @@ fn detect_directory() -> Option<String> {
         .map(|p| p.to_string_lossy().into_owned())
 }
 #[tauri::command]
-fn connect_journal(app: tauri::AppHandle, directory: String) -> Result<()> {
-    connect(&app, PathBuf::from(directory))
+fn connect_journal(app: tauri::AppHandle, directory: String) -> crate::error::CommandResult<()> {
+    (connect(&app, PathBuf::from(directory))).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
 fn disconnect_journal(app: tauri::AppHandle) {
@@ -317,7 +317,7 @@ fn disconnect_journal(app: tauri::AppHandle) {
     connection(&app, Connection::default());
 }
 #[tauri::command]
-fn select_commander(app: tauri::AppHandle, id: String) -> Result<()> {
+fn select_commander(app: tauri::AppHandle, id: String) -> crate::error::CommandResult<()> {
     let runtime = app.state::<Runtime>();
     let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
@@ -340,12 +340,16 @@ fn select_commander(app: tauri::AppHandle, id: String) -> Result<()> {
     Ok(())
 }
 #[tauri::command]
-fn get_preference(runtime: State<Runtime>, key: String) -> Result<Option<Value>> {
-    runtime
+fn get_preference(
+    runtime: State<Runtime>,
+    key: String,
+) -> crate::error::CommandResult<Option<Value>> {
+    (runtime
         .disk
         .lock()
         .map_err(|_| "Database lock failed")?
-        .get_pref(&key)
+        .get_pref(&key))
+    .map_err(crate::error::AppError::from)
 }
 #[tauri::command]
 fn set_preference(
@@ -353,7 +357,7 @@ fn set_preference(
     runtime: State<Runtime>,
     key: String,
     value: Value,
-) -> Result<()> {
+) -> crate::error::CommandResult<()> {
     if key.len() > 100 || value.to_string().len() > 1_000_000 {
         return Err("Preference exceeds size limit".into());
     }
@@ -373,7 +377,7 @@ fn set_explorer_workspace(
     runtime: State<Runtime>,
     scope: String,
     value: Value,
-) -> Result<()> {
+) -> crate::error::CommandResult<()> {
     let (mode, id) = scope.split_once(':').ok_or("Invalid Explorer scope")?;
     if !["live", "replay"].contains(&mode)
         || scope.len() > 150
@@ -399,7 +403,7 @@ fn set_explorer_workspace(
     Ok(())
 }
 #[tauri::command]
-fn diagnostics(runtime: State<Runtime>) -> Result<Value> {
+fn diagnostics(runtime: State<Runtime>) -> crate::error::CommandResult<Value> {
     let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     Ok(
@@ -407,7 +411,7 @@ fn diagnostics(runtime: State<Runtime>) -> Result<Value> {
     )
 }
 #[tauri::command]
-fn export_backup(runtime: State<Runtime>, path: String) -> Result<()> {
+fn export_backup(runtime: State<Runtime>, path: String) -> crate::error::CommandResult<()> {
     let target = PathBuf::from(path);
     if target.extension().and_then(|x| x.to_str()) != Some("sqlite") {
         return Err("Use a .sqlite backup file".into());
@@ -439,10 +443,10 @@ fn export_backup(runtime: State<Runtime>, path: String) -> Result<()> {
     }
     let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
-    db.backup(&target)
+    (db.backup(&target)).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
-fn start_demo(app: tauri::AppHandle) -> Result<()> {
+fn start_demo(app: tauri::AppHandle) -> crate::error::CommandResult<()> {
     let r = app.state::<Runtime>();
     r.stop();
     r.simulated.store(true, Ordering::SeqCst);
@@ -475,7 +479,7 @@ fn start_demo(app: tauri::AppHandle) -> Result<()> {
     Ok(())
 }
 #[tauri::command]
-fn advance_demo(app: tauri::AppHandle) -> Result<()> {
+fn advance_demo(app: tauri::AppHandle) -> crate::error::CommandResult<()> {
     let r = app.state::<Runtime>();
     if !r.simulated.load(Ordering::SeqCst) {
         return Err("Replay controls are available only in simulated mode".into());
@@ -497,12 +501,18 @@ fn exobiology_access(
     scope: &str,
     system: &str,
     address: &str,
-) -> Result<()> {
+) -> crate::error::CommandResult<()> {
     if runtime.simulated.load(Ordering::SeqCst) || !scope.starts_with("live:") {
-        return Err("Community exobiology lookups are disabled during replay".into());
+        return Err(crate::error::AppError::new(
+            crate::error::ErrorCode::ReplayActive,
+            "Community exobiology lookups are disabled during replay",
+        ));
     }
     if db.get_pref("exobiology_canonn_opt_in")? != Some(json!(true)) {
-        return Err("Enable Canonn read-only lookups in Exobiology settings first".into());
+        return Err(crate::error::AppError::new(
+            crate::error::ErrorCode::ConsentRequired,
+            "Enable Canonn read-only lookups in Exobiology settings first",
+        ));
     }
     let c = db
         .state
@@ -514,13 +524,19 @@ fn exobiology_access(
         .is_none_or(|s| !s.eq_ignore_ascii_case(system))
         || (!address.is_empty() && c.explorer.current_system != address)
     {
-        return Err("Exobiology system changed; use the current location".into());
+        return Err(crate::error::AppError::new(
+            crate::error::ErrorCode::StateChanged,
+            "Exobiology system changed; use the current location",
+        ));
     }
     let prefs = db
         .get_pref(&format!("explorer_workspace:{scope}"))?
         .unwrap_or(json!({}));
     if prefs["intelligence"]["enabled"] == false || prefs["intelligence"]["community"] == false {
-        return Err("Community exobiology intelligence is disabled".into());
+        return Err(crate::error::AppError::new(
+            crate::error::ErrorCode::ConsentRequired,
+            "Community exobiology intelligence is disabled",
+        ));
     }
     Ok(())
 }
@@ -532,7 +548,7 @@ async fn query_exobiology(
     address: String,
     refresh: bool,
     cache_only: bool,
-) -> Result<ProviderResult> {
+) -> crate::error::CommandResult<ProviderResult> {
     crate::exobiology_provider::source(&system, &address)?;
     let key = format!(
         "Canonn:exobiology:{}:{address}",
@@ -558,7 +574,10 @@ async fn query_exobiology(
                     stale.then(|| "Offline/automatic refresh disabled; stale Canonn cache".into()),
                 )
             })
-            .ok_or("No cached Canonn data; journal evidence remains available".into());
+            .ok_or(crate::error::AppError::new(
+                crate::error::ErrorCode::Unavailable,
+                "No cached Canonn data; journal evidence remains available",
+            ));
     }
     {
         // Canonn pacing is a "not before" time: 5 seconds after each request, or longer when Canonn asks for it.
@@ -578,7 +597,10 @@ async fn query_exobiology(
                         )),
                     )
                 })
-                .ok_or("Canonn refresh throttled; retry shortly".into());
+                .ok_or(crate::error::AppError::new(
+                    crate::error::ErrorCode::Throttled,
+                    "Canonn refresh throttled; retry shortly",
+                ));
         }
         db.set_pref("exobiology_canonn_retry_after", &json!(now + 5))?;
     }
@@ -604,12 +626,15 @@ async fn query_exobiology(
                         Some(format!("{}; showing stale community cache", error.message)),
                     )
                 })
-                .ok_or(error.message)
+                .ok_or(crate::error::AppError::new(
+                    crate::error::ErrorCode::Unavailable,
+                    error.message,
+                ))
         }
     }
 }
 #[tauri::command]
-fn clear_exobiology_cache(runtime: State<Runtime>) -> Result<()> {
+fn clear_exobiology_cache(runtime: State<Runtime>) -> crate::error::CommandResult<()> {
     runtime
         .disk
         .lock()
@@ -627,18 +652,24 @@ async fn query_route_systems(
     runtime: State<'_, Runtime>,
     systems: Vec<String>,
     cache_only: bool,
-) -> Result<ProviderResult> {
+) -> crate::error::CommandResult<ProviderResult> {
     let systems = crate::route_knowledge::names(&systems)?;
     let key = format!(
         "EDSM:route:{}",
         serde_json::to_string(&systems).map_err(|e| e.to_string())?
     );
-    let allowed = |db: &Database| -> Result<()> {
+    let allowed = |db: &Database| -> crate::error::CommandResult<()> {
         if runtime.simulated.load(Ordering::SeqCst) {
-            return Err("Route lookups are disabled during replay".into());
+            return Err(crate::error::AppError::new(
+                crate::error::ErrorCode::ReplayActive,
+                "Route lookups are disabled during replay",
+            ));
         }
         if db.get_pref("external_opt_in")? != Some(json!(true)) {
-            return Err("Enable EDSM system lookups in Settings".into());
+            return Err(crate::error::AppError::new(
+                crate::error::ErrorCode::ConsentRequired,
+                "Enable EDSM system lookups in Settings",
+            ));
         }
         Ok(())
     };
@@ -666,7 +697,10 @@ async fn query_route_systems(
                         Some("EDSM route checks are throttled; showing the last report".into()),
                     )
                 })
-                .ok_or("EDSM route checks are throttled; retry shortly".into());
+                .ok_or(crate::error::AppError::new(
+                    crate::error::ErrorCode::Throttled,
+                    "EDSM route checks are throttled; retry shortly",
+                ));
         }
         cached
     };
@@ -686,7 +720,10 @@ async fn query_route_systems(
                 );
                 provider_cache::as_cached(c, Some(warning))
             })
-            .ok_or(error),
+            .ok_or(crate::error::AppError::new(
+                crate::error::ErrorCode::Unavailable,
+                error,
+            )),
     }
 }
 #[tauri::command]
@@ -696,17 +733,20 @@ async fn query_galaxy(
     system: String,
     refresh: bool,
     radius: Option<u32>,
-) -> Result<ProviderResult> {
+) -> crate::error::CommandResult<ProviderResult> {
     providers::endpoint(&kind)?;
     let radius = providers::radius(radius)?;
     let system = system.trim().to_string();
     let key = format!("EDSM:{kind}:{system}:{radius}");
-    let allowed = |db: &Database| -> Result<()> {
+    let allowed = |db: &Database| -> crate::error::CommandResult<()> {
         if runtime.simulated.load(Ordering::SeqCst) {
-            return Err("External galaxy lookups are disabled during replay".into());
+            return Err(crate::error::AppError::new(
+                crate::error::ErrorCode::ReplayActive,
+                "External galaxy lookups are disabled during replay",
+            ));
         }
         if db.get_pref("external_opt_in")? != Some(json!(true)) {
-            return Err("Enable EDSM system lookups in Settings. This sends the queried system name to EDSM.".into());
+            return Err(crate::error::AppError::new(crate::error::ErrorCode::ConsentRequired, "Enable EDSM system lookups in Settings. This sends the queried system name to EDSM."));
         }
         Ok(())
     };
@@ -731,13 +771,21 @@ async fn query_galaxy(
                         Some("Refresh throttled; showing cached community data.".into()),
                     )
                 })
-                .ok_or("EDSM requests are throttled. Wait two seconds before retrying.".into());
+                .ok_or(crate::error::AppError::new(
+                    crate::error::ErrorCode::Throttled,
+                    "EDSM requests are throttled. Wait two seconds before retrying.",
+                ));
         }
         cached
     };
     let response = providers::edsm(&kind, &system, radius).await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-    allowed(&db).map_err(|_| "Galaxy consent or replay state changed".to_string())?;
+    allowed(&db).map_err(|_| {
+        crate::error::AppError::new(
+            crate::error::ErrorCode::StateChanged,
+            "Galaxy consent or replay state changed",
+        )
+    })?;
     match response {
         Ok(result) => {
             provider_cache::store(&db, &key, &result)?;
@@ -748,7 +796,10 @@ async fn query_galaxy(
                 let warning = format!("{error} Showing stale cache; retrieved {}", c.retrieved_at);
                 provider_cache::as_cached(c, Some(warning))
             })
-            .ok_or(error),
+            .ok_or(crate::error::AppError::new(
+                crate::error::ErrorCode::Unavailable,
+                error,
+            )),
     }
 }
 #[tauri::command]
@@ -756,10 +807,13 @@ async fn query_markets(
     runtime: State<'_, Runtime>,
     search: crate::markets::MarketSearch,
     refresh: bool,
-) -> Result<ProviderResult> {
+) -> crate::error::CommandResult<ProviderResult> {
     crate::markets::validate(&search)?;
     if runtime.simulated.load(Ordering::SeqCst) {
-        return Err("External market searches are disabled during replay".into());
+        return Err(crate::error::AppError::new(
+            crate::error::ErrorCode::ReplayActive,
+            "External market searches are disabled during replay",
+        ));
     }
     let key = format!(
         "Markets:{}",
@@ -804,7 +858,7 @@ async fn query_markets(
             }
         }
         if providers.is_empty() {
-            return Err("Enable Spansh in Settings or grant EDData consent in Commodities. Only search filters are sent.".into());
+            return Err(crate::error::AppError::new(crate::error::ErrorCode::ConsentRequired, "Enable Spansh in Settings or grant EDData consent in Commodities. Only search filters are sent."));
         }
         if !provider_cache::try_start(&db, "market_last_request", THROTTLE, Utc::now())? {
             return cached
@@ -814,7 +868,10 @@ async fn query_markets(
                         Some("Market refresh throttled; cached observations shown".into()),
                     )
                 })
-                .ok_or("Market searches are throttled. Wait two seconds.".into());
+                .ok_or(crate::error::AppError::new(
+                    crate::error::ErrorCode::Throttled,
+                    "Market searches are throttled. Wait two seconds.",
+                ));
         }
         (cached, providers)
     };
@@ -823,9 +880,10 @@ async fn query_markets(
         {
             let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
             if !allowed(&db, &provider)? {
-                return Err(
-                    "Market consent or replay state changed before provider fallback".into(),
-                );
+                return Err(crate::error::AppError::new(
+                    crate::error::ErrorCode::StateChanged,
+                    "Market consent or replay state changed before provider fallback",
+                ));
             }
         }
         match crate::markets::fetch(&search, &provider).await {
@@ -839,7 +897,10 @@ async fn query_markets(
                 }
                 let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
                 if !allowed(&db, &provider)? {
-                    return Err("Market consent or replay state changed".into());
+                    return Err(crate::error::AppError::new(
+                        crate::error::ErrorCode::StateChanged,
+                        "Market consent or replay state changed",
+                    ));
                 }
                 provider_cache::store(&db, &key, &result)?;
                 return Ok(result);
@@ -848,11 +909,17 @@ async fn query_markets(
         }
     }
     let Some(c) = cached else {
-        return Err(errors.join("; "));
+        return Err(crate::error::AppError::new(
+            crate::error::ErrorCode::Unavailable,
+            errors.join("; "),
+        ));
     };
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     if !allowed(&db, &c.provider)? {
-        return Err("Market consent or replay state changed".into());
+        return Err(crate::error::AppError::new(
+            crate::error::ErrorCode::StateChanged,
+            "Market consent or replay state changed",
+        ));
     }
     let warning = format!(
         "{}; stale cache shown. Observation times are unchanged.",
@@ -865,18 +932,21 @@ async fn query_spansh(
     runtime: State<'_, Runtime>,
     search: providers::NearbySearch,
     refresh: bool,
-) -> Result<ProviderResult> {
+) -> crate::error::CommandResult<ProviderResult> {
     providers::spansh_payload(&search)?;
     let key = format!(
         "Spansh:{}",
         serde_json::to_string(&search).map_err(|e| e.to_string())?
     );
-    let allowed = |db: &Database| -> Result<()> {
+    let allowed = |db: &Database| -> crate::error::CommandResult<()> {
         if runtime.simulated.load(Ordering::SeqCst) {
-            return Err("External searches are disabled during simulated replay".into());
+            return Err(crate::error::AppError::new(
+                crate::error::ErrorCode::ReplayActive,
+                "External searches are disabled during simulated replay",
+            ));
         }
         if db.get_pref("spansh_opt_in")? != Some(json!(true)) {
-            return Err("Enable Spansh nearby searches in Settings. Only reference system and search filters are shared.".into());
+            return Err(crate::error::AppError::new(crate::error::ErrorCode::ConsentRequired, "Enable Spansh nearby searches in Settings. Only reference system and search filters are shared."));
         }
         Ok(())
     };
@@ -896,7 +966,12 @@ async fn query_spansh(
     // Pacing and back-off are shared with every other Spansh request in spansh_gate.
     let response = providers::spansh(&search).await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-    allowed(&db).map_err(|_| "Search consent or replay state changed".to_string())?;
+    allowed(&db).map_err(|_| {
+        crate::error::AppError::new(
+            crate::error::ErrorCode::StateChanged,
+            "Search consent or replay state changed",
+        )
+    })?;
     match response {
         Ok(result) => {
             provider_cache::store(&db, &key, &result)?;
@@ -907,26 +982,36 @@ async fn query_spansh(
                 let warning = format!("{error}. Stale cache shown; retrieved {}", c.retrieved_at);
                 provider_cache::as_cached(c, Some(warning))
             })
-            .ok_or(error),
+            .ok_or(crate::error::AppError::new(
+                crate::error::ErrorCode::Unavailable,
+                error,
+            )),
     }
 }
 #[tauri::command]
-fn save_build(runtime: State<Runtime>, build: Value) -> Result<()> {
+fn save_build(runtime: State<Runtime>, build: Value) -> crate::error::CommandResult<()> {
     let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     let owner = build["commanderId"]
         .as_str()
         .unwrap_or(db.state.active.as_deref().unwrap_or("local"));
-    db.save_build(&build, owner)
+    (db.save_build(&build, owner)).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
-fn delete_build(runtime: State<Runtime>, id: String, commander_id: String) -> Result<()> {
+fn delete_build(
+    runtime: State<Runtime>,
+    id: String,
+    commander_id: String,
+) -> crate::error::CommandResult<()> {
     let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
-    db.delete_build(&id, &commander_id)
+    (db.delete_build(&id, &commander_id)).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
-fn list_builds(runtime: State<Runtime>, commander_id: Option<String>) -> Result<Vec<Value>> {
+fn list_builds(
+    runtime: State<Runtime>,
+    commander_id: Option<String>,
+) -> crate::error::CommandResult<Vec<Value>> {
     let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     let mut stmt = db
@@ -942,15 +1027,17 @@ fn list_builds(runtime: State<Runtime>, commander_id: Option<String>) -> Result<
             |r| r.get::<_, String>(0),
         )
         .map_err(|e| e.to_string())?;
-    rows.map(|s| {
-        s.map_err(|e| e.to_string())
-            .and_then(|s| serde_json::from_str(&s).map_err(|e| e.to_string()))
-    })
-    .collect()
+    let builds: Result<Vec<Value>> = rows
+        .map(|s| {
+            s.map_err(|e| e.to_string())
+                .and_then(|s| serde_json::from_str(&s).map_err(|e| e.to_string()))
+        })
+        .collect();
+    Ok(builds?)
 }
 #[tauri::command]
-fn set_api_key(key: String) -> Result<()> {
-    ai::save_key(&key)
+fn set_api_key(key: String) -> crate::error::CommandResult<()> {
+    (ai::save_key(&key)).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
 fn api_key_configured() -> bool {
@@ -962,7 +1049,7 @@ async fn ask_ai(
     question: String,
     model: String,
     commander_id: String,
-) -> Result<Value> {
+) -> crate::error::CommandResult<Value> {
     let commander = {
         let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         if db.get_pref("ai_opt_in")? != Some(json!(true)) {
@@ -1020,7 +1107,8 @@ async fn ask_ai(
             .collect();
         (builds, reports)
     };
-    ai::ask(question, model, commander, builds, reports).await
+    (ai::ask(question, model, commander, builds, reports).await)
+        .map_err(crate::error::AppError::from)
 }
 #[tauri::command]
 fn get_build_info(app: tauri::AppHandle) -> Value {

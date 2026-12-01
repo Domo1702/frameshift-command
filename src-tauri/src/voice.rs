@@ -204,7 +204,10 @@ pub fn shutdown(app: &tauri::AppHandle) {
     }
 }
 #[tauri::command]
-pub fn voice_status(app: tauri::AppHandle, runtime: State<VoiceRuntime>) -> Result<Value, String> {
+pub fn voice_status(
+    app: tauri::AppHandle,
+    runtime: State<VoiceRuntime>,
+) -> crate::error::CommandResult<Value> {
     let s = runtime.inner.lock().map_err(|_| "Speech lock failed")?;
     let profiles: BTreeMap<String, Value> = CATEGORIES
         .iter()
@@ -228,7 +231,10 @@ pub fn voice_status(app: tauri::AppHandle, runtime: State<VoiceRuntime>) -> Resu
     )
 }
 #[tauri::command]
-pub fn voice_configure(app: tauri::AppHandle, settings: Settings) -> Result<(), String> {
+pub fn voice_configure(
+    app: tauri::AppHandle,
+    settings: Settings,
+) -> crate::error::CommandResult<()> {
     let settings = settings.normalized();
     app.state::<Runtime>()
         .disk
@@ -245,7 +251,7 @@ pub fn voice_configure(app: tauri::AppHandle, settings: Settings) -> Result<(), 
     Ok(())
 }
 #[tauri::command]
-pub fn voice_enqueue(app: tauri::AppHandle, event: Value) -> Result<bool, String> {
+pub fn voice_enqueue(app: tauri::AppHandle, event: Value) -> crate::error::CommandResult<bool> {
     // Unified notices and opt-in typed operations observations use controlled templates,
     // never caller-supplied speech. Scheduler context/age/category guards apply to both.
     if event.to_string().len() > 32_000 {
@@ -353,7 +359,7 @@ pub(crate) fn cancel_hud(app: &tauri::AppHandle, id: Option<&str>) {
     wake(&runtime);
 }
 #[tauri::command]
-pub fn voice_stop(runtime: State<VoiceRuntime>) -> Result<(), String> {
+pub fn voice_stop(runtime: State<VoiceRuntime>) -> crate::error::CommandResult<()> {
     let mut s = runtime.inner.lock().map_err(|_| "Speech lock failed")?;
     s.scheduler.queue.clear();
     s.generation += 1;
@@ -362,7 +368,7 @@ pub fn voice_stop(runtime: State<VoiceRuntime>) -> Result<(), String> {
     Ok(())
 }
 #[tauri::command]
-pub fn voice_refresh(runtime: State<VoiceRuntime>) -> Result<(), String> {
+pub fn voice_refresh(runtime: State<VoiceRuntime>) -> crate::error::CommandResult<()> {
     runtime
         .inner
         .lock()
@@ -372,15 +378,18 @@ pub fn voice_refresh(runtime: State<VoiceRuntime>) -> Result<(), String> {
     Ok(())
 }
 #[tauri::command]
-pub fn voice_test(runtime: State<VoiceRuntime>, category: String) -> Result<(), String> {
-    preview(&runtime, category, None, None)
+pub fn voice_test(
+    runtime: State<VoiceRuntime>,
+    category: String,
+) -> crate::error::CommandResult<()> {
+    (preview(&runtime, category, None, None)).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
 pub fn voice_sample(
     runtime: State<VoiceRuntime>,
     voice: String,
     text: String,
-) -> Result<(), String> {
+) -> crate::error::CommandResult<()> {
     if text.trim().is_empty() || text.chars().count() > 350 || text.chars().any(|c| c.is_control())
     {
         return Err("Sample text must contain 1–350 plain text characters".into());
@@ -396,7 +405,8 @@ pub fn voice_sample(
     {
         return Err("Sample voice is unavailable".into());
     }
-    preview(&runtime, "other".into(), Some(voice), Some(text))
+    (preview(&runtime, "other".into(), Some(voice), Some(text)))
+        .map_err(crate::error::AppError::from)
 }
 fn preview(
     runtime: &VoiceRuntime,

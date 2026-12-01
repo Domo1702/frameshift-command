@@ -91,8 +91,8 @@ pub fn publish(app: &tauri::AppHandle) {
     }
 }
 #[tauri::command]
-pub fn get_navigation_overlay(app: tauri::AppHandle) -> Result<Value> {
-    payload(&app)
+pub fn get_navigation_overlay(app: tauri::AppHandle) -> crate::error::CommandResult<Value> {
+    (payload(&app)).map_err(crate::error::AppError::from)
 }
 fn configure_window(app: &tauri::AppHandle, s: &Value) -> Result<()> {
     if let Some(w) = app.get_webview_window(LABEL) {
@@ -166,7 +166,10 @@ pub fn toggle(app: &tauri::AppHandle, visible: Option<bool>) -> Result<()> {
     Ok(())
 }
 #[tauri::command]
-pub async fn configure_navigation_overlay(app: tauri::AppHandle, value: Value) -> Result<Value> {
+pub async fn configure_navigation_overlay(
+    app: tauri::AppHandle,
+    value: Value,
+) -> crate::error::CommandResult<Value> {
     if value.to_string().len() > 2000
         || ["toggleKey", "copyKey"]
             .iter()
@@ -183,10 +186,13 @@ pub async fn configure_navigation_overlay(app: tauri::AppHandle, value: Value) -
     #[cfg(windows)]
     crate::navigation_hotkeys::update(&app)?;
     publish(&app);
-    payload(&app)
+    (payload(&app)).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
-pub async fn navigation_overlay_action(app: tauri::AppHandle, action: String) -> Result<()> {
+pub async fn navigation_overlay_action(
+    app: tauri::AppHandle,
+    action: String,
+) -> crate::error::CommandResult<()> {
     match action.as_str() {
         "drag" => {
             if settings(&app)?["locked"] == true {

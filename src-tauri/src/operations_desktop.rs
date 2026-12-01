@@ -1,4 +1,4 @@
-use crate::{db::Result, desktop::Runtime, operations::Preferences};
+use crate::{desktop::Runtime, operations::Preferences};
 use serde_json::{json, Value};
 use std::sync::atomic::Ordering;
 use tauri::Manager;
@@ -10,7 +10,7 @@ pub fn operations_control(
     kind: String,
     action: String,
     settings: Option<Value>,
-) -> Result<()> {
+) -> crate::error::CommandResult<()> {
     if !["mining", "combat"].contains(&kind.as_str())
         || !["settings", "start", "reset", "stop"].contains(&action.as_str())
     {

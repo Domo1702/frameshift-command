@@ -50,8 +50,8 @@ pub fn publish(app: &tauri::AppHandle) {
     }
 }
 #[tauri::command]
-pub fn get_surface_state(runtime: State<Runtime>) -> Result<Value> {
-    payload(&runtime)
+pub fn get_surface_state(runtime: State<Runtime>) -> crate::error::CommandResult<Value> {
+    (payload(&runtime)).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
 pub fn set_exobiology_target(
@@ -59,7 +59,7 @@ pub fn set_exobiology_target(
     commander_id: String,
     demo: bool,
     id: Option<String>,
-) -> Result<()> {
+) -> crate::error::CommandResult<()> {
     let runtime = app.state::<Runtime>();
     if demo != runtime.simulated.load(Ordering::SeqCst) {
         return Err("Profile mode changed; select the species again".into());
@@ -98,7 +98,7 @@ pub fn set_surface_target(
     commander_id: String,
     demo: bool,
     target: Option<Value>,
-) -> Result<()> {
+) -> crate::error::CommandResult<()> {
     let runtime = app.state::<Runtime>();
     if demo != runtime.simulated.load(Ordering::SeqCst) {
         return Err("Profile mode changed; select the location again".into());
@@ -143,7 +143,10 @@ pub fn set_surface_target(
     Ok(())
 }
 #[tauri::command]
-pub fn set_surface_settings(app: tauri::AppHandle, settings: Value) -> Result<()> {
+pub fn set_surface_settings(
+    app: tauri::AppHandle,
+    settings: Value,
+) -> crate::error::CommandResult<()> {
     let arrival = settings["arrival"]
         .as_f64()
         .filter(|v| v.is_finite() && *v >= 10.0 && *v <= 1000.0)
@@ -176,7 +179,7 @@ pub async fn surface_window(
     app: tauri::AppHandle,
     action: String,
     mode: Option<String>,
-) -> Result<()> {
+) -> crate::error::CommandResult<()> {
     let exobiology = mode.as_deref() == Some("exobiology");
     let window_label = if exobiology {
         "exobiology-tracker"
@@ -199,13 +202,14 @@ pub async fn surface_window(
         }
     }
     if let Some(w) = app.get_webview_window(window_label) {
-        return match action.as_str() {
+        return (match action.as_str() {
             "open" => w.unminimize().and_then(|_| w.show()),
             "close" => w.close(),
             "minimize" => w.minimize(),
             _ => return Err("Unknown window action".into()),
         }
-        .map_err(|e| e.to_string());
+        .map_err(|e| e.to_string()))
+        .map_err(crate::error::AppError::from);
     }
     if action != "open" {
         return Ok(());

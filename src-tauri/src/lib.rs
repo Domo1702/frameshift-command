@@ -12,6 +12,7 @@ mod credentials;
 pub mod db;
 #[cfg(feature = "desktop")]
 mod desktop;
+pub mod error;
 pub mod exobiology_conditions;
 mod exobiology_context;
 pub mod exobiology_intelligence;

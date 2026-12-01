@@ -14,37 +14,53 @@ pub fn navigation_action(
     demo: bool,
     action: String,
     value: Value,
-) -> navigation::Result<()> {
+) -> crate::error::CommandResult<()> {
+    use crate::error::{AppError, Classify, ErrorCode};
     if value.to_string().len() > 2_000_000 {
-        return Err("Navigation input exceeds 2 MB".into());
+        return Err(AppError::new(
+            ErrorCode::InvalidInput,
+            "Navigation input exceeds 2 MB",
+        ));
     }
     let runtime = app.state::<Runtime>();
     if demo != runtime.simulated.load(Ordering::SeqCst) {
-        return Err("Profile mode changed; retry".into());
+        return Err(AppError::new(
+            ErrorCode::StateChanged,
+            "Profile mode changed; retry",
+        ));
     }
     let db = runtime.state_db();
-    let mut db = db.lock().map_err(|_| "Database unavailable")?;
+    let mut db = db
+        .lock()
+        .map_err(|_| "Database unavailable")
+        .code(ErrorCode::Storage)?;
     let mut next = db.state.clone();
-    navigation::action(
-        next.commanders
-            .get_mut(&commander_id)
-            .ok_or("Select an imported Commander")?,
-        &action,
-        value,
-        &chrono::Utc::now().to_rfc3339(),
-    )?;
-    db.save_state(next)?;
+    let commander = next
+        .commanders
+        .get_mut(&commander_id)
+        .ok_or("Select an imported Commander")
+        .code(ErrorCode::NotFound)?;
+    // WHY: everything the route rules reject is a refusal of a well-formed request (the plan belongs to another
+    // ship, the route is finished, ...); Elite Intel reports these to the commander as "refused".
+    navigation::action(commander, &action, value, &chrono::Utc::now().to_rfc3339())
+        .code(ErrorCode::Refused)?;
+    db.save_state(next).code(ErrorCode::Storage)?;
     drop(db);
     crate::desktop::publish(&app);
     Ok(())
 }
 #[tauri::command]
-pub fn navigation_open_planner(kind: String) -> navigation::Result<()> {
+pub fn navigation_open_planner(kind: String) -> crate::error::CommandResult<()> {
     let url = match kind.as_str() {
         "carrier" => "https://spansh.co.uk/fleet-carrier",
         "neutron" => "https://spansh.co.uk/plotter",
         "galaxy" => "https://spansh.co.uk/exact-plotter",
-        _ => return Err("Unknown planner".into()),
+        _ => {
+            return Err(crate::error::AppError::new(
+                crate::error::ErrorCode::InvalidInput,
+                "Unknown planner",
+            ))
+        }
     };
     #[cfg(windows)]
     {
@@ -113,7 +129,7 @@ pub async fn navigation_lookup(
     demo: bool,
     address: String,
     request_id: String,
-) -> navigation::Result<Value> {
+) -> crate::error::CommandResult<Value> {
     if address.parse::<u64>().ok().filter(|n| *n > 0).is_none()
         || request_id.is_empty()
         || request_id.len() > 100
@@ -193,7 +209,7 @@ pub fn navigation_cancel_lookup(
     app: tauri::AppHandle,
     commander_id: String,
     request_id: String,
-) -> navigation::Result<()> {
+) -> crate::error::CommandResult<()> {
     if let Some(handle) = app
         .state::<Lookups>()
         .0

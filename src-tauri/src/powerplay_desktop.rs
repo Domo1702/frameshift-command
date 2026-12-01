@@ -1,4 +1,4 @@
-use crate::{db::Result, desktop::Runtime};
+use crate::desktop::Runtime;
 use rusqlite::named_params;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -20,7 +20,7 @@ pub fn powerplay_history(
     runtime: State<Runtime>,
     commander: String,
     filters: HistoryFilters,
-) -> Result<Value> {
+) -> crate::error::CommandResult<Value> {
     if commander.len() > 150
         || filters.page > 100000
         || [
@@ -52,7 +52,11 @@ pub fn powerplay_history(
     Ok(json!({"count":count,"rows":rows?,"page":filters.page}))
 }
 #[tauri::command]
-pub fn set_powerplay_workspace(runtime: State<Runtime>, scope: String, value: Value) -> Result<()> {
+pub fn set_powerplay_workspace(
+    runtime: State<Runtime>,
+    scope: String,
+    value: Value,
+) -> crate::error::CommandResult<()> {
     let (mode, id) = scope.split_once(':').ok_or("Invalid Powerplay profile")?;
     if scope.len() > 200
         || !["live", "replay"].contains(&mode)
@@ -79,9 +83,10 @@ pub fn set_powerplay_workspace(runtime: State<Runtime>, scope: String, value: Va
     }) {
         return Err("Target notes or target limit exceeded".into());
     }
-    runtime
+    (runtime
         .disk
         .lock()
         .map_err(|_| "Preferences lock failed")?
-        .set_pref(&format!("powerplay_workspace:{scope}"), &value)
+        .set_pref(&format!("powerplay_workspace:{scope}"), &value))
+    .map_err(crate::error::AppError::from)
 }

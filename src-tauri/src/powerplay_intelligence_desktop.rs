@@ -20,7 +20,7 @@ pub fn powerplay_key_configured() -> bool {
         .is_some()
 }
 #[tauri::command]
-pub fn set_powerplay_key(key: String) -> Result<()> {
+pub fn set_powerplay_key(key: String) -> crate::error::CommandResult<()> {
     if key.len() > 512 || key.chars().any(char::is_control) {
         return Err("Invalid EliteHub key".into());
     }
@@ -91,7 +91,7 @@ pub async fn query_powerplay_intelligence(
     search: Search,
     refresh: bool,
     cache_only: bool,
-) -> Result<Value> {
+) -> crate::error::CommandResult<Value> {
     search.validate()?;
     let key = format!(
         "EliteHub:powerplay:{}",
@@ -143,12 +143,14 @@ pub async fn query_powerplay_intelligence(
                         "Refresh paused for provider rate limit/backoff; showing cached reports",
                     )
                 })
-                .ok_or(format!(
-                    "EliteHub refresh paused until {}",
-                    chrono::DateTime::from_timestamp(retry, 0)
-                        .unwrap_or(now)
-                        .to_rfc3339()
-                ));
+                .ok_or_else(|| {
+                    crate::error::AppError::from(format!(
+                        "EliteHub refresh paused until {}",
+                        chrono::DateTime::from_timestamp(retry, 0)
+                            .unwrap_or(now)
+                            .to_rfc3339()
+                    ))
+                });
         }
         // Every operation makes at most two bounded requests. Manual refresh cannot bypass pacing.
         db.set_pref(
@@ -207,24 +209,25 @@ pub async fn query_powerplay_intelligence(
                 &json!(Utc::now().timestamp() + delay),
             )?;
             old.map(|v| cached(v, &format!("{}; cached reports retained", e.message)))
-                .ok_or(e.message)
+                .ok_or(crate::error::AppError::from(e.message))
         }
     }
 }
 #[tauri::command]
-pub fn clear_powerplay_cache(runtime: State<Runtime>) -> Result<usize> {
+pub fn clear_powerplay_cache(runtime: State<Runtime>) -> crate::error::CommandResult<usize> {
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     let epoch = db
         .get_pref("powerplay_cache_epoch")?
         .and_then(|v| v.as_u64())
         .unwrap_or(0);
     db.set_pref("powerplay_cache_epoch", &json!(epoch.saturating_add(1)))?;
-    db.connection
+    (db.connection
         .execute(
             "DELETE FROM external_cache WHERE key LIKE 'EliteHub:powerplay:%'",
             [],
         )
-        .map_err(|e| e.to_string())
+        .map_err(|e| e.to_string()))
+    .map_err(crate::error::AppError::from)
 }
 
 #[cfg(test)]
