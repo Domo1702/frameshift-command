@@ -758,7 +758,7 @@ impl Trip {
                 if !attributed {
                     self.mixed_cargo.insert(mineral.clone());
                 }
-                let market = c.companion.get("Market");
+                let market = c.companion.market.as_ref();
                 let market_id = v["MarketID"].as_u64();
                 let station = market
                     .filter(|m| market_id.is_some() && m["MarketID"].as_u64() == market_id)
@@ -1135,7 +1135,7 @@ fn quotes(
     max_hours: u32,
 ) -> BTreeMap<String, Quote> {
     let fresh = |t| (now - i64::from(max_hours) * 3_600_000..=now).contains(&t);
-    let market = c.companion.get("Market").and_then(|m| {
+    let market = c.companion.market.as_ref().and_then(|m| {
         let at = timestamp_ms(m["timestamp"].as_str()?)?;
         Some((m, at, m["Items"].as_array()?))
     });
@@ -2026,8 +2026,7 @@ mod tests {
         let cargo = json!({"event":"Cargo","Vessel":"Ship","Inventory":[{"Name":"platinum","Count":2},{"Name":"osmium","Count":1}]});
         observe(&mut c, &cargo, "j:1", false, 2000);
         let now = 172_800_000;
-        c.companion.insert(
-            "Market".into(),
+        c.companion.market = Some(
             json!({"timestamp":"1970-01-03T00:00:00Z","StationName":"Fixture",
             "Items":[{"Name":"platinum","SellPrice":1_234,"Demand":1}]}),
         );

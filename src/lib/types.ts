@@ -12,6 +12,7 @@ import type { SignalFlight } from './generated/SignalFlight';
 import type { Hotspot } from './generated/Hotspot';
 import type { KnownSystem } from './generated/KnownSystem';
 import type { SurfaceBody } from './generated/SurfaceBody';
+import type { Companion } from './generated/Companion';
 export type { SurfaceBody };
 export type { KnownSystem };
 export type { Signal, NavBeaconScan, SignalFlight, Hotspot };
@@ -57,7 +58,10 @@ export type Commander = {
   backpack: Inventory | null;
   ranks: Ranks | null;
   reputation: Reputation | null;
-  companion: Record<string, JournalRecord>;
+  /** Companion-file records by name, and engineering records keyed by identity. */
+  companion: Companion & {
+    [key: `EngineerContribution:${string}` | `EngineerCraft:${string}`]: JournalRecord;
+  };
   known_systems?: Record<string, KnownSystem>;
   explorer?: {
     systems: Record<string, JournalRecord>;

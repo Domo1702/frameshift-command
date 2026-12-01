@@ -477,15 +477,6 @@ pub fn is_backend_preference(key: &str) -> bool {
         || matches!(key, "journal_directory" | "selected_commander")
         || SUFFIXES.iter().any(|suffix| key.ends_with(suffix))
 }
-/// Commander fields that hold the latest companion-file snapshot (`Market.json`, `ShipLocker.json`, ...).
-const COMPANION_SNAPSHOTS: &[&str] = &[
-    "Status",
-    "Market",
-    "Outfitting",
-    "Shipyard",
-    "ModuleInfo",
-    "ShipLocker",
-];
 /// Carries companion-file snapshots across a history rebuild.
 // WHY: the rebuild replays `journal_events`, which never hold companion-file contents, and reconciliation skips
 // files whose hash is unchanged, so without this a market, ship locker or plotted route stays blank until the game
@@ -496,12 +487,7 @@ fn keep_companion_snapshots(previous: &GalaxyState, next: &mut GalaxyState) {
         let Some(old) = previous.commanders.get(id) else {
             continue;
         };
-        for key in COMPANION_SNAPSHOTS {
-            match old.companion.get(*key) {
-                Some(value) => commander.companion.insert((*key).into(), value.clone()),
-                None => commander.companion.remove(*key),
-            };
-        }
+        commander.companion.keep_file_snapshots(&old.companion);
         commander.cargo = old.cargo.clone();
         commander.backpack = old.backpack.clone();
         // The plotted route comes from NavRoute.json and lives in `explorer.route` only.
@@ -627,14 +613,18 @@ impl Database {
         )?;
         let mut next = self.state.clone();
         for (id, rebuilt) in history.commanders {
-            if !rebuilt.companion.contains_key("MaterialsSnapshot") {
+            if !rebuilt.companion.materials_snapshot.is_some() {
                 continue;
             }
             if let Some(current) = next.commanders.get_mut(&id) {
                 current.materials = rebuilt.materials;
-                current.companion.insert(
-                    "MaterialsSnapshot".into(),
-                    rebuilt.companion["MaterialsSnapshot"].clone(),
+                current.companion.materials_snapshot = Some(
+                    rebuilt
+                        .companion
+                        .materials_snapshot
+                        .as_ref()
+                        .unwrap()
+                        .clone(),
                 );
             }
         }
@@ -740,8 +730,8 @@ impl Database {
         for (id, c) in history.commanders {
             if let Some(current) = next.commanders.get_mut(&id) {
                 current.powerplay = c.powerplay;
-                if let Some(v) = c.companion.get("Powerplay") {
-                    current.companion.insert("Powerplay".into(), v.clone());
+                if let Some(v) = c.companion.powerplay.as_ref() {
+                    current.companion.powerplay = Some(v.clone());
                 }
             }
         }
@@ -767,7 +757,7 @@ impl Database {
         let mut next = self.state.clone();
         for (id, observed) in history.commanders {
             if let Some(c) = next.commanders.get_mut(&id) {
-                let persisted_route = c.companion.get("NavRoute").cloned();
+                let persisted_route = c.companion.nav_route.as_ref().cloned();
                 c.explorer = observed.explorer;
                 // Existing persisted companion snapshots may be newer than retained
                 // journal route markers. Reconcile only a genuinely newer snapshot.
@@ -896,33 +886,31 @@ impl Database {
         let mut next = self.state.clone();
         for (id, observed) in history.commanders {
             if let Some(c) = next.commanders.get_mut(&id) {
-                for key in ["Powerplay", "Squadron", "SystemSurvey"] {
-                    if let Some(value) = observed.companion.get(key) {
-                        c.companion.insert(key.into(), value.clone());
+                let (to, from) = (&mut c.companion, &observed.companion);
+                for (to, from) in [
+                    (&mut to.powerplay, &from.powerplay),
+                    (&mut to.squadron, &from.squadron),
+                    (&mut to.system_survey, &from.system_survey),
+                ] {
+                    if from.is_some() {
+                        to.clone_from(from);
                     }
                 }
                 if c.system_name() == observed.system_name()
                     && c.system_address() == observed.system_address()
                 {
-                    for key in [
-                        "StationLocation",
-                        "LastDockedLocation",
-                        "DashboardArtwork",
-                        "NearbySettlement",
-                    ] {
-                        if let Some(value) = observed.companion.get(key) {
-                            // Existing persisted selections win for the same current identity.
-                            if key == "DashboardArtwork"
-                                && c.companion
-                                    .get(key)
-                                    .is_some_and(|old| old["systemKey"] == value["systemKey"])
-                            {
-                                continue;
-                            }
-                            c.companion.insert(key.into(), value.clone());
-                        } else {
-                            c.companion.remove(key);
-                        }
+                    let (to, from) = (&mut c.companion, &observed.companion);
+                    to.station_location.clone_from(&from.station_location);
+                    to.last_docked_location
+                        .clone_from(&from.last_docked_location);
+                    to.nearby_settlement.clone_from(&from.nearby_settlement);
+                    // Existing persisted selections win for the same current identity.
+                    let same_artwork = matches!(
+                        (&to.dashboard_artwork, &from.dashboard_artwork),
+                        (Some(old), Some(new)) if old["systemKey"] == new["systemKey"]
+                    );
+                    if !same_artwork {
+                        to.dashboard_artwork.clone_from(&from.dashboard_artwork);
                     }
                     if let (Some(system), Some(observed)) =
                         (c.system.as_mut(), observed.system.as_ref())
@@ -974,12 +962,13 @@ impl Database {
         let mut next = self.state.clone();
         for (id, observed) in history.commanders {
             if let Some(c) = next.commanders.get_mut(&id) {
-                for (key, value) in observed.companion {
-                    if key == "Statistics"
-                        || key.starts_with("EngineerContribution:")
-                        || key.starts_with("EngineerCraft:")
+                if observed.companion.statistics.is_some() {
+                    c.companion.statistics = observed.companion.statistics;
+                }
+                for (key, value) in observed.companion.keyed {
+                    if key.starts_with("EngineerContribution:") || key.starts_with("EngineerCraft:")
                     {
-                        c.companion.insert(key, value);
+                        c.companion.keyed.insert(key, value);
                     }
                 }
                 for (key, value) in observed.engineers {
@@ -1163,8 +1152,8 @@ impl Database {
                     self.state
                         .commanders
                         .get(id)
-                        .and_then(|c| c.companion.get("DashboardArtwork")),
-                    commander.companion.get_mut("DashboardArtwork"),
+                        .and_then(|c| c.companion.dashboard_artwork.as_ref()),
+                    commander.companion.dashboard_artwork.as_mut(),
                 ) {
                     for kind in ["system", "station"] {
                         let key = format!("{kind}Key");
@@ -1970,7 +1959,12 @@ mod tests {
             true,
         )
         .unwrap();
-        let art = db.state.commanders["F1:Live"].companion["DashboardArtwork"].clone();
+        let art = db.state.commanders["F1:Live"]
+            .companion
+            .dashboard_artwork
+            .as_ref()
+            .unwrap()
+            .clone();
         let older = [
             json!({"event":"LoadGame","FID":"F1","Commander":"QA"}),
             json!({"event":"Location","StarSystem":"Lave","SystemAddress":2}),
@@ -1992,7 +1986,11 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            db.state.commanders["F1:Live"].companion["DashboardArtwork"],
+            *db.state.commanders["F1:Live"]
+                .companion
+                .dashboard_artwork
+                .as_ref()
+                .unwrap(),
             art
         );
         db.ingest(
@@ -2008,7 +2006,11 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            db.state.commanders["F1:Live"].companion["DashboardArtwork"]["systemIndex"],
+            db.state.commanders["F1:Live"]
+                .companion
+                .dashboard_artwork
+                .as_ref()
+                .unwrap()["systemIndex"],
             1
         );
     }
@@ -2038,8 +2040,8 @@ mod tests {
         let stock = db.state.commanders["F1:Live"].materials.clone();
         let mut old = db.state.clone();
         let c = old.commanders.get_mut("F1:Live").unwrap();
-        c.companion.remove("StationLocation");
-        c.companion.remove("DashboardArtwork");
+        c.companion.station_location.take();
+        c.companion.dashboard_artwork.take();
         c.system.as_mut().unwrap().other.remove("StationGovernment");
         c.credits = Some(777);
         db.save_state_and_prefs(
@@ -2057,16 +2059,22 @@ mod tests {
         let c = &db.state.commanders["F1:Live"];
         assert_eq!(c.credits, Some(777));
         assert_eq!(c.materials, stock);
-        assert_eq!(c.companion["StationLocation"]["MarketID"], 42);
         assert_eq!(
-            c.companion["StationLocation"]["StationGovernment"],
+            c.companion.station_location.as_ref().unwrap()["MarketID"],
+            42
+        );
+        assert_eq!(
+            c.companion.station_location.as_ref().unwrap()["StationGovernment"],
             "Democracy"
         );
         assert_eq!(
-            c.companion["StationLocation"]["evidence"]["classification"],
+            c.companion.station_location.as_ref().unwrap()["evidence"]["classification"],
             "CACHED"
         );
-        assert_eq!(c.companion["DashboardArtwork"]["systemIndex"], 0);
+        assert_eq!(
+            c.companion.dashboard_artwork.as_ref().unwrap()["systemIndex"],
+            0
+        );
         assert_eq!(
             db.checkpoint("Journal.Console.log").unwrap(),
             (1000, "keep-offset".into())
@@ -2105,7 +2113,7 @@ mod tests {
         .unwrap();
         let before_inventory = db.state.commanders["F1:Live"].materials.clone();
         let mut old = db.state.clone();
-        old.commanders.get_mut("F1:Live").unwrap().companion.clear();
+        old.commanders.get_mut("F1:Live").unwrap().companion = Default::default();
         old.commanders
             .get_mut("F1:Live")
             .unwrap()
@@ -2133,7 +2141,10 @@ mod tests {
             c.engineers["1"].progress,
             Some(crate::state::EngineerAccess::Unlocked)
         );
-        assert_eq!(c.companion["Statistics"]["Mining"]["Quantity_Mined"], 250);
+        assert_eq!(
+            c.companion.statistics.as_ref().unwrap()["Mining"]["Quantity_Mined"],
+            250
+        );
         assert_eq!(
             db.checkpoint("Journal.QA.log").unwrap(),
             (1000, "unchanged".into())

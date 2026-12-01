@@ -16,7 +16,7 @@ pub fn tracker_snapshot(
         commanders.insert(
             id.into(),
             json!({"id":c.id,"name":c.name,"system":c.system,
-            "companion":{"Status":c.companion.get("Status")},
+            "companion":{"Status":c.companion.status.as_ref()},
             "explorer":{"organics":c.explorer.organics,"active_sample":c.explorer.active_sample}}),
         );
     }
@@ -311,8 +311,7 @@ mod tests {
             }),
             ..crate::state::Commander::fixture("QA")
         };
-        c.companion
-            .insert("Status".into(), json!({"Latitude":1,"Heading":20}));
+        c.companion.status = Some(json!({"Latitude":1,"Heading":20}));
         c.explorer
             .sales
             .insert("large".into(), json!({"details":"x".repeat(1_000_000)}));

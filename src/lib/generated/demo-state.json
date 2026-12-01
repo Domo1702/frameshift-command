@@ -608,6 +608,9 @@
       },
       "reputation": null,
       "companion": {
+        "SurfaceSession": {
+          "timestamp": "2026-10-11T12:00:01Z"
+        },
         "DashboardArtwork": {
           "systemIndex": 0,
           "systemKey": "sol"
@@ -619,9 +622,6 @@
             "Encoded"
           ],
           "timestamp": "2026-10-11T12:00:03Z"
-        },
-        "SurfaceSession": {
-          "timestamp": "2026-10-11T12:00:01Z"
         }
       },
       "known_systems": {

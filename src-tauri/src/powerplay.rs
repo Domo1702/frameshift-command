@@ -281,6 +281,8 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
     }
     // Preserve existing Dashboard pledge/allegiance behavior with a merged snapshot.
     if p.pledge_known {
-        c.companion.insert("Powerplay".into(),json!({"event":if p.power.is_none(){"PowerplayLeave"}else{"Powerplay"},"Power":p.power,"Rank":p.rank,"Merits":p.merits,"timestamp":evidence.observed_at,"evidence":evidence}));
+        c.companion.powerplay = Some(
+            json!({"event":if p.power.is_none(){"PowerplayLeave"}else{"Powerplay"},"Power":p.power,"Rank":p.rank,"Merits":p.merits,"timestamp":evidence.observed_at,"evidence":evidence}),
+        );
     }
 }

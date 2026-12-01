@@ -240,10 +240,8 @@ mod tests {
             s.apply(&event, &format!("{source}:{i}"), false);
         }
         let mut c = s.commanders["F1:Live"].clone();
-        c.companion.insert(
-            "Market".into(),
-            json!({"evidence":{"source_id":format!(r"{folder}\Market.json")}}),
-        );
+        c.companion.market =
+            Some(json!({"evidence":{"source_id":format!(r"{folder}\Market.json")}}));
         let raw = TOOLS
             .iter()
             .map(|(name, _)| tool_data(name, &c))

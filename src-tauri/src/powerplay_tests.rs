@@ -56,7 +56,10 @@ fn totals_reconcile_without_adding_awards_and_pledges_are_not_system_controllers
     );
     assert_eq!(c.powerplay.systems["1"].reinforcement, Some(0));
     assert!(c.powerplay.recent.last().unwrap().system.is_none());
-    assert_eq!(c.companion["Powerplay"]["Power"], "Aisling Duval");
+    assert_eq!(
+        c.companion.powerplay.as_ref().unwrap()["Power"],
+        "Aisling Duval"
+    );
     event(
         &mut s,
         "correction",

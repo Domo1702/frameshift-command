@@ -200,7 +200,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         if event == "NavRouteClear" || v["Route"].as_array().is_some_and(|a| a.is_empty()) {
             c.explorer.route = Value::Null;
             c.explorer.route_updated = stamp.clone();
-            c.companion.remove("NavRoute");
+            c.companion.nav_route.take();
         } else if let Some(rows) = v["Route"].as_array() {
             if rows.len() > 20000 || rows.iter().any(|r| text(r, "StarSystem").is_empty()) {
                 return;
@@ -221,7 +221,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
             }
             reconcile_route(&mut route, &c.system_identity(), &stamp);
             // The route lives in `explorer.route` only; drop the copy older versions also kept.
-            c.companion.remove("NavRoute");
+            c.companion.nav_route.take();
             c.explorer.route = route;
             c.explorer.route_updated = stamp.clone();
         } else {
@@ -408,7 +408,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         collection = json!({"progress":row["progress"],"complete":row["complete"],"variant":row["Variant_Localised"],"variant_id":row["Variant"]});
         // Organic events lack coordinates. Only associate a recent same-body Status,
         // never a historical/stale/future position from another planet or session.
-        let status = c.companion.get("Status");
+        let status = c.companion.status.as_ref();
         if let Some(s) = status.filter(|s| {
             s["frameshift_available"] == true
                 && s["frameshift_system"] == json!(name)

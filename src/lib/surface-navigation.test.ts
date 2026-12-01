@@ -87,12 +87,12 @@ describe('Surface telemetry state machine', () => {
     expect(wrong.bearing).toBeUndefined();
     expect(wrong.distance).toBeUndefined();
     c.system!.StarSystem = target.systemName;
-    c.companion.Status.BodyName = 'HIP 36601 C 1 B';
+    c.companion.Status!.BodyName = 'HIP 36601 C 1 B';
     expect(surfaceNavigation(target, c, options).status).toBe('wrong-body');
-    c.companion.Status.BodyName = 'c 1 a';
-    delete c.companion.Status.Heading;
+    c.companion.Status!.BodyName = 'c 1 a';
+    delete c.companion.Status!.Heading;
     expect(surfaceNavigation(target, c, options).status).toBe('waiting');
-    c.companion.Status.Heading = 89;
+    c.companion.Status!.Heading = 89;
     expect(surfaceNavigation(target, c, options)).toMatchObject({
       status: 'active',
       heading: 89,
@@ -111,7 +111,7 @@ describe('Surface telemetry state machine', () => {
       { frameshift_available: false },
     ]) {
       const c = commander();
-      Object.assign(c.companion.Status, value);
+      Object.assign(c.companion.Status!, value);
       expect(surfaceNavigation(target, c, options).status).toBe('lost');
     }
     expect(surfaceNavigation(target, commander(), { ...options, activeId: 'OTHER' }).status).toBe(
@@ -127,12 +127,12 @@ describe('Surface telemetry state machine', () => {
         .status,
     ).toBe('lost');
     const c = commander();
-    c.companion.Status.BodyName = 'HIP 36601 C 11 A';
+    c.companion.Status!.BodyName = 'HIP 36601 C 11 A';
     expect(surfaceNavigation(target, c, options).status).toBe('wrong-body');
   });
   it('supports approach/SRV/on-foot, threshold arrival, loss and automatic recovery', () => {
     const c = commander();
-    const s = c.companion.Status;
+    const s = c.companion.Status!;
     s.Flags |= 1 << 26;
     expect(surfaceNavigation(target, c, options).context).toBe('SRV');
     s.Flags2 = 1;

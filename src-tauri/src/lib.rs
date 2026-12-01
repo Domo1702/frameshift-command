@@ -9,6 +9,7 @@ mod alert_rules;
 mod carrier;
 #[cfg(feature = "desktop")]
 mod carrier_overlay;
+mod companion;
 #[cfg(feature = "desktop")]
 mod companion_window;
 #[cfg(feature = "desktop")]

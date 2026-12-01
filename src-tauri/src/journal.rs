@@ -253,7 +253,7 @@ pub fn reconcile_companions_with_status(
                     .unwrap_or(&db.state)
                     .commanders
                     .get(&active)
-                    .and_then(|c| c.companion.get("Status"));
+                    .and_then(|c| c.companion.status.as_ref());
                 if status.is_some_and(|s| s["frameshift_available"] != serde_json::json!(false)) {
                     let state = next.get_or_insert_with(|| db.state.clone());
                     state
@@ -261,7 +261,8 @@ pub fn reconcile_companions_with_status(
                         .get_mut(&active)
                         .unwrap()
                         .companion
-                        .get_mut("Status")
+                        .status
+                        .as_mut()
                         .unwrap()["frameshift_available"] = serde_json::json!(false);
                     changed = true;
                 }
@@ -317,7 +318,8 @@ pub fn reconcile_companions_with_status(
             let same = stamp == *known && c.explorer.route.is_object();
             let session = c
                 .companion
-                .get("SurfaceSession")
+                .surface_session
+                .as_ref()
                 .and_then(|s| s["timestamp"].as_str())
                 .unwrap_or("");
             if (!same && stamp.as_str() < session) || (!known.is_empty() && stamp < *known) {
@@ -326,7 +328,8 @@ pub fn reconcile_companions_with_status(
         }
         if ["Status.json", "Cargo.json", "Market.json"].contains(name)
             && c.companion
-                .get("SurfaceSession")
+                .surface_session
+                .as_ref()
                 .and_then(|s| s["timestamp"].as_str())
                 .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
                 .is_some_and(|session| t < session)
@@ -341,7 +344,8 @@ pub fn reconcile_companions_with_status(
                 .map(|e| e.observed_at.as_str()),
             "ShipLocker.json" => c
                 .companion
-                .get("ShipLocker")
+                .ship_locker
+                .as_ref()
                 .and_then(|v| v["evidence"]["observed_at"].as_str()),
             _ => None,
         };
@@ -356,7 +360,8 @@ pub fn reconcile_companions_with_status(
         if db.get_pref(&key)?.as_ref().and_then(Value::as_str) == Some(hash.as_str())
             && !(*name == "Status.json"
                 && c.companion
-                    .get("Status")
+                    .status
+                    .as_ref()
                     .is_some_and(|s| s["frameshift_available"] == serde_json::json!(false)))
         {
             continue;
@@ -449,26 +454,42 @@ mod tests {
         fs::write(&path, status.to_string()).unwrap();
         assert!(reconcile_companions(&mut db, dir.path()).unwrap());
         assert_eq!(
-            db.state.commanders["F1:Live"].companion["Status"]["frameshift_system"],
+            db.state.commanders["F1:Live"]
+                .companion
+                .status
+                .as_ref()
+                .unwrap()["frameshift_system"],
             "HIP 36601"
         );
         assert!(!reconcile_companions(&mut db, dir.path()).unwrap());
         fs::write(&path, "{\"timestamp\":").unwrap();
         assert!(!reconcile_companions(&mut db, dir.path()).unwrap());
         assert_eq!(
-            db.state.commanders["F1:Live"].companion["Status"]["Heading"],
+            db.state.commanders["F1:Live"]
+                .companion
+                .status
+                .as_ref()
+                .unwrap()["Heading"],
             90
         );
         fs::remove_file(&path).unwrap();
         assert!(reconcile_companions(&mut db, dir.path()).unwrap());
         assert_eq!(
-            db.state.commanders["F1:Live"].companion["Status"]["frameshift_available"],
+            db.state.commanders["F1:Live"]
+                .companion
+                .status
+                .as_ref()
+                .unwrap()["frameshift_available"],
             false
         );
         fs::write(&path, status.to_string()).unwrap();
         assert!(reconcile_companions(&mut db, dir.path()).unwrap());
         assert_eq!(
-            db.state.commanders["F1:Live"].companion["Status"]["frameshift_available"],
+            db.state.commanders["F1:Live"]
+                .companion
+                .status
+                .as_ref()
+                .unwrap()["frameshift_available"],
             true
         );
         let mut updated = status.clone();
@@ -480,14 +501,16 @@ mod tests {
         fs::rename(&temp, &path).unwrap();
         assert!(reconcile_companions(&mut db, dir.path()).unwrap());
         assert_eq!(
-            db.state.commanders["F1:Live"].companion["Status"]["Heading"],
+            db.state.commanders["F1:Live"]
+                .companion
+                .status
+                .as_ref()
+                .unwrap()["Heading"],
             180
         );
         db.state.apply(&serde_json::json!({"event":"LoadGame","FID":"F2","Commander":"Second","timestamp":"2026-10-11T00:00:03Z"}),"live",false);
         assert!(!reconcile_companions(&mut db, dir.path()).unwrap());
-        assert!(!db.state.commanders["F2:Live"]
-            .companion
-            .contains_key("Status"));
+        assert!(!db.state.commanders["F2:Live"].companion.status.is_some());
     }
     fn event(name: &str, extra: &str) -> String {
         format!("{{\"timestamp\":\"2026-10-11T00:00:00Z\",\"event\":\"{name}\"{extra}}}\n")
@@ -763,7 +786,8 @@ mod tests {
         assert!(db.state.commanders["SECOND:Live"].cargo.is_none());
         assert!(!db.state.commanders["SECOND:Live"]
             .companion
-            .contains_key("Market"));
+            .market
+            .is_some());
     }
     #[test]
     fn companion_data_survives_a_late_older_journal_rebuild() {
@@ -797,8 +821,8 @@ mod tests {
         let before = db.state.commanders["F1:Live"].clone();
         assert!(before.cargo.is_some());
         assert!(before.explorer.route.is_object());
-        assert!(before.companion.contains_key("Market"));
-        assert!(before.companion.contains_key("ShipLocker"));
+        assert!(before.companion.market.is_some());
+        assert!(before.companion.ship_locker.is_some());
 
         let older = [(
             0,
@@ -816,12 +840,12 @@ mod tests {
         reconcile_companions(&mut db, dir.path()).unwrap();
         let after = &db.state.commanders["F1:Live"];
         assert_eq!(
-            after.companion.get("Market"),
-            before.companion.get("Market")
+            after.companion.market.as_ref(),
+            before.companion.market.as_ref()
         );
         assert_eq!(
-            after.companion.get("ShipLocker"),
-            before.companion.get("ShipLocker")
+            after.companion.ship_locker.as_ref(),
+            before.companion.ship_locker.as_ref()
         );
         assert_eq!(after.cargo, before.cargo);
         assert_eq!(after.explorer.route, before.explorer.route);

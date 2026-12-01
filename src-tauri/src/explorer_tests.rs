@@ -59,7 +59,7 @@ fn route_reconciliation_marks_only_actual_arrivals_and_clears() {
         json!({"event":"NavRouteClear","timestamp":"2026-10-23T10:03:00Z"}),
     );
     assert!(s.commanders["F1:Live"].explorer.route.is_null());
-    assert!(!s.commanders["F1:Live"].companion.contains_key("NavRoute"));
+    assert!(s.commanders["F1:Live"].companion.nav_route.is_none());
     assert_eq!(s.commanders["F1:Live"].explorer.systems.len(), 2);
 }
 #[test]

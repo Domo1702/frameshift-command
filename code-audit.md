@@ -258,7 +258,19 @@ code reached in this stage. Each finding names the stage where the detailed work
    unchanged (20, 35 and 68 ms per event) and a full snapshot is faster (456 ms against 667 ms on the 30x save).
    Follow-up: the import writes lowercase copies (`landable`, `surface_gravity`, `volcanism`, `materials`, `rings`,
    `reserve_level`) of the Explorer's journal-named fields, and the front end reads both spellings; settle on one.
-   Remaining for finding 1: `companion` and `explorer`.
+
+   Group 2, companion container: `companion` is a `Companion` struct (`companion.rs`) with one named field per
+   record (Status, SurfaceSession, StationLocation, LastDockedLocation, NearbySettlement, DashboardArtwork, Market,
+   Outfitting, Shipyard, ModuleInfo, the carrier records, ShipLocker, Statistics, Powerplay, Squadron, SystemSurvey,
+   the material records, CargoCosts, and NavRoute, which is only removed), and `keyed` for the
+   `EngineerContribution:` and `EngineerCraft:` records. It serialises exactly as the map did. The name lists in
+   `db.rs` became field copies (`Companion::keep_file_snapshots` replaces `COMPANION_SNAPSHOTS`), and events that
+   store a record under their own name go through `Companion::latest_mut`. The records are still JSON inside
+   (`Record<string, any>` in TypeScript); they are typed one at a time next. Checked on the real journal (4,984
+   record changes), five synthetic journals (one written for this, reaching every record except
+   MaterialCollections), the rebuild from history on the real and synthetic journals, and a reload of an older saved
+   state: identical. The full UI suite passes (263 tests).
+   Remaining for finding 1: the records inside `companion`, and `explorer`.
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and

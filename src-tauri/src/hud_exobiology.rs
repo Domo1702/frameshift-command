@@ -152,7 +152,7 @@ fn site_position<'a>(
     sample: bool,
     freshness: i64,
 ) -> Option<(&'a Value, Point)> {
-    let status = c.companion.get("Status")?;
+    let status = c.companion.status.as_ref()?;
     let at = timestamp_ms(status["timestamp"].as_str()?)?;
     let window = if sample { COORDINATE_WINDOW } else { freshness };
     let flags = status["Flags"].as_u64()?;
@@ -1017,7 +1017,8 @@ fn active_body(c: &Commander) -> Option<BodyKey> {
     let sys = c.explorer.systems.get(&addr)?;
     let wanted = c
         .companion
-        .get("Status")
+        .status
+        .as_ref()
         .filter(|row| {
             row["frameshift_available"] == true
                 && row["frameshift_system_address"] == addr
@@ -1359,7 +1360,8 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> ExobiologyView {
             now,
             state.located_at.max(
                 c.companion
-                    .get("SurfaceSession")
+                    .surface_session
+                    .as_ref()
                     .and_then(|row| row["timestamp"].as_str())
                     .and_then(timestamp_ms)
                     .unwrap_or_default(),

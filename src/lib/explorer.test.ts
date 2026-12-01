@@ -358,10 +358,10 @@ describe('Exobiology shared surface navigation', () => {
   });
   it('refuses wrong body, stale data, missing radius and wrong Commander', () => {
     const { c, r, now } = setup();
-    c.companion.Status.BodyName = 'Alpha 2';
+    c.companion.Status!.BodyName = 'Alpha 2';
     expect(exobiologyNavigation(r, c, c.id, true, now).distance).toBeUndefined();
-    c.companion.Status.BodyName = 'Alpha 1';
-    delete c.companion.Status.PlanetRadius;
+    c.companion.Status!.BodyName = 'Alpha 1';
+    delete c.companion.Status!.PlanetRadius;
     expect(exobiologyNavigation(r, c, c.id, true, now).sufficient).toBeUndefined();
     expect(exobiologyNavigation(r, c, 'Other', true, now).status).toBe('lost');
     expect(exobiologyNavigation(r, c, c.id, true, now + 61000).distance).toBeUndefined();

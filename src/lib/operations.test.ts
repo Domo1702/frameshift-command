@@ -52,10 +52,10 @@ describe('trustworthy operations telemetry', () => {
     ])
       expect(statusTelemetry(c, watch, demo, now).available).toBe(false);
     expect(statusTelemetry(c, true, false, now + 120001).available).toBe(false);
-    c.companion.Status.frameshift_ship_id = '2';
+    c.companion.Status!.frameshift_ship_id = '2';
     expect(statusTelemetry(c, true, false, now).pips).toBeNull();
-    c.companion.Status.frameshift_ship_id = '1';
-    c.companion.Status.Flags2 = 1;
+    c.companion.Status!.frameshift_ship_id = '1';
+    c.companion.Status!.Flags2 = 1;
     expect(statusTelemetry(c, true, false, now).available).toBe(false);
   });
   it('keeps composition as reported without synthetic Other and tolerates missing values', () => {
