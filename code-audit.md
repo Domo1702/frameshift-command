@@ -179,8 +179,14 @@ code reached in this stage. Each finding names the stage where the detailed work
    `state::lenient_map`, one ship at a time; `invalidate_engineered_readings` moved onto `Ship`). Checked: 961 ship
    changes, the final import state and a reloaded old state identical except that `"Modules": null` (7,564
    stored-ship snapshots) is now left out, which every reader already treated as absent. Typing caught three
-   undeclared front-end reads (`StationName`, `AmmoInClip`, `AmmoInHopper`), now declared. Next: missions,
-   materials, engineers, then `system`.
+   undeclared front-end reads (`StationName`, `AmmoInClip`, `AmmoInHopper`), now declared. **missions**
+   (`missions.rs`: `Mission` with undeclared fields kept in `other`, so the mission page's text search still sees
+   them; `MissionStatus` enum for the five statuses; the snapshot merge still overlays the row on the recorded
+   mission). Checked on the real journal (identical) and on a synthetic journal covering courier, delivery,
+   passenger, massacre and deadline-free missions, both snapshot paths, redirects, cargo depots, completion,
+   failure, abandonment and progress events for unknown missions: identical except that a `MissionAccepted` whose
+   `MissionID` is text (the game always writes a number) is now ignored with a log warning instead of stored.
+   Next: materials, engineers, then `system`.
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and

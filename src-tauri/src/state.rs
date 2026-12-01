@@ -1,3 +1,4 @@
+use crate::missions::{Mission, MissionStatus};
 use crate::system_address::{body_key, SystemAddress};
 use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
@@ -203,7 +204,8 @@ pub struct Commander {
     pub ships: BTreeMap<String, crate::ships::Ship>,
     pub stored_modules: Vec<Value>,
     pub engineers: BTreeMap<String, Value>,
-    pub missions: BTreeMap<String, Value>,
+    #[serde(deserialize_with = "lenient_map")]
+    pub missions: BTreeMap<String, crate::missions::Mission>,
     pub signals: BTreeMap<String, Value>,
     #[serde(default)]
     pub pending_signals: BTreeMap<String, Value>,
@@ -950,58 +952,73 @@ impl GalaxyState {
                 c.companion.insert(event.clone(), row);
             }
             "MissionAccepted" => {
-                let mut row = v.clone();
-                row["status"] = json!("Active");
-                row["evidence"] = json!(evidence);
-                if let Some(key) = id(v, "MissionID") {
-                    c.missions.insert(key, row);
+                if let (Some(key), Some(mut mission)) =
+                    (id(v, "MissionID"), Mission::from_record(v))
+                {
+                    mission.status = Some(MissionStatus::Active);
+                    mission.evidence = Some(evidence.clone());
+                    c.missions.insert(key, mission);
                 }
             }
             "Missions" => {
                 let active = rows(v, "Active");
-                for (mid, row) in &mut c.missions {
-                    if row["status"] == "Active"
+                for (mid, mission) in &mut c.missions {
+                    if mission.is_active()
                         && !active
                             .iter()
                             .any(|r| id(r, "MissionID").as_ref() == Some(mid))
                     {
-                        row["status"] = json!("Not in latest active snapshot");
+                        mission.status = Some(MissionStatus::NotInLatestSnapshot);
                     }
                 }
-                for mut row in active {
+                for row in active {
                     let Some(key) = id(&row, "MissionID") else {
                         continue;
                     };
-                    let old = c.missions.get(&key).cloned().unwrap_or(json!({}));
-                    let mut merged = old.as_object().cloned().unwrap_or_default();
+                    // The snapshot row updates the fields it carries and keeps the rest of what was recorded.
+                    let mut merged = match c.missions.get(&key) {
+                        Some(old) => serde_json::to_value(old)
+                            .ok()
+                            .and_then(|v| v.as_object().cloned())
+                            .unwrap_or_default(),
+                        None => serde_json::Map::new(),
+                    };
                     for (k, val) in row.as_object().into_iter().flatten() {
                         merged.insert(k.clone(), val.clone());
                     }
-                    row = Value::Object(merged);
-                    row["status"] = json!("Active");
-                    row["evidence"] = json!(evidence);
+                    let Some(mut mission) = Mission::from_record(&Value::Object(merged)) else {
+                        continue;
+                    };
+                    mission.status = Some(MissionStatus::Active);
+                    mission.evidence = Some(evidence.clone());
                     if let Some(expires) = row["Expires"].as_i64() {
                         if let Ok(t) = DateTime::parse_from_rfc3339(&timestamp) {
-                            row["Expiry"] = json!((t + Duration::seconds(expires)).to_rfc3339());
+                            mission.expiry = Some((t + Duration::seconds(expires)).to_rfc3339());
                         }
                     }
-                    c.missions.insert(key, row);
+                    c.missions.insert(key, mission);
                 }
             }
             "MissionCompleted" | "MissionFailed" | "MissionAbandoned" | "MissionRedirected"
             | "CargoDepot" => {
                 if let Some(key) = id(v, "MissionID") {
-                    let row = c
-                        .missions
-                        .entry(key)
-                        .or_insert(json!({"MissionID":v["MissionID"]}));
-                    row["last_progress"] = v.clone();
-                    row["evidence"] = json!(evidence);
-                    if event == "MissionRedirected" {
-                        row["DestinationSystem"] = v["NewDestinationSystem"].clone();
-                        row["DestinationStation"] = v["NewDestinationStation"].clone();
-                    } else if event != "CargoDepot" {
-                        row["status"] = json!(event.trim_start_matches("Mission"));
+                    let mission = c.missions.entry(key).or_insert_with(|| Mission {
+                        mission_id: v["MissionID"].as_u64(),
+                        ..Default::default()
+                    });
+                    mission.last_progress = Some(v.clone());
+                    mission.evidence = Some(evidence.clone());
+                    match event.as_str() {
+                        "MissionRedirected" => {
+                            mission.destination_system =
+                                v["NewDestinationSystem"].as_str().map(str::to_owned);
+                            mission.destination_station =
+                                v["NewDestinationStation"].as_str().map(str::to_owned);
+                        }
+                        "MissionCompleted" => mission.status = Some(MissionStatus::Completed),
+                        "MissionFailed" => mission.status = Some(MissionStatus::Failed),
+                        "MissionAbandoned" => mission.status = Some(MissionStatus::Abandoned),
+                        _ => {}
                     }
                 }
                 if event == "MissionCompleted" {

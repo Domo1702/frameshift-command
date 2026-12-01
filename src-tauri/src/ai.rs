@@ -47,7 +47,7 @@ fn tool_data(name: &str, c: &Commander) -> Value {
         "get_active_missions" => json!(c
             .missions
             .values()
-            .filter(|m| m["status"] == "Active")
+            .filter(|m| m.is_active())
             .collect::<Vec<_>>()),
         "search_mining_locations" => {
             json!({"scope":"local journal history only","observations":c.hotspots})

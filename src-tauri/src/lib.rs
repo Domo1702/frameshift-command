@@ -30,6 +30,7 @@ pub mod journal;
 mod logging;
 pub mod markets;
 pub mod mining_intel;
+pub mod missions;
 pub mod navigation;
 #[cfg(feature = "desktop")]
 mod navigation_desktop;

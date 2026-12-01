@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Search, Shield, ClipboardList, Route } from 'lucide-react';
-import type { Commander, JournalRecord } from '../lib/types';
+import type { Commander, Mission } from '../lib/types';
 import { MissionRoute } from './MissionRoute';
 import { EngineerPlans } from './EngineerPlans';
 import { EngineeringWorkbench } from './EngineeringWorkbench';
@@ -204,7 +204,7 @@ export function Missions({ c, demo, enabled }: { c?: Commander; demo: boolean; e
       (showHistory || m.status === 'Active') &&
       JSON.stringify(m).toLowerCase().includes(query.toLowerCase()),
   );
-  const groups = new Map<string, JournalRecord[]>();
+  const groups = new Map<string, Mission[]>();
   for (const m of missions) {
     const key =
       group === 'Destination'
