@@ -222,7 +222,7 @@ fn defaults() -> BTreeMap<String, Profile> {
     .collect()
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Mineral {
     pub id: String,
@@ -230,7 +230,7 @@ pub struct Mineral {
     pub percent: f64,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Scan {
     pub id: String,
@@ -387,7 +387,7 @@ fn capacity(c: &Commander) -> Option<u64> {
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "camelCase")]
-enum Tier {
+pub enum Tier {
     InsufficientData,
     Skip,
     Optional,
@@ -395,12 +395,12 @@ enum Tier {
     Excellent,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Advice {
-    tier: Tier,
-    label: String,
-    reason: String,
+pub struct Advice {
+    pub tier: Tier,
+    pub label: String,
+    pub reason: String,
 }
 
 fn advice(tier: Tier, reason: impl Into<String>) -> Advice {
@@ -1373,7 +1373,59 @@ pub fn scan_finding(c: &Commander, event_at: i64) -> Option<ScanFinding> {
     })
 }
 
+/// How many limpets are left, against the active profile's thresholds.
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum LimpetLevel {
+    Empty,
+    Low,
+    Advisory,
+    Normal,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub struct CompletedTrip {
+    pub id: String,
+    pub at: i64,
+}
+
+/// What mining intelligence shows now: sent to the screens as JSON and read field by field by the Tactical HUD.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MiningView {
+    pub scope: String,
+    pub ship: String,
+    pub method: Method,
+    pub profile: String,
+    pub scan: Option<Scan>,
+    pub advice: Option<Advice>,
+    pub capacity: Option<u64>,
+    pub used: Option<u64>,
+    pub free: Option<u64>,
+    pub usage: Option<f64>,
+    pub limpets: Option<u64>,
+    pub limpet_level: Option<LimpetLevel>,
+    pub cargo_at: Option<i64>,
+    pub cargo_warning: bool,
+    pub notices: bool,
+    pub low_yield_notices: bool,
+    pub production_milestone: u32,
+    pub value_milestone: u64,
+    /// The trip summary (still untyped; see `trip_summary`).
+    pub trip: Option<Value>,
+    pub last_completed: Option<CompletedTrip>,
+    pub valuation: Value,
+    /// Only with `detail`: profiles, scan history and diagnostics for the settings screen.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub details: Option<Value>,
+}
+
+/// The mining view as JSON, for the screens.
 pub fn view(c: &Commander, now: i64, detail: bool) -> Value {
+    serde_json::to_value(view_data(c, now, detail)).expect("mining view serialises")
+}
+
+pub fn view_data(c: &Commander, now: i64, detail: bool) -> MiningView {
     let state = &c.operations.mining_intel;
     let profile = state.profile();
     let ship = c.current_ship.as_deref().unwrap_or_default();
@@ -1385,13 +1437,13 @@ pub fn view(c: &Commander, now: i64, detail: bool) -> Value {
     let recommendation = scan.map(|scan| recommend(scan, &profile, free, count));
     let limpet_level = count.map(|n| {
         if n == 0 {
-            "empty"
+            LimpetLevel::Empty
         } else if n <= profile.low_limpets {
-            "low"
+            LimpetLevel::Low
         } else if n <= profile.advisory_limpets {
-            "advisory"
+            LimpetLevel::Advisory
         } else {
-            "normal"
+            LimpetLevel::Normal
         }
     });
     let trip = state.trip.as_ref();
@@ -1439,31 +1491,49 @@ pub fn view(c: &Commander, now: i64, detail: bool) -> Value {
     let usage = cargo.zip(hold).and_then(|(cargo, n)| {
         (n > 0 && cargo.used <= n).then(|| 100. * cargo.used as f64 / n as f64)
     });
-    let last_completed = state
-        .trips
-        .front()
-        .and_then(|trip| trip.ended_at.map(|at| json!({"id":trip.id,"at":at})));
-    let mut result = json!({"scope":commander_scope(c), "ship":ship, "method":profile.method, "profile":profile.name, "scan":scan,
-        "advice":recommendation, "capacity":hold, "used":cargo.map(|cargo| cargo.used), "free":free,
-        "usage":usage, "limpets":count, "limpetLevel":limpet_level, "cargoAt":cargo.map(|cargo| cargo.at),
-        "cargoWarning":usage.is_some_and(|pct| pct >= f64::from(profile.cargo_warning)),
-        "notices":profile.notifications, "lowYieldNotices":profile.low_yield_notices,
-        "productionMilestone":profile.production_milestone, "valueMilestone":profile.value_milestone,
-        "trip":summary, "lastCompleted":last_completed, "valuation":value});
-    if detail {
+    let last_completed = state.trips.front().and_then(|trip| {
+        trip.ended_at.map(|at| CompletedTrip {
+            id: trip.id.clone(),
+            at,
+        })
+    });
+    let details = detail.then(|| {
         let profiles = if state.profiles.is_empty() {
             defaults()
         } else {
             state.profiles.clone()
         };
-        result["details"] = json!({"profiles":profiles, "selected":profile.id, "cargo":cargo,
+        json!({"profiles":profiles, "selected":profile.id, "cargo":cargo,
             "cargoPending":state.cargo_pending, "scans":state.scans, "activeTrip":trip,
             "history":state.trips.iter().map(|trip| json!({"trip":trip,"summary":trip_summary(trip,now)})).collect::<Vec<_>>(),
             "invalidScans":state.unknown_scans, "duplicateEvents":state.ignored_duplicate,
             "invalidCargo":state.invalid_cargo, "suggestStart":trip.is_none() && !profile.auto_start && scan.is_some(),
-            "lastEventAt":state.cursor});
+            "lastEventAt":state.cursor})
+    });
+    MiningView {
+        scope: commander_scope(c),
+        ship: ship.to_owned(),
+        method: profile.method,
+        profile: profile.name.clone(),
+        scan: scan.cloned(),
+        advice: recommendation,
+        capacity: hold,
+        used: cargo.map(|cargo| cargo.used),
+        free,
+        usage,
+        limpets: count,
+        limpet_level,
+        cargo_at: cargo.map(|cargo| cargo.at),
+        cargo_warning: usage.is_some_and(|pct| pct >= f64::from(profile.cargo_warning)),
+        notices: profile.notifications,
+        low_yield_notices: profile.low_yield_notices,
+        production_milestone: profile.production_milestone,
+        value_milestone: profile.value_milestone,
+        trip: summary,
+        last_completed,
+        valuation: value,
+        details,
     }
-    result
 }
 
 pub fn control(c: &mut Commander, action: &str, payload: Value, now: i64) -> crate::db::Result<()> {
@@ -1574,6 +1644,19 @@ pub fn control(c: &mut Commander, action: &str, payload: Value, now: i64) -> cra
 }
 
 pub fn replay(scenario: &str, cursor: usize) -> crate::db::Result<Value> {
+    let (c, now, count) = replay_commander(scenario, cursor)?;
+    let mut result = view(&c, now, true);
+    result["simulated"] = json!(true);
+    result["eventCount"] = json!(count);
+    Ok(result)
+}
+
+/// The fixture commander after the first `cursor` events of a replay scenario, with the time of the last event and
+/// the scenario's event count.
+pub(crate) fn replay_commander(
+    scenario: &str,
+    cursor: usize,
+) -> crate::db::Result<(Commander, i64, usize)> {
     let base = 1_767_268_800_000;
     let mut c = fixture_commander();
     let mut profile = if scenario == "core" {
@@ -1694,10 +1777,7 @@ pub fn replay(scenario: &str, cursor: usize) -> crate::db::Result<Value> {
             observe(&mut c, &event, &format!("fixture:{source}"), false, now);
         }
     }
-    let mut result = view(&c, now, true);
-    result["simulated"] = json!(true);
-    result["eventCount"] = json!(count);
-    Ok(result)
+    Ok((c, now, count))
 }
 
 fn fixture_commander() -> Commander {

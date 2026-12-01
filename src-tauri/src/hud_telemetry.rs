@@ -464,7 +464,7 @@ pub struct View {
     pub lifecycle: Lifecycle,
     pub session: String,
     pub session_ms: i64,
-    mining: Value,
+    mining: Option<crate::mining_intel::MiningView>,
     exobiology: Value,
     facts: BTreeMap<&'static str, Reading>,
     active: Vec<Notice>,
@@ -510,7 +510,7 @@ pub struct Production {
     lifecycle: Lifecycle,
     session: String,
     session_ms: i64,
-    mining: Value,
+    mining: Option<crate::mining_intel::MiningView>,
     exobiology: Value,
     cursor: i64,
     order: Option<(String, i64)>,
@@ -530,7 +530,7 @@ impl Default for Production {
             lifecycle: Lifecycle::Disconnected,
             session: String::new(),
             session_ms: 0,
-            mining: Value::Null,
+            mining: None,
             exobiology: Value::Null,
             cursor: 0,
             order: None,
@@ -617,7 +617,7 @@ impl Production {
     fn reset(&mut self) {
         self.session.clear();
         self.session_ms = 0;
-        self.mining = Value::Null;
+        self.mining = None;
         self.exobiology = Value::Null;
         self.order = None;
         self.flags = None;
@@ -1035,50 +1035,54 @@ impl Production {
         }
     }
     pub fn refresh_mining(&mut self, db: &Database, now: i64, notify: bool, eligible: bool) {
+        use crate::mining_intel::{LimpetLevel, Tier};
         let next = db
             .state
             .active
             .as_ref()
             .and_then(|id| db.state.commanders.get(id))
             .filter(|_| self.session_ms > 0)
-            .map_or(Value::Null, |commander| {
-                crate::mining_intel::view(commander, now, false)
-            });
+            .map(|commander| crate::mining_intel::view_data(commander, now, false));
         if self.mining == next {
             return;
         }
         let previous = std::mem::replace(&mut self.mining, next);
         self.changed();
-        if !notify || self.mining["notices"] != true {
+        let Some(current) = self.mining.clone().filter(|view| notify && view.notices) else {
             return;
-        }
-        let current = &self.mining;
-        let scan = &current["scan"];
-        let previous_trip = &previous["trip"];
+        };
+        let previous_trip = previous
+            .as_ref()
+            .and_then(|view| view.trip.clone())
+            .unwrap_or(Value::Null);
         let mut candidates = Vec::new();
-        if scan["id"].is_string()
-            && scan["id"] != previous["scan"]["id"]
-            && scan["at"]
-                .as_i64()
-                .is_some_and(|at| at >= self.session_ms && timely(now, at))
-        {
-            let tier = current["advice"]["tier"].as_str();
+        if let Some(scan) = current.scan.as_ref().filter(|scan| {
+            previous
+                .as_ref()
+                .and_then(|view| view.scan.as_ref())
+                .map(|old| &old.id)
+                != Some(&scan.id)
+                && scan.at >= self.session_ms
+                && timely(now, scan.at)
+        }) {
+            let tier = current.advice.as_ref().map(|advice| advice.tier);
             let title = match tier {
-                _ if scan["motherlodeName"].is_string() => Some("MOTHERLODE DETECTED"),
-                Some("excellent") => Some("EXCELLENT YIELD"),
-                Some("recommended") => Some("PREFERRED MINERAL DETECTED"),
-                Some("optional" | "skip") if current["lowYieldNotices"] == true => {
+                _ if scan.motherlode_name.is_some() => Some("MOTHERLODE DETECTED"),
+                Some(Tier::Excellent) => Some("EXCELLENT YIELD"),
+                Some(Tier::Recommended) => Some("PREFERRED MINERAL DETECTED"),
+                Some(Tier::Optional | Tier::Skip) if current.low_yield_notices => {
                     Some("PROSPECTOR ADVISORY")
                 }
                 _ => None,
             };
             if let Some(title) = title {
-                let reason = scan["motherlodeName"]
-                    .as_str()
-                    .or(current["advice"]["reason"].as_str())
+                let reason = scan
+                    .motherlode_name
+                    .as_deref()
+                    .or(current.advice.as_ref().map(|advice| advice.reason.as_str()))
                     .unwrap_or_default();
-                let success = scan["motherlode"].is_string()
-                    || matches!(tier, Some("excellent" | "recommended"));
+                let success = scan.motherlode.is_some()
+                    || matches!(tier, Some(Tier::Excellent | Tier::Recommended));
                 candidates.push((
                     Candidate::new(
                         "mining",
@@ -1092,38 +1096,44 @@ impl Production {
                         "limpet",
                         "prospector",
                     ),
-                    scan["id"].as_str().unwrap_or_default().to_owned(),
+                    scan.id.clone(),
                 ));
             }
         }
-        if let Some(at) = current["cargoAt"]
-            .as_i64()
+        if let Some(at) = current
+            .cargo_at
             .filter(|at| *at >= self.session_ms && timely(now, *at))
         {
-            let shipments_match = previous["scope"] == current["scope"]
-                && previous["ship"] == current["ship"]
-                && previous["profile"] == current["profile"];
+            let shipments_match = previous.as_ref().is_some_and(|old| {
+                old.scope == current.scope
+                    && old.ship == current.ship
+                    && old.profile == current.profile
+            });
             let remembered = |name| self.facts.get(name).map(|fact| &fact.value);
             let previous_level = if shipments_match {
-                remembered("mining.limpetLevel").and_then(Value::as_str)
+                remembered("mining.limpetLevel")
+                    .and_then(|value| serde_json::from_value::<LimpetLevel>(value.clone()).ok())
             } else {
                 None
             };
-            let level = current["limpetLevel"].as_str();
-            let mining_context = current["trip"].is_object() || current["scan"].is_object();
+            let level = current.limpet_level;
+            let mining_context = current.trip.is_some() || current.scan.is_some();
             if mining_context && previous_level != level {
                 if let Some((title, priority)) = match level {
-                    Some("advisory") => Some(("LIMPET ADVISORY", Priority::Warning)),
-                    Some("low") => Some(("LOW LIMPETS", Priority::Warning)),
-                    Some("empty") => Some(("NO LIMPETS REMAIN", Priority::Critical)),
-                    Some("normal")
-                        if matches!(previous_level, Some("empty" | "low" | "advisory")) =>
+                    Some(LimpetLevel::Advisory) => Some(("LIMPET ADVISORY", Priority::Warning)),
+                    Some(LimpetLevel::Low) => Some(("LOW LIMPETS", Priority::Warning)),
+                    Some(LimpetLevel::Empty) => Some(("NO LIMPETS REMAIN", Priority::Critical)),
+                    Some(LimpetLevel::Normal)
+                        if matches!(
+                            previous_level,
+                            Some(LimpetLevel::Empty | LimpetLevel::Low | LimpetLevel::Advisory)
+                        ) =>
                     {
                         Some(("LIMPETS REPLENISHED", Priority::Success))
                     }
                     _ => None,
                 } {
-                    let units = current["limpets"].as_u64().unwrap_or_default();
+                    let units = current.limpets.unwrap_or_default();
                     candidates.push((
                         Candidate::new(
                             "mining",
@@ -1137,11 +1147,10 @@ impl Production {
                     ));
                 }
             }
-            let warning = current["cargoWarning"] == true;
-            let full = current["free"] == 0;
+            let full = current.free == Some(0);
             let cargo_level = if full {
                 "full"
-            } else if warning {
+            } else if current.cargo_warning {
                 "filling"
             } else {
                 "normal"
@@ -1150,7 +1159,7 @@ impl Production {
                 .then(|| remembered("mining.cargoLevel").and_then(Value::as_str))
                 .flatten();
             if mining_context && cargo_level != "normal" && previous_cargo != Some(cargo_level) {
-                let used = current["used"].as_u64().unwrap_or_default();
+                let used = current.used.unwrap_or_default();
                 let (title, priority) = if full {
                     ("CARGO HOLD FULL", Priority::Critical)
                 } else {
@@ -1168,8 +1177,13 @@ impl Production {
                     format!("cargo-space-{at}"),
                 ));
             }
-            let stock = current["limpetLevel"].clone();
-            self.fact("mining.limpetLevel", "Cargo.json", at, Some(stock), None);
+            self.fact(
+                "mining.limpetLevel",
+                "Cargo.json",
+                at,
+                Some(json!(current.limpet_level)),
+                None,
+            );
             self.fact(
                 "mining.cargoLevel",
                 "Cargo.json",
@@ -1178,8 +1192,8 @@ impl Production {
                 None,
             );
         }
-        let current = &self.mining;
-        let trip = &current["trip"];
+        // The trip summary is still untyped JSON; its fields are read by name until it gets its own struct.
+        let trip = current.trip.clone().unwrap_or(Value::Null);
         let trip_id = trip["id"].as_str().unwrap_or_default();
         let same_trip = trip["id"].is_string() && trip["id"] == previous_trip["id"];
         let status = trip["status"].as_str();
@@ -1210,13 +1224,14 @@ impl Production {
                 }
             }
         }
-        let completed = &current["lastCompleted"];
-        if completed.is_object()
-            && *completed != previous["lastCompleted"]
-            && completed["at"]
-                .as_i64()
-                .is_some_and(|at| at >= self.session_ms && timely(now, at))
-        {
+        if let Some(done) = current.last_completed.as_ref().filter(|done| {
+            previous
+                .as_ref()
+                .and_then(|view| view.last_completed.as_ref())
+                != Some(*done)
+                && done.at >= self.session_ms
+                && timely(now, done.at)
+        }) {
             candidates.push((
                 Candidate::new(
                     "mining",
@@ -1226,7 +1241,8 @@ impl Production {
                     "refinery",
                     "trip-status",
                 ),
-                format!("trip-finished-{}", completed["id"]),
+                // WHY: earlier versions formatted the id as JSON (with quotes); stored notification ids keep that form.
+                format!("trip-finished-{}", json!(done.id)),
             ));
         }
         if same_trip {
@@ -1251,7 +1267,7 @@ impl Production {
             }
             let previous_total = previous_trip["totalRefined"].as_u64().unwrap_or(0);
             let total = trip["totalRefined"].as_u64().unwrap_or(0);
-            if let Some(step) = current["productionMilestone"].as_u64().filter(|n| *n > 0) {
+            if let Some(step) = Some(u64::from(current.production_milestone)).filter(|n| *n > 0) {
                 if total / step > previous_total / step {
                     candidates.push((
                         Candidate::new(
@@ -1266,13 +1282,14 @@ impl Production {
                     ));
                 }
             }
-            let value = current["valuation"]["production"]["estimatedCr"]
-                .as_f64()
-                .unwrap_or_default();
-            let previous_value = previous["valuation"]["production"]["estimatedCr"]
-                .as_f64()
-                .unwrap_or_default();
-            if let Some(step) = current["valueMilestone"].as_f64().filter(|n| *n > 0.) {
+            let estimated = |view: &crate::mining_intel::MiningView| {
+                view.valuation["production"]["estimatedCr"]
+                    .as_f64()
+                    .unwrap_or_default()
+            };
+            let value = estimated(&current);
+            let previous_value = previous.as_ref().map(estimated).unwrap_or_default();
+            if let Some(step) = Some(current.value_milestone as f64).filter(|n| *n > 0.) {
                 if value >= step && previous_value < step {
                     candidates.push((
                         Candidate::new(
@@ -1828,7 +1845,7 @@ impl Production {
             if !replay
                 && (matches!(kind, "ProspectedAsteroid" | "ScanOrganic")
                     || (matches!(kind, "MiningRefined" | "AsteroidCracked")
-                        && self.mining["notices"] == false))
+                        && self.mining.as_ref().is_some_and(|view| !view.notices)))
             {
                 return None;
             }
@@ -2216,6 +2233,43 @@ mod tests {
         journal,
     };
     use std::{fs::OpenOptions, io::Write};
+    /// Records every mining notification `refresh_mining` produces across the mining replay scenarios, for comparing
+    /// two versions of the HUD. Run with FRAMESHIFT_MINING_TRACE=<file>.
+    #[test]
+    #[ignore = "manual before/after comparison"]
+    fn mining_notification_trace() {
+        let mut trace = Vec::new();
+        for scenario in ["laser", "core", "stock", "sale", "recovery"] {
+            let count = crate::mining_intel::replay_commander(scenario, 0)
+                .unwrap()
+                .2;
+            let mut p = Production::default();
+            p.prefs.enabled = true;
+            p.prefs.categories.insert(
+                "mining".into(),
+                crate::hud_notifications::Category::default(),
+            );
+            p.session_ms = 1_767_268_800_000;
+            for cursor in 0..=count {
+                let (c, now, _) = crate::mining_intel::replay_commander(scenario, cursor).unwrap();
+                let mut db = crate::db::Database::memory().unwrap();
+                let id = c.id.clone();
+                db.state.commanders.insert(id.clone(), c);
+                db.state.active = Some(id);
+                p.refresh_mining(&db, now, true, true);
+                let notices: Vec<_> = p
+                    .engine
+                    .history
+                    .iter()
+                    .map(|n| serde_json::to_value(n).unwrap())
+                    .collect();
+                trace.push(json!({"scenario":scenario,"cursor":cursor,"notices":notices,
+                    "facts":p.facts.iter().filter(|(k,_)| k.starts_with("mining.")).map(|(k,v)| (k.to_string(), v.value.clone())).collect::<BTreeMap<_,_>>()}));
+            }
+        }
+        let path = std::env::var("FRAMESHIFT_MINING_TRACE").expect("FRAMESHIFT_MINING_TRACE");
+        std::fs::write(path, serde_json::to_string_pretty(&trace).unwrap()).unwrap();
+    }
     #[test]
     fn hud_cards_use_the_shared_alert_rules() {
         let card = |raw: Value| {

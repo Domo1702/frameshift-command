@@ -957,6 +957,13 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     and `chain["status"] == "analysed"`. A renamed field in the view compiles and silently stops the notification.
     Fix: have `view` return a `Serialize` struct (the front end still gets JSON) and let `hud_telemetry` use its
     fields and enums directly. Labels: `contract`, `design`, `robustness`.
+    **Status: started** (step 4e). `mining_intel::view_data` returns a typed `MiningView` (with `LimpetLevel`,
+    `CompletedTrip`, and the now-public `Scan`, `Advice` and `Tier`); `view` serialises it for the screens. Proven
+    identical JSON for every event of all five mining replay scenarios, with and without details, before the old
+    function was removed. The HUD keeps `Option<MiningView>` and `refresh_mining` reads typed fields (scan rating,
+    limpet level, cargo, milestones, last completed trip). A manual harness (`mining_notification_trace`, ignored by
+    default) recorded every mining notification across those scenarios; the old and new HUD produced byte-identical
+    traces. Left: the trip summary (`trip_summary`, still JSON and read by name) and the exobiology view, next.
 
 56. Across `mining_intel.rs:816-845`, `operations.rs:270-283`, `hud_telemetry.rs:689,1290-1293,1165-1238`,
     `hud_exobiology.rs:822`, `explorer.rs:403-405`, `tactical_hud.rs:19`: **The journal's vocabulary is re-declared
