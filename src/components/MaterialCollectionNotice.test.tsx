@@ -99,7 +99,11 @@ it('uses journal names and counts for uncatalogued Thargoid pickups without clai
 
 it('preserves batched pickups and uses each material’s catalog limit, with honest unknowns', () => {
   const c = commander();
-  c.materials.pharmaceuticalisolators = { name: 'pharmaceuticalisolators', count: 75 };
+  c.materials.pharmaceuticalisolators = {
+    name: 'pharmaceuticalisolators',
+    category: 'Manufactured',
+    count: 75,
+  };
   expect(pickupStorage(c, pickup('2', 'pharmaceuticalisolators'))).toMatchObject({
     capacity: 100,
     percentFree: 25,

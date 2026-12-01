@@ -186,7 +186,12 @@ code reached in this stage. Each finding names the stage where the detailed work
    passenger, massacre and deadline-free missions, both snapshot paths, redirects, cargo depots, completion,
    failure, abandonment and progress events for unknown missions: identical except that a `MissionAccepted` whose
    `MissionID` is text (the game always writes a number) is now ignored with a log warning instead of stored.
-   Next: materials, engineers, then `system`.
+   **materials** (`state::Material`, an app-owned record typed in full: name, display name, category, count,
+   evidence). Checked on the real journal (131 changes, identical) and a synthetic journal covering changes before a
+   snapshot, the 300/250/200/150/100 caps, discards below zero, unknown materials, trades, engineer crafts,
+   synthesis, Tech Broker unlocks, mission material rewards, an empty name, odd case, a fractional count and a
+   reset snapshot: identical. The type exposed a dead `row.Count` fallback in `engineer-planner.ts` (Rust only ever
+   writes `count`), now removed. Next: engineers, then `system`.
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and

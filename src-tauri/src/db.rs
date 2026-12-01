@@ -1023,8 +1023,7 @@ mod tests {
             (1, pickup.clone()),
             (2, pickup),
         ];
-        let iron =
-            |db: &Database| db.state.commanders["F1:Live"].materials["iron"]["count"].as_u64();
+        let iron = |db: &Database| Some(db.state.commanders["F1:Live"].materials["iron"].count);
         let mut db = Database::memory().unwrap();
         assert_eq!(
             db.ingest("Journal.A.log", 3, "a", &rows, &[], true)
@@ -1067,7 +1066,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            rebuilt.commanders["F1:Live"].materials["iron"]["count"].as_u64(),
+            Some(rebuilt.commanders["F1:Live"].materials["iron"].count),
             Some(6)
         );
     }
@@ -1518,7 +1517,7 @@ mod tests {
                 .materials
                 .get_mut(name)
                 .unwrap();
-            row["count"] = json!(row["count"].as_i64().unwrap() + 2);
+            row.count += 2;
         }
         db.save_state_and_prefs(
             old,
@@ -1532,8 +1531,8 @@ mod tests {
         // Evidence retrieval times are fresh; only those timestamps may differ.
         for name in ["cadmium", "pharmaceuticalisolators", "dataminedwake"] {
             assert_eq!(
-                db.state.commanders["F1:Live"].materials[name]["count"],
-                expected.commanders["F1:Live"].materials[name]["count"]
+                db.state.commanders["F1:Live"].materials[name].count,
+                expected.commanders["F1:Live"].materials[name].count
             );
         }
         let mut restored = db.state.clone();
@@ -1919,10 +1918,7 @@ mod tests {
         .unwrap();
         let db = Database::from_connection(db.connection).unwrap();
         assert_eq!(db.state.commanders["F1:Live"].credits, Some(440));
-        assert_eq!(
-            db.state.commanders["F1:Live"].materials["iron"]["count"],
-            10
-        );
+        assert_eq!(db.state.commanders["F1:Live"].materials["iron"].count, 10);
         assert_eq!(
             db.checkpoint("Journal.01.log").unwrap(),
             (1000, "prefix".into())

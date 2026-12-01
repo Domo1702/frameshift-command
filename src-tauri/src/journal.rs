@@ -492,9 +492,7 @@ mod tests {
             + &event("Materials", ",\"Raw\":[{\"Name\":\"iron\",\"Count\":10}]")
     }
     fn count(db: &Database) -> i64 {
-        db.state.commanders["F1:Live"].materials["iron"]["count"]
-            .as_i64()
-            .unwrap()
+        db.state.commanders["F1:Live"].materials["iron"].count as i64
     }
     #[test]
     fn changed_scan_skips_untouched_history_and_recovery_reads_missed_appends() {

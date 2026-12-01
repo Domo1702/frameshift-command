@@ -224,10 +224,7 @@ fn indexed_history_restart_and_upgrade_preserve_inventory_preferences_and_offset
     let db = Database::open_for_powerplay_test(db.connection);
     let db = db.unwrap();
     assert_eq!(db.state.commanders["P1:Live"].credits, Some(123));
-    assert_eq!(
-        db.state.commanders["P1:Live"].materials["iron"]["count"],
-        10
-    );
+    assert_eq!(db.state.commanders["P1:Live"].materials["iron"].count, 10);
     assert_eq!(db.state.commanders["P1:Live"].powerplay.merits, Some(2000));
     assert_eq!(
         db.checkpoint("Journal.01.log").unwrap(),

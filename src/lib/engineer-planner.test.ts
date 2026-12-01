@@ -63,7 +63,7 @@ describe('verified engineering progression', () => {
   });
   it('uses absolute contribution totals rather than stock or duplicate deltas', () => {
     const c = commander({
-      materials: { metaalloys: { count: 100 } },
+      materials: { metaalloys: { name: 'metaalloys', category: 'Manufactured', count: 100 } },
       companion: {
         'EngineerContribution:1': {
           Engineer: 'Elvira Martuuk',
@@ -186,7 +186,11 @@ describe('engineering recipe and storage safety', () => {
     const ingredients = engineeringRequirements(goal.assignment);
     const ingredient = Object.keys(ingredients)[0],
       material = catalog.materials.find((m) => m.name === ingredient)!;
-    c.materials[material.symbol] = { count: 0 };
+    c.materials[material.symbol] = {
+      name: material.symbol,
+      category: material.category,
+      count: 0,
+    };
     expect(goalNextAction(c, goal, {})).toContain(
       `Acquire ${ingredients[ingredient]} ${ingredient}`,
     );
@@ -211,7 +215,11 @@ describe('engineering recipe and storage safety', () => {
     expect(plan.every((r) => r.owned == null && r.missing == null)).toBe(true);
     const first = plan[0],
       material = catalog.materials.find((m) => m.name === first.name)!;
-    c.materials[material.symbol] = { count: 0 };
+    c.materials[material.symbol] = {
+      name: material.symbol,
+      category: material.category,
+      count: 0,
+    };
     expect(materialPlan(c, a)[0].missing).toBe(first.required);
     expect(buildEngineerPlan(c, build).length).toBeGreaterThan(0);
   });

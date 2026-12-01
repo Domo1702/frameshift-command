@@ -405,7 +405,7 @@ export function nextAction(
 export function recordedStock(c: Commander | undefined, name: string): number | undefined {
   const m = materialByName.get(normalize(name)) ?? materialBySymbol.get(name.toLowerCase());
   const row = m ? c?.materials?.[m.symbol] : undefined;
-  if (row) return finite(row.count ?? row.Count);
+  if (row) return finite(row.count);
   // Odyssey locker and backpack are snapshots; absent entries are not assumed zero.
   let total = 0,
     found = false;

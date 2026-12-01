@@ -119,6 +119,26 @@ pub struct CargoItem {
     pub mission_id: Option<u64>,
 }
 
+/// One engineering material and how many the commander holds: set by the Materials snapshot, adjusted by every
+/// collect, discard, trade, craft, synthesis and reward since.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct Material {
+    /// The journal symbol as written (`iron`, `shieldemitters`).
+    pub name: String,
+    /// The game's display name, from the snapshot.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub display_name: Option<String>,
+    /// "Raw", "Manufactured" or "Encoded" (mission rewards carry the game's category symbol).
+    pub category: String,
+    #[ts(type = "number")]
+    pub count: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub evidence: Option<Evidence>,
+}
+
 impl Cargo {
     /// The units of `name` (any case) in the hold.
     pub fn units(&self, name: &str) -> Option<u64> {
@@ -199,7 +219,8 @@ pub struct Commander {
     pub assets: Option<i64>,
     pub system: Value,
     pub current_ship: Option<String>,
-    pub materials: BTreeMap<String, Value>,
+    #[serde(deserialize_with = "lenient_map")]
+    pub materials: BTreeMap<String, Material>,
     #[serde(deserialize_with = "lenient_map")]
     pub ships: BTreeMap<String, crate::ships::Ship>,
     pub stored_modules: Vec<Value>,
@@ -407,19 +428,27 @@ fn material_delta(c: &mut Commander, name: &str, category: &str, count: i64, evi
             "Material changes without an initial snapshot: quantities may be incomplete.",
         );
     }
-    let row = c
-        .materials
-        .entry(key)
-        .or_insert(json!({"name":name,"category":category,"count":0}));
-    let next = number(row, "count").saturating_add(count).max(0);
+    let row = c.materials.entry(key).or_insert_with(|| Material {
+        name: name.into(),
+        display_name: None,
+        category: category.into(),
+        count: 0,
+        evidence: None,
+    });
+    let next = i64::try_from(row.count)
+        .unwrap_or(i64::MAX)
+        .saturating_add(count)
+        .max(0);
     // A pickup reports the bundle size even when fewer slots remain. Cap the
     // accepted stock before later trades/crafts subtract from it. Full snapshots
     // remain authoritative; special/new materials have no inferred capacity.
-    row["count"] = json!(capacity.map_or(next, |limit| next.min(limit)));
+    row.count = capacity
+        .map_or(next, |limit| next.min(limit))
+        .unsigned_abs();
     if !category.is_empty() {
-        row["category"] = json!(category);
+        row.category = category.into();
     }
-    row["evidence"] = json!(evidence);
+    row.evidence = Some(evidence.clone());
 }
 fn material_capacity(symbol: &str) -> Option<i64> {
     static LIMITS: std::sync::OnceLock<BTreeMap<String, i64>> = std::sync::OnceLock::new();
@@ -751,7 +780,16 @@ impl GalaxyState {
                 for category in ["Raw", "Manufactured", "Encoded"] {
                     for row in rows(v, category) {
                         let name = text(&row, "Name");
-                        c.materials.insert(name.to_lowercase(), json!({"name":name,"display_name":label(&row,"Name"),"category":category,"count":number(&row,"Count"),"evidence":evidence}));
+                        c.materials.insert(
+                            name.to_lowercase(),
+                            Material {
+                                display_name: Some(label(&row, "Name")),
+                                name,
+                                category: category.into(),
+                                count: number(&row, "Count").max(0).unsigned_abs(),
+                                evidence: Some(evidence.clone()),
+                            },
+                        );
                     }
                 }
             }
@@ -1641,7 +1679,7 @@ mod tests {
         assert!(c.missions.is_empty());
         assert!(c.engineers.is_empty());
         assert_eq!(
-            c.materials["iron"]["count"], 2,
+            c.materials["iron"].count, 2,
             "rewards still apply without a mission ID"
         );
     }
@@ -1767,7 +1805,7 @@ mod tests {
             "fixture",
             false,
         );
-        assert_eq!(s.commanders["F1:Live"].materials["iron"]["count"], 8);
+        assert_eq!(s.commanders["F1:Live"].materials["iron"].count, 8);
         assert!(s.commanders["F1:Live"].warnings.is_empty());
     }
     #[test]
@@ -1798,7 +1836,7 @@ mod tests {
         assert_eq!(feed.len(), 8);
         assert_ne!(feed[0]["id"], feed[1]["id"]);
         assert_eq!(feed[0]["evidence"]["classification"], "LIVE_CONFIRMED");
-        assert_eq!(c.materials["iron"]["count"], 300);
+        assert_eq!(c.materials["iron"].count, 300);
         let original = c.companion["MaterialCollections"].clone();
         s.apply(
             &json!({"event":"MaterialDiscarded","Name":"iron","Category":"Raw","Count":3}),
@@ -1841,30 +1879,27 @@ mod tests {
                 "live",
                 false,
             );
-            assert_eq!(s.commanders["F1:Live"].materials[name]["count"], limit);
+            assert_eq!(s.commanders["F1:Live"].materials[name].count, limit);
             s.apply(
                 &json!({"event":"Synthesis","Materials":[{"Name":name,"Count":4}]}),
                 "live",
                 false,
             );
-            assert_eq!(s.commanders["F1:Live"].materials[name]["count"], limit - 4);
+            assert_eq!(s.commanders["F1:Live"].materials[name].count, limit - 4);
         }
         s.apply(&json!({"event":"MaterialCollected","Name":"ancientbiologicaldata","Category":"Encoded","Count":3}),"live",false);
         s.apply(&json!({"event":"MaterialCollected","Name":"new_material","Category":"Manufactured","Count":400}),"live",false);
         assert_eq!(
-            s.commanders["F1:Live"].materials["ancientbiologicaldata"]["count"],
+            s.commanders["F1:Live"].materials["ancientbiologicaldata"].count,
             203
         );
-        assert_eq!(
-            s.commanders["F1:Live"].materials["new_material"]["count"],
-            400
-        );
+        assert_eq!(s.commanders["F1:Live"].materials["new_material"].count, 400);
         s.apply(
             &json!({"event":"Materials","Raw":[{"Name":"cadmium","Count":17}]}),
             "fresh",
             false,
         );
-        assert_eq!(s.commanders["F1:Live"].materials["cadmium"]["count"], 17);
+        assert_eq!(s.commanders["F1:Live"].materials["cadmium"].count, 17);
     }
     #[test]
     fn odyssey_deltas_do_not_double_apply_semantic_events_and_keep_locker_snapshot() {
