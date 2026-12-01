@@ -195,6 +195,8 @@ pub struct Counters {
     pub expired: u64,
     pub voice_requested: u64,
 }
+// WHY: the voice output that reads these fields is desktop only.
+#[cfg_attr(not(feature = "desktop"), allow(dead_code))]
 pub struct Announcement {
     pub id: String,
     pub spoken: String,

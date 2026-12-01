@@ -3,4 +3,4 @@
 /**
  * What kind of failure a command reports. Stable: the front end and integrations may branch on it.
  */
-export type ErrorCode = "invalid_input" | "not_found" | "consent_required" | "replay_active" | "state_changed" | "throttled" | "unavailable" | "refused" | "cancelled" | "storage" | "internal";
+export type ErrorCode = "invalid_input" | "not_found" | "consent_required" | "replay_active" | "state_changed" | "throttled" | "unavailable" | "refused" | "storage" | "internal";

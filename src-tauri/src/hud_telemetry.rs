@@ -14,9 +14,11 @@ use std::{
     path::Path,
 };
 
+#[cfg(feature = "desktop")]
 pub const HISTORY_PREF: &str = "tactical_hud_history_v1";
 const ACTIVITY_TTL: i64 = 600_000;
 
+#[cfg(feature = "desktop")]
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Capability {
@@ -28,6 +30,7 @@ pub struct Capability {
     context: &'static str,
     freshness: &'static str,
 }
+#[cfg(feature = "desktop")]
 macro_rules! field {
     ($key:literal,$class:literal,$src:literal,$kind:literal,$unit:literal,$context:literal,$valid:literal) => {
         Capability {
@@ -41,6 +44,7 @@ macro_rules! field {
         }
     };
 }
+#[cfg(feature = "desktop")]
 pub const CAPABILITIES: &[Capability] = &[
     field!(
         "session.commander",
@@ -482,6 +486,8 @@ struct Boundary {
 /// Where the HUD's journal source is, shown on screen with these exact words.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[ts(export)]
+// WHY: the journal watcher (desktop only) reports the Initialising and Replaying phases.
+#[cfg_attr(not(feature = "desktop"), allow(dead_code))]
 pub enum Lifecycle {
     Disconnected,
     Initialising,
@@ -576,6 +582,7 @@ fn source_range(directory: &Path) -> (String, String) {
     (lo, hi)
 }
 impl Production {
+    #[cfg(feature = "desktop")]
     pub fn revision(&self) -> u64 {
         self.revision
     }
@@ -588,6 +595,7 @@ impl Production {
             self.changed();
         }
     }
+    #[cfg(feature = "desktop")]
     pub fn lifecycle(&mut self, value: Lifecycle) {
         self.phase(value);
         if matches!(

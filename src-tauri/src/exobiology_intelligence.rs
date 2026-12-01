@@ -31,10 +31,14 @@ fn facts() -> &'static HashMap<&'static str, &'static SpeciesFact> {
             .collect()
     })
 }
-pub fn environment(body: &Value) -> Vec<Value> {
+/// Predictions without system context or coordinates (tests).
+#[cfg(test)]
+fn environment(body: &Value) -> Vec<Value> {
     environment_with_context(body, &[])
 }
-pub fn environment_with_context(body: &Value, context: &[&Value]) -> Vec<Value> {
+/// Predictions without coordinates (tests).
+#[cfg(test)]
+fn environment_with_context(body: &Value, context: &[&Value]) -> Vec<Value> {
     environment_with_system(body, context, &Value::Null)
 }
 fn governing_stars<'a>(body: &'a Value, context: &[&'a Value]) -> Vec<&'a Value> {

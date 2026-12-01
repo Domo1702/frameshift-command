@@ -1,5 +1,8 @@
 # Engineering Planner private preview
 
+> **Preview builds today.** This page records how the feature was first delivered in its own Preview build. All features now ship together in the single combined Preview: build it with `npm run desktop:preview` (or `scripts/build-preview.ps1`); its identity is `com.frameshift.command.preview`. The older `scripts/build-*-preview.ps1` scripts forward to that builder, and the per-feature identities named below are no longer built. See [PREVIEW.md](PREVIEW.md).
+
+
 Version: **0.3.0-preview.2**. Private branch: [feature/engineer-unlock-planner-preview](https://github.com/Domo1702/frameshift-command/tree/feature/engineer-unlock-planner-preview).
 
 This branch continues the approved dashboard preview. Production remains v0.2.7; `master` and the public releases repository/feed are unchanged. The engineering preview has its own application identity, SQLite database, WebView settings and credential namespace: `com.frameshift.command.engineering-preview`. It can coexist with production and the earlier dashboard preview. Production updater checks and installation are disabled.

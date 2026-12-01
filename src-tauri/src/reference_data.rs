@@ -153,6 +153,8 @@ pub struct PredictionPolicy {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SpeciesRule {
     pub species: Option<String>,
+    // WHY: not read here (the screens show the reference name), but declared so the strict check accepts the field.
+    #[allow(dead_code)]
     pub name: Option<String>,
     #[serde(default)]
     pub bodies: Vec<String>,

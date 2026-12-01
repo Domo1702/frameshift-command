@@ -504,6 +504,8 @@ pub fn trim_cache(root: &Path, limit: u64) -> Result<(), String> {
     }
     Ok(())
 }
+/// Used by the Kokoro engine, which runs on Windows only.
+#[cfg(any(windows, test))]
 pub fn cache_key(text: &str, voice: &str, rate: i32, threads: u32) -> String {
     format!(
         "{:x}",
@@ -542,6 +544,8 @@ const NAMES: [&str; 28] = [
     "bm_george",
     "bm_lewis",
 ];
+/// Used by the Kokoro engine, which runs on Windows only.
+#[cfg(any(windows, test))]
 pub fn speaker(voice: &str) -> Option<(usize, bool)> {
     let n = voice.strip_prefix("kokoro:")?;
     NAMES

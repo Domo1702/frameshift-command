@@ -1,5 +1,8 @@
 # Commodity Market Search — private Trading Preview
 
+> **Preview builds today.** This page records how the feature was first delivered in its own Preview build. All features now ship together in the single combined Preview: build it with `npm run desktop:preview` (or `scripts/build-preview.ps1`); its identity is `com.frameshift.command.preview`. The older `scripts/build-*-preview.ps1` scripts forward to that builder, and the per-feature identities named below are no longer built. See [PREVIEW.md](PREVIEW.md).
+
+
 Implemented on codex/commodities-market-integration from verified 0.5.0 master (45e3e6d). The production version, installer/update feed and master are not changed by this feature.
 
 ## Included

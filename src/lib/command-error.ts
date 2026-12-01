@@ -9,7 +9,6 @@ const errorCodes = [
   'throttled',
   'unavailable',
   'refused',
-  'cancelled',
   'storage',
   'internal',
 ] as const satisfies readonly ErrorCode[];

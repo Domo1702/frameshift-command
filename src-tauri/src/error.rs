@@ -25,8 +25,6 @@ pub enum ErrorCode {
     Unavailable,
     /// A valid request that the rules refuse.
     Refused,
-    /// Stopped by the commander.
-    Cancelled,
     /// The local database failed.
     Storage,
     /// Not classified yet.

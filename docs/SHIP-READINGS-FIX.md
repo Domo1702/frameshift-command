@@ -1,5 +1,8 @@
 # Current ship readings after engineering
 
+> **Preview builds today.** This page records how the feature was first delivered in its own Preview build. All features now ship together in the single combined Preview: build it with `npm run desktop:preview` (or `scripts/build-preview.ps1`); its identity is `com.frameshift.command.preview`. The older `scripts/build-*-preview.ps1` scripts forward to that builder, and the per-feature identities named below are no longer built. See [PREVIEW.md](PREVIEW.md).
+
+
 The journal and cached current-ship pointer were correct. A utility-module EngineerCraft event marked the entire loadout changed, causing the dashboard to suppress unrelated cargo, fuel, shield and fitted-module information.
 
 The projection now records which calculations a craft invalidates, after matching its module and slot to the fitted loadout. Every craft conservatively invalidates live jump-range calculation because mass may change. Weapon crafts also invalidate DPS; shield-module crafts invalidate shield capacity. Unmatched crafts and general module changes retain the conservative full-loadout fallback. ModuleSwap now invalidates cached calculations as well. Fresh Loadout records clear all invalidations.

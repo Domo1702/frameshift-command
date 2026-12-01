@@ -1724,6 +1724,8 @@ mod tests {
             .unwrap();
         assert_eq!(count, 0);
     }
+    // The benchmark also times publishing to the screens, which is desktop only.
+    #[cfg(feature = "desktop")]
     #[test]
     #[ignore = "local read-only saved-state benchmark; set FRAMESHIFT_BENCH_STATE"]
     fn explorer_scan_latency_profile() {

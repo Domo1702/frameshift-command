@@ -463,6 +463,12 @@ code reached in this stage. Each finding names the stage where the detailed work
 19. `src-tauri/src/lib.rs`: 21 modules are `pub mod` and most structs have `pub` fields. In a single binary crate
     nothing outside uses them, and the standard says default to private / `pub(crate)`. Low effort, mechanical. Fix:
     narrow visibility module by module. Labels: `convention`. Stages 2 and 3.
+    **Status: done** (group 1 after step 5). Only `db` and `journal` stay `pub mod` (the `audit_import` example uses
+    them); the other 31 modules are private. That exposed 7 items that looked used only because they were public:
+    `ErrorCode::Cancelled` (never produced; removed, with the front end's list), two exobiology helpers only tests
+    used (now test-only), the Kokoro `speaker` and `cache_key` (compiled only on Windows, where the engine runs, and in
+    tests), and `SpeciesRule.name` (kept so the strict rule check accepts it, with a `// WHY:`). Fields stay `pub`:
+    inside private modules they are crate-visible only, which is what the standard asks for.
 
 20. TypeScript casts and non-null assertions: about 125 `as Type` casts and about 173 non-null `!` in production code
     (counted by pattern, so approximate), none with the `// WHY:` the standard requires. Many are on `JournalRecord`
@@ -1583,6 +1589,13 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `PHASE-12-VOICE-REPORT.md`, 26 `RELEASE-*.md`, `*-preview-build.json`, `PREVIEW-0.3.0-*.json`) with no index to
     tell them apart. The standard: docs must not contradict each other. Fix: update the Preview sections of the 14
     docs; move historical records under `docs/history/`; add a short `docs/README.md` index. Labels: `docs`.
+    **Status: done** (group 1 after step 5). The 14 pages that describe a per-feature Preview build now open with a
+    note pointing to the single combined Preview (`npm run desktop:preview`, identity `com.frameshift.command.preview`)
+    and saying the old build scripts forward to it; their history is kept as written. `docs/README.md` indexes the
+    folder: start pages, 58 current reference pages, 21 feature delivery records, release reports, and the
+    machine-written records described by pattern. Files were not moved into `docs/history/`: the smoke scripts write
+    their verification files and screenshots into `docs/` (decision D6 keeps them), so moving would mean editing
+    them and every cross-link for no reader benefit the index does not already give.
     **Status: open.** A docs reorganisation (history folder, index, Preview sections) is best done as its own step,
     since moving files breaks links.
 
@@ -1618,6 +1631,12 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     reports 15 items as never used: the HUD protocol, presentation and capability tables, and the snapshot stream,
     whose only callers sit in `#[cfg(feature = "desktop")]` modules. Fix: gate those items (or their modules) on the
     `desktop` feature, keeping their unit tests under the same gate. Labels: `tooling`, `design`. Severity: low.
+    **Status: done** (group 1 after step 5). The snapshot stream module, the native HUD wire protocol
+    (`tactical_hud`: protocol constants, `Presentation`, `Card`), the HUD capability table and `HISTORY_PREF` are
+    compiled only with `desktop`; `notify` is now a `desktop`-only dependency. With the modules private (finding 19),
+    most features are reachable only through desktop commands, so the non-desktop build allows dead code at the crate
+    root (with a `// WHY:`); the desktop build, which ships and which CI lints, keeps full checking. Both
+    configurations now pass Clippy with `-D warnings`.
 
 86. `package-lock.json` (`vitest` 4.1.x, `@vitest/mocker` <= 4.1.11): **`npm audit` reports two moderate advisories in
     the test runner** (GHSA-qxg6-89mg-rqv8, code injection through unauthenticated manual mock registration;
@@ -1625,6 +1644,10 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     dependency and only matter while Vitest's server runs. Nothing runs `npm audit` or `cargo audit` routinely.
     Fix: update Vitest (`npm audit fix`), re-run the suite, and add a dependency audit step to `checks.yml`.
     Labels: `security`, `tooling`. Severity: low.
+    **Status: done for npm** (group 1 after step 5). Vitest was updated in step 1 and `npm audit` reports no
+    vulnerabilities; `checks.yml` now runs `npm audit --audit-level=moderate` in the front-end job. A `cargo audit`
+    step needs `cargo-audit` installed in CI (compiled each run, or a third-party install action): left for the
+    maintainer to choose.
 
 87. `src-tauri/src/ai_tools.rs` (`search_catalog`): **The AI catalog search never leaves out pre-engineered modules.**
     It filters on `preEngineered` being `true`, but in `data/catalog.json` that field is an object (29 modules) or

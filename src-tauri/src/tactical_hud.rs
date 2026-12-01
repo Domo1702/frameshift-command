@@ -1,8 +1,12 @@
 use serde::Deserialize;
 use serde_json::Value;
+#[cfg(feature = "desktop")]
 use std::fmt::Write;
 
+/// The native HUD helper's wire protocol (desktop only, like the helper).
+#[cfg(feature = "desktop")]
 pub const PROTOCOL: &str = "2";
+#[cfg(feature = "desktop")]
 pub const MAX_MESSAGE_BYTES: usize = 4 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -214,6 +218,7 @@ pub fn decision(
     Decision::Eligible
 }
 
+#[cfg(feature = "desktop")]
 #[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Presentation {
@@ -232,6 +237,7 @@ pub struct Presentation {
     pub fixture_cards: Vec<Card>,
 }
 
+#[cfg(feature = "desktop")]
 #[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Card {
@@ -252,9 +258,11 @@ pub struct Card {
     packed: String,
 }
 
+#[cfg(feature = "desktop")]
 fn plain(value: &str) -> bool {
     !value.is_empty() && value.len() <= 116 && !value.chars().any(char::is_control)
 }
+#[cfg(feature = "desktop")]
 fn color(v: &str) -> Option<u32> {
     let hex = v.strip_prefix('#')?;
     if hex.len() != 8 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
@@ -263,6 +271,7 @@ fn color(v: &str) -> Option<u32> {
     u32::from_str_radix(hex, 16).ok()
 }
 
+#[cfg(feature = "desktop")]
 impl Presentation {
     pub fn validate(&self) -> Result<(), String> {
         if ![

@@ -11,7 +11,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 [features]
 preview = ["desktop"]
 default = []
-desktop = ["dep:tracing-subscriber", "dep:tracing-appender", "dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-updater", "dep:keyring", "dep:tauri-build", "dep:windows-sys", "dep:webview2-com", "dep:windows"]
+desktop = ["dep:notify", "dep:tracing-subscriber", "dep:tracing-appender", "dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-updater", "dep:keyring", "dep:tauri-build", "dep:windows-sys", "dep:webview2-com", "dep:windows"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [], optional = true }
@@ -22,7 +22,7 @@ serde_json = "1"
 rusqlite = { version = "0.37", features = ["bundled", "backup"] }
 chrono = { version = "0.4", features = ["serde"] }
 sha2 = "0.10"
-notify = "8"
+notify = { version = "8", optional = true }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 tokio = { version = "1", features = ["rt", "time"] }
 tar = "0.4"

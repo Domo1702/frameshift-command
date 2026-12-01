@@ -25,6 +25,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Known advisories in npm dependencies, development tools included (finding 86).
+      - name: Dependency audit
+        run: npm audit --audit-level=moderate
       - name: Prettier
         run: npm run format:check
       - name: Type check

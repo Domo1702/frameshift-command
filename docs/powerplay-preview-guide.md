@@ -1,5 +1,8 @@
 # Powerplay Operations preview
 
+> **Preview builds today.** This page records how the feature was first delivered in its own Preview build. All features now ship together in the single combined Preview: build it with `npm run desktop:preview` (or `scripts/build-preview.ps1`); its identity is `com.frameshift.command.preview`. The older `scripts/build-*-preview.ps1` scripts forward to that builder, and the per-feature identities named below are no longer built. See [PREVIEW.md](PREVIEW.md).
+
+
 > Historical standalone preview guide. Superseded by the [shared Preview](PREVIEW.md), which includes Explorer/Exobiology and Powerplay together.
 
 Version **0.10.0-powerplay-preview.1**, based on approved production **0.9.1**. Source branch: `codex/powerplay-operations-preview`. This preview does not include the separate Explorer project.

@@ -1,5 +1,8 @@
 # Mining Operations — compact console acceptance preview
 
+> **Preview builds today.** This page records how the feature was first delivered in its own Preview build. All features now ship together in the single combined Preview: build it with `npm run desktop:preview` (or `scripts/build-preview.ps1`); its identity is `com.frameshift.command.preview`. The older `scripts/build-*-preview.ps1` scripts forward to that builder, and the per-feature identities named below are no longer built. See [PREVIEW.md](PREVIEW.md).
+
+
 Historical preview acceptance record. The user subsequently approved production publication and the master update; see [v0.8.0 release report](RELEASE-0.8.0.md).
 
 Baseline: verified private production master 6430522ea7f0d212649be6d7b4936d4dceae1216, stable v0.6.1. GitHub latest release and remote master were checked before implementation. Work is local on codex/mining-compact-console. No merge, remote publication, public release or production-feed update has been performed.
