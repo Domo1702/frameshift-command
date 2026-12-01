@@ -87,6 +87,38 @@ fn index_powerplay_event(
     }
     Ok(())
 }
+/// Commander fields that hold the latest companion-file snapshot (`Market.json`, `ShipLocker.json`, ...).
+const COMPANION_SNAPSHOTS: &[&str] = &[
+    "Status",
+    "Market",
+    "Outfitting",
+    "Shipyard",
+    "ModuleInfo",
+    "ShipLocker",
+    "NavRoute",
+];
+/// Carries companion-file snapshots across a history rebuild.
+// WHY: the rebuild replays `journal_events`, which never hold companion-file contents, and reconciliation skips
+// files whose hash is unchanged, so without this a market, ship locker or plotted route stays blank until the game
+// rewrites the file. Late history only adds events older than the newest stored, so the previous snapshot is still
+// the current one.
+fn keep_companion_snapshots(previous: &GalaxyState, next: &mut GalaxyState) {
+    for (id, commander) in &mut next.commanders {
+        let Some(old) = previous.commanders.get(id) else {
+            continue;
+        };
+        for key in COMPANION_SNAPSHOTS {
+            match old.companion.get(*key) {
+                Some(value) => commander.companion.insert((*key).into(), value.clone()),
+                None => commander.companion.remove(*key),
+            };
+        }
+        commander.cargo = old.cargo.clone();
+        commander.backpack = old.backpack.clone();
+        commander.explorer.route = old.explorer.route.clone();
+        commander.explorer.route_updated = old.explorer.route_updated.clone();
+    }
+}
 pub struct Database {
     pub connection: Connection,
     pub state: GalaxyState,
@@ -777,6 +809,7 @@ impl Database {
                 next.apply(&event, &format!("{src}:{pos}"), true);
                 index_powerplay_event(&tx, &next, &event, &format!("{src}:{pos}"))?;
             }
+            keep_companion_snapshots(&self.state, &mut next);
             // Late history can add old jumps without changing the current location.
             // Preserve the displayed selection for that same identity; the next
             // actual transition still advances normally from this persisted index.

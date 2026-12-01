@@ -753,4 +753,65 @@ mod tests {
             .companion
             .contains_key("Market"));
     }
+    #[test]
+    fn companion_data_survives_a_late_older_journal_rebuild() {
+        // Finding 23: an older journal arriving after newer ones replays history from journal_events,
+        // which never held companion-file contents.
+        let dir = tempfile::tempdir().unwrap();
+        let mut db = Database::memory().unwrap();
+        let newer = [
+            json!({"event":"LoadGame","FID":"F1","Commander":"QA","ShipID":1,"timestamp":"2026-10-16T08:00:00Z"}),
+            json!({"event":"Docked","StationName":"Hub","MarketID":42,"timestamp":"2026-10-16T08:00:05Z"}),
+        ];
+        let rows = newer
+            .into_iter()
+            .enumerate()
+            .map(|(i, e)| (i as u64, e))
+            .collect::<Vec<_>>();
+        db.ingest(
+            "Journal.2026-10-16T080000.01.log",
+            2,
+            "p",
+            &rows,
+            &[],
+            false,
+        )
+        .unwrap();
+        fs::write(dir.path().join("Market.json"),json!({"event":"Market","timestamp":"2026-10-16T08:00:06Z","MarketID":42,"Items":[{"Name":"gold","BuyPrice":100}]}).to_string()).unwrap();
+        fs::write(dir.path().join("ShipLocker.json"),json!({"event":"ShipLocker","timestamp":"2026-10-16T08:00:06Z","Items":[{"Name":"chemicalsample","Count":3}],"Components":[],"Consumables":[],"Data":[]}).to_string()).unwrap();
+        fs::write(dir.path().join("Cargo.json"),json!({"event":"Cargo","Vessel":"Ship","timestamp":"2026-10-16T08:00:06Z","Inventory":[{"Name":"gold","Count":10}]}).to_string()).unwrap();
+        fs::write(dir.path().join("NavRoute.json"),json!({"event":"NavRoute","timestamp":"2026-10-16T08:00:06Z","Route":[{"StarSystem":"Hub","SystemAddress":1},{"StarSystem":"Far","SystemAddress":2}]}).to_string()).unwrap();
+        assert!(reconcile_companions(&mut db, dir.path()).unwrap());
+        let before = db.state.commanders["F1:Live"].clone();
+        assert!(before.cargo["Inventory"].is_array());
+        assert!(before.explorer.route.is_object());
+        assert!(before.companion.contains_key("Market"));
+        assert!(before.companion.contains_key("ShipLocker"));
+
+        let older = [(
+            0,
+            json!({"event":"Fileheader","part":1,"timestamp":"2026-10-15T08:00:00Z"}),
+        )];
+        db.ingest(
+            "Journal.2026-10-15T080000.01.log",
+            1,
+            "q",
+            &older,
+            &[],
+            true,
+        )
+        .unwrap();
+        reconcile_companions(&mut db, dir.path()).unwrap();
+        let after = &db.state.commanders["F1:Live"];
+        assert_eq!(
+            after.companion.get("Market"),
+            before.companion.get("Market")
+        );
+        assert_eq!(
+            after.companion.get("ShipLocker"),
+            before.companion.get("ShipLocker")
+        );
+        assert_eq!(after.cargo, before.cargo);
+        assert_eq!(after.explorer.route, before.explorer.route);
+    }
 }

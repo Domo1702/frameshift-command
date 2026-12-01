@@ -431,6 +431,12 @@ Worth keeping through any refactor:
     still there), then either clear the `companion:` hashes for rebuilt commanders so the next reconcile re-reads the
     files, or carry companion entries over the rebuild the way `DashboardArtwork` already is (`db.rs:727-733`).
     Labels: `logic`, `robustness`, `data-loss`.
+    **Status: resolved** (step 2). Reproduced first: `journal::tests::companion_data_survives_a_late_older_journal_rebuild`
+    failed on the market assertion. Fix: `db::keep_companion_snapshots` carries the companion-file snapshots (`Status`,
+    `Market`, `Outfitting`, `Shipyard`, `ModuleInfo`, `ShipLocker`, `NavRoute`, plus `cargo`, `backpack` and the
+    plotted route) across the rebuild, next to the existing `DashboardArtwork` carry-over. Late history only adds older
+    events, so the previous snapshot is still current. The test covers market, ship locker, cargo and route, and fails
+    with the fix disabled.
 
 ### Medium
 
@@ -617,6 +623,11 @@ that touch the outside world (network, OpenAI, Windows APIs, child processes, ov
     build the AI payload from a redacted view: drop `evidence.source_id` or reduce it to the file name, and keep only
     the fields each tool needs. Add a test asserting no tool output contains a path separator from the journal
     directory. Labels: `security`, `privacy`.
+    **Status: resolved** (step 2). `ai::redact_paths` runs on every tool result before it is sent and reduces any
+    absolute path (Windows drive, UNC or Unix) to its file name, so a citation reads `Journal.<date>.log:<offset>`.
+    `ai::tests::tool_output_never_carries_the_local_journal_path` builds records from a journal under
+    `C:\Users\PrivateName\...` and checks every tool's output. Only whole-string paths are rewritten; no current
+    record embeds a path inside a longer message.
 
 ### Medium
 

@@ -77,6 +77,28 @@ fn tool_data(name: &str, c: &Commander) -> Value {
         _ => json!({"error":"Tool unavailable"}),
     }
 }
+/// Replaces every absolute local path in `value` with its file name, keeping any `:offset` suffix.
+// WHY: stored records carry `evidence.source_id` = "<journal path>:<offset>", and the path includes the user's
+// account name ("C:\Users\<name>\Saved Games\..."). Tool output is sent to OpenAI, so it must not carry it.
+fn redact_paths(value: &mut Value) {
+    match value {
+        Value::String(text) if is_absolute_path(text) => {
+            let name = text.rsplit(['\\', '/']).next().unwrap_or_default();
+            *text = name.to_string();
+        }
+        Value::Array(items) => items.iter_mut().for_each(redact_paths),
+        Value::Object(fields) => fields.values_mut().for_each(redact_paths),
+        _ => {}
+    }
+}
+fn is_absolute_path(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    let drive = bytes.len() > 2
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && matches!(bytes[2], b'\\' | b'/');
+    drive || text.starts_with("\\\\") || text.starts_with('/')
+}
 pub async fn ask(
     question: String,
     model: String,
@@ -142,7 +164,7 @@ pub async fn ask(
             let name = call["name"].as_str().unwrap_or("");
             let args: Value = serde_json::from_str(call["arguments"].as_str().unwrap_or("{}"))
                 .unwrap_or(Value::Null);
-            let data = if TOOLS.iter().any(|(n, _)| *n == name) {
+            let mut data = if TOOLS.iter().any(|(n, _)| *n == name) {
                 if args == json!({}) {
                     tool_data(name, &commander)
                 } else {
@@ -154,6 +176,7 @@ pub async fn ask(
             if name == "propose_build" && data["status"] == "PROPOSAL_ONLY" && proposals.len() < 3 {
                 proposals.push(data.clone());
             }
+            redact_paths(&mut data);
             let serialized = data.to_string();
             let safe_output = if serialized.len() > 100_000 {
                 json!({"error":"Tool output too large; narrow the question"}).to_string()
@@ -164,4 +187,61 @@ pub async fn ask(
         }
     }
     Err("AI tool-call limit reached. Narrow your question.".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::state::GalaxyState;
+
+    #[test]
+    fn tool_output_never_carries_the_local_journal_path() {
+        let folder = r"C:\Users\PrivateName\Saved Games\Frontier Developments\Elite Dangerous";
+        let source = format!(r"{folder}\Journal.2026-10-16T080000.01.log");
+        let mut s = GalaxyState::default();
+        for (i, event) in [
+            json!({"event":"LoadGame","FID":"F1","Commander":"QA","Credits":100,"ShipID":1,"Ship":"python","timestamp":"2026-10-16T08:00:00Z"}),
+            json!({"event":"Location","StarSystem":"Sol","SystemAddress":1,"timestamp":"2026-10-16T08:00:01Z"}),
+            json!({"event":"Materials","Raw":[{"Name":"iron","Count":5}],"Manufactured":[],"Encoded":[],"timestamp":"2026-10-16T08:00:02Z"}),
+            json!({"event":"Loadout","ShipID":1,"Ship":"python","Modules":[],"timestamp":"2026-10-16T08:00:03Z"}),
+            json!({"event":"EngineerProgress","Engineers":[{"Engineer":"Felicity Farseer","EngineerID":1,"Progress":"Unlocked","Rank":3}],"timestamp":"2026-10-16T08:00:04Z"}),
+            json!({"event":"MissionAccepted","MissionID":7,"Name":"Mission_Delivery","Expiry":"2026-10-20T08:00:00Z","timestamp":"2026-10-16T08:00:05Z"}),
+            json!({"event":"SAASignalsFound","SystemAddress":1,"BodyID":2,"BodyName":"Sol 5 A Ring","Signals":[{"Type":"Platinum","Count":1}],"timestamp":"2026-10-16T08:00:06Z"}),
+            json!({"event":"USSDrop","USSType":"$USS_Type_VeryValuableSalvage;","timestamp":"2026-10-16T08:00:07Z"}),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            s.apply(&event, &format!("{source}:{i}"), false);
+        }
+        let mut c = s.commanders["F1:Live"].clone();
+        c.companion.insert(
+            "Market".into(),
+            json!({"evidence":{"source_id":format!(r"{folder}\Market.json")}}),
+        );
+        let raw = TOOLS
+            .iter()
+            .map(|(name, _)| tool_data(name, &c))
+            .collect::<Vec<_>>();
+        assert!(
+            json!(raw).to_string().contains("PrivateName"),
+            "fixture must carry the path"
+        );
+        for mut data in raw {
+            redact_paths(&mut data);
+            let text = data.to_string();
+            assert!(!text.contains("PrivateName"), "{text}");
+            assert!(!text.contains("Saved Games"), "{text}");
+        }
+        let mut cited = json!({"source_id": format!("{source}:7")});
+        redact_paths(&mut cited);
+        assert_eq!(cited["source_id"], "Journal.2026-10-16T080000.01.log:7");
+        let mut unix = json!([
+            "/home/private/.local/share/Steam/x/Journal.log:3",
+            "Sol 5 A Ring",
+            "a/b"
+        ]);
+        redact_paths(&mut unix);
+        assert_eq!(unix, json!(["Journal.log:3", "Sol 5 A Ring", "a/b"]));
+    }
 }
