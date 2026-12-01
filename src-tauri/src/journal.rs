@@ -635,7 +635,7 @@ mod tests {
         let mut db = Database::memory().unwrap();
         scan(&mut db, dir.path(), true).unwrap();
         assert!(!reconcile_companions(&mut db, dir.path()).unwrap());
-        assert!(db.state.commanders["F1:Live"].cargo.is_null());
+        assert!(db.state.commanders["F1:Live"].cargo.is_none());
     }
     #[test]
     fn incomplete_append_idempotence_and_restart() {
@@ -747,12 +747,17 @@ mod tests {
         fs::write(dir.path().join("Market.json"),json!({"event":"Market","timestamp":"2026-10-16T08:00:01Z","MarketID":42,"Items":[{"Name":"gold","BuyPrice":100}]}).to_string()).unwrap();
         reconcile_companions(&mut db, dir.path()).unwrap();
         assert_eq!(
-            db.state.commanders["FIRST:Live"].cargo["Inventory"][0]["Count"],
+            db.state.commanders["FIRST:Live"]
+                .cargo
+                .as_ref()
+                .unwrap()
+                .inventory[0]
+                .count,
             10
         );
         db.state.apply(&json!({"event":"LoadGame","FID":"SECOND","Commander":"Second","ShipID":2,"timestamp":"2026-10-16T08:00:02Z"}),"synthetic",false);
         reconcile_companions(&mut db, dir.path()).unwrap();
-        assert!(db.state.commanders["SECOND:Live"].cargo.is_null());
+        assert!(db.state.commanders["SECOND:Live"].cargo.is_none());
         assert!(!db.state.commanders["SECOND:Live"]
             .companion
             .contains_key("Market"));
@@ -787,7 +792,7 @@ mod tests {
         fs::write(dir.path().join("NavRoute.json"),json!({"event":"NavRoute","timestamp":"2026-10-16T08:00:06Z","Route":[{"StarSystem":"Hub","SystemAddress":1},{"StarSystem":"Far","SystemAddress":2}]}).to_string()).unwrap();
         assert!(reconcile_companions(&mut db, dir.path()).unwrap());
         let before = db.state.commanders["F1:Live"].clone();
-        assert!(before.cargo["Inventory"].is_array());
+        assert!(before.cargo.is_some());
         assert!(before.explorer.route.is_object());
         assert!(before.companion.contains_key("Market"));
         assert!(before.companion.contains_key("ShipLocker"));

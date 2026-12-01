@@ -175,13 +175,13 @@ export function cargoRows(c?: Commander) {
   )
     return [];
   return (Array.isArray(c.cargo.Inventory) ? c.cargo.Inventory : [])
-    .filter((r: JournalRecord) => validNumber(r.Count) && r.Count > 0)
-    .map((r: JournalRecord) => {
+    .filter((r) => validNumber(r.Count) && r.Count > 0)
+    .map((r) => {
       const commodity = findCommodity(r.Name),
-        basis = c.companion.CargoCosts?.[String(r.Name).toLowerCase()];
+        basis = c.companion.CargoCosts?.[r.Name.toLowerCase()];
       return {
         name: commodity?.name ?? r.Name_Localised ?? r.Name,
-        quantity: r.Count as number,
+        quantity: r.Count,
         cost:
           validNumber(basis?.cost) &&
           basis.quantity === r.Count &&
@@ -211,8 +211,8 @@ export function tradingShip(c?: Commander) {
     (c?.cargo?.frameshift_ship_id == null ||
       String(c.cargo.frameshift_ship_id) === String(c.current_ship));
   const occupied =
-    current && inventory.every((r: JournalRecord) => validNumber(r.Count))
-      ? inventory.reduce((n: number, r: JournalRecord) => n + r.Count, 0)
+    current && inventory.every((r) => validNumber(r.Count))
+      ? inventory.reduce((n, r) => n + r.Count, 0)
       : null;
   const available = capacity != null && occupied != null ? Math.max(0, capacity - occupied) : null;
   return { pad, capacity, occupied, available };

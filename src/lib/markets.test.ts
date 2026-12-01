@@ -77,6 +77,13 @@ function commander(): Commander {
     cargo: {
       Vessel: 'Ship',
       Inventory: [{ Name: 'platinum', Count: 10 }],
+      evidence: {
+        provider: 'Journal',
+        source_id: 'test',
+        retrieved_at: '2026-10-16T10:00:00Z',
+        observed_at: '2026-10-16T10:00:00Z',
+        classification: 'LIVE_CONFIRMED',
+      },
       frameshift_ship_id: '1',
     },
     backpack: null,

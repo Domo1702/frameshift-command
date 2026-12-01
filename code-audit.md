@@ -166,6 +166,15 @@ code reached in this stage. Each finding names the stage where the detailed work
    one projection at a time (cargo, ships, missions), starting with those the most screens read; in TypeScript,
    change `JournalRecord` to `Record<string, unknown>` per module as each gets typed. Labels: `design`, `robustness`,
    `contract`. Stages 2 to 5.
+   **Status: started** (step 4e, one projection per commit). Pattern: a Rust struct with the journal's field names,
+   exported through ts-rs and used for `Commander.<field>` in `types.ts`; stored data loads through
+   `state::lenient`, which drops (and logs) a stored record that no longer matches rather than failing the whole
+   state. Each slice is checked against the previous commit with `journal_state_trace` (final state of a real
+   journal import), `state_round_trip` (a state saved by the old version loads and saves back unchanged) and
+   `journal_field_trace` (the field after every event that changes it). Done: **cargo** (`Cargo`, `CargoItem`; 2,114
+   changes across a 39,000-event real journal identical, the final import state and a reloaded old state identical;
+   readers in `state.rs`, `hud_telemetry.rs`, `operations.ts`, `markets.ts`). Next: ships, missions, materials,
+   engineers, then `system`.
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and
@@ -407,6 +416,8 @@ code reached in this stage. Each finding names the stage where the detailed work
     (counted by pattern, so approximate), none with the `// WHY:` the standard requires. Many are on `JournalRecord`
     data and will disappear with finding 1. Fix: handle as part of finding 1 rather than separately. Labels:
     `robustness`. Stages 4 and 5.
+    **Status: in progress with finding 1.** Casts go as each projection is typed (cargo: the `as number` casts and
+    `JournalRecord` row annotations in `operations.ts` and `markets.ts`).
 
 21. Comment convention: the codebase explains intent in ordinary comments; only one `// WHY:` comment exists
     (`navigation-import.ts`, added this session). The standard's `// WHY:` form is not yet the house style. Fix: adopt

@@ -227,10 +227,10 @@ export function operationCargo(c?: Commander) {
     !Array.isArray(cargo.Inventory)
   )
     return null;
-  return cargo.Inventory.filter((r: JournalRecord) => numeric(r.Count)).map((r: JournalRecord) => ({
-    symbol: String(r.Name).toLowerCase(),
+  return cargo.Inventory.filter((r) => numeric(r.Count)).map((r) => ({
+    symbol: r.Name.toLowerCase(),
     name: commodityName(r.Name, r.Name_Localised),
-    count: r.Count as number,
+    count: r.Count,
   }));
 }
 export function valuation(c: Commander | undefined, session: OperationSession, now = Date.now()) {

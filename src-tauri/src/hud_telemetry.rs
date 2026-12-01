@@ -549,9 +549,11 @@ pub fn now_ms() -> i64 {
     Utc::now().timestamp_millis()
 }
 fn stamp(value: &Value) -> Option<i64> {
-    value["timestamp"]
-        .as_str()
-        .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
+    stamp_text(value["timestamp"].as_str()?)
+}
+fn stamp_text(timestamp: &str) -> Option<i64> {
+    DateTime::parse_from_rfc3339(timestamp)
+        .ok()
         .map(|d| d.timestamp_millis())
 }
 pub(super) fn name(value: &Value, keys: &[&str]) -> Option<String> {
@@ -828,25 +830,25 @@ impl Production {
             .as_ref()
             .and_then(|id| db.state.commanders.get(id))
             .and_then(|c| {
-                let snapshot = &c.cargo;
-                let at = stamp(snapshot)?;
+                let snapshot = c.cargo.as_ref()?;
+                let at = stamp_text(snapshot.timestamp.as_deref()?)?;
                 if self.session_ms <= 0
                     || !(self.session_ms.max(self.ship_since)..=now + 10_000).contains(&at)
-                    || snapshot["Vessel"] != "Ship"
+                    || snapshot.vessel.as_deref() != Some("Ship")
                 {
                     return None;
                 }
-                let inventory = snapshot["Inventory"].as_array()?;
+                let inventory = &snapshot.inventory;
                 let total = inventory
                     .iter()
-                    .try_fold(0u64, |sum, i| sum.checked_add(i["Count"].as_u64()?))?;
-                if snapshot["Count"].as_u64() != Some(total) {
+                    .try_fold(0u64, |sum, i| sum.checked_add(i.count))?;
+                if snapshot.count != Some(total) {
                     return None;
                 }
                 let limpets = inventory
                     .iter()
-                    .filter(|i| i["Name"] == "drones")
-                    .try_fold(0u64, |sum, i| sum.checked_add(i["Count"].as_u64()?))?;
+                    .filter(|i| i.name == "drones")
+                    .try_fold(0u64, |sum, i| sum.checked_add(i.count))?;
                 Some((at, limpets))
             });
         if let Some((at, count)) = cargo {

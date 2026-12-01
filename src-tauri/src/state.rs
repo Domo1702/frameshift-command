@@ -56,7 +56,7 @@ pub enum Classification {
     #[serde(other)]
     Unknown,
 }
-#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
 #[ts(export)]
 pub struct Evidence {
     pub provider: String,
@@ -67,6 +67,83 @@ pub struct Evidence {
     #[ts(optional = nullable)]
     pub expires_at: Option<String>,
 }
+/// The ship's hold: the last `Cargo` event (or Cargo.json) with its evidence, kept current by market, collect, eject
+/// and refine events. Field names are the journal's.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct Cargo {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub timestamp: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub event: Option<String>,
+    /// Always "Ship": SRV cargo is not kept.
+    #[serde(rename = "Vessel", default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub vessel: Option<String>,
+    /// The total the game reported, in tonnes.
+    #[serde(rename = "Count", default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional, type = "number")]
+    pub count: Option<u64>,
+    #[serde(rename = "Inventory")]
+    pub inventory: Vec<CargoItem>,
+    pub evidence: Evidence,
+    /// The ship the hold belonged to when it was reported.
+    pub frameshift_ship_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct CargoItem {
+    /// The commodity symbol, lower case in Cargo.json (`platinum`, `drones` for limpets).
+    #[serde(rename = "Name")]
+    pub name: String,
+    #[serde(
+        rename = "Name_Localised",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[ts(optional)]
+    pub name_localised: Option<String>,
+    #[serde(rename = "Count")]
+    #[ts(type = "number")]
+    pub count: u64,
+    #[serde(rename = "Stolen", default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional, type = "number")]
+    pub stolen: Option<u64>,
+    /// Set on mission cargo.
+    #[serde(rename = "MissionID", default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional, type = "number")]
+    pub mission_id: Option<u64>,
+}
+
+impl Cargo {
+    /// The units of `name` (any case) in the hold.
+    pub fn units(&self, name: &str) -> Option<u64> {
+        self.inventory
+            .iter()
+            .find(|item| item.name.eq_ignore_ascii_case(name))
+            .map(|item| item.count)
+    }
+}
+
+/// Reads a stored projection, or none when it no longer matches its type, so one odd stored record can never stop the
+/// state from loading.
+fn lenient<'de, D, T>(d: D) -> std::result::Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::de::DeserializeOwned,
+{
+    let value = Value::deserialize(d)?;
+    if value.is_null() {
+        return Ok(None);
+    }
+    Ok(serde_json::from_value(value)
+        .map_err(|e| tracing::warn!(error = %e, "A stored record no longer matches its type and was dropped"))
+        .ok())
+}
+
 impl Evidence {
     /// Evidence for a journal record observed at `timestamp` and read by the app at `retrieved_at`.
     pub fn journal(source: &str, timestamp: &str, historical: bool, retrieved_at: &str) -> Self {
@@ -116,7 +193,8 @@ pub struct Commander {
     pub hotspots: BTreeMap<String, Value>,
     #[serde(default)]
     pub surface_bodies: BTreeMap<String, Value>,
-    pub cargo: Value,
+    #[serde(default, deserialize_with = "lenient")]
+    pub cargo: Option<Cargo>,
     pub backpack: Value,
     pub ranks: Value,
     pub reputation: Value,
@@ -1109,9 +1187,15 @@ impl GalaxyState {
             }
             "Cargo" => {
                 if v["Inventory"].is_array() && v["Vessel"].as_str().is_none_or(|s| s == "Ship") {
-                    c.cargo = v.clone();
-                    c.cargo["evidence"] = json!(evidence);
-                    c.cargo["frameshift_ship_id"] = json!(c.current_ship);
+                    let mut row = v.clone();
+                    row["evidence"] = json!(evidence);
+                    row["frameshift_ship_id"] = json!(c.current_ship);
+                    match serde_json::from_value(row) {
+                        Ok(cargo) => c.cargo = Some(cargo),
+                        Err(e) => {
+                            tracing::warn!(error = %e, source, "Cargo record with an unexpected shape was ignored")
+                        }
+                    }
                     if let Some(ledger) = c
                         .companion
                         .get_mut("CargoCosts")
@@ -1140,16 +1224,11 @@ impl GalaxyState {
                         v["Count"]
                             .as_u64()
                             .unwrap_or(if event == "MiningRefined" { 1 } else { 0 });
-                    let owned = if c.cargo["frameshift_ship_id"] == json!(c.current_ship) {
-                        c.cargo["Inventory"].as_array().map(|a| {
-                            a.iter()
-                                .find(|r| text(r, "Name").eq_ignore_ascii_case(&name))
-                                .and_then(|r| r["Count"].as_u64())
-                                .unwrap_or(0)
-                        })
-                    } else {
-                        None
-                    };
+                    let owned = c
+                        .cargo
+                        .as_ref()
+                        .filter(|cargo| cargo.frameshift_ship_id == c.current_ship)
+                        .map(|cargo| cargo.units(&name).unwrap_or(0));
                     let ledger = c.companion.entry("CargoCosts".into()).or_insert(json!({}));
                     let basis = if ledger[&name]["ship"] == json!(c.current_ship) {
                         ledger[&name].clone()
@@ -1182,19 +1261,26 @@ impl GalaxyState {
                         None
                     };
                     ledger[&name] = json!({"quantity":quantity,"cost":cost,"timestamp":timestamp,"ship":c.current_ship});
-                    if let Some(inventory) = c.cargo["Inventory"].as_array_mut() {
-                        if let Some(row) = inventory
+                    if let Some(cargo) = c.cargo.as_mut() {
+                        if let Some(row) = cargo
+                            .inventory
                             .iter_mut()
-                            .find(|r| text(r, "Name").eq_ignore_ascii_case(&name))
+                            .find(|r| r.name.eq_ignore_ascii_case(&name))
                         {
                             if let Some(n) = quantity {
-                                row["Count"] = json!(n);
+                                row.count = n;
                             }
                         } else if !remove {
-                            inventory.push(json!({"Name":name,"Count":count}));
+                            cargo.inventory.push(CargoItem {
+                                name: name.clone(),
+                                name_localised: None,
+                                count,
+                                stolen: None,
+                                mission_id: None,
+                            });
                         }
-                        c.cargo["timestamp"] = json!(timestamp);
-                        c.cargo["evidence"] = json!(evidence);
+                        cargo.timestamp = Some(timestamp.clone());
+                        cargo.evidence = evidence.clone();
                     }
                 }
             }
@@ -1338,6 +1424,75 @@ fn credit_delta(event: &str, v: &Value) -> i64 {
 
 #[cfg(test)]
 mod tests {
+    /// Applies a journal folder's events in order (read-only) and records one Commander field every time it changes,
+    /// for comparing two versions of a projection through all of its updates. Run with FRAMESHIFT_JOURNAL_DIR=<folder>
+    /// FRAMESHIFT_TRACE_FIELD=<field, e.g. cargo> FRAMESHIFT_STATE_TRACE=<file>.
+    #[test]
+    #[ignore = "manual before/after comparison"]
+    fn journal_field_trace() {
+        let dir = std::env::var("FRAMESHIFT_JOURNAL_DIR").expect("FRAMESHIFT_JOURNAL_DIR");
+        let field = std::env::var("FRAMESHIFT_TRACE_FIELD").expect("FRAMESHIFT_TRACE_FIELD");
+        let at = chrono::DateTime::parse_from_rfc3339("2026-11-30T12:00:00Z")
+            .unwrap()
+            .with_timezone(&chrono::Utc);
+        let mut files: Vec<_> = std::fs::read_dir(&dir)
+            .unwrap()
+            .filter_map(|e| e.ok().map(|e| e.path()))
+            .filter(|p| {
+                p.file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| n.starts_with("Journal."))
+            })
+            .collect();
+        files.sort();
+        let mut state = GalaxyState::default();
+        let mut trace = Vec::new();
+        let mut last = Value::Null;
+        for file in files {
+            let text = std::fs::read_to_string(&file).unwrap_or_default();
+            for (line, event) in text.lines().enumerate() {
+                let Ok(event) = serde_json::from_str::<Value>(event) else {
+                    continue;
+                };
+                state.apply_at(&event, &format!("trace:{line}"), true, at);
+                let Some(c) = state
+                    .active
+                    .as_ref()
+                    .and_then(|id| state.commanders.get(id))
+                else {
+                    continue;
+                };
+                // Only the traced field is serialised; add an arm for each projection being compared.
+                let value = match field.as_str() {
+                    "cargo" => serde_json::to_value(&c.cargo),
+                    "ships" => serde_json::to_value(&c.ships),
+                    "missions" => serde_json::to_value(&c.missions),
+                    "materials" => serde_json::to_value(&c.materials),
+                    "engineers" => serde_json::to_value(&c.engineers),
+                    "system" => serde_json::to_value(&c.system),
+                    other => panic!("No trace arm for {other}"),
+                }
+                .unwrap();
+                if value != last {
+                    trace.push(json!({"event":event["event"],"timestamp":event["timestamp"],"value":value}));
+                    last = value;
+                }
+            }
+        }
+        let path = std::env::var("FRAMESHIFT_STATE_TRACE").expect("FRAMESHIFT_STATE_TRACE");
+        std::fs::write(path, serde_json::to_string_pretty(&trace).unwrap()).unwrap();
+    }
+    /// Loads a state saved by another version and writes it back, to check stored data still loads unchanged after a
+    /// type change. Run with FRAMESHIFT_STATE_INPUT=<file> FRAMESHIFT_STATE_TRACE=<file>.
+    #[test]
+    #[ignore = "manual before/after comparison"]
+    fn state_round_trip() {
+        let input = std::env::var("FRAMESHIFT_STATE_INPUT").expect("FRAMESHIFT_STATE_INPUT");
+        let state: GalaxyState =
+            serde_json::from_str(&std::fs::read_to_string(input).unwrap()).unwrap();
+        let path = std::env::var("FRAMESHIFT_STATE_TRACE").expect("FRAMESHIFT_STATE_TRACE");
+        std::fs::write(path, serde_json::to_string_pretty(&state).unwrap()).unwrap();
+    }
     /// Imports a journal folder (read-only, through links) with one older file held back, then adds that file so the
     /// state is rebuilt from history, and writes the result. Run with FRAMESHIFT_JOURNAL_DIR=<folder>
     /// FRAMESHIFT_STATE_TRACE=<file>.
@@ -2216,7 +2371,7 @@ mod tests {
             s.apply(&e, "synthetic", false);
         }
         let c = &s.commanders["T1:Live"];
-        assert_eq!(c.cargo["Inventory"][0]["Count"], 10);
+        assert_eq!(c.cargo.as_ref().unwrap().inventory[0].count, 10);
         assert_eq!(c.companion["CargoCosts"]["gold"]["cost"], 1000.0);
         s.apply(
             &json!({"event":"MarketSell","Type":"gold","Count":4,"TotalSale":800}),
@@ -2238,7 +2393,10 @@ mod tests {
             "synthetic",
             false,
         );
-        assert_eq!(s.commanders["T1:Live"].cargo["Inventory"][0]["Count"], 8);
+        assert_eq!(
+            s.commanders["T1:Live"].cargo.as_ref().unwrap().inventory[0].count,
+            8
+        );
         s.apply(
             &json!({"event":"ShipyardSwap","ShipID":2,"ShipType":"Mamba"}),
             "synthetic",

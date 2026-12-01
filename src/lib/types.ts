@@ -1,7 +1,9 @@
 // Journal records preserve extensible Frontier JSON fields. Typed projections wrap these records.
 export type JournalRecord = Record<string, any>;
 import type { Evidence } from './generated/Evidence';
-export type { Evidence };
+import type { Cargo } from './generated/Cargo';
+export type { Evidence, Cargo };
+export type { CargoItem } from './generated/CargoItem';
 export type Commander = {
   navigation?: import('./navigation-plan').NavigationState;
   operations?: import('./operations').Operations;
@@ -24,7 +26,7 @@ export type Commander = {
   signal_flight?: JournalRecord | null;
   hotspots: Record<string, JournalRecord>;
   surface_bodies?: Record<string, JournalRecord>;
-  cargo: JournalRecord | null;
+  cargo: Cargo | null;
   backpack: JournalRecord | null;
   ranks: JournalRecord | null;
   reputation: JournalRecord | null;
