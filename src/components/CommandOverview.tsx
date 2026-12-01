@@ -32,7 +32,8 @@ export function CommandSystem({ c, demo }: { c?: Commander; demo: boolean }) {
   const servicesKnown =
     stationKnown &&
     typeof system.station_services_name === 'string' &&
-    system.station_services_name.trim().toLowerCase() === system.StationName.trim().toLowerCase() &&
+    system.station_services_name.trim().toLowerCase() ===
+      (system.StationName ?? '').trim().toLowerCase() &&
     system.station_evidence?.provider === (demo ? 'Simulated' : 'Journal') &&
     Number.isFinite(Date.parse(system.station_evidence?.observed_at ?? ''));
   const services =

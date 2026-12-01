@@ -4,11 +4,16 @@ import { commander, now } from '../test/arrival-fixtures';
 it('matches allegiance and active states on the same faction without using pending or unknown conditions', () => {
   const c = commander('Sirius', 'FSDJump');
   c.system!.Factions = [
-    { Allegiance: 'Empire', FactionState: 'Boom' },
-    { Allegiance: 'Independent', FactionState: 'None', PendingStates: [{ State: 'Outbreak' }] },
+    { Name: 'Imperial', Allegiance: 'Empire', FactionState: 'Boom' },
+    {
+      Name: 'Locals',
+      Allegiance: 'Independent',
+      FactionState: 'None',
+      PendingStates: [{ State: 'Outbreak' }],
+    },
   ];
   expect(potentialHgeMaterials(c)).toEqual([]);
-  c.system!.Factions[1].ActiveStates = [{ State: 'Outbreak' }];
+  c.system!.Factions[1]!.ActiveStates = [{ State: 'Outbreak' }];
   expect(potentialHgeMaterials(c)).toEqual(['Pharmaceutical Isolators']);
   const tracker = new ArrivalTracker();
   tracker.inspect(commander(), true, false, now);
@@ -21,6 +26,6 @@ it('matches allegiance and active states on the same faction without using pendi
 
 it('accepts journal state spellings without spaces', () => {
   const c = commander();
-  c.system!.Factions = [{ Allegiance: 'Independent', FactionState: 'CivilUnrest' }];
+  c.system!.Factions = [{ Name: 'Locals', Allegiance: 'Independent', FactionState: 'CivilUnrest' }];
   expect(potentialHgeMaterials(c)).toEqual(['Improvised Components']);
 });

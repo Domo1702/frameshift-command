@@ -94,7 +94,7 @@ export function CurrentSystem({ c, demo }: { c?: Commander; demo: boolean }) {
           <div>
             <div className="eyebrow">FACTION INFLUENCE</div>
             {(system.Factions ?? []).length ? (
-              system.Factions.slice(0, 4).map((f: JournalRecord) => (
+              (system.Factions ?? []).slice(0, 4).map((f) => (
                 <div className="faction" key={f.Name}>
                   <div>
                     <span>{f.Name}</span>

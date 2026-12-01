@@ -33,7 +33,7 @@ const TOOLS:&[(&str,&str)]=&[
 ];
 fn tool_data(name: &str, c: &Commander) -> Value {
     match name {
-        "get_current_system" => c.system.clone(),
+        "get_current_system" => json!(c.system),
         "get_commander_inventory" => {
             json!({"materials":c.materials,"credits":c.credits,"credit_note":"Credits estimated from supported events since last LoadGame snapshot","warnings":c.warnings,"evidence":c.evidence})
         }

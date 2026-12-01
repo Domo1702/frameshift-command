@@ -196,7 +196,19 @@ code reached in this stage. Each finding names the stage where the detailed work
    changes, identical) and a synthetic journal covering the list and single-engineer forms, rank-only updates,
    Acquainted, Barred, a record without an ID and an unknown future state: identical, except that an access state
    the game does not have today loads as `Unknown` (the project's convention for closed sets) instead of keeping its
-   text. `accessStatus` now returns the typed state. Next: `system`.
+   text. `accessStatus` now returns the typed state. **system** (`current_system.rs`: `CurrentSystem` with the
+   system's identity, docked state, population, allegiance, economy, security and factions typed, the docked
+   station as flattened `StationFields`, and every other Location/FSDJump field kept in `other`; `Faction`,
+   `FactionRef` (which also reads the plain-name form of journals before 3.3), `FactionStateRow`, `LandingPads`).
+   The station routines are typed assignments now (observe replaces the station fields, leave clears them, the
+   rebuild merge copies the observed ones); `STATION_FIELDS` is gone. A record whose identity fields have odd types
+   keeps those fields untyped and the rest typed. Checked: 520 system changes on the real journal, a synthetic
+   journal (Docked before any Location, legacy records without an address, LoadGame and Undocked with no system,
+   carrier jumps while docked, embark/disembark, malformed coordinates), the final import and a reloaded old state:
+   identical except that explicit nulls the station routines used to leave (`Docked` after LoadGame,
+   `StationAllegiance`, `StationState`, `DistFromStarLS`, `LandingPads` copied from events without them) are now
+   left out; every reader already treated them as missing. Remaining for finding 1: `companion`, `signals`,
+   `hotspots`, `surface_bodies`, `explorer` and the other `Value` maps, to be typed when their features are worked on.
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and

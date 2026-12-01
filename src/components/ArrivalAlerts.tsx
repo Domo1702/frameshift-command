@@ -45,7 +45,7 @@ export function ArrivalAlerts({
         first ??= result;
         bodies.push(...result.data.results);
         if (
-          pristineCommunitySpots(result, c!.system!.StarSystem, Date.now()).length ||
+          pristineCommunitySpots(result, c!.system!.StarSystem ?? '', Date.now()).length ||
           (page + 1) * 50 >= result.data.count
         )
           break;

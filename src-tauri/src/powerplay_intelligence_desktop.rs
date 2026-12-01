@@ -55,7 +55,7 @@ fn access(runtime: &Runtime, db: &Database, scope: &str, location: &str) -> Resu
         .commanders
         .get(id)
         .ok_or("Select a recorded Commander")?;
-    if c.system["StarSystem"].as_str() != Some(location) {
+    if c.system_name() != Some(location) {
         return Err("Current system changed; request discarded".into());
     }
     if c.mode == crate::state::GameMode::Legacy {

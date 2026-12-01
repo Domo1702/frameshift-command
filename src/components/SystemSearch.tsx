@@ -663,7 +663,15 @@ export function SystemSearch({
     }));
   }
   const nearest = groupEngineers(
-    c ? { ...c, system: { StarSystem: selected.name, StarPos: selected.coords } } : undefined,
+    c
+      ? {
+          ...c,
+          system: {
+            StarSystem: selected.name,
+            ...(selected.coords ? { StarPos: selected.coords } : {}),
+          },
+        }
+      : undefined,
     engineerReferences,
     (e) => e.name,
   ).flatMap((g) => g.rows)[0];

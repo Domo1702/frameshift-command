@@ -155,13 +155,13 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
     if c.explorer.history.contains_key(&event_key) {
         return;
     }
-    let address = SystemAddress::of(v).or_else(|| SystemAddress::of(&c.system));
+    let address = SystemAddress::of(v).or_else(|| c.system_address());
     let name = if v["StarSystem"].is_string() {
         text(v, "StarSystem")
     } else if v["System"].is_string() {
         text(v, "System")
-    } else if address == SystemAddress::of(&c.system) {
-        text(&c.system, "StarSystem")
+    } else if address == c.system_address() {
+        c.system_name().unwrap_or_default().to_owned()
     } else {
         address
             .and_then(|address| c.explorer.systems.get(&address.to_string()))
@@ -195,7 +195,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
             if previous["timestamp"] == v["timestamp"] {
                 route = previous;
             }
-            reconcile_route(&mut route, &c.system, &stamp);
+            reconcile_route(&mut route, &c.system_identity(), &stamp);
             // The route lives in `explorer.route` only; drop the copy older versions also kept.
             c.companion.remove("NavRoute");
             c.explorer.route = route;

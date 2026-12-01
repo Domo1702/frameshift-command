@@ -114,7 +114,7 @@ export type PowerNotice = {
 export function journalPowerSystem(
   c: Commander | undefined,
   name = c?.system?.StarSystem,
-  address = c?.system?.SystemAddress,
+  address: string | number | undefined = c?.system?.SystemAddress,
 ): PowerSystem | undefined {
   const systems = c?.powerplay?.systems ?? {};
   if (address != null && systems[String(address)]) return systems[String(address)];

@@ -296,12 +296,12 @@ fn scan(
         id: id.into(),
         at,
         ship: ship.into(),
-        system: text(&c.system, "StarSystem"),
+        system: c.system_name().unwrap_or_default().to_owned(),
         body: c
             .operations
             .body
             .clone()
-            .or_else(|| c.system["Body"].as_str().map(str::to_owned)),
+            .or_else(|| c.system.as_ref().and_then(|s| s.body.clone())),
         profile: profile.name.clone(),
         minerals,
         content,
@@ -644,7 +644,7 @@ impl Trip {
                 }
             }
             self.last_activity_at = Some(at);
-            let system = text(&c.system, "StarSystem");
+            let system = c.system_name().unwrap_or_default().to_owned();
             if !system.is_empty() && self.locations.len() < 128 && !self.locations.contains(&system)
             {
                 self.locations.push(system);
@@ -772,7 +772,7 @@ impl Trip {
                     revenue,
                     market_id,
                     station,
-                    system: text(&c.system, "StarSystem"),
+                    system: c.system_name().unwrap_or_default().to_owned(),
                     attributed,
                 });
                 self.sales.truncate(MAX_SALES);
@@ -1912,7 +1912,10 @@ pub(crate) fn replay_commander(
 fn fixture_commander() -> Commander {
     Commander {
         current_ship: Some("1".into()),
-        system: json!({"StarSystem":"Fixture mining system"}),
+        system: Some(crate::current_system::CurrentSystem {
+            star_system: Some("Fixture mining system".into()),
+            ..Default::default()
+        }),
         ships: BTreeMap::from([(
             "1".into(),
             crate::ships::Ship {

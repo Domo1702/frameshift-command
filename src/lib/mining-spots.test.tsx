@@ -19,7 +19,13 @@ const c = {
     StarSystem: 'Sol',
     SystemAddress: 1,
     StarPos: [0, 0, 0],
-    evidence: { observed_at: '2026-10-13T11:00:00Z' },
+    evidence: {
+      provider: 'Journal',
+      source_id: 'test',
+      retrieved_at: '2026-10-13T11:00:00Z',
+      observed_at: '2026-10-13T11:00:00Z',
+      classification: 'LIVE_CONFIRMED',
+    },
   },
   hotspots: {},
   known_systems: {},
@@ -209,7 +215,13 @@ describe('Nearby dashboard mining', () => {
         system: {
           StarSystem: 'Deciat',
           SystemAddress: 2,
-          evidence: { observed_at: '2026-10-13T12:10:00Z' },
+          evidence: {
+            provider: 'Journal',
+            source_id: 'test',
+            retrieved_at: '2026-10-13T12:10:00Z',
+            observed_at: '2026-10-13T12:10:00Z',
+            classification: 'LIVE_CONFIRMED',
+          },
         },
       },
     });

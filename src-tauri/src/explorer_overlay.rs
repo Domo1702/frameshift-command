@@ -314,10 +314,10 @@ fn relevant(app: &tauri::AppHandle, p: &Value) -> bool {
     let Some(c) = db.state.commanders.get(active) else {
         return false;
     };
-    let key = c.system["SystemAddress"]
-        .as_u64()
+    let key = c
+        .system_address()
         .map(|n| n.to_string())
-        .unwrap_or_else(|| c.system["StarSystem"].as_str().unwrap_or("").to_string());
+        .unwrap_or_else(|| c.system_name().unwrap_or("").to_string());
     p["event"]["systemKey"].as_str().is_none_or(|k| k == key)
 }
 pub fn publish(app: &tauri::AppHandle) {

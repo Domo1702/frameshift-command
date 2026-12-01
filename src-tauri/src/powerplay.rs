@@ -245,7 +245,11 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
     }
     p.evidence = Some(evidence.clone());
     p.revision += 1;
-    let context = c.system["StarSystem"].as_str().map(str::to_string);
+    let context = c
+        .system
+        .as_ref()
+        .and_then(|s| s.star_system.as_deref())
+        .map(str::to_string);
     p.recent.push(Activity {
         id: evidence.source_id.clone(),
         timestamp: evidence.observed_at.clone(),

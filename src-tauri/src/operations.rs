@@ -320,10 +320,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
     crate::hud_exobiology::observe(c, v, historical, at);
     let event = string(v, "event");
     let live = !historical && now - at <= ALERT_MAX_AGE_MS;
-    let system = c.system["StarSystem"]
-        .as_str()
-        .unwrap_or_default()
-        .to_owned();
+    let system = c.system_name().unwrap_or_default().to_owned();
     if let Some(reading) = crate::mining_intel::cargo_reading(c) {
         let previous = std::mem::replace(&mut c.operations.cargo_level, reading.level);
         let mining = c.operations.mining.started.is_some() && c.operations.mining.ended.is_none();
@@ -336,7 +333,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
     }
     let context = format!(
         "{}:{}",
-        c.system["StarSystem"].as_str().unwrap_or_default(),
+        c.system_name().unwrap_or_default(),
         c.current_ship.as_deref().unwrap_or_default()
     );
     let ops = &mut c.operations;
@@ -401,7 +398,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
                     .and_then(time)
                     .is_some_and(|t| t >= at - 3_600_000)
             });
-            ops.collector_launches.push(json!({"id":source,"timestamp":stamp,"ship":c.current_ship,"system":c.system["StarSystem"]}));
+            ops.collector_launches.push(json!({"id":source,"timestamp":stamp,"ship":c.current_ship,"system":c.system.as_ref().and_then(|s| s.star_system.as_deref())}));
             if ops.collector_launches.len() > 256 {
                 ops.collector_launches.remove(0);
             }
@@ -636,7 +633,12 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
             event: event.clone(),
             kind: kind.into(),
             timestamp: stamp.clone(),
-            system: c.system["StarSystem"].as_str().unwrap_or_default().into(),
+            system: c
+                .system
+                .as_ref()
+                .and_then(|s| s.star_system.as_deref())
+                .unwrap_or_default()
+                .into(),
             ship: c.current_ship.clone().unwrap_or_default(),
             historical,
             data,

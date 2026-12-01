@@ -283,7 +283,7 @@ export class ArrivalTracker {
         this.commander === c!.id &&
         this.session === session &&
         !!this.visit &&
-        ['FSDJump', 'CarrierJump'].includes(c!.system!.event) &&
+        ['FSDJump', 'CarrierJump'].includes(c!.system!.event ?? '') &&
         c!.system!.evidence?.classification === 'LIVE_CONFIRMED' &&
         dateKnown(c!.system!.evidence?.observed_at, now);
       this.visit = key;
@@ -303,13 +303,15 @@ export class ArrivalTracker {
     const reports = this.armed
       ? [report, ...miningReports].filter((r): r is ProviderResult => !!r)
       : [];
-    const remote = reports.flatMap((r) => pristineCommunitySpots(r, c!.system!.StarSystem, now));
+    const remote = reports.flatMap((r) =>
+      pristineCommunitySpots(r, c!.system!.StarSystem ?? '', now),
+    );
     const byRing = new Map<string, PristineSpot>();
     [...remote, ...local].forEach((s) => byRing.set(`${s.ring}:${s.mineral}`, s));
     const spots = [...byRing.values()];
     const informationByRing = new Map<string, PristineSpot>();
     [
-      ...reports.flatMap((r) => pristineCommunitySpots(r, c!.system!.StarSystem, now, false)),
+      ...reports.flatMap((r) => pristineCommunitySpots(r, c!.system!.StarSystem ?? '', now, false)),
       ...localInformation,
     ].forEach((s) => {
       if (!byRing.has(`${s.ring}:${s.mineral}`)) informationByRing.set(`${s.ring}:${s.mineral}`, s);

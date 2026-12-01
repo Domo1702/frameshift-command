@@ -14,6 +14,8 @@ export type { Material };
 import type { Engineer } from './generated/Engineer';
 export type { Engineer };
 export type { EngineerAccess } from './generated/EngineerAccess';
+import type { CurrentSystem } from './generated/CurrentSystem';
+export type { CurrentSystem };
 export type Commander = {
   navigation?: import('./navigation-plan').NavigationState;
   operations?: import('./operations').Operations;
@@ -24,7 +26,7 @@ export type Commander = {
   mode: import('./generated/GameMode').GameMode;
   credits?: number | null;
   assets?: number | null;
-  system: JournalRecord | null;
+  system: CurrentSystem | null;
   current_ship?: string | null;
   materials: Record<string, Material>;
   ships: Record<string, Ship>;

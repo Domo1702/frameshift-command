@@ -12,7 +12,13 @@ const c = {
   system: {
     StarSystem: 'Sol',
     SystemAddress: 1,
-    evidence: { observed_at: '2026-10-12T12:00:00Z' },
+    evidence: {
+      provider: 'Journal',
+      source_id: 'test',
+      retrieved_at: '2026-10-12T12:00:00Z',
+      observed_at: '2026-10-12T12:00:00Z',
+      classification: 'LIVE_CONFIRMED',
+    },
   },
 } as unknown as Commander;
 function response(material: string, name = 'Closest', distance = 10): ProviderResult {
@@ -120,7 +126,13 @@ describe('automatic HGE material candidates', () => {
         system: {
           StarSystem: 'Sirius',
           SystemAddress: 2,
-          evidence: { observed_at: '2026-10-12T12:10:00Z' },
+          evidence: {
+            provider: 'Journal',
+            source_id: 'test',
+            retrieved_at: '2026-10-12T12:10:00Z',
+            observed_at: '2026-10-12T12:10:00Z',
+            classification: 'LIVE_CONFIRMED',
+          },
         },
       },
     });

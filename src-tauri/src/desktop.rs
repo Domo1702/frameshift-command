@@ -488,7 +488,7 @@ fn advance_demo(app: tauri::AppHandle) -> crate::error::CommandResult<()> {
     let mut next = db.state.clone();
     let stamp = Utc::now().to_rfc3339();
     next.apply(&json!({"event":"MaterialCollected","timestamp":stamp,"Name":"iron","Category":"Raw","Count":3}),"Simulated replay step",false);
-    next.apply(&json!({"event":"FSDJump","timestamp":stamp,"StarSystem":if next.commanders["DEMO:Live"].system["StarSystem"]=="Sol" {"Shinrarta Dezhra"} else {"Sol"},"StarPos":[0,0,0],"SystemSecurity":"$SYSTEM_SECURITY_high;","SystemAllegiance":"Independent"}),"Simulated replay step",false);
+    next.apply(&json!({"event":"FSDJump","timestamp":stamp,"StarSystem":if next.commanders["DEMO:Live"].system_name()==Some("Sol") {"Shinrarta Dezhra"} else {"Sol"},"StarPos":[0,0,0],"SystemSecurity":"$SYSTEM_SECURITY_high;","SystemAllegiance":"Independent"}),"Simulated replay step",false);
     next.apply(&json!({"event":"FSSSignalDiscovered","timestamp":stamp,"SignalName":"High Grade Emissions","USSType":"$USS_Type_VeryValuableSalvage;","TimeRemaining":900,"ThreatLevel":0}),"Simulated replay step",false);
     db.save_state(next)?;
     drop(db);
@@ -519,8 +519,7 @@ fn exobiology_access(
         .commanders
         .get(scope.trim_start_matches("live:"))
         .ok_or("Unknown Commander")?;
-    if c.system["StarSystem"]
-        .as_str()
+    if c.system_name()
         .is_none_or(|s| !s.eq_ignore_ascii_case(system))
         || (!address.is_empty() && c.explorer.current_system != address)
     {

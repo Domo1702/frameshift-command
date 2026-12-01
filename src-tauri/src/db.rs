@@ -621,8 +621,8 @@ impl Database {
                         c.companion.insert(key.into(), value.clone());
                     }
                 }
-                if c.system["StarSystem"] == observed.system["StarSystem"]
-                    && c.system["SystemAddress"] == observed.system["SystemAddress"]
+                if c.system_name() == observed.system_name()
+                    && c.system_address() == observed.system_address()
                 {
                     for key in [
                         "StationLocation",
@@ -644,18 +644,14 @@ impl Database {
                             c.companion.remove(key);
                         }
                     }
-                    if let Some(system) = c.system.as_object_mut() {
-                        for field in crate::state::STATION_FIELDS
-                            .iter()
-                            .copied()
-                            .chain(std::iter::once("Docked"))
-                        {
-                            if observed.system[field].is_null() {
-                                system.remove(field);
-                            } else {
-                                system.insert(field.into(), observed.system[field].clone());
-                            }
-                        }
+                    if let (Some(system), Some(observed)) =
+                        (c.system.as_mut(), observed.system.as_ref())
+                    {
+                        system.station = observed.station.clone();
+                        system.docked = observed.docked;
+                    } else if let Some(system) = c.system.as_mut() {
+                        system.station = Default::default();
+                        system.docked = None;
                     }
                 }
                 for (ship_id, identity) in observed.ships {
@@ -1375,8 +1371,8 @@ mod tests {
         db.save_state(copy).unwrap();
         let id = db.state.active.clone().unwrap();
         let c = &db.state.commanders[&id];
-        let address = c.system["SystemAddress"].as_u64().unwrap();
-        let name = c.system["StarSystem"].as_str().unwrap().to_string();
+        let address = c.system_address().unwrap().0;
+        let name = c.system_name().unwrap().to_string();
         let mut scans = vec![];
         for n in 0..3 {
             let event = json!({"event":"FSSBodySignals","timestamp":Utc::now().to_rfc3339(),"SystemAddress":address,"BodyID":999,"BodyName":format!("{name} Benchmark"),"Signals":[{"Type":"Biological","Count":n+1}]});
@@ -1645,10 +1641,7 @@ mod tests {
         let c = old.commanders.get_mut("F1:Live").unwrap();
         c.companion.remove("StationLocation");
         c.companion.remove("DashboardArtwork");
-        c.system
-            .as_object_mut()
-            .unwrap()
-            .remove("StationGovernment");
+        c.system.as_mut().unwrap().other.remove("StationGovernment");
         c.credits = Some(777);
         db.save_state_and_prefs(
             old,

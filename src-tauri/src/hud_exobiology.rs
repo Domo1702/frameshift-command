@@ -167,8 +167,7 @@ fn site_position<'a>(
         || status["frameshift_available"] != true
         || status["frameshift_commander_id"] != c.id
         || status["BodyName"] != body_name
-        || c.system["SystemAddress"]
-            .as_u64()
+        || c.system_address()
             .is_none_or(|n| n.to_string() != body.address)
         || status["frameshift_system_address"] != body.address
         || !is_set(flags, flags::HAS_LAT_LONG)
@@ -681,19 +680,21 @@ impl ExoHud {
         }
         if !lines.is_empty() {
             let market = v["MarketID"].as_u64();
-            let docked_market = c.system["MarketID"].as_u64();
+            let docked_market = c.system.as_ref().and_then(|s| s.station.market_id);
+            // The station's name and system as the system record holds them while docked.
+            let docked = json!(c.system);
             self.sales.push_front(Sale {
                 id,
                 at,
                 market,
                 station: (market.is_some() && market == docked_market)
-                    .then(|| name(&c.system, "StationName"))
+                    .then(|| name(&docked, "StationName"))
                     .flatten(),
                 system: name(v, "system")
                     .or_else(|| name(v, "StarSystem"))
                     .or_else(|| {
                         (market.is_some() && market == docked_market)
-                            .then(|| name(&c.system, "StarSystem"))
+                            .then(|| name(&docked, "StarSystem"))
                             .flatten()
                     }),
                 lines,
@@ -828,7 +829,7 @@ impl ExoHud {
         {
             let address = v["SystemAddress"]
                 .as_u64()
-                .or(c.system["SystemAddress"].as_u64());
+                .or(c.system_address().map(|a| a.0));
             if let Some(addr) = address.filter(|_| trip.systems.len() < 2048) {
                 let key = addr.to_string();
                 let system = c
@@ -1025,7 +1026,7 @@ pub fn hydrate(c: &mut Commander) {
 
 fn active_body(c: &Commander) -> Option<BodyKey> {
     let state = &c.operations.exo_hud;
-    let addr = c.system["SystemAddress"].as_u64()?.to_string();
+    let addr = c.system_address()?.to_string();
     let sys = c.explorer.systems.get(&addr)?;
     let wanted = c
         .companion
@@ -1046,7 +1047,12 @@ fn active_body(c: &Commander) -> Option<BodyKey> {
         .filter(|n| !n.is_empty())
         .or_else(|| {
             (!state.surface_left)
-                .then(|| c.system["Body"].as_str().filter(|n| !n.is_empty()))
+                .then(|| {
+                    c.system
+                        .as_ref()
+                        .and_then(|s| s.body.as_deref())
+                        .filter(|n| !n.is_empty())
+                })
                 .flatten()
         })?;
     let id = sys["body_ids"].as_object()?.iter().find_map(|(id, key)| {

@@ -63,10 +63,9 @@ fn context(app: &tauri::AppHandle) -> Context {
         scope: format!("live:{active}"),
         system: c
             .map(|c| {
-                c.system["SystemAddress"]
-                    .as_u64()
+                c.system_address()
                     .map(|v| v.to_string())
-                    .unwrap_or_else(|| c.system["StarSystem"].as_str().unwrap_or("").into())
+                    .unwrap_or_else(|| c.system_name().unwrap_or("").into())
             })
             .unwrap_or_default(),
         visit: c
@@ -74,7 +73,10 @@ fn context(app: &tauri::AppHandle) -> Context {
                 format!(
                     "{}:{}",
                     active,
-                    c.system["timestamp"].as_str().unwrap_or("")
+                    c.system
+                        .as_ref()
+                        .and_then(|s| s.timestamp.as_deref())
+                        .unwrap_or("")
                 )
             })
             .unwrap_or_default(),
