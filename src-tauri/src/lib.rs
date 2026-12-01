@@ -49,6 +49,7 @@ mod navigation_hotkeys;
 mod navigation_overlay;
 #[cfg(test)]
 mod navigation_tests;
+mod operation_records;
 mod operations;
 #[cfg(feature = "desktop")]
 mod operations_desktop;

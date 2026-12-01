@@ -63,7 +63,7 @@ describe('Confirmed arrival opportunities', () => {
     expect(tracker.inspect(mining, true, false, now).opportunity?.spots).toHaveLength(1);
     const next = structuredClone(mining);
     next.hotspots.other = { ...next.hotspots.spot, body: 'Other B Ring' };
-    next.surface_bodies!.body.rings!.push({ Name: 'Other B Ring' });
+    next.surface_bodies!.body.Rings!.push({ Name: 'Other B Ring' });
     expect(tracker.inspect(next, true, false, now).opportunity?.spots).toHaveLength(1);
   });
   it('reports ordinary scanned hotspots as informational and never upgrades unknown reserves to Pristine', () => {
@@ -71,7 +71,7 @@ describe('Confirmed arrival opportunities', () => {
       c = commander();
     tracker.inspect(c, true, false, now);
     const data = withMining(c);
-    delete data.surface_bodies!.body.reserve_level;
+    delete data.surface_bodies!.body.ReserveLevel;
     const result = tracker.inspect(data, true, false, now).opportunity;
     expect(result?.spots).toHaveLength(0);
     expect(result?.informationSpots).toHaveLength(1);
@@ -110,8 +110,8 @@ describe('Confirmed arrival opportunities', () => {
     const c = withMining(commander());
     expect(pristineJournalSpots(c, now)).toHaveLength(1);
     const changes: Partial<SurfaceBody>[] = [
-      { reserve_level: 'Major' },
-      { rings: [{ Name: 'Other Ring' }] },
+      { ReserveLevel: 'Major' },
+      { Rings: [{ Name: 'Other Ring' }] },
       { ring_evidence: undefined },
       { system_address: 9 },
     ];

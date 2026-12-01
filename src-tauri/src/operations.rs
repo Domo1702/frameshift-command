@@ -1,8 +1,11 @@
 //! Read-only mining/combat observations. Event snapshots are never simulated telemetry.
 use crate::journal_fields::{event_name, text, timestamp_ms};
+use crate::operation_records::{
+    CollectorLaunch, HullReading, OperationFields, OperationWarning, SessionSummary, ShieldReading,
+};
 use crate::state::{Commander, GalaxyState};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::collections::BTreeMap;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PriceQuote {
@@ -71,15 +74,20 @@ impl Preferences {
         self
     }
 }
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, ts_rs::TS)]
 #[serde(default)]
+#[ts(export, rename = "OperationSession")]
 pub struct Session {
     pub started: Option<String>,
     pub ended: Option<String>,
+    #[ts(type = "number")]
     pub floor: i64,
     pub paused: bool,
+    #[ts(type = "Record<string, number>")]
     pub counts: BTreeMap<String, u64>,
+    #[ts(type = "Record<string, number>")]
     pub refined: BTreeMap<String, u64>,
+    #[ts(type = "Record<string, number>")]
     pub collected: BTreeMap<String, u64>,
 }
 impl Session {
@@ -107,27 +115,35 @@ pub struct Record {
     pub system: String,
     pub ship: String,
     pub historical: bool,
-    pub data: Value,
+    pub data: OperationFields,
 }
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct Operations {
     pub mining_intel: crate::mining_intel::MiningIntel,
     pub exo_hud: crate::hud_exobiology::ExoHud,
-    pub collector_launches: Vec<Value>,
+    #[serde(deserialize_with = "crate::state::lenient_vec")]
+    pub collector_launches: Vec<CollectorLaunch>,
     pub collector_floor: i64,
     pub mining_settings: Preferences,
     pub combat_settings: Preferences,
     pub mining: Session,
     pub combat: Session,
-    pub sessions: Vec<Value>,
+    #[serde(deserialize_with = "crate::state::lenient_vec")]
+    pub sessions: Vec<SessionSummary>,
     pub recent: Vec<Record>,
-    pub targets: Vec<Value>,
-    pub prospector: Option<Value>,
-    pub target: Option<Value>,
-    pub hull: Option<Value>,
-    pub shields: Option<Value>,
-    pub warning: Option<Value>,
+    #[serde(deserialize_with = "crate::state::lenient_vec")]
+    pub targets: Vec<OperationFields>,
+    #[serde(deserialize_with = "crate::state::lenient")]
+    pub prospector: Option<OperationFields>,
+    #[serde(deserialize_with = "crate::state::lenient")]
+    pub target: Option<OperationFields>,
+    #[serde(deserialize_with = "crate::state::lenient")]
+    pub hull: Option<HullReading>,
+    #[serde(deserialize_with = "crate::state::lenient")]
+    pub shields: Option<ShieldReading>,
+    #[serde(deserialize_with = "crate::state::lenient")]
+    pub warning: Option<OperationWarning>,
     pub context: String,
     pub body: Option<String>,
     /// Alerts decided here (`alert_rules`), newest first, for the screens and voice to deliver.
@@ -192,15 +208,6 @@ fn raise(
 fn amount(v: &Value, k: &str) -> Option<u64> {
     v[k].as_u64()
 }
-fn fields(v: &Value, keys: &[&str]) -> Value {
-    let mut result = json!({"timestamp":v["timestamp"]});
-    for k in keys {
-        if let Some(value) = v.get(*k) {
-            result[*k] = value.clone();
-        }
-    }
-    result
-}
 fn finish(ops: &mut Operations, kind: &str, stamp: &str) {
     let session = if kind == "mining" {
         &mut ops.mining
@@ -214,7 +221,11 @@ fn finish(ops: &mut Operations, kind: &str, stamp: &str) {
         session.ended = Some(stamp.into());
         ops.sessions.insert(
             0,
-            json!({"kind":kind,"system":ops.context,"session":session}),
+            SessionSummary {
+                kind: kind.into(),
+                system: ops.context.clone(),
+                session: session.clone(),
+            },
         );
         ops.sessions.truncate(20);
     }
@@ -277,13 +288,14 @@ pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
             .sessions
             .iter()
             .filter(|row| {
-                let floor = if row["kind"] == "mining" {
+                let floor = if row.kind == "mining" {
                     ops.mining.floor
                 } else {
                     ops.combat.floor
                 };
-                row["session"]["ended"]
-                    .as_str()
+                row.session
+                    .ended
+                    .as_deref()
                     .and_then(timestamp_ms)
                     .is_some_and(|at| floor > 0 && at <= floor)
             })
@@ -384,15 +396,16 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
             && at >= ops.collector_floor
             && v["Taxi"] != true
             && v["Multicrew"] != true
-            && !ops.collector_launches.iter().any(|r| r["id"] == source)
+            && !ops.collector_launches.iter().any(|r| r.id == source)
         {
-            ops.collector_launches.retain(|r| {
-                r["timestamp"]
-                    .as_str()
-                    .and_then(timestamp_ms)
-                    .is_some_and(|t| t >= at - 3_600_000)
+            ops.collector_launches
+                .retain(|r| timestamp_ms(&r.timestamp).is_some_and(|t| t >= at - 3_600_000));
+            ops.collector_launches.push(CollectorLaunch {
+                id: source.into(),
+                timestamp: stamp.clone(),
+                ship: c.current_ship.clone(),
+                system: c.system.as_ref().and_then(|s| s.star_system.clone()),
             });
-            ops.collector_launches.push(json!({"id":source,"timestamp":stamp,"ship":c.current_ship,"system":c.system.as_ref().and_then(|s| s.star_system.as_deref())}));
             if ops.collector_launches.len() > 256 {
                 ops.collector_launches.remove(0);
             }
@@ -410,9 +423,12 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
             .as_f64()
             .is_some_and(|n| (0. ..=1.).contains(&n))
         {
-            ops.hull = Some(
-                json!({"value":v["HullHealth"],"timestamp":stamp,"source":"Loadout","ship":c.current_ship}),
-            );
+            ops.hull = v["HullHealth"].as_f64().map(|value| HullReading {
+                value,
+                timestamp: stamp.clone(),
+                source: "Loadout".into(),
+                ship: c.current_ship.clone(),
+            });
         }
         return;
     }
@@ -436,7 +452,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
     }
     let data = match event.as_str() {
         "ProspectedAsteroid" => {
-            let d = fields(
+            let d = OperationFields::from_event(
                 v,
                 &[
                     "Materials",
@@ -470,7 +486,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
                     "Power",
                 ]);
             }
-            let d = fields(v, &keys);
+            let d = OperationFields::from_event(v, &keys);
             if v["TargetLocked"] == true {
                 ops.target = Some(d.clone());
                 ops.targets.insert(0, d.clone());
@@ -480,7 +496,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
             }
             d
         }
-        _ => fields(
+        _ => OperationFields::from_event(
             v,
             &[
                 "Type",
@@ -510,12 +526,19 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
             .as_f64()
             .is_some_and(|n| (0. ..=1.).contains(&n))
     {
-        ops.hull = Some(
-            json!({"value":v["Health"],"timestamp":stamp,"source":"HullDamage","ship":c.current_ship}),
-        );
+        ops.hull = v["Health"].as_f64().map(|value| HullReading {
+            value,
+            timestamp: stamp.clone(),
+            source: "HullDamage".into(),
+            ship: c.current_ship.clone(),
+        });
     }
     if event == "ShieldState" && v["ShieldsUp"].is_boolean() {
-        ops.shields = Some(json!({"up":v["ShieldsUp"],"timestamp":stamp,"ship":c.current_ship}));
+        ops.shields = v["ShieldsUp"].as_bool().map(|up| ShieldReading {
+            up,
+            timestamp: stamp.clone(),
+            ship: c.current_ship.clone(),
+        });
     }
     if matches!(
         event.as_str(),
@@ -529,7 +552,12 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
             | "ShieldState"
     ) && !(event == "HullDamage" && v["Fighter"] == true)
     {
-        ops.warning = Some(json!({"event":event,"timestamp":stamp,"expires":at+12000,"data":data}));
+        ops.warning = Some(OperationWarning {
+            event: event.clone(),
+            timestamp: stamp.clone(),
+            expires: at + 12000,
+            data: data.clone(),
+        });
     }
     let active = if kind == "mining" {
         ops.mining.active(&stamp, at, &ops.mining_settings)

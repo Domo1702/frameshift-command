@@ -82,14 +82,19 @@ fn database_upgrade_rotation_and_restart_preserve_only_navigation_controls() {
     .unwrap();
     let mut db = crate::db::Database::open_for_powerplay_test(db.connection).unwrap();
     assert_eq!(
-        db.state.commanders["F1:Live"].navigation.telemetry["fsd"]["health"],
-        0.94
+        db.state.commanders["F1:Live"]
+            .navigation
+            .telemetry
+            .fsd
+            .as_ref()
+            .and_then(|f| f.health),
+        Some(0.94)
     );
     assert!(db.state.commanders["F1:Live"]
         .navigation
         .notices
         .iter()
-        .all(|n| n["kind"] != "fsd"));
+        .all(|n| n.kind != "fsd"));
     db.ingest("Journal.01.log",100,"old",&[(0,json!({"event":"LoadGame","timestamp":"2026-11-01T10:00:00Z","FID":"F1","Commander":"Test","ShipID":7,"Credits":500}))],&[],true).unwrap();
     assert_eq!(db.state.commanders["F1:Live"].navigation.routes[0].next, 2);
     let db = crate::db::Database::open_for_powerplay_test(db.connection).unwrap();
@@ -245,24 +250,44 @@ fn boost_and_damage_never_invent_health() {
         "01:00",
         "b",
     );
-    assert_eq!(c.navigation.telemetry["boost"]["value"], 3.5);
+    assert_eq!(
+        c.navigation.telemetry.boost.as_ref().map(|b| b.value),
+        Some(3.5)
+    );
     event(
         &mut c,
         json!({"event":"JetConeDamage","Module":"FrameShiftDrive"}),
         "02:00",
         "d",
     );
-    assert!(c.navigation.telemetry["fsd"]["health"].is_null());
+    assert!(c
+        .navigation
+        .telemetry
+        .fsd
+        .as_ref()
+        .unwrap()
+        .health
+        .is_none());
     event(
         &mut c,
         json!({"event":"AfmuRepairs","Module":"FrameShiftDrive","Health":0.92}),
         "03:00",
         "a",
     );
-    assert_eq!(c.navigation.telemetry["fsd"]["health"], 0.92);
-    assert!(c.navigation.telemetry["warning"].is_null());
+    assert_eq!(
+        c.navigation.telemetry.fsd.as_ref().unwrap().health,
+        Some(0.92)
+    );
+    assert!(c.navigation.telemetry.warning.is_none());
     event(&mut c, json!({"event":"RepairAll"}), "04:00", "r");
-    assert!(c.navigation.telemetry["fsd"]["health"].is_null());
+    assert!(c
+        .navigation
+        .telemetry
+        .fsd
+        .as_ref()
+        .unwrap()
+        .health
+        .is_none());
 }
 #[test]
 fn range_and_reverse_validation() {
@@ -368,10 +393,10 @@ fn tracking_a_finished_route_starts_it_over_and_pauses_the_one_tracked_before() 
     assert_eq!(c.navigation.active.as_deref(), Some("other"));
     let kinds: Vec<_> = c.navigation.history[..2]
         .iter()
-        .map(|h| h["kind"].clone())
+        .map(|h| h.kind.as_str())
         .collect();
-    assert_eq!(kinds, [json!("resumed"), json!("pause")]);
-    assert_eq!(c.navigation.history[1]["detail"]["id"], "r");
+    assert_eq!(kinds, ["resumed", "pause"]);
+    assert_eq!(c.navigation.history[1].detail.id.as_deref(), Some("r"));
 }
 #[test]
 fn waypoints_saved_before_the_tritium_fields_read_them_as_unknown() {

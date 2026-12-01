@@ -665,7 +665,9 @@ impl Database {
                 .as_ref()
                 .and_then(|id| c.ships.get(id))
                 .map(|ship| serde_json::json!(ship));
-            let carrier = crate::carrier::owned(&c.carrier).map(|c| c.stats.clone());
+            let carrier = crate::carrier::owned(&c.carrier)
+                .and_then(|c| c.stats.as_ref())
+                .map(|stats| serde_json::json!(stats));
             for (label, record) in [
                 ("Cached ship Loadout", ship),
                 ("Cached CarrierStats", carrier),
@@ -1648,7 +1650,10 @@ mod tests {
         assert_eq!(
             crate::carrier::owned(&db.state.commanders["F1:Live"].carrier)
                 .unwrap()
-                .jump["status"],
+                .jump
+                .as_ref()
+                .unwrap()
+                .status,
             "cancelled"
         );
         let mut expected = db.state.clone();
@@ -2271,8 +2276,8 @@ mod tests {
         let sol_1 = serde_json::json!(&*c.surface_bodies["1:Sol 1"]);
         assert_eq!(c.materials, original_materials);
         assert_eq!(c.credits, Some(500));
-        assert_eq!(sol_1["reserve_level"], "PristineResources");
-        assert_eq!(sol_1["rings"][0]["Name"], "Sol 1 A Ring");
+        assert_eq!(sol_1["ReserveLevel"], "PristineResources");
+        assert_eq!(sol_1["Rings"][0]["Name"], "Sol 1 A Ring");
         assert_eq!(
             sol_1["ring_evidence"]["observed_at"],
             "2026-10-12T12:01:00Z"
@@ -2281,7 +2286,7 @@ mod tests {
             db.get_pref("surface_projection_version").unwrap(),
             Some(json!(2))
         );
-        assert_eq!(sol_1["materials"][0]["Percent"], 2.4);
+        assert_eq!(sol_1["Materials"][0]["Percent"], 2.4);
         assert_eq!(sol_1["signals"][0]["Count"], 4);
         assert_eq!(
             sol_1["composition_evidence"]["observed_at"],

@@ -2,7 +2,7 @@
 import type { Evidence } from "./Evidence";
 import type { FactionRef } from "./FactionRef";
 import type { LandingPads } from "./LandingPads";
-import type { JsonValue } from "./serde_json/JsonValue";
+import type { StationEconomy } from "./StationEconomy";
 
 /**
  * The station the commander is docked at or walking in, as the system record carries it while there.
@@ -11,7 +11,7 @@ export type StationFields = { StationName?: string, StationType?: string, Market
 /**
  * Service symbols (`dock`, `refuel`, `shipyard` and so on).
  */
-StationServices?: Array<string>, StationFaction?: FactionRef, StationAllegiance?: string, StationGovernment?: string, StationGovernment_Localised?: string, StationEconomy?: string, StationEconomy_Localised?: string, StationEconomies?: Array<JsonValue>, StationState?: string, DistFromStarLS?: number, LandingPads?: LandingPads, 
+StationServices?: Array<string>, StationFaction?: FactionRef, StationAllegiance?: string, StationGovernment?: string, StationGovernment_Localised?: string, StationEconomy?: string, StationEconomy_Localised?: string, StationEconomies?: Array<StationEconomy>, StationState?: string, DistFromStarLS?: number, LandingPads?: LandingPads, 
 /**
  * The station whose services were last observed, and when.
  */

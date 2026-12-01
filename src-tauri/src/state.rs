@@ -206,7 +206,7 @@ impl Cargo {
 
 /// Reads a stored projection, or none when it no longer matches its type, so one odd stored record can never stop the
 /// state from loading.
-fn lenient<'de, D, T>(d: D) -> std::result::Result<Option<T>, D::Error>
+pub(crate) fn lenient<'de, D, T>(d: D) -> std::result::Result<Option<T>, D::Error>
 where
     D: serde::Deserializer<'de>,
     T: serde::de::DeserializeOwned,
@@ -221,7 +221,7 @@ where
 }
 
 /// Reads a stored list of projections, dropping (and logging) any entry that no longer matches its type.
-fn lenient_vec<'de, D, T>(d: D) -> std::result::Result<Vec<T>, D::Error>
+pub(crate) fn lenient_vec<'de, D, T>(d: D) -> std::result::Result<Vec<T>, D::Error>
 where
     D: serde::Deserializer<'de>,
     T: serde::de::DeserializeOwned,
@@ -235,6 +235,28 @@ where
                 .ok()
         })
         .collect())
+}
+
+/// Reads stored surface bodies like `lenient_shared_map`, settling rows from older versions (`SurfaceBody::from_stored`).
+fn stored_surface_bodies<'de, D>(
+    d: D,
+) -> std::result::Result<Shared<BTreeMap<String, Shared<crate::surface_body::SurfaceBody>>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let rows = Option::<BTreeMap<String, Value>>::deserialize(d)?.unwrap_or_default();
+    Ok(Shared::new(
+        rows.into_iter()
+            .filter_map(|(key, row)| {
+                crate::surface_body::SurfaceBody::from_stored(row)
+                    .map_err(|e| {
+                        tracing::warn!(error = %e, key, "A stored record no longer matches its type and was dropped")
+                    })
+                    .ok()
+                    .map(|row| (key, Shared::new(row)))
+            })
+            .collect(),
+    ))
 }
 
 /// `lenient_map` for a map shared between state copies (see `shared`).
@@ -325,7 +347,7 @@ pub struct Commander {
     #[serde(default, deserialize_with = "lenient_map")]
     pub hotspots: BTreeMap<String, crate::signals::Hotspot>,
     /// Shared per body as well, so a scan re-sends only the bodies it changed (see `shared`).
-    #[serde(default, deserialize_with = "lenient_shared_map")]
+    #[serde(default, deserialize_with = "stored_surface_bodies")]
     pub surface_bodies: Shared<BTreeMap<String, Shared<crate::surface_body::SurfaceBody>>>,
     #[serde(default, deserialize_with = "lenient")]
     pub cargo: Option<Cargo>,
@@ -595,7 +617,7 @@ fn body_for_event<'a>(
     row
 }
 /// A journal record read as its typed projection, or none (logged) when a declared field has an unexpected type.
-fn typed<T: serde::de::DeserializeOwned>(row: Value, what: &str) -> Option<T> {
+pub(crate) fn typed<T: serde::de::DeserializeOwned>(row: Value, what: &str) -> Option<T> {
     serde_json::from_value(row)
         .map_err(
             |e| tracing::warn!(error = %e, what, "Record with an unexpected shape was ignored"),
@@ -1166,7 +1188,7 @@ impl GalaxyState {
                         mission_id: v["MissionID"].as_u64(),
                         ..Default::default()
                     });
-                    mission.last_progress = Some(v.clone());
+                    mission.last_progress = typed(v.clone(), "Mission progress");
                     mission.evidence = Some(evidence.clone());
                     match event.as_str() {
                         "MissionRedirected" => {
@@ -1273,12 +1295,12 @@ impl GalaxyState {
                     let body = text(v, "BodyName");
                     if !body.is_empty() {
                         let row = body_for_event(c, v, &body);
-                        set(&mut row.materials_copy, field(v, "Materials"));
-                        set(&mut row.landable_copy, field(v, "Landable"));
-                        set(&mut row.surface_gravity_copy, field(v, "SurfaceGravity"));
-                        set(&mut row.volcanism_copy, field(v, "Volcanism"));
-                        set(&mut row.rings_copy, field(v, "Rings"));
-                        set(&mut row.reserve_level_copy, field(v, "ReserveLevel"));
+                        set(&mut row.materials, field(v, "Materials"));
+                        set(&mut row.landable, field(v, "Landable"));
+                        set(&mut row.surface_gravity, field(v, "SurfaceGravity"));
+                        set(&mut row.volcanism, field(v, "Volcanism"));
+                        set(&mut row.rings, field(v, "Rings"));
+                        set(&mut row.reserve_level, field(v, "ReserveLevel"));
                         if v["Rings"].is_array() || v.get("ReserveLevel").is_some() {
                             row.ring_evidence = Some(evidence.clone());
                         }
@@ -1727,6 +1749,16 @@ mod tests {
                     "signal_flight" => serde_json::to_value(&c.signal_flight),
                     "hotspots" => serde_json::to_value(&c.hotspots),
                     "known_systems" => serde_json::to_value(&c.known_systems),
+                    "carrier" => serde_json::to_value(&c.carrier),
+                    "navigation" => serde_json::to_value(&c.navigation),
+                    "operations" => serde_json::to_value(&c.operations).map(|mut v| {
+                        // The mining and exobiology parts are typed already and traced by their own harnesses.
+                        if let Some(o) = v.as_object_mut() {
+                            o.remove("mining_intel");
+                            o.remove("exo_hud");
+                        }
+                        v
+                    }),
                     "exobiology_view" => Ok(crate::hud_exobiology::view(
                         c,
                         event["timestamp"]

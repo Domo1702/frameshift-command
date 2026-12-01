@@ -1,21 +1,6 @@
-export type Carrier = {
-  id: string;
-  name?: string | null;
-  callsign?: string | null;
-  location?: string | null;
-  stats: { FuelLevel?: number; DockingAccess?: string; SpaceUsage?: { FreeSpace?: number } } | null;
-  services: Record<string, { Activated?: boolean; Enabled?: boolean }>;
-  jump: {
-    status?: string;
-    destination?: string;
-    origin?: string;
-    departure?: string;
-    requested?: string;
-  } | null;
-  history: { event: string; timestamp: string; destination?: string; status: string }[];
-  updated: string;
-};
-export type Fleet = { owned_id?: string | null; carriers: Record<string, Carrier> };
+import type { Carrier } from './generated/Carrier';
+import type { Fleet } from './generated/Fleet';
+export type { Carrier, Fleet };
 export type CarrierSettings = {
   visible: boolean;
   locked: boolean;

@@ -3,6 +3,7 @@ import type { Evidence } from "./Evidence";
 import type { Faction } from "./Faction";
 import type { FactionRef } from "./FactionRef";
 import type { LandingPads } from "./LandingPads";
+import type { StationEconomy } from "./StationEconomy";
 import type { JsonValue } from "./serde_json/JsonValue";
 
 export type CurrentSystem = { 
@@ -29,7 +30,7 @@ SystemState?: string, SystemFaction?: FactionRef, Factions?: Array<Faction>, evi
 /**
  * Service symbols (`dock`, `refuel`, `shipyard` and so on).
  */
-StationServices?: Array<string>, StationFaction?: FactionRef, StationAllegiance?: string, StationGovernment?: string, StationGovernment_Localised?: string, StationEconomy?: string, StationEconomy_Localised?: string, StationEconomies?: Array<JsonValue>, StationState?: string, DistFromStarLS?: number, LandingPads?: LandingPads, 
+StationServices?: Array<string>, StationFaction?: FactionRef, StationAllegiance?: string, StationGovernment?: string, StationGovernment_Localised?: string, StationEconomy?: string, StationEconomy_Localised?: string, StationEconomies?: Array<StationEconomy>, StationState?: string, DistFromStarLS?: number, LandingPads?: LandingPads, 
 /**
  * The station whose services were last observed, and when.
  */

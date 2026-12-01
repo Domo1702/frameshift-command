@@ -29,16 +29,18 @@ function observed() {
       system: 'Sol',
       system_address: 1,
       body: 'Sol A 1',
-      rings: [{ Name: 'Sol A 1 A Ring', RingClass: 'eRingClass_Metalic' }],
-      reserve_level: 'PristineResources',
+      Rings: [{ Name: 'Sol A 1 A Ring', RingClass: 'eRingClass_Metalic' }],
+      ReserveLevel: 'PristineResources',
       ring_evidence: evidence,
     },
     b: {
       system: 'Sol',
       system_address: 1,
       body: 'Sol A 2',
-      landable: true,
-      surface_gravity: 9.80665,
+      Landable: true,
+      SurfaceGravity: 9.80665,
+      PlanetClass: 'Metal rich body',
+      DistanceFromArrivalLS: 120,
       signals: [{ Type: '$SAA_SignalType_PlanetaryMining;', Count: 3 }],
       signal_evidence: evidence,
     },
@@ -56,7 +58,7 @@ it('requires matching journal ring evidence before claiming pristine and scopes 
     distance: 0,
   });
   expect(miningEvidence(rows[0])).toBe('JOURNAL CONFIRMED');
-  c.surface_bodies!.a.rings![0].Name = 'Different Ring';
+  c.surface_bodies!.a.Rings![0].Name = 'Different Ring';
   expect(
     localMiningRows(c, false, 'Asteroid Mining', 'Reported Sites', 'Platinum', 'Sol', 100)[0]
       .reserve,
@@ -155,4 +157,23 @@ it('local simulation cannot be labelled journal confirmed and filtering does not
   expect(
     filterMiningRows(rows, miningFilters({ favoritesOnly: true }), [rows[0].id], 'Sol'),
   ).toHaveLength(1);
+});
+it('describes journal bodies from their scan: type, gravity, landability and arrival distance', () => {
+  const c = observed();
+  const [row] = localMiningRows(
+    c,
+    false,
+    'Rhino Surface Mining',
+    'Reported Sites',
+    'Platinum',
+    'Sol',
+    100,
+  );
+  expect(row).toMatchObject({
+    body: 'Sol A 2',
+    bodyType: 'Metal rich body',
+    landable: true,
+    gravity: 1,
+    arrival: 120,
+  });
 });

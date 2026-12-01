@@ -93,8 +93,8 @@ export function withMining(c: Commander): Commander {
       body: surfaceBody({
         system: c.system!.StarSystem ?? null,
         system_address: c.system!.SystemAddress ?? null,
-        rings: [{ Name: 'Test A Ring' }],
-        reserve_level: 'PristineResources',
+        Rings: [{ Name: 'Test A Ring' }],
+        ReserveLevel: 'PristineResources',
         ring_evidence: evidence,
       }),
     },

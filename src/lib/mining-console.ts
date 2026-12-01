@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { settingsStorage } from './settings-storage';
-import type { Commander, JournalRecord, ProviderResult } from './types';
+import type { Commander, JournalRecord, ProviderResult, SurfaceBody } from './types';
 import { miningCatalogue, miningName, reportedHotspots } from './intelligence';
 import { miningBodyRows } from './mining';
 import { coordinates, distance } from './routes';
@@ -198,9 +198,13 @@ export function localMiningRows(
     const ly = localDistance(c, origin, system);
     return ly !== null && ly <= radius ? ly : null;
   };
-  const base = (b: JournalRecord, observed: unknown, prospect = false): MiningRow | undefined => {
-    const ly = locate(b.system);
-    if (ly === null || !b.body) return;
+  const base = (
+    b: Partial<SurfaceBody>,
+    observed: unknown,
+    prospect = false,
+  ): MiningRow | undefined => {
+    const ly = b.system ? locate(b.system) : null;
+    if (ly === null || !b.body || !b.system) return;
     return {
       id: '',
       system: b.system,
@@ -209,12 +213,12 @@ export function localMiningRows(
       source,
       prospect,
       observed: date(observed),
-      reserve: reserveLevel(b.reserve_level),
+      reserve: reserveLevel(b.ReserveLevel),
       reserveObserved: date(b.ring_evidence?.observed_at),
-      landable: b.landable,
-      bodyType: b.planet_class,
-      gravity: num(b.surface_gravity) ? b.surface_gravity / 9.80665 : undefined,
-      arrival: num(b.arrival_distance) ? b.arrival_distance : undefined,
+      landable: b.Landable,
+      bodyType: b.PlanetClass,
+      gravity: num(b.SurfaceGravity) ? b.SurfaceGravity / 9.80665 : undefined,
+      arrival: num(b.DistanceFromArrivalLS) ? b.DistanceFromArrivalLS : undefined,
     };
   };
   let rows: MiningRow[] = [];
@@ -238,7 +242,7 @@ export function localMiningRows(
             String(b.system_address) === String(h.system_address)) &&
           b.ring_evidence?.provider === source &&
           !!date(b.ring_evidence?.observed_at) &&
-          b.rings?.some((r: JournalRecord) => r.Name === h.body),
+          b.Rings?.some((r: JournalRecord) => r.Name === h.body),
       );
       const b = base(
         { ...(parent ?? {}), system: h.system, body: parent?.body ?? h.body },
@@ -252,7 +256,7 @@ export function localMiningRows(
               resource,
               count: h.count,
               composition: ringType(
-                parent?.rings?.find((r: JournalRecord) => r.Name === h.body)?.RingClass,
+                parent?.Rings?.find((r: JournalRecord) => r.Name === h.body)?.RingClass,
               ),
             },
           ]
@@ -264,7 +268,7 @@ export function localMiningRows(
       const evidence = b.ring_evidence;
       return evidence?.provider !== source || !date(evidence.observed_at)
         ? []
-        : (b.rings ?? []).flatMap((r) => {
+        : (b.Rings ?? []).flatMap((r) => {
             const composition = ringType(r.RingClass);
             const row = base(b, evidence.observed_at, true);
             return row &&
@@ -278,7 +282,7 @@ export function localMiningRows(
   } else {
     rows = bodies.flatMap((b) => {
       if (
-        b.landable !== true ||
+        b.Landable !== true ||
         b.signal_evidence?.provider !== source ||
         !date(b.signal_evidence.observed_at)
       )

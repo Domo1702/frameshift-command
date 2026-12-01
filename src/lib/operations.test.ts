@@ -148,9 +148,9 @@ describe('trustworthy operations telemetry', () => {
       { Slot: 'Slot01_Size5', Item: 'int_multidronecontrol_miningv2_size5_class5', On: true },
     ];
     c.operations!.collector_launches = [
-      { timestamp: new Date(now - 100000).toISOString(), ship: '1', system: 'Sol' },
-      { timestamp: new Date(now - 800000).toISOString(), ship: '1', system: 'Sol' },
-      { timestamp: stamp, ship: '2', system: 'Sol' },
+      { id: 'a', timestamp: new Date(now - 100000).toISOString(), ship: '1', system: 'Sol' },
+      { id: 'b', timestamp: new Date(now - 800000).toISOString(), ship: '1', system: 'Sol' },
+      { id: 'c', timestamp: stamp, ship: '2', system: 'Sol' },
     ];
     expect(collectorEstimate(c, now)).toMatchObject({
       capacity: 14,
@@ -177,7 +177,7 @@ describe('trustworthy operations telemetry', () => {
   it('expires historical warnings and never invents reserve grades', () => {
     const c = commander(),
       o = c.operations!;
-    o.warning = { event: 'UnderAttack', timestamp: stamp, expires: now + 12000 };
+    o.warning = { event: 'UnderAttack', timestamp: stamp, expires: now + 12000, data: {} };
     expect(operationWarning(o, statusTelemetry(c, true, false, now), now)?.title).toBe(
       'UNDER ATTACK',
     );
@@ -187,12 +187,12 @@ describe('trustworthy operations telemetry', () => {
     const sol = surfaceBody({
       body: 'Sol A 2',
       system_address: 1,
-      reserve_level: 'PristineResources',
+      ReserveLevel: 'PristineResources',
     });
     c.surface_bodies = { '1:Sol A 2': sol };
     expect(miningLocation(c).reserve).toBe('Pristine');
     c.operations!.body = 'Sol A 2 A Ring';
-    sol.rings = [{ Name: 'Sol A 2 A Ring' }];
+    sol.Rings = [{ Name: 'Sol A 2 A Ring' }];
     expect(miningLocation(c).reserve).toBe('Pristine');
     c.system!.SystemAddress = 2;
     expect(miningLocation(c).reserve).toBe('Unknown');

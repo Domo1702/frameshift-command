@@ -185,6 +185,30 @@ impl CurrentSystem {
     }
 }
 
+/// One of a station's economies, with its share.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct StationEconomy {
+    /// The economy symbol (`$economy_Industrial;`).
+    #[serde(rename = "Name", default)]
+    pub name: String,
+    #[serde(
+        rename = "Name_Localised",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[ts(optional)]
+    pub name_localised: Option<String>,
+    /// Share of the station's economy, 0 to 1.
+    #[serde(
+        rename = "Proportion",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[ts(optional)]
+    pub proportion: Option<f64>,
+}
+
 /// A system the commander has been in, with its galactic position (from Location, FSDJump and CarrierJump).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
 #[ts(export)]
@@ -290,7 +314,7 @@ pub struct StationFields {
         skip_serializing_if = "Option::is_none"
     )]
     #[ts(optional)]
-    pub station_economies: Option<Vec<Value>>,
+    pub station_economies: Option<Vec<StationEconomy>>,
     #[serde(
         rename = "StationState",
         default,

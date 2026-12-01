@@ -345,7 +345,7 @@ export function FleetCarrier({
                 {carrier.history.length ? (
                   carrier.history.map((row, i) => (
                     <div key={`${row.timestamp}:${i}`}>
-                      <time>{new Date(row.timestamp).toLocaleString()}</time>
+                      <time>{new Date(row.timestamp ?? '').toLocaleString()}</time>
                       <strong>{row.destination ?? 'Destination unknown'}</strong>
                       <span>
                         {row.status === 'completed'

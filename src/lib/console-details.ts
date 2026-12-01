@@ -129,7 +129,7 @@ export function systemCounts(c?: Commander) {
     bodies: knownNumber(survey?.BodyCount)
       ? `${formatNumber(survey.BodyCount)} BODIES`
       : 'BODIES UNKNOWN',
-    ringed: bodies.filter((b) => Array.isArray(b.rings) && b.rings.length).length,
+    ringed: bodies.filter((b) => Array.isArray(b.Rings) && b.Rings.length).length,
     stations: new Set(
       Object.values(c?.signals ?? {})
         .filter(

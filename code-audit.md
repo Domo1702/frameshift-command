@@ -301,12 +301,34 @@ code reached in this stage. Each finding names the stage where the detailed work
    kinds, death, route plotting, re-plotting, clearing, older and malformed routes), the synthetic exobiology
    scenarios, the reference-data trace, the rebuild from history and a reload of an older save: identical apart
    from the route quirk and a malformed text StarPos no longer stored. The live-update benchmark is unchanged.
-   Remaining for finding 1, inside the feature states the commander holds: `carrier` (`stats`, `jump`, `history`),
-   `operations` (`data`, `collector_launches`, `sessions`, `targets`, `prospector`, `target`, `hull`, `shields`,
-   `warning`), `navigation` (`telemetry`, `history`, `notices`), a mission's `last_progress` and the station's
-   `station_economies`. Deliberately JSON: journal fields a record does not declare (`other`), the engineer records
-   in `companion.keyed`, the prediction candidates, and legacy read-only inputs (`legacy_history`,
-   `companion.nav_route`).
+
+   Group 2, duplicate body fields (type pass 3): surface bodies keep only the journal-named Landable,
+   SurfaceGravity, Volcanism, Materials, Rings and ReserveLevel. The import writes those (the Explorer already did),
+   and a stored row from an older version folds its lowercase copies in as it loads (`SurfaceBody::from_stored`,
+   with a test). On the real journal the copies were identical on all 1,406 bodies. About 20 front-end readers moved
+   to the journal names. Found along the way: the mining console's journal rows read `planet_class` and
+   `arrival_distance`, which stored bodies never had, so body type and arrival distance always showed as unknown;
+   they read PlanetClass and DistanceFromArrivalLS now (test added). Two UI fixtures that built bodies with the old
+   spellings (and one with BodyName/SystemAddress) now build the stored shape.
+
+   Group 2, feature states (type pass 4): the carrier (`Fleet`, `Carrier`, `CarrierStats` kept in the event's shape
+   because navigation reads it as one, `CrewService`, `CarrierJump`, `CarrierJumpLog`, `CarrierSighting`),
+   operations (`operation_records.rs`: `OperationFields` for the journal fields an operations event keeps, read
+   field by field; `HullReading`, `ShieldReading`, `OperationWarning`, `CollectorLaunch`, `SessionSummary`),
+   navigation (`NavigationTelemetry` with its readings, `NavigationLogEntry`, `NavigationNotice`), a mission's
+   `last_progress` (a `Snapshot`) and station economies (`StationEconomy`). The front end uses the generated types
+   instead of its hand-written carrier type and the JSON members of its operations and navigation types. Checked
+   on the real journal and four synthetic journals (one written for this: carrier stats, crew services, docking,
+   fuel, jump request, cancel, mismatched and matching completion, squadron carriers; FSD target, boosts in and out
+   of range, FSD damage and repairs; every scan stage of a target, shield, hull and fighter damage, interdiction,
+   bounty, prospecting, collectors, death; mission progress; station economies), the rebuild from history and a
+   reload of an older save: identical except that readings and jump fields without a value are left out instead
+   of null, and navigation telemetry before the first event is empty instead of null.
+
+   Finding 1 is complete: the stored state is typed throughout. Deliberately JSON: journal fields a record does not
+   declare (`other`), the engineer records in `companion.keyed`, statistics sections and carrier space usage
+   (open-ended maps of numbers), the exobiology prediction candidates (the rule engine works on JSON), and legacy
+   read-only inputs (`explorer.legacy_history`, `companion.nav_route`).
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and

@@ -648,7 +648,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -1285,7 +1285,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "confirm a stop",
@@ -2017,7 +2017,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -2720,7 +2720,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "confirm the last stop completes the route",
@@ -3452,7 +3452,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -4161,7 +4161,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "confirm after the end",
@@ -4806,7 +4806,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": "Activate a route first",
     "name": "confirm with no active route",
@@ -5457,7 +5457,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -6100,7 +6100,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "previous stop",
@@ -6738,7 +6738,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -7362,7 +7362,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "previous at the first stop",
@@ -8079,7 +8079,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -8788,7 +8788,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "previous after completion",
@@ -9439,7 +9439,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -10076,7 +10076,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "set the next stop forward",
@@ -10722,7 +10722,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -11395,7 +11395,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "set the next stop back",
@@ -12047,7 +12047,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -12684,7 +12684,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "set the next stop to the last",
@@ -13330,7 +13330,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": "Waypoint index is outside the route",
     "name": "set the next stop past the end",
@@ -13976,7 +13976,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": "Waypoint index is outside the route",
     "name": "set the next stop to the origin",
@@ -14626,7 +14626,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -15263,7 +15263,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "pause",
@@ -15912,7 +15912,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -16549,7 +16549,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "cancel",
@@ -17198,7 +17198,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -17835,7 +17835,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "pause with no active route",
@@ -18502,7 +18502,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -19139,7 +19139,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "activate a reviewed draft pauses the active route",
@@ -19785,7 +19785,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": "Review the imported plan's range, fuel, permits and escape feasibility before activating it",
     "name": "activate an unreviewed route",
@@ -20453,7 +20453,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -21090,7 +21090,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "track an unreviewed route",
@@ -21727,7 +21727,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -22364,7 +22364,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "track a finished route starts it over",
@@ -23025,7 +23025,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -23662,7 +23662,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "resume the paused route",
@@ -24308,7 +24308,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": "Route not found",
     "name": "track a missing route",
@@ -24952,7 +24952,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -25589,7 +25589,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "rename",
@@ -26238,7 +26238,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": "Enter a route name up to 120 characters",
     "name": "rename to an empty name",
@@ -26887,7 +26887,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": "Route not found",
     "name": "rename a missing route",
@@ -27434,7 +27434,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -28071,7 +28071,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "delete a draft",
@@ -28717,7 +28717,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": "Cancel or pause this route first",
     "name": "delete the active route",
@@ -29635,7 +29635,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -30272,7 +30272,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "duplicate",
@@ -31033,7 +31033,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -31670,7 +31670,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "reverse",
@@ -32399,7 +32399,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -33036,7 +33036,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "save a new route",
@@ -33752,7 +33752,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -34389,7 +34389,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "save over a saved route",
@@ -35115,7 +35115,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": "Pause the active route before replacing it",
     "name": "save over the active route",
@@ -35826,7 +35826,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "at": "2026-11-30T12:00:00Z",
     "before": {
@@ -36463,7 +36463,7 @@
         "values_at": "",
         "voice": {}
       },
-      "telemetry": null
+      "telemetry": {}
     },
     "error": null,
     "name": "settings",

@@ -246,34 +246,7 @@ pub struct SurfaceBody {
     #[ts(optional)]
     pub body_evidence: Option<Evidence>,
 
-    // WHY: copies of Landable, SurfaceGravity, Volcanism, Materials, Rings and ReserveLevel that the journal import
-    // writes alongside the Explorer's; the front end reads both spellings. Kept until the readers use one.
-    #[serde(rename = "landable", default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub landable_copy: Option<bool>,
-    #[serde(
-        rename = "surface_gravity",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
-    #[ts(optional)]
-    pub surface_gravity_copy: Option<f64>,
-    #[serde(rename = "volcanism", default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub volcanism_copy: Option<String>,
-    #[serde(rename = "materials", default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub materials_copy: Option<Vec<Proportion>>,
-    #[serde(rename = "rings", default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub rings_copy: Option<Vec<BodyRing>>,
-    #[serde(
-        rename = "reserve_level",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
-    #[ts(optional)]
-    pub reserve_level_copy: Option<String>,
+    /// When the composition (Materials) was reported.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub composition_evidence: Option<Evidence>,
@@ -334,6 +307,26 @@ impl SurfaceBody {
             ..Default::default()
         }
     }
+    /// Settles a stored row from a version that also kept lowercase copies (`landable`, `surface_gravity`,
+    /// `volcanism`, `materials`, `rings`, `reserve_level`) of the journal-named fields: a copy fills its field when
+    /// the field is missing, then is dropped.
+    pub fn from_stored(mut row: Value) -> serde_json::Result<Self> {
+        if let Some(fields) = row.as_object_mut() {
+            for (copy, field) in [
+                ("landable", "Landable"),
+                ("surface_gravity", "SurfaceGravity"),
+                ("volcanism", "Volcanism"),
+                ("materials", "Materials"),
+                ("rings", "Rings"),
+                ("reserve_level", "ReserveLevel"),
+            ] {
+                if let Some(value) = fields.remove(copy) {
+                    fields.entry(field).or_insert(value);
+                }
+            }
+        }
+        serde_json::from_value(row)
+    }
     /// Fills every fact this row lacks from `other` (a rebuild from history keeps what was observed live). The name
     /// and system stay as they are.
     pub fn fill_missing(&mut self, other: &Self) {
@@ -373,12 +366,6 @@ impl SurfaceBody {
             scan_type,
             scanned_at,
             body_evidence,
-            landable_copy,
-            surface_gravity_copy,
-            volcanism_copy,
-            materials_copy,
-            rings_copy,
-            reserve_level_copy,
             composition_evidence,
             ring_evidence,
             mapped_at,
@@ -420,5 +407,24 @@ pub fn field<T: serde::de::DeserializeOwned>(event: &Value, key: &str) -> Option
 pub fn set<T>(slot: &mut Option<T>, value: Option<T>) {
     if value.is_some() {
         *slot = value;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::SurfaceBody;
+    use serde_json::json;
+
+    #[test]
+    fn stored_lowercase_copies_fill_missing_fields_and_are_dropped() {
+        let row = SurfaceBody::from_stored(json!({"body":"A 1","system":"A","system_address":1,
+            "landable":true,"reserve_level":"Pristine","Landable":false,"materials":[{"Name":"iron","Percent":20}]}))
+        .unwrap();
+        // The journal-named field wins; a copy only fills a missing one.
+        assert_eq!(row.landable, Some(false));
+        assert_eq!(row.reserve_level.as_deref(), Some("Pristine"));
+        assert_eq!(row.materials.as_ref().map(Vec::len), Some(1));
+        let written = serde_json::to_value(&row).unwrap();
+        assert!(written.get("landable").is_none() && written.get("reserve_level").is_none());
     }
 }

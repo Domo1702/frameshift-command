@@ -1022,8 +1022,8 @@ export function OperationsCockpit({
                     <Clock size={17} />
                     <div>
                       <b>
-                        {new Date(r.session.started).toLocaleString()} —{' '}
-                        {new Date(r.session.ended).toLocaleString()}
+                        {new Date(r.session.started ?? '').toLocaleString()} —{' '}
+                        {new Date(r.session.ended ?? '').toLocaleString()}
                       </b>
                       <small>
                         Bounties awarded {credits(r.session.counts.bounty_credits ?? 0)} · Bonds
@@ -1053,8 +1053,9 @@ export function OperationsCockpit({
             .filter((s) => s.kind === kind)
             .map((r, i) => (
               <p key={i}>
-                {r.system} · {observed(r.session.started)} — {observed(r.session.ended)} ·{' '}
-                {r.session.counts.refined ?? 0} refined units
+                {r.system} · {observed(r.session.started ?? undefined)} —{' '}
+                {observed(r.session.ended ?? undefined)} · {r.session.counts.refined ?? 0} refined
+                units
               </p>
             ))}
         </details>

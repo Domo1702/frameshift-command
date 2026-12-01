@@ -54,7 +54,7 @@ export function pristineJournalSpots(c: Commander | undefined, now: number): Pri
     const ringEvidence = body.ring_evidence;
     if (
       !sameName(body.system, c?.system?.StarSystem) ||
-      !pristine(body.reserve_level) ||
+      !pristine(body.ReserveLevel) ||
       ringEvidence?.provider !== 'Journal' ||
       !dateKnown(ringEvidence.observed_at, now)
     )
@@ -64,7 +64,7 @@ export function pristineJournalSpots(c: Commander | undefined, now: number): Pri
       String(body.system_address) !== String(c.system.SystemAddress)
     )
       return [];
-    return (body.rings ?? []).flatMap((ring) =>
+    return (body.Rings ?? []).flatMap((ring) =>
       Object.values(c?.hotspots ?? {}).flatMap((h) => {
         const mineral = mappedMineral(h.type ?? '');
         if (
@@ -252,7 +252,7 @@ export class ArrivalTracker {
               (b.system_address == null ||
                 c?.system?.SystemAddress == null ||
                 String(b.system_address) === String(c.system.SystemAddress)) &&
-              b.rings?.some((r: JournalRecord) => r.Name === h.body),
+              b.Rings?.some((r: JournalRecord) => r.Name === h.body),
           )?.body,
           mineral,
           count: h.count,

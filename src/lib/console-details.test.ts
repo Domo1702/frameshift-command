@@ -112,8 +112,8 @@ it('scopes survey totals and observed ringed/station counts to the active system
   c.system = { StarSystem: 'Sol', SystemAddress: 1 };
   c.companion.SystemSurvey = { '1': { BodyCount: 20 }, '2': { BodyCount: 99 } };
   c.surface_bodies = {
-    a: surfaceBody({ system_address: 1, rings: [{ Name: 'A 1 A Ring' }] }),
-    b: surfaceBody({ system_address: 2, rings: [{ Name: 'B 1 A Ring' }] }),
+    a: surfaceBody({ system_address: 1, Rings: [{ Name: 'A 1 A Ring' }] }),
+    b: surfaceBody({ system_address: 2, Rings: [{ Name: 'B 1 A Ring' }] }),
   };
   c.signals = {
     a: { system: 'Sol', SignalName: 'A', IsStation: true, evidence: journalEvidence() },

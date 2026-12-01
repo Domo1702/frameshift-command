@@ -1,3 +1,10 @@
+import type { OperationSession } from './generated/OperationSession';
+import type { OperationFields } from './generated/OperationFields';
+import type { CollectorLaunch } from './generated/CollectorLaunch';
+import type { SessionSummary } from './generated/SessionSummary';
+import type { HullReading } from './generated/HullReading';
+import type { ShieldReading } from './generated/ShieldReading';
+import type { OperationWarning } from './generated/OperationWarning';
 import type { Commander, JournalRecord } from './types';
 import { componentName, moduleBySymbol, journalSymbol, shipName } from './catalog';
 import collectorReference from '../../data/collector-reference.json';
@@ -17,15 +24,7 @@ export type CockpitPreferences = {
   collector_capacity?: number | null;
   collector_lifetime?: number | null;
 };
-export type OperationSession = {
-  started: string | null;
-  ended: string | null;
-  floor: number;
-  paused: boolean;
-  counts: Record<string, number>;
-  refined: Record<string, number>;
-  collected: Record<string, number>;
-};
+export type { OperationSession };
 export type OperationRecord = {
   id: string;
   event: string;
@@ -34,23 +33,23 @@ export type OperationRecord = {
   system: string;
   ship: string;
   historical: boolean;
-  data: JournalRecord;
+  data: OperationFields;
 };
 export type Operations = {
-  collector_launches?: JournalRecord[];
+  collector_launches?: CollectorLaunch[];
   collector_floor?: number;
   mining_settings: CockpitPreferences;
   combat_settings: CockpitPreferences;
   mining: OperationSession;
   combat: OperationSession;
-  sessions: JournalRecord[];
+  sessions: SessionSummary[];
   recent: OperationRecord[];
-  targets: JournalRecord[];
-  prospector: JournalRecord | null;
-  target: JournalRecord | null;
-  hull: JournalRecord | null;
-  shields: JournalRecord | null;
-  warning: JournalRecord | null;
+  targets: OperationFields[];
+  prospector: OperationFields | null;
+  target: OperationFields | null;
+  hull: HullReading | null;
+  shields: ShieldReading | null;
+  warning: OperationWarning | null;
   context: string;
   body: string | null;
   /** Alerts the backend decided, newest first. */
@@ -392,10 +391,10 @@ export function miningLocation(c?: Commander) {
   const body = c?.operations?.body;
   const row = Object.values(c?.surface_bodies ?? {}).find(
     (r) =>
-      (r.body === body || (!!body && (r.rings ?? []).some((ring) => ring.Name === body))) &&
+      (r.body === body || (!!body && (r.Rings ?? []).some((ring) => ring.Name === body))) &&
       String(r.system_address) === String(c?.system?.SystemAddress),
   );
-  const reserve = row?.reserve_level ?? row?.ReserveLevel;
+  const reserve = row?.ReserveLevel ?? row?.ReserveLevel;
   return {
     body: body ?? 'Not reported',
     reserve: typeof reserve === 'string' ? reserve.replace(/Resources$/, '') : 'Unknown',

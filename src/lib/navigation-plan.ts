@@ -1,4 +1,7 @@
-import type { Commander, JournalRecord } from './types';
+import type { NavigationTelemetry } from './generated/NavigationTelemetry';
+import type { NavigationLogEntry } from './generated/NavigationLogEntry';
+import type { NavigationNotice } from './generated/NavigationNotice';
+import type { Commander } from './types';
 import type { Route } from './generated/Route';
 import type { RouteKind } from './generated/RouteKind';
 import type { Waypoint } from './generated/Waypoint';
@@ -27,9 +30,9 @@ export type NavigationState = {
   routes: RoutePlan[];
   active: string | null;
   settings: NavigationSettings;
-  telemetry: JournalRecord | null;
-  history: JournalRecord[];
-  notices: JournalRecord[];
+  telemetry: NavigationTelemetry | null;
+  history: NavigationLogEntry[];
+  notices: NavigationNotice[];
 };
 export const navigationDefaults = (): NavigationSettings => ({
   network: false,
@@ -211,7 +214,7 @@ export function scheduleStatus(n: NavigationState, r: RoutePlan | undefined, now
     schedule.carrier !== r.carrier_id
   )
     return null;
-  const time = Date.parse(schedule.departure);
+  const time = Date.parse(schedule.departure ?? '');
   if (!Number.isFinite(time)) return { label: 'Scheduled · departure time unknown', seconds: null };
   const seconds = Math.ceil((time - now) / 1000);
   return {
@@ -263,8 +266,8 @@ export function carrierFuel(n: NavigationState, now = Date.now()) {
     at,
     stale:
       !Number.isFinite(Date.parse(at ?? '')) ||
-      now - Date.parse(at) > 86400000 ||
-      Date.parse(at) > now + 5000,
+      now - Date.parse(at ?? '') > 86400000 ||
+      Date.parse(at ?? '') > now + 5000,
   };
 }
 export function downloadPlan(r: RoutePlan) {

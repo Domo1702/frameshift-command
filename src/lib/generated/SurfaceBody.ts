@@ -45,7 +45,11 @@ SurfacePressure?: number, Volcanism?: string, Landable?: boolean, TerraformState
 /**
  * The last Scan's `ScanType` (AutoScan, Detailed, NavBeaconDetail…).
  */
-scan_type?: string, scanned_at?: string, body_evidence?: Evidence, landable?: boolean, surface_gravity?: number, volcanism?: string, materials?: Array<Proportion>, rings?: Array<BodyRing>, reserve_level?: string, composition_evidence?: Evidence, ring_evidence?: Evidence, mapped_at?: string, mapping_evidence?: Evidence, ProbesUsed?: number, EfficiencyTarget?: number, signals?: Array<BodySignal>, 
+scan_type?: string, scanned_at?: string, body_evidence?: Evidence, 
+/**
+ * When the composition (Materials) was reported.
+ */
+composition_evidence?: Evidence, ring_evidence?: Evidence, mapped_at?: string, mapping_evidence?: Evidence, ProbesUsed?: number, EfficiencyTarget?: number, signals?: Array<BodySignal>, 
 /**
  * The event the signals came from.
  */

@@ -101,8 +101,8 @@ export function mappedMiningSpots(
           h.system_address != null &&
           String(body.system_address) !== String(h.system_address)
         ) &&
-        Array.isArray(body.rings) &&
-        body.rings.some((ring: JournalRecord) => ring.Name === h.body) &&
+        Array.isArray(body.Rings) &&
+        body.Rings.some((ring: JournalRecord) => ring.Name === h.body) &&
         body.ring_evidence?.provider === (demo ? 'Simulated' : 'Journal') &&
         knownDate(body.ring_evidence.observed_at, now),
     );
@@ -113,7 +113,7 @@ export function mappedMiningSpots(
         distance: ly,
         count: h.count,
         observed: h.evidence.observed_at,
-        reserve: parent?.reserve_level,
+        reserve: parent?.ReserveLevel,
         source: 'Mapped' as const,
       },
     ];

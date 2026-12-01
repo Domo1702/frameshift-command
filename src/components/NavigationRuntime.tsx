@@ -92,7 +92,7 @@ export function NavigationRuntime({
         required = routeTotals(route, n.settings).fuel,
         budget = tritiumBudget(
           required,
-          fuel.tank,
+          fuel.tank ?? null,
           n.settings.cargo_tritium ?? null,
           n.settings.reserve,
         ),

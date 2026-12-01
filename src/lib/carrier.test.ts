@@ -9,6 +9,9 @@ import {
 const now = Date.parse('2026-10-30T12:00:00Z');
 const carrier = (jump: Carrier['jump']): Carrier => ({
   id: '42',
+  name: null,
+  callsign: null,
+  location: null,
   stats: null,
   services: {},
   jump,
@@ -48,8 +51,12 @@ describe('carrier countdown', () => {
   it('returns only explicit owned-carrier data', () => {
     const a = carrier(null),
       b = { ...carrier(null), id: '99' };
-    expect(ownedCarrier({ owned_id: '42', carriers: { 42: a, 99: b } })).toBe(a);
-    expect(ownedCarrier({ carriers: { 99: b } })).toBeNull();
+    expect(
+      ownedCarrier({ owned_id: '42', ownership_at: 0, carriers: { 42: a, 99: b }, sightings: {} }),
+    ).toBe(a);
+    expect(
+      ownedCarrier({ owned_id: null, ownership_at: 0, carriers: { 99: b }, sightings: {} }),
+    ).toBeNull();
     expect(ownedCarrier()).toBeNull();
   });
   it('distinguishes installed, suspended and unknown services', () => {

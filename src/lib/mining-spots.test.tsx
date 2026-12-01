@@ -156,8 +156,8 @@ describe('Nearby dashboard mining', () => {
         parent: surfaceBody({
           system: 'Sol',
           system_address: 1,
-          reserve_level: 'PristineResources',
-          rings: [{ Name: 'Sol 1 A Ring' }],
+          ReserveLevel: 'PristineResources',
+          Rings: [{ Name: 'Sol 1 A Ring' }],
           ring_evidence: journalEvidence({
             observed_at: '2026-10-10T12:00:00Z',
             classification: 'CACHED',

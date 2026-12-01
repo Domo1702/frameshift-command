@@ -83,7 +83,7 @@ pub struct Mission {
     /// The last progress event as the journal wrote it (MissionCompleted, MissionFailed, CargoDepot and so on).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub last_progress: Option<Value>,
+    pub last_progress: Option<crate::companion::Snapshot>,
     /// Journal fields not declared above (influence, reputation, passengers, targets and so on).
     #[serde(flatten)]
     #[ts(skip)]

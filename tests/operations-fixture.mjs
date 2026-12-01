@@ -98,7 +98,12 @@ export function operationsSnapshot() {
     data: i % 2 ? { TotalReward: 115000 } : { Type: 'platinum' },
   }));
   c.surface_bodies = {
-    ring: { BodyName: 'Karama A 2', SystemAddress: 123, ReserveLevel: 'PristineResources' },
+    ring: {
+      body: 'Karama A 2',
+      system: 'Karama',
+      system_address: 123,
+      ReserveLevel: 'PristineResources',
+    },
   };
   c.cargo = {
     Vessel: 'Ship',

@@ -26,11 +26,7 @@
           "fsd_threshold": 0.8,
           "reminders": false
         },
-        "telemetry": {
-          "boost": null,
-          "fsd": null,
-          "warning": null
-        },
+        "telemetry": {},
         "history": [],
         "notices": [],
         "clocks": {
