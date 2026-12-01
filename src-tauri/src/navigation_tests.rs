@@ -445,3 +445,219 @@ fn a_typed_request_behaves_exactly_like_the_old_action() {
     apply_action(&mut typed, &NavigationAction::SetNext(1), at).unwrap();
     assert_eq!(typed.navigation.routes[0].next, 1);
 }
+
+/// Writes test vectors for the Playwright navigation fixture (`tests/navigation-fixture.mjs`), next to the ts-rs
+/// types: for each request the fixture handles, the navigation before, the request, and the navigation after (or the
+/// error). `src/test/navigation-fixture.test.ts` runs the fixture over them, so a fixture that drifts from the
+/// backend fails CI. Part of `npm run types`; CI fails when the committed file is stale.
+#[test]
+fn export_navigation_action_vectors() {
+    const AT: &str = "2026-11-30T12:00:00Z";
+    let waypoints = |n: usize, prefix: &str| -> Vec<Value> {
+        (0..n)
+            .map(|i| {
+                json!({"system":format!("{prefix} {}", i + 1),"coords":[i as f64 * 200.0, 0.0, 0.0],
+                    "distance": if i == 0 { Value::Null } else { json!(200.0) },
+                    "fuel": if i == 0 { Value::Null } else { json!(50.0) },"neutron":false,"refuel":i == 2})
+            })
+            .collect()
+    };
+    let route = |id: &str, kind: &str, status: &str, next: usize, reviewed: bool, count: usize| {
+        json!({"id":id,"name":format!("Route {id}"),"kind":kind,"source":"Synthetic","source_at":AT,
+            "waypoints":waypoints(count, &format!("{id} system")),"granularity":"jumps","range":500.0,
+            "ship_id":null,"carrier_id": if kind == "carrier" { json!("99") } else { Value::Null },
+            "next":next,"completed":(1..next).map(|i| json!({"index":i,"method":"manual","at":AT,"source":"User confirmation"})).collect::<Vec<_>>(),
+            "status":status,"activated":AT,"fuel_basis":"Synthetic estimates","reviewed":reviewed,"observed_jumps":0})
+    };
+    let start = |routes: Vec<Value>, active: Option<&str>| {
+        let mut c = Commander::fixture("QA");
+        c.navigation.routes = serde_json::from_value(json!(routes)).unwrap();
+        c.navigation.active = active.map(str::to_owned);
+        c
+    };
+    // The usual start: one active carrier route part-way, a reviewed draft, an unreviewed draft and a finished route.
+    let usual = |next: usize| {
+        start(
+            vec![
+                route("test", "carrier", "active", next, true, 15),
+                route("draft", "carrier", "draft", 1, true, 5),
+                route("unreviewed", "galaxy", "draft", 1, false, 4),
+                route("done", "carrier", "completed", 6, true, 6),
+            ],
+            Some("test"),
+        )
+    };
+    let idle = || {
+        let mut c = usual(3);
+        c.navigation.active = None;
+        c.navigation.routes[0].status = RouteStatus::Paused;
+        c
+    };
+    let imported = route("imported", "galaxy", "draft", 4, true, 3);
+    let mut settings = serde_json::to_value(&usual(1).navigation.settings).unwrap();
+    settings["reserve"] = json!(250.0);
+    let cases: Vec<(&str, Commander, Value)> = vec![
+        ("confirm a stop", usual(3), json!({"action":"confirm"})),
+        (
+            "confirm the last stop completes the route",
+            usual(14),
+            json!({"action":"confirm"}),
+        ),
+        (
+            "confirm after the end",
+            usual(15),
+            json!({"action":"confirm"}),
+        ),
+        (
+            "confirm with no active route",
+            idle(),
+            json!({"action":"confirm"}),
+        ),
+        ("previous stop", usual(4), json!({"action":"previous"})),
+        (
+            "previous at the first stop",
+            usual(1),
+            json!({"action":"previous"}),
+        ),
+        (
+            "previous after completion",
+            usual(15),
+            json!({"action":"previous"}),
+        ),
+        (
+            "set the next stop forward",
+            usual(3),
+            json!({"action":"set_next","value":7}),
+        ),
+        (
+            "set the next stop back",
+            usual(9),
+            json!({"action":"set_next","value":2}),
+        ),
+        (
+            "set the next stop to the last",
+            usual(3),
+            json!({"action":"set_next","value":14}),
+        ),
+        (
+            "set the next stop past the end",
+            usual(3),
+            json!({"action":"set_next","value":15}),
+        ),
+        (
+            "set the next stop to the origin",
+            usual(3),
+            json!({"action":"set_next","value":0}),
+        ),
+        ("pause", usual(3), json!({"action":"pause"})),
+        ("cancel", usual(3), json!({"action":"cancel"})),
+        (
+            "pause with no active route",
+            idle(),
+            json!({"action":"pause"}),
+        ),
+        (
+            "activate a reviewed draft pauses the active route",
+            usual(3),
+            json!({"action":"activate","value":"draft"}),
+        ),
+        (
+            "activate an unreviewed route",
+            usual(3),
+            json!({"action":"activate","value":"unreviewed"}),
+        ),
+        (
+            "track an unreviewed route",
+            usual(3),
+            json!({"action":"track","value":"unreviewed"}),
+        ),
+        (
+            "track a finished route starts it over",
+            usual(3),
+            json!({"action":"track","value":"done"}),
+        ),
+        (
+            "resume the paused route",
+            idle(),
+            json!({"action":"track","value":"test"}),
+        ),
+        (
+            "track a missing route",
+            usual(3),
+            json!({"action":"track","value":"missing"}),
+        ),
+        (
+            "rename",
+            usual(3),
+            json!({"action":"rename","value":{"id":"draft","name":"Renamed route"}}),
+        ),
+        (
+            "rename to an empty name",
+            usual(3),
+            json!({"action":"rename","value":{"id":"draft","name":"  "}}),
+        ),
+        (
+            "rename a missing route",
+            usual(3),
+            json!({"action":"rename","value":{"id":"missing","name":"X"}}),
+        ),
+        (
+            "delete a draft",
+            usual(3),
+            json!({"action":"delete","value":"draft"}),
+        ),
+        (
+            "delete the active route",
+            usual(3),
+            json!({"action":"delete","value":"test"}),
+        ),
+        (
+            "duplicate",
+            usual(3),
+            json!({"action":"duplicate","value":{"id":"test","new_id":"copy"}}),
+        ),
+        (
+            "reverse",
+            usual(3),
+            json!({"action":"reverse","value":{"id":"draft","new_id":"reversed"}}),
+        ),
+        (
+            "save a new route",
+            usual(3),
+            json!({"action":"save","value":imported}),
+        ),
+        (
+            "save over a saved route",
+            usual(3),
+            json!({"action":"save","value":route("draft", "carrier", "active", 3, true, 4)}),
+        ),
+        (
+            "save over the active route",
+            usual(3),
+            json!({"action":"save","value":route("test", "carrier", "draft", 1, true, 4)}),
+        ),
+        (
+            "settings",
+            usual(3),
+            json!({"action":"settings","value":settings}),
+        ),
+    ];
+    let vectors: Vec<Value> = cases
+        .into_iter()
+        .map(|(name, mut c, request)| {
+            let before = serde_json::to_value(&c.navigation).unwrap();
+            let parsed: NavigationAction = serde_json::from_value(request.clone()).unwrap();
+            let result = apply_action(&mut c, &parsed, AT);
+            json!({"name":name,"before":before,"request":request,"at":AT,
+                "after": result.as_ref().ok().map(|_| serde_json::to_value(&c.navigation).unwrap()),
+                "error": result.err()})
+        })
+        .collect();
+    let dir = std::path::Path::new(env!("TS_RS_EXPORT_DIR"));
+    std::fs::create_dir_all(dir).unwrap();
+    std::fs::write(
+        dir.join("navigation-action-vectors.json"),
+        serde_json::to_string_pretty(&vectors).unwrap() + "\n",
+    )
+    .unwrap();
+}

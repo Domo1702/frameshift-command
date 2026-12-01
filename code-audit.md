@@ -1477,6 +1477,19 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     have. Fix: generate fixture snapshots from Rust (the same mechanism proposed in finding 64), and limit fixtures
     to canned responses, with behaviour asserted in Rust tests. Labels: `testing`, `duplication`.
     **Status: moved to step 4.** Generating fixture snapshots from Rust belongs with the `ts-rs` work (finding 64).
+    **Status: behaviour resolved** (step 4f). Maintainer choice: a checked copy rather than canned responses (the UI
+    creates random route ids and time-based states, so canned responses would have to replay each spec's clicks in
+    Rust). `navigation_tests::export_navigation_action_vectors` (part of `npm run types`, checked for staleness in
+    CI) writes 32 vectors to `src/lib/generated/navigation-action-vectors.json`: every action the fixture handles,
+    with the state before, the request and the state after or the error, including completion, invalid indexes,
+    acting without an active route, pausing the previously tracked route, ship binding, unreviewed activation, empty
+    names, deleting the active route, copy/reverse naming and order, and saving over the active route.
+    `src/test/navigation-fixture.test.ts` runs the fixture's `applyNavigationAction` over them and compares what the
+    screens read. The first run failed 17 of 32 (the drift this finding described, and more); the fixture now follows
+    `navigation::action` and passes all of them. The specs install the bridge through `navigationBridgeScript()`.
+    The other fixtures only give canned answers (preferences, saved builds, provider replies, call recording). Left:
+    the hand-built snapshot fixtures (`system`, `dashboard`, `explorer` and others) can still drift in shape; with
+    the generated types they can be checked by moving them to TypeScript, best done when each is next edited.
 
 81. `docs/` (14 feature docs, for example `MINING-COMPACT-CONSOLE.md`, `SHIPS-STUDIO.md`,
     `MATERIALS-SURFACE-TRACKER.md`, `ENGINEERING-PLANNER-PREVIEW.md`, `DASHBOARD-CONSOLE.md`, last edited 14-23

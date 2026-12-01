@@ -68,7 +68,141 @@ export function navigationSnapshot() {
   };
   return s;
 }
-export function installNavigationBridge() {
+/**
+ * The backend's `navigation_action` for the fixture: applies one typed request (`{ action, value }`) to the
+ * navigation state. Checked against the Rust implementation by `src/test/navigation-fixture.test.ts`, which runs it
+ * over vectors the backend generates (`src/lib/generated/navigation-action-vectors.json`).
+ */
+export function applyNavigationAction(
+  n,
+  request,
+  at = new Date().toISOString(),
+  currentShip = null,
+) {
+  // Follows `navigation::action` in src-tauri/src/navigation.rs. History and notices are not kept: no spec reads them.
+  // The fixture's commander owns no carrier, so the carrier ownership check never applies.
+  const { action, value } = request;
+  const find = (id) => n.routes.find((r) => r.id === id);
+  switch (action) {
+    case 'settings':
+      n.settings = value;
+      return;
+    case 'save': {
+      if (n.active === value.id) throw new Error('Pause the active route before replacing it');
+      const saved = {
+        ...structuredClone(value),
+        next: 1,
+        completed: [],
+        activated: '',
+        status: 'draft',
+        observed_jumps: 0,
+      };
+      n.routes = [saved, ...n.routes.filter((r) => r.id !== saved.id)];
+      return;
+    }
+    case 'activate':
+    case 'track': {
+      const r = find(value);
+      if (!r) throw new Error('Route not found');
+      if (!r.reviewed && action !== 'track')
+        throw new Error(
+          "Review the imported plan's range, fuel, permits and escape feasibility before activating it",
+        );
+      if (r.kind !== 'carrier') {
+        if (r.ship_id != null && r.ship_id !== currentShip)
+          throw new Error("Switch to the plan's ship or duplicate it for the current ship");
+        r.ship_id = currentShip;
+      }
+      // Tracking a finished route starts it over.
+      if (r.next >= r.waypoints.length)
+        Object.assign(r, { next: 1, completed: [], observed_jumps: 0 });
+      Object.assign(r, { reviewed: true, activated: at, status: 'active' });
+      // The route tracked before this one is paused, keeping its progress.
+      const old = n.active != null && n.active !== value ? find(n.active) : undefined;
+      if (old && (old.status === 'active' || old.status === 'scheduled')) old.status = 'paused';
+      n.active = value;
+      return;
+    }
+    case 'pause':
+    case 'cancel': {
+      const r = n.active != null ? find(n.active) : undefined;
+      if (r) r.status = action === 'pause' ? 'paused' : 'cancelled';
+      n.active = null;
+      return;
+    }
+    case 'rename': {
+      const name = String(value.name ?? '');
+      if (!name.trim() || [...name].length > 120 || /\p{Cc}/u.test(name))
+        throw new Error('Enter a route name up to 120 characters');
+      const r = find(value.id);
+      if (!r) throw new Error('Route not found');
+      r.name = name;
+      return;
+    }
+    case 'delete':
+      if (n.active === value) throw new Error('Cancel or pause this route first');
+      n.routes = n.routes.filter((r) => r.id !== value);
+      return;
+    case 'duplicate':
+    case 'reverse': {
+      const original = find(value.id);
+      if (!original) throw new Error('Route not found');
+      const r = structuredClone(original);
+      if (action === 'reverse') {
+        if (r.kind !== 'carrier' && r.granularity !== 'jumps')
+          throw new Error('Sparse neutron waypoints cannot be safely reversed. Replot externally');
+        r.waypoints = r.waypoints.reverse().map((w) => ({
+          ...w,
+          fuel: null,
+          distance: null,
+          jumps: null,
+          refuel: false,
+          neutron: false,
+        }));
+        r.fuel_basis = '';
+      }
+      Object.assign(r, {
+        id: value.new_id,
+        ship_id: null,
+        carrier_id: null,
+        name: `${[...r.name].slice(0, 105).join('')} ${action === 'reverse' ? '(reverse)' : '(copy)'}`,
+        reviewed: false,
+      });
+      applyNavigationAction(n, { action: 'save', value: r }, at, currentShip);
+      return;
+    }
+    case 'confirm':
+    case 'previous':
+    case 'set_next': {
+      const r = n.active != null ? find(n.active) : undefined;
+      if (!r) throw new Error('Activate a route first');
+      if (action === 'confirm') {
+        if (r.next < r.waypoints.length) {
+          r.completed.push({ index: r.next, method: 'manual', at, source: 'User confirmation' });
+          r.next += 1;
+        }
+      } else {
+        const i = action === 'previous' ? Math.max(r.next - 1, 1) : value;
+        if (!Number.isInteger(i) || i === 0 || i >= r.waypoints.length)
+          throw new Error('Waypoint index is outside the route');
+        r.next = i;
+        r.completed = r.completed.filter((c) => c.index < i);
+      }
+      r.status = r.next >= r.waypoints.length ? 'completed' : 'active';
+      return;
+    }
+    case 'dismiss_warning':
+      n.telemetry.warning = null;
+      return;
+    default:
+      throw new Error('Unknown navigation action');
+  }
+}
+/** The page script installing the bridge: the reducer and the bridge, as one script (init scripts run in the page). */
+export function navigationBridgeScript() {
+  return `${applyNavigationAction.toString()}\n(${installNavigationBridge.toString()})(applyNavigationAction);`;
+}
+export function installNavigationBridge(applyNavigationAction) {
   const base = window.__TAURI_INTERNALS__,
     invoke = base.invoke;
   let hud = {
@@ -112,61 +246,7 @@ export function installNavigationBridge() {
     }
     if (name === 'navigation_overlay_action') return;
     if (name === 'navigation_action') {
-      // The backend's typed request: `{ action, value }` (navigation::NavigationAction).
-      const { action, value: v } = args.request,
-        r = n.routes.find((r) => r.id === n.active);
-      switch (action) {
-        case 'pause':
-        case 'cancel':
-          r.status = action === 'pause' ? 'paused' : 'cancelled';
-          n.active = null;
-          break;
-        case 'track': {
-          const t = n.routes.find((r) => r.id === v);
-          t.reviewed = true;
-          // As the backend does: tracking a finished route starts it over.
-          if (t.next >= t.waypoints.length) Object.assign(t, { next: 1, completed: [] });
-        }
-        // falls through
-        case 'activate':
-          n.active = v;
-          n.routes.find((r) => r.id === v).status = 'active';
-          break;
-        case 'save':
-          n.routes = n.routes.filter((r) => r.id !== v.id);
-          n.routes.unshift({ ...v, next: 1, completed: [], status: 'draft' });
-          break;
-        case 'rename':
-          n.routes.find((r) => r.id === v.id).name = v.name;
-          break;
-        case 'duplicate':
-        case 'reverse': {
-          const p = structuredClone(n.routes.find((r) => r.id === v.id));
-          p.id = v.new_id;
-          p.name += ' (copy)';
-          p.reviewed = false;
-          n.routes.push(p);
-          break;
-        }
-        case 'delete':
-          n.routes = n.routes.filter((r) => r.id !== v);
-          break;
-        case 'confirm':
-          r.completed.push({ index: r.next, method: 'manual', at: new Date().toISOString() });
-          r.next++;
-          break;
-        case 'previous':
-          r.next = Math.max(1, r.next - 1);
-          r.completed = r.completed.filter((c) => c.index < r.next);
-          break;
-        case 'settings':
-          n.settings = v;
-          break;
-        case 'set_next':
-          r.next = v;
-          r.completed = r.completed.filter((c) => c.index < r.next);
-          break;
-      }
+      applyNavigationAction(n, args.request, new Date().toISOString(), c.current_ship ?? null);
       window.__dashboardFixture.update(snapshot);
       return;
     }

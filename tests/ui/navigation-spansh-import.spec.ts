@@ -1,12 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
 import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
-import { navigationSnapshot, installNavigationBridge } from '../navigation-fixture.mjs';
+import { navigationSnapshot, navigationBridgeScript } from '../navigation-fixture.mjs';
 async function setup(page: Page) {
   await page.addInitScript(installFixtureBridge, {
     snapshot: navigationSnapshot(),
     reportFunction: fixtureReport.toString(),
   });
-  await page.addInitScript(installNavigationBridge);
+  await page.addInitScript({ content: navigationBridgeScript() });
   await page.goto('/');
   await page.locator('.sidebar').getByRole('button', { name: 'Navigation', exact: true }).click();
 }
