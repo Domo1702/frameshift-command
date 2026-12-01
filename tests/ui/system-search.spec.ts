@@ -251,7 +251,7 @@ test('all reference layouts and station dialog stay centered, scrollable and fre
   page,
 }) => {
   await start(page);
-  await mkdir('docs/screenshots/system-search/browser', { recursive: true });
+  await mkdir('test-results/screenshots/system-search/browser', { recursive: true });
   for (const [width, height] of [
     [1184, 921],
     [1064, 921],
@@ -276,7 +276,7 @@ test('all reference layouts and station dialog stay centered, scrollable and fre
     );
     if ([1184, 1064, 1904].includes(width))
       await page.screenshot({
-        path: `docs/screenshots/system-search/browser/main-${width}x${height}.png`,
+        path: `test-results/screenshots/system-search/browser/main-${width}x${height}.png`,
       });
     await page
       .getByRole('button', { name: 'Details for Synthetic Galaxy Port', exact: true })
@@ -297,7 +297,7 @@ test('all reference layouts and station dialog stay centered, scrollable and fre
     ).toBe(true);
     if ([1184, 1064, 1904].includes(width))
       await page.screenshot({
-        path: `docs/screenshots/system-search/browser/station-${width}x${height}.png`,
+        path: `test-results/screenshots/system-search/browser/station-${width}x${height}.png`,
       });
     await page.keyboard.press('Escape');
   }

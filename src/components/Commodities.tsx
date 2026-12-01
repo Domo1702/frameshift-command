@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowDownUp,
   Bell,
   Box,
   CircleDollarSign,
@@ -197,7 +196,6 @@ export function Commodities({
     if (workspace.ready && loaded.current === scope)
       workspace.save({ query, quantity, commodityKind });
   }, [query, quantity, commodityKind, workspace.ready, scope]);
-  const ship = c?.current_ship ? c.ships[c.current_ship] : undefined;
   const shipContext = tradingShip(c),
     capacity = shipContext.available;
   // Do not substitute maximum journal range for a known unboosted fitted range.

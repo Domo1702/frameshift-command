@@ -209,7 +209,7 @@ test('all requested viewports fit without page overflow and retain readable cont
   await open(page);
   await enable(page);
   await page.locator('.pp-intelligence-preferences summary').click();
-  mkdirSync('docs/screenshots/powerplay-intelligence', { recursive: true });
+  mkdirSync('test-results/screenshots/powerplay-intelligence', { recursive: true });
   for (const [width, height] of [
     [1064, 921],
     [884, 861],
@@ -238,7 +238,7 @@ test('all requested viewports fit without page overflow and retain readable cont
     expect(result.clipped).toBe(false);
     expect(result.font).toBeGreaterThanOrEqual(13);
     await page.screenshot({
-      path: `docs/screenshots/powerplay-intelligence/client-${width}x${height}.png`,
+      path: `test-results/screenshots/powerplay-intelligence/client-${width}x${height}.png`,
       fullPage: true,
     });
   }

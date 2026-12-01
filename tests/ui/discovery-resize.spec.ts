@@ -35,7 +35,9 @@ test('dragging vertically resizes all three discovery panels and persists after 
   await page
     .getByRole('separator', { name: 'Resize Current System Discoveries' })
     .scrollIntoViewIfNeeded();
-  await page.screenshot({ path: 'docs/screenshots/discovery-resize/expanded-1080x960.png' });
+  await page.screenshot({
+    path: 'test-results/screenshots/discovery-resize/expanded-1080x960.png',
+  });
   await page.getByRole('button', { name: 'Reset discoveries height' }).click();
   await expect(panel).not.toHaveAttribute('data-resized', 'true');
 });

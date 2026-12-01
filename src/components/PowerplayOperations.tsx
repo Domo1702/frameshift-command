@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Flag, Network, RefreshCw, Search, Shield, Star } from 'lucide-react';
+import { Flag, RefreshCw, Search, Shield, Star } from 'lucide-react';
 import type { Commander } from '../lib/types';
 import { formatNumber, formatTime } from '../lib/utils';
 import { systemScope } from '../lib/system-workspace';
 import {
   cycleBounds,
-  defaultPowerFilters,
   filterPowerSystems,
   freshness,
   localPowerplayProvider,
@@ -18,7 +17,6 @@ import {
   supportNetwork,
   unavailableGalaxyProvider,
   type PowerFilters,
-  type PowerSystem,
 } from '../lib/powerplay';
 import {
   editPowerTarget,
@@ -37,7 +35,6 @@ import {
   PPBadge,
   PPFacts,
   PPPanel,
-  PPSource,
   PowerHistory,
   PowerRewards,
   PowerSystemDetails,

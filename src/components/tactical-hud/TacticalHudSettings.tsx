@@ -172,6 +172,7 @@ function Readout({ values }: { values: ReadonlyArray<readonly [string, ReactNode
     </dl>
   );
 }
+// WHY: default export because it is loaded with React.lazy, which needs one.
 export default function TacticalHudSettings() {
   const {
     config,

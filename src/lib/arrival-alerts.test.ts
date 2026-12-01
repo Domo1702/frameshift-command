@@ -5,7 +5,6 @@ import {
   pristineCommunitySpots,
   pristineJournalSpots,
 } from './arrival-alerts';
-import type { Commander, ProviderResult } from './types';
 
 import {
   now,

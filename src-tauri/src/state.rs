@@ -85,6 +85,10 @@ pub struct GalaxyState {
 pub fn text(v: &Value, key: &str) -> String {
     v[key].as_str().unwrap_or_default().into()
 }
+/// Whether a journal `BodyName` names a planetary ring ("Sol 5 A Ring"); belt clusters and bodies never end in " Ring".
+pub fn is_ring(body_name: &str) -> bool {
+    body_name.to_ascii_lowercase().ends_with(" ring")
+}
 pub fn label(v: &Value, key: &str) -> String {
     let localized = text(v, &format!("{key}_Localised"));
     if localized.is_empty() {
@@ -957,7 +961,7 @@ impl GalaxyState {
             }
             "SAASignalsFound" => {
                 let body = text(v, "BodyName");
-                if body.to_lowercase().ends_with("ring") {
+                if is_ring(&body) {
                     for signal in rows(v, "Signals") {
                         let kind = text(&signal, "Type");
                         if kind.starts_with('$') {
@@ -1215,6 +1219,14 @@ fn credit_delta(event: &str, v: &Value) -> i64 {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn rings_are_recognised_by_the_journal_suffix_only() {
+        assert!(super::is_ring("Sol 5 A Ring"));
+        assert!(super::is_ring("COL 285 SECTOR 1 B RING"));
+        assert!(!super::is_ring("Sol 5 A Belt Cluster 1"));
+        assert!(!super::is_ring("Herring"));
+        assert!(!super::is_ring("Ring"));
+    }
     #[test]
     fn console_profile_and_survey_observations_clear_memberships_and_isolate_systems() {
         use serde_json::json;
@@ -1900,12 +1912,7 @@ mod tests {
             2
         );
     }
-}
 
-#[cfg(test)]
-mod trading_tests {
-    use super::*;
-    use serde_json::json;
     #[test]
     fn cargo_snapshots_costs_and_ship_switches_remain_truthful() {
         let mut s = GalaxyState::default();

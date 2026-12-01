@@ -7,6 +7,9 @@ use windows_sys::Win32::{
     System::{DataExchange::*, Memory::*, Threading::GetCurrentThreadId},
     UI::{Input::KeyboardAndMouse::*, WindowsAndMessaging::*},
 };
+/// `CF_UNICODETEXT` from winuser.h. windows-sys only defines it (as `u16`) under the `Win32_System_Ole` feature, which
+/// this crate does not enable, and `SetClipboardData` takes a `u32`.
+const CF_UNICODETEXT: u32 = 13;
 pub struct Keys {
     thread: u32,
     error: Mutex<String>,
@@ -123,7 +126,7 @@ pub fn copy_next(app: &tauri::AppHandle) -> Result<()> {
             GlobalFree(mem);
             return Err("Clipboard is busy; try again".into());
         }
-        let result = if EmptyClipboard() != 0 && !SetClipboardData(13, mem).is_null() {
+        let result = if EmptyClipboard() != 0 && !SetClipboardData(CF_UNICODETEXT, mem).is_null() {
             Ok(())
         } else {
             GlobalFree(mem);

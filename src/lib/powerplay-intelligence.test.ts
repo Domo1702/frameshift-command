@@ -8,7 +8,7 @@ import {
   type VaultReport,
   type VaultSystem,
 } from './powerplay-intelligence';
-import { emptyPowerplay, type PowerSystem } from './powerplay';
+import { emptyPowerplay } from './powerplay';
 import type { Commander } from './types';
 const stamp = new Date().toISOString();
 const row = (

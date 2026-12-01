@@ -66,7 +66,7 @@ test('live collection storage fits dashboard windows, updates and clears on jump
     expect(layout, `${width}×${height}`).toEqual({ overflow: false, clipped: false });
     if (width === 1064 || width === 544)
       await page.screenshot({
-        path: `docs/screenshots/material-collection/client-${width}x${height}.png`,
+        path: `test-results/screenshots/material-collection/client-${width}x${height}.png`,
       });
   }
   await page.evaluate(() => {

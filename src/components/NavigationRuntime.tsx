@@ -14,13 +14,12 @@ import {
   type NavigationEvent,
 } from '../lib/navigation-plan';
 import type { Commander, JournalRecord } from '../lib/types';
+import { fnv1a32 } from '../lib/utils';
 export function navigationAlert(c: Commander, row: JournalRecord): NotificationInput {
   const kind = row.kind as NavigationEvent,
     s = c.navigation!.settings;
-  let hash = 2166136261;
-  for (const ch of String(row.id)) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619);
   return {
-    id: `navigation:${c.id}:${hash >>> 0}`,
+    id: `navigation:${c.id}:${fnv1a32(String(row.id))}`,
     scope: `live:${c.id}`,
     category: 'navigation',
     severity: ['fsd', 'fuel', 'deviated'].includes(kind) ? 'high' : 'info',

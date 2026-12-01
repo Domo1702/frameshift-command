@@ -66,7 +66,7 @@ test('full-width command panel uses actual state, recorded ammo and safe fallbac
     if ((width === 1064 && height === 921) || width === 1904 || width === 544) {
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({
-        path: `docs/screenshots/combat-command/command-${width}x${height}.png`,
+        path: `test-results/screenshots/combat-command/command-${width}x${height}.png`,
         fullPage: true,
       });
     }

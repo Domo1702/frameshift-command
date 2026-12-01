@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ExternalLink, Flag, Shield, Star } from 'lucide-react';
+import { ExternalLink, Flag, Shield } from 'lucide-react';
 import type { Commander } from '../../lib/types';
 import { command, desktop } from '../../lib/bridge';
 import { formatNumber, formatTime } from '../../lib/utils';

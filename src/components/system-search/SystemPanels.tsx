@@ -2,9 +2,7 @@ import { useState, type ReactNode } from 'react';
 import {
   Box,
   Building2,
-  Copy,
   Crosshair,
-  Database,
   Fuel,
   Globe2,
   Hexagon,
@@ -15,7 +13,6 @@ import {
   Ship,
   Star,
   Wrench,
-  Zap,
   type LucideIcon,
 } from 'lucide-react';
 import { LocationArtwork } from '../LocationArtwork';
@@ -35,7 +32,7 @@ import {
   type StationIntel,
   type SystemIntel,
 } from '../../lib/system-intelligence';
-import { type Destination, destinationId } from '../../lib/system-workspace';
+import { type Destination } from '../../lib/system-workspace';
 import { coordinates, orderMissionStops } from '../../lib/routes';
 import type { Commander } from '../../lib/types';
 

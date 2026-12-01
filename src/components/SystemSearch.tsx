@@ -3,7 +3,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
   ArrowRight,
-  Bookmark,
   Box,
   Filter,
   Hexagon,
@@ -31,7 +30,6 @@ import { groupEngineers } from '../lib/engineer-distances';
 import { hgeRules } from '../lib/intelligence';
 import { errorText, formatNumber } from '../lib/utils';
 import {
-  bodyIntel,
   defaultSearchFilters,
   filterSystems,
   filterServiceSystems,
@@ -39,9 +37,7 @@ import {
   localIntelligenceIndex,
   mergeIntelligence,
   mergeStations,
-  originOf,
   searchServices,
-  serviceLabel,
   stationIntel,
   stationMatches,
   systemArtwork,

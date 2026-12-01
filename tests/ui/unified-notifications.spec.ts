@@ -166,7 +166,7 @@ for (const [width, height] of sizes)
       true,
     );
     await page.screenshot({
-      path: `docs/screenshots/unified-notifications/popup-${width}x${height}.png`,
+      path: `test-results/screenshots/unified-notifications/popup-${width}x${height}.png`,
     });
   });
 test('four categories share a single popup, history and sound; dedup survives restart', async ({
@@ -197,7 +197,7 @@ test('four categories share a single popup, history and sound; dedup survives re
     ),
   ).toBe(4);
   await page.screenshot({
-    path: 'docs/screenshots/unified-notifications/history.png',
+    path: 'test-results/screenshots/unified-notifications/history.png',
     fullPage: true,
   });
   await page.reload();

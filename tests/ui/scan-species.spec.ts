@@ -60,7 +60,7 @@ for (const [width, count, height] of [
       await Promise.all(e.getAnimations().map((a) => a.finished));
     });
     await page.screenshot({
-      path: `docs/screenshots/exo-banner-consistency/game-${width}-${count}.png`,
+      path: `test-results/screenshots/exo-banner-consistency/game-${width}-${count}.png`,
     });
   });
 test('overlay leaves unidentified species unknown', async ({ page }) => {

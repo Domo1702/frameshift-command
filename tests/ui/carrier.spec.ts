@@ -34,7 +34,9 @@ for (const [width, height] of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-    await page.screenshot({ path: `docs/screenshots/carrier/overview-${width}x${height}.png` });
+    await page.screenshot({
+      path: `test-results/screenshots/carrier/overview-${width}x${height}.png`,
+    });
   });
 }
 test('settings persist and click-through can be recovered from main tab', async ({ page }) => {
@@ -71,7 +73,7 @@ for (const width of [380, 420, 440])
       })),
     ).toEqual({ w: true, h: true });
     await page.screenshot({
-      path: `docs/screenshots/carrier/overlay-${width}.png`,
+      path: `test-results/screenshots/carrier/overlay-${width}.png`,
       omitBackground: true,
     });
   });

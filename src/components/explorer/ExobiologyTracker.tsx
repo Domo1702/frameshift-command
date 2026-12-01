@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Compass, Minus, Navigation, X } from 'lucide-react';
+import { Compass, Minus, X } from 'lucide-react';
 import type { Commander, JournalRecord } from '../../lib/types';
 import { exobiologyNavigation, known, organicName } from '../../lib/explorer';
 import { sphericalNavigation } from '../../lib/surface-navigation';

@@ -1,5 +1,6 @@
 import type { Commander, JournalRecord } from './types';
 import { explorerIndex } from './explorer';
+import { fnv1a32 } from './utils';
 import { biologyBodies } from './exobiology-intelligence';
 import type { NotificationEvent } from './notification-core';
 
@@ -8,10 +9,7 @@ export function scanSpeciesKey(
   scan: NonNullable<NotificationEvent['scanSpecies']>,
 ) {
   const contents = JSON.stringify([scan.body, [...scan.species].sort()]);
-  let hash = 2166136261;
-  for (let i = 0; i < contents.length; i++)
-    hash = Math.imul(hash ^ contents.charCodeAt(i), 16777619);
-  return `${['SAAScanComplete', 'SAASignalsFound'].includes(row.event) ? 'DSS' : 'FSS'}:${hash >>> 0}`;
+  return `${['SAAScanComplete', 'SAASignalsFound'].includes(row.event) ? 'DSS' : 'FSS'}:${fnv1a32(contents)}`;
 }
 
 /** Reuse Explorer's supported matches; never promote a scan prediction to an identification. */

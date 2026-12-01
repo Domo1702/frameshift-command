@@ -52,7 +52,7 @@ for (const [width, height] of [
       }));
       expect(issues).toEqual({ overflow: false, clipped: [] });
       await page.screenshot({
-        path: `${process.env.OPERATIONS_BROWSER_SCREENSHOTS || 'docs/screenshots/operations'}/${kind}-${width}x${height}.png`,
+        path: `${process.env.OPERATIONS_BROWSER_SCREENSHOTS || 'test-results/screenshots/operations'}/${kind}-${width}x${height}.png`,
       });
     }
   });
@@ -187,7 +187,9 @@ test('combat session shows a running timer, keeps totals on navigation and expos
       })),
     ).toEqual({ pageOverflow: false, cardOverflow: false });
     if (width === 1064)
-      await page.screenshot({ path: 'docs/screenshots/combat-session/completed-history.png' });
+      await page.screenshot({
+        path: 'test-results/screenshots/combat-session/completed-history.png',
+      });
   }
   await page.getByRole('button', { name: 'Live Combat', exact: true }).click();
   await page.getByRole('button', { name: 'Reset session', exact: true }).click();

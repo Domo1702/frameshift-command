@@ -331,6 +331,10 @@ code reached in this stage. Each finding names the stage where the detailed work
     combined `tauri.preview.conf.json` (`unverified`: check whether `scripts/` still needs them). Fix: delete; enable
     `noUnusedLocals`/`noUnusedParameters` in `tsconfig.json` to keep it that way. Labels: `dead-code`, `tooling`.
     Stages 5 and 6.
+    **Status: resolved** (step 1). Unused imports and locals removed; `noUnusedLocals` and `noUnusedParameters` are on
+    in `tsconfig.json`. The `Galaxy` component (unmounted since `14ec3ab`) is deleted; `Galaxy.tsx` keeps `Source`,
+    `Hge` and `Mining`. The eight per-feature `tauri.*-preview.conf.json` files are deleted; the five smoke scripts that
+    read a version from them now read `tauri.preview.conf.json`.
 
 19. `src-tauri/src/lib.rs`: 21 modules are `pub mod` and most structs have `pub` fields. In a single binary crate
     nothing outside uses them, and the standard says default to private / `pub(crate)`. Low effort, mechanical. Fix:
@@ -348,6 +352,8 @@ code reached in this stage. Each finding names the stage where the detailed work
 22. Dev-only advisory: 2 moderate `npm audit` findings in `@vitest/mocker` (test tooling, not shipped). Fix: update
     Vitest when convenient. No Rust advisory tool is installed (`cargo audit` / `cargo deny`); adding one to CI is
     part of finding 9. Labels: `tooling`, `security`. Now.
+    **Status: resolved** (step 1, with finding 86). Vitest 4.1.11 to 4.1.12; `npm audit` reports 0 vulnerabilities.
+    A Rust advisory check (`cargo audit`/`cargo deny`) is still not configured.
 
 ## Suggested refactoring order
 
@@ -525,6 +531,7 @@ Worth keeping through any refactor:
 
 34. `src-tauri/src/state.rs:716` vs `explorer.rs:277`: **Rings are detected two ways**: `ends_with("ring")` and
     `ends_with(" ring")`. Fix: one `is_ring(body_name)` helper. Labels: `consistency`.
+    **Status: resolved** (step 1). `state::is_ring` ("ends with ` ring`", the stricter of the two) is used by both.
 
 35. `src-tauri/src/explorer.rs:208-209,249-252` and `db.rs:487`: **The plotted route is stored twice**, as
     `c.explorer.route` and `c.companion["NavRoute"]`, kept in step by hand at each write; the Explorer upgrade reads
@@ -545,12 +552,16 @@ Worth keeping through any refactor:
     `mode`) is not a valid one; `navigation::seed` (`navigation.rs:568`) creates such commanders during a rebuild. The
     standard: do not derive `Default` where the default is not a valid state. Fix: a `Commander::new(id)` constructor.
     Labels: `design`.
+    **Status: deferred to step 4.** `Commander` has about 50 fields, `#[serde(default)]` loading of old schemas and 13
+    construction sites; a constructor belongs with the typed-projection work.
 
 39. `src-tauri/src/db.rs:51-326`, `state.rs:870,1195`, `journal.rs:216`: **Test code is interleaved with production
     code.** `db.rs` puts its test module before most of the production code (Clippy "items after a test module");
     `state.rs` has two test modules; `journal.rs` has a `#[cfg(test)]` production wrapper between production
     functions. Fix: move to one test module at the end of each file (or to `*_tests.rs`, once finding 6 settles the
     layout). Labels: `convention`, `readability`.
+    **Status: resolved** (step 1c and step 1). One test module at the end of `db.rs`, `state.rs` and `journal.rs`;
+    the test-only `journal::reconcile_companions` wrapper now sits directly above the test module, documented.
 
 ---
 
@@ -679,15 +690,20 @@ that touch the outside world (network, OpenAI, Windows APIs, child processes, ov
     identities.** The OpenAI key in Preview is stored under the legacy `com.frameshift.command.engineering-preview`,
     while the EliteHub key uses the combined `com.frameshift.command.preview` that `AGENTS.md` prescribes. Fix: move
     to the combined identity, migrating an existing Preview key once. Labels: `consistency`.
+    **Status: moved to step 3** (consistency). Needs a one-time keyring migration that can only be tested on Windows.
 
 48. `src-tauri/src/ai.rs:73` vs `src/App.tsx:127,191` and `src/components/Settings.tsx:515`: **The allowed OpenAI
     models are listed in Rust and again in two front-end places.** Fix: a `get_ai_models` command or one shared
     constant. Labels: `duplication`.
+    **Status: moved to step 4** (contract). Belongs with the `ts-rs` shared types.
 
 49. `src-tauri/src/tactical_hud_desktop.rs:197`, `speech_local.rs:193`, `navigation_hotkeys.rs` (`SetClipboardData(13,
     ...)`): **Win32 values as bare numbers** (`0x08000000` is `CREATE_NO_WINDOW`, `0x00004000` is
     `BELOW_NORMAL_PRIORITY_CLASS`, `13` is `CF_UNICODETEXT`). Fix: use the named constants the `windows`/`windows-sys`
     crates already provide. Labels: `clarity`.
+    **Status: resolved** (step 1). `CREATE_NO_WINDOW` and `BELOW_NORMAL_PRIORITY_CLASS` come from
+    `windows_sys::Win32::System::Threading`; `CF_UNICODETEXT` is a documented local constant, because windows-sys only
+    defines it (as `u16`) under the `Win32_System_Ole` feature. Not compiled on Linux: confirm with the next Windows build.
 
 50. `src-tauri/src/speech_local.rs:132-143`: **The Kokoro runtime is re-hashed before every announcement.** This is
     a deliberate integrity check (and a strength), but it reads every runtime file each time something is spoken.
@@ -704,6 +720,7 @@ that touch the outside world (network, OpenAI, Windows APIs, child processes, ov
     in `renderer_recovery.rs` are explained by the comment on line 3; the `allow(unused_variables)` in
     `explorer_overlay.rs` has no explanation. Fix: add a `// WHY:` comment, or restructure so the variable is only
     bound on Windows. Labels: `tooling`, `convention`.
+    **Status: resolved** (step 1). `// WHY:` added to the `explorer_overlay.rs` suppression.
 
 ---
 
@@ -824,18 +841,22 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     once. Navigation remembers the `source` (path and offset), so a copy counts twice. The HUD uses
     `source:position:digest`. Fix: decide whether a copied journal is a duplicate, then use one event identity
     everywhere, ideally assigned once at ingest. Labels: `consistency`.
+    **Status: moved to step 3** (consistency). Needs a decision on whether a copied journal is a duplicate.
 
 62. `src-tauri/src/hud_telemetry.rs:513-519,697-703`: **Two quiet tricks in the HUD.** `source_range` builds a SQL
     prefix range by replacing the final `.` of `"…Journal."` with `/`, relying on `/` being the next character after
     `.` in byte order. It is correct but needs a `// WHY:` comment. Separately, `session_boundary` turns a database
     error into "no session" (`.ok().flatten()`), so the HUD shows "Discovering" when the database is failing. Fix:
     the comment, and propagate the error so the lifecycle becomes `Degraded`. Labels: `clarity`, `error-handling`.
+    **Status: partly resolved** (step 1). `source_range` is documented. Propagating the `session_boundary` error moves
+    to step 2 with the other error-handling fixes.
 
 63. `src-tauri/src/navigation_desktop.rs:125-140`: **The navigation lookup cache read hides database errors and uses
     a different database.** `.ok()` turns a query failure into a cache miss, and the read goes through
     `runtime.db()` (the mode's database) while every other provider cache uses `runtime.live` (finding 33). Fix: use
     `optional()` with error propagation and the same database as the other caches. Labels: `error-handling`,
     `consistency`.
+    **Status: moved to step 2** (error handling), with the database choice in finding 33.
 
 ---
 
@@ -944,6 +965,9 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
 71. `src/lib/operations-alerts.ts:11-15`, `src/lib/scan-species.ts`, `src/components/NavigationRuntime.tsx`: **The
     same FNV-1a hash helper is written three times.** Fix: one exported `hashId()` in `utils.ts`. Labels:
     `duplication`.
+    **Status: resolved** (step 1). `fnv1a32` in `src/lib/utils.ts`, pinned to the published FNV-1a vectors by
+    `utils.test.ts`. It hashes per code point like two of the three copies did; the third (`scan-species`) hashes
+    game-supplied ASCII names, so no stored id changes.
 
 ---
 
@@ -1022,11 +1046,14 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     the workspace is saved on every query change, so each keystroke becomes a `set_preference` write. The standard
     asks for complete dependency lists. Fix: adopt `eslint-plugin-react-hooks` with finding 9 and let it list the
     remaining cases; drop the redundant reset; debounce the save. Labels: `robustness`, `performance`, `tooling`.
+    **Status: folded into the ESLint rollout.** `Commodities.tsx` is on the `eslint-pending.js` list; its effect
+    problems are fixed when that module comes off the list.
 
 76. `src/components/tactical-hud/MiningIntelligence.tsx:56`: **An editable list uses index keys.** Rules can be
     added and removed (62), and each is keyed by its index. Inputs are controlled, so values stay correct, but
     removing a rule shifts DOM identity and can move focus. The other 27 index keys in components are on static or
     append-only lists and are fine. Fix: give each rule an id. Labels: `robustness`.
+    **Status: folded into the ESLint rollout** (`MiningIntelligence.tsx` module).
 
 77. `src/App.tsx:87,90,92-109`, `ShipModelCanvas.tsx:20`, `tactical-hud/TacticalHudSettings.tsx:56`: **Small
     shell inconsistencies.** One effect is written on a single 300-character line (90, a Prettier gap), and the
@@ -1034,6 +1061,9 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     default exports, while the standard prefers named exports. Fix: format; extract a `useTauriEvent(name, handler)`
     hook; keep a default export only where `React.lazy` needs one, with a `// WHY:`. Labels: `readability`,
     `convention`.
+    **Status: resolved** (step 1). Line 90 was fixed by the Prettier pass. The two listener effects became
+    `useTauriEvent(name, handler)` (`src/lib/use-tauri-event.ts`, with a test). `App` is a named export; the two
+    `React.lazy` components keep a documented default export.
 
 ---
 
@@ -1074,6 +1104,8 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `test-results/` (ignored); keep a small curated set of documentation images, in LFS if they must stay in git.
     Shrinking the existing history would rewrite it, so that is a separate team decision. Labels: `tooling`,
     `testing`.
+    **Status: partly resolved** (step 1, decision D7). All Playwright specs now write to `test-results/screenshots/`
+    (git-ignored). Smoke scripts still write to `docs/screenshots/`; see finding 79.
 
 79. `scripts/*-smoke.mjs` (47 files, about 15,000 lines): **A second, unmanaged test suite.** The smoke scripts drive
     packaged Windows Preview builds with synthetic journals and assert on the results. None runs in CI or from
@@ -1085,6 +1117,9 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     the retired ones, point the rest at the combined Preview, run them from one documented entry point (for example
     `npm run smoke:native`), and record in `AGENTS.md` when they are expected to run. Labels: `testing`,
     `dead-code`.
+    **Status: partly resolved** (step 1, decision D6). `docs/SMOKE-TESTS.md` records when each kind of script runs and
+    the known gaps (there are 46 scripts, not 47). Repointing the eight retired-Preview defaults and the screenshot
+    output needs a Windows run of each script.
 
 80. `tests/*-fixture.mjs`, especially `tests/navigation-fixture.mjs:114-165`: **Test fixtures re-implement backend
     behaviour.** Playwright specs run against fixture bridges that build snapshots by hand in the Rust shape
@@ -1103,6 +1138,8 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `PHASE-12-VOICE-REPORT.md`, 26 `RELEASE-*.md`, `*-preview-build.json`, `PREVIEW-0.3.0-*.json`) with no index to
     tell them apart. The standard: docs must not contradict each other. Fix: update the Preview sections of the 14
     docs; move historical records under `docs/history/`; add a short `docs/README.md` index. Labels: `docs`.
+    **Status: open.** A docs reorganisation (history folder, index, Preview sections) is best done as its own step,
+    since moving files breaks links.
 
 ### Low
 
@@ -1110,11 +1147,13 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     unit tests read the real clock** without fake timers, using it as a base for freshness checks. This is
     deterministic unless a slow run crosses a freshness window, so the flake risk is small. Fix: `vi.setSystemTime` in
     those files. Labels: `testing`.
+    **Status: folded into the ESLint rollout:** fix each file's clock use when its module is cleaned up.
 
 83. `.github/workflows/linux-build.yml:62-105`: **Correction to the stage 1 gates table.** The CI Preview job also
     builds the native Tactical HUD, runs its protocol self-test (`ctest`) and checks that the binary is in the deb,
     rpm and AppImage bundles. Stage 1 listed only `npm test`, `cargo test` and the Tauri build. The rest of
     finding 9 stands: no formatting, Clippy or lint gate. Labels: `tooling`.
+    **Status: no action** (correction only).
 
 ## Findings added during refactoring
 

@@ -42,14 +42,17 @@ test('reference market composition and all four trading views operate with clear
   await expect(page.locator('.market-results tbody tr')).toHaveCount(8);
   await expect(page.locator('.market-results th').first()).toContainText('Station');
   await page.screenshot({
-    path: 'docs/screenshots/commodities/browser/buy-reference.png',
+    path: 'test-results/screenshots/commodities/browser/buy-reference.png',
     fullPage: true,
   });
   await page.getByRole('tab', { name: 'Sell', exact: true }).click();
   await page.getByRole('button', { name: 'Search Markets', exact: true }).click();
   await expect(page.locator('.market-results')).toContainText('Demand');
   await expect(page.locator('.market-results')).toContainText('289,445');
-  await page.screenshot({ path: 'docs/screenshots/commodities/browser/sell.png', fullPage: true });
+  await page.screenshot({
+    path: 'test-results/screenshots/commodities/browser/sell.png',
+    fullPage: true,
+  });
   await page.getByRole('tab', { name: 'Trade Routes', exact: true }).click();
   await page.getByRole('button', { name: 'Search Routes', exact: true }).click();
   await expect(page.locator('.market-routes tbody tr').first()).toContainText('→');
@@ -57,13 +60,16 @@ test('reference market composition and all four trading views operate with clear
   await page.getByRole('button', { name: 'Add to Route Planner', exact: true }).click();
   await expect(page.locator('.market-routes summary')).toContainText('(1)');
   await page.screenshot({
-    path: 'docs/screenshots/commodities/browser/routes.png',
+    path: 'test-results/screenshots/commodities/browser/routes.png',
     fullPage: true,
   });
   await page.getByRole('tab', { name: 'My Cargo', exact: true }).click();
   await expect(page.locator('.market-cargo')).toContainText('120 t');
   await expect(page.locator('.market-cargo')).toContainText('Unknown Cr');
-  await page.screenshot({ path: 'docs/screenshots/commodities/browser/cargo.png', fullPage: true });
+  await page.screenshot({
+    path: 'test-results/screenshots/commodities/browser/cargo.png',
+    fullPage: true,
+  });
   expect(errors).toEqual([]);
 });
 test('clipboard, docked market handoffs, factual assistant and saved alerts work and persist', async ({
@@ -94,7 +100,7 @@ test('clipboard, docked market handoffs, factual assistant and saved alerts work
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Market details' })).toHaveCount(0);
   await page.screenshot({
-    path: 'docs/screenshots/commodities/browser/assistant.png',
+    path: 'test-results/screenshots/commodities/browser/assistant.png',
     fullPage: true,
   });
   await page.locator('.market-provider-options summary').click();
@@ -104,7 +110,7 @@ test('clipboard, docked market handoffs, factual assistant and saved alerts work
   await page.getByRole('button', { name: 'Check now', exact: true }).click();
   await expect(page.locator('.market-alert-editor')).toContainText('matching reported markets');
   await page.screenshot({
-    path: 'docs/screenshots/commodities/browser/alerts.png',
+    path: 'test-results/screenshots/commodities/browser/alerts.png',
     fullPage: true,
   });
   await page.reload();
@@ -138,7 +144,7 @@ test('market workspace fits supported sizes without body overflow and keeps lowe
     expect(geometry.overflow, `${width}`).toBe(false);
     expect(geometry.aiAfter).toBe(true);
     await page.screenshot({
-      path: `docs/screenshots/commodities/browser/workspace-${width}x${height}.png`,
+      path: `test-results/screenshots/commodities/browser/workspace-${width}x${height}.png`,
       fullPage: true,
     });
   }

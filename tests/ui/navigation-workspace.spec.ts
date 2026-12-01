@@ -47,7 +47,7 @@ for (const [width, height] of [
     );
     if ((width === 1080 && height === 960) || width === 1920 || width === 560)
       await page.screenshot({
-        path: `docs/screenshots/navigation-simple/tracker-${width}x${height}.png`,
+        path: `test-results/screenshots/navigation-simple/tracker-${width}x${height}.png`,
       });
   });
 test('pause, resume, rename and manual correction preserve the selected itinerary', async ({
@@ -131,5 +131,5 @@ test('HUD modes and independent visibility/settings', async ({ page }) => {
     }),
   ).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: 'docs/screenshots/navigation/hud-carrier.png' });
+  await page.screenshot({ path: 'test-results/screenshots/navigation/hud-carrier.png' });
 });

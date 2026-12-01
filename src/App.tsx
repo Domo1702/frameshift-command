@@ -22,7 +22,6 @@ import {
   Sparkles,
   Users,
   Wifi,
-  Wrench,
   X,
   Bell,
   Box,
@@ -37,10 +36,9 @@ import { errorText, formatNumber, formatTime } from './lib/utils';
 import { Button } from './components/ui/button';
 import { Dashboard } from './components/Dashboard';
 import { Materials, Engineers, Missions } from './components/Inventory';
-import { Components } from './components/Components';
 import { SystemSearch } from './components/SystemSearch';
 import { ShipBuilder } from './components/ShipBuilder';
-import { Galaxy, Hge, Mining } from './components/Galaxy';
+import { Hge, Mining } from './components/Galaxy';
 import { Assistant } from './components/Assistant';
 import { Settings, type Preferences } from './components/Settings';
 import { EliteIntelRuntime } from './components/EliteIntelIntegration';
@@ -60,7 +58,7 @@ import { OperationsCockpit } from './components/OperationsCockpit';
 import { OperationsRuntime } from './components/OperationsRuntime';
 import { NavigationWorkspace } from './components/NavigationWorkspace';
 import { NavigationRuntime } from './components/NavigationRuntime';
-import { listen } from '@tauri-apps/api/event';
+import { useTauriEvent } from './lib/use-tauri-event';
 import { ExplorerOperations } from './components/ExplorerOperations';
 import { ExplorerNotifications } from './components/explorer/ExplorerNotifications';
 import { PowerplayIntelligenceRuntime } from './components/powerplay/PowerplayIntelligenceRuntime';
@@ -84,46 +82,18 @@ const navigation: { name: Page; label?: string; icon: typeof Home; section?: str
   { name: 'Galaxy Map', icon: Globe2 },
   { name: 'Settings', icon: Settings2 },
 ];
-export default function App() {
+export function App() {
   useTacticalHudRuntime();
   const [navigationSettingsRequest, setNavigationSettingsRequest] = useState(0);
-  useEffect(() => {
-    let disposed = false;
-    let off: (() => void) | undefined;
-    if (desktop)
-      void listen('navigation-settings', () => {
-        if (!disposed) {
-          useApp.getState().setPage('Navigation');
-          setNavigationSettingsRequest((n) => n + 1);
-        }
-      }).then((stop) => {
-        if (disposed) stop();
-        else off = stop;
-      });
-    return () => {
-      disposed = true;
-      off?.();
-    };
-  }, []);
+  useTauriEvent('navigation-settings', () => {
+    useApp.getState().setPage('Navigation');
+    setNavigationSettingsRequest((n) => n + 1);
+  });
   const [carrierSettingsRequest, setCarrierSettingsRequest] = useState(0);
-  useEffect(() => {
-    if (!desktop) return;
-    let disposed = false,
-      off: (() => void) | undefined;
-    void listen('carrier-settings', () => {
-      if (!disposed) {
-        useApp.getState().setPage('Fleet Carrier');
-        setCarrierSettingsRequest((n) => n + 1);
-      }
-    }).then((stop) => {
-      if (disposed) stop();
-      else off = stop;
-    });
-    return () => {
-      disposed = true;
-      off?.();
-    };
-  }, []);
+  useTauriEvent('carrier-settings', () => {
+    useApp.getState().setPage('Fleet Carrier');
+    setCarrierSettingsRequest((n) => n + 1);
+  });
   useEffect(() => appUpdates.start(), []);
   const page = useApp((s) => s.page),
     setPage = useApp((s) => s.setPage),

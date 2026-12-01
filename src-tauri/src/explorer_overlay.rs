@@ -515,6 +515,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
             sounds: std::collections::VecDeque::new(),
         }),
     });
+    // WHY: only the Windows-only setup below uses the handle; elsewhere the window is built for its side effect.
     #[cfg_attr(not(windows), allow(unused_variables))]
     let w = WebviewWindowBuilder::new(
         app,

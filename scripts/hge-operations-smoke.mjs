@@ -299,10 +299,7 @@ try {
   await start();
   const info = await invoke('get_build_info');
   assert.equal(info.identifier, 'com.frameshift.command.system-preview');
-  assert.equal(
-    info.version,
-    JSON.parse(readFileSync('src-tauri/tauri.system-preview.conf.json')).version,
-  );
+  assert.equal(info.version, JSON.parse(readFileSync('src-tauri/tauri.preview.conf.json')).version);
   assert.equal(info.preview, true);
   assert.equal(info.updatesEnabled, false);
   await invoke('connect_journal', { directory: journals });

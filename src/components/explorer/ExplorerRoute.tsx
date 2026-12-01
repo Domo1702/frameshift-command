@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Download, FileUp, Flag, MapPin, Plus, Trash2, RefreshCw } from 'lucide-react';
+import { Download, FileUp, MapPin, Plus, Trash2, RefreshCw } from 'lucide-react';
 import type { Commander } from '../../lib/types';
 import { coordinates, distance } from '../../lib/routes';
 import {

@@ -49,9 +49,10 @@ pub fn navigation_open_planner(kind: String) -> navigation::Result<()> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
+        use windows_sys::Win32::System::Threading::CREATE_NO_WINDOW;
         std::process::Command::new("rundll32.exe")
             .args(["url.dll,FileProtocolHandler", url])
-            .creation_flags(0x08000000)
+            .creation_flags(CREATE_NO_WINDOW)
             .spawn()
             .map_err(|e| e.to_string())?;
         Ok(())

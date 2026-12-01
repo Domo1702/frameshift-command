@@ -103,7 +103,7 @@ test('compact material cards and grade placement persist across categories, alie
         await expect(guardian).not.toContainText('Thargoid');
         if (width === 1064)
           await page.screenshot({
-            path: `docs/screenshots/materials-compact/${category.toLowerCase()}-1064.png`,
+            path: `test-results/screenshots/materials-compact/${category.toLowerCase()}-1064.png`,
           });
       }
       await fits(page);
@@ -138,7 +138,9 @@ test('mission filters, record disclosure and stop planner remain usable in the p
     await page.setViewportSize({ width, height: 921 });
     await fits(page);
     if (width === 1064)
-      await page.screenshot({ path: 'docs/screenshots/workspace-polish/missions-1064.png' });
+      await page.screenshot({
+        path: 'test-results/screenshots/workspace-polish/missions-1064.png',
+      });
   }
 });
 
@@ -157,7 +159,7 @@ test('rare goods can be selected, searched and restored without changing provide
     await fits(page);
     if (width === 1064)
       await page.screenshot({
-        path: 'docs/screenshots/workspace-polish/rare-commodities-1064.png',
+        path: 'test-results/screenshots/workspace-polish/rare-commodities-1064.png',
       });
   }
   await page.reload();
@@ -185,7 +187,9 @@ test('integrated outfitting retains seller search, copy and detail dialogs acros
     await page.setViewportSize({ width, height: 921 });
     await fits(page);
     if (width === 1064)
-      await page.screenshot({ path: 'docs/screenshots/workspace-polish/outfitting-1064.png' });
+      await page.screenshot({
+        path: 'test-results/screenshots/workspace-polish/outfitting-1064.png',
+      });
   }
   await page.getByRole('button', { name: 'View Seller Reports', exact: true }).click();
   await expect(

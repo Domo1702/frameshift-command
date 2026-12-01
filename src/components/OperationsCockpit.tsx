@@ -5,9 +5,6 @@ import {
   Clock,
   Crosshair,
   Flame,
-  Fuel,
-  Gauge,
-  Gem,
   Info,
   Pickaxe,
   Radio,
@@ -31,7 +28,6 @@ import {
   miningLocation,
   emptyOperations,
   numeric,
-  observedTime,
   operationCargo,
   operationWarning,
   shipOperational,
@@ -589,7 +585,6 @@ export function OperationsCockpit({
     prefs = kind === 'mining' ? ops.mining_settings : ops.combat_settings,
     session = ops[kind];
   const telemetry = statusTelemetry(c, watching, demo, now),
-    info = shipOperational(c),
     target = activeTarget(ops, now);
   const rows = useMemo(
     () =>

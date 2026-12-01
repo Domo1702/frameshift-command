@@ -80,7 +80,7 @@ test('a real socket opens every advertised page, returns correlated results and 
     );
     const current = await settings(page);
     await page.screenshot({
-      path: 'docs/screenshots/elite-intel/settings-1440.png',
+      path: 'test-results/screenshots/elite-intel/settings-1440.png',
       fullPage: true,
     });
     for (const width of [1080, 560]) {
@@ -90,7 +90,7 @@ test('a real socket opens every advertised page, returns correlated results and 
         await current.evaluate((element) => element.scrollWidth <= element.clientWidth + 1),
       ).toBe(true);
       await page.screenshot({
-        path: `docs/screenshots/elite-intel/settings-${width}.png`,
+        path: `test-results/screenshots/elite-intel/settings-${width}.png`,
         fullPage: true,
       });
     }

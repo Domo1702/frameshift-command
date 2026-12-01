@@ -77,7 +77,7 @@ test('collection shows name, progress and both estimates immediately over an old
   await card.evaluate(async (e) => {
     await Promise.all(e.getAnimations().map((a) => a.finished));
   });
-  await page.screenshot({ path: 'docs/screenshots/notification-reference/sample-app.png' });
+  await page.screenshot({ path: 'test-results/screenshots/notification-reference/sample-app.png' });
   await collect(page, 'Sample', 2);
   await expect(card).toContainText('2 / 3');
   await collect(page, 'Analyse', 3);
@@ -133,6 +133,6 @@ for (const [width, height] of [
       await Promise.all(e.getAnimations().map((a) => a.finished));
     });
     await page.screenshot({
-      path: `docs/screenshots/notification-reference/sample-game-${width}.png`,
+      path: `test-results/screenshots/notification-reference/sample-game-${width}.png`,
     });
   });

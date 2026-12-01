@@ -125,7 +125,7 @@ test('mining fits supported viewports and dialog focus returns to its results ac
     await page.keyboard.press('Escape');
     await expect(open).toBeFocused();
   }
-  await page.screenshot({ path: 'docs/screenshots/mining-compact/browser-minimum.png' });
+  await page.screenshot({ path: 'test-results/screenshots/mining-compact/browser-minimum.png' });
 });
 
 test('filters, paging, provider errors, abandoned requests and replay keep their own context', async ({

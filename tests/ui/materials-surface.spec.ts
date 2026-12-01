@@ -194,11 +194,13 @@ test('grid and popup fit every supported viewport', async ({ page }) => {
     expect(bounds.overflow).toBe(false);
     if ((width === 1080 && height === 960) || (width === 1600 && height === 900))
       await page.screenshot({
-        path: `docs/screenshots/materials-surface-dialog-${width}x${height}.png`,
+        path: `test-results/screenshots/materials-surface-dialog-${width}x${height}.png`,
       });
     await page.keyboard.press('Escape');
     await page.locator('main').evaluate((el) => (el.scrollTop = 0));
     if ((width === 1080 && height === 960) || (width === 1600 && height === 900))
-      await page.screenshot({ path: `docs/screenshots/materials-trader-${width}x${height}.png` });
+      await page.screenshot({
+        path: `test-results/screenshots/materials-trader-${width}x${height}.png`,
+      });
   }
 });

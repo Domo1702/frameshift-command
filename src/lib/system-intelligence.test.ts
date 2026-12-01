@@ -13,7 +13,6 @@ import {
   stationMatches,
   systemArtwork,
   systemIntel,
-  type SystemIntel,
 } from './system-intelligence';
 import { destinationId, systemScope, useSystemWorkspace } from './system-workspace';
 import type { Commander, ProviderResult } from './types';

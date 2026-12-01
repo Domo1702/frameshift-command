@@ -16,7 +16,7 @@ import {
 import { openSystemSearch, systemScope } from '../lib/system-workspace';
 import { shipName } from '../lib/catalog';
 import { useRouteKnowledge } from '../lib/use-route-knowledge';
-import { ExplorerPanel, CopyText, Note, Status } from './explorer/ExplorerShared';
+import { CopyText, Note, Status } from './explorer/ExplorerShared';
 import { ExplorerOverview } from './explorer/ExplorerOverview';
 import { ExplorerRoute } from './explorer/ExplorerRoute';
 import { BodyDetails, ExplorerBodies } from './explorer/ExplorerBodies';

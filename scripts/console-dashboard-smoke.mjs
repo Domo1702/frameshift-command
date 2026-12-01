@@ -7,10 +7,7 @@ import assert from 'node:assert/strict';
 // Native acceptance against synthetic journals only. No production app/database is opened.
 const stable = process.env.CONSOLE_TEST_STABLE === '1';
 const config = JSON.parse(
-  readFileSync(
-    stable ? 'src-tauri/tauri.conf.json' : 'src-tauri/tauri.console-preview.conf.json',
-    'utf8',
-  ),
+  readFileSync(stable ? 'src-tauri/tauri.conf.json' : 'src-tauri/tauri.preview.conf.json', 'utf8'),
 );
 const app = resolve(
   process.env.CONSOLE_TEST_APP ||

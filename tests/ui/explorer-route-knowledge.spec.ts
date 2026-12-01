@@ -93,7 +93,7 @@ test('route names use muted coverage colours without changing journal discovery 
   expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe(
     'Synthetic Missing',
   );
-  await page.screenshot({ path: 'docs/screenshots/route-knowledge/overview-1080x960.png' });
+  await page.screenshot({ path: 'test-results/screenshots/route-knowledge/overview-1080x960.png' });
   await page
     .getByRole('navigation', { name: 'Explorer workspace views' })
     .getByRole('button', { name: 'Active Route', exact: true })

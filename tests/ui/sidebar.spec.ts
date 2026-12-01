@@ -72,7 +72,7 @@ test('sidebar groups, order and presentation remain identical on every page', as
   await expect(nav.getByRole('button', { name: 'Data', exact: true })).toHaveCount(0);
   await expect(nav.getByRole('button', { name: 'Traders', exact: true })).toHaveCount(0);
   await expect(nav.getByRole('button', { name: 'Components', exact: true })).toHaveCount(0);
-  await page.screenshot({ path: 'docs/screenshots/navigation/settings-1448x1086.png' });
+  await page.screenshot({ path: 'test-results/screenshots/navigation/settings-1448x1086.png' });
   expect(errors).toEqual([]);
 });
 
@@ -119,7 +119,7 @@ test('Data is available inside Settings and the compact rail persists', async ({
   await expect(page.locator('.diagnostics')).toBeVisible();
   await page.getByText('Full diagnostics', { exact: true }).click();
   await expect(page.locator('.diagnostics pre')).toContainText('events_processed');
-  await page.screenshot({ path: 'docs/screenshots/navigation/settings-data-1080x960.png' });
+  await page.screenshot({ path: 'test-results/screenshots/navigation/settings-data-1080x960.png' });
   await openSettingsGroup(page, 'Display & Replay', 'Interface');
   await expect(page.getByLabel('Navigation layout')).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('compact-settings.png') });

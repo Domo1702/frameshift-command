@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import {
-  ArrowRight,
   Binary,
   Box,
   Boxes,

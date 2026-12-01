@@ -75,7 +75,9 @@ test('manual estimates, historical dollar-symbol prices and launch timers are re
       true,
     );
   }
-  await page.screenshot({ path: 'docs/screenshots/operations/mining-price-settings-560x600.png' });
+  await page.screenshot({
+    path: 'test-results/screenshots/operations/mining-price-settings-560x600.png',
+  });
 });
 test('explicit nearby price lookup uses dated buyer quotes and existing settings', async ({
   page,

@@ -35,12 +35,16 @@ test('reference Combat panels retain live readings with correctly scoped transpa
     });
     expect(geometry).toEqual({ arranged: true, overflow: false, documentOverflow: false });
     if (width === 1904 || width === 1064)
-      await page.screenshot({ path: `docs/screenshots/combat-art/combat-status-${width}.png` });
+      await page.screenshot({
+        path: `test-results/screenshots/combat-art/combat-status-${width}.png`,
+      });
     await loadout.scrollIntoViewIfNeeded();
     expect(await loadout.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await expect(loadout.locator('img')).toHaveJSProperty('complete', true);
     if (width === 1904 || width === 1064)
-      await page.screenshot({ path: `docs/screenshots/combat-art/combat-loadout-${width}.png` });
+      await page.screenshot({
+        path: `test-results/screenshots/combat-art/combat-loadout-${width}.png`,
+      });
   }
   const alpha = await own.locator('img').evaluate(async (el: HTMLImageElement) => {
     await el.decode();

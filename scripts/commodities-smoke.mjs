@@ -234,7 +234,7 @@ async function idle() {
 const report = {
   version: stable
     ? version
-    : JSON.parse(readFileSync('src-tauri/tauri.trading-preview.conf.json', 'utf8')).version,
+    : JSON.parse(readFileSync('src-tauri/tauri.preview.conf.json', 'utf8')).version,
   fixture:
     'Synthetic journals and isolated test SQLite/WebView data; external prices are independently sourced community reports',
   checks: [],

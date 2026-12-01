@@ -1,4 +1,5 @@
 import type { Commander } from './types';
+import { fnv1a32 } from './utils';
 import {
   ageMs,
   commodityName,
@@ -8,11 +9,7 @@ import {
   type OperationRecord,
 } from './operations';
 import type { NotificationInput } from './notification-core';
-function id(value: string) {
-  let n = 2166136261;
-  for (const x of value) n = Math.imul(n ^ x.charCodeAt(0), 16777619);
-  return (n >>> 0).toString(16);
-}
+const id = (value: string) => fnv1a32(value).toString(16);
 
 export function miningCargoAlert(
   c: Commander,

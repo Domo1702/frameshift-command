@@ -265,7 +265,7 @@ test('eight supported layouts keep controls and centered dialogs within the view
     );
     expect(clipped).toEqual([]);
     await page.screenshot({
-      path: `docs/screenshots/hge-operations/browser-${width}x${height}.png`,
+      path: `test-results/screenshots/hge-operations/browser-${width}x${height}.png`,
     });
     await page.getByRole('button', { name: 'View details for Synthetic Candidate 1' }).click();
     const box = await page.getByRole('dialog').boundingBox();
@@ -277,7 +277,7 @@ test('eight supported layouts keep controls and centered dialogs within the view
       await page.getByRole('dialog').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
     ).toBe(true);
     await page.screenshot({
-      path: `docs/screenshots/hge-operations/browser-details-${width}x${height}.png`,
+      path: `test-results/screenshots/hge-operations/browser-details-${width}x${height}.png`,
     });
     await page.keyboard.press('Escape');
   }

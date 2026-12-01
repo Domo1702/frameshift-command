@@ -50,5 +50,5 @@ test('local engineer portraits load offline and invited cards show their require
   expect(remote).toEqual([]);
   await page.setViewportSize({ width: 760, height: 1400 });
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: 'docs/screenshots/engineer-portraits-invited.png' });
+  await page.screenshot({ path: 'test-results/screenshots/engineer-portraits-invited.png' });
 });

@@ -62,7 +62,9 @@ test('alien quantities, journal-only details, live updates and profile isolation
       true,
     );
     expect(await shard.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-    await page.screenshot({ path: `docs/screenshots/material-inventory-owned-${width}.png` });
+    await page.screenshot({
+      path: `test-results/screenshots/material-inventory-owned-${width}.png`,
+    });
   }
   await page.getByRole('tab', { name: 'ENCODED', exact: true }).click();
   await expect(

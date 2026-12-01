@@ -34,7 +34,7 @@ test('approved reference cards keep white headings, category shades, real fields
     await Promise.all(elements.flatMap((el) => el.getAnimations().map((a) => a.finished)));
   });
   await page.screenshot({
-    path: 'docs/screenshots/notification-reference/option-01-actual.png',
+    path: 'test-results/screenshots/notification-reference/option-01-actual.png',
     fullPage: false,
   });
 });

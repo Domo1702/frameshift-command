@@ -68,7 +68,10 @@ test('drag panels across rows; hide History without a hole; save and restore arr
     .toEqual(['ship', 'loadout', 'target', 'session', 'activity']);
   await page.getByRole('button', { name: 'Cockpit settings' }).click();
   await page.setViewportSize({ width: 1600, height: 900 });
-  await page.screenshot({ path: 'docs/screenshots/combat-layout/landscape.png', fullPage: true });
+  await page.screenshot({
+    path: 'test-results/screenshots/combat-layout/landscape.png',
+    fullPage: true,
+  });
   await page.reload();
   await combat(page);
   await expect
@@ -179,7 +182,7 @@ test('arrange controls remain readable in half-screen portrait and minimum windo
       })),
     ).toEqual({ overflow: false, clipped: false });
     await page.screenshot({
-      path: `docs/screenshots/combat-layout/arrange-${width}.png`,
+      path: `test-results/screenshots/combat-layout/arrange-${width}.png`,
       fullPage: true,
     });
   }

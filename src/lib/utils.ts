@@ -3,6 +3,15 @@ import { twMerge } from 'tailwind-merge';
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
+/**
+ * 32-bit FNV-1a hash of `value`, for short stable identifiers (notification ids). Hashes each code point's first
+ * UTF-16 unit; keep it that way, because stored notification ids depend on it.
+ */
+export function fnv1a32(value: string): number {
+  let hash = 2166136261;
+  for (const ch of value) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619);
+  return hash >>> 0;
+}
 export const formatNumber = (n?: number | null) =>
   n == null ? 'Unknown' : new Intl.NumberFormat('en-IE', { maximumFractionDigits: 1 }).format(n);
 export const formatTime = (s?: string | null) =>

@@ -9,6 +9,7 @@ use std::{
     process::{Child, Command, Stdio},
     time::Instant,
 };
+use windows_sys::Win32::System::Threading::{BELOW_NORMAL_PRIORITY_CLASS, CREATE_NO_WINDOW};
 struct Generation {
     child: Child,
     started: Instant,
@@ -191,7 +192,7 @@ impl SpeechProvider for LocalSpeech {
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
-            .creation_flags(0x08000000 | 0x00004000); // hidden, BELOW_NORMAL_PRIORITY_CLASS
+            .creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS);
         match cmd.spawn() {
             Ok(child) => {
                 self.generation = Some(Generation {

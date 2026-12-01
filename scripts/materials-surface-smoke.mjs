@@ -13,10 +13,7 @@ import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 const stable = process.env.MATERIALS_TEST_STABLE === '1';
 const config = JSON.parse(
-  readFileSync(
-    stable ? 'src-tauri/tauri.conf.json' : 'src-tauri/tauri.materials-preview.conf.json',
-    'utf8',
-  ),
+  readFileSync(stable ? 'src-tauri/tauri.conf.json' : 'src-tauri/tauri.preview.conf.json', 'utf8'),
 );
 const app = resolve(
   process.env.MATERIALS_TEST_APP ||

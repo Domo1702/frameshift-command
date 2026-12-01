@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Orbit, Radar } from 'lucide-react';
 import type { Commander, Evidence, JournalRecord, Page } from '../lib/types';
 import { formatNumber, formatTime, humanize } from '../lib/utils';
-import { catalog, shipName, materialBySymbol } from '../lib/catalog';
+import { catalog, shipName } from '../lib/catalog';
 import { useApp } from '../lib/store';
 import { Button } from './ui/button';
 import { ShipVisual } from './ShipVisual';

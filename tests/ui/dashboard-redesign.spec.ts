@@ -37,7 +37,7 @@ test('all cinematic ship backgrounds load locally and preserve banner readings a
     expect(await image.evaluate((img) => getComputedStyle(img).objectFit)).toBe('contain');
     if (['Federal Corvette', 'Anaconda', 'Mandalay'].includes(entry.name)) {
       await banner.screenshot({
-        path: `docs/screenshots/panel-reference/cinematic-${entry.local.split('/').pop()!.replace('.webp', '')}-banner.png`,
+        path: `test-results/screenshots/panel-reference/cinematic-${entry.local.split('/').pop()!.replace('.webp', '')}-banner.png`,
       });
     }
   }
@@ -48,7 +48,7 @@ test('all cinematic ship backgrounds load locally and preserve banner readings a
     );
     await expect(banner.locator('.banner-ship-stats')).toBeVisible();
     await banner.screenshot({
-      path: `docs/screenshots/panel-reference/cinematic-banner-${width}.png`,
+      path: `test-results/screenshots/panel-reference/cinematic-banner-${width}.png`,
     });
   }
   expect(externalRequests).toEqual([]);
@@ -129,7 +129,7 @@ test('commander and system cards follow profile snapshots, ship identity and rec
   await system.getByRole('button', { name: 'Copy system Sirius' }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Sirius');
   await page.screenshot({
-    path: 'docs/screenshots/panel-reference/dashboard-expanded-1200.png',
+    path: 'test-results/screenshots/panel-reference/dashboard-expanded-1200.png',
     fullPage: true,
   });
   await page.evaluate(async () => {

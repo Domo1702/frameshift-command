@@ -247,8 +247,9 @@ fn channel(program: &mut Command) -> std::io::Result<HudChannel> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
+        use windows_sys::Win32::System::Threading::CREATE_NO_WINDOW;
         let mut child = program
-            .creation_flags(0x08000000)
+            .creation_flags(CREATE_NO_WINDOW)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()?;

@@ -1,6 +1,6 @@
 //! Original, incremental journal projection. Body facts live in the shared
 //! surface_bodies index; Explorer retains only system/body keys and observations.
-use crate::state::{label, text, Commander, Evidence};
+use crate::state::{is_ring, label, text, Commander, Evidence};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -274,8 +274,8 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         event.as_str(),
         "Scan" | "SAAScanComplete" | "SAASignalsFound" | "FSSBodySignals"
     ) {
-        let is_ring = text(v, "BodyName").to_ascii_lowercase().ends_with(" ring");
-        if !is_ring {
+        let ring = is_ring(&text(v, "BodyName"));
+        if !ring {
             if let Some(row) = body_row(c, v, &address, &name, &skey) {
                 if event == "Scan" {
                     // Merge partial scans; omission must never erase older detailed facts.
@@ -329,7 +329,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
                 }
             }
         }
-        if !is_ring && v["BodyID"].is_number() && v["BodyName"].is_string() {
+        if !ring && v["BodyID"].is_number() && v["BodyName"].is_string() {
             let prefix = format!("{address}:{}:", v["BodyID"]);
             for (_, organic) in c
                 .explorer

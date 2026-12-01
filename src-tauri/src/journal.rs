@@ -231,10 +231,6 @@ pub const COMPANION_FILES: &[&str] = &[
     "ShipLocker.json",
     "NavRoute.json",
 ];
-#[cfg(test)]
-pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
-    reconcile_companions_with_status(db, dir).map(|(changed, _)| changed)
-}
 pub fn reconcile_companions_with_status(
     db: &mut Database,
     dir: &Path,
@@ -370,6 +366,12 @@ pub fn reconcile_companions_with_status(
         db.save_state_and_prefs(next.expect("changed companion state"), &hashes)?;
     }
     Ok((changed, hud_status))
+}
+
+/// Test shorthand for [`reconcile_companions_with_status`] when only the "changed" flag matters.
+#[cfg(test)]
+pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
+    reconcile_companions_with_status(db, dir).map(|(changed, _)| changed)
 }
 
 #[cfg(test)]
@@ -731,11 +733,6 @@ mod tests {
         scan(&mut db, dir.path(), true).unwrap();
         assert_eq!(count(&db), 12);
     }
-}
-
-#[cfg(test)]
-mod market_companion_tests {
-    use super::*;
     use serde_json::json;
     #[test]
     fn cargo_and_market_files_cannot_cross_a_commander_session_boundary() {

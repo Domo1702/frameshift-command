@@ -73,7 +73,8 @@ test('reference console stays readable at all supported client sizes with access
       window.scrollTo(0, 0);
     });
     await page.screenshot({
-      path: 'docs/screenshots/panel-reference/browser-client-' + width + 'x' + height + '.png',
+      path:
+        'test-results/screenshots/panel-reference/browser-client-' + width + 'x' + height + '.png',
       fullPage: true,
     });
   }

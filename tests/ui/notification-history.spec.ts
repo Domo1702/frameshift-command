@@ -48,7 +48,7 @@ test('discoveries appear in the centre, move below AI after three seconds, survi
     }),
   ).toBe(true);
   await page.clock.runFor(1000);
-  await page.screenshot({ path: 'docs/screenshots/notification-history/centre-popup.png' });
+  await page.screenshot({ path: 'test-results/screenshots/notification-history/centre-popup.png' });
   await page.clock.runFor(1999);
   await expect(popup).toBeVisible();
   await expect(history.getByRole('article')).toHaveCount(0);
@@ -66,7 +66,7 @@ test('discoveries appear in the centre, move below AI after three seconds, survi
   await history.scrollIntoViewIfNeeded();
   await expect(history).toBeInViewport();
   await page.screenshot({
-    path: 'docs/screenshots/notification-history/below-ai.png',
+    path: 'test-results/screenshots/notification-history/below-ai.png',
     fullPage: true,
   });
   await history.locator('.notification-history-open').first().click();

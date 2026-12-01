@@ -564,6 +564,9 @@ fn timely(now: i64, at: i64) -> bool {
 fn bit(flags: u64, index: u8) -> bool {
     flags & (1 << index) != 0
 }
+/// The half-open SQL range `[lo, hi)` of journal sources in `directory`, for `source >= lo AND source < hi`.
+// WHY: `hi` swaps the final '.' of ".../Journal." for '/', the next byte after '.', so every
+// ".../Journal.<anything>" sorts inside the range and nothing else does. Cheaper than LIKE with escaping.
 fn source_range(directory: &Path) -> (String, String) {
     let lo = directory.join("Journal.").to_string_lossy().into_owned();
     let mut hi = lo.clone();

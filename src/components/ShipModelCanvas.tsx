@@ -17,6 +17,7 @@ function disposeModel(model: THREE.Object3D) {
     }
   });
 }
+// WHY: default export because it is loaded with React.lazy, which needs one.
 export default function ShipModelCanvas({
   asset,
   spinning,

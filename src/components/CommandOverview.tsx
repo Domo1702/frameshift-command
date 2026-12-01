@@ -3,7 +3,6 @@ import {
   ArrowRight,
   CircleDot,
   Globe2,
-  Orbit,
   Building2,
   Landmark,
   Users,
