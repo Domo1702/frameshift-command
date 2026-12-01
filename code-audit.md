@@ -690,7 +690,8 @@ that touch the outside world (network, OpenAI, Windows APIs, child processes, ov
     identities.** The OpenAI key in Preview is stored under the legacy `com.frameshift.command.engineering-preview`,
     while the EliteHub key uses the combined `com.frameshift.command.preview` that `AGENTS.md` prescribes. Fix: move
     to the combined identity, migrating an existing Preview key once. Labels: `consistency`.
-    **Status: moved to step 3** (consistency). Needs a one-time keyring migration that can only be tested on Windows.
+    **Status: moved to step 3** (consistency). Needs a one-time keyring migration. The `keyring` crate is
+    cross-platform (Secret Service on Linux), so the migration can be tested here; a Windows check confirms it.
 
 48. `src-tauri/src/ai.rs:73` vs `src/App.tsx:127,191` and `src/components/Settings.tsx:515`: **The allowed OpenAI
     models are listed in Rust and again in two front-end places.** Fix: a `get_ai_models` command or one shared
@@ -1180,3 +1181,27 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     dependency and only matter while Vitest's server runs. Nothing runs `npm audit` or `cargo audit` routinely.
     Fix: update Vitest (`npm audit fix`), re-run the suite, and add a dependency audit step to `checks.yml`.
     Labels: `security`, `tooling`. Severity: low.
+
+## Linux parity (not part of the refactoring)
+
+Recorded 2026-12-01 for a later product decision by the maintainer. None of this blocks the refactoring steps. Already
+working on both systems: the journal folder (Linux looks under Proton and every Steam library), credential storage
+(`keyring`, Secret Service on Linux) and the native Tactical HUD helper (X11 build tested in CI).
+
+| # | Feature | Windows-only part now | Linux path | Shape |
+| --- | --- | --- | --- | --- |
+| L1 | Navigation hotkeys and clipboard (`navigation_hotkeys.rs`) | Win32 `RegisterHotKey`, `SetClipboardData` in `unsafe` code | Tauri `global-shortcut` and `clipboard-manager` plugins on both systems | One shared version, less `unsafe`. Global hotkeys work under X11 only, not Wayland |
+| L2 | Voice: system voices (`speech_windows.rs`) | SAPI | speech-dispatcher, for example through the `tts` crate | One interface, per-system engines. See the voice note below |
+| L3 | Voice: Kokoro offline voices (`speech_local.rs`, `voice_library.rs`) | `sherpa-onnx-offline-tts.exe`, playback through SAPI | sherpa-onnx Linux builds of the same model; playback through a cross-platform audio crate such as `rodio`; Linux entries in the download list | Mostly shared. See the voice note below |
+| L4 | Explorer overlay follows the game window (`explorer_overlay.rs`) | `EnumWindows`, process image name, foreground window, WinEvent hook | X11 (the game runs as an X11 window under Proton) via `x11rb`; on Wayland other windows' positions are not available, so fall back to a user-chosen monitor and position | Per-system implementations behind one interface |
+| L5 | Web view crash recovery (`renderer_recovery.rs`) | WebView2 renderer-exit hook | WebKitGTK "web process terminated" signal, reached through Tauri's `with_webview` | Per-system implementations, shared recovery budget |
+| L6 | Voice storage checks (`voice_library.rs`) | rejects reparse points and UNC paths | a link check through `symlink_metadata` works on both systems | One shared version |
+| L7 | Hidden child processes (`creation_flags`) | `CREATE_NO_WINDOW`, `BELOW_NORMAL_PRIORITY_CLASS` | not needed (no console windows); lower priority via `nice` is optional | Stays Windows-only |
+| L8 | Playwright UI tests (`playwright.config.ts`) | `channel: 'msedge'` | bundled Chromium; also unblocks Playwright in CI (finding 73) | One shared configuration |
+| L9 | Native smoke scripts (`scripts/*-smoke.mjs`) | Windows `.exe` paths and `msedgedriver` | `tauri-driver` on Linux uses `WebKitWebDriver`; choose app path and driver per system (finding 79) | One shared set of scripts |
+
+**Voice note (L2, L3).** The voice engine itself is under separate discussion with the maintainer: the SAPI voices
+sound poor, and Supertonic 3 is being considered as a replacement. That is its own piece of work, outside this
+refactoring. If it goes ahead, it replaces L2 and L3, and the Linux question becomes whether that engine runs there.
+
+**Not possible on Wayland:** following the game window (L4) and global hotkeys through the Tauri plugin (L1).
