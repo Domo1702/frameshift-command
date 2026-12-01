@@ -465,7 +465,7 @@ pub struct View {
     pub session: String,
     pub session_ms: i64,
     mining: Option<crate::mining_intel::MiningView>,
-    exobiology: Value,
+    exobiology: Option<crate::hud_exobiology::ExobiologyView>,
     facts: BTreeMap<&'static str, Reading>,
     active: Vec<Notice>,
     history: VecDeque<Notice>,
@@ -511,7 +511,7 @@ pub struct Production {
     session: String,
     session_ms: i64,
     mining: Option<crate::mining_intel::MiningView>,
-    exobiology: Value,
+    exobiology: Option<crate::hud_exobiology::ExobiologyView>,
     cursor: i64,
     order: Option<(String, i64)>,
     flags: Option<(u64, bool, i64)>,
@@ -531,7 +531,7 @@ impl Default for Production {
             session: String::new(),
             session_ms: 0,
             mining: None,
-            exobiology: Value::Null,
+            exobiology: None,
             cursor: 0,
             order: None,
             flags: None,
@@ -618,7 +618,7 @@ impl Production {
         self.session.clear();
         self.session_ms = 0;
         self.mining = None;
-        self.exobiology = Value::Null;
+        self.exobiology = None;
         self.order = None;
         self.flags = None;
         self.context_since = 0;
@@ -909,52 +909,66 @@ impl Production {
     }
 
     pub fn refresh_exobiology(&mut self, db: &Database, now: i64, notify: bool, eligible: bool) {
+        use crate::hud_exobiology::{ChainStatus, GuidanceStatus, TripStatus};
         let next = db
             .state
             .active
             .as_ref()
             .and_then(|id| db.state.commanders.get(id))
             .filter(|_| self.session_ms > 0)
-            .map_or(Value::Null, |c| crate::hud_exobiology::view(c, now, false));
+            .map(|c| crate::hud_exobiology::view_data(c, now, false));
         if self.exobiology == next {
             return;
         }
         let previous = std::mem::replace(&mut self.exobiology, next);
         self.changed();
-        if self.exobiology["notices"] != true || !notify {
+        let Some(current) = self
+            .exobiology
+            .as_ref()
+            .filter(|view| notify && view.notices)
+        else {
             return;
-        }
-        let current = &self.exobiology;
-        let fresh = |v: &Value| {
-            v.as_i64()
-                .is_some_and(|at| at >= self.session_ms && timely(now, at))
         };
-        let chain = &current["chain"];
+        let previous = previous.as_ref();
+        let fresh = |at: Option<i64>| at.is_some_and(|at| at >= self.session_ms && timely(now, at));
+        let chain = current.chain.as_ref();
+        let previous_chain = previous.and_then(|view| view.chain.as_ref());
         let mut notices = Vec::new();
-        if chain["source"].is_string()
-            && chain["source"] != previous["chain"]["source"]
-            && fresh(&chain["updatedAt"])
-        {
-            let (title, priority) = match chain["status"].as_str() {
-                Some("identified") => ("BIOLOGICAL SPECIES IDENTIFIED", Priority::Information),
-                Some("sampling") => ("BIOLOGICAL SAMPLE LOGGED", Priority::Success),
-                Some("analysed") => ("ANALYSIS COMPLETE", Priority::Success),
+        if let Some(chain) = chain.filter(|chain| {
+            previous_chain.map(|old| &old.source) != Some(&chain.source)
+                && fresh(Some(chain.updated_at))
+        }) {
+            let (title, priority) = match chain.status {
+                ChainStatus::Identified => ("BIOLOGICAL SPECIES IDENTIFIED", Priority::Information),
+                ChainStatus::Sampling => ("BIOLOGICAL SAMPLE LOGGED", Priority::Success),
+                ChainStatus::Analysed => ("ANALYSIS COMPLETE", Priority::Success),
                 _ => ("SAMPLE PROGRESS UNCONFIRMED", Priority::Information),
             };
-            let name = chain["speciesName"].as_str().unwrap_or_default();
-            if chain["status"] != "analysed" || chain["source"] == current["lastAnalysis"] {
+            if chain.status != ChainStatus::Analysed
+                || current.last_analysis.as_deref() == Some(chain.source.as_str())
+            {
                 notices.push((
-                    Candidate::new("exobiology", priority, title, name.to_owned(), "dna", title),
-                    chain["source"].as_str().unwrap_or_default().to_owned(),
+                    Candidate::new(
+                        "exobiology",
+                        priority,
+                        title,
+                        chain.species_name.clone(),
+                        "dna",
+                        title,
+                    ),
+                    chain.source.clone(),
                 ));
             }
         }
-        let status = &current["guidance"]["status"];
-        let old_status = &previous["guidance"]["status"];
-        if status == "outsideRecorded"
+        let status = current.guidance.as_ref().map(|guidance| guidance.status);
+        let old_status = previous
+            .and_then(|view| view.guidance.as_ref())
+            .map(|guidance| guidance.status);
+        let position_at = current.position.as_ref().map(|position| position.point.at);
+        if status == Some(GuidanceStatus::OutsideRecorded)
             && old_status != status
-            && chain["id"] == previous["chain"]["id"]
-            && fresh(&current["position"]["point"]["at"])
+            && chain.map(|chain| &chain.id) == previous_chain.map(|chain| &chain.id)
+            && fresh(position_at)
         {
             notices.push((
                 Candidate::new(
@@ -965,14 +979,17 @@ impl Production {
                     "heading",
                     "separation",
                 ),
+                // WHY: ids here and below were formatted as JSON (with quotes); stored notification ids keep that form.
                 format!(
                     "exo-clear-{}-{}",
-                    chain["id"], current["position"]["point"]["at"]
+                    json!(chain.map(|chain| &chain.id)),
+                    json!(position_at)
                 ),
             ));
         }
-        let sale = &current["lastSale"];
-        if sale["id"].is_string() && sale != &previous["lastSale"] && fresh(&sale["at"]) {
+        if let Some(sale) = current.last_sale.as_ref().filter(|sale| {
+            previous.and_then(|view| view.last_sale.as_ref()) != Some(*sale) && fresh(Some(sale.at))
+        }) {
             notices.push((
                 Candidate::new(
                     "exobiology",
@@ -982,14 +999,15 @@ impl Production {
                     "credits",
                     "bio-sale",
                 ),
-                format!("exo-sale-{}", sale["id"]),
+                format!("exo-sale-{}", json!(sale.id)),
             ));
         }
-        let loss = &current["lastLoss"];
-        if loss != &previous["lastLoss"]
-            && fresh(&loss["at"])
-            && loss["affected"].as_u64().is_some_and(|n| n > 0)
-        {
+        // Audit rows are still untyped JSON.
+        if let Some(loss) = current.last_loss.as_ref().filter(|loss| {
+            previous.and_then(|view| view.last_loss.as_ref()) != Some(*loss)
+                && fresh(loss["at"].as_i64())
+                && loss["affected"].as_u64().is_some_and(|n| n > 0)
+        }) {
             notices.push((
                 Candidate::new(
                     "exobiology",
@@ -1002,31 +1020,33 @@ impl Production {
                 format!("exo-loss-{}", loss["source"]),
             ));
         }
-        let trip = &current["trip"];
-        if trip["id"].is_string()
-            && (trip["id"] != previous["trip"]["id"]
-                || trip["status"] != previous["trip"]["status"])
-            && fresh(&trip["statusAt"])
-        {
-            let title = match trip["status"].as_str() {
-                Some("active") if trip["id"] == previous["trip"]["id"] => {
+        let previous_trip = previous.and_then(|view| view.trip.as_ref());
+        if let Some(trip) = current.trip.as_ref().filter(|trip| {
+            (previous_trip.map(|old| &old.id) != Some(&trip.id)
+                || previous_trip.map(|old| old.status) != Some(trip.status))
+                && fresh(Some(trip.status_at))
+        }) {
+            let title = match trip.status {
+                TripStatus::Active if previous_trip.map(|old| &old.id) == Some(&trip.id) => {
                     "EXOBIOLOGY EXPEDITION RESUMED"
                 }
-                Some("active") => "EXOBIOLOGY EXPEDITION STARTED",
-                Some("paused") => "EXOBIOLOGY EXPEDITION PAUSED",
-                Some("awaitingSale") => "EXPEDITION AWAITING SALE",
-                _ => "EXOBIOLOGY EXPEDITION INTERRUPTED",
+                TripStatus::Active => "EXOBIOLOGY EXPEDITION STARTED",
+                TripStatus::Paused => "EXOBIOLOGY EXPEDITION PAUSED",
+                TripStatus::AwaitingSale => "EXPEDITION AWAITING SALE",
+                TripStatus::Interrupted | TripStatus::Completed => {
+                    "EXOBIOLOGY EXPEDITION INTERRUPTED"
+                }
             };
             notices.push((
                 Candidate::new(
                     "exobiology",
                     Priority::Information,
                     title,
-                    trip["name"].as_str().unwrap_or_default().into(),
+                    trip.name.clone(),
                     "route",
                     "exo-expedition",
                 ),
-                format!("exo-expedition-{}-{}", trip["id"], trip["statusAt"]),
+                format!("exo-expedition-{}-{}", json!(trip.id), trip.status_at),
             ));
         }
         for (mut notice, source) in notices {
@@ -1051,10 +1071,7 @@ impl Production {
         let Some(current) = self.mining.clone().filter(|view| notify && view.notices) else {
             return;
         };
-        let previous_trip = previous
-            .as_ref()
-            .and_then(|view| view.trip.clone())
-            .unwrap_or(Value::Null);
+        let previous_trip = previous.as_ref().and_then(|view| view.trip.as_ref());
         let mut candidates = Vec::new();
         if let Some(scan) = current.scan.as_ref().filter(|scan| {
             previous
@@ -1192,21 +1209,23 @@ impl Production {
                 None,
             );
         }
-        // The trip summary is still untyped JSON; its fields are read by name until it gets its own struct.
-        let trip = current.trip.clone().unwrap_or(Value::Null);
-        let trip_id = trip["id"].as_str().unwrap_or_default();
-        let same_trip = trip["id"].is_string() && trip["id"] == previous_trip["id"];
-        let status = trip["status"].as_str();
-        if let Some(at) = trip["statusAt"]
-            .as_i64()
+        use crate::mining_intel::Status as TripStatus;
+        let trip = current.trip.as_ref();
+        let trip_id = trip.map(|trip| trip.id()).unwrap_or_default();
+        let same_trip = trip
+            .zip(previous_trip)
+            .is_some_and(|(trip, old)| trip.id() == old.id());
+        let status = trip.map(|trip| trip.status());
+        if let Some(at) = trip
+            .map(|trip| trip.status_at())
             .filter(|at| *at >= self.session_ms && timely(now, *at))
         {
-            if !same_trip || trip["status"] != previous_trip["status"] {
+            if !same_trip || status != previous_trip.map(|old| old.status()) {
                 let title = match status {
-                    Some("active") if same_trip => Some("MINING TRIP RESUMED"),
-                    Some("active") => Some("MINING TRIP STARTED"),
-                    Some("paused") => Some("MINING TRIP PAUSED"),
-                    Some("awaitingSale") => Some("AWAITING MINING SALE"),
+                    Some(TripStatus::Active) if same_trip => Some("MINING TRIP RESUMED"),
+                    Some(TripStatus::Active) => Some("MINING TRIP STARTED"),
+                    Some(TripStatus::Paused) => Some("MINING TRIP PAUSED"),
+                    Some(TripStatus::AwaitingSale) => Some("AWAITING MINING SALE"),
                     _ => None,
                 };
                 if let Some(title) = title {
@@ -1245,14 +1264,10 @@ impl Production {
                 format!("trip-finished-{}", json!(done.id)),
             ));
         }
-        if same_trip {
-            let sale = trip["saleRevenue"].as_u64().unwrap_or(0);
-            let previous_sale = previous_trip["saleRevenue"].as_u64().unwrap_or(0);
-            if sale > previous_sale
-                && trip["lastSaleAt"]
-                    .as_i64()
-                    .is_some_and(|at| timely(now, at))
-            {
+        if let (true, Some(trip), Some(previous_trip)) = (same_trip, trip, previous_trip) {
+            let sale = trip.sale_revenue();
+            let previous_sale = previous_trip.sale_revenue();
+            if sale > previous_sale && trip.last_sale_at().is_some_and(|at| timely(now, at)) {
                 candidates.push((
                     Candidate::new(
                         "mining",
@@ -1265,8 +1280,8 @@ impl Production {
                     format!("trip-sale-{trip_id}-{sale}"),
                 ));
             }
-            let previous_total = previous_trip["totalRefined"].as_u64().unwrap_or(0);
-            let total = trip["totalRefined"].as_u64().unwrap_or(0);
+            let previous_total = previous_trip.total_refined();
+            let total = trip.total_refined();
             if let Some(step) = Some(u64::from(current.production_milestone)).filter(|n| *n > 0) {
                 if total / step > previous_total / step {
                     candidates.push((
@@ -2233,6 +2248,53 @@ mod tests {
         journal,
     };
     use std::{fs::OpenOptions, io::Write};
+    /// Records the exobiology view (brief and detailed) and every exobiology notification `refresh_exobiology`
+    /// produces across the exobiology replay scenarios, for comparing two versions. Run with
+    /// FRAMESHIFT_EXOBIOLOGY_TRACE=<file>.
+    #[test]
+    #[ignore = "manual before/after comparison"]
+    fn exobiology_notification_trace() {
+        let mut trace = Vec::new();
+        for scenario in ["chain", "loss", "sale", "partial"] {
+            let count = crate::hud_exobiology::replay_state(scenario, 0).unwrap().2;
+            let mut p = Production::default();
+            p.prefs.enabled = true;
+            p.prefs.categories.insert(
+                "exobiology".into(),
+                crate::hud_notifications::Category::default(),
+            );
+            p.session_ms = 1_767_268_800_000;
+            for cursor in 0..=count {
+                let (state, now, _) =
+                    crate::hud_exobiology::replay_state(scenario, cursor).unwrap();
+                let views: Vec<_> = state
+                    .active
+                    .as_ref()
+                    .and_then(|id| state.commanders.get(id))
+                    .map(|c| {
+                        [false, true]
+                            .map(|detail| crate::hud_exobiology::view(c, now, detail))
+                            .to_vec()
+                    })
+                    .unwrap_or_default();
+                let mut db = crate::db::Database::memory().unwrap();
+                db.state = state;
+                p.refresh_exobiology(&db, now, true, true);
+                let notices: Vec<_> = p
+                    .engine
+                    .history
+                    .iter()
+                    .map(|n| serde_json::to_value(n).unwrap())
+                    .collect();
+                trace.push(
+                    json!({"scenario":scenario,"cursor":cursor,"views":views,"notices":notices}),
+                );
+            }
+        }
+        let path =
+            std::env::var("FRAMESHIFT_EXOBIOLOGY_TRACE").expect("FRAMESHIFT_EXOBIOLOGY_TRACE");
+        std::fs::write(path, serde_json::to_string_pretty(&trace).unwrap()).unwrap();
+    }
     /// Records every mining notification `refresh_mining` produces across the mining replay scenarios, for comparing
     /// two versions of the HUD. Run with FRAMESHIFT_MINING_TRACE=<file>.
     #[test]

@@ -61,7 +61,7 @@ fn separation(genus: Option<&str>, species: &str) -> Option<f64> {
 
 #[derive(Clone, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct BodyKey {
+pub struct BodyKey {
     address: String,
     id: u64,
 }
@@ -80,12 +80,12 @@ impl BodyKey {
     }
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Point {
+pub struct Point {
     latitude: f64,
     longitude: f64,
-    at: i64,
+    pub at: i64,
 }
 
 fn point(v: &Value, at: i64) -> Option<Point> {
@@ -189,7 +189,7 @@ fn site_position<'a>(
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-enum ChainStatus {
+pub enum ChainStatus {
     Identified,
     Sampling,
     Analysed,
@@ -197,17 +197,17 @@ enum ChainStatus {
     Abandoned,
     UnknownProgress,
 }
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Chain {
-    id: String,
+pub struct Chain {
+    pub id: String,
     body: BodyKey,
     genus: Option<String>,
     species: String,
-    species_name: String,
+    pub species_name: String,
     variant: Option<String>,
     variant_name: Option<String>,
-    status: ChainStatus,
+    pub status: ChainStatus,
     progress: Option<u8>,
     positions: Vec<Option<Point>>,
     #[serde(default)]
@@ -217,8 +217,8 @@ struct Chain {
     #[serde(default)]
     was_logged: Option<bool>,
     started_at: i64,
-    updated_at: i64,
-    source: String,
+    pub updated_at: i64,
+    pub source: String,
     cached: bool,
 }
 impl Chain {
@@ -277,7 +277,7 @@ struct Sale {
 }
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-enum TripStatus {
+pub enum TripStatus {
     Active,
     Paused,
     Interrupted,
@@ -1092,7 +1092,7 @@ fn navigation(
     radius: f64,
     allow_heading: bool,
     margin_m: u32,
-) -> Value {
+) -> Guidance {
     let threshold = separation(chain.genus.as_deref(), &chain.species);
     let known: Vec<_> = chain
         .positions
@@ -1110,13 +1110,17 @@ fn navigation(
     // Includes coordinate quantisation and short observation lag. A sampler still decides acceptance.
     let margin = (radius * 0.0005_f64.to_radians()).max(f64::from(margin_m));
     let state = match (threshold, closest) {
-        (Some(t), Some(d)) if d < t - margin => "moreSeparation",
-        (Some(t), Some(d)) if complete && d >= t + margin => "outsideRecorded",
-        (Some(_), Some(_)) if complete => "nearBoundary",
-        _ => "unknown",
+        (Some(t), Some(d)) if d < t - margin => GuidanceStatus::MoreSeparation,
+        (Some(t), Some(d)) if complete && d >= t + margin => GuidanceStatus::OutsideRecorded,
+        (Some(_), Some(_)) if complete => GuidanceStatus::NearBoundary,
+        _ => GuidanceStatus::Unknown,
     };
-    let heading = if allow_heading && complete && matches!(state, "moreSeparation" | "nearBoundary")
-    {
+    let heading = if allow_heading
+        && complete
+        && matches!(
+            state,
+            GuidanceStatus::MoreSeparation | GuidanceStatus::NearBoundary
+        ) {
         threshold.and_then(|threshold| {
             let headings: Vec<_> = bearing(known.last()?.1, current)
                 .into_iter()
@@ -1137,17 +1141,33 @@ fn navigation(
                     })
                     .filter(|(_, clearance)| *clearance >= safe)
                     .max_by(|a, b| a.1.total_cmp(&b.1))
-                    .map(|(head, _)| json!({"degrees":head,"projectionM":step}))
+                    .map(|(head, _)| Heading {
+                        degrees: head,
+                        projection_m: step,
+                    })
             })
         })
     } else {
         None
     };
-    json!({"status":state,"referenceM":threshold, "nearestM":closest,
-        "remainingRadialM":closest.zip(threshold).map(|(d,t)| (t-d).max(0.)),
-        "precisionM":margin,"completeCoordinates":complete,"heading":heading,
-        "distancePerSample":known.iter().map(|(i, p, d)| json!({"index":i,"distanceM":d,
-            "bearingTo":bearing(current,*p),"remainingRadialM":threshold.map(|t|(t-d).max(0.))})).collect::<Vec<_>>()})
+    Guidance {
+        status: state,
+        reference_m: threshold,
+        nearest_m: closest,
+        remaining_radial_m: closest.zip(threshold).map(|(d, t)| (t - d).max(0.)),
+        precision_m: margin,
+        complete_coordinates: complete,
+        heading,
+        distance_per_sample: known
+            .iter()
+            .map(|(i, p, d)| SampleDistance {
+                index: *i,
+                distance_m: *d,
+                bearing_to: bearing(current, *p),
+                remaining_radial_m: threshold.map(|t| (t - d).max(0.)),
+            })
+            .collect(),
+    }
 }
 
 fn value_summary<'a>(entries: impl Iterator<Item = &'a Entry>) -> Value {
@@ -1173,40 +1193,189 @@ fn value_summary<'a>(entries: impl Iterator<Item = &'a Entry>) -> Value {
         "baseEstimate":(known > 0).then_some(base),"conditionalBonus":(known > 0).then(|| base.saturating_mul(4))})
 }
 
-fn trip_view(state: &ExoHud, trip: &Trip, now: i64, detail: bool) -> Value {
+fn trip_view(state: &ExoHud, trip: &Trip, now: i64, detail: bool) -> Expedition {
     let tracked = trip.tracked_ms
         + if trip.status == TripStatus::Active {
             (now - trip.status_at).max(0)
         } else {
             0
         };
-    let mut result = json!({"id":trip.id,"name":trip.name,"status":trip.status,"statusAt":trip.status_at,
-        "startedAt":trip.started_at,"endedAt":trip.ended_at,"elapsedMs":(trip.ended_at.unwrap_or(now)-trip.started_at).max(0),
-        "trackedMs":tracked,"systemCount":trip.systems.len(),"bodyCount":trip.bodies.len(),"speciesCount":trip.species.len(),
-        "analyses":trip.analyses,"interruptedChains":trip.interrupted_chains,
-        "biologicalSignals":trip.signal_counts.values().copied().fold(0u64,u64::saturating_add),
-        "baseSales":trip.base_sales,"bonuses":trip.bonuses,"incompleteSales":trip.incomplete_sales});
-    if detail {
-        result["systems"] = json!(trip.systems);
-        result["bodies"] = json!(trip.bodies);
-        result["species"] = json!(trip.species);
-        result["inventory"] = value_summary(
-            state
-                .ledger
-                .values()
-                .filter(|entry| entry.expedition.as_deref() == Some(&trip.id)),
-        );
-    } else {
+    Expedition {
+        id: trip.id.clone(),
+        name: trip.name.clone(),
+        status: trip.status,
+        status_at: trip.status_at,
+        started_at: trip.started_at,
+        ended_at: trip.ended_at,
         // Durations change with time even while the journal is idle. Leave them to the inspector.
-        if let Some(row) = result.as_object_mut() {
-            row.remove("elapsedMs");
-            row.remove("trackedMs");
-        }
+        elapsed_ms: detail.then(|| (trip.ended_at.unwrap_or(now) - trip.started_at).max(0)),
+        tracked_ms: detail.then_some(tracked),
+        system_count: trip.systems.len(),
+        body_count: trip.bodies.len(),
+        species_count: trip.species.len(),
+        analyses: trip.analyses,
+        interrupted_chains: trip.interrupted_chains,
+        biological_signals: trip
+            .signal_counts
+            .values()
+            .copied()
+            .fold(0u64, u64::saturating_add),
+        base_sales: trip.base_sales,
+        bonuses: trip.bonuses,
+        incomplete_sales: trip.incomplete_sales,
+        details: detail.then(|| ExpeditionDetails {
+            systems: trip.systems.clone(),
+            bodies: trip.bodies.clone(),
+            species: json!(trip.species),
+            inventory: value_summary(
+                state
+                    .ledger
+                    .values()
+                    .filter(|entry| entry.expedition.as_deref() == Some(&trip.id)),
+            ),
+        }),
     }
-    result
 }
 
+/// What the exobiology view shows now: sent to the screens as JSON and read field by field by the Tactical HUD.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExobiologyView {
+    pub scope: String,
+    /// The sampling chain on the current body.
+    pub chain: Option<Chain>,
+    pub survey: Option<Value>,
+    pub position: Option<Position>,
+    pub guidance: Option<Guidance>,
+    pub inventory: Option<Value>,
+    pub trip: Option<Expedition>,
+    pub notices: bool,
+    pub distance_unit: String,
+    pub freshness_seconds: u32,
+    pub north_up: bool,
+    pub show_environment: bool,
+    /// Only with `detail`; `null` otherwise.
+    pub waypoints: Option<Vec<Value>>,
+    pub base_sales: u64,
+    pub bonuses: u64,
+    pub incomplete_sales: u64,
+    pub last_sale: Option<SaleRef>,
+    pub last_analysis: Option<String>,
+    /// The newest "Death observed" audit row (audit rows are still untyped JSON).
+    pub last_loss: Option<Value>,
+    /// Only with `detail`: settings, bodies, chains, ledger and diagnostics for the settings screen.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub details: Option<Value>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct SaleRef {
+    pub id: String,
+    pub at: i64,
+}
+
+/// Where the commander is on the surface, from Status.json.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Position {
+    pub point: Point,
+    pub heading: Option<f64>,
+    pub altitude_m: Option<f64>,
+    pub health: Option<f64>,
+    pub oxygen: Option<f64>,
+    pub temperature_k: Option<f64>,
+    pub context: Context,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Context {
+    OnFoot,
+    Srv,
+    Landed,
+}
+
+/// How far the commander is from the chain's earlier samples.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum GuidanceStatus {
+    MoreSeparation,
+    OutsideRecorded,
+    NearBoundary,
+    Unknown,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Guidance {
+    pub status: GuidanceStatus,
+    pub reference_m: Option<f64>,
+    pub nearest_m: Option<f64>,
+    pub remaining_radial_m: Option<f64>,
+    pub precision_m: f64,
+    pub complete_coordinates: bool,
+    pub heading: Option<Heading>,
+    pub distance_per_sample: Vec<SampleDistance>,
+}
+
+/// A suggested direction to walk for the next sample.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Heading {
+    pub degrees: f64,
+    pub projection_m: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SampleDistance {
+    pub index: usize,
+    pub distance_m: f64,
+    pub bearing_to: Option<f64>,
+    pub remaining_radial_m: Option<f64>,
+}
+
+/// An exobiology expedition's totals. Durations and the per-trip lists are only in the detailed view.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Expedition {
+    pub id: String,
+    pub name: String,
+    pub status: TripStatus,
+    pub status_at: i64,
+    pub started_at: i64,
+    pub ended_at: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub elapsed_ms: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tracked_ms: Option<i64>,
+    pub system_count: usize,
+    pub body_count: usize,
+    pub species_count: usize,
+    pub analyses: u64,
+    pub interrupted_chains: u64,
+    pub biological_signals: u64,
+    pub base_sales: u64,
+    pub bonuses: u64,
+    pub incomplete_sales: u64,
+    #[serde(flatten, skip_serializing_if = "Option::is_none")]
+    pub details: Option<ExpeditionDetails>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct ExpeditionDetails {
+    pub systems: BTreeMap<String, String>,
+    pub bodies: BTreeSet<BodyKey>,
+    pub species: Value,
+    pub inventory: Value,
+}
+
+/// The exobiology view as JSON, for the screens.
 pub fn view(c: &Commander, now: i64, detail: bool) -> Value {
+    serde_json::to_value(view_data(c, now, detail)).expect("exobiology view serialises")
+}
+
+pub fn view_data(c: &Commander, now: i64, detail: bool) -> ExobiologyView {
     let state = &c.operations.exo_hud;
     let current_body = active_body(c);
     let chain = state
@@ -1265,13 +1434,23 @@ pub fn view(c: &Commander, now: i64, detail: bool) -> Value {
             "distanceM":nav.map(|(d,_)|d),"bearing":nav.and_then(|(_,head)|head)})
         })
         .collect();
-    let position = current.map(|(status, point)| json!({"point":point,
-        "heading":status["Heading"].as_f64().filter(|v|(0. ..=360.).contains(v)),
-        "altitudeM":status["Altitude"].as_f64(),
-        "health":status["Health"].as_f64().filter(|v|(0. ..=1.).contains(v)),
-        "oxygen":status["Oxygen"].as_f64().filter(|v|(0. ..=1.).contains(v)),
-        "temperatureK":status["Temperature"].as_f64().filter(|v|*v>0.),
-        "context":if foot(status) {"onFoot"} else if is_set(status["Flags"].as_u64().unwrap_or_default(), flags::IN_SRV) {"srv"} else {"landed"}}));
+    let position = current.map(|(status, point)| Position {
+        point,
+        heading: status["Heading"]
+            .as_f64()
+            .filter(|v| (0. ..=360.).contains(v)),
+        altitude_m: status["Altitude"].as_f64(),
+        health: status["Health"].as_f64().filter(|v| (0. ..=1.).contains(v)),
+        oxygen: status["Oxygen"].as_f64().filter(|v| (0. ..=1.).contains(v)),
+        temperature_k: status["Temperature"].as_f64().filter(|v| *v > 0.),
+        context: if foot(status) {
+            Context::OnFoot
+        } else if is_set(status["Flags"].as_u64().unwrap_or_default(), flags::IN_SRV) {
+            Context::Srv
+        } else {
+            Context::Landed
+        },
+    });
     let survey = row.map(|row|json!({"body":row["body"],"system":row["system"],"signals":signals(row),"genera":row["genuses"],
         "gravityG":row["SurfaceGravity"].as_f64().filter(|v|*v>=0.).map(|v|v/9.80665),
         "atmosphere":row["Atmosphere"],"surfaceTemperatureK":row["SurfaceTemperature"],
@@ -1284,16 +1463,7 @@ pub fn view(c: &Commander, now: i64, detail: bool) -> Value {
         }
         totals
     });
-    let mut result = json!({"scope":scope(c),"chain":chain,"survey":survey,"position":position,"guidance":guidance,
-        "inventory":inventory,"trip":state.trip.as_ref().map(|trip|trip_view(state,trip,now,detail)),
-        "notices":state.settings.notices,"distanceUnit":state.settings.distance_unit,
-        "freshnessSeconds":state.settings.freshness_seconds,"northUp":state.settings.north_up,"showEnvironment":state.settings.show_environment,
-        "waypoints":detail.then_some(waypoints),
-        "baseSales":state.base_sales,"bonuses":state.bonuses,"incompleteSales":state.incomplete_sales,
-        "lastSale":state.sales.front().map(|sale|json!({"id":sale.id,"at":sale.at})),
-        "lastAnalysis":state.last_analysis,
-        "lastLoss":state.audit.iter().find(|row|row["event"]=="Death observed")});
-    if detail {
+    let details = detail.then(|| {
         let bodies:Vec<_> = c.explorer.current_system.parse::<u64>().ok().and_then(|addr| c.explorer.systems.get(&addr.to_string()).map(|sys| (addr,sys)))
             .into_iter().flat_map(|(addr,sys)| sys["body_ids"].as_object().into_iter().flatten().filter_map(move |(id,key)| {
                 let row = c.surface_bodies.get(key.as_str()?)?;
@@ -1315,11 +1485,42 @@ pub fn view(c: &Commander, now: i64, detail: bool) -> Value {
             .take(500)
             .map(|entry| json!({"entry":entry,"bodyName":body_name(c,&entry.body)}))
             .collect();
-        result["details"] = json!({"settings":state.settings,"bodies":bodies,"chains":state.chains,"ledger":ledger,
+        json!({"settings":state.settings,"bodies":bodies,"chains":state.chains,"ledger":ledger,
             "ledgerCount":state.ledger.len(),"sales":state.sales,"expeditions":state.trips.iter().map(|trip|trip_view(state,trip,now,true)).collect::<Vec<_>>(),
-            "audit":state.audit,"ignored":state.ignored,"missingCoordinates":state.missing_coordinates,"eventAt":state.at});
+            "audit":state.audit,"ignored":state.ignored,"missingCoordinates":state.missing_coordinates,"eventAt":state.at})
+    });
+    ExobiologyView {
+        scope: scope(c),
+        chain: chain.cloned(),
+        survey,
+        position,
+        guidance,
+        inventory,
+        trip: state
+            .trip
+            .as_ref()
+            .map(|trip| trip_view(state, trip, now, detail)),
+        notices: state.settings.notices,
+        distance_unit: state.settings.distance_unit.clone(),
+        freshness_seconds: state.settings.freshness_seconds,
+        north_up: state.settings.north_up,
+        show_environment: state.settings.show_environment,
+        waypoints: detail.then_some(waypoints),
+        base_sales: state.base_sales,
+        bonuses: state.bonuses,
+        incomplete_sales: state.incomplete_sales,
+        last_sale: state.sales.front().map(|sale| SaleRef {
+            id: sale.id.clone(),
+            at: sale.at,
+        }),
+        last_analysis: state.last_analysis.clone(),
+        last_loss: state
+            .audit
+            .iter()
+            .find(|row| row["event"] == "Death observed")
+            .cloned(),
+        details,
     }
-    result
 }
 
 fn valid_name(value: &Value) -> Result<String> {
@@ -1464,6 +1665,26 @@ fn fixture_event(base: i64, offset: i64, mut event: Value) -> Value {
 }
 
 pub fn replay(scenario: &str, cursor: usize) -> Result<Value> {
+    let (state, now, count) = replay_state(scenario, cursor)?;
+    let mut out = state
+        .active
+        .as_ref()
+        .and_then(|id| state.commanders.get(id))
+        .map_or_else(
+            || view(&Commander::default(), now, true),
+            |c| view(c, now, true),
+        );
+    out["simulated"] = json!(true);
+    out["eventCount"] = json!(count);
+    Ok(out)
+}
+
+/// The galaxy state after the first `cursor` events of a replay scenario, with the time of the last event and the
+/// scenario's event count.
+pub(crate) fn replay_state(
+    scenario: &str,
+    cursor: usize,
+) -> Result<(crate::state::GalaxyState, i64, usize)> {
     let base = 1_767_268_800_000;
     let species = |stage: &str| {
         json!({"event":"ScanOrganic","ScanType":stage,"SystemAddress":42,"Body":3,
@@ -1533,17 +1754,7 @@ pub fn replay(scenario: &str, cursor: usize) -> Result<Value> {
             }
         }
     }
-    let mut out = state
-        .active
-        .as_ref()
-        .and_then(|id| state.commanders.get(id))
-        .map_or_else(
-            || view(&Commander::default(), now, true),
-            |c| view(c, now, true),
-        );
-    out["simulated"] = json!(true);
-    out["eventCount"] = json!(count);
-    Ok(out)
+    Ok((state, now, count))
 }
 
 #[cfg(test)]

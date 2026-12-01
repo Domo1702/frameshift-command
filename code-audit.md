@@ -963,7 +963,14 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     function was removed. The HUD keeps `Option<MiningView>` and `refresh_mining` reads typed fields (scan rating,
     limpet level, cargo, milestones, last completed trip). A manual harness (`mining_notification_trace`, ignored by
     default) recorded every mining notification across those scenarios; the old and new HUD produced byte-identical
-    traces. Left: the trip summary (`trip_summary`, still JSON and read by name) and the exobiology view, next.
+    traces. **Done** (step 4e, second part): the mining trip summary is a typed
+    `TripSummary` (the HUD gets its `TripBrief` subset through `TripView`), and `hud_exobiology::view_data` returns a
+    typed `ExobiologyView` with `Position`, `Guidance` (`GuidanceStatus`), `Expedition` and `SaleRef`. Both were proven
+    against the previous commit: identical JSON (brief and detailed views) at every step of the replay scenarios, and
+    byte-identical notification traces (`mining_notification_trace`, `exobiology_notification_trace`, both ignored by
+    default). Notification ids that were built from JSON strings keep their quotes, so stored history still
+    deduplicates. Still untyped by design: the detailed `details` blocks, the exobiology survey and inventory, and the
+    exobiology audit rows (`lastLoss`), which only the settings screens read or which are stored as free-form rows.
 
 56. Across `mining_intel.rs:816-845`, `operations.rs:270-283`, `hud_telemetry.rs:689,1290-1293,1165-1238`,
     `hud_exobiology.rs:822`, `explorer.rs:403-405`, `tactical_hud.rs:19`: **The journal's vocabulary is re-declared

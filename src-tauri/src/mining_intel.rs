@@ -514,7 +514,7 @@ fn recommend(scan: &Scan, profile: &Profile, free: Option<u64>, limpets: Option<
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-enum Status {
+pub enum Status {
     Active,
     Paused,
     AwaitingSale,
@@ -1232,7 +1232,132 @@ fn valuation(
         "partial": !missing.is_empty() || !stale.is_empty() || !limited.is_empty() })
 }
 
-fn trip_summary(trip: &Trip, now: i64) -> Value {
+/// One mineral's concentrations across a trip's scans.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct ConcentrationSummary {
+    pub scans: u64,
+    pub average: f64,
+    pub highest: f64,
+    pub distribution: [u64; 5],
+}
+
+/// A mining trip's totals, as the settings screen and history show them.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TripSummary {
+    pub id: String,
+    pub status: Status,
+    pub status_at: i64,
+    pub profile: String,
+    pub total_refined: u64,
+    pub refined: BTreeMap<String, u64>,
+    pub scans: u64,
+    pub qualifying_scans: u64,
+    pub excellent_scans: u64,
+    pub skipped_scans: u64,
+    pub motherlodes: u64,
+    pub eligible_scans: u64,
+    pub success_rate: Option<f64>,
+    pub tonnes_per_limpet: Option<f64>,
+    pub cracked: u64,
+    pub elapsed_ms: i64,
+    pub tracked_ms: i64,
+    pub paused_ms: i64,
+    pub tonnes_per_hour: Option<f64>,
+    pub concentrations: BTreeMap<String, ConcentrationSummary>,
+    pub sale_revenue: u64,
+    pub attributed_revenue: u64,
+    pub attribution_complete: bool,
+    pub recorded_margin: Option<i64>,
+    pub limpet_expenses: u64,
+    pub launches: BTreeMap<String, u64>,
+    pub last_sale_at: Option<i64>,
+}
+
+/// The part of a trip's summary the Tactical HUD shows.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TripBrief {
+    pub status: Status,
+    pub id: String,
+    pub status_at: i64,
+    pub sale_revenue: u64,
+    pub last_sale_at: Option<i64>,
+    pub total_refined: u64,
+    pub scans: u64,
+    pub qualifying_scans: u64,
+    pub cracked: u64,
+    pub tonnes_per_hour: Option<f64>,
+    pub tracked_ms: i64,
+}
+
+impl TripSummary {
+    /// The HUD's subset; the rate is left out when the profile hides it.
+    pub fn brief(&self, show_rate: bool) -> TripBrief {
+        TripBrief {
+            status: self.status,
+            id: self.id.clone(),
+            status_at: self.status_at,
+            sale_revenue: self.sale_revenue,
+            last_sale_at: self.last_sale_at,
+            total_refined: self.total_refined,
+            scans: self.scans,
+            qualifying_scans: self.qualifying_scans,
+            cracked: self.cracked,
+            tonnes_per_hour: self.tonnes_per_hour.filter(|_| show_rate),
+            tracked_ms: self.tracked_ms,
+        }
+    }
+}
+
+/// A trip as the mining view carries it: the full summary on the settings screen, the brief one for the HUD.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(untagged)]
+pub enum TripView {
+    Full(Box<TripSummary>),
+    Brief(TripBrief),
+}
+
+impl TripView {
+    pub fn id(&self) -> &str {
+        match self {
+            Self::Full(trip) => &trip.id,
+            Self::Brief(trip) => &trip.id,
+        }
+    }
+    pub fn status(&self) -> Status {
+        match self {
+            Self::Full(trip) => trip.status,
+            Self::Brief(trip) => trip.status,
+        }
+    }
+    pub fn status_at(&self) -> i64 {
+        match self {
+            Self::Full(trip) => trip.status_at,
+            Self::Brief(trip) => trip.status_at,
+        }
+    }
+    pub fn sale_revenue(&self) -> u64 {
+        match self {
+            Self::Full(trip) => trip.sale_revenue,
+            Self::Brief(trip) => trip.sale_revenue,
+        }
+    }
+    pub fn last_sale_at(&self) -> Option<i64> {
+        match self {
+            Self::Full(trip) => trip.last_sale_at,
+            Self::Brief(trip) => trip.last_sale_at,
+        }
+    }
+    pub fn total_refined(&self) -> u64 {
+        match self {
+            Self::Full(trip) => trip.total_refined,
+            Self::Brief(trip) => trip.total_refined,
+        }
+    }
+}
+
+fn trip_summary(trip: &Trip, now: i64) -> TripSummary {
     let total = trip
         .refined
         .values()
@@ -1253,8 +1378,13 @@ fn trip_summary(trip: &Trip, now: i64) -> Value {
         .iter()
         .map(|(key, x)| {
             (
-                key,
-                json!({"scans": x.count, "average": x.sum / x.count as f64, "highest": x.high, "distribution": x.distribution}),
+                key.clone(),
+                ConcentrationSummary {
+                    scans: x.count,
+                    average: x.sum / x.count as f64,
+                    highest: x.high,
+                    distribution: x.distribution,
+                },
             )
         })
         .collect::<BTreeMap<_, _>>();
@@ -1272,17 +1402,35 @@ fn trip_summary(trip: &Trip, now: i64) -> Value {
         .fold(0u64, u64::saturating_add);
     let success_rate = (trip.eligible_scans > 0)
         .then(|| 100. * trip.qualifying_scans as f64 / trip.eligible_scans as f64);
-    json!({"id":trip.id, "status":trip.status, "statusAt":trip.status_at, "profile":trip.profile.name,
-        "totalRefined":total, "refined":trip.refined, "scans":trip.scans, "qualifyingScans":trip.qualifying_scans,
-        "excellentScans":trip.excellent_scans, "skippedScans":trip.skipped_scans, "motherlodes":trip.motherlodes,
-        "eligibleScans":trip.eligible_scans,"successRate":success_rate,
-        "tonnesPerLimpet": (launches > 0).then(|| total as f64 / launches as f64),
-        "cracked":trip.cracked, "elapsedMs":elapsed, "trackedMs":trip.tracked_ms, "pausedMs":paused,
-        "tonnesPerHour": rate, "concentrations": avg, "saleRevenue":trip.sale_revenue, "attributedRevenue":trip.attributed_revenue,
-        "attributionComplete": sale_complete,
-        "recordedMargin": margin,
-        "limpetExpenses":trip.limpet_expenses, "launches":trip.launched_limpets,
-        "lastSaleAt":trip.sales.front().map(|sale| sale.at)})
+    TripSummary {
+        id: trip.id.clone(),
+        status: trip.status,
+        status_at: trip.status_at,
+        profile: trip.profile.name.clone(),
+        total_refined: total,
+        refined: trip.refined.clone(),
+        scans: trip.scans,
+        qualifying_scans: trip.qualifying_scans,
+        excellent_scans: trip.excellent_scans,
+        skipped_scans: trip.skipped_scans,
+        motherlodes: trip.motherlodes,
+        eligible_scans: trip.eligible_scans,
+        success_rate,
+        tonnes_per_limpet: (launches > 0).then(|| total as f64 / launches as f64),
+        cracked: trip.cracked,
+        elapsed_ms: elapsed,
+        tracked_ms: trip.tracked_ms,
+        paused_ms: paused,
+        tonnes_per_hour: rate,
+        concentrations: avg,
+        sale_revenue: trip.sale_revenue,
+        attributed_revenue: trip.attributed_revenue,
+        attribution_complete: sale_complete,
+        recorded_margin: margin,
+        limpet_expenses: trip.limpet_expenses,
+        launches: trip.launched_limpets.clone(),
+        last_sale_at: trip.sales.front().map(|sale| sale.at),
+    }
 }
 
 fn visible_scan<'a>(state: &'a MiningIntel, ship: &str, now: i64) -> Option<&'a Scan> {
@@ -1390,7 +1538,7 @@ pub struct CompletedTrip {
 }
 
 /// What mining intelligence shows now: sent to the screens as JSON and read field by field by the Tactical HUD.
-#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MiningView {
     pub scope: String,
@@ -1411,8 +1559,7 @@ pub struct MiningView {
     pub low_yield_notices: bool,
     pub production_milestone: u32,
     pub value_milestone: u64,
-    /// The trip summary (still untyped; see `trip_summary`).
-    pub trip: Option<Value>,
+    pub trip: Option<TripView>,
     pub last_completed: Option<CompletedTrip>,
     pub valuation: Value,
     /// Only with `detail`: profiles, scan history and diagnostics for the settings screen.
@@ -1447,7 +1594,14 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> MiningView {
         }
     });
     let trip = state.trip.as_ref();
-    let mut summary = trip.map(|trip| trip_summary(trip, now));
+    let summary = trip.map(|trip| {
+        let full = trip_summary(trip, now);
+        if detail {
+            TripView::Full(Box::new(full))
+        } else {
+            TripView::Brief(full.brief(profile.show_rate))
+        }
+    });
     let mut value = Value::Null;
     if (detail || profile.show_value) && (cargo.is_some() || trip.is_some()) {
         let cargo_keys = cargo.map(quantities).unwrap_or_default();
@@ -1461,31 +1615,6 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> MiningView {
             "production":production_keys.map(|rows| valuation(rows, &quotes, now, profile.quote_hours))});
         if detail {
             value["quotes"] = json!(quotes);
-        }
-    }
-    if !detail {
-        if let Some(ref mut row) = summary {
-            row.as_object_mut()
-                .expect("summary object")
-                .retain(|key, _| {
-                    [
-                        "status",
-                        "id",
-                        "statusAt",
-                        "saleRevenue",
-                        "lastSaleAt",
-                        "totalRefined",
-                        "scans",
-                        "qualifyingScans",
-                        "cracked",
-                        "tonnesPerHour",
-                        "trackedMs",
-                    ]
-                    .contains(&key.as_str())
-                });
-            if !profile.show_rate {
-                row["tonnesPerHour"] = Value::Null;
-            }
         }
     }
     let usage = cargo.zip(hold).and_then(|(cargo, n)| {
