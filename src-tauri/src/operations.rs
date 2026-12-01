@@ -236,8 +236,8 @@ pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
                     .and_then(time)
                     .is_some_and(|at| floor > 0 && at <= floor)
             })
-            .cloned()
             .take(20)
+            .cloned()
             .collect();
         // Manual sessions with no activity yet must remain explicitly started.
         if ops.mining.floor > 0 && !ops.mining.paused {

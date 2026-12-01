@@ -477,6 +477,20 @@ struct Boundary {
     stamp: i64,
     active: bool,
 }
+/// One poll of the journal folder: what the Tactical HUD reads on each pass of the journal watcher.
+#[derive(Clone, Copy)]
+pub struct Poll<'a> {
+    pub db: &'a Database,
+    pub directory: &'a Path,
+    /// The parsed `Status.json`, when the game wrote one.
+    pub status: Option<&'a Value>,
+    /// Start of the current game session, in Unix milliseconds; 0 when unknown.
+    pub session_ms: i64,
+    /// True while replaying older journals; replayed events never notify.
+    pub historical: bool,
+    /// True when this poll read new journal lines.
+    pub journal_changed: bool,
+}
 pub struct Production {
     revision: u64,
     lifecycle: &'static str,
@@ -642,16 +656,14 @@ impl Production {
     fn deliver(&mut self, item: Candidate, id: &str, now: i64, eligible: bool) {
         let system = self.text("nav.system").map(str::to_owned);
         let body = self.text("nav.body").map(str::to_owned);
-        self.engine.publish(
-            id,
-            &self.session,
-            system.as_deref(),
-            body.as_deref(),
-            item,
-            now,
-            eligible,
-            &self.prefs,
-        );
+        let origin = crate::hud_notifications::Origin {
+            source_id: id,
+            session: &self.session,
+            system: system.as_deref(),
+            body: body.as_deref(),
+        };
+        self.engine
+            .publish(origin, item, now, eligible, &self.prefs);
         self.changed();
     }
     pub fn latest(&self, now: i64) -> View {
@@ -742,17 +754,15 @@ impl Production {
             .map_or(0, |b| b.stamp)
     }
 
-    pub fn advance(
-        &mut self,
-        db: &Database,
-        directory: &Path,
-        status: Option<&Value>,
-        session_ms: i64,
-        historical: bool,
-        journal_changed: bool,
-        eligible: bool,
-        now: i64,
-    ) -> Result<()> {
+    pub fn advance(&mut self, poll: Poll, eligible: bool, now: i64) -> Result<()> {
+        let Poll {
+            db,
+            directory,
+            status,
+            session_ms,
+            historical,
+            journal_changed,
+        } = poll;
         let start = std::time::Instant::now();
         let revision = self.revision;
         if self.diagnostics.directory != directory.to_string_lossy() {
@@ -2197,8 +2207,15 @@ mod tests {
     ) {
         let added = journal::scan(db, dir, past).unwrap();
         let session = Production::session_boundary(db, dir);
-        p.advance(db, dir, s, session, past, added > 0, visible, now)
-            .unwrap();
+        let poll = Poll {
+            db,
+            directory: dir,
+            status: s,
+            session_ms: session,
+            historical: past,
+            journal_changed: added > 0,
+        };
+        p.advance(poll, visible, now).unwrap();
     }
     fn enabled() -> Production {
         let mut p = Production::default();

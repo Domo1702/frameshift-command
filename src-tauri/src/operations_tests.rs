@@ -85,9 +85,11 @@ fn collector_launches_are_scoped_idempotent_persistent_and_cleared_on_departure(
 }
 #[test]
 fn saved_price_and_collector_inputs_are_bounded() {
-    let mut p = operations::Preferences::default();
-    p.collector_capacity = Some(9999);
-    p.collector_lifetime = Some(99999);
+    let mut p = operations::Preferences {
+        collector_capacity: Some(9999),
+        collector_lifetime: Some(99999),
+        ..Default::default()
+    };
     p.price_quotes.insert(
         "tritium".into(),
         operations::PriceQuote {

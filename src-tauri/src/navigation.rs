@@ -756,10 +756,11 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
         n.telemetry["game_route"] =
             json!({"state":"observed","timestamp":at,"count":v["Route"].as_array().map(Vec::len)});
     }
-    if matches!(e, "CarrierStats" | "CarrierDepositFuel") {
-        if owned.is_some() && identity(v, "CarrierID") == owned {
-            n.telemetry["carrier_fuel"] = json!({"tank":if e=="CarrierStats"{v["FuelLevel"].clone()}else{v["Total"].clone()},"timestamp":at,"carrier":owned});
-        }
+    if matches!(e, "CarrierStats" | "CarrierDepositFuel")
+        && owned.is_some()
+        && identity(v, "CarrierID") == owned
+    {
+        n.telemetry["carrier_fuel"] = json!({"tank":if e=="CarrierStats"{v["FuelLevel"].clone()}else{v["Total"].clone()},"timestamp":at,"carrier":owned});
     }
     let Some(index) = n
         .active

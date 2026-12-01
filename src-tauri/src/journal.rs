@@ -548,7 +548,7 @@ mod tests {
             .write_all(delta.trim_end().as_bytes())
             .unwrap();
         assert_eq!(
-            scan_changed(&mut db, dir.path(), &[first.clone()]).unwrap(),
+            scan_changed(&mut db, dir.path(), std::slice::from_ref(&first)).unwrap(),
             0
         );
         fs::OpenOptions::new()

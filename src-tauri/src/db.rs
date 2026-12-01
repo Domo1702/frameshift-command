@@ -60,6 +60,854 @@ fn index_explorer(tx: &Connection, previous: &GalaxyState, next: &GalaxyState) -
     }
     Ok(())
 }
+fn index_powerplay_event(
+    tx: &Connection,
+    state: &GalaxyState,
+    event: &Value,
+    source: &str,
+) -> Result<()> {
+    let Some(c) = state
+        .active
+        .as_ref()
+        .and_then(|id| state.commanders.get(id))
+    else {
+        return Ok(());
+    };
+    if let Some(row) = c.powerplay.recent.last().filter(|r| r.id == source) {
+        tx.execute("INSERT OR REPLACE INTO powerplay_activity(commander,id,timestamp,session,system,event,power,data) VALUES(?,?,?,?,?,?,?,?)", params![c.id,row.id,row.timestamp,row.session,row.system.as_deref().unwrap_or(""),row.event,row.power.as_deref().unwrap_or(""),serde_json::to_string(row).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+    }
+    if ["Location", "FSDJump", "CarrierJump"].contains(&event["event"].as_str().unwrap_or("")) {
+        let id = event["SystemAddress"]
+            .as_u64()
+            .map(|n| n.to_string())
+            .unwrap_or_else(|| format!("name:{}", text(event, "StarSystem").to_lowercase()));
+        if let Some(row) = c.powerplay.systems.get(&id) {
+            tx.execute("INSERT OR REPLACE INTO powerplay_systems(commander,id,name,observed,power,state,data) VALUES(?,?,?,?,?,?,?)",params![c.id,row.id,row.name,row.observed_at,row.power.as_deref().unwrap_or(""),row.state.as_deref().unwrap_or(""),serde_json::to_string(row).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+        }
+    }
+    Ok(())
+}
+pub struct Database {
+    pub connection: Connection,
+    pub state: GalaxyState,
+}
+impl Database {
+    #[cfg(test)]
+    pub(crate) fn open_for_powerplay_test(connection: Connection) -> Result<Self> {
+        Self::from_connection(connection)
+    }
+    pub fn open(path: &Path) -> Result<Self> {
+        Self::from_connection(Connection::open(path).map_err(|e| e.to_string())?)
+    }
+    pub fn memory() -> Result<Self> {
+        Self::from_connection(Connection::open_in_memory().map_err(|e| e.to_string())?)
+    }
+    fn from_connection(connection: Connection) -> Result<Self> {
+        connection
+            .busy_timeout(std::time::Duration::from_secs(5))
+            .map_err(|e| e.to_string())?;
+        let health: String=connection.query_row("PRAGMA quick_check",[],|r|r.get(0)).map_err(|e|format!("Database health check failed. Preserve database and reimport from journals: {e}"))?;
+        if health != "ok" {
+            return Err(format!("Database is unhealthy ({health}); original file preserved. Restore a backup or move it aside and reimport."));
+        }
+        connection
+            .execute_batch(include_str!("../migrations/001_initial.sql"))
+            .map_err(|e| e.to_string())?;
+        connection
+            .execute_batch(include_str!("../migrations/002_powerplay.sql"))
+            .map_err(|e| e.to_string())?;
+        connection
+            .execute_batch(include_str!("../migrations/002_explorer.sql"))
+            .map_err(|e| e.to_string())?;
+        let raw: Option<String> = connection
+            .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
+            .optional()
+            .map_err(|e| e.to_string())?;
+        let state = match raw {
+            Some(s) => serde_json::from_str(&s)
+                .map_err(|e| format!("State projection is unreadable: {e}"))?,
+            None => GalaxyState::default(),
+        };
+        let mut db = Self { connection, state };
+        db.upgrade_signal_projection()?;
+        db.upgrade_surface_projection()?;
+        db.upgrade_credit_projection()?;
+        db.upgrade_engineering_projection()?;
+        db.upgrade_console_projection()?;
+        db.upgrade_ship_readings_projection()?;
+        db.upgrade_powerplay_projection()?;
+        db.upgrade_explorer_projection()?;
+        db.upgrade_carrier_projection()?;
+        db.upgrade_operations_projection()?;
+        db.upgrade_navigation_projection()?;
+        db.upgrade_material_projection()?;
+        if db
+            .state
+            .commanders
+            .values()
+            .any(crate::hud_exobiology::needs_hydration)
+        {
+            let mut next = db.state.clone();
+            for commander in next.commanders.values_mut() {
+                crate::hud_exobiology::hydrate(commander);
+            }
+            db.save_state(next)?;
+        }
+        Ok(db)
+    }
+    fn upgrade_material_projection(&mut self) -> Result<()> {
+        if self.get_pref("material_projection_version")? == Some(serde_json::json!(1)) {
+            return Ok(());
+        }
+        // Rebuild retained material events without reapplying credits, ships or
+        // notifications to saved state. Repair consumption after over-cap
+        // pickups too, rather than just hiding excessive totals in the UI.
+        let mut history = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Materials','MaterialCollected','MaterialDiscarded','MaterialTrade','EngineerCraft','Synthesis','TechnologyBroker','MissionCompleted') ORDER BY source,position").map_err(|e|e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
+                history.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{pos}"),
+                    true,
+                );
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, rebuilt) in history.commanders {
+            if !rebuilt.companion.contains_key("MaterialsSnapshot") {
+                continue;
+            }
+            if let Some(current) = next.commanders.get_mut(&id) {
+                current.materials = rebuilt.materials;
+                current.companion.insert(
+                    "MaterialsSnapshot".into(),
+                    rebuilt.companion["MaterialsSnapshot"].clone(),
+                );
+            }
+        }
+        self.save_state_and_prefs(
+            next,
+            &[("material_projection_version".into(), serde_json::json!(1))],
+        )
+    }
+    fn upgrade_navigation_projection(&mut self) -> Result<()> {
+        if self.get_pref("navigation_projection_version")? == Some(serde_json::json!(1)) {
+            return Ok(());
+        }
+        let mut next = self.state.clone();
+        // Reuse already persisted, dated journal records. Do not rebuild other projections
+        // or import historical route controls/announcements into the live channel.
+        for c in next.commanders.values_mut() {
+            let ship = c
+                .current_ship
+                .as_ref()
+                .and_then(|id| c.ships.get(id))
+                .cloned();
+            let carrier = crate::carrier::owned(&c.carrier).map(|c| c.stats.clone());
+            for (label, record) in [
+                ("Cached ship Loadout", ship),
+                ("Cached CarrierStats", carrier),
+            ] {
+                if let Some(record) = record {
+                    crate::navigation::apply(c, &record, label, true);
+                }
+            }
+        }
+        self.save_state_and_prefs(
+            next,
+            &[("navigation_projection_version".into(), serde_json::json!(1))],
+        )
+    }
+    fn upgrade_operations_projection(&mut self) -> Result<()> {
+        if self.get_pref("operations_projection_version")? == Some(serde_json::json!(2)) {
+            return Ok(());
+        }
+        let mut history = GalaxyState::default();
+        crate::operations::seed_controls(&self.state, &mut history);
+        {
+            let mut stmt = self
+                .connection
+                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
+                .map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
+                history.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{pos}"),
+                    true,
+                );
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, c) in history.commanders {
+            if let Some(current) = next.commanders.get_mut(&id) {
+                current.operations = c.operations;
+            }
+        }
+        self.save_state_and_prefs(
+            next,
+            &[("operations_projection_version".into(), serde_json::json!(2))],
+        )
+    }
+    fn upgrade_carrier_projection(&mut self) -> Result<()> {
+        if self.get_pref("carrier_projection_version")? == Some(serde_json::json!(1)) {
+            return Ok(());
+        }
+        let mut history = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','Docked') OR event LIKE 'Carrier%' ORDER BY source,position").map_err(|e|e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
+                history.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{pos}"),
+                    true,
+                );
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, observed) in history.commanders {
+            if let Some(c) = next.commanders.get_mut(&id) {
+                c.carrier = observed.carrier;
+            }
+        }
+        self.save_state_and_prefs(
+            next,
+            &[("carrier_projection_version".into(), serde_json::json!(1))],
+        )
+    }
+    fn upgrade_powerplay_projection(&mut self) -> Result<()> {
+        if self.get_pref("powerplay_projection_version")? == Some(serde_json::json!(1)) {
+            return Ok(());
+        }
+        let mut history = GalaxyState::default();
+        let tx = self.connection.transaction().map_err(|e| e.to_string())?;
+        tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;")
+            .map_err(|e| e.to_string())?;
+        {
+            let mut stmt=tx.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump') OR event LIKE 'Powerplay%' ORDER BY source,position").map_err(|e|e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
+                let event: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+                let key = format!("{source}:{pos}");
+                history.apply(&event, &key, true);
+                index_powerplay_event(&tx, &history, &event, &key)?;
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, c) in history.commanders {
+            if let Some(current) = next.commanders.get_mut(&id) {
+                current.powerplay = c.powerplay;
+                if let Some(v) = c.companion.get("Powerplay") {
+                    current.companion.insert("Powerplay".into(), v.clone());
+                }
+            }
+        }
+        persist_projection(&tx, &next)?;
+        tx.execute("INSERT OR REPLACE INTO preferences(key,data) VALUES('powerplay_projection_version','1')",[]).map_err(|e|e.to_string())?;
+        tx.commit().map_err(|e| e.to_string())?;
+        self.state = next;
+        Ok(())
+    }
+    fn upgrade_explorer_projection(&mut self) -> Result<()> {
+        if self.get_pref("explorer_projection_version")?
+            == Some(serde_json::json!(crate::explorer::VERSION))
+        {
+            return Ok(());
+        }
+        let mut history = GalaxyState::default();
+        {
+            let mut stmt = self
+                .connection
+                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
+                .map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
+                history.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{pos}"),
+                    true,
+                );
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, observed) in history.commanders {
+            if let Some(c) = next.commanders.get_mut(&id) {
+                let persisted_route = c.companion.get("NavRoute").cloned();
+                c.explorer = observed.explorer;
+                // Existing persisted companion snapshots may be newer than retained
+                // journal route markers. Reconcile only a genuinely newer snapshot.
+                if let Some(route) = persisted_route.filter(|r| {
+                    r["Route"].is_array() && text(r, "timestamp") > c.explorer.route_updated
+                }) {
+                    crate::explorer::apply(
+                        c,
+                        &route,
+                        &crate::state::Evidence::journal(
+                            "Persisted NavRoute",
+                            &text(&route, "timestamp"),
+                            true,
+                        ),
+                    );
+                }
+                for (key, row) in observed.surface_bodies {
+                    let target = c.surface_bodies.entry(key).or_insert(serde_json::json!({}));
+                    if let (Some(a), Some(b)) = (target.as_object_mut(), row.as_object()) {
+                        for (key, value) in b {
+                            a.entry(key.clone()).or_insert_with(|| value.clone());
+                        }
+                    }
+                }
+            }
+        }
+        self.save_state_and_prefs(
+            next,
+            &[(
+                "explorer_projection_version".into(),
+                serde_json::json!(crate::explorer::VERSION),
+            )],
+        )
+    }
+    // Repair only loadout freshness metadata. Do not reapply material/credit
+    // deltas or replace profiles, current ship pointers, status, layouts or offsets.
+    fn upgrade_ship_readings_projection(&mut self) -> Result<()> {
+        if self.get_pref("ship_readings_projection_version")? == Some(serde_json::json!(1)) {
+            return Ok(());
+        }
+        let mut history = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Loadout','ShipyardSwap','ShipyardNew','ShipyardSell','StoredShips','ModuleBuy','ModuleSell','ModuleStore','ModuleRetrieve','MassModuleStore','ModuleSwap','EngineerCraft') ORDER BY source,position").map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, position, raw) = row.map_err(|e| e.to_string())?;
+                history.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{position}"),
+                    true,
+                );
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, observed) in history.commanders {
+            if let Some(c) = next.commanders.get_mut(&id) {
+                for (ship_id, fresh) in observed.ships {
+                    if let Some(ship) = c.ships.get_mut(&ship_id) {
+                        if ship["Modules"] == fresh["Modules"]
+                            && ship["timestamp"] == fresh["timestamp"]
+                            && ship["loadout_status"] == fresh["loadout_status"]
+                            && fresh["loadout_stale_stats"].is_array()
+                        {
+                            ship["loadout_stale_stats"] = fresh["loadout_stale_stats"].clone();
+                        }
+                    }
+                }
+            }
+        }
+        self.save_state_and_prefs(
+            next,
+            &[(
+                "ship_readings_projection_version".into(),
+                serde_json::json!(1),
+            )],
+        )
+    }
+    // Recover only location/artwork metadata from retained history. Never apply
+    // inventory deltas, credit transactions, goals, plans or journal checkpoints.
+    fn upgrade_console_projection(&mut self) -> Result<()> {
+        if self.get_pref("console_projection_version")? == Some(serde_json::json!(2)) {
+            return Ok(());
+        }
+        let mut history = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','Docked','Undocked','Disembark','Embark','ApproachSettlement','Loadout','ShipyardSwap','ShipyardNew','Powerplay','PowerplayJoin','PowerplayLeave','PowerplayDefect','SquadronStartup','SquadronCreated','JoinedSquadron','LeftSquadron','KickedFromSquadron','DisbandedSquadron','FSSDiscoveryScan') ORDER BY source,position").map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, position, raw) = row.map_err(|e| e.to_string())?;
+                history.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{position}"),
+                    true,
+                );
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, observed) in history.commanders {
+            if let Some(c) = next.commanders.get_mut(&id) {
+                for key in ["Powerplay", "Squadron", "SystemSurvey"] {
+                    if let Some(value) = observed.companion.get(key) {
+                        c.companion.insert(key.into(), value.clone());
+                    }
+                }
+                if c.system["StarSystem"] == observed.system["StarSystem"]
+                    && c.system["SystemAddress"] == observed.system["SystemAddress"]
+                {
+                    for key in [
+                        "StationLocation",
+                        "LastDockedLocation",
+                        "DashboardArtwork",
+                        "NearbySettlement",
+                    ] {
+                        if let Some(value) = observed.companion.get(key) {
+                            // Existing persisted selections win for the same current identity.
+                            if key == "DashboardArtwork"
+                                && c.companion
+                                    .get(key)
+                                    .is_some_and(|old| old["systemKey"] == value["systemKey"])
+                            {
+                                continue;
+                            }
+                            c.companion.insert(key.into(), value.clone());
+                        } else {
+                            c.companion.remove(key);
+                        }
+                    }
+                    if let Some(system) = c.system.as_object_mut() {
+                        for field in crate::state::STATION_FIELDS
+                            .iter()
+                            .copied()
+                            .chain(std::iter::once("Docked"))
+                        {
+                            if observed.system[field].is_null() {
+                                system.remove(field);
+                            } else {
+                                system.insert(field.into(), observed.system[field].clone());
+                            }
+                        }
+                    }
+                }
+                for (ship_id, identity) in observed.ships {
+                    if let Some(ship) = c.ships.get_mut(&ship_id) {
+                        if ship["Ship"].is_null() && identity["Ship"].is_string() {
+                            ship["Ship"] = identity["Ship"].clone();
+                        }
+                    }
+                }
+            }
+        }
+        self.save_state_and_prefs(
+            next,
+            &[("console_projection_version".into(), serde_json::json!(2))],
+        )
+    }
+    // Backfill only engineering evidence. Do not replay material consumption or touch
+    // builds, manual goals, preferences, journal checkpoints or other projections.
+    fn upgrade_engineering_projection(&mut self) -> Result<()> {
+        if self.get_pref("engineering_projection_version")? == Some(serde_json::json!(2)) {
+            return Ok(());
+        }
+        let mut history = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Loadout','ShipyardSwap','ShipyardNew','EngineerProgress','EngineerContribution','EngineerCraft','Statistics') ORDER BY source,position").map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, position, raw) = row.map_err(|e| e.to_string())?;
+                history.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{position}"),
+                    true,
+                );
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, observed) in history.commanders {
+            if let Some(c) = next.commanders.get_mut(&id) {
+                for (key, value) in observed.companion {
+                    if key == "Statistics"
+                        || key.starts_with("EngineerContribution:")
+                        || key.starts_with("EngineerCraft:")
+                    {
+                        c.companion.insert(key, value);
+                    }
+                }
+                for (key, value) in observed.engineers {
+                    c.engineers.insert(key, value);
+                }
+            }
+        }
+        self.save_state_and_prefs(
+            next,
+            &[(
+                "engineering_projection_version".into(),
+                serde_json::json!(2),
+            )],
+        )
+    }
+    // Recalculate only credit balances from retained events once. Inventory,
+    // journal offsets and manually saved preferences remain untouched.
+    fn upgrade_credit_projection(&mut self) -> Result<()> {
+        if self.get_pref("credit_projection_version")? == Some(serde_json::json!(1)) {
+            return Ok(());
+        }
+        let mut ledger = GalaxyState::default();
+        {
+            let mut stmt = self
+                .connection
+                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
+                .map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, position, raw) = row.map_err(|e| e.to_string())?;
+                let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+                ledger.apply(&event, &format!("{source}:{position}"), true);
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, c) in &mut next.commanders {
+            if let Some(rebuilt) = ledger.commanders.get(id) {
+                c.credits = rebuilt.credits;
+            }
+        }
+        self.save_state_and_prefs(
+            next,
+            &[("credit_projection_version".into(), serde_json::json!(1))],
+        )
+    }
+    fn upgrade_surface_projection(&mut self) -> Result<()> {
+        if self.get_pref("surface_projection_version")? == Some(serde_json::json!(2)) {
+            return Ok(());
+        }
+        let mut surface = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','Scan','SAASignalsFound') ORDER BY source,position").map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, position, raw) = row.map_err(|e| e.to_string())?;
+                surface.apply(
+                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
+                    &format!("{source}:{position}"),
+                    true,
+                );
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, observations) in surface.commanders {
+            if let Some(c) = next.commanders.get_mut(&id) {
+                c.surface_bodies = observations.surface_bodies;
+            }
+        }
+        self.save_state_and_prefs(
+            next,
+            &[("surface_projection_version".into(), serde_json::json!(2))],
+        )
+    }
+    // Older versions retained only HGEs in the projection. Recover the wider signal
+    // list from retained raw events once, without replaying inventory or preferences.
+    fn upgrade_signal_projection(&mut self) -> Result<()> {
+        if self.get_pref("signal_projection_version")? == Some(serde_json::json!(3)) {
+            return Ok(());
+        }
+        let mut signals = GalaxyState::default();
+        {
+            let mut stmt = self.connection.prepare(
+                "SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','NavBeaconScan','FSSSignalDiscovered','SupercruiseEntry','SupercruiseExit') ORDER BY source,position"
+            ).map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (source, position, raw) = row.map_err(|e| e.to_string())?;
+                let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+                signals.apply(&event, &format!("{source}:{position}"), true);
+            }
+        }
+        let mut next = self.state.clone();
+        for (id, observations) in signals.commanders {
+            if let Some(c) = next.commanders.get_mut(&id) {
+                c.signals = observations.signals;
+                c.pending_signals = observations.pending_signals;
+                c.signal_scan = observations.signal_scan;
+                c.signal_flight = observations.signal_flight;
+            }
+        }
+        self.save_state_and_prefs(
+            next,
+            &[("signal_projection_version".into(), serde_json::json!(3))],
+        )
+    }
+    pub fn checkpoint(&self, source: &str) -> Result<(u64, String)> {
+        self.connection
+            .query_row(
+                "SELECT position,prefix FROM checkpoints WHERE source=?",
+                [source],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()
+            .map(|x| x.unwrap_or_default())
+            .map_err(|e| e.to_string())
+    }
+    pub fn ingest(
+        &mut self,
+        source: &str,
+        end: u64,
+        prefix: &str,
+        lines: &[(u64, Value)],
+        errors: &[(u64, String)],
+        historical: bool,
+    ) -> Result<usize> {
+        let tx = self.connection.transaction().map_err(|e| e.to_string())?;
+        let latest: Option<String> = tx
+            .query_row("SELECT MAX(source) FROM journal_events", [], |r| r.get(0))
+            .map_err(|e| e.to_string())?;
+        let mut next = self.state.clone();
+        let mut added = 0;
+        for (position, event) in lines {
+            let raw = event.to_string();
+            let n=tx.execute("INSERT OR IGNORE INTO journal_events(source,position,digest,timestamp,event,data) VALUES(?,?,?,?,?,?)",params![source,*position,digest(raw.as_bytes()),event["timestamp"].as_str().unwrap_or(""),event["event"].as_str().unwrap_or("Unknown"),raw]).map_err(|e|e.to_string())?;
+            if n > 0 {
+                next.apply(event, &format!("{source}:{position}"), historical);
+                index_powerplay_event(&tx, &next, event, &format!("{source}:{position}"))?;
+                added += 1;
+            }
+        }
+        // A previously missed historical file must be replayed in source order.
+        if added > 0 && latest.as_deref().is_some_and(|last| source < last) {
+            tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;")
+                .map_err(|e| e.to_string())?;
+            next = GalaxyState::default();
+            crate::operations::seed_controls(&self.state, &mut next);
+            crate::navigation::seed(&self.state, &mut next);
+            let mut stmt = tx
+                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
+                .map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, u64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|e| e.to_string())?;
+            for row in rows {
+                let (src, pos, raw) = row.map_err(|e| e.to_string())?;
+                let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+                next.apply(&event, &format!("{src}:{pos}"), true);
+                index_powerplay_event(&tx, &next, &event, &format!("{src}:{pos}"))?;
+            }
+            // Late history can add old jumps without changing the current location.
+            // Preserve the displayed selection for that same identity; the next
+            // actual transition still advances normally from this persisted index.
+            for (id, commander) in &mut next.commanders {
+                if let (Some(previous), Some(art)) = (
+                    self.state
+                        .commanders
+                        .get(id)
+                        .and_then(|c| c.companion.get("DashboardArtwork")),
+                    commander.companion.get_mut("DashboardArtwork"),
+                ) {
+                    for kind in ["system", "station"] {
+                        let key = format!("{kind}Key");
+                        let index = format!("{kind}Index");
+                        if previous[&key].is_string()
+                            && previous[&key] == art[&key]
+                            && previous[&index].is_u64()
+                        {
+                            art[&index] = previous[&index].clone();
+                        }
+                    }
+                }
+            }
+        }
+        for (position, message) in errors {
+            tx.execute(
+                "INSERT INTO diagnostics(source,position,message,created) VALUES(?,?,?,?)",
+                params![source, *position, message, Utc::now().to_rfc3339()],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        tx.execute("INSERT INTO checkpoints(source,position,prefix) VALUES(?,?,?) ON CONFLICT(source) DO UPDATE SET position=excluded.position,prefix=excluded.prefix",params![source,end,prefix]).map_err(|e|e.to_string())?;
+        persist_projection(&tx, &next)?;
+        index_explorer(&tx, &self.state, &next)?;
+        tx.commit().map_err(|e| e.to_string())?;
+        self.state = next;
+        Ok(added)
+    }
+    pub fn save_state(&mut self, state: GalaxyState) -> Result<()> {
+        self.save_state_and_prefs(state, &[])
+    }
+    pub fn save_state_and_prefs(
+        &mut self,
+        state: GalaxyState,
+        preferences: &[(String, Value)],
+    ) -> Result<()> {
+        let tx = self.connection.transaction().map_err(|e| e.to_string())?;
+        persist_projection(&tx, &state)?;
+        for (key, value) in preferences {
+            tx.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
+        }
+        index_explorer(&tx, &self.state, &state)?;
+        tx.commit().map_err(|e| e.to_string())?;
+        self.state = state;
+        Ok(())
+    }
+    pub fn get_pref(&self, key: &str) -> Result<Option<Value>> {
+        let raw: Option<String> = self
+            .connection
+            .query_row("SELECT data FROM preferences WHERE key=?", [key], |r| {
+                r.get(0)
+            })
+            .optional()
+            .map_err(|e| e.to_string())?;
+        raw.map(|s| serde_json::from_str(&s).map_err(|e| e.to_string()))
+            .transpose()
+    }
+    pub fn save_build(&self, build: &Value, owner: &str) -> Result<()> {
+        let id = build["id"]
+            .as_str()
+            .filter(|s| !s.is_empty())
+            .ok_or("Build must have an ID")?;
+        if build.to_string().len() > 500_000 {
+            return Err("Build exceeds size limit".into());
+        }
+        if owner != "local" && !self.state.commanders.contains_key(owner) {
+            return Err("Unknown build owner".into());
+        }
+        let existing: Option<String> = self
+            .connection
+            .query_row("SELECT commander FROM saved_builds WHERE id=?", [id], |r| {
+                r.get(0)
+            })
+            .optional()
+            .map_err(|e| e.to_string())?;
+        if existing
+            .as_deref()
+            .is_some_and(|previous| previous != owner)
+        {
+            return Err("Build belongs to a different owner; duplicate it before saving".into());
+        }
+        self.connection.execute("INSERT INTO saved_builds(id,commander,data,updated) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,updated=excluded.updated",params![id,owner,build.to_string(),Utc::now().to_rfc3339()]).map_err(|e|e.to_string())?;
+        Ok(())
+    }
+    pub fn delete_build(&self, id: &str, owner: &str) -> Result<()> {
+        if owner != "local" && !self.state.commanders.contains_key(owner) {
+            return Err("Unknown build owner".into());
+        }
+        let count = self
+            .connection
+            .execute(
+                "DELETE FROM saved_builds WHERE id=? AND (commander=? OR commander='local')",
+                params![id, owner],
+            )
+            .map_err(|e| e.to_string())?;
+        if count == 0 {
+            return Err("Build not found for this Commander".into());
+        }
+        Ok(())
+    }
+    pub fn set_pref(&self, key: &str, value: &Value) -> Result<()> {
+        self.connection.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
+        Ok(())
+    }
+    pub fn diagnostics(&self) -> Result<Vec<Value>> {
+        let mut stmt=self.connection.prepare("SELECT source,position,message,created FROM diagnostics ORDER BY id DESC LIMIT 100").map_err(|e|e.to_string())?;
+        let rows=stmt.query_map([],|r|Ok(serde_json::json!({"source":r.get::<_,String>(0)?,"position":r.get::<_,Option<u64>>(1)?,"message":r.get::<_,String>(2)?,"created":r.get::<_,String>(3)?}))).map_err(|e|e.to_string())?;
+        rows.collect::<std::result::Result<Vec<_>, _>>()
+            .map_err(|e| e.to_string())
+    }
+    pub fn backup(&self, path: &Path) -> Result<()> {
+        if path.exists() {
+            return Err(
+                "Choose a new backup filename; existing files are never overwritten.".into(),
+            );
+        }
+        self.connection
+            .backup("main", path, None)
+            .map_err(|e| e.to_string())
+    }
+}
 #[cfg(test)]
 mod tests {
     #[test]
@@ -767,854 +1615,5 @@ mod tests {
         let before = serde_json::to_value(&db.state).unwrap();
         let db = Database::from_connection(db.connection).unwrap();
         assert_eq!(serde_json::to_value(&db.state).unwrap(), before);
-    }
-}
-fn index_powerplay_event(
-    tx: &Connection,
-    state: &GalaxyState,
-    event: &Value,
-    source: &str,
-) -> Result<()> {
-    let Some(c) = state
-        .active
-        .as_ref()
-        .and_then(|id| state.commanders.get(id))
-    else {
-        return Ok(());
-    };
-    if let Some(row) = c.powerplay.recent.last().filter(|r| r.id == source) {
-        tx.execute("INSERT OR REPLACE INTO powerplay_activity(commander,id,timestamp,session,system,event,power,data) VALUES(?,?,?,?,?,?,?,?)", params![c.id,row.id,row.timestamp,row.session,row.system.as_deref().unwrap_or(""),row.event,row.power.as_deref().unwrap_or(""),serde_json::to_string(row).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
-    }
-    if ["Location", "FSDJump", "CarrierJump"].contains(&event["event"].as_str().unwrap_or("")) {
-        let id = event["SystemAddress"]
-            .as_u64()
-            .map(|n| n.to_string())
-            .unwrap_or_else(|| format!("name:{}", text(event, "StarSystem").to_lowercase()));
-        if let Some(row) = c.powerplay.systems.get(&id) {
-            tx.execute("INSERT OR REPLACE INTO powerplay_systems(commander,id,name,observed,power,state,data) VALUES(?,?,?,?,?,?,?)",params![c.id,row.id,row.name,row.observed_at,row.power.as_deref().unwrap_or(""),row.state.as_deref().unwrap_or(""),serde_json::to_string(row).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
-        }
-    }
-    Ok(())
-}
-pub struct Database {
-    pub connection: Connection,
-    pub state: GalaxyState,
-}
-impl Database {
-    #[cfg(test)]
-    pub(crate) fn open_for_powerplay_test(connection: Connection) -> Result<Self> {
-        Self::from_connection(connection)
-    }
-    pub fn open(path: &Path) -> Result<Self> {
-        Self::from_connection(Connection::open(path).map_err(|e| e.to_string())?)
-    }
-    pub fn memory() -> Result<Self> {
-        Self::from_connection(Connection::open_in_memory().map_err(|e| e.to_string())?)
-    }
-    fn from_connection(connection: Connection) -> Result<Self> {
-        connection
-            .busy_timeout(std::time::Duration::from_secs(5))
-            .map_err(|e| e.to_string())?;
-        let health: String=connection.query_row("PRAGMA quick_check",[],|r|r.get(0)).map_err(|e|format!("Database health check failed. Preserve database and reimport from journals: {e}"))?;
-        if health != "ok" {
-            return Err(format!("Database is unhealthy ({health}); original file preserved. Restore a backup or move it aside and reimport."));
-        }
-        connection
-            .execute_batch(include_str!("../migrations/001_initial.sql"))
-            .map_err(|e| e.to_string())?;
-        connection
-            .execute_batch(include_str!("../migrations/002_powerplay.sql"))
-            .map_err(|e| e.to_string())?;
-        connection
-            .execute_batch(include_str!("../migrations/002_explorer.sql"))
-            .map_err(|e| e.to_string())?;
-        let raw: Option<String> = connection
-            .query_row("SELECT data FROM projection WHERE id=1", [], |r| r.get(0))
-            .optional()
-            .map_err(|e| e.to_string())?;
-        let state = match raw {
-            Some(s) => serde_json::from_str(&s)
-                .map_err(|e| format!("State projection is unreadable: {e}"))?,
-            None => GalaxyState::default(),
-        };
-        let mut db = Self { connection, state };
-        db.upgrade_signal_projection()?;
-        db.upgrade_surface_projection()?;
-        db.upgrade_credit_projection()?;
-        db.upgrade_engineering_projection()?;
-        db.upgrade_console_projection()?;
-        db.upgrade_ship_readings_projection()?;
-        db.upgrade_powerplay_projection()?;
-        db.upgrade_explorer_projection()?;
-        db.upgrade_carrier_projection()?;
-        db.upgrade_operations_projection()?;
-        db.upgrade_navigation_projection()?;
-        db.upgrade_material_projection()?;
-        if db
-            .state
-            .commanders
-            .values()
-            .any(crate::hud_exobiology::needs_hydration)
-        {
-            let mut next = db.state.clone();
-            for commander in next.commanders.values_mut() {
-                crate::hud_exobiology::hydrate(commander);
-            }
-            db.save_state(next)?;
-        }
-        Ok(db)
-    }
-    fn upgrade_material_projection(&mut self) -> Result<()> {
-        if self.get_pref("material_projection_version")? == Some(serde_json::json!(1)) {
-            return Ok(());
-        }
-        // Rebuild retained material events without reapplying credits, ships or
-        // notifications to saved state. Repair consumption after over-cap
-        // pickups too, rather than just hiding excessive totals in the UI.
-        let mut history = GalaxyState::default();
-        {
-            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Materials','MaterialCollected','MaterialDiscarded','MaterialTrade','EngineerCraft','Synthesis','TechnologyBroker','MissionCompleted') ORDER BY source,position").map_err(|e|e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{pos}"),
-                    true,
-                );
-            }
-        }
-        let mut next = self.state.clone();
-        for (id, rebuilt) in history.commanders {
-            if !rebuilt.companion.contains_key("MaterialsSnapshot") {
-                continue;
-            }
-            if let Some(current) = next.commanders.get_mut(&id) {
-                current.materials = rebuilt.materials;
-                current.companion.insert(
-                    "MaterialsSnapshot".into(),
-                    rebuilt.companion["MaterialsSnapshot"].clone(),
-                );
-            }
-        }
-        self.save_state_and_prefs(
-            next,
-            &[("material_projection_version".into(), serde_json::json!(1))],
-        )
-    }
-    fn upgrade_navigation_projection(&mut self) -> Result<()> {
-        if self.get_pref("navigation_projection_version")? == Some(serde_json::json!(1)) {
-            return Ok(());
-        }
-        let mut next = self.state.clone();
-        // Reuse already persisted, dated journal records. Do not rebuild other projections
-        // or import historical route controls/announcements into the live channel.
-        for c in next.commanders.values_mut() {
-            let ship = c
-                .current_ship
-                .as_ref()
-                .and_then(|id| c.ships.get(id))
-                .cloned();
-            let carrier = crate::carrier::owned(&c.carrier).map(|c| c.stats.clone());
-            for (label, record) in [
-                ("Cached ship Loadout", ship),
-                ("Cached CarrierStats", carrier),
-            ] {
-                if let Some(record) = record {
-                    crate::navigation::apply(c, &record, label, true);
-                }
-            }
-        }
-        self.save_state_and_prefs(
-            next,
-            &[("navigation_projection_version".into(), serde_json::json!(1))],
-        )
-    }
-    fn upgrade_operations_projection(&mut self) -> Result<()> {
-        if self.get_pref("operations_projection_version")? == Some(serde_json::json!(2)) {
-            return Ok(());
-        }
-        let mut history = GalaxyState::default();
-        crate::operations::seed_controls(&self.state, &mut history);
-        {
-            let mut stmt = self
-                .connection
-                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
-                .map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{pos}"),
-                    true,
-                );
-            }
-        }
-        let mut next = self.state.clone();
-        for (id, c) in history.commanders {
-            if let Some(current) = next.commanders.get_mut(&id) {
-                current.operations = c.operations;
-            }
-        }
-        self.save_state_and_prefs(
-            next,
-            &[("operations_projection_version".into(), serde_json::json!(2))],
-        )
-    }
-    fn upgrade_carrier_projection(&mut self) -> Result<()> {
-        if self.get_pref("carrier_projection_version")? == Some(serde_json::json!(1)) {
-            return Ok(());
-        }
-        let mut history = GalaxyState::default();
-        {
-            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','Docked') OR event LIKE 'Carrier%' ORDER BY source,position").map_err(|e|e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{pos}"),
-                    true,
-                );
-            }
-        }
-        let mut next = self.state.clone();
-        for (id, observed) in history.commanders {
-            if let Some(c) = next.commanders.get_mut(&id) {
-                c.carrier = observed.carrier;
-            }
-        }
-        self.save_state_and_prefs(
-            next,
-            &[("carrier_projection_version".into(), serde_json::json!(1))],
-        )
-    }
-    fn upgrade_powerplay_projection(&mut self) -> Result<()> {
-        if self.get_pref("powerplay_projection_version")? == Some(serde_json::json!(1)) {
-            return Ok(());
-        }
-        let mut history = GalaxyState::default();
-        let tx = self.connection.transaction().map_err(|e| e.to_string())?;
-        tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;")
-            .map_err(|e| e.to_string())?;
-        {
-            let mut stmt=tx.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump') OR event LIKE 'Powerplay%' ORDER BY source,position").map_err(|e|e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
-                let event: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
-                let key = format!("{source}:{pos}");
-                history.apply(&event, &key, true);
-                index_powerplay_event(&tx, &history, &event, &key)?;
-            }
-        }
-        let mut next = self.state.clone();
-        for (id, c) in history.commanders {
-            if let Some(current) = next.commanders.get_mut(&id) {
-                current.powerplay = c.powerplay;
-                if let Some(v) = c.companion.get("Powerplay") {
-                    current.companion.insert("Powerplay".into(), v.clone());
-                }
-            }
-        }
-        persist_projection(&tx, &next)?;
-        tx.execute("INSERT OR REPLACE INTO preferences(key,data) VALUES('powerplay_projection_version','1')",[]).map_err(|e|e.to_string())?;
-        tx.commit().map_err(|e| e.to_string())?;
-        self.state = next;
-        Ok(())
-    }
-    fn upgrade_explorer_projection(&mut self) -> Result<()> {
-        if self.get_pref("explorer_projection_version")?
-            == Some(serde_json::json!(crate::explorer::VERSION))
-        {
-            return Ok(());
-        }
-        let mut history = GalaxyState::default();
-        {
-            let mut stmt = self
-                .connection
-                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
-                .map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, pos, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{pos}"),
-                    true,
-                );
-            }
-        }
-        let mut next = self.state.clone();
-        for (id, observed) in history.commanders {
-            if let Some(c) = next.commanders.get_mut(&id) {
-                let persisted_route = c.companion.get("NavRoute").cloned();
-                c.explorer = observed.explorer;
-                // Existing persisted companion snapshots may be newer than retained
-                // journal route markers. Reconcile only a genuinely newer snapshot.
-                if let Some(route) = persisted_route.filter(|r| {
-                    r["Route"].is_array() && text(r, "timestamp") > c.explorer.route_updated
-                }) {
-                    crate::explorer::apply(
-                        c,
-                        &route,
-                        &crate::state::Evidence::journal(
-                            "Persisted NavRoute",
-                            &text(&route, "timestamp"),
-                            true,
-                        ),
-                    );
-                }
-                for (key, row) in observed.surface_bodies {
-                    let target = c.surface_bodies.entry(key).or_insert(serde_json::json!({}));
-                    if let (Some(a), Some(b)) = (target.as_object_mut(), row.as_object()) {
-                        for (key, value) in b {
-                            a.entry(key.clone()).or_insert_with(|| value.clone());
-                        }
-                    }
-                }
-            }
-        }
-        self.save_state_and_prefs(
-            next,
-            &[(
-                "explorer_projection_version".into(),
-                serde_json::json!(crate::explorer::VERSION),
-            )],
-        )
-    }
-    // Repair only loadout freshness metadata. Do not reapply material/credit
-    // deltas or replace profiles, current ship pointers, status, layouts or offsets.
-    fn upgrade_ship_readings_projection(&mut self) -> Result<()> {
-        if self.get_pref("ship_readings_projection_version")? == Some(serde_json::json!(1)) {
-            return Ok(());
-        }
-        let mut history = GalaxyState::default();
-        {
-            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Loadout','ShipyardSwap','ShipyardNew','ShipyardSell','StoredShips','ModuleBuy','ModuleSell','ModuleStore','ModuleRetrieve','MassModuleStore','ModuleSwap','EngineerCraft') ORDER BY source,position").map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, position, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{position}"),
-                    true,
-                );
-            }
-        }
-        let mut next = self.state.clone();
-        for (id, observed) in history.commanders {
-            if let Some(c) = next.commanders.get_mut(&id) {
-                for (ship_id, fresh) in observed.ships {
-                    if let Some(ship) = c.ships.get_mut(&ship_id) {
-                        if ship["Modules"] == fresh["Modules"]
-                            && ship["timestamp"] == fresh["timestamp"]
-                            && ship["loadout_status"] == fresh["loadout_status"]
-                        {
-                            if fresh["loadout_stale_stats"].is_array() {
-                                ship["loadout_stale_stats"] = fresh["loadout_stale_stats"].clone();
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        self.save_state_and_prefs(
-            next,
-            &[(
-                "ship_readings_projection_version".into(),
-                serde_json::json!(1),
-            )],
-        )
-    }
-    // Recover only location/artwork metadata from retained history. Never apply
-    // inventory deltas, credit transactions, goals, plans or journal checkpoints.
-    fn upgrade_console_projection(&mut self) -> Result<()> {
-        if self.get_pref("console_projection_version")? == Some(serde_json::json!(2)) {
-            return Ok(());
-        }
-        let mut history = GalaxyState::default();
-        {
-            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','Docked','Undocked','Disembark','Embark','ApproachSettlement','Loadout','ShipyardSwap','ShipyardNew','Powerplay','PowerplayJoin','PowerplayLeave','PowerplayDefect','SquadronStartup','SquadronCreated','JoinedSquadron','LeftSquadron','KickedFromSquadron','DisbandedSquadron','FSSDiscoveryScan') ORDER BY source,position").map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, position, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{position}"),
-                    true,
-                );
-            }
-        }
-        let mut next = self.state.clone();
-        for (id, observed) in history.commanders {
-            if let Some(c) = next.commanders.get_mut(&id) {
-                for key in ["Powerplay", "Squadron", "SystemSurvey"] {
-                    if let Some(value) = observed.companion.get(key) {
-                        c.companion.insert(key.into(), value.clone());
-                    }
-                }
-                if c.system["StarSystem"] == observed.system["StarSystem"]
-                    && c.system["SystemAddress"] == observed.system["SystemAddress"]
-                {
-                    for key in [
-                        "StationLocation",
-                        "LastDockedLocation",
-                        "DashboardArtwork",
-                        "NearbySettlement",
-                    ] {
-                        if let Some(value) = observed.companion.get(key) {
-                            // Existing persisted selections win for the same current identity.
-                            if key == "DashboardArtwork"
-                                && c.companion
-                                    .get(key)
-                                    .is_some_and(|old| old["systemKey"] == value["systemKey"])
-                            {
-                                continue;
-                            }
-                            c.companion.insert(key.into(), value.clone());
-                        } else {
-                            c.companion.remove(key);
-                        }
-                    }
-                    if let Some(system) = c.system.as_object_mut() {
-                        for field in crate::state::STATION_FIELDS
-                            .iter()
-                            .copied()
-                            .chain(std::iter::once("Docked"))
-                        {
-                            if observed.system[field].is_null() {
-                                system.remove(field);
-                            } else {
-                                system.insert(field.into(), observed.system[field].clone());
-                            }
-                        }
-                    }
-                }
-                for (ship_id, identity) in observed.ships {
-                    if let Some(ship) = c.ships.get_mut(&ship_id) {
-                        if ship["Ship"].is_null() && identity["Ship"].is_string() {
-                            ship["Ship"] = identity["Ship"].clone();
-                        }
-                    }
-                }
-            }
-        }
-        self.save_state_and_prefs(
-            next,
-            &[("console_projection_version".into(), serde_json::json!(2))],
-        )
-    }
-    // Backfill only engineering evidence. Do not replay material consumption or touch
-    // builds, manual goals, preferences, journal checkpoints or other projections.
-    fn upgrade_engineering_projection(&mut self) -> Result<()> {
-        if self.get_pref("engineering_projection_version")? == Some(serde_json::json!(2)) {
-            return Ok(());
-        }
-        let mut history = GalaxyState::default();
-        {
-            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Loadout','ShipyardSwap','ShipyardNew','EngineerProgress','EngineerContribution','EngineerCraft','Statistics') ORDER BY source,position").map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, position, raw) = row.map_err(|e| e.to_string())?;
-                history.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{position}"),
-                    true,
-                );
-            }
-        }
-        let mut next = self.state.clone();
-        for (id, observed) in history.commanders {
-            if let Some(c) = next.commanders.get_mut(&id) {
-                for (key, value) in observed.companion {
-                    if key == "Statistics"
-                        || key.starts_with("EngineerContribution:")
-                        || key.starts_with("EngineerCraft:")
-                    {
-                        c.companion.insert(key, value);
-                    }
-                }
-                for (key, value) in observed.engineers {
-                    c.engineers.insert(key, value);
-                }
-            }
-        }
-        self.save_state_and_prefs(
-            next,
-            &[(
-                "engineering_projection_version".into(),
-                serde_json::json!(2),
-            )],
-        )
-    }
-    // Recalculate only credit balances from retained events once. Inventory,
-    // journal offsets and manually saved preferences remain untouched.
-    fn upgrade_credit_projection(&mut self) -> Result<()> {
-        if self.get_pref("credit_projection_version")? == Some(serde_json::json!(1)) {
-            return Ok(());
-        }
-        let mut ledger = GalaxyState::default();
-        {
-            let mut stmt = self
-                .connection
-                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
-                .map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, position, raw) = row.map_err(|e| e.to_string())?;
-                let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
-                ledger.apply(&event, &format!("{source}:{position}"), true);
-            }
-        }
-        let mut next = self.state.clone();
-        for (id, c) in &mut next.commanders {
-            if let Some(rebuilt) = ledger.commanders.get(id) {
-                c.credits = rebuilt.credits;
-            }
-        }
-        self.save_state_and_prefs(
-            next,
-            &[("credit_projection_version".into(), serde_json::json!(1))],
-        )
-    }
-    fn upgrade_surface_projection(&mut self) -> Result<()> {
-        if self.get_pref("surface_projection_version")? == Some(serde_json::json!(2)) {
-            return Ok(());
-        }
-        let mut surface = GalaxyState::default();
-        {
-            let mut stmt = self.connection.prepare("SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','Scan','SAASignalsFound') ORDER BY source,position").map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, position, raw) = row.map_err(|e| e.to_string())?;
-                surface.apply(
-                    &serde_json::from_str(&raw).map_err(|e| e.to_string())?,
-                    &format!("{source}:{position}"),
-                    true,
-                );
-            }
-        }
-        let mut next = self.state.clone();
-        for (id, observations) in surface.commanders {
-            if let Some(c) = next.commanders.get_mut(&id) {
-                c.surface_bodies = observations.surface_bodies;
-            }
-        }
-        self.save_state_and_prefs(
-            next,
-            &[("surface_projection_version".into(), serde_json::json!(2))],
-        )
-    }
-    // Older versions retained only HGEs in the projection. Recover the wider signal
-    // list from retained raw events once, without replaying inventory or preferences.
-    fn upgrade_signal_projection(&mut self) -> Result<()> {
-        if self.get_pref("signal_projection_version")? == Some(serde_json::json!(3)) {
-            return Ok(());
-        }
-        let mut signals = GalaxyState::default();
-        {
-            let mut stmt = self.connection.prepare(
-                "SELECT source,position,data FROM journal_events WHERE event IN ('Fileheader','Commander','LoadGame','Location','FSDJump','CarrierJump','NavBeaconScan','FSSSignalDiscovered','SupercruiseEntry','SupercruiseExit') ORDER BY source,position"
-            ).map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (source, position, raw) = row.map_err(|e| e.to_string())?;
-                let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
-                signals.apply(&event, &format!("{source}:{position}"), true);
-            }
-        }
-        let mut next = self.state.clone();
-        for (id, observations) in signals.commanders {
-            if let Some(c) = next.commanders.get_mut(&id) {
-                c.signals = observations.signals;
-                c.pending_signals = observations.pending_signals;
-                c.signal_scan = observations.signal_scan;
-                c.signal_flight = observations.signal_flight;
-            }
-        }
-        self.save_state_and_prefs(
-            next,
-            &[("signal_projection_version".into(), serde_json::json!(3))],
-        )
-    }
-    pub fn checkpoint(&self, source: &str) -> Result<(u64, String)> {
-        self.connection
-            .query_row(
-                "SELECT position,prefix FROM checkpoints WHERE source=?",
-                [source],
-                |r| Ok((r.get(0)?, r.get(1)?)),
-            )
-            .optional()
-            .map(|x| x.unwrap_or_default())
-            .map_err(|e| e.to_string())
-    }
-    pub fn ingest(
-        &mut self,
-        source: &str,
-        end: u64,
-        prefix: &str,
-        lines: &[(u64, Value)],
-        errors: &[(u64, String)],
-        historical: bool,
-    ) -> Result<usize> {
-        let tx = self.connection.transaction().map_err(|e| e.to_string())?;
-        let latest: Option<String> = tx
-            .query_row("SELECT MAX(source) FROM journal_events", [], |r| r.get(0))
-            .map_err(|e| e.to_string())?;
-        let mut next = self.state.clone();
-        let mut added = 0;
-        for (position, event) in lines {
-            let raw = event.to_string();
-            let n=tx.execute("INSERT OR IGNORE INTO journal_events(source,position,digest,timestamp,event,data) VALUES(?,?,?,?,?,?)",params![source,*position,digest(raw.as_bytes()),event["timestamp"].as_str().unwrap_or(""),event["event"].as_str().unwrap_or("Unknown"),raw]).map_err(|e|e.to_string())?;
-            if n > 0 {
-                next.apply(event, &format!("{source}:{position}"), historical);
-                index_powerplay_event(&tx, &next, event, &format!("{source}:{position}"))?;
-                added += 1;
-            }
-        }
-        // A previously missed historical file must be replayed in source order.
-        if added > 0 && latest.as_deref().is_some_and(|last| source < last) {
-            tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;")
-                .map_err(|e| e.to_string())?;
-            next = GalaxyState::default();
-            crate::operations::seed_controls(&self.state, &mut next);
-            crate::navigation::seed(&self.state, &mut next);
-            let mut stmt = tx
-                .prepare("SELECT source,position,data FROM journal_events ORDER BY source,position")
-                .map_err(|e| e.to_string())?;
-            let rows = stmt
-                .query_map([], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, u64>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                })
-                .map_err(|e| e.to_string())?;
-            for row in rows {
-                let (src, pos, raw) = row.map_err(|e| e.to_string())?;
-                let event = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
-                next.apply(&event, &format!("{src}:{pos}"), true);
-                index_powerplay_event(&tx, &next, &event, &format!("{src}:{pos}"))?;
-            }
-            // Late history can add old jumps without changing the current location.
-            // Preserve the displayed selection for that same identity; the next
-            // actual transition still advances normally from this persisted index.
-            for (id, commander) in &mut next.commanders {
-                if let (Some(previous), Some(art)) = (
-                    self.state
-                        .commanders
-                        .get(id)
-                        .and_then(|c| c.companion.get("DashboardArtwork")),
-                    commander.companion.get_mut("DashboardArtwork"),
-                ) {
-                    for kind in ["system", "station"] {
-                        let key = format!("{kind}Key");
-                        let index = format!("{kind}Index");
-                        if previous[&key].is_string()
-                            && previous[&key] == art[&key]
-                            && previous[&index].is_u64()
-                        {
-                            art[&index] = previous[&index].clone();
-                        }
-                    }
-                }
-            }
-        }
-        for (position, message) in errors {
-            tx.execute(
-                "INSERT INTO diagnostics(source,position,message,created) VALUES(?,?,?,?)",
-                params![source, *position, message, Utc::now().to_rfc3339()],
-            )
-            .map_err(|e| e.to_string())?;
-        }
-        tx.execute("INSERT INTO checkpoints(source,position,prefix) VALUES(?,?,?) ON CONFLICT(source) DO UPDATE SET position=excluded.position,prefix=excluded.prefix",params![source,end,prefix]).map_err(|e|e.to_string())?;
-        persist_projection(&tx, &next)?;
-        index_explorer(&tx, &self.state, &next)?;
-        tx.commit().map_err(|e| e.to_string())?;
-        self.state = next;
-        Ok(added)
-    }
-    pub fn save_state(&mut self, state: GalaxyState) -> Result<()> {
-        self.save_state_and_prefs(state, &[])
-    }
-    pub fn save_state_and_prefs(
-        &mut self,
-        state: GalaxyState,
-        preferences: &[(String, Value)],
-    ) -> Result<()> {
-        let tx = self.connection.transaction().map_err(|e| e.to_string())?;
-        persist_projection(&tx, &state)?;
-        for (key, value) in preferences {
-            tx.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
-        }
-        index_explorer(&tx, &self.state, &state)?;
-        tx.commit().map_err(|e| e.to_string())?;
-        self.state = state;
-        Ok(())
-    }
-    pub fn get_pref(&self, key: &str) -> Result<Option<Value>> {
-        let raw: Option<String> = self
-            .connection
-            .query_row("SELECT data FROM preferences WHERE key=?", [key], |r| {
-                r.get(0)
-            })
-            .optional()
-            .map_err(|e| e.to_string())?;
-        raw.map(|s| serde_json::from_str(&s).map_err(|e| e.to_string()))
-            .transpose()
-    }
-    pub fn save_build(&self, build: &Value, owner: &str) -> Result<()> {
-        let id = build["id"]
-            .as_str()
-            .filter(|s| !s.is_empty())
-            .ok_or("Build must have an ID")?;
-        if build.to_string().len() > 500_000 {
-            return Err("Build exceeds size limit".into());
-        }
-        if owner != "local" && !self.state.commanders.contains_key(owner) {
-            return Err("Unknown build owner".into());
-        }
-        let existing: Option<String> = self
-            .connection
-            .query_row("SELECT commander FROM saved_builds WHERE id=?", [id], |r| {
-                r.get(0)
-            })
-            .optional()
-            .map_err(|e| e.to_string())?;
-        if existing
-            .as_deref()
-            .is_some_and(|previous| previous != owner)
-        {
-            return Err("Build belongs to a different owner; duplicate it before saving".into());
-        }
-        self.connection.execute("INSERT INTO saved_builds(id,commander,data,updated) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,updated=excluded.updated",params![id,owner,build.to_string(),Utc::now().to_rfc3339()]).map_err(|e|e.to_string())?;
-        Ok(())
-    }
-    pub fn delete_build(&self, id: &str, owner: &str) -> Result<()> {
-        if owner != "local" && !self.state.commanders.contains_key(owner) {
-            return Err("Unknown build owner".into());
-        }
-        let count = self
-            .connection
-            .execute(
-                "DELETE FROM saved_builds WHERE id=? AND (commander=? OR commander='local')",
-                params![id, owner],
-            )
-            .map_err(|e| e.to_string())?;
-        if count == 0 {
-            return Err("Build not found for this Commander".into());
-        }
-        Ok(())
-    }
-    pub fn set_pref(&self, key: &str, value: &Value) -> Result<()> {
-        self.connection.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
-        Ok(())
-    }
-    pub fn diagnostics(&self) -> Result<Vec<Value>> {
-        let mut stmt=self.connection.prepare("SELECT source,position,message,created FROM diagnostics ORDER BY id DESC LIMIT 100").map_err(|e|e.to_string())?;
-        let rows=stmt.query_map([],|r|Ok(serde_json::json!({"source":r.get::<_,String>(0)?,"position":r.get::<_,Option<u64>>(1)?,"message":r.get::<_,String>(2)?,"created":r.get::<_,String>(3)?}))).map_err(|e|e.to_string())?;
-        rows.collect::<std::result::Result<Vec<_>, _>>()
-            .map_err(|e| e.to_string())
-    }
-    pub fn backup(&self, path: &Path) -> Result<()> {
-        if path.exists() {
-            return Err(
-                "Choose a new backup filename; existing files are never overwritten.".into(),
-            );
-        }
-        self.connection
-            .backup("main", path, None)
-            .map_err(|e| e.to_string())
     }
 }

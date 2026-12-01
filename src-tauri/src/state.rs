@@ -987,28 +987,26 @@ impl GalaxyState {
                 }
             }
             "Cargo" => {
-                if v["Inventory"].is_array() {
-                    if v["Vessel"].as_str().is_none_or(|s| s == "Ship") {
-                        c.cargo = v.clone();
-                        c.cargo["evidence"] = json!(evidence);
-                        c.cargo["frameshift_ship_id"] = json!(c.current_ship);
-                        if let Some(ledger) = c
-                            .companion
-                            .get_mut("CargoCosts")
-                            .and_then(Value::as_object_mut)
-                        {
-                            for (name, basis) in ledger {
-                                let count = v["Inventory"]
-                                    .as_array()
-                                    .unwrap()
-                                    .iter()
-                                    .find(|r| text(r, "Name").eq_ignore_ascii_case(name))
-                                    .and_then(|r| r["Count"].as_u64())
-                                    .unwrap_or(0);
-                                if basis["quantity"].as_u64() != Some(count) {
-                                    basis["cost"] = Value::Null;
-                                    basis["quantity"] = json!(count);
-                                }
+                if v["Inventory"].is_array() && v["Vessel"].as_str().is_none_or(|s| s == "Ship") {
+                    c.cargo = v.clone();
+                    c.cargo["evidence"] = json!(evidence);
+                    c.cargo["frameshift_ship_id"] = json!(c.current_ship);
+                    if let Some(ledger) = c
+                        .companion
+                        .get_mut("CargoCosts")
+                        .and_then(Value::as_object_mut)
+                    {
+                        for (name, basis) in ledger {
+                            let count = v["Inventory"]
+                                .as_array()
+                                .unwrap()
+                                .iter()
+                                .find(|r| text(r, "Name").eq_ignore_ascii_case(name))
+                                .and_then(|r| r["Count"].as_u64())
+                                .unwrap_or(0);
+                            if basis["quantity"].as_u64() != Some(count) {
+                                basis["cost"] = Value::Null;
+                                basis["quantity"] = json!(count);
                             }
                         }
                     }
@@ -1156,12 +1154,12 @@ impl GalaxyState {
                 c.companion.insert(event.clone(), status);
             }
             "Market" | "Outfitting" | "Shipyard" | "ModuleInfo" | "CarrierStats"
-            | "CarrierTradeOrder" | "CarrierBuy" => {
-                if event != "Market" || v["Items"].is_array() {
-                    let mut row = v.clone();
-                    row["evidence"] = json!(evidence);
-                    c.companion.insert(event.clone(), row);
-                }
+            | "CarrierTradeOrder" | "CarrierBuy"
+                if event != "Market" || v["Items"].is_array() =>
+            {
+                let mut row = v.clone();
+                row["evidence"] = json!(evidence);
+                c.companion.insert(event.clone(), row);
             }
             _ => {}
         }
@@ -1342,10 +1340,9 @@ mod tests {
             "history",
             true,
         );
-        assert!(s.commanders["F1:Live"]
+        assert!(!s.commanders["F1:Live"]
             .companion
-            .get("MaterialCollections")
-            .is_none());
+            .contains_key("MaterialCollections"));
         s.apply(
             &json!({"event":"Materials","Raw":[{"Name":"iron","Count":270}]}),
             "history",
@@ -1380,19 +1377,17 @@ mod tests {
             "live",
             false,
         );
-        assert!(s.commanders["F1:Live"]
+        assert!(!s.commanders["F1:Live"]
             .companion
-            .get("MaterialCollections")
-            .is_none());
+            .contains_key("MaterialCollections"));
         s.apply(
             &json!({"event":"LoadGame","Commander":"Other","FID":"F2"}),
             "live",
             false,
         );
-        assert!(s.commanders["F2:Live"]
+        assert!(!s.commanders["F2:Live"]
             .companion
-            .get("MaterialCollections")
-            .is_none());
+            .contains_key("MaterialCollections"));
     }
     #[test]
     fn material_bundle_overflow_is_capped_before_consumption_for_all_categories() {

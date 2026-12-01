@@ -55,19 +55,11 @@ pub fn cartographic_value(b: &Value) -> Option<u64> {
             .filter(|m| m.is_finite() && *m >= 0.0)
             .map(|m| (1200.0 * (1.0 + m / 66.25)).round() as u64);
     }
-    if b["PlanetClass"]
-        .as_str()
-        .filter(|s| !s.is_empty())
-        .is_none()
-    {
-        return None;
-    }
-    let Some(m) = b["MassEM"].as_f64().filter(|m| m.is_finite() && *m >= 0.0) else {
-        return None;
-    };
-    let Some(t) = b["TerraformState"].as_str() else {
-        return None;
-    };
+    b["PlanetClass"].as_str().filter(|s| !s.is_empty())?;
+    let m = b["MassEM"]
+        .as_f64()
+        .filter(|m| m.is_finite() && *m >= 0.0)?;
+    let t = b["TerraformState"].as_str()?;
     let kind = b["PlanetClass"].as_str().unwrap_or("").to_ascii_lowercase();
     let kind: String = kind.chars().filter(char::is_ascii_alphabetic).collect();
     let mut k = if kind.contains("ammonia") {
@@ -528,8 +520,10 @@ mod tests {
             placement((0, -1080, 1920, 1080), (440, 176), "top-centre", (40, 20)),
             (740, -1060, 440, 176)
         );
-        let mut s = OverlaySettings::default();
-        s.position = "bad".into();
+        let s = OverlaySettings {
+            position: "bad".into(),
+            ..Default::default()
+        };
         assert!(s.validate().is_err());
     }
     #[test]

@@ -283,9 +283,10 @@ fn download(
                 if manager.stopped() {
                     return Err("Voice installation cancelled".into());
                 }
-                match tokio::time::timeout(std::time::Duration::from_millis(100), &mut f).await {
-                    Ok(r) => return r.map_err(|e| format!("Voice download failed: {e}")),
-                    Err(_) => {}
+                if let Ok(r) =
+                    tokio::time::timeout(std::time::Duration::from_millis(100), &mut f).await
+                {
+                    return r.map_err(|e| format!("Voice download failed: {e}"));
                 }
             }
         }

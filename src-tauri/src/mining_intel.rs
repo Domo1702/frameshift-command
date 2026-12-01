@@ -1736,8 +1736,10 @@ mod tests {
         let path = directory.path().join("mining.sqlite");
         let mut db = Database::open(&path).unwrap();
         let id = c.id.clone();
-        let mut state = GalaxyState::default();
-        state.active = Some(id.clone());
+        let mut state = GalaxyState {
+            active: Some(id.clone()),
+            ..Default::default()
+        };
         state.commanders.insert(id.clone(), c);
         let c = state.commanders.get_mut(&id).unwrap();
         let now = 1_767_268_800_000;

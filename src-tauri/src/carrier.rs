@@ -214,10 +214,8 @@ pub fn apply(fleet: &mut Fleet, v: &Value) {
                 c.stats["FuelLevel"] = v["Total"].clone();
             }
         }
-        "CarrierDockingPermission" => {
-            if fresh(c, "access", at) {
-                c.stats["DockingAccess"] = v["DockingAccess"].clone();
-            }
+        "CarrierDockingPermission" if fresh(c, "access", at) => {
+            c.stats["DockingAccess"] = v["DockingAccess"].clone();
         }
         _ => {}
     }

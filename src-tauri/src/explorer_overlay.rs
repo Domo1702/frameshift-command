@@ -26,8 +26,11 @@ fn wake() {
         let _ = tx.send(());
     }
 }
+/// The game window: native handle, client area in screen pixels (x, y, width, height), and whether it has focus.
+type GameWindow = (usize, (i32, i32, u32, u32), bool);
 #[cfg(windows)]
 mod game {
+    use super::GameWindow;
     use windows_sys::{
         core::BOOL,
         Win32::{
@@ -42,7 +45,7 @@ mod game {
             },
         },
     };
-    unsafe fn bounds(hwnd: HWND) -> Option<(usize, (i32, i32, u32, u32), bool)> {
+    unsafe fn bounds(hwnd: HWND) -> Option<GameWindow> {
         if IsWindowVisible(hwnd) == 0 || IsIconic(hwnd) != 0 {
             return None;
         }
@@ -62,7 +65,7 @@ mod game {
         ))
     }
     unsafe extern "system" fn found(hwnd: HWND, data: LPARAM) -> BOOL {
-        let result = &mut *(data as *mut Option<(usize, (i32, i32, u32, u32), bool)>);
+        let result = &mut *(data as *mut Option<GameWindow>);
         let mut pid = 0;
         GetWindowThreadProcessId(hwnd, &mut pid);
         let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
@@ -85,7 +88,7 @@ mod game {
         }
         1
     }
-    pub fn window() -> Option<(usize, (i32, i32, u32, u32), bool)> {
+    pub fn window() -> Option<GameWindow> {
         unsafe {
             #[cfg(feature = "preview")]
             if let Ok(title) = std::env::var("FRAMESHIFT_OVERLAY_TEST_WINDOW_TITLE") {
@@ -103,7 +106,8 @@ mod game {
 }
 #[cfg(not(windows))]
 mod game {
-    pub fn window() -> Option<(usize, (i32, i32, u32, u32), bool)> {
+    use super::GameWindow;
+    pub fn window() -> Option<GameWindow> {
         None
     }
 }

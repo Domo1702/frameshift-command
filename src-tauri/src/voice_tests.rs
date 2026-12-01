@@ -60,10 +60,11 @@ fn malformed_preference_identifiers_are_bounded_without_unicode_panics() {
     assert!(!s.options.contains_key("unknown-future-option"));
 }
 fn settings() -> Settings {
-    let mut s = Settings::default();
-    s.enabled = true;
-    s.important_only = false;
-    s
+    Settings {
+        enabled: true,
+        important_only: false,
+        ..Default::default()
+    }
 }
 fn context() -> Context {
     Context {

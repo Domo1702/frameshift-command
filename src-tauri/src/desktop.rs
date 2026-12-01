@@ -147,12 +147,14 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
             if !flag.load(Ordering::SeqCst) {
                 let speech = hud.observe(
                     &app,
-                    &db,
-                    &directory,
-                    status.as_ref(),
-                    hud_session,
-                    historical,
-                    added > 0 || changed.is_none(),
+                    crate::hud_telemetry::Poll {
+                        db: &db,
+                        directory: &directory,
+                        status: status.as_ref(),
+                        session_ms: hud_session,
+                        historical,
+                        journal_changed: added > 0 || changed.is_none(),
+                    },
                 );
                 drop(db);
                 if !speech.is_empty() && !flag.load(Ordering::SeqCst) {

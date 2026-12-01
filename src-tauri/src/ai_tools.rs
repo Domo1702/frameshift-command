@@ -149,7 +149,7 @@ mod tests {
     #[test]
     fn factual_tools_keep_unknown_and_drafts_explicit() {
         let result = execute("search_catalog", &json!({"query":"Python"}), &[], &[]);
-        assert!(result["ships"].as_array().unwrap().len() > 0);
+        assert!(!result["ships"].as_array().unwrap().is_empty());
         assert!(result.get("inventory").is_none());
         let result = execute("get_saved_builds", &json!({"query":""}), &[], &[]);
         assert_eq!(result["drafts"], json!([]));

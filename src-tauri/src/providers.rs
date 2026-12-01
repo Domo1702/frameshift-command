@@ -171,8 +171,9 @@ pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
             "systems"
         }
         "systems" => {
-            if !q.state.is_empty() && q.state != "All" {
-                if ![
+            if !q.state.is_empty()
+                && q.state != "All"
+                && ![
                     "None",
                     "Boom",
                     "Bust",
@@ -196,9 +197,8 @@ pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
                     "Natural Disaster",
                 ]
                 .contains(&q.state.as_str())
-                {
-                    return Err("Unsupported faction state".into());
-                }
+            {
+                return Err("Unsupported faction state".into());
             }
             if q.allegiances
                 .iter()

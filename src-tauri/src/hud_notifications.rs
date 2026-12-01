@@ -141,6 +141,14 @@ pub struct Notice {
     aggregate: Option<(String, u64)>,
 }
 
+/// Where an alert came from: the journal or status record that raised it, and the game session and location.
+pub struct Origin<'a> {
+    pub source_id: &'a str,
+    pub session: &'a str,
+    pub system: Option<&'a str>,
+    pub body: Option<&'a str>,
+}
+
 pub struct Candidate {
     pub category: &'static str,
     pub priority: Priority,
@@ -240,15 +248,18 @@ impl Engine {
 
     pub fn publish(
         &mut self,
-        source_id: &str,
-        session: &str,
-        system: Option<&str>,
-        body: Option<&str>,
+        origin: Origin,
         mut item: Candidate,
         now: i64,
         eligible: bool,
         prefs: &Preferences,
     ) {
+        let Origin {
+            source_id,
+            session,
+            system,
+            body,
+        } = origin;
         if !prefs.enabled {
             return;
         }

@@ -75,9 +75,11 @@ mod tests {
     #[test]
     fn tracker_keeps_live_navigation_and_samples_without_carrying_history_or_other_commanders() {
         let mut state = crate::state::GalaxyState::default();
-        let mut c = crate::state::Commander::default();
-        c.id = "QA".into();
-        c.system = json!({"StarSystem":"Synthetic"});
+        let mut c = crate::state::Commander {
+            id: "QA".into(),
+            system: json!({"StarSystem":"Synthetic"}),
+            ..Default::default()
+        };
         c.companion
             .insert("Status".into(), json!({"Latitude":1,"Heading":20}));
         c.explorer

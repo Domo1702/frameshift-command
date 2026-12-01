@@ -1,7 +1,7 @@
 use crate::{
     db::{Database, Result},
     hud_notifications::{Announcement, Preferences},
-    hud_telemetry::{now_ms, Production, View, HISTORY_PREF},
+    hud_telemetry::{now_ms, Poll, Production, View, HISTORY_PREF},
     tactical_hud::{decision, Game, Presentation, Telemetry, PROTOCOL},
 };
 use serde::Serialize;
@@ -141,19 +141,11 @@ impl HudRuntime {
         }
     }
 
-    pub fn observe(
-        &self,
-        app: &tauri::AppHandle,
-        db: &Database,
-        path: &Path,
-        status: Option<&Value>,
-        session: i64,
-        historical: bool,
-        journal_changed: bool,
-    ) -> Vec<Announcement> {
+    pub fn observe(&self, app: &tauri::AppHandle, poll: Poll) -> Vec<Announcement> {
         if let Ok(Some((view, speech))) = self.with(|state| {
-            let parsed =
-                status.map_or_else(Telemetry::default, |v| Telemetry::from_status(v, session));
+            let parsed = poll.status.map_or_else(Telemetry::default, |v| {
+                Telemetry::from_status(v, poll.session_ms)
+            });
             state.telemetry = parsed;
             state.status.gui_focus = parsed.gui_focus;
             state.status.telemetry_status = telemetry_label(parsed);
@@ -169,20 +161,7 @@ impl HudRuntime {
                     ) == "Eligible to render"
                 });
             let before = state.production.revision();
-            if state
-                .production
-                .advance(
-                    db,
-                    path,
-                    status,
-                    session,
-                    historical,
-                    journal_changed,
-                    eligible,
-                    now_ms(),
-                )
-                .is_err()
-            {
+            if state.production.advance(poll, eligible, now_ms()).is_err() {
                 state.production.lifecycle("Degraded");
                 state.telemetry = Telemetry::default();
                 state.status.gui_focus = None;
@@ -192,7 +171,7 @@ impl HudRuntime {
             if before == state.production.revision() {
                 return None;
             }
-            persist_history(db, &state.production);
+            persist_history(poll.db, &state.production);
             Some((
                 state.production.latest(now_ms()),
                 std::mem::take(&mut state.production.engine.speech),
@@ -262,9 +241,9 @@ struct Running {
     ready: bool,
 }
 
-fn channel(
-    program: &mut Command,
-) -> std::io::Result<(Child, Box<dyn Write + Send>, Box<dyn Read + Send>)> {
+/// A spawned HUD process with the pipe that writes to it and the pipe that reads from it.
+type HudChannel = (Child, Box<dyn Write + Send>, Box<dyn Read + Send>);
+fn channel(program: &mut Command) -> std::io::Result<HudChannel> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;

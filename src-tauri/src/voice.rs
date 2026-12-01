@@ -438,6 +438,6 @@ fn preview(
         protected: false,
     });
     drop(s);
-    wake(&runtime);
+    wake(runtime);
     Ok(())
 }

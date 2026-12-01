@@ -230,7 +230,7 @@ async fn fetch_system(
     }
     normalize_system(
         &serde_json::from_slice::<Value>(&bytes).map_err(|_| "Invalid system JSON")?,
-        &address,
+        address,
     )
 }
 
