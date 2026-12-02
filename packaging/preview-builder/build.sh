@@ -30,18 +30,22 @@ main() {
 }
 
 build_linux() {
-  node scripts/build-preview-linux.mjs --all-bundles
   local bundle="$CARGO_TARGET_DIR/release/bundle"
+  # WHY: the target directory is a cache kept between builds; earlier versions' installers must not be delivered.
+  rm -rf "$bundle"
+  node scripts/build-preview-linux.mjs --all-bundles
   cp "$bundle"/deb/*.deb "$bundle"/rpm/*.rpm "$bundle"/appimage/*.AppImage /out/
 }
 
 build_windows() {
+  local bundle="$CARGO_TARGET_DIR/x86_64-pc-windows-msvc/release/bundle"
+  rm -rf "$bundle"
   node scripts/build-tactical-hud.mjs --windows-toolchain /opt/preview-builder/windows-clang-cl.cmake
   # WHY: the Preview configuration's beforeBuildCommand would rebuild the HUD helper for Linux, the host platform.
   npm exec tauri -- build --target x86_64-pc-windows-msvc --features preview --ci \
     --config src-tauri/tauri.preview.conf.json \
     --config '{"build":{"beforeBuildCommand":"npm run build:preview"}}'
-  cp "$CARGO_TARGET_DIR"/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe /out/
+  cp "$bundle"/nsis/*-setup.exe /out/
 }
 
 main
