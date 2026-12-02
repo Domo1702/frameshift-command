@@ -83,7 +83,7 @@ Powerplay now has an optional, separately consented EliteHub Vault Intelligence 
 
 ## Build and validation
 
-Use `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-preview.ps1` or `npm run desktop:preview`. Existing feature-specific build entry points forward to the same shared builder; they no longer create separate feature applications.
+Use `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-preview.ps1` or `npm run desktop:preview`. Existing feature-specific build entry points forward to the same shared builder; they no longer create separate feature applications. To build both the Windows and Linux installers for testers from one machine, or through GitHub Actions, see [Building Preview installers for testers](PREVIEW-BUILDER.md).
 
 The canonical configuration is `src-tauri/tauri.preview.conf.json`. Historical feature configurations and acceptance reports describe earlier builds and do not define the current channel. [Combined acceptance and build receipt](preview-integration-verification.json).
 

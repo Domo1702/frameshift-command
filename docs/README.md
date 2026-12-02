@@ -9,6 +9,7 @@ the machine-written verification files. The project-wide rules live in the repos
 
 - [Elite Intel page integration](ELITE-INTEL.md)
 - [Shared Preview channel](PREVIEW.md)
+- [Building Preview installers for testers](PREVIEW-BUILDER.md)
 - [2.0.0 refactoring: Windows test hand-off](HANDOFF-REFACTORING-WINDOWS.md)
 
 ## Reference

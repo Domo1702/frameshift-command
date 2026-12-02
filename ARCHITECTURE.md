@@ -179,8 +179,9 @@ split of responsibilities between the two apps, and HUD involvement to shift. Fo
 | Packaged app | `scripts/*-smoke.mjs` (decision D6) | see `docs/SMOKE-TESTS.md` |
 | Gates | | `npm run check`, `npm run lint`, `npm run format:check`, `cargo fmt --check`, `cargo clippy --all-targets --all-features -- -D warnings` |
 
-CI: `.github/workflows/checks.yml`, `windows-check.yml`, `linux-build.yml`. Verification traces against real journals
-read copies; journals stay read-only.
+CI: `.github/workflows/checks.yml`, `windows-check.yml`, `linux-build.yml`, `windows-preview.yml`. Tester installers
+for both platforms: `docs/PREVIEW-BUILDER.md`. Verification traces against real journals read copies; journals stay
+read-only.
 
 ## Where a change goes
 

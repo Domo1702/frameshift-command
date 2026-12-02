@@ -1,0 +1,59 @@
+# Building Preview installers for testers
+
+Two ways to make the combined Preview installers without owning both operating systems. Neither publishes anything:
+the files go only to the people you hand them to. Both build a committed revision, so commit before building.
+
+| Route | Linux packages | Windows installer | Runs on |
+| --- | --- | --- | --- |
+| Preview builder container | native build | **cross-compiled (experimental)** | Linux with Docker or Podman, Windows with Docker Desktop |
+| GitHub Actions on `2.0.0` | `Linux build` → `combined-preview` | `Windows Preview installer` | GitHub runners; artifacts kept 3 days |
+
+## Preview builder container
+
+```sh
+npm run desktop:preview:container            # Linux deb, rpm, AppImage and Windows setup.exe
+npm run desktop:preview:container -- linux   # Linux packages only
+npm run desktop:preview:container -- windows # Windows installer only
+```
+
+The script builds the image from `packaging/preview-builder/` (the first run downloads several gigabytes and takes a
+while; later runs reuse the cached layers), clones the repository inside the container at the current `HEAD` commit
+and builds from that clean clone. Uncommitted changes are not included; the script warns when there are any. The
+installers and `SHA256SUMS.txt` land in `.tools/preview/delivery/<version>-<commit>/`. Crate, npm and compile caches
+live in the `frameshift-preview-cargo`, `frameshift-preview-npm` and `frameshift-preview-target` volumes; remove them
+to start from scratch.
+
+On Windows, install Docker Desktop with the WSL 2 back end and run the same command from the repository.
+
+The image uses Ubuntu 22.04 on purpose: Linux packages need a glibc at least as new as the build's, so 22.04 (glibc
+2.35) packages also start on Debian 12, Ubuntu 22.04 and Mint 21, where packages built on 24.04 would not.
+
+### The cross-compiled Windows installer
+
+The Windows build uses clang-cl and lld-link with Microsoft's CRT and Windows SDK, downloaded by
+[xwin](https://github.com/Jake-Shadle/xwin) under Microsoft's licence when the image is built. Keep the image local;
+never push it to a public registry. The Tactical HUD helper is cross-compiled with
+`packaging/preview-builder/windows-clang-cl.cmake`.
+
+The result has not been through a Windows build machine, so a Windows tester confirms each new kind of change before
+the installer is shared widely: the installer runs, the app starts, the Tactical HUD appears and voice announcements
+speak. If it fails on Windows, use the GitHub Windows job instead.
+
+## GitHub Actions
+
+Both jobs are started by hand on `2.0.0`, from the Actions tab or with:
+
+```sh
+gh workflow run linux-build.yml --ref 2.0.0         # deb, rpm, AppImage, built on Ubuntu 22.04
+gh workflow run windows-preview.yml --ref 2.0.0     # NSIS setup.exe, built natively on Windows
+```
+
+Download the artifacts from the run page (`gh run download <run-id>`). Only repository members can see them, and
+GitHub deletes them after 3 days. Windows runner minutes on a private repository cost twice the Linux rate.
+
+## Handing installers to testers
+
+Post the installers with their checksum file. The installers are unsigned, so Windows SmartScreen asks testers to
+confirm. They install the Preview identity `com.frameshift.command.preview`, which keeps its own data, leaves the
+stable app untouched and never installs production updates (`PREVIEW.md`). Raise the version in
+`src-tauri/tauri.preview.conf.json` for each round so testers can tell builds apart.

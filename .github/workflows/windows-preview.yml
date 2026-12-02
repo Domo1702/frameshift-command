@@ -1,0 +1,38 @@
+name: Windows Preview installer
+# Builds the combined Preview NSIS installer natively on Windows, for handing to testers. Started by hand on 2.0.0
+# only; the installer is a workflow artifact visible to repository members, never a release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    if: github.ref == 'refs/heads/2.0.0'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - name: Build the Preview installer
+        run: npm run desktop:preview
+      - name: Check the HUD helper
+        run: .tools/tactical-hud/bundle/frameshift-tactical-hud.exe --self-test
+      - name: Checksums
+        shell: bash
+        run: cd .tools/preview/delivery && sha256sum ./* > windows-sha256.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frameshift-2.0.0-preview-windows-x64
+          path: .tools/preview/delivery/*
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
