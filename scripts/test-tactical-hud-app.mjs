@@ -151,6 +151,39 @@ try {
     return value.visible && value.connection === 'Connected' && hudPid() !== oldRenderer;
   }, 'automatic recovery from a renderer exit');
   assert.ok(recovered);
+  if (args.includes('--vr-fixture')) {
+    await ui.getByRole('button', { name: 'Virtual reality', exact: true }).click();
+    const vr = ui.getByRole('region', { name: 'Virtual reality settings' });
+    const target = vr.getByRole('combobox', { name: 'Presentation target' });
+    await target.selectOption('headset');
+    const unavailable = await until(async () => {
+      const current = await status();
+      if (current.error) throw Error(current.error);
+      return (
+        !current.visible &&
+        !current.vr?.visible &&
+        ['runtime-inactive', 'runtime-not-installed', 'headset-unavailable'].includes(
+          current.vr?.reason,
+        ) &&
+        current.vr.reason
+      );
+    }, 'VR-only suppresses desktop while SteamVR or the headset is unavailable');
+    if (process.env.FRAMESHIFT_VR_SCREENSHOT) {
+      await vr.screenshot({ path: process.env.FRAMESHIFT_VR_SCREENSHOT });
+    }
+    await target.selectOption('automatic');
+    await until(async () => {
+      const current = await status();
+      return current.test && current.visible && !current.vr?.visible;
+    }, 'automatic restores the desktop fixture during VR unavailability');
+    await target.selectOption('desktop');
+    await until(async () => {
+      const current = await status();
+      return current.test && current.visible && current.vr?.reason === 'disabled';
+    }, 'desktop-only disconnects the VR adapter');
+    console.log(JSON.stringify({ vrFixturePassed: true, reason: unavailable }));
+    await ui.getByRole('button', { name: 'Overview', exact: true }).click();
+  }
   await ui.getByRole('button', { name: 'Start', exact: true }).click();
   await until(async () => {
     const value = await status();

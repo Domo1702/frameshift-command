@@ -111,3 +111,5 @@ mod hud_telemetry;
 mod tactical_hud;
 #[cfg(feature = "desktop")]
 mod tactical_hud_desktop;
+#[cfg(feature = "desktop")]
+mod tactical_hud_vr;

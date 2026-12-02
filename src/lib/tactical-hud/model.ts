@@ -4,6 +4,7 @@ import type { PanelAngles } from './perspective';
 import { defaultNotifications, readNotifications, type NotificationSettings } from './production';
 import { defaultAdaptive, readAdaptive } from './adaptive';
 import type { AdaptiveHudSettings } from '../generated/AdaptiveHudSettings';
+import { readVr, type VrConfig } from './vr';
 
 export const activities = ['mining', 'exobiology', 'combat', 'notifications'] as const;
 export type Activity = (typeof activities)[number];
@@ -76,6 +77,7 @@ export type Config = {
   profiles: Record<string, Record<Activity, Layout>>;
   notifications: NotificationSettings;
   adaptive: AdaptiveHudSettings;
+  vr: VrConfig;
 };
 export const referenceSize = [1672, 941] as const;
 type DesignBox = readonly [number, number, number, number];
@@ -184,6 +186,7 @@ export function defaults(): Config {
     profiles: {},
     notifications: defaultNotifications(),
     adaptive: defaultAdaptive(),
+    vr: readVr(null),
   };
 }
 export const clamp = (value: number, min: number, max: number) =>
@@ -214,6 +217,7 @@ export function readConfig(value: unknown): Config {
   result.notificationLimit = Math.round(numeric(input.notificationLimit, 3, 1, 3));
   result.notifications = readNotifications(input.notifications, result.notificationLimit);
   result.adaptive = readAdaptive(input.adaptive);
+  result.vr = readVr(input.vr);
   result.monitor = Math.round(numeric(input.monitor, -1, -1, 31));
   result.hotkey = member(input.hotkey, hotkeys, '');
   result.mineThreshold = numeric(input.mineThreshold, 30, 0, 100);

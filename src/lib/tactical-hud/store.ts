@@ -16,6 +16,7 @@ import { buildScene } from './skin';
 import { productionScene } from './live-scene';
 import type { Production } from './production';
 import { serialQueue } from '../serial-queue';
+import { vrSlots, type VrStatus } from './vr';
 
 export type NativeStatus = {
   process: string;
@@ -38,6 +39,7 @@ export type NativeStatus = {
   hotkeyReady: boolean;
   test: boolean;
   productionRevision: number;
+  vr?: VrStatus;
 };
 const browserStatus: NativeStatus = {
   process: 'Browser preview',
@@ -73,6 +75,7 @@ type State = {
   status: NativeStatus;
   error: string | null;
   busy: boolean;
+  vrCalibration: number;
   update: (change: (config: Config) => Config) => void;
   setPreview: (mode: Activity) => void;
   simulate: (input: unknown) => void;
@@ -95,6 +98,7 @@ export const useHud = create<State>((set, get) => ({
     : browserStatus,
   error: null,
   busy: false,
+  vrCalibration: 0,
   update(change) {
     if (!get().ready) return;
     void saveHudSettings(change).catch(() => undefined);
@@ -199,6 +203,14 @@ function payload(state: State) {
     productionSessionMs: production?.sessionMs ?? 0,
     productionRevision: production?.revision ?? 0,
     adaptiveRevision: adaptive?.presentationRevision ?? 0,
+    vr: {
+      target: config.vr.target,
+      seated: config.vr.layout.seated,
+      calibration: state.vrCalibration,
+      exclusionYaw: config.vr.layout.exclusionYaw,
+      exclusionPitch: config.vr.layout.exclusionPitch,
+      panels: vrSlots.map((slot) => config.vr.layout.panels[slot]),
+    },
     cards: productionScene(mode, layoutConfig, production, now),
     fixtureCards: buildScene(previewMode, config, simulation, now, true),
   };
@@ -301,6 +313,7 @@ export function useTacticalHudRuntime() {
     const forget = useHud.subscribe((next, prev) => {
       if (
         next.config !== prev.config ||
+        next.vrCalibration !== prev.vrCalibration ||
         next.ready !== prev.ready ||
         next.simulation !== prev.simulation ||
         next.previewMode !== prev.previewMode ||

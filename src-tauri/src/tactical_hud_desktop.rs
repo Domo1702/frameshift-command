@@ -3,6 +3,7 @@ use crate::{
     hud_notifications::{Announcement, Preferences},
     hud_telemetry::{now_ms, Poll, Production, View, HISTORY_PREF},
     tactical_hud::{decision, Decision, Game, Presentation, Telemetry, PROTOCOL},
+    tactical_hud_vr::{Status as VrStatus, Target},
 };
 use serde::Serialize;
 use serde_json::Value;
@@ -42,6 +43,7 @@ pub struct HudStatus {
     hotkey_ready: bool,
     test: bool,
     production_revision: u64,
+    vr: VrStatus,
 }
 impl Default for HudStatus {
     fn default() -> Self {
@@ -66,6 +68,7 @@ impl Default for HudStatus {
             hotkey_ready: false,
             test: false,
             production_revision: 0,
+            vr: VrStatus::default(),
         }
     }
 }
@@ -111,15 +114,52 @@ impl Inner {
     fn eligible_for_notices(&self) -> bool {
         self.desired.is_some_and(|mode| !mode.test())
             && self.frame.as_ref().is_some_and(|f| {
-                decision(
+                let desktop = decision(
                     f.enabled,
                     self.status.emergency,
                     f.mode == "disabled",
                     f.visibility,
                     self.telemetry,
                     self.game,
-                ) == Decision::Eligible
+                ) == Decision::Eligible;
+                let vr = self.status.vr.game_scene
+                    && self.status.vr.tracking
+                    && !self.status.vr.dashboard
+                    && self.vr_decision(f) == Decision::Eligible;
+                match f.target() {
+                    Target::Desktop => desktop,
+                    Target::Headset => vr,
+                    Target::Automatic => {
+                        if self.status.vr.game_scene {
+                            vr
+                        } else {
+                            desktop
+                        }
+                    }
+                    Target::Both => desktop || vr,
+                    Target::Disabled => false,
+                }
             })
+    }
+
+    fn vr_decision(&self, frame: &Presentation) -> Decision {
+        // Odyssey exterior on-foot play can switch to a flat virtual screen while retaining the same scene PID.
+        let allowed = decision(
+            frame.enabled,
+            self.status.emergency,
+            frame.mode == "disabled" || frame.target() == Target::Disabled,
+            frame.visibility,
+            self.telemetry,
+            Game {
+                focused: true,
+                ..self.game
+            },
+        );
+        if allowed == Decision::Eligible && self.telemetry.surface {
+            Decision::UnsupportedContext
+        } else {
+            allowed
+        }
     }
 }
 #[derive(Default)]
@@ -316,7 +356,7 @@ struct Running {
     last_message: Instant,
     last_sent: Instant,
     last_scene: Option<u64>,
-    last_gate: (bool, i64),
+    last_gate: (bool, bool, i64),
     pending: Option<(u64, Instant)>,
     id: u64,
     ready: bool,
@@ -408,7 +448,7 @@ impl Running {
             last_message: now,
             last_sent: now,
             last_scene: None,
-            last_gate: (false, 0),
+            last_gate: (false, false, 0),
             pending: None,
             id: 0,
             ready: false,
@@ -461,7 +501,13 @@ impl Running {
                     state.clear_notices();
                     state.status.emergency = true;
                     state.status.visible = false;
+                    state.status.vr.visible = false;
                     state.status.reason = "Emergency hide is active".into();
+                }
+                ["VRSTATUS", _, rest @ ..] if self.ready => {
+                    let mut status = VrStatus::parse(rest).ok_or("Invalid VR renderer status")?;
+                    status.visible &= !state.status.emergency;
+                    state.status.vr = status;
                 }
                 ["ACK", _, id, response] if self.ready => {
                     let parsed = id.parse::<u64>().ok();
@@ -545,27 +591,34 @@ impl Running {
         let live = decision(
             frame.enabled,
             state.status.emergency,
-            frame.mode == "disabled",
+            frame.mode == "disabled" || frame.target() == Target::Disabled,
             frame.visibility,
             state.telemetry,
             state.game,
         );
         // Test mode shows the settings preview's own decision, which arrives as text from the front end.
-        let (visible, reason) = if !mode.test()
-            && live == Decision::Eligible
+        let stale_frame = !mode.test()
             && (frame.production_session_ms != state.telemetry.session_ms
                 || frame.adaptive_revision != state.production.adaptive.view.presentation_revision
-                || frame.mode != state.production.adaptive.view.layout.wire())
-        {
+                || frame.mode != state.production.adaptive.view.layout.wire());
+        let (visible, reason) = if live == Decision::Eligible && stale_frame {
             (false, Decision::WaitingForProductionFrame.to_string())
         } else if !mode.test() || !frame.enabled || state.status.emergency {
             (live == Decision::Eligible, live.to_string())
-        } else if frame.mode == "disabled" {
+        } else if frame.mode == "disabled" || frame.target() == Target::Disabled {
             (false, Decision::DisplayModeDisabled.to_string())
         } else if frame.fixture_eligible {
             (true, Decision::Eligible.to_string())
         } else {
             (false, frame.fixture_reason.clone())
+        };
+        let vr_visible = matches!(
+            frame.target(),
+            Target::Headset | Target::Automatic | Target::Both
+        ) && if mode.test() {
+            visible
+        } else {
+            !stale_frame && state.vr_decision(frame) == Decision::Eligible
         };
         state.status.reason = reason;
         let started = if mode.test() {
@@ -573,7 +626,7 @@ impl Running {
         } else {
             state.game.started_ms.max(0)
         };
-        let gate = (visible, started);
+        let gate = (visible, vr_visible, started);
         let changed = self.last_scene != Some(state.frame_revision);
         if changed
             || gate != self.last_gate
@@ -581,14 +634,22 @@ impl Running {
         {
             self.id += 1;
             let line = if changed {
-                frame.encode_filtered(
+                frame.encode_target(
                     self.id,
                     mode.test(),
                     visible,
                     started,
                     frame.production_revision >= state.minimum_notice_revision
                         && frame.production_session_ms == state.telemetry.session_ms,
+                    vr_visible,
                 )?
+            } else if frame.target() != Target::Desktop {
+                format!(
+                    "HUD\t{PROTOCOL}\t{}\tVrGate\t{}\t{}\t{started}\n",
+                    self.id,
+                    u8::from(visible),
+                    u8::from(vr_visible)
+                )
             } else {
                 format!(
                     "HUD\t{PROTOCOL}\t{}\tGate\t{}\t{started}\n",
@@ -672,6 +733,7 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
                         state.status.error = Some(error);
                         state.status.connection = "Disconnected";
                         state.status.visible = false;
+                        state.status.vr = VrStatus::default();
                         state.clear_notices();
                         let retry = running.ready && state.retries < 2;
                         if retry {
@@ -1150,6 +1212,7 @@ pub fn tactical_hud_action(
             "hide" => {
                 inner.status.emergency = true;
                 inner.status.visible = false;
+                inner.status.vr.visible = false;
                 inner.status.reason = "Emergency hide is active".into();
                 inner.clear_notices();
             }
@@ -1184,6 +1247,7 @@ pub fn tactical_hud_action(
                     inner.status.test = mode.test();
                     inner.status.error = None;
                     inner.status.visible = false;
+                    inner.status.vr = VrStatus::default();
                     inner.status.reason = "Starting renderer".into();
                 }
             }

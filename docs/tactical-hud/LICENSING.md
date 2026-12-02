@@ -18,6 +18,8 @@ The Windows toolchain and linked system APIs were checked against Microsoft's di
 
 The published Frontier EULA restricts unauthorized game manipulation, automation and data collection. The feature uses the developer-published Journal and Status.json, process creation time, desktop window state and an independent surface. Gameplay values in Phase 0 are simulated. FrameShift is independent of Frontier. [Published Elite Dangerous EULA](https://store.steampowered.com/eula/359320_eula_0), [Frontier moderation support](https://customersupport.frontier.co.uk/hc/en-us/articles/25580652532764-Moderation-Support-Guide), [Frontier Player Journal manual](https://hosting.zaonce.net/community/journal/v37/Journal_Manual_v37.pdf)
 
+The Phase 7 helper packages the platform OpenVR 2.15.6 loader under the BSD-3-Clause license. The pinned SDK header, redistribution notice and upstream SHA-256 values are in the native source inventory. CMake installs `OPENVR-LICENSE.txt` alongside the loader. [OpenVR source inventory](../../native/tactical-hud/vendor/openvr/README.md)
+
 ## Preview illustration prompts
 
 The built-in ImageGen tool produced four original plates. The cockpit concept figures in the technical proposal guided the separately rendered panel placement. The proposal images are documentation references.

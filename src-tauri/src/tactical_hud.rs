@@ -235,6 +235,8 @@ pub struct Presentation {
     pub production_revision: u64,
     #[serde(default)]
     pub adaptive_revision: u64,
+    #[serde(default)]
+    pub vr: Option<crate::tactical_hud_vr::Spatial>,
     pub cards: Vec<Card>,
     pub fixture_cards: Vec<Card>,
 }
@@ -275,6 +277,11 @@ fn color(v: &str) -> Option<u32> {
 
 #[cfg(feature = "desktop")]
 impl Presentation {
+    pub fn target(&self) -> crate::tactical_hud_vr::Target {
+        self.vr
+            .as_ref()
+            .map_or_else(Default::default, |vr| vr.target)
+    }
     pub fn validate(&self) -> Result<(), String> {
         if ![
             "mining",
@@ -287,6 +294,7 @@ impl Presentation {
         .contains(&self.mode.as_str())
             || !(-1..=31).contains(&self.monitor)
             || !plain(&self.fixture_reason)
+            || self.vr.as_ref().is_some_and(|vr| !vr.validates())
         {
             return Err("Invalid Tactical HUD mode, monitor or visibility state".into());
         }
@@ -362,6 +370,17 @@ impl Presentation {
         game_started_ms: i64,
         transients: bool,
     ) -> Result<String, String> {
+        self.encode_target(id, test, visible, game_started_ms, transients, false)
+    }
+    pub fn encode_target(
+        &self,
+        id: u64,
+        test: bool,
+        visible: bool,
+        game_started_ms: i64,
+        transients: bool,
+        vr_visible: bool,
+    ) -> Result<String, String> {
         let cards = if test {
             &self.fixture_cards
         } else {
@@ -371,11 +390,24 @@ impl Presentation {
             .iter()
             .filter(|card| test || transients || card.expires_at == 0)
             .collect();
+        let spatial = self
+            .vr
+            .as_ref()
+            .filter(|vr| vr.target != crate::tactical_hud_vr::Target::Desktop);
         let mut parts = vec![
             "HUD".into(),
             PROTOCOL.into(),
             id.to_string(),
-            "Frame".into(),
+            if spatial.is_some() {
+                "VrFrame".into()
+            } else {
+                "Frame".into()
+            },
+        ];
+        if let Some(vr) = spatial {
+            vr.fields(vr_visible, &mut parts);
+        }
+        parts.extend([
             u8::from(test).to_string(),
             u8::from(visible).to_string(),
             u8::from(!self.visibility.inactive).to_string(),
@@ -383,10 +415,23 @@ impl Presentation {
             self.monitor.to_string(),
             self.hotkey.clone(),
             cards.len().to_string(),
-        ];
+        ]);
         let mut line = parts.join("\t");
         for card in cards {
             parts.clear();
+            if spatial.is_some() {
+                let slot = if card.expires_at > 0 {
+                    2
+                } else {
+                    match card.id.as_str() {
+                        "left" => 0,
+                        "right" => 1,
+                        "bottom" => 3,
+                        _ => -1,
+                    }
+                };
+                parts.push(slot.to_string());
+            }
             parts.extend(
                 [
                     card.x,

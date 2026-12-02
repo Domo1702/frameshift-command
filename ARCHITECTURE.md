@@ -157,6 +157,8 @@ covers all of `src`, `tests` and `scripts`; non-null assertions are forbidden in
 
 ## Elite Intel integration
 
+The experimental SteamVR adapter consumes the same revisioned HUD scene. The native helper handles compositor discovery, tracking and spatial overlays while the Rust supervisor supplies the shared visibility gate. [Tactical HUD VR architecture](docs/tactical-hud/PHASE-7-IMPLEMENTATION.md)
+
 FrameShift is a WebSocket client of Elite Intel's local server (`ws://127.0.0.1:7497`, loopback only, off by
 default). Only the main window connects. FrameShift registers its pages, tabs and tools; Elite Intel's assistant then
 calls narrow tools (open a page or tab, HGE search, saved builds and parts, saved routes and tracking). The client is

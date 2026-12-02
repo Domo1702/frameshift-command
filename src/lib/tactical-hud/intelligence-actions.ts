@@ -16,6 +16,7 @@ import { activities, clamp, layoutPanels, modeNames, modes } from './model';
 import { categoryKeys } from './production';
 import type { Production } from './production';
 import { applyProduction, hudPresentation, saveHudSettings, useHud } from './store';
+import { vrTargets } from './vr';
 
 // These actions are callable from the local test console. The Elite Intel socket does
 // not register them until the peer has a matching, authenticated command adapter.
@@ -36,6 +37,11 @@ export const intelligenceActions = {
     writes: true,
   },
   'overlay.hide': { label: 'Hide the overlay immediately', example: {}, writes: true },
+  'vr.target': {
+    label: 'Select desktop or VR presentation',
+    example: { target: 'headset' },
+    writes: true,
+  },
   'overlay.opacity': { label: 'Set overlay opacity', example: { percent: 80 }, writes: true },
   'layout.panel': {
     label: 'Set a panel scale or visibility',
@@ -84,7 +90,7 @@ async function overlayStatus(refresh = false) {
   const { config } = useHud.getState();
   const layout = production.adaptive?.layout ?? config.mode;
   const visible =
-    renderer.visible &&
+    (renderer.visible || renderer.vr?.visible === true) &&
     config.enabled &&
     layout !== 'disabled' &&
     !renderer.test &&
@@ -97,6 +103,13 @@ async function overlayStatus(refresh = false) {
       temporaryMode: production.adaptive?.temporaryMode ?? null,
       effectiveMode: layout,
       visible,
+      vr: renderer.vr
+        ? {
+            visible: renderer.vr.visible,
+            status: renderer.vr.reason,
+            gameScene: renderer.vr.gameScene,
+          }
+        : null,
       reason,
       emergency: renderer.emergency,
       presentationRevision: production.adaptive?.presentationRevision ?? null,
@@ -233,6 +246,12 @@ async function changeSession(args: Record<string, unknown>) {
 
 async function changePresentation(action: IntelligenceAction, args: Record<string, unknown>) {
   switch (action) {
+    case 'vr.target': {
+      const { target } = args;
+      if (!only(args, 'target') || !isOneOf(vrTargets, target)) return invalid();
+      await saveHudSettings((p) => ({ ...p, vr: { ...p.vr, target } }));
+      break;
+    }
     case 'overlay.selectMode': {
       const { mode } = args;
       if (!only(args, 'mode') || !isOneOf(modes, mode)) return invalid();

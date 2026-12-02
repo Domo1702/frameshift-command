@@ -57,6 +57,7 @@ import { MiningIntelligence } from './MiningIntelligence';
 import { ExobiologyIntelligence } from './ExobiologyIntelligence';
 import { CombatIntelligence } from './CombatIntelligence';
 import { AdaptiveHudSettings } from './AdaptiveHudSettings';
+import { VrSettings } from './VrSettings';
 import './tactical-hud.css';
 
 const tabs = [
@@ -69,6 +70,7 @@ const tabs = [
   'Exobiology Intelligence',
   'Combat Intelligence',
   'Adaptive HUD',
+  'Virtual reality',
 ] as const;
 const sizes = {
   '1920 × 1080': [1920, 1080],
@@ -289,7 +291,7 @@ export default function TacticalHudSettings() {
           <Crosshair size={23} aria-hidden="true" />
           <div>
             <h2>Tactical HUD</h2>
-            <p>Experimental · Phase 6</p>
+            <p>Experimental · Phase 7</p>
           </div>
         </div>
         <Toggle
@@ -829,6 +831,7 @@ export default function TacticalHudSettings() {
           )}
           {tab === 'Combat Intelligence' && <CombatIntelligence openLayout={openCombatLayout} />}
           {tab === 'Adaptive HUD' && <AdaptiveHudSettings />}
+          {tab === 'Virtual reality' && <VrSettings />}
           {tab === 'Diagnostics' && (
             <>
               <h3>Production telemetry</h3>

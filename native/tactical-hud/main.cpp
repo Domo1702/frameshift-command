@@ -1,4 +1,5 @@
 #include "platform.hpp"
+#include "vr.hpp"
 #include <algorithm>
 #include <charconv>
 #include <chrono>
@@ -56,7 +57,25 @@ bool valid_hotkey(std::string_view value) {
     return value.empty() || (value.starts_with("Ctrl+Shift+F") && number(value.substr(12), f)
         && f >= 1 && f <= 12);
 }
-bool parse_frame(Fields& fields, Frame& frame) {
+bool parse_spatial(Fields& fields, spatial::Settings& settings, bool& visible) {
+    unsigned target{};
+    if (!fields.read(target) || target < 1 || target > 4 || !fields.flag(visible)
+        || !fields.flag(settings.seated) || !fields.read(settings.calibration)
+        || !fields.read(settings.exclusion_yaw) || !range(settings.exclusion_yaw, 12, 24)
+        || !fields.read(settings.exclusion_pitch) || !range(settings.exclusion_pitch, 9, 20)) return false;
+    settings.target = static_cast<spatial::Target>(target);
+    for (auto& p : settings.panels) {
+        if (!fields.flag(p.enabled)
+            || !fields.read(p.yaw) || !range(p.yaw, -65, 65)
+            || !fields.read(p.pitch) || !range(p.pitch, -48, 48)
+            || !fields.read(p.distance) || !range(p.distance, 1.2 - .000001, 3.5)
+            || !fields.read(p.angle) || !range(p.angle, 6, 22)
+            || !fields.read(p.roll) || !range(p.roll, -15, 15)
+            || !fields.read(p.opacity) || !range(p.opacity, .3 - .000001, 1)) return false;
+    }
+    return true;
+}
+bool parse_frame(Fields& fields, Frame& frame, bool spatial = false) {
     int count{};
     if (!fields.flag(frame.test) || !fields.flag(frame.visible) || !fields.flag(frame.allow_inactive)
         || !fields.read(frame.expected_start) || !fields.read(frame.monitor) || frame.monitor < -1 || frame.monitor > 31) return false;
@@ -66,6 +85,8 @@ bool parse_frame(Fields& fields, Frame& frame) {
     for (int i = 0; i < count; ++i) {
         Card c;
         int rows{};
+        if (spatial && (!fields.read(c.spatial_slot) || c.spatial_slot < -1 ||
+            c.spatial_slot >= static_cast<int>(spatial::slots))) return false;
         if (!fields.read(c.x) || !fields.read(c.y) || !fields.read(c.width) || !fields.read(c.height)
             || !fields.read(c.font) || !fields.read(c.border) || !fields.read(c.glow)
             || !fields.read(c.accent) || !fields.read(c.text) || !fields.read(c.background)
@@ -127,6 +148,11 @@ std::uint64_t wall_ms() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::system_clock::now().time_since_epoch()).count();
 }
+void vr_status(const spatial::Status& state) {
+    std::cout << "VRSTATUS\t2\t" << state.reason << '\t' << state.headset << '\t' << state.tracking
+        << '\t' << state.dashboard << '\t' << state.game_scene << '\t' << state.visible << '\t'
+        << state.calibrated << '\t' << state.upload_ms << '\t' << state.uploads << std::endl;
+}
 int self_test() {
     Frame frame;
     Fields good("1\t1\t0\t0\t-1\tCtrl+Shift+F11\t0"), unknown("1\t2\t0\t0\t-1\t\t0"),
@@ -144,6 +170,12 @@ int self_test() {
 
 int main(int argc, char** argv) {
     if (argc == 2 && std::string_view(argv[1]) == "--self-test") return self_test();
+    if (argc == 2 && std::string_view(argv[1]) == "--vr-probe") {
+        auto runtime = spatial::openvr();
+        const auto state = runtime->poll();
+        std::cout << state.reason << '\n';
+        return 0;
+    }
     if (argc != 2 || std::string_view(argv[1]) != "--managed") return 64;
     auto& backend = platform();
     std::string error;
@@ -157,6 +189,10 @@ int main(int argc, char** argv) {
     auto inbox = std::make_shared<Inbox>();
     std::thread(read_messages, inbox).detach();
     Frame active;
+    spatial::Renderer spatial_renderer(spatial::openvr());
+    spatial::Settings headset;
+    spatial::Status previous_vr{};
+    bool vr_visible{};
     bool frame_ready{};
     std::vector<Card> previous_cards;
     Bounds previous_bounds{};
@@ -192,32 +228,41 @@ int main(int argc, char** argv) {
             auto type = fields.take();
             if (type == "Stop" && fields.complete()) {
                 backend.hide();
+                spatial_renderer.hide();
                 ack(id, "ok");
                 return 0;
             }
-            if (type == "Gate" && frame_ready) {
+            if ((type == "Gate" || type == "VrGate") && frame_ready) {
                 bool visible{};
+                bool headset_visible{};
                 std::uint64_t expected{};
-                if (!fields.flag(visible) || !fields.read(expected) || !fields.complete()) {
+                if (!fields.flag(visible) || (type == "VrGate" && !fields.flag(headset_visible))
+                    || !fields.read(expected) || !fields.complete()) {
                     ack(id, "invalid visibility gate");
                     continue;
                 }
                 active.visible = visible;
+                vr_visible = headset_visible;
                 active.expected_start = expected;
-                if (!visible) emergency_latched = false;
+                if (!visible && !vr_visible) emergency_latched = false;
                 last_id = id;
                 last_heartbeat = Clock::now();
                 ack(id, "ok");
                 continue;
             }
             Frame next;
-            if (type != "Frame" || !parse_frame(fields, next)) {
+            spatial::Settings next_headset;
+            bool next_vr_visible{};
+            const bool spatial = type == "VrFrame";
+            if ((type != "Frame" && !spatial)
+                || (spatial && !parse_spatial(fields, next_headset, next_vr_visible))
+                || !parse_frame(fields, next, spatial)) {
                 ack(id, "invalid command or payload");
                 continue;
             }
             last_id = id;
             last_heartbeat = Clock::now();
-            if (!next.visible) emergency_latched = false;
+            if (!next.visible && !next_vr_visible) emergency_latched = false;
             for (auto& card : next.cards) {
                 if (!card.expires_at || !card.artwork) continue;
                 const auto previous = std::find_if(active.cards.begin(), active.cards.end(), [&](const Card& old) {
@@ -226,6 +271,8 @@ int main(int argc, char** argv) {
                 card.appeared_at = previous == active.cards.end() ? wall_ms() : previous->appeared_at;
             }
             active = std::move(next);
+            headset = next_headset;
+            vr_visible = next_vr_visible;
             frame_ready = true;
             if (active.hotkey != hotkey) {
                 hotkey = active.hotkey;
@@ -237,6 +284,7 @@ int main(int argc, char** argv) {
         if (!backend.pump(key_pressed)) break;
         if (key_pressed) {
             backend.hide();
+            spatial_renderer.hide();
             shown = false;
             emergency_latched = true;
             key_pressed = false;
@@ -246,11 +294,28 @@ int main(int argc, char** argv) {
         if (now - last_heartbeat > 1600ms) break;
         const auto game = backend.game();
         const auto target = active.test ? backend.demo(active.monitor) : game;
-        const bool eligible = active.visible && !emergency_latched && target.detected && !target.minimized &&
+        const auto millis = wall_ms();
+        std::vector<spatial::Content> vr_cards;
+        if (vr_visible && !emergency_latched) {
+            for (const auto& card : active.cards) {
+                if (card.spatial_slot >= 0 && (!card.expires_at || card.expires_at > millis)) {
+                    vr_cards.push_back({static_cast<spatial::Slot>(card.spatial_slot), card.artwork});
+                }
+            }
+        }
+        const bool vr_session = game.detected && !game.minimized && active.expected_start
+            && active.expected_start == game.started_ms;
+        const auto vr = spatial_renderer.tick(headset, vr_cards,
+            vr_visible && !emergency_latched && (active.test || vr_session), active.test, game.pid);
+        if (vr != previous_vr) {
+            vr_status(vr);
+            previous_vr = vr;
+        }
+        const bool eligible = spatial::desktop_allowed(headset.target, vr.game_scene, active.test)
+            && active.visible && !emergency_latched && target.detected && !target.minimized &&
             (active.test || (active.expected_start && active.expected_start == target.started_ms)) &&
             (target.focused || active.allow_inactive) && target.bounds.width > 0 && target.bounds.height > 0;
         auto visible_cards = active.cards;
-        const auto millis = wall_ms();
         std::erase_if(visible_cards, [millis](const Card& card) {
             return card.expires_at != 0 && card.expires_at <= millis;
         });
