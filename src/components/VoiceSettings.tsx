@@ -67,13 +67,23 @@ export function VoiceSettingsPanel() {
     error = useVoice((s) => s.error),
     pending = useVoice((s) => s.pending);
   useEffect(() => {
-    void loadVoiceStatus();
-    void refreshLibrary();
-    const t = setInterval(() => {
+    let mounted = true;
+    const poll = () => {
       void loadVoiceStatus();
-      void refreshLibrary();
-    }, 1000);
-    return () => clearInterval(t);
+      loadLibrary()
+        .then((s) => {
+          if (mounted && s?.voices) setLibrary(s);
+        })
+        .catch(() => {
+          // WHY: Windows TTS remains usable if library discovery fails.
+        });
+    };
+    poll();
+    const t = setInterval(poll, 1000);
+    return () => {
+      mounted = false;
+      clearInterval(t);
+    };
   }, []);
   if (!desktop)
     return (

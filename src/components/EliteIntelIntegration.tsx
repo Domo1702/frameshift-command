@@ -56,7 +56,12 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
   const [address, setAddress] = useState(state.config.address);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  useEffect(() => setAddress(state.config.address), [state.config.address]);
+  // A saved address from elsewhere replaces the one being edited.
+  const [addressFor, setAddressFor] = useState(state.config.address);
+  if (addressFor !== state.config.address) {
+    setAddressFor(state.config.address);
+    setAddress(state.config.address);
+  }
   async function save(value: EliteIntelConfig) {
     setBusy(true);
     setError('');

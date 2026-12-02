@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { commodityKey, findCommodity, searchMarkets } from '../lib/markets';
 import {
   commodityName,
@@ -36,7 +36,9 @@ export function MiningEstimates({
     [message, setMessage] = useState('');
   const latest = useRef(prefs),
     ticket = useRef(0);
-  latest.current = prefs;
+  useLayoutEffect(() => {
+    latest.current = prefs;
+  }, [prefs]);
   useEffect(
     () => () => {
       ticket.current++;
@@ -147,7 +149,7 @@ export function MiningEstimates({
       <div className="ops-price-actions">
         <button
           disabled={busy || demo || !symbols.length || !c.system?.StarSystem}
-          onClick={fetchPrices}
+          onClick={() => void fetchPrices()}
         >
           Fetch nearby sell prices
         </button>
@@ -184,7 +186,7 @@ export function MiningEstimates({
         ))}
       </div>
       {!symbols.length && <p>Collect or refine a commodity to configure its estimate.</p>}
-      <button disabled={!Object.keys(draft).length} onClick={saveManual}>
+      <button disabled={!Object.keys(draft).length} onClick={() => void saveManual()}>
         Save manual prices
       </button>
       {message && <p role="status">{message}</p>}

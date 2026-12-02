@@ -108,9 +108,11 @@ describe('Powerplay community integrity', () => {
         event: 'PowerplayMerits',
         timestamp: stamp,
         evidence: { ...row('x', [0, 0, 0]).evidence, classification: 'LIVE_CONFIRMED' },
+        session: 'test',
+        detail: '',
         delta: 50,
         total: 550,
-      } as any,
+      },
     ];
     expect(journalPowerNotice(undefined, after, 'live:QA')).toBeUndefined();
     expect(journalPowerNotice(before, after, 'live:QA')).toBeUndefined();

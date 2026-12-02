@@ -13,6 +13,7 @@ import { formatNumber, formatTime } from '../lib/utils';
 import { CandidateSystemName } from './Nearby';
 import { SearchRadiusSelect } from './SearchRadiusSelect';
 import { Button } from './ui/button';
+import { useNow } from './records';
 
 const reserveLabels: Record<string, string> = {
   PristineResources: 'Pristine',
@@ -33,6 +34,7 @@ export function NearbyMiningSpots({
   demo: boolean;
   enabled: boolean;
 }) {
+  const now = useNow();
   const [commodity, setCommodity] = useState('All');
   const savedRadius = useApp((s) => normalizeSearchRadius(s.searchRadii.mining));
   const radius = scan?.radius ?? savedRadius;
@@ -114,7 +116,7 @@ export function NearbyMiningSpots({
                   key={row.material}
                   title={
                     row.spot
-                      ? `${row.spot.source} hotspot · Observed ${formatTime(row.spot.observed)}${row.spot.reserve ? ` · Reserves ${row.spot.reserve}` : ''}${row.spot.source === 'Reported' && row.result ? ` · ${Date.parse(row.result.expires_at) < Date.now() ? 'Stale cached report' : row.result.classification === 'CACHED' ? 'Cached report' : 'Community report'} · Retrieved ${formatTime(row.result.retrieved_at)}` : ''}`
+                      ? `${row.spot.source} hotspot · Observed ${formatTime(row.spot.observed)}${row.spot.reserve ? ` · Reserves ${row.spot.reserve}` : ''}${row.spot.source === 'Reported' && row.result ? ` · ${Date.parse(row.result.expires_at) < now ? 'Stale cached report' : row.result.classification === 'CACHED' ? 'Cached report' : 'Community report'} · Retrieved ${formatTime(row.result.retrieved_at)}` : ''}`
                       : ''
                   }
                 >

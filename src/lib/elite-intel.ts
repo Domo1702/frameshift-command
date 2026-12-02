@@ -726,7 +726,7 @@ export class EliteIntelClient {
           fail(outcome.code, outcome.message);
           return;
         }
-        const { ok: _ok, ...data } = outcome;
+        const { ok, ...data } = outcome;
         this.send({
           version: 1,
           type: 'tool_result',
@@ -782,7 +782,7 @@ export class EliteIntelClient {
           fail(outcome.code, outcome.message);
           return;
         }
-        const { ok: _ok, ...data } = outcome;
+        const { ok, ...data } = outcome;
         this.send({
           version: 1,
           type: 'tool_result',

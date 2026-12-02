@@ -126,10 +126,12 @@ describe('Engineer portraits and invited unlock requirements', () => {
   });
 
   it('shows full engineering types and saves one manual blueprint per engineer in both card lists', async () => {
-    vi.mocked(command).mockImplementation(async (name) =>
-      name === 'get_preference'
-        ? { felicityfarseer: 'FSD_LongRange', thedweller: 'manual:Beam Laser / Efficient' }
-        : undefined,
+    vi.mocked(command).mockImplementation((name) =>
+      Promise.resolve(
+        name === 'get_preference'
+          ? { felicityfarseer: 'FSD_LongRange', thedweller: 'manual:Beam Laser / Efficient' }
+          : undefined,
+      ),
     );
     render(<Engineers c={commander('Felicty Farseer', 'Unlocked')} demo={false} />);
     const card = screen.getByRole('article', { name: 'Progress for Felicty Farseer' });
@@ -165,10 +167,11 @@ describe('Engineer portraits and invited unlock requirements', () => {
   });
 
   it('retains the current selection and manual draft when saving fails', async () => {
-    vi.mocked(command).mockImplementation(async (name) => {
-      if (name === 'get_preference') return { felicityfarseer: 'FSD_LongRange' };
-      throw new Error('Write failed');
-    });
+    vi.mocked(command).mockImplementation((name) =>
+      name === 'get_preference'
+        ? Promise.resolve({ felicityfarseer: 'FSD_LongRange' })
+        : Promise.reject(new Error('Write failed')),
+    );
     render(<Engineers c={commander('Felicity Farseer', 'Unlocked')} demo={false} />);
     const pin = screen.getByLabelText('Pinned blueprint for Felicity Farseer');
     await waitFor(() => expect(pin).toBeEnabled());
@@ -206,7 +209,11 @@ describe('Engineer portraits and invited unlock requirements', () => {
     expect(pin()).toBeDisabled();
     view.rerender(<Engineers c={{ ...commander('Felicity Farseer'), id: 'OTHER' }} demo={false} />);
     await waitFor(() => expect(pin()).toHaveValue('manual:Other commander pin'));
-    await act(async () => finish({ felicityfarseer: 'manual:Old profile' }));
+    // Resolving the stale read inside an asynchronous act lets the component see it before the check below.
+    await act(() => {
+      finish({ felicityfarseer: 'manual:Old profile' });
+      return Promise.resolve();
+    });
     expect(pin()).toHaveValue('manual:Other commander pin');
     view.rerender(<Engineers c={commander('Felicity Farseer')} demo />);
     await waitFor(() =>

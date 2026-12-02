@@ -1423,12 +1423,10 @@ function JournalReplay() {
       active = false;
     };
   }, [scenario, cursor]);
+  // Playback stops on the last frame.
+  if (playing && frame && frame.cursor === cursor && frame.nextDelayMs === null) play(false);
   useEffect(() => {
-    if (!playing || !frame || frame.cursor !== cursor) return;
-    if (frame.nextDelayMs === null) {
-      play(false);
-      return;
-    }
+    if (!playing || !frame || frame.cursor !== cursor || frame.nextDelayMs === null) return;
     const timer = window.setTimeout(() => step(cursor + 1), frame.nextDelayMs / speed);
     return () => window.clearTimeout(timer);
   }, [playing, frame, cursor, speed]);

@@ -62,7 +62,8 @@ export function usePowerplayIntelligence(
   const { loaded, prefs } = usePowerIntelligencePrefs(),
     scope = systemScope(c, demo),
     location = c?.system?.StarSystem ?? '',
-    key = JSON.stringify(search);
+    key = JSON.stringify(search),
+    hasCommander = !!c;
   const [state, setState] = useState<{
     context: string;
     report?: VaultReport;
@@ -75,7 +76,15 @@ export function usePowerplayIntelligence(
   live.current = context;
   const refresh = useCallback(
     async (force = false) => {
-      if (!loaded || !active || !prefs.enabled || !prefs.community || demo || !c || !location)
+      if (
+        !loaded ||
+        !active ||
+        !prefs.enabled ||
+        !prefs.community ||
+        demo ||
+        !hasCommander ||
+        !location
+      )
         return;
       const token = ++generation.current;
       setState((old) => ({
@@ -90,7 +99,7 @@ export function usePowerplayIntelligence(
         job = command<VaultReport>('query_powerplay_intelligence', {
           scope,
           location,
-          search: JSON.parse(key),
+          search: JSON.parse(key) as unknown,
           refresh: force,
           cacheOnly: !force && !prefs.automatic,
         });
@@ -126,17 +135,30 @@ export function usePowerplayIntelligence(
           }));
       }
     },
-    [context, loaded, active, prefs.enabled, prefs.community, prefs.automatic, demo],
+    [
+      context,
+      scope,
+      location,
+      key,
+      hasCommander,
+      loaded,
+      active,
+      prefs.enabled,
+      prefs.community,
+      prefs.automatic,
+      demo,
+    ],
   );
   useEffect(() => {
     if (!active) return;
+    const tickets = generation;
     void refresh(forceOnOpen);
     const timer = setInterval(() => {
       if (usePowerIntelligencePrefs.getState().prefs.automatic) void refresh();
     }, 600000);
     return () => {
       clearInterval(timer);
-      generation.current++;
+      tickets.current++;
     };
   }, [refresh, active, forceOnOpen]);
   useEffect(() => {

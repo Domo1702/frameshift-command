@@ -14,7 +14,7 @@ import { MaterialArtwork } from './MaterialArtwork';
 
 export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
   const state = useSurfaceState(),
-    [now, setNow] = useState(Date.now()),
+    [now, setNow] = useState(() => Date.now()),
     [error, setError] = useState('');
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);

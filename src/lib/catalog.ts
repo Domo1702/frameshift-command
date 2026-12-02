@@ -51,6 +51,28 @@ export type Material = {
   family: string;
   capacity: number | null;
 };
+/** One grade of a blueprint: the materials it costs and the modifier ranges it gives (minimum, maximum). */
+export type BlueprintGrade = {
+  components: Record<string, number>;
+  features: Record<string, number[]>;
+  uuid: string;
+};
+export type Blueprint = {
+  id: number;
+  fdname: string;
+  name: string;
+  modulename: string[];
+  grades: Record<string, BlueprintGrade>;
+};
+/** What a module group can be engineered with: blueprints (with the engineers offering each grade) and experimental
+ * effects. `specials_S` and `specials_D` hold the experimentals for a module's variants. */
+export type EngineeringModule = {
+  blueprints: Record<string, { grades: Record<string, { engineers: string[] }> }>;
+  modifications: string[];
+  specials?: string[];
+  specials_S?: string[];
+  specials_D?: string[];
+};
 export const catalog = raw as unknown as {
   version: string;
   retrieved: string;
@@ -58,8 +80,8 @@ export const catalog = raw as unknown as {
   ships: Record<string, ShipCatalog>;
   modules: Module[];
   materials: Material[];
-  blueprints: JournalRecord;
-  engineeringModules: JournalRecord;
+  blueprints: Record<string, Blueprint>;
+  engineeringModules: Record<string, EngineeringModule>;
   specials: JournalRecord;
   modifications: JournalRecord;
 };

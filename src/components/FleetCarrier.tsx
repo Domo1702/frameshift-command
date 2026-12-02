@@ -231,10 +231,13 @@ export function FleetCarrier({
   const view = useCarrierView();
   const carrier = ownedCarrier(c?.carrier);
   const [tab, setTab] = useState('Overview'),
-    [showSettings, setShowSettings] = useState(false);
-  useEffect(() => {
+    [showSettings, setShowSettings] = useState(settingsRequest > 0);
+  // Each new settings request opens the settings.
+  const [requestSeen, setRequestSeen] = useState(settingsRequest);
+  if (requestSeen !== settingsRequest) {
+    setRequestSeen(settingsRequest);
     if (settingsRequest) setShowSettings(true);
-  }, [settingsRequest]);
+  }
   const count = (v: unknown, unit: string) =>
     typeof v === 'number' && Number.isFinite(v) && v >= 0
       ? `${formatNumber(v)} ${unit}`

@@ -12,13 +12,20 @@ export function useEngineeringPlanner(preference: string) {
   const generation = useRef(0),
     writing = useRef(false),
     current = useRef(value);
-  useEffect(() => {
-    const ticket = ++generation.current;
-    writing.current = false;
+  // A new preference key (or a retry) starts from an empty plan while it loads.
+  const load = `${preference}:${retry}`;
+  const [loading, setLoading] = useState(load);
+  if (loading !== load) {
+    setLoading(load);
     setValue(emptyPlanner());
     setReady(false);
     setSaving(false);
     setError('');
+  }
+  useEffect(() => {
+    const tickets = generation;
+    const ticket = ++tickets.current;
+    writing.current = false;
     void command<unknown>('get_preference', { key: preference })
       .then((raw) => {
         if (ticket !== generation.current) return;
@@ -31,7 +38,7 @@ export function useEngineeringPlanner(preference: string) {
         if (ticket === generation.current) setError(errorText(e));
       });
     return () => {
-      generation.current++;
+      tickets.current++;
     };
   }, [preference, retry]);
   async function update(change: (value: PlannerRecord) => PlannerRecord) {

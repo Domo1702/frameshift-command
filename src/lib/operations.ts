@@ -90,7 +90,10 @@ export const emptyOperations = (): Operations => ({
   context: '',
   body: null,
 });
-export const observedTime = (r?: JournalRecord | null) => r?.timestamp ?? r?.evidence?.observed_at;
+/** When a record was observed: its own timestamp, or its evidence's. */
+export const observedTime = (
+  r?: { timestamp?: string | null; evidence?: { observed_at?: string } | null } | null,
+): string | undefined => r?.timestamp ?? r?.evidence?.observed_at ?? undefined;
 export function ageMs(stamp: unknown, now = Date.now()) {
   const t = typeof stamp === 'string' ? Date.parse(stamp) : NaN;
   return Number.isFinite(t) && t <= now + 5000 ? Math.max(0, now - t) : Infinity;

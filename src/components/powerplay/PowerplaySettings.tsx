@@ -40,6 +40,20 @@ export function PowerplaySettings() {
       setBusy(false);
     }
   }
+  async function clearCache() {
+    setBusy(true);
+    try {
+      const n = await command<number>('clear_powerplay_cache');
+      window.dispatchEvent(new Event('frameshift-powerplay-cache-cleared'));
+      setMessage(
+        `${n ?? 0} cached searches cleared. Local journal records, targets and provider backoff retained.`,
+      );
+    } catch (e) {
+      setMessage(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <section className="pp-intelligence-settings" aria-label="Powerplay Intelligence settings">
       <h3>Powerplay Intelligence</h3>
@@ -118,23 +132,7 @@ export function PowerplaySettings() {
         <button disabled={!desktop || busy || !configured} onClick={() => void credentials(true)}>
           Remove EliteHub key
         </button>
-        <button
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              const n = await command<number>('clear_powerplay_cache');
-              window.dispatchEvent(new Event('frameshift-powerplay-cache-cleared'));
-              setMessage(
-                `${n ?? 0} cached searches cleared. Local journal records, targets and provider backoff retained.`,
-              );
-            } catch (e) {
-              setMessage(String(e));
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
+        <button disabled={busy} onClick={() => void clearCache()}>
           Clear Powerplay community cache
         </button>
       </div>

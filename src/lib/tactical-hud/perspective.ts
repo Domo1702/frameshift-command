@@ -27,11 +27,11 @@ export function panelProjection(width: number, height: number, { twist, tilt }: 
   // Fit the view about the panel's own center. Turning a panel never moves its layout anchor.
   const fit = Math.min(cx / maxX, cy / maxY);
   return {
-    project(x: number, y: number): Point {
+    project: (x: number, y: number): Point => {
       const point = camera(x - cx, y - cy);
       return { x: cx + fit * point.x, y: cy + fit * point.y };
     },
-    unproject(x: number, y: number): Point {
+    unproject: (x: number, y: number): Point => {
       const screenX = (x - cx) / fit,
         screenY = (y - cy) / fit;
       const horizontal = screenX * cosRoll + screenY * sinRoll;

@@ -291,7 +291,10 @@ describe('scoped destinations and search preferences', () => {
     api.route(scope, record);
     api.route(scope, record);
     expect(useSystemWorkspace.getState().entries[scope].itinerary).toHaveLength(1);
-    const persisted = JSON.parse(localStorage.getItem('frameshift-system-intelligence-v1')!);
+    const persisted = JSON.parse(localStorage.getItem('frameshift-system-intelligence-v1')!) as {
+      state: { entries: Record<string, { filters: { radius: number } }> };
+      version: number;
+    };
     expect(persisted.state.entries[scope].filters.radius).toBe(25);
     expect(persisted.version).toBe(1);
     api.remove(scope, station.id);

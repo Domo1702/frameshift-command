@@ -46,7 +46,9 @@ describe('HGE shared clock', () => {
     const view = render(<HgeOperations c={c} demo={false} enabled />);
     expect(document.querySelectorAll('.hge-signal')).toHaveLength(2);
     expect(screen.getByText('0:02 left')).toBeVisible();
-    act(() => vi.advanceTimersByTime(2000));
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
     expect(document.querySelectorAll('.hge-signal')).toHaveLength(1);
     expect(screen.getByText('Lifetime unknown')).toBeVisible();
     view.unmount();

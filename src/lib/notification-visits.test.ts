@@ -28,7 +28,10 @@ describe('Discovery visit ownership', () => {
     m.setContext({ ...m.context });
     expect(m.archives['live:F1'].visit?.id).toBe(first.visitId);
     const b = manager();
-    b.restore('live:F1', JSON.parse(JSON.stringify(m.archives['live:F1'])));
+    b.restore(
+      'live:F1',
+      JSON.parse(JSON.stringify(m.archives['live:F1'])) as (typeof m.archives)['live:F1'],
+    );
     expect(b.archives['live:F1'].visit?.id).toBe(first.visitId);
     b.setContext({ ...b.context, systemKey: '2' });
     const second = b.receive(input('second', '2'), now)!;

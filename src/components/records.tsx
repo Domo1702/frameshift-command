@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Orbit, Radar } from 'lucide-react';
-import type { Commander, Evidence, JournalRecord, Page } from '../lib/types';
+import type { Commander, Evidence, Page } from '../lib/types';
 import { formatNumber, formatTime, humanize } from '../lib/utils';
 import { catalog, shipName } from '../lib/catalog';
 import { useApp } from '../lib/store';
@@ -29,7 +29,7 @@ export function Provenance({
   evidence,
   demo = false,
 }: {
-  evidence?: Evidence | JournalRecord | null;
+  evidence?: Evidence | null;
   demo?: boolean;
 }) {
   const classification = demo
@@ -316,7 +316,7 @@ export function MaterialsSummary({ c }: { c?: Commander }) {
   );
 }
 export function useNow() {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);

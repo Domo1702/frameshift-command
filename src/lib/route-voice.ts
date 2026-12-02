@@ -114,16 +114,22 @@ export function voiceWaypoints(
 }
 
 export const routeVoice: RouteVoice = {
-  async list() {
+  list() {
     const commander = activeCommander();
-    if (refused(commander)) return commander;
-    return { ok: true, fid: commanderFid(commander), routes: voiceRoutes(commander.navigation) };
+    if (refused(commander)) return Promise.resolve(commander);
+    return Promise.resolve({
+      ok: true,
+      fid: commanderFid(commander),
+      routes: voiceRoutes(commander.navigation),
+    });
   },
-  async waypoints(id) {
+  waypoints(id) {
     const commander = activeCommander();
-    if (refused(commander)) return commander;
+    if (refused(commander)) return Promise.resolve(commander);
     const found = voiceWaypoints(commander.navigation, id);
-    return 'ok' in found ? found : { ok: true, fid: commanderFid(commander), ...found };
+    return Promise.resolve(
+      'ok' in found ? found : { ok: true, fid: commanderFid(commander), ...found },
+    );
   },
   async track(id) {
     const commander = activeCommander();

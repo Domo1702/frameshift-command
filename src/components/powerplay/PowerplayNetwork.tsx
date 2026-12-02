@@ -43,11 +43,11 @@ export function PowerplayNetwork({
         )
         .sort((a, b) =>
           selected?.coords
-            ? distance(a.coords!, selected.coords!) - distance(b.coords!, selected.coords!)
+            ? distance(a.coords!, selected.coords) - distance(b.coords!, selected.coords)
             : a.name.localeCompare(b.name),
         )
         .slice(0, 14),
-    [rows, selected?.id, selected?.power, now],
+    [rows, selected, now],
   );
   const positions = useMemo(() => {
     const centreId = selected?.id ?? nodes[0]?.id;

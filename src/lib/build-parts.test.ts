@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { catalog, type Module } from './catalog';
 import { newBuild, type Build } from './builder';
-import { buildParts, commanderFid, voiceBuilds, type BuildParts } from './build-parts';
+import { buildParts, commanderFid, voiceBuilds } from './build-parts';
 import type { Commander, ShipModule } from './types';
 
 const base = (group: string, size: number, rating: string, guardian = false): Module =>
@@ -53,7 +53,7 @@ const assign = (m: Module, extra = {}) => ({
 });
 const parts = (result: ReturnType<typeof buildParts>) => {
   if ('ok' in result) throw Error(result.code);
-  return result as BuildParts;
+  return result;
 };
 
 it('buys what the ship lacks, by the game symbol, and leaves what is fitted', () => {
@@ -103,7 +103,7 @@ it('names a stored module instead of buying it, once per stored copy', () => {
     buildParts(build({ 'core:2': assign(fsd5A), 'core:3': assign(ls4A) }), c, 7),
   );
   expect(result.inStorage).toEqual([
-    { symbol: fsd5A.symbol, name: expect.any(String), system: 'Borann' },
+    { symbol: fsd5A.symbol, name: expect.any(String) as unknown, system: 'Borann' },
   ]);
   // A hot module cannot be fitted until it is cleaned, so it is no substitute.
   expect(result.toBuy.map((p) => p.symbol)).toEqual([ls4A.symbol]);

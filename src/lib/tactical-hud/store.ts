@@ -266,7 +266,7 @@ export function useTacticalHudRuntime() {
     });
     void sync().catch(() => undefined);
     let polling = false;
-    const poll = window.setInterval(async () => {
+    const tick = async () => {
       if (polling || !useHud.getState().config.enabled) return;
       polling = true;
       try {
@@ -279,7 +279,8 @@ export function useTacticalHudRuntime() {
       } finally {
         polling = false;
       }
-    }, 350);
+    };
+    const poll = window.setInterval(() => void tick(), 350);
     return () => {
       mounted = false;
       sceneSync = undefined;

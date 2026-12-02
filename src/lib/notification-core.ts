@@ -218,7 +218,7 @@ export class NotificationManager {
           ? raw.visit
           : undefined,
       seen: Array.isArray(raw?.seen)
-        ? raw!.seen!.filter((s) => typeof s === 'string' && s.length < 1600).slice(-2000)
+        ? raw.seen.filter((s) => typeof s === 'string' && s.length < 1600).slice(-2000)
         : records.map((r) => this.key(r)),
     };
     this.ensureVisit();

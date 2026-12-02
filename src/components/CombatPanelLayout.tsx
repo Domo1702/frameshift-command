@@ -1,12 +1,13 @@
 import {
   createContext,
+  Fragment,
+  type PointerEvent,
+  type ReactNode,
   useContext,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
-  Fragment,
-  type ReactNode,
-  type PointerEvent,
 } from 'react';
 import { ArrowDown, ArrowUp, GripVertical, RotateCcw, Settings2 } from 'lucide-react';
 import { command } from '../lib/bridge';
@@ -71,6 +72,7 @@ export function CombatPanelLayout({
   }, [key]);
   // Pointer capture works in Windows WebView as well as browsers, without taking
   // over the application's native file-drop handler. Scroll near an edge while held.
+  const panelUnder = useEffectEvent((x: number, y: number) => panelAt(x, y));
   useEffect(() => {
     if (!dragged) return;
     let frame = 0;
@@ -95,7 +97,7 @@ export function CombatPanelLayout({
         const delta = p.y < top + 48 ? -10 : p.y > bottom - 48 ? 10 : 0;
         if (delta) {
           el.scrollTop += delta;
-          setOver(panelAt(p.x, p.y));
+          setOver(panelUnder(p.x, p.y));
         }
       }
       frame = requestAnimationFrame(tick);

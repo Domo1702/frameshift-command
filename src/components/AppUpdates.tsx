@@ -54,7 +54,7 @@ export function UpdateBanner() {
           size="icon"
           aria-label="Remind me later"
           disabled={busy}
-          onClick={appUpdates.dismiss}
+          onClick={() => appUpdates.dismiss()}
         >
           <X size={18} />
         </Button>

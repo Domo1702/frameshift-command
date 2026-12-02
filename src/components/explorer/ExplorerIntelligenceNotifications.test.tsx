@@ -1,6 +1,9 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-vi.mock('../../lib/bridge', () => ({ desktop: false, command: vi.fn(async () => null) }));
+vi.mock('../../lib/bridge', () => ({
+  desktop: false,
+  command: vi.fn(() => Promise.resolve(null)),
+}));
 import { ExplorerNotifications } from './ExplorerNotifications';
 import { useApp } from '../../lib/store';
 import { useExplorerWorkspace, newExplorerSession } from '../../lib/explorer-workspace';

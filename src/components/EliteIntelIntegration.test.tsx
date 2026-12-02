@@ -1,7 +1,11 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { EliteIntelSettings } from './EliteIntelIntegration';
-import { EliteIntelClient, eliteIntelDefaultAddress } from '../lib/elite-intel';
+import {
+  EliteIntelClient,
+  eliteIntelDefaultAddress,
+  type EliteIntelConfig,
+} from '../lib/elite-intel';
 
 const clients: EliteIntelClient[] = [];
 afterEach(() => {
@@ -18,9 +22,9 @@ async function fixture() {
     close: vi.fn(),
     send: vi.fn(),
   };
-  const save = vi.fn().mockResolvedValue(undefined);
+  const save = vi.fn<(config: EliteIntelConfig) => Promise<unknown>>().mockResolvedValue(undefined);
   const client = new EliteIntelClient({
-    load: async () => null,
+    load: () => Promise.resolve(null),
     save,
     navigate: vi.fn(),
     createSocket: () => socket,

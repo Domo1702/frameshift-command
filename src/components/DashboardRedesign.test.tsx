@@ -7,7 +7,6 @@ import { NearbyMiningSpots } from './NearbyMiningSpots';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useApp } from '../lib/store';
 import type { Commander } from '../lib/types';
-import type { MiningSpotScan } from '../lib/mining-spots';
 
 const commander = {
   id: 'C',
@@ -120,16 +119,14 @@ it('filters reported mining without inventing reserves or claiming confirmed pri
       c={commander}
       demo={false}
       enabled
-      scan={
-        {
-          origin: 'Actual system',
-          radius: 100,
-          eligible: true,
-          busy: false,
-          rows,
-          refresh: vi.fn(),
-        } as MiningSpotScan
-      }
+      scan={{
+        origin: 'Actual system',
+        radius: 100,
+        eligible: true,
+        busy: false,
+        rows,
+        refresh: vi.fn(),
+      }}
     />,
   );
   fireEvent.change(screen.getByLabelText('Dashboard mining commodity'), {

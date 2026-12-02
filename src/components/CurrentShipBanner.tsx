@@ -245,8 +245,8 @@ function CommanderBanner({
         </small>
       )}
       {photograph && (
-        <small className="commander-art-credit" title={photo!.profile}>
-          Artwork · {'provider' in photo! ? String(photo!.provider) : 'Frontier'}
+        <small className="commander-art-credit" title={photo.profile}>
+          Artwork · {'provider' in photo ? String(photo.provider) : 'Frontier'}
         </small>
       )}
       {!reference && (

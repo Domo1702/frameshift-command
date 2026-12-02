@@ -31,15 +31,24 @@ export function Assistant({
     [messages, setMessages] = useState<Message[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
-  useEffect(() => {
+  // A new question from outside replaces the draft; a new commander or mode starts a new conversation.
+  const [questionFor, setQuestionFor] = useState(initialQuestion);
+  if (questionFor !== initialQuestion) {
+    setQuestionFor(initialQuestion);
     setQuestion(initialQuestion);
-  }, [initialQuestion]);
-  useEffect(() => {
-    requestVersion.current += 1;
+  }
+  const conversation = `${c?.id ?? ''}:${demo}`;
+  const [conversationFor, setConversationFor] = useState(conversation);
+  if (conversationFor !== conversation) {
+    setConversationFor(conversation);
     setMessages([]);
     setError('');
     setBusy(false);
-  }, [c?.id, demo]);
+  }
+  useEffect(() => {
+    // Answers still on their way belong to the previous conversation.
+    requestVersion.current += 1;
+  }, [conversation]);
   const ready = !!c && enabled && keyConfigured && desktop;
   async function submit() {
     if (!ready || !question.trim() || busy) return;
@@ -53,7 +62,7 @@ export function Assistant({
       const answer = await command<{ text: string; proposals: unknown[] }>('ask_ai', {
         question: q,
         model,
-        commanderId: c!.id,
+        commanderId: c.id,
       });
       if (version !== requestVersion.current) return;
       const drafts = (answer.proposals ?? []).slice(0, 3).map(proposalDraft);

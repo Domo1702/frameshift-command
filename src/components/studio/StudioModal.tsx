@@ -15,8 +15,6 @@ export function StudioModal({
   wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const close = useRef(onClose);
-  close.current = onClose;
   useLayoutEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     const dialog = ref.current;
@@ -33,7 +31,7 @@ export function StudioModal({
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();
-        close.current();
+        onClose();
       }}
     >
       <header>

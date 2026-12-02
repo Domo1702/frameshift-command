@@ -455,6 +455,18 @@ code reached in this stage. Each finding names the stage where the detailed work
    **Status: resolved**, apart from what is tracked elsewhere: `tests/` and `scripts/` are not linted yet, the
    stricter `tsc` flags are not adopted, Playwright is still outside CI (finding 73), and there is no dependency
    audit gate (finding 86).
+   ESLint pending list, batch 1 (cleanup after the type work): 84 files left the list (180 to 96). 25 already passed
+   once the state was typed; 59 more were fixed: promise handling at event boundaries (`void` at the handler,
+   mocks returning `Promise.resolve` instead of needless `async`), `act` used synchronously or with a returned
+   promise where pending work must settle, typed mocks and test JSON round trips, explicit `as unknown` on Vitest
+   asymmetric matchers (they are typed `any`), arrow-function methods where a projection's methods are destructured,
+   and React Hooks: state reset on a changed value adjusted during render (React's documented pattern) instead of in
+   an effect, "latest value" refs written in a layout effect, narrow effects reading current values through
+   `useEffectEvent`, a lazy `useState(() => Date.now())` in `useNow`, and `useNow` where render read the clock. The
+   catalog's `blueprints` and `engineeringModules` are typed (`Blueprint`, `BlueprintGrade`, `EngineeringModule`).
+   `no-unused-vars` allows dropping a field with a rest pattern (`ignoreRestSiblings`). Left: 1,071 problems in 96
+   files, almost all `no-unsafe-*` from `JournalRecord` (`Record<string, any>`, 271 uses) and from
+   `ProviderResult.data`, which community data reaches the front end as; retiring both is the next step.
 
 10. `src/lib/navigation-action.ts:11`, `src/lib/voice.ts:35`, `src/lib/tactical-hud/store.ts:34`,
     `src/lib/explorer-workspace.ts:73`, `src/lib/use-route-knowledge.ts:11`: **The same "serialise writes" mechanism is

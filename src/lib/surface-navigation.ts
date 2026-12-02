@@ -1,4 +1,4 @@
-import type { Commander, JournalRecord } from './types';
+import type { Commander } from './types';
 
 export type SurfaceTarget = {
   mode?: 'material';
@@ -127,7 +127,7 @@ export function surfaceNavigation(
     };
   if (key(c.system?.StarSystem) !== key(target.systemName))
     return { status: 'wrong-system', message: 'Travel to target system' };
-  const s: JournalRecord | undefined = c.companion.Status;
+  const s = c.companion.Status;
   const timestamp = typeof s?.timestamp === 'string' ? s.timestamp : undefined;
   const stamp = Date.parse(timestamp ?? ''),
     now = options.now ?? Date.now(),

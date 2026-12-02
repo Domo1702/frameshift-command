@@ -97,7 +97,9 @@ describe('Polished dashboard HGE rows', () => {
     vi.setSystemTime(now);
     render(<PredictedHgeCandidates scan={scan} c={c} demo={false} enabled />);
     expect(screen.getByText('Pinpointed', { selector: '.hge-candidate-state' })).toBeVisible();
-    act(() => vi.advanceTimersByTime(2000));
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
     expect(screen.getByText('Predicted', { selector: '.hge-candidate-state' })).toBeVisible();
   });
   it('keeps the copy action and places compact feedback outside the visible row layout', async () => {

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { notificationSystemKey, emitNotification } from '../../lib/notifications';
 
 import type { Commander } from '../../lib/types';
@@ -31,7 +31,7 @@ export function PowerplayIntelligenceRuntime({
   );
   const before = useRef<Commander | undefined>(undefined),
     connection = useRef('');
-  useLayoutEffect(() => {
+  const observe = useEffectEvent(() => {
     const context = `${scope}:${demo}:${watching}`;
     if (connection.current !== context) {
       before.current = c;
@@ -64,14 +64,19 @@ export function PowerplayIntelligenceRuntime({
       destination: { module: 'Powerplay', system: c?.system?.StarSystem },
       relevance: notice.kind === 'powerplay-significant' ? 'system' : 'commander',
     });
-  }, [
-    scope,
-    c?.powerplay?.revision,
-    demo,
-    watching,
-    prefs.enabled,
-    prefs.notifications,
-    prefs.significant,
-  ]);
+  });
+  // Compares with the commander as last seen each time the Powerplay record or the settings change.
+  useLayoutEffect(
+    () => observe(),
+    [
+      scope,
+      c?.powerplay?.revision,
+      demo,
+      watching,
+      prefs.enabled,
+      prefs.notifications,
+      prefs.significant,
+    ],
+  );
   return null;
 }

@@ -176,7 +176,7 @@ export function importNavigationFile(
     const axes = object(rawCoords);
     const coords = axes ? [axes.x, axes.y, axes.z] : rawCoords;
     const convertedCoords = Array.isArray(coords)
-      ? coords.map((v) =>
+      ? coords.map((v: unknown) =>
           typeof v === 'string' && /^[-+]?\d+(?:\.\d+)?$/.test(v.trim()) ? Number(v) : v,
         )
       : coords;
@@ -186,7 +186,8 @@ export function importNavigationFile(
     return {
       system,
       coords: convertedCoords as Waypoint['coords'],
-      address: address == null || address === '' ? null : String(address),
+      address:
+        typeof address === 'string' || typeof address === 'number' ? String(address) || null : null,
       distance: i ? leg : null,
       fuel:
         kind === 'carrier' && i

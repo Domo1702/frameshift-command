@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect } from 'react';
 import { create } from 'zustand';
 import type { Page } from './types';
 
@@ -35,11 +35,13 @@ export function useRoutedTab(
   ready = true,
 ) {
   const request = useRoutedTabs((s) => s.request);
-  useEffect(() => {
+  const take = useEffectEvent(() => {
     if (!ready || !request || request.page !== page) return;
     useRoutedTabs.setState({ request: null });
     if (Date.now() - request.at <= tabRequestLifetimeMs) apply(request.tab);
-  }, [request?.serial, ready]);
+  });
+  // Runs for each new request (and when the page becomes ready), not each time `apply` is a new function.
+  useEffect(() => take(), [request?.serial, ready]);
   useLayoutEffect(() => {
     useRoutedTabs.setState((s) => ({ visible: { ...s.visible, [page]: current } }));
   }, [page, current]);

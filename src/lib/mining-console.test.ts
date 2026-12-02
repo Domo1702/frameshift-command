@@ -49,7 +49,15 @@ function observed() {
 }
 it('requires matching journal ring evidence before claiming pristine and scopes addresses/radius', () => {
   const c = observed();
-  let rows = localMiningRows(c, false, 'Asteroid Mining', 'Reported Sites', 'Platinum', 'Sol', 100);
+  const rows = localMiningRows(
+    c,
+    false,
+    'Asteroid Mining',
+    'Reported Sites',
+    'Platinum',
+    'Sol',
+    100,
+  );
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({
     reserve: 'Pristine',

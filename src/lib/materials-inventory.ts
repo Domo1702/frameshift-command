@@ -1,7 +1,7 @@
 import { catalog, journalSymbol, materialByName, normalize, type Material } from './catalog';
 import { evaluate, engineeringRequirements, type Build } from './builder';
 import { personalRecipes, type EngineeringGoal } from './engineer-planner';
-import type { Commander, JournalRecord } from './types';
+import type { Commander } from './types';
 export const materialCategories = ['Raw', 'Manufactured', 'Encoded'] as const;
 export type MaterialCategory = (typeof materialCategories)[number];
 export type InventoryMaterial = Omit<Material, 'grade'> & {
@@ -131,7 +131,7 @@ export function materialInventory(
   goals: EngineeringGoal[] = [],
 ): InventoryMaterial[] {
   const required: Record<string, number> = {};
-  const records = new Map<string, JournalRecord>(
+  const records = new Map<string, Commander['materials'][string]>(
     Object.entries(c?.materials ?? {}).map(([key, r]) => [
       normalize(journalSymbol(r.name || key)),
       { ...r, name: journalSymbol(r.name || key) },

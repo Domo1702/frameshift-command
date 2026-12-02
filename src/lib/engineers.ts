@@ -339,11 +339,9 @@ const specialtyLabels: Record<string, string> = {
 const specialties = new Map<string, Set<string>>();
 for (const [group, data] of Object.entries(catalog.engineeringModules)) {
   if (!specialtyLabels[group]) continue;
-  for (const blueprint of Object.values(data.blueprints ?? {}) as {
-    grades?: Record<string, { engineers?: string[] }>;
-  }[]) {
-    for (const grade of Object.values(blueprint.grades ?? {}))
-      for (const name of grade.engineers ?? []) {
+  for (const blueprint of Object.values(data.blueprints)) {
+    for (const grade of Object.values(blueprint.grades))
+      for (const name of grade.engineers) {
         const key = engineerKey(name),
           found = specialties.get(key) ?? new Set<string>();
         found.add(group);

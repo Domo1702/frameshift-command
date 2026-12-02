@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Commander } from '../lib/types';
 import { alertMatches, filterMarkets, searchMarkets, type MarketAlert } from '../lib/markets';
 import { useMarkets, useMarketWorkspace, openCommodities } from '../lib/market-workspace';
@@ -64,7 +64,9 @@ export function MarketAlertMonitor({ c, demo }: { c?: Commander; demo: boolean }
     enabled = useApp((s) => s.arrivalAlerts),
     notice = useMarkets((s) => s.notice);
   const current = useRef(scope);
-  current.current = scope;
+  useLayoutEffect(() => {
+    current.current = scope;
+  }, [scope]);
   useEffect(() => {
     useMarkets.setState({ notice: undefined, activeScope: scope });
     if (!ready || demo) return;

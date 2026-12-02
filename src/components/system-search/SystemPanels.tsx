@@ -394,7 +394,9 @@ function Details({ items }: { items: [string, unknown, Origin?][] }) {
                 ? value
                   ? 'Yes'
                   : 'No'
-                : String(value)}
+                : typeof value === 'object'
+                  ? JSON.stringify(value)
+                  : String(value as string | number | bigint)}
           </dd>
         </div>
       ))}

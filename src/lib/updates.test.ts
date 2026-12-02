@@ -97,7 +97,7 @@ describe('Application updates', () => {
     const update = release();
     const controller = createUpdateController(vi.fn().mockResolvedValue(update));
     let complete!: () => void;
-    update.download = vi.fn(async (onEvent) => {
+    update.download = vi.fn<UpdatePackage['download']>(async (onEvent) => {
       onEvent({ event: 'Started', data: { contentLength: 100 } });
       onEvent({ event: 'Progress', data: { chunkLength: 40 } });
       await new Promise<void>((resolve) => {

@@ -99,7 +99,11 @@ describe('Mining body notifications', () => {
     a.advance(now, true, false);
     a.finish(now + 3000);
     const b = manager();
-    b.restore('live:F1', JSON.parse(JSON.stringify(a.archives['live:F1'])), now + 4000);
+    b.restore(
+      'live:F1',
+      JSON.parse(JSON.stringify(a.archives['live:F1'])) as (typeof a.archives)['live:F1'],
+      now + 4000,
+    );
     const more = group([{ ...spot('Sol 1 A Ring'), count: 3 }])[0];
     b.receive(input(more), now + 5000);
     expect(b.queue).toHaveLength(0);

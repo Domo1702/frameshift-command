@@ -15,12 +15,19 @@ export function useEngineerPins(preference: string) {
     [retry, setRetry] = useState(0);
   const generation = useRef(0),
     writing = useRef(false);
-  useEffect(() => {
-    const ticket = ++generation.current;
+  // A new preference key (or a retry) starts from nothing while it loads.
+  const load = `${preference}:${retry}`;
+  const [loading, setLoading] = useState(load);
+  if (loading !== load) {
+    setLoading(load);
     setPins({});
     setReady(false);
     setError('');
     setSaving(false);
+  }
+  useEffect(() => {
+    const tickets = generation;
+    const ticket = ++tickets.current;
     writing.current = false;
     void command<unknown>('get_preference', { key: preference })
       .then((value) => {

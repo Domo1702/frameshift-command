@@ -67,9 +67,7 @@ describe('trustworthy operations telemetry', () => {
         ],
       }).map((m) => m.percent),
     ).toEqual([28, 5]);
-    expect(
-      composition({ Materials: [{ Name: 'gold', Proportion: 101 }] } as any)[0].percent,
-    ).toBeNull();
+    expect(composition({ Materials: [{ Name: 'gold', Proportion: 101 }] })[0].percent).toBeNull();
     expect(composition(null)).toEqual([]);
     expect(contentClass({ Content: '$AsteroidMaterialContent_High;' })).toBe('High');
   });

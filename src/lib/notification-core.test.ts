@@ -112,7 +112,11 @@ describe('Unified notification manager', () => {
     const a = manager();
     a.receive(event(), now);
     const b = manager();
-    b.restore('live:F1', JSON.parse(JSON.stringify(a.archives['live:F1'])), now + 1);
+    b.restore(
+      'live:F1',
+      JSON.parse(JSON.stringify(a.archives['live:F1'])) as (typeof a.archives)['live:F1'],
+      now + 1,
+    );
     expect(b.queue).toHaveLength(0);
     expect(b.archives['live:F1'].records[0].finishedAt).toBe(now + 1);
     expect(b.receive(event(), now + 2)).toBeUndefined();

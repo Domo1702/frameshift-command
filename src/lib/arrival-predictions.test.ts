@@ -13,7 +13,7 @@ it('matches allegiance and active states on the same faction without using pendi
     },
   ];
   expect(potentialHgeMaterials(c)).toEqual([]);
-  c.system!.Factions[1]!.ActiveStates = [{ State: 'Outbreak' }];
+  c.system!.Factions[1].ActiveStates = [{ State: 'Outbreak' }];
   expect(potentialHgeMaterials(c)).toEqual(['Pharmaceutical Isolators']);
   const tracker = new ArrivalTracker();
   tracker.inspect(commander(), true, false, now);

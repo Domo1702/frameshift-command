@@ -38,12 +38,14 @@ describe('Arrival producers use unified manager', () => {
         severity: 'high',
         verification: 'journal',
         title: 'High Grade Emissions confirmed',
-        destination: expect.objectContaining({ module: 'HGE Finder' }),
+        destination: expect.objectContaining({ module: 'HGE Finder' }) as unknown,
       }),
     );
     const count = vi.mocked(emitNotification).mock.calls.length;
     rerender(tree(withHge(commander())));
-    act(() => vi.advanceTimersByTime(5000));
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
     expect(emitNotification).toHaveBeenCalledTimes(count);
     expect(container).toBeEmptyDOMElement();
   });
