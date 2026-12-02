@@ -1,7 +1,9 @@
-import { fromKeys, isOneOf } from '../closed-sets';
+import { fromKeys, isOneOf, keysOf } from '../closed-sets';
 import { record as sourceRecord } from '../source-row';
 import type { PanelAngles } from './perspective';
 import { defaultNotifications, readNotifications, type NotificationSettings } from './production';
+import { defaultAdaptive, readAdaptive } from './adaptive';
+import type { AdaptiveHudSettings } from '../generated/AdaptiveHudSettings';
 
 export const activities = ['mining', 'exobiology', 'combat', 'notifications'] as const;
 export type Activity = (typeof activities)[number];
@@ -73,6 +75,7 @@ export type Config = {
   mineThreshold: number;
   profiles: Record<string, Record<Activity, Layout>>;
   notifications: NotificationSettings;
+  adaptive: AdaptiveHudSettings;
 };
 export const referenceSize = [1672, 941] as const;
 type DesignBox = readonly [number, number, number, number];
@@ -180,6 +183,7 @@ export function defaults(): Config {
     mineThreshold: 30,
     profiles: {},
     notifications: defaultNotifications(),
+    adaptive: defaultAdaptive(),
   };
 }
 export const clamp = (value: number, min: number, max: number) =>
@@ -209,6 +213,7 @@ export function readConfig(value: unknown): Config {
   result.notificationSeconds = numeric(input.notificationSeconds, 5, 1, 15);
   result.notificationLimit = Math.round(numeric(input.notificationLimit, 3, 1, 3));
   result.notifications = readNotifications(input.notifications, result.notificationLimit);
+  result.adaptive = readAdaptive(input.adaptive);
   result.monitor = Math.round(numeric(input.monitor, -1, -1, 31));
   result.hotkey = member(input.hotkey, hotkeys, '');
   result.mineThreshold = numeric(input.mineThreshold, 30, 0, 100);
@@ -227,6 +232,10 @@ export function readConfig(value: unknown): Config {
   result.layouts = readLayouts(input.layouts, legacy);
   for (const [key, layout] of Object.entries(record(input.profiles)).slice(0, 6)) {
     if (validProfileName(key)) result.profiles[key] = readLayouts(layout, false);
+  }
+  for (const key of keysOf(result.adaptive.layoutProfiles)) {
+    const name = result.adaptive.layoutProfiles[key];
+    if (!name || !Object.hasOwn(result.profiles, name)) delete result.adaptive.layoutProfiles[key];
   }
   return result;
 }

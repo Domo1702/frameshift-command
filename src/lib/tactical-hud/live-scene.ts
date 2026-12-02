@@ -55,12 +55,12 @@ export function productionScene(
     );
     if (readings.length) panel(id, title, { kind: 'panel', rows: readings, icon });
   };
-  function panel(id: Panel, title: string, graphic: Card['graphic']) {
-    if (mode === 'minimal' || mode === 'disabled') return;
-    const slot = config.layouts[mode][id];
+  function panel(id: Panel, title: string, graphic: Card['graphic'], layout = mode) {
+    if (layout === 'minimal' || layout === 'disabled') return;
+    const slot = config.layouts[layout][id];
     if (!slot?.enabled) return;
-    const bounds = panelBounds(id, slot, mode);
-    const design = panelBounds(id, { ...slot, scale: 1 }, mode);
+    const bounds = panelBounds(id, slot, layout);
+    const design = panelBounds(id, { ...slot, scale: 1 }, layout);
     const angles = hasPanelAngles(id) ? { twist: slot.twist, tilt: slot.tilt } : undefined;
     result.push({
       ...base,
@@ -398,6 +398,36 @@ export function productionScene(
       });
   }
 
+  if (data.adaptive?.hybrid && mode !== 'combat') {
+    const existing = result.findIndex((card) => card.id === 'right');
+    if (existing >= 0) result.splice(existing, 1);
+    const shields = fact('ship.shields');
+    const hull = formatted(fact('ship.hull'), '%');
+    const advisory = field('combat.advisory');
+    panel(
+      'right',
+      'DEFENSIVE ASSISTANCE',
+      {
+        kind: 'panel',
+        icon: 'alert',
+        rows: [
+          { label: 'ATTACK REPORTED', value: 'Recent journal event', tone: 'amber' },
+          ...(typeof shields === 'boolean'
+            ? [
+                {
+                  label: 'SHIELDS',
+                  value: shields ? 'Online' : 'Offline',
+                  icon: 'shieldBlue' as const,
+                },
+              ]
+            : []),
+          ...(hull && context === 'Cockpit' ? [{ label: 'HULL AT REPORT', value: hull }] : []),
+          ...(advisory ? [{ label: 'ADVISORY', value: advisory }] : []),
+        ],
+      },
+      mode === 'minimal' ? 'combat' : mode,
+    );
+  }
   const prefs = config.notifications;
   if (!prefs.visual) return result;
   const active = data.active

@@ -493,7 +493,10 @@ pub fn is_backend_preference(key: &str) -> bool {
         "_epoch",
     ];
     key.starts_with("companion:")
-        || matches!(key, "journal_directory" | "selected_commander")
+        || matches!(
+            key,
+            "journal_directory" | "selected_commander" | "tactical_hud_activity_history_v1"
+        )
         || SUFFIXES.iter().any(|suffix| key.ends_with(suffix))
 }
 /// Carries companion-file snapshots across a history rebuild.

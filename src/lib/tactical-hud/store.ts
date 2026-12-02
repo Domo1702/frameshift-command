@@ -161,7 +161,16 @@ function loadPreferences() {
 function payload(state: State) {
   const { config, simulation, previewMode, production, now } = state;
   const testConfig = { ...config, mode: previewMode };
-  const mode = effectiveMode(config.mode, 'notifications');
+  const adaptive = production?.adaptive;
+  const mode =
+    adaptive && adaptive.layout !== 'automatic'
+      ? adaptive.layout
+      : effectiveMode(config.mode, 'notifications');
+  const name = adaptive?.layoutProfile;
+  const layoutConfig =
+    name && Object.hasOwn(config.profiles, name)
+      ? { ...config, layouts: config.profiles[name] }
+      : config;
   return {
     enabled: config.enabled,
     mode,
@@ -172,7 +181,8 @@ function payload(state: State) {
     fixtureReason: decide(testConfig, simulation.game, false, true),
     productionSessionMs: production?.sessionMs ?? 0,
     productionRevision: production?.revision ?? 0,
-    cards: productionScene(mode, config, production, now),
+    adaptiveRevision: adaptive?.presentationRevision ?? 0,
+    cards: productionScene(mode, layoutConfig, production, now),
     fixtureCards: buildScene(previewMode, config, simulation, now, true),
   };
 }
@@ -197,7 +207,7 @@ export function useTacticalHudRuntime() {
       const clockCorrection = state.production?.clockCorrectionMs ?? 0;
       const scanAgeChanged =
         state.config.enabled &&
-        state.config.mode === 'combat' &&
+        (state.production?.adaptive?.layout ?? state.config.mode) === 'combat' &&
         scan &&
         (scan.expiresAt === null || scan.expiresAt > state.now - clockCorrection) &&
         (expired(

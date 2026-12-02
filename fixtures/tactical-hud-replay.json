@@ -59,6 +59,37 @@
     {"offset":17000,"data":{"event":"Died"}},
     {"offset":18100,"data":{"event":"Resurrect","Cost":5000}}
   ],
+  "Adaptive mining": [
+    {"offset":0,"data":{"event":"LoadGame","FID":"ADAPTIVE-MINING","Commander":"Demo Pilot","Ship":"python"}},
+    {"offset":300,"data":{"event":"Location","StarSystem":"Demo System"}},
+    {"offset":1000,"data":{"event":"Status","Flags":16777288,"GuiFocus":0,"Pips":[4,4,4]}},
+    {"offset":2000,"data":{"event":"ShipTargeted","TargetLocked":true,"Ship":"cobra_mk_iii","ScanStage":3,"LegalStatus":"Wanted"}},
+    {"offset":3000,"data":{"event":"ProspectedAsteroid","Remaining":63,"Content":"$AsteroidMaterialContent_High;","Materials":[{"Name":"platinum","Proportion":42}]}},
+    {"offset":4500,"data":{"event":"Status","Flags":16777288,"GuiFocus":6,"Pips":[4,4,4]}},
+    {"offset":5000,"data":{"event":"UnderAttack","Target":"Mothership"}},
+    {"offset":6000,"data":{"event":"ShieldState","ShieldsUp":false}},
+    {"offset":10000,"data":{"event":"Status","Flags":16777280,"GuiFocus":0,"Pips":[8,2,2]}},
+    {"offset":28000,"data":{"event":"Status","Flags":16777288,"GuiFocus":0,"Pips":[4,4,4]}},
+    {"offset":29000,"data":{"event":"StartJump","JumpType":"Supercruise"}},
+    {"offset":30000,"data":{"event":"Status","Flags":16777240,"GuiFocus":0}},
+    {"offset":40000,"data":{"event":"Docked","StationName":"Demo Station"}},
+    {"offset":41000,"data":{"event":"Status","Flags":16777225,"GuiFocus":5}},
+    {"offset":43000,"data":{"event":"MarketSell","Count":8,"Type":"platinum"}}
+  ],
+  "Adaptive exobiology": [
+    {"offset":0,"data":{"event":"LoadGame","FID":"ADAPTIVE-SURVEY","Commander":"Demo Pilot","Ship":"cobra_mk_iv"}},
+    {"offset":500,"data":{"event":"Location","StarSystem":"Demo Survey","SystemAddress":42,"Body":"Demo Survey 1","BodyID":7}},
+    {"offset":1000,"data":{"event":"Status","Flags":16777216,"Flags2":9,"GuiFocus":0}},
+    {"offset":2000,"data":{"event":"Disembark","OnStation":true}},
+    {"offset":3000,"data":{"event":"ApproachBody","Body":"Demo Survey 1","SystemAddress":42,"BodyID":7}},
+    {"offset":4000,"data":{"event":"Status","Flags":0,"Flags2":32785,"GuiFocus":0}},
+    {"offset":5000,"data":{"event":"ScanOrganic","ScanType":"Log","SystemAddress":42,"Body":7,"Genus":"$Codex_Ent_Bacterial_Genus_Name;","Species":"$Codex_Ent_Bacterial_01_Name;","Species_Localised":"Bacterium Aurasus"}},
+    {"offset":6000,"data":{"event":"Status","Flags":67108864,"Flags2":0,"GuiFocus":0}},
+    {"offset":7000,"data":{"event":"Status","Flags":16777218,"Flags2":0,"GuiFocus":0}},
+    {"offset":8000,"data":{"event":"Status","Flags":16777218,"Flags2":0,"GuiFocus":7}},
+    {"offset":9000,"data":{"event":"Status","Flags":16777218,"Flags2":0,"GuiFocus":0}},
+    {"offset":310000,"data":{"event":"Status","Flags":16777218,"Flags2":0,"GuiFocus":0}}
+  ],
   "Recovery and rotation": [
     {"offset":0,"data":{"event":"LoadGame","FID":"REPLAY01","Commander":"Replay Pilot"}},
     {"offset":1200,"data":{"event":"MaterialCollected","Name":"iron","Count":2},"id":"same"},

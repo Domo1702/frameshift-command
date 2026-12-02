@@ -37,6 +37,7 @@ mod explorer_tests;
 #[cfg(any(feature = "desktop", test))]
 mod game_clock;
 mod http;
+mod hud_adaptive;
 mod hud_exobiology;
 mod inventory;
 pub mod journal;

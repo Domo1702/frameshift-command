@@ -53,6 +53,8 @@ export const commandNames = [
   'start_demo',
   'surface_window',
   'tactical_hud_action',
+  'tactical_hud_adaptive_override',
+  'tactical_hud_adaptive_replay',
   'tactical_hud_capabilities',
   'tactical_hud_combat',
   'tactical_hud_combat_control',

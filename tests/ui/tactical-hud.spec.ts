@@ -67,6 +67,29 @@ test('opens Combat Intelligence and the shared Combat layout at minimum width', 
       .getByRole('button', { name: 'Combat', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
 });
+test('preserves the Adaptive HUD manual lock and chosen interruption across reload', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 560, height: 900 });
+  await openHud(page);
+  const tab = page.getByRole('button', { name: 'Adaptive HUD', exact: true });
+  await tab.click();
+  const inspector = page.getByRole('region', { name: 'Adaptive HUD', exact: true });
+  await inspector.getByLabel('Requested HUD mode').selectOption('mining');
+  await inspector.getByRole('button', { name: 'Detection', exact: true }).click();
+  await inspector.getByLabel('Combat interruption').selectOption('combat');
+  await expect
+    .poll(() => inspector.evaluate((element) => element.scrollWidth - element.clientWidth))
+    .toBeLessThanOrEqual(1);
+  await openHud(page);
+  await tab.click();
+  await expect(inspector.getByLabel('Requested HUD mode')).toHaveValue('mining');
+  await inspector.getByRole('button', { name: 'Detection', exact: true }).click();
+  await expect(inspector.getByLabel('Combat interruption')).toHaveValue('combat');
+  await expect(
+    inspector.getByLabel('Allow defensive assistance during a manual lock'),
+  ).not.toBeChecked();
+});
 test('uses four individual scenes and restores the selected view after menu suppression', async ({
   page,
 }) => {

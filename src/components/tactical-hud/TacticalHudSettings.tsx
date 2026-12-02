@@ -56,6 +56,7 @@ import { HudPreview } from './HudPreview';
 import { MiningIntelligence } from './MiningIntelligence';
 import { ExobiologyIntelligence } from './ExobiologyIntelligence';
 import { CombatIntelligence } from './CombatIntelligence';
+import { AdaptiveHudSettings } from './AdaptiveHudSettings';
 import './tactical-hud.css';
 
 const tabs = [
@@ -67,6 +68,7 @@ const tabs = [
   'Mining Intelligence',
   'Exobiology Intelligence',
   'Combat Intelligence',
+  'Adaptive HUD',
 ] as const;
 const sizes = {
   '1920 × 1080': [1920, 1080],
@@ -287,7 +289,7 @@ export default function TacticalHudSettings() {
           <Crosshair size={23} aria-hidden="true" />
           <div>
             <h2>Tactical HUD</h2>
-            <p>Experimental · Phase 4</p>
+            <p>Experimental · Phase 5</p>
           </div>
         </div>
         <Toggle
@@ -311,7 +313,9 @@ export default function TacticalHudSettings() {
       <div
         className="tactical-hud-workbench"
         data-exobiology={
-          ['Exobiology Intelligence', 'Combat Intelligence'].includes(tab) ? '' : undefined
+          ['Exobiology Intelligence', 'Combat Intelligence', 'Adaptive HUD'].includes(tab)
+            ? ''
+            : undefined
         }
       >
         <section className="tactical-hud-preview" aria-labelledby="tactical-hud-preview-heading">
@@ -824,6 +828,7 @@ export default function TacticalHudSettings() {
             <ExobiologyIntelligence openLayout={openExobiologyLayout} />
           )}
           {tab === 'Combat Intelligence' && <CombatIntelligence openLayout={openCombatLayout} />}
+          {tab === 'Adaptive HUD' && <AdaptiveHudSettings />}
           {tab === 'Diagnostics' && (
             <>
               <h3>Production telemetry</h3>

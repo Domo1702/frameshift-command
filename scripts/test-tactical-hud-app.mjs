@@ -222,6 +222,82 @@ try {
     assert.equal(initial.lifecycle, 'Live');
     assert.equal(initial.facts['nav.system'].value, 'Sol');
     assert.equal(initial.history.length, 0, 'startup journal history does not announce');
+    if (args.includes('--adaptive-fixture')) {
+      await page.evaluate(async () => {
+        const key = 'tactical_hud_v1';
+        const current = await window.__TAURI_INTERNALS__.invoke('get_preference', { key });
+        await window.__TAURI_INTERNALS__.invoke('set_preference', {
+          key,
+          value: { ...current, adaptive: { interruptionSeconds: 6, restorationSeconds: 1 } },
+        });
+      });
+      const observedAt = performance.now();
+      appendFileSync(
+        journal,
+        lines({
+          event: 'ProspectedAsteroid',
+          Remaining: 50,
+          Materials: [{ Name: 'platinum', Proportion: 30 }],
+        }),
+      );
+      const mining = await until(async () => {
+        const value = await production();
+        return value.adaptive?.layout === 'mining' && value;
+      }, 'automatic mining layout');
+      const detectedMs = performance.now() - observedAt;
+      assert.equal(mining.adaptive.confidence, 'high');
+      updateStatus(6);
+      await until(async () => {
+        const report = await status();
+        return !report.visible && report.reason === 'Galaxy map suppression';
+      }, 'automatic mode obeys galaxy map suppression');
+      appendFileSync(journal, lines({ event: 'UnderAttack', Target: 'Mothership' }));
+      await until(
+        async () => (await production()).adaptive?.hybrid === true,
+        'hybrid defence while menu open',
+      );
+      assert.equal((await status()).visible, false);
+      updateStatus(0);
+      await until(async () => (await status()).visible, 'automatic layout restores after the map');
+      await ui.getByRole('button', { name: 'Adaptive HUD', exact: true }).click();
+      const inspector = ui.getByRole('region', { name: 'Adaptive HUD', exact: true });
+      await inspector.getByText('Hybrid defensive assistance', { exact: true }).first().waitFor();
+      if (process.env.FRAMESHIFT_ADAPTIVE_SCREENSHOT) {
+        await inspector.screenshot({ path: process.env.FRAMESHIFT_ADAPTIVE_SCREENSHOT });
+      }
+      await until(async () => {
+        const value = (await production()).adaptive;
+        return value?.layout === 'mining' && !value.hybrid;
+      }, 'restore Mining after the defensive window');
+      await inspector.getByLabel('Requested HUD mode').selectOption('mining');
+      await until(
+        async () => (await production()).adaptive?.requested === 'mining',
+        'persistent manual Mining lock',
+      );
+      await inspector.getByLabel('Temporary layout').selectOption('combat');
+      await inspector.getByRole('button', { name: 'Show for 60 seconds' }).click();
+      await until(
+        async () => (await production()).adaptive?.temporaryMode === 'combat',
+        'temporary Combat layout',
+      );
+      await inspector.getByRole('button', { name: 'End temporary layout' }).click();
+      await until(async () => {
+        const value = (await production()).adaptive;
+        return value?.layout === 'mining' && value.temporaryMode === null;
+      }, 'end temporary override without unlocking Mining');
+      await inspector.getByLabel('Requested HUD mode').selectOption('automatic');
+      await until(
+        async () => (await production()).adaptive?.requested === 'automatic',
+        'return to Automatic mode',
+      );
+      console.log(
+        JSON.stringify({
+          adaptiveFixturePassed: true,
+          detectedMs,
+          processingMs: mining.diagnostics.processingMs,
+        }),
+      );
+    }
     const appended = performance.now();
     const appendWallTime = Date.now();
     appendFileSync(journal, lines(material, material));

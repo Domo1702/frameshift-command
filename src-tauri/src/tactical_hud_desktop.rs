@@ -174,6 +174,7 @@ impl HudRuntime {
                 state.status.telemetry_status = "Status unavailable";
                 state.clear_notices();
             }
+            persist_activity_history(poll.db, &mut state.production);
             if before == state.production.revision() {
                 return None;
             }
@@ -215,6 +216,28 @@ fn read_preferences(raw: &Value) -> Preferences {
     prefs
 }
 
+fn read_adaptive(production: &mut Production, raw: &Value) {
+    production.adaptive_preferences(
+        stored(&raw["mode"], "mode"),
+        stored(&raw["adaptive"], "adaptive"),
+        now_ms(),
+    );
+}
+
+fn persist_activity_history(db: &Database, production: &mut Production) {
+    let hud = &mut production.adaptive;
+    if !hud.history_dirty {
+        return;
+    }
+    let saved = serde_json::to_value(&hud.history)
+        .map_err(|error| error.to_string())
+        .and_then(|value| db.set_pref(crate::hud_adaptive::HISTORY_PREF, &value));
+    match saved {
+        Ok(()) => hud.history_dirty = false,
+        Err(error) => tracing::warn!(%error, "Could not save Tactical HUD activity history"),
+    }
+}
+
 fn persist_history(db: &Database, production: &Production) {
     if !production.prefs.persist {
         return;
@@ -250,6 +273,7 @@ pub fn update_preferences(app: &tauri::AppHandle, db: &Database, raw: &Value) {
             }
         }
         state.production.preferences(prefs, now_ms());
+        read_adaptive(&mut state.production, raw);
         if !state.production.prefs.enabled {
             state.clear_notices();
         }
@@ -505,7 +529,9 @@ impl Running {
         // Test mode shows the settings preview's own decision, which arrives as text from the front end.
         let (visible, reason) = if !mode.test()
             && live == Decision::Eligible
-            && frame.production_session_ms != state.telemetry.session_ms
+            && (frame.production_session_ms != state.telemetry.session_ms
+                || frame.adaptive_revision != state.production.adaptive.view.presentation_revision
+                || frame.mode != state.production.adaptive.view.layout.wire())
         {
             (false, Decision::WaitingForProductionFrame.to_string())
         } else if !mode.test() || !frame.enabled || state.status.emergency {
@@ -711,6 +737,20 @@ pub fn initialize(app: &tauri::AppHandle) {
                 inner.production.engine.history = stored(&saved.unwrap_or_default(), "history");
             }
             inner.production.preferences(prefs, now_ms());
+            read_adaptive(&mut inner.production, &raw);
+            let history = db
+                .get_pref(crate::hud_adaptive::HISTORY_PREF)
+                .unwrap_or_else(|error| {
+                    tracing::warn!(%error, "Could not read Tactical HUD activity history");
+                    None
+                });
+            inner.production.adaptive.history =
+                stored(&history.unwrap_or_default(), "activity history");
+            inner
+                .production
+                .adaptive
+                .history
+                .truncate(crate::hud_adaptive::HISTORY_LIMIT);
         }
         inner.status.backend = if cfg!(windows) {
             "D3D11/DirectComposition"
@@ -790,6 +830,31 @@ pub fn tactical_hud_production(
     runtime: State<'_, HudRuntime>,
 ) -> crate::error::CommandResult<View> {
     (runtime.with(|inner| inner.production.latest(now_ms()))).map_err(crate::error::AppError::from)
+}
+
+#[tauri::command]
+pub fn tactical_hud_adaptive_override(
+    app: tauri::AppHandle,
+    mode: Option<crate::hud_adaptive::HudMode>,
+) -> crate::error::CommandResult<View> {
+    let runtime = app.state::<HudRuntime>();
+    let view = runtime.with(|inner| {
+        inner.production.adaptive_override(mode, now_ms())?;
+        Ok::<_, String>(inner.production.latest(now_ms()))
+    })??;
+    emit(&app, view.clone());
+    Ok(view)
+}
+
+#[tauri::command]
+pub fn tactical_hud_adaptive_replay(
+    scenario: String,
+    cursor: usize,
+    mode: crate::hud_adaptive::HudMode,
+    settings: crate::hud_adaptive::AdaptiveHudSettings,
+) -> crate::error::CommandResult<crate::hud_telemetry::ReplayFrame> {
+    crate::hud_telemetry::replay_with_adaptive(&scenario, cursor, mode, settings)
+        .map_err(crate::error::AppError::from)
 }
 
 #[tauri::command]

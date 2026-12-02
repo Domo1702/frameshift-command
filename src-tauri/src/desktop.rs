@@ -1369,6 +1369,8 @@ pub fn run() {
             crate::tactical_hud_desktop::tactical_hud_status,
             crate::tactical_hud_desktop::tactical_hud_action,
             crate::tactical_hud_desktop::tactical_hud_production,
+            crate::tactical_hud_desktop::tactical_hud_adaptive_override,
+            crate::tactical_hud_desktop::tactical_hud_adaptive_replay,
             crate::tactical_hud_desktop::tactical_hud_combat,
             crate::tactical_hud_desktop::tactical_hud_combat_control,
             crate::tactical_hud_desktop::tactical_hud_mining,

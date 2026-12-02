@@ -233,6 +233,8 @@ pub struct Presentation {
     pub production_session_ms: i64,
     #[serde(default)]
     pub production_revision: u64,
+    #[serde(default)]
+    pub adaptive_revision: u64,
     pub cards: Vec<Card>,
     pub fixture_cards: Vec<Card>,
 }
