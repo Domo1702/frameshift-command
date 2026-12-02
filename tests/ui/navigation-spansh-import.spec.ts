@@ -1,11 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { navigationSnapshot, navigationBridgeScript } from '../navigation-fixture.mjs';
 async function setup(page: Page) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: navigationSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, navigationSnapshot());
   await page.addInitScript({ content: navigationBridgeScript() });
   await page.goto('/');
   await page.locator('.sidebar').getByRole('button', { name: 'Navigation', exact: true }).click();
@@ -26,8 +23,8 @@ for (const kind of ['neutron', 'carrier'])
       expect(
         await page.evaluate(
           () =>
-            (window as any).__dashboardFixture.snapshot().state.commanders['QA:Live'].navigation
-              .routes.length,
+            window.__dashboardFixture.snapshot().state.commanders['QA:Live'].navigation!.routes
+              .length,
         ),
       ).toBe(1);
       await preview
@@ -49,19 +46,19 @@ for (const kind of ['neutron', 'carrier'])
       await expect(page.locator('.nav-route-hero')).toContainText(`Imported ${kind} ${extension}`);
       await expect(page.locator('.nav-route-hero')).toContainText('Tracking');
       const n = await page.evaluate(
-        () => (window as any).__dashboardFixture.snapshot().state.commanders['QA:Live'].navigation,
+        () => window.__dashboardFixture.snapshot().state.commanders['QA:Live'].navigation,
       );
-      const r = n.routes.find((r: any) => r.id === n.active);
+      const r = n!.routes.find((r: any) => r.id === n!.active);
       expect(r).toMatchObject({
         kind,
         reviewed: true,
         next: 1,
         granularity: kind === 'carrier' ? 'jumps' : 'waypoints',
       });
-      expect(r.waypoints[1].system).toBe(
+      expect(r!.waypoints[1].system).toBe(
         kind === 'carrier' ? 'SYNTHETIC CARRIER STOP' : 'SYNTHETIC NEUTRON',
       );
-      if (kind === 'carrier') expect(r.waypoints[1].fuel).toBe(70);
+      if (kind === 'carrier') expect(r!.waypoints[1].fuel).toBe(70);
     });
   }
 test('cancel, malformed files and Commander changes cannot save a stale import', async ({
@@ -88,13 +85,13 @@ test('cancel, malformed files and Commander changes cannot save a stale import',
   });
   await input.setInputFiles('tests/fixtures/navigation/spansh-carrier.json');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = structuredClone(s.state.commanders[s.state.active]);
+      c = structuredClone(s.state.commanders[s.state.active!]);
     c.id = 'SECOND:Live';
     c.name = 'Second Synthetic Commander';
-    c.navigation.routes = [];
-    c.navigation.active = null;
+    c.navigation!.routes = [];
+    c.navigation!.active = null;
     s.state.commanders[c.id] = c;
     s.state.active = c.id;
     f.update(s);
@@ -105,8 +102,8 @@ test('cancel, malformed files and Commander changes cannot save a stale import',
   expect(
     await page.evaluate(
       () =>
-        (window as any).__dashboardFixture.snapshot().state.commanders['SECOND:Live'].navigation
-          .routes.length,
+        window.__dashboardFixture.snapshot().state.commanders['SECOND:Live'].navigation!.routes
+          .length,
     ),
   ).toBe(0);
 });
@@ -124,8 +121,7 @@ test('ambiguous CSV requests JSON without guessing vehicle or changing saved rou
   expect(
     await page.evaluate(
       () =>
-        (window as any).__dashboardFixture.snapshot().state.commanders['QA:Live'].navigation.routes
-          .length,
+        window.__dashboardFixture.snapshot().state.commanders['QA:Live'].navigation!.routes.length,
     ),
   ).toBe(1);
 });
@@ -135,7 +131,7 @@ test('switching Commander while saving cannot start tracking in the abandoned pr
 }) => {
   await setup(page);
   await page.evaluate(() => {
-    const api = (window as any).__TAURI_INTERNALS__,
+    const api = window.__TAURI_INTERNALS__,
       base = api.invoke;
     (window as any).__routeActions = [];
     api.invoke = async (name: string, args: any) => {
@@ -152,13 +148,13 @@ test('switching Commander while saving cannot start tracking in the abandoned pr
     .setInputFiles('tests/fixtures/navigation/spansh-neutron.json');
   await page.getByRole('button', { name: 'Save & track', exact: true }).click();
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = structuredClone(s.state.commanders[s.state.active]);
+      c = structuredClone(s.state.commanders[s.state.active!]);
     c.id = 'SECOND:Live';
     c.name = 'Synthetic second';
-    c.navigation.routes = [];
-    c.navigation.active = null;
+    c.navigation!.routes = [];
+    c.navigation!.active = null;
     s.state.commanders[c.id] = c;
     s.state.active = c.id;
     f.update(s);
@@ -168,9 +164,7 @@ test('switching Commander while saving cannot start tracking in the abandoned pr
   await expect.poll(() => page.evaluate(() => (window as any).__routeActions)).toEqual(['save']);
   expect(
     await page.evaluate(
-      () =>
-        (window as any).__dashboardFixture.snapshot().state.commanders['SECOND:Live'].navigation
-          .active,
+      () => window.__dashboardFixture.snapshot().state.commanders['SECOND:Live'].navigation!.active,
     ),
   ).toBeNull();
 });

@@ -1,14 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { installConsoleOptions } from '../console-fixture.mjs';
 import { shipsSnapshot } from '../ships-fixture.mjs';
 import { readFile } from 'node:fs/promises';
 
 async function start(page: Page) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: shipsSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, shipsSnapshot());
   await page.addInitScript(installConsoleOptions, {});
   await page.setViewportSize({ width: 1184, height: 921 });
   await page.goto('/', { timeout: 60000 });
@@ -80,9 +77,9 @@ test('stored inventory combines filters, leaves unknown estimates unknown and re
   ).toContainText('Arrange any transfer inside Elite Dangerous');
   await page.keyboard.press('Escape');
   await page.evaluate(() => {
-    const b = (window as any).__dashboardFixture,
+    const b = window.__dashboardFixture,
       s = b.snapshot();
-    s.state.commanders[s.state.active].stored_modules.forEach((m: any) => delete m.StarSystem);
+    s.state.commanders[s.state.active!].stored_modules.forEach((m: any) => delete m.StarSystem);
     b.update(s);
   });
   await expect(page.locator('.studio-summary-strip')).toContainText('0 known systems');
@@ -269,9 +266,9 @@ test('drafts and pending edits remain isolated across Commander and replay scope
   await tab(page, 'Build Planner');
   await page.getByLabel('Build name', { exact: true }).fill('Live scoped work');
   await page.evaluate(() => {
-    const bridge = (window as any).__dashboardFixture,
+    const bridge = window.__dashboardFixture,
       next = bridge.snapshot(),
-      first = next.state.commanders[next.state.active];
+      first = next.state.commanders[next.state.active!];
     next.state.commanders['SECOND:Live'] = {
       ...structuredClone(first),
       id: 'SECOND:Live',
@@ -286,7 +283,7 @@ test('drafts and pending edits remain isolated across Commander and replay scope
   await page.getByLabel('Commander profile').selectOption('QA:Live');
   await expect(page.getByLabel('Build name', { exact: true })).toHaveValue('Live scoped work');
   await page.evaluate(() => {
-    const b = (window as any).__dashboardFixture,
+    const b = window.__dashboardFixture,
       s = b.snapshot();
     s.demo = true;
     b.update(s);
@@ -294,7 +291,7 @@ test('drafts and pending edits remain isolated across Commander and replay scope
   await tab(page, 'Build Planner');
   await expect(page.getByLabel('Build name', { exact: true })).not.toHaveValue('Live scoped work');
   await page.evaluate(() => {
-    const b = (window as any).__dashboardFixture,
+    const b = window.__dashboardFixture,
       s = b.snapshot();
     s.demo = false;
     b.update(s);

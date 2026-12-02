@@ -466,6 +466,15 @@ code reached in this stage. Each finding names the stage where the detailed work
    not type-checked either. Type-checking `tests/` gives 164 errors (85 are `.mjs` fixtures without declarations,
    27 unresolved imports); the recommended lint rules give 238 problems (196 explicit `any`, 33 unused variables), 197
    in `tests/` and 41 in `scripts/`. Bringing both under the gates is its own step.
+   Done (group 2): `npm run check` also type-checks `tests/` (`tests/tsconfig.json`: Node and Vite types, `allowJs` so
+   the `.mjs` fixtures are read with their JSDoc types, `/src` and `/tests` dev-server paths). Fixture snapshots are
+   typed `Snapshot`; the page globals the fixtures install are declared in `tests/globals.d.ts`; 48 specs install the
+   fake backend through `tests/fixture-bridge.ts`; page code builds records with the typed helpers from
+   `src/test/arrival-fixtures.ts` (imported in the page from the dev server). Typing found one stale fixture: the
+   notification specs wrote `reserve_level` and `rings` on bodies, which the app no longer reads (now `ReserveLevel`
+   and `Rings`). `npm run lint` covers `src`, `tests` and `scripts` (type-aware rules for the specs, the recommended
+   rules for `.mjs` fixtures and smoke scripts); 35 files that do not pass yet are on a new `eslint-pending.js`
+   (425 problems, mostly other `window as any` page globals), which only shrinks.
    ESLint pending list, batch 1 (cleanup after the type work): 84 files left the list (180 to 96). 25 already passed
    once the state was typed; 59 more were fixed: promise handling at event boundaries (`void` at the handler,
    mocks returning `Promise.resolve` instead of needless `async`), `act` used synchronously or with a returned

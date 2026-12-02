@@ -1,11 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
-import { installFixtureBridge, fixtureReport } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
 async function open(page: Page, empty = false) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: explorerSnapshot(empty),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, explorerSnapshot(empty));
   await page.addInitScript(installExplorerBridge);
   await page.goto('/');
   await page
@@ -40,13 +37,11 @@ test('approved three-panel overview scrolls independently and opens existing det
     await region.evaluate((el) => (el.scrollTop = 0));
   }
   await page.getByRole('button', { name: 'Copy system Synthetic Alpha', exact: true }).click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe(
-    'Synthetic Alpha',
-  );
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe('Synthetic Alpha');
   await route
     .getByRole('button', { name: 'Copy system Synthetic Waypoint 1', exact: true })
     .click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe(
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe(
     'Synthetic Waypoint 1',
   );
   await bodies
@@ -123,33 +118,35 @@ test('empty, incomplete and new-system data stays honest; live findings replace 
   await expect(page.getByLabel('Simple Explorer overview')).toContainText(
     'No biological findings yet',
   );
-  await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+  await page.evaluate(async () => {
+    // The typed record builders, served to the page by the dev server.
+    const { surfaceBody } = await import('/src/test/arrival-fixtures.ts');
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    const b = {
-      key: '1:one',
+      c = s.state.commanders[s.state.active!];
+    const key = '1:one';
+    const b = surfaceBody({
       body: 'Synthetic Alpha 1',
       BodyID: 1,
       system_address: 1,
       explorer_system_key: '1',
       Landable: true,
       signals: [{ Type: 'biological', Count: 1 }],
-    };
-    c.surface_bodies[b.key] = b;
-    c.explorer.revision++;
+    });
+    c.surface_bodies![key] = b;
+    c.explorer!.revision++;
     f.update(s);
   });
   const findings = page.getByRole('region', { name: 'Exobiology finding list' });
   await expect(findings).toContainText('Signals only');
   await expect(findings).toContainText('Scan needed');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.explorer.current_system = '2';
+      c = s.state.commanders[s.state.active!];
+    c.explorer!.current_system = '2';
     c.system = { StarSystem: 'Synthetic Beta', SystemAddress: 2 };
-    c.explorer.revision++;
+    c.explorer!.revision++;
     f.update(s);
   });
   await expect(findings).not.toContainText('Synthetic Alpha');

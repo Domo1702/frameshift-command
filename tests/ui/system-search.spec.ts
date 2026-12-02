@@ -1,5 +1,6 @@
+import { journalEvidence } from '../../src/test/arrival-fixtures';
+import { installBridge } from '../fixture-bridge';
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 import {
   systemSnapshot,
   systemReport,
@@ -9,16 +10,14 @@ import {
 import { mkdir } from 'node:fs/promises';
 async function start(page: Page, options = { spansh: false, external: true }, historySize = 0) {
   const snapshot = systemSnapshot();
-  const commander = snapshot.state.commanders[snapshot.state.active];
+  const commander = snapshot.state.commanders[snapshot.state.active!];
   for (let i = 0; i < historySize; i++)
-    commander.known_systems[`Visited ${i}`] = {
+    commander.known_systems![`Visited ${i}`] = {
       name: `Visited ${i}`,
       coords: [i % 50, Math.floor(i / 50), 0],
+      evidence: journalEvidence(),
     };
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, snapshot);
   await page.addInitScript(installSystemFixture, {
     reports: Object.fromEntries(
       ['Karama', 'Sirius'].map((name) => [
@@ -57,7 +56,7 @@ test('exact lookup renders source-aware intelligence, scoped station/body/factio
   await expect(modal).toContainText('422 Ls');
   await expect(modal).toContainText('Observed');
   await modal.getByRole('button', { name: 'Copy system Karama', exact: true }).click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe('Karama');
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe('Karama');
   const center = await modal.evaluate((e) => {
     const r = e.getBoundingClientRect();
     return {
@@ -114,9 +113,9 @@ test('large visited-system histories keep repeated tab switches responsive and s
     await expect(page.locator('.sys-selected-banner')).toContainText('Karama');
   }
   await page.evaluate(() => {
-    const fixture = (window as any).__dashboardFixture;
+    const fixture = window.__dashboardFixture;
     const snapshot = structuredClone(fixture.snapshot());
-    snapshot.state.commanders[snapshot.state.active].system.Population = 999999;
+    snapshot.state.commanders[snapshot.state.active!].system!.Population = 999999;
     fixture.update(snapshot);
   });
   await expect(page.locator('.sys-selected-banner')).toContainText('999,999');
@@ -199,9 +198,9 @@ test('bookmarks, local notes and itinerary survive reload and isolate another Co
   );
   await page.keyboard.press('Escape');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
-    const c = structuredClone(s.state.commanders[s.state.active]);
+    const c = structuredClone(s.state.commanders[s.state.active!]);
     c.id = 'OTHER:Live';
     s.state.commanders[c.id] = c;
     s.state.active = c.id;
@@ -210,7 +209,7 @@ test('bookmarks, local notes and itinerary survive reload and isolate another Co
   await page.getByLabel('System Search workflow').selectOption('Saved Destinations');
   await expect(page.locator('.sys-saved-row')).toHaveCount(0);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
     s.demo = true;
     f.update(s);

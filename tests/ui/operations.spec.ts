@@ -1,11 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { operationsSnapshot, installOperationsBridge } from '../operations-fixture.mjs';
 async function setup(page: Page, combat = false) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: operationsSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, operationsSnapshot());
   await page.addInitScript(installOperationsBridge);
   await page.goto('/');
   await page
@@ -64,8 +61,8 @@ test('prospector replaces whole snapshot, reset, unknown prices and existing sea
   await expect(page.locator('.operations-cockpit')).toContainText('Core not reported');
   await page.evaluate(() => {
     const s = window.__dashboardFixture.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.operations.prospector = {
+      c = s.state.commanders[s.state.active!];
+    c.operations!.prospector = {
       timestamp: new Date().toISOString(),
       Materials: [{ Name: 'gold', Proportion: 9 }],
       MotherlodeMaterial: 'voidopals',
@@ -97,8 +94,8 @@ test('scan stages, target loss, warning expiry and replay isolation', async ({ p
   await setup(page, true);
   await page.evaluate(() => {
     const s = window.__dashboardFixture.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.operations.target = {
+      c = s.state.commanders[s.state.active!];
+    c.operations!.target = {
       TargetLocked: true,
       Ship: 'anaconda',
       ScanStage: 0,
@@ -114,12 +111,13 @@ test('scan stages, target loss, warning expiry and replay isolation', async ({ p
   );
   await page.evaluate(() => {
     const s = window.__dashboardFixture.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.operations.target = null;
-    c.operations.warning = {
+      c = s.state.commanders[s.state.active!];
+    c.operations!.target = null;
+    c.operations!.warning = {
       event: 'UnderAttack',
       timestamp: new Date().toISOString(),
       expires: Date.now() + 1500,
+      data: {},
     };
     window.__dashboardFixture.update(s);
   });
@@ -159,13 +157,13 @@ test('combat session shows a running timer, keeps totals on navigation and expos
   await page.evaluate(() => {
     const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.operations.sessions = [
+      c = s.state.commanders[s.state.active!];
+    c.operations!.sessions = [
       {
         kind: 'combat',
         system: 'Synthetic:20',
         session: {
-          ...c.operations.combat,
+          ...c.operations!.combat,
           started: '2026-11-01T12:00:00Z',
           ended: '2026-11-01T12:05:00Z',
           counts: { bounty_credits: 120000, bounty_redeemed: 100000 },
@@ -203,13 +201,13 @@ test('optional alerts ignore baseline and imports and do not create another dash
   await page.getByLabel('Live notifications', { exact: true }).check();
   await page.evaluate(() => {
     const s = window.__dashboardFixture.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     // The backend decides alerts (alert_rules.rs); the fixture plays the backend's decision.
-    c.operations.alerts = [
+    c.operations!.alerts = [
       {
         id: 'new-live-attack:attack',
         timestamp: new Date().toISOString(),
-        system: c.system.StarSystem,
+        system: c.system!.StarSystem!,
         kind: 'attack',
         category: 'combat',
         severity: 'critical',
@@ -218,7 +216,7 @@ test('optional alerts ignore baseline and imports and do not create another dash
         popup: true,
         speech: false,
       },
-      ...(c.operations.alerts ?? []),
+      ...(c.operations!.alerts ?? []),
     ];
     window.__dashboardFixture.update(s);
   });

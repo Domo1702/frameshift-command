@@ -11,6 +11,7 @@ const names = [
   'Radar',
   'FuelTank',
 ];
+/** A synthetic snapshot in the app's shape. @returns {import('../src/lib/types').Snapshot} */
 export function shipsSnapshot() {
   const s = consoleSnapshot(),
     c = s.state.commanders[s.state.active];

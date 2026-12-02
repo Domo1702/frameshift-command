@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { operationsSnapshot, installOperationsBridge } from '../operations-fixture.mjs';
 test('full-width command panel uses actual state, recorded ammo and safe fallbacks', async ({
   page,
 }) => {
   const snapshot = operationsSnapshot(),
-    c = snapshot.state.commanders[snapshot.state.active];
+    c = snapshot.state.commanders[snapshot.state.active!];
   c.ships['20'].timestamp = new Date().toISOString();
   c.ships['20'].Modules = [
     {
@@ -24,10 +24,7 @@ test('full-width command panel uses actual state, recorded ammo and safe fallbac
     { Slot: 'MediumHardpoint1', Item: 'hpt_railgun_fixed_medium', AmmoInClip: 1, AmmoInHopper: 80 },
     { Slot: 'MediumHardpoint2', Item: 'hpt_railgun_fixed_medium', AmmoInClip: 0, AmmoInHopper: 0 },
   ];
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, snapshot);
   await page.addInitScript(installOperationsBridge);
   await page.goto('/');
   await page
@@ -76,12 +73,12 @@ test('full-width command panel uses actual state, recorded ammo and safe fallbac
     page.getByRole('button', { name: 'Move My Ship — Combat Status', exact: true }),
   ).toHaveCount(0);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.companion.Status.FireGroup = 3;
-    c.companion.Status.Pips = [3, 5, 4];
-    c.companion.Status.Flags = 2 ** 24 + 8 + 32 + 1024 + 65536 + 1048576;
+      c = s.state.commanders[s.state.active!];
+    c.companion.Status!.FireGroup = 3;
+    c.companion.Status!.Pips = [3, 5, 4];
+    c.companion.Status!.Flags = 2 ** 24 + 8 + 32 + 1024 + 65536 + 1048576;
     f.update(s);
   });
   await expect(own.locator('.ops-ship-state-strip')).toContainText('Flight assistOFF');
@@ -93,7 +90,7 @@ test('full-width command panel uses actual state, recorded ammo and safe fallbac
   // Status changes cannot consume ammunition or synthesize a new Loadout.
   await expect(own).toContainText('90 / 2,010 each');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
     s.connection.status = 'Disconnected';
     f.update(s);
@@ -101,9 +98,9 @@ test('full-width command panel uses actual state, recorded ammo and safe fallbac
   await expect(own.locator('.ops-ship-state-strip')).not.toContainText('LOCKED');
   await expect(own.locator('.ops-ship-state-strip')).toContainText('Unavailable');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     c.ships['21'] = { Ship: 'python', Modules: [] };
     c.current_ship = '21';
     f.update(s);

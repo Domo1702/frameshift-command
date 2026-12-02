@@ -1,11 +1,9 @@
 import { openSettingsGroup } from './settings-fixture';
+import { installBridge } from '../fixture-bridge';
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureSnapshot, fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { fixtureSnapshot } from '../dashboard-fixture.mjs';
 async function open(page: Page) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: fixtureSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, fixtureSnapshot());
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Current system discoveries' })).toBeAttached();
 }
@@ -47,13 +45,14 @@ test('journal mining discoveries share one card per body and later rings update 
   await open(page);
   const scan = async (later = false) =>
     page.evaluate((later) => {
-      const f = (window as any).__dashboardFixture,
+      const f = window.__dashboardFixture,
         s = f.snapshot(),
-        c = s.state.commanders[s.state.active];
+        c = s.state.commanders[s.state.active!];
       const evidence = {
         provider: 'Journal',
-        classification: 'LIVE_CONFIRMED',
+        classification: 'LIVE_CONFIRMED' as const,
         observed_at: new Date().toISOString(),
+        retrieved_at: new Date().toISOString(),
         source_id: 'Synthetic grouping scan',
       };
       const hotspot = (body: string, type: string, count = 2) => ({
@@ -71,17 +70,17 @@ test('journal mining discoveries share one card per body and later rings update 
             body: 'Karama 1',
             system: 'Karama',
             system_address: 123,
-            reserve_level: 'PristineResources',
+            ReserveLevel: 'PristineResources',
             ring_evidence: evidence,
-            rings: [{ Name: 'Karama 1 A Ring' }, { Name: 'Karama 1 B Ring' }],
+            Rings: [{ Name: 'Karama 1 A Ring' }, { Name: 'Karama 1 B Ring' }],
           },
           two: {
             body: 'Karama 2',
             system: 'Karama',
             system_address: 123,
-            reserve_level: 'PristineResources',
+            ReserveLevel: 'PristineResources',
             ring_evidence: evidence,
-            rings: [{ Name: 'Karama 2 A Ring' }],
+            Rings: [{ Name: 'Karama 2 A Ring' }],
           },
         };
         c.hotspots = {
@@ -192,8 +191,7 @@ test('four categories share a single popup, history and sound; dedup survives re
   expect(
     await page.evaluate(
       () =>
-        (window as any).__dashboardFixture.calls.filter((c: any) => c.name === 'notification_sound')
-          .length,
+        window.__dashboardFixture.calls.filter((c: any) => c.name === 'notification_sound').length,
     ),
   ).toBe(4);
   await page.screenshot({
@@ -282,14 +280,14 @@ test('game-only queues for focus, both shares one ID/history and settings test i
   await page.evaluate(async () => {
     const { useNotifications } = await import('/src/lib/notifications.ts');
     const overlay = { supported: true, gameDetected: true, gameAvailable: true, displays: [] };
-    (window as any).__dashboardFixture.overlayStatus = overlay;
+    window.__dashboardFixture.overlayStatus = overlay;
     useNotifications.setState({ overlay });
   });
   await expect
     .poll(() =>
       page.evaluate(
         () =>
-          (window as any).__dashboardFixture.calls.filter(
+          window.__dashboardFixture.calls.filter(
             (c: any) =>
               c.name === 'notification_overlay_present' &&
               c.args.presentation &&
@@ -314,9 +312,11 @@ test('game-only queues for focus, both shares one ID/history and settings test i
   expect(
     await page.evaluate(
       () =>
-        (window as any).__dashboardFixture.calls
-          .filter((c: any) => c.name === 'notification_overlay_present' && c.args.presentation)
-          .at(-1).args.presentation.event.id,
+        (
+          window.__dashboardFixture.calls
+            .filter((c) => c.name === 'notification_overlay_present' && c.args.presentation)
+            .at(-1)!.args.presentation as { event: { id: string } }
+        ).event.id,
     ),
   ).toBe(id);
 });
@@ -415,7 +415,7 @@ test('dashboard collapses current-visit biology into one possibility notice and 
   const add = async (count: number) =>
     page.evaluate(async (count) => {
       const n = await import('/src/lib/notifications.ts'),
-        f = (window as any).__dashboardFixture,
+        f = window.__dashboardFixture,
         c = f.snapshot().state.commanders['QA:Live'];
       n.updateNotificationSettings({ location: 'off' });
       for (let i = 0; i < count; i++)
@@ -423,32 +423,32 @@ test('dashboard collapses current-visit biology into one possibility notice and 
           scope: 'live:QA:Live',
           category: 'exobiology',
           severity: 'info',
-          title: `Current finding ${c.system.SystemAddress}-${i}`,
+          title: `Current finding ${c.system!.SystemAddress}-${i}`,
           description: 'Verified useful discovery details',
-          system: c.system.StarSystem,
-          systemKey: String(c.system.SystemAddress),
-          body: `${c.system.StarSystem} A ${i + 1}`,
+          system: c.system!.StarSystem,
+          systemKey: String(c.system!.SystemAddress),
+          body: `${c.system!.StarSystem} A ${i + 1}`,
           source: 'Synthetic journal',
-          sourceId: `${c.system.SystemAddress}-${i}`,
+          sourceId: `${c.system!.SystemAddress}-${i}`,
           verification: 'journal',
           estimatedValue: { credits: 1000000, basis: 'organic' },
           timestamp: new Date().toISOString(),
-          dedupKey: `${c.system.SystemAddress}-${i}`,
+          dedupKey: `${c.system!.SystemAddress}-${i}`,
         });
     }, count);
   const jump = async (system: string, address: number) =>
     page.evaluate(
       ({ system, address }) => {
-        const f = (window as any).__dashboardFixture,
+        const f = window.__dashboardFixture,
           s = f.snapshot(),
-          c = s.state.commanders[s.state.active];
+          c = s.state.commanders[s.state.active!];
         c.system = {
           ...c.system,
           event: 'FSDJump',
           StarSystem: system,
           SystemAddress: address,
           Factions: [],
-          evidence: { ...c.system.evidence, observed_at: new Date().toISOString() },
+          evidence: { ...c.system!.evidence!, observed_at: new Date().toISOString() },
         };
         f.update(s);
       },

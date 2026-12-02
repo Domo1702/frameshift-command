@@ -1,11 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { carrierSnapshot, installCarrierBridge } from '../carrier-fixture.mjs';
 async function setup(page: Page, overlay = false) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: carrierSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, carrierSnapshot());
   await page.addInitScript(installCarrierBridge);
   await page.goto(overlay ? '/?view=carrier-overlay' : '/');
   if (!overlay)
@@ -83,8 +80,8 @@ test('live changes, cancellation, profile switching, replay and empty history', 
   await setup(page);
   await page.evaluate(() => {
     const s = window.__dashboardFixture.snapshot();
-    const c = s.state.commanders[s.state.active];
-    c.carrier.carriers['42'].jump.status = 'cancelled';
+    const c = s.state.commanders[s.state.active!];
+    c.carrier!.carriers['42'].jump!.status = 'cancelled';
     window.__dashboardFixture.update(s);
   });
   await expect(page.getByRole('group', { name: 'Carrier jump countdown' })).toContainText(
@@ -112,7 +109,7 @@ test('deadline waits for confirmation and unknown service evidence stays unknown
   await setup(page, true);
   await page.evaluate(() => {
     const s = window.__dashboardFixture.snapshot();
-    s.state.commanders[s.state.active].carrier.carriers['42'].jump.departure = new Date(
+    s.state.commanders[s.state.active!].carrier!.carriers['42'].jump!.departure = new Date(
       Date.now() - 1000,
     ).toISOString();
     window.__dashboardFixture.update(s);

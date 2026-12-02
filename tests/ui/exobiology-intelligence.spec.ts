@@ -1,21 +1,20 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
 import { installExobiologyBridge } from '../exobiology-fixture.mjs';
+import { surfaceBody } from '../../src/test/arrival-fixtures';
+import type { BodyFacts } from '../../src/lib/explorer';
 import predictionCases from '../../fixtures/exobiology-prediction-cases.json' with { type: 'json' };
 async function open(page: Page) {
   const snapshot = explorerSnapshot();
-  const commander = snapshot.state.commanders[snapshot.state.active];
-  commander.surface_bodies['1:Star 0'] = {
+  const commander = snapshot.state.commanders[snapshot.state.active!];
+  commander.surface_bodies!['1:Star 0'] = surfaceBody({
     BodyID: 0,
     StarType: 'F',
     explorer_system_key: '1',
     system_address: 1,
-  };
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
   });
+  await installBridge(page, snapshot);
   await page.addInitScript(installExplorerBridge);
   await page.addInitScript(installExobiologyBridge);
   await page.goto('/');
@@ -35,15 +34,15 @@ test('Radialem requires known nebula proximity and preserves the DSS genus while
 }) => {
   await open(page);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.explorer.organics = {};
-    for (const b of Object.values(c.surface_bodies) as any[]) {
+      c = s.state.commanders[s.state.active!];
+    c.explorer!.organics = {};
+    for (const b of Object.values(c.surface_bodies!)) {
       b.signals = [];
       b.genuses = [];
     }
-    Object.assign(c.surface_bodies['1:Synthetic Alpha 5'], {
+    Object.assign(c.surface_bodies!['1:Synthetic Alpha 5'], {
       PlanetClass: 'Icy body',
       Atmosphere: 'thin argon atmosphere',
       AtmosphereType: 'Argon',
@@ -52,28 +51,30 @@ test('Radialem requires known nebula proximity and preserves the DSS genus while
       signals: [{ Type: 'Biological', Count: 1 }],
       genuses: [{ Genus: '$Codex_Ent_Electricae_Genus_Name;', Genus_Localised: 'Electricae' }],
     });
-    c.explorer.revision++;
+    c.explorer!.revision++;
     f.update(s);
   });
   const group = findings(page).getByRole('rowgroup', { name: 'Findings on Synthetic Alpha 5' });
   await expect(group).toContainText('Electricae · species unknown');
   await expect(group).not.toContainText('Electricae Radialem');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.surface_bodies['1:Synthetic Alpha 5'].DistanceToNebula = 500;
-    c.explorer.revision++;
+      c = s.state.commanders[s.state.active!];
+    // The nebula distance the prediction context adds to a body (exobiology_intelligence.rs).
+    (c.surface_bodies!['1:Synthetic Alpha 5'] as BodyFacts).DistanceToNebula = 500;
+    c.explorer!.revision++;
     f.update(s);
   });
   await expect(group).toContainText('Electricae Radialem');
   await expect(group).toContainText('Species inferred');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.surface_bodies['1:Synthetic Alpha 5'].DistanceToNebula = 501;
-    c.explorer.revision++;
+      c = s.state.commanders[s.state.active!];
+    // The nebula distance the prediction context adds to a body (exobiology_intelligence.rs).
+    (c.surface_bodies!['1:Synthetic Alpha 5'] as BodyFacts).DistanceToNebula = 501;
+    c.explorer!.revision++;
     f.update(s);
   });
   await expect(group).not.toContainText('Electricae Radialem');
@@ -85,25 +86,27 @@ test('regional context shows six possibilities for three signals and DSS narrows
 }) => {
   await open(page);
   const example = predictionCases.find((c) => c.name.startsWith('Elysian Shore'))!;
-  await page.evaluate((example) => {
-    const f = (window as any).__dashboardFixture,
+  await page.evaluate(async (example) => {
+    // The typed record builders, served to the page by the dev server.
+    const { surfaceBody } = await import('/src/test/arrival-fixtures.ts');
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.explorer.organics = {};
-    for (const b of Object.values(c.surface_bodies) as any[]) {
+      c = s.state.commanders[s.state.active!];
+    c.explorer!.organics = {};
+    for (const b of Object.values(c.surface_bodies!)) {
       b.signals = [];
       b.genuses = [];
     }
-    const b = c.surface_bodies['1:Synthetic Alpha 5'];
+    const b = c.surface_bodies!['1:Synthetic Alpha 5'];
     Object.assign(b, example.body, { BodyID: 5, body: 'Synthetic Alpha 5', genuses: [] });
-    c.explorer.systems['1'].coords = example.coords;
+    c.explorer!.systems['1'].coords = example.coords;
     for (const star of example.context)
-      c.surface_bodies[`context:${star.BodyID}`] = {
+      c.surface_bodies![`context:${star.BodyID}`] = surfaceBody({
         ...star,
         explorer_system_key: '1',
         system_address: 1,
-      };
-    c.explorer.revision++;
+      });
+    c.explorer!.revision++;
     f.update(s);
   }, example);
   const group = findings(page).getByRole('rowgroup', { name: 'Findings on Synthetic Alpha 5' });
@@ -127,13 +130,13 @@ test('regional context shows six possibilities for three signals and DSS narrows
   await page.setViewportSize({ width: 1064, height: 921 });
   await page.screenshot({ path: '.tools/exo-context/six-alternatives-1064.png' });
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.surface_bodies['1:Synthetic Alpha 5'].genuses = ['Aleoids', 'Bacterial', 'Conchas'].map(
+      c = s.state.commanders[s.state.active!];
+    c.surface_bodies!['1:Synthetic Alpha 5'].genuses = ['Aleoids', 'Bacterial', 'Conchas'].map(
       (g) => ({ Genus: `$Codex_Ent_${g}_Genus_Name;` }),
     );
-    c.explorer.revision++;
+    c.explorer!.revision++;
     f.update(s);
   });
   await expect(group.locator('.ex-summary-species-row')).toHaveCount(3);
@@ -205,11 +208,13 @@ test('live species identification changes evidence; jumping never keeps previous
   page,
 }) => {
   await open(page);
-  await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+  await page.evaluate(async () => {
+    // The typed record builders, served to the page by the dev server.
+    const { organic } = await import('/src/test/arrival-fixtures.ts');
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.explorer.organics.new = {
+      c = s.state.commanders[s.state.active!];
+    c.explorer!.organics.new = organic({
       id: 'new',
       system_key: '1',
       body_id: 2,
@@ -217,8 +222,8 @@ test('live species identification changes evidence; jumping never keeps previous
       Genus: '$Codex_Ent_Stratum_Genus_Name;',
       complete: false,
       progress: 1,
-    };
-    c.explorer.revision++;
+    });
+    c.explorer!.revision++;
     f.update(s);
   });
   const row = findings(page)
@@ -228,11 +233,11 @@ test('live species identification changes evidence; jumping never keeps previous
   await expect(row).toContainText('Identified');
   await expect(row).toContainText('1 / 3');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.explorer.current_system = '2';
-    c.explorer.revision++;
+      c = s.state.commanders[s.state.active!];
+    c.explorer!.current_system = '2';
+    c.explorer!.revision++;
     c.system = { StarSystem: 'Synthetic Beta', SystemAddress: 2 };
     f.update(s);
   });
@@ -244,15 +249,15 @@ test('genus-only values are labelled reference ranges and never become collected
 }) => {
   await open(page);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.explorer.organics = {};
-    for (const b of Object.values(c.surface_bodies) as any[]) {
+      c = s.state.commanders[s.state.active!];
+    c.explorer!.organics = {};
+    for (const b of Object.values(c.surface_bodies!)) {
       b.genuses = [{ Genus: '$Codex_Ent_Bacterial_Genus_Name;', Genus_Localised: 'Bacterium' }];
       b.AtmosphereType = 'Unsupported';
     }
-    c.explorer.revision++;
+    c.explorer!.revision++;
     f.update(s);
   });
   await expect(findings(page)).toContainText('Genus range');
@@ -269,17 +274,17 @@ test('findings require biology evidence and group alternatives under one body an
 }) => {
   await open(page);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.explorer.organics = {};
-    for (const b of Object.values(c.surface_bodies) as any[]) {
+      c = s.state.commanders[s.state.active!];
+    c.explorer!.organics = {};
+    for (const b of Object.values(c.surface_bodies!)) {
       b.signals = [];
       b.genuses = [];
     }
-    c.surface_bodies['1:Synthetic Alpha 5'].signals = [{ Type: 'Biological', Count: 1 }];
-    c.surface_bodies['1:Synthetic Alpha 5'].SurfaceGravity = 4.5;
-    c.explorer.revision++;
+    c.surface_bodies!['1:Synthetic Alpha 5'].signals = [{ Type: 'Biological', Count: 1 }];
+    c.surface_bodies!['1:Synthetic Alpha 5'].SurfaceGravity = 4.5;
+    c.explorer!.revision++;
     f.update(s);
   });
   const group = findings(page).getByRole('rowgroup', { name: 'Findings on Synthetic Alpha 5' });
@@ -304,19 +309,19 @@ test('FSS alternatives show a body range, DSS narrows it, and identification doe
 }) => {
   await open(page);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.explorer.organics = {};
-    for (const b of Object.values(c.surface_bodies) as any[]) {
+      c = s.state.commanders[s.state.active!];
+    c.explorer!.organics = {};
+    for (const b of Object.values(c.surface_bodies!)) {
       b.signals = [];
       b.genuses = [];
     }
-    const b = c.surface_bodies['1:Synthetic Alpha 5'];
+    const b = c.surface_bodies!['1:Synthetic Alpha 5'];
     b.signals = [{ Type: 'Biological', Count: 1 }];
     b.SurfaceGravity = 4.5;
     b.SurfaceTemperature = 230;
-    c.explorer.revision++;
+    c.explorer!.revision++;
     f.update(s);
   });
   const group = findings(page).getByRole('rowgroup', { name: 'Findings on Synthetic Alpha 5' });
@@ -327,13 +332,13 @@ test('FSS alternatives show a body range, DSS narrows it, and identification doe
   await page.setViewportSize({ width: 1064, height: 921 });
   await page.screenshot({ path: '.tools/exo-consistency/fss-range-1064.png' });
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.surface_bodies['1:Synthetic Alpha 5'].genuses = [
+      c = s.state.commanders[s.state.active!];
+    c.surface_bodies!['1:Synthetic Alpha 5'].genuses = [
       { Genus: '$Codex_Ent_Bacterial_Genus_Name;', Genus_Localised: 'Bacterium' },
     ];
-    c.explorer.revision++;
+    c.explorer!.revision++;
     f.update(s);
   });
   await expect(group).toContainText('DSS');
@@ -341,11 +346,13 @@ test('FSS alternatives show a body range, DSS narrows it, and identification doe
   await expect(range).toContainText('1 M Cr');
   await expect(group).not.toContainText('Stratum');
   await page.screenshot({ path: '.tools/exo-consistency/dss-range-1064.png' });
-  await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+  await page.evaluate(async () => {
+    // The typed record builders, served to the page by the dev server.
+    const { organic } = await import('/src/test/arrival-fixtures.ts');
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.explorer.organics.c5 = {
+      c = s.state.commanders[s.state.active!];
+    c.explorer!.organics.c5 = organic({
       id: 'c5',
       system_key: '1',
       body_id: 5,
@@ -353,8 +360,8 @@ test('FSS alternatives show a body range, DSS narrows it, and identification doe
       Genus: '$Codex_Ent_Bacterial_Genus_Name;',
       progress: 1,
       complete: false,
-    };
-    c.explorer.revision++;
+    });
+    c.explorer!.revision++;
     f.update(s);
   });
   await expect(group).toContainText('Identified');

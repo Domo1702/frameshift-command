@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { consoleSnapshot, installConsoleOptions } from '../console-fixture.mjs';
 
 test('current ship retains unaffected readings after utility engineering and switches without stale values', async ({
   page,
 }) => {
   const snapshot = consoleSnapshot();
-  const c = snapshot.state.commanders[snapshot.state.active];
+  const c = snapshot.state.commanders[snapshot.state.active!];
   c.current_ship = '10';
   c.ships = {
     '10': {
@@ -23,10 +23,7 @@ test('current ship retains unaffected readings after utility engineering and swi
       loadout_stale_stats: ['range'],
     },
   };
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, snapshot);
   await page.addInitScript(installConsoleOptions, {});
   await page.setViewportSize({ width: 1064, height: 921 });
   await page.goto('/');
@@ -48,26 +45,26 @@ test('current ship retains unaffected readings after utility engineering and swi
   );
   const shield = await stat('Shield Strength').textContent();
   await page.evaluate(() => {
-    const bridge = (window as any).__dashboardFixture,
+    const bridge = window.__dashboardFixture,
       next = bridge.snapshot();
-    next.state.commanders[next.state.active].ships['10'].loadout_stale_stats.push('shield');
+    next.state.commanders[next.state.active!].ships['10'].loadout_stale_stats!.push('shield');
     bridge.update(next);
   });
   await expect(stat('Shield Strength')).toHaveText('Unavailable');
   await expect(stat('Cargo Capacity')).toHaveText('235 T');
   await page.evaluate(() => {
-    const bridge = (window as any).__dashboardFixture,
+    const bridge = window.__dashboardFixture,
       next = bridge.snapshot();
-    const c = next.state.commanders[next.state.active];
+    const c = next.state.commanders[next.state.active!];
     c.ships['10'].loadout_status = 'Verified at event time';
     delete c.ships['10'].loadout_stale_stats;
     bridge.update(next);
   });
   await expect(stat('Shield Strength')).toHaveText(shield!);
   await page.evaluate(() => {
-    const bridge = (window as any).__dashboardFixture,
+    const bridge = window.__dashboardFixture,
       next = bridge.snapshot();
-    const c = next.state.commanders[next.state.active];
+    const c = next.state.commanders[next.state.active!];
     c.current_ship = '11';
     c.ships['11'] = { Ship: 'federation_corvette', ShipName: 'Synthetic Second Ship' };
     bridge.update(next);

@@ -5,6 +5,6 @@ export function applyNavigationAction(
   at?: string,
   currentShip?: string | null,
 ): void;
-export function navigationSnapshot(): unknown;
+export function navigationSnapshot(): import('../src/lib/types').Snapshot;
 export function navigationBridgeScript(): string;
 export function installNavigationBridge(apply: unknown): void;

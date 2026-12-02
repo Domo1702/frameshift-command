@@ -1,5 +1,6 @@
+import type { SurfaceBody } from '../../src/lib/types';
+import { installBridge } from '../fixture-bridge';
 import { test, expect } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
 
 test('a large unchanged body index stays shared across 200 live deltas; missing frames recover', async ({
@@ -7,20 +8,18 @@ test('a large unchanged body index stays shared across 200 live deltas; missing 
 }) => {
   const initial = explorerSnapshot();
   initial.stream_revision = 1;
-  const commander = initial.state.commanders[initial.state.active];
+  const commander = initial.state.commanders[initial.state.active!];
   for (let i = 0; i < 24000; i++)
-    commander.surface_bodies[`large-${i}`] = {
+    // WHY: bulk records, not real bodies: they only make the stored index large, and must stay shared unread.
+    commander.surface_bodies![`large-${i}`] = {
       id: `large-${i}`,
       event: 'Scan',
       system_key: '1',
       system: 'Synthetic Alpha',
       timestamp: '2026-10-27T12:00:00Z',
       details: 'x'.repeat(1200),
-    };
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: initial,
-    reportFunction: fixtureReport.toString(),
-  });
+    } as unknown as SurfaceBody;
+  await installBridge(page, initial);
   await page.addInitScript(installExplorerBridge);
   await page.goto('/');
   await page
@@ -33,7 +32,7 @@ test('a large unchanged body index stays shared across 200 live deltas; missing 
   const before = await client.send('Runtime.getHeapUsage');
   const result = await page.evaluate(async () => {
     const { useApp } = await import('/src/lib/store.ts');
-    const f = (window as any).__dashboardFixture;
+    const f = window.__dashboardFixture;
     const first = useApp.getState().snapshot!,
       id = first.state.active!;
     const bodies = first.state.commanders[id].surface_bodies!;

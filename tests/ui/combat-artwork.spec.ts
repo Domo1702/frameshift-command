@@ -1,13 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { operationsSnapshot, installOperationsBridge } from '../operations-fixture.mjs';
 test('reference Combat panels retain live readings with correctly scoped transparent hull visuals', async ({
   page,
 }) => {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: operationsSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, operationsSnapshot());
   await page.addInitScript(installOperationsBridge);
   await page.goto('/');
   await page
@@ -57,9 +54,9 @@ test('reference Combat panels retain live readings with correctly scoped transpa
   });
   expect(alpha).toBe(0);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     c.ships['21'] = { Ship: 'python', ShipName: 'SYNTHETIC PYTHON', Modules: [] };
     c.current_ship = '21';
     f.update(s);

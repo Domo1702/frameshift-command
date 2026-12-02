@@ -1,13 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
+import { installBridge } from '../fixture-bridge';
 import { mkdirSync } from 'node:fs';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 import { powerplaySnapshot, installPowerplayBridge } from '../powerplay-fixture.mjs';
 import { installVaultBridge } from '../powerplay-intelligence-fixture.mjs';
 async function open(page: Page) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: powerplaySnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, powerplaySnapshot());
   await page.addInitScript(installPowerplayBridge);
   await page.addInitScript(installVaultBridge);
   await page.goto('/');
@@ -39,13 +36,11 @@ test('consent, real-data structure, contradictions, selection, copy, filters and
     .getByRole('button', { name: 'Copy system Synthetic Anchor' })
     .first()
     .click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe(
-    'Synthetic Anchor',
-  );
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe('Synthetic Anchor');
   await page.getByRole('button', { name: 'Inspect community Synthetic Other' }).click();
   await expect(page.locator('.pp-vault-layout')).toContainText('24.0 LY');
   await page.getByRole('button', { name: 'Copy coordinates 24, 0, 0' }).click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe('24, 0, 0');
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe('24, 0, 0');
   await page.getByRole('button', { name: 'Refresh system data', exact: true }).click();
   await expect
     .poll(() =>
@@ -121,11 +116,11 @@ test('obsolete search, system changes and replay cannot display another context'
   });
   await page.getByRole('button', { name: 'Refresh reports', exact: true }).click();
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     c.system = { StarSystem: 'Synthetic Beta', SystemAddress: 9, StarPos: [100, 0, 0] };
-    c.powerplay.revision++;
+    c.powerplay!.revision++;
     f.update(s);
   });
   await expect(
@@ -135,7 +130,7 @@ test('obsolete search, system changes and replay cannot display another context'
     page.getByRole('button', { name: 'Inspect community Synthetic Anchor' }),
   ).toHaveCount(0);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
     s.demo = true;
     f.update(s);
@@ -156,21 +151,22 @@ test('merit updates stay silent while significant Powerplay changes still notify
   const notice = page.locator('.unified-notice-layer [data-category=powerplay]');
   await expect(notice).toHaveCount(0);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      p = s.state.commanders[s.state.active].powerplay;
+      p = s.state.commanders[s.state.active!].powerplay;
     const t = new Date().toISOString();
-    p.revision++;
-    p.merits += 50;
-    p.recent.push({
+    p!.revision++;
+    p!.merits = (p!.merits ?? 0) + 50;
+    p!.recent.push({
       id: 'fresh-1',
       timestamp: t,
+      session: 'synthetic',
       event: 'PowerplayMerits',
       delta: 50,
-      total: p.merits,
+      total: p!.merits,
       detail: 'synthetic',
       evidence: {
-        classification: 'LIVE_CONFIRMED',
+        classification: 'LIVE_CONFIRMED' as const,
         provider: 'Journal',
         source_id: 'fresh-1',
         observed_at: t,
@@ -183,17 +179,17 @@ test('merit updates stay silent while significant Powerplay changes still notify
   await expect(notice).toHaveCount(0);
   await expect(page.getByText('Powerplay merits updated', { exact: true })).toHaveCount(0);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
     f.update(s);
   });
   await expect(notice).toHaveCount(0);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      p = s.state.commanders[s.state.active].powerplay;
-    p.revision++;
-    const row = Object.values(p.systems).find((r: any) => r.name === 'Synthetic Anchor') as any;
+      p = s.state.commanders[s.state.active!].powerplay;
+    p!.revision++;
+    const row = Object.values(p!.systems).find((r: any) => r.name === 'Synthetic Anchor') as any;
     row.state = 'Fortified';
     row.observed_at = new Date().toISOString();
     row.evidence.classification = 'LIVE_CONFIRMED';

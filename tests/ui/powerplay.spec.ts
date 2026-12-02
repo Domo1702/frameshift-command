@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { powerplaySnapshot, installPowerplayBridge } from '../powerplay-fixture.mjs';
 import powerMedia from '../../data/powerplay-media.json' with { type: 'json' };
 const views = (p: Page, name: string) =>
@@ -7,10 +7,7 @@ const views = (p: Page, name: string) =>
     .getByRole('navigation', { name: 'Powerplay workspace views' })
     .getByRole('button', { name, exact: true });
 async function open(page: Page, empty = false) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: powerplaySnapshot(empty),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, powerplaySnapshot(empty));
   await page.addInitScript(installPowerplayBridge);
   await page.goto('/');
   await page
@@ -38,9 +35,9 @@ test('pledge, merits, local history, sources and current-system intelligence rem
   );
   await page.keyboard.press('Escape');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     c.system = { StarSystem: 'Synthetic Rival', SystemAddress: 5, StarPos: [40, 0, 0] };
     f.update(s);
   });
@@ -60,14 +57,14 @@ test('pledged portraits cover every power and follow Commander switching without
   const pledge = page.locator('.pp-pledge-identity');
   for (const portrait of powerMedia.portraits) {
     await page.evaluate((name) => {
-      const f = (window as any).__dashboardFixture,
+      const f = window.__dashboardFixture,
         s = f.snapshot(),
-        c = s.state.commanders[s.state.active];
+        c = s.state.commanders[s.state.active!];
       c.powerplay = {
-        ...c.powerplay,
+        ...c.powerplay!,
         power: name,
         pledge_known: true,
-        revision: c.powerplay.revision + 1,
+        revision: c.powerplay!.revision + 1,
       };
       f.update(s);
     }, portrait.name);
@@ -78,19 +75,19 @@ test('pledged portraits cover every power and follow Commander switching without
       .toBe(true);
   }
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      first = s.state.commanders[s.state.active];
+      first = s.state.commanders[s.state.active!];
     first.powerplay = {
-      ...first.powerplay,
+      ...first.powerplay!,
       power: 'Aisling Duval',
-      revision: first.powerplay.revision + 1,
+      revision: first.powerplay!.revision + 1,
     };
     s.state.commanders['SECOND:Live'] = {
       ...structuredClone(first),
       id: 'SECOND:Live',
       name: 'SECOND SYNTHETIC CMDR',
-      powerplay: { ...first.powerplay, power: 'Nakato Kaine' },
+      powerplay: { ...first.powerplay!, power: 'Nakato Kaine' },
     };
     f.update(s);
   });
@@ -107,14 +104,14 @@ test('pledged portraits cover every power and follow Commander switching without
     );
   }
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     c.powerplay = {
-      ...c.powerplay,
+      ...c.powerplay!,
       power: null,
       pledge_known: true,
-      revision: c.powerplay.revision + 1,
+      revision: c.powerplay!.revision + 1,
     };
     f.update(s);
   });
@@ -133,9 +130,7 @@ test('system filters, copying, details, saved notes, removal and System Search h
   await expect(page.getByRole('button', { name: 'Inspect Synthetic Rival' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Inspect Synthetic Anchor' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Copy system Synthetic Rival' }).click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe(
-    'Synthetic Rival',
-  );
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe('Synthetic Rival');
   await page.getByRole('button', { name: 'Save target', exact: true }).click();
   await views(page, 'Targets').click();
   await page.getByLabel('Powerplay target type').selectOption('Saved');
@@ -192,10 +187,10 @@ test('no pledge, unavailable provider, errors and profile/replay isolation are e
   await page.getByRole('button', { name: 'Search systems', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('recorded coordinates');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
     s.demo = true;
-    s.state.commanders[s.state.active].name = 'SYNTHETIC REPLAY';
+    s.state.commanders[s.state.active!].name = 'SYNTHETIC REPLAY';
     f.update(s);
   });
   await expect(views(page, 'My Power')).toHaveAttribute('aria-pressed', 'true');

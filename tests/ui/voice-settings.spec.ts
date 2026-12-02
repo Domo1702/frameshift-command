@@ -1,12 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
 import { installVoiceBridge } from '../voice-fixture.mjs';
 async function setup(page: Page) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: explorerSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, explorerSnapshot());
   await page.addInitScript(installExplorerBridge);
   await page.addInitScript(installVoiceBridge);
   await page.goto('/');

@@ -1,41 +1,40 @@
-import { test, expect } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { test, expect, type Page } from '@playwright/test';
+import { installBridge } from '../fixture-bridge';
+import { navigationRoute } from '../../src/test/arrival-fixtures';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
 
-async function setup(page, { consent = true, fail = false, delayed = false, replay = false } = {}) {
+async function setup(
+  page: Page,
+  { consent = true, fail = false, delayed = false, replay = false } = {},
+) {
   const snapshot = explorerSnapshot();
   snapshot.demo = replay;
-  const c = snapshot.state.commanders[snapshot.state.active];
-  c.explorer.route = {
-    Route: [
-      {
-        StarSystem: 'Synthetic Alpha',
-        SystemAddress: 1,
-        StarPos: [0, 0, 0],
-        StarClass: 'F',
-        current: true,
-      },
-      { StarSystem: 'Synthetic Known', SystemAddress: 2, StarPos: [10, 0, 0], StarClass: 'G' },
-      { StarSystem: 'Synthetic Missing', SystemAddress: 3, StarPos: [20, 0, 0], StarClass: 'K' },
-      {
-        StarSystem: 'Synthetic Known Long Sector AB-C b123-456789',
-        SystemAddress: 4,
-        StarPos: [30, 0, 0],
-        StarClass: 'M',
-      },
-    ],
-  };
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  const c = snapshot.state.commanders[snapshot.state.active!];
+  c.explorer!.route = navigationRoute([
+    {
+      StarSystem: 'Synthetic Alpha',
+      SystemAddress: 1,
+      StarPos: [0, 0, 0],
+      StarClass: 'F',
+      current: true,
+    },
+    { StarSystem: 'Synthetic Known', SystemAddress: 2, StarPos: [10, 0, 0], StarClass: 'G' },
+    { StarSystem: 'Synthetic Missing', SystemAddress: 3, StarPos: [20, 0, 0], StarClass: 'K' },
+    {
+      StarSystem: 'Synthetic Known Long Sector AB-C b123-456789',
+      SystemAddress: 4,
+      StarPos: [30, 0, 0],
+      StarClass: 'M',
+    },
+  ]);
+  await installBridge(page, snapshot);
   await page.addInitScript(installExplorerBridge);
   await page.addInitScript(
-    ({ consent, fail, delayed }) => {
+    ({ consent, fail, delayed }: { consent: boolean; fail: boolean; delayed: boolean }) => {
       const w = window as any,
         original = w.__TAURI_INTERNALS__.invoke;
       w.__routeQa = { fail, delayed, calls: [], release: null };
-      w.__TAURI_INTERNALS__.invoke = async (name, args = {}) => {
+      w.__TAURI_INTERNALS__.invoke = async (name: string, args: Record<string, unknown> = {}) => {
         if (name === 'get_preference' && args.key === 'external_opt_in') return consent;
         if (name === 'query_route_systems') {
           w.__routeQa.calls.push(args);
@@ -51,7 +50,7 @@ async function setup(page, { consent = true, fail = false, delayed = false, repl
             retrieved_at: new Date().toISOString(),
             expires_at: new Date(Date.now() + 3600000).toISOString(),
             data: {
-              systems: args.systems.map((system) => ({
+              systems: (args.systems as string[]).map((system) => ({
                 name: system,
                 known: system !== 'Synthetic Missing',
                 address: system === 'Synthetic Known' ? '2' : null,
@@ -90,9 +89,7 @@ test('route names use muted coverage colours without changing journal discovery 
     .evaluate((e) => getComputedStyle(e).color);
   expect(grey).not.toBe(red);
   await route.getByRole('button', { name: 'Copy system Synthetic Missing', exact: true }).click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe(
-    'Synthetic Missing',
-  );
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe('Synthetic Missing');
   await page.screenshot({ path: 'test-results/screenshots/route-knowledge/overview-1080x960.png' });
   await page
     .getByRole('navigation', { name: 'Explorer workspace views' })
@@ -133,7 +130,7 @@ test('a late lookup cannot restore destinations removed by a newly plotted route
   await page.evaluate(() => {
     const w = window as any,
       snapshot = w.__dashboardFixture.snapshot();
-    const c = snapshot.state.commanders[snapshot.state.active];
+    const c = snapshot.state.commanders[snapshot.state.active!];
     c.explorer.route.Route = [
       c.explorer.route.Route[0],
       { StarSystem: 'Replacement Target', SystemAddress: 5, StarPos: [50, 0, 0] },

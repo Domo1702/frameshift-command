@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { fixtureSnapshot, fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
+import { fixtureSnapshot } from '../dashboard-fixture.mjs';
 import { mkdirSync } from 'node:fs';
 function snapshot() {
   const value = fixtureSnapshot(),
@@ -28,10 +29,7 @@ async function open(page: any, tab = 'Engineering Planner') {
   await expect(page.getByRole('button', { name: 'Save focus goal' })).toBeEnabled();
 }
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: snapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, snapshot());
 });
 
 test('responsive engineering planner and unlock graph stay usable at actual client sizes', async ({
@@ -125,7 +123,7 @@ test('goals, pins, copy, live evidence, profile isolation and restart persist th
     'Not recorded',
   );
   await page.getByRole('button', { name: 'Copy system Deciat' }).click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe('Deciat');
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe('Deciat');
   await goal.getByRole('button', { name: 'Pause', exact: true }).click();
   await expect(goal).toContainText('paused');
   await goal.getByRole('button', { name: 'Resume', exact: true }).click();
@@ -141,7 +139,7 @@ test('goals, pins, copy, live evidence, profile isolation and restart persist th
   await row.getByRole('button', { name: 'Save manual record' }).click();
   await expect(row).toContainText('Manually recorded');
   await page.evaluate(() => {
-    const fixture = (window as any).__dashboardFixture;
+    const fixture = window.__dashboardFixture;
     const value = fixture.snapshot();
     value.state.commanders['QA:Live'].companion['EngineerContribution:1'] = {
       Engineer: 'Felicity Farseer',
@@ -153,7 +151,7 @@ test('goals, pins, copy, live evidence, profile isolation and restart persist th
   });
   await expect(row).toContainText('conflicts');
   await page.evaluate(() => {
-    const fixture = (window as any).__dashboardFixture;
+    const fixture = window.__dashboardFixture;
     const value = fixture.snapshot();
     value.state.commanders['QA:Live'].engineers.one.Progress = 'Unlocked';
     fixture.update(value);
@@ -167,7 +165,7 @@ test('goals, pins, copy, live evidence, profile isolation and restart persist th
   await page.getByRole('button', { name: 'Engineering Planner', exact: true }).click();
   await expect(page.getByRole('article', { name: 'Engineering goal FSD revised' })).toBeVisible();
   await page.evaluate(() => {
-    const fixture = (window as any).__dashboardFixture;
+    const fixture = window.__dashboardFixture;
     const value = fixture.snapshot(),
       c = value.state.commanders['QA:Live'];
     value.state.commanders = {

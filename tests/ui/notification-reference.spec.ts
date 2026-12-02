@@ -1,13 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { fixtureSnapshot, fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
+import { fixtureSnapshot } from '../dashboard-fixture.mjs';
 test('approved reference cards keep white headings, category shades, real fields and no source diagnostics', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 1080 });
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: fixtureSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, fixtureSnapshot());
   await page.goto('/');
   await page.evaluate(async () => {
     (await import('/tests/reference-notice-render.tsx')).renderExamples();

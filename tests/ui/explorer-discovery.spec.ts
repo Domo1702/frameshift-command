@@ -1,20 +1,19 @@
 import { test, expect } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
+import { explorerSystem, surfaceBody } from '../../src/test/arrival-fixtures';
 
 test('route targets and biological bodies distinguish prior discovery, new and unknown without guessing from visits', async ({
   page,
 }) => {
   const snapshot = explorerSnapshot(),
-    c = snapshot.state.commanders[snapshot.state.active];
-  c.surface_bodies['1:Synthetic Alpha 1'].WasDiscovered = true;
-  c.surface_bodies['1:Synthetic Alpha 2'].WasDiscovered = false;
-  delete c.surface_bodies['1:Synthetic Alpha 3'].WasDiscovered;
+    c = snapshot.state.commanders[snapshot.state.active!];
+  const stored = c.surface_bodies!;
+  stored['1:Synthetic Alpha 1'].WasDiscovered = true;
+  stored['1:Synthetic Alpha 2'].WasDiscovered = false;
+  delete stored['1:Synthetic Alpha 3'].WasDiscovered;
   await page.setViewportSize({ width: 1064, height: 921 });
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, snapshot);
   await page.addInitScript(installExplorerBridge);
   await page.goto('/');
   await page
@@ -66,17 +65,18 @@ test('overview keeps long system/body text inside its cells and clearly labels p
   page,
 }) => {
   const snapshot = explorerSnapshot(),
-    c = snapshot.state.commanders[snapshot.state.active];
+    c = snapshot.state.commanders[snapshot.state.active!];
   const name = 'Synthetic Long Sector AB-C b12-3456789';
-  c.system.StarSystem = name;
-  c.explorer.systems['1'].name = name;
-  for (const b of Object.values(c.surface_bodies) as any[]) {
+  const bodies = c.surface_bodies!;
+  c.system!.StarSystem = name;
+  c.explorer!.systems['1'].name = name;
+  for (const b of Object.values(bodies)) {
     b.body = b.body.replace('Synthetic Alpha', name);
     b.system = name;
   }
-  const body1 = c.surface_bodies['1:Synthetic Alpha 1'],
-    body2 = c.surface_bodies['1:Synthetic Alpha 2'],
-    body3 = c.surface_bodies['1:Synthetic Alpha 3'];
+  const body1 = bodies['1:Synthetic Alpha 1'],
+    body2 = bodies['1:Synthetic Alpha 2'],
+    body3 = bodies['1:Synthetic Alpha 3'];
   body1.body = name + ' AB 1234 b';
   body2.body = name + ' C 15';
   body3.body = name + ' D 2';
@@ -84,10 +84,7 @@ test('overview keeps long system/body text inside its cells and clearly labels p
   body3.WasDiscovered = false;
   body3.PlanetClass = 'Rocky ice body';
   await page.setViewportSize({ width: 1064, height: 921 });
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, snapshot);
   await page.addInitScript(installExplorerBridge);
   await page.goto('/');
   await page
@@ -168,14 +165,14 @@ for (const width of [1904, 1064, 884, 744, 544]) {
     page,
   }) => {
     const snapshot = explorerSnapshot(),
-      c = snapshot.state.commanders[snapshot.state.active];
+      c = snapshot.state.commanders[snapshot.state.active!];
     for (const [id, discovered] of [
       [2, true],
       [3, false],
-    ]) {
+    ] as const) {
       const name = `Synthetic Waypoint ${id - 1}`;
-      c.explorer.systems[String(id)] = { name, address: id };
-      c.surface_bodies[`${id}:${name} A`] = {
+      c.explorer!.systems[String(id)] = explorerSystem({ name, address: id });
+      c.surface_bodies![`${id}:${name} A`] = surfaceBody({
         body: `${name} A`,
         system: name,
         system_address: id,
@@ -184,13 +181,10 @@ for (const width of [1904, 1064, 884, 744, 544]) {
         DistanceFromArrivalLS: 0,
         WasDiscovered: discovered,
         scanned_at: new Date().toISOString(),
-      };
+      });
     }
     await page.setViewportSize({ width, height: 921 });
-    await page.addInitScript(installFixtureBridge, {
-      snapshot,
-      reportFunction: fixtureReport.toString(),
-    });
+    await installBridge(page, snapshot);
     await page.addInitScript(installExplorerBridge);
     await page.goto('/');
     await page
@@ -212,15 +206,15 @@ for (const width of [1904, 1064, 884, 744, 544]) {
       await step.scrollIntoViewIfNeeded();
       expect(
         await step.evaluate((el) => {
-          const text = el.firstChild,
-            tops = [];
-          for (let i = 0; i < text.textContent.length; i++) {
+          const text = el.firstChild!,
+            tops: number[] = [];
+          for (let i = 0; i < text.textContent!.length; i++) {
             const r = document.createRange();
             r.setStart(text, i);
             r.setEnd(text, i + 1);
             tops.push(r.getBoundingClientRect().top);
           }
-          const cell = el.closest('td').getBoundingClientRect(),
+          const cell = el.closest('td')!.getBoundingClientRect(),
             b = el.getBoundingClientRect();
           return new Set(tops).size === 1 && b.left >= cell.left && b.right <= cell.right;
         }),

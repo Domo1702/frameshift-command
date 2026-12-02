@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { marketSnapshot, installMarketOptions } from '../market-fixture.mjs';
 import {
   systemSnapshot,
@@ -10,7 +10,7 @@ import {
 
 async function open(page: Page, system = false) {
   const snapshot = system ? systemSnapshot() : marketSnapshot();
-  const c = snapshot.state.commanders[snapshot.state.active];
+  const c = snapshot.state.commanders[snapshot.state.active!];
   c.missions = {
     active: {
       MissionID: 1,
@@ -29,10 +29,7 @@ async function open(page: Page, system = false) {
       status: 'Completed',
     },
   };
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, snapshot);
   await page.addInitScript(installMarketOptions);
   if (system)
     await page.addInitScript(installSystemFixture, {
@@ -182,7 +179,7 @@ test('integrated outfitting retains seller search, copy and detail dialogs acros
     page.locator('.component-seller').filter({ hasText: 'Synthetic Galaxy Port' }),
   ).toHaveCount(1);
   await page.getByRole('button', { name: /Copy system for/ }).click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe('Karama');
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe('Karama');
   for (const width of [1904, 1064, 744, 544]) {
     await page.setViewportSize({ width, height: 921 });
     await fits(page);

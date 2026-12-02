@@ -1,14 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { consoleSnapshot, installConsoleOptions } from '../console-fixture.mjs';
 
 test('discoveries appear in the centre, move below AI after three seconds, survive same-system navigation and clear on the next jump', async ({
   page,
 }) => {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: consoleSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, consoleSnapshot());
   await page.addInitScript(installConsoleOptions, {});
   await page.clock.install();
   await page.setViewportSize({ width: 1184, height: 921 });
@@ -16,9 +13,9 @@ test('discoveries appear in the centre, move below AI after three seconds, survi
   await expect(page.locator('.widget-banner')).toContainText('CMDR Preview Test Commander');
   await page.clock.pauseAt(new Date(Date.now() + 60000));
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     c.system = {
       event: 'FSDJump',
       StarSystem: 'Notification Test System',
@@ -30,6 +27,7 @@ test('discoveries appear in the centre, move below AI after three seconds, survi
         classification: 'LIVE_CONFIRMED',
         source_id: 'Synthetic jump',
         observed_at: new Date().toISOString(),
+        retrieved_at: new Date().toISOString(),
       },
     };
     delete c.companion.StationLocation;
@@ -77,13 +75,13 @@ test('discoveries appear in the centre, move below AI after three seconds, survi
     .click();
   await expect(history.getByRole('article')).toHaveCount(1);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     c.system = {
       ...c.system,
       event: 'Location',
-      evidence: { ...c.system.evidence, observed_at: new Date(Date.now() + 1).toISOString() },
+      evidence: { ...c.system!.evidence!, observed_at: new Date(Date.now() + 1).toISOString() },
     };
     f.update(s);
   });
@@ -99,16 +97,16 @@ test('discoveries appear in the centre, move below AI after three seconds, survi
     );
   }
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     c.system = {
       ...c.system,
       event: 'FSDJump',
       StarSystem: 'Next Test System',
       SystemAddress: 8,
       Factions: [],
-      evidence: { ...c.system.evidence, observed_at: new Date().toISOString() },
+      evidence: { ...c.system!.evidence!, observed_at: new Date().toISOString() },
     };
     f.update(s);
   });

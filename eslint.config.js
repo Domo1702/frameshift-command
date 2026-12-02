@@ -1,7 +1,37 @@
 import { defineConfig } from 'eslint/config';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
+import { notYetLinted } from './eslint-pending.js';
 
+// The Node and browser globals the fixtures and smoke scripts use (no `globals` dependency for a short list).
+const nodeAndPageGlobals = Object.fromEntries(
+  [
+    'process',
+    'console',
+    'Buffer',
+    'URL',
+    'setTimeout',
+    'clearTimeout',
+    'setInterval',
+    'clearInterval',
+    'fetch',
+    'window',
+    'document',
+    'navigator',
+    'localStorage',
+    'structuredClone',
+    'performance',
+    'crypto',
+    'TextEncoder',
+    'TextDecoder',
+    'Event',
+    'CustomEvent',
+    'AbortController',
+    '__dirname',
+    'require',
+    'module',
+  ].map((name) => [name, 'readonly']),
+);
 export default defineConfig(
   {
     ignores: [
@@ -11,6 +41,9 @@ export default defineConfig(
       'node_modules/**',
       '.tools/**',
       'src/lib/generated/**',
+      'test-results/**',
+      'playwright-report/**',
+      ...notYetLinted,
     ],
   },
   {
@@ -23,5 +56,20 @@ export default defineConfig(
       // `const { ok, ...rest } = value` is how a field is dropped from an object; the dropped field is not unused.
       '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
     },
+  },
+  {
+    // Playwright specs and test helpers: the same type-aware rules as the app (tests/tsconfig.json).
+    files: ['tests/**/*.{ts,tsx,mts}'],
+    extends: [tseslint.configs.recommendedTypeChecked],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: { '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }] },
+  },
+  {
+    // Plain JavaScript fixtures and smoke scripts, which run in Node or inside the page.
+    files: ['tests/**/*.mjs', 'scripts/**/*.{mjs,cjs}'],
+    extends: [tseslint.configs.recommended],
+    languageOptions: { globals: nodeAndPageGlobals },
   },
 );

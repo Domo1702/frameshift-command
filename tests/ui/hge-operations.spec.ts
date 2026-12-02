@@ -1,6 +1,7 @@
+import type { ProviderResult } from '../../src/lib/types';
 import { openSettingsGroup } from './settings-fixture';
+import { installBridge } from '../fixture-bridge';
 import { test, expect, type Page } from '@playwright/test';
-import { installFixtureBridge } from '../dashboard-fixture.mjs';
 import { hgeSnapshot, hgeReport } from '../hge-fixture.mjs';
 
 const nav = (page: Page, name: string) =>
@@ -8,11 +9,8 @@ const nav = (page: Page, name: string) =>
 async function open(page: Page, options: { replay?: boolean; empty?: boolean } = {}) {
   const snapshot = hgeSnapshot();
   snapshot.demo = !!options.replay;
-  if (options.empty) snapshot.state.commanders[snapshot.state.active].signals = {};
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: hgeReport.toString(),
-  });
+  if (options.empty) snapshot.state.commanders[snapshot.state.active!].signals = {};
+  await installBridge(page, snapshot, hgeReport);
   await page.goto('/');
   await nav(page, 'HGE Finder').click();
   await expect(page.getByRole('heading', { name: 'HGE Finder', exact: true })).toBeVisible();
@@ -44,9 +42,9 @@ test('current visit signals, original expiry across navigation/restart and jump 
   await expect(page.getByRole('dialog').locator('dd').nth(5)).toHaveText(expiry);
   await page.keyboard.press('Escape');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
-    s.state.commanders[s.state.active].system.StarSystem = 'New visit';
+    s.state.commanders[s.state.active!].system!.StarSystem = 'New visit';
     f.update(s);
   });
   await expect(page.locator('.hge-signal')).toHaveCount(0);
@@ -54,9 +52,8 @@ test('current visit signals, original expiry across navigation/restart and jump 
   expect(
     await page.evaluate(
       () =>
-        Object.keys(
-          (window as any).__dashboardFixture.snapshot().state.commanders['QA:Live'].signals,
-        ).length,
+        Object.keys(window.__dashboardFixture.snapshot().state.commanders['QA:Live'].signals)
+          .length,
     ),
   ).toBe(5);
 });
@@ -72,7 +69,7 @@ test('candidate evidence, copy, local/provider pagination, honest sorts and cont
     .getByRole('button', { name: 'Copy system Synthetic Candidate 1', exact: true })
     .click();
   await expect(first).toContainText('Copied');
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe(
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe(
     'Synthetic Candidate 1',
   );
   await page.getByLabel('Sort HGE candidates').selectOption('distance');
@@ -114,23 +111,26 @@ test('radius/manual reference persistence, provider errors and obsolete search p
   await expect(page.getByLabel('Predicted HGE Candidates radius')).toHaveValue('500');
   await expect(page.getByLabel('Predicted HGE Candidates reference system')).toHaveValue('Sol');
   await expect(page.locator('.hge-candidate')).toHaveCount(4);
-  await page.evaluate(() => ((window as any).__dashboardFixture.failSearch = true));
+  await page.evaluate(() => (window.__dashboardFixture.failSearch = true));
   await page.getByRole('button', { name: 'Refresh', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Synthetic provider error');
   await expect(page.locator('.hge-candidate')).toHaveCount(4);
   await page.evaluate(() => {
-    (window as any).__dashboardFixture.failSearch = false;
-    const original = (window as any).__TAURI_INTERNALS__.invoke;
-    (window as any).__TAURI_INTERNALS__.invoke = async (name: string, args: any) => {
-      if (name === 'query_spansh' && args.search.category === 'All')
-        await new Promise((r) => setTimeout(r, 900));
-      const report = await original(name, args);
-      return name === 'query_spansh' && args.search.category === 'All'
+    window.__dashboardFixture.failSearch = false;
+    const original = window.__TAURI_INTERNALS__.invoke;
+    window.__TAURI_INTERNALS__.invoke = async (
+      name: string,
+      args: Record<string, unknown> = {},
+    ) => {
+      const everything = (args.search as { category?: string } | undefined)?.category === 'All';
+      if (name === 'query_spansh' && everything) await new Promise((r) => setTimeout(r, 900));
+      const report = (await original(name, args)) as ProviderResult;
+      return name === 'query_spansh' && everything
         ? {
             ...report,
             data: {
               ...report.data,
-              results: report.data.results.map((r: any) => ({
+              results: (report.data.results as Record<string, unknown>[]).map((r) => ({
                 ...r,
                 name: 'Obsolete request result',
               })),
@@ -159,9 +159,7 @@ test('replay disables external search and avoids live confirmation styling', asy
   await expect(page.locator('.hge-signal.is-confirmed')).toHaveCount(0);
   expect(
     await page.evaluate(
-      () =>
-        (window as any).__dashboardFixture.calls.filter((c: any) => c.name === 'query_spansh')
-          .length,
+      () => window.__dashboardFixture.calls.filter((c: any) => c.name === 'query_spansh').length,
     ),
   ).toBe(0);
 });
@@ -188,10 +186,10 @@ test('Commander sessions and consent remain isolated; clipboard failures are vis
     .click();
   await expect(page.locator('.hge-candidate').first()).toContainText('Clipboard unavailable');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
     s.state.commanders['QA:Other'] = {
-      ...structuredClone(s.state.commanders[s.state.active]),
+      ...structuredClone(s.state.commanders[s.state.active!]),
       id: 'QA:Other',
       name: 'OTHER SYNTHETIC CMDR',
       signals: {},
@@ -216,10 +214,11 @@ test('empty signals and empty provider coverage remain distinct', async ({ page 
   await open(page, { empty: true });
   await expect(page.locator('.hge-confirmed')).toContainText('Unrecorded signals may still exist');
   await page.evaluate(() => {
-    const invoke = (window as any).__TAURI_INTERNALS__.invoke;
-    (window as any).__TAURI_INTERNALS__.invoke = async (n: string, a: any) => {
-      const r = await invoke(n, a);
-      return n === 'query_spansh' && a.search.category === 'All'
+    const invoke = window.__TAURI_INTERNALS__.invoke;
+    window.__TAURI_INTERNALS__.invoke = async (n: string, a: Record<string, unknown> = {}) => {
+      const r = (await invoke(n, a)) as ProviderResult;
+      return n === 'query_spansh' &&
+        (a.search as { category?: string } | undefined)?.category === 'All'
         ? { ...r, data: { count: 0, results: [] } }
         : r;
     };

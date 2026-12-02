@@ -1,11 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { fixtureSnapshot, fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
+import { fixtureSnapshot } from '../dashboard-fixture.mjs';
 
 test('smaller game cards fit discovery information at every overlay size', async ({ page }) => {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: fixtureSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, fixtureSnapshot());
   await page.goto('/');
   for (const [size, width, height] of [
     ['compact', 360, 220],

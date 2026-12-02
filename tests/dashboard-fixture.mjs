@@ -1,4 +1,5 @@
 // Synthetic QA data only. Never included in the installed application's assets.
+/** A synthetic snapshot in the app's shape. @returns {import('../src/lib/types').Snapshot} */
 export function fixtureSnapshot() {
   const observed = new Date().toISOString();
   const evidence = {
@@ -101,6 +102,10 @@ export function fixtureReport(search) {
   return report;
 }
 
+/**
+ * Installs the fake backend in the page. Runs inside the page, so the snapshot arrives as plain serialised data.
+ * @param {{ snapshot: unknown; reportFunction: string }} options
+ */
 export function installFixtureBridge({ snapshot, reportFunction }) {
   const scope = window;
   const report = new Function('return (' + reportFunction + ')')();

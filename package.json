@@ -15,10 +15,10 @@
     "tauri": "tauri",
     "desktop:dev": "tauri dev --features desktop",
     "desktop:build": "tauri build --features desktop",
-    "check": "tsc -b",
+    "check": "tsc -b && tsc --noEmit -p tests",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint src",
+    "lint": "eslint src tests scripts",
     "types": "node -e \"require('fs').rmSync('src/lib/generated',{recursive:true,force:true})\" && cargo test --manifest-path src-tauri/Cargo.toml --all-features --lib export_"
   },
   "dependencies": {

@@ -1,11 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { installFixtureBridge, fixtureReport } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { marketSnapshot, installMarketOptions } from '../market-fixture.mjs';
 async function setup(page: import('@playwright/test').Page) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: marketSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, marketSnapshot());
   await page.addInitScript(installMarketOptions);
   await page.goto('/');
   await page.getByRole('button', { name: 'Commodities', exact: true }).click();
@@ -16,12 +13,15 @@ test('provider failure remains explicit without invented quotes or disabled navi
 }) => {
   await setup(page);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
     s.demo = false;
     f.update(s);
-    const original = (window as any).__TAURI_INTERNALS__.invoke;
-    (window as any).__TAURI_INTERNALS__.invoke = async (name: string, args: unknown) => {
+    const original = window.__TAURI_INTERNALS__.invoke;
+    window.__TAURI_INTERNALS__.invoke = async (
+      name: string,
+      args: Record<string, unknown> = {},
+    ) => {
       if (name === 'query_markets') throw Error('Synthetic provider unavailable (503)');
       return original(name, args);
     };
@@ -90,7 +90,7 @@ test('clipboard, docked market handoffs, factual assistant and saved alerts work
     .getByRole('button', { name: 'Copy System', exact: true })
     .first()
     .click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBeTruthy();
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBeTruthy();
   await page.getByLabel('Market question').fill('Where can I sell 120t of Platinum within 100 LY?');
   await page.getByRole('button', { name: 'Search commodity question' }).click();
   await expect(page.locator('.market-answer')).toContainText('Reported buyers');
@@ -155,11 +155,11 @@ test('undocking clears local station quotes and a second profile does not inheri
   await setup(page);
   await expect(page.locator('.docked-market')).toContainText('Synthetic Dock');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     delete c.companion.StationLocation;
-    c.system.Docked = false;
+    c.system!.Docked = false;
     f.update(s);
   });
   await expect(page.locator('.docked-market')).toContainText('No current docked station');
@@ -168,9 +168,9 @@ test('undocking clears local station quotes and a second profile does not inheri
   await page.getByRole('button', { name: 'Search Markets', exact: true }).click();
   await expect(page.locator('.market-results')).toContainText('No matching reports');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      old = s.state.commanders[s.state.active],
+      old = s.state.commanders[s.state.active!],
       next = { ...structuredClone(old), id: 'SECOND:Live', name: 'SECOND SYNTHETIC QA' };
     s.state.commanders[next.id] = next;
     s.state.active = next.id;

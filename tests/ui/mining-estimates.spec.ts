@@ -1,19 +1,19 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { operationsSnapshot, installOperationsBridge } from '../operations-fixture.mjs';
 async function setup(page: Page) {
   const snapshot = operationsSnapshot(),
-    c = snapshot.state.commanders[snapshot.state.active];
-  c.operations.mining_settings.estimates = true;
-  c.operations.mining.refined = { '$tritium_name;': 2 };
-  c.cargo.Inventory = [
+    c = snapshot.state.commanders[snapshot.state.active!];
+  c.operations!.mining_settings.estimates = true;
+  c.operations!.mining.refined = { '$tritium_name;': 2 };
+  c.cargo!.Inventory = [
     { Name: 'tritium', Count: 4 },
     { Name: 'drones', Count: 8 },
   ];
   c.ships['20'].Modules = [
     { Slot: 'LimpetController01', Item: 'int_multidronecontrol_miningv2_size5_class5', On: true },
   ];
-  c.operations.collector_launches = [
+  c.operations!.collector_launches = [
     {
       id: 'fixture',
       timestamp: new Date(Date.now() - 10000).toISOString(),
@@ -21,10 +21,7 @@ async function setup(page: Page) {
       system: 'Karama',
     },
   ];
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, snapshot);
   await page.addInitScript(installOperationsBridge);
   await page.goto('/');
   await page.locator('.sidebar').getByRole('button', { name: 'Mining', exact: true }).click();
@@ -46,14 +43,14 @@ test('manual estimates, historical dollar-symbol prices and launch timers are re
   ).toContainText('400 Cr');
   await page.evaluate(() => {
     const s = window.__dashboardFixture.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.operations.mining_settings.price_quotes = {};
+      c = s.state.commanders[s.state.active!];
+    c.operations!.mining_settings.price_quotes = {};
     c.companion.Market = {
       timestamp: new Date(Date.now() - 7 * 86400000).toISOString(),
       StationName: 'SYNTHETIC OLD MARKET',
       Items: [{ Name: '$tritium_name;', SellPrice: 50 }],
     };
-    c.operations.collector_launches[0].timestamp = new Date(Date.now() - 800000).toISOString();
+    c.operations!.collector_launches![0].timestamp = new Date(Date.now() - 800000).toISOString();
     window.__dashboardFixture.update(s);
   });
   await expect(page.getByRole('region', { name: 'Mining Session', exact: true })).toContainText(

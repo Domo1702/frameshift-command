@@ -1,16 +1,14 @@
 import { openSettingsGroup } from './settings-fixture';
+import type { Observation } from '../../src/lib/types';
+import { installBridge } from '../fixture-bridge';
 import { test, expect, type Page } from '@playwright/test';
-import { installFixtureBridge, fixtureReport } from '../dashboard-fixture.mjs';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
 const nav = (page: Page, name: string) =>
   page
     .getByRole('navigation', { name: 'Main navigation' })
     .getByRole('button', { name, exact: true });
 async function open(page: Page, empty = false) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: explorerSnapshot(empty),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, explorerSnapshot(empty));
   await page.addInitScript(installExplorerBridge);
   await page.goto('/');
   await nav(page, 'Explorer').click();
@@ -33,32 +31,30 @@ test('automatic route, copying, pagination and live jump/recalculation/clearing'
     .locator('.ex-route-grid')
     .getByRole('button', { name: 'Copy system Synthetic Alpha' })
     .click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe(
-    'Synthetic Alpha',
-  );
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe('Synthetic Alpha');
   await page.locator('.ex-pagination').getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.locator('tbody')).toContainText('Synthetic Waypoint 14');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.system.StarSystem = 'Synthetic Waypoint 3';
-    c.system.SystemAddress = 4;
-    c.explorer.current_system = '4';
-    c.explorer.revision++;
-    c.explorer.route.current_index = 3;
-    c.explorer.route.Route[0].current = false;
-    c.explorer.route.Route[3].current = true;
-    c.explorer.route.Route[3].visited_at = new Date().toISOString();
+      c = s.state.commanders[s.state.active!];
+    c.system!.StarSystem = 'Synthetic Waypoint 3';
+    c.system!.SystemAddress = 4;
+    c.explorer!.current_system = '4';
+    c.explorer!.revision++;
+    c.explorer!.route!.current_index = 3;
+    c.explorer!.route!.Route[0].current = false;
+    c.explorer!.route!.Route[3].current = true;
+    c.explorer!.route!.Route[3].visited_at = new Date().toISOString();
     f.update(s);
   });
   await expect(page.locator('.ex-route-grid')).toContainText('Synthetic Waypoint 4');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    c.explorer.route = null;
-    c.explorer.revision++;
+      c = s.state.commanders[s.state.active!];
+    c.explorer!.route = null;
+    c.explorer!.revision++;
     f.update(s);
   });
   await expect(page.getByRole('heading', { name: 'Route Stops (0)' })).toBeVisible();
@@ -122,7 +118,7 @@ test('empty data stays Unknown and profile/replay sessions stay isolated', async
   await page.getByRole('button', { name: 'Add destination', exact: true }).click();
   await expect(page.getByLabel('Route mode')).toHaveValue('Saved Destinations');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
     s.demo = true;
     f.update(s);
@@ -136,24 +132,32 @@ test('route updates stay silent while findings and potential-world alerts remain
   page,
 }) => {
   await open(page);
-  const emit = async (event: string, id: string, extra: Record<string, unknown> = {}) =>
+  const emit = async (event: string, id: string, extra: Partial<Observation> = {}) =>
     page.evaluate(
-      ({ event, id, extra }) => {
-        const f = (window as any).__dashboardFixture,
+      async ({ event, id, extra }) => {
+        // The typed record builders, served to the page by the dev server.
+        const { observation } = await import('/src/test/arrival-fixtures.ts');
+        const f = window.__dashboardFixture,
           s = f.snapshot(),
-          c = s.state.commanders[s.state.active];
-        c.explorer.recent = [
-          {
+          c = s.state.commanders[s.state.active!];
+        c.explorer!.recent = [
+          observation({
             event,
             id,
             timestamp: new Date().toISOString(),
             system: 'Synthetic Alpha',
             system_key: '1',
-            evidence: { classification: 'LIVE_CONFIRMED' },
+            evidence: {
+              provider: 'Journal',
+              source_id: 'Synthetic observation',
+              retrieved_at: new Date().toISOString(),
+              observed_at: new Date().toISOString(),
+              classification: 'LIVE_CONFIRMED',
+            },
             ...extra,
-          },
+          }),
         ];
-        c.explorer.revision++;
+        c.explorer!.revision++;
         f.update(s);
       },
       { event, id, extra },
@@ -172,6 +176,7 @@ test('route updates stay silent while findings and potential-world alerts remain
   await emit('Scan', 'world-finding', {
     body: 'Synthetic Alpha 1',
     exobiology: {
+      species_id: '$Codex_Ent_Stratum_07_Name;',
       signature: 'quiet-route-world',
       body: 'Synthetic Alpha 1',
       species: 'Stratum Tectonicas',
@@ -187,20 +192,28 @@ test('discovery alerts show base estimates without inferring values from biologi
   page,
 }) => {
   await open(page);
-  const emit = async (row: Record<string, unknown>) =>
-    page.evaluate((row) => {
-      const f = (window as any).__dashboardFixture,
+  const emit = async (row: Partial<Observation>) =>
+    page.evaluate(async (row) => {
+      // The typed record builders, served to the page by the dev server.
+      const { observation } = await import('/src/test/arrival-fixtures.ts');
+      const f = window.__dashboardFixture,
         s = f.snapshot(),
-        c = s.state.commanders[s.state.active];
-      c.explorer.recent = [
-        {
+        c = s.state.commanders[s.state.active!];
+      c.explorer!.recent = [
+        observation({
           ...row,
           timestamp: new Date().toISOString(),
           system: 'Synthetic Alpha',
-          evidence: { classification: 'LIVE_CONFIRMED' },
-        },
+          evidence: {
+            provider: 'Journal',
+            source_id: 'Synthetic observation',
+            retrieved_at: new Date().toISOString(),
+            observed_at: new Date().toISOString(),
+            classification: 'LIVE_CONFIRMED',
+          },
+        }),
       ];
-      c.explorer.revision++;
+      c.explorer!.revision++;
       f.update(s);
     }, row);
   await emit({

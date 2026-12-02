@@ -1,14 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { consoleSnapshot, installConsoleOptions } from '../console-fixture.mjs';
 
 test('reference console stays readable at all supported client sizes with accessible vertical scrolling', async ({
   page,
 }) => {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: consoleSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, consoleSnapshot());
   await page.addInitScript(installConsoleOptions, {});
   await page.goto('/');
   await expect(page.getByRole('list', { name: 'Station services', exact: true })).toBeVisible();
@@ -84,23 +81,20 @@ test('long identities, missing data, failed artwork and optional provider errors
   page,
 }) => {
   const snapshot = consoleSnapshot(),
-    c = snapshot.state.commanders[snapshot.state.active];
+    c = snapshot.state.commanders[snapshot.state.active!];
   c.name = 'Synthetic long Commander identity for responsive verification';
-  c.system.SystemFaction = {
+  c.system!.SystemFaction = {
     Name: 'A very long controlling faction identity with spaces and descriptive information',
   };
-  c.companion.StationLocation.StationName =
+  c.companion.StationLocation!.StationName =
     'Synthetic Extremely Long Settlement Name for Responsive Verification';
-  c.companion.StationLocation.StationServices = undefined;
-  c.companion.StationLocation.StationType = 'OnFootSettlement';
+  c.companion.StationLocation!.StationServices = undefined;
+  c.companion.StationLocation!.StationType = 'OnFootSettlement';
   c.ships[20] = { Ship: 'unsupported_test_hull' };
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, snapshot);
   await page.addInitScript(installConsoleOptions, { external: true });
   await page.addInitScript(() => {
-    (window as any).__dashboardFixture.failStationReport = true;
+    window.__dashboardFixture.failStationReport = true;
   });
   await page.setViewportSize({ width: 560, height: 600 });
   await page.goto('/');

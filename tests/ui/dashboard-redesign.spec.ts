@@ -23,7 +23,7 @@ test('all cinematic ship backgrounds load locally and preserve banner readings a
       const path = '/src/lib/store.ts';
       const { useApp } = await import(path);
       const snapshot = structuredClone(useApp.getState().snapshot);
-      const c = snapshot.state.commanders[snapshot.state.active];
+      const c = snapshot.state.commanders[snapshot.state.active!];
       c.current_ship = 'ARTWORK:TEST';
       c.ships['ARTWORK:TEST'] = { Ship: symbol, ShipName: 'Simulated artwork check' };
       useApp.setState({ snapshot });
@@ -81,7 +81,7 @@ test('commander and system cards follow profile snapshots, ship identity and rec
     const path = '/src/lib/store.ts';
     const { useApp } = await import(path);
     const snapshot = structuredClone(useApp.getState().snapshot);
-    const current = snapshot.state.commanders[snapshot.state.active];
+    const current = snapshot.state.commanders[snapshot.state.active!];
     const second = structuredClone(current);
     second.id = 'SECOND:Live';
     second.name = 'Second Test Commander';
@@ -137,7 +137,7 @@ test('commander and system cards follow profile snapshots, ship identity and rec
     const { useApp } = await import(path);
     const snapshot = structuredClone(useApp.getState().snapshot);
     snapshot.state.commanders['SECOND:Live'].credits = 500;
-    snapshot.state.commanders['SECOND:Live'].system.StationName = 'Another Station';
+    snapshot.state.commanders['SECOND:Live'].system!.StationName = 'Another Station';
     snapshot.state.commanders['SECOND:Live'].companion.StationLocation.StationName =
       'Another Station';
     delete snapshot.state.commanders['SECOND:Live'].companion.StationLocation.StationServices;
@@ -168,7 +168,7 @@ test('artwork failure falls back to the matching hull and unsupported ships stay
     const path = '/src/lib/store.ts';
     const { useApp } = await import(path);
     const snapshot = structuredClone(useApp.getState().snapshot);
-    const c = snapshot.state.commanders[snapshot.state.active];
+    const c = snapshot.state.commanders[snapshot.state.active!];
     c.current_ship = '987';
     c.ships['987'] = { Ship: 'unknown_hull', ShipName: 'Recorded new hull' };
     useApp.setState({ snapshot });

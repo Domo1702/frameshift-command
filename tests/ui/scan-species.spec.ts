@@ -1,12 +1,9 @@
 import { openSettingsGroup } from './settings-fixture';
+import { installBridge } from '../fixture-bridge';
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
 async function setup(page: Page) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: explorerSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, explorerSnapshot());
   await page.addInitScript(installExplorerBridge);
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Current system discoveries' })).toBeAttached();

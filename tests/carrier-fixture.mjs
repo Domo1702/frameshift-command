@@ -1,4 +1,5 @@
 import { fixtureSnapshot } from './dashboard-fixture.mjs';
+/** A synthetic snapshot in the app's shape. @returns {import('../src/lib/types').Snapshot} */
 export function carrierSnapshot() {
   const snapshot = fixtureSnapshot();
   const c = snapshot.state.commanders[snapshot.state.active];

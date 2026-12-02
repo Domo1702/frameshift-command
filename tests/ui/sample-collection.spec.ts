@@ -1,43 +1,52 @@
 import { openSettingsGroup } from './settings-fixture';
+import { installBridge } from '../fixture-bridge';
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
 async function setup(page: Page) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: explorerSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, explorerSnapshot());
   await page.addInitScript(installExplorerBridge);
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Current system discoveries' })).toBeAttached();
 }
 async function collect(page: Page, stage = 'Log', progress: number | null = 1) {
   await page.evaluate(
-    ({ stage, progress }) => {
-      const f = (window as any).__dashboardFixture,
+    async ({ stage, progress }) => {
+      // The typed record builders, served to the page by the dev server.
+      const { observation } = await import('/src/test/arrival-fixtures.ts');
+      const f = window.__dashboardFixture,
         s = f.snapshot(),
-        c = s.state.commanders[s.state.active];
-      c.explorer.revision++;
-      c.explorer.recent.push({
-        id: 'sample-' + c.explorer.revision,
-        event: 'ScanOrganic',
-        scan_type: stage,
-        species: 'Stratum Tectonicas',
-        species_id: '$Codex_Ent_Stratum_07_Name;',
-        system: 'Synthetic Alpha',
-        system_key: '1',
-        body: 'Synthetic Alpha 1',
-        body_id: 1,
-        timestamp: new Date().toISOString(),
-        evidence: { classification: 'LIVE_CONFIRMED' },
-        collection: { progress, complete: stage === 'Analyse' },
-        exobiology: {
-          signature: 'duplicate-opportunity',
-          confirmed: true,
+        c = s.state.commanders[s.state.active!];
+      c.explorer!.revision++;
+      c.explorer!.recent!.push(
+        observation({
+          id: 'sample-' + c.explorer!.revision,
+          event: 'ScanOrganic',
+          scan_type: stage,
           species: 'Stratum Tectonicas',
-          value: 19010800,
-        },
-      });
+          species_id: '$Codex_Ent_Stratum_07_Name;',
+          system: 'Synthetic Alpha',
+          system_key: '1',
+          body: 'Synthetic Alpha 1',
+          body_id: 1,
+          timestamp: new Date().toISOString(),
+          evidence: {
+            provider: 'Journal',
+            source_id: 'Synthetic observation',
+            retrieved_at: new Date().toISOString(),
+            observed_at: new Date().toISOString(),
+            classification: 'LIVE_CONFIRMED',
+          },
+          collection: { progress, complete: stage === 'Analyse', variant: null, variant_id: null },
+          exobiology: {
+            species_id: '$Codex_Ent_Stratum_07_Name;',
+            body: 'Synthetic Alpha 1',
+            signature: 'duplicate-opportunity',
+            confirmed: true,
+            species: 'Stratum Tectonicas',
+            value: 19010800,
+          },
+        }),
+      );
       f.update(s);
     },
     { stage, progress },

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { consoleSnapshot, installConsoleOptions } from '../console-fixture.mjs';
 import { mkdir } from 'node:fs/promises';
 
@@ -7,7 +7,7 @@ test('Anaconda Mk II uses its own artwork, live shield calculation and complete 
   page,
 }) => {
   const snapshot = consoleSnapshot(),
-    c = snapshot.state.commanders[snapshot.state.active];
+    c = snapshot.state.commanders[snapshot.state.active!];
   c.ships['21'] = {
     Ship: 'AnacondaMkII',
     ShipName: 'Synthetic Mk II',
@@ -21,10 +21,7 @@ test('Anaconda Mk II uses its own artwork, live shield calculation and complete 
     ],
   };
   c.current_ship = '21';
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, snapshot);
   await page.addInitScript(installConsoleOptions, {});
   await page.setViewportSize({ width: 1184, height: 921 });
   await page.goto('/');
@@ -63,9 +60,9 @@ test('Anaconda Mk II uses its own artwork, live shield calculation and complete 
   await page.setViewportSize({ width: 1184, height: 921 });
   // A real-time ship change must replace the asset without retaining the Mk II.
   await page.evaluate(() => {
-    const b = (window as any).__dashboardFixture,
+    const b = window.__dashboardFixture,
       s = b.snapshot();
-    s.state.commanders[s.state.active].current_ship = '20';
+    s.state.commanders[s.state.active!].current_ship = '20';
     b.update(s);
   });
   await expect(banner.locator('.commander-artwork')).toHaveAttribute(
@@ -73,9 +70,9 @@ test('Anaconda Mk II uses its own artwork, live shield calculation and complete 
     '/ships/artwork/federalcorvette.webp',
   );
   await page.evaluate(() => {
-    const b = (window as any).__dashboardFixture,
+    const b = window.__dashboardFixture,
       s = b.snapshot();
-    s.state.commanders[s.state.active].current_ship = '21';
+    s.state.commanders[s.state.active!].current_ship = '21';
     b.update(s);
   });
   await expect(banner.locator('.commander-artwork')).toHaveAttribute(

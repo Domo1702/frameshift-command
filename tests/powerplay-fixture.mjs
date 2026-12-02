@@ -1,5 +1,6 @@
 import { fixtureSnapshot } from './dashboard-fixture.mjs';
 // Synthetic acceptance data only; never bundled with the application.
+/** A synthetic snapshot in the app's shape. @returns {import('../src/lib/types').Snapshot} */
 export function powerplaySnapshot(empty = false) {
   const s = fixtureSnapshot(),
     c = s.state.commanders[s.state.active],

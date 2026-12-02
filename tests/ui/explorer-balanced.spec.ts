@@ -1,15 +1,20 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
 import { installExobiologyBridge } from '../exobiology-fixture.mjs';
-import cases from '../../fixtures/exobiology-prediction-cases.json' with { type: 'json' };
+import predictionCases from '../../fixtures/exobiology-prediction-cases.json' with { type: 'json' };
+import type { PredictionCase } from '../../src/test/prediction-cases';
+// WHY: some cases carry deliberately malformed input (see prediction-cases.ts); Node needs the JSON imported here.
+const cases = predictionCases as unknown as PredictionCase[];
+import { organic, surfaceBody } from '../../src/test/arrival-fixtures';
 
 async function open(page: Page) {
   const snapshot = explorerSnapshot(),
-    c = snapshot.state.commanders[snapshot.state.active];
+    c = snapshot.state.commanders[snapshot.state.active!];
   const example = cases.find((c) => c.name.startsWith('Elysian Shore'))!;
-  const base = c.surface_bodies['1:Synthetic Alpha 1'];
-  const planet = (id: number, name: string, patch: Record<string, unknown>) => ({
+  const base = c.surface_bodies!['1:Synthetic Alpha 1'];
+  const explorer = c.explorer!;
+  const planet = (id: number, name: string, patch: Parameters<typeof surfaceBody>[0]) => ({
     ...base,
     BodyID: id,
     body: `Synthetic Alpha ${name}`,
@@ -38,17 +43,17 @@ async function open(page: Page) {
     first,
     second,
     third,
-    star: {
+    star: surfaceBody({
       BodyID: 0,
       body: 'Synthetic Alpha A',
       StarType: 'F',
       Luminosity: 'Vb',
       explorer_system_key: '1',
       DistanceFromArrivalLS: 0,
-    },
+    }),
   };
-  c.explorer.organics = {
-    third: {
+  explorer.organics = {
+    third: organic({
       id: 'third',
       system_key: '1',
       body_id: 24,
@@ -56,15 +61,12 @@ async function open(page: Page) {
       Genus: '$Codex_Ent_Stratum_Genus_Name;',
       progress: 2,
       complete: false,
-    },
+    }),
   };
-  c.explorer.systems['1'].coords = example.coords;
-  c.explorer.systems['1'].total_bodies = 4;
-  c.explorer.revision++;
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  explorer.systems['1'].coords = example.coords as [number, number, number];
+  explorer.systems['1'].total_bodies = 4;
+  explorer.revision++;
+  await installBridge(page, snapshot);
   await page.addInitScript(installExplorerBridge);
   await page.addInitScript(installExobiologyBridge);
   await page.goto('/');
@@ -145,24 +147,24 @@ test('body groups collapse with keyboard, preserve siblings and reset on system 
   await expect(group.locator('.ex-summary-species-row')).toHaveCount(6);
   await group.getByRole('button', { name: /Collapse findings/ }).click();
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     c.system = { StarSystem: 'Synthetic Beta', SystemAddress: 2 };
-    c.explorer.current_system = '2';
-    c.explorer.revision++;
+    c.explorer!.current_system = '2';
+    c.explorer!.revision++;
     f.update(s);
   });
   await expect(page.getByRole('region', { name: 'Exobiology finding list' })).toContainText(
     'No biological findings yet',
   );
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     c.system = { StarSystem: 'Synthetic Alpha', SystemAddress: 1 };
-    c.explorer.current_system = '1';
-    c.explorer.revision++;
+    c.explorer!.current_system = '1';
+    c.explorer!.revision++;
     f.update(s);
   });
   await expect(group.locator('.ex-summary-species-row')).toHaveCount(6);
@@ -172,11 +174,11 @@ test('unknown route distances remain separated from scan status', async ({ page 
   await page.setViewportSize({ width: 1064, height: 921 });
   await open(page);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
-    delete c.explorer.route.Route[1].StarPos;
-    c.explorer.revision++;
+      c = s.state.commanders[s.state.active!];
+    delete c.explorer!.route!.Route[1].StarPos;
+    c.explorer!.revision++;
     f.update(s);
   });
   const leg = page.locator('.ex-summary-route-table tbody tr').first().locator('td').nth(2);

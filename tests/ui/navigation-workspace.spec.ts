@@ -1,11 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { navigationSnapshot, navigationBridgeScript } from '../navigation-fixture.mjs';
 async function setup(page: Page, hud = false) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: navigationSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, navigationSnapshot());
   await page.addInitScript({ content: navigationBridgeScript() });
   await page.goto(hud ? '/?view=navigation-overlay' : '/');
   if (!hud)
@@ -88,7 +85,7 @@ test('portable JSON remains exportable and the saved library does not switch tra
   page,
 }) => {
   await setup(page);
-  const plan = navigationSnapshot().state.commanders['QA:Live'].navigation.routes[0];
+  const plan = navigationSnapshot().state.commanders['QA:Live'].navigation!.routes[0];
   plan.name = 'Portable test route';
   await page.getByLabel('Navigation route file', { exact: true }).setInputFiles({
     name: 'portable.json',
@@ -110,8 +107,7 @@ test('portable JSON remains exportable and the saved library does not switch tra
   expect(exported.route.reviewed).toBe(false);
   expect(
     await page.evaluate(
-      () =>
-        (window as any).__dashboardFixture.snapshot().state.commanders['QA:Live'].navigation.active,
+      () => window.__dashboardFixture.snapshot().state.commanders['QA:Live'].navigation!.active,
     ),
   ).toBe('test');
   await page.getByRole('button', { name: 'Track route', exact: true }).click();

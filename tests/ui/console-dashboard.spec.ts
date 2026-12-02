@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { consoleSnapshot, installConsoleOptions } from '../console-fixture.mjs';
 
 test('console retains exactly four ordered sections, fits primary windows and keeps copy/assistant actions', async ({
@@ -7,10 +7,7 @@ test('console retains exactly four ordered sections, fits primary windows and ke
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: consoleSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, consoleSnapshot());
   await page.addInitScript(installConsoleOptions, {});
   await page.setViewportSize({ width: 1184, height: 921 });
   await page.goto('/');
@@ -75,10 +72,7 @@ test('console retains exactly four ordered sections, fits primary windows and ke
 test('station services use scoped community subtypes and clear on departure or mismatched surface records', async ({
   page,
 }) => {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: consoleSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, consoleSnapshot());
   await page.addInitScript(installConsoleOptions, { external: true });
   await page.goto('/');
   const panel = page.locator('.widget-station');
@@ -86,9 +80,9 @@ test('station services use scoped community subtypes and clear on departure or m
   await expect(panel).toContainText('Guardian Technology Broker');
   await expect(panel).toContainText('Community Reported');
   await page.evaluate(() => {
-    const fixture = (window as any).__dashboardFixture,
+    const fixture = window.__dashboardFixture,
       snapshot = fixture.snapshot(),
-      c = snapshot.state.commanders[snapshot.state.active];
+      c = snapshot.state.commanders[snapshot.state.active!];
     c.companion.StationLocation = {
       ...c.companion.StationLocation,
       StationName: 'Synthetic Surface Facility',
@@ -98,7 +92,7 @@ test('station services use scoped community subtypes and clear on departure or m
       Docked: false,
       StationServices: ['refuel', 'materialtrader'],
     };
-    c.companion.DashboardArtwork.stationIndex = 1;
+    c.companion.DashboardArtwork!.stationIndex = 1;
     fixture.update(snapshot);
   });
   await expect(panel).toContainText('CURRENT LOCATION — ON FOOT');
@@ -106,11 +100,11 @@ test('station services use scoped community subtypes and clear on departure or m
   await expect(panel.locator('.docked-location-art')).toHaveAttribute('src', /\/surface-/);
   await expect(panel).not.toContainText('Guardian Technology Broker');
   await page.evaluate(() => {
-    const fixture = (window as any).__dashboardFixture,
+    const fixture = window.__dashboardFixture,
       snapshot = fixture.snapshot(),
-      c = snapshot.state.commanders[snapshot.state.active];
+      c = snapshot.state.commanders[snapshot.state.active!];
     delete c.companion.StationLocation;
-    c.system.Docked = false;
+    c.system!.Docked = false;
     fixture.update(snapshot);
   });
   await expect(panel).toContainText('CURRENT LOCATION — NOT DOCKED');
@@ -120,19 +114,16 @@ test('station services use scoped community subtypes and clear on departure or m
 test('alert banners overlay the dashboard without shifting it and predictions navigate to candidates', async ({
   page,
 }) => {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: consoleSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, consoleSnapshot());
   await page.addInitScript(installConsoleOptions, {});
   await page.clock.install();
   await page.goto('/');
   await expect(page.locator('.widget-banner')).toContainText('CMDR Preview Test Commander');
   const top = await page.locator('.console-grid').evaluate((e) => e.getBoundingClientRect().top);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     c.system = {
       event: 'FSDJump',
       StarSystem: 'Synthetic HGE Destination',
@@ -146,10 +137,11 @@ test('alert banners overlay the dashboard without shifting it and predictions na
         classification: 'LIVE_CONFIRMED',
         source_id: 'Synthetic live jump',
         observed_at: new Date().toISOString(),
+        retrieved_at: new Date().toISOString(),
       },
     };
     delete c.companion.StationLocation;
-    c.companion.DashboardArtwork.systemIndex = 1;
+    c.companion.DashboardArtwork!.systemIndex = 1;
     f.update(s);
   });
   const notice = page.locator('.unified-notice[data-category="hge"]');
