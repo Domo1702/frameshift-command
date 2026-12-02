@@ -1566,9 +1566,13 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `voice`, `navigation-overlay`, `source-row` (52 tests). They cover loading with defaults and limits, one load per
     scope, saves in order, failed loads and saves, and stale answers after a switch; each guard was checked by
     breaking it. One bug found and fixed: when reading the trading workspace failed, the next change saved an empty
-    workspace over the stored alerts and routes; a workspace that failed to load is now never saved. Still untested:
-    `use-powerplay-intelligence`, `use-exobiology-community`, `use-route-knowledge`, `surface-client`,
-    `tactical-hud/paint.ts` and `tactical-hud/exobiology.ts`, `studio-navigation`, `ship-build-voice`.
+    workspace over the stored alerts and routes; a workspace that failed to load is now never saved. Then
+    `use-route-knowledge` (batches of 50, 2.1 s apart, cache only while not watching, a one-minute pause after EDSM
+    fails), `surface-client`, `ship-build-voice`, `studio-navigation`, the Powerplay intelligence preferences and the
+    HUD's surface distances (23 more tests).
+    **Status: mostly resolved.** Not covered: the `usePowerplayIntelligence` and `useExobiologyCommunity` query hooks
+    (their React Query wiring; the parsing they use is tested) and `tactical-hud/paint.ts` (canvas drawing, checked by
+    the HUD's browser tests).
 
 ### Low
 
