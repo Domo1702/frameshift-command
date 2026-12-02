@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useEffectEvent, useLayoutEffect } from 'react';
 import {
   Bell,
   Box,
@@ -97,8 +97,9 @@ export function Commodities({
     [routeSort, setRouteSort] = useState('profit'),
     [details, setDetails] = useState<MarketRow[]>();
   const generation = useRef(0),
-    loaded = useRef(''),
     manualSystem = useRef(false);
+  // The scope whose saved workspace has been applied; saving waits until then.
+  const [loadedScope, setLoadedScope] = useState('');
   useEffect(
     () => () => {
       generation.current++;
@@ -107,14 +108,18 @@ export function Commodities({
   );
   const scope = workspace.scope;
   const scopeRef = useRef(scope);
-  scopeRef.current = scope;
+  useLayoutEffect(() => {
+    scopeRef.current = scope;
+  }, [scope]);
   useEffect(() => {
     if (!details) return;
     const previous = document.activeElement as HTMLElement | null;
     return () => previous?.focus();
   }, [details]);
-  useEffect(() => {
-    generation.current++;
+  // Another commander or mode starts a fresh search; requests still in flight are abandoned.
+  const [shownScope, setShownScope] = useState(scope);
+  if (shownScope !== scope) {
+    setShownScope(scope);
     setReport(undefined);
     setBuyReport(undefined);
     setSellReport(undefined);
@@ -123,37 +128,33 @@ export function Commodities({
     setRoute(undefined);
     setError('');
     setBusy(false);
-    loaded.current = '';
-    manualSystem.current = false;
+    setLoadedScope('');
     setQuery(defaultMarketQuery(c?.system?.StarSystem ?? ''));
     setBudget(c?.credits ?? 0);
     setCommodityKind('All');
-  }, [scope]);
+  }
   useEffect(() => {
-    if (workspace.ready && loaded.current !== scope) {
-      loaded.current = scope;
-      if (workspace.value.query) setQuery(workspace.value.query);
-      if (['All', 'Rare', 'Standard'].includes(workspace.value.commodityKind ?? ''))
-        setCommodityKind(workspace.value.commodityKind!);
-      if (typeof workspace.value.quantity === 'number' && workspace.value.quantity >= 0)
-        setQuantity(workspace.value.quantity);
-    }
-  }, [
-    workspace.ready,
-    scope,
-    workspace.value.query,
-    workspace.value.quantity,
-    workspace.value.commodityKind,
-  ]);
+    generation.current++;
+    manualSystem.current = false;
+  }, [scope]);
+  // The saved workspace is applied once per scope, when it has loaded.
+  if (workspace.ready && loadedScope !== scope) {
+    setLoadedScope(scope);
+    if (workspace.value.query) setQuery(workspace.value.query);
+    if (['All', 'Rare', 'Standard'].includes(workspace.value.commodityKind ?? ''))
+      setCommodityKind(workspace.value.commodityKind!);
+    if (typeof workspace.value.quantity === 'number' && workspace.value.quantity >= 0)
+      setQuantity(workspace.value.quantity);
+  }
   useEffect(() => {
     if (!manualSystem.current) setQuery((q) => ({ ...q, system: c?.system?.StarSystem ?? '' }));
   }, [c?.system?.StarSystem]);
-  useEffect(() => {
-    if (!request || !workspace.ready) return;
-    if (request.owner && request.owner !== c?.id) {
-      useMarkets.setState({ request: undefined });
-      return;
-    }
+  // A request from another screen (for this commander) sets the tab and search here; the effect below marks a
+  // requested system as chosen by hand and clears the request.
+  const ownRequest = !!request && workspace.ready && (!request.owner || request.owner === c?.id);
+  const [shownRequest, setShownRequest] = useState<typeof request>();
+  if (ownRequest && request !== shownRequest) {
+    setShownRequest(request);
     setTab(request.tab);
     if (request.commodity)
       setCommodityKind(findCommodity(request.commodity)?.rare ? 'Rare' : 'All');
@@ -164,12 +165,17 @@ export function Commodities({
       side: request.tab === 'Buy' ? 'buy' : 'sell',
       page: 0,
     }));
-    if (request.system) manualSystem.current = true;
     const cargo = cargoRows(c).find((r) => r.name === request.commodity);
     if (request.commodity) setQuantity(cargo?.quantity ?? 0);
     setError('');
+  }
+  const requestSerial = request?.serial;
+  const requestSystem = request?.system;
+  useEffect(() => {
+    if (requestSerial == null || !workspace.ready) return;
+    if (ownRequest && requestSystem) manualSystem.current = true;
     useMarkets.setState({ request: undefined });
-  }, [request?.serial, workspace.ready]);
+  }, [requestSerial, workspace.ready, ownRequest, requestSystem]);
   function selectTab(t: TradingTab) {
     setTab(t);
     setQuery((q) => ({ ...q, side: t === 'Buy' ? 'buy' : 'sell', page: 0 }));
@@ -184,10 +190,10 @@ export function Commodities({
     },
     workspace.ready,
   );
+  const saveWorkspace = useEffectEvent(() => workspace.save({ query, quantity, commodityKind }));
   useEffect(() => {
-    if (workspace.ready && loaded.current === scope)
-      workspace.save({ query, quantity, commodityKind });
-  }, [query, quantity, commodityKind, workspace.ready, scope]);
+    if (workspace.ready && loadedScope === scope) saveWorkspace();
+  }, [query, quantity, commodityKind, workspace.ready, loadedScope, scope]);
   const shipContext = tradingShip(c),
     capacity = shipContext.available;
   // Do not substitute maximum journal range for a known unboosted fitted range.

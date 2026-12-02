@@ -1,5 +1,14 @@
 import { normalize, type Waypoint } from './explorer';
 import type { ProviderResult } from './types';
+import type { RouteSystems } from './generated/RouteSystems';
+
+/** The systems of an EDSM route lookup. */
+function routeSystems(report: ProviderResult) {
+  // WHY: provider results carry their data untyped; the backend builds this lookup's data as `RouteSystems`
+  // (route_knowledge.rs).
+  const data = report.data as Partial<RouteSystems>;
+  return Array.isArray(data.systems) ? data.systems : [];
+}
 
 export type RouteKnowledge = {
   state: 'known' | 'unreported' | 'pending' | 'unavailable' | 'off';
@@ -26,10 +35,8 @@ export function routeKnowledge(
         : 'Enable EDSM system lookups in Settings to check plotted destinations.',
     };
   const row =
-    report?.provider === 'EDSM' && Array.isArray(report.data.systems)
-      ? report.data.systems.find(
-          (r: { name?: string }) => normalize(r.name) === normalize(waypoint.system),
-        )
+    report?.provider === 'EDSM'
+      ? routeSystems(report).find((r) => normalize(r.name) === normalize(waypoint.system))
       : undefined;
   const fresh = report && Date.parse(report.expires_at) > Date.now();
   const matches = !row?.address || !waypoint.address || row.address === waypoint.address;

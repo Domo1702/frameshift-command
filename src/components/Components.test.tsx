@@ -44,12 +44,11 @@ function filter(rating = 'E') {
   fireEvent.change(screen.getByLabelText('Component module size'), { target: { value: '6' } });
   fireEvent.change(screen.getByLabelText('Component rating'), { target: { value: rating } });
 }
+const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
 beforeEach(() => {
   mockCommand.mockReset();
-  Object.defineProperty(navigator, 'clipboard', {
-    configurable: true,
-    value: { writeText: vi.fn().mockResolvedValue(undefined) },
-  });
+  writeText.mockClear();
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
 });
 afterEach(cleanup);
 describe('component filters and nearest reported sellers', () => {
@@ -86,17 +85,17 @@ describe('component filters and nearest reported sellers', () => {
           system: 'Sol',
           kind: 'outfitting',
           radius: 100,
-          module_id: expect.any(String),
+          module_id: expect.any(String) as unknown,
           page: 0,
-        }),
-      }),
+        }) as unknown,
+      }) as unknown,
     );
     expect(screen.getByText(/Stock reported/)).toBeVisible();
     fireEvent.click(screen.getByText('Community report · source details'));
     expect(screen.getByText(/Community report · Retrieved/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: /Copy system for/ }));
     expect(await screen.findByText('System copied')).toBeVisible();
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('Sirius');
+    expect(writeText).toHaveBeenCalledWith('Sirius');
   });
   it('disables external queries without consent or a position and during replay', () => {
     const view = render(<Components c={c} demo={false} enabled={false} />);
@@ -108,12 +107,12 @@ describe('component filters and nearest reported sellers', () => {
     expect(screen.getByRole('button', { name: 'Find nearest' })).toBeDisabled();
     expect(mockCommand).not.toHaveBeenCalled();
   });
-  it('discards an in-flight seller query when journal position changes', async () => {
+  it('discards an in-flight seller query when journal position changes', () => {
     let finish!: (value: ProviderResult) => void;
     mockCommand.mockImplementation(
       () =>
         new Promise((resolve) => {
-          finish = resolve as typeof finish;
+          finish = resolve;
         }),
     );
     const view = render(<Components c={c} demo={false} enabled={true} />);
@@ -135,7 +134,9 @@ describe('component filters and nearest reported sellers', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Search next 50 reports' }));
     expect(mockCommand).toHaveBeenLastCalledWith(
       'query_spansh',
-      expect.objectContaining({ search: expect.objectContaining({ page: 1 }) }),
+      expect.objectContaining({
+        search: expect.objectContaining({ page: 1 }) as unknown,
+      }) as unknown,
     );
   });
 });

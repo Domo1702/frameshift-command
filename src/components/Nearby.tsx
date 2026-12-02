@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Globe2, Radar, ScanLine, ArrowLeft, ArrowRight, Copy, Check } from 'lucide-react';
 import { command } from '../lib/bridge';
-import type { Commander, JournalRecord, ProviderResult } from '../lib/types';
+import type { Commander, ProviderResult } from '../lib/types';
+import type { NearbySearch } from '../lib/generated/NearbySearch';
 import { errorText, formatNumber, formatTime } from '../lib/utils';
 import {
   hgeRules,
@@ -13,7 +14,7 @@ import {
   hotspotCommodities,
   marketFreshness,
 } from '../lib/intelligence';
-import { spanshRows } from '../lib/spansh';
+import { spanshResults, spanshRows, type SpanshMarketEntry, type SpanshRow } from '../lib/spansh';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
 import { Empty } from './records';
@@ -25,6 +26,9 @@ import { normalizeSearchRadius, compareNearbyReports } from '../lib/search-prefe
 import { systemScope } from '../lib/system-workspace';
 
 type Kind = 'systems' | 'traders' | 'hotspots' | 'markets';
+/** The largest landing pad a Spansh station reports. */
+const padSize = (r: SpanshRow) =>
+  (r.large_pads ?? 0) > 0 ? 'Large' : (r.medium_pads ?? 0) > 0 ? 'Medium' : 'Unknown';
 export function CandidateSystemName({
   name,
   compact = false,
@@ -121,7 +125,7 @@ export function Nearby({
     [maxAge, setMaxAge] = useState(24),
     [cargo, setCargo] = useState(0),
     [result, setResult] = useState<ProviderResult | null>(null),
-    [lastSearch, setLastSearch] = useState<JournalRecord | null>(null),
+    [lastSearch, setLastSearch] = useState<NearbySearch | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
   const mining = kind === 'hotspots' || kind === 'markets';
@@ -137,7 +141,7 @@ export function Nearby({
         markets: 'Nearby Selling Markets',
       }[kind];
   async function search(page = 0, refresh = false, repeat = false) {
-    const query =
+    const query: NearbySearch =
       repeat && lastSearch
         ? { ...lastSearch, page }
         : {
@@ -165,16 +169,9 @@ export function Nearby({
       setBusy(false);
     }
   }
-  const rows: JournalRecord[] = [...(result?.data.results ?? [])];
-  if (hge)
-    rows.sort((a, b) =>
-      compareNearbyReports(
-        a as { distance: number },
-        b as { distance: number },
-        a.updated_at,
-        b.updated_at,
-      ),
-    );
+  const data = spanshResults(result);
+  const rows = [...(data?.results ?? [])];
+  if (hge) rows.sort((a, b) => compareNearbyReports(a, b, a.updated_at, b.updated_at));
   const hotspots = reportedHotspots(spanshRows(result), lastSearch?.mineral ?? mineral).sort(
     (a, b) => compareNearbyReports(a, b, a.observed, b.observed),
   );
@@ -182,17 +179,19 @@ export function Nearby({
     .flatMap((r) =>
       (r.market ?? [])
         .filter(
-          (m: JournalRecord) =>
-            m.demand > 0 && m.sell_price > 0 && marketFreshness(r.market_updated_at, maxAge),
+          (m): m is SpanshMarketEntry & { demand: number; sell_price: number } =>
+            (m.demand ?? 0) > 0 &&
+            (m.sell_price ?? 0) > 0 &&
+            marketFreshness(r.market_updated_at, maxAge),
         )
-        .map((m: JournalRecord) => ({ ...r, ...m })),
+        .map((m) => ({ ...r, ...m })),
     )
     .sort(
       (a, b) =>
         compareNearbyReports(a, b, a.market_updated_at, b.market_updated_at) ||
         b.sell_price - a.sell_price,
     );
-  const page = result?.data.page ?? 0;
+  const page = data?.page ?? 0;
   return (
     <Panel title={title} icon={hge ? Radar : kind === 'hotspots' ? ScanLine : Globe2}>
       {!enabled && (
@@ -401,8 +400,8 @@ export function Nearby({
       {result && (
         <>
           <p className="muted">
-            Reference: {lastSearch?.system} · {lastSearch?.radius} LY ·{' '}
-            {formatNumber(result.data.count)} indexed matches · Page {page + 1}
+            Reference: {lastSearch?.system} · {lastSearch?.radius} LY · {formatNumber(data?.count)}{' '}
+            indexed matches · Page {page + 1}
             {lastSearch?.state && lastSearch.state !== 'All' ? ` · ${lastSearch.state}` : ''}
             {lastSearch?.mineral && (hge || ['markets', 'hotspots'].includes(kind))
               ? ` · ${lastSearch.mineral}`
@@ -507,7 +506,7 @@ export function Nearby({
                       <td>
                         {r.material_trader || 'Unknown'}
                         <small>
-                          {r.large_pads > 0 ? 'Large' : r.medium_pads > 0 ? 'Medium' : 'Unknown'} ·{' '}
+                          {padSize(r)} ·{' '}
                           {r.is_planetary == null
                             ? 'Landing unknown'
                             : r.is_planetary
@@ -555,9 +554,7 @@ export function Nearby({
                       <td>
                         {formatNumber(r.distance)} LY
                         <small>
-                          {formatNumber(r.distance_to_arrival)} ls ·{' '}
-                          {r.large_pads > 0 ? 'Large' : r.medium_pads > 0 ? 'Medium' : 'Unknown'}{' '}
-                          pads
+                          {formatNumber(r.distance_to_arrival)} ls · {padSize(r)} pads
                         </small>
                       </td>
                       <td>{formatTime(r.market_updated_at)}</td>

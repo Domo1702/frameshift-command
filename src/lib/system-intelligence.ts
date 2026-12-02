@@ -1,4 +1,6 @@
-import type { Commander, JournalRecord, ProviderResult } from './types';
+import type { Commander, ProviderResult } from './types';
+import { record, rows, scalar, text, type SourceRow } from './source-row';
+export type { SourceRow };
 import { coordinates, distance, type Point } from './routes';
 import { consoleLabel, knownNumber } from './console-details';
 import { stationBackground, systemBackgrounds } from './console-artwork';
@@ -54,9 +56,11 @@ export type BodyIntel = {
   landable?: boolean;
   gravity?: number;
   atmosphere?: string;
-  rings?: JournalRecord[];
-  materials?: JournalRecord[];
-  parents?: JournalRecord[];
+  /** Rings as the source names them; `type` is its composition or ring class. */
+  rings?: { name?: string; type?: string }[];
+  materials?: { name?: string }[];
+  /** The body's parents as the source writes them, such as `{ Planet: 3 }`. */
+  parents?: SourceRow[];
   origin: Origin;
   fieldOrigins?: Record<string, Origin>;
   otherOrigins?: Origin[];
@@ -106,16 +110,16 @@ const stamp = (v: unknown) => {
   if (typeof v === 'number' && Number.isFinite(v) && v > 0) return new Date(v * 1000).toISOString();
   return typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : undefined;
 };
-export function originOf(report?: ProviderResult, row: JournalRecord = {}): Origin {
-  const e = row.evidence;
+export function originOf(report?: ProviderResult, row: SourceRow = {}): Origin {
+  const e = record(row.evidence);
   return {
-    provider: e?.provider ?? report?.provider ?? 'Journal',
+    provider: text(e?.provider) ?? report?.provider ?? 'Journal',
     observed: stamp(
       e?.observed_at ??
         row.timestamp ??
         row.lastUpdate ??
         row.updated_at ??
-        row.updateTime?.information,
+        record(row.updateTime)?.information,
     ),
     retrieved: stamp(e?.retrieved_at ?? report?.retrieved_at),
     expires: stamp(e?.expires_at ?? report?.expires_at),
@@ -135,7 +139,7 @@ const cleanService = (v: string) =>
     .replace(/^\$stationservice_/, '')
     .replace(/[^a-z]/g, '');
 export function stationIntel(
-  row: JournalRecord,
+  row: SourceRow,
   system: string,
   report?: ProviderResult,
 ): StationIntel | null {
@@ -157,10 +161,10 @@ export function stationIntel(
     restock: 'rearm',
     interstellarfactorscontact: 'facilitator',
   };
-  for (const item of Array.isArray(values) ? values : []) {
-    const text = strings(typeof item === 'string' ? item : item?.name);
-    if (text) {
-      const id = cleanService(text);
+  for (const item of Array.isArray(values) ? (values as unknown[]) : []) {
+    const label = strings(typeof item === 'string' ? item : record(item)?.name);
+    if (label) {
+      const id = cleanService(label);
       services[aliases[id as keyof typeof aliases] ?? id] = journal ? 'observed' : 'reported';
     }
   }
@@ -172,32 +176,32 @@ export function stationIntel(
     if (typeof flag === 'boolean')
       services[id] = flag ? (journal ? 'observed' : 'reported') : 'absent';
   }
-  const trader = String(row.materialTraderType ?? row.material_trader ?? '').toLowerCase();
+  const trader = (text(row.materialTraderType ?? row.material_trader) ?? '').toLowerCase();
   if (['raw', 'manufactured', 'encoded'].includes(trader)) {
     services[trader] = 'reported';
     services.materialtrader = 'reported';
   }
-  if (['Human', 'Guardian'].includes(row.technologyBrokerType ?? row.technology_broker))
+  if (['Human', 'Guardian'].includes(text(row.technologyBrokerType ?? row.technology_broker) ?? ''))
     services.techbroker = 'reported';
-  const size = row.maxLandingPadSize;
-  const pads = row.LandingPads;
+  const size = text(row.maxLandingPadSize) ?? '';
+  const pads = record(row.LandingPads);
   const pad =
     ['L', 'Large'].includes(size) ||
     row.has_large_pad === true ||
-    number(pads?.Large ?? row.large_pads)! > 0
+    (number(pads?.Large ?? row.large_pads) ?? 0) > 0
       ? 'L'
-      : ['M', 'Medium'].includes(size) || number(pads?.Medium ?? row.medium_pads)! > 0
+      : ['M', 'Medium'].includes(size) || (number(pads?.Medium ?? row.medium_pads) ?? 0) > 0
         ? 'M'
-        : ['S', 'Small'].includes(size) || number(pads?.Small ?? row.small_pads)! > 0
+        : ['S', 'Small'].includes(size) || (number(pads?.Small ?? row.small_pads) ?? 0) > 0
           ? 'S'
           : undefined;
   const type = strings(row.StationType ?? row.type);
-  const marketId = row.MarketID ?? row.marketId ?? row.market_id;
+  const marketId = scalar(row.MarketID ?? row.marketId ?? row.market_id);
   return {
     id: `${systemKey(system)}:${marketId != null ? `market:${marketId}` : `name:${systemKey(name)}`}`,
     name,
     system,
-    marketId: marketId != null ? String(marketId) : undefined,
+    marketId,
     type,
     pad,
     arrival: number(row.DistFromStarLS ?? row.distanceToArrival ?? row.distance_to_arrival),
@@ -210,7 +214,9 @@ export function stationIntel(
           ? false
           : undefined),
     faction: strings(
-      row.StationFaction?.Name ?? row.controllingFaction?.name ?? row.controlling_minor_faction,
+      record(row.StationFaction)?.Name ??
+        record(row.controllingFaction)?.name ??
+        row.controlling_minor_faction,
     ),
     allegiance: strings(row.StationAllegiance ?? row.allegiance),
     government: strings(row.StationGovernment_Localised ?? row.government),
@@ -220,12 +226,12 @@ export function stationIntel(
     origin,
   };
 }
-export function systemIntel(row: JournalRecord, report?: ProviderResult): SystemIntel | null {
+export function systemIntel(row: SourceRow, report?: ProviderResult): SystemIntel | null {
   const name = strings(row.StarSystem ?? row.name);
   if (!name) return null;
   const origin = originOf(report, row),
     facts: SystemIntel['facts'] = {},
-    info = row.information ?? row;
+    info = record(row.information) ?? row;
   const fields: Record<string, unknown> = {
     Allegiance: row.SystemAllegiance ?? info.allegiance,
     Government: row.SystemGovernment_Localised ?? row.SystemGovernment ?? info.government,
@@ -239,16 +245,16 @@ export function systemIntel(row: JournalRecord, report?: ProviderResult): System
     Security: row.SystemSecurity_Localised ?? row.SystemSecurity ?? info.security,
     Population: row.Population ?? info.population,
     'Controlling faction':
-      row.SystemFaction?.Name ??
+      record(row.SystemFaction)?.Name ??
       info.faction ??
-      info.controllingFaction?.name ??
+      record(info.controllingFaction)?.name ??
       row.controlling_minor_faction,
     'Permit required': row.requirePermit ?? row.needs_permit,
-    'Primary star': row.primaryStar?.type ?? row.primaryStar?.name,
+    'Primary star': record(row.primaryStar)?.type ?? record(row.primaryStar)?.name,
   };
   const rawPowers = row.Powers ?? row.power;
   const powers = Array.isArray(rawPowers)
-    ? rawPowers.filter((p): p is string => typeof p === 'string')
+    ? (rawPowers as unknown[]).filter((p): p is string => typeof p === 'string')
     : typeof rawPowers === 'string'
       ? [rawPowers]
       : undefined;
@@ -271,9 +277,9 @@ export function systemIntel(row: JournalRecord, report?: ProviderResult): System
         origin,
       };
   }
-  const controlling = String(fields['Controlling faction'] ?? '');
-  const factions: FactionIntel[] = (row.Factions ?? row.minor_faction_presences ?? []).flatMap(
-    (f: JournalRecord) => {
+  const controlling = text(fields['Controlling faction']) ?? '';
+  const factions: FactionIntel[] = rows(row.Factions ?? row.minor_faction_presences).flatMap(
+    (f) => {
       const n = strings(f.Name ?? f.name);
       if (!n) return [];
       const influence = number(f.Influence ?? f.influence);
@@ -291,29 +297,32 @@ export function systemIntel(row: JournalRecord, report?: ProviderResult): System
     },
   );
   return {
-    id: String(row.SystemAddress ?? row.id64 ?? systemKey(name)),
+    id: scalar(row.SystemAddress ?? row.id64) ?? systemKey(name),
     name,
     coords,
     powers,
     distance: number(row.distance),
     facts,
     origin,
-    stations: (Array.isArray(row.stations) ? row.stations : []).flatMap((s: JournalRecord) => {
+    stations: rows(row.stations).flatMap((s) => {
       const r = stationIntel(s, name, report);
       return r ? [r] : [];
     }),
     factions,
-    bodies: (Array.isArray(row.bodies) ? row.bodies : []).flatMap((r: JournalRecord) => {
+    bodies: rows(row.bodies).flatMap((r) => {
       const b = bodyIntel(r, report);
       return b ? [b] : [];
     }),
   };
 }
-export function bodyIntel(row: JournalRecord, report?: ProviderResult): BodyIntel | null {
+export function bodyIntel(row: SourceRow, report?: ProviderResult): BodyIntel | null {
+  const optionalRows = (v: unknown) => (v == null ? undefined : rows(v));
+  const named = <T>(v: unknown, read: (r: SourceRow) => T) => optionalRows(v)?.map(read);
+  const surfaceGravity = row.surface_gravity ?? row.SurfaceGravity;
   const name = strings(row.name ?? row.BodyName ?? row.body);
   if (!name) return null;
   return {
-    id: String(row.id ?? row.BodyID ?? name),
+    id: scalar(row.id ?? row.BodyID) ?? name,
     name,
     type: strings(
       row.type ??
@@ -328,13 +337,14 @@ export function bodyIntel(row: JournalRecord, report?: ProviderResult): BodyInte
     landable: bool(row.isLandable ?? row.Landable ?? row.landable),
     gravity:
       number(row.gravity ?? row.gravity_g) ??
-      (knownNumber(row.surface_gravity ?? row.SurfaceGravity)
-        ? (row.surface_gravity ?? row.SurfaceGravity) / 9.80665
-        : undefined),
+      (knownNumber(surfaceGravity) ? surfaceGravity / 9.80665 : undefined),
     atmosphere: strings(row.atmosphereType ?? row.Atmosphere),
-    rings: row.rings ?? row.Rings,
-    materials: row.materials ?? row.Materials,
-    parents: row.parents ?? row.Parents,
+    rings: named(row.rings ?? row.Rings, (r) => ({
+      name: text(r.name ?? r.Name),
+      type: text(r.type ?? r.RingClass),
+    })),
+    materials: named(row.materials ?? row.Materials, (m) => ({ name: text(m.name ?? m.Name) })),
+    parents: optionalRows(row.parents ?? row.Parents),
     origin: originOf(report, {
       ...row,
       evidence:
@@ -479,7 +489,7 @@ export function mergeIntelligence(
   let result = structuredClone(base);
   const valid = (kind: keyof typeof reports) => {
     const report = reports[kind];
-    return report && systemKey(report.data.name ?? '') === systemKey(base.name)
+    return report && systemKey(text(report.data.name) ?? '') === systemKey(base.name)
       ? report
       : undefined;
   };
@@ -502,7 +512,7 @@ export function mergeIntelligence(
   if (stations)
     result.stations = mergeStations(
       result.stations,
-      (stations.data.stations ?? []).flatMap((r: JournalRecord) => {
+      rows(stations.data.stations).flatMap((r) => {
         const station = stationIntel(r, base.name, stations);
         return station ? [station] : [];
       }),
@@ -514,7 +524,7 @@ export function mergeIntelligence(
       factions,
     );
     if (parsed) result.factions = parsed.factions;
-    const controlling = factions.data.controllingFaction?.name;
+    const controlling = record(factions.data.controllingFaction)?.name;
     if (typeof controlling === 'string') {
       result.facts['Controlling faction'] = { value: controlling, origin: originOf(factions) };
       result.factions = result.factions.map((f) => ({
@@ -525,7 +535,7 @@ export function mergeIntelligence(
   }
   const bodies = valid('bodies');
   if (bodies) {
-    result.bodies = (bodies.data.bodies ?? []).flatMap((r: JournalRecord) => {
+    result.bodies = rows(bodies.data.bodies).flatMap((r) => {
       const b = bodyIntel(r, bodies);
       return b ? [b] : [];
     });

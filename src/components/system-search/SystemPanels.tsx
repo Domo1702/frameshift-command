@@ -636,8 +636,7 @@ export function BodyDialog({
       {body.rings?.length ? (
         body.rings.map((ring, i) => (
           <p key={i}>
-            {ring.name ?? ring.Name ?? 'Unnamed ring'} ·{' '}
-            {ring.type ?? ring.RingClass ?? 'Type unknown'}
+            {ring.name ?? 'Unnamed ring'} · {ring.type ?? 'Type unknown'}
           </p>
         ))
       ) : (

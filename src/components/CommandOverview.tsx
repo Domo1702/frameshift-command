@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { spanshRows } from '../lib/spansh';
 import {
   ArrowRight,
   CircleDot,
@@ -9,11 +10,11 @@ import {
   Crosshair,
   Wrench,
 } from 'lucide-react';
-import type { Commander, JournalRecord, ProviderResult } from '../lib/types';
+import type { Commander, ProviderResult } from '../lib/types';
 import { command } from '../lib/bridge';
 import { errorText, formatNumber, formatTime, humanize } from '../lib/utils';
 import { useApp } from '../lib/store';
-import { Empty } from './records';
+import { Empty, useNow } from './records';
 import { coordinates } from '../lib/routes';
 import { Button } from './ui/button';
 
@@ -151,22 +152,20 @@ export function CommandSystem({ c, demo }: { c?: Commander; demo: boolean }) {
         <details className="system-faction-details">
           <summary>Faction influence ({system.Factions.length})</summary>
           <div className="system-faction-list">
-            {system.Factions.map((f: JournalRecord) => {
+            {system.Factions.map((f) => {
+              const influence = f.Influence;
               const known =
-                typeof f.Influence === 'number' &&
-                Number.isFinite(f.Influence) &&
-                f.Influence >= 0 &&
-                f.Influence <= 1;
+                influence != null && Number.isFinite(influence) && influence >= 0 && influence <= 1;
               return (
                 <div className="command-faction" key={f.Name}>
                   <div>
                     <CircleDot size={14} />
                     <span>{f.Name}</span>
-                    <strong>{known ? `${formatNumber(f.Influence * 100)}%` : 'Unknown'}</strong>
+                    <strong>{known ? `${formatNumber(influence * 100)}%` : 'Unknown'}</strong>
                   </div>
                   {known && (
                     <div className="track">
-                      <i style={{ width: `${f.Influence * 100}%` }} />
+                      <i style={{ width: `${influence * 100}%` }} />
                     </div>
                   )}
                 </div>
@@ -193,6 +192,9 @@ export function CommandTraders({
     [result, setResult] = useState<ProviderResult | null>(null);
   const navigate = useApp((s) => s.setPage);
   const generation = useRequestGeneration();
+  // Report expiry needs only minute precision.
+  const now = useNow(60_000);
+  const stations = spanshRows(result);
   async function search() {
     if (busy || !enabled || demo || !c?.system?.StarSystem) return;
     const ticket = generation.current;
@@ -215,7 +217,7 @@ export function CommandTraders({
       className="command-traders"
       title={
         result
-          ? `${Date.parse(result.expires_at) < Date.now() ? 'Stale cache' : result.classification === 'CACHED' ? 'Cached report' : 'Community report'} · Retrieved ${formatTime(result.retrieved_at)}. ${result.warning ?? ''}`
+          ? `${Date.parse(result.expires_at) < now ? 'Stale cache' : result.classification === 'CACHED' ? 'Cached report' : 'Community report'} · Retrieved ${formatTime(result.retrieved_at)}. ${result.warning ?? ''}`
           : undefined
       }
     >
@@ -242,7 +244,7 @@ export function CommandTraders({
       </div>
       {result ? (
         <>
-          {(result.data.results ?? []).slice(0, 4).map((station: JournalRecord) => (
+          {stations.slice(0, 4).map((station) => (
             <button
               key={station.id}
               className="command-trader-row"
@@ -258,7 +260,7 @@ export function CommandTraders({
               <ArrowRight size={12} />
             </button>
           ))}
-          {!result.data.results?.length && (
+          {!stations.length && (
             <p className="intel-empty">No matching community reports within 100 LY.</p>
           )}
         </>

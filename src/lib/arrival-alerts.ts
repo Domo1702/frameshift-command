@@ -1,6 +1,8 @@
 import { miningName, hotspotCommodities, hgeRules } from './intelligence';
 import { currentSignals, isHighGradeSignal } from './signals';
-import type { Commander, JournalRecord, ProviderResult } from './types';
+import type { Commander, ProviderResult, Signal } from './types';
+import type { Faction } from './generated/Faction';
+import { spanshRows } from './spansh';
 
 export type PristineSpot = {
   key: string;
@@ -115,7 +117,7 @@ export function pristineCommunitySpots(
     Date.parse(result.expires_at) <= now
   )
     return [];
-  return (result.data.results ?? []).flatMap((body: JournalRecord) => {
+  return spanshRows(result).flatMap((body) => {
     if (
       !sameName(body.system_name, system) ||
       (requirePristine ? !pristine(body.reserve_level) : pristine(body.reserve_level)) ||
@@ -123,19 +125,19 @@ export function pristineCommunitySpots(
       Math.abs(body.distance) > 0.000001
     )
       return [];
-    return (body.rings ?? []).flatMap((ring: JournalRecord) =>
-      (ring.signals ?? []).flatMap((s: JournalRecord) => {
+    return (body.rings ?? []).flatMap((ring) =>
+      (ring.signals ?? []).flatMap((s) => {
         const mineral = mappedMineral(s.name ?? '');
         return mineral &&
-          typeof ring.name === 'string' &&
-          ring.name.trim() &&
+          ring.name?.trim() &&
+          s.count != null &&
           Number.isInteger(s.count) &&
           s.count > 0
           ? [
               {
                 key: `${ring.name}:${mineral}`,
                 ring: ring.name,
-                body: typeof body.name === 'string' ? body.name : undefined,
+                body: body.name,
                 mineral,
                 count: s.count,
                 source: 'Reported' as const,
@@ -153,7 +155,7 @@ export function pristineCommunitySpots(
 export function potentialHgeMaterials(c?: Commander): string[] {
   const system = c?.system;
   if (!system) return [];
-  const factions =
+  const factions: Pick<Faction, 'Allegiance' | 'FactionState' | 'ActiveStates'>[] =
     Array.isArray(system.Factions) && system.Factions.length
       ? system.Factions
       : [
@@ -164,13 +166,8 @@ export function potentialHgeMaterials(c?: Commander): string[] {
         ];
   const materials = hgeRules
     .filter((rule) =>
-      factions.some((f: JournalRecord) => {
-        const states = [
-          f.FactionState,
-          ...(Array.isArray(f.ActiveStates)
-            ? f.ActiveStates.map((s: JournalRecord) => s.State)
-            : []),
-        ];
+      factions.some((f) => {
+        const states = [f.FactionState, ...(f.ActiveStates ?? []).map((s) => s.State)];
         return (
           rule.states.some((state) =>
             states.some(
@@ -180,7 +177,7 @@ export function potentialHgeMaterials(c?: Commander): string[] {
                   state.toLowerCase().replace(/[^a-z]/g, ''),
             ),
           ) &&
-          (!rule.allegiances.length || rule.allegiances.includes(f.Allegiance))
+          (!rule.allegiances.length || rule.allegiances.includes(f.Allegiance ?? ''))
         );
       }),
     )
@@ -252,7 +249,7 @@ export class ArrivalTracker {
               (b.system_address == null ||
                 c?.system?.SystemAddress == null ||
                 String(b.system_address) === String(c.system.SystemAddress)) &&
-              b.Rings?.some((r: JournalRecord) => r.Name === h.body),
+              b.Rings?.some((r) => r.Name === h.body),
           )?.body,
           mineral,
           count: h.count,
@@ -263,7 +260,7 @@ export class ArrivalTracker {
       ];
     });
     const hge = liveHgeSignals(c, now);
-    const signature = (s: JournalRecord) =>
+    const signature = (s: Signal) =>
       `${s.evidence.source_id}:${s.evidence.observed_at}:${s.USSType ?? s.SignalName}:${s.TimeRemaining ?? ''}:${Object.entries(c?.signals ?? {}).find(([, value]) => value === s)?.[0] ?? ''}`;
     if (!enabled || demo || !key) {
       this.visit = '';

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useEffectEvent, useLayoutEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
@@ -25,6 +25,8 @@ import { openCommodities } from '../lib/market-workspace';
 import { coordinates } from '../lib/routes';
 import { tradingShip } from '../lib/markets';
 import { queuedSpansh } from '../lib/spansh-queue';
+import { spanshResults, spanshRows } from '../lib/spansh';
+import { rows as sourceRows, text } from '../lib/source-row';
 import { engineerPortrait, engineerReferences } from '../lib/engineers';
 import { groupEngineers } from '../lib/engineer-distances';
 import { hgeRules } from '../lib/intelligence';
@@ -171,19 +173,23 @@ export function SystemSearch({
 }) {
   const scope = systemScope(c, demo);
   const saved = useSystemWorkspace((s) => s.entries[scope]);
-  const session = saved
-    ? {
-        ...freshSystemSession(),
-        ...saved,
-        filters: { ...defaultSearchFilters(), ...saved.filters },
-      }
-    : freshSystemSession();
+  const session = useMemo(
+    () =>
+      saved
+        ? {
+            ...freshSystemSession(),
+            ...saved,
+            filters: { ...defaultSearchFilters(), ...saved.filters },
+          }
+        : freshSystemSession(),
+    [saved],
+  );
   const { filters, mode } = session;
   const update = (change: Partial<typeof session>) =>
     useSystemWorkspace.getState().update(scope, change);
   const filter = (change: Partial<SearchFilters>) =>
     useSystemWorkspace.getState().filter(scope, change);
-  const navigation = useSystemNavigation((s) => s.request);
+  const navigationRequest = useSystemNavigation((s) => s.request);
   const [moduleId, setModuleId] = useState<string>();
   const [returnTo, setReturnTo] = useState<Page>();
   const [requestedStation, setRequestedStation] = useState<string>();
@@ -200,7 +206,9 @@ export function SystemSearch({
   const queryClient = useQueryClient();
   const context = JSON.stringify([scope, mode, filters, enabled, spanshEnabled, demo]);
   const currentContext = useRef(context);
-  currentContext.current = context;
+  useLayoutEffect(() => {
+    currentContext.current = context;
+  }, [context]);
   const busy = pending === context;
   const reference = filters.reference.trim() || c?.system?.StarSystem || '';
   const referenceUsed = session.lastSearch?.reference || reference;
@@ -232,29 +240,30 @@ export function SystemSearch({
     rows.find((s) => systemKey(s.name) === systemKey(selectedName)) ??
     local.find((s) => systemKey(s.name) === systemKey(selectedName)) ??
     unknownSystem(selectedName);
-  const selected = withDistance(
+  const merged = withDistance(
     mergeIntelligence(base, {}, localIntelligence(c, selectedName)),
     origin,
     referenceUsed,
   );
+  // A community report shown while external lookups are off or failing is a cached copy.
+  const selected =
+    !['Journal', 'Simulated', 'Unknown'].includes(merged.origin.provider) &&
+    (!enabled || filters.localOnly || detailsError)
+      ? { ...merged, origin: { ...merged.origin, cached: true } }
+      : merged;
   const validSelected = !!selected.name && selected.origin.provider !== 'Unknown';
   const detailSerial = refreshTarget === selectedName ? refreshDetail : 0;
-  if (
-    !['Journal', 'Simulated', 'Unknown'].includes(selected.origin.provider) &&
-    (!enabled || filters.localOnly || detailsError)
-  )
-    selected.origin = { ...selected.origin, cached: true };
-  const currentRef = useRef({ scope, selectedName });
-  currentRef.current = { scope, selectedName };
 
-  useEffect(() => {
-    if (!legacyMode) return;
-    update({ mode: legacyMode });
-    if (legacyMode === 'Stations & Services') filter({ services: ['materialtrader'] });
+  // Requests from other screens are applied once, when they arrive.
+  const openLegacyMode = useEffectEvent((next: SearchMode) => {
+    update({ mode: next });
+    if (next === 'Stations & Services') filter({ services: ['materialtrader'] });
     useApp.getState().setPage('Live Galaxy');
-  }, [legacyMode]);
+  });
   useEffect(() => {
-    if (!navigation || navigation.scope !== scope) return;
+    if (legacyMode) openLegacyMode(legacyMode);
+  }, [legacyMode]);
+  const openNavigation = useEffectEvent((navigation: NonNullable<typeof navigationRequest>) => {
     update({
       mode: navigation.mode,
       ...(navigation.system ? { selected: navigation.system } : {}),
@@ -266,25 +275,66 @@ export function SystemSearch({
           : { reference: navigation.system },
       );
     if (navigation.services) filter({ services: navigation.services });
-    if (navigation.moduleId) {
-      setModuleId(navigation.moduleId);
+    if (navigation.moduleId)
       filter({
         pad:
           tradingShip(c).pad === 'Unknown' ? 'Any' : (tradingShip(c).pad as SearchFilters['pad']),
       });
-    }
-    setReturnTo(navigation.returnTo);
-    setRequestedStation(navigation.station);
     useSystemNavigation.setState({ request: undefined });
-  }, [navigation, scope]);
-  useEffect(() => () => abort.current?.abort(), [context]);
+  });
+  // The request's module, return page and station are this screen's own state; they follow the request here.
+  const [shownRequest, setShownRequest] = useState<typeof navigationRequest>();
+  if (
+    navigationRequest &&
+    navigationRequest.scope === scope &&
+    navigationRequest !== shownRequest
+  ) {
+    setShownRequest(navigationRequest);
+    if (navigationRequest.moduleId) setModuleId(navigationRequest.moduleId);
+    setReturnTo(navigationRequest.returnTo);
+    setRequestedStation(navigationRequest.station);
+  }
   useEffect(() => {
+    if (navigationRequest && navigationRequest.scope === scope) openNavigation(navigationRequest);
+  }, [navigationRequest, scope]);
+  useEffect(() => () => abort.current?.abort(), [context]);
+  // A different selection (or a refresh) closes the dialog and starts looking up its details.
+  const fetchDetails = !!selectedName && enabled && !demo && !filters.localOnly;
+  const detailsKey = JSON.stringify([
+    scope,
+    selectedName,
+    enabled,
+    demo,
+    filters.localOnly,
+    detailSerial,
+  ]);
+  const [shownDetails, setShownDetails] = useState(detailsKey);
+  if (shownDetails !== detailsKey) {
+    setShownDetails(detailsKey);
     setDialog(undefined);
     setDetailsError('');
-    setDetailsBusy(false);
-    if (!selectedName || !enabled || demo || filters.localOnly) return;
+    setDetailsBusy(fetchDetails);
+  }
+  // Applies looked-up details when they arrive, if that system is still the one selected.
+  const applyDetails = useEffectEvent(
+    (
+      forScope: string,
+      forName: string,
+      reports: Partial<Record<'system' | 'stations' | 'factions' | 'bodies', ProviderResult>>,
+      errors: string[],
+    ) => {
+      if (scope !== forScope || selectedName !== forName) return;
+      const latest =
+        useSystemWorkspace.getState().entries[scope]?.details[systemKey(selectedName)] ?? base;
+      const merged = mergeIntelligence(latest, reports, localIntelligence(c, selectedName));
+      if (Object.keys(reports).length) useSystemWorkspace.getState().cache(scope, merged);
+      setDetailsError(errors.join(' · '));
+      setDetailsBusy(false);
+    },
+  );
+  useEffect(() => {
+    if (!fetchDetails) return;
     let active = true;
-    setDetailsBusy(true);
     const kinds = ['system', 'stations', 'factions', 'bodies'] as const;
     void Promise.allSettled(
       kinds.map((kind) =>
@@ -298,38 +348,28 @@ export function SystemSearch({
               refresh: detailSerial > 0,
               radius: 100,
             });
-            if (systemKey(report.data.name ?? '') !== systemKey(selectedName))
+            if (systemKey(text(report.data.name) ?? '') !== systemKey(selectedName))
               throw Error(`Mismatched ${kind} response discarded`);
             return report;
           },
         }),
       ),
     ).then((results) => {
-      if (
-        !active ||
-        currentRef.current.scope !== scope ||
-        currentRef.current.selectedName !== selectedName
-      )
-        return;
+      if (!active) return;
       const reports: Partial<Record<(typeof kinds)[number], ProviderResult>> = {};
       const errors: string[] = [];
       results.forEach((r, i) => {
         if (r.status === 'fulfilled') reports[kinds[i]] = r.value;
         else errors.push(`${kinds[i]}: ${errorText(r.reason)}`);
       });
-      const latest =
-        useSystemWorkspace.getState().entries[scope]?.details[systemKey(selectedName)] ?? base;
-      const merged = mergeIntelligence(latest, reports, localIntelligence(c, selectedName));
-      if (Object.keys(reports).length) useSystemWorkspace.getState().cache(scope, merged);
-      setDetailsError(errors.join(' · '));
-      setDetailsBusy(false);
+      applyDetails(scope, selectedName, reports, errors);
     });
     return () => {
       active = false;
     };
-  }, [scope, selectedName, enabled, demo, filters.localOnly, detailSerial, queryClient]);
-  useEffect(() => {
-    if (!requestedStation) return;
+  }, [fetchDetails, scope, selectedName, detailSerial, queryClient]);
+  // A station another screen asked for opens once the selected system lists it.
+  if (requestedStation) {
     const station = selected.stations.find(
       (s) => systemKey(s.name) === systemKey(requestedStation),
     );
@@ -337,7 +377,7 @@ export function SystemSearch({
       setDialog({ kind: 'station', value: station });
       setRequestedStation(undefined);
     }
-  }, [requestedStation, selected.stations]);
+  }
 
   function switchMode(value: SearchMode) {
     update({ mode: value });
@@ -381,7 +421,7 @@ export function SystemSearch({
           radius: 100,
           refresh,
         });
-        if (systemKey(exact.data.name ?? '') !== systemKey(f.name))
+        if (systemKey(text(exact.data.name) ?? '') !== systemKey(f.name))
           throw Error('Exact lookup returned a different system; result discarded.');
         const parsed = systemIntel(exact.data, exact);
         if (parsed) candidates = [mergeIntelligence(parsed, {}, localIntelligence(c, parsed.name))];
@@ -454,8 +494,8 @@ export function SystemSearch({
         point = point ?? coordinates(report.data.reference);
         if (serviceMode) {
           const systems = new Map<string, SystemIntel>();
-          for (const row of report.data.results ?? []) {
-            const station = stationIntel(row, row.system_name, report);
+          for (const row of spanshRows(report)) {
+            const station = stationIntel(row, row.system_name ?? '', report);
             if (!station || !stationMatches(station, f)) continue;
             const k = systemKey(station.system);
             const system =
@@ -477,11 +517,12 @@ export function SystemSearch({
           }
           candidates = [...systems.values()];
         } else
-          candidates = (report.data.results ?? []).flatMap((row: JournalRecord) => {
+          // Spansh system rows, or EDSM's when Spansh was unavailable.
+          candidates = sourceRows(report.data.results).flatMap((row) => {
             const r = systemIntel(row, report);
             return r ? [r] : [];
           });
-        count = report.data.count ?? candidates.length;
+        count = spanshResults(report)?.count ?? candidates.length;
         coverage =
           report.provider === 'Spansh'
             ? `Spansh page ${page + 1}: up to 50 ${serviceMode ? 'station' : 'system'} reports; filters and sorting apply within this page${f.serviceMatch === 'any' ? ' · ANY services matched within page' : ''}`
@@ -1391,7 +1432,7 @@ export function SystemSearch({
           onMining={() => mining(dialog.value)}
           onMaterials={() => {
             const material = dialog.value.materials
-              ?.map((m) => materialByName.get(normalize(String(m.name ?? m.Name ?? ''))))
+              ?.map((m) => materialByName.get(normalize(m.name ?? '')))
               .find(Boolean);
             openStudioFeature('Materials', c?.id ?? '', demo, { material: material?.symbol });
           }}

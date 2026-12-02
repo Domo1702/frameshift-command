@@ -487,6 +487,21 @@ code reached in this stage. Each finding names the stage where the detailed work
    Dead code removed: `localMiningBodies` (only its test used it). `mining-spots.test.tsx` stays pending until
    `queuedSpansh` takes a `NearbySearch` (system search batch). Left: 713 problems in 67 files; `JournalRecord` has
    146 uses left.
+   Batch 4, system search and Spansh: 26 files left the list (67 to 41). `SpanshRow` covers bodies, stations and
+   systems (factions, markets, pads); `queuedSpansh` and `command` take typed arguments (`NearbySearch`,
+   `Record<string, unknown>`), and the queue rejects with an Error (a reason given as text is wrapped). Readers of
+   several sources (system intelligence, EDSM station services, the docked screen) take `SourceRow`
+   (`src/lib/source-row.ts`) and check each field with `record` / `rows` / `text` / `scalar`; `bodyIntel` now
+   normalises rings and materials to `{ name, type }` instead of passing raw rows to the screens. The EDSM route
+   lookup is built from typed `RouteSystems` (same JSON). `StationLocation` declares the Docked/Location station
+   fields the screens read (allegiance, economies, pads, distance, body, state); the real journal imports to the same
+   state as before (values identical apart from run-time stamps), and `currentStation` returns it typed with its
+   name. Hooks: resets on a scope, context or selection change are adjusted during render; requests from other screens
+   are applied by effect events, with any component state following the request during render; the HGE Finder's
+   armed voice search lives in the voice-request store (dropped when the page closes); System Search's session is
+   memoised (the compiler can now keep its manual memo) and its looked-up details are applied by an effect event that
+   checks the selection is still current. `useNow` takes an interval; report-expiry labels use one minute. Left: 342
+   problems in 41 files; `JournalRecord` has 85 uses left.
 
 10. `src/lib/navigation-action.ts:11`, `src/lib/voice.ts:35`, `src/lib/tactical-hud/store.ts:34`,
     `src/lib/explorer-workspace.ts:73`, `src/lib/use-route-knowledge.ts:11`: **The same "serialise writes" mechanism is

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { spanshResults, spanshRows } from '../lib/spansh';
 import { useQuery } from '@tanstack/react-query';
 import { ArrivalTracker, arrivalVisitKey, pristineCommunitySpots } from '../lib/arrival-alerts';
 import { queuedSpansh } from '../lib/spansh-queue';
@@ -38,15 +39,15 @@ export function ArrivalAlerts({
       const bodies: unknown[] = [];
       for (let page = 0; page < 20; page++) {
         const result = await queuedSpansh(
-          { kind: 'pristine', system: c!.system!.StarSystem, radius: 100, page },
+          { kind: 'pristine', system: c!.system!.StarSystem ?? '', radius: 100, page },
           signal,
         );
         signal.throwIfAborted();
         first ??= result;
-        bodies.push(...result.data.results);
+        bodies.push(...spanshRows(result));
         if (
           pristineCommunitySpots(result, c!.system!.StarSystem ?? '', Date.now()).length ||
-          (page + 1) * 50 >= result.data.count
+          (page + 1) * 50 >= (spanshResults(result)?.count ?? 0)
         )
           break;
       }

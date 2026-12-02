@@ -30,6 +30,7 @@ import {
 import type { Commander, Page, ProviderResult } from '../lib/types';
 import { currentStation, stationKind, stationTypeKey } from '../lib/station-location';
 import { matchStationReport, stationServices } from '../lib/station-services';
+import { record, text } from '../lib/source-row';
 import { stationBackground } from '../lib/console-artwork';
 import { command } from '../lib/bridge';
 import { formatNumber, formatTime, humanize } from '../lib/utils';
@@ -165,11 +166,7 @@ export function DockedLocation({
   const facts = [
     [
       'Faction',
-      label(
-        station.StationFaction?.Name ??
-          station.StationFaction ??
-          report?.row.controllingFaction?.name,
-      ),
+      label(station.StationFaction?.Name ?? record(report?.row.controllingFaction)?.name),
     ],
     ['Allegiance', label(station.StationAllegiance ?? report?.row.allegiance)],
     [
@@ -301,13 +298,8 @@ export function DockedLocation({
               <div className="station-extra-fact">
                 <dt>Landing pads</dt>
                 <dd>
-                  {['Small', 'Medium', 'Large']
-                    .filter(
-                      (size) =>
-                        typeof pads[size] === 'number' &&
-                        Number.isInteger(pads[size]) &&
-                        pads[size] >= 0,
-                    )
+                  {(['Small', 'Medium', 'Large'] as const)
+                    .filter((size) => Number.isInteger(pads[size]) && pads[size] >= 0)
                     .map((size) => `${size[0]} ${pads[size]}`)
                     .join(' · ') || 'Unknown'}
                 </dd>
@@ -379,7 +371,9 @@ export function DockedLocation({
             {report && (
               <span title={report.source.warning ?? undefined}>
                 EDSM Community Reported ·{' '}
-                {formatTime(report.row.updateTime?.information ?? report.source.retrieved_at)}
+                {formatTime(
+                  text(record(report.row.updateTime)?.information) ?? report.source.retrieved_at,
+                )}
               </span>
             )}
             {reports.isFetching && <span role="status">Checking opted-in station reports…</span>}

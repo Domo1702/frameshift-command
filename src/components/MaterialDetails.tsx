@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { spanshRows } from '../lib/spansh';
 import { Copy, MapPin, Navigation, Star, X, Plus } from 'lucide-react';
 import { catalog, normalize } from '../lib/catalog';
 import { evaluate, type Build } from '../lib/builder';
@@ -56,11 +57,12 @@ export function MaterialDetails({
     setPage = useApp((s) => s.setPage);
   const scope = `material_locations:${demo ? 'simulated' : 'local'}:${c?.id ?? 'none'}`;
   useEffect(() => {
-    const element = dialog.current;
+    const element = dialog.current,
+      back = opener.current;
     element?.showModal();
     return () => {
       element?.close();
-      opener.current?.focus({ preventScroll: true });
+      back?.focus({ preventScroll: true });
     };
   }, []);
   useEffect(() => {
@@ -99,9 +101,7 @@ export function MaterialDetails({
       Object.entries(catalog.blueprints).flatMap(([key, b]) =>
         Object.entries(b.grades ?? {})
           .filter(([, g]) =>
-            Object.keys((g as any).components ?? {}).some(
-              (name) => normalize(name) === normalize(m.name),
-            ),
+            Object.keys(g.components).some((name) => normalize(name) === normalize(m.name)),
           )
           .map(([grade]) => `${b.name ?? key} · G${grade}`),
       ),
@@ -135,6 +135,11 @@ export function MaterialDetails({
     event.preventDefault();
     if (!ready || saving) return;
     const data = new FormData(event.currentTarget);
+    // Text inputs give text; a missing field reads as empty.
+    const field = (name: string) => {
+      const value = data.get(name);
+      return typeof value === 'string' ? value : '';
+    };
     setSaving(true);
     setError('');
     try {
@@ -143,13 +148,13 @@ export function MaterialDetails({
       const row = validatePersonalSource({
         id: 'personal:' + crypto.randomUUID(),
         materials: [m.symbol],
-        systemName: String(data.get('system') ?? '').trim(),
-        bodyName: String(data.get('body') ?? '').trim(),
-        siteName: String(data.get('site') ?? '').trim(),
+        systemName: field('system').trim(),
+        bodyName: field('body').trim(),
+        siteName: field('site').trim(),
         latitude: Number(data.get('latitude')),
         longitude: Number(data.get('longitude')),
-        notes: String(data.get('notes') ?? ''),
-        observedAt: String(data.get('date')),
+        notes: field('notes'),
+        observedAt: field('date'),
         compatibility: data.get('mode'),
         personal: true,
       });
@@ -353,7 +358,7 @@ export function MaterialDetails({
               })}
             </div>
             {adding && (
-              <form className="material-personal-form" onSubmit={addPersonal}>
+              <form className="material-personal-form" onSubmit={(e) => void addPersonal(e)}>
                 <h3>Personally verified surface location</h3>
                 <label>
                   System
@@ -655,12 +660,12 @@ function MaterialTraderLocations({
             {result.classification === 'CACHED' ? 'Cached community reports' : 'Community reports'}{' '}
             · Retrieved {result.retrieved_at}
           </p>
-          {!(result.data.results ?? []).length && <p>No matching trader reports returned.</p>}
-          {(result.data.results ?? []).map((r: any) => (
+          {!spanshRows(result).length && <p>No matching trader reports returned.</p>}
+          {spanshRows(result).map((r) => (
             <p key={r.id ?? `${r.system_name}:${r.name}`}>
               <strong>{r.name}</strong> ·{' '}
-              {typeof r.system_name === 'string' && (
-                <button onClick={() => void copy(r.system_name, 'System')}>
+              {r.system_name != null && (
+                <button onClick={() => void copy(r.system_name ?? '', 'System')}>
                   {r.system_name}
                   <Copy size={12} />
                 </button>

@@ -1,10 +1,16 @@
 import { command } from './bridge';
-import type { JournalRecord, ProviderResult } from './types';
+import type { ProviderResult } from './types';
+import type { NearbySearch } from './generated/NearbySearch';
 import { errorText } from './utils';
 
+/** Why a request was abandoned: the signal's own reason (an AbortError when none was given), as an Error. */
+function abortReason(signal: AbortSignal): Error {
+  const reason: unknown = signal.reason;
+  return reason instanceof Error ? reason : new Error(String(reason));
+}
 let lastStart = 0;
 type Task = {
-  search: JournalRecord;
+  search: NearbySearch;
   refresh: boolean;
   signal: AbortSignal;
   resolve: (value: ProviderResult) => void;
@@ -18,7 +24,7 @@ function wait(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     const abort = () => {
       clearTimeout(timer);
-      reject(signal.reason);
+      reject(abortReason(signal));
     };
     const timer = setTimeout(() => {
       signal.removeEventListener('abort', abort);
@@ -30,7 +36,7 @@ function wait(ms: number, signal: AbortSignal) {
 }
 // One paced queue. Arrival checks take precedence over a full mining scan;
 // obsolete queued work is removed as soon as its jump context is abandoned.
-const priority = (search: JournalRecord) =>
+const priority = (search: NearbySearch) =>
   ['intelligence', 'services', 'outfitting'].includes(search.kind)
     ? -1
     : search.kind === 'pristine'
@@ -78,13 +84,13 @@ async function drain() {
   }
 }
 export function queuedSpansh(
-  search: JournalRecord,
+  search: NearbySearch,
   signal: AbortSignal,
   refresh = true,
 ): Promise<ProviderResult> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) {
-      reject(signal.reason);
+      reject(abortReason(signal));
       return;
     }
     const task: Task = {
@@ -96,7 +102,7 @@ export function queuedSpansh(
       abort: () => {
         const index = pending.indexOf(task);
         if (index >= 0) pending.splice(index, 1);
-        reject(signal.reason);
+        reject(abortReason(signal));
       },
     };
     pending.push(task);

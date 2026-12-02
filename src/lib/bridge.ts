@@ -1,6 +1,6 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import type { Snapshot, JournalRecord } from './types';
+import type { Snapshot } from './types';
 import { previewCommand, subscribePreview } from './preview-backend';
 import { SnapshotReceiver, type SnapshotFrame } from './snapshot-stream';
 import { commandError } from './command-error';
@@ -12,7 +12,10 @@ const snapshotReceiver = new SnapshotReceiver(
   (s) => listeners.forEach((fn) => fn(s)),
 );
 /** Calls a backend command. Only commands the backend registers compile (`generated/commands.ts`). */
-export async function command<T>(name: CommandName, args: JournalRecord = {}): Promise<T> {
+export async function command<T>(
+  name: CommandName,
+  args: Record<string, unknown> = {},
+): Promise<T> {
   if (desktop)
     return (
       name === 'get_snapshot' ? (snapshotReceiver.refresh() as Promise<T>) : invoke<T>(name, args)

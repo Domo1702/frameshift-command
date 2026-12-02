@@ -8,8 +8,12 @@ import {
   surfaceBackgrounds,
 } from './console-artwork';
 import { commander as fixtureCommander, evidence, now, iso } from '../test/arrival-fixtures';
-import type { ProviderResult } from './types';
-const commander = () => ({ ...fixtureCommander(), companion: {} as Record<string, any> });
+import type { Commander, ProviderResult } from './types';
+import type { Companion } from './generated/Companion';
+const commander = (): Commander => {
+  const companion: Companion = {};
+  return { ...fixtureCommander(), companion };
+};
 const stationEvidence = {
   ...evidence,
   retrieved_at: iso(0),
@@ -67,12 +71,12 @@ describe('Docked location evidence', () => {
     expect(currentStation(c, false)?.StationName).toBe('Galileo');
     expect(currentStation(c, true)).toBeNull();
     const simulated = structuredClone(c);
-    simulated.companion.StationLocation.evidence.source_id = 'Simulated replay fixture';
+    simulated.companion.StationLocation!.evidence!.source_id = 'Simulated replay fixture';
     expect(currentStation(simulated, true)?.StationName).toBe('Galileo');
     expect(currentStation(simulated, false)).toBeNull();
     expect(currentStation({ ...c, system: { StarSystem: 'Sirius' } }, false)).toBeNull();
     const wrong = structuredClone(c);
-    wrong.companion.StationLocation.SystemAddress = 2;
+    wrong.companion.StationLocation!.SystemAddress = 2;
     expect(currentStation(wrong, false)).toBeNull();
     // On departure the projection moves the record to LastDockedLocation.
     c.companion.LastDockedLocation = c.companion.StationLocation;
@@ -131,7 +135,7 @@ describe('Docked location evidence', () => {
     expect(systemBackground(c)).toBe(systemBackgrounds[0]);
     c.companion.DashboardArtwork = { systemKey: 'sirius', systemIndex: 1 };
     expect(systemBackground(c)).toBe(systemBackgrounds[1]);
-    expect(systemBackground(JSON.parse(JSON.stringify(c)))).toBe(systemBackgrounds[1]);
+    expect(systemBackground(JSON.parse(JSON.stringify(c)) as Commander)).toBe(systemBackgrounds[1]);
     for (const type of ['OnFootSettlement', 'CraterPort', 'CraterOutpost', 'PlanetaryPort']) {
       expect(stationKind(type)).toBe('surface');
       expect(surfaceBackgrounds).toContain(stationBackground(c, { StationType: type }));

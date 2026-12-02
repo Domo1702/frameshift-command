@@ -1,3 +1,4 @@
+import { spanshRows } from './spansh';
 import { useQueries } from '@tanstack/react-query';
 import { hgeRules, matchingFactions } from './intelligence';
 import { queuedSpansh } from './spansh-queue';
@@ -64,10 +65,9 @@ export function nearestHgeCandidate(
   radius = hgeRadius,
   now = Date.now(),
 ) {
-  return (result?.data.results ?? [])
+  return spanshRows(result)
     .filter(
-      (r: JournalRecord) =>
-        typeof r.name === 'string' &&
+      (r) =>
         r.name.trim() &&
         Number.isFinite(r.distance) &&
         r.distance >= 0 &&
@@ -75,15 +75,8 @@ export function nearestHgeCandidate(
         r.needs_permit === false &&
         rule.states.some((state) => matchingFactions(r, state, rule.allegiances).length > 0),
     )
-    .sort((a: JournalRecord, b: JournalRecord) =>
-      compareNearbyReports(
-        a as { distance: number },
-        b as { distance: number },
-        a.updated_at,
-        b.updated_at,
-        now,
-      ),
-    )[0] as JournalRecord | undefined;
+    .sort((a, b) => compareNearbyReports(a, b, a.updated_at, b.updated_at, now))
+    .at(0);
 }
 // This hook lives in App, so journal jumps trigger scans while any page is open.
 export function useHgeCandidates(

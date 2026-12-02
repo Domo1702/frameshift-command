@@ -1,7 +1,26 @@
 use crate::{db::Result, providers::ProviderResult};
 use chrono::{Duration, Utc};
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
+
+/// Whether EDSM knows a system on the route.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct RouteSystem {
+    /// The name as the route gives it.
+    pub name: String,
+    pub known: bool,
+    /// EDSM's system address, when it knows the system.
+    pub address: Option<String>,
+}
+
+/// The data of an EDSM route lookup.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct RouteSystems {
+    pub systems: Vec<RouteSystem>,
+}
 
 pub fn names(systems: &[String]) -> Result<Vec<String>> {
     if systems.is_empty()
@@ -39,10 +58,22 @@ pub fn normalize(systems: &[String], data: Value) -> Result<Value> {
             return Err("Unrecognized EDSM route response".into());
         }
     }
-    Ok(json!({"systems":names.iter().map(|name| {
-        let row=rows.iter().find(|r|r["name"].as_str().is_some_and(|n|n.eq_ignore_ascii_case(name)));
-        json!({"name":name,"known":row.is_some(),"address":row.and_then(|r|r["id64"].as_u64()).map(|n|n.to_string())})
-    }).collect::<Vec<_>>()}))
+    let systems = names
+        .iter()
+        .map(|name| {
+            let row = rows.iter().find(|r| {
+                r["name"]
+                    .as_str()
+                    .is_some_and(|n| n.eq_ignore_ascii_case(name))
+            });
+            RouteSystem {
+                name: name.clone(),
+                known: row.is_some(),
+                address: row.and_then(|r| r["id64"].as_u64()).map(|n| n.to_string()),
+            }
+        })
+        .collect();
+    Ok(json!(RouteSystems { systems }))
 }
 pub async fn fetch(systems: &[String]) -> Result<ProviderResult> {
     let source = url(systems)?;

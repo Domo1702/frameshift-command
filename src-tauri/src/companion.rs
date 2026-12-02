@@ -452,6 +452,67 @@ pub struct StationLocation {
     #[serde(rename = "Taxi", default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub taxi: Option<bool>,
+    #[serde(
+        rename = "StationAllegiance",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[ts(optional)]
+    pub station_allegiance: Option<String>,
+    #[serde(
+        rename = "StationGovernment_Localised",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[ts(optional)]
+    pub station_government_localised: Option<String>,
+    #[serde(
+        rename = "StationEconomy",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[ts(optional)]
+    pub station_economy: Option<String>,
+    #[serde(
+        rename = "StationEconomy_Localised",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[ts(optional)]
+    pub station_economy_localised: Option<String>,
+    #[serde(
+        rename = "StationEconomies",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[ts(optional)]
+    pub station_economies: Option<Vec<crate::current_system::StationEconomy>>,
+    #[serde(
+        rename = "StationState",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[ts(optional)]
+    pub station_state: Option<String>,
+    /// Light seconds from the arrival star.
+    #[serde(
+        rename = "DistFromStarLS",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[ts(optional)]
+    pub dist_from_star_ls: Option<f64>,
+    #[serde(
+        rename = "LandingPads",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[ts(optional)]
+    pub landing_pads: Option<crate::current_system::LandingPads>,
+    /// The body a surface station or settlement is on.
+    #[serde(rename = "Body", default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub body: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub evidence: Option<Evidence>,

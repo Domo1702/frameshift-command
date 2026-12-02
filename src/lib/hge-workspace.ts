@@ -1,9 +1,10 @@
+import { spanshRows, type SpanshRow } from './spansh';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { settingsStorage } from './settings-storage';
 import { hgeRules, matchingFactions } from './intelligence';
 import { compareNearbyReports, type SearchRadius } from './search-preferences';
-import type { JournalRecord, ProviderResult } from './types';
+import type { ProviderResult } from './types';
 
 export type HgeFilters = {
   material: string;
@@ -80,14 +81,14 @@ export function hgePayload(q: HgeQuery) {
     page: q.page,
   };
 }
-export function hgeRows(search: HgeSearch, sort: HgeSort, now: number): JournalRecord[] {
+export function hgeRows(search: HgeSearch, sort: HgeSort, now: number): SpanshRow[] {
   const { query, report } = search;
   const rule = hgeRules.find((r) => r.material === query.material);
   if (!rule) return [];
-  return (Array.isArray(report.data.results) ? report.data.results.slice(0, 50) : [])
+  return spanshRows(report)
+    .slice(0, 50)
     .filter(
-      (r: JournalRecord) =>
-        typeof r.name === 'string' &&
+      (r) =>
         r.name.trim() &&
         Number.isFinite(r.distance) &&
         r.distance >= 0 &&
@@ -95,20 +96,14 @@ export function hgeRows(search: HgeSearch, sort: HgeSort, now: number): JournalR
         (!query.excludePermit || r.needs_permit === false) &&
         matchingFactions(r, query.state, rule.allegiances).length > 0,
     )
-    .sort((a: JournalRecord, b: JournalRecord) => {
+    .sort((a, b) => {
       if (sort === 'distance') return a.distance - b.distance;
       if (sort === 'age')
         return (
           validObservation(b.updated_at, now) - validObservation(a.updated_at, now) ||
           a.distance - b.distance
         );
-      return compareNearbyReports(
-        a as { distance: number },
-        b as { distance: number },
-        a.updated_at,
-        b.updated_at,
-        now,
-      );
+      return compareNearbyReports(a, b, a.updated_at, b.updated_at, now);
     });
 }
 export function validObservation(value: unknown, now: number) {

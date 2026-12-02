@@ -315,12 +315,13 @@ export function MaterialsSummary({ c }: { c?: Commander }) {
     </div>
   );
 }
-export function useNow() {
+/** The current time, updated every `interval` milliseconds (every second by default). */
+export function useNow(interval = 1000) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    const timer = window.setInterval(() => setNow(Date.now()), interval);
     return () => clearInterval(timer);
-  }, []);
+  }, [interval]);
   return now;
 }
 export function confirmedSignals(c: Commander | undefined, now: number, expired = false) {

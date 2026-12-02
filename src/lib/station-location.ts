@@ -1,7 +1,11 @@
-import type { Commander, JournalRecord } from './types';
+import type { Commander } from './types';
+import type { StationLocation } from './generated/StationLocation';
+
+/** The station the commander is at, from the journal; its name is always known. */
+export type CurrentStation = StationLocation & { StationName: string };
 
 /** Requires explicit docked/on-foot observation, correct system and journal origin. */
-export function currentStation(c: Commander | undefined, demo: boolean): JournalRecord | null {
+export function currentStation(c: Commander | undefined, demo: boolean): CurrentStation | null {
   const row = c?.companion?.StationLocation;
   if (
     !row ||
@@ -27,7 +31,7 @@ export function currentStation(c: Commander | undefined, demo: boolean): Journal
     !Number.isFinite(Date.parse(row.evidence?.observed_at ?? ''))
   )
     return null;
-  return row;
+  return { ...row, StationName: row.StationName };
 }
 
 export type LocationKind = 'orbital' | 'surface' | 'unknown';

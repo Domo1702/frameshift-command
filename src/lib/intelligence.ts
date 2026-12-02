@@ -1,5 +1,4 @@
 import { catalog, type Material } from './catalog';
-import type { JournalRecord } from './types';
 import type { SpanshRow } from './spansh';
 import mining from '../../data/mining.json';
 
@@ -15,12 +14,16 @@ export const miningName = (name: string) =>
     .replace(/[^a-z0-9]/g, '')
     .replace(/^voidopals$/, 'voidopal')
     .replace(/^lowtemperaturediamonds$/, 'lowtemperaturediamond');
-export function matchingFactions(system: JournalRecord, state: string, allegiances: string[] = []) {
+export function matchingFactions(
+  system: Pick<SpanshRow, 'minor_faction_presences'>,
+  state: string,
+  allegiances: string[] = [],
+) {
   return (system.minor_faction_presences ?? []).filter(
-    (f: JournalRecord) =>
+    (f) =>
       (!state || state === 'All' || f.state === state || f.active_states?.includes(state)) &&
-      (!allegiances.length || allegiances.includes(f.allegiance)),
-  ) as JournalRecord[];
+      (!allegiances.length || allegiances.includes(f.allegiance ?? '')),
+  );
 }
 export function reportedHotspots(bodies: SpanshRow[], mineral: string) {
   return bodies.flatMap((body) =>

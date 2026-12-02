@@ -1,4 +1,7 @@
-import type { JournalRecord, ProviderResult } from './types';
+import type { ProviderResult } from './types';
+import type { CurrentStation } from './station-location';
+import type { StationLocation } from './generated/StationLocation';
+import { rows, scalar, text, type SourceRow } from './source-row';
 import { humanize } from './utils';
 
 const code = (value: string) =>
@@ -37,10 +40,11 @@ export const serviceAliases: Record<string, string> = {
   missionboard: 'missions',
   universalcartographics: 'exploration',
 };
-export type StationReport = { row: JournalRecord; source: ProviderResult };
+/** A station as an EDSM report describes it, matched to the station the commander is at. */
+export type StationReport = { row: SourceRow; source: ProviderResult };
 export function matchStationReport(
   result: ProviderResult | undefined,
-  station: JournalRecord,
+  station: CurrentStation,
   now = Date.now(),
 ): StationReport | null {
   if (
@@ -50,33 +54,27 @@ export function matchStationReport(
     !Number.isFinite(Date.parse(result.expires_at))
   )
     return null;
-  if (
-    typeof result.data.name !== 'string' ||
-    result.data.name.trim().toLowerCase() !== station.StarSystem?.trim().toLowerCase()
-  )
+  const system = text(result.data.name);
+  if (system == null || system.trim().toLowerCase() !== station.StarSystem?.trim().toLowerCase())
     return null;
-  const rows = result.data.stations;
-  if (!Array.isArray(rows)) return null;
-  const row = rows.find((row: JournalRecord) => {
-    if (
-      typeof row.name !== 'string' ||
-      row.name.trim().toLowerCase() !== station.StationName.trim().toLowerCase()
-    )
+  if (!Array.isArray(result.data.stations)) return null;
+  const row = rows(result.data.stations).find((row) => {
+    const name = text(row.name);
+    if (name == null || name.trim().toLowerCase() !== station.StationName.trim().toLowerCase())
       return false;
-    if (station.MarketID != null && row.marketId != null)
-      return String(station.MarketID) === String(row.marketId);
+    const marketId = scalar(row.marketId);
+    if (station.MarketID != null && marketId != null) return String(station.MarketID) === marketId;
     return true;
   });
   return row ? { row, source: result } : null;
 }
-export function stationServices(station: JournalRecord, report?: StationReport | null) {
+export function stationServices(station: StationLocation, report?: StationReport | null) {
   const journalKnown = Array.isArray(station.StationServices);
   const external = report?.row;
-  const values: unknown[] = journalKnown
-    ? station.StationServices
-    : Array.isArray(external?.otherServices)
-      ? external.otherServices
-      : [];
+  const externalServices: unknown[] = Array.isArray(external?.otherServices)
+    ? (external.otherServices as unknown[])
+    : [];
+  const values: unknown[] = station.StationServices ?? externalServices;
   const ids = new Set(
     values
       .filter((v): v is string => typeof v === 'string')
@@ -97,16 +95,14 @@ export function stationServices(station: JournalRecord, report?: StationReport |
     guardian: 'Guardian Technology Broker',
   };
   // Only explicit external subtype fields or full service names identify a subtype.
-  const fullNames = Array.isArray(external?.otherServices)
-    ? external.otherServices.filter((s: unknown): s is string => typeof s === 'string')
-    : [];
+  const fullNames = externalServices.filter((s): s is string => typeof s === 'string');
   const materialType =
-    materialTypes[String(external?.materialTraderType ?? '').toLowerCase()] ??
+    materialTypes[(text(external?.materialTraderType) ?? '').toLowerCase()] ??
     fullNames.find((s: string) =>
       Object.values(materialTypes).some((label) => label.toLowerCase() === s.toLowerCase()),
     );
   const brokerType =
-    brokerTypes[String(external?.technologyBrokerType ?? '').toLowerCase()] ??
+    brokerTypes[(text(external?.technologyBrokerType) ?? '').toLowerCase()] ??
     fullNames.find((s: string) =>
       Object.values(brokerTypes).some((label) => label.toLowerCase() === s.toLowerCase()),
     );
@@ -142,7 +138,9 @@ export function stationServices(station: JournalRecord, report?: StationReport |
     )
     .map((id) => ({
       id,
-      label: humanize(String(values.find((v) => typeof v === 'string' && code(v) === id) ?? id)),
+      label: humanize(
+        values.find((v): v is string => typeof v === 'string' && code(v) === id) ?? id,
+      ),
       available: true,
     }));
   return { primary, other, known: journalKnown || !!external, fromJournal: journalKnown };

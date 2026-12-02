@@ -1,4 +1,5 @@
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
+import { spanshResults, spanshRows } from '../lib/spansh';
 import { Copy, Wrench } from 'lucide-react';
 import {
   catalog,
@@ -11,12 +12,12 @@ import {
   type Module,
 } from '../lib/catalog';
 import { command } from '../lib/bridge';
-import type { Commander, JournalRecord, ProviderResult } from '../lib/types';
+import type { Commander, ProviderResult } from '../lib/types';
 import { errorText, formatNumber, formatTime } from '../lib/utils';
 import { SearchInput, ViewHeading } from './Inventory';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
-import { Empty } from './records';
+import { Empty, useNow } from './records';
 import { useStudioNavigation } from '../lib/studio-navigation';
 import { stationIntel, type StationIntel } from '../lib/system-intelligence';
 import { systemScope, useSystemWorkspace } from '../lib/system-workspace';
@@ -61,41 +62,53 @@ export function Components({
 }) {
   const scope = systemScope(c, demo);
   const saved = integrated ? useSystemWorkspace.getState().entries[scope]?.outfitting : undefined;
-  const [query, setQuery] = useState(saved?.query ?? '');
+  // A module another screen opened this one for shows on its own, with no other filters.
+  const initialModule = moduleById.get(initialModuleId ?? '');
+  const [query, setQuery] = useState(initialModule?.symbol ?? saved?.query ?? '');
   const [exactId, setExactId] = useState<string | undefined>(initialModuleId ?? saved?.exactId);
   const [modulePage, setModulePage] = useState(0);
   const studioRequest = useStudioNavigation((s) => s.request);
-  useEffect(() => {
-    if (
-      studioRequest?.page !== 'Components' ||
-      studioRequest.owner !== (c?.id ?? '') ||
-      studioRequest.demo !== demo
-    )
-      return;
+  const forThisScreen =
+    studioRequest?.page === 'Components' &&
+    studioRequest.owner === (c?.id ?? '') &&
+    studioRequest.demo === demo;
+  // The requested module fills the search here; the effect below clears the request.
+  const [shownRequest, setShownRequest] = useState<typeof studioRequest>();
+  if (forThisScreen && studioRequest !== shownRequest) {
+    setShownRequest(studioRequest);
     const module = moduleById.get(studioRequest.moduleId ?? '');
     if (module) setQuery(module.symbol);
-    useStudioNavigation.setState({ request: undefined });
-  }, [studioRequest, c?.id, demo]);
-  const [type, setType] = useState(saved?.type ?? 'All types');
-  const [size, setSize] = useState(saved?.size ?? 'all');
-  const [rating, setRating] = useState(saved?.rating ?? 'all');
+  }
   useEffect(() => {
-    const module = moduleById.get(initialModuleId ?? '');
-    if (module) {
-      setExactId(module.id);
-      setQuery(module.symbol);
+    if (forThisScreen) useStudioNavigation.setState({ request: undefined });
+  }, [forThisScreen]);
+  const [type, setType] = useState(initialModule ? 'All types' : (saved?.type ?? 'All types'));
+  const [size, setSize] = useState(initialModule ? 'all' : (saved?.size ?? 'all'));
+  const [rating, setRating] = useState(initialModule ? 'all' : (saved?.rating ?? 'all'));
+  const [shownInitial, setShownInitial] = useState(initialModuleId);
+  if (initialModuleId !== shownInitial) {
+    setShownInitial(initialModuleId);
+    if (initialModule) {
+      setExactId(initialModule.id);
+      setQuery(initialModule.symbol);
       setType('All types');
       setSize('all');
       setRating('all');
     }
-  }, [initialModuleId]);
+  }
   useEffect(() => {
     if (integrated)
       useSystemWorkspace
         .getState()
         .update(scope, { outfitting: { query, type, size, rating, exactId } });
   }, [integrated, scope, query, type, size, rating, exactId]);
-  useEffect(() => setModulePage(0), [query, type, size, rating, exactId]);
+  // Changing the search starts from the first page.
+  const searchKey = JSON.stringify([query, type, size, rating, exactId]);
+  const [shownSearch, setShownSearch] = useState(searchKey);
+  if (searchKey !== shownSearch) {
+    setShownSearch(searchKey);
+    setModulePage(0);
+  }
   const [largePad, setLargePad] = useState(false);
   const q = useDeferredValue(query.trim().toLowerCase());
   const matches = modules.filter(
@@ -308,6 +321,14 @@ function ComponentTable({
   const [lookups, setLookups] = useState<Record<string, Lookup>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [details, setDetails] = useState<{ module: Module; result: ProviderResult }>();
+  // Report expiry needs only minute precision.
+  const now = useNow(60_000);
+  const detailsData = details && spanshResults(details.result);
+  // The next page of seller reports, while Spansh has more and the 20-page limit allows.
+  const detailsNext =
+    detailsData && (detailsData.page + 1) * 50 < detailsData.count && detailsData.page < 19
+      ? detailsData.page + 1
+      : undefined;
   const generation = useRef(0);
   useEffect(
     () => () => {
@@ -336,8 +357,8 @@ function ComponentTable({
         refresh: page === 0 && !!lookups[module.id]?.result,
       });
       if (generation.current !== ticket) return;
-      const rows: JournalRecord[] = result.data.results ?? [];
-      const more = !rows.length && (page + 1) * 50 < result.data.count && page < 19;
+      const data = spanshResults(result);
+      const more = !data?.results.length && (page + 1) * 50 < (data?.count ?? 0) && page < 19;
       update(module.id, { result, nextPage: more ? page + 1 : undefined });
     } catch (e) {
       if (generation.current === ticket) update(module.id, { error: errorText(e) });
@@ -375,8 +396,8 @@ function ComponentTable({
             {modules.map((module) => {
               const lookup = lookups[module.id];
               const result = lookup?.result;
-              const seller = result?.data.results?.[0] as JournalRecord | undefined;
-              const stale = !!result && Date.parse(result.expires_at) <= Date.now();
+              const seller = spanshRows(result).at(0);
+              const stale = !!result && Date.parse(result.expires_at) <= now;
               const findAction = (
                 <Button
                   size="sm"
@@ -428,7 +449,7 @@ function ComponentTable({
                                 size="sm"
                                 variant="outline"
                                 aria-label={`Copy system for ${componentName(module)}`}
-                                onClick={() => void copy(module, seller.system_name)}
+                                onClick={() => void copy(module, seller.system_name ?? '')}
                               >
                                 <Copy size={14} />
                                 {lookup?.copied ? 'Copied' : 'Copy'}
@@ -439,11 +460,11 @@ function ComponentTable({
                             </span>
                             <span className="subtle component-seller-meta">
                               Pad{' '}
-                              {seller.large_pads > 0
+                              {(seller.large_pads ?? 0) > 0
                                 ? 'L'
-                                : seller.medium_pads > 0
+                                : (seller.medium_pads ?? 0) > 0
                                   ? 'M'
-                                  : seller.small_pads > 0
+                                  : (seller.small_pads ?? 0) > 0
                                     ? 'S'
                                     : 'Unknown'}{' '}
                               · {formatNumber(seller.distance_to_arrival)} Ls ·{' '}
@@ -460,7 +481,7 @@ function ComponentTable({
                                   onClick={() => {
                                     const station = stationIntel(
                                       seller,
-                                      seller.system_name,
+                                      seller.system_name ?? '',
                                       result,
                                     );
                                     if (station) onStation(station);
@@ -548,7 +569,7 @@ function ComponentTable({
             Reported exact variant · Reference {origin} · Within {radius} LY. Availability is not
             guaranteed.
           </p>
-          {(details.result.data.results ?? []).map((seller: JournalRecord) => (
+          {spanshRows(details.result).map((seller) => (
             <article
               key={seller.id ?? `${seller.system_name}:${seller.name}`}
               className="sys-seller-report"
@@ -562,13 +583,13 @@ function ComponentTable({
                 Observation {formatTime(seller.outfitting_updated_at)} · {details.result.provider}{' '}
                 retrieved {formatTime(details.result.retrieved_at)}
               </small>
-              <Button onClick={() => void copy(details.module, seller.system_name)}>
+              <Button onClick={() => void copy(details.module, seller.system_name ?? '')}>
                 Copy System
               </Button>
               {onStation && (
                 <Button
                   onClick={() => {
-                    const station = stationIntel(seller, seller.system_name, details.result);
+                    const station = stationIntel(seller, seller.system_name ?? '', details.result);
                     setDetails(undefined);
                     if (station) onStation(station);
                   }}
@@ -578,19 +599,18 @@ function ComponentTable({
               )}
             </article>
           ))}
-          {(details.result.data.page + 1) * 50 < details.result.data.count &&
-            details.result.data.page < 19 && (
-              <Button
-                onClick={() => {
-                  const module = details.module,
-                    page = details.result.data.page + 1;
-                  setDetails(undefined);
-                  void find(module, page);
-                }}
-              >
-                Search Next 50 Reports
-              </Button>
-            )}
+          {detailsNext != null && (
+            <Button
+              onClick={() => {
+                const module = details.module,
+                  page = detailsNext;
+                setDetails(undefined);
+                void find(module, page);
+              }}
+            >
+              Search Next 50 Reports
+            </Button>
+          )}
         </StudioModal>
       )}
     </>

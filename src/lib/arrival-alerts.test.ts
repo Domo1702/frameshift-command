@@ -1,5 +1,6 @@
 import type { Evidence, SurfaceBody } from './types';
 import { describe, expect, it } from 'vitest';
+import { spanshRows } from './spansh';
 import {
   ArrivalTracker,
   liveHgeSignals,
@@ -147,7 +148,7 @@ describe('Confirmed arrival opportunities', () => {
     ]) {
       expect(
         pristineCommunitySpots(
-          { ...r, data: { results: [{ ...r.data.results[0], ...change }] } },
+          { ...r, data: { results: [{ ...spanshRows(r)[0], ...change }] } },
           'Sirius',
           now,
         ),

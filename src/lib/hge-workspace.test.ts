@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { spanshRows } from './spansh';
 import {
   defaultHgeFilters,
   hgePayload,
@@ -120,7 +121,7 @@ describe('HGE operations evidence and workspace', () => {
     localStorage.setItem('frameshift-hge-operations-v1', stored);
     await useHgeWorkspace.persist.rehydrate();
     expect(useHgeWorkspace.getState().entries['live:A'].filters.reference).toBe('Sol');
-    expect(useHgeWorkspace.getState().entries['live:A'].last?.report.data.results[0].name).toBe(
+    expect(spanshRows(useHgeWorkspace.getState().entries['live:A'].last?.report)[0]?.name).toBe(
       'Candidate',
     );
     expect(useHgeWorkspace.getState().entries['replay:A']).toBeUndefined();

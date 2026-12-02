@@ -1,3 +1,4 @@
+import type { NearbySearch } from '../lib/generated/NearbySearch';
 import type {
   Commander,
   Evidence,
@@ -59,6 +60,10 @@ export function observation(fields: Partial<Observation> = {}): Observation {
     biological_confirmed: false,
     ...fields,
   };
+}
+/** A Spansh search; fields left out take the backend's defaults. */
+export function nearbySearch(fields: Partial<NearbySearch> = {}): NearbySearch {
+  return { kind: 'hotspots', system: 'Sol', radius: 100, ...fields };
 }
 export function sale(fields: Partial<Sale> = {}): Sale {
   return {

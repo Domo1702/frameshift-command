@@ -33,10 +33,22 @@ export type HgeVoiceRequest = {
 /** A request this old is ignored: Elite Intel has already given up on it. */
 export const hgeVoiceLifetimeMs = 25000;
 
-/** Not persisted: a request lives only until the HGE Finder page takes it. */
-export const useHgeVoiceSearch = create<{ request: HgeVoiceRequest | null }>(() => ({
+/**
+ * Not persisted: a request lives until the HGE Finder page takes it. The page then arms it while its form takes the
+ * request's filters, and starts the search once they show.
+ */
+export const useHgeVoiceSearch = create<{
+  request: HgeVoiceRequest | null;
+  armed: HgeVoiceRequest | null;
+}>(() => ({
   request: null,
+  armed: null,
 }));
+
+/** The page took the request and is applying its filters; `null` once the search starts or the page closes. */
+export function armHgeSearch(request: HgeVoiceRequest | null) {
+  useHgeVoiceSearch.setState({ armed: request });
+}
 
 const waiting = new Map<number, (outcome: HgeVoiceOutcome) => void>();
 let serial = 0;

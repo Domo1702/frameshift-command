@@ -100,7 +100,7 @@ export function filterMarkets(
       validNumber(r[q.side]) &&
       r[q.side]! > 0 &&
       validNumber(r[volume]) &&
-      r[volume]! >= Math.max(1, q.min_volume) &&
+      r[volume] >= Math.max(1, q.min_volume) &&
       validNumber(r.distance) &&
       r.distance <= q.radius &&
       (!q.large_pad || r.pad === 'L') &&
@@ -146,7 +146,7 @@ export function localMarket(c: Commander | undefined, demo: boolean): MarketRow[
         id: `Journal:${market.MarketID}:${item.symbol}`,
         marketId: market.MarketID,
         station: station.StationName,
-        system: station.StarSystem,
+        system: station.StarSystem ?? '',
         commodity: item.name,
         buy: validNumber(r.BuyPrice) ? r.BuyPrice : null,
         sell: validNumber(r.SellPrice) ? r.SellPrice : null,
@@ -155,8 +155,12 @@ export function localMarket(c: Commander | undefined, demo: boolean): MarketRow[
         distance: 0,
         arrival: station.DistFromStarLS,
         pad:
-          station.LandingPads?.Large > 0 ? 'L' : station.LandingPads?.Medium > 0 ? 'M' : 'Unknown',
-        planetary: /crater|surface|settlement|planetary/i.test(station.StationType),
+          (station.LandingPads?.Large ?? 0) > 0
+            ? 'L'
+            : (station.LandingPads?.Medium ?? 0) > 0
+              ? 'M'
+              : 'Unknown',
+        planetary: /crater|surface|settlement|planetary/i.test(station.StationType ?? ''),
         stationType: station.StationType,
         observedAt: stamp,
         retrievedAt: market.evidence?.retrieved_at ?? stamp,
@@ -186,7 +190,7 @@ export function cargoRows(c?: Commander) {
           validNumber(basis?.cost) &&
           basis.quantity === r.Count &&
           String(basis.ship) === String(c.current_ship)
-            ? (basis.cost as number)
+            ? basis.cost
             : null,
         mission: !!r.MissionID,
         stolen: Number(r.Stolen) > 0,
@@ -287,7 +291,7 @@ export function routeEstimate(
     grossMargin: (sell.sell - buy.buy) * count,
     distance,
     estimatedJumps,
-    observationAge: ages.every((a) => a != null) ? Math.max(...(ages as number[])) : null,
+    observationAge: ages.every((a) => a != null) ? Math.max(...ages) : null,
   };
 }
 export function tradeRoutes(

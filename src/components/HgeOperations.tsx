@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  useEffectEvent,
+  useLayoutEffect,
+} from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,7 +22,7 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
-import type { Commander, JournalRecord, ProviderResult, Signal } from '../lib/types';
+import type { Commander, ProviderResult, Signal } from '../lib/types';
 import { command } from '../lib/bridge';
 import { useApp } from '../lib/store';
 import { hgeRules, hgeRuleSource, hgeRuleVersion, matchingFactions } from '../lib/intelligence';
@@ -32,7 +40,9 @@ import {
   type HgeSort,
 } from '../lib/hge-workspace';
 import { openSystemSearch, systemScope } from '../lib/system-workspace';
+import { spanshResults, type SpanshRow } from '../lib/spansh';
 import {
+  armHgeSearch,
   hgeVoiceLifetimeMs,
   settleHgeSearch,
   takeHgeSearch,
@@ -49,7 +59,7 @@ import { errorText, formatNumber, formatTime } from '../lib/utils';
 import './hge-operations.css';
 
 type Detail =
-  { kind: 'signal'; signal: Signal } | { kind: 'candidate'; row: JournalRecord; search: HgeSearch };
+  { kind: 'signal'; signal: Signal } | { kind: 'candidate'; row: SpanshRow; search: HgeSearch };
 const PAGE_SIZE = 4;
 export function HgeOperations({
   c,
@@ -72,7 +82,7 @@ export function HgeOperations({
   const requestedMaterial = useApp((s) => s.hgeMaterial);
   const voiceRequest = useHgeVoiceSearch((s) => s.request);
   // A voice request whose filters are being applied; it searches once they show in this render.
-  const [armed, setArmed] = useState<HgeVoiceRequest>();
+  const armed = useHgeVoiceSearch((s) => s.armed);
   const rule = hgeRules.find((r) => r.material === filters.material) ?? hgeRules[5];
   const update = (change: Parameters<ReturnType<typeof useHgeWorkspace.getState>['update']>[1]) =>
     useHgeWorkspace.getState().update(scope, change);
@@ -81,7 +91,9 @@ export function HgeOperations({
   const reference = filters.reference.trim() || c?.system?.StarSystem || '';
   const context = JSON.stringify([scope, reference, filters, radius, enabled, demo]);
   const contextRef = useRef(context);
-  contextRef.current = context;
+  useLayoutEffect(() => {
+    contextRef.current = context;
+  }, [context]);
   const generation = useRef(0);
   const [pending, setPending] = useState('');
   const [error, setError] = useState('');
@@ -91,10 +103,7 @@ export function HgeOperations({
     searchRef = useRef<HTMLElement>(null);
   const busy = pending === context;
   const eligible = !!reference && !!c && enabled && !demo;
-  const signals = useMemo(
-    () => confirmedSignals(c, now, includeExpired),
-    [c?.signals, c?.system, now, includeExpired],
-  );
+  const signals = useMemo(() => confirmedSignals(c, now, includeExpired), [c, now, includeExpired]);
   const rows = useMemo(() => (last ? hgeRows(last, sort, now) : []), [last, sort, now]);
   const localPage = Math.min(page, Math.max(0, Math.ceil(rows.length / PAGE_SIZE) - 1));
   const visible = rows.slice(localPage * PAGE_SIZE, (localPage + 1) * PAGE_SIZE);
@@ -118,14 +127,21 @@ export function HgeOperations({
     },
     [],
   );
-  useEffect(() => {
-    generation.current++;
+  // A new search context or a jump starts clean; searches still in flight are abandoned.
+  const resetKey = JSON.stringify([context, visit]);
+  const [shownReset, setShownReset] = useState(resetKey);
+  if (shownReset !== resetKey) {
+    setShownReset(resetKey);
     setPending('');
     setDetail(undefined);
     setError('');
     setPage(0);
-  }, [context, visit]);
+  }
   useEffect(() => {
+    generation.current++;
+  }, [context, visit]);
+  // A discovery request or a material from another screen is applied once, when it arrives.
+  const openDiscovery = useEffectEvent(() => {
     const incoming =
       discovery?.page === 'HGE Finder' && (!discovery.scope || discovery.scope === scope)
         ? discovery
@@ -143,9 +159,13 @@ export function HgeOperations({
       hgeMaterial: undefined,
       ...(incoming ? { discoveryRequest: undefined } : {}),
     });
-  }, [discovery?.serial, requestedMaterial, scope]);
-  // Elite Intel asked for a search: fill in the form as the commander would, following the journal system.
+  });
+  const discoverySerial = discovery?.serial;
   useEffect(() => {
+    openDiscovery();
+  }, [discoverySerial, requestedMaterial, scope]);
+  // Elite Intel asked for a search: fill in the form as the commander would, following the journal system.
+  const takeVoiceRequest = useEffectEvent(() => {
     const request = voiceRequest;
     if (!request) return;
     takeHgeSearch(request.serial);
@@ -160,18 +180,27 @@ export function HgeOperations({
       return refuse('location_unknown', 'The current system is not known yet.');
     filter({ material: selectedRule.material, state: selectedRule.states[0], reference: '' });
     if (request.radius) useApp.getState().setSearchRadius('hge', request.radius);
-    setArmed(request);
-  }, [voiceRequest?.serial]);
+    armHgeSearch(request);
+  });
+  const voiceSerial = voiceRequest?.serial;
+  useEffect(() => {
+    takeVoiceRequest();
+  }, [voiceSerial]);
+  // An armed request belongs to this page; it is dropped when the page closes.
+  useEffect(() => () => armHgeSearch(null), []);
+  // Starts the armed search once the form shows its filters.
+  const startArmedSearch = useEffectEvent((request: HgeVoiceRequest) => {
+    const applied =
+      filters.material === request.material &&
+      !filters.reference.trim() &&
+      (!request.radius || radius === request.radius);
+    if (!applied) return;
+    armHgeSearch(null);
+    void search(0, false, false, request.serial);
+  });
   // After the reset on a context change, so the search started here is not the one it cancels.
   useEffect(() => {
-    if (!armed) return;
-    const applied =
-      filters.material === armed.material &&
-      !filters.reference.trim() &&
-      (!armed.radius || radius === armed.radius);
-    if (!applied) return;
-    setArmed(undefined);
-    void search(0, false, false, armed.serial);
+    if (armed) startArmedSearch(armed);
   }, [armed, context]);
 
   /** `voice` is the serial of the Elite Intel request this search answers, if any. */
@@ -222,7 +251,7 @@ export function HgeOperations({
       if (generation.current === serial) setPending('');
     }
   }
-  const signalIsLive = (s: JournalRecord) => !demo && s.evidence?.provider === 'Journal';
+  const signalIsLive = (s: Signal) => !demo && s.evidence?.provider === 'Journal';
   return (
     <div className="hge-operations">
       <header className="hge-hero">
@@ -475,7 +504,7 @@ export function HgeOperations({
         {changed && !busy && (
           <p className="hge-note">
             Filters or reference changed. Search to apply them; displayed distances still use{' '}
-            {last!.query.system}.
+            {last.query.system}.
           </p>
         )}
         {busy ? (
@@ -573,8 +602,8 @@ export function HgeOperations({
             </footer>
             <div className="hge-provider-pagination">
               <span>
-                {formatNumber(last.report.data.count)} indexed candidate records; not a verified
-                matching-destination count.
+                {formatNumber(spanshResults(last.report)?.count)} indexed candidate records; not a
+                verified matching-destination count.
               </span>
               <button
                 disabled={!eligible || !!changed || last.query.page === 0}
