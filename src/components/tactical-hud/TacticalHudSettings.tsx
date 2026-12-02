@@ -314,6 +314,7 @@ export default function TacticalHudSettings() {
       )}
       <div
         className="tactical-hud-workbench"
+        data-spatial={tab === 'Virtual reality' ? '' : undefined}
         data-exobiology={
           ['Exobiology Intelligence', 'Combat Intelligence', 'Adaptive HUD'].includes(tab)
             ? ''

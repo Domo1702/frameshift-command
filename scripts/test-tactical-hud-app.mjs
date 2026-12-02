@@ -169,7 +169,12 @@ try {
       );
     }, 'VR-only suppresses desktop while SteamVR or the headset is unavailable');
     if (process.env.FRAMESHIFT_VR_SCREENSHOT) {
-      await vr.screenshot({ path: process.env.FRAMESHIFT_VR_SCREENSHOT });
+      await vr
+        .getByText(/Start SteamVR to connect|No OpenVR runtime registered|Headset unavailable/)
+        .waitFor();
+      await vr
+        .getByRole('img', { name: 'Approximate front view of headset panel angles' })
+        .screenshot({ path: process.env.FRAMESHIFT_VR_SCREENSHOT });
     }
     await target.selectOption('automatic');
     await until(async () => {

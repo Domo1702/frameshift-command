@@ -55,6 +55,7 @@ test('VR layouts work without a headset and warn when a panel enters central vis
   const tab = page.getByRole('button', { name: 'Virtual reality', exact: true });
   await tab.click();
   const section = page.getByRole('region', { name: 'Virtual reality settings' });
+  await expect(page.getByRole('heading', { name: 'Cockpit preview' })).toBeHidden();
   await expect(section.getByRole('combobox', { name: 'Presentation target' })).toHaveValue(
     'desktop',
   );
@@ -62,6 +63,9 @@ test('VR layouts work without a headset and warn when a panel enters central vis
   await expect(
     section.getByRole('img', { name: 'Approximate front view of headset panel angles' }),
   ).toBeVisible();
+  await expect
+    .poll(() => section.getByRole('img').evaluate((node) => node.clientWidth))
+    .toBeGreaterThan(260);
   await section.getByRole('textbox', { name: 'Profile name' }).fill('Cobra');
   await section.getByRole('button', { name: 'Save layout', exact: true }).click();
   const yaw = section.getByRole('slider', { name: 'Horizontal angle' });

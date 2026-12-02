@@ -1,3 +1,13 @@
+.tactical-hud-workbench[data-spatial] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tactical-hud-workbench[data-spatial] > .tactical-hud-preview {
+  display: none;
+}
+.tactical-hud-workbench[data-spatial] > .tactical-hud-inspector {
+  max-height: none;
+  overflow: visible;
+}
 .vr-settings,
 .vr-profiles,
 .vr-exclusion-controls {
