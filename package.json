@@ -13,7 +13,7 @@
     "test": "vitest run",
     "test:ui": "playwright test",
     "tauri": "tauri",
-    "desktop:dev": "tauri dev --features desktop",
+    "desktop:dev": "npm run build:hud && tauri dev --features desktop",
     "desktop:build": "tauri build --features desktop",
     "check": "tsc -b && tsc --noEmit -p tests",
     "format": "prettier --write .",
@@ -56,6 +56,6 @@
     "typescript-eslint": "^8.74.0",
     "vite": "^8.3.4",
     "vitest": "^4.1.12",
-    "ws": "8.22.0"
+    "ws": "8.23.1"
   }
 }

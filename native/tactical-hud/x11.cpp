@@ -244,13 +244,18 @@ public:
     }
     const char* name() const override { return "OpenGL/GLX/X11"; }
     bool initialize(std::string& error) override {
+        // On a Wayland session the overlay runs through XWayland: the game (Proton/Wine) is normally an X11 window
+        // there too, so both share one X server and the checks below apply unchanged. Experimental: focus while a
+        // native Wayland window is active, and fullscreen stacking, depend on the compositor.
         const char* session = std::getenv("XDG_SESSION_TYPE");
-        if ((session && std::string_view(session) == "wayland") || (!session && std::getenv("WAYLAND_DISPLAY"))) {
-            error = "Wayland session detected. Tactical HUD requires composited X11.";
+        const bool wayland =
+            (session && std::string_view(session) == "wayland") || (!session && std::getenv("WAYLAND_DISPLAY"));
+        display_ = XOpenDisplay(nullptr);
+        if (!display_) {
+            error = wayland ? "Wayland session without XWayland. Tactical HUD needs an X11 display."
+                            : "No X11 display available";
             return false;
         }
-        display_ = XOpenDisplay(nullptr);
-        if (!display_) { error = "No X11 display available"; return false; }
         XSetErrorHandler(capture_x_error);
         screen_ = DefaultScreen(display_);
         root_ = RootWindow(display_, screen_);

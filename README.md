@@ -113,7 +113,7 @@ Current System Discoveries has [saved vertical resizing](docs/discovery-resize.m
 
 ## Development
 
-Requirements: Node.js 22.12+ (validated with Node 24), npm, Rust 1.90+ with MSVC, Visual Studio C++ Build Tools/Windows SDK and Microsoft WebView2.
+Requirements: Node.js 22.12+ (validated with Node 24), npm, Rust 1.90+ with MSVC, Visual Studio C++ Build Tools/Windows SDK, CMake 3.18+ and Microsoft WebView2.
 
 ```powershell
 npm ci
@@ -121,7 +121,7 @@ npm ci
 npm run desktop:dev
 ```
 
-`npm run dev` runs a simulated browser version without native journal or credential access.
+`npm run desktop:dev` first builds the native Tactical HUD renderer (`npm run build:hud`, CMake; on Linux it needs the X11 and OpenGL development libraries); later runs rebuild only what changed under `native/tactical-hud/`. `npm run dev` runs a simulated browser version without native journal or credential access.
 
 ```powershell
 npm run format:check
