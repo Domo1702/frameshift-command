@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Footprints, Leaf, Maximize2 } from 'lucide-react';
-import type { Commander, JournalRecord } from '../../lib/types';
+import type { Commander } from '../../lib/types';
 import {
   biologicalSignals,
   bodyOrganics,
@@ -10,6 +10,7 @@ import {
   predictOrganics,
   text,
   type ExplorerIndex,
+  type IndexedBody,
 } from '../../lib/explorer';
 import { surfaceWindow, trackExobiology } from '../../lib/surface-client';
 import { desktop } from '../../lib/bridge';
@@ -31,8 +32,8 @@ export function ExplorerBiology({
   onDetails,
   onError,
 }: {
-  body?: JournalRecord;
-  bodies: JournalRecord[];
+  body?: IndexedBody;
+  bodies: IndexedBody[];
   index: ExplorerIndex;
   c?: Commander;
   demo: boolean;
@@ -40,8 +41,8 @@ export function ExplorerBiology({
   connected: boolean;
   species?: string;
   onSpecies: (id: string) => void;
-  onBody: (b: JournalRecord) => void;
-  onDetails: (b: JournalRecord) => void;
+  onBody: (b: IndexedBody) => void;
+  onDetails: (b: IndexedBody) => void;
   onError: (e: string) => void;
 }) {
   const [tracker, setTracker] = useState(false),

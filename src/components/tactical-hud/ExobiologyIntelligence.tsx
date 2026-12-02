@@ -245,7 +245,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
       }
     }
     void refresh();
-    const interval = window.setInterval(refresh, 2500);
+    const interval = window.setInterval(() => void refresh(), 2500);
     return () => {
       alive = false;
       window.clearInterval(interval);
@@ -506,7 +506,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                 size="sm"
                 variant="outline"
                 disabled={busy}
-                onClick={() => control('removeWaypoint', point.id)}
+                onClick={() => void control('removeWaypoint', point.id)}
               >
                 Remove
               </Button>
@@ -563,7 +563,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                 !waypoint.longitude
               }
               onClick={() =>
-                control('addWaypoint', {
+                void control('addWaypoint', {
                   name: waypoint.name,
                   latitude: Number(waypoint.latitude),
                   longitude: Number(waypoint.longitude),
@@ -614,7 +614,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                       disabled={busy}
                       size="sm"
                       variant="outline"
-                      onClick={() => control('reconcile', { id: entry.id, status })}
+                      onClick={() => void control('reconcile', { id: entry.id, status })}
                     >
                       Mark {status}
                     </Button>
@@ -653,7 +653,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
             {!trip ? (
               <Button
                 disabled={busy || !expeditionName.trim()}
-                onClick={() => control('start', expeditionName)}
+                onClick={() => void control('start', expeditionName)}
               >
                 Start expedition
               </Button>
@@ -663,25 +663,29 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                   size="sm"
                   variant="outline"
                   disabled={busy || !expeditionName.trim()}
-                  onClick={() => control('rename', expeditionName)}
+                  onClick={() => void control('rename', expeditionName)}
                 >
                   Rename expedition
                 </Button>
                 {trip.status === 'active' ? (
-                  <Button disabled={busy} onClick={() => control('pause')}>
+                  <Button disabled={busy} onClick={() => void control('pause')}>
                     Pause expedition
                   </Button>
                 ) : (
-                  <Button disabled={busy} onClick={() => control('resume')}>
+                  <Button disabled={busy} onClick={() => void control('resume')}>
                     Resume expedition
                   </Button>
                 )}
                 {trip.status !== 'awaitingSale' && (
-                  <Button variant="outline" disabled={busy} onClick={() => control('awaitSale')}>
+                  <Button
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => void control('awaitSale')}
+                  >
                     Await Vista sale
                   </Button>
                 )}
-                <Button variant="outline" disabled={busy} onClick={() => control('complete')}>
+                <Button variant="outline" disabled={busy} onClick={() => void control('complete')}>
                   Complete expedition
                 </Button>
               </>
@@ -738,7 +742,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                 size="sm"
                 variant="outline"
                 disabled={busy}
-                onClick={() => control('settings', { ...settings, ...preset })}
+                onClick={() => void control('settings', { ...settings, ...preset })}
               >
                 {label}
               </Button>
@@ -843,20 +847,20 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
             </select>
           </Field>
           <div className="tactical-hud-actions">
-            <Button disabled={!desktop || busy} onClick={() => replayTo(0)}>
+            <Button disabled={!desktop || busy} onClick={() => void replayTo(0)}>
               Load replay
             </Button>
             <Button
               variant="outline"
               disabled={busy || !replay || replayStep === 0}
-              onClick={() => replayTo(replayStep - 1)}
+              onClick={() => void replayTo(replayStep - 1)}
             >
               Previous event
             </Button>
             <Button
               variant="outline"
               disabled={busy || !replay || replayStep >= replay.eventCount}
-              onClick={() => replayTo(replayStep + 1)}
+              onClick={() => void replayTo(replayStep + 1)}
             >
               Next event
             </Button>

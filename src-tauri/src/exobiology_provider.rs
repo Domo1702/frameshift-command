@@ -1,6 +1,55 @@
 use crate::{db::Result, providers::ProviderResult};
 use chrono::{Duration, Utc};
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+
+/// A body as community reports describe it: its physical facts from Spansh and the organisms reported on it.
+/// Field names follow the journal's so the exobiology rules read it like a scanned body.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct CommunityBody {
+    #[serde(rename = "BodyID")]
+    #[ts(type = "number")]
+    pub body_id: u64,
+    pub body: String,
+    #[serde(rename = "PlanetClass")]
+    pub planet_class: Option<String>,
+    #[serde(rename = "Landable")]
+    pub landable: Option<bool>,
+    #[serde(rename = "Atmosphere")]
+    pub atmosphere: Option<String>,
+    #[serde(rename = "AtmosphereType")]
+    pub atmosphere_type: Option<String>,
+    #[serde(rename = "SurfaceTemperature")]
+    pub surface_temperature: Option<f64>,
+    /// m/s².
+    #[serde(rename = "SurfaceGravity")]
+    pub surface_gravity: Option<f64>,
+    /// Pascals.
+    #[serde(rename = "SurfacePressure")]
+    pub surface_pressure: Option<f64>,
+    #[serde(rename = "DistanceFromArrivalLS")]
+    pub distance_from_arrival_ls: Option<f64>,
+    #[serde(rename = "Volcanism")]
+    pub volcanism: Option<String>,
+    /// Organisms reported there (never Canonn's guesses).
+    pub reported_species: Vec<String>,
+    /// The biological signal count reported there.
+    #[ts(type = "number | null")]
+    pub reported_signals: Option<u64>,
+    pub updated_at: Option<String>,
+}
+
+/// Community exobiology for one system (the data of its provider result).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct CommunityExobiology {
+    pub system: String,
+    pub address: Option<String>,
+    pub bodies: Vec<CommunityBody>,
+    pub physical_source: String,
+    pub biology_source: String,
+}
 
 pub const ENDPOINT: &str =
     "https://us-central1-canonn-api-236217.cloudfunctions.net/query/codex/biostats";
@@ -36,7 +85,7 @@ pub fn normalize(data: &Value, system: &str, address: &str) -> Result<Value> {
         .as_array()
         .filter(|b| b.len() <= 2000)
         .ok_or("Unknown Canonn body schema")?;
-    let result: Vec<Value> = bodies
+    let result: Vec<CommunityBody> = bodies
         .iter()
         .filter_map(|b| {
             let id = b["bodyId"].as_u64()?;
@@ -60,19 +109,32 @@ pub fn normalize(data: &Value, system: &str, address: &str) -> Result<Value> {
                         .find(|(k, _)| k.to_ascii_lowercase().contains("biological"))
                 })
                 .and_then(|(_, v)| v.as_u64());
-            Some(json!({"BodyID":id,"body":name,"PlanetClass":b["subType"],
-            "Landable":b["isLandable"],"Atmosphere":b["atmosphereType"],
-            "AtmosphereType":b["atmosphereType"],"SurfaceTemperature":b["surfaceTemperature"],
-            "SurfaceGravity":b["gravity"].as_f64().map(|n|n*9.80665),
-            "SurfacePressure":b["surfacePressure"].as_f64().map(|n|n*101325.0),
-            "DistanceFromArrivalLS":b["distanceToArrival"],"Volcanism":b["volcanismType"],
-            "reported_species":organisms,"reported_signals":signals,"updated_at":b["updateTime"]}))
+            let text = |key: &str| b[key].as_str().map(str::to_owned);
+            Some(CommunityBody {
+                body_id: id,
+                body: name.to_owned(),
+                planet_class: text("subType"),
+                landable: b["isLandable"].as_bool(),
+                atmosphere: text("atmosphereType"),
+                atmosphere_type: text("atmosphereType"),
+                surface_temperature: b["surfaceTemperature"].as_f64(),
+                surface_gravity: b["gravity"].as_f64().map(|n| n * 9.80665),
+                surface_pressure: b["surfacePressure"].as_f64().map(|n| n * 101325.0),
+                distance_from_arrival_ls: b["distanceToArrival"].as_f64(),
+                volcanism: text("volcanismType"),
+                reported_species: organisms,
+                reported_signals: signals,
+                updated_at: text("updateTime"),
+            })
         })
         .collect();
-    Ok(
-        json!({"system":name,"address":s["id64"].as_u64().map(|v|v.to_string()),"bodies":result,
-        "physical_source":"Spansh via Canonn","biology_source":"Canonn Codex/organic reports"}),
-    )
+    Ok(json!(CommunityExobiology {
+        system: name.to_owned(),
+        address: s["id64"].as_u64().map(|v| v.to_string()),
+        bodies: result,
+        physical_source: "Spansh via Canonn".into(),
+        biology_source: "Canonn Codex/organic reports".into(),
+    }))
 }
 
 pub use crate::http::FetchError;

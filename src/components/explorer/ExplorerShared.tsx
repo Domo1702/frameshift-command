@@ -3,8 +3,8 @@ import { Orbit, Info, Copy } from 'lucide-react';
 import { useState } from 'react';
 import { LocationArtwork } from '../LocationArtwork';
 import { systemArtwork } from '../../lib/system-intelligence';
-import { known, text } from '../../lib/explorer';
-import type { JournalRecord } from '../../lib/types';
+import { known, text, type BodyFacts } from '../../lib/explorer';
+
 export function ExplorerPanel({
   title,
   children,
@@ -45,13 +45,13 @@ export function Note({ children }: { children: ReactNode }) {
     </p>
   );
 }
-export function BodyArt({ body }: { body?: JournalRecord }) {
+export function BodyArt({ body }: { body?: BodyFacts }) {
   const kind = text(body?.PlanetClass).toLowerCase();
   const src = body?.StarType
     ? `/art/console/system-${['M', 'K', 'L', 'T', 'Y'].includes(body.StarType) ? 'orange-dwarf' : 'blue-white'}.webp`
     : kind
       ? `/art/console/system-${kind.includes('gas giant') ? 'ringed-giant' : kind.includes('ice') || kind.includes('icy') ? 'ice-nebula' : kind.includes('water') || kind.includes('earth') ? 'dark-atmosphere' : 'rocky-worlds'}.webp`
-      : systemArtwork(text(body?.body || body?.name) || 'Unknown');
+      : systemArtwork(body?.body || 'Unknown');
   return <LocationArtwork src={src} />;
 }
 export function Status({ children, kind = 'info' }: { children: ReactNode; kind?: string }) {

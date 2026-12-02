@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react';
-import type { Commander, JournalRecord } from '../../lib/types';
+import { useEffectEvent, useLayoutEffect, useRef } from 'react';
+import type { Commander, Observation } from '../../lib/types';
 import { discoveryValue, explorerIndex } from '../../lib/explorer';
 import {
   loadExplorerWorkspace,
@@ -40,7 +40,8 @@ export function ExplorerNotifications({
     // WHY: this background runtime has no screen; the Explorer screen loads the same workspace and shows the error.
     void loadExplorerWorkspace(scope).catch(() => {});
   }, [scope]);
-  useLayoutEffect(() => {
+  // Runs when the Explorer records a new observation; reads the current preferences without re-running on their change.
+  const observe = useEffectEvent(() => {
     const recent = c?.explorer?.recent ?? [],
       connection = `${scope}:${demo}:${watching}`;
     if (seen.current.connection !== connection) {
@@ -52,7 +53,7 @@ export function ExplorerNotifications({
     seen.current.ids = new Set(recent.map((r) => r.id));
     if (demo || !watching || c?.id !== useApp.getState().snapshot?.state.active) return;
     const base = (
-      r: JournalRecord,
+      r: Observation,
     ): Omit<
       NotificationInput,
       'severity' | 'title' | 'description' | 'verification' | 'dedupKey'
@@ -174,6 +175,10 @@ export function ExplorerNotifications({
             : {}),
         });
     }
-  }, [scope, c?.explorer?.revision, demo, watching]);
+  });
+  const revision = c?.explorer?.revision;
+  useLayoutEffect(() => {
+    observe();
+  }, [scope, revision, demo, watching]);
   return null;
 }

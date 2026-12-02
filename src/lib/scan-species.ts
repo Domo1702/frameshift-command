@@ -1,11 +1,11 @@
-import type { Commander, JournalRecord } from './types';
+import type { Commander, Observation } from './types';
 import { explorerIndex } from './explorer';
 import { fnv1a32 } from './utils';
 import { biologyBodies } from './exobiology-intelligence';
 import type { NotificationEvent } from './notification-core';
 
 export function scanSpeciesKey(
-  row: JournalRecord,
+  row: Observation,
   scan: NonNullable<NotificationEvent['scanSpecies']>,
 ) {
   const contents = JSON.stringify([scan.body, [...scan.species].sort()]);
@@ -15,7 +15,7 @@ export function scanSpeciesKey(
 /** Reuse Explorer's supported matches; never promote a scan prediction to an identification. */
 export function scanSpecies(
   c: Commander | undefined,
-  row: JournalRecord,
+  row: Observation,
   predictions: boolean,
 ): NotificationEvent['scanSpecies'] {
   if (!['Scan', 'SAAScanComplete', 'SAASignalsFound', 'FSSBodySignals'].includes(row.event))

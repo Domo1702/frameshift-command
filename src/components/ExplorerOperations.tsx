@@ -1,9 +1,17 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useEffectEvent } from 'react';
 import { Compass, History, MapPin, Settings2, Ship, User, Wallet } from 'lucide-react';
-import type { Commander, JournalRecord } from '../lib/types';
+import type { Commander } from '../lib/types';
 import { useApp } from '../lib/store';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
-import { explorerIndex, gameRoute, known, systemId, text, type Waypoint } from '../lib/explorer';
+import {
+  explorerIndex,
+  gameRoute,
+  known,
+  systemId,
+  text,
+  type Waypoint,
+  type IndexedBody,
+} from '../lib/explorer';
 import {
   explorerViews,
   loadExplorerWorkspace,
@@ -41,16 +49,19 @@ export function ExplorerOperations({
     saved = useExplorerWorkspace((s) => s.entries[scope]);
   const session = saved ?? newExplorerSession(),
     view = session.view;
-  const index = useMemo(() => explorerIndex(c, scope), [c?.explorer, c?.surface_bodies, scope]);
+  // explorerIndex caches the index per commander and Explorer revision, so this returns the same object between events.
+  const index = explorerIndex(c, scope);
   const activeId = useApp((s) => s.snapshot?.state.active),
     connected = useApp((s) => s.snapshot?.connection.status === 'Watching');
   const [error, setError] = useState(''),
-    [detail, setDetail] = useState<JournalRecord>(),
+    [detail, setDetail] = useState<IndexedBody>(),
     [history, setHistory] = useState(false),
     [settings, setSettings] = useState(false);
   const container = useRef<HTMLDivElement>(null),
     scopeRef = useRef(scope);
-  scopeRef.current = scope;
+  useLayoutEffect(() => {
+    scopeRef.current = scope;
+  }, [scope]);
   const simpleOverview = view === 'Overview';
   useLayoutEffect(() => {
     if (!simpleOverview || !container.current) return;
@@ -90,9 +101,11 @@ export function ExplorerOperations({
       setError(`Could not load Explorer preferences: ${e}`),
     );
   }, [scope]);
+  // The saved position is restored when the view opens, not again each time it is saved.
+  const savedScroll = useEffectEvent((v: ExplorerView) => session.scroll[v] ?? 0);
   useLayoutEffect(() => {
     const main = document.scrollingElement;
-    if (main) main.scrollTop = session.scroll[view] ?? 0;
+    if (main) main.scrollTop = savedScroll(view);
     return () => {
       if (main) {
         useExplorerWorkspace.getState().update(scope, {
@@ -112,22 +125,11 @@ export function ExplorerOperations({
     bodies = index.bodies.get(selectedSystem) ?? [];
   const body =
     bodies.find((b) => b.key === session.body) ||
-    bodies.find((b) =>
-      b.signals?.some((s: JournalRecord) => text(s.Type).toLowerCase().includes('biological')),
-    ) ||
+    bodies.find((b) => b.signals?.some((s) => text(s.Type).toLowerCase().includes('biological'))) ||
     bodies[0];
-  const liveRoute = useMemo(
-    () => gameRoute(c),
-    [
-      c?.explorer?.revision,
-      c?.explorer?.route?.timestamp,
-      c?.system?.SystemAddress,
-      c?.system?.StarSystem,
-    ],
-  );
   const route: Waypoint[] =
     session.mode === 'In-game Route'
-      ? liveRoute
+      ? gameRoute(c)
       : (session.mode === 'Imported CSV' ? session.imported : session.destinations).map((w) => {
           const observed =
             index.systems.get(w.address ?? '') ?? index.byName.get(w.system.trim().toLowerCase());
@@ -142,7 +144,7 @@ export function ExplorerOperations({
         });
   const knowledge = useRouteKnowledge(c, route, demo, external);
   const changeView = (next: ExplorerView) => update({ view: next });
-  const biology = (b?: JournalRecord, species?: string) => {
+  const biology = (b?: { key?: string }, species?: string) => {
     setDetail(undefined);
     update({ view: 'Exobiology', body: b?.key ?? body?.key, species });
   };

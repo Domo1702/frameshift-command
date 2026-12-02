@@ -243,6 +243,48 @@ pub struct Collection {
     pub variant_id: Option<String>,
 }
 
+/// An organism worth sampling on a body: one already sampled there (confirmed) or one the occurrence rules predict.
+/// Built by the exobiology engine (`exobiology_intelligence::opportunity`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct ExobiologyCandidate {
+    pub species_id: String,
+    pub species: String,
+    /// Reference value in credits.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional, type = "number")]
+    pub value: Option<u64>,
+    pub confirmed: bool,
+    #[serde(default)]
+    pub body: String,
+    /// Identifies the candidate for de-duplicating notifications: system, body, species, confirmed or predicted.
+    #[serde(default)]
+    pub signature: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub genus: Option<String>,
+    /// Predicted with every required condition known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub supported: Option<bool>,
+    /// Predicted with a condition the journal did not report.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub tentative: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub missing_context: Option<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub source: Option<String>,
+    #[serde(flatten)]
+    #[ts(skip)]
+    pub other: Map<String, Value>,
+}
+
 /// One Explorer event as the history shows it.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, ts_rs::TS)]
 #[ts(export)]
@@ -284,11 +326,10 @@ pub struct Observation {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub collection: Option<Collection>,
-    // WHY: the exobiology prediction for the body, as the rule engine returns it; the engine works on JSON because
-    // the front end evaluates the same rules (see `exobiology_intelligence`).
+    /// The most valuable organism this event points to on the body, confirmed or predicted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional, type = "Record<string, any>")]
-    pub exobiology: Option<Value>,
+    #[ts(optional)]
+    pub exobiology: Option<ExobiologyCandidate>,
     #[serde(flatten)]
     #[ts(skip)]
     pub other: Map<String, Value>,

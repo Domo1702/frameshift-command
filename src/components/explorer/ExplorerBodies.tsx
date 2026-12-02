@@ -8,8 +8,8 @@ import {
   known,
   predictOrganics,
   text,
+  type IndexedBody,
 } from '../../lib/explorer';
-import type { JournalRecord } from '../../lib/types';
 import { StudioModal } from '../studio/StudioModal';
 import { ExplorerPanel, Fact, Note, Status, CopyText, BodyArt } from './ExplorerShared';
 import { PriorDiscovery } from './PriorDiscovery';
@@ -19,10 +19,10 @@ export function BodyDetails({
   onClose,
   onBiology,
 }: {
-  body: JournalRecord;
+  body: IndexedBody;
   index: ExplorerIndex;
   onClose: () => void;
-  onBiology: (b: JournalRecord) => void;
+  onBiology: (b: IndexedBody) => void;
 }) {
   const [tab, setTab] = useState('Overview');
   return (
@@ -96,7 +96,7 @@ export function BodyDetails({
               />
             ))}
             <h3>Atmospheric composition</h3>
-            {(body.AtmosphereComposition ?? []).map((r: JournalRecord) => (
+            {(body.AtmosphereComposition ?? []).map((r) => (
               <Fact key={r.Name} label={r.Name} value={known(r.Percent, '%')} />
             ))}
             {!body.Composition && !body.AtmosphereComposition && (
@@ -150,9 +150,9 @@ export function ExplorerBodies({
   onSelect,
   onBiology,
 }: {
-  bodies: JournalRecord[];
-  onSelect: (b: JournalRecord) => void;
-  onBiology: (b: JournalRecord) => void;
+  bodies: IndexedBody[];
+  onSelect: (b: IndexedBody) => void;
+  onBiology: (b: IndexedBody) => void;
 }) {
   const [query, setQuery] = useState(''),
     [filter, setFilter] = useState('All bodies'),
@@ -163,7 +163,7 @@ export function ExplorerBodies({
       (filter === 'All bodies' ||
         (filter === 'Stars' && b.StarType) ||
         (filter === 'Planets' && b.PlanetClass) ||
-        (filter === 'Moons' && b.Parents?.some((p: JournalRecord) => p.Planet != null)) ||
+        (filter === 'Moons' && b.Parents?.some((p) => p.Planet != null)) ||
         (filter === 'Landable' && b.Landable) ||
         (filter === 'Atmospheres' && b.AtmosphereType && b.AtmosphereType !== 'None') ||
         (filter === 'Rings' && b.Rings?.length) ||

@@ -129,7 +129,7 @@ export function ExplorerSimpleOverview({
   const listedBodies = [...(targets.length ? targets : bodies)].sort(
     (a, b) => (a.DistanceFromArrivalLS ?? Infinity) - (b.DistanceFromArrivalLS ?? Infinity),
   );
-  const upcoming = useMemo(() => routeSummary(route, c, index), [route, c?.system, index]);
+  const upcoming = useMemo(() => routeSummary(route, c, index), [route, c, index]);
   const findings = useMemo(() => biologyFindings(biology), [biology]);
   const primary = bodies.find(
     (b) => b.StarType && (!b.Parents?.length || b.DistanceFromArrivalLS === 0),

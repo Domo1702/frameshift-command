@@ -1,5 +1,11 @@
-import type { Commander, JournalRecord } from '../../lib/types';
-import { systemId, type ExplorerIndex, type Waypoint } from '../../lib/explorer';
+import type { Commander } from '../../lib/types';
+import {
+  systemId,
+  type ExplorerIndex,
+  type Waypoint,
+  type IndexedBody,
+  type IndexedSystem,
+} from '../../lib/explorer';
 import type { ExplorerSession } from '../../lib/explorer-workspace';
 import { ExplorerSimpleOverview } from './ExplorerSimpleOverview';
 import type { useRouteKnowledge } from '../../lib/use-route-knowledge';
@@ -8,15 +14,16 @@ export type ExplorerOverviewProps = {
   c?: Commander;
   demo: boolean;
   index: ExplorerIndex;
-  bodies: JournalRecord[];
+  bodies: IndexedBody[];
   route: Waypoint[];
   knowledge: ReturnType<typeof useRouteKnowledge>;
-  system?: JournalRecord;
+  system?: IndexedSystem;
   session: ExplorerSession;
   update: (patch: Partial<ExplorerSession>) => void;
   onRoute: () => void;
-  onBody: (body: JournalRecord) => void;
-  onBiologyBody: (body: JournalRecord, species?: string) => void;
+  onBody: (body: IndexedBody) => void;
+  /** Opens Exobiology on a body; only its key is used, so a body known from community reports works too. */
+  onBiologyBody: (body?: { key?: string }, species?: string) => void;
   onHistory: () => void;
   onSettings: () => void;
   onAllBodies: () => void;

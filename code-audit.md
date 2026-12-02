@@ -467,6 +467,17 @@ code reached in this stage. Each finding names the stage where the detailed work
    `no-unused-vars` allows dropping a field with a rest pattern (`ignoreRestSiblings`). Left: 1,071 problems in 96
    files, almost all `no-unsafe-*` from `JournalRecord` (`Record<string, any>`, 271 uses) and from
    `ProviderResult.data`, which community data reaches the front end as; retiring both is the next step.
+   Batch 2, Explorer and exobiology: 21 files left the list (96 to 75), and every Explorer and exobiology file now
+   passes. Observations carry a typed exobiology candidate (`ExobiologyCandidate`), and the Canonn provider builds its
+   data from typed `CommunityExobiology` / `CommunityBody` (same JSON), read on the front end through one
+   `communityBodies` helper with a `WHY` on the single cast. The Explorer index, screens and the TypeScript rule engine
+   take typed bodies (`IndexedBody`, `IndexedSystem`, and `BodyFacts` for any body the rules read, including
+   community-only ones); the History view maps its three record kinds to one row type. Tests build fixtures through
+   `observation()` and the typed prediction-case fixture (`src/test/prediction-cases.ts`). Hooks: the Explorer index is
+   read from `explorerIndex`'s own per-revision cache instead of a hand-picked `useMemo`, and the narrow effects
+   (observation notifications, community sightings, scroll restore) read current values through `useEffectEvent`.
+   Dead fallbacks removed: `BodyArt` read a body `name` that bodies never have. Left: 897 problems in 75 files;
+   `JournalRecord` has 164 uses left.
 
 10. `src/lib/navigation-action.ts:11`, `src/lib/voice.ts:35`, `src/lib/tactical-hud/store.ts:34`,
     `src/lib/explorer-workspace.ts:73`, `src/lib/use-route-knowledge.ts:11`: **The same "serialise writes" mechanism is

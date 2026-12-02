@@ -547,7 +547,8 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         biological_confirmed,
         evidence: Some(evidence.clone()),
         collection,
-        exobiology: crate::exobiology_intelligence::opportunity(c, v),
+        exobiology: crate::exobiology_intelligence::opportunity(c, v)
+            .and_then(|candidate| crate::state::typed(candidate, "Exobiology candidate")),
         other: Default::default(),
     };
     if event == "Died" && stamp > c.explorer.last_death {

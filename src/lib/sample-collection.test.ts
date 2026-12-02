@@ -1,14 +1,15 @@
 import { expect, it } from 'vitest';
+import { observation } from '../test/arrival-fixtures';
 import { sampleCollection } from './sample-collection';
 import { NotificationManager, defaultNotificationSettings } from './notification-core';
-const row = {
+const row = observation({
   event: 'ScanOrganic',
   scan_type: 'Log',
   species_id: '$Codex_Ent_Stratum_07_Name;',
   species: 'Stratum Tectonicas',
   system_key: '1',
   body_id: 2,
-};
+});
 it('uses recorded names and progress while retaining unknown partial sampling', () => {
   expect(sampleCollection(undefined, row)).toMatchObject({
     name: 'Stratum Tectonicas',
@@ -22,7 +23,12 @@ it('uses recorded names and progress while retaining unknown partial sampling', 
     sampleCollection(undefined, {
       ...row,
       scan_type: 'Sample',
-      collection: { progress: 2, variant: 'Stratum Tectonicas - Emerald' },
+      collection: {
+        progress: 2,
+        complete: false,
+        variant: 'Stratum Tectonicas - Emerald',
+        variant_id: null,
+      },
     }),
   ).toMatchObject({ name: 'Stratum Tectonicas - Emerald', progress: 2 });
   expect(sampleCollection(undefined, { ...row, scan_type: 'Analyse' })).toMatchObject({

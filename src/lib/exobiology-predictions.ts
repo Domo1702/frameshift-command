@@ -1,13 +1,13 @@
 import rules from '../../data/exobiology-rules.json';
 import reference from '../../data/exobiology-reference.json';
-import type { JournalRecord } from './types';
+import type { BodyFacts } from './explorer';
 import { occurrenceConditions, type OccurrenceRule } from './exobiology-conditions';
 import { contextVersion, speciesContext } from './exobiology-context';
 
 export const biologyRuleVersion = `${rules.version}+${contextVersion}`;
 export const biologyRuleSource = rules.source;
 const species = new Map(reference.species.map((s) => [s.id, s]));
-export type PredictionContext = { bodies?: readonly JournalRecord[]; coords?: unknown };
+export type PredictionContext = { bodies?: readonly BodyFacts[]; coords?: unknown };
 export type EnvironmentPrediction = {
   id: string;
   name: string;
@@ -21,13 +21,13 @@ export type EnvironmentPrediction = {
 };
 export const bioNormalize = (s: unknown) =>
   typeof s === 'string' ? s.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
-export function governingStars(body: JournalRecord, context: PredictionContext): JournalRecord[] {
-  const result: JournalRecord[] = [],
+export function governingStars(body: BodyFacts, context: PredictionContext): BodyFacts[] {
+  const result: BodyFacts[] = [],
     visited = new Set<number>();
   let declaredStar = false;
-  const visit = (row: JournalRecord, depth: number) => {
+  const visit = (row: BodyFacts, depth: number) => {
     if (depth > 32) return;
-    for (const parent of Array.isArray(row.Parents) ? row.Parents : []) {
+    for (const parent of row.Parents ?? []) {
       for (const [kind, id] of Object.entries(parent)) {
         if (kind === 'Star') declaredStar = true;
         if (!['Star', 'Planet', 'Null'].includes(kind) || typeof id !== 'number' || visited.has(id))
@@ -46,7 +46,7 @@ export function governingStars(body: JournalRecord, context: PredictionContext):
   return result.length || declaredStar ? result : (context.bodies ?? []).filter((b) => b.StarType);
 }
 export function environmentPredictions(
-  body: JournalRecord,
+  body: BodyFacts,
   context: PredictionContext = {},
 ): EnvironmentPrediction[] {
   if (
@@ -64,17 +64,14 @@ export function environmentPredictions(
     bioNormalize(body.AtmosphereType).replace('sulfur', 'sulphur') !== described
   )
     return [];
-  const genuses: JournalRecord[] = Array.isArray(body.genuses) ? body.genuses : [];
+  const genuses = body.genuses ?? [];
   const stars = governingStars(body, context);
-  const biological = (Array.isArray(body.signals) ? body.signals : []).filter((r: JournalRecord) =>
+  const biological = (body.signals ?? []).filter((r) =>
     bioNormalize(r.Type).includes('biological'),
   );
   const signalCount =
-    biological.length &&
-    biological.every(
-      (r: JournalRecord) => typeof r.Count === 'number' && Number.isFinite(r.Count) && r.Count >= 0,
-    )
-      ? biological.reduce((total: number, r: JournalRecord) => total + r.Count, 0)
+    biological.length && biological.every((r) => Number.isFinite(r.Count) && r.Count >= 0)
+      ? biological.reduce((total, r) => total + r.Count, 0)
       : undefined;
   if (signalCount === 0) return [];
   return (rules.rules as unknown as OccurrenceRule[]).flatMap((rule) => {

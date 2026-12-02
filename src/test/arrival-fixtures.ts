@@ -3,6 +3,7 @@ import type {
   Evidence,
   ExplorerSystem,
   NavigationRoute,
+  Observation,
   Organic,
   ProviderResult,
   Sale,
@@ -38,6 +39,24 @@ export function organic(fields: Partial<Organic> = {}): Organic {
     progress: null,
     complete: false,
     samples: [],
+    ...fields,
+  };
+}
+export function observation(fields: Partial<Observation> = {}): Observation {
+  return {
+    id: '',
+    event: '',
+    timestamp: '',
+    system: '',
+    system_key: '',
+    body: '',
+    body_id: null,
+    species: '',
+    species_id: null,
+    name: '',
+    region: '',
+    scan_type: null,
+    biological_confirmed: false,
     ...fields,
   };
 }

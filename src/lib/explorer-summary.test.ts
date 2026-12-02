@@ -1,19 +1,27 @@
 import { expect, it } from 'vitest';
 import { explorerIndex, type Waypoint } from './explorer';
 import { routeSummary, waypointBody, waypointDiscovery } from './explorer-summary';
-import type { Commander } from './types';
+import type { Commander, SurfaceBody } from './types';
+import type { IndexedBody, IndexedSystem } from './explorer';
+import { surfaceBody } from '../test/arrival-fixtures';
+
+const body = (fields: Partial<SurfaceBody>): IndexedBody => ({
+  ...surfaceBody(fields),
+  key: fields.body ?? '',
+});
+const system = (id: string): IndexedSystem => ({ id, name: null, address: null });
 
 it('marks a system route only from its recorded arrival star, without borrowing a planet or companion star flag', () => {
   const index = {
     ...explorerIndex(),
-    systems: new Map([['1', { id: '1' }]]),
+    systems: new Map([['1', system('1')]]),
     bodies: new Map([
       [
         '1',
         [
-          { body: 'Alpha 1', WasDiscovered: false },
-          { body: 'Alpha B', StarType: 'M', DistanceFromArrivalLS: 500, WasDiscovered: true },
-          { body: 'Alpha A', StarType: 'G', DistanceFromArrivalLS: 0, WasDiscovered: false },
+          body({ body: 'Alpha 1', WasDiscovered: false }),
+          body({ body: 'Alpha B', StarType: 'M', DistanceFromArrivalLS: 500, WasDiscovered: true }),
+          body({ body: 'Alpha A', StarType: 'G', DistanceFromArrivalLS: 0, WasDiscovered: false }),
         ],
       ],
     ]),
@@ -31,12 +39,12 @@ it('resolves Exobiology route bodies only inside their recorded system', () => {
   const index = {
     ...explorerIndex(),
     systems: new Map([
-      ['1', { id: '1' }],
-      ['2', { id: '2' }],
+      ['1', system('1')],
+      ['2', system('2')],
     ]),
     bodies: new Map([
-      ['1', [{ body: 'Alpha A 1', WasDiscovered: false }]],
-      ['2', [{ body: 'Beta A 1', WasDiscovered: true }]],
+      ['1', [body({ body: 'Alpha A 1', WasDiscovered: false })]],
+      ['2', [body({ body: 'Beta A 1', WasDiscovered: true })]],
     ]),
   };
   expect(waypointBody({ system: 'Alpha', address: '1', body: 'A 1' }, index)?.WasDiscovered).toBe(
@@ -75,13 +83,13 @@ it('keeps missing coordinates unknown and marks incomplete recorded value subtot
   // Each call gets an isolated fixture rather than mutating the cached empty index.
   const own = {
     ...index,
-    systems: new Map([['2', { id: '2' }]]),
+    systems: new Map([['2', system('2')]]),
     bodies: new Map([
       [
         '2',
         [
-          { scanned_at: 'now', StarType: 'M', StellarMass: 1 },
-          { scanned_at: 'now', PlanetClass: 'Unsupported' },
+          body({ scanned_at: 'now', StarType: 'M', StellarMass: 1 }),
+          body({ scanned_at: 'now', PlanetClass: 'Unsupported' }),
         ],
       ],
     ]),

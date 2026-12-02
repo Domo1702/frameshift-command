@@ -2,11 +2,77 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { command } from '../../lib/bridge';
-import type { Commander, JournalRecord, Observation } from '../../lib/types';
-import { csv, known, organicName, text, type ExplorerIndex } from '../../lib/explorer';
+import type { Commander, Observation, Organic, Sale } from '../../lib/types';
+import { csv, known, organicName, type ExplorerIndex } from '../../lib/explorer';
 import { exportCsv } from '../../lib/explorer-workspace';
 import { StudioModal } from '../studio/StudioModal';
 import { CopyText, Note, Status } from './ExplorerShared';
+/** One table row: an observation, a checklist organism or a sale, as the table, filters and export show it. */
+type HistoryRow = {
+  id: string;
+  /** The event, empty for an organism (which shows only under "All categories"). */
+  event: string;
+  timestamp: string;
+  system: string;
+  body: string;
+  /** What the third column shows first: the organism's name, otherwise the event. */
+  title: string;
+  /** The species or Codex entry for the export. */
+  entry: string;
+  species: string;
+  name: string;
+  region: string;
+  progress: number | null;
+  total: number | null;
+  /** The texts the search box matches. */
+  search: string[];
+};
+const unidentified = 'Unidentified organism';
+const observationRow = (o: Observation): HistoryRow => ({
+  id: o.id,
+  event: o.event,
+  timestamp: o.timestamp,
+  system: o.system,
+  body: o.body,
+  title: o.event,
+  entry: o.species || o.name || unidentified,
+  species: o.species,
+  name: o.name,
+  region: o.region,
+  progress: null,
+  total: null,
+  search: [o.system, o.body, o.species, o.name],
+});
+const organicRow = (o: Organic): HistoryRow => ({
+  id: o.id,
+  event: '',
+  timestamp: o.first_recorded ?? '',
+  system: o.system,
+  body: o.body,
+  title: organicName(o),
+  entry: organicName(o),
+  species: '',
+  name: '',
+  region: '',
+  progress: o.progress,
+  total: null,
+  search: [o.system, o.body, o.Species_Localised ?? '', o.Variant_Localised ?? ''],
+});
+const saleRow = (s: Sale): HistoryRow => ({
+  id: s.id,
+  event: s.event,
+  timestamp: s.timestamp,
+  system: '',
+  body: '',
+  title: s.event,
+  entry: unidentified,
+  species: '',
+  name: '',
+  region: '',
+  progress: null,
+  total: s.total,
+  search: [],
+});
 export function ExplorerHistory({
   commander,
   index,
@@ -23,24 +89,19 @@ export function ExplorerHistory({
     enabled: !!commander,
     placeholderData: (previous) => previous,
   });
-  // The table shows observations, checklist organics and sales through the same row code.
-  const historyRows = useMemo((): JournalRecord[] => history.data ?? [], [history.data]);
+  const historyRows = useMemo(() => (history.data ?? []).map(observationRow), [history.data]);
   const [tab, setTab] = useState('History'),
     [search, setSearch] = useState(''),
     [category, setCategory] = useState('All categories'),
     [date, setDate] = useState(''),
     [page, setPage] = useState(0);
-  const checklist = useMemo(() => [...index.organics.values()].flat(), [index]);
-  const rows = (
-    tab === 'Checklist' ? checklist : tab === 'Sales' ? index.sales : historyRows
-  ).filter(
+  const checklist = useMemo(() => [...index.organics.values()].flat().map(organicRow), [index]);
+  const sales = useMemo(() => index.sales.map(saleRow), [index]);
+  const rows = (tab === 'Checklist' ? checklist : tab === 'Sales' ? sales : historyRows).filter(
     (r) =>
       (category === 'All categories' || r.event === category) &&
-      (!date || text(r.timestamp || r.first_recorded).startsWith(date)) &&
-      (!search ||
-        [r.system, r.body, r.species, r.name, r.Species_Localised, r.Variant_Localised].some((s) =>
-          text(s).toLowerCase().includes(search.toLowerCase()),
-        )),
+      (!date || r.timestamp.startsWith(date)) &&
+      (!search || r.search.some((s) => s.toLowerCase().includes(search.toLowerCase()))),
   );
   const p = Math.min(page, Math.max(0, Math.ceil(rows.length / 30) - 1));
   const exportRows = () =>
@@ -58,10 +119,10 @@ export function ExplorerHistory({
         ],
         ...rows.map((r) => [
           r.event || 'ScanOrganic',
-          r.timestamp || r.first_recorded,
+          r.timestamp,
           r.system,
           r.body,
-          r.species || r.name || organicName(r),
+          r.entry,
           r.progress,
           r.total,
         ]),
@@ -153,13 +214,13 @@ export function ExplorerHistory({
             <tbody>
               {rows.slice(p * 30, p * 30 + 30).map((r) => (
                 <tr key={r.id}>
-                  <td>{r.timestamp || r.first_recorded}</td>
+                  <td>{r.timestamp}</td>
                   <td>
                     {r.system || 'Not supplied'}
                     <small>{r.body || ''}</small>
                   </td>
                   <td>
-                    {tab === 'Checklist' ? organicName(r) : r.event}
+                    {r.title}
                     {r.species && <small>{r.species}</small>}
                     {r.name && <small>{r.name}</small>}
                     {r.region && <small>Recorded Codex region: {r.region}</small>}

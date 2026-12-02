@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { observation } from '../test/arrival-fixtures';
 import { environmentPredictions } from './exobiology-predictions';
-import predictionCases from '../../fixtures/exobiology-prediction-cases.json';
+import { predictionCases } from '../test/prediction-cases';
 import { biologyBodies, biologyFindings, recommendedBiology } from './exobiology-intelligence';
 import { explorerIndex } from './explorer';
 import { exobiologyOpportunity } from './exobiology-opportunity';
@@ -61,7 +62,7 @@ describe('documented biological conditions', () => {
       expect(
         environmentPredictions(example.body, {
           bodies: example.context,
-          coords: 'coords' in example ? example.coords : undefined,
+          coords: example.coords,
         })
           .map((s) => s.id)
           .sort(),
@@ -372,20 +373,21 @@ describe('evidence, earnings and recommendations', () => {
 it('clamps settings and uses the configured minimum for both notification strengths', () => {
   const prefs = intelligencePreferences({ minimumValue: -1 });
   expect(prefs.minimumValue).toBe(0);
-  const row = {
-    exobiology: {
-      signature: '1:2:stratum_07:predicted',
-      value: 19010800,
-      species: 'Stratum Tectonicas',
-      body: 'A 1',
-    },
+  const candidate = {
+    species_id: 'stratum_07',
+    confirmed: false,
+    signature: '1:2:stratum_07:predicted',
+    value: 19010800,
+    species: 'Stratum Tectonicas',
+    body: 'A 1',
   };
+  const row = observation({ exobiology: candidate });
   expect(exobiologyOpportunity(row, defaultIntelligencePreferences)?.kind).toBe(
     'exobiology-potential',
   );
   expect(
     exobiologyOpportunity(
-      { ...row, exobiology: { ...row.exobiology, confirmed: true } },
+      { ...row, exobiology: { ...candidate, confirmed: true } },
       defaultIntelligencePreferences,
     )?.kind,
   ).toBe('exobiology-high');

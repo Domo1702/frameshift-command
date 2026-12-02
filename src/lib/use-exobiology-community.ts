@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useEffectEvent } from 'react';
 import { emitNotification, notificationSystemKey } from './notifications';
-import { communitySpecies, geneticGenera } from './exobiology-intelligence';
+import { communityBodies, communitySpecies, geneticGenera } from './exobiology-intelligence';
 import { command, desktop } from './bridge';
 import { useApp } from './store';
 import { systemScope } from './system-workspace';
@@ -43,18 +43,10 @@ export function useExobiologyCommunity(
     staleTime: 6 * 60 * 60 * 1000,
     refetchInterval: allowed && prefs.autoRefresh && watching ? 6 * 60 * 60 * 1000 : false,
   });
-  useEffect(() => {
-    const report = query.data;
-    if (
-      !allowed ||
-      !watching ||
-      report?.classification !== 'COMMUNITY_REPORTED' ||
-      !Array.isArray(report.data?.bodies)
-    )
-      return;
-    for (const body of report.data.bodies)
-      for (const name of body.reported_species ?? []) {
-        if (typeof name !== 'string') continue;
+  // Reads the commander's current system when a report arrives, without re-announcing when only that changes.
+  const announce = useEffectEvent((report: ProviderResult) => {
+    for (const body of communityBodies(report))
+      for (const name of body.reported_species) {
         const ref = communitySpecies(name),
           value = ref && geneticGenera.has(ref.genus) ? ref.value : undefined;
         // The provider has no organism observation timestamp. Record the sighting as
@@ -81,6 +73,11 @@ export function useExobiologyCommunity(
           destination: { module: 'Explorer', systemKey: id, bodyKey: `${id}:${body.BodyID}` },
         });
       }
+  });
+  useEffect(() => {
+    const report = query.data;
+    if (!allowed || !watching || report?.classification !== 'COMMUNITY_REPORTED') return;
+    announce(report);
   }, [query.data, allowed, watching, scope, id]);
   async function refresh() {
     if (!allowed || busy) return;

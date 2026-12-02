@@ -1,16 +1,17 @@
 import { expect, it } from 'vitest';
+import { observation } from '../test/arrival-fixtures';
 import type { Commander } from './types';
 import { scanSpecies, scanSpeciesKey } from './scan-species';
 import { normalizeNotificationSettings } from './notification-core';
 
-const row = {
+const row = observation({
   event: 'FSSBodySignals',
   system_key: '1',
   system: 'Synthetic A',
   body_id: 1,
   body: 'Synthetic A AB 1 e',
   biological_confirmed: true,
-};
+});
 it('uses the same supported species as Explorer, abbreviates the correct body and respects predictions off', () => {
   const c = {
     id: 'scan-species-test',
@@ -43,8 +44,20 @@ it('uses the same supported species as Explorer, abbreviates the correct body an
 it('shows unknown instead of guessing when conditions are missing', () => {
   expect(scanSpecies(undefined, row, true)).toEqual({ body: 'AB 1 e', species: [] });
   expect(
-    scanSpecies(undefined, { ...row, exobiology: { species: 'Stratum Tectonicas' } }, true)
-      ?.species,
+    scanSpecies(
+      undefined,
+      {
+        ...row,
+        exobiology: {
+          species_id: 'stratum_07',
+          species: 'Stratum Tectonicas',
+          confirmed: false,
+          body: '',
+          signature: '',
+        },
+      },
+      true,
+    )?.species,
   ).toEqual(['Stratum Tectonicas']);
 });
 it('allows the DSS refinement and changes to the species list without repeating identical reports', () => {

@@ -1,5 +1,5 @@
 import table from '../../data/exobiology-context.json';
-import type { JournalRecord } from './types';
+import type { BodyFacts } from './explorer';
 import { galacticRegion } from './galactic-region';
 
 export type ContextRule = {
@@ -27,12 +27,7 @@ const starClass = (s: unknown) => {
   const n = norm(s);
   return n.startsWith('d') ? 'd' : n.startsWith('w') ? 'w' : n;
 };
-export function speciesContext(
-  id: string,
-  body: JournalRecord,
-  stars: JournalRecord[],
-  coords?: unknown,
-) {
+export function speciesContext(id: string, body: BodyFacts, stars: BodyFacts[], coords?: unknown) {
   const rule = contextRules[id],
     evidence: string[] = [],
     missing: string[] = [];
@@ -95,7 +90,7 @@ export function speciesContext(
     if (!Array.isArray(body.Materials)) missing.push('Surface material composition unavailable');
     else if (
       !body.Materials.some(
-        (m: JournalRecord) =>
+        (m) =>
           rule.variantMaterials!.some((v) => norm(v) === norm(m?.Name)) &&
           typeof m.Percent === 'number' &&
           Number.isFinite(m.Percent) &&

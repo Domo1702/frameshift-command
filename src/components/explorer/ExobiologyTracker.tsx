@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Compass, Minus, X } from 'lucide-react';
-import type { Commander, JournalRecord } from '../../lib/types';
+import type { Commander, Organic } from '../../lib/types';
 import { exobiologyNavigation, known, organicName } from '../../lib/explorer';
 import { sphericalNavigation } from '../../lib/surface-navigation';
 import { surfaceWindow, useSurfaceState } from '../../lib/surface-client';
@@ -14,20 +14,20 @@ export function SamplingCompass({
   connected,
   compact = false,
 }: {
-  record?: JournalRecord;
+  record?: Organic;
   c?: Commander;
   activeId?: string | null;
   connected: boolean;
   compact?: boolean;
 }) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
   const nav = exobiologyNavigation(record, c, activeId, connected, now),
     live = nav.status === 'active' || nav.status === 'arrived';
-  const samples: JournalRecord[] = Array.isArray(record?.samples) ? record.samples : [];
+  const samples = record?.samples ?? [];
   const scale = Math.max(1000, (nav.threshold ?? 500) * 2);
   return (
     <div className="ex-sampling">

@@ -1,4 +1,4 @@
-import type { JournalRecord } from './types';
+import type { BodyFacts } from './explorer';
 
 export type ConditionRange = {
   min?: number;
@@ -39,8 +39,8 @@ const star = (v: unknown) => {
 /** Evaluate independently represented observed conditions; missing inputs never establish a match. */
 export function occurrenceConditions(
   rule: OccurrenceRule,
-  body: JournalRecord,
-  system: readonly JournalRecord[] = [],
+  body: BodyFacts,
+  system: readonly BodyFacts[] = [],
 ) {
   const missing: string[] = [];
   const fail = () => ({ excluded: true, missing });

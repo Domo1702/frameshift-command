@@ -12,6 +12,7 @@ import { intelligencePreferences, type IntelligencePreferences } from '../../lib
 import type { Commander } from '../../lib/types';
 import { Note } from './ExplorerShared';
 import { useExobiologyCommunity } from '../../lib/use-exobiology-community';
+import { communityBodies } from '../../lib/exobiology-intelligence';
 import { useConsent } from '../../lib/consent';
 
 export function ExobiologySettings({
@@ -120,7 +121,7 @@ export function ExobiologySettings({
           {community.loading
             ? 'Loading Canonn reports…'
             : community.data
-              ? `Canonn ${community.data.classification === 'CACHED' ? 'cached reports' : 'reports loaded'} · ${community.data.data?.bodies?.length ?? 0} bodies · ${community.data.warning || 'Community sightings; not personal discoveries.'}`
+              ? `Canonn ${community.data.classification === 'CACHED' ? 'cached reports' : 'reports loaded'} · ${communityBodies(community.data).length} bodies · ${community.data.warning || 'Community sightings; not personal discoveries.'}`
               : community.message || 'No community reports loaded.'}
         </p>
         {community.error && <p role="alert">{community.error}</p>}

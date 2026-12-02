@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import cases from '../../fixtures/exobiology-prediction-cases.json';
+import { predictionCases as cases } from '../test/prediction-cases';
 import { environmentPredictions } from './exobiology-predictions';
 import { galacticRegion } from './galactic-region';
 import { speciesContext } from './exobiology-context';
 import { occurrenceConditions, type OccurrenceRule } from './exobiology-conditions';
-import type { JournalRecord } from './types';
+import type { BodyFacts } from './explorer';
+import type { Proportion } from './generated/Proportion';
 import occurrence from '../../data/exobiology-rules.json';
-const conditions = (id: string, body: JournalRecord, stars: JournalRecord[] = []) =>
+const conditions = (id: string, body: BodyFacts, stars: BodyFacts[] = []) =>
   occurrenceConditions(
     occurrence.rules.find((r) => r.species === id)! as OccurrenceRule,
     body,
@@ -71,8 +72,10 @@ describe('Exobiology contextual exclusions', () => {
     expect(speciesContext('osseus_05', comparison.body, [], comparison.coords).missing).toContain(
       'Parent star class unavailable',
     );
+    // A material recorded without its percentage does not count as present.
+    const unmeasured = { Name: 'Iron' } as Proportion;
     expect(
-      speciesContext('bacterial_04', { SurfaceGravity: 3, Materials: [{ Name: 'Iron' }] }, stars)
+      speciesContext('bacterial_04', { SurfaceGravity: 3, Materials: [unmeasured] }, stars)
         .excluded,
     ).toBe(true);
     expect(

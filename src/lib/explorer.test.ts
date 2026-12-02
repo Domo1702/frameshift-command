@@ -16,10 +16,11 @@ import {
   routeProgress,
   systemId,
 } from './explorer';
-import type { Commander, JournalRecord } from './types';
+import type { Commander } from './types';
 import {
   explorerSystem,
   navigationRoute,
+  observation,
   organic,
   sale,
   surfaceBody,
@@ -28,13 +29,16 @@ let serial = 0;
 it('discovery notification values require supported species or matching scanned body evidence', () => {
   const c = commander();
   expect(
-    discoveryValue(c, { event: 'ScanOrganic', species_id: '$Codex_Ent_Stratum_07_Name;' }),
+    discoveryValue(
+      c,
+      observation({ event: 'ScanOrganic', species_id: '$Codex_Ent_Stratum_07_Name;' }),
+    ),
   ).toEqual({ credits: 19010800, basis: 'organic' });
   expect(
-    discoveryValue(c, { event: 'ScanOrganic', species: 'Stratum Tectonicas' }),
+    discoveryValue(c, observation({ event: 'ScanOrganic', species: 'Stratum Tectonicas' })),
   ).toBeUndefined();
   expect(
-    discoveryValue(c, { event: 'SAASignalsFound', biological_confirmed: true }),
+    discoveryValue(c, observation({ event: 'SAASignalsFound', biological_confirmed: true })),
   ).toBeUndefined();
   c.surface_bodies!['1:Alpha 1'] = surfaceBody({
     body: 'Alpha 1',
@@ -44,11 +48,15 @@ it('discovery notification values require supported species or matching scanned 
     MassEM: 1,
     TerraformState: '',
   });
-  expect(discoveryValue(c, { event: 'Scan', body: 'Alpha 1', system_key: '1' })).toEqual({
+  expect(
+    discoveryValue(c, observation({ event: 'Scan', body: 'Alpha 1', system_key: '1' })),
+  ).toEqual({
     credits: 101520,
     basis: 'cartographic',
   });
-  expect(discoveryValue(c, { event: 'Scan', body: 'Alpha 1', system_key: '2' })).toBeUndefined();
+  expect(
+    discoveryValue(c, observation({ event: 'Scan', body: 'Alpha 1', system_key: '2' })),
+  ).toBeUndefined();
 });
 function commander(): Commander {
   return {
@@ -337,13 +345,13 @@ describe('Exobiology shared surface navigation', () => {
       frameshift_commander_id: c.id,
       frameshift_system: 'Alpha',
     };
-    const r: JournalRecord = {
+    const r = organic({
       id: 'r',
       system: 'Alpha',
       body: 'Alpha 1',
       Genus: '$Codex_Ent_Stratum_Genus_Name;',
-      samples: [{ latitude: 0, longitude: 179.9 }],
-    };
+      samples: [{ latitude: 0, longitude: 179.9, radius: null, timestamp: '' }],
+    });
     return { c, r, now };
   }
   it('handles longitude wrapping and verified diversity distance', () => {
@@ -355,7 +363,7 @@ describe('Exobiology shared surface navigation', () => {
   });
   it('uses nearest of all recorded samples, not only the last one', () => {
     const { c, r, now } = setup();
-    r.samples.push({ latitude: 0, longitude: -179.901 });
+    r.samples.push({ latitude: 0, longitude: -179.901, radius: null, timestamp: '' });
     const n = exobiologyNavigation(r, c, c.id, true, now);
     expect(n.distance).toBeLessThan(20);
     expect(n.sufficient).toBe(false);
