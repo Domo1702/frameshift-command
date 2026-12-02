@@ -4,6 +4,7 @@ import { settingsStorage } from './settings-storage';
 import type { Commander, JournalRecord, ProviderResult, SurfaceBody } from './types';
 import { miningCatalogue, miningName, reportedHotspots } from './intelligence';
 import { miningBodyRows } from './mining';
+import { spanshRows } from './spansh';
 import { coordinates, distance } from './routes';
 
 export type MiningMode = 'Asteroid Mining' | 'Rhino Surface Mining';
@@ -318,16 +319,12 @@ export function communityMiningRows(
     (mode === 'Rhino Surface Mining' && search === 'Prospect Locations')
   )
     return [];
-  const bodies = (Array.isArray(result.data.results) ? result.data.results : []).filter(
-    (b: JournalRecord) =>
-      typeof b.system_name === 'string' &&
-      b.system_name.trim() &&
-      typeof b.name === 'string' &&
-      b.name.trim() &&
-      num(b.distance) &&
-      b.distance <= radius,
+  const bodies = spanshRows(result).flatMap((b) =>
+    b.system_name?.trim() && b.name.trim() && num(b.distance) && b.distance <= radius
+      ? [{ ...b, system_name: b.system_name }]
+      : [],
   );
-  return bodies.flatMap((b: JournalRecord) => {
+  return bodies.flatMap((b) => {
     const common = {
       system: b.system_name,
       body: b.name,
@@ -345,11 +342,8 @@ export function communityMiningRows(
       mode === 'Asteroid Mining' && search === 'Reported Sites'
         ? reportedHotspots([b], resource)
             .filter(
-              (s) =>
-                typeof s.ring === 'string' &&
-                s.ring.trim() &&
-                Number.isInteger(s.count) &&
-                s.count > 0,
+              (s): s is typeof s & { ring: string; count: number } =>
+                !!s.ring?.trim() && Number.isInteger(s.count) && (s.count ?? 0) > 0,
             )
             .map((s) => ({
               ...common,

@@ -9,6 +9,7 @@ import {
   useMiningSpots,
 } from './mining-spots';
 import { queuedSpansh } from './spansh-queue';
+import { spanshRows, type SpanshSignal } from './spansh';
 import { useApp } from './store';
 import type { Commander, KnownSystem, ProviderResult } from './types';
 import { journalEvidence, surfaceBody } from '../test/arrival-fixtures';
@@ -70,7 +71,7 @@ function mapped(system = 'Sol', material = 'Platinum') {
     evidence: journalEvidence({ observed_at: '2026-10-10T12:00:00Z', classification: 'CACHED' }),
   };
 }
-function wrapper({ children }: { children: ReactNode }) {
+function Wrapper({ children }: { children: ReactNode }) {
   const [client] = useState(
     () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
   );
@@ -91,13 +92,15 @@ describe('Nearby dashboard mining', () => {
   });
   it('selects one nearby recent actual ring signal and excludes composition, invalid counts and distances', () => {
     const result = report();
+    // The same rows the result holds, so changing them changes the result.
+    const bodies = spanshRows(result);
     const old = {
-      ...result.data.results[0],
+      ...bodies[0],
       system_name: 'Old',
       distance: 1,
-      rings: [{ ...result.data.results[0].rings[0], signals_updated_at: '2020-01-01' }],
+      rings: [{ ...bodies[0].rings![0], signals_updated_at: '2020-01-01' }],
     };
-    result.data.results.push(
+    bodies.push(
       old,
       { ...old, system_name: 'Outside', distance: 101 },
       { ...old, system_name: 'Negative', distance: -1 },
@@ -112,10 +115,11 @@ describe('Nearby dashboard mining', () => {
       reserve: 'Pristine',
     });
     expect(nearestMiningSpot(result, 'Painite', c, 100, false, true, now)).toBeUndefined();
-    result.data.results[0].rings[0].signals = [{ name: 'Platinum', count: '2' }];
-    result.data.results = result.data.results.slice(0, 1);
+    // A count Spansh wrote as text is not a count.
+    bodies[0].rings![0].signals = [{ name: 'Platinum', count: '2' } as unknown as SpanshSignal];
+    bodies.splice(1);
     expect(nearestMiningSpot(result, 'Platinum', c, 100, false, true, now)).toBeUndefined();
-    result.data.results[0].rings[0].signals = [];
+    bodies[0].rings![0].signals = [];
     expect(nearestMiningSpot(result, 'Platinum', c, 100, false, true, now)).toBeUndefined();
   });
   it('prioritizes the current mapped ring offline, resolves recorded nearby systems and keeps unknown reserves unknown', () => {
@@ -171,10 +175,10 @@ describe('Nearby dashboard mining', () => {
     commander.surface_bodies.parent.system_address = 3;
     expect(mappedMiningSpots(commander, 'Platinum', 100, false, now)[0].reserve).toBeUndefined();
   });
-  it('makes no requests without consent, during replay or without a location and hides community data', async () => {
+  it('makes no requests without consent, during replay or without a location and hides community data', () => {
     const view = renderHook(
       ({ demo, enabled, commander }) => useMiningSpots(commander, demo, enabled),
-      { wrapper, initialProps: { demo: false, enabled: false, commander: c } },
+      { wrapper: Wrapper, initialProps: { demo: false, enabled: false, commander: c } },
     );
     view.rerender({ demo: true, enabled: true, commander: c });
     view.rerender({ demo: false, enabled: true, commander: { ...c, system: null } });
@@ -183,8 +187,8 @@ describe('Nearby dashboard mining', () => {
     expect(nearestMiningSpot(report(), 'Platinum', c, 100, true, true, now)).toBeUndefined();
   });
   it('scans every material and rescans for each saved range without changing the HGE radius', async () => {
-    vi.mocked(queuedSpansh).mockImplementation(async (q) => report(q.mineral));
-    const view = renderHook(() => useMiningSpots(c, false, true), { wrapper });
+    vi.mocked(queuedSpansh).mockImplementation((q) => Promise.resolve(report(q.mineral)));
+    const view = renderHook(() => useMiningSpots(c, false, true), { wrapper: Wrapper });
     await waitFor(() => expect(view.result.current.rows.every((row) => row.spot)).toBe(true));
     expect(queuedSpansh).toHaveBeenCalledTimes(30);
     for (const radius of [250, 500, 1000, 5000]) {
@@ -212,7 +216,7 @@ describe('Nearby dashboard mining', () => {
         : Promise.resolve(report(q.mineral, 'New Deciat'));
     });
     const view = renderHook(({ commander }) => useMiningSpots(commander, false, true), {
-      wrapper,
+      wrapper: Wrapper,
       initialProps: { commander: c },
     });
     await waitFor(() => expect(old).toHaveLength(30));

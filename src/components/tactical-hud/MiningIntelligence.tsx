@@ -309,7 +309,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
       }
     }
     void refresh();
-    const timer = window.setInterval(refresh, 5000);
+    const timer = window.setInterval(() => void refresh(), 5000);
     return () => {
       live = false;
       window.clearInterval(timer);
@@ -486,35 +486,39 @@ export const MiningIntelligence = memo(function MiningIntelligence({
           )}
           <div className="tactical-hud-actions">
             {!summary && (
-              <Button disabled={busy || !data.ship} onClick={() => control('start')}>
+              <Button disabled={busy || !data.ship} onClick={() => void control('start')}>
                 Start trip
               </Button>
             )}
             {!summary && profile?.autoStart && (
-              <Button variant="outline" disabled={busy} onClick={() => control('allowAutoStart')}>
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() => void control('allowAutoStart')}
+              >
                 Rearm auto-start
               </Button>
             )}
             {summary?.status === 'active' && (
-              <Button disabled={busy} onClick={() => control('pause')}>
+              <Button disabled={busy} onClick={() => void control('pause')}>
                 Pause trip
               </Button>
             )}
             {summary && ['paused', 'interrupted', 'awaitingSale'].includes(summary.status) && (
               <Button
                 disabled={busy || data.ship !== details?.activeTrip?.ship}
-                onClick={() => control('resume')}
+                onClick={() => void control('resume')}
               >
                 Resume trip
               </Button>
             )}
             {summary && ['active', 'paused'].includes(summary.status) && (
-              <Button variant="outline" disabled={busy} onClick={() => control('awaitSale')}>
+              <Button variant="outline" disabled={busy} onClick={() => void control('awaitSale')}>
                 Await sale
               </Button>
             )}
             {summary && (
-              <Button variant="outline" disabled={busy} onClick={() => control('complete')}>
+              <Button variant="outline" disabled={busy} onClick={() => void control('complete')}>
                 Complete trip
               </Button>
             )}
@@ -530,7 +534,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
           {data?.scan ? (
             <>
               <ScanReadout scan={data.scan} />
-              <Button variant="outline" disabled={busy} onClick={() => control('clearScan')}>
+              <Button variant="outline" disabled={busy} onClick={() => void control('clearScan')}>
                 Clear last scan
               </Button>
             </>
@@ -770,7 +774,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
             <select
               value={details.selected}
               disabled={busy}
-              onChange={(e) => control('selectProfile', e.target.value)}
+              onChange={(e) => void control('selectProfile', e.target.value)}
             >
               {Object.values(details.profiles).map((p) => (
                 <option key={p.id} value={p.id}>
@@ -782,7 +786,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
           <ProfileEditor
             key={profile.id + saved}
             profile={profile}
-            save={(next) => control('saveProfile', next)}
+            save={(next) => void control('saveProfile', next)}
             disabled={busy}
           />
           <Field label="Import mining profile">
@@ -801,12 +805,16 @@ export const MiningIntelligence = memo(function MiningIntelligence({
               <Button
                 variant="outline"
                 disabled={busy}
-                onClick={() => control('deleteProfile', profile.id)}
+                onClick={() => void control('deleteProfile', profile.id)}
               >
                 Delete custom profile
               </Button>
             )}
-            <Button variant="outline" disabled={busy} onClick={() => control('restoreProfiles')}>
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={() => void control('restoreProfiles')}
+            >
               Restore built-in defaults
             </Button>
           </div>
@@ -844,20 +852,20 @@ export const MiningIntelligence = memo(function MiningIntelligence({
             </select>
           </Field>
           <div className="tactical-hud-actions">
-            <Button variant="outline" disabled={!desktop} onClick={() => reviewReplay(0)}>
+            <Button variant="outline" disabled={!desktop} onClick={() => void reviewReplay(0)}>
               Load replay
             </Button>
             <Button
               variant="outline"
               disabled={!replay || replayStep === 0}
-              onClick={() => reviewReplay(replayStep - 1)}
+              onClick={() => void reviewReplay(replayStep - 1)}
             >
               Previous event
             </Button>
             <Button
               variant="outline"
               disabled={!replay || replayStep === replay.eventCount}
-              onClick={() => reviewReplay(replayStep + 1)}
+              onClick={() => void reviewReplay(replayStep + 1)}
             >
               Next event
             </Button>

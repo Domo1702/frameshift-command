@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  useEffectEvent,
+  useLayoutEffect,
+} from 'react';
 import {
   ArrowRight,
   ChevronLeft,
@@ -39,6 +47,7 @@ import {
   type MiningMode,
   type MiningSearch,
 } from '../lib/mining-console';
+import { spanshResults } from '../lib/spansh';
 import { cargoRows } from '../lib/markets';
 import { openCommodities } from '../lib/market-workspace';
 import { errorText, formatNumber as n, formatTime } from '../lib/utils';
@@ -106,6 +115,8 @@ const artwork = (mode: MiningMode) =>
   mode === 'Asteroid Mining'
     ? '/art/console/system-dense-asteroids.webp'
     : '/art/console/surface-mining.webp';
+/** One empty list, so a workspace without favourites keeps the same value between renders. */
+const noFavorites: string[] = [];
 export function MiningOperations({
   c,
   demo,
@@ -120,14 +131,16 @@ export function MiningOperations({
   const mode = miningModes.includes(saved?.mode) ? saved.mode : miningModes[0];
   const searchMode = miningSearches.includes(saved?.search) ? saved.search : miningSearches[0];
   const view = miningView(mode, searchMode);
-  const filters = miningFilters(saved?.views?.[view]);
-  const favorites = saved?.favorites ?? [];
+  const storedFilters = saved?.views?.[view];
+  const filters = useMemo(() => miningFilters(storedFilters), [storedFilters]);
+  const favorites = saved?.favorites ?? noFavorites;
   const update = (
     change: Parameters<ReturnType<typeof useMiningWorkspace.getState>['filter']>[2],
   ) => useMiningWorkspace.getState().filter(scope, view, change);
   const radius = useApp((s) => s.searchRadii.mining);
   const discovery = useApp((s) => s.discoveryRequest);
-  useEffect(() => {
+  // Opens a discovery request once, when it arrives; the commander's later changes do not reapply it.
+  const openDiscovery = useEffectEvent(() => {
     if (
       discovery?.page !== 'Mining' ||
       (discovery.scope && discovery.scope !== systemScope(c, demo))
@@ -151,7 +164,11 @@ export function MiningOperations({
           source: 'all',
         },
       );
-  }, [discovery?.serial, scope]);
+  });
+  const discoverySerial = discovery?.serial;
+  useEffect(() => {
+    openDiscovery();
+  }, [discoverySerial, scope]);
   const reference = filters.reference.trim() || c?.system?.StarSystem || '';
   const asteroid = mode === 'Asteroid Mining';
   const prospect = searchMode === 'Prospect Locations';
@@ -172,7 +189,9 @@ export function MiningOperations({
     eligible,
   ]);
   const currentContext = useRef(context);
-  currentContext.current = context;
+  useLayoutEffect(() => {
+    currentContext.current = context;
+  }, [context]);
   const sequence = useRef(0);
   const [remote, setRemote] = useState<{ context: string; result: ProviderResult }>();
   const [pending, setPending] = useState<string>();
@@ -180,11 +199,14 @@ export function MiningOperations({
   const [selectedId, setSelectedId] = useState<string>();
   const [localPage, setLocalPage] = useState(0);
   const [notice, setNotice] = useState('');
-  useEffect(() => {
+  // A new search context starts with no selection, the first page and no notice.
+  const [shownContext, setShownContext] = useState(context);
+  if (shownContext !== context) {
+    setShownContext(context);
     setSelectedId(undefined);
     setLocalPage(0);
     setNotice('');
-  }, [context]);
+  }
   useEffect(
     () => () => {
       sequence.current++;
@@ -198,28 +220,11 @@ export function MiningOperations({
     const local = localMiningRows(c, demo, mode, searchMode, filters.resource, reference, radius);
     const external = communityMiningRows(result, mode, searchMode, filters.resource, radius);
     return filterMiningRows([...local, ...external], filters, favorites, reference);
-  }, [
-    c,
-    demo,
-    mode,
-    searchMode,
-    filters.resource,
-    reference,
-    radius,
-    result,
-    filters.source,
-    filters.reserve,
-    filters.ring,
-    filters.freshness,
-    filters.minCount,
-    filters.sort,
-    filters.currentOnly,
-    filters.favoritesOnly,
-    favorites,
-  ]);
+  }, [c, demo, mode, searchMode, reference, radius, result, filters, favorites]);
   const selected = rows.find((r) => r.id === selectedId);
   const page = Math.min(localPage, Math.max(0, Math.ceil(rows.length / 20) - 1));
-  const providerPage = Number.isInteger(result?.data.page) ? result!.data.page : 0;
+  const providerData = spanshResults(result);
+  const providerPage = Number.isInteger(providerData?.page) ? (providerData?.page ?? 0) : 0;
   async function run(providerPage = 0, refresh = false) {
     setSelectedId(undefined);
     setLocalPage(0);
@@ -694,7 +699,7 @@ export function MiningOperations({
           {result && (
             <>
               <span>
-                Community page {providerPage + 1} · {n(result.data.count)} indexed bodies
+                Community page {providerPage + 1} · {n(providerData?.count)} indexed bodies
               </span>
               <button
                 disabled={busy || providerPage <= 0}
@@ -804,11 +809,12 @@ function MiningDetails({
   const opener = useRef(document.activeElement as HTMLElement | null);
   const [message, setMessage] = useState('');
   useEffect(() => {
-    const el = dialog.current;
+    const el = dialog.current,
+      back = opener.current;
     el?.showModal();
     return () => {
       el?.close();
-      opener.current?.focus({ preventScroll: true });
+      back?.focus({ preventScroll: true });
     };
   }, []);
   async function copy() {

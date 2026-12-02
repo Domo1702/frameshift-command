@@ -478,6 +478,15 @@ code reached in this stage. Each finding names the stage where the detailed work
    (observation notifications, community sightings, scroll restore) read current values through `useEffectEvent`.
    Dead fallbacks removed: `BodyArt` read a body `name` that bodies never have. Left: 897 problems in 75 files;
    `JournalRecord` has 164 uses left.
+   Batch 3, Mining: 9 files left the list (75 to 67). Spansh rows have one front-end type, `SpanshRow` in
+   `src/lib/spansh.ts`, read through `spanshResults` / `spanshRows` with a `WHY` on the single cast; `name` and
+   `distance` are required because the backend rejects a response without them. `NearbySearch` is generated from Rust
+   (defaulted fields optional). Mining rows, `reportedHotspots` and the mining screens use them. Hooks: the search
+   context reset is adjusted during render, the discovery request is applied through `useEffectEvent`, `filters` is
+   memoised from the stored view and the empty favourites list is shared, so the row memo depends on whole values.
+   Dead code removed: `localMiningBodies` (only its test used it). `mining-spots.test.tsx` stays pending until
+   `queuedSpansh` takes a `NearbySearch` (system search batch). Left: 713 problems in 67 files; `JournalRecord` has
+   146 uses left.
 
 10. `src/lib/navigation-action.ts:11`, `src/lib/voice.ts:35`, `src/lib/tactical-hud/store.ts:34`,
     `src/lib/explorer-workspace.ts:73`, `src/lib/use-route-knowledge.ts:11`: **The same "serialise writes" mechanism is

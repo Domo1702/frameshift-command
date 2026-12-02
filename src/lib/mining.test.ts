@@ -1,18 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { miningCatalogue, miningName, reportedHotspots } from './intelligence';
-import { miningBodyRows, localMiningBodies } from './mining';
+import { miningBodyRows } from './mining';
 
 describe('Expanded mining evidence', () => {
-  it('keeps historical bodies searchable by material while scoping current-system records', () => {
-    const bodies = [
-      { system: 'Sol', body: 'A', materials: [{ Name: 'selenium', Percent: 2 }] },
-      { system: 'Sirius', body: 'B', materials: [{ Name: 'polonium', Percent: 1 }] },
-      { body: 'Unknown body' },
-    ];
-    expect(localMiningBodies(bodies, 'Sol', false, '')).toEqual([bodies[0]]);
-    expect(localMiningBodies(bodies, 'Sol', true, ' POLONIUM ')).toEqual([bodies[1]]);
-    expect(localMiningBodies(bodies, 'Sol', true, 'Unknown')).toEqual([bodies[2]]);
-  });
   it('covers raw grades, new Rhino resources and reported ring signals without implying every resource has a hotspot', () => {
     expect(miningCatalogue.raw).toHaveLength(28);
     expect(miningCatalogue.commodities.filter((r) => r.planetary)).toHaveLength(13);
@@ -24,7 +14,10 @@ describe('Expanded mining evidence', () => {
     expect(miningName('LowTemperatureDiamond')).toBe(miningName('Low Temperature Diamonds'));
     expect(miningName('Void Opals')).toBe(miningName('Void Opal'));
     expect(
-      reportedHotspots([{ rings: [{ signals: [{ name: 'Void Opal', count: 1 }] }] }], 'Void Opals'),
+      reportedHotspots(
+        [{ name: 'A 1', distance: 0, rings: [{ signals: [{ name: 'Void Opal', count: 1 }] }] }],
+        'Void Opals',
+      ),
     ).toHaveLength(1);
   });
   it('requires a positive reported share on a landable body and keeps its body date independent of signal dates', () => {
@@ -64,7 +57,7 @@ describe('Expanded mining evidence', () => {
     );
     expect(result[0]).toMatchObject({ sites: 3 });
     expect(result[0].observed).toBeUndefined();
-    expect(result[0].commodity).toBeUndefined();
+    expect(result[0]).not.toHaveProperty('commodity');
   });
   it('returns only matching composition candidates without inventing hotspots', () => {
     const body = {

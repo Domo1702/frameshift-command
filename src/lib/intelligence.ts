@@ -1,5 +1,6 @@
 import { catalog, type Material } from './catalog';
 import type { JournalRecord } from './types';
+import type { SpanshRow } from './spansh';
 import mining from '../../data/mining.json';
 
 export { default as hgeRules } from '../../data/hge-rules.json';
@@ -21,14 +22,12 @@ export function matchingFactions(system: JournalRecord, state: string, allegianc
       (!allegiances.length || allegiances.includes(f.allegiance)),
   ) as JournalRecord[];
 }
-export function reportedHotspots(bodies: JournalRecord[], mineral: string) {
+export function reportedHotspots(bodies: SpanshRow[], mineral: string) {
   return bodies.flatMap((body) =>
-    (body.rings ?? []).flatMap((ring: JournalRecord) =>
+    (body.rings ?? []).flatMap((ring) =>
       (ring.signals ?? [])
-        .filter(
-          (s: JournalRecord) => miningName(s.name ?? '') === miningName(mineral) && s.count > 0,
-        )
-        .map((s: JournalRecord) => ({
+        .filter((s) => miningName(s.name ?? '') === miningName(mineral) && (s.count ?? 0) > 0)
+        .map((s) => ({
           system: body.system_name,
           body: body.name,
           ring: ring.name,

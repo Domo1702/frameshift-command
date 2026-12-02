@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Globe2, Mountain, Orbit } from 'lucide-react';
-import type { Commander, JournalRecord, ProviderResult } from '../lib/types';
+import type { Commander, ProviderResult } from '../lib/types';
+import type { NearbySearch } from '../lib/generated/NearbySearch';
+import { spanshResults } from '../lib/spansh';
 import { miningCatalogue } from '../lib/intelligence';
 import { miningBodyRows, type MiningLocationKind } from '../lib/mining';
 import { useApp } from '../lib/store';
@@ -27,7 +29,7 @@ export function MiningLocations({
   const [system, setSystem] = useState(''),
     [target, setTarget] = useState(kind === 'raw' ? 'Selenium' : 'Osmium'),
     [result, setResult] = useState<ProviderResult | null>(null),
-    [lastSearch, setLastSearch] = useState<JournalRecord | null>(null),
+    [lastSearch, setLastSearch] = useState<NearbySearch | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
   const radius = useApp((s) => s.searchRadii.mining);
@@ -39,7 +41,7 @@ export function MiningLocations({
   const raw = miningCatalogue.raw.find((m) => m.name === target);
   const disabled = busy || !enabled || demo || (kind === 'raw' && !raw?.indexed);
   async function search(page = 0, refresh = false, repeat = false) {
-    const query =
+    const query: NearbySearch =
       repeat && lastSearch
         ? { ...lastSearch, page }
         : {
@@ -60,8 +62,9 @@ export function MiningLocations({
       setBusy(false);
     }
   }
-  const rows = miningBodyRows(kind, result?.data.results ?? [], lastSearch?.mineral ?? target);
-  const page = result?.data.page ?? 0;
+  const data = spanshResults(result);
+  const rows = miningBodyRows(kind, data?.results ?? [], lastSearch?.mineral ?? target);
+  const page = data?.page ?? 0;
   return (
     <Panel title={title} icon={kind === 'rings' ? Orbit : kind === 'raw' ? Mountain : Globe2}>
       <p className="subtle">
@@ -168,8 +171,8 @@ export function MiningLocations({
         <>
           <p className="muted">
             Reference: {lastSearch?.system} · {formatNumber(lastSearch?.radius)} LY
-            {lastSearch?.mineral ? ` · ${lastSearch.mineral}` : ''} ·{' '}
-            {formatNumber(result.data.count)} indexed matches · Page {page + 1}
+            {lastSearch?.mineral ? ` · ${lastSearch.mineral}` : ''} · {formatNumber(data?.count)}{' '}
+            indexed matches · Page {page + 1}
           </p>
           <p className="subtle">
             Nearby records with recent source dates are preferred within this page.

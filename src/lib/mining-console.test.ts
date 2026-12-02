@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { spanshRows } from './spansh';
 import { commander, journalEvidence } from '../test/arrival-fixtures';
 import {
   localMiningRows,
@@ -139,7 +140,7 @@ it('keeps signal observation dates separate from retrieval and rejects unsupport
   expect(communityMiningRows(report, 'Asteroid Mining', 'Reported Sites', 'Platinum', 1)).toEqual(
     [],
   );
-  report.data.results[0].rings[0].signals[0].count = 1.5;
+  spanshRows(report)[0].rings![0].signals![0].count = 1.5;
   expect(communityMiningRows(report, 'Asteroid Mining', 'Reported Sites', 'Platinum', 100)).toEqual(
     [],
   );

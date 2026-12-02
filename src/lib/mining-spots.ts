@@ -5,6 +5,7 @@ import { compareNearbyReports, normalizeSearchRadius } from './search-preference
 import { queuedSpansh } from './spansh-queue';
 import { useApp } from './store';
 import type { Commander, JournalRecord, ProviderResult } from './types';
+import { spanshRows } from './spansh';
 import { errorText } from './utils';
 
 const priority = ['Platinum', 'Painite', 'Low Temperature Diamonds', 'Tritium', 'Void Opal'];
@@ -129,16 +130,14 @@ export function nearestMiningSpot(
   now = Date.now(),
 ): MiningSpot | undefined {
   const local = mappedMiningSpots(c, material, radius, demo, now);
-  const bodies: JournalRecord[] =
+  const bodies =
     enabled &&
     !demo &&
     result?.provider === 'Spansh' &&
     ['COMMUNITY_REPORTED', 'CACHED'].includes(result.classification)
-      ? (result.data.results ?? []).filter(
-          (body: JournalRecord) =>
-            typeof body.system_name === 'string' &&
-            body.system_name.trim() &&
-            typeof body.name === 'string' &&
+      ? spanshRows(result).filter(
+          (body) =>
+            body.system_name?.trim() &&
             body.name.trim() &&
             Number.isFinite(body.distance) &&
             body.distance >= 0 &&
@@ -148,11 +147,8 @@ export function nearestMiningSpot(
   const reports = bodies.flatMap((body) =>
     reportedHotspots([body], material)
       .filter(
-        (spot) =>
-          typeof spot.ring === 'string' &&
-          spot.ring.trim() &&
-          Number.isInteger(spot.count) &&
-          spot.count > 0,
+        (spot): spot is typeof spot & { ring: string; count: number } =>
+          !!spot.ring?.trim() && Number.isInteger(spot.count) && (spot.count ?? 0) > 0,
       )
       .map((spot) => ({
         system: spot.system,

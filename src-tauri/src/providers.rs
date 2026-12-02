@@ -3,53 +3,76 @@ use chrono::{Duration, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-#[derive(Clone, Serialize, Deserialize, Debug)]
+/// A nearby search the front end sends to Spansh. Fields left out take their defaults.
+#[derive(Clone, Serialize, Deserialize, Debug, ts_rs::TS)]
+#[ts(export)]
 #[serde(deny_unknown_fields)]
 pub struct NearbySearch {
     pub kind: String,
     pub system: String,
     pub radius: u32,
     #[serde(default)]
+    #[ts(as = "Option<String>", optional)]
     pub category: String,
     #[serde(default)]
+    #[ts(as = "Option<String>", optional)]
     pub state: String,
     #[serde(default)]
+    #[ts(as = "Option<Vec<String>>", optional)]
     pub allegiances: Vec<String>,
     #[serde(default)]
+    #[ts(as = "Option<String>", optional)]
     pub mineral: String,
     #[serde(default)]
+    #[ts(as = "Option<bool>", optional)]
     pub large_pad: bool,
     #[serde(default)]
+    #[ts(as = "Option<bool>", optional)]
     pub exclude_planetary: bool,
     #[serde(default)]
+    #[ts(as = "Option<bool>", optional)]
     pub exclude_permit: bool,
     #[serde(default)]
+    #[ts(as = "Option<u32>", optional)]
     pub page: u32,
     #[serde(default, skip_serializing_if = "String::is_empty")]
+    #[ts(as = "Option<String>", optional)]
     pub module_id: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
+    #[ts(as = "Option<String>", optional)]
     pub name: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
+    #[ts(as = "Option<String>", optional)]
     pub allegiance: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
+    #[ts(as = "Option<String>", optional)]
     pub economy: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
+    #[ts(as = "Option<String>", optional)]
     pub government: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
+    #[ts(as = "Option<String>", optional)]
     pub security: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
+    #[ts(as = "Option<String>", optional)]
     pub power: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<String>>", optional)]
     pub services: Vec<String>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
+    #[ts(as = "Option<String>", optional)]
     pub service_match: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
+    #[ts(as = "Option<String>", optional)]
     pub pad: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional, type = "number")]
     pub population_min: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional, type = "number")]
     pub population_max: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
     pub permit: Option<bool>,
 }
 // Only bundled regular modules can form outfitting queries. FDevIDs supplies

@@ -13,6 +13,7 @@ import {
   hotspotCommodities,
   marketFreshness,
 } from '../lib/intelligence';
+import { spanshRows } from '../lib/spansh';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
 import { Empty } from './records';
@@ -174,8 +175,8 @@ export function Nearby({
         b.updated_at,
       ),
     );
-  const hotspots = reportedHotspots(rows, lastSearch?.mineral ?? mineral).sort((a, b) =>
-    compareNearbyReports(a, b, a.observed, b.observed),
+  const hotspots = reportedHotspots(spanshRows(result), lastSearch?.mineral ?? mineral).sort(
+    (a, b) => compareNearbyReports(a, b, a.observed, b.observed),
   );
   const markets = rows
     .flatMap((r) =>
