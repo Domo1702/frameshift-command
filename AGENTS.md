@@ -12,3 +12,11 @@ Commit and push all updates directly to `2.0.0` in reviewable commits. Run tests
 Build the combined Preview through `scripts/build-preview.ps1` / `npm run desktop:preview`, using `src-tauri/tauri.preview.conf.json` and identity `com.frameshift.command.preview`. Legacy feature build scripts forward to this builder. Preview remains isolated from production data and production update installation.
 
 Do not merge into `master`, change the production updater feed or publish a public release without the user's release authorisation. Read `docs/PREVIEW.md` for the current channel and acceptance details. Journal files must remain read-only.
+
+## Architecture and coding standard
+
+Before changing code, read `ARCHITECTURE.md` (where things live, which way data flows, where a change goes) and follow `CODING_STANDARD.md` (how code is written). This file wins where they overlap. A change that makes either document wrong updates it in the same commit.
+
+## Elite Intel integration is in active development
+
+Deep integration between FrameShift Command 2.0.0 and Elite Intel 2.0 is an ongoing joint project. What works in play is still being worked out, so tools, payloads and the split of responsibilities between the two applications will shift and change. Treat the current protocol in `docs/ELITE-INTEL.md` as today's agreement, not a fixed design: do not build speculative generality around it, and do not add protocol on one side without agreement from the Elite Intel side. Keep `docs/ELITE-INTEL.md`, its tests and `tests/elite-intel-server.mjs` in step with every change.

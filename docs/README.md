@@ -41,7 +41,7 @@ How features work today, with their checks.
 - [Explorer route community coverage — Preview 0.10.8.1](explorer-route-knowledge.md)
 - [Fleet Carrier companion — v0.11.0](carrier-companion.md)
 - [FrameShift Command 0.3.2](BUILD-0.3.2.md)
-- [FrameShift Command architecture](ARCHITECTURE.md)
+- [FrameShift Command architecture](../ARCHITECTURE.md)
 - [Full-width Combat ship command panel](COMBAT-COMMAND.md)
 - [Guardian and Thargoid inventory](MATERIAL-INVENTORY.md)
 - [HGE operations implementation and preservation audit](HGE-OPERATIONS-PRESERVATION.md)
