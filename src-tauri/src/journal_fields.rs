@@ -2,10 +2,11 @@
 //! spelling variants settled here rather than in each module.
 use serde_json::Value;
 
-/// The event name, with the game's spelling variants settled: `ShutDown` reads as `Shutdown`.
+/// The event name, with historical spelling variants settled.
 pub fn event_name(v: &Value) -> &str {
     match v["event"].as_str().unwrap_or_default() {
         "ShutDown" => "Shutdown",
+        "ShipTargetted" => "ShipTargeted",
         name => name,
     }
 }

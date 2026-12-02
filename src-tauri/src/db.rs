@@ -493,7 +493,10 @@ pub fn is_backend_preference(key: &str) -> bool {
         "_epoch",
     ];
     key.starts_with("companion:")
-        || matches!(key, "journal_directory" | "selected_commander")
+        || matches!(
+            key,
+            "journal_directory" | "selected_commander" | "tactical_hud_activity_history_v1"
+        )
         || SUFFIXES.iter().any(|suffix| key.ends_with(suffix))
 }
 /// Carries companion-file snapshots across a history rebuild.
@@ -683,7 +686,8 @@ impl Database {
         )
     }
     fn upgrade_operations_projection(&mut self) -> Result<()> {
-        if self.get_pref("operations_projection_version")? == Some(serde_json::json!(2)) {
+        let version = self.get_pref("operations_projection_version")?;
+        if version == Some(serde_json::json!(3)) {
             return Ok(());
         }
         let mut seed = GalaxyState::default();
@@ -692,12 +696,16 @@ impl Database {
         let mut next = self.state.clone();
         for (id, c) in history.commanders {
             if let Some(current) = next.commanders.get_mut(&id) {
-                current.operations = c.operations;
+                if version == Some(serde_json::json!(2)) {
+                    current.operations.combat_intel = c.operations.combat_intel;
+                } else {
+                    current.operations = c.operations;
+                }
             }
         }
         self.save_state_and_prefs(
             next,
-            &[("operations_projection_version".into(), serde_json::json!(2))],
+            &[("operations_projection_version".into(), serde_json::json!(3))],
         )
     }
     fn upgrade_carrier_projection(&mut self) -> Result<()> {

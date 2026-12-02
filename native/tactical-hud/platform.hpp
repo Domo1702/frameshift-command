@@ -13,6 +13,7 @@ struct WindowState {
     Bounds bounds;
     bool detected{}, focused{}, minimized{};
     std::uint64_t instance{}, started_ms{};
+    std::uint32_t pid{};
 };
 struct Card {
     double x{}, y{}, width{}, height{}; // fractions of the tracked client rectangle
@@ -24,6 +25,7 @@ struct Card {
     std::string title;
     std::vector<std::string> lines;
     std::shared_ptr<const Artwork> artwork;
+    int spatial_slot{-1};
     bool operator==(const Card&) const = default;
 };
 struct Frame {

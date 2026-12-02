@@ -9,6 +9,10 @@ mod alert_rules;
 mod carrier;
 #[cfg(feature = "desktop")]
 mod carrier_overlay;
+mod combat_intel;
+#[cfg(test)]
+mod combat_intel_tests;
+mod combat_rewards;
 mod companion;
 #[cfg(feature = "desktop")]
 mod companion_window;
@@ -30,7 +34,10 @@ mod explorer_overlay;
 mod explorer_records;
 #[cfg(test)]
 mod explorer_tests;
+#[cfg(any(feature = "desktop", test))]
+mod game_clock;
 mod http;
+mod hud_adaptive;
 mod hud_exobiology;
 mod inventory;
 pub mod journal;
@@ -104,3 +111,5 @@ mod hud_telemetry;
 mod tactical_hud;
 #[cfg(feature = "desktop")]
 mod tactical_hud_desktop;
+#[cfg(feature = "desktop")]
+mod tactical_hud_vr;

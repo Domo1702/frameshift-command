@@ -19,4 +19,4 @@ Health?: number, PlayerPilot?: boolean, Fighter?: boolean,
 /**
  * Who was interdicted (Interdiction).
  */
-Interdicted?: string, Submitted?: boolean, Success?: boolean, };
+Interdicted?: string, Interdictor?: string, IsPlayer?: boolean, IsThargoid?: boolean, Submitted?: boolean, Success?: boolean, };

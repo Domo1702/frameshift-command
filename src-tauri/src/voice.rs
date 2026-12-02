@@ -9,7 +9,7 @@ use std::{
     },
     time::Duration,
 };
-use tauri::{Manager, State};
+use tauri::{Emitter, Manager, State};
 const PREF: &str = "voice_announcements_v1";
 fn now() -> i64 {
     chrono::Utc::now().timestamp_millis()
@@ -284,18 +284,25 @@ pub(crate) fn hud_announcements(
     let Some(runtime) = app.try_state::<VoiceRuntime>() else {
         return;
     };
+    let intel_speech = app
+        .state::<Runtime>()
+        .disk
+        .lock()
+        .ok()
+        .and_then(|db| db.get_pref("elite_intel_integration_v1").ok().flatten())
+        .is_some_and(|p| p["enabled"] == true && p["hudSpeech"] == true);
     sync_context(app);
     let Ok(mut state) = runtime.inner.lock() else {
         return;
     };
-    if !state.settings.enabled
-        || state.settings.categories.get("other") != Some(&true)
-        || !state.scheduler.context.live
-        || state.catalog.voices.is_empty()
+    if !state.scheduler.context.live
+        || (!intel_speech
+            && (!state.settings.enabled || state.settings.categories.get("other") != Some(&true)))
     {
         return;
     }
     let time = now();
+    let mut external = Vec::new();
     for notice in notices {
         use crate::hud_notifications::Priority;
         let priority = match notice.priority {
@@ -304,7 +311,21 @@ pub(crate) fn hud_announcements(
             Priority::Success => 3,
             Priority::Information => 4,
         };
-        if notice.expires_at <= time || (state.settings.important_only && priority > 1) {
+        if notice.expires_at <= time
+            || (!intel_speech && state.settings.important_only && priority > 1)
+        {
+            continue;
+        }
+        if intel_speech {
+            external.push(json!({
+                "id": notice.id,
+                "text": notice.spoken,
+                "priority": priority,
+                "expiresAt": notice.expires_at
+            }));
+            continue;
+        }
+        if state.catalog.voices.is_empty() {
             continue;
         }
         let id = format!("hud:{}", notice.id);
@@ -335,6 +356,15 @@ pub(crate) fn hud_announcements(
         });
     }
     drop(state);
+    if intel_speech {
+        // A failed send cannot tell us whether the peer queued it. Never replay it in another voice.
+        if !external.is_empty() {
+            if let Err(error) = app.emit_to("main", "tactical-hud-speech", external) {
+                tracing::warn!(%error, "Could not deliver Tactical HUD speech to the main window");
+            }
+        }
+        return;
+    }
     wake(&runtime);
 }
 

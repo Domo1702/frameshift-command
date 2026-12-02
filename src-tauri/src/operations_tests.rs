@@ -192,7 +192,13 @@ fn scan_stages_loss_switching_and_health_are_not_merged() {
         false,
     );
     assert!(s.commanders["F1:Live"].operations.target.is_none());
-    send(&mut s, 8, "HullDamage", json!({"Health":0.8}), false);
+    send(
+        &mut s,
+        8,
+        "HullDamage",
+        json!({"Health":0.8,"PlayerPilot":true,"Fighter":false}),
+        false,
+    );
     send(
         &mut s,
         9,

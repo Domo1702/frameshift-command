@@ -65,7 +65,13 @@ take plain arguments and return values, so they test without Tauri.
    wait for their newline; malformed complete lines become diagnostics and are skipped. Truncated or replaced files
    restart; stored source hashes stop double application. Companion files (`Status.json`, `Cargo.json`, ...) are
    reconciled after replay against a matching commander and a newer timestamp. The watcher thread in `desktop.rs`
-   (`connect`) feeds changed paths through a bounded channel.
+   (`connect`) feeds changed paths through a bounded channel. On Windows, a 250 ms fallback checks the active
+   journal, its previous file and companion snapshots. Journal discovery refreshes once a second during quiet
+   periods and filesystem notifications can deliver new files immediately. The fallback reads journal contents
+   through the byte checkpoint and compares companion contents before reconciling an idle snapshot. A full scan
+   remains the overflow and periodic recovery path. On Windows, `game_clock.rs` uses advancing live timestamps
+   to estimate the PC clock offset. Confirmed samples expire and a wall-clock step clears the estimate. The watcher
+   uses corrected game time for freshness comparisons and reports large offsets in Journal Connection settings.
 2. **Reduction** (`state.rs`). `GalaxyState::apply` folds one event into the authoritative state. It is deterministic:
    new historical files trigger a replay of stored events in timestamp and source-position order, never deltas on top
    of current balances. Source position is identity, so two identical legitimate events at different offsets both
@@ -94,7 +100,7 @@ can never touch real data. Commands that must not act on replay data return the 
   channels. The Tactical HUD cards, the Operations popup and voice all take their decision from here. Some older
   producers still sit in the front end (arrival, Explorer discovery, Navigation, Powerplay, community exobiology, HGE);
   move one here when its module is being worked on anyway, never add a new one to TypeScript.
-- **Tactical HUD** (`hud_telemetry.rs`, `hud_exobiology.rs`, `hud_notifications.rs`, `tactical_hud.rs`,
+- **Tactical HUD** (`hud_telemetry.rs`, `hud_adaptive.rs`, `hud_exobiology.rs`, `combat_intel.rs`, `combat_rewards.rs`, `hud_notifications.rs`, `tactical_hud.rs`,
   `tactical_hud_desktop.rs`): builds the HUD scene from the journal and Status, gates live visibility on the game
   session and window state, and supervises the native helper in `native/tactical-hud` (D3D11/DirectComposition on
   Windows, OpenGL/GLX/XShape on Linux, XWayland on Wayland). Details: `docs/tactical-hud/ARCHITECTURE.md` and
@@ -151,12 +157,16 @@ covers all of `src`, `tests` and `scripts`; non-null assertions are forbidden in
 
 ## Elite Intel integration
 
+The experimental SteamVR adapter consumes the same revisioned HUD scene. The native helper handles compositor discovery, tracking and spatial overlays while the Rust supervisor supplies the shared visibility gate. [Tactical HUD VR architecture](docs/tactical-hud/PHASE-7-IMPLEMENTATION.md)
+
 FrameShift is a WebSocket client of Elite Intel's local server (`ws://127.0.0.1:7497`, loopback only, off by
 default). Only the main window connects. FrameShift registers its pages, tabs and tools; Elite Intel's assistant then
 calls narrow tools (open a page or tab, HGE search, saved builds and parts, saved routes and tracking). The client is
 `src/lib/elite-intel.ts`; tools are wired in `hge-voice-search.ts`, `ship-build-voice.ts` and `route-voice.ts`. The
 protocol, validation limits and error codes are in `docs/ELITE-INTEL.md`, which is the contract: change it together
 with the code.
+
+The Tactical HUD can send opted-in alert titles through the existing announcement message. The Rust notification engine supplies eligible speech and selects one owner. A separate local action console uses the existing HUD controller and module APIs without requiring a peer. [Phase 6 implementation](docs/tactical-hud/PHASE-6-IMPLEMENTATION.md)
 
 **This integration is in active development.** Deep integration between FrameShift Command 2.0.0 and Elite Intel 2.0
 is an ongoing joint project, and what it should do is still being worked out in play. Expect tools, payloads, the

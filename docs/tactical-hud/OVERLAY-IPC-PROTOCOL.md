@@ -39,3 +39,11 @@ In Phase 1 the Tauri frame also identifies its production session and scene revi
 Artwork starts with width and height as 16-bit little-endian integers and contains premultiplied BGRA pixels. A packet header stores count minus one in the low seven bits. A set high bit repeats one pixel for count pixels. A clear high bit copies count literal pixels. The scene and tile size limits apply before compositing.
 
 Changed scenes transmit their artwork once. The parent uses a small Gate record for subsequent visibility changes and for heartbeats about every 350 ms. The helper hides and exits after roughly 1.6 seconds without a heartbeat or when its input closes. The supervisor checks handshake, status and acknowledgement deadlines. On shutdown it sends Stop and terminates the child if the bounded grace period expires.
+
+Phase 7 retains the version-2 desktop frame unchanged. With another presentation target the same helper accepts the following records:
+
+    HUD  2  id  VrFrame  target  vrPermitted  seated  calibration  excludeYaw  excludePitch  panels…  baseFrame…
+    HUD  2  id  VrGate  desktopPermitted  vrPermitted  expectedProcessStartMs
+    VRSTATUS  2  reason  headset  tracking  dashboard  gameScene  shown  calibrated  uploadMs  uploads
+
+Targets 1–4 mean VR only, Automatic, Desktop and VR, and Disabled. Four spatial panel settings precede the base frame, in left, right, notification, strip order. Each carries enabled, yaw, pitch, distance, angular width, roll and opacity. Each base-frame card in a VrFrame has one leading slot ID in the range -1 to 3. Minus one identifies ordinary artwork with no VR mapping. Calibration is a session command counter. A reconnect does not capture a stale reference. The helper independently verifies the current scene process and tracking before showing a panel.

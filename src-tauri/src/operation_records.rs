@@ -111,6 +111,9 @@ operation_fields! {
     "Fighter" => fighter: bool,
     /// Who was interdicted (Interdiction).
     "Interdicted" => interdicted: String,
+    "Interdictor" => interdictor: String,
+    "IsPlayer" => is_player: bool,
+    "IsThargoid" => is_thargoid: bool,
     "Submitted" => submitted: bool,
     "Success" => success: bool,
 }

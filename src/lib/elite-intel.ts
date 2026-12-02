@@ -98,7 +98,12 @@ export const eliteIntelPages: readonly EliteIntelPage[] = [
   { id: 'ai-search', label: 'AI Search', page: 'AI Search' },
   { id: 'market-alerts', label: 'Market Alerts', page: 'Market Alerts' },
   { id: 'galaxy-map', label: 'Galaxy Map', page: 'Galaxy Map' },
-  { id: 'settings', label: 'Settings', page: 'Settings' },
+  {
+    id: 'settings',
+    label: 'Settings',
+    page: 'Settings',
+    tabs: [{ id: 'tactical-hud', label: 'Tactical HUD' }],
+  },
 ];
 /** The search Elite Intel may run on the HGE Finder page; declared at registration with its materials. */
 export const eliteIntelHgeTool = 'frameshift_find_hge';
@@ -118,7 +123,18 @@ const routeTools: readonly string[] = [
 ];
 /** One Spansh page of results, which is all the HGE Finder shows. */
 const maxHgeSystems = 50;
-export type EliteIntelConfig = { enabled: boolean; address: string; autoReconnect: boolean };
+export type EliteIntelConfig = {
+  enabled: boolean;
+  address: string;
+  autoReconnect: boolean;
+  hudSpeech?: true;
+};
+export type HudSpeech = {
+  id: string;
+  text: string;
+  expiresAt: number;
+  priority: number;
+};
 export type EliteIntelPhase =
   | 'disabled'
   | 'loading'
@@ -134,6 +150,7 @@ export type EliteIntelState = {
   detail: string;
   loaded: boolean;
   lastOpened: string | null;
+  hudSpeechStatus: 'untested' | 'waiting' | 'accepted' | 'refused' | 'unavailable';
 };
 type Socket = Pick<
   WebSocket,
@@ -205,6 +222,7 @@ export class EliteIntelClient {
     detail: 'Connection is off.',
     loaded: false,
     lastOpened: null,
+    hudSpeechStatus: 'untested',
   };
   private listeners = new Set<() => void>();
   private running = false;
@@ -220,6 +238,10 @@ export class EliteIntelClient {
   private pending: Pending | undefined;
   private hgePending: HgePending | undefined;
   private cache = new Map<string, CacheEntry>();
+  private speechRequest = 0;
+  private speechPending = new Map<string, ReturnType<typeof setTimeout>>();
+  private speechTimes: number[] = [];
+  private spoken = new Set<string>();
   constructor(
     private deps: {
       load: () => Promise<unknown>;
@@ -266,6 +288,7 @@ export class EliteIntelClient {
         );
         config.enabled = raw.enabled === true;
         config.autoReconnect = raw.autoReconnect !== false;
+        if (raw.hudSpeech === true) config.hudSpeech = true;
       }
       this.paused = false;
       this.update({
@@ -304,6 +327,7 @@ export class EliteIntelClient {
     }
     this.hgePending = undefined;
     this.cache.clear();
+    this.clearSpeech();
     const socket = this.socket;
     this.socket = null;
     if (socket) {
@@ -321,6 +345,7 @@ export class EliteIntelClient {
       enabled: input.enabled === true,
       address: validateEliteIntelAddress(input.address),
       autoReconnect: input.autoReconnect === true,
+      ...(input.hudSpeech === true ? { hudSpeech: true as const } : {}),
     };
     const previous = this.state.config;
     const lifecycle = this.lifecycle;
@@ -331,7 +356,11 @@ export class EliteIntelClient {
       throw Error('Could not save connection settings. Please try again.');
     }
     if (!this.running || lifecycle !== this.lifecycle) return;
-    this.update({ config });
+    if (previous.hudSpeech !== config.hudSpeech) this.clearSpeech();
+    this.update({
+      config,
+      ...(previous.hudSpeech !== config.hudSpeech ? { hudSpeechStatus: 'untested' as const } : {}),
+    });
     if (!config.enabled) {
       this.teardown();
       this.update({ phase: 'disabled', detail: 'Connection is off.' });
@@ -364,7 +393,11 @@ export class EliteIntelClient {
     this.teardown();
     if (!this.running || this.paused || !this.state.config.enabled) return;
     const epoch = this.epoch;
-    this.update({ phase: 'connecting', detail: 'Connecting to Elite Intel…' });
+    this.update({
+      phase: 'connecting',
+      detail: 'Connecting to Elite Intel…',
+      hudSpeechStatus: 'untested',
+    });
     let socket: Socket;
     try {
       socket =
@@ -460,6 +493,66 @@ export class EliteIntelClient {
       return false;
     }
   }
+  private clearSpeech() {
+    for (const timeout of this.speechPending.values()) clearTimeout(timeout);
+    this.speechPending.clear();
+  }
+  announceHud(notice: HudSpeech) {
+    const now = Date.now();
+    if (
+      this.state.phase !== 'connected' ||
+      this.state.config.hudSpeech !== true ||
+      notice.expiresAt <= now ||
+      this.spoken.has(notice.id)
+    )
+      return false;
+    this.speechTimes = this.speechTimes.filter((at) => now - at < 10000);
+    // Keep an eligible slot for a critical notice when routine speech fills the window.
+    if (this.speechTimes.length >= (notice.priority === 0 ? 5 : 4)) return false;
+    const id = `hud-${this.epoch}-${++this.speechRequest}`;
+    if (
+      !this.send({
+        version: 1,
+        type: 'announce',
+        id,
+        source: 'frameshift-command',
+        text: notice.text,
+      })
+    )
+      return false;
+    this.speechTimes.push(now);
+    this.spoken.add(notice.id);
+    for (const oldest of this.spoken) {
+      if (this.spoken.size <= 128) break;
+      this.spoken.delete(oldest);
+    }
+    this.speechPending.set(
+      id,
+      setTimeout(() => {
+        this.speechPending.delete(id);
+        this.update({ hudSpeechStatus: 'unavailable' });
+      }, 5000),
+    );
+    this.update({ hudSpeechStatus: 'waiting' });
+    return true;
+  }
+  testHudSpeech() {
+    return this.announceHud({
+      id: `test-${this.epoch}-${this.speechRequest}`,
+      text: 'FrameShift Tactical HUD speech test.',
+      expiresAt: Date.now() + 5000,
+      priority: 3,
+    });
+  }
+  private receiveSpeech(value: Record<string, unknown>) {
+    if (value.version !== 1 || typeof value.id !== 'string' || typeof value.ok !== 'boolean')
+      return;
+    const timeout = this.speechPending.get(value.id);
+    if (timeout === undefined) return;
+    clearTimeout(timeout);
+    this.speechPending.delete(value.id);
+    this.update({ hudSpeechStatus: value.ok ? 'accepted' : 'refused' });
+  }
   private result(id: string, code: string, message: string): Result {
     return {
       version: 1,
@@ -481,6 +574,10 @@ export class EliteIntelClient {
       return;
     }
     if (!object(value)) return;
+    if (value.type === 'announce_result') {
+      this.receiveSpeech(value);
+      return;
+    }
     if (
       value.type === 'integration.registered' &&
       value.client === 'frameshift-command' &&

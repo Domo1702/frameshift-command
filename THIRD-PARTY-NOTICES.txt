@@ -24,6 +24,14 @@ Linux helper, system dependencies
   https://gitlab.freedesktop.org/xorg/lib/libxrandr/-/blob/master/COPYING
   https://github.com/NVIDIA/libglvnd/blob/master/README.md
 
+OpenVR loader and application headers
+  Valve OpenVR SDK v2.15.6, commit 0924064316de3effbcd1acf1e309182a2deb1c05.
+  Copyright 2015 Valve Corporation. Three-clause BSD license.
+  The matching Windows or Linux x86-64 loader ships with the helper. Full
+  licence and disclaimer are included at tactical-hud/OPENVR-LICENSE.txt.
+  SteamVR and its drivers are supplied by the user's runtime installation.
+  https://github.com/ValveSoftware/openvr/tree/v2.15.6
+
 Preview and identity
   Four original illustrative scene plates are bundled as WebP. They were
   generated for this feature using OpenAI ImageGen. No game files were used

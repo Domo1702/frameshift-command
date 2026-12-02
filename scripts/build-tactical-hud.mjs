@@ -49,7 +49,13 @@ if (process.platform === 'win32' && !process.env.CMAKE_GENERATOR) {
 run(options);
 run(['--build', work, '--config', 'Release', '--parallel']);
 mkdirSync(bundle, { recursive: true });
-for (const binary of ['frameshift-tactical-hud.exe', 'frameshift-tactical-hud']) {
+for (const binary of [
+  'frameshift-tactical-hud.exe',
+  'frameshift-tactical-hud',
+  'openvr_api.dll',
+  'libopenvr_api.so',
+  'OPENVR-LICENSE.txt',
+]) {
   const stale = resolve(bundle, binary);
   if (existsSync(stale)) rmSync(stale);
 }

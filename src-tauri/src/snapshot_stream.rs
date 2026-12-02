@@ -50,6 +50,7 @@ pub fn difference(before: &Value, after: &Value) -> Option<Value> {
 /// "unchanged": a freed allocation's address could be reused by a changed map.
 #[derive(Clone)]
 struct Published {
+    combat_intel: Shared<crate::combat_intel::CombatIntel>,
     surface_bodies: Shared<BTreeMap<String, Shared<crate::surface_body::SurfaceBody>>>,
     known_systems: Shared<BTreeMap<String, crate::current_system::KnownSystem>>,
     systems: Shared<BTreeMap<String, crate::explorer_records::ExplorerSystem>>,
@@ -59,6 +60,7 @@ struct Published {
 impl Published {
     fn fresh() -> Self {
         Self {
+            combat_intel: Shared::default(),
             surface_bodies: Shared::default(),
             known_systems: Shared::default(),
             systems: Shared::default(),
@@ -68,6 +70,7 @@ impl Published {
     }
     fn of(c: &Commander) -> Self {
         Self {
+            combat_intel: c.operations.combat_intel.clone(),
             surface_bodies: c.surface_bodies.clone(),
             known_systems: c.known_systems.clone(),
             systems: c.explorer.systems.clone(),
@@ -112,6 +115,7 @@ impl SnapshotStream {
         let mut commanders = Map::new();
         for (id, c) in &state.commanders {
             let mut light = c.clone();
+            light.operations.combat_intel = Shared::default();
             light.surface_bodies = Shared::default();
             light.known_systems = Shared::default();
             light.explorer.systems = Shared::default();
@@ -178,6 +182,7 @@ impl SnapshotStream {
             map(2, changed(&old.systems, &now.systems));
             map(3, changed(&old.organics, &now.organics));
             map(4, changed(&old.sales, &now.sales));
+            map(5, changed(&old.combat_intel, &now.combat_intel));
             // Surface bodies: unchanged bodies are moved over, changed ones serialised and compared.
             let previous = std::mem::take(&mut old_parts[0]);
             let bodies = if Shared::same(&old.surface_bodies, &now.surface_bodies) {
@@ -249,12 +254,13 @@ impl SnapshotStream {
 }
 
 /// Where the large shared maps sit in a commander's JSON.
-const SHARED_PATHS: [&[&str]; 5] = [
+const SHARED_PATHS: [&[&str]; 6] = [
     &["surface_bodies"],
     &["known_systems"],
     &["explorer", "systems"],
     &["explorer", "organics"],
     &["explorer", "sales"],
+    &["operations", "combat_intel"],
 ];
 /// Takes the value at `path` out of `value`, leaving the key absent.
 /// A shared map's JSON when it may have changed (another allocation than before), or none when it certainly has not.

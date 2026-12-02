@@ -94,6 +94,54 @@
           "waypoints": [],
           "surfaceLeft": false
         },
+        "combat_intel": {
+          "preferences": {
+            "profile": "balanced",
+            "scanFreshSeconds": 20,
+            "showStaleScan": false,
+            "showMissionStrip": true,
+            "showPilotNames": false,
+            "showTargetCondition": true,
+            "showReportedBounty": true,
+            "showPips": true,
+            "showWing": true,
+            "hullWarningPercent": 40,
+            "missionExpiryMinutes": 10,
+            "highValueAward": 1000000
+          },
+          "crew": {
+            "wing": null,
+            "crewRole": null,
+            "fighterDeployed": null,
+            "reportedVehicle": null,
+            "fighterHullPercent": null
+          },
+          "rewards": {
+            "totals": {
+              "bountyAwards": 0,
+              "bondAwards": 0,
+              "bountiesEarned": 0,
+              "bondsEarned": 0,
+              "bountiesRedeemed": 0,
+              "bondsRedeemed": 0,
+              "unattributedEarned": 0,
+              "unmatchedRedemptions": 0,
+              "uncertainAfterLoss": 0,
+              "missionPayouts": 0,
+              "rebuyCosts": 0,
+              "sessionExpenses": 0
+            },
+            "rows": [],
+            "bounty_claims": {},
+            "bond_claims": {},
+            "bounty_uncertain": false,
+            "bond_uncertain": false
+          },
+          "scans": [],
+          "estimates": {},
+          "adjustments": [],
+          "saved_profiles": {}
+        },
         "collector_launches": [],
         "collector_floor": 1791720002000,
         "mining_settings": {

@@ -3,6 +3,8 @@ import { record } from '../source-row';
 import type { Priority } from './model';
 import type { MiningView } from './mining';
 import type { ExobiologyView } from './exobiology';
+import type { CombatHudSummary } from '../generated/CombatHudSummary';
+import type { AdaptiveHudView } from '../generated/AdaptiveHudView';
 
 export const categories = {
   safety: 'Ship safety',
@@ -191,6 +193,9 @@ export type Production = {
   sessionMs: number;
   mining?: MiningView | null;
   exobiology?: ExobiologyView | null;
+  combat?: CombatHudSummary | null;
+  adaptive?: AdaptiveHudView;
+  clockCorrectionMs?: number;
   facts: Record<string, Fact | undefined>;
   active: Notice[];
   history: Notice[];

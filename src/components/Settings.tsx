@@ -10,6 +10,7 @@ import { setAssistantKey } from '../lib/assistant';
 import { exportBackup, readDiagnostics } from '../lib/database';
 import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'react';
 import { savePreference } from '../lib/preferences';
+import { useRoutedTab } from '../lib/routed-tab';
 import {
   Bell,
   ChevronRight,
@@ -144,6 +145,11 @@ export function Settings({
   const queryClient = useQueryClient();
   const [section, setSection] = useState<Category>(initialSection);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  useRoutedTab('Settings', section === tacticalSection ? 'tactical-hud' : '', (tab) => {
+    if (tab !== 'tactical-hud') return;
+    setSection(tacticalSection);
+    setOpenGroup(null);
+  });
   const [directoryDraft, setDirectory] = useState<string | null>(null),
     [key, setKey] = useState(''),
     [diagnostics, setDiagnostics] = useState<Diagnostics | null>(null),

@@ -65,6 +65,10 @@ fn alert(
 /// Ship-safety and combat alerts from one journal event. `mining` is whether a mining session is running with no
 /// attack recorded, which files heat under mining rather than combat.
 pub fn journal(v: &Value, mining: bool) -> Option<Alert> {
+    journal_with_hull_threshold(v, mining, 40)
+}
+
+pub fn journal_with_hull_threshold(v: &Value, mining: bool, hull_warning: u8) -> Option<Alert> {
     use Severity::{Critical, Success, Warning};
     let event = v["event"].as_str()?;
     match event {
@@ -90,7 +94,7 @@ pub fn journal(v: &Value, mining: bool) -> Option<Alert> {
             let health = v["Health"].as_f64().filter(|n| (0. ..=1.).contains(n))?;
             let severity = if health <= 0.25 {
                 Critical
-            } else if health <= 0.40 {
+            } else if health <= f64::from(hull_warning) / 100. {
                 Warning
             } else {
                 return None;
@@ -128,14 +132,39 @@ pub fn journal(v: &Value, mining: bool) -> Option<Alert> {
             AlertCategory::Combat,
             Critical,
             "Under attack",
-            "Incoming attack reported".into(),
+            match v["Target"].as_str() {
+                Some("Fighter") => "Attack reported against fighter",
+                Some("Mothership") => "Attack reported against mothership",
+                Some("You") => "Attack reported against your vehicle",
+                _ => "Incoming attack reported",
+            }
+            .into(),
         )),
         "Interdicted" => Some(alert(
             "interdicted",
             AlertCategory::Combat,
             Warning,
             "Interdicted",
-            "Interdiction reported".into(),
+            match v["Submitted"].as_bool() {
+                Some(true) => "Submission reported",
+                Some(false) => "Forced drop reported",
+                None => "Interdiction outcome reported",
+            }
+            .into(),
+        )),
+        "EscapeInterdiction" => Some(alert(
+            "interdiction-escape",
+            AlertCategory::Combat,
+            Success,
+            "Escaped interdiction",
+            "Escape reported".into(),
+        )),
+        "FighterDestroyed" => Some(alert(
+            "fighter-destroyed",
+            AlertCategory::Combat,
+            Warning,
+            "Fighter destroyed",
+            "Fighter loss reported".into(),
         )),
         "Bounty" | "FactionKillBond" | "CapShipBond" => {
             let credits = v["TotalReward"].as_u64().or_else(|| v["Reward"].as_u64())?;
@@ -155,6 +184,29 @@ pub fn journal(v: &Value, mining: bool) -> Option<Alert> {
             Some(found)
         }
         _ => None,
+    }
+}
+
+/// Highest-priority status advisory for the small defensive card. Journal notifications are decided separately.
+pub fn combat_status_advisory(status: u64) -> Option<&'static str> {
+    use crate::status_flags::{flags, is_set};
+    let active = |flag| is_set(status, flag);
+    if active(flags::BEING_INTERDICTED) {
+        Some("Being interdicted")
+    } else if active(flags::OVERHEATING) {
+        Some(if active(flags::SILENT_RUNNING) {
+            "Heat warning · silent running"
+        } else {
+            "Heat warning"
+        })
+    } else if active(flags::LOW_FUEL) {
+        Some("Low fuel")
+    } else if active(flags::IN_DANGER) {
+        Some("Danger flag reported")
+    } else if active(flags::SILENT_RUNNING) {
+        Some("Silent running")
+    } else {
+        None
     }
 }
 

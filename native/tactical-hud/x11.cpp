@@ -340,7 +340,8 @@ public:
             game_started_ = process_start(pid);
         }
         WindowState result{{}, true, focus == target_, attr.map_state != IsViewable ||
-            std::find(states.begin(), states.end(), hidden_) != states.end(), target_, game_started_};
+            std::find(states.begin(), states.end(), hidden_) != states.end(), target_, game_started_,
+            static_cast<std::uint32_t>(pid)};
         int x{}, y{};
         Window child{};
         if (!result.minimized && XTranslateCoordinates(display_, target_, root_, 0, 0, &x, &y, &child))

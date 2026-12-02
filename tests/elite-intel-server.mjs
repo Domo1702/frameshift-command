@@ -1,7 +1,7 @@
 import { WebSocketServer, WebSocket } from 'ws';
 
 // A synthetic implementation of the agreed server extension. Never opens Elite Intel.
-export async function eliteIntelServer({ acknowledge = true } = {}) {
+export async function eliteIntelServer({ acknowledge = true, announce = true } = {}) {
   const server = new WebSocketServer({ host: '127.0.0.1', port: 0 });
   await new Promise((resolve, reject) => {
     server.once('listening', resolve);
@@ -29,6 +29,11 @@ export async function eliteIntelServer({ acknowledge = true } = {}) {
             client: 'frameshift-command',
             ok: true,
           }),
+        );
+      }
+      if (announce && message.type === 'announce' && message.source === 'frameshift-command') {
+        socket.send(
+          JSON.stringify({ version: 1, type: 'announce_result', id: message.id, ok: true }),
         );
       }
     });

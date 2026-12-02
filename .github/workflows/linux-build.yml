@@ -94,14 +94,21 @@ jobs:
           mkdir -p "$stage"
           dpkg-deb --contents "$deb" > "$RUNNER_TEMP/deb-files"
           grep -E '^-rwx.*tactical-hud/frameshift-tactical-hud$' "$RUNNER_TEMP/deb-files"
+          grep -E 'tactical-hud/libopenvr_api.so$' "$RUNNER_TEMP/deb-files"
+          grep -E 'tactical-hud/OPENVR-LICENSE.txt$' "$RUNNER_TEMP/deb-files"
           rpm -qp --dump "$rpm" > "$RUNNER_TEMP/rpm-files"
           grep -E 'tactical-hud/frameshift-tactical-hud .* 0100755 ' "$RUNNER_TEMP/rpm-files"
+          grep -E 'tactical-hud/libopenvr_api.so ' "$RUNNER_TEMP/rpm-files"
+          grep -E 'tactical-hud/OPENVR-LICENSE.txt ' "$RUNNER_TEMP/rpm-files"
           (
             cd "$RUNNER_TEMP"
             "$GITHUB_WORKSPACE/$appimage" --appimage-extract > /dev/null
             helper="$(find squashfs-root -path '*/tactical-hud/frameshift-tactical-hud' -type f -print -quit)"
             test -n "$helper" && test -x "$helper"
             "$helper" --self-test
+            test -f "$(dirname "$helper")/libopenvr_api.so"
+            test -f "$(dirname "$helper")/OPENVR-LICENSE.txt"
+            "$helper" --vr-probe | grep -Ex 'runtime-not-installed|runtime-inactive'
           )
           cp "$deb" "$stage/FrameShift-Command-Preview-linux-x86_64.deb"
           cp "$rpm" "$stage/FrameShift-Command-Preview-linux-x86_64.rpm"

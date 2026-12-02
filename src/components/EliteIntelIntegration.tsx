@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { listen } from '@tauri-apps/api/event';
 import { readPreference, savePreference } from '../lib/preferences';
 import { Plug, RefreshCw, Wifi } from 'lucide-react';
 import { useApp } from '../lib/store';
@@ -7,15 +8,19 @@ import { requestHgeSearch } from '../lib/hge-voice-search';
 import { shipBuildVoice } from '../lib/ship-build-voice';
 import { routeVoice } from '../lib/route-voice';
 import type { Page } from '../lib/types';
+import { desktop } from '../lib/bridge';
+import { applicationVersion } from '../lib/build-info';
 import {
   EliteIntelClient,
   eliteIntelDefaultAddress,
   eliteIntelPages,
   eliteIntelPreference,
   type EliteIntelConfig,
+  type HudSpeech,
 } from '../lib/elite-intel';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
+import { IntelligenceConsole } from './tactical-hud/IntelligenceConsole';
 import './elite-intel.css';
 
 export const eliteIntel = new EliteIntelClient({
@@ -38,6 +43,24 @@ export function EliteIntelRuntime({ page }: { page: Page }) {
     void eliteIntel.start();
     return () => eliteIntel.stop();
   }, []);
+  useEffect(() => {
+    if (!desktop) return;
+    let active = true;
+    const unsubscribe = listen<HudSpeech[]>('tactical-hud-speech', ({ payload }) => {
+      if (!active) return;
+      for (const notice of payload.sort((a, b) => a.priority - b.priority)) {
+        eliteIntel.announceHud(notice);
+      }
+    });
+    void unsubscribe.catch(() => useApp.getState().setError('Elite Intel speech is unavailable.'));
+    return () => {
+      active = false;
+      void unsubscribe.then(
+        (stop) => stop(),
+        () => undefined,
+      );
+    };
+  }, []);
   return null;
 }
 
@@ -50,6 +73,13 @@ const phaseLabels = {
   connected: 'Connected',
   reconnecting: 'Reconnecting',
   error: 'Connection needs attention',
+};
+const speechLabels = {
+  untested: 'Speech support has not been verified on this connection.',
+  waiting: 'Waiting for Elite Intel to accept the announcement.',
+  accepted: 'Elite Intel accepted the announcement for speech.',
+  refused: 'Elite Intel refused the announcement.',
+  unavailable: 'This connection did not acknowledge the announcement.',
 };
 export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteIntelClient }) {
   const state = useSyncExternalStore(client.subscribe, client.getSnapshot);
@@ -76,7 +106,10 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
   const disabled = busy || !state.loaded;
   return (
     <Panel title="Elite Intel" icon={Plug} className="elite-intel-settings">
-      <p>Let Elite Intel open FrameShift pages through your local connection.</p>
+      <p>
+        Let Elite Intel open FrameShift pages, including Tactical HUD settings, through your local
+        connection.
+      </p>
       <label className="elite-intel-enable">
         <input
           type="checkbox"
@@ -123,9 +156,43 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
         Reconnect automatically while enabled
       </label>
       <p className="subtle">
-        Opens pages only. Your selected Commander and live/replay mode stay as selected. No journal
-        or conversation content is sent.
+        Page commands keep your selected Commander and live/replay mode. Spoken HUD alerts send a
+        short alert title when you enable them here and in Tactical HUD notifications.
       </p>
+      <label className="elite-intel-enable">
+        <input
+          type="checkbox"
+          checked={state.config.hudSpeech === true}
+          disabled={disabled || !state.config.enabled}
+          onChange={(event) =>
+            void save({ ...state.config, hudSpeech: event.target.checked ? true : undefined })
+          }
+        />
+        Speak Tactical HUD alerts through Elite Intel
+      </label>
+      {state.config.hudSpeech && (
+        <div>
+          <p className="subtle" role="status">
+            {speechLabels[state.hudSpeechStatus]}
+          </p>
+          <Button
+            variant="outline"
+            disabled={
+              disabled || state.phase !== 'connected' || state.hudSpeechStatus === 'waiting'
+            }
+            onClick={() => {
+              if (!client.testHudSpeech())
+                setError('Speech test is unavailable. Try again shortly.');
+              else setError('');
+            }}
+          >
+            Test Elite Intel speech
+          </Button>
+          <p className="subtle">
+            Enable HUD notification history to review alerts when speech is unavailable.
+          </p>
+        </div>
+      )}
       {state.lastOpened && (
         <p className="subtle">
           Last page opened: <b>{state.lastOpened}</b>
@@ -133,6 +200,10 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
       )}
       <details>
         <summary>Advanced connection settings</summary>
+        <p className="subtle">
+          FrameShift {applicationVersion} · Integration protocol 1. This protocol does not report
+          the Elite Intel version.
+        </p>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -185,6 +256,7 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
           ))}
         </div>
       </details>
+      <IntelligenceConsole />
       {error && (
         <p role="alert" className="error-line">
           {error}

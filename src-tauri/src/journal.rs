@@ -1,11 +1,13 @@
 use crate::{
     db::{digest, Database, Result},
-    journal_fields::text,
+    journal_fields::{text, timestamp_ms},
 };
+#[cfg(any(feature = "desktop", test))]
+use chrono::NaiveDateTime;
 use serde_json::Value;
 use std::{
     fs::{self, File},
-    io::{BufRead, BufReader, Read, Seek, SeekFrom},
+    io::{self, BufRead, BufReader, Read, Seek, SeekFrom},
     path::{Path, PathBuf},
 };
 
@@ -94,47 +96,88 @@ pub fn journal_files(dir: &Path) -> Result<Vec<PathBuf>> {
     files.sort();
     Ok(files)
 }
-pub fn import_file(db: &mut Database, path: &Path, historical: bool) -> Result<usize> {
-    let source = path.to_string_lossy().to_string();
-    let mut file = File::open(path).map_err(|e| e.to_string())?;
-    let length = file.metadata().map_err(|e| e.to_string())?.len();
-    // A fixed prefix detects rewrites after checkpointing. Short prefixes change as files grow,
-    // so hash exactly the previously committed prefix length on comparison.
-    let (saved, previous) = db.checkpoint(&source)?;
-    let prefix_len = saved.min(256) as usize;
-    let mut prior_bytes = vec![0; prefix_len];
-    file.read_exact(&mut prior_bytes)
-        .or_else(|e| if length < saved { Ok(()) } else { Err(e) })
-        .map_err(|e| e.to_string())?;
-    let start = if length < saved || (saved > 0 && digest(&prior_bytes) != previous) {
-        0
-    } else {
-        saved
+
+#[cfg(any(feature = "desktop", test))]
+fn journal_name_order(path: &Path) -> Option<(NaiveDateTime, u32)> {
+    let name = path.file_name()?.to_str()?;
+    let (stamp, part) = name
+        .strip_prefix("Journal.")?
+        .strip_suffix(".log")?
+        .split_once('.')?;
+    let time = match stamp.len() {
+        12 => NaiveDateTime::parse_from_str(&format!("20{stamp}"), "%Y%m%d%H%M%S"),
+        17 => NaiveDateTime::parse_from_str(stamp, "%Y-%m-%dT%H%M%S"),
+        _ => return None,
     };
-    if start == length {
-        return Ok(0);
-    }
-    file.seek(SeekFrom::Start(start))
-        .map_err(|e| e.to_string())?;
+    Some((time.ok()?, part.parse().ok()?))
+}
+
+#[cfg(any(feature = "desktop", test))]
+pub(crate) fn active_journals(dir: &Path) -> Result<Vec<PathBuf>> {
+    let mut files = journal_files(dir)?;
+    files.sort_by_cached_key(|path| journal_name_order(path));
+    // WHY: the previous writer can still flush its closing events after the new journal exists.
+    Ok(files.split_off(files.len().saturating_sub(2)))
+}
+
+pub fn import_file(db: &mut Database, path: &Path, historical: bool) -> Result<usize> {
+    read_file(db, path, historical).map(|batch| batch.added)
+}
+
+#[derive(Debug, Default)]
+pub(crate) struct JournalBatch {
+    pub(crate) added: usize,
+    pub(crate) live_stamp_ms: Option<i64>,
+}
+
+fn read_file(db: &mut Database, path: &Path, historical: bool) -> Result<JournalBatch> {
+    let source = path.to_string_lossy().to_string();
+    let mut file = match File::open(path) {
+        Ok(file) => file,
+        // WHY: a live file can roll over or be briefly locked between directory listing and open.
+        Err(e) if !historical && (e.kind() == io::ErrorKind::NotFound || sharing_violation(&e)) => {
+            return Ok(JournalBatch::default());
+        }
+        Err(e) => return Err(e.to_string()),
+    };
+    let (saved, previous) = db.checkpoint(&source)?;
+    let start = match seek_checkpoint(&mut file, saved, &previous) {
+        Ok(start) => start,
+        Err(e) if !historical && sharing_violation(&e) => return Ok(JournalBatch::default()),
+        Err(e) => return Err(e.to_string()),
+    };
     let mut reader = BufReader::new(file);
     let mut offset = start;
-    let mut total = 0;
+    let mut batch = JournalBatch::default();
+    let mut complete_lines = 0;
+    let mut newest_stamp_ms = None;
+    let is_append = !historical && saved > 0 && start == saved;
     loop {
         let mut lines = Vec::new();
         let mut errors = Vec::new();
         let batch_start = offset;
         loop {
-            let (n, complete, bytes) = journal_line(&mut reader).map_err(|e| e.to_string())?;
+            let (n, complete, bytes) = match journal_line(&mut reader) {
+                Ok(line) => line,
+                // WHY: leave this batch's checkpoint intact so the next live read retries it.
+                Err(e) if !historical && sharing_violation(&e) => return Ok(batch),
+                Err(e) => return Err(e.to_string()),
+            };
             if !complete {
                 break;
             }
             let position = offset;
             offset += n;
+            complete_lines += 1;
             // Complete malformed lines are quarantined; JSON-fragment tails wait for newline.
             match bytes.as_deref().map(serde_json::from_slice::<Value>) {
                 Some(Ok(v))
                     if v.is_object() && v["event"].is_string() && v["timestamp"].is_string() =>
                 {
+                    if is_append && complete_lines <= 2 {
+                        newest_stamp_ms =
+                            newest_stamp_ms.max(v["timestamp"].as_str().and_then(timestamp_ms));
+                    }
                     lines.push((position, v))
                 }
                 Some(Ok(_)) => errors.push((position, "Missing journal event or timestamp".into())),
@@ -150,12 +193,26 @@ pub fn import_file(db: &mut Database, path: &Path, historical: bool) -> Result<u
         if offset == batch_start {
             break;
         }
-        let mut prefix_file = File::open(path).map_err(|e| e.to_string())?;
         let mut prefix = vec![0; offset.min(256) as usize];
-        prefix_file
-            .read_exact(&mut prefix)
-            .map_err(|e| e.to_string())?;
-        total += db.ingest(
+        // WHY: hash the same handle that supplied the batch. The path can be replaced during a read.
+        let read_prefix = (|| -> io::Result<()> {
+            let position = reader.stream_position()?;
+            reader.seek(SeekFrom::Start(0))?;
+            reader.read_exact(&mut prefix)?;
+            reader.seek(SeekFrom::Start(position))?;
+            Ok(())
+        })();
+        match read_prefix {
+            Ok(()) => {}
+            Err(e)
+                if !historical
+                    && (e.kind() == io::ErrorKind::UnexpectedEof || sharing_violation(&e)) =>
+            {
+                return Ok(batch);
+            }
+            Err(e) => return Err(e.to_string()),
+        }
+        batch.added += db.ingest(
             &source,
             offset,
             &digest(&prefix),
@@ -164,7 +221,42 @@ pub fn import_file(db: &mut Database, path: &Path, historical: bool) -> Result<u
             historical,
         )?;
     }
-    Ok(total)
+    if is_append && (1..=2).contains(&complete_lines) && batch.added == complete_lines {
+        batch.live_stamp_ms = newest_stamp_ms;
+    }
+    Ok(batch)
+}
+
+fn sharing_violation(error: &io::Error) -> bool {
+    cfg!(windows) && matches!(error.raw_os_error(), Some(32 | 33))
+}
+
+fn seek_checkpoint(file: &mut File, saved: u64, previous: &str) -> io::Result<u64> {
+    if saved == 0 {
+        return Ok(0);
+    }
+    // WHY: short prefixes grow with the file, so compare exactly the committed prefix length.
+    let mut prefix = [0; 256];
+    let count = saved.min(prefix.len() as u64) as usize;
+    let resume: io::Result<bool> = (|| {
+        file.read_exact(&mut prefix[..count])?;
+        if digest(&prefix[..count]) != previous {
+            return Ok(false);
+        }
+        if saved > count as u64 {
+            // WHY: a seek past EOF succeeds. Read the byte before the checkpoint to distinguish a
+            // quiet append-only file from one truncated below the checkpoint with the same prefix.
+            file.seek(SeekFrom::Start(saved - 1))?;
+            file.read_exact(&mut [0])?;
+        }
+        Ok(true)
+    })();
+    match resume {
+        Ok(true) => Ok(saved),
+        Ok(false) => file.seek(SeekFrom::Start(0)),
+        Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => file.seek(SeekFrom::Start(0)),
+        Err(e) => Err(e),
+    }
 }
 fn journal_line(reader: &mut impl BufRead) -> std::io::Result<(u64, bool, Option<Vec<u8>>)> {
     const LIMIT: u64 = 8 * 1024 * 1024;
@@ -200,8 +292,20 @@ pub fn scan(db: &mut Database, dir: &Path, historical: bool) -> Result<usize> {
 /// Read only files named by the watcher, in journal order. Initial import and
 /// periodic recovery still use `scan`, including missed events and late history.
 pub fn scan_changed(db: &mut Database, dir: &Path, paths: &[PathBuf]) -> Result<usize> {
+    scan_changed_with_sample(db, dir, paths, None).map(|batch| batch.added)
+}
+
+pub(crate) fn scan_changed_with_sample(
+    db: &mut Database,
+    dir: &Path,
+    paths: &[PathBuf],
+    active: Option<&Path>,
+) -> Result<JournalBatch> {
     if paths.is_empty() || paths.iter().any(|path| path == dir) {
-        return scan(db, dir, false);
+        return scan(db, dir, false).map(|added| JournalBatch {
+            added,
+            live_stamp_ms: None,
+        });
     }
     let files: std::collections::BTreeSet<_> = paths
         .iter()
@@ -214,11 +318,15 @@ pub fn scan_changed(db: &mut Database, dir: &Path, paths: &[PathBuf]) -> Result<
                     .is_some_and(|name| name.starts_with("Journal.") && name.ends_with(".log"))
         })
         .collect();
-    let mut total = 0;
+    let mut batch = JournalBatch::default();
     for file in files {
-        total += import_file(db, file, false)?;
+        let current = read_file(db, file, false)?;
+        batch.added += current.added;
+        if active == Some(file.as_path()) {
+            batch.live_stamp_ms = current.live_stamp_ms;
+        }
     }
-    Ok(total)
+    Ok(batch)
 }
 pub const COMPANION_FILES: &[&str] = &[
     "Status.json",
@@ -231,9 +339,101 @@ pub const COMPANION_FILES: &[&str] = &[
     "ShipLocker.json",
     "NavRoute.json",
 ];
+
+#[derive(Debug, PartialEq, Eq)]
+enum CompanionRead {
+    Bytes(Vec<u8>),
+    Missing,
+    Unreadable,
+}
+
+impl CompanionRead {
+    fn read(path: &Path) -> Self {
+        match fs::read(path) {
+            Ok(bytes) => Self::Bytes(bytes),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Self::Missing,
+            // WHY: a sharing or access error during replacement does not establish that the game stopped.
+            Err(_) => Self::Unreadable,
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct CompanionFiles(Vec<CompanionRead>);
+
+impl CompanionFiles {
+    pub(crate) fn read(dir: &Path, previous: Option<&Self>, retry_status: bool) -> Self {
+        Self(
+            COMPANION_FILES
+                .iter()
+                .enumerate()
+                .map(|(index, name)| {
+                    let path = dir.join(name);
+                    let mut read = CompanionRead::read(&path);
+                    if retry_status && *name == "Status.json" {
+                        // WHY: notify can arrive during an in-place write. Backup polls already retry
+                        // on their next tick. Preserve the short retry on startup and the notify path.
+                        for _ in 0..2 {
+                            let CompanionRead::Bytes(bytes) = &read else {
+                                break;
+                            };
+                            if previous.is_some_and(|last| last.0[index] == read)
+                                || serde_json::from_slice::<Value>(bytes).is_ok()
+                            {
+                                break;
+                            }
+                            std::thread::sleep(std::time::Duration::from_millis(12));
+                            read = CompanionRead::read(&path);
+                        }
+                    }
+                    read
+                })
+                .collect(),
+        )
+    }
+
+    #[cfg(feature = "desktop")]
+    pub(crate) fn status_missing(&self) -> bool {
+        COMPANION_FILES
+            .iter()
+            .zip(&self.0)
+            .any(|(name, read)| *name == "Status.json" && *read == CompanionRead::Missing)
+    }
+
+    #[cfg(feature = "desktop")]
+    pub(crate) fn advancing_status_stamp(&self, previous: &Value) -> Option<i64> {
+        let index = COMPANION_FILES
+            .iter()
+            .position(|name| *name == "Status.json")?;
+        let CompanionRead::Bytes(bytes) = &self.0[index] else {
+            return None;
+        };
+        // WHY: incomplete snapshots are normal during a write and cannot provide clock evidence.
+        let current: Value = serde_json::from_slice(bytes).ok()?;
+        if current["event"].as_str() != Some("Status")
+            || previous["event"].as_str() != Some("Status")
+        {
+            return None;
+        }
+        let stamp = timestamp_ms(current["timestamp"].as_str()?)?;
+        let previous = timestamp_ms(previous["timestamp"].as_str()?)?;
+        (stamp > previous).then_some(stamp)
+    }
+}
+
 pub fn reconcile_companions_with_status(
     db: &mut Database,
     dir: &Path,
+) -> Result<(bool, Option<Value>)> {
+    let files = CompanionFiles::read(dir, None, true);
+    reconcile_read_companions(db, dir, &files, chrono::Utc::now())
+}
+
+pub(crate) fn reconcile_read_companions(
+    db: &mut Database,
+    dir: &Path,
+    files: &CompanionFiles,
+    game_now: chrono::DateTime<chrono::Utc>,
 ) -> Result<(bool, Option<Value>)> {
     let Some(active) = db.state.active.clone() else {
         return Ok((false, None));
@@ -242,12 +442,12 @@ pub fn reconcile_companions_with_status(
     let mut next = None;
     let mut changed = false;
     let mut hashes = Vec::new();
-    for name in COMPANION_FILES {
+    for (name, read) in COMPANION_FILES.iter().zip(&files.0) {
         let path = dir.join(name);
         // WHY: a missing file is normal (the game writes each one only when it is relevant). Only Status.json's
         // absence means something: the game is not running, so its last reading is marked unavailable.
-        let Ok(mut bytes) = fs::read(&path) else {
-            if *name == "Status.json" {
+        let CompanionRead::Bytes(bytes) = read else {
+            if *name == "Status.json" && *read == CompanionRead::Missing {
                 let status = next
                     .as_ref()
                     .unwrap_or(&db.state)
@@ -270,22 +470,8 @@ pub fn reconcile_companions_with_status(
             }
             continue;
         };
-        let mut parsed = serde_json::from_slice::<Value>(&bytes);
-        if *name == "Status.json" && parsed.is_err() {
-            // The game may be replacing the snapshot while the watcher is reading it.
-            for _ in 0..2 {
-                std::thread::sleep(std::time::Duration::from_millis(12));
-                if let Ok(replacement) = fs::read(&path) {
-                    parsed = serde_json::from_slice::<Value>(&replacement);
-                    bytes = replacement;
-                    if parsed.is_ok() {
-                        break;
-                    }
-                }
-            }
-        }
         // WHY: an unparsable file is usually one the game is rewriting; it is read again on the next pass.
-        let Ok(mut event) = parsed else {
+        let Ok(mut event) = serde_json::from_slice::<Value>(bytes) else {
             continue;
         };
         if *name == "Status.json" {
@@ -358,7 +544,7 @@ pub fn reconcile_companions_with_status(
             }
         }
         let key = format!("companion:{active}:{name}");
-        let hash = digest(&bytes);
+        let hash = digest(bytes);
         if db.get_pref(&key)?.as_ref().and_then(Value::as_str) == Some(hash.as_str())
             && !(*name == "Status.json"
                 && c.companion
@@ -368,8 +554,7 @@ pub fn reconcile_companions_with_status(
         {
             continue;
         }
-        let historical =
-            t.with_timezone(&chrono::Utc) < chrono::Utc::now() - chrono::Duration::minutes(2);
+        let historical = t.with_timezone(&chrono::Utc) < game_now - chrono::Duration::minutes(2);
         next.get_or_insert_with(|| db.state.clone()).apply(
             &event,
             &path.to_string_lossy(),
@@ -441,6 +626,102 @@ mod tests {
         );
         assert_eq!(journal_line(&mut reader).unwrap(), (1, false, None));
     }
+
+    #[test]
+    fn checkpoint_detects_truncation_with_an_unchanged_prefix() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Journal.2026-10-11T000000.01.log");
+        let source = path.to_str().unwrap();
+        let retained = event(
+            "Fileheader",
+            &format!(",\"Padding\":\"{}\"", "x".repeat(300)),
+        );
+        let removed = event("Location", &format!(",\"Padding\":\"{}\"", "y".repeat(300)));
+        fs::write(&path, retained.clone() + &removed).unwrap();
+        let mut db = Database::memory().unwrap();
+        assert_eq!(import_file(&mut db, &path, false).unwrap(), 2);
+        let checkpoint = db.checkpoint(source).unwrap();
+        let changes = db.connection.total_changes();
+        assert_eq!(import_file(&mut db, &path, false).unwrap(), 0);
+        assert_eq!(db.connection.total_changes(), changes);
+
+        fs::write(&path, &retained).unwrap();
+        assert_eq!(import_file(&mut db, &path, false).unwrap(), 0);
+        let (position, digest) = db.checkpoint(source).unwrap();
+        assert_eq!((position, digest), (retained.len() as u64, checkpoint.1));
+
+        let replacement = event("Docked", ",\"StationName\":\"Synthetic Hub\"");
+        fs::write(&path, retained + &replacement).unwrap();
+        assert_eq!(import_file(&mut db, &path, false).unwrap(), 1);
+        assert!(db.checkpoint(source).unwrap().0 < checkpoint.0);
+    }
+
+    #[test]
+    fn poll_catches_a_silent_append_and_a_late_write_after_rollover() {
+        let dir = tempfile::tempdir().unwrap();
+        let old = dir.path().join("Journal.220914123456.01.log");
+        let previous = dir.path().join("Journal.2026-10-11T000000.2.log");
+        let active = dir.path().join("Journal.2026-10-11T000000.10.log");
+        fs::write(&old, "").unwrap();
+        fs::write(&previous, fixture()).unwrap();
+        let mut db = Database::memory().unwrap();
+        scan(&mut db, dir.path(), true).unwrap();
+        fs::write(&active, event("Fileheader", ",\"part\":10")).unwrap();
+        let tail = active_journals(dir.path()).unwrap();
+        assert_eq!(tail, [previous.clone(), active]);
+        assert_eq!(scan_changed(&mut db, dir.path(), &tail).unwrap(), 1);
+        let changes = db.connection.total_changes();
+        assert_eq!(scan_changed(&mut db, dir.path(), &tail).unwrap(), 0);
+        assert_eq!(db.connection.total_changes(), changes);
+
+        let mut late = fs::OpenOptions::new().append(true).open(previous).unwrap();
+        late.write_all(event("Shutdown", "").as_bytes()).unwrap();
+        assert_eq!(scan_changed(&mut db, dir.path(), &tail).unwrap(), 1);
+        assert_eq!(scan_changed(&mut db, dir.path(), &tail).unwrap(), 0);
+    }
+
+    #[test]
+    fn clock_samples_come_from_small_appends_to_the_active_file_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let previous = dir.path().join("Journal.2026-10-10T000000.01.log");
+        let active = dir.path().join("Journal.2026-10-11T000000.01.log");
+        let append = |file: &Path, event: &str| {
+            fs::OpenOptions::new()
+                .append(true)
+                .open(file)
+                .unwrap()
+                .write_all(event.as_bytes())
+                .unwrap();
+        };
+        let mut db = Database::memory().unwrap();
+        fs::write(&previous, event("Fileheader", ",\"part\":1")).unwrap();
+        scan(&mut db, dir.path(), true).unwrap();
+        fs::write(&active, event("Fileheader", ",\"part\":2")).unwrap();
+        let paths = active_journals(dir.path()).unwrap();
+        let read = |db: &mut Database| {
+            scan_changed_with_sample(db, dir.path(), &paths, Some(&active)).unwrap()
+        };
+        assert_eq!(read(&mut db).live_stamp_ms, None);
+
+        append(&previous, &event("Docked", ",\"StationName\":\"Previous\""));
+        let older = read(&mut db);
+        assert_eq!(older.added, 1);
+        assert_eq!(older.live_stamp_ms, None);
+        append(
+            &active,
+            &(event("Market", "") + &event("Cargo", "") + &event("ShipLocker", "")),
+        );
+        let backlog = read(&mut db);
+        assert_eq!(backlog.added, 3);
+        assert_eq!(backlog.live_stamp_ms, None);
+
+        append(&active, &event("FSDJump", ",\"StarSystem\":\"Synthetic\""));
+        assert!(read(&mut db).live_stamp_ms.is_some());
+        append(&active, &event("Docked", ",\"StationName\":\"Recovery\""));
+        let recovery = scan_changed_with_sample(&mut db, dir.path(), &[], Some(&active)).unwrap();
+        assert_eq!(recovery.added, 1);
+        assert_eq!(recovery.live_stamp_ms, None);
+    }
     #[test]
     fn surface_status_replacement_partial_write_removal_recovery_and_sessions() {
         let dir = tempfile::tempdir().unwrap();
@@ -476,6 +757,13 @@ mod tests {
                 .unwrap()
                 .heading,
             Some(90.0)
+        );
+        let mut files = CompanionFiles::read(dir.path(), None, false);
+        files.0[0] = CompanionRead::Unreadable;
+        assert!(
+            !reconcile_read_companions(&mut db, dir.path(), &files, chrono::Utc::now())
+                .unwrap()
+                .0
         );
         fs::remove_file(&path).unwrap();
         assert!(reconcile_companions(&mut db, dir.path()).unwrap());

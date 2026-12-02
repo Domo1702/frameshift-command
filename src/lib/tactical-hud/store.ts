@@ -16,6 +16,7 @@ import { buildScene } from './skin';
 import { productionScene } from './live-scene';
 import type { Production } from './production';
 import { serialQueue } from '../serial-queue';
+import { vrSlots, type VrStatus } from './vr';
 
 export type NativeStatus = {
   process: string;
@@ -38,6 +39,7 @@ export type NativeStatus = {
   hotkeyReady: boolean;
   test: boolean;
   productionRevision: number;
+  vr?: VrStatus;
 };
 const browserStatus: NativeStatus = {
   process: 'Browser preview',
@@ -73,6 +75,7 @@ type State = {
   status: NativeStatus;
   error: string | null;
   busy: boolean;
+  vrCalibration: number;
   update: (change: (config: Config) => Config) => void;
   setPreview: (mode: Activity) => void;
   simulate: (input: unknown) => void;
@@ -95,13 +98,10 @@ export const useHud = create<State>((set, get) => ({
     : browserStatus,
   error: null,
   busy: false,
+  vrCalibration: 0,
   update(change) {
     if (!get().ready) return;
-    const next = readConfig(change(get().config));
-    set({ config: next, error: null });
-    void writes
-      .run('config', () => command('set_preference', { key: preferenceKey, value: next }))
-      .catch(() => set({ error: 'The Tactical HUD preference could not be saved.' }));
+    void saveHudSettings(change).catch(() => undefined);
   },
   setPreview(previewMode) {
     set({ previewMode });
@@ -142,6 +142,27 @@ export const useHud = create<State>((set, get) => ({
   },
 }));
 
+export async function saveHudSettings(change: (config: Config) => Config) {
+  const { config, ready } = useHud.getState();
+  if (!ready) throw Error('Tactical HUD preferences are still loading.');
+  const next = readConfig(change(config));
+  useHud.setState({ config: next, error: null });
+  try {
+    await writes.run('config', () =>
+      command('set_preference', { key: preferenceKey, value: next }),
+    );
+  } catch {
+    const message = 'The Tactical HUD preference could not be saved.';
+    useHud.setState({ error: message });
+    throw Error(message);
+  }
+}
+
+export async function hudPresentation(refreshScene = false) {
+  if (refreshScene) await sceneSync?.();
+  return command<NativeStatus>('tactical_hud_status');
+}
+
 export function applyProduction(view: Production) {
   const previous = useHud.getState().production;
   if (previous && previous.revision >= view.revision) return;
@@ -161,7 +182,17 @@ function loadPreferences() {
 function payload(state: State) {
   const { config, simulation, previewMode, production, now } = state;
   const testConfig = { ...config, mode: previewMode };
-  const mode = effectiveMode(config.mode, 'notifications');
+  const adaptive = production?.adaptive;
+  const mode =
+    adaptive && adaptive.layout !== 'automatic'
+      ? adaptive.layout
+      : effectiveMode(config.mode, 'notifications');
+  const name = adaptive?.layoutProfile;
+  const layoutConfig =
+    name && Object.hasOwn(config.profiles, name)
+      ? { ...config, layouts: config.profiles[name] }
+      : config;
+  const fixture = buildScene(previewMode, config, simulation, now, true);
   return {
     enabled: config.enabled,
     mode,
@@ -172,8 +203,22 @@ function payload(state: State) {
     fixtureReason: decide(testConfig, simulation.game, false, true),
     productionSessionMs: production?.sessionMs ?? 0,
     productionRevision: production?.revision ?? 0,
-    cards: productionScene(mode, config, production, now),
-    fixtureCards: buildScene(previewMode, config, simulation, now, true),
+    adaptiveRevision: adaptive?.presentationRevision ?? 0,
+    vr: {
+      target: config.vr.target,
+      seated: config.vr.layout.seated,
+      calibration: state.vrCalibration,
+      exclusionYaw: config.vr.layout.exclusionYaw,
+      exclusionPitch: config.vr.layout.exclusionPitch,
+      panels: vrSlots.map((slot) => config.vr.layout.panels[slot]),
+    },
+    cards: productionScene(mode, layoutConfig, production, now),
+    fixtureCards:
+      config.vr.target === 'desktop'
+        ? fixture
+        : fixture.map((card) =>
+            card.id === 'demo' ? card : { ...card, title: `DEMO · ${card.title}` },
+          ),
   };
 }
 export function useTacticalHudRuntime() {
@@ -186,9 +231,30 @@ export function useTacticalHudRuntime() {
         at != null && state.now < at && at <= Date.now();
       const liveExpiry =
         state.production?.active.some((notice) => expired(notice.expiresAt)) ||
-        Object.values(state.production?.facts ?? {}).some((value) => expired(value?.expiresAt));
+        Object.values(state.production?.facts ?? {}).some((value) =>
+          expired(
+            value?.expiresAt == null
+              ? null
+              : value.expiresAt + (state.production?.clockCorrectionMs ?? 0),
+          ),
+        );
+      const scan = state.production?.facts['combat.target'];
+      const clockCorrection = state.production?.clockCorrectionMs ?? 0;
+      const scanAgeChanged =
+        state.config.enabled &&
+        (state.production?.adaptive?.layout ?? state.config.mode) === 'combat' &&
+        scan &&
+        (scan.expiresAt === null || scan.expiresAt > state.now - clockCorrection) &&
+        (expired(
+          scan.at +
+            clockCorrection +
+            (state.production?.combat?.preferences.scanFreshSeconds ?? 20) * 1000,
+        ) ||
+          Math.floor((Date.now() - scan.at - clockCorrection) / 5000) !==
+            Math.floor((state.now - scan.at - clockCorrection) / 5000));
       if (
         liveExpiry ||
+        scanAgeChanged ||
         state.simulation.notices.length ||
         (state.config.enabled && state.simulation.scanAt)
       ) {
@@ -253,6 +319,7 @@ export function useTacticalHudRuntime() {
     const forget = useHud.subscribe((next, prev) => {
       if (
         next.config !== prev.config ||
+        next.vrCalibration !== prev.vrCalibration ||
         next.ready !== prev.ready ||
         next.simulation !== prev.simulation ||
         next.previewMode !== prev.previewMode ||

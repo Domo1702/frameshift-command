@@ -4,7 +4,14 @@ use std::collections::{BTreeMap, VecDeque};
 pub fn supports_voice(category: &str) -> bool {
     matches!(
         category,
-        "safety" | "combat" | "missions" | "navigation" | "materials"
+        "safety"
+            | "combat"
+            | "missions"
+            | "navigation"
+            | "materials"
+            | "mining"
+            | "exobiology"
+            | "system"
     )
 }
 
@@ -248,12 +255,13 @@ impl Engine {
         self.missed.clear();
     }
 
-    pub fn publish(
+    pub fn publish_routed(
         &mut self,
         origin: Origin,
         mut item: Candidate,
         now: i64,
         eligible: bool,
+        visual_eligible: bool,
         prefs: &Preferences,
     ) {
         let Origin {
@@ -279,7 +287,7 @@ impl Engine {
             item.key = item.title.into();
         }
         let key = format!("{}:{}", item.category, item.key);
-        let show = eligible
+        let show = visual_eligible
             && prefs.visual
             && category.visual
             && prefs.priorities.get(item.priority.key()) != Some(&false);

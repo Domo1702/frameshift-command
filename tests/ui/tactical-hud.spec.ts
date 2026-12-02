@@ -47,6 +47,86 @@ test('persists notification presets and restores custom category rules', async (
   await page.getByLabel('Notification preset').selectOption('Custom');
   await expect(enabled).not.toBeChecked();
 });
+test('VR layouts work without a headset and warn when a panel enters central vision', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 560, height: 900 });
+  await openHud(page);
+  const tab = page.getByRole('button', { name: 'Virtual reality', exact: true });
+  await tab.click();
+  const section = page.getByRole('region', { name: 'Virtual reality settings' });
+  await expect(page.getByRole('heading', { name: 'Cockpit preview' })).toBeHidden();
+  await expect(section.getByRole('combobox', { name: 'Presentation target' })).toHaveValue(
+    'desktop',
+  );
+  await section.getByRole('combobox', { name: 'Presentation target' }).selectOption('headset');
+  await expect(
+    section.getByRole('img', { name: 'Approximate front view of headset panel angles' }),
+  ).toBeVisible();
+  await expect
+    .poll(() => section.getByRole('img').evaluate((node) => node.clientWidth))
+    .toBeGreaterThan(260);
+  await section.getByRole('textbox', { name: 'Profile name' }).fill('Cobra');
+  await section.getByRole('button', { name: 'Save layout', exact: true }).click();
+  const yaw = section.getByRole('slider', { name: 'Horizontal angle' });
+  await yaw.fill('0');
+  await expect(section.getByText('Move Left support away from the centre.')).toBeVisible();
+  await section.getByRole('button', { name: 'Load layout', exact: true }).click();
+  await expect(yaw).toHaveValue('-32');
+  await openHud(page);
+  await tab.click();
+  await expect(section.getByRole('combobox', { name: 'Presentation target' })).toHaveValue(
+    'headset',
+  );
+  await section.getByRole('combobox', { name: 'Saved profiles' }).selectOption('Cobra');
+  await expect(section.getByRole('textbox', { name: 'Profile name' })).toHaveValue('Cobra');
+  await expect
+    .poll(() => section.evaluate((node) => node.scrollWidth - node.clientWidth))
+    .toBeLessThanOrEqual(1);
+});
+test('opens Combat Intelligence and the shared Combat layout at minimum width', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 560, height: 900 });
+  await openHud(page);
+  await page.getByRole('button', { name: 'Combat Intelligence', exact: true }).click();
+  const inspector = page.getByRole('region', { name: 'Combat Intelligence', exact: true });
+  await inspector.getByRole('button', { name: 'Diagnostics', exact: true }).click();
+  await expect(inspector.getByRole('heading', { name: 'Combat evidence' })).toBeVisible();
+  await expect
+    .poll(() => inspector.evaluate((element) => element.scrollWidth - element.clientWidth))
+    .toBeLessThanOrEqual(1);
+  await inspector.getByRole('button', { name: 'Adjust Combat HUD layout' }).click();
+  await expect(page.getByRole('region', { name: 'Layout editor' })).toBeVisible();
+  await expect(
+    page
+      .getByRole('group', { name: 'Preview activity' })
+      .getByRole('button', { name: 'Combat', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+});
+test('preserves the Adaptive HUD manual lock and chosen interruption across reload', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 560, height: 900 });
+  await openHud(page);
+  const tab = page.getByRole('button', { name: 'Adaptive HUD', exact: true });
+  await tab.click();
+  const inspector = page.getByRole('region', { name: 'Adaptive HUD', exact: true });
+  await inspector.getByLabel('Requested HUD mode').selectOption('mining');
+  await inspector.getByRole('button', { name: 'Detection', exact: true }).click();
+  await inspector.getByLabel('Combat interruption').selectOption('combat');
+  await expect
+    .poll(() => inspector.evaluate((element) => element.scrollWidth - element.clientWidth))
+    .toBeLessThanOrEqual(1);
+  await openHud(page);
+  await tab.click();
+  await expect(inspector.getByLabel('Requested HUD mode')).toHaveValue('mining');
+  await inspector.getByRole('button', { name: 'Detection', exact: true }).click();
+  await expect(inspector.getByLabel('Combat interruption')).toHaveValue('combat');
+  await expect(
+    inspector.getByLabel('Allow defensive assistance during a manual lock'),
+  ).not.toBeChecked();
+});
 test('uses four individual scenes and restores the selected view after menu suppression', async ({
   page,
 }) => {

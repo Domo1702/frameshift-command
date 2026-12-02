@@ -225,7 +225,7 @@ public:
             }
         }
         WindowState result{{}, true, GetAncestor(GetForegroundWindow(), GA_ROOT) == target_,
-            IsIconic(target_) != 0, pid, game_started_};
+            IsIconic(target_) != 0, pid, game_started_, pid};
         RECT rect{};
         POINT origin{};
         if (result.minimized || !GetClientRect(target_, &rect) || !ClientToScreen(target_, &origin)) return result;

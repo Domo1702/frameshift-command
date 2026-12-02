@@ -1,0 +1,4 @@
+openvr.h -text
+LICENSE -text
+openvr_api.dll binary
+libopenvr_api.so binary
