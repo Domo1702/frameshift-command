@@ -119,7 +119,11 @@ class X11Backend final : public Platform {
         if (elite_class(class_name) || elite_class(instance)) return true;
         auto name = lower(title(window, name_));
         if (name.empty()) name = lower(title(window, XA_WM_NAME));
-        if (name != "elite - dangerous" && name != "elite dangerous") return false;
+        // The game's window is titled "Elite - Dangerous (CLIENT)"; the launcher ("Elite Launcher") shares the Steam
+        // class, so the title is what tells them apart.
+        const bool game_title = name == "elite - dangerous" || name == "elite dangerous" ||
+            name.rfind("elite - dangerous (", 0) == 0;
+        if (!game_title) return false;
         if (instance == "steam_app_359320" || class_name == "steam_app_359320") return true;
         const auto pids = numbers(window, pid_, XA_CARDINAL, 1);
         if (pids.empty() || pids.front() == 0) return false;
