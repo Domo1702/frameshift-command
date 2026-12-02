@@ -396,7 +396,11 @@ function Details({ items }: { items: [string, unknown, Origin?][] }) {
                   : 'No'
                 : typeof value === 'object'
                   ? JSON.stringify(value)
-                  : String(value as string | number | bigint)}
+                  : typeof value === 'string' ||
+                      typeof value === 'number' ||
+                      typeof value === 'bigint'
+                    ? String(value)
+                    : 'Unknown'}
           </dd>
         </div>
       ))}
@@ -664,17 +668,19 @@ export function ItineraryDialog({
   const [message, setMessage] = useState('');
   const start = coordinates(c?.system?.StarPos);
   function optimize() {
-    if (!start || destinations.some((d) => !d.coords)) return;
-    const ordered = orderMissionStops(
-      start,
-      destinations.map((d) => ({
-        system: d.id,
-        coords: d.coords!,
-        source: 'Local destination',
-        missionCount: 0,
-      })),
+    const stops = destinations.flatMap((d) =>
+      d.coords
+        ? [{ system: d.id, coords: d.coords, source: 'Local destination', missionCount: 0 }]
+        : [],
     );
-    onChange(ordered.stops.map((s) => destinations.find((d) => d.id === s.system)!));
+    if (!start || stops.length !== destinations.length) return;
+    const ordered = orderMissionStops(start, stops);
+    onChange(
+      ordered.stops.flatMap((s) => {
+        const d = destinations.find((d) => d.id === s.system);
+        return d ? [d] : [];
+      }),
+    );
     setMessage(
       `Ordered route: ${formatNumber(ordered.distance)} LY between known coordinates; individual jump routing is not modelled.`,
     );

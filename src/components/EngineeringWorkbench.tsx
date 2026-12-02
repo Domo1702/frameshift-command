@@ -1,3 +1,4 @@
+import { isOneOf } from '../lib/closed-sets';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { GitBranch, Wrench, Compass, Target, Shield, ArrowRight, Plus, Pin } from 'lucide-react';
 import { engineerReferences, engineerReference, engineerKey } from '../lib/engineers';
@@ -128,7 +129,8 @@ export function EngineeringWorkbench({
   const name = relevant.rows.some((r) => r.name === selected)
     ? selected
     : (relevant.rows[0]?.name ?? selected);
-  const reference = engineerReference(name)!;
+  // `name` is one of the listed engineers; the first engineer stands in should that ever change.
+  const reference = engineerReference(name) ?? engineerReferences[0];
   const order = suggestedOrder(c, relevant.rows, planner.value.checks);
   function select(next: string) {
     setSelected(next);
@@ -214,7 +216,12 @@ export function EngineeringWorkbench({
           <div className="engineering-toolbar">
             <label>
               Engineering focus
-              <select value={focus} onChange={(e) => changeFocus(e.target.value as Focus)}>
+              <select
+                value={focus}
+                onChange={(e) => {
+                  if (isOneOf(focuses, e.target.value)) changeFocus(e.target.value);
+                }}
+              >
                 {focuses.map((f) => (
                   <option key={f}>{f}</option>
                 ))}
@@ -498,8 +505,9 @@ function UnlockGraph({
           )}
         </svg>
         {rows.map((r) => {
-          const p = positions.get(r.name)!,
-            services = engineerServices(r.name),
+          const p = positions.get(r.name);
+          if (!p) return null; // Every listed engineer has a position.
+          const services = engineerServices(r.name),
             parents = prerequisites(r.name);
           return (
             <button
@@ -572,6 +580,7 @@ function RequirementCard({
   const invalid =
     amount !== '' &&
     (!Number.isFinite(Number(amount)) || Number(amount) < 0 || Number(amount) > 1e9);
+  const parent = row.parent;
   return (
     <article
       className={`engineering-requirement ${row.met === true ? 'met' : ''}`}
@@ -606,9 +615,9 @@ function RequirementCard({
           {row.action}
         </p>
       )}
-      {row.parent && (
-        <Button size="sm" variant="outline" onClick={() => select(row.parent!)}>
-          Select {row.parent}
+      {parent && (
+        <Button size="sm" variant="outline" onClick={() => select(parent)}>
+          Select {parent}
         </Button>
       )}
       <details>
@@ -742,11 +751,7 @@ function UpgradePlanner({
     catalog.engineeringModules[module?.group ?? '']?.blueprints?.[chosen?.blueprint ?? '']
       ?.grades ?? {},
   )
-    .filter(([, value]) =>
-      ((value as { engineers?: string[] }).engineers ?? []).some(
-        (n) => engineerKey(n) === engineerKey(name),
-      ),
-    )
+    .filter(([, value]) => value.engineers.some((n) => engineerKey(n) === engineerKey(name)))
     .map(([g]) => Number(g));
   const maxGrade = Math.min(chosen?.grade ?? 1, Math.max(1, ...compatibleGrades));
   const [grade, setGrade] = useState(editing?.assignment?.grade ?? maxGrade),
@@ -829,7 +834,7 @@ function UpgradePlanner({
     if (!supported) return;
     const desired = personal
       ? `${recipe.name} · ${recipe.equipment}`
-      : `${chosen.name} G${grade}${experimental ? ` + ${engineeringName(experimental)}` : ''} · ${componentName(module!.symbol)}`;
+      : `${chosen.name} G${grade}${experimental ? ` + ${engineeringName(experimental)}` : ''} · ${module ? componentName(module.symbol) : ''}`;
     const goal: EngineeringGoal = {
       id: editing?.id ?? crypto.randomUUID(),
       created: editing?.created ?? new Date().toISOString(),
@@ -921,8 +926,9 @@ function UpgradePlanner({
                 <select
                   value={chosen?.blueprint ?? ''}
                   onChange={(e) => {
+                    const max = blueprints.find((b) => b.blueprint === e.target.value)?.grade;
+                    if (max === undefined) return; // The options are these blueprints.
                     setBlueprint(e.target.value);
-                    const max = blueprints.find((b) => b.blueprint === e.target.value)!.grade;
                     setGrade(max);
                     setRolls(progressionBudget(max));
                   }}
@@ -1213,25 +1219,26 @@ function GoalList({
         <Button
           size="sm"
           disabled={!planner.ready || planner.saving || !c || !build || !engineers.length}
-          onClick={() =>
+          onClick={() => {
+            if (!build) return;
             void planner.update((value) => ({
               ...value,
               goals: [
                 ...value.goals,
                 {
                   id: crypto.randomUUID(),
-                  name: `Engineer ${build!.name}`,
-                  desired: `Apply the engineering already planned in ${build!.name}; ownership unverified`,
+                  name: `Engineer ${build.name}`,
+                  desired: `Apply the engineering already planned in ${build.name}; ownership unverified`,
                   state: 'active',
                   engineers,
                   created: new Date().toISOString(),
                   notes:
                     'Suggested workshops chosen from compatible engineers, favouring recorded access and proximity. Alternatives remain available in the tree.',
-                  buildId: build!.id,
+                  buildId: build.id,
                 },
               ],
-            }))
-          }
+            }));
+          }}
         >
           Save build engineering goal
         </Button>

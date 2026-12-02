@@ -1,3 +1,4 @@
+import { isOneOf, keysOf } from '../../lib/closed-sets';
 import { useMemo, useState } from 'react';
 import { coordinates, distance } from '../../lib/routes';
 import {
@@ -11,6 +12,13 @@ import {
 } from '../../lib/powerplay';
 import { formatNumber, formatTime } from '../../lib/utils';
 import { PPBadge, PPFacts, PPPanel } from './PowerplayPanels';
+
+type Scenario = 'remove' | 'Fortified' | 'Exploited';
+const scenarioLabels: Record<Scenario, string> = {
+  remove: 'Remove selected anchor',
+  Fortified: 'Change selected anchor to Fortified',
+  Exploited: 'Change selected anchor to Exploited',
+};
 export function PowerplayNetwork({
   rows,
   now,
@@ -23,8 +31,8 @@ export function PowerplayNetwork({
   now: number;
   selected?: PowerSystem;
   onSelect: (id: string) => void;
-  change: 'remove' | 'Fortified' | 'Exploited';
-  onChange: (c: 'remove' | 'Fortified' | 'Exploited') => void;
+  change: Scenario;
+  onChange: (c: Scenario) => void;
 }) {
   const [zoom, setZoom] = useState(1);
   const model = useMemo(
@@ -41,11 +49,13 @@ export function PowerplayNetwork({
             freshness(r, now) === 'This cycle' &&
             (!selected?.power || powerKey(r.power) === powerKey(selected.power)),
         )
-        .sort((a, b) =>
-          selected?.coords
-            ? distance(a.coords!, selected.coords) - distance(b.coords!, selected.coords)
-            : a.name.localeCompare(b.name),
-        )
+        .sort((a, b) => {
+          const from = coordinates(a.coords),
+            to = coordinates(b.coords);
+          return selected?.coords && from && to
+            ? distance(from, selected.coords) - distance(to, selected.coords)
+            : a.name.localeCompare(b.name);
+        })
         .slice(0, 14),
     [rows, selected, now],
   );
@@ -111,11 +121,13 @@ export function PowerplayNetwork({
             coordinates
           </title>
           {links
-            .filter((l) => positions.has(l.from) && positions.has(l.to))
+            .flatMap((l) => {
+              const a = positions.get(l.from),
+                b = positions.get(l.to);
+              return a && b ? [{ l, a, b }] : [];
+            })
             .slice(0, 180)
-            .map((l) => {
-              const a = positions.get(l.from)!,
-                b = positions.get(l.to)!;
+            .map(({ l, a, b }) => {
               return (
                 <line
                   key={`${l.from}:${l.to}`}
@@ -132,7 +144,8 @@ export function PowerplayNetwork({
               );
             })}
           {nodes.map((r) => {
-            const p = positions.get(r.id)!;
+            const p = positions.get(r.id);
+            if (!p) return null; // Every node has a position.
             return (
               <g
                 key={r.id}
@@ -227,11 +240,15 @@ export function PowerplayNetwork({
                 aria-label="Modelled support scenario"
                 value={change}
                 disabled={!supportRadius(selected) || !!hq}
-                onChange={(e) => onChange(e.target.value as typeof change)}
+                onChange={(e) => {
+                  if (isOneOf(keysOf(scenarioLabels), e.target.value)) onChange(e.target.value);
+                }}
               >
-                <option value="remove">Remove selected anchor</option>
-                <option value="Fortified">Change selected anchor to Fortified</option>
-                <option value="Exploited">Change selected anchor to Exploited</option>
+                {keysOf(scenarioLabels).map((key) => (
+                  <option key={key} value={key}>
+                    {scenarioLabels[key]}
+                  </option>
+                ))}
               </select>
             </label>
             <div className="pp-scenario">

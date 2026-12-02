@@ -174,7 +174,9 @@ export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
             <Navigation size={16} /> Current coordinates
           </dt>
           <dd>
-            {live ? `${nav.latitude!.toFixed(4)}, ${nav.longitude!.toFixed(4)}` : 'Unavailable'}
+            {live && nav.latitude != null && nav.longitude != null
+              ? `${nav.latitude.toFixed(4)}, ${nav.longitude.toFixed(4)}`
+              : 'Unavailable'}
           </dd>
         </div>
         <div>

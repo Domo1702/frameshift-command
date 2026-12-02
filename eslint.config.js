@@ -56,6 +56,13 @@ export default defineConfig(
     },
   },
   {
+    // Production code: narrow instead of asserting (CODING_STANDARD.md; finding 20 removed every `!`). Unit tests may
+    // still assert on fixtures they built.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'error' },
+  },
+  {
     // Playwright specs and test helpers: the same type-aware rules as the app (tests/tsconfig.json).
     files: ['tests/**/*.{ts,tsx,mts}'],
     extends: [tseslint.configs.recommendedTypeChecked],

@@ -106,7 +106,7 @@ export function VoiceSettingsPanel() {
             'Voice Library',
             'Speech Engines',
             'Advanced',
-          ] as VoiceSection[]
+          ] satisfies VoiceSection[]
         ).map((name) => (
           <button key={name} aria-pressed={section === name} onClick={() => setSection(name)}>
             {name}

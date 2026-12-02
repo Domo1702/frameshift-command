@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Boxes, Wrench, MapPin, Clock, Copy } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Boxes, Wrench, MapPin, Clock, Copy, type LucideIcon } from 'lucide-react';
 import {
   catalog,
   componentName,
@@ -84,29 +84,30 @@ export function StoredModulesView({
   return (
     <>
       <div className="studio-summary-strip">
-        {[
-          [Boxes, 'Total Stored Modules', rows.length, `${knownLocationCount} known systems`],
+        {(
           [
-            Wrench,
-            'Engineered Modules',
-            rows.filter((m) => storedEngineering(m).engineered).length,
-            'Recorded engineering',
-          ],
-          [MapPin, 'Storage Locations', knownLocationCount, 'Known systems in snapshot'],
-          [
-            Clock,
-            'Fastest Transfer',
-            rows.some((m) => typeof m.TransferTime === 'number')
-              ? formatTransferTime(
-                  Math.min(
-                    ...rows.flatMap((m) => (m.TransferTime != null ? [m.TransferTime] : [])),
-                  ),
-                )
-              : 'Unknown',
-            'Recorded estimate',
-          ],
-        ].map(([Icon, label, value, detail]) => {
-          const I = Icon as typeof Boxes;
+            [Boxes, 'Total Stored Modules', rows.length, `${knownLocationCount} known systems`],
+            [
+              Wrench,
+              'Engineered Modules',
+              rows.filter((m) => storedEngineering(m).engineered).length,
+              'Recorded engineering',
+            ],
+            [MapPin, 'Storage Locations', knownLocationCount, 'Known systems in snapshot'],
+            [
+              Clock,
+              'Fastest Transfer',
+              rows.some((m) => typeof m.TransferTime === 'number')
+                ? formatTransferTime(
+                    Math.min(
+                      ...rows.flatMap((m) => (m.TransferTime != null ? [m.TransferTime] : [])),
+                    ),
+                  )
+                : 'Unknown',
+              'Recorded estimate',
+            ],
+          ] satisfies [LucideIcon, string, ReactNode, string][]
+        ).map(([I, label, value, detail]) => {
           return (
             <div key={String(label)}>
               <I />

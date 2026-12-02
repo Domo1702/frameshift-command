@@ -1,3 +1,4 @@
+import { isOneOf, keysOf } from '../lib/closed-sets';
 import type { AiModel } from '../lib/generated/AiModel';
 import { useEffect, useRef, useState, useEffectEvent, useLayoutEffect } from 'react';
 import {
@@ -44,6 +45,14 @@ import {
 } from './MarketPanels';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
 import { useConsent } from '../lib/consent';
+
+const commodityKinds = ['All', 'Rare', 'Standard'] as const;
+const providerLabels: Record<MarketQuery['provider'], string> = {
+  auto: 'Automatic fallback',
+  Spansh: 'Spansh',
+  EDData: 'EDData',
+  local: 'Local journal only (offline)',
+};
 const tradingTabs = [
   'Buy',
   'Sell',
@@ -79,7 +88,7 @@ export function Commodities({
   const workspace = useMarketWorkspace(c, demo),
     request = useMarkets((s) => s.request);
   const [tab, setTab] = useState<TradingTab>('Buy'),
-    [commodityKind, setCommodityKind] = useState<'All' | 'Rare' | 'Standard'>('All'),
+    [commodityKind, setCommodityKind] = useState<(typeof commodityKinds)[number]>('All'),
     [query, setQuery] = useState(() => defaultMarketQuery(c?.system?.StarSystem ?? '')),
     [quantity, setQuantity] = useState(120),
     [sort, setSort] = useState<MarketSort>('price'),
@@ -114,8 +123,10 @@ export function Commodities({
   }, [scope]);
   useEffect(() => {
     if (!details) return;
-    const previous = document.activeElement as HTMLElement | null;
-    return () => previous?.focus();
+    const previous = document.activeElement;
+    return () => {
+      if (previous instanceof HTMLElement) previous.focus();
+    };
   }, [details]);
   // Another commander or mode starts a fresh search; requests still in flight are abandoned.
   const [shownScope, setShownScope] = useState(scope);
@@ -142,8 +153,8 @@ export function Commodities({
   if (workspace.ready && loadedScope !== scope) {
     setLoadedScope(scope);
     if (workspace.value.query) setQuery(workspace.value.query);
-    if (['All', 'Rare', 'Standard'].includes(workspace.value.commodityKind ?? ''))
-      setCommodityKind(workspace.value.commodityKind!);
+    if (isOneOf(commodityKinds, workspace.value.commodityKind))
+      setCommodityKind(workspace.value.commodityKind);
     if (typeof workspace.value.quantity === 'number' && workspace.value.quantity >= 0)
       setQuantity(workspace.value.quantity);
   }
@@ -217,8 +228,8 @@ export function Commodities({
           row.distance ??
           (ref &&
           coordinates?.length === 3 &&
-          coordinates.every((v) => typeof v === 'number' && Number.isFinite(v))
-            ? Math.hypot(coordinates[0]! - ref.x, coordinates[1]! - ref.y, coordinates[2]! - ref.z)
+          coordinates.every((v): v is number => typeof v === 'number' && Number.isFinite(v))
+            ? Math.hypot(coordinates[0] - ref.x, coordinates[1] - ref.y, coordinates[2] - ref.z)
             : null);
         return { ...row, distance };
       },
@@ -231,7 +242,7 @@ export function Commodities({
         if (
           !old ||
           !Number.isFinite(Date.parse(old.observedAt ?? '')) ||
-          Date.parse(local.observedAt!) >= Date.parse(old.observedAt ?? '')
+          Date.parse(local.observedAt ?? '') >= Date.parse(old.observedAt ?? '')
         )
           map.set(key, local);
       }
@@ -406,7 +417,8 @@ export function Commodities({
               aria-label="Commodity type"
               value={commodityKind}
               onChange={(e) => {
-                const kind = e.target.value as typeof commodityKind;
+                const kind = e.target.value;
+                if (!isOneOf(commodityKinds, kind)) return;
                 setCommodityKind(kind);
                 const selected = findCommodity(query.commodity);
                 if (kind === 'Rare' && !selected?.rare)
@@ -415,9 +427,11 @@ export function Commodities({
                   setQuery({ ...query, commodity: 'Platinum', page: 0 });
               }}
             >
-              <option value="All">All commodities</option>
-              <option value="Rare">Rare commodities</option>
-              <option value="Standard">Standard commodities</option>
+              {commodityKinds.map((kind) => (
+                <option key={kind} value={kind}>
+                  {kind === 'All' ? 'All commodities' : `${kind} commodities`}
+                </option>
+              ))}
             </select>
           </label>
           <label className="market-commodity-field">
@@ -713,14 +727,16 @@ export function Commodities({
               <select
                 aria-label="Market provider"
                 value={query.provider}
-                onChange={(e) =>
-                  setQuery({ ...query, provider: e.target.value as MarketQuery['provider'] })
-                }
+                onChange={(e) => {
+                  const provider = e.target.value;
+                  if (isOneOf(keysOf(providerLabels), provider)) setQuery({ ...query, provider });
+                }}
               >
-                <option value="auto">Automatic fallback</option>
-                <option>Spansh</option>
-                <option>EDData</option>
-                <option value="local">Local journal only (offline)</option>
+                {keysOf(providerLabels).map((provider) => (
+                  <option key={provider} value={provider}>
+                    {providerLabels[provider]}
+                  </option>
+                ))}
               </select>
             </label>
             <small>

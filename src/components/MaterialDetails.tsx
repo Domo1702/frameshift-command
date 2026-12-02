@@ -42,7 +42,7 @@ export function MaterialDetails({
   goals: EngineeringGoal[];
   close: () => void;
 }) {
-  const opener = useRef(document.activeElement as HTMLElement | null);
+  const opener = useRef(document.activeElement);
   const dialog = useRef<HTMLDialogElement>(null),
     [tab, setTab] = useState(tabs[0]),
     [filter, setFilter] = useState('All');
@@ -63,7 +63,7 @@ export function MaterialDetails({
     element?.showModal();
     return () => {
       element?.close();
-      back?.focus({ preventScroll: true });
+      if (back instanceof HTMLElement) back.focus({ preventScroll: true });
     };
   }, []);
   useEffect(() => {
@@ -74,7 +74,8 @@ export function MaterialDetails({
           throw new Error(
             'Stored personal locations are invalid; the original data has been preserved.',
           );
-        const rows = ((value ?? []) as unknown[]).map(validatePersonalSource);
+        const stored: unknown[] = Array.isArray(value) ? value : [];
+        const rows = stored.map(validatePersonalSource);
         if (!disposed) {
           setPersonal(rows);
           setReady(true);
@@ -220,7 +221,7 @@ export function MaterialDetails({
               {m.capacity != null && ` / ${m.capacity}`}
               <small>{m.capacity == null ? 'Owned · limit unverified' : 'Owned / capacity'}</small>
             </strong>
-            <strong className={m.missing! > 0 ? 'material-shortage-value' : ''}>
+            <strong className={(m.missing ?? 0) > 0 ? 'material-shortage-value' : ''}>
               {m.required}
               <small>Needed for builds / active goals</small>
             </strong>
@@ -299,7 +300,7 @@ export function MaterialDetails({
                         <button
                           className="location-copy"
                           aria-label={`Copy system ${s.systemName}`}
-                          onClick={() => void copy(s.systemName!, 'System')}
+                          onClick={() => void copy(s.systemName ?? '', 'System')}
                         >
                           {s.systemName}
                           <Copy size={14} />
@@ -317,7 +318,7 @@ export function MaterialDetails({
                           aria-label={`Copy coordinates ${s.latitude.toFixed(4)}, ${s.longitude.toFixed(4)}`}
                           onClick={() =>
                             void copy(
-                              `${s.latitude!.toFixed(4)}, ${s.longitude!.toFixed(4)}`,
+                              `${(s.latitude ?? 0).toFixed(4)}, ${(s.longitude ?? 0).toFixed(4)}`,
                               'Coordinates',
                             )
                           }

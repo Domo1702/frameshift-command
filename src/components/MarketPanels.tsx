@@ -488,7 +488,8 @@ export function MarketAssistant({
       });
       if (token !== requestId.current) return;
       setAnswerSide(side);
-      const matches = results.filter((r) => (side === 'buy' ? r.supply : r.demand)! >= count);
+      // An unknown supply or demand counts as none.
+      const matches = results.filter((r) => ((side === 'buy' ? r.supply : r.demand) ?? 0) >= count);
       setRelated(matches.slice(0, 3));
       setAnswer(
         matches.length

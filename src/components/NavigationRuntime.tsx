@@ -1,3 +1,4 @@
+import { isOneOf } from '../lib/closed-sets';
 import { announce } from '../lib/voice';
 import { useEffect, useRef } from 'react';
 import {
@@ -11,15 +12,20 @@ import {
   routeTotals,
   scheduleStatus,
   tritiumBudget,
+  navigationEvents,
   type NavigationEvent,
+  type NavigationSettings,
 } from '../lib/navigation-plan';
 import type { Commander } from '../lib/types';
 import type { NavigationNotice } from '../lib/generated/NavigationNotice';
 import { useNow } from './records';
 import { fnv1a32 } from '../lib/utils';
-export function navigationAlert(c: Commander, row: NavigationNotice): NotificationInput {
-  const kind = row.kind as NavigationEvent,
-    s = c.navigation!.settings;
+export function navigationAlert(
+  c: Commander,
+  s: NavigationSettings,
+  row: NavigationNotice,
+  kind: NavigationEvent,
+): NotificationInput {
   return {
     id: `navigation:${c.id}:${fnv1a32(row.id)}`,
     scope: `live:${c.id}`,
@@ -108,14 +114,16 @@ export function NavigationRuntime({
     for (const row of pending) {
       if (state.seen.has(row.id)) continue;
       state.seen.add(row.id);
-      const kind = row.kind as NavigationEvent;
+      // A kind this version does not know has no delivery settings, so it is never shown or spoken.
+      const kind = row.kind;
+      if (!isOneOf(navigationEvents, kind)) continue;
       if (
         now - Date.parse(row.timestamp) > 10000 ||
         Date.parse(row.timestamp) > now + 2000 ||
         now - (state.cooldowns.get(kind) ?? 0) < 10000
       )
         continue;
-      const event = navigationAlert(c, row);
+      const event = navigationAlert(c, n.settings, row, kind);
       state.cooldowns.set(kind, now);
       if (n.settings.notifications[kind] || n.settings.game[kind]) void emitNotification(event);
       // WHY: an announcement that fails to queue is dropped; the voice engine reports its own errors in Settings.

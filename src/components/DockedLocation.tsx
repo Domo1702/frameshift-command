@@ -59,11 +59,8 @@ const label = (value: unknown) =>
   typeof value === 'string' && value.trim()
     ? humanize(value.replace(/^\$(?:government|economy)_/i, ''))
     : 'Unknown';
-function StationServiceTile({
-  service,
-}: {
-  service: { id: string; label: string; icon: string; available: boolean; page?: string };
-}) {
+type ServiceTile = { id: string; label: string; icon: string; available: boolean; page?: Page };
+function StationServiceTile({ service }: { service: ServiceTile }) {
   const navigate = useApp((s) => s.setPage);
   const Icon = service.label.startsWith('Raw Material')
     ? Gem
@@ -83,7 +80,10 @@ function StationServiceTile({
   return (
     <li data-service={service.id} className={service.available ? 'available' : 'not-listed'}>
       {service.available && service.page ? (
-        <button onClick={() => navigate(service.page as Page)} title={`Open ${service.page}`}>
+        <button
+          onClick={() => service.page && navigate(service.page)}
+          title={`Open ${service.page}`}
+        >
           {content}
         </button>
       ) : (
@@ -186,7 +186,7 @@ export function DockedLocation({
     ['materialtrader', 'techbroker'].includes(s.id),
   );
   const regular = services.primary.filter((s) => !['materialtrader', 'techbroker'].includes(s.id));
-  const tradersTile = {
+  const tradersTile: ServiceTile = {
     id: 'traders',
     label: 'Traders',
     icon: 'trader',

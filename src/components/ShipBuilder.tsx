@@ -213,9 +213,8 @@ function ShipStudio({
       error(errorText(e));
     }
   };
-  const slot = session.editor
-    ? slotsFor(build.ship).find((s) => s.id === session.editor!.slot)
-    : undefined;
+  const editor = session.editor;
+  const slot = editor ? slotsFor(build.ship).find((s) => s.id === editor.slot) : undefined;
   return (
     <div className="ships-studio" aria-busy={busy}>
       <header className="studio-page-header">
@@ -402,7 +401,8 @@ function ShipStudio({
           change={(assignment) => write({ editor: { slot: slot.id, assignment } })}
           apply={() => {
             const modules = { ...build.modules };
-            if (session.editor!.assignment) modules[slot.id] = session.editor!.assignment;
+            const assignment = session.editor?.assignment;
+            if (assignment) modules[slot.id] = assignment;
             else delete modules[slot.id];
             write({ draft: { ...build, modules }, editor: undefined });
             setNotice('Module configuration applied to this draft.');

@@ -38,13 +38,13 @@ export function CommandSystem({ c, demo }: { c?: Commander; demo: boolean }) {
     Number.isFinite(Date.parse(system.station_evidence?.observed_at ?? ''));
   const services =
     servicesKnown && Array.isArray(system.StationServices)
-      ? ([
+      ? [
           ...new Set(
             system.StationServices.filter(
               (s: unknown): s is string => typeof s === 'string' && !!s.trim(),
             ),
           ),
-        ] as string[])
+        ]
       : null;
   const label = (value: unknown) =>
     typeof value === 'string' && value.trim()

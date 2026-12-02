@@ -714,6 +714,18 @@ code reached in this stage. Each finding names the stage where the detailed work
     Studio session keeps only its known fields. Left: `voice-library.ts` (one cast, with the voice-engine work).
     Batch 2 is the components: 142 sites without a `// WHY:` (2 in `VoiceLibrary.tsx`, left with the voice work),
     mostly select values (38 casts) and `!` after checks in render code.
+    **Batch 2, components: done.** All 140 sites outside `VoiceLibrary.tsx` are gone; none needed a `// WHY:`. A
+    `<select>` now checks its value against the same list its options are rendered from (`isOneOf`), so the options
+    and the accepted values cannot drift apart; lists that were written twice (notification settings, text size and
+    navigation layout in the store) are exported once and used for both. CSS custom properties in inline styles are
+    declared once on React's `CSSProperties` (`src/css-custom-properties.d.ts`) instead of casting each style. Focus
+    restoration checks `instanceof HTMLElement` instead of casting `document.activeElement`. `!` went by narrowing
+    into locals or props (the sample card receives its sample, the navigation alert its checked kind and settings),
+    `flatMap` instead of filter-then-assert, and early returns where a lookup cannot fail.
+    **Status: resolved.** Production code under `src/` has no `!` and every remaining cast carries a `// WHY:` (24
+    sites: boundary readers, bundled data, the bridge, `fromKeys`/`keysOf`), apart from 3 casts in the voice library
+    (`voice-library.ts`, `VoiceLibrary.tsx`), left with the voice-engine work. ESLint now refuses `!` in `src/`
+    (`@typescript-eslint/no-non-null-assertion`); the tests may still use it.
     Earlier: casts went as each projection was typed (cargo: the `as number` casts and
     `JournalRecord` row annotations in `operations.ts` and `markets.ts`; ships: the `Modules`, `MaxJumpRange` and
     `CargoCapacity` casts in `ship-readings.ts`, `markets.ts`, `operations.ts` and `console-details.ts`).

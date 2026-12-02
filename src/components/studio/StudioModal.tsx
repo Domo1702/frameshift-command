@@ -16,12 +16,13 @@ export function StudioModal({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
+    const opener = document.activeElement;
     const dialog = ref.current;
     dialog?.showModal();
     return () => {
       dialog?.close();
-      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ preventScroll: true });
     };
   }, []);
   return (

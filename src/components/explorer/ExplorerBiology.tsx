@@ -185,7 +185,7 @@ export function ExplorerBiology({
                       {p.record && (
                         <button
                           onClick={() => {
-                            onSpecies(p.record!.id);
+                            if (p.record) onSpecies(p.record.id);
                             setTracker(true);
                           }}
                         >

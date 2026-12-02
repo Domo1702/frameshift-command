@@ -35,23 +35,22 @@ export function ArrivalAlerts({
     queryKey: ['arrival-pristine', key, spanshEnabled, active],
     enabled: active && spanshEnabled && !miningSpots && !!key && armedVisit === key,
     queryFn: async ({ signal }) => {
+      const system = c?.system?.StarSystem ?? '';
       let first: ProviderResult | undefined;
       const bodies: unknown[] = [];
       for (let page = 0; page < 20; page++) {
-        const result = await queuedSpansh(
-          { kind: 'pristine', system: c!.system!.StarSystem ?? '', radius: 100, page },
-          signal,
-        );
+        const result = await queuedSpansh({ kind: 'pristine', system, radius: 100, page }, signal);
         signal.throwIfAborted();
         first ??= result;
         bodies.push(...spanshRows(result));
         if (
-          pristineCommunitySpots(result, c!.system!.StarSystem ?? '', Date.now()).length ||
+          pristineCommunitySpots(result, system, Date.now()).length ||
           (page + 1) * 50 >= (spanshResults(result)?.count ?? 0)
         )
           break;
       }
-      return { ...first!, data: { ...first!.data, results: bodies } };
+      if (!first) throw new Error('No Spansh answer'); // The first page always runs.
+      return { ...first, data: { ...first.data, results: bodies } };
     },
     retry: false,
     staleTime: Infinity,

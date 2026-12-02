@@ -11,6 +11,7 @@ import {
   Gauge,
   Banknote,
   Boxes,
+  type LucideIcon,
 } from 'lucide-react';
 import { catalog, moduleById, engineeringName } from '../../lib/catalog';
 import { evaluate, optimizeJumpFit, slotsFor, preset, type Build } from '../../lib/builder';
@@ -161,31 +162,32 @@ export function BuildPlannerView({
         </div>
       </div>
       <div className="studio-stat-strip">
-        {[
+        {(
           [
-            Shield,
-            'Shield Estimate',
-            defenses.shield == null ? 'NOT MODELLED' : `${formatNumber(defenses.shield)} MJ`,
-          ],
-          [
-            Shield,
-            'Hull Integrity Model',
-            defenses.hull == null ? 'NOT MODELLED' : formatNumber(defenses.hull),
-          ],
-          [Weight, 'Dry Mass', `${formatNumber(stats.mass)} t`],
-          [
-            Zap,
-            'Power Usage',
-            `${formatNumber(stats.power)} / ${formatNumber(stats.availablePower)} MW`,
-          ],
-          [
-            Gauge,
-            'Single Jump Estimate',
-            stats.range == null ? 'Incomplete / unsupported' : `${formatNumber(stats.range)} LY`,
-          ],
-          [Banknote, 'Base Purchase Cost', `${formatNumber(stats.cost)} Cr`],
-        ].map(([Icon, label, value]) => {
-          const I = Icon as typeof Shield;
+            [
+              Shield,
+              'Shield Estimate',
+              defenses.shield == null ? 'NOT MODELLED' : `${formatNumber(defenses.shield)} MJ`,
+            ],
+            [
+              Shield,
+              'Hull Integrity Model',
+              defenses.hull == null ? 'NOT MODELLED' : formatNumber(defenses.hull),
+            ],
+            [Weight, 'Dry Mass', `${formatNumber(stats.mass)} t`],
+            [
+              Zap,
+              'Power Usage',
+              `${formatNumber(stats.power)} / ${formatNumber(stats.availablePower)} MW`,
+            ],
+            [
+              Gauge,
+              'Single Jump Estimate',
+              stats.range == null ? 'Incomplete / unsupported' : `${formatNumber(stats.range)} LY`,
+            ],
+            [Banknote, 'Base Purchase Cost', `${formatNumber(stats.cost)} Cr`],
+          ] satisfies [LucideIcon, string, string][]
+        ).map(([I, label, value]) => {
           return (
             <div key={String(label)}>
               <I size={24} />

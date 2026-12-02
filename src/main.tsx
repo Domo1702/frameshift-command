@@ -61,7 +61,9 @@ void loadSettings()
     useSettingsStorage.setState({ error: `Settings could not be loaded: ${String(e)}` }),
   )
   .finally(() => {
-    ReactDOM.createRoot(document.getElementById('root')!).render(
+    const root = document.getElementById('root');
+    if (!root) throw new Error('index.html has no #root element');
+    ReactDOM.createRoot(root).render(
       <React.StrictMode>
         <QueryClientProvider client={queryClient}>
           {view === 'navigation-overlay' ? (

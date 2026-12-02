@@ -1,3 +1,4 @@
+import { isOneOf } from '../lib/closed-sets';
 import { useState } from 'react';
 import { ArrowRight, Download, MapPin, Settings2, Sparkles, Users } from 'lucide-react';
 import { useApp, type WidgetId } from '../lib/store';
@@ -12,6 +13,8 @@ import { ConsoleArtworkStatus } from './ConsoleArtworkStatus';
 import { DockedLocation } from './DockedLocation';
 import { RecentDiscoveries } from './Notifications';
 import { MaterialCollectionNotice } from './MaterialCollectionNotice';
+
+const densities = ['compact', 'comfortable'] as const;
 export { EngineersSummary } from './EngineersSummary';
 
 export function Dashboard({
@@ -101,10 +104,15 @@ export function Dashboard({
             <select
               aria-label="Dashboard spacing"
               value={density}
-              onChange={(e) => setDensity(e.target.value as typeof density)}
+              onChange={(e) => {
+                if (isOneOf(densities, e.target.value)) setDensity(e.target.value);
+              }}
             >
-              <option value="compact">Compact</option>
-              <option value="comfortable">Comfortable</option>
+              {densities.map((d) => (
+                <option key={d} value={d}>
+                  {d === 'compact' ? 'Compact' : 'Comfortable'}
+                </option>
+              ))}
             </select>
           </label>
           <label className="check">

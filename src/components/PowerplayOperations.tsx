@@ -1,7 +1,8 @@
+import { isOneOf, keysOf } from '../lib/closed-sets';
 import { useEffect, useMemo, useState, useEffectEvent } from 'react';
 import { Flag, RefreshCw, Search, Shield, Star } from 'lucide-react';
 import type { Commander } from '../lib/types';
-import type { Point } from '../lib/routes';
+import { coordinates } from '../lib/routes';
 import { useNow } from './records';
 import { formatNumber, formatTime } from '../lib/utils';
 import { systemScope } from '../lib/system-workspace';
@@ -45,6 +46,26 @@ import { StudioModal } from './studio/StudioModal';
 import './powerplay/powerplay.css';
 import { PowerplayIntelligence } from './powerplay/PowerplayIntelligence';
 
+const freshnessLabels: Record<PowerFilters['freshness'], string> = {
+  all: 'Any recorded age',
+  cycle: 'This cycle',
+  day: 'Last 24 hours',
+};
+const targetTypes = [
+  'All',
+  'Acquisition',
+  'Reinforcement',
+  'Undermining',
+  'Defence',
+  'Saved',
+] as const satisfies readonly PowerFilters['target'][];
+const sortLabels: Record<PowerFilters['sort'], string> = {
+  distance: 'Nearest first',
+  updated: 'Last observed',
+  name: 'Name',
+};
+const targetPriorities = ['Normal', 'High', 'Low'] as const;
+
 export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean }) {
   const scope = systemScope(c, demo),
     p = profile(c);
@@ -85,7 +106,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
   // Kept as one value while its coordinates are unchanged.
   const originText = referencePoint(c, w.applied.reference)?.join(',');
   const origin = useMemo(
-    () => (originText ? (originText.split(',').map(Number) as Point) : null),
+    () => (originText ? coordinates(originText.split(',').map(Number)) : null),
     [originText],
   );
   const filtered = useMemo(
@@ -146,6 +167,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
   };
   const unknownDistances = available.filter((r) => !r.coords).length;
   const saved = selected ? w.targets.find((t) => t.id === selected.id) : undefined;
+  const dialogRow = w.view === 'My Power' ? current : selected;
   return (
     <div data-view={w.view} className="powerplay-workspace" aria-label="Powerplay Operations">
       <header className="pp-banner">
@@ -416,13 +438,16 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                   <select
                     aria-label="Powerplay evidence freshness"
                     value={w.filters.freshness}
-                    onChange={(e) =>
-                      patch({ freshness: e.target.value as PowerFilters['freshness'] })
-                    }
+                    onChange={(e) => {
+                      if (isOneOf(keysOf(freshnessLabels), e.target.value))
+                        patch({ freshness: e.target.value });
+                    }}
                   >
-                    <option value="all">Any recorded age</option>
-                    <option value="cycle">This cycle</option>
-                    <option value="day">Last 24 hours</option>
+                    {keysOf(freshnessLabels).map((key) => (
+                      <option key={key} value={key}>
+                        {freshnessLabels[key]}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 {w.view === 'Targets' && (
@@ -431,16 +456,11 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                     <select
                       aria-label="Powerplay target type"
                       value={w.filters.target}
-                      onChange={(e) => patch({ target: e.target.value as PowerFilters['target'] })}
+                      onChange={(e) => {
+                        if (isOneOf(targetTypes, e.target.value)) patch({ target: e.target.value });
+                      }}
                     >
-                      {[
-                        'All',
-                        'Acquisition',
-                        'Reinforcement',
-                        'Undermining',
-                        'Defence',
-                        'Saved',
-                      ].map((t) => (
+                      {targetTypes.map((t) => (
                         <option key={t}>{t}</option>
                       ))}
                     </select>
@@ -451,11 +471,16 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                   <select
                     aria-label="Powerplay sort"
                     value={w.filters.sort}
-                    onChange={(e) => patch({ sort: e.target.value as PowerFilters['sort'] })}
+                    onChange={(e) => {
+                      if (isOneOf(keysOf(sortLabels), e.target.value))
+                        patch({ sort: e.target.value });
+                    }}
                   >
-                    <option value="distance">Nearest first</option>
-                    <option value="updated">Last observed</option>
-                    <option value="name">Name</option>
+                    {keysOf(sortLabels).map((key) => (
+                      <option key={key} value={key}>
+                        {sortLabels[key]}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <button className="pp-primary" onClick={apply}>
@@ -684,17 +709,13 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
           <PowerHistory c={c} expanded />
         </StudioModal>
       )}
-      {dialog === 'system' && (w.view === 'My Power' ? current : selected) && (
+      {dialog === 'system' && dialogRow && (
         <StudioModal
           title="Powerplay system intelligence"
           onClose={() => setDialog(undefined)}
           wide
         >
-          <PowerSystemDetails
-            row={(w.view === 'My Power' ? current : selected)!}
-            scope={scope}
-            expanded
-          />
+          <PowerSystemDetails row={dialogRow} scope={scope} expanded />
         </StudioModal>
       )}
       {dialog === 'power' && (
@@ -786,11 +807,12 @@ function TargetNotes({ target, scope }: { target: SavedPowerTarget; scope: strin
           aria-label="Saved target priority"
           value={priority}
           onChange={(e) => {
-            setPriority(e.target.value as typeof priority);
+            if (!isOneOf(targetPriorities, e.target.value)) return;
+            setPriority(e.target.value);
             setSaved(false);
           }}
         >
-          {['Normal', 'High', 'Low'].map((p) => (
+          {targetPriorities.map((p) => (
             <option key={p}>{p}</option>
           ))}
         </select>

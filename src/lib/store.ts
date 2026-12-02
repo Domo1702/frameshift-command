@@ -43,6 +43,8 @@ export function migrateConsoleDashboardLayout(value: unknown): Layout {
   }
   return { ...defaultLayout(), sizes };
 }
+export const textSizes = ['standard', 'large', 'extra-large'] as const;
+export const navigationLayouts = ['auto', 'expanded', 'rail'] as const;
 type Store = {
   discoveryRequest?: {
     scope?: string;
@@ -83,8 +85,8 @@ type Store = {
   selected: string | null;
   error: string | null;
   compact: boolean;
-  textSize: 'standard' | 'large' | 'extra-large';
-  navigation: 'auto' | 'expanded' | 'rail';
+  textSize: (typeof textSizes)[number];
+  navigation: (typeof navigationLayouts)[number];
   layout: Layout;
   savedLayout: Layout | null;
   favorites: string[];

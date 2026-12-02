@@ -1,9 +1,15 @@
+import { isOneOf, keysOf } from '../lib/closed-sets';
 import { useNow } from './records';
-import type { CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, Compass, Copy, Settings2, X } from 'lucide-react';
-import { useNavigationHud } from '../lib/navigation-overlay';
+import { useNavigationHud, type HudSettings } from '../lib/navigation-overlay';
 import { emptyNavigation, routeTotals, scheduleStatus } from '../lib/navigation-plan';
 import '../navigation-workspace.css';
+
+const modeLabels: Record<HudSettings['mode'], string> = {
+  minimal: 'Minimal navigation',
+  ship: 'Neutron / ship navigation',
+  carrier: 'Fleet Carrier navigation',
+};
 export function NavigationOverlaySettings() {
   const { view, error, configure, action } = useNavigationHud();
   const s = view.settings;
@@ -69,11 +75,16 @@ export function NavigationOverlaySettings() {
           <select
             value={s.mode}
             disabled={!view.supported}
-            onChange={(e) => void configure({ ...s, mode: e.target.value as typeof s.mode })}
+            onChange={(e) => {
+              if (isOneOf(keysOf(modeLabels), e.target.value))
+                void configure({ ...s, mode: e.target.value });
+            }}
           >
-            <option value="minimal">Minimal navigation</option>
-            <option value="ship">Neutron / ship navigation</option>
-            <option value="carrier">Fleet Carrier navigation</option>
+            {keysOf(modeLabels).map((mode) => (
+              <option key={mode} value={mode}>
+                {modeLabels[mode]}
+              </option>
+            ))}
           </select>
         </label>
         {(
@@ -159,9 +170,7 @@ export function NavigationOverlay() {
   return (
     <main
       className="navigation-hud"
-      style={
-        { '--hud-opacity': s.opacity, '--hud-font': `${s.fontSize * s.scale}px` } as CSSProperties
-      }
+      style={{ '--hud-opacity': s.opacity, '--hud-font': `${s.fontSize * s.scale}px` }}
     >
       <header
         onPointerDown={(e) => {

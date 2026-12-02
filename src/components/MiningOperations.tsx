@@ -1,3 +1,4 @@
+import { isOneOf } from '../lib/closed-sets';
 import {
   useEffect,
   useMemo,
@@ -87,7 +88,8 @@ function ModeTabs<T extends string>({
                   ? values.length - 1
                   : (index + (e.key === 'ArrowRight' ? 1 : -1) + values.length) % values.length;
             select(values[next]);
-            (e.currentTarget.parentElement!.children[next] as HTMLButtonElement).focus();
+            const target = e.currentTarget.parentElement?.children[next];
+            if (target instanceof HTMLElement) target.focus();
           }}
         >
           {icons[index]}
@@ -421,7 +423,10 @@ export function MiningOperations({
               <select
                 aria-label="Mining source filter"
                 value={filters.source}
-                onChange={(e) => update({ source: e.target.value as 'all' | 'journal' })}
+                onChange={(e) => {
+                  if (isOneOf(['all', 'journal'], e.target.value))
+                    update({ source: e.target.value });
+                }}
               >
                 <option value="all">Journal + community</option>
                 <option value="journal">
@@ -534,7 +539,11 @@ export function MiningOperations({
             <select
               aria-label="Sort mining locations"
               value={filters.sort}
-              onChange={(e) => update({ sort: e.target.value as typeof filters.sort })}
+              onChange={(e) => {
+                // The options shown depend on the search; every one is a sort the filters accept.
+                if (isOneOf(['distance', 'freshness', 'reserve', 'count'], e.target.value))
+                  update({ sort: e.target.value });
+              }}
             >
               <option value="distance">Distance</option>
               <option value="freshness">Freshness</option>
@@ -597,7 +606,7 @@ export function MiningOperations({
                     <>
                       <td>
                         <span className="mining-resource">
-                          <CommodityIcon name={r.resource!} />
+                          <CommodityIcon name={r.resource ?? ''} />
                           {r.resource}
                         </span>
                       </td>
@@ -805,7 +814,7 @@ function MiningDetails({
   close: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const opener = useRef(document.activeElement as HTMLElement | null);
+  const opener = useRef(document.activeElement);
   const [message, setMessage] = useState('');
   useEffect(() => {
     const el = dialog.current,
@@ -813,7 +822,7 @@ function MiningDetails({
     el?.showModal();
     return () => {
       el?.close();
-      back?.focus({ preventScroll: true });
+      if (back instanceof HTMLElement) back.focus({ preventScroll: true });
     };
   }, []);
   async function copy() {

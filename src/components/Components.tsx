@@ -492,7 +492,7 @@ function ComponentTable({
                               <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={() => setDetails({ module, result: result! })}
+                                onClick={() => result && setDetails({ module, result })}
                               >
                                 View Seller Reports
                               </Button>

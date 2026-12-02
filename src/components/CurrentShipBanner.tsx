@@ -14,7 +14,7 @@ import { useApp } from '../lib/store';
 
 const illustrations = new Set(
   Object.keys(import.meta.glob('/public/ships/*.svg')).map((path) =>
-    path.split('/').pop()!.replace('.svg', ''),
+    path.slice(path.lastIndexOf('/') + 1).replace('.svg', ''),
   ),
 );
 

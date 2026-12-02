@@ -142,7 +142,7 @@ export function CombatPanelLayout({
   function panelAt(x: number, y: number): CombatPanelId | null {
     const id = document.elementFromPoint(x, y)?.closest<HTMLElement>('.ops-layout-panel')
       ?.dataset.panelId;
-    return panels.some((p) => p.id === id && !p.pinned) ? (id as CombatPanelId) : null;
+    return panels.find((p) => p.id === id && !p.pinned)?.id ?? null;
   }
   function cancelDrag() {
     pointer.current = null;

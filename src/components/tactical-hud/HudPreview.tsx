@@ -1,3 +1,4 @@
+import { isOneOf } from '../../lib/closed-sets';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { layoutPanels, type Activity, type Panel } from '../../lib/tactical-hud/model';
 import { previewArtwork } from '../../lib/tactical-hud/paint';
@@ -106,10 +107,10 @@ export function HudPreview({
     };
   }, [cards, mode, shown]);
   function start(event: PointerEvent<SVGGElement>, card: Card) {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || !isOneOf(panels, card.id)) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = {
-      id: card.id as Panel,
+      id: card.id,
       x: event.clientX,
       y: event.clientY,
       left: card.x,
@@ -137,7 +138,8 @@ export function HudPreview({
     if (!direction) return;
     event.preventDefault();
     const nudge = event.shiftKey ? 0.02 : 0.005;
-    move(card.id as Panel, card.x + direction[0] * nudge, card.y + direction[1] * nudge);
+    if (isOneOf(panels, card.id))
+      move(card.id, card.x + direction[0] * nudge, card.y + direction[1] * nudge);
   }
   return (
     <div
@@ -170,7 +172,7 @@ export function HudPreview({
               card={card}
               url={url}
               size={size}
-              interactive={panels.includes(card.id as Panel)}
+              interactive={isOneOf(panels, card.id)}
               begin={(event) => start(event, card)}
               keyboard={(event) => keyboard(event, card)}
             />

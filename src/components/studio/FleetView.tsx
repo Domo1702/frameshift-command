@@ -21,6 +21,12 @@ import { ShipArtwork } from './ShipArtwork';
 import { Panel } from '../ui/panel';
 import { Button } from '../ui/button';
 
+/** A stored module's size and class, from the catalogue when known. */
+function storedSize(m: Parameters<typeof storedBase>[0]) {
+  const base = storedBase(m);
+  return base ? `${base.class}${base.rating}` : (componentSize(m) ?? 'Unknown');
+}
+
 export function FleetView({
   c,
   selected,
@@ -229,11 +235,7 @@ export function FleetView({
                           {rows.map((m, i) => (
                             <tr key={`${m.Slot}:${i}`}>
                               <td>{journalSlotName(m.Slot)}</td>
-                              <td>
-                                {storedBase(m)
-                                  ? `${storedBase(m)!.class}${storedBase(m)!.rating}`
-                                  : (componentSize(m) ?? 'Unknown')}
-                              </td>
+                              <td>{storedSize(m)}</td>
                               <td>{componentName(m)}</td>
                               <td>
                                 {m.Engineering

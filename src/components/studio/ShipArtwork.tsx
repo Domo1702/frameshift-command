@@ -6,7 +6,7 @@ import { shipName, shipJournalSymbol } from '../../lib/catalog';
 
 const illustrations = new Set(
   Object.keys(import.meta.glob('/public/ships/*.svg')).map((p) =>
-    p.split('/').pop()!.replace('.svg', ''),
+    p.slice(p.lastIndexOf('/') + 1).replace('.svg', ''),
   ),
 );
 export function ShipArtwork({ symbol, className = '' }: { symbol: string; className?: string }) {

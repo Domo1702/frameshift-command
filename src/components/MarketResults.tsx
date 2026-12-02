@@ -164,7 +164,7 @@ export function MarketResults({
                       e.key === 'ArrowDown'
                         ? e.currentTarget.nextElementSibling
                         : e.currentTarget.previousElementSibling;
-                    (sibling as HTMLElement | null)?.focus();
+                    if (sibling instanceof HTMLElement) sibling.focus();
                   }
                   if (e.key === 'Enter' || e.key === ' ') {
                     if (e.target !== e.currentTarget) return;

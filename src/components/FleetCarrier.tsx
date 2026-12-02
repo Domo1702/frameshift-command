@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Ship,
   Navigation,
@@ -405,17 +405,12 @@ export function CarrierOverlay() {
     <section
       className="carrier-floating"
       aria-label="Carrier jump overlay"
-      style={
-        {
-          '--carrier-opacity': settings.opacity,
-          '--carrier-scale': settings.scale,
-        } as CSSProperties
-      }
+      style={{ '--carrier-opacity': settings.opacity, '--carrier-scale': settings.scale }}
     >
       <header
         onPointerDown={(e) => {
-          if (e.button === 0 && !settings.locked && !(e.target as Element).closest('button'))
-            action('drag');
+          const onButton = e.target instanceof Element && e.target.closest('button');
+          if (e.button === 0 && !settings.locked && !onButton) action('drag');
         }}
       >
         <Ship size={22} aria-hidden="true" />

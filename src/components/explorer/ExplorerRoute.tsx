@@ -1,3 +1,4 @@
+import { isOneOf } from '../../lib/closed-sets';
 import { useRef, useState } from 'react';
 import { Download, FileUp, MapPin, Plus, Trash2, RefreshCw } from 'lucide-react';
 import type { Commander } from '../../lib/types';
@@ -18,6 +19,12 @@ import { waypointBody, waypointDiscovery } from '../../lib/explorer-summary';
 import { PriorDiscovery } from './PriorDiscovery';
 import { RouteKnowledgeStatus } from './RouteKnowledgeStatus';
 import type { useRouteKnowledge } from '../../lib/use-route-knowledge';
+
+const routeModes = [
+  'In-game Route',
+  'Imported CSV',
+  'Saved Destinations',
+] as const satisfies readonly RouteMode[];
 export function ExplorerRoute({
   c,
   route,
@@ -42,6 +49,7 @@ export function ExplorerRoute({
     [page, setPage] = useState(0);
   const selected = Math.min(session.waypoint, Math.max(0, route.length - 1)),
     w = route[selected],
+    previousCoords = route[selected - 1]?.coords,
     progress = routeProgress(route, c);
   const system =
     w && (index.systems.get(w.address ?? '') ?? index.byName.get(w.system.trim().toLowerCase()));
@@ -155,11 +163,12 @@ export function ExplorerRoute({
                 aria-label="Route mode"
                 value={session.mode}
                 onChange={(e) => {
-                  update({ mode: e.target.value as RouteMode, waypoint: 0 });
+                  if (!isOneOf(routeModes, e.target.value)) return;
+                  update({ mode: e.target.value, waypoint: 0 });
                   setPage(0);
                 }}
               >
-                {['In-game Route', 'Imported CSV', 'Saved Destinations'].map((m) => (
+                {routeModes.map((m) => (
                   <option key={m}>{m}</option>
                 ))}
               </select>
@@ -309,9 +318,7 @@ export function ExplorerRoute({
                   <Fact
                     label="Previous leg"
                     value={known(
-                      w.coords && route[selected - 1]?.coords
-                        ? distance(w.coords, route[selected - 1].coords!)
-                        : undefined,
+                      w.coords && previousCoords ? distance(w.coords, previousCoords) : undefined,
                       ' LY',
                     )}
                   />

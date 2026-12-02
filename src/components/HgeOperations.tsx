@@ -1,3 +1,4 @@
+import { isOneOf, keysOf } from '../lib/closed-sets';
 import {
   useEffect,
   useMemo,
@@ -56,6 +57,12 @@ import { SearchRadiusSelect } from './SearchRadiusSelect';
 import { StudioModal } from './studio/StudioModal';
 import { errorText, formatNumber, formatTime } from '../lib/utils';
 import './hge-operations.css';
+
+const sortLabels: Record<HgeSort, string> = {
+  nearby: 'Nearby & recent',
+  distance: 'Distance',
+  age: 'Observation age',
+};
 
 type Detail =
   { kind: 'signal'; signal: Signal } | { kind: 'candidate'; row: SpanshRow; search: HgeSearch };
@@ -381,8 +388,8 @@ export function HgeOperations({
               aria-label="HGE desired material"
               value={filters.material}
               onChange={(e) => {
-                const r = hgeRules.find((r) => r.material === e.target.value)!;
-                filter({ material: r.material, state: r.states[0] });
+                const r = hgeRules.find((r) => r.material === e.target.value);
+                if (r) filter({ material: r.material, state: r.states[0] });
               }}
             >
               {hgeRules.map((r) => (
@@ -481,13 +488,16 @@ export function HgeOperations({
               aria-label="Sort HGE candidates"
               value={sort}
               onChange={(e) => {
-                update({ sort: e.target.value as HgeSort });
+                if (!isOneOf(keysOf(sortLabels), e.target.value)) return;
+                update({ sort: e.target.value });
                 setPage(0);
               }}
             >
-              <option value="nearby">Nearby & recent</option>
-              <option value="distance">Distance</option>
-              <option value="age">Observation age</option>
+              {keysOf(sortLabels).map((key) => (
+                <option key={key} value={key}>
+                  {sortLabels[key]}
+                </option>
+              ))}
             </select>
           </label>
         </header>

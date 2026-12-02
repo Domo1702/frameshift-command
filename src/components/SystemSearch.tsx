@@ -1,3 +1,4 @@
+import { isOneOf, keysOf } from '../lib/closed-sets';
 import { useEffect, useMemo, useRef, useState, useEffectEvent, useLayoutEffect } from 'react';
 import { queryEdsm } from '../lib/edsm';
 import { useQueryClient } from '@tanstack/react-query';
@@ -76,6 +77,18 @@ import {
   SystemBanner,
 } from './system-search/SystemPanels';
 import './system-search/system-search.css';
+
+const landingPads = ['Any', 'S', 'M', 'L'] as const satisfies readonly SearchFilters['pad'][];
+const permitOptions = [
+  'Any',
+  'Required',
+  'Not required',
+] as const satisfies readonly SearchFilters['permit'][];
+const sortLabels: Record<SearchFilters['sort'], string> = {
+  distance: 'Distance (nearest)',
+  name: 'Name (A–Z)',
+  population: 'Population',
+};
 
 type Dialog =
   | { kind: 'station'; value: StationIntel }
@@ -275,11 +288,8 @@ export function SystemSearch({
           : { reference: navigation.system },
       );
     if (navigation.services) filter({ services: navigation.services });
-    if (navigation.moduleId)
-      filter({
-        pad:
-          tradingShip(c).pad === 'Unknown' ? 'Any' : (tradingShip(c).pad as SearchFilters['pad']),
-      });
+    const shipPad = tradingShip(c).pad; // 'Unknown' when the hull is not known.
+    if (navigation.moduleId) filter({ pad: isOneOf(landingPads, shipPad) ? shipPad : 'Any' });
     useSystemNavigation.setState({ request: undefined });
   });
   // The request's module, return page and station are this screen's own state; they follow the request here.
@@ -494,7 +504,8 @@ export function SystemSearch({
                   updated_at: row.updated_at,
                 },
                 report,
-              )!;
+              );
+            if (!system) continue; // The station names its system.
             system.stations = mergeStations(system.stations, [station]);
             systems.set(k, system);
           }
@@ -678,6 +689,7 @@ export function SystemSearch({
     engineerReferences,
     (e) => e.name,
   ).flatMap((g) => g.rows)[0];
+  const portrait = nearest ? engineerPortrait(nearest.name) : undefined;
   const savedSystem = session.destinations.some((d) => d.id === destinationId(selected.name));
   const visibleRows = [...rows].sort((a, b) =>
     filters.sort === 'name'
@@ -716,7 +728,9 @@ export function SystemSearch({
           <select
             aria-label="System Search workflow"
             value={mode}
-            onChange={(e) => switchMode(e.target.value as SearchMode)}
+            onChange={(e) => {
+              if (isOneOf(searchModes, e.target.value)) switchMode(e.target.value);
+            }}
           >
             {searchModes.map((m) => (
               <option key={m}>{m}</option>
@@ -812,7 +826,10 @@ export function SystemSearch({
                       <select
                         aria-label="Service matching"
                         value={filters.serviceMatch}
-                        onChange={(e) => filter({ serviceMatch: e.target.value as 'all' | 'any' })}
+                        onChange={(e) => {
+                          if (isOneOf(['all', 'any'], e.target.value))
+                            filter({ serviceMatch: e.target.value });
+                        }}
                       >
                         <option value="all">ALL services at one station</option>
                         <option value="any">ANY service · bounded page</option>
@@ -854,9 +871,11 @@ export function SystemSearch({
               <select
                 aria-label="System Search landing pad"
                 value={filters.pad}
-                onChange={(e) => filter({ pad: e.target.value as SearchFilters['pad'] })}
+                onChange={(e) => {
+                  if (isOneOf(landingPads, e.target.value)) filter({ pad: e.target.value });
+                }}
               >
-                {['Any', 'S', 'M', 'L'].map((s) => (
+                {landingPads.map((s) => (
                   <option key={s}>{s}</option>
                 ))}
               </select>
@@ -981,11 +1000,15 @@ export function SystemSearch({
               <select
                 aria-label="System result sort"
                 value={filters.sort}
-                onChange={(e) => filter({ sort: e.target.value as SearchFilters['sort'] })}
+                onChange={(e) => {
+                  if (isOneOf(keysOf(sortLabels), e.target.value)) filter({ sort: e.target.value });
+                }}
               >
-                <option value="distance">Distance (nearest)</option>
-                <option value="name">Name (A–Z)</option>
-                <option value="population">Population</option>
+                {keysOf(sortLabels).map((key) => (
+                  <option key={key} value={key}>
+                    {sortLabels[key]}
+                  </option>
+                ))}
               </select>
             </label>
             <div className="sys-result-scroll" aria-busy={busy}>
@@ -1181,9 +1204,7 @@ export function SystemSearch({
                           });
                         }}
                       >
-                        {engineerPortrait(nearest.name)?.local && (
-                          <img src={engineerPortrait(nearest.name)!.local} alt="" />
-                        )}
+                        {portrait?.local && <img src={portrait.local} alt="" />}
                         <span>
                           <small>Closest known engineer</small>
                           <strong>{nearest.name}</strong>
@@ -1322,9 +1343,11 @@ export function SystemSearch({
               <select
                 disabled={mode === 'Stations & Services'}
                 value={filters.permit}
-                onChange={(e) => filter({ permit: e.target.value as SearchFilters['permit'] })}
+                onChange={(e) => {
+                  if (isOneOf(permitOptions, e.target.value)) filter({ permit: e.target.value });
+                }}
               >
-                {['Any', 'Required', 'Not required'].map((s) => (
+                {permitOptions.map((s) => (
                   <option key={s}>{s}</option>
                 ))}
               </select>

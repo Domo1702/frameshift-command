@@ -52,7 +52,8 @@ export default function ShipModelCanvas({
     [],
   );
   useEffect(() => {
-    const container = host.current!;
+    const container = host.current;
+    if (!container) return;
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });

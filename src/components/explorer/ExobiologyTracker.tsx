@@ -27,6 +27,9 @@ export function SamplingCompass({
   }, []);
   const nav = exobiologyNavigation(record, c, activeId, connected, now),
     live = nav.status === 'active' || nav.status === 'arrived';
+  const { latitude, longitude } = nav;
+  const position =
+    live && latitude != null && longitude != null ? { latitude, longitude } : undefined;
   const samples = record?.samples ?? [];
   const scale = Math.max(1000, (nav.threshold ?? 500) * 2);
   return (
@@ -68,11 +71,11 @@ export function SamplingCompass({
           <text x="12" y="150">
             W
           </text>
-          {live &&
+          {position &&
             samples.map((p, i) => {
               const projection = sphericalNavigation(
-                nav.latitude!,
-                nav.longitude!,
+                position.latitude,
+                position.longitude,
                 p.latitude,
                 p.longitude,
                 c?.companion.Status?.PlanetRadius,

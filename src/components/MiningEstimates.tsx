@@ -71,24 +71,26 @@ export function MiningEstimates({
         );
         if (run !== ticket.current) break;
         const row = result.data.results
-          .filter(
-            (r) =>
-              commodityKey(findCommodity(r.commodity)?.symbol ?? r.commodity) === symbol &&
-              typeof r.sell === 'number' &&
-              r.sell > 0 &&
+          .flatMap((r) => {
+            const { sell, observedAt } = r;
+            return commodityKey(findCommodity(r.commodity)?.symbol ?? r.commodity) === symbol &&
+              typeof sell === 'number' &&
+              sell > 0 &&
               r.demand != null &&
               r.demand > 0 &&
-              r.observedAt &&
-              Number.isFinite(Date.parse(r.observedAt)) &&
-              Date.now() - Date.parse(r.observedAt) <= 86400000 &&
-              Date.parse(r.observedAt) <= Date.now() + 5000,
-          )
-          .sort((a, b) => b.sell! - a.sell!)[0];
+              observedAt &&
+              Number.isFinite(Date.parse(observedAt)) &&
+              Date.now() - Date.parse(observedAt) <= 86400000 &&
+              Date.parse(observedAt) <= Date.now() + 5000
+              ? [{ ...r, sell, observedAt }]
+              : [];
+          })
+          .sort((a, b) => b.sell - a.sell)[0];
         if (row)
           quotes[symbol] = {
-            price: row.sell!,
+            price: row.sell,
             source: `${row.source} · ${row.station}`.slice(0, 160),
-            timestamp: row.observedAt!,
+            timestamp: row.observedAt,
           };
         else errors.push(`${commodityName(symbol)}: no dated buyer quote`);
       } catch (e) {

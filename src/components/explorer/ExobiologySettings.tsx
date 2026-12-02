@@ -1,3 +1,4 @@
+import { keysOf } from '../../lib/closed-sets';
 import { clearExobiologyCache } from '../../lib/use-exobiology-community';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -15,6 +16,9 @@ import { Note } from './ExplorerShared';
 import { useExobiologyCommunity } from '../../lib/use-exobiology-community';
 import { communityBodies } from '../../lib/exobiology-intelligence';
 import { useConsent } from '../../lib/consent';
+
+const entriesOf = <T extends object>(labels: T) =>
+  keysOf(labels).map((key) => [key, labels[key]] as const);
 
 export function ExobiologySettings({
   commander,
@@ -74,7 +78,7 @@ export function ExobiologySettings({
       <Note>
         Preferences apply to this Commander and mode. Journal scans always remain available.
       </Note>
-      {Object.entries({
+      {entriesOf({
         enabled: 'Enable exobiology intelligence',
         community: 'Include community reports',
         predictions: 'Environmental predictions',
@@ -83,7 +87,7 @@ export function ExobiologySettings({
         <label className="ex-checkbox" key={key}>
           <input
             type="checkbox"
-            checked={prefs[key as keyof Omit<IntelligencePreferences, 'minimumValue'>]}
+            checked={prefs[key]}
             onChange={(e) => update({ [key]: e.target.checked })}
           />
           {label}

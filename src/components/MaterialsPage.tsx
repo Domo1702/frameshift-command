@@ -1,3 +1,4 @@
+import { isOneOf, keysOf } from '../lib/closed-sets';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { readPreference, savePreference } from '../lib/preferences';
 import { Boxes, Database, Gem, Search, Star, Wrench, RotateCcw, Compass } from 'lucide-react';
@@ -30,13 +31,18 @@ import { useSurfaceState, surfaceWindow } from '../lib/surface-client';
 import { MaterialArtwork } from './MaterialArtwork';
 import { useStudioNavigation } from '../lib/studio-navigation';
 
+const sortLabels: Record<MaterialFilters['sort'], string> = {
+  trader: 'Trader order',
+  alphabetical: 'Alphabetical',
+};
+
 const categoryIcons = { Raw: Gem, Manufactured: Wrench, Encoded: Database };
 function MaterialTile({ m, onSelect }: { m: InventoryMaterial; onSelect: () => void }) {
   const favorites = useApp((s) => s.favorites),
     toggle = useApp((s) => s.favorite);
   return (
     <article
-      className={`trader-material material-card ${m.required > 0 ? (m.missing! > 0 ? 'stock-short' : 'stock-planned') : ''}`}
+      className={`trader-material material-card ${m.required > 0 ? ((m.missing ?? 0) > 0 ? 'stock-short' : 'stock-planned') : ''}`}
       aria-label={m.name}
       data-grade={m.grade}
     >
@@ -142,8 +148,8 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
   if (forThisScreen && studioRequest !== shownRequest) {
     setShownRequest(studioRequest);
     const material = inventory.find((m) => m.symbol === studioRequest.material);
-    if (material && materialCategories.includes(material.category as MaterialCategory)) {
-      setCategory(material.category as MaterialCategory);
+    if (material && isOneOf(materialCategories, material.category)) {
+      setCategory(material.category);
       setSelected(material.symbol);
       setView('Inventory');
     }
@@ -325,10 +331,15 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
               <select
                 aria-label="Material sort"
                 value={filter.sort}
-                onChange={(e) => change({ sort: e.target.value as MaterialFilters['sort'] })}
+                onChange={(e) => {
+                  if (isOneOf(keysOf(sortLabels), e.target.value)) change({ sort: e.target.value });
+                }}
               >
-                <option value="trader">Trader order</option>
-                <option value="alphabetical">Alphabetical</option>
+                {keysOf(sortLabels).map((key) => (
+                  <option key={key} value={key}>
+                    {sortLabels[key]}
+                  </option>
+                ))}
               </select>
             </label>
             <button onClick={() => setFilter(defaultMaterialFilters())}>

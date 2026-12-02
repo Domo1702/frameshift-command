@@ -99,7 +99,7 @@ export function PowerSystemDetails({
       </div>
       <PPSource row={row} />
       <PPFacts
-        rows={
+        rows={(
           [
             ['Controlling power', row.power],
             ['Powers in range', row.powers.join(', ') || 'Unknown'],
@@ -115,17 +115,17 @@ export function PowerSystemDetails({
             ],
             ['Reinforcement (observed)', formatNumber(row.reinforcement)],
             ['Undermining (observed)', formatNumber(row.undermining)],
-          ].filter(
-            ([key]) =>
-              expanded ||
-              [
-                'Controlling faction',
-                'Observed control progress',
-                'Reinforcement (observed)',
-                'Undermining (observed)',
-              ].includes(String(key)),
-          ) as [string, ReactNode][]
-        }
+          ] satisfies [string, ReactNode][]
+        ).filter(
+          ([key]) =>
+            expanded ||
+            [
+              'Controlling faction',
+              'Observed control progress',
+              'Reinforcement (observed)',
+              'Undermining (observed)',
+            ].includes(key),
+        )}
       />
       {!!Object.keys(row.conflicts).length && (
         <div className="pp-conflicts">

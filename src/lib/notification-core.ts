@@ -71,10 +71,22 @@ export type NotificationRecord = NotificationEvent & {
   finishedAt?: number;
   reason?: string;
 };
+export const notificationLocations = ['app', 'game', 'both', 'off'] as const;
+export const notificationDurations = [3, 5, 10] as const;
+export const overlayPositions = [
+  'centre',
+  'top-centre',
+  'bottom-centre',
+  'top-left',
+  'top-right',
+  'bottom-left',
+  'bottom-right',
+] as const;
+export const overlaySizes = ['compact', 'normal', 'large'] as const;
 export type NotificationSettings = {
   version: 1;
-  location: 'app' | 'game' | 'both' | 'off';
-  duration: 3 | 5 | 10;
+  location: (typeof notificationLocations)[number];
+  duration: (typeof notificationDurations)[number];
   categories: Record<Exclude<NotificationCategory, 'navigation'>, boolean> & {
     navigation?: boolean;
   };
@@ -83,15 +95,8 @@ export type NotificationSettings = {
   overlay: {
     enabled: boolean;
     monitor: string;
-    position:
-      | 'centre'
-      | 'top-centre'
-      | 'bottom-centre'
-      | 'top-left'
-      | 'top-right'
-      | 'bottom-left'
-      | 'bottom-right';
-    size: 'compact' | 'normal' | 'large';
+    position: (typeof overlayPositions)[number];
+    size: (typeof overlaySizes)[number];
     opacity: number;
   };
 };
@@ -118,8 +123,9 @@ export function normalizeNotificationSettings(
     r = raw ?? {};
   return {
     version: 1,
-    location: isOneOf(['app', 'game', 'both', 'off'], r.location) ? r.location : d.location,
-    duration: Number(r.duration) === 8 ? 10 : isOneOf([3, 5, 10], r.duration) ? r.duration : 3,
+    location: isOneOf(notificationLocations, r.location) ? r.location : d.location,
+    duration:
+      Number(r.duration) === 8 ? 10 : isOneOf(notificationDurations, r.duration) ? r.duration : 3,
     sound: r.sound === true,
     sampleCollections: r.sampleCollections !== false,
     categories: fromKeys(notificationCategories, (c) =>
@@ -131,21 +137,8 @@ export function normalizeNotificationSettings(
         typeof r.overlay?.monitor === 'string' && r.overlay.monitor.length < 200
           ? r.overlay.monitor
           : 'auto',
-      position: isOneOf(
-        [
-          'centre',
-          'top-centre',
-          'bottom-centre',
-          'top-left',
-          'top-right',
-          'bottom-left',
-          'bottom-right',
-        ],
-        r.overlay?.position,
-      )
-        ? r.overlay.position
-        : 'centre',
-      size: isOneOf(['compact', 'normal', 'large'], r.overlay?.size) ? r.overlay.size : 'normal',
+      position: isOneOf(overlayPositions, r.overlay?.position) ? r.overlay.position : 'centre',
+      size: isOneOf(overlaySizes, r.overlay?.size) ? r.overlay.size : 'normal',
       opacity:
         typeof r.overlay?.opacity === 'number' && Number.isFinite(r.overlay.opacity)
           ? Math.max(0.35, Math.min(1, r.overlay.opacity))

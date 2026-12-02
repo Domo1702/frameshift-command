@@ -67,7 +67,7 @@ export function MissionRoute({
           system,
           coords,
           source: `EDSM ${result.classification.toLowerCase()} · retrieved ${result.retrieved_at}`,
-          missionCount: destinations.get(system)!,
+          missionCount: destinations.get(system) ?? 0, // `system` is one of the destinations.
         };
         setLookups({ ...next });
       }

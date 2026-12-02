@@ -1,3 +1,4 @@
+import { isOneOf, keysOf } from '../../lib/closed-sets';
 import { memo, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   exobiologyControl,
@@ -29,6 +30,10 @@ const tabs = [
   'Preferences',
   'Diagnostics',
 ] as const;
+const distanceUnitLabels: Record<ExobiologyPreferences['distanceUnit'], string> = {
+  metric: 'Metres and kilometres',
+  kilometres: 'Kilometres',
+};
 const fixtures = {
   chain: 'Sampling across the antimeridian',
   sale: 'Vista Genomics sale',
@@ -162,14 +167,16 @@ function Compass({ position, guidance, distanceUnit, northUp, waypoints }: Exobi
           </span>
         )}
         {waypoints
-          ?.filter((point) => point.bearing !== null)
+          ?.flatMap((point) =>
+            point.bearing !== null ? [{ ...point, bearing: point.bearing }] : [],
+          )
           .map((point, index) => (
             <span
               key={point.id}
               className="bio-compass-marker bio-compass-sample"
-              style={{ transform: 'rotate(' + (point.bearing! - offset) + 'deg)' }}
+              style={{ transform: 'rotate(' + (point.bearing - offset) + 'deg)' }}
             >
-              <b style={{ transform: 'rotate(' + (offset - point.bearing!) + 'deg)' }}>
+              <b style={{ transform: 'rotate(' + (offset - point.bearing) + 'deg)' }}>
                 W{index + 1}
               </b>
             </span>
@@ -769,12 +776,16 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
             <select
               value={settings.distanceUnit}
               disabled={busy}
-              onChange={(event) =>
-                toggle('distanceUnit', event.target.value as ExobiologyPreferences['distanceUnit'])
-              }
+              onChange={(event) => {
+                if (isOneOf(keysOf(distanceUnitLabels), event.target.value))
+                  toggle('distanceUnit', event.target.value);
+              }}
             >
-              <option value="metric">Metres and kilometres</option>
-              <option value="kilometres">Kilometres</option>
+              {keysOf(distanceUnitLabels).map((unit) => (
+                <option key={unit} value={unit}>
+                  {distanceUnitLabels[unit]}
+                </option>
+              ))}
             </select>
           </Field>
           {(
@@ -830,7 +841,8 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
               value={replayScenario}
               disabled={busy}
               onChange={(event) => {
-                setReplayScenario(event.target.value as keyof typeof fixtures);
+                if (!isOneOf(keysOf(fixtures), event.target.value)) return;
+                setReplayScenario(event.target.value);
                 setReplay(null);
                 setReplayStep(0);
               }}

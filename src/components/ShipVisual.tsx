@@ -8,7 +8,7 @@ import { Button } from './ui/button';
 const ModelCanvas = lazy(() => import('./ShipModelCanvas'));
 const illustrations = new Set(
   Object.keys(import.meta.glob('/public/ships/*.svg')).map((path) =>
-    path.split('/').pop()!.replace('.svg', ''),
+    path.slice(path.lastIndexOf('/') + 1).replace('.svg', ''),
   ),
 );
 export function ShipVisual({ symbol, compact = false }: { symbol: string; compact?: boolean }) {

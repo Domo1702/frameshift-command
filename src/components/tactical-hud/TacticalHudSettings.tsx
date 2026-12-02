@@ -1,3 +1,4 @@
+import { isOneOf, keysOf } from '../../lib/closed-sets';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   hudCapabilities,
@@ -28,7 +29,6 @@ import {
   validProfileName,
   type Config,
   type Panel,
-  type Priority,
 } from '../../lib/tactical-hud/model';
 import {
   alerts,
@@ -48,7 +48,6 @@ import {
   type CategorySettings,
   type Notice,
   type NotificationSettings,
-  type Preset,
   type Production,
 } from '../../lib/tactical-hud/production';
 import { buildScene } from '../../lib/tactical-hud/skin';
@@ -241,7 +240,8 @@ export default function TacticalHudSettings() {
   );
   const panels = layoutPanels(previewMode);
   const panel = panels.includes(selectedPanel) ? selectedPanel : 'left';
-  const position = config.layouts[previewMode][panel]!;
+  // Every panel of the mode has a position; `left` stands in should that ever change.
+  const position = config.layouts[previewMode][panel] ?? config.layouts[previewMode].left;
   const set = <K extends keyof Config>(key: K, value: Config[K]) =>
     update((current) => ({ ...current, [key]: value }));
   function changePanel(key: Panel, next: Partial<typeof position>) {
@@ -313,9 +313,11 @@ export default function TacticalHudSettings() {
               <span className="sr-only">Preview resolution</span>
               <select
                 value={resolution}
-                onChange={(e) => setResolution(e.target.value as keyof typeof sizes)}
+                onChange={(e) => {
+                  if (isOneOf(keysOf(sizes), e.target.value)) setResolution(e.target.value);
+                }}
               >
-                {Object.keys(sizes).map((size) => (
+                {keysOf(sizes).map((size) => (
                   <option key={size}>{size}</option>
                 ))}
               </select>
@@ -409,7 +411,9 @@ export default function TacticalHudSettings() {
               <Field label="Requested overlay mode">
                 <select
                   value={config.mode}
-                  onChange={(e) => set('mode', e.target.value as Config['mode'])}
+                  onChange={(e) => {
+                    if (isOneOf(modes, e.target.value)) set('mode', e.target.value);
+                  }}
                 >
                   {modes.map((mode) => (
                     <option key={mode} value={mode}>
@@ -492,7 +496,12 @@ export default function TacticalHudSettings() {
             <>
               <h3>{modeNames[previewMode]} layout</h3>
               <Field label="Panel to edit">
-                <select value={panel} onChange={(e) => setPanel(e.target.value as Panel)}>
+                <select
+                  value={panel}
+                  onChange={(e) => {
+                    if (isOneOf(panels, e.target.value)) setPanel(e.target.value);
+                  }}
+                >
                   {panels.map((key) => (
                     <option key={key} value={key}>
                       {panelLabels[key]}
@@ -640,9 +649,9 @@ export default function TacticalHudSettings() {
               <Field label="Notification position">
                 <select
                   value={config.notificationAnchor}
-                  onChange={(e) =>
-                    set('notificationAnchor', e.target.value as Config['notificationAnchor'])
-                  }
+                  onChange={(e) => {
+                    if (isOneOf(anchors, e.target.value)) set('notificationAnchor', e.target.value);
+                  }}
                 >
                   {anchors.map((value) => (
                     <option key={value} value={value}>
@@ -934,14 +943,9 @@ export default function TacticalHudSettings() {
               />
               <h3>Simulation controls</h3>
               <div className="tactical-hud-actions">
-                {Object.entries(fixtureActions).map(([key, label]) => (
-                  <Button
-                    key={key}
-                    size="sm"
-                    variant="outline"
-                    onClick={() => trigger(key as keyof typeof fixtureActions)}
-                  >
-                    {label}
+                {keysOf(fixtureActions).map((key) => (
+                  <Button key={key} size="sm" variant="outline" onClick={() => trigger(key)}>
+                    {fixtureActions[key]}
                   </Button>
                 ))}
                 <Button
@@ -1001,8 +1005,13 @@ export default function TacticalHudSettings() {
                 </Button>
               </div>
               <Field label="Simulated notification">
-                <select value={alert} onChange={(e) => setAlert(e.target.value as AlertId)}>
-                  {(Object.keys(alerts) as AlertId[]).map((id) => (
+                <select
+                  value={alert}
+                  onChange={(e) => {
+                    if (isOneOf(keysOf(alerts), e.target.value)) setAlert(e.target.value);
+                  }}
+                >
+                  {keysOf(alerts).map((id) => (
                     <option value={id} key={id}>
                       {alerts[id][1]}
                     </option>
@@ -1102,7 +1111,10 @@ function NotificationControls({
       <Field label="Notification preset">
         <select
           value={settings.preset}
-          onChange={(e) => change((current) => applyPreset(current, e.target.value as Preset))}
+          onChange={(e) => {
+            const preset = e.target.value;
+            if (isOneOf(presets, preset)) change((current) => applyPreset(current, preset));
+          }}
         >
           {presets.map((preset) => (
             <option key={preset}>{preset}</option>
@@ -1142,7 +1154,9 @@ function NotificationControls({
       <Field label="Live notification position">
         <select
           value={config.notificationAnchor}
-          onChange={(e) => setAnchor(e.target.value as Config['notificationAnchor'])}
+          onChange={(e) => {
+            if (isOneOf(anchors, e.target.value)) setAnchor(e.target.value);
+          }}
         >
           {anchors.map((anchor) => (
             <option key={anchor} value={anchor}>
@@ -1197,7 +1211,12 @@ function NotificationControls({
       ))}
       <h3>Category rules</h3>
       <Field label="Notification category">
-        <select value={category} onChange={(e) => choose(e.target.value as Category)}>
+        <select
+          value={category}
+          onChange={(e) => {
+            if (isOneOf(categoryKeys, e.target.value)) choose(e.target.value);
+          }}
+        >
           {categoryKeys.map((key) => (
             <option key={key} value={key}>
               {categories[key]}
@@ -1225,7 +1244,9 @@ function NotificationControls({
       <Field label="Minimum priority">
         <select
           value={rule.minimum}
-          onChange={(e) => editRule({ minimum: e.target.value as Priority })}
+          onChange={(e) => {
+            if (isOneOf(priorities, e.target.value)) editRule({ minimum: e.target.value });
+          }}
         >
           {priorities.map((priority) => (
             <option key={priority}>{priority}</option>

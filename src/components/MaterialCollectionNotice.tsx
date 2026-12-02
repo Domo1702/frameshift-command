@@ -116,8 +116,8 @@ export function MaterialCollectionNotice({ c, demo }: { c?: Commander; demo: boo
                     {storage.percentFree != null && (
                       <progress
                         aria-label={`${storage.name} storage used`}
-                        max={storage.capacity!}
-                        value={Math.min(storage.owned!, storage.capacity!)}
+                        max={storage.capacity ?? 0}
+                        value={Math.min(storage.owned ?? 0, storage.capacity ?? 0)}
                       />
                     )}
                   </div>

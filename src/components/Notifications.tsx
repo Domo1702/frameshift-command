@@ -1,3 +1,4 @@
+import { isOneOf } from '../lib/closed-sets';
 import { StudioModal } from './studio/StudioModal';
 import { DiscoveryWindow } from './DiscoveryWindow';
 import { explorerIndex } from '../lib/explorer';
@@ -39,6 +40,10 @@ import {
   emitNotification,
   notificationBeep,
   notificationCategories,
+  notificationDurations,
+  notificationLocations,
+  overlayPositions,
+  overlaySizes,
   type NotificationEvent,
   type NotificationRecord,
   type NotificationCurrent,
@@ -148,14 +153,15 @@ function SampleCollectionCard({
   close,
   open,
   leaving,
+  sample,
 }: {
   event: NotificationEvent;
   overlay: boolean;
   close?: () => void;
   open?: () => void;
   leaving: boolean;
+  sample: NonNullable<NotificationEvent['sampleCollection']>;
 }) {
-  const sample = event.sampleCollection!;
   const base = event.estimatedValue?.basis === 'organic' ? event.estimatedValue.credits : undefined;
   const value = (n?: number) => (n == null ? 'Unknown' : `${n.toLocaleString()} Cr`);
   return (
@@ -231,6 +237,8 @@ export function NotificationCard({
   open?: () => void;
   leaving?: boolean;
 }) {
+  const distanceLs = event.bodyDetails?.distanceLs;
+  const knownDistance = Number.isFinite(distanceLs) ? distanceLs : undefined;
   if (overlay && event.scanSpecies)
     return (
       <section
@@ -266,6 +274,7 @@ export function NotificationCard({
   if (event.sampleCollection)
     return (
       <SampleCollectionCard
+        sample={event.sampleCollection}
         event={event}
         overlay={overlay}
         close={close}
@@ -296,9 +305,7 @@ export function NotificationCard({
         <MiningFindings event={event} compact={overlay} overlay={overlay} />
         <HgeTime event={event} />
         {event.bodyDetails?.type && <p>{event.bodyDetails.type}</p>}
-        {Number.isFinite(event.bodyDetails?.distanceLs) && (
-          <p>{event.bodyDetails!.distanceLs!.toLocaleString()} Ls</p>
-        )}
+        {knownDistance != null && <p>{knownDistance.toLocaleString()} Ls</p>}
         {event.bodyDetails?.terraformable && (
           <p>Terraformable{event.bodyDetails.landable ? ' · Landable' : ''}</p>
         )}
@@ -450,8 +457,8 @@ export function NotificationsHost({
     }
     if (current && !current.awaitingGame && manager.settings.sound && !sounded.current.has(id)) {
       sounded.current.add(id);
-      if (sounded.current.size > 1000)
-        sounded.current.delete(sounded.current.values().next().value!);
+      const oldest = sounded.current.values().next();
+      if (sounded.current.size > 1000 && !oldest.done) sounded.current.delete(oldest.value);
       if (desktop)
         void notificationBeep(id).catch((e) =>
           useNotifications.setState({ error: `Notification sound: ${String(e)}` }),
@@ -519,11 +526,12 @@ export async function openNotification(event: NotificationEvent): Promise<boolea
   const app = useApp.getState(),
     c = app.snapshot?.state.commanders[app.selected || app.snapshot?.state.active || ''];
   if (d.module === 'HGE Finder' || d.module === 'Mining') {
+    const page = d.module;
     useApp.setState((s) => ({
       discoveryRequest: {
         scope: event.scope,
         serial: (s.discoveryRequest?.serial ?? 0) + 1,
-        page: d.module as 'HGE Finder' | 'Mining',
+        page,
         system: d.system ?? event.system ?? '',
         material: d.material,
         confirmed: event.verification === 'journal',
@@ -799,12 +807,14 @@ export function NotificationSettingsPanel({
               aria-label="Notification destination"
               disabled={!ready}
               value={s.location}
-              onChange={(e) =>
+              onChange={(e) => {
+                const location = e.target.value;
+                if (!isOneOf(notificationLocations, location)) return;
                 patch({
-                  location: e.target.value as NotificationSettings['location'],
-                  overlay: { ...s.overlay, enabled: ['game', 'both'].includes(e.target.value) },
-                })
-              }
+                  location,
+                  overlay: { ...s.overlay, enabled: location === 'game' || location === 'both' },
+                });
+              }}
             >
               <option value="app">FrameShift Command only</option>
               <option disabled={!overlay.supported} value="game">
@@ -826,9 +836,12 @@ export function NotificationSettingsPanel({
             <select
               aria-label="Popup duration"
               value={s.duration}
-              onChange={(e) => patch({ duration: Number(e.target.value) as 3 | 5 | 10 })}
+              onChange={(e) => {
+                const duration = Number(e.target.value);
+                if (isOneOf(notificationDurations, duration)) patch({ duration });
+              }}
             >
-              {[3, 5, 10].map((v) => (
+              {notificationDurations.map((v) => (
                 <option key={v} value={v}>
                   {v} seconds
                 </option>
@@ -916,24 +929,13 @@ export function NotificationSettingsPanel({
             <select
               aria-label="Overlay position"
               value={s.overlay.position}
-              onChange={(e) =>
-                patch({
-                  overlay: {
-                    ...s.overlay,
-                    position: e.target.value as NotificationSettings['overlay']['position'],
-                  },
-                })
-              }
+              onChange={(e) => {
+                const position = e.target.value;
+                if (isOneOf(overlayPositions, position))
+                  patch({ overlay: { ...s.overlay, position } });
+              }}
             >
-              {[
-                'centre',
-                'top-centre',
-                'bottom-centre',
-                'top-left',
-                'top-right',
-                'bottom-left',
-                'bottom-right',
-              ].map((p) => (
+              {overlayPositions.map((p) => (
                 <option key={p} value={p}>
                   {p.replaceAll('-', ' ')}
                 </option>
@@ -945,11 +947,12 @@ export function NotificationSettingsPanel({
             <select
               aria-label="Overlay size"
               value={s.overlay.size}
-              onChange={(e) =>
-                patch({ overlay: { ...s.overlay, size: e.target.value as 'normal' } })
-              }
+              onChange={(e) => {
+                const size = e.target.value;
+                if (isOneOf(overlaySizes, size)) patch({ overlay: { ...s.overlay, size } });
+              }}
             >
-              {['compact', 'normal', 'large'].map((p) => (
+              {overlaySizes.map((p) => (
                 <option key={p}>{p}</option>
               ))}
             </select>

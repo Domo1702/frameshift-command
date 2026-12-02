@@ -1,3 +1,4 @@
+import { isOneOf } from '../lib/closed-sets';
 import {
   advanceDemo,
   connectJournal,
@@ -31,7 +32,7 @@ import { desktop } from '../lib/bridge';
 import { applicationVersion } from '../lib/build-info';
 import type { Snapshot } from '../lib/types';
 import { errorText } from '../lib/utils';
-import { useApp } from '../lib/store';
+import { navigationLayouts, textSizes, useApp } from '../lib/store';
 import type { Diagnostics } from '../lib/generated/Diagnostics';
 import { Button } from './ui/button';
 import { UpdateSettings } from './AppUpdates';
@@ -45,6 +46,17 @@ import { setConsent, type ConsentKey } from '../lib/consent';
 import './powerplay/powerplay-intelligence.css';
 import './settings.css';
 import { aiModel, aiModels } from '../lib/ai-models';
+
+const textSizeLabels: Record<(typeof textSizes)[number], string> = {
+  standard: 'Standard',
+  large: 'Large',
+  'extra-large': 'Extra large',
+};
+const navigationLabels: Record<(typeof navigationLayouts)[number], string> = {
+  auto: 'Automatic',
+  expanded: 'Full sidebar',
+  rail: 'Icon rail',
+};
 export type Preferences = {
   external: boolean;
   spansh: boolean;
@@ -260,11 +272,15 @@ export function Settings({
               <select
                 aria-label="Interface text size"
                 value={textSize}
-                onChange={(e) => setTextSize(e.target.value as typeof textSize)}
+                onChange={(e) => {
+                  if (isOneOf(textSizes, e.target.value)) setTextSize(e.target.value);
+                }}
               >
-                <option value="standard">Standard</option>
-                <option value="large">Large</option>
-                <option value="extra-large">Extra large</option>
+                {textSizes.map((size) => (
+                  <option key={size} value={size}>
+                    {textSizeLabels[size]}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="settings-control-row">
@@ -272,11 +288,15 @@ export function Settings({
               <select
                 aria-label="Navigation layout"
                 value={navigation}
-                onChange={(e) => setNavigation(e.target.value as typeof navigation)}
+                onChange={(e) => {
+                  if (isOneOf(navigationLayouts, e.target.value)) setNavigation(e.target.value);
+                }}
               >
-                <option value="auto">Automatic</option>
-                <option value="expanded">Full sidebar</option>
-                <option value="rail">Icon rail</option>
+                {navigationLayouts.map((layout) => (
+                  <option key={layout} value={layout}>
+                    {navigationLabels[layout]}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="settings-control-row">

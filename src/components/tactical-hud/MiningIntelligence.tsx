@@ -1,3 +1,4 @@
+import { isOneOf, keysOf } from '../../lib/closed-sets';
 import { memo, useEffect, useState, type ReactNode } from 'react';
 import { miningControl, miningDetail, miningReplay } from '../../lib/tactical-hud/client';
 import { desktop } from '../../lib/bridge';
@@ -119,11 +120,13 @@ function ProfileEditor({
       <Field label="Method">
         <select
           value={draft.method}
-          onChange={(e) => edit('method', e.target.value as MiningMethod)}
+          onChange={(e) => {
+            if (isOneOf(keysOf(methods), e.target.value)) edit('method', e.target.value);
+          }}
         >
-          {Object.entries(methods).map(([id, method]) => (
+          {keysOf(methods).map((id) => (
             <option key={id} value={id}>
-              {method}
+              {methods[id]}
             </option>
           ))}
         </select>
