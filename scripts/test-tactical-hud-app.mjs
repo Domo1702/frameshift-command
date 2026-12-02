@@ -660,9 +660,17 @@ try {
       await panel.getByText('Advanced connection settings').click();
       await panel.getByLabel('Elite Intel socket address').fill(integration.address);
       await panel.getByRole('button', { name: 'Apply address' }).click();
-      await panel.getByLabel('Enable Elite Intel connection').check();
+      const enabled = panel.getByRole('checkbox', { name: 'Enable Elite Intel connection' });
+      await until(() => enabled.isEnabled(), 'saved local socket address');
+      await enabled.press('Space');
+      await until(() => enabled.isChecked(), 'persisted Elite Intel enablement');
       await panel.locator('[data-phase="connected"]').waitFor();
-      await panel.getByLabel('Speak Tactical HUD alerts through Elite Intel').check();
+      const speech = panel.getByRole('checkbox', {
+        name: 'Speak Tactical HUD alerts through Elite Intel',
+      });
+      await until(() => speech.isEnabled(), 'speech consent available');
+      await speech.press('Space');
+      await until(() => speech.isChecked(), 'persisted speech consent');
       await panel.getByRole('button', { name: 'Test Elite Intel speech' }).click();
       await panel.getByText('Elite Intel accepted the announcement for speech.').waitFor();
       if (process.env.FRAMESHIFT_ELITE_INTEL_SCREENSHOT) {
@@ -672,29 +680,24 @@ try {
         const key = 'tactical_hud_v1';
         const hud = await window.__TAURI_INTERNALS__.invoke('get_preference', { key });
         hud.notifications.voice = true;
-        hud.notifications.categories.safety.voice = true;
+        hud.notifications.categories.combat.voice = true;
         await window.__TAURI_INTERNALS__.invoke('set_preference', { key, value: hud });
       });
       await until(async () => (await status()).visible, 'eligible renderer before HUD speech');
-      appendFileSync(
-        journal,
-        lines(
-          { event: 'ShieldState', ShieldsUp: true },
-          { event: 'ShieldState', ShieldsUp: false },
-        ),
-      );
+      appendFileSync(journal, lines({ event: 'UnderAttack', Target: 'Mothership' }));
       await until(
-        () =>
-          integration.messages.some((m) => m.type === 'announce' && m.text === 'shields offline'),
+        () => integration.messages.some((m) => m.type === 'announce' && m.text === 'under attack'),
         'live HUD speech over the packaged socket',
       );
-      assert.equal(integration.messages.filter((m) => m.text === 'shields offline').length, 1);
+      assert.equal(integration.messages.filter((m) => m.text === 'under attack').length, 1);
       await panel.getByText('Local Tactical HUD action console').click();
       await panel
         .getByRole('combobox', { name: 'Action', exact: true })
         .selectOption('combat.status');
       await panel.getByRole('button', { name: 'Run local action' }).click();
-      await panel.getByText('Combat intelligence from recorded observations.').waitFor();
+      await panel
+        .getByText('Combat intelligence from recorded observations.', { exact: true })
+        .waitFor();
       assert.equal(
         JSON.parse(await panel.locator('.elite-intel-action-result').innerText()).readings
           .estimatedPendingCredits,
