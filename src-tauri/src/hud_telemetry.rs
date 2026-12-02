@@ -1100,11 +1100,33 @@ impl Production {
         Ok(())
     }
 
+    #[cfg(feature = "desktop")]
+    pub fn maintain_adaptive(&mut self, now: i64, eligible: bool) -> bool {
+        if self.lifecycle != Lifecycle::Live || self.session_ms <= 0 {
+            return false;
+        }
+        self.adaptive_tick =
+            u64::try_from(self.adaptive_origin.elapsed().as_millis()).unwrap_or(u64::MAX);
+        let revision = self.revision;
+        self.evaluate_adaptive(self.adaptive.view.context.clone(), now, true, eligible);
+        self.revision != revision
+    }
+
     fn refresh_adaptive(&mut self, status: Option<&Value>, now: i64, record: bool, eligible: bool) {
         let mut context = HudGameplayContext::observed(status, self.session_ms);
         context.system = self.text("nav.system").map(str::to_owned);
         context.body = self.text("nav.body").map(str::to_owned);
         context.station = self.text("nav.station").map(str::to_owned);
+        self.evaluate_adaptive(context, now, record, eligible);
+    }
+
+    fn evaluate_adaptive(
+        &mut self,
+        context: HudGameplayContext,
+        now: i64,
+        record: bool,
+        eligible: bool,
+    ) {
         let previous = self.adaptive.view.activity;
         if self.adaptive.evaluate(
             context,

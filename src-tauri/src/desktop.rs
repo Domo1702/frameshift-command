@@ -333,6 +333,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
         };
         let mut recovery = Instant::now();
         let mut next_poll = recovery + poll_interval;
+        let mut next_adaptive_tick = recovery + Duration::from_secs(1);
         let mut next_tail_refresh = recovery;
         let mut tail = Vec::new();
         while !flag.load(Ordering::SeqCst) {
@@ -364,6 +365,22 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
             let poll_due = now >= next_poll;
             if poll_due {
                 next_poll = now + poll_interval;
+            }
+            if now >= next_adaptive_tick {
+                next_adaptive_tick = now + Duration::from_secs(1);
+                // Quiet journals still need to expire activity evidence and defensive assistance.
+                let speech = live
+                    .lock()
+                    .ok()
+                    .filter(|_| !flag.load(Ordering::SeqCst))
+                    .map(|db| {
+                        app.state::<crate::tactical_hud_desktop::HudRuntime>()
+                            .maintain_adaptive(&app, &db)
+                    })
+                    .unwrap_or_default();
+                if !speech.is_empty() && !flag.load(Ordering::SeqCst) {
+                    crate::voice::hud_announcements(&app, speech);
+                }
             }
             let tail_due = cfg!(windows) && poll_due;
             if tail_due && now >= next_tail_refresh {

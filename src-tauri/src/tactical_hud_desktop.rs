@@ -107,6 +107,20 @@ impl Inner {
         self.minimum_notice_revision = self.production.revision();
         self.frame_revision = self.frame_revision.wrapping_add(1);
     }
+
+    fn eligible_for_notices(&self) -> bool {
+        self.desired.is_some_and(|mode| !mode.test())
+            && self.frame.as_ref().is_some_and(|f| {
+                decision(
+                    f.enabled,
+                    self.status.emergency,
+                    f.mode == "disabled",
+                    f.visibility,
+                    self.telemetry,
+                    self.game,
+                ) == Decision::Eligible
+            })
+    }
 }
 #[derive(Default)]
 struct Shared {
@@ -145,6 +159,26 @@ impl HudRuntime {
         }
     }
 
+    pub fn maintain_adaptive(&self, app: &tauri::AppHandle, db: &Database) -> Vec<Announcement> {
+        if let Ok(Some((view, speech))) = self.with(|state| {
+            let now = now_ms();
+            let eligible = state.eligible_for_notices();
+            if !state.production.maintain_adaptive(now, eligible) {
+                return None;
+            }
+            persist_activity_history(db, &mut state.production);
+            persist_history(db, &state.production);
+            Some((
+                state.production.latest(now),
+                std::mem::take(&mut state.production.engine.speech),
+            ))
+        }) {
+            emit(app, view);
+            return speech;
+        }
+        Vec::new()
+    }
+
     pub fn observe(&self, app: &tauri::AppHandle, poll: Poll) -> Vec<Announcement> {
         if let Ok(Some((view, speech))) = self.with(|state| {
             let parsed = poll.status.map_or_else(Telemetry::default, |v| {
@@ -153,17 +187,7 @@ impl HudRuntime {
             state.telemetry = parsed;
             state.status.gui_focus = parsed.gui_focus;
             state.status.telemetry_status = telemetry_label(parsed);
-            let eligible = state.desired.is_some_and(|mode| !mode.test())
-                && state.frame.as_ref().is_some_and(|f| {
-                    decision(
-                        f.enabled,
-                        state.status.emergency,
-                        f.mode == "disabled",
-                        f.visibility,
-                        parsed,
-                        state.game,
-                    ) == Decision::Eligible
-                });
+            let eligible = state.eligible_for_notices();
             let before = state.production.revision();
             if state.production.advance(poll, eligible, now_ms()).is_err() {
                 state

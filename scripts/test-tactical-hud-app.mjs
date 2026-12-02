@@ -267,8 +267,8 @@ try {
       }
       await until(async () => {
         const value = (await production()).adaptive;
-        return value?.layout === 'mining' && !value.hybrid;
-      }, 'restore Mining after the defensive window');
+        return value?.layout === 'mining' && !value.hybrid && (await status()).visible;
+      }, 'restore visible Mining without another journal or Status write');
       await inspector.getByLabel('Requested HUD mode').selectOption('mining');
       await until(
         async () => (await production()).adaptive?.requested === 'mining',
@@ -298,6 +298,7 @@ try {
         }),
       );
     }
+    const historyCount = (await production()).history.length;
     const appended = performance.now();
     const appendWallTime = Date.now();
     appendFileSync(journal, lines(material, material));
@@ -311,7 +312,7 @@ try {
       observedAppendToQueueMs: performance.now() - appended,
       processingMs: live.diagnostics.processingMs,
     };
-    assert.equal(live.history.length, 1);
+    assert.equal(live.history.length, historyCount + 1);
     await ui
       .getByRole('navigation', { name: 'Tactical HUD settings' })
       .getByRole('button', { name: 'Notifications' })
