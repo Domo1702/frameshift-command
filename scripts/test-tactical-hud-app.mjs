@@ -496,6 +496,83 @@ try {
       await inspector.getByRole('button', { name: 'Ledger', exact: true }).click();
       await inspector.getByRole('heading', { name: 'Vista Genomics sales', exact: true }).waitFor();
     }
+    updateStatus(0);
+    await until(
+      async () => (await production()).facts['player.context']?.value === 'Cockpit',
+      'restored cockpit status',
+    );
+    const combatView = () =>
+      page.evaluate(() => window.__TAURI_INTERNALS__.invoke('tactical_hud_combat'));
+    appendFileSync(
+      journal,
+      lines(
+        {
+          event: 'ShipTargeted',
+          TargetLocked: true,
+          ScanStage: 3,
+          Ship: 'Federal Gunship',
+          LegalStatus: 'Wanted',
+          Bounty: 2_460_000,
+          HullHealth: 78,
+          ShieldHealth: 42,
+          Subsystem: 'Power Plant',
+          SubsystemHealth: 63,
+        },
+        { event: 'HullDamage', Fighter: false, PlayerPilot: true, Health: 0.38 },
+        { event: 'HullDamage', Fighter: true, PlayerPilot: false, Health: 0.19 },
+        {
+          event: 'Bounty',
+          Target: 'federation_gunship',
+          VictimFaction: 'QA Raiders',
+          TotalReward: 4100,
+          Rewards: [{ Faction: 'QA Authority', Reward: 4100 }],
+        },
+        {
+          event: 'FactionKillBond',
+          AwardingFaction: 'QA Authority',
+          VictimFaction: 'QA Raiders',
+          Reward: 2500,
+        },
+        {
+          event: 'RedeemVoucher',
+          Type: 'bounty',
+          Amount: 4100,
+          Factions: [{ Faction: 'QA Authority', Amount: 4100 }],
+        },
+      ),
+    );
+    const combat = await until(async () => {
+      const state = await combatView();
+      return state?.totals.bountiesRedeemed === 4100 && state;
+    }, 'Phase 4 ledger and voucher reconciliation');
+    assert.equal(combat.totals.bountiesEarned, 4100);
+    assert.equal(combat.totals.bondsEarned, 2500);
+    assert.equal(combat.estimatedPendingCredits, 2500);
+    assert.equal(combat.hull.value, 0.38);
+    assert.equal(combat.crew.fighterHullPercent, 19);
+    const scan = (await production()).facts['combat.target']?.value;
+    assert.equal(scan?.subsystem, 'Power Plant');
+    assert.equal(scan?.bounty, 2_460_000);
+    await ui.getByRole('button', { name: 'Combat Intelligence', exact: true }).click();
+    const combatInspector = ui.getByRole('region', { name: 'Combat Intelligence', exact: true });
+    await combatInspector.getByRole('button', { name: 'Reward ledger', exact: true }).click();
+    await combatInspector.getByText('Matched redemption · 4,100 Cr', { exact: true }).waitFor();
+    if (process.env.FRAMESHIFT_COMBAT_SCREENSHOT) {
+      await combatInspector.screenshot({ path: process.env.FRAMESHIFT_COMBAT_SCREENSHOT });
+    }
+    appendFileSync(
+      journal,
+      lines({ event: 'ShipTargeted', TargetLocked: true, ScanStage: 0, Ship: 'Federal Gunship' }),
+    );
+    await until(async () => {
+      const target = (await production()).facts['combat.target']?.value;
+      return target?.stage === 0 && target.legalStatus === null && target.bounty === null;
+    }, 'same-type target change clears previous scan');
+    appendFileSync(journal, lines({ event: 'ShipTargeted', TargetLocked: false }));
+    await until(
+      async () => !(await production()).facts['combat.target'],
+      'target release clears scan',
+    );
     appendFileSync(journal, JSON.stringify({ timestamp: timestamp(), event: 'Shutdown' }) + '\n');
     await until(async () => {
       const value = await status();

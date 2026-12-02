@@ -106,7 +106,8 @@ impl Session {
         self.started.is_some() && self.ended.is_none()
     }
 }
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export, rename = "OperationRecord")]
 pub struct Record {
     pub id: String,
     pub event: String,
@@ -122,6 +123,7 @@ pub struct Record {
 pub struct Operations {
     pub mining_intel: crate::mining_intel::MiningIntel,
     pub exo_hud: crate::hud_exobiology::ExoHud,
+    pub combat_intel: crate::shared::Shared<crate::combat_intel::CombatIntel>,
     #[serde(deserialize_with = "crate::state::lenient_vec")]
     pub collector_launches: Vec<CollectorLaunch>,
     pub collector_floor: i64,
@@ -278,6 +280,7 @@ pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
             collector_floor: c.operations.collector_floor,
             ..Default::default()
         };
+        crate::combat_intel::seed_preferences(&c.operations.combat_intel, &mut ops.combat_intel);
         ops.mining.floor = c.operations.mining.floor;
         ops.mining.paused = c.operations.mining.paused;
         ops.combat.floor = c.operations.combat.floor;
@@ -328,6 +331,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
     let event = event_name(v).to_owned();
     let live = !historical && now - at <= ALERT_MAX_AGE_MS;
     let system = c.system_name().unwrap_or_default().to_owned();
+    crate::combat_intel::observe(c, v, source, &stamp, at, &system);
     if let Some(reading) = crate::mining_intel::cargo_reading(c) {
         let previous = std::mem::replace(&mut c.operations.cargo_level, reading.level);
         let mining = c.operations.mining.started.is_some() && c.operations.mining.ended.is_none();
@@ -436,7 +440,8 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
         "ProspectedAsteroid" | "MiningRefined" | "AsteroidCracked" | "CollectCargo" => "mining",
         "ShipTargeted" | "Bounty" | "FactionKillBond" | "CapShipBond" | "RedeemVoucher"
         | "PVPKill" | "Died" | "UnderAttack" | "ShieldState" | "HullDamage" | "HeatWarning"
-        | "HeatDamage" | "Interdicted" | "Interdiction" => "combat",
+        | "HeatDamage" | "Interdicted" | "Interdiction" | "EscapeInterdiction"
+        | "FighterDestroyed" => "combat",
         _ => return,
     };
     if ops.recent.iter().any(|r| r.id == source) {
@@ -514,6 +519,9 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
                 "PlayerPilot",
                 "Fighter",
                 "Interdicted",
+                "Interdictor",
+                "IsPlayer",
+                "IsThargoid",
                 "Submitted",
                 "Success",
             ],
@@ -521,7 +529,8 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
     };
     // Fighter/suit health must not replace the mothership's last measurement.
     if event == "HullDamage"
-        && v["Fighter"] != true
+        && v["Fighter"] == false
+        && v["SRV"] != true
         && v["Health"]
             .as_f64()
             .is_some_and(|n| (0. ..=1.).contains(&n))
@@ -627,6 +636,8 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: 
             "PVPKill" => session.count("pvp_kills", 1),
             "Died" => session.count("own_losses", 1),
             "Interdicted" | "Interdiction" => session.count("interdictions", 1),
+            "EscapeInterdiction" => session.count("interdiction_escapes", 1),
+            "FighterDestroyed" => session.count("fighters_lost", 1),
             "UnderAttack" => session.count("attacks", 1),
             _ => {}
         }

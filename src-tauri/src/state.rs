@@ -1756,6 +1756,7 @@ mod tests {
                         if let Some(o) = v.as_object_mut() {
                             o.remove("mining_intel");
                             o.remove("exo_hud");
+                            o.remove("combat_intel");
                         }
                         v
                     }),

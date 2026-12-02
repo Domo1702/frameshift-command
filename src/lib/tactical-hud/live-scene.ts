@@ -33,7 +33,9 @@ export function productionScene(
   };
   const fact = (name: string) => {
     const item = data.facts[name];
-    return item && (item.expiresAt === null || item.expiresAt > now) ? item.value : undefined;
+    return item && (item.expiresAt === null || item.expiresAt > now - (data.clockCorrectionMs ?? 0))
+      ? item.value
+      : undefined;
   };
   const text = (value: unknown) => (typeof value === 'string' ? value : undefined);
   const formatted = (value: unknown, unit: string, decimals = 0) =>
@@ -41,8 +43,16 @@ export function productionScene(
       ? value.toFixed(decimals) + unit
       : undefined;
   const field = (name: string) => text(fact(name));
-  const rows = (id: Panel, title: string, icon: Icon, readouts: [string, string | undefined][]) => {
-    const readings = readouts.flatMap(([label, value]) => (value ? [{ label, value }] : []));
+  type Reading = Extract<Card['graphic'], { kind: 'panel' }>['rows'][number];
+  const rows = (
+    id: Panel,
+    title: string,
+    icon: Icon,
+    readouts: [string, string | undefined, Reading['tone']?, Icon?][],
+  ) => {
+    const readings = readouts.flatMap(([label, value, tone, icon]) =>
+      value ? [{ label, value, tone, icon }] : [],
+    );
     if (readings.length) panel(id, title, { kind: 'panel', rows: readings, icon });
   };
   function panel(id: Panel, title: string, graphic: Card['graphic']) {
@@ -242,15 +252,135 @@ export function productionScene(
       }
     } else if (mode === 'combat') {
       const target = record(fact('combat.target'));
-      rows('left', 'TARGET SNAPSHOT', 'aim', [
-        ['TYPE', text(target?.ship)],
-        ['HULL AT SCAN', formatted(target?.hullPercent, '%')],
-        ['SHIELDS AT SCAN', formatted(target?.shieldPercent, '%')],
+      const combat = data.combat;
+      const prefs = combat?.preferences;
+      const scanAt = data.facts['combat.target']?.at;
+      const age =
+        scanAt === undefined ? 0 : Math.max(0, now - (data.clockCorrectionMs ?? 0) - scanAt);
+      const stale = age >= (prefs?.scanFreshSeconds ?? 20) * 1000;
+      const visibleScan = target && (!stale || prefs?.showStaleScan);
+      const legalStatus = text(target?.legalStatus);
+      const subsystem = text(target?.subsystem);
+      const stage = target?.stage;
+      if (visibleScan && prefs?.profile !== 'defensive') {
+        rows('left', 'TARGET INTELLIGENCE', 'aim', [
+          ['SHIP AT SCAN', text(target.ship) ?? 'Unreported'],
+          [
+            'LEGAL STATUS',
+            legalStatus ?? (typeof stage === 'number' && stage < 3 ? 'Scanning' : 'Unreported'),
+            legalStatus?.toLowerCase() === 'wanted'
+              ? 'red'
+              : legalStatus?.toLowerCase() === 'clean'
+                ? 'green'
+                : 'muted',
+          ],
+          [stale ? 'STALE SNAPSHOT' : 'SCAN AGE', Math.floor(age / 5000) * 5 + ' s'],
+          ['RANK', text(target.rank)],
+          [
+            'BOUNTY AT SCAN',
+            prefs?.showReportedBounty !== false && typeof target.bounty === 'number'
+              ? target.bounty.toLocaleString() + ' Cr'
+              : undefined,
+          ],
+          [
+            'HULL AT SCAN',
+            prefs?.showTargetCondition !== false ? formatted(target.hullPercent, '%') : undefined,
+            undefined,
+            'hull',
+          ],
+          [
+            'SHIELDS AT SCAN',
+            prefs?.showTargetCondition !== false ? formatted(target.shieldPercent, '%') : undefined,
+            'cyan',
+            'shieldBlue',
+          ],
+          [
+            'SUBSYSTEM AT SCAN',
+            prefs?.showTargetCondition !== false && subsystem
+              ? [subsystem, formatted(target.subsystemPercent, '%')].filter(Boolean).join(' · ')
+              : undefined,
+          ],
+        ]);
+      }
+      const pips = fact('ship.pips');
+      rows('right', 'DEFENSIVE STATUS', 'graph', [
+        ['CONTROLLED VEHICLE', context],
+        [
+          'SHIELDS',
+          context === 'Cockpit' && typeof shields === 'boolean'
+            ? shields
+              ? 'Online'
+              : 'Offline'
+            : undefined,
+          shields === false ? 'red' : 'cyan',
+          'shieldBlue',
+        ],
+        [
+          'LAST REPORTED HULL',
+          context === 'Cockpit' ? formatted(fact('ship.hull'), '%') : undefined,
+          undefined,
+          'hull',
+        ],
+        [
+          'SYS / ENG / WEP',
+          prefs?.showPips !== false && Array.isArray(pips) ? pips.join(' / ') : undefined,
+          'amber',
+          'pips',
+        ],
+        [
+          'FSD',
+          fact('ship.fsdCharging') === true
+            ? 'Charging'
+            : fact('ship.fsdCooldown') === true
+              ? 'Cooldown'
+              : undefined,
+        ],
+        ['HARDPOINTS', fact('ship.hardpoints') === true ? 'Deployed' : undefined],
+        ['ADVISORY', field('combat.advisory'), 'amber', 'alert'],
+        [
+          'WING',
+          prefs?.showWing !== false && fact('ship.inWing') === true
+            ? combat?.wingSize
+              ? String(combat.wingSize) + ' reported wingmates'
+              : 'In wing'
+            : undefined,
+        ],
+        ['FUEL', formatted(fact('ship.fuel'), ' t', 1)],
+        ['CARGO', formatted(fact('ship.cargo'), ' t', 1)],
       ]);
-      rows('right', 'SHIP READOUT', 'graph', [
-        ...shipRows,
-        ['LAST BOUNTY', formatted(fact('combat.bounty'), ' Cr')],
-      ]);
+      const mission = combat?.mission;
+      const session = combat?.session;
+      if (combat?.preferences.showMissionStrip && (mission || session?.started)) {
+        const segments: Extract<Card['graphic'], { kind: 'footer' }>['segments'] = [];
+        if (mission) {
+          segments.push({ icon: 'mission', label: 'MISSION', value: mission.name });
+          if (mission.adjustment)
+            segments.push({
+              label: 'CHECKED COUNT',
+              value: String(mission.adjustment.reportedProgress),
+            });
+          else if (mission.estimate != null && mission.objective != null)
+            segments.push({
+              label: 'EST. PROGRESS',
+              value: mission.estimate + ' / ' + mission.objective,
+            });
+        }
+        if (session?.started) {
+          const counts = session.counts;
+          const bonds = combat.preferences.profile === 'conflictZone';
+          segments.push({
+            icon: 'credits',
+            label: bonds ? 'BONDS EARNED' : 'BOUNTIES EARNED',
+            value:
+              (counts[bonds ? 'bond_credits' : 'bounty_credits'] ?? 0).toLocaleString() + ' Cr',
+          });
+          segments.push({
+            label: 'AWARDS',
+            value: String((counts.bounty_awards ?? 0) + (counts.bond_awards ?? 0)),
+          });
+        }
+        panel('bottom', 'Combat mission and session', { kind: 'footer', segments });
+      }
     } else {
       rows('left', 'SHIP READOUT', 'cobra', shipRows);
       rows('right', 'NAVIGATION', 'route', [

@@ -54,6 +54,8 @@ export const commandNames = [
   'surface_window',
   'tactical_hud_action',
   'tactical_hud_capabilities',
+  'tactical_hud_combat',
+  'tactical_hud_combat_control',
   'tactical_hud_exobiology',
   'tactical_hud_exobiology_control',
   'tactical_hud_exobiology_replay',

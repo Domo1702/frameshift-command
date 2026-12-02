@@ -47,6 +47,26 @@ test('persists notification presets and restores custom category rules', async (
   await page.getByLabel('Notification preset').selectOption('Custom');
   await expect(enabled).not.toBeChecked();
 });
+test('opens Combat Intelligence and the shared Combat layout at minimum width', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 560, height: 900 });
+  await openHud(page);
+  await page.getByRole('button', { name: 'Combat Intelligence', exact: true }).click();
+  const inspector = page.getByRole('region', { name: 'Combat Intelligence', exact: true });
+  await inspector.getByRole('button', { name: 'Diagnostics', exact: true }).click();
+  await expect(inspector.getByRole('heading', { name: 'Combat evidence' })).toBeVisible();
+  await expect
+    .poll(() => inspector.evaluate((element) => element.scrollWidth - element.clientWidth))
+    .toBeLessThanOrEqual(1);
+  await inspector.getByRole('button', { name: 'Adjust Combat HUD layout' }).click();
+  await expect(page.getByRole('region', { name: 'Layout editor' })).toBeVisible();
+  await expect(
+    page
+      .getByRole('group', { name: 'Preview activity' })
+      .getByRole('button', { name: 'Combat', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+});
 test('uses four individual scenes and restores the selected view after menu suppression', async ({
   page,
 }) => {

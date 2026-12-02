@@ -793,6 +793,66 @@ pub fn tactical_hud_production(
 }
 
 #[tauri::command]
+pub fn tactical_hud_combat(
+    app: tauri::AppHandle,
+    scope: Option<String>,
+) -> crate::error::CommandResult<Option<crate::combat_intel::CombatIntelligenceView>> {
+    let runtime = app.state::<crate::desktop::Runtime>();
+    let database = runtime.state_db();
+    let db = database.lock().map_err(|_| "Database lock failed")?;
+    Ok(scope
+        .as_ref()
+        .or(db.state.active.as_ref())
+        .and_then(|id| db.state.commanders.get(id))
+        .map(|commander| crate::combat_intel::view(commander, now_ms())))
+}
+
+#[tauri::command]
+pub fn tactical_hud_combat_control(
+    app: tauri::AppHandle,
+    scope: String,
+    demo: bool,
+    change: crate::combat_intel::CombatChange,
+) -> crate::error::CommandResult<crate::combat_intel::CombatIntelligenceView> {
+    let runtime = app.state::<crate::desktop::Runtime>();
+    if demo != runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
+        return Err("Commander mode changed; retry in the selected profile".into());
+    }
+    let database = if demo { &runtime.replay } else { &runtime.disk };
+    let mut db = database.lock().map_err(|_| "Database lock failed")?;
+    let mut next = db.state.clone();
+    let selected = db
+        .get_pref("selected_commander")?
+        .and_then(|v| v.as_str().map(str::to_owned));
+    if selected
+        .as_ref()
+        .filter(|id| next.commanders.contains_key(*id))
+        .or(next.active.as_ref())
+        != Some(&scope)
+    {
+        return Err("Commander changed; reload Combat Intelligence".into());
+    }
+    let commander = next
+        .commanders
+        .get_mut(&scope)
+        .ok_or("Select an imported Commander")?;
+    let now = now_ms();
+    crate::combat_intel::apply_change(commander, change, now)?;
+    let view = crate::combat_intel::view(commander, now);
+    db.save_state(next)?;
+    if !demo {
+        let hud = app.state::<HudRuntime>();
+        let snapshot = hud.with(|state| {
+            state.production.refresh_combat(&db, now);
+            state.production.latest(now)
+        })?;
+        drop(db);
+        emit(&app, snapshot);
+    }
+    Ok(view)
+}
+
+#[tauri::command]
 pub fn tactical_hud_mining(app: tauri::AppHandle) -> crate::error::CommandResult<Option<Value>> {
     let runtime = app.state::<crate::desktop::Runtime>();
     if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {

@@ -186,9 +186,30 @@ export function useTacticalHudRuntime() {
         at != null && state.now < at && at <= Date.now();
       const liveExpiry =
         state.production?.active.some((notice) => expired(notice.expiresAt)) ||
-        Object.values(state.production?.facts ?? {}).some((value) => expired(value?.expiresAt));
+        Object.values(state.production?.facts ?? {}).some((value) =>
+          expired(
+            value?.expiresAt == null
+              ? null
+              : value.expiresAt + (state.production?.clockCorrectionMs ?? 0),
+          ),
+        );
+      const scan = state.production?.facts['combat.target'];
+      const clockCorrection = state.production?.clockCorrectionMs ?? 0;
+      const scanAgeChanged =
+        state.config.enabled &&
+        state.config.mode === 'combat' &&
+        scan &&
+        (scan.expiresAt === null || scan.expiresAt > state.now - clockCorrection) &&
+        (expired(
+          scan.at +
+            clockCorrection +
+            (state.production?.combat?.preferences.scanFreshSeconds ?? 20) * 1000,
+        ) ||
+          Math.floor((Date.now() - scan.at - clockCorrection) / 5000) !==
+            Math.floor((state.now - scan.at - clockCorrection) / 5000));
       if (
         liveExpiry ||
+        scanAgeChanged ||
         state.simulation.notices.length ||
         (state.config.enabled && state.simulation.scanAt)
       ) {

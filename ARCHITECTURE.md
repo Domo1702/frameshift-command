@@ -100,7 +100,7 @@ can never touch real data. Commands that must not act on replay data return the 
   channels. The Tactical HUD cards, the Operations popup and voice all take their decision from here. Some older
   producers still sit in the front end (arrival, Explorer discovery, Navigation, Powerplay, community exobiology, HGE);
   move one here when its module is being worked on anyway, never add a new one to TypeScript.
-- **Tactical HUD** (`hud_telemetry.rs`, `hud_exobiology.rs`, `hud_notifications.rs`, `tactical_hud.rs`,
+- **Tactical HUD** (`hud_telemetry.rs`, `hud_exobiology.rs`, `combat_intel.rs`, `combat_rewards.rs`, `hud_notifications.rs`, `tactical_hud.rs`,
   `tactical_hud_desktop.rs`): builds the HUD scene from the journal and Status, gates live visibility on the game
   session and window state, and supervises the native helper in `native/tactical-hud` (D3D11/DirectComposition on
   Windows, OpenGL/GLX/XShape on Linux, XWayland on Wayland). Details: `docs/tactical-hud/ARCHITECTURE.md` and

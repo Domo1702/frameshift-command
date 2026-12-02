@@ -206,7 +206,7 @@ pub const CAPABILITIES: &[Capability] = &[
         "array",
         "pips",
         "ship",
-        "Latest session snapshot; divide reported half-pips by two"
+        "Valid main-ship [SYS, ENG, WEP] allocation totals 12 half-pips"
     ),
     field!(
         "ship.cargo",
@@ -364,11 +364,101 @@ pub const CAPABILITIES: &[Capability] = &[
     field!(
         "combat.target",
         "SNAPSHOT",
-        "ShipTargeted",
+        "ShipTargeted / ShipTargetted",
         "object",
         "",
         "combat",
-        "10 minutes or target loss or context change"
+        "Configurable display age; clear on target loss or context change"
+    ),
+    field!(
+        "combat.target.range",
+        "UNAVAILABLE",
+        "None",
+        "number",
+        "m",
+        "target",
+        "No documented range to selected ship"
+    ),
+    field!(
+        "combat.target.legalStatus",
+        "SNAPSHOT",
+        "ShipTargeted LegalStatus",
+        "text",
+        "",
+        "locked stage 3 target",
+        "Only the current scan reports it"
+    ),
+    field!(
+        "combat.target.subsystem",
+        "SNAPSHOT",
+        "ShipTargeted Subsystem / SubSystem",
+        "text and percentage",
+        "%",
+        "locked stage 3 target",
+        "Only while this scan is displayed"
+    ),
+    field!(
+        "combat.vouchers.earned",
+        "DIRECT",
+        "Bounty / FactionKillBond / CapShipBond",
+        "integer",
+        "Cr",
+        "Commander history",
+        "Retained journal events"
+    ),
+    field!(
+        "combat.vouchers.redeemed",
+        "DIRECT",
+        "RedeemVoucher Amount",
+        "integer",
+        "net Cr",
+        "Commander history",
+        "Retained journal events"
+    ),
+    field!(
+        "combat.vouchers.pending",
+        "ESTIMATED",
+        "Matched recorded awards and redemptions",
+        "integer",
+        "Cr",
+        "Commander history",
+        "Unavailable after ambiguous sale or loss"
+    ),
+    field!(
+        "combat.mission.progress",
+        "ESTIMATED",
+        "MissionAccepted / Bounty",
+        "integer",
+        "awards",
+        "single eligible solo mission",
+        "While journal evidence can attribute the award"
+    ),
+    field!(
+        "combat.crew",
+        "DIRECT",
+        "WingJoin / WingAdd / WingLeave / Fighter events",
+        "object",
+        "",
+        "session",
+        "Clears at session boundary"
+    ),
+    field!(
+        "combat.advisory",
+        "DERIVED",
+        "Status.json",
+        "text",
+        "",
+        "main-ship cockpit",
+        "Current validated status snapshot"
+    ),
+    field!(
+        "ship.capacitorCharge",
+        "UNAVAILABLE",
+        "None",
+        "number",
+        "%",
+        "main-ship cockpit",
+        "Pips give allocation only"
     ),
     field!(
         "combat.bounty",
@@ -471,6 +561,8 @@ pub struct View {
     pub session_ms: i64,
     mining: Option<crate::mining_intel::MiningView>,
     exobiology: Option<crate::hud_exobiology::ExobiologyView>,
+    combat: Option<crate::combat_intel::CombatHudSummary>,
+    clock_correction_ms: i64,
     facts: BTreeMap<&'static str, Reading>,
     active: Vec<Notice>,
     history: VecDeque<Notice>,
@@ -522,6 +614,8 @@ pub struct Production {
     clock_correction_ms: i64,
     mining: Option<crate::mining_intel::MiningView>,
     exobiology: Option<crate::hud_exobiology::ExobiologyView>,
+    combat: Option<crate::combat_intel::CombatHudSummary>,
+    combat_expiry_noticed: std::collections::BTreeSet<String>,
     cursor: i64,
     order: Option<(String, i64)>,
     flags: Option<(u64, bool, i64)>,
@@ -543,6 +637,8 @@ impl Default for Production {
             clock_correction_ms: 0,
             mining: None,
             exobiology: None,
+            combat: None,
+            combat_expiry_noticed: Default::default(),
             cursor: 0,
             order: None,
             flags: None,
@@ -622,6 +718,8 @@ impl Production {
         self.session_ms = 0;
         self.mining = None;
         self.exobiology = None;
+        self.combat = None;
+        self.combat_expiry_noticed.clear();
         self.order = None;
         self.flags = None;
         self.context_since = 0;
@@ -694,10 +792,12 @@ impl Production {
             session_ms: self.session_ms,
             mining: self.mining.clone(),
             exobiology: self.exobiology.clone(),
+            combat: self.combat.clone(),
+            clock_correction_ms: self.clock_correction_ms,
             facts: self
                 .facts
                 .iter()
-                .filter(|(_, v)| v.expires_at.is_none_or(|until| until > now))
+                .filter(|(_, v)| v.expires_at.is_none_or(|until| until > self.game_now(now)))
                 .map(|(k, v)| (*k, v.clone()))
                 .collect(),
             active: self
@@ -905,6 +1005,10 @@ impl Production {
         }
         self.refresh_mining(db, now, !historical, eligible);
         self.refresh_exobiology(db, now, !historical, eligible);
+        self.refresh_combat(db, now);
+        if !historical {
+            self.combat_mission_expiry(now, eligible);
+        }
         self.phase(if self.session_ms == 0 {
             Lifecycle::Discovering
         } else if status.is_some() {
@@ -920,6 +1024,50 @@ impl Production {
 
     fn game_now(&self, wall_now: i64) -> i64 {
         wall_now.saturating_sub(self.clock_correction_ms)
+    }
+
+    pub fn refresh_combat(&mut self, db: &Database, now: i64) {
+        let next = db
+            .state
+            .active
+            .as_ref()
+            .and_then(|id| db.state.commanders.get(id))
+            .filter(|_| self.session_ms > 0)
+            .map(|c| crate::combat_intel::summary(c, self.game_now(now)));
+        if self.combat != next {
+            self.combat = next;
+            self.changed();
+        }
+    }
+
+    fn combat_mission_expiry(&mut self, now: i64, eligible: bool) {
+        let Some(combat) = &self.combat else { return };
+        let Some(mission) = &combat.mission else {
+            return;
+        };
+        let Some(expires) = mission.expires_at.as_deref().and_then(timestamp_ms) else {
+            return;
+        };
+        let window = i64::from(combat.preferences.mission_expiry_minutes) * 60_000;
+        if !(1..=window).contains(&(expires - self.game_now(now))) {
+            return;
+        }
+        let id = format!("combat-mission-expiry-{}-{expires}", mission.id);
+        if self.combat_expiry_noticed.insert(id.clone()) {
+            self.deliver(
+                Candidate::new(
+                    "missions",
+                    Priority::Warning,
+                    "COMBAT MISSION EXPIRING",
+                    "Check the mission deadline".into(),
+                    "mission",
+                    &id,
+                ),
+                &id,
+                now,
+                eligible,
+            );
+        }
     }
 
     pub fn refresh_exobiology(&mut self, db: &Database, now: i64, notify: bool, eligible: bool) {
@@ -1487,6 +1635,15 @@ impl Production {
             "SRV"
         } else if is_set(flags, flags::IN_FIGHTER) {
             "Fighter"
+        } else if [
+            flags2::IN_MULTICREW,
+            flags2::TELEPRESENCE_MULTICREW,
+            flags2::PHYSICAL_MULTICREW,
+        ]
+        .into_iter()
+        .any(|bit| is_set(flags2, bit))
+        {
+            "Multicrew"
         } else if is_set(flags, flags::IN_MAIN_SHIP) {
             "Cockpit"
         } else {
@@ -1542,6 +1699,12 @@ impl Production {
                 }
             }
         }
+        if self
+            .text("player.context")
+            .is_some_and(|previous| previous != context)
+        {
+            self.clear(&["combat.target", "combat.shieldReport"]);
+        }
         self.flags = Some((flags, ship, at));
         self.diagnostics.status_at = Some(at);
         let position = is_set(flags, flags::HAS_LAT_LONG);
@@ -1555,10 +1718,11 @@ impl Production {
             .filter(|a| ship && a.len() == 3)
             .and_then(|a| {
                 a.iter()
-                    .map(|n| n.as_u64().filter(|p| *p <= 8).map(|p| p as f64 / 2.))
+                    .map(|n| n.as_u64().filter(|p| *p <= 8))
                     .collect::<Option<Vec<_>>>()
             })
-            .map(|p| json!(p));
+            .filter(|p| p.iter().sum::<u64>() == 12)
+            .map(|p| json!(p.into_iter().map(|n| n as f64 / 2.).collect::<Vec<_>>()));
         for (key, val) in [
             ("player.context", Some(json!(context))),
             ("interface.focus", v["GuiFocus"].as_u64().map(|n| json!(n))),
@@ -1608,6 +1772,51 @@ impl Production {
             ),
             ("ship.cargo", num(ship, "Cargo", 0., 1e5, 1.)),
             ("ship.pips", pips),
+            (
+                "combat.advisory",
+                ship.then(|| crate::alert_rules::combat_status_advisory(flags))
+                    .flatten()
+                    .map(|message| json!(message)),
+            ),
+            (
+                "ship.flightAssist",
+                ship.then(|| json!(!is_set(flags, flags::FLIGHT_ASSIST_OFF))),
+            ),
+            (
+                "ship.silentRunning",
+                ship.then(|| json!(is_set(flags, flags::SILENT_RUNNING))),
+            ),
+            (
+                "ship.inDanger",
+                ship.then(|| json!(is_set(flags, flags::IN_DANGER))),
+            ),
+            (
+                "ship.beingInterdicted",
+                ship.then(|| json!(is_set(flags, flags::BEING_INTERDICTED))),
+            ),
+            (
+                "ship.inWing",
+                ship.then(|| json!(is_set(flags, flags::IN_WING))),
+            ),
+            (
+                "ship.fsdCooldown",
+                ship.then(|| json!(is_set(flags, flags::FSD_COOLDOWN))),
+            ),
+            (
+                "ship.fsdCharging",
+                ship.then(|| {
+                    json!(
+                        is_set(flags, flags::FSD_CHARGING)
+                            || is_set(flags2, flags2::FSD_HYPERDRIVE_CHARGING)
+                    )
+                }),
+            ),
+            (
+                "ship.fireGroup",
+                ship.then(|| v["FireGroup"].as_u64().or_else(|| v["Firegroup"].as_u64()))
+                    .flatten()
+                    .map(|n| json!(n)),
+            ),
             ("player.latitude", num(position, "Latitude", -90., 90., 1.)),
             (
                 "player.longitude",
@@ -1624,6 +1833,23 @@ impl Production {
                 num(context == "On foot", "Oxygen", 0., 1., 100.),
             ),
         ] {
+            if key == "ship.shields" && ship {
+                if let Some(previous) = self
+                    .facts
+                    .get("combat.shieldReport")
+                    .filter(|reading| reading.at >= at)
+                    .cloned()
+                {
+                    self.fact(
+                        key,
+                        previous.source,
+                        previous.at,
+                        Some(previous.value),
+                        None,
+                    );
+                    continue;
+                }
+            }
             self.fact(key, "Status.json", at, val, None);
         }
         if position && at >= self.context_since {
@@ -1659,6 +1885,7 @@ impl Production {
         let read = |keys: &[&str]| name(raw, keys).map(|s| json!(s));
         let mut payload = Value::Null;
         let mut arrival = None;
+        let mut suppress_notice = false;
         let known = match kind {
             "LoadGame" | "Commander" => {
                 if let Some(commander) = name(raw, &["Commander", "Name"]) {
@@ -1707,6 +1934,7 @@ impl Production {
                     "mining.prospector",
                     "ship.hull",
                     "ship.shields",
+                    "combat.shieldReport",
                 ]);
                 self.fact(
                     "session.ship",
@@ -1715,6 +1943,15 @@ impl Production {
                     read(&["Ship_Localised", "Ship", "ShipType"]),
                     None,
                 );
+                if kind == "Loadout" {
+                    self.fact(
+                        "ship.hull",
+                        source,
+                        at,
+                        number(&raw["HullHealth"], 0., 1.).map(|n| json!(n * 100.)),
+                        Some(ACTIVITY_TTL),
+                    );
+                }
                 true
             }
             "Location" | "FSDJump" | "CarrierJump" | "SupercruiseExit" => {
@@ -1787,7 +2024,8 @@ impl Production {
                 }
                 true
             }
-            "Embark" | "Disembark" => {
+            "Embark" | "Disembark" | "VehicleSwitch" | "LaunchSRV" | "DockSRV" | "DockFighter"
+            | "FighterDestroyed" => {
                 self.clear(&["combat.target", "mining.prospector"]);
                 true
             }
@@ -1796,13 +2034,19 @@ impl Production {
                 true
             }
             "ShieldState" => {
-                self.fact(
-                    "ship.shields",
-                    source,
-                    at,
-                    raw["ShieldsUp"].as_bool().map(|v| json!(v)),
-                    None,
-                );
+                if let Some(up) = raw["ShieldsUp"].as_bool() {
+                    let value = json!(up);
+                    suppress_notice = self.facts.get("combat.shieldReport").is_some_and(|prev| {
+                        prev.value == value
+                            && timely(self.game_now(now), prev.at)
+                            && self
+                                .facts
+                                .get("ship.shields")
+                                .is_some_and(|reading| reading.value == value)
+                    });
+                    self.fact("combat.shieldReport", source, at, Some(value.clone()), None);
+                    self.fact("ship.shields", source, at, Some(value), None);
+                }
                 true
             }
             "HullDamage"
@@ -1858,10 +2102,8 @@ impl Production {
                 true
             }
             "ShipTargeted" => {
-                let data=(raw["TargetLocked"]==true).then(||json!({"ship":read(&["Ship_Localised","Ship"]),
-                    "stage":raw["ScanStage"].as_u64(),"shieldPercent":number(&raw["ShieldHealth"],0.,100.),
-                    "hullPercent":number(&raw["HullHealth"],0.,100.)}));
-                payload = data.clone().unwrap_or_default();
+                let data = crate::combat_intel::CombatTargetScan::from_event(raw, &id, at)
+                    .map(|scan| json!(scan));
                 self.fact("combat.target", source, at, data, Some(ACTIVITY_TTL));
                 true
             }
@@ -1880,6 +2122,9 @@ impl Production {
             _ => false,
         };
         let rule = arrival.or_else(|| {
+            if suppress_notice {
+                return None;
+            }
             if !replay
                 && (matches!(kind, "ProspectedAsteroid" | "ScanOrganic")
                     || (matches!(kind, "MiningRefined" | "AsteroidCracked")
@@ -1887,7 +2132,13 @@ impl Production {
             {
                 return None;
             }
-            notification_rule(kind, raw, &payload, self.prefs.mine_threshold)
+            notification_rule(
+                kind,
+                raw,
+                &payload,
+                self.prefs.mine_threshold,
+                self.combat.as_ref().map(|view| &view.preferences),
+            )
         });
         if !known && rule.is_none() {
             self.diagnostics.ignored += 1;
@@ -1980,6 +2231,7 @@ fn notification_rule(
     raw: &Value,
     payload: &Value,
     threshold: f64,
+    combat: Option<&crate::combat_intel::CombatPreferences>,
 ) -> Option<Candidate> {
     use Priority::{Critical, Information, Success, Warning};
     let detail = |keys: &[&str]| name(raw, keys);
@@ -1993,12 +2245,18 @@ fn notification_rule(
             | "HeatWarning"
             | "HeatDamage"
             | "Interdicted"
+            | "EscapeInterdiction"
+            | "FighterDestroyed"
             | "UnderAttack"
             | "Bounty"
             | "FactionKillBond"
             | "CapShipBond"
     ) {
-        let alert = crate::alert_rules::journal(raw, false)?;
+        let alert = crate::alert_rules::journal_with_hull_threshold(
+            raw,
+            false,
+            combat.map_or(40, |p| p.hull_warning_percent),
+        )?;
         let (category, title, icon) = match alert.kind.as_str() {
             "shield-up" => ("safety", "SHIELDS RESTORED", "shieldBlue"),
             "shield-down" => ("safety", "SHIELDS OFFLINE", "shield"),
@@ -2008,7 +2266,16 @@ fn notification_rule(
             }
             "heat" | "heat-mining" => ("safety", "HEAT WARNING", "alert"),
             "interdicted" => ("safety", "INTERDICTION REPORTED", "alert"),
+            "interdiction-escape" => ("combat", "ESCAPED INTERDICTION", "check"),
+            "fighter-destroyed" => ("combat", "FIGHTER DESTROYED", "alert"),
             "attack" => ("combat", "UNDER ATTACK", "alert"),
+            "bounty"
+                if combat.is_some_and(|p| {
+                    p.high_value_award > 0 && alert.value.is_some_and(|cr| cr >= p.high_value_award)
+                }) =>
+            {
+                ("combat", "HIGH-VALUE BOUNTY AWARDED", "credits")
+            }
             "bounty" => ("combat", "BOUNTY AWARDED", "credits"),
             _ => ("combat", "COMBAT BOND AWARDED", "credits"),
         };
@@ -2358,8 +2625,14 @@ mod tests {
     #[test]
     fn hud_cards_use_the_shared_alert_rules() {
         let card = |raw: Value| {
-            notification_rule(raw["event"].as_str().unwrap(), &raw, &Value::Null, 30.)
-                .map(|c| (c.title, c.priority))
+            notification_rule(
+                raw["event"].as_str().unwrap(),
+                &raw,
+                &Value::Null,
+                30.,
+                None,
+            )
+            .map(|c| (c.title, c.priority))
         };
         let hull = |health: f64| json!({"event":"HullDamage","Health":health,"PlayerPilot":true,"Fighter":false});
         assert_eq!(
@@ -2798,6 +3071,25 @@ mod tests {
         );
         assert!(p.engine.history.is_empty());
     }
+
+    #[test]
+    fn combat_replay_runs_the_same_projection_without_adding_target_bounty_to_rewards() {
+        let scan = replay("Combat intelligence", 8).unwrap();
+        assert_eq!(
+            scan.view.facts["combat.target"].value["legalStatus"],
+            "Wanted"
+        );
+        assert_eq!(scan.view.facts["ship.pips"].value, json!([2., 1., 3.]));
+        assert_eq!(scan.combat_detail.unwrap().totals.bounties_earned, 0);
+        let switched = replay("Combat intelligence", 16).unwrap();
+        assert!(switched.view.facts["combat.target"].value["legalStatus"].is_null());
+        let end = replay("Combat intelligence", usize::MAX).unwrap();
+        assert!(!end.view.facts.contains_key("combat.target"));
+        let detail = end.combat_detail.unwrap();
+        assert_eq!(detail.totals.bounties_earned, 4100);
+        assert_eq!(detail.totals.bounties_redeemed, 4100);
+        assert_eq!(detail.totals.uncertain_after_loss, 2500);
+    }
 }
 
 #[derive(Serialize)]
@@ -2808,6 +3100,7 @@ pub struct ReplayFrame {
     next_delay_ms: Option<i64>,
     last: String,
     view: View,
+    combat_detail: Option<crate::combat_intel::CombatIntelligenceView>,
 }
 
 pub fn replay(scenario: &str, cursor: usize) -> Result<ReplayFrame> {
@@ -2830,6 +3123,8 @@ pub fn replay(scenario: &str, cursor: usize) -> Result<ReplayFrame> {
     let mut visible = true;
     let mut last = String::new();
     let mut seen = std::collections::BTreeSet::new();
+    let mut combat_replay =
+        (scenario == "Combat intelligence").then(crate::state::GalaxyState::default);
     state.phase(Lifecycle::SimulatedReplay);
     for (index, entry) in events.iter().take(cursor).enumerate() {
         now = origin + entry["offset"].as_i64().unwrap_or_default();
@@ -2853,6 +3148,9 @@ pub fn replay(scenario: &str, cursor: usize) -> Result<ReplayFrame> {
             .to_rfc3339());
         let kind = name(&event, &["event"]).unwrap_or_default();
         last = kind.clone();
+        if let Some(replay) = &mut combat_replay {
+            replay.apply(&event, &id, true);
+        }
         match kind.as_str() {
             "LoadGame" => {
                 state.reset();
@@ -2891,11 +3189,24 @@ pub fn replay(scenario: &str, cursor: usize) -> Result<ReplayFrame> {
     let next_delay_ms = events
         .get(cursor)
         .map(|v| (origin + v["offset"].as_i64().unwrap_or_default() - now).max(0));
+    let combat_detail = combat_replay
+        .as_ref()
+        .and_then(|replay| {
+            replay
+                .active
+                .as_ref()
+                .and_then(|id| replay.commanders.get(id))
+        })
+        .map(|commander| crate::combat_intel::view(commander, now));
+    if state.session_ms > 0 {
+        state.combat = combat_detail.as_ref().map(|detail| detail.summary.clone());
+    }
     Ok(ReplayFrame {
         cursor,
         total: events.len(),
         next_delay_ms,
         last,
         view: state.latest(now),
+        combat_detail,
     })
 }

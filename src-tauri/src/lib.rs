@@ -9,6 +9,10 @@ mod alert_rules;
 mod carrier;
 #[cfg(feature = "desktop")]
 mod carrier_overlay;
+mod combat_intel;
+#[cfg(test)]
+mod combat_intel_tests;
+mod combat_rewards;
 mod companion;
 #[cfg(feature = "desktop")]
 mod companion_window;

@@ -55,6 +55,7 @@ import { Button } from '../ui/button';
 import { HudPreview } from './HudPreview';
 import { MiningIntelligence } from './MiningIntelligence';
 import { ExobiologyIntelligence } from './ExobiologyIntelligence';
+import { CombatIntelligence } from './CombatIntelligence';
 import './tactical-hud.css';
 
 const tabs = [
@@ -65,6 +66,7 @@ const tabs = [
   'Diagnostics',
   'Mining Intelligence',
   'Exobiology Intelligence',
+  'Combat Intelligence',
 ] as const;
 const sizes = {
   '1920 × 1080': [1920, 1080],
@@ -206,6 +208,10 @@ export default function TacticalHudSettings() {
     setPreview('exobiology');
     setTab('Layout editor');
   }, [setPreview]);
+  const openCombatLayout = useCallback(() => {
+    setPreview('combat');
+    setTab('Layout editor');
+  }, [setPreview]);
   const [resolution, setResolution] = useState<keyof typeof sizes>('1920 × 1080');
   const [selectedPanel, setPanel] = useState<Panel>('left');
   const [alert, setAlert] = useState<AlertId>('material');
@@ -281,7 +287,7 @@ export default function TacticalHudSettings() {
           <Crosshair size={23} aria-hidden="true" />
           <div>
             <h2>Tactical HUD</h2>
-            <p>Experimental · Phase 3</p>
+            <p>Experimental · Phase 4</p>
           </div>
         </div>
         <Toggle
@@ -304,7 +310,9 @@ export default function TacticalHudSettings() {
       )}
       <div
         className="tactical-hud-workbench"
-        data-exobiology={tab === 'Exobiology Intelligence' ? '' : undefined}
+        data-exobiology={
+          ['Exobiology Intelligence', 'Combat Intelligence'].includes(tab) ? '' : undefined
+        }
       >
         <section className="tactical-hud-preview" aria-labelledby="tactical-hud-preview-heading">
           <div className="tactical-hud-preview-bar">
@@ -815,6 +823,7 @@ export default function TacticalHudSettings() {
           {tab === 'Exobiology Intelligence' && (
             <ExobiologyIntelligence openLayout={openExobiologyLayout} />
           )}
+          {tab === 'Combat Intelligence' && <CombatIntelligence openLayout={openCombatLayout} />}
           {tab === 'Diagnostics' && (
             <>
               <h3>Production telemetry</h3>
@@ -1413,6 +1422,7 @@ const replayScenarios = [
   'Mining and signals',
   'Surface survey',
   'Combat and menus',
+  'Combat intelligence',
   'Recovery and rotation',
 ];
 

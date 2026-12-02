@@ -52,6 +52,7 @@ describe('production HUD presentation', () => {
     const data = {
       sessionMs: 1,
       facts: {
+        'player.context': { value: 'Cockpit', at: 100, expiresAt: null, source: 'Status.json' },
         'ship.shields': { value: false, at: 100, expiresAt: null, source: 'Status.json' },
         'ship.cargo': { value: 0, at: 100, expiresAt: null, source: 'Status.json' },
         'combat.target': {
@@ -71,6 +72,47 @@ describe('production HUD presentation', () => {
     expect(visible).toContain('0.0 t');
     expect(visible).not.toContain('Anaconda');
     expect(visible).not.toContain('FUEL');
+  });
+  it('uses the game clock for combat scan freshness and the current lock only', () => {
+    const config = defaults();
+    const data = {
+      sessionMs: 1,
+      clockCorrectionMs: 2000,
+      facts: {
+        'combat.target': {
+          at: 10000,
+          expiresAt: 600000,
+          value: {
+            ship: 'Federal Gunship',
+            stage: 3,
+            legalStatus: 'Wanted',
+            hullPercent: 78,
+            subsystem: 'Power Plant',
+            subsystemPercent: 63,
+            bounty: 2460000,
+          },
+        },
+      },
+      active: [],
+    } as unknown as Production;
+    const preview = (now: number) =>
+      productionScene('combat', config, data, now).find((card) => card.id === 'left');
+    const graphic = preview(31000)?.graphic;
+    const rows = graphic?.kind === 'panel' ? graphic.rows : [];
+    expect(rows.find((row) => row.label === 'LEGAL STATUS')).toMatchObject({
+      value: 'Wanted',
+      tone: 'red',
+    });
+    expect(rows.find((row) => row.label === 'SUBSYSTEM AT SCAN')?.value).toBe('Power Plant · 63%');
+    expect(preview(32000)).toBeUndefined();
+    data.facts['combat.target'] = {
+      at: 33000,
+      expiresAt: 600000,
+      source: 'Player Journal',
+      value: { ship: 'Federal Gunship', stage: 0 },
+    };
+    expect(JSON.stringify(preview(35001))).not.toContain('Wanted');
+    expect(JSON.stringify(preview(35001))).toContain('Scanning');
   });
   it('keeps a custom rule while switching presets and leaves activity profiles independent', () => {
     const original = defaultNotifications();
