@@ -1,6 +1,6 @@
 # Tactical HUD Phase 5 — Adaptive HUD
 
-Open **Settings → Tactical HUD → Adaptive HUD**. Choose **Automatic** to let recent game observations select a layout. Select a **Lock** option to keep a particular layout. A temporary layout applies for 60 seconds or until you end it. Existing saved modes and layout positions are kept.
+Open **Settings → Tactical HUD → Adaptive HUD**. Choose **Automatic** to let recent game observations select a layout. Select a **Lock** option to keep a particular layout. During a watched game session, a temporary layout applies for 60 seconds or until you end it. Existing saved modes and layout positions are kept. [Completion report and internal installers](PHASE-5-COMPLETION-REPORT.md)
 
 The Status page shows vehicle, movement, activity, confidence, the requested mode, the selected layout and actual visibility separately. Its evidence list identifies the source of each observation. The last 32 transitions for the current Commander are shown from up to 96 stored entries. Diagnostics export includes decisions, evidence and redacted transition history.
 
