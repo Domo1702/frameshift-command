@@ -12,8 +12,8 @@ const args = (action: 'track' | 'delete') => ({
 it('runs route actions one at a time, in order, and is pending until the last settles', async () => {
   let finishFirst!: () => void;
   vi.mocked(command)
-    .mockImplementationOnce(() => new Promise<void>((resolve) => (finishFirst = resolve)) as never)
-    .mockResolvedValueOnce(undefined as never);
+    .mockImplementationOnce(() => new Promise<void>((resolve) => (finishFirst = resolve)))
+    .mockResolvedValueOnce(undefined);
   const first = navigationAction(args('delete'));
   const second = navigationAction(args('track'));
   expect(navigationActionPending()).toBe(true);
@@ -30,8 +30,8 @@ it('runs route actions one at a time, in order, and is pending until the last se
 it('rejects only the refused action and still runs the next', async () => {
   vi.mocked(command)
     .mockReset()
-    .mockRejectedValueOnce('Route not found' as never)
-    .mockResolvedValueOnce(undefined as never);
+    .mockRejectedValueOnce('Route not found')
+    .mockResolvedValueOnce(undefined);
   const refused = navigationAction(args('track'));
   const next = navigationAction(args('delete'));
   await expect(refused).rejects.toBe('Route not found');

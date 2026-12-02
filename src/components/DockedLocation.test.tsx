@@ -1,10 +1,11 @@
+import type { Companion } from '../lib/generated/Companion';
 import { afterEach, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DockedLocation } from './DockedLocation';
 import { useApp } from '../lib/store';
 import { commander, evidence } from '../test/arrival-fixtures';
-import type { JournalRecord } from '../lib/types';
+
 const env = {
   ...evidence,
   classification: 'LIVE_CONFIRMED' as const,
@@ -12,7 +13,8 @@ const env = {
 };
 afterEach(cleanup);
 it('expands actual docking services and returns to compact undocked state without stale details', () => {
-  const c = { ...commander(), companion: {} as Record<string, JournalRecord> };
+  const companion: Companion = {};
+  const c = { ...commander(), companion };
   const undocked = c.system!;
   const identity = { StarSystem: undocked.StarSystem, SystemAddress: undocked.SystemAddress };
   const docked = {

@@ -46,7 +46,8 @@ export function loadPowerWorkspace(scope: string, force = false) {
       const value: PowerWorkspace = {
         ...defaults,
         ...raw,
-        view: powerViews.includes(raw?.view as any) ? raw!.view! : defaults.view,
+        // A saved view this version still has; any other value opens the default.
+        view: powerViews.find((v) => v === raw?.view) ?? defaults.view,
         filters: { ...defaults.filters, ...raw?.filters },
         applied: { ...defaults.applied, ...raw?.applied },
         targets: Array.isArray(raw?.targets) ? raw.targets.slice(0, 200) : [],
@@ -96,7 +97,8 @@ export function savePowerTarget(
 ) {
   const w = usePowerWorkspace.getState().entries[scope];
   if (!w || w.targets.some((t) => t.id === record.id) || w.targets.length >= 200) return;
-  updatePowerWorkspace(scope, {
+  // Save failures show on the page; nothing waits for the save.
+  void updatePowerWorkspace(scope, {
     targets: [
       ...w.targets,
       {
@@ -125,5 +127,5 @@ export function editPowerTarget(
 }
 export function removePowerTarget(scope: string, id: string) {
   const w = usePowerWorkspace.getState().entries[scope];
-  if (w) updatePowerWorkspace(scope, { targets: w.targets.filter((t) => t.id !== id) });
+  if (w) void updatePowerWorkspace(scope, { targets: w.targets.filter((t) => t.id !== id) });
 }

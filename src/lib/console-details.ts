@@ -1,4 +1,4 @@
-import type { Commander, JournalRecord } from './types';
+import type { Commander } from './types';
 import type { PowerplayPledge } from './generated/PowerplayPledge';
 import { moduleBySymbol, journalSymbol } from './catalog';
 import { formatNumber, humanize } from './utils';
@@ -64,9 +64,7 @@ export function commanderDetails(c?: Commander) {
   ];
   const power = pledgedPower(c?.companion?.Powerplay);
   const squadron = c?.companion?.Squadron;
-  const faction = c?.system?.Factions?.find(
-    (f: JournalRecord) => f.Name === c.system?.SystemFaction?.Name,
-  );
+  const faction = c?.system?.Factions?.find((f) => f.Name === c.system?.SystemFaction?.Name);
   const reputation = faction?.MyReputation;
   const modules = ship?.Modules ?? [];
   const tags = !loadoutStatAvailable(ship, 'tags')

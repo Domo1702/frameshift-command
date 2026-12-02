@@ -51,7 +51,9 @@ it('shows live per-material free capacity, updates while collecting and expires 
     'value',
     '297',
   );
-  act(() => vi.advanceTimersByTime(20_000));
+  act(() => {
+    vi.advanceTimersByTime(20_000);
+  });
   view.rerender(
     <MaterialCollectionNotice c={commander([pickup(), pickup('2')], 300)} demo={false} />,
   );
@@ -66,7 +68,9 @@ it('shows live per-material free capacity, updates while collecting and expires 
     />,
   );
   expect(screen.getByText('+6')).toBeVisible();
-  act(() => vi.advanceTimersByTime(30_001));
+  act(() => {
+    vi.advanceTimersByTime(30_001);
+  });
   expect(screen.queryByLabelText('Material collection storage')).toBeNull();
 });
 
@@ -146,9 +150,13 @@ it('does not alert on initial history, replay, reconnect, profile switching or s
     <MaterialCollectionNotice c={{ ...commander([pickup('7')]), id: 'OTHER:Live' }} demo={false} />,
   );
   expect(screen.queryByLabelText('Material collection storage')).toBeNull();
-  act(() => useApp.setState({ snapshot: { connection: { status: 'Disconnected' } } as Snapshot }));
+  act(() => {
+    useApp.setState({ snapshot: { connection: { status: 'Disconnected' } } as Snapshot });
+  });
   view.rerender(<MaterialCollectionNotice c={commander([pickup('8')])} demo={false} />);
-  act(() => useApp.setState({ snapshot: { connection: { status: 'Watching' } } as Snapshot }));
+  act(() => {
+    useApp.setState({ snapshot: { connection: { status: 'Watching' } } as Snapshot });
+  });
   expect(screen.queryByLabelText('Material collection storage')).toBeNull();
 });
 

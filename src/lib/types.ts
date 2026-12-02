@@ -1,6 +1,4 @@
 import type { SourceRow } from './source-row';
-// Journal records preserve extensible Frontier JSON fields. Typed projections wrap these records.
-export type JournalRecord = Record<string, any>;
 import type { Evidence } from './generated/Evidence';
 import type { Cargo } from './generated/Cargo';
 import type { Inventory } from './generated/Inventory';

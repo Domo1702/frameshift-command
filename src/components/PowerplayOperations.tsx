@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useEffectEvent } from 'react';
 import { Flag, RefreshCw, Search, Shield, Star } from 'lucide-react';
 import type { Commander } from '../lib/types';
+import type { Point } from '../lib/routes';
+import { useNow } from './records';
 import { formatNumber, formatTime } from '../lib/utils';
 import { systemScope } from '../lib/system-workspace';
 import {
   cycleBounds,
   filterPowerSystems,
   freshness,
-  localPowerplayProvider,
   powerMeta,
   powers,
   profile,
+  emptyPowerplay,
   rankProgress,
   referencePoint,
   targetReason,
@@ -52,20 +54,27 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
   const [dialog, setDialog] = useState<'history' | 'system' | 'sources' | 'power' | undefined>(),
     [searchError, setSearchError] = useState(''),
     [page, setPage] = useState(0);
-  const [now, setNow] = useState(Date.now());
+  // Cycle and freshness labels need only minute precision; "Refresh local view" brings them up to date at once.
+  const clock = useNow(60_000);
+  const [refreshedAt, setRefreshedAt] = useState(0);
+  const now = Math.max(clock, refreshedAt);
   useEffect(() => {
     void loadPowerWorkspace(scope);
-    const timer = setInterval(() => setNow(Date.now()), 60000);
-    return () => clearInterval(timer);
   }, [scope]);
+  // Until a reference system is chosen, searches start from the current one.
+  const fillReference = useEffectEvent((system: string) => {
+    if (w.filters.reference) return;
+    const filters = { ...w.filters, reference: system };
+    void updatePowerWorkspace(scope, { filters, applied: filters });
+  });
+  const currentSystem = c?.system?.StarSystem;
   useEffect(() => {
-    if (loaded && !w.filters.reference && c?.system?.StarSystem) {
-      const filters = { ...w.filters, reference: c.system.StarSystem };
-      updatePowerWorkspace(scope, { filters, applied: filters });
-    }
-  }, [scope, loaded, c?.system?.StarSystem]);
-  const provider = useMemo(() => localPowerplayProvider(c), [c?.id, p.revision]);
-  const observations = useMemo(() => provider.records(), [provider]);
+    if (loaded && currentSystem) fillReference(currentSystem);
+  }, [scope, loaded, currentSystem]);
+  // Snapshots keep an unchanged branch's identity, so this follows the recorded Powerplay systems only.
+  const observedSystems = (c?.powerplay ?? emptyPowerplay).systems;
+  // The personal journal observations (what `localPowerplayProvider` offers).
+  const observations = useMemo(() => Object.values(observedSystems), [observedSystems]);
   const available = useMemo(
     () => [
       ...observations,
@@ -73,7 +82,12 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
     ],
     [observations, w.targets],
   );
-  const origin = referencePoint(c, w.applied.reference);
+  // Kept as one value while its coordinates are unchanged.
+  const originText = referencePoint(c, w.applied.reference)?.join(',');
+  const origin = useMemo(
+    () => (originText ? (originText.split(',').map(Number) as Point) : null),
+    [originText],
+  );
   const filtered = useMemo(
     () =>
       filterPowerSystems(
@@ -82,10 +96,10 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
         origin,
         now,
       ),
-    [available, w.applied, w.view, origin?.join(','), now],
+    [available, w.applied, w.view, origin, now],
   );
   const knownLinks = useMemo(() => supportNetwork(observations, now), [observations, now]);
-  const selectedPower = w.applied.power || p.power || '';
+  const selectedPower = w.applied.power || c?.powerplay?.power || '';
   const results = useMemo(
     () =>
       w.view === 'Targets' && w.applied.target === 'Saved'
@@ -100,7 +114,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
               targetReason(r, observations, selectedPower, w.applied.target, now, knownLinks),
             )
           : filtered,
-    [w.view, w.applied, filtered, observations, selectedPower, w.targets, now],
+    [w.view, w.applied, filtered, observations, selectedPower, w.targets, now, knownLinks, origin],
   );
   const selected =
     results.find((r) => r.id === w.selected) ??
@@ -112,9 +126,13 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
   const bounds = cycleBounds(now),
     progress = rankProgress(p),
     meta = powerMeta(p.power);
-  const select = (id: string) => updatePowerWorkspace(scope, { selected: id });
-  const patch = (change: Partial<PowerFilters>) =>
-    updatePowerWorkspace(scope, { filters: { ...w.filters, ...change } });
+  // Saves report their own failures on the page, so nothing waits for them.
+  const select = (id: string) => {
+    void updatePowerWorkspace(scope, { selected: id });
+  };
+  const patch = (change: Partial<PowerFilters>) => {
+    void updatePowerWorkspace(scope, { filters: { ...w.filters, ...change } });
+  };
   const apply = () => {
     if (!referencePoint(c, w.filters.reference)) {
       setSearchError(
@@ -124,7 +142,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
     }
     setSearchError('');
     setPage(0);
-    updatePowerWorkspace(scope, { applied: { ...w.filters } });
+    void updatePowerWorkspace(scope, { applied: { ...w.filters } });
   };
   const unknownDistances = available.filter((r) => !r.coords).length;
   const saved = selected ? w.targets.find((t) => t.id === selected.id) : undefined;
@@ -150,7 +168,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
               aria-pressed={w.view === view}
               onClick={() => {
                 setPage(0);
-                updatePowerWorkspace(scope, { view });
+                void updatePowerWorkspace(scope, { view });
               }}
             >
               {view}
@@ -453,7 +471,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
               <div className="pp-coverage">
                 <PPBadge>Local observations</PPBadge>
                 <span>{unavailableGalaxyProvider.unavailableReason}</span>
-                <button onClick={() => updatePowerWorkspace(scope, { view: 'Intelligence' })}>
+                <button onClick={() => void updatePowerWorkspace(scope, { view: 'Intelligence' })}>
                   Open community Intelligence
                 </button>
               </div>
@@ -632,12 +650,12 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                     onSelect={(id) => {
                       select(id);
                       if (!results.some((r) => r.id === id))
-                        updatePowerWorkspace(scope, {
+                        void updatePowerWorkspace(scope, {
                           applied: { ...w.applied, query: '', state: '', power: '' },
                         });
                     }}
                     change={w.scenario}
-                    onChange={(scenario) => updatePowerWorkspace(scope, { scenario })}
+                    onChange={(scenario) => void updatePowerWorkspace(scope, { scenario })}
                   />
                 </>
               )}
@@ -651,7 +669,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
             <button onClick={() => setDialog('sources')}>Sources & coverage</button>
             <button
               onClick={() => {
-                setNow(Date.now());
+                setRefreshedAt(Date.now());
                 void loadPowerWorkspace(scope);
               }}
             >

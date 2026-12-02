@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { settingsStorage } from './settings-storage';
-import type { Commander, JournalRecord, ProviderResult, SurfaceBody } from './types';
+import type { Commander, ProviderResult, SurfaceBody } from './types';
 import { miningCatalogue, miningName, reportedHotspots } from './intelligence';
 import { miningBodyRows } from './mining';
 import { spanshRows } from './spansh';
@@ -186,7 +186,7 @@ export function localMiningRows(
   if (!c || !origin || (mode === 'Rhino Surface Mining' && search === 'Prospect Locations'))
     return [];
   const source = demo ? 'Simulated' : 'Journal';
-  const validBody = (b: JournalRecord) =>
+  const validBody = (b: SurfaceBody) =>
     typeof b.system === 'string' &&
     !(
       same(b.system, c.system?.StarSystem) &&
@@ -243,7 +243,7 @@ export function localMiningRows(
             String(b.system_address) === String(h.system_address)) &&
           b.ring_evidence?.provider === source &&
           !!date(b.ring_evidence?.observed_at) &&
-          b.Rings?.some((r: JournalRecord) => r.Name === h.body),
+          b.Rings?.some((r) => r.Name === h.body),
       );
       const b = base(
         { ...(parent ?? {}), system: h.system, body: parent?.body ?? h.body },
@@ -256,9 +256,7 @@ export function localMiningRows(
               ring: h.body,
               resource,
               count: h.count,
-              composition: ringType(
-                parent?.Rings?.find((r: JournalRecord) => r.Name === h.body)?.RingClass,
-              ),
+              composition: ringType(parent?.Rings?.find((r) => r.Name === h.body)?.RingClass),
             },
           ]
         : [];
@@ -289,7 +287,7 @@ export function localMiningRows(
       )
         return [];
       const signal = (b.signals ?? []).find(
-        (s: JournalRecord) =>
+        (s) =>
           ['planetarymininglocation', 'saasignaltypeplanetarymining'].includes(
             miningName(String(s.Type_Localised ?? s.Type ?? '')),
           ) &&

@@ -5,7 +5,7 @@ import type { SessionSummary } from './generated/SessionSummary';
 import type { HullReading } from './generated/HullReading';
 import type { ShieldReading } from './generated/ShieldReading';
 import type { OperationWarning } from './generated/OperationWarning';
-import type { Commander, JournalRecord } from './types';
+import type { Commander } from './types';
 import { componentName, moduleBySymbol, journalSymbol, shipName } from './catalog';
 import collectorReference from '../../data/collector-reference.json';
 import { commodityKey } from './markets';
@@ -124,7 +124,7 @@ export function statusTelemetry(
     Array.isArray(raw.Pips) &&
     raw.Pips.length === 3 &&
     raw.Pips.every((n: unknown) => numeric(n) && n <= 8)
-      ? (raw.Pips.map((n: number) => n / 2) as number[])
+      ? raw.Pips.map((n: number) => n / 2)
       : null;
   return {
     raw,
@@ -160,23 +160,20 @@ export function statusTelemetry(
     massLocked: available ? bit(16) : null,
   };
 }
-export function composition(report: JournalRecord | null) {
-  return (Array.isArray(report?.Materials) ? report.Materials : [])
-    .map((r: JournalRecord) => ({
-      symbol: String(r.Name ?? ''),
+export function composition(report: OperationFields | null) {
+  return (report?.Materials ?? [])
+    .map((r) => ({
+      symbol: r.Name,
       name: commodityName(r.Name, r.Name_Localised),
       percent: numeric(r.Proportion) && r.Proportion <= 100 ? r.Proportion : null,
     }))
-    .sort(
-      (a: { percent: number | null }, b: { percent: number | null }) =>
-        (b.percent ?? -1) - (a.percent ?? -1),
-    );
+    .sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
 }
 // Commodity catalogue/localisation, never arbitrary percentage-derived entries.
 import { findCommodity } from './markets';
 export function commodityName(symbol: unknown, localized?: unknown): string {
   if (typeof localized === 'string' && localized.trim()) return localized;
-  const key = String(symbol ?? '')
+  const key = (typeof symbol === 'string' ? symbol : '')
     .replace(/^\$/, '')
     .replace(/_name;$/i, '')
     .toLowerCase();
@@ -258,7 +255,7 @@ export function valuation(c: Commander | undefined, session: OperationSession, n
       );
       return quote.price;
     }
-    const item = rows.find((r: JournalRecord) => commodityKey(String(r.Name ?? '')) === key);
+    const item = rows.find((r) => commodityKey(r.Name) === key);
     if (ageMs(stamp, now) <= 30 * 86400000 && item) {
       const sell = numeric(item.SellPrice) && item.SellPrice > 0;
       const p = sell ? item.SellPrice : item.MeanPrice;
@@ -318,8 +315,8 @@ export function collectorEstimate(c: Commander | undefined, now = Date.now(), li
       (/dronecontrol_collection/i.test(m.record.Item) ||
         /multidronecontrol_(mining|operations|universal)/i.test(m.record.Item)),
   );
+  const lifetimes: number[] = [];
   let capacity = 0,
-    lifetimes: number[] = [],
     unknownCapacity = false,
     unknownLifetime = false;
   for (const m of modules) {
@@ -330,8 +327,8 @@ export function collectorEstimate(c: Commander | undefined, now = Date.now(), li
       seconds = ref?.lifetime ?? known?.time;
     if (numeric(max) && max > 0) capacity += max;
     else unknownCapacity = true;
-    const override = m.record.Engineering?.Modifiers?.find((r: JournalRecord) =>
-      ['DroneLifeTime', 'LimpetLifeTime'].includes(r.Label),
+    const override = m.record.Engineering?.Modifiers?.find((r) =>
+      ['DroneLifeTime', 'LimpetLifeTime'].includes(r.Label ?? ''),
     )?.Value;
     const duration = numeric(override) && override > 0 ? override : seconds;
     if (numeric(duration) && duration > 0 && duration <= 3600) lifetimes.push(duration);
@@ -359,7 +356,7 @@ export function collectorEstimate(c: Commander | undefined, now = Date.now(), li
     nextExpiry:
       live && rows.length && lifetime != null
         ? Math.min(
-            lifetime!,
+            lifetime,
             Math.max(
               0,
               Math.ceil(
@@ -374,12 +371,12 @@ export function collectorEstimate(c: Commander | undefined, now = Date.now(), li
 export function activeTarget(
   ops: Operations,
   now = Date.now(),
-): (JournalRecord & { stale: boolean }) | null {
+): (OperationFields & { stale: boolean }) | null {
   const target = ops.target;
   if (!target || target.TargetLocked !== true) return null;
   return { ...target, stale: ageMs(target.timestamp, now) > 120000 };
 }
-export function contentClass(report: JournalRecord | null) {
+export function contentClass(report: OperationFields | null) {
   const raw = report?.Content_Localised ?? report?.Content;
   if (typeof raw !== 'string') return 'Not reported';
   return /\bhigh\b|_high/i.test(raw)

@@ -6,9 +6,11 @@ import { biologyBodies, biologyFindings, recommendedBiology } from './exobiology
 import { explorerIndex } from './explorer';
 import { exobiologyOpportunity } from './exobiology-opportunity';
 import { defaultIntelligencePreferences, intelligencePreferences } from './exobiology-prefs';
-import type { Commander, JournalRecord, ProviderResult } from './types';
+import type { Commander, Organic, ProviderResult } from './types';
+import type { CommunityBody } from './generated/CommunityBody';
+import type { BiologyBodyRow } from './exobiology-intelligence';
 let sequence = 0;
-function sample(bodyPatch: JournalRecord = {}, records: JournalRecord[] = []) {
+function sample(bodyPatch: BiologyBodyRow = {}, records: Partial<Organic>[] = []) {
   const body = {
     key: '1:A 1',
     body: 'A 1',
@@ -46,7 +48,7 @@ function sample(bodyPatch: JournalRecord = {}, records: JournalRecord[] = []) {
   return { body, c, index: explorerIndex(c) };
 }
 const organic = { Species: '$Codex_Ent_Stratum_07_Name;', Genus: '$Codex_Ent_Stratum_Genus_Name;' };
-const report = (bodies: JournalRecord[]) =>
+const report = (bodies: Partial<CommunityBody>[]) =>
   ({
     provider: 'Canonn',
     classification: 'COMMUNITY_REPORTED',

@@ -1,4 +1,5 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useNow } from './records';
+import type { CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, Compass, Copy, Settings2, X } from 'lucide-react';
 import { useNavigationHud } from '../lib/navigation-overlay';
 import { emptyNavigation, routeTotals, scheduleStatus } from '../lib/navigation-plan';
@@ -30,7 +31,7 @@ export function NavigationOverlaySettings() {
             type="checkbox"
             checked={s.visible}
             disabled={!view.supported}
-            onChange={(e) => configure({ ...s, visible: e.target.checked })}
+            onChange={(e) => void configure({ ...s, visible: e.target.checked })}
           />{' '}
           Show HUD
         </label>
@@ -40,7 +41,7 @@ export function NavigationOverlaySettings() {
             checked={s.locked}
             disabled={!view.supported}
             onChange={(e) =>
-              configure({
+              void configure({
                 ...s,
                 locked: e.target.checked,
                 clickThrough: e.target.checked ? s.clickThrough : false,
@@ -54,11 +55,11 @@ export function NavigationOverlaySettings() {
             type="checkbox"
             checked={s.clickThrough}
             disabled={!view.supported}
-            onChange={(e) => configure({ ...s, clickThrough: e.target.checked })}
+            onChange={(e) => void configure({ ...s, clickThrough: e.target.checked })}
           />{' '}
           Click through
         </label>
-        <button disabled={!view.supported} onClick={() => action('recover')}>
+        <button disabled={!view.supported} onClick={() => void action('recover')}>
           Recover / unlock HUD
         </button>
       </div>
@@ -68,7 +69,7 @@ export function NavigationOverlaySettings() {
           <select
             value={s.mode}
             disabled={!view.supported}
-            onChange={(e) => configure({ ...s, mode: e.target.value as typeof s.mode })}
+            onChange={(e) => void configure({ ...s, mode: e.target.value as typeof s.mode })}
           >
             <option value="minimal">Minimal navigation</option>
             <option value="ship">Neutron / ship navigation</option>
@@ -93,7 +94,7 @@ export function NavigationOverlaySettings() {
               max={max}
               step={step}
               value={s[key]}
-              onChange={(e) => configure({ ...s, [key]: Number(e.target.value) })}
+              onChange={(e) => void configure({ ...s, [key]: Number(e.target.value) })}
             />
           </label>
         ))}
@@ -110,7 +111,7 @@ export function NavigationOverlaySettings() {
               disabled={!view.supported}
               type="checkbox"
               checked={s.hotkeys}
-              onChange={(e) => configure({ ...s, hotkeys: e.target.checked })}
+              onChange={(e) => void configure({ ...s, hotkeys: e.target.checked })}
             />{' '}
             Enable global shortcuts
           </label>
@@ -144,11 +145,7 @@ export function NavigationOverlaySettings() {
 }
 export function NavigationOverlay() {
   const { view, error, action } = useNavigationHud(),
-    [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
+    now = useNow();
   const { settings: s, route: r } = view;
   const n = {
     ...emptyNavigation(),
@@ -175,10 +172,10 @@ export function NavigationOverlay() {
           <Compass size={18} /> NAVIGATION {view.demo ? '· REPLAY' : ''}
         </span>
         <div>
-          <button aria-label="Open Navigation settings" onClick={() => action('settings')}>
+          <button aria-label="Open Navigation settings" onClick={() => void action('settings')}>
             <Settings2 size={14} />
           </button>
-          <button aria-label="Hide Navigation HUD" onClick={() => action('hide')}>
+          <button aria-label="Hide Navigation HUD" onClick={() => void action('hide')}>
             <X size={14} />
           </button>
         </div>
@@ -228,17 +225,17 @@ export function NavigationOverlay() {
           <button
             aria-label="Previous waypoint"
             disabled={!r || r.next <= 1}
-            onClick={() => action('previous')}
+            onClick={() => void action('previous')}
           >
             <ArrowLeft size={16} />
           </button>
-          <button disabled={!next} onClick={() => action('copy')}>
+          <button disabled={!next} onClick={() => void action('copy')}>
             <Copy size={16} /> Copy next
           </button>
           <button
             disabled={!next}
             title="Manually confirm next waypoint"
-            onClick={() => action('confirm')}
+            onClick={() => void action('confirm')}
           >
             <ArrowRight size={16} /> Manual next
           </button>

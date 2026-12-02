@@ -3,7 +3,7 @@
 // commands the preview supports. Nothing here reimplements the journal projection.
 import demoState from './generated/demo-state.json';
 import demoHistory from './generated/demo-explorer-history.json';
-import type { Snapshot, JournalRecord } from './types';
+import type { Snapshot } from './types';
 import type { CommandName } from './generated/commands';
 
 /** A saved build as the preview keeps it in browser storage; only the fields the preview checks are typed. */
@@ -45,7 +45,7 @@ export function subscribePreview(fn: (s: Snapshot) => void): () => void {
   };
 }
 /** Answers a backend command in the browser preview. */
-export function previewCommand<T>(name: CommandName, args: JournalRecord = {}): T {
+export function previewCommand<T>(name: CommandName, args: Record<string, unknown> = {}): T {
   switch (name) {
     case 'get_snapshot':
       return structuredClone(preview) as T;
@@ -90,7 +90,7 @@ export function previewCommand<T>(name: CommandName, args: JournalRecord = {}): 
     case 'detect_directory':
       return null as T;
     case 'get_preference':
-      return JSON.parse(localStorage.getItem(`preview:${args.key}`) ?? 'null') as T;
+      return JSON.parse(localStorage.getItem(`preview:${String(args.key)}`) ?? 'null') as T;
     case 'query_powerplay_intelligence':
       throw new Error(
         'EliteHub queries require the Windows desktop app; journal views remain available.',
@@ -110,7 +110,7 @@ export function previewCommand<T>(name: CommandName, args: JournalRecord = {}): 
     case 'clear_exobiology_cache':
       return undefined as T;
     case 'set_preference':
-      localStorage.setItem(`preview:${args.key}`, JSON.stringify(args.value));
+      localStorage.setItem(`preview:${String(args.key)}`, JSON.stringify(args.value));
       return undefined as T;
     case 'save_build': {
       const build: unknown = args.build;

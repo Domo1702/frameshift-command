@@ -139,7 +139,7 @@ export function DockedLocation({
       </Panel>
     );
   const report = externalEnabled && !demo ? matchStationReport(reports.data, station) : null;
-  const stationType = station.StationType ?? report?.row.type;
+  const stationType = station.StationType ?? text(report?.row.type);
   const services = stationServices(station, report),
     type = stationKind(stationType);
   const economies = Array.isArray(station.StationEconomies)

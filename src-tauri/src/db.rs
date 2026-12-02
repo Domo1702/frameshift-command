@@ -1331,9 +1331,23 @@ impl Database {
         self.connection.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
         Ok(())
     }
-    pub fn diagnostics(&self) -> Result<Vec<Value>> {
-        let mut stmt=self.connection.prepare("SELECT source,position,message,created FROM diagnostics ORDER BY id DESC LIMIT 100").map_err(|e|e.to_string())?;
-        let rows=stmt.query_map([],|r|Ok(serde_json::json!({"source":r.get::<_,String>(0)?,"position":r.get::<_,Option<u64>>(1)?,"message":r.get::<_,String>(2)?,"created":r.get::<_,String>(3)?}))).map_err(|e|e.to_string())?;
+    pub fn diagnostics(&self) -> Result<Vec<ParseWarning>> {
+        let mut stmt = self
+            .connection
+            .prepare(
+                "SELECT source,position,message,created FROM diagnostics ORDER BY id DESC LIMIT 100",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map([], |r| {
+                Ok(ParseWarning {
+                    source: r.get(0)?,
+                    position: r.get(1)?,
+                    message: r.get(2)?,
+                    created: r.get(3)?,
+                })
+            })
+            .map_err(|e| e.to_string())?;
         rows.collect::<std::result::Result<Vec<_>, _>>()
             .map_err(|e| e.to_string())
     }
@@ -1347,6 +1361,34 @@ impl Database {
             .backup("main", path, None)
             .map_err(|e| e.to_string())
     }
+}
+
+/// A journal line that could not be read, as the diagnostics list shows it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export)]
+// Fields in alphabetical order, as this record was written before it had a type.
+pub struct ParseWarning {
+    pub created: String,
+    pub message: String,
+    /// The line, when known.
+    #[ts(type = "number | null")]
+    pub position: Option<u64>,
+    /// The journal file.
+    pub source: String,
+}
+
+/// What Settings shows under Database & Diagnostics.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct Diagnostics {
+    #[ts(type = "string")]
+    pub database_path: std::path::PathBuf,
+    #[ts(type = "number")]
+    pub events_processed: u64,
+    /// The most recent 100, newest first.
+    pub errors: Vec<ParseWarning>,
+    /// "Simulated" or "Local journals".
+    pub mode: String,
 }
 #[cfg(test)]
 mod tests {

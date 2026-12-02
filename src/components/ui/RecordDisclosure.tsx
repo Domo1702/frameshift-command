@@ -1,10 +1,10 @@
-import type { JournalRecord } from '../../lib/types';
 export function RecordDisclosure({
   title,
   record,
 }: {
   title: string;
-  record?: JournalRecord | null;
+  /** Any stored record; shown as JSON. */
+  record?: object | null;
 }) {
   return (
     <details className="record-disclosure">

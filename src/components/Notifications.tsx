@@ -2,7 +2,7 @@ import { StudioModal } from './studio/StudioModal';
 import { DiscoveryWindow } from './DiscoveryWindow';
 import { explorerIndex } from '../lib/explorer';
 import { isExobiologyOpportunity } from '../lib/dashboard-exobiology';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, createElement, useEffectEvent } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import {
   Leaf,
@@ -96,7 +96,7 @@ function noticeIcon(event: NotificationEvent) {
   return Dna;
 }
 function HgeTime({ event }: { event: NotificationEvent }) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   const expiry = event.hgeSignals?.expiresAt;
   useEffect(() => {
     if (expiry == null) return;
@@ -270,7 +270,6 @@ export function NotificationCard({
         leaving={leaving}
       />
     );
-  const Icon = noticeIcon(event);
   return (
     <section
       role="status"
@@ -282,7 +281,11 @@ export function NotificationCard({
       data-tone={notificationTone(event)}
       className={`unified-notice severity-${event.severity} ${leaving ? 'leaving' : ''}`}
     >
-      <Icon className="unified-notice-icon" aria-hidden="true" />
+      {/* `noticeIcon` returns one of the imported icon components, never one made during render. */}
+      {createElement(noticeIcon(event), {
+        className: 'unified-notice-icon',
+        'aria-hidden': 'true',
+      })}
       <div className="unified-notice-content">
         <h2>{event.title}</h2>
         <p className="notification-location">{notificationLocation(event)}</p>
@@ -339,6 +342,16 @@ export function NotificationsHost({
     [displayed, setDisplayed] = useState<NotificationCurrent | null>(null),
     [leaving, setLeaving] = useState(false),
     [detail, setDetail] = useState<NotificationEvent | null>(null);
+  // Each change shows the current in-app notice, or lets the shown one leave (the effect below removes it).
+  const [shownRevision, setShownRevision] = useState<number>();
+  if (shownRevision !== revision) {
+    setShownRevision(revision);
+    const current = manager.current;
+    if (current?.surfaces.app && !current.awaitingGame) {
+      setDisplayed(current);
+      setLeaving(false);
+    } else setLeaving(true);
+  }
   useLayoutEffect(() => {
     manager.setContext({
       scope,
@@ -443,12 +456,8 @@ export function NotificationsHost({
           useNotifications.setState({ error: `Notification sound: ${String(e)}` }),
         );
     }
-    if (current?.surfaces.app && !current.awaitingGame) {
-      setDisplayed(current);
-      setLeaving(false);
-      return;
-    }
-    setLeaving(true);
+    if (current?.surfaces.app && !current.awaitingGame) return;
+    // The card plays its leave animation, then goes.
     const t = setTimeout(() => setDisplayed(null), 250);
     return () => clearTimeout(t);
   }, [revision]);
@@ -471,10 +480,13 @@ export function NotificationsHost({
             event={displayed.event}
             leaving={leaving}
             close={() => manager.finish()}
-            open={async () => {
-              manager.read(scope, displayed.event.id);
+            open={() => {
+              const event = displayed.event;
+              manager.read(scope, event.id);
               manager.finish();
-              if (!(await openNotification(displayed.event))) setDetail(displayed.event);
+              void openNotification(event).then((opened) => {
+                if (!opened) setDetail(event);
+              });
             }}
           />
         </div>
@@ -546,7 +558,7 @@ export async function openNotification(event: NotificationEvent): Promise<boolea
     );
     if (!row) return false;
     await loadPowerWorkspace(event.scope);
-    updatePowerWorkspace(event.scope, { view: 'Systems', selected: row.id });
+    void updatePowerWorkspace(event.scope, { view: 'Systems', selected: row.id });
     app.setPage('Powerplay');
     return true;
   }
@@ -594,15 +606,18 @@ function DiscoveryEntry({
       data-tone={notificationTone(r)}
       className={`notification-history-row severity-${r.severity} ${r.read ? 'read' : ''}`}
     >
-      {(() => {
-        const Icon = noticeIcon(r);
-        return <Icon className="notification-history-icon" aria-hidden="true" />;
-      })()}
+      {/* `noticeIcon` returns one of the imported icon components, never one made during render. */}
+      {createElement(noticeIcon(r), {
+        className: 'notification-history-icon',
+        'aria-hidden': 'true',
+      })}
       <button
         className="notification-history-open"
-        onClick={async () => {
+        onClick={() => {
           manager.read(scope, r.id);
-          if (!(await openNotification(r))) openDetails(r);
+          void openNotification(r).then((opened) => {
+            if (!opened) openDetails(r);
+          });
         }}
       >
         <strong>{r.title}</strong>
@@ -642,9 +657,13 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
   const scope = systemScope(c, demo),
     [detail, setDetail] = useState<NotificationRecord | null>(null);
   const visitId = manager.archives[scope]?.visit?.id;
-  useLayoutEffect(() => {
+  // A new scope or visit closes the open details.
+  const visitKey = JSON.stringify([scope, visitId]);
+  const [shownVisit, setShownVisit] = useState(visitKey);
+  if (shownVisit !== visitKey) {
+    setShownVisit(visitKey);
     setDetail(null);
-  }, [scope, visitId]);
+  }
   const records = demo
     ? []
     : (manager.archives[scope]?.records ?? [])
@@ -1043,18 +1062,28 @@ export function NotificationGameOverlay() {
       stop?.();
     };
   }, []);
-  useLayoutEffect(() => {
-    if (!payload) return;
-    setLeaving(false);
+  // A new notice (or a new time for it) starts visible.
+  const payloadKey = JSON.stringify([payload?.event.id, payload?.until, payload?.awaitingGame]);
+  const [shownPayload, setShownPayload] = useState(payloadKey);
+  if (shownPayload !== payloadKey) {
+    setShownPayload(payloadKey);
+    if (payload) setLeaving(false);
+  }
+  // Tells the backend the notice is showing and schedules its leave animation.
+  const present = useEffectEvent(() => {
+    if (!payload) return undefined;
     void command('notification_overlay_ready', { id: payload.event.id });
-    const t = setTimeout(() => setLeaving(true), Math.max(0, payload.until - Date.now() - 240));
+    return setTimeout(() => setLeaving(true), Math.max(0, payload.until - Date.now() - 240));
+  });
+  useLayoutEffect(() => {
+    const t = present();
     return () => clearTimeout(t);
-  }, [payload?.event.id, payload?.until, payload?.awaitingGame]);
+  }, [payloadKey]);
   if (!payload) return null;
   return (
     <div
       className={`notification-game-surface ${payload.settings.size}`}
-      style={{ opacity: payload.settings.opacity } as CSSProperties}
+      style={{ opacity: payload.settings.opacity }}
     >
       <NotificationCard key={payload.event.id} event={payload.event} overlay leaving={leaving} />
     </div>

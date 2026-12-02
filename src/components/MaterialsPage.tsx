@@ -89,41 +89,45 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
     [view, setView] = useState('Inventory');
   const [selected, setSelected] = useState<string | null>(null),
     [error, setError] = useState(''),
-    [ready, setReady] = useState(false),
     [preview, setPreview] = useState(false);
   const favorites = useApp((s) => s.favorites),
     surface = useSurfaceState();
   const scope = `materials_view:${demo ? 'simulated' : 'local'}:${c?.id ?? 'none'}`,
-    generation = useRef(0),
-    loadedScope = useRef('');
-  useEffect(() => {
-    const ticket = ++generation.current;
-    loadedScope.current = '';
-    setReady(false);
+    generation = useRef(0);
+  // The scope whose saved view has been applied; the page is ready for it once this matches.
+  const [loadedScope, setLoadedScope] = useState('');
+  const ready = loadedScope === scope;
+  // Another commander or mode starts from the defaults while its saved view loads.
+  const [shownScope, setShownScope] = useState(scope);
+  if (shownScope !== scope) {
+    setShownScope(scope);
     setSelected(null);
     setFilter(defaultMaterialFilters());
     setCategory('Raw');
+  }
+  useEffect(() => {
+    const tickets = generation;
+    const ticket = ++tickets.current;
     void command<{ category?: MaterialCategory; filter?: Partial<MaterialFilters> } | null>(
       'get_preference',
       { key: scope },
     )
       .then((value) => {
-        if (ticket !== generation.current) return;
+        if (ticket !== tickets.current) return;
         const parsed = parseMaterialView(value);
         setCategory(parsed.category);
         setFilter(parsed.filter);
-        loadedScope.current = scope;
-        setReady(true);
+        setLoadedScope(scope);
       })
       .catch((e) => {
-        if (ticket === generation.current) setError(String(e));
+        if (ticket === tickets.current) setError(String(e));
       });
     return () => {
-      generation.current++;
+      tickets.current++;
     };
   }, [scope]);
   useEffect(() => {
-    if (!ready || loadedScope.current !== scope) return;
+    if (!ready) return;
     void command('set_preference', { key: scope, value: { category, filter } }).catch((e) =>
       setError(String(e)),
     );
@@ -133,23 +137,25 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
     [c, builds, plans.value.goals],
   );
   const studioRequest = useStudioNavigation((s) => s.request);
-  useEffect(() => {
-    if (
-      !ready ||
-      loadedScope.current !== scope ||
-      studioRequest?.page !== 'Materials' ||
-      studioRequest.owner !== (c?.id ?? '') ||
-      studioRequest.demo !== demo
-    )
-      return;
+  // A request from another screen opens that material once the saved view has loaded; the effect below clears it.
+  const forThisScreen =
+    ready &&
+    studioRequest?.page === 'Materials' &&
+    studioRequest.owner === (c?.id ?? '') &&
+    studioRequest.demo === demo;
+  const [shownRequest, setShownRequest] = useState<typeof studioRequest>();
+  if (forThisScreen && studioRequest !== shownRequest) {
+    setShownRequest(studioRequest);
     const material = inventory.find((m) => m.symbol === studioRequest.material);
     if (material && materialCategories.includes(material.category as MaterialCategory)) {
       setCategory(material.category as MaterialCategory);
       setSelected(material.symbol);
       setView('Inventory');
     }
-    useStudioNavigation.setState({ request: undefined });
-  }, [ready, scope, studioRequest, c?.id, demo, inventory]);
+  }
+  useEffect(() => {
+    if (forThisScreen) useStudioNavigation.setState({ request: undefined });
+  }, [forThisScreen]);
   const rows = materialRows(inventory, category, filter, favorites),
     families = [...new Set(rows.map(materialDisplayFamily))];
   const specialFamilies = ['Guardian', 'Thargoid', 'Special'];
@@ -191,7 +197,7 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
       setView('Inventory');
       selectCategory(type);
     },
-    ready && loadedScope.current === scope,
+    ready,
   );
   const icon = categoryIcons[category];
   const Icon = icon;

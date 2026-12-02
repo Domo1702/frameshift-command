@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { command } from '../lib/bridge';
 import { materialByName, normalize } from '../lib/catalog';
-import type { Commander, JournalRecord, ProviderResult, Page } from '../lib/types';
+import type { Commander, ProviderResult, Page } from '../lib/types';
 import { useApp } from '../lib/store';
 import { Components } from './Components';
 import { openStudioFeature } from '../lib/studio-navigation';
@@ -534,12 +534,11 @@ export function SystemSearch({
           radius: f.radius,
           refresh,
         });
-        candidates = (Array.isArray(report.data) ? report.data : []).flatMap(
-          (row: JournalRecord) => {
-            const r = systemIntel(row, report);
-            return r ? [r] : [];
-          },
-        );
+        // EDSM's sphere lookup returns a list of systems.
+        candidates = sourceRows(report.data).flatMap((row) => {
+          const r = systemIntel(row, report);
+          return r ? [r] : [];
+        });
         count = candidates.length;
         coverage = 'EDSM sphere records · filters apply only to returned records';
       } else if (external && enabled && mode === 'Stations & Services') {

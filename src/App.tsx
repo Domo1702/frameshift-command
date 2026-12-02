@@ -1,5 +1,5 @@
 import { useTacticalHudRuntime } from './lib/tactical-hud/store';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import {
   Activity,
   Swords,
@@ -137,7 +137,15 @@ export function App() {
   const demo = snapshot?.demo ?? !desktop;
   const buildContext = `${activeId ?? 'local'}:${demo}`;
   const currentBuildContext = useRef(buildContext);
-  currentBuildContext.current = buildContext;
+  useLayoutEffect(() => {
+    currentBuildContext.current = buildContext;
+  }, [buildContext]);
+  // Another commander or mode shows no builds until its own have loaded.
+  const [shownBuildContext, setShownBuildContext] = useState(buildContext);
+  if (shownBuildContext !== buildContext) {
+    setShownBuildContext(buildContext);
+    setBuilds([]);
+  }
   useEffect(() => {
     if (desktop && c?.id)
       void command('select_commander', { id: c.id }).catch((e) => setError(errorText(e)));
@@ -203,7 +211,6 @@ export function App() {
   }
   useEffect(() => {
     let disposed = false;
-    setBuilds([]);
     void command<Build[]>('list_builds', { commanderId: activeId ?? null })
       .then((b) => {
         if (!disposed) setBuilds(b);
@@ -521,11 +528,11 @@ export function App() {
               records shown here are simulated.
             </span>
             {snapshot?.state.active ? (
-              <button onClick={() => act('advance_demo')}>
+              <button onClick={() => void act('advance_demo')}>
                 Advance replay <ArrowRight size={13} />
               </button>
             ) : (
-              <button onClick={() => act('start_demo')}>
+              <button onClick={() => void act('start_demo')}>
                 Load replay <ArrowRight size={13} />
               </button>
             )}
@@ -549,13 +556,14 @@ export function App() {
               </div>
               <div className="onboarding-actions">
                 <Button
-                  onClick={() =>
-                    detected ? act('connect_journal', { directory: detected }) : setPage('Settings')
-                  }
+                  onClick={() => {
+                    if (detected) void act('connect_journal', { directory: detected });
+                    else setPage('Settings');
+                  }}
                 >
                   {detected ? 'Import detected journals' : 'Connect journals'}
                 </Button>
-                <Button variant="outline" onClick={() => act('start_demo')}>
+                <Button variant="outline" onClick={() => void act('start_demo')}>
                   <Play size={14} />
                   Try simulated replay
                 </Button>

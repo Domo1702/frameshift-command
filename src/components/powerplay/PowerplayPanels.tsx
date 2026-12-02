@@ -9,6 +9,7 @@ import {
   powerKey,
   powerplayReference,
   profile,
+  emptyPowerplay,
   type PowerActivity,
   type PowerSystem,
 } from '../../lib/powerplay';
@@ -193,9 +194,7 @@ export function PowerRewards({ c }: { c?: Commander }) {
   const fitted = Object.values(c?.ships ?? {}).some(
     (s) =>
       Array.isArray(s.Modules) &&
-      s.Modules.some((m: any) =>
-        ids.has(moduleBySymbol.get(String(m.Item).toLowerCase())?.id ?? ''),
-      ),
+      s.Modules.some((m) => ids.has(moduleBySymbol.get(m.Item.toLowerCase())?.id ?? '')),
   );
   const stored = (c?.stored_modules ?? []).some((m) =>
     ids.has(moduleBySymbol.get(m.Name.toLowerCase())?.id ?? ''),
@@ -283,13 +282,24 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
   const [result, setResult] = useState<{ rows: PowerActivity[]; count: number }>(),
     [error, setError] = useState(''),
     [loading, setLoading] = useState(false);
+  // A new query (or newly recorded activity) starts loading the stored history again.
+  const commanderId = c?.id;
+  const revision = p.revision;
+  const fetching = expanded && desktop && !!commanderId;
+  const queryKey = JSON.stringify([fetching, commanderId, revision, filters]);
+  const [shownQuery, setShownQuery] = useState<string>();
+  if (shownQuery !== queryKey) {
+    setShownQuery(queryKey);
+    if (fetching) {
+      setLoading(true);
+      setError('');
+    }
+  }
   useEffect(() => {
-    if (!expanded || !desktop || !c) return;
+    if (!fetching || !commanderId) return;
     let cancelled = false;
-    setLoading(true);
-    setError('');
     void command<{ rows: PowerActivity[]; count: number }>('powerplay_history', {
-      commander: c.id,
+      commander: commanderId,
       filters: {
         ...filters,
         from: filters.from ? `${filters.from}T00:00:00Z` : '',
@@ -308,10 +318,11 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
     return () => {
       cancelled = true;
     };
-  }, [expanded, c?.id, p.revision, filters]);
+  }, [fetching, commanderId, revision, filters]);
+  const recent = (c?.powerplay ?? emptyPowerplay).recent;
   const local = useMemo(
     () =>
-      p.recent
+      recent
         .slice()
         .reverse()
         .filter(
@@ -324,7 +335,7 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
             (!filters.from || r.timestamp >= filters.from) &&
             (!filters.to || r.timestamp <= `${filters.to}T23:59:59.999Z`),
         ),
-    [p.revision, filters, c?.id],
+    [recent, filters],
   );
   const rows = expanded
       ? desktop

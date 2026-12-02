@@ -1,3 +1,5 @@
+import type { BodyFacts } from './explorer';
+import type { BiologyBodyRow } from './exobiology-intelligence';
 import { describe, expect, it } from 'vitest';
 import audit from '../../fixtures/exobiology-required-context.json';
 import comparison from '../../fixtures/exobiology-od-comparison.json';
@@ -5,12 +7,15 @@ import rules from '../../data/exobiology-rules.json';
 import { environmentPredictions, type PredictionContext } from './exobiology-predictions';
 import { biologyBodies } from './exobiology-intelligence';
 import { explorerIndex } from './explorer';
-import type { Commander, JournalRecord, ProviderResult } from './types';
+import type { Commander, ProviderResult } from './types';
 import { organic } from '../test/arrival-fixtures';
 
+// WHY: these bodies deliberately carry values the journal never writes (null, NaN, text in a number field) to
+// check that the rules reject them, so they cannot be typed as well-formed bodies.
+const malformed = (body: object) => body as BodyFacts;
 const baselines = new Map(comparison.cases.map((c) => [c.name, c]));
 const radialem = comparison.cases.find((c) => c.species === 'electricae_02' && c.expected)!;
-const predict = (body: JournalRecord = radialem.body) =>
+const predict = (body: BodyFacts = radialem.body) =>
   environmentPredictions(body, { bodies: radialem.context, coords: radialem.coords }).find(
     (s) => s.id === 'electricae_02',
   );
@@ -29,15 +34,21 @@ describe('required environmental context across the audited species', () => {
     it(`withholds incomplete ${spec.species} (${spec.baseline})`, () => {
       const c = baselines.get(spec.baseline)!;
       const context: PredictionContext = { bodies: c.context, coords: c.coords };
-      const find = (body: JournalRecord, ctx = context) =>
+      const find = (body: BodyFacts, ctx = context) =>
         environmentPredictions(body, ctx).find((s) => s.id === spec.species);
       expect(find(c.body), 'fully specified recorded positive').toBeDefined();
       for (const field of spec.requiredBodyFields) {
         for (const value of [undefined, null])
-          expect(find({ ...c.body, [field]: value }), `${field} unavailable`).toBeUndefined();
-        if (typeof (c.body as JournalRecord)[field] === 'number')
+          expect(
+            find(malformed({ ...c.body, [field]: value })),
+            `${field} unavailable`,
+          ).toBeUndefined();
+        if (typeof (c.body as Record<string, unknown>)[field] === 'number')
           for (const value of [-1, NaN, Infinity, 'unknown'])
-            expect(find({ ...c.body, [field]: value }), `${field}: ${value}`).toBeUndefined();
+            expect(
+              find(malformed({ ...c.body, [field]: value })),
+              `${field}: ${value}`,
+            ).toBeUndefined();
       }
       if (spec.requireStars) expect(find(c.body, { ...context, bodies: [] })).toBeUndefined();
       if (spec.requireRegion)
@@ -50,7 +61,7 @@ describe('special restrictions and independent observation evidence', () => {
   it('does not assume missing nebula distance is zero or nearby', () => {
     for (const distance of [undefined, null, -1, NaN, Infinity, 500.001, 10000])
       expect(
-        predict({ ...radialem.body, DistanceToNebula: distance }),
+        predict(malformed({ ...radialem.body, DistanceToNebula: distance })),
         String(distance),
       ).toBeUndefined();
     for (const distance of [0, 499.999, 500])
@@ -60,14 +71,14 @@ describe('special restrictions and independent observation evidence', () => {
     const material = radialem.body.Materials[0].Name;
     for (const Percent of [undefined, null, -1, 0, NaN, Infinity, 101])
       expect(
-        predict({ ...radialem.body, Materials: [{ Name: material, Percent }] }),
+        predict(malformed({ ...radialem.body, Materials: [{ Name: material, Percent }] })),
       ).toBeUndefined();
     expect(
       predict({ ...radialem.body, Materials: [{ Name: material, Percent: 0.01 }] }),
     ).toBeDefined();
   });
   it('keeps DSS genus, actual species and sourced sightings when environmental prediction is withheld', () => {
-    const body: JournalRecord = {
+    const body: BiologyBodyRow = {
       ...radialem.body,
       key: '1:QA 1',
       body: 'QA 1',

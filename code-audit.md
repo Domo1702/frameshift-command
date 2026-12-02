@@ -329,6 +329,9 @@ code reached in this stage. Each finding names the stage where the detailed work
    declare (`other`), the engineer records in `companion.keyed`, statistics sections and carrier space usage
    (open-ended maps of numbers), the exobiology prediction candidates (the rule engine works on JSON), and legacy
    read-only inputs (`explorer.legacy_history`, `companion.nav_route`).
+   The TypeScript side followed in the ESLint batches: `JournalRecord` (`Record<string, any>`) no longer exists.
+   Records still read field by field from an outside source (EDSM and Canonn rows, SLEF files, the engineer records
+   above) are `SourceRow` (`Record<string, unknown>`) and each field is checked where it is read.
 
 2. `src/lib/bridge.ts:278-282` and `src/lib/types.ts`: **The Rust/TypeScript contract is hand-mirrored and not
    validated.** The TypeScript `Commander`, `Snapshot` and per-feature types are written by hand to match Rust, and
@@ -345,6 +348,9 @@ code reached in this stage. Each finding names the stage where the detailed work
    `Alert`, `Severity` and the new `AlertCategory` enum. Optional Rust fields are `optional = nullable`; `u64` values
    that travel as JSON numbers are typed `number`. Generated files are excluded from Prettier and ESLint (never
    edited by hand). More types follow in 4b to 4e.
+   Later: the provider results the front end reads (Spansh rows, Canonn bodies, EDSM route systems, diagnostics) have
+   Rust or generated types, `command` takes `Record<string, unknown>` arguments and `NearbySearch` is generated. Not
+   done: the typed command map (name to argument and result types).
 
 3. `src-tauri/src/desktop.rs:254-263`: **`set_preference` lets the front end write backend-owned keys.** It accepts
    any key up to 100 characters. The same `preferences` table holds keys only the backend should write:
@@ -451,7 +457,8 @@ code reached in this stage. Each finding names the stage where the detailed work
    7 `recommended`) with `npm run lint` over `src/`. 184 of 303 files did not pass (2,018 problems, about 1,660 of
    them `no-unsafe-*` flowing from `any`, see findings 1 and 2) and are listed in `eslint-pending.js`, which only
    shrinks. New workflow `.github/workflows/checks.yml` runs on every push and pull request: Prettier, `tsc`, ESLint,
-   Vitest, rustfmt, Clippy `--all-features -D warnings`, and Rust tests `--all-features`.
+   Vitest, rustfmt, Clippy `--all-features -D warnings`, and Rust tests `--all-features`. The pending list was worked
+   off in six batches (below) and deleted: every file under `src/` now passes.
    **Status: resolved**, apart from what is tracked elsewhere: `tests/` and `scripts/` are not linted yet, the
    stricter `tsc` flags are not adopted, Playwright is still outside CI (finding 73), and there is no dependency
    audit gate (finding 86).
@@ -512,6 +519,15 @@ code reached in this stage. Each finding names the stage where the detailed work
    on saved values and grade limits are adjusted during render; the build planner's handed-over draft and tab switch
    are effect events; the 3D viewer narrows meshes with a type guard (`instanceof` alone gives `Mesh<any>`). Left:
    189 problems in 23 files; `JournalRecord` has 54 uses left.
+   Batch 6, the rest (Powerplay, navigation, notifications, settings, app shell): the last 23 files passed, so
+   `eslint-pending.js` is deleted and ESLint covers all of `src/` with no exceptions. `JournalRecord` is gone: every
+   former use has a generated type, `SourceRow` (records read field by field from an outside source), or a precise
+   local type. `diagnostics` returns a typed `Diagnostics` built in Rust (same JSON). Elite Intel tests read sent
+   messages through a `field(...)` path helper instead of `any`. Hooks: the materials page derives `ready` from the
+   scope it loaded (one state instead of a flag plus a ref); Powerplay memos depend on whole values taken from props
+   (the compiler can keep them); the notification card follows the manager's revision during render and the game
+   overlay presents through an effect event; `noticeIcon`'s components render through `createElement` with a note
+   that they are module-level icons. Left: none. Still outside the lint: `tests/` and `scripts/` (finding 9).
 
 10. `src/lib/navigation-action.ts:11`, `src/lib/voice.ts:35`, `src/lib/tactical-hud/store.ts:34`,
     `src/lib/explorer-workspace.ts:73`, `src/lib/use-route-knowledge.ts:11`: **The same "serialise writes" mechanism is
@@ -651,7 +667,9 @@ code reached in this stage. Each finding names the stage where the detailed work
     (counted by pattern, so approximate), none with the `// WHY:` the standard requires. Many are on `JournalRecord`
     data and will disappear with finding 1. Fix: handle as part of finding 1 rather than separately. Labels:
     `robustness`. Stages 4 and 5.
-    **Status: in progress with finding 1.** Casts go as each projection is typed (cargo: the `as number` casts and
+    **Status: mostly resolved.** The casts that came from `JournalRecord` went with it (ESLint batches 2 to 6), and
+    each new cast at a boundary carries a `// WHY:`. Not done: a recount of the remaining casts and `!` assertions.
+    Earlier: casts went as each projection was typed (cargo: the `as number` casts and
     `JournalRecord` row annotations in `operations.ts` and `markets.ts`; ships: the `Modules`, `MaxJumpRange` and
     `CargoCapacity` casts in `ship-readings.ts`, `markets.ts`, `operations.ts` and `console-details.ts`).
 
@@ -1560,8 +1578,8 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     good. Fix: narrow from `unknown` (or a schema, if one is adopted under finding 6) and clamp the two numbers. This
     is a concrete instance of findings 1 and 20 at a user-input boundary. Labels: `robustness`.
     **Status: resolved** (step 2). `plannedFuel` and `plannedCargo` are accepted only as finite non-negative numbers,
-    otherwise 0 (capacity is still checked by build validation). Tested in `planning.test.ts`. Narrowing the whole
-    envelope from `unknown` stays with findings 1 and 20.
+    otherwise 0 (capacity is still checked by build validation). Tested in `planning.test.ts`. ESLint batch 5 narrowed
+    the whole envelope from `unknown`: every field is checked through `source-row` before use, with the same errors.
 
 71. `src/lib/operations-alerts.ts:11-15`, `src/lib/scan-species.ts`, `src/components/NavigationRuntime.tsx`: **The
     same FNV-1a hash helper is written three times.** Fix: one exported `hashId()` in `utils.ts`. Labels:
@@ -1660,8 +1678,10 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     the workspace is saved on every query change, so each keystroke becomes a `set_preference` write. The standard
     asks for complete dependency lists. Fix: adopt `eslint-plugin-react-hooks` with finding 9 and let it list the
     remaining cases; drop the redundant reset; debounce the save. Labels: `robustness`, `performance`, `tooling`.
-    **Status: folded into the ESLint rollout.** `Commodities.tsx` is on the `eslint-pending.js` list; its effect
-    problems are fixed when that module comes off the list.
+    **Status: resolved** (ESLint batch 4). The scope reset and the one-time load of the saved workspace are adjusted
+    during render, a request from another screen sets its state during render and the effect only marks the system and
+    clears the request, and the save runs through an effect event once the workspace is loaded. The save still runs on
+    each change (no debounce); the settings store serialises writes.
 
 76. `src/components/tactical-hud/MiningIntelligence.tsx:56`: **An editable list uses index keys.** Rules can be
     added and removed (62), and each is keyed by its index. Inputs are controlled, so values stay correct, but

@@ -1,3 +1,4 @@
+import { useNow } from './records';
 import { useEffect, useRef, useState } from 'react';
 import {
   Compass,
@@ -68,29 +69,33 @@ export function NavigationWorkspace({
     generation = useRef(0),
     scope = `${demo}:${c?.id}`,
     scopeRef = useRef(scope);
-  scopeRef.current = scope;
   const n = c?.navigation ?? emptyNavigation(),
     active = currentRoute(n),
     route = n.routes.find((r) => r.id === selected) ?? active ?? n.routes[0];
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  useEffect(() => {
+  const now = useNow();
+  // Each new request from elsewhere opens the settings.
+  const [shownSettingsRequest, setShownSettingsRequest] = useState<number>();
+  if (settingsRequest !== shownSettingsRequest) {
+    setShownSettingsRequest(settingsRequest);
     if (settingsRequest) setSettings(true);
-  }, [settingsRequest]);
-  useEffect(() => {
-    scopeRef.current = scope;
-    generation.current++;
+  }
+  // Another commander or mode starts clean; work still in flight for the old one is ignored.
+  const [shownScope, setShownScope] = useState(scope);
+  if (shownScope !== scope) {
+    setShownScope(scope);
     setPending(null);
     setSelected(null);
     setError('');
     setMessage('');
     setActing(false);
     setReading(false);
+  }
+  useEffect(() => {
+    const tickets = generation;
+    scopeRef.current = scope;
+    tickets.current++;
     return () => {
-      generation.current++;
+      tickets.current++;
       if (scopeRef.current === scope) scopeRef.current = '';
     };
   }, [scope]);
@@ -300,7 +305,11 @@ export function NavigationWorkspace({
                   {imported.format}. Your current route stays unchanged until you choose to track
                   this one.
                 </p>
-                <RouteRows key={imported.plan.id} plan={imported.plan} onCopy={copy} />
+                <RouteRows
+                  key={imported.plan.id}
+                  plan={imported.plan}
+                  onCopy={(system) => void copy(system)}
+                />
                 <details className="nav-file-details">
                   <summary>File details</summary>
                   {imported.warnings.map((w) => (
@@ -363,7 +372,7 @@ export function NavigationWorkspace({
                       {route.waypoints[route.next] && (
                         <button
                           className="primary"
-                          onClick={() => copy(route.waypoints[route.next].system)}
+                          onClick={() => void copy(route.waypoints[route.next].system)}
                         >
                           <Copy size={16} />
                           Copy next system
@@ -445,7 +454,11 @@ export function NavigationWorkspace({
                     <p className="nav-note">Waiting for your carrier to be identified.</p>
                   )}
                 </article>
-                <RouteRows key={`rows:${route.id}`} plan={route} onCopy={copy} />
+                <RouteRows
+                  key={`rows:${route.id}`}
+                  plan={route}
+                  onCopy={(system) => void copy(system)}
+                />
                 <RouteActions
                   key={`actions:${route.id}`}
                   plan={route}
@@ -603,9 +616,11 @@ function RouteActions({
           </label>
           <button
             disabled={busy}
-            onClick={async () => {
-              if (await act({ action: 'set_next', value: nextStop })) setNext(null);
-            }}
+            onClick={() =>
+              void act({ action: 'set_next', value: nextStop }).then((done) => {
+                if (done) setNext(null);
+              })
+            }
           >
             Set next stop
           </button>

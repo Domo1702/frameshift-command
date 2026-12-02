@@ -26,7 +26,7 @@ describe('carrier countdown', () => {
       departure: '2026-10-30T12:08:42Z',
     });
     expect(jumpStatus(c, now).countdown).toBe('08:42');
-    const restored = JSON.parse(JSON.stringify(c));
+    const restored = JSON.parse(JSON.stringify(c)) as typeof c;
     expect(jumpStatus(restored, now + 420000).countdown).toBe('01:42');
     expect(jumpStatus(restored, now + 999999).label).toBe('Awaiting confirmation');
     expect(jumpStatus(restored, now + 999999).countdown).toBe('00:00');

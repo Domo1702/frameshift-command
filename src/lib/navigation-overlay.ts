@@ -1,8 +1,8 @@
+import type { NavigationTelemetry } from './generated/NavigationTelemetry';
 import { useEffect, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { command, desktop } from './bridge';
 import type { NavigationSettings, RoutePlan } from './navigation-plan';
-import type { JournalRecord } from './types';
 export type HudSettings = {
   visible: boolean;
   locked: boolean;
@@ -23,7 +23,7 @@ export type HudView = {
   demo: boolean;
   supported: boolean;
   route?: RoutePlan | null;
-  telemetry?: JournalRecord | null;
+  telemetry?: NavigationTelemetry | null;
   preferences?: NavigationSettings | null;
 };
 export const hudDefaults: HudSettings = {

@@ -35,9 +35,13 @@ export function DockedMarket({
     [category, setCategory] = useState('All'),
     [selected, setSelected] = useState('');
   const row = rows.find((r) => r.commodity === selected) ?? rows[0];
-  useEffect(() => {
+  // Another commander or market starts with no commodity selected.
+  const marketKey = JSON.stringify([c?.id, station?.MarketID]);
+  const [shownMarket, setShownMarket] = useState(marketKey);
+  if (shownMarket !== marketKey) {
+    setShownMarket(marketKey);
     setSelected('');
-  }, [c?.id, station?.MarketID]);
+  }
   return (
     <section className="market-panel docked-market">
       <header>
@@ -451,11 +455,15 @@ export function MarketAssistant({
     },
     [],
   );
-  useEffect(() => {
+  // Another commander or mode starts without the previous answer.
+  const askKey = JSON.stringify([c?.id, demo]);
+  const [shownAsk, setShownAsk] = useState(askKey);
+  if (shownAsk !== askKey) {
+    setShownAsk(askKey);
     setAnswer('');
     setRelated([]);
     setBusy(false);
-  }, [c?.id, demo]);
+  }
   async function submit() {
     if (busy) return;
     const token = ++requestId.current;

@@ -18,7 +18,8 @@ import {
 } from 'lucide-react';
 import { command } from '../lib/bridge';
 import { useApp } from '../lib/store';
-import type { Commander, JournalRecord } from '../lib/types';
+import type { Commander } from '../lib/types';
+import type { OperationFields } from '../lib/generated/OperationFields';
 import {
   activeTarget,
   ageMs,
@@ -1069,7 +1070,7 @@ export function OperationsCockpit({
     </div>
   );
 }
-function TargetList({ targets }: { targets: JournalRecord[] }) {
+function TargetList({ targets }: { targets: OperationFields[] }) {
   return (
     <div className="ops-target-list ops-scroll">
       {targets.length ? (

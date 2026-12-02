@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { command } from '../lib/bridge';
 import {
   emitNotification,
@@ -13,13 +13,15 @@ import {
   tritiumBudget,
   type NavigationEvent,
 } from '../lib/navigation-plan';
-import type { Commander, JournalRecord } from '../lib/types';
+import type { Commander } from '../lib/types';
+import type { NavigationNotice } from '../lib/generated/NavigationNotice';
+import { useNow } from './records';
 import { fnv1a32 } from '../lib/utils';
-export function navigationAlert(c: Commander, row: JournalRecord): NotificationInput {
+export function navigationAlert(c: Commander, row: NavigationNotice): NotificationInput {
   const kind = row.kind as NavigationEvent,
     s = c.navigation!.settings;
   return {
-    id: `navigation:${c.id}:${fnv1a32(String(row.id))}`,
+    id: `navigation:${c.id}:${fnv1a32(row.id)}`,
     scope: `live:${c.id}`,
     category: 'navigation',
     severity: ['fsd', 'fuel', 'deviated'].includes(kind) ? 'high' : 'info',
@@ -27,8 +29,8 @@ export function navigationAlert(c: Commander, row: JournalRecord): NotificationI
     description: row.description,
     timestamp: row.timestamp,
     source: 'Navigation guidance',
-    sourceId: String(row.id).slice(0, 900),
-    dedupKey: String(row.id).slice(0, 800),
+    sourceId: row.id.slice(0, 900),
+    dedupKey: row.id.slice(0, 800),
     system: c.system?.StarSystem,
     systemKey: notificationSystemKey(c),
     verification:
@@ -52,11 +54,7 @@ export function NavigationRuntime({
   watching: boolean;
   active: boolean;
 }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const now = useNow();
   const cache = useRef({
     scope: '',
     seen: new Set<string>(),

@@ -1,8 +1,8 @@
-import { spanshRows } from './spansh';
+import { spanshRows, type SpanshRow } from './spansh';
 import { useQueries } from '@tanstack/react-query';
 import { hgeRules, matchingFactions } from './intelligence';
 import { queuedSpansh } from './spansh-queue';
-import type { Commander, JournalRecord, ProviderResult } from './types';
+import type { Commander, ProviderResult } from './types';
 import { errorText } from './utils';
 import { useApp } from './store';
 import { normalizeSearchRadius, compareNearbyReports } from './search-preferences';
@@ -10,7 +10,7 @@ import { currentSignals, isHighGradeSignal } from './signals';
 
 export const hgeRadius = 100;
 export function pinpointedHge(
-  candidate: JournalRecord,
+  candidate: SpanshRow,
   c: Commander | undefined,
   now: number,
   demo: boolean,
@@ -45,7 +45,7 @@ export const hgeGroups = hgeRules.filter(
 );
 export type HgeCandidateRow = {
   material: string;
-  candidate?: JournalRecord;
+  candidate?: SpanshRow;
   result?: ProviderResult;
   loading: boolean;
   queried: boolean;

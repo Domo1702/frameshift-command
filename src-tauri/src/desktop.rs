@@ -426,12 +426,20 @@ fn set_explorer_workspace(
     Ok(())
 }
 #[tauri::command]
-fn diagnostics(runtime: State<Runtime>) -> crate::error::CommandResult<Value> {
+fn diagnostics(runtime: State<Runtime>) -> crate::error::CommandResult<crate::db::Diagnostics> {
     let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
-    Ok(
-        json!({"database_path":runtime.database_path,"events_processed":db.state.events_processed,"errors":db.diagnostics()?,"mode":if runtime.simulated.load(Ordering::SeqCst){"Simulated"}else{"Local journals"}}),
-    )
+    Ok(crate::db::Diagnostics {
+        database_path: runtime.database_path.clone(),
+        events_processed: db.state.events_processed,
+        errors: db.diagnostics()?,
+        mode: if runtime.simulated.load(Ordering::SeqCst) {
+            "Simulated"
+        } else {
+            "Local journals"
+        }
+        .into(),
+    })
 }
 #[tauri::command]
 fn export_backup(runtime: State<Runtime>, path: String) -> crate::error::CommandResult<()> {

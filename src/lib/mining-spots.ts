@@ -4,7 +4,7 @@ import { coordinates, distance } from './routes';
 import { compareNearbyReports, normalizeSearchRadius } from './search-preferences';
 import { queuedSpansh } from './spansh-queue';
 import { useApp } from './store';
-import type { Commander, JournalRecord, ProviderResult } from './types';
+import type { Commander, ProviderResult } from './types';
 import { spanshRows } from './spansh';
 import { errorText } from './utils';
 
@@ -103,7 +103,7 @@ export function mappedMiningSpots(
           String(body.system_address) !== String(h.system_address)
         ) &&
         Array.isArray(body.Rings) &&
-        body.Rings.some((ring: JournalRecord) => ring.Name === h.body) &&
+        body.Rings.some((ring) => ring.Name === h.body) &&
         body.ring_evidence?.provider === (demo ? 'Simulated' : 'Journal') &&
         knownDate(body.ring_evidence.observed_at, now),
     );

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { RefreshCw, Search, Settings2 } from 'lucide-react';
 import type { Commander } from '../../lib/types';
 import { profile } from '../../lib/powerplay';
@@ -16,8 +16,11 @@ import { usePowerWorkspace, updatePowerWorkspace } from '../../lib/powerplay-wor
 import { PPBadge, PPFacts, PPPanel } from './PowerplayPanels';
 import { PowerplaySettings } from './PowerplaySettings';
 import { CopyText } from '../explorer/ExplorerShared';
+import { useNow } from '../records';
 import './powerplay-intelligence.css';
 export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolean }) {
+  // The 24-hour freshness label needs only minute precision.
+  const now = useNow(60_000);
   const scope = systemScope(c, demo),
     current = c?.system?.StarSystem ?? '',
     workspace = usePowerWorkspace((s) => s.entries[scope]);
@@ -42,13 +45,17 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
   );
   const currentCommunity = currentReport.report?.rows.find((r) => r.name === current);
   const currentLocal = journalPowerSystem(c);
-  useEffect(() => {
+  // Without a saved search, the search follows the current system once preferences have loaded.
+  const defaultKey = JSON.stringify([current, loaded]);
+  const [shownDefault, setShownDefault] = useState<string>();
+  if (shownDefault !== defaultKey) {
+    setShownDefault(defaultKey);
     if (!workspace?.vaultSearch && loaded) {
       const q = vaultSearch(current, { power: prefs.preferredPower, radius: prefs.radius });
       setDraft(q);
       setApplied(q);
     }
-  }, [current, loaded]);
+  }
   const rows = useMemo(() => vaultRows(report, applied, sort), [report, applied, sort]);
   const selectedRow = rows.find((r) => r.id === selected) ?? rows[0];
   const detail = usePowerplayIntelligence(
@@ -72,13 +79,13 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
   function search() {
     const next = { ...draft, after: '' };
     setApplied(next);
-    updatePowerWorkspace(scope, { vaultSearch: next });
+    void updatePowerWorkspace(scope, { vaultSearch: next });
     setSelected('');
   }
   const changePage = (after: string) => {
     const next = { ...applied, after };
     setApplied(next);
-    updatePowerWorkspace(scope, { vaultSearch: next });
+    void updatePowerWorkspace(scope, { vaultSearch: next });
     setSelected('');
   };
   return (
@@ -351,7 +358,7 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
                   ['Retrieved', formatTime(row.evidence.retrieved_at)],
                   [
                     'Freshness',
-                    Date.parse(row.observed_at) < Date.now() - 86400000
+                    Date.parse(row.observed_at) < now - 86400000
                       ? 'Older than 24 hours / general system timestamp'
                       : 'General system timestamp; Powerplay observation time unavailable',
                   ],

@@ -1,7 +1,8 @@
+import type { SourceRow } from './source-row';
 import { catalog, componentName, moduleById, shipCatalogKey, shipJournalSymbol } from './catalog';
 import { importBuild, type Build } from './builder';
 import { recordedDraft, storedBase } from './ships-studio';
-import type { Commander, JournalRecord } from './types';
+import type { Commander } from './types';
 
 /**
  * What Elite Intel asks about ship builds by voice: which saved builds there are, and what one of them still needs
@@ -83,7 +84,7 @@ export function voiceBuilds(saved: readonly unknown[], hull?: string): VoiceBuil
   return builds.slice(0, maxVoiceBuilds);
 }
 
-function kindOf(symbol: string, record: JournalRecord): PartKind {
+function kindOf(symbol: string, record: SourceRow): PartKind {
   if (symbol.toLowerCase().includes('guardian')) return 'guardian';
   return record.powerplay ? 'powerplay' : 'standard';
 }
@@ -163,7 +164,7 @@ export function buildParts(
     if (symbol && symbolOf(build.modules[slot]?.moduleId ?? '') !== symbol)
       spareFitted.set(symbol, (spareFitted.get(symbol) ?? 0) + 1);
   }
-  const stored: { symbol: string; record: JournalRecord }[] = [];
+  const stored: { symbol: string; record: SourceRow }[] = [];
   for (const record of commander.stored_modules ?? []) {
     const base = storedBase(record);
     if (base && !record.Hot) stored.push({ symbol: base.symbol.toLowerCase(), record });

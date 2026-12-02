@@ -9,13 +9,27 @@ import {
 import { coveringRadius, hgeVoiceMaterials } from './hge-voice-search';
 import { tabId } from './routed-tab';
 
+/** A field of a message the bridge sent, by path; undefined where the path does not exist. */
+function field(message: unknown, ...path: (string | number)[]): unknown {
+  return path.reduce<unknown>(
+    (value, key) =>
+      value != null && typeof value === 'object'
+        ? (value as Record<string | number, unknown>)[key]
+        : undefined,
+    message,
+  );
+}
+/** The names of the tools a hello message offers. */
+const toolNames = (message: unknown) =>
+  ((field(message, 'tools') as { name: string }[] | undefined) ?? []).map((t) => t.name);
+
 class FakeSocket {
   readyState = 0;
   onopen: WebSocket['onopen'] = null;
   onmessage: WebSocket['onmessage'] = null;
   onerror: WebSocket['onerror'] = null;
   onclose: WebSocket['onclose'] = null;
-  sent: Record<string, any>[] = [];
+  sent: unknown[] = [];
   send(text: string) {
     this.sent.push(JSON.parse(text));
   }
@@ -65,7 +79,7 @@ function fixture(saved: unknown = config) {
     createSocket: () => {
       const socket = new FakeSocket();
       sockets.push(socket);
-      return socket as unknown as WebSocket;
+      return socket;
     },
   });
   clients.push(client);
@@ -127,7 +141,8 @@ it('registers labels and IDs only, and requires acknowledgement before execution
       tabs ? { id, label, tabs: tabs.map(({ id, label }) => ({ id, label })) } : { id, label },
     ),
   });
-  expect(socket.sent[0].pages.find((p: { id: string }) => p.id === 'materials').tabs).toEqual([
+  const pages = field(socket.sent[0], 'pages') as { id: string; tabs: unknown }[];
+  expect(pages.find((p) => p.id === 'materials')?.tabs).toEqual([
     { id: 'raw', label: 'Raw' },
     { id: 'manufactured', label: 'Manufactured' },
     { id: 'encoded', label: 'Encoded' },
@@ -135,7 +150,7 @@ it('registers labels and IDs only, and requires acknowledgement before execution
   ]);
   socket.message(request());
   expect(navigate).not.toHaveBeenCalled();
-  expect(socket.sent.at(-1)?.error.code).toBe('not_ready');
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('not_ready');
   socket.acknowledge();
   expect(client.getSnapshot().phase).toBe('connected');
   expect(new Set(eliteIntelPages.map((p) => p.id)).size).toBe(eliteIntelPages.length);
@@ -195,7 +210,7 @@ it('confirms a tab already on screen without navigating, and still navigates to 
   client.pageCommitted('Materials', 'raw');
   socket.message(tabRequest('materials', 'raw'));
   expect(navigate).not.toHaveBeenCalled();
-  expect(socket.sent.at(-1)?.ok).toBe(true);
+  expect(field(socket.sent.at(-1), 'ok')).toBe(true);
   socket.message(tabRequest('materials', 'encoded', 't2'));
   expect(navigate).toHaveBeenLastCalledWith('Materials', 'encoded');
 });
@@ -203,11 +218,11 @@ it('confirms a tab already on screen without navigating, and still navigates to 
 it('rejects a tab the page does not have, and a tab that is not a string', async () => {
   const { socket, navigate } = await ready();
   socket.message(tabRequest('materials', 'my-cargo'));
-  expect(socket.sent.at(-1)?.error.code).toBe('unsupported_tab');
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('unsupported_tab');
   socket.message(tabRequest('dashboard', 'raw', 't2'));
-  expect(socket.sent.at(-1)?.error.code).toBe('unsupported_tab');
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('unsupported_tab');
   socket.message(request('materials', 't3', { arguments: { page: 'materials', tab: 3 } }));
-  expect(socket.sent.at(-1)?.error.code).toBe('invalid_arguments');
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
   expect(navigate).not.toHaveBeenCalled();
 });
 
@@ -215,7 +230,7 @@ it('treats the same request ID for another tab as a different request', async ()
   const { socket } = await ready();
   socket.message(tabRequest('materials', 'raw', 'same'));
   socket.message(tabRequest('materials', 'encoded', 'same'));
-  expect(socket.sent.at(-1)?.error.code).toBe('duplicate_request_id');
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('duplicate_request_id');
 });
 
 it('can confirm an already visible page without another navigation', async () => {
@@ -223,7 +238,7 @@ it('can confirm an already visible page without another navigation', async () =>
   client.pageCommitted('Materials');
   socket.message(request());
   expect(navigate).not.toHaveBeenCalled();
-  expect(socket.sent.at(-1)?.ok).toBe(true);
+  expect(field(socket.sent.at(-1), 'ok')).toBe(true);
 });
 
 it('ignores chatter and other clients; rejects invalid tools, versions and arguments', async () => {
@@ -248,7 +263,7 @@ it('ignores chatter and other clients; rejects invalid tools, versions and argum
     [{ arguments: { page: 'Data' } }, 'unsupported_page'],
   ] as const) {
     socket.message(request('materials', code, change));
-    expect(socket.sent.at(-1)?.error.code).toBe(code);
+    expect(field(socket.sent.at(-1), 'error', 'code')).toBe(code);
   }
   expect(navigate).not.toHaveBeenCalled();
 });
@@ -259,9 +274,9 @@ it('deduplicates pending and completed requests and rejects conflicting IDs and 
   socket.message(request());
   expect(navigate).toHaveBeenCalledTimes(1);
   socket.message(request('engineering', '123'));
-  expect(socket.sent.at(-1)?.error.code).toBe('duplicate_request_id');
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('duplicate_request_id');
   socket.message(request('engineering', 'new'));
-  expect(socket.sent.at(-1)?.error.code).toBe('busy');
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('busy');
   client.pageCommitted('Materials');
   const result = socket.sent.at(-1);
   socket.message(request());
@@ -273,12 +288,12 @@ it('times out uncommitted navigation without a fabricated late success', async (
   const { client, socket } = await ready();
   socket.message(request());
   vi.advanceTimersByTime(2000);
-  expect(socket.sent.at(-1)?.error.code).toBe('navigation_timeout');
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('navigation_timeout');
   const count = socket.sent.length;
   client.pageCommitted('Materials');
   expect(socket.sent).toHaveLength(count);
   socket.message(request());
-  expect(socket.sent.at(-1)?.error.code).toBe('navigation_timeout');
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('navigation_timeout');
 });
 
 it('disconnect cancels pending work, retry timers and late messages without replaying on reconnect', async () => {
@@ -407,7 +422,7 @@ async function hgeReady(findHge = vi.fn().mockResolvedValue(hgeOutcome)) {
     createSocket: () => {
       const socket = new FakeSocket();
       sockets.push(socket);
-      return socket as unknown as WebSocket;
+      return socket;
     },
   });
   clients.push(client);
@@ -419,11 +434,11 @@ async function hgeReady(findHge = vi.fn().mockResolvedValue(hgeOutcome)) {
 
 it('declares the HGE search with its materials only when it can run one', async () => {
   const { socket } = await hgeReady();
-  expect(socket.sent[0].tools).toEqual([
+  expect(field(socket.sent[0], 'tools')).toEqual([
     { name: 'frameshift_find_hge', materials: [...hgeVoiceMaterials] },
   ]);
   const plain = await ready();
-  expect(plain.socket.sent[0].tools).toBeUndefined();
+  expect(field(plain.socket.sent[0], 'tools')).toBeUndefined();
 });
 
 it('opens the HGE Finder, searches the radius covering the range asked, and answers in its order', async () => {
@@ -431,7 +446,7 @@ it('opens the HGE Finder, searches the radius covering the range asked, and answ
   socket.message(hgeRequest({ material: 'pharmaceutical isolators', radius: 200 }));
   expect(navigate).toHaveBeenLastCalledWith('HGE Finder');
   expect(findHge).toHaveBeenCalledWith('Pharmaceutical Isolators', 250, expect.any(AbortSignal));
-  await vi.waitFor(() => expect(socket.sent.at(-1)?.type).toBe('tool_result'));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'type')).toBe('tool_result'));
   expect(socket.sent.at(-1)).toEqual({
     version: 1,
     type: 'tool_result',
@@ -459,14 +474,14 @@ it('leaves the radius to the page when none is asked, and caps the range at the 
 it('refuses unknown materials, bad arguments and a second search while one runs', async () => {
   const { socket, findHge } = await hgeReady(vi.fn(() => new Promise<never>(() => {})));
   socket.message(hgeRequest({ material: 'Unobtainium' }, 'a'));
-  expect(socket.sent.at(-1)?.error.code).toBe('unsupported_material');
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('unsupported_material');
   socket.message(hgeRequest({ material: 'Military Grade Alloys', radius: -5 }, 'b'));
-  expect(socket.sent.at(-1)?.error.code).toBe('invalid_arguments');
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
   socket.message(hgeRequest({ material: 'Military Grade Alloys', extra: 1 }, 'c'));
-  expect(socket.sent.at(-1)?.error.code).toBe('invalid_arguments');
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
   socket.message(hgeRequest({ material: 'Military Grade Alloys' }, 'd'));
   socket.message(hgeRequest({ material: 'Military Grade Alloys' }, 'e'));
-  expect(socket.sent.at(-1)?.error.code).toBe('busy');
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('busy');
   expect(findHge).toHaveBeenCalledTimes(1);
 });
 
@@ -475,7 +490,9 @@ it('passes the page refusal on, and answers a search that never finishes before 
     vi.fn().mockResolvedValue({ ok: false, code: 'searches_disabled', message: 'off' }),
   );
   refused.socket.message(hgeRequest({ material: 'Military Grade Alloys' }));
-  await vi.waitFor(() => expect(refused.socket.sent.at(-1)?.error?.code).toBe('searches_disabled'));
+  await vi.waitFor(() =>
+    expect(field(refused.socket.sent.at(-1), 'error', 'code')).toBe('searches_disabled'),
+  );
 
   let signal: AbortSignal | undefined;
   const stuck = await hgeReady(
@@ -486,7 +503,7 @@ it('passes the page refusal on, and answers a search that never finishes before 
   );
   stuck.socket.message(hgeRequest({ material: 'Military Grade Alloys' }, 'slow'));
   vi.advanceTimersByTime(eliteIntelHgeTimeoutMs);
-  expect(stuck.socket.sent.at(-1)?.error.code).toBe('search_timeout');
+  expect(field(stuck.socket.sent.at(-1), 'error', 'code')).toBe('search_timeout');
   expect(signal?.aborted).toBe(true);
 });
 
@@ -516,7 +533,7 @@ async function buildsReady(
     createSocket: () => {
       const socket = new FakeSocket();
       sockets.push(socket);
-      return socket as unknown as WebSocket;
+      return socket;
     },
   });
   clients.push(client);
@@ -528,7 +545,7 @@ async function buildsReady(
 
 it('declares the two ship-build tools only when it can answer them', async () => {
   const { socket } = await buildsReady();
-  expect(socket.sent[0].tools).toEqual([
+  expect(field(socket.sent[0], 'tools')).toEqual([
     { name: 'frameshift_list_builds' },
     { name: 'frameshift_build_parts' },
   ]);
@@ -539,7 +556,7 @@ it('lists builds on Saved Builds and answers with the account they belong to', a
   socket.message(buildRequest('frameshift_list_builds', { hull: 'anaconda' }));
   expect(navigate).toHaveBeenLastCalledWith('Ships & Builds', 'saved-builds');
   expect(shipBuilds.list).toHaveBeenCalledWith('anaconda');
-  await vi.waitFor(() => expect(socket.sent.at(-1)?.type).toBe('tool_result'));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'type')).toBe('tool_result'));
   expect(socket.sent.at(-1)).toEqual({
     version: 1,
     type: 'tool_result',
@@ -554,15 +571,17 @@ it('passes the build and ship on, and the refusal back', async () => {
   const { socket, shipBuilds } = await buildsReady();
   socket.message(buildRequest('frameshift_build_parts', { buildId: 'x', shipId: 12 }));
   expect(shipBuilds.parts).toHaveBeenCalledWith('x', 12);
-  await vi.waitFor(() => expect(socket.sent.at(-1)?.data?.parts?.hullOwned).toBe(true));
+  await vi.waitFor(() =>
+    expect(field(socket.sent.at(-1), 'data', 'parts', 'hullOwned')).toBe(true),
+  );
 
   shipBuilds.parts.mockResolvedValueOnce({ ok: false, code: 'hull_mismatch', message: 'no' });
   socket.message(buildRequest('frameshift_build_parts', { buildId: 'x', shipId: 3 }, 'b2'));
-  await vi.waitFor(() => expect(socket.sent.at(-1)?.error?.code).toBe('hull_mismatch'));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'error', 'code')).toBe('hull_mismatch'));
 
   shipBuilds.list.mockRejectedValueOnce(Error('db'));
   socket.message(buildRequest('frameshift_list_builds', {}, 'b3'));
-  await vi.waitFor(() => expect(socket.sent.at(-1)?.error?.code).toBe('lookup_failed'));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'error', 'code')).toBe('lookup_failed'));
 });
 
 it('refuses bad ship-build arguments before reading anything', async () => {
@@ -575,7 +594,7 @@ it('refuses bad ship-build arguments before reading anything', async () => {
     ['frameshift_list_builds', { buildId: 'x' }],
   ] as const) {
     socket.message(buildRequest(tool, args, `${tool}${JSON.stringify(args)}`));
-    expect(socket.sent.at(-1)?.error.code).toBe('invalid_arguments');
+    expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
   }
   expect(shipBuilds.list).not.toHaveBeenCalled();
   expect(shipBuilds.parts).not.toHaveBeenCalled();
@@ -618,7 +637,7 @@ async function routesReady(
     createSocket: () => {
       const socket = new FakeSocket();
       sockets.push(socket);
-      return socket as unknown as WebSocket;
+      return socket;
     },
   });
   clients.push(client);
@@ -630,41 +649,42 @@ async function routesReady(
 
 it('declares the three route tools only when it can answer them', async () => {
   const { socket } = await routesReady();
-  expect(socket.sent[0].tools).toEqual([
+  expect(field(socket.sent[0], 'tools')).toEqual([
     { name: 'frameshift_list_routes' },
     { name: 'frameshift_route_waypoints' },
     { name: 'frameshift_track_route' },
   ]);
   const { socket: none } = await buildsReady();
-  expect(none.sent[0].tools.map((t: { name: string }) => t.name)).not.toContain(
-    'frameshift_list_routes',
-  );
+  expect(toolNames(none.sent[0])).not.toContain('frameshift_list_routes');
 });
 
 it('lists, reads and tracks routes on the Route Planner, passing refusals back', async () => {
   const { socket, navigate, routes } = await routesReady();
   socket.message(buildRequest('frameshift_list_routes', {}, 'l1'));
   expect(navigate).toHaveBeenLastCalledWith('Navigation');
-  await vi.waitFor(() => expect(socket.sent.at(-1)?.data?.routes?.[0]?.id).toBe('r1'));
-  expect(socket.sent.at(-1)?.data.fid).toBe('F1');
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'data', 'routes', 0, 'id')).toBe('r1'));
+  expect(field(socket.sent.at(-1), 'data', 'fid')).toBe('F1');
 
   socket.message(buildRequest('frameshift_route_waypoints', { id: 'r1' }, 'w1'));
   expect(routes.waypoints).toHaveBeenCalledWith('r1');
   await vi.waitFor(() =>
-    expect(socket.sent.at(-1)?.data?.waypoints?.[0]?.address).toBe('10477373803'),
+    expect(field(socket.sent.at(-1), 'data', 'waypoints', 0, 'address')).toBe('10477373803'),
   );
 
   routes.track.mockResolvedValueOnce({ ok: false, code: 'track_refused', message: 'Switch ships' });
   socket.message(buildRequest('frameshift_track_route', { id: 'r1' }, 't1'));
   expect(routes.track).toHaveBeenCalledWith('r1');
   await vi.waitFor(() =>
-    expect(socket.sent.at(-1)?.error).toEqual({ code: 'track_refused', message: 'Switch ships' }),
+    expect(field(socket.sent.at(-1), 'error')).toEqual({
+      code: 'track_refused',
+      message: 'Switch ships',
+    }),
   );
 
   routes.track.mockRejectedValueOnce(new Error('IPC unavailable'));
   socket.message(buildRequest('frameshift_track_route', { id: 'r1' }, 't2'));
-  await vi.waitFor(() => expect(socket.sent.at(-1)?.error?.code).toBe('lookup_failed'));
-  expect(socket.sent.at(-1)?.error.message).not.toContain('IPC');
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'error', 'code')).toBe('lookup_failed'));
+  expect(field(socket.sent.at(-1), 'error', 'message')).not.toContain('IPC');
 });
 
 it('refuses bad route arguments before reading anything', async () => {
@@ -677,7 +697,7 @@ it('refuses bad route arguments before reading anything', async () => {
     ['frameshift_track_route', { id: 'r1', force: true }],
   ] as const) {
     socket.message(buildRequest(tool, args, `${tool}${JSON.stringify(args)}`));
-    expect(socket.sent.at(-1)?.error.code).toBe('invalid_arguments');
+    expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
   }
   expect(routes.list).not.toHaveBeenCalled();
   expect(routes.waypoints).not.toHaveBeenCalled();

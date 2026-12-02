@@ -43,17 +43,25 @@ it('baseline, replay and profile switches are silent; fresh notices are opt-in a
   expect(emit).not.toHaveBeenCalled();
   const next = structuredClone(c);
   next.navigation!.notices.unshift(notice('new'));
-  await act(() => view.rerender(<NavigationRuntime c={next} demo={false} watching active />));
+  await act(() => {
+    view.rerender(<NavigationRuntime c={next} demo={false} watching active />);
+    return Promise.resolve();
+  });
   expect(emit).toHaveBeenCalledTimes(1);
-  await act(() =>
-    view.rerender(<NavigationRuntime c={structuredClone(next)} demo={false} watching active />),
-  );
+  await act(() => {
+    view.rerender(<NavigationRuntime c={structuredClone(next)} demo={false} watching active />);
+    return Promise.resolve();
+  });
   expect(emit).toHaveBeenCalledTimes(1);
-  await act(() =>
-    view.rerender(<NavigationRuntime c={{ ...next, id: 'B' }} demo={false} watching active />),
-  );
+  await act(() => {
+    view.rerender(<NavigationRuntime c={{ ...next, id: 'B' }} demo={false} watching active />);
+    return Promise.resolve();
+  });
   expect(emit).toHaveBeenCalledTimes(1);
-  await act(() => view.rerender(<NavigationRuntime c={next} demo watching active />));
+  await act(() => {
+    view.rerender(<NavigationRuntime c={next} demo watching active />);
+    return Promise.resolve();
+  });
   expect(emit).toHaveBeenCalledTimes(1);
   view.unmount();
 });

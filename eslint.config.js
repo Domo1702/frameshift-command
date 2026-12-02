@@ -1,7 +1,6 @@
 import { defineConfig } from 'eslint/config';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
-import { notYetLinted } from './eslint-pending.js';
 
 export default defineConfig(
   {
@@ -12,7 +11,6 @@ export default defineConfig(
       'node_modules/**',
       '.tools/**',
       'src/lib/generated/**',
-      ...notYetLinted,
     ],
   },
   {

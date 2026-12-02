@@ -19,9 +19,10 @@ import { open, save } from '@tauri-apps/plugin-dialog';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { command, desktop } from '../lib/bridge';
 import { applicationVersion } from '../lib/build-info';
-import type { JournalRecord, Snapshot } from '../lib/types';
+import type { Snapshot } from '../lib/types';
 import { errorText } from '../lib/utils';
 import { useApp } from '../lib/store';
+import type { Diagnostics } from '../lib/generated/Diagnostics';
 import { Button } from './ui/button';
 import { UpdateSettings } from './AppUpdates';
 import { NotificationSettingsPanel } from './Notifications';
@@ -123,7 +124,7 @@ export function Settings({
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [directoryDraft, setDirectory] = useState<string | null>(null),
     [key, setKey] = useState(''),
-    [diagnostics, setDiagnostics] = useState<JournalRecord | null>(null),
+    [diagnostics, setDiagnostics] = useState<Diagnostics | null>(null),
     [notice, setNotice] = useState(''),
     [busy, setBusy] = useState(false),
     [topmost, setTopmost] = useState(false);
@@ -193,7 +194,7 @@ export function Settings({
                 variant="outline"
                 disabled={!desktop || busy}
                 onClick={() =>
-                  action(async () => {
+                  void action(async () => {
                     const selected = await open({
                       directory: true,
                       multiple: false,
@@ -209,7 +210,7 @@ export function Settings({
               <Button
                 disabled={!desktop || !directory.trim() || busy}
                 onClick={() =>
-                  action(
+                  void action(
                     () => command('connect_journal', { directory: directory.trim() }),
                     'Import started. Your journal files remain read-only.',
                   )
@@ -221,7 +222,7 @@ export function Settings({
                 variant="ghost"
                 disabled={busy}
                 onClick={() =>
-                  action(() => command('disconnect_journal'), 'Journal watcher disconnected.')
+                  void action(() => command('disconnect_journal'), 'Journal watcher disconnected.')
                 }
               >
                 Disconnect
@@ -291,7 +292,7 @@ export function Settings({
                 checked={topmost}
                 disabled={!desktop || busy}
                 onChange={(e) =>
-                  action(async () => {
+                  void action(async () => {
                     await getCurrentWindow().setAlwaysOnTop(e.target.checked);
                     setTopmost(e.target.checked);
                   })
@@ -318,7 +319,7 @@ export function Settings({
                 variant="outline"
                 disabled={busy}
                 onClick={() =>
-                  action(
+                  void action(
                     () => command('start_demo'),
                     'Simulated replay loaded. Reconnect the journal folder to return to real records.',
                   )
@@ -331,7 +332,7 @@ export function Settings({
                 variant="outline"
                 disabled={!snapshot?.demo || !snapshot.state.active || busy}
                 onClick={() =>
-                  action(
+                  void action(
                     () => command('advance_demo'),
                     'Replay advanced: system, materials, and HGE observation updated.',
                   )
@@ -387,7 +388,7 @@ export function Settings({
                 type="checkbox"
                 checked={preferences.external}
                 onChange={(e) =>
-                  action(() =>
+                  void action(() =>
                     consent('external_opt_in', e.target.checked, { external: e.target.checked }),
                   )
                 }
@@ -414,7 +415,7 @@ export function Settings({
                 type="checkbox"
                 checked={preferences.spansh}
                 onChange={(e) =>
-                  action(() =>
+                  void action(() =>
                     consent('spansh_opt_in', e.target.checked, { spansh: e.target.checked }),
                   )
                 }
@@ -462,7 +463,9 @@ export function Settings({
                 type="checkbox"
                 checked={preferences.ai}
                 onChange={(e) =>
-                  action(() => consent('ai_opt_in', e.target.checked, { ai: e.target.checked }))
+                  void action(() =>
+                    consent('ai_opt_in', e.target.checked, { ai: e.target.checked }),
+                  )
                 }
               />
               Allow on-demand AI sharing of commander context
@@ -487,7 +490,7 @@ export function Settings({
               <Button
                 disabled={!desktop || !key.trim() || busy}
                 onClick={() =>
-                  action(async () => {
+                  void action(async () => {
                     await command('set_api_key', { key });
                     setKey('');
                     update({ keyConfigured: true });
@@ -500,7 +503,7 @@ export function Settings({
                 variant="ghost"
                 disabled={!desktop || !preferences.keyConfigured || busy}
                 onClick={() =>
-                  action(async () => {
+                  void action(async () => {
                     await command('set_api_key', { key: '' });
                     update({ keyConfigured: false });
                   }, 'Stored API key removed.')
@@ -518,7 +521,7 @@ export function Settings({
                 aria-label="AI model"
                 value={preferences.model}
                 onChange={(e) =>
-                  action(() => {
+                  void action(() => {
                     const model = aiModel(e.target.value);
                     return preference('ai_model', model, { model });
                   })
@@ -562,7 +565,7 @@ export function Settings({
                 variant="outline"
                 disabled={!desktop || busy}
                 onClick={() =>
-                  action(async () => {
+                  void action(async () => {
                     const path = await save({
                       title: 'Export SQLite backup',
                       defaultPath: 'frameshift-backup.sqlite',
@@ -581,7 +584,7 @@ export function Settings({
                 variant="outline"
                 disabled={busy}
                 onClick={() =>
-                  action(async () => setDiagnostics(await command<JournalRecord>('diagnostics')))
+                  void action(async () => setDiagnostics(await command<Diagnostics>('diagnostics')))
                 }
               >
                 <RefreshCw size={14} />
@@ -593,9 +596,9 @@ export function Settings({
                 <p>Database: {diagnostics.database_path}</p>
                 <p>
                   {diagnostics.events_processed} journal events processed ·{' '}
-                  {diagnostics.errors?.length ?? 0} recent parse warnings
+                  {diagnostics.errors.length} recent parse warnings
                 </p>
-                {diagnostics.errors?.map((e: JournalRecord, i: number) => (
+                {diagnostics.errors.map((e, i) => (
                   <p className="error-line" key={i}>
                     {e.message} · {e.source} @ {e.position}
                   </p>
