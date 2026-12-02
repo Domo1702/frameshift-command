@@ -192,6 +192,7 @@ function payload(state: State) {
     name && Object.hasOwn(config.profiles, name)
       ? { ...config, layouts: config.profiles[name] }
       : config;
+  const fixture = buildScene(previewMode, config, simulation, now, true);
   return {
     enabled: config.enabled,
     mode,
@@ -212,7 +213,12 @@ function payload(state: State) {
       panels: vrSlots.map((slot) => config.vr.layout.panels[slot]),
     },
     cards: productionScene(mode, layoutConfig, production, now),
-    fixtureCards: buildScene(previewMode, config, simulation, now, true),
+    fixtureCards:
+      config.vr.target === 'desktop'
+        ? fixture
+        : fixture.map((card) =>
+            card.id === 'demo' ? card : { ...card, title: `DEMO · ${card.title}` },
+          ),
   };
 }
 export function useTacticalHudRuntime() {
