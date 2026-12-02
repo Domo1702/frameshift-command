@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "FrameShift Command Preview",
-  "version": "1.0.1-preview.2",
+  "version": "2.0.0-preview.1",
   "identifier": "com.frameshift.command.preview",
   "build": {
     "beforeBuildCommand": "npm run build:hud && npm run build:preview",
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "FrameShift Command v1.0.1 PREVIEW 2",
+        "title": "FrameShift Command v2.0.0 PREVIEW 1",
         "width": 1200,
         "height": 960,
         "minWidth": 560,
