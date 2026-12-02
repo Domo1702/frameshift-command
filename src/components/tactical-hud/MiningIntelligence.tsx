@@ -1,5 +1,6 @@
 import { memo, useEffect, useState, type ReactNode } from 'react';
-import { command, desktop } from '../../lib/bridge';
+import { miningControl, miningDetail, miningReplay } from '../../lib/tactical-hud/client';
+import { desktop } from '../../lib/bridge';
 import {
   tripLabels,
   type MiningDetail,
@@ -300,7 +301,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
       if (pending) return;
       pending = true;
       try {
-        const current = await command<MiningDetail | null>('tactical_hud_mining');
+        const current = await miningDetail();
         if (live) setData(current);
       } catch (error) {
         if (live) setMessage(String(error));
@@ -321,13 +322,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
     setBusy(true);
     setMessage('');
     try {
-      setData(
-        await command<MiningDetail>('tactical_hud_mining_control', {
-          scope: data.scope,
-          action,
-          payload,
-        }),
-      );
+      setData(await miningControl(data.scope, action, payload));
       setSaved((n) => n + 1);
       setMessage('Saved.');
     } catch (error) {
@@ -350,12 +345,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
   async function reviewReplay(cursor: number, scenario = replayScenario) {
     const step = Math.max(0, Math.min(replay?.eventCount ?? 10, cursor));
     try {
-      setReplay(
-        await command<MiningDetail & { eventCount: number }>('tactical_hud_mining_replay', {
-          scenario,
-          cursor: step,
-        }),
-      );
+      setReplay(await miningReplay(scenario, step));
       setReplayStep(step);
     } catch (error) {
       setMessage(String(error));

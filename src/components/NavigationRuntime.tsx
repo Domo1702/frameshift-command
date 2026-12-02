@@ -1,5 +1,5 @@
+import { announce } from '../lib/voice';
 import { useEffect, useRef } from 'react';
-import { command } from '../lib/bridge';
 import {
   emitNotification,
   notificationSystemKey,
@@ -119,7 +119,7 @@ export function NavigationRuntime({
       state.cooldowns.set(kind, now);
       if (n.settings.notifications[kind] || n.settings.game[kind]) void emitNotification(event);
       // WHY: an announcement that fails to queue is dropped; the voice engine reports its own errors in Settings.
-      else if (n.settings.voice[kind]) void command('voice_enqueue', { event }).catch(() => {});
+      else if (n.settings.voice[kind]) void announce(event).catch(() => {});
     }
     if (state.seen.size > 500) state.seen = new Set([...state.seen].slice(-250));
   }, [c, demo, watching, active, now]);

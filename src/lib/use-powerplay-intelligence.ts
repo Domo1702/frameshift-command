@@ -197,3 +197,10 @@ export function currentPowerCommander() {
   const s = useApp.getState();
   return s.snapshot?.state.commanders[s.selected || s.snapshot.state.active || ''];
 }
+
+/** Whether an EliteHub Vault key is in the system credential store. */
+export const powerplayKeyConfigured = () => command<boolean>('powerplay_key_configured');
+/** Stores the EliteHub Vault key; an empty key removes it. */
+export const setPowerplayKey = (key: string) => command<void>('set_powerplay_key', { key });
+/** Forgets cached EliteHub reports; returns how many were removed. */
+export const clearPowerplayCache = () => command<number>('clear_powerplay_cache');

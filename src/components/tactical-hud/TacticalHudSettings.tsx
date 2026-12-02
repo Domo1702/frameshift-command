@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  hudCapabilities,
+  hudExport,
+  hudNotice,
+  hudReplay,
+  type ReplayFrame,
+} from '../../lib/tactical-hud/client';
 import { Crosshair, EyeOff, Play, RefreshCw, Square } from 'lucide-react';
-import { command, desktop } from '../../lib/bridge';
+import { desktop } from '../../lib/bridge';
 import {
   activities,
   anchors,
@@ -253,7 +260,7 @@ export default function TacticalHudSettings() {
   }
   async function downloadDiagnostics() {
     try {
-      const data = await command<unknown>('tactical_hud_export');
+      const data = await hudExport();
       const url = URL.createObjectURL(
         new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
       );
@@ -867,9 +874,8 @@ export default function TacticalHudSettings() {
                       setCapabilities([]);
                       return;
                     }
-                    void command<Capability[]>('tactical_hud_capabilities').then(
-                      setCapabilities,
-                      () => setDiagnosticsMessage('Could not load telemetry capabilities.'),
+                    void hudCapabilities().then(setCapabilities, () =>
+                      setDiagnosticsMessage('Could not load telemetry capabilities.'),
                     );
                   }}
                 >
@@ -1084,7 +1090,7 @@ function NotificationControls({
   }
   async function noticeAction(action: string, id = '') {
     try {
-      applyProduction(await command<Production>('tactical_hud_notice', { action, id }));
+      applyProduction(await hudNotice(action, id));
       setMessage('');
     } catch {
       setMessage('Could not update notification history.');
@@ -1381,13 +1387,6 @@ function NotificationControls({
   );
 }
 
-type ReplayFrame = {
-  cursor: number;
-  total: number;
-  nextDelayMs: number | null;
-  last: string;
-  view: Production;
-};
 const replayScenarios = [
   'Flight and missions',
   'Mining and signals',
@@ -1405,7 +1404,7 @@ function JournalReplay() {
   const [error, setError] = useState(false);
   useEffect(() => {
     let active = true;
-    void command<ReplayFrame>('tactical_hud_replay', { scenario, cursor }).then(
+    void hudReplay(scenario, cursor).then(
       (next) => {
         if (active) {
           setFrame(next);

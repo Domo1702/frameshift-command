@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
-import { spanshResults, spanshRows } from '../lib/spansh';
+import { spanshResults, spanshRows, querySpansh } from '../lib/spansh';
 import { Copy, Wrench } from 'lucide-react';
 import {
   catalog,
@@ -11,7 +11,6 @@ import {
   hasOutfittingIdentity,
   type Module,
 } from '../lib/catalog';
-import { command } from '../lib/bridge';
 import type { Commander, ProviderResult } from '../lib/types';
 import { errorText, formatNumber, formatTime } from '../lib/utils';
 import { SearchInput, ViewHeading } from './Inventory';
@@ -344,8 +343,8 @@ function ComponentTable({
     setBusy(module.id);
     update(module.id, { error: undefined, copied: false });
     try {
-      const result = await command<ProviderResult>('query_spansh', {
-        search: {
+      const result = await querySpansh(
+        {
           kind: 'outfitting',
           system: origin,
           radius,
@@ -354,8 +353,8 @@ function ComponentTable({
           ...(pad !== 'Any' ? { pad } : {}),
           page,
         },
-        refresh: page === 0 && !!lookups[module.id]?.result,
-      });
+        page === 0 && !!lookups[module.id]?.result,
+      );
       if (generation.current !== ticket) return;
       const data = spanshResults(result);
       const more = !data?.results.length && (page + 1) * 50 < (data?.count ?? 0) && page < 19;

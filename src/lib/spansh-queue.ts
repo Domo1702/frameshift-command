@@ -1,4 +1,4 @@
-import { command } from './bridge';
+import { querySpansh } from './spansh';
 import type { ProviderResult } from './types';
 import type { NearbySearch } from './generated/NearbySearch';
 import { errorText } from './utils';
@@ -59,19 +59,13 @@ async function drain() {
         lastStart = Date.now();
         let result: ProviderResult;
         try {
-          result = await command<ProviderResult>('query_spansh', {
-            search: task.search,
-            refresh: task.refresh,
-          });
+          result = await querySpansh(task.search, task.refresh);
         } catch (error) {
           if (!/throttled/i.test(errorText(error))) throw error;
           await wait(1600, task.signal);
           task.signal.throwIfAborted();
           lastStart = Date.now();
-          result = await command<ProviderResult>('query_spansh', {
-            search: task.search,
-            refresh: task.refresh,
-          });
+          result = await querySpansh(task.search, task.refresh);
         }
         task.signal.throwIfAborted();
         task.resolve(result);

@@ -1,7 +1,8 @@
+import { powerplayHistory } from '../../lib/powerplay-workspace';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ExternalLink, Flag, Shield } from 'lucide-react';
 import type { Commander } from '../../lib/types';
-import { command, desktop } from '../../lib/bridge';
+import { desktop } from '../../lib/bridge';
 import { formatNumber, formatTime } from '../../lib/utils';
 import {
   freshness,
@@ -298,13 +299,10 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
   useEffect(() => {
     if (!fetching || !commanderId) return;
     let cancelled = false;
-    void command<{ rows: PowerActivity[]; count: number }>('powerplay_history', {
-      commander: commanderId,
-      filters: {
-        ...filters,
-        from: filters.from ? `${filters.from}T00:00:00Z` : '',
-        to: filters.to ? `${filters.to}T23:59:59.999Z` : '',
-      },
+    void powerplayHistory(commanderId, {
+      ...filters,
+      from: filters.from ? `${filters.from}T00:00:00Z` : '',
+      to: filters.to ? `${filters.to}T23:59:59.999Z` : '',
     })
       .then((r) => {
         if (!cancelled) setResult(r);

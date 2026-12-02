@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { queryEdsm } from '../lib/edsm';
 import {
   Binary,
   Box,
@@ -27,12 +28,11 @@ import {
   Star,
   type LucideIcon,
 } from 'lucide-react';
-import type { Commander, Page, ProviderResult } from '../lib/types';
+import type { Commander, Page } from '../lib/types';
 import { currentStation, stationKind, stationTypeKey } from '../lib/station-location';
 import { matchStationReport, stationServices } from '../lib/station-services';
 import { record, text } from '../lib/source-row';
 import { stationBackground } from '../lib/console-artwork';
-import { command } from '../lib/bridge';
 import { formatNumber, formatTime, humanize } from '../lib/utils';
 import { useApp } from '../lib/store';
 import { Panel } from './ui/panel';
@@ -117,8 +117,7 @@ export function DockedLocation({
   const system = station?.StarSystem ?? '';
   const reports = useQuery({
     queryKey: ['EDSM', 'stations', system, externalEnabled],
-    queryFn: () =>
-      command<ProviderResult>('query_galaxy', { kind: 'stations', system, refresh: false }),
+    queryFn: () => queryEdsm('stations', system),
     enabled: externalEnabled && !demo && !!station,
     staleTime: 60 * 60 * 1000,
     retry: false,

@@ -1,6 +1,6 @@
+import { announce } from '../lib/voice';
 import { useEffect, useRef } from 'react';
 import type { Commander } from '../lib/types';
-import { command } from '../lib/bridge';
 import { emitNotification } from '../lib/notifications';
 import { alertNotification } from '../lib/operations-alerts';
 
@@ -37,7 +37,7 @@ export function OperationsRuntime({
       const event = alertNotification(c, alert);
       if (alert.popup) void emitNotification(event);
       // WHY: an announcement that fails to queue is dropped; the voice engine reports its own errors in Settings.
-      else if (alert.speech) void command('voice_enqueue', { event }).catch(() => {});
+      else if (alert.speech) void announce(event).catch(() => {});
     }
   }, [c, demo, watching, active]);
   return null;

@@ -1,3 +1,5 @@
+import type { AiModel } from '../lib/generated/AiModel';
+import { askAssistant } from '../lib/assistant';
 import { useEffect, useRef, useState } from 'react';
 import { Orbit, Pickaxe, Send, Route, Sparkles, ExternalLink } from 'lucide-react';
 import type { Commander } from '../lib/types';
@@ -16,7 +18,6 @@ import { stationBackground } from '../lib/console-artwork';
 import { formatNumber as n, humanize } from '../lib/utils';
 import { shipName } from '../lib/catalog';
 import { useApp } from '../lib/store';
-import { command } from '../lib/bridge';
 import { CopyButton, CommodityIcon } from './MarketResults';
 
 type Navigate = (tab: TradingTab, commodity?: string) => void;
@@ -440,7 +441,7 @@ export function MarketAssistant({
   rows: MarketRow[];
   navigate: Navigate;
   aiReady: boolean;
-  model: string;
+  model: AiModel;
   inspect: (row: MarketRow) => void;
 }) {
   const [question, setQuestion] = useState(''),
@@ -505,11 +506,11 @@ export function MarketAssistant({
     setBusy(true);
     const token = ++requestId.current;
     try {
-      const result = await command<{ text: string }>('ask_ai', {
-        commanderId: c?.id,
+      const result = await askAssistant(
+        `${question}\nUse get_market_reports for the most recently cached commodity reports. Explain observation ages and unknowns. Do not invent prices.`,
         model,
-        question: `${question}\nUse get_market_reports for the most recently cached commodity reports. Explain observation ages and unknowns. Do not invent prices.`,
-      });
+        c?.id,
+      );
       if (token === requestId.current) setAnswer(result.text);
     } catch (e) {
       setAnswer(String(e));

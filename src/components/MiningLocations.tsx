@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { Globe2, Mountain, Orbit } from 'lucide-react';
 import type { Commander, ProviderResult } from '../lib/types';
 import type { NearbySearch } from '../lib/generated/NearbySearch';
-import { spanshResults } from '../lib/spansh';
+import { spanshResults, querySpansh } from '../lib/spansh';
 import { miningCatalogue } from '../lib/intelligence';
 import { miningBodyRows, type MiningLocationKind } from '../lib/mining';
 import { useApp } from '../lib/store';
-import { command } from '../lib/bridge';
 import { errorText, formatNumber, formatTime } from '../lib/utils';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
@@ -54,7 +53,7 @@ export function MiningLocations({
     setBusy(true);
     setError('');
     try {
-      setResult(await command<ProviderResult>('query_spansh', { search: query, refresh }));
+      setResult(await querySpansh(query, refresh));
       setLastSearch(query);
     } catch (e) {
       setError(errorText(e));

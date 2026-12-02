@@ -9,6 +9,7 @@ import {
   normalizeNotificationSettings,
   type NotificationArchive,
   type NotificationInput,
+  type NotificationCurrent,
   type NotificationSettings,
 } from './notification-core';
 export * from './notification-core';
@@ -135,3 +136,16 @@ export async function refreshOverlayStatus() {
     });
   }
 }
+
+/** A notice as the game overlay shows it, with the overlay's own settings. */
+export type OverlayPresentation = NotificationCurrent & {
+  settings: NotificationSettings['overlay'];
+};
+/** The game overlay's state, read fresh (delivery checks the game is in front at that moment). */
+export const readOverlayStatus = () => command<OverlayStatus>('notification_overlay_status');
+/** Shows a notice on the game overlay, or clears it with null; true when the overlay can show it. */
+export const presentOnOverlay = (presentation: OverlayPresentation | null) =>
+  command<boolean>('notification_overlay_present', { presentation });
+/** The overlay window reports that it is ready (null) or showing the notice with this id. */
+export const overlayReady = (id: string | null) =>
+  command<void>('notification_overlay_ready', { id });

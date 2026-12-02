@@ -1,4 +1,4 @@
-import { command } from './bridge';
+import { listBuilds } from './saved-builds';
 import {
   buildParts,
   commanderFid,
@@ -23,7 +23,7 @@ export type ShipBuildVoice = {
 };
 
 async function savedBuilds(commander: Commander): Promise<unknown[]> {
-  return command<unknown[]>('list_builds', { commanderId: commander.id });
+  return listBuilds(commander.id);
 }
 
 export const shipBuildVoice: ShipBuildVoice = {

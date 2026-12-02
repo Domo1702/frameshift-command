@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { command, desktop } from './bridge';
 import { serialQueue } from './serial-queue';
+import type { NotificationInput } from './notification-core';
 
 export const voiceCategories = ['hge', 'exobiology', 'mining', 'other'] as const;
 export type VoiceCategory = (typeof voiceCategories)[number];
@@ -75,3 +76,6 @@ export async function voiceAction(
     useVoice.setState({ error: String(e) });
   }
 }
+
+/** Queues a notification to be spoken (voice only, no card); the voice engine reports its own errors. */
+export const announce = (event: NotificationInput) => command<void>('voice_enqueue', { event });

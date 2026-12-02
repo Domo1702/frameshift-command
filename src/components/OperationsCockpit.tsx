@@ -1,4 +1,6 @@
+import { operationsControl } from '../lib/operations-control';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { readPreference, savePreference } from '../lib/preferences';
 import {
   Activity,
   Boxes,
@@ -16,7 +18,6 @@ import {
   TriangleAlert,
   Wrench,
 } from 'lucide-react';
-import { command } from '../lib/bridge';
 import { useApp } from '../lib/store';
 import type { Commander } from '../lib/types';
 import type { OperationFields } from '../lib/generated/OperationFields';
@@ -610,13 +611,7 @@ export function OperationsCockpit({
   async function action(name: 'start' | 'stop' | 'reset' | 'settings', value?: CockpitPreferences) {
     if (!c) return;
     try {
-      await command('operations_control', {
-        commanderId: c.id,
-        demo,
-        kind,
-        action: name,
-        settings: value ?? null,
-      });
+      await operationsControl(c.id, demo, kind, name, value ?? null);
       setError('');
       return true;
     } catch (e) {
@@ -1113,10 +1108,10 @@ export function MiningWorkspace({
   );
   useEffect(() => {
     let dead = false;
-    void command<string | null>('get_preference', { key: `operations_mining_view:${scope}` })
+    void readPreference(`operations_mining_view:${scope}`)
       .then((value) => {
-        if (!dead && ['Locations', 'Live Mining'].includes(value ?? ''))
-          setView(value as 'Locations' | 'Live Mining');
+        const stored = (['Locations', 'Live Mining'] as const).find((v) => v === value);
+        if (!dead && stored) setView(stored);
       })
       .catch(() => {
         if (!dead) setError('Mining view preference could not be loaded.');
@@ -1132,10 +1127,9 @@ export function MiningWorkspace({
           aria-pressed={view === 'Live Mining'}
           onClick={() => {
             setView('Live Mining');
-            void command('set_preference', {
-              key: `operations_mining_view:${scope}`,
-              value: 'Live Mining',
-            }).catch(() => setError('Mining view preference could not be saved.'));
+            void savePreference(`operations_mining_view:${scope}`, 'Live Mining').catch(() =>
+              setError('Mining view preference could not be saved.'),
+            );
           }}
         >
           Live Mining
@@ -1144,10 +1138,9 @@ export function MiningWorkspace({
           aria-pressed={view === 'Locations'}
           onClick={() => {
             setView('Locations');
-            void command('set_preference', {
-              key: `operations_mining_view:${scope}`,
-              value: 'Locations',
-            }).catch(() => setError('Mining view preference could not be saved.'));
+            void savePreference(`operations_mining_view:${scope}`, 'Locations').catch(() =>
+              setError('Mining view preference could not be saved.'),
+            );
           }}
         >
           Locations & Searches

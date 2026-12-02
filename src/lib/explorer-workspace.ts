@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { settingsStorage } from './settings-storage';
 import { command, desktop } from './bridge';
 import type { Waypoint } from './explorer';
+import type { Observation } from './types';
 import { defaultIntelligencePreferences, type IntelligencePreferences } from './exobiology-prefs';
 import { serialQueue } from './serial-queue';
 export const explorerViews = ['Overview', 'Active Route', 'System & Bodies', 'Exobiology'] as const;
@@ -111,3 +112,7 @@ export function exportCsv(name: string, content: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
+
+/** Every observation the Explorer stored for the commander (the History view's table). */
+export const explorerHistory = (commanderId: string | undefined) =>
+  command<Observation[]>('explorer_history', { commander: commanderId });

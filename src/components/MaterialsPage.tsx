@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { readPreference, savePreference } from '../lib/preferences';
 import { Boxes, Database, Gem, Search, Star, Wrench, RotateCcw, Compass } from 'lucide-react';
 import { catalog } from '../lib/catalog';
 import {
@@ -16,7 +17,6 @@ import {
 } from '../lib/materials-inventory';
 import type { Build } from '../lib/builder';
 import type { Commander } from '../lib/types';
-import { command } from '../lib/bridge';
 import { useApp } from '../lib/store';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
 import { MaterialDetails } from './MaterialDetails';
@@ -108,10 +108,7 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
   useEffect(() => {
     const tickets = generation;
     const ticket = ++tickets.current;
-    void command<{ category?: MaterialCategory; filter?: Partial<MaterialFilters> } | null>(
-      'get_preference',
-      { key: scope },
-    )
+    void readPreference(scope)
       .then((value) => {
         if (ticket !== tickets.current) return;
         const parsed = parseMaterialView(value);
@@ -128,9 +125,7 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
   }, [scope]);
   useEffect(() => {
     if (!ready) return;
-    void command('set_preference', { key: scope, value: { category, filter } }).catch((e) =>
-      setError(String(e)),
-    );
+    void savePreference(scope, { category, filter }).catch((e) => setError(String(e)));
   }, [category, filter, scope, ready]);
   const inventory = useMemo(
     () => materialInventory(c, builds, plans.value.goals),

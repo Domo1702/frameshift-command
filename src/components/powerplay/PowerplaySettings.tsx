@@ -1,5 +1,10 @@
+import {
+  clearPowerplayCache,
+  powerplayKeyConfigured,
+  setPowerplayKey,
+} from '../../lib/use-powerplay-intelligence';
 import { useEffect, useState } from 'react';
-import { command, desktop } from '../../lib/bridge';
+import { desktop } from '../../lib/bridge';
 import { powers } from '../../lib/powerplay';
 import {
   loadPowerIntelligencePrefs,
@@ -15,7 +20,7 @@ export function PowerplaySettings() {
   useEffect(() => {
     void loadPowerIntelligencePrefs();
     if (desktop)
-      void command<boolean>('powerplay_key_configured')
+      void powerplayKeyConfigured()
         .then(setConfigured)
         .catch(() => {});
   }, []);
@@ -26,7 +31,7 @@ export function PowerplaySettings() {
     setBusy(true);
     setMessage('');
     try {
-      await command('set_powerplay_key', { key: remove ? '' : key });
+      await setPowerplayKey(remove ? '' : key);
       setKey('');
       setConfigured(!remove);
       setMessage(
@@ -43,7 +48,7 @@ export function PowerplaySettings() {
   async function clearCache() {
     setBusy(true);
     try {
-      const n = await command<number>('clear_powerplay_cache');
+      const n = await clearPowerplayCache();
       window.dispatchEvent(new Event('frameshift-powerplay-cache-cleared'));
       setMessage(
         `${n ?? 0} cached searches cleared. Local journal records, targets and provider backoff retained.`,

@@ -1,7 +1,9 @@
+import type { AiModel } from '../lib/generated/AiModel';
+import { askAssistant } from '../lib/assistant';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, Sparkles } from 'lucide-react';
 import type { Commander } from '../lib/types';
-import { command, desktop } from '../lib/bridge';
+import { desktop } from '../lib/bridge';
 import { errorText } from '../lib/utils';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
@@ -22,7 +24,7 @@ export function Assistant({
   initialQuestion: string;
   enabled: boolean;
   keyConfigured: boolean;
-  model: string;
+  model: AiModel;
   demo: boolean;
   applyDraft: (build: Build) => void;
 }) {
@@ -59,11 +61,7 @@ export function Assistant({
     setMessages((m) => [...m, { role: 'user', content: q }]);
     setQuestion('');
     try {
-      const answer = await command<{ text: string; proposals: unknown[] }>('ask_ai', {
-        question: q,
-        model,
-        commanderId: c.id,
-      });
+      const answer = await askAssistant(q, model, c.id);
       if (version !== requestVersion.current) return;
       const drafts = (answer.proposals ?? []).slice(0, 3).map(proposalDraft);
       setMessages((m) => [...m, { role: 'assistant', content: answer.text, drafts }]);

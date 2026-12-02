@@ -1,8 +1,8 @@
 import { useState } from 'react';
+import { queryEdsm } from '../lib/edsm';
 import { Route } from 'lucide-react';
 import { coordinates, orderMissionStops, type Stop } from '../lib/routes';
-import type { Commander, ProviderResult } from '../lib/types';
-import { command } from '../lib/bridge';
+import type { Commander } from '../lib/types';
 import { errorText, formatNumber } from '../lib/utils';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
@@ -60,11 +60,7 @@ export function MissionRoute({
       for (const system of [...destinations.keys()]
         .filter((s, i) => !candidates[i] && !excluded.includes(s))
         .slice(0, 20)) {
-        const result = await command<ProviderResult>('query_galaxy', {
-          kind: 'system',
-          system,
-          refresh: false,
-        });
+        const result = await queryEdsm('system', system);
         const coords = coordinates(result.data.coords);
         if (!coords) throw new Error(`Coordinates unavailable: ${system}`);
         next[system] = {

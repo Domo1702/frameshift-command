@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Globe2, Radar, ScanLine, ArrowLeft, ArrowRight, Copy, Check } from 'lucide-react';
-import { command } from '../lib/bridge';
 import type { Commander, ProviderResult } from '../lib/types';
 import type { NearbySearch } from '../lib/generated/NearbySearch';
 import { errorText, formatNumber, formatTime } from '../lib/utils';
@@ -14,7 +13,13 @@ import {
   hotspotCommodities,
   marketFreshness,
 } from '../lib/intelligence';
-import { spanshResults, spanshRows, type SpanshMarketEntry, type SpanshRow } from '../lib/spansh';
+import {
+  spanshResults,
+  spanshRows,
+  type SpanshMarketEntry,
+  type SpanshRow,
+  querySpansh,
+} from '../lib/spansh';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
 import { Empty } from './records';
@@ -160,7 +165,7 @@ export function Nearby({
     setBusy(true);
     setError('');
     try {
-      const data = await command<ProviderResult>('query_spansh', { search: query, refresh });
+      const data = await querySpansh(query, refresh);
       setResult(data);
       setLastSearch(query);
     } catch (e) {

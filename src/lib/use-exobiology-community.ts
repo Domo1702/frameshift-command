@@ -118,3 +118,6 @@ export function useExobiologyCommunity(
               : '',
   };
 }
+
+/** Forgets cached Canonn reports. */
+export const clearExobiologyCache = () => command<void>('clear_exobiology_cache');

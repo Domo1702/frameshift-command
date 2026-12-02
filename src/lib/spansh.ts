@@ -1,4 +1,6 @@
+import { command } from './bridge';
 import type { ProviderResult } from './types';
+import type { NearbySearch } from './generated/NearbySearch';
 
 /** A signal Spansh reports on a ring or a body: a hotspot mineral, or a site type such as "Planetary Mining Location". */
 export type SpanshSignal = { name?: string; count?: number };
@@ -103,4 +105,12 @@ export function spanshResults(result?: ProviderResult | null): SpanshResults | u
 /** The rows of a Spansh result; none when there is no result or it has no rows. */
 export function spanshRows(result?: ProviderResult | null): SpanshRow[] {
   return spanshResults(result)?.results ?? [];
+}
+
+/**
+ * Runs a nearby search on Spansh through the backend, which caches the answer and needs the commander's consent.
+ * `refresh` skips the cache. Background scans go through `queuedSpansh`, which paces them.
+ */
+export function querySpansh(search: NearbySearch, refresh = false): Promise<ProviderResult> {
+  return command<ProviderResult>('query_spansh', { search, refresh });
 }

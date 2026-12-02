@@ -26,10 +26,20 @@ import {
   Bell,
   Box,
 } from 'lucide-react';
-import { command, desktop, subscribe } from './lib/bridge';
+import { desktop, refreshSnapshot, subscribe } from './lib/bridge';
+import { readPreference } from './lib/preferences';
+import { assistantKeyConfigured } from './lib/assistant';
+import { listBuilds } from './lib/saved-builds';
+import {
+  advanceDemo,
+  connectJournal,
+  detectJournalDirectory,
+  selectCommander,
+  startDemo,
+} from './lib/journal-connection';
 import { applicationVersion, previewBuild } from './lib/build-info';
 import { useApp } from './lib/store';
-import type { Page, Snapshot } from './lib/types';
+import type { Page } from './lib/types';
 import type { Build } from './lib/builder';
 import { shipName } from './lib/catalog';
 import { errorText, formatNumber, formatTime } from './lib/utils';
@@ -64,7 +74,6 @@ import { ExplorerOperations } from './components/ExplorerOperations';
 import { ExplorerNotifications } from './components/explorer/ExplorerNotifications';
 import { PowerplayIntelligenceRuntime } from './components/powerplay/PowerplayIntelligenceRuntime';
 import { aiModel, defaultAiModel } from './lib/ai-models';
-import type { CommandName } from './lib/generated/commands';
 const navigation: { name: Page; label?: string; icon: typeof Home; section?: string }[] = [
   { name: 'Dashboard', icon: Home },
   { name: 'Live Galaxy', label: 'System Search', icon: Search, section: 'GALAXY INTELLIGENCE' },
@@ -147,8 +156,7 @@ export function App() {
     setBuilds([]);
   }
   useEffect(() => {
-    if (desktop && c?.id)
-      void command('select_commander', { id: c.id }).catch((e) => setError(errorText(e)));
+    if (desktop && c?.id) void selectCommander(c.id).catch((e) => setError(errorText(e)));
   }, [c?.id, demo, setError]);
   const settingsError = useSettingsStorage((s) => s.error);
   useEffect(() => {
@@ -170,19 +178,19 @@ export function App() {
           return;
         }
         unlisten = stop;
-        const initial = await command<Snapshot>('get_snapshot');
+        const initial = await refreshSnapshot();
         if (!disposed) setSnapshot(initial);
       } catch (e) {
         if (!disposed) setError(errorText(e));
       }
     })();
     void Promise.all([
-      command<boolean | null>('get_preference', { key: 'external_opt_in' }),
-      command<boolean | null>('get_preference', { key: 'ai_opt_in' }),
-      command<string | null>('get_preference', { key: 'ai_model' }),
-      command<boolean>('api_key_configured'),
-      command<string | null>('detect_directory'),
-      command<boolean | null>('get_preference', { key: 'spansh_opt_in' }),
+      readPreference('external_opt_in'),
+      readPreference('ai_opt_in'),
+      readPreference('ai_model'),
+      assistantKeyConfigured(),
+      detectJournalDirectory(),
+      readPreference('spansh_opt_in'),
     ])
       .then(([external, ai, model, keyConfigured, directory, spansh]) => {
         if (!disposed) {
@@ -206,12 +214,12 @@ export function App() {
   }, [setSnapshot, setError]);
   async function refreshBuilds() {
     const context = buildContext;
-    const next = await command<Build[]>('list_builds', { commanderId: activeId ?? null });
+    const next = await listBuilds(activeId ?? null);
     if (currentBuildContext.current === context) setBuilds(next);
   }
   useEffect(() => {
     let disposed = false;
-    void command<Build[]>('list_builds', { commanderId: activeId ?? null })
+    void listBuilds(activeId ?? null)
       .then((b) => {
         if (!disposed) setBuilds(b);
       })
@@ -220,9 +228,9 @@ export function App() {
       disposed = true;
     };
   }, [activeId, demo, setError]);
-  async function act(name: CommandName, args = {}) {
+  async function act(task: () => Promise<unknown>) {
     try {
-      await command(name, args);
+      await task();
     } catch (e) {
       setError(errorText(e));
     }
@@ -528,11 +536,11 @@ export function App() {
               records shown here are simulated.
             </span>
             {snapshot?.state.active ? (
-              <button onClick={() => void act('advance_demo')}>
+              <button onClick={() => void act(advanceDemo)}>
                 Advance replay <ArrowRight size={13} />
               </button>
             ) : (
-              <button onClick={() => void act('start_demo')}>
+              <button onClick={() => void act(startDemo)}>
                 Load replay <ArrowRight size={13} />
               </button>
             )}
@@ -557,13 +565,13 @@ export function App() {
               <div className="onboarding-actions">
                 <Button
                   onClick={() => {
-                    if (detected) void act('connect_journal', { directory: detected });
+                    if (detected) void act(() => connectJournal(detected));
                     else setPage('Settings');
                   }}
                 >
                   {detected ? 'Import detected journals' : 'Connect journals'}
                 </Button>
-                <Button variant="outline" onClick={() => void act('start_demo')}>
+                <Button variant="outline" onClick={() => void act(startDemo)}>
                   <Play size={14} />
                   Try simulated replay
                 </Button>

@@ -44,3 +44,5 @@ export async function subscribe(fn: (s: Snapshot) => void): Promise<() => void> 
   }
   return subscribePreview(fn);
 }
+/** Reads the whole state from the backend again (normally it arrives as a stream of changes). */
+export const refreshSnapshot = () => command<Snapshot>('get_snapshot');

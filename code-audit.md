@@ -1681,6 +1681,15 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     longer compiles (all 77 current call names matched). The CI staleness check covers the file. Next: typed arguments and
     results per command, and moving inline calls out of components into feature modules or React Query hooks as each
     screen is worked on.
+    **Status: resolved** (group 2). Screens no longer name backend commands: each command has one typed function in
+    the module that owns its feature, with its arguments and result typed there. New modules: `edsm.ts`
+    (`queryEdsm`, the five lookup kinds the backend accepts), `preferences.ts`, `journal-connection.ts`,
+    `assistant.ts`, `database.ts`, `saved-builds.ts`, `operations-control.ts` and `tactical-hud/client.ts`; others
+    went into their feature's existing module (`querySpansh` in `spansh.ts`, overlay calls in `notifications.ts`,
+    `announce` in `voice.ts`, Powerplay, Explorer and exobiology calls in theirs). Preferences read in screens are
+    `unknown` and checked where used. The one exception is `VoiceLibrary.tsx`, which passes voice-library commands
+    through a generic helper; it stays with the voice-engine work. Not done: the typed command map (name to argument
+    and result types) for the data layer, which still calls `command` directly.
 
 ### Low
 

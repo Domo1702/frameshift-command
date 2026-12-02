@@ -1,4 +1,14 @@
+import {
+  advanceDemo,
+  connectJournal,
+  detectJournalDirectory,
+  disconnectJournal,
+  startDemo,
+} from '../lib/journal-connection';
+import { setAssistantKey } from '../lib/assistant';
+import { exportBackup, readDiagnostics } from '../lib/database';
 import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'react';
+import { savePreference } from '../lib/preferences';
 import {
   Bell,
   ChevronRight,
@@ -17,7 +27,7 @@ import {
 } from 'lucide-react';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { command, desktop } from '../lib/bridge';
+import { desktop } from '../lib/bridge';
 import { applicationVersion } from '../lib/build-info';
 import type { Snapshot } from '../lib/types';
 import { errorText } from '../lib/utils';
@@ -141,7 +151,7 @@ export function Settings({
   useEffect(() => {
     if (!journalOpen || directoryDraft !== null || savedDirectory) return;
     let cancelled = false;
-    void command<string | null>('detect_directory')
+    void detectJournalDirectory()
       .then((path) => {
         if (!cancelled && path) setDirectory((current) => current ?? path);
       })
@@ -164,7 +174,7 @@ export function Settings({
     }
   }
   async function preference(key: string, value: unknown, state: Partial<Preferences>) {
-    await command('set_preference', { key, value });
+    await savePreference(key, value);
     update(state);
   }
   /** Consents go through the shared consent store, so every screen sees the change at once. */
@@ -211,7 +221,7 @@ export function Settings({
                 disabled={!desktop || !directory.trim() || busy}
                 onClick={() =>
                   void action(
-                    () => command('connect_journal', { directory: directory.trim() }),
+                    () => connectJournal(directory.trim()),
                     'Import started. Your journal files remain read-only.',
                   )
                 }
@@ -222,7 +232,7 @@ export function Settings({
                 variant="ghost"
                 disabled={busy}
                 onClick={() =>
-                  void action(() => command('disconnect_journal'), 'Journal watcher disconnected.')
+                  void action(() => disconnectJournal(), 'Journal watcher disconnected.')
                 }
               >
                 Disconnect
@@ -320,7 +330,7 @@ export function Settings({
                 disabled={busy}
                 onClick={() =>
                   void action(
-                    () => command('start_demo'),
+                    () => startDemo(),
                     'Simulated replay loaded. Reconnect the journal folder to return to real records.',
                   )
                 }
@@ -333,7 +343,7 @@ export function Settings({
                 disabled={!snapshot?.demo || !snapshot.state.active || busy}
                 onClick={() =>
                   void action(
-                    () => command('advance_demo'),
+                    () => advanceDemo(),
                     'Replay advanced: system, materials, and HGE observation updated.',
                   )
                 }
@@ -491,7 +501,7 @@ export function Settings({
                 disabled={!desktop || !key.trim() || busy}
                 onClick={() =>
                   void action(async () => {
-                    await command('set_api_key', { key });
+                    await setAssistantKey(key);
                     setKey('');
                     update({ keyConfigured: true });
                   }, 'API key stored in your system credential store.')
@@ -504,7 +514,7 @@ export function Settings({
                 disabled={!desktop || !preferences.keyConfigured || busy}
                 onClick={() =>
                   void action(async () => {
-                    await command('set_api_key', { key: '' });
+                    await setAssistantKey('');
                     update({ keyConfigured: false });
                   }, 'Stored API key removed.')
                 }
@@ -572,7 +582,7 @@ export function Settings({
                       filters: [{ name: 'SQLite backup', extensions: ['sqlite'] }],
                     });
                     if (path) {
-                      await command('export_backup', { path });
+                      await exportBackup(path);
                       setNotice('Consistent SQLite backup exported.');
                     }
                   })
@@ -583,9 +593,7 @@ export function Settings({
               <Button
                 variant="outline"
                 disabled={busy}
-                onClick={() =>
-                  void action(async () => setDiagnostics(await command<Diagnostics>('diagnostics')))
-                }
+                onClick={() => void action(async () => setDiagnostics(await readDiagnostics()))}
               >
                 <RefreshCw size={14} />
                 Read diagnostics

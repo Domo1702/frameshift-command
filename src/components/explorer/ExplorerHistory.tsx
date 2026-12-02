@@ -1,7 +1,7 @@
+import { explorerHistory } from '../../lib/explorer-workspace';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
-import { command } from '../../lib/bridge';
 import type { Commander, Observation, Organic, Sale } from '../../lib/types';
 import { csv, known, organicName, type ExplorerIndex } from '../../lib/explorer';
 import { exportCsv } from '../../lib/explorer-workspace';
@@ -85,7 +85,7 @@ export function ExplorerHistory({
   // The full history stays in the database; it is read when this view opens, and again when a new observation arrives.
   const history = useQuery({
     queryKey: ['explorer_history', commander?.id, commander?.explorer?.latest_id],
-    queryFn: () => command<Observation[]>('explorer_history', { commander: commander?.id }),
+    queryFn: () => explorerHistory(commander?.id),
     enabled: !!commander,
     placeholderData: (previous) => previous,
   });

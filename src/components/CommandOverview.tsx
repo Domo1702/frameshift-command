@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { spanshRows } from '../lib/spansh';
+import { spanshRows, querySpansh } from '../lib/spansh';
 import {
   ArrowRight,
   CircleDot,
@@ -11,7 +11,6 @@ import {
   Wrench,
 } from 'lucide-react';
 import type { Commander, ProviderResult } from '../lib/types';
-import { command } from '../lib/bridge';
 import { errorText, formatNumber, formatTime, humanize } from '../lib/utils';
 import { useApp } from '../lib/store';
 import { Empty, useNow } from './records';
@@ -201,9 +200,11 @@ export function CommandTraders({
     setBusy(true);
     setError('');
     try {
-      const data = await command<ProviderResult>('query_spansh', {
-        search: { kind: 'traders', system: c.system.StarSystem, radius: 100, category },
-        refresh: false,
+      const data = await querySpansh({
+        kind: 'traders',
+        system: c.system.StarSystem,
+        radius: 100,
+        category,
       });
       if (generation.current === ticket) setResult(data);
     } catch (e) {

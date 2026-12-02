@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useEffectEvent, useLayoutEffect } from 'react';
+import { queryEdsm } from '../lib/edsm';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
@@ -12,7 +13,6 @@ import {
   Star,
   Wrench,
 } from 'lucide-react';
-import { command } from '../lib/bridge';
 import { materialByName, normalize } from '../lib/catalog';
 import type { Commander, ProviderResult, Page } from '../lib/types';
 import { useApp } from '../lib/store';
@@ -342,11 +342,9 @@ export function SystemSearch({
           queryKey: ['system-intelligence', scope, kind, selectedName, detailSerial],
           staleTime: 6 * 3600000,
           queryFn: async () => {
-            const report = await command<ProviderResult>('query_galaxy', {
-              kind,
-              system: selectedName,
-              refresh: detailSerial > 0,
+            const report = await queryEdsm(kind, selectedName, {
               radius: 100,
+              refresh: detailSerial > 0,
             });
             if (systemKey(text(report.data.name) ?? '') !== systemKey(selectedName))
               throw Error(`Mismatched ${kind} response discarded`);
@@ -415,31 +413,21 @@ export function SystemSearch({
         localIndex.get(systemKey(ref))?.coords ?? session.details[systemKey(ref)]?.coords ?? null;
       const external = !demo && !f.localOnly;
       if (external && f.name.trim() && enabled && mode === 'Systems') {
-        const exact = await command<ProviderResult>('query_galaxy', {
-          kind: 'system',
-          system: f.name.trim(),
-          radius: 100,
-          refresh,
-        });
-        if (systemKey(text(exact.data.name) ?? '') !== systemKey(f.name))
+        const exact = await queryEdsm('system', f.name.trim(), { radius: 100, refresh });
+        // EDSM's spelling of the name, which the station and faction lookups use.
+        const exactName = text(exact.data.name) ?? '';
+        if (systemKey(exactName) !== systemKey(f.name))
           throw Error('Exact lookup returned a different system; result discarded.');
         const parsed = systemIntel(exact.data, exact);
         if (parsed) candidates = [mergeIntelligence(parsed, {}, localIntelligence(c, parsed.name))];
         if (f.services.length || f.pad !== 'Any' || f.state !== 'All' || f.excludePlanetary) {
-          const stationReport = await command<ProviderResult>('query_galaxy', {
-            kind: 'stations',
-            system: exact.data.name,
+          const stationReport = await queryEdsm('stations', exactName, {
             radius: 100,
             refresh,
           });
           const factionReport =
             f.state !== 'All'
-              ? await command<ProviderResult>('query_galaxy', {
-                  kind: 'factions',
-                  system: exact.data.name,
-                  radius: 100,
-                  refresh,
-                })
+              ? await queryEdsm('factions', exactName, { radius: 100, refresh })
               : undefined;
           candidates = candidates.map((r) =>
             mergeIntelligence(
@@ -479,12 +467,7 @@ export function SystemSearch({
         } catch (error) {
           controller.signal.throwIfAborted();
           if (serviceMode || !enabled) throw error;
-          const fallback = await command<ProviderResult>('query_galaxy', {
-            kind: 'nearby',
-            system: ref,
-            radius: f.radius,
-            refresh,
-          });
+          const fallback = await queryEdsm('nearby', ref, { radius: f.radius, refresh });
           const results = Array.isArray(fallback.data) ? fallback.data : [];
           report = { ...fallback, data: { results, count: results.length, page: 0 } };
           controller.signal.throwIfAborted();
@@ -528,12 +511,7 @@ export function SystemSearch({
             ? `Spansh page ${page + 1}: up to 50 ${serviceMode ? 'station' : 'system'} reports; filters and sorting apply within this page${f.serviceMatch === 'any' ? ' · ANY services matched within page' : ''}`
             : 'EDSM sphere fallback · filters apply to returned known records only';
       } else if (external && enabled && !f.name.trim() && mode === 'Systems') {
-        report = await command<ProviderResult>('query_galaxy', {
-          kind: 'nearby',
-          system: ref,
-          radius: f.radius,
-          refresh,
-        });
+        report = await queryEdsm('nearby', ref, { radius: f.radius, refresh });
         // EDSM's sphere lookup returns a list of systems.
         candidates = sourceRows(report.data).flatMap((row) => {
           const r = systemIntel(row, report);
@@ -543,18 +521,8 @@ export function SystemSearch({
         coverage = 'EDSM sphere records · filters apply only to returned records';
       } else if (external && enabled && mode === 'Stations & Services') {
         const [system, stations] = await Promise.all([
-          command<ProviderResult>('query_galaxy', {
-            kind: 'system',
-            system: ref,
-            radius: 100,
-            refresh,
-          }),
-          command<ProviderResult>('query_galaxy', {
-            kind: 'stations',
-            system: ref,
-            radius: 100,
-            refresh,
-          }),
+          queryEdsm('system', ref, { radius: 100, refresh }),
+          queryEdsm('stations', ref, { radius: 100, refresh }),
         ]);
         const parsed = systemIntel(system.data, system);
         candidates = parsed
@@ -578,12 +546,7 @@ export function SystemSearch({
       );
       if (!point && external && enabled) {
         try {
-          const r = await command<ProviderResult>('query_galaxy', {
-            kind: 'system',
-            system: ref,
-            radius: 100,
-            refresh: false,
-          });
+          const r = await queryEdsm('system', ref, { radius: 100 });
           const system = systemIntel(r.data, r);
           if (system) {
             point = system.coords ?? null;

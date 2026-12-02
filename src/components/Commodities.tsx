@@ -1,3 +1,4 @@
+import type { AiModel } from '../lib/generated/AiModel';
 import { useEffect, useRef, useState, useEffectEvent, useLayoutEffect } from 'react';
 import {
   Bell,
@@ -73,7 +74,7 @@ export function Commodities({
   demo: boolean;
   spanshEnabled: boolean;
   aiReady: boolean;
-  model: string;
+  model: AiModel;
 }) {
   const workspace = useMarketWorkspace(c, demo),
     request = useMarkets((s) => s.request);

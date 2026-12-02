@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { readPreference, savePreference } from '../lib/preferences';
 import { Plug, RefreshCw, Wifi } from 'lucide-react';
-import { command } from '../lib/bridge';
 import { useApp } from '../lib/store';
 import { requestTab, useRoutedTabs } from '../lib/routed-tab';
 import { requestHgeSearch } from '../lib/hge-voice-search';
@@ -19,8 +19,8 @@ import { Panel } from './ui/panel';
 import './elite-intel.css';
 
 export const eliteIntel = new EliteIntelClient({
-  load: () => command('get_preference', { key: eliteIntelPreference }),
-  save: (value) => command('set_preference', { key: eliteIntelPreference, value }),
+  load: () => readPreference(eliteIntelPreference),
+  save: (value) => savePreference(eliteIntelPreference, value),
   navigate: (page, tab) => {
     if (tab) requestTab(page, tab);
     useApp.getState().setPage(page);

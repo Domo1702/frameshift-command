@@ -1,8 +1,8 @@
+import { deleteBuild, saveBuild } from '../lib/saved-builds';
 import { useEffect, useRef, useState, useEffectEvent } from 'react';
 import { Ship, Boxes, Wrench, Library } from 'lucide-react';
 import { evaluate, importBuild, slotsFor, compatible, type Build } from '../lib/builder';
 import { exportSlef, importSlef } from '../lib/slef';
-import { command } from '../lib/bridge';
 import { download, errorText } from '../lib/utils';
 import { useApp } from '../lib/store';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
@@ -167,7 +167,7 @@ function ShipStudio({
         updatedAt: now,
         createdAt: draft.createdAt ?? now,
       };
-      await command('save_build', { build: next });
+      await saveBuild(next);
       write({ draft: next, baseline: fingerprint(next) });
       await refreshBuilds();
       setNotice('Build saved locally. Your actual ship and recorded inventory are unchanged.');
@@ -380,7 +380,7 @@ function ShipStudio({
               'Delete Saved Build?',
               `Delete “${b.name}” from the local saved library? This cannot be undone. The working draft and journal records are retained.`,
               () => {
-                void command('delete_build', { id: b.id, commanderId: c?.id ?? 'local' })
+                void deleteBuild(b.id, c?.id ?? 'local')
                   .then(refreshBuilds)
                   .then(() => setNotice('Saved build deleted.'))
                   .catch((e) => error(errorText(e)));

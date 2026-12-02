@@ -22,8 +22,7 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
-import type { Commander, ProviderResult, Signal } from '../lib/types';
-import { command } from '../lib/bridge';
+import type { Commander, Signal } from '../lib/types';
 import { useApp } from '../lib/store';
 import { hgeRules, hgeRuleSource, hgeRuleVersion, matchingFactions } from '../lib/intelligence';
 import { normalizeSearchRadius } from '../lib/search-preferences';
@@ -40,7 +39,7 @@ import {
   type HgeSort,
 } from '../lib/hge-workspace';
 import { openSystemSearch, systemScope } from '../lib/system-workspace';
-import { spanshResults, type SpanshRow } from '../lib/spansh';
+import { spanshResults, type SpanshRow, querySpansh } from '../lib/spansh';
 import {
   armHgeSearch,
   hgeVoiceLifetimeMs,
@@ -222,10 +221,7 @@ export function HgeOperations({
     setError('');
     setDetail(undefined);
     try {
-      const report = await command<ProviderResult>('query_spansh', {
-        search: hgePayload(query),
-        refresh,
-      });
+      const report = await querySpansh(hgePayload(query), refresh);
       if (contextRef.current !== ticket || generation.current !== serial) {
         answer({ ok: false, code: 'search_interrupted', message: 'The search was replaced.' });
         return;

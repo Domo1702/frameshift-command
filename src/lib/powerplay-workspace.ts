@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { command, desktop } from './bridge';
-import { defaultPowerFilters, type PowerFilters, type PowerSystem } from './powerplay';
+import {
+  defaultPowerFilters,
+  type PowerActivity,
+  type PowerFilters,
+  type PowerSystem,
+} from './powerplay';
 import { serialQueue } from './serial-queue';
 export const powerViews = ['My Power', 'Intelligence', 'Systems', 'Targets', 'Strategy'] as const;
 export type SavedPowerTarget = {
@@ -129,3 +134,10 @@ export function removePowerTarget(scope: string, id: string) {
   const w = usePowerWorkspace.getState().entries[scope];
   if (w) void updatePowerWorkspace(scope, { targets: w.targets.filter((t) => t.id !== id) });
 }
+
+/** A page of recorded Powerplay activity matching `filters` (dates as ISO times). */
+export const powerplayHistory = (commanderId: string, filters: Record<string, string | number>) =>
+  command<{ rows: PowerActivity[]; count: number }>('powerplay_history', {
+    commander: commanderId,
+    filters,
+  });

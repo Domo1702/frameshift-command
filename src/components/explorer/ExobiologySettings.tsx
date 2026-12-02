@@ -1,6 +1,7 @@
+import { clearExobiologyCache } from '../../lib/use-exobiology-community';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { command, desktop } from '../../lib/bridge';
+import { desktop } from '../../lib/bridge';
 import { useApp } from '../../lib/store';
 import { systemScope } from '../../lib/system-workspace';
 import {
@@ -58,7 +59,7 @@ export function ExobiologySettings({
     setBusy(true);
     setError('');
     try {
-      await command('clear_exobiology_cache');
+      await clearExobiologyCache();
       client.setQueriesData({ queryKey: ['exobiology-community'] }, () => null);
       setNotice('Canonn cache cleared. Local journal observations are retained.');
     } catch (e) {

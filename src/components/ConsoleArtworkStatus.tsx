@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { command } from '../lib/bridge';
+import { refreshSnapshot } from '../lib/bridge';
 import { useApp } from '../lib/store';
-import type { Snapshot } from '../lib/types';
 
 export function ConsoleArtworkStatus({ kind }: { kind: 'system' | 'station' }) {
   const [busy, setBusy] = useState(false),
@@ -11,7 +10,7 @@ export function ConsoleArtworkStatus({ kind }: { kind: 'system' | 'station' }) {
     setBusy(true);
     setError('');
     try {
-      const snapshot = await command<Snapshot>('get_snapshot');
+      const snapshot = await refreshSnapshot();
       useApp.setState({ snapshot });
     } catch {
       setError('Snapshot refresh unavailable');

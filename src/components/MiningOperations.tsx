@@ -25,7 +25,6 @@ import {
   X,
 } from 'lucide-react';
 import type { Commander, ProviderResult } from '../lib/types';
-import { command } from '../lib/bridge';
 import { useApp } from '../lib/store';
 import { systemScope } from '../lib/system-workspace';
 import { miningCatalogue } from '../lib/intelligence';
@@ -47,7 +46,7 @@ import {
   type MiningMode,
   type MiningSearch,
 } from '../lib/mining-console';
-import { spanshResults } from '../lib/spansh';
+import { spanshResults, querySpansh } from '../lib/spansh';
 import { cargoRows } from '../lib/markets';
 import { openCommodities } from '../lib/market-workspace';
 import { errorText, formatNumber as n, formatTime } from '../lib/utils';
@@ -243,8 +242,8 @@ export function MiningOperations({
     setError(undefined);
     setRemote(undefined);
     try {
-      const result = await command<ProviderResult>('query_spansh', {
-        search: {
+      const result = await querySpansh(
+        {
           kind: asteroid ? (prospect ? 'rings' : 'hotspots') : 'planetary',
           system: reference,
           radius,
@@ -252,7 +251,7 @@ export function MiningOperations({
           page: providerPage,
         },
         refresh,
-      });
+      );
       if (request === sequence.current && currentContext.current === key)
         setRemote({ context: key, result });
     } catch (e) {

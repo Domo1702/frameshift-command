@@ -1,5 +1,10 @@
 import { memo, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { command, desktop } from '../../lib/bridge';
+import {
+  exobiologyControl,
+  exobiologyDetail,
+  exobiologyReplay,
+} from '../../lib/tactical-hud/client';
+import { desktop } from '../../lib/bridge';
 import { separationReference, speciesReference } from '../../lib/explorer';
 import {
   expeditionLabels,
@@ -236,7 +241,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
       if (pending) return;
       pending = true;
       try {
-        const view = await command<ExobiologyDetail | null>('tactical_hud_exobiology');
+        const view = await exobiologyDetail();
         if (alive) setData(view);
       } catch (error) {
         if (alive) setNotice(String(error));
@@ -257,13 +262,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
     setBusy(true);
     setNotice('');
     try {
-      setData(
-        await command<ExobiologyDetail>('tactical_hud_exobiology_control', {
-          scope: data.scope,
-          action,
-          payload,
-        }),
-      );
+      setData(await exobiologyControl(data.scope, action, payload));
       setNotice('Saved.');
     } catch (error) {
       setNotice(String(error));
@@ -274,10 +273,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
   async function replayTo(cursor: number) {
     setBusy(true);
     try {
-      const result = await command<ExobiologyDetail & { eventCount: number }>(
-        'tactical_hud_exobiology_replay',
-        { scenario: replayScenario, cursor },
-      );
+      const result = await exobiologyReplay(replayScenario, cursor);
       setReplay(result);
       setReplayStep(cursor);
     } catch (error) {

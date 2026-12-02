@@ -1,3 +1,4 @@
+import { readPreference, savePreference } from '../lib/preferences';
 import {
   createContext,
   Fragment,
@@ -10,7 +11,6 @@ import {
   useState,
 } from 'react';
 import { ArrowDown, ArrowUp, GripVertical, RotateCcw, Settings2 } from 'lucide-react';
-import { command } from '../lib/bridge';
 import { combatOrder, moveCombatPanel, type CombatPanelId } from '../lib/combat-layout';
 import './combat-panel-layout.css';
 type Panel = { id: CombatPanelId; title: string; content: ReactNode; pinned?: boolean };
@@ -54,7 +54,7 @@ export function CombatPanelLayout({
   useEffect(() => {
     alive.current = true;
     let cancelled = false;
-    void command<unknown>('get_preference', { key })
+    void readPreference(key)
       .then((value) => {
         if (cancelled) return;
         const next = combatOrder(value);
@@ -118,7 +118,7 @@ export function CombatPanelLayout({
     queue.current = queue.current
       .catch(() => {})
       .then(async () => {
-        await command('set_preference', { key, value: { version: 1, order: next } });
+        await savePreference(key, { version: 1, order: next });
       })
       .then(() => {
         if (alive.current) setError('');

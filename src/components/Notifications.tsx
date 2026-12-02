@@ -20,7 +20,7 @@ import {
   Swords,
   Compass,
 } from 'lucide-react';
-import { command, desktop } from '../lib/bridge';
+import { desktop } from '../lib/bridge';
 import { useApp } from '../lib/store';
 import { systemScope } from '../lib/system-workspace';
 import {
@@ -44,6 +44,9 @@ import {
   type NotificationCurrent,
   type NotificationSettings,
   type OverlayStatus,
+  overlayReady,
+  presentOnOverlay,
+  readOverlayStatus,
 } from '../lib/notifications';
 import type { Commander } from '../lib/types';
 import '../notifications.css';
@@ -397,7 +400,7 @@ export function NotificationsHost({
         if (Date.now() - lastProbe.current < 100) return;
         probing.current = true;
         lastProbe.current = Date.now();
-        void command<OverlayStatus>('notification_overlay_status')
+        void readOverlayStatus()
           .then((fresh) => {
             useNotifications.setState({ overlay: fresh });
             manager.advance(Date.now(), visible, fresh.gameAvailable, true);
@@ -431,11 +434,9 @@ export function NotificationsHost({
         : '';
     if (desktop && sent.current !== fingerprint) {
       sent.current = fingerprint;
-      void command<boolean>('notification_overlay_present', {
-        presentation: current?.surfaces.game
-          ? { ...current, settings: manager.settings.overlay }
-          : null,
-      })
+      void presentOnOverlay(
+        current?.surfaces.game ? { ...current, settings: manager.settings.overlay } : null,
+      )
         .then((ready) => {
           if (current?.awaitingGame) {
             if (ready) manager.activateGame(id);
@@ -463,8 +464,7 @@ export function NotificationsHost({
   }, [revision]);
   useLayoutEffect(
     () => () => {
-      if (desktop)
-        void command('notification_overlay_present', { presentation: null }).catch(() => {});
+      if (desktop) void presentOnOverlay(null).catch(() => {});
     },
     [],
   );
@@ -1055,7 +1055,7 @@ export function NotificationGameOverlay() {
         return;
       }
       stop = fn;
-      await command('notification_overlay_ready', { id: null });
+      await overlayReady(null);
     })();
     return () => {
       dead = true;
@@ -1072,7 +1072,7 @@ export function NotificationGameOverlay() {
   // Tells the backend the notice is showing and schedules its leave animation.
   const present = useEffectEvent(() => {
     if (!payload) return undefined;
-    void command('notification_overlay_ready', { id: payload.event.id });
+    void overlayReady(payload.event.id);
     return setTimeout(() => setLeaving(true), Math.max(0, payload.until - Date.now() - 240));
   });
   useLayoutEffect(() => {

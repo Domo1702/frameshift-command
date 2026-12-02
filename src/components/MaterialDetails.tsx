@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { spanshRows } from '../lib/spansh';
+import { readPreference, savePreference } from '../lib/preferences';
+import { spanshRows, querySpansh } from '../lib/spansh';
 import { Copy, MapPin, Navigation, Star, X, Plus } from 'lucide-react';
 import { catalog, normalize } from '../lib/catalog';
 import { evaluate, type Build } from '../lib/builder';
@@ -17,7 +18,7 @@ import {
   materialSourceVersion,
   type MaterialSource,
 } from '../lib/material-sources';
-import { command, desktop } from '../lib/bridge';
+import { desktop } from '../lib/bridge';
 import { trackSurface, surfaceWindow } from '../lib/surface-client';
 import { useApp } from '../lib/store';
 import { openSystemSearch, systemScope } from '../lib/system-workspace';
@@ -67,7 +68,7 @@ export function MaterialDetails({
   }, []);
   useEffect(() => {
     let disposed = false;
-    void command<unknown>('get_preference', { key: scope })
+    void readPreference(scope)
       .then((value) => {
         if (value != null && !Array.isArray(value))
           throw new Error(
@@ -159,7 +160,7 @@ export function MaterialDetails({
         personal: true,
       });
       const next = [...personal, row];
-      await command('set_preference', { key: scope, value: next });
+      await savePreference(scope, next);
       setPersonal(next);
       setSelected(row.id);
       setAdding(false);
@@ -174,7 +175,7 @@ export function MaterialDetails({
     if (!ready) return;
     try {
       const next = personal.filter((s) => s.id !== id);
-      await command('set_preference', { key: scope, value: next });
+      await savePreference(scope, next);
       setPersonal(next);
       setSelected('');
     } catch (e) {
@@ -616,15 +617,13 @@ function MaterialTraderLocations({
     setError('');
     try {
       setResult(
-        await command<ProviderResult>('query_spansh', {
-          search: {
-            kind: 'traders',
-            system: c?.system?.StarSystem,
-            radius: 100,
-            category: material.category,
-            page: 0,
-          },
-          refresh: false,
+        await querySpansh({
+          kind: 'traders',
+          // The button is disabled without a current system; the backend also refuses an empty one.
+          system: c?.system?.StarSystem ?? '',
+          radius: 100,
+          category: material.category,
+          page: 0,
         }),
       );
     } catch (e) {
