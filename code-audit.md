@@ -1561,6 +1561,14 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `route-voice.test.ts` and `navigation-action.test.ts`, starting with the workspace stores. Labels: `testing`.
     **Status: ongoing.** Tests are added module by module as each comes off the ESLint list. Added in steps 1 and 2:
     `use-tauri-event`, `consent`, `utils` (`fnv1a32`).
+    Group 2: tests for the workspace stores and clients with a mocked `command` (and `listen` where events matter):
+    `powerplay-workspace`, `market-workspace`, `use-engineering-planner`, `use-engineer-pins`, `carrier-client`,
+    `voice`, `navigation-overlay`, `source-row` (52 tests). They cover loading with defaults and limits, one load per
+    scope, saves in order, failed loads and saves, and stale answers after a switch; each guard was checked by
+    breaking it. One bug found and fixed: when reading the trading workspace failed, the next change saved an empty
+    workspace over the stored alerts and routes; a workspace that failed to load is now never saved. Still untested:
+    `use-powerplay-intelligence`, `use-exobiology-community`, `use-route-knowledge`, `surface-client`,
+    `tactical-hud/paint.ts` and `tactical-hud/exobiology.ts`, `studio-navigation`, `ship-build-voice`.
 
 ### Low
 

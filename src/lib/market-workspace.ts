@@ -14,7 +14,8 @@ export type Workspace = {
   quantity?: number;
   commodityKind?: 'All' | 'Rare' | 'Standard';
 };
-type Entry = { ready: boolean; value: Workspace; error?: string };
+/** `loadFailed`: the stored workspace could not be read, so this one is never saved over it. */
+type Entry = { ready: boolean; value: Workspace; error?: string; loadFailed?: boolean };
 type Request = {
   serial: number;
   owner?: string;
@@ -55,14 +56,20 @@ export const useMarkets = create<State>((set, get) => ({
       set((s) => ({
         entries: {
           ...s.entries,
-          [scope]: { ready: true, value: { alerts: [], routes: [] }, error: String(e) },
+          [scope]: {
+            ready: true,
+            value: { alerts: [], routes: [] },
+            error: String(e),
+            loadFailed: true,
+          },
         },
       }));
     }
   },
   save: (scope, change) => {
     const old = get().entries[scope];
-    if (!old?.ready) return;
+    // A workspace that failed to load is shown empty but never saved: that would replace the stored one.
+    if (!old?.ready || old.loadFailed) return;
     const value = { ...old.value, ...change };
     set((s) => ({ entries: { ...s.entries, [scope]: { ready: true, value } } }));
     void writes
