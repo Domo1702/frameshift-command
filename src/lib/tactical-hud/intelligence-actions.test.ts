@@ -4,7 +4,7 @@ import { runIntelligenceAction } from './intelligence-actions';
 import type { Config } from './model';
 
 const mocks = vi.hoisted(() => ({
-  command: vi.fn(),
+  command: vi.fn<(name: string) => Promise<unknown>>(),
   presentation: vi.fn(),
   save: vi.fn(),
   state: vi.fn(),
