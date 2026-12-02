@@ -1,23 +1,23 @@
 import { catalog, journalSymbol, shipCatalogKey, moduleBySymbol, type Module } from './catalog';
 import { jumpRange } from './builder';
 import { shieldAtMass } from './defense';
-import type { Commander, JournalRecord } from './types';
+import type { Commander } from './types';
+import type { ShipModule } from './generated/ShipModule';
 import { loadoutStatAvailable } from './loadout-freshness';
 
 const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0;
-const modifiers = (r: JournalRecord) =>
-  Array.isArray(r.Engineering?.Modifiers) ? (r.Engineering.Modifiers as JournalRecord[]) : [];
-function actual(r: JournalRecord, label: string) {
+const modifiers = (r: ShipModule) => r.Engineering?.Modifiers ?? [];
+function actual(r: ShipModule, label: string) {
   const rows = modifiers(r).filter((m) => m.Label === label);
-  return rows.length === 1 && finite(rows[0].Value) ? (rows[0].Value as number) : null;
+  return rows.length === 1 && finite(rows[0].Value) ? rows[0].Value : null;
 }
-function declared(r: JournalRecord, label: string) {
+function declared(r: ShipModule, label: string) {
   return modifiers(r).some((m) => m.Label === label);
 }
-function changed(r: JournalRecord, key: string) {
+function changed(r: ShipModule, key: string) {
   if (!r.Engineering) return false;
   const recipe =
-    catalog.blueprints[r.Engineering.BlueprintName]?.grades?.[String(r.Engineering.Level)];
+    catalog.blueprints[r.Engineering.BlueprintName ?? '']?.grades?.[String(r.Engineering.Level)];
   const effect = r.Engineering.ExperimentalEffect;
   // These experiments do not change the indicated primitive; any modified
   // strength/optimal-mass value itself must still be supplied by the journal.
@@ -30,7 +30,7 @@ function changed(r: JournalRecord, key: string) {
         'special_shield_resistive',
         'special_shield_toughened',
         'special_shield_lightweight',
-      ].includes(effect)) ||
+      ].includes(effect ?? '')) ||
     (key === 'optmass' &&
       typeof effect === 'string' &&
       effect.startsWith('special_shield_') &&
@@ -42,7 +42,7 @@ function changed(r: JournalRecord, key: string) {
     (!!effect && !unrelated)
   );
 }
-function value(r: JournalRecord, label: string, base: unknown, key: string) {
+function value(r: ShipModule, label: string, base: unknown, key: string) {
   const read = actual(r, label);
   if (declared(r, label) && read == null) return null;
   return read ?? (!changed(r, key) && finite(base) ? base : null);
@@ -50,7 +50,7 @@ function value(r: JournalRecord, label: string, base: unknown, key: string) {
 // Journal modifier Value is the fitted value, not a percentage delta. Shield
 // strengths/boosts use percent units; EDSY's journal import and related-attribute
 // rules document the mass/strength curve relationships: https://edsy.org/edsy.js
-function generator(r: JournalRecord, m: Module): Module | null {
+function generator(r: ShipModule, m: Module): Module | null {
   if (
     [
       'ShieldGenStrength',
@@ -85,7 +85,7 @@ function generator(r: JournalRecord, m: Module): Module | null {
     maxmass: actual(r, 'ShieldGenMaximumMass') ?? Number(m.maxmass) * Math.max(1, massRatio),
   };
 }
-function weaponDps(r: JournalRecord, m?: Module): number | null {
+function weaponDps(r: ShipModule, m?: Module): number | null {
   const observed = actual(r, 'DamagePerSecond');
   if (declared(r, 'DamagePerSecond') && observed == null) return null;
   if (observed != null) return observed;
@@ -98,10 +98,11 @@ function weaponDps(r: JournalRecord, m?: Module): number | null {
     rounds = m.roundspershot ?? 1,
     charge = m.charge ?? 0;
   if (![burst, rounds, charge].every(finite) || burst < 1 || rounds < 1) return null;
-  if (burst > 1 && (!finite(m.burstrof) || m.burstrof <= 0)) return null;
-  return (
-    (m.damage * rounds * burst) / (m.fireint + charge + (burst > 1 ? (burst - 1) / m.burstrof : 0))
-  );
+  // Time between the shots of a burst; a burst weapon without a burst rate cannot be modelled.
+  const burstGap =
+    burst > 1 ? (finite(m.burstrof) && m.burstrof > 0 ? (burst - 1) / m.burstrof : null) : 0;
+  if (burstGap == null) return null;
+  return (m.damage * rounds * burst) / (m.fireint + charge + burstGap);
 }
 export function shipReadings(c?: Commander) {
   const ship = c?.current_ship != null ? c.ships[c.current_ship] : undefined;
@@ -124,7 +125,7 @@ export function shipReadings(c?: Commander) {
   );
   const dps = weapons.map(({ r, m }) => weaponDps(r, m));
   if (loadoutStatAvailable(ship, 'dps') && dps.every((n) => n != null))
-    result.dps = dps.reduce<number>((sum, n) => sum + n!, 0);
+    result.dps = dps.reduce<number>((sum, n) => sum + n, 0);
   const hullKey = shipCatalogKey(ship.Ship);
   const hull = hullKey ? catalog.ships[hullKey] : undefined;
   const unknownShield = fitted.some(

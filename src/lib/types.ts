@@ -1,3 +1,4 @@
+import type { SourceRow } from './source-row';
 // Journal records preserve extensible Frontier JSON fields. Typed projections wrap these records.
 export type JournalRecord = Record<string, any>;
 import type { Evidence } from './generated/Evidence';
@@ -64,9 +65,12 @@ export type Commander = {
   backpack: Inventory | null;
   ranks: Ranks | null;
   reputation: Reputation | null;
-  /** Companion-file records by name, and engineering records keyed by identity. */
+  /**
+   * Companion-file records by name, and engineering records keyed by identity. The engineering records are the
+   * journal's EngineerContribution and EngineerCraft events as written; readers check each field.
+   */
   companion: Companion & {
-    [key: `EngineerContribution:${string}` | `EngineerCraft:${string}`]: JournalRecord;
+    [key: `EngineerContribution:${string}` | `EngineerCraft:${string}`]: SourceRow;
   };
   known_systems?: Record<string, KnownSystem>;
   explorer?: {

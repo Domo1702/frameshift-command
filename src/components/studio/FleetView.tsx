@@ -14,7 +14,7 @@ import { shipReadings } from '../../lib/ship-readings';
 import { commanderDetails } from '../../lib/console-details';
 import { shipJournalSymbol } from '../../lib/catalog';
 import { formatNumber, formatTime } from '../../lib/utils';
-import type { Commander, JournalRecord } from '../../lib/types';
+import type { Commander } from '../../lib/types';
 import { ShipVisual } from '../ShipVisual';
 import { StudioModal } from './StudioModal';
 import { ShipArtwork } from './ShipArtwork';
@@ -63,9 +63,7 @@ export function FleetView({
   const readings = shipReadings(observed),
     details = commanderDetails(observed);
   const current = id === c.current_ship;
-  const modules: JournalRecord[] | undefined = Array.isArray(ship.Modules)
-    ? ship.Modules
-    : undefined;
+  const modules = ship.Modules;
   const groups = [
     ['Core Internals', (s: string) => !/^(slot|military|.*hardpoint)/i.test(s)],
     ['Optional Internals', (s: string) => /^(slot|military)/i.test(s)],

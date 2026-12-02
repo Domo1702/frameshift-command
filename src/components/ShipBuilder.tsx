@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useEffectEvent } from 'react';
 import { Ship, Boxes, Wrench, Library } from 'lucide-react';
 import { evaluate, importBuild, slotsFor, compatible, type Build } from '../lib/builder';
 import { exportSlef, importSlef } from '../lib/slef';
@@ -94,17 +94,46 @@ function ShipStudio({
       );
     else action();
   };
-  useEffect(() => {
+  // A draft handed over from another screen is taken once.
+  const takeDraft = useEffectEvent(() => {
     if (initialDraft && received.current !== initialDraft.id) {
       received.current = initialDraft.id;
       replace(initialDraft);
       consumeDraft?.();
     }
-  }, [initialDraft?.id]);
+  });
+  const draftId = initialDraft?.id;
   useEffect(() => {
-    if (globalTab === 'Build planner') write({ tab: 'Build Planner' });
-    else if (globalTab === 'Stored modules') write({ tab: 'Stored Modules' });
+    takeDraft();
+  }, [draftId]);
+  // The app's tab switch opens the matching tab here.
+  const followGlobalTab = useEffectEvent((next: typeof globalTab) => {
+    if (next === 'Build planner') write({ tab: 'Build Planner' });
+    else if (next === 'Stored modules') write({ tab: 'Stored Modules' });
+  });
+  useEffect(() => {
+    followGlobalTab(globalTab);
   }, [globalTab]);
+  /** Imports a build file (SLEF or this app's own format) as a local draft; errors show on the page. */
+  async function importFile(file: File | undefined) {
+    if (!file) return;
+    try {
+      if (file.size > 500000) throw Error('Build file too large');
+      const raw: unknown = JSON.parse(await file.text());
+      const next = (Array.isArray(raw) ? importSlef(raw) : [importBuild(raw)]).map((b) => ({
+        ...b,
+        id: crypto.randomUUID(),
+        commanderId: c?.id ?? 'local',
+      }));
+      setImported(next);
+      replace(next[0]);
+      setNotice('Imported as a local draft. Review warnings and save to keep it.');
+    } catch (e) {
+      error(errorText(e));
+    } finally {
+      if (importRef.current) importRef.current.value = '';
+    }
+  }
   const tab = session.tab;
   const setTab = (next: StudioTab) => {
     write({ tab: next });
@@ -225,26 +254,7 @@ function ShipStudio({
         type="file"
         accept=".json"
         aria-label="Import build file"
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          try {
-            if (file.size > 500000) throw Error('Build file too large');
-            const raw = JSON.parse(await file.text());
-            const next = (Array.isArray(raw) ? importSlef(raw) : [importBuild(raw)]).map((b) => ({
-              ...b,
-              id: crypto.randomUUID(),
-              commanderId: c?.id ?? 'local',
-            }));
-            setImported(next);
-            replace(next[0]);
-            setNotice('Imported as a local draft. Review warnings and save to keep it.');
-          } catch (e) {
-            error(errorText(e));
-          } finally {
-            if (importRef.current) importRef.current.value = '';
-          }
-        }}
+        onChange={(e) => void importFile(e.target.files?.[0])}
       />
       {tab === 'My Fleet' && (
         <FleetView

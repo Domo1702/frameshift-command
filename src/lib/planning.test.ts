@@ -66,9 +66,9 @@ describe('Progression, constrained fitting and loadout exchange', () => {
       [null, undefined],
     ]) {
       // A loosely typed copy, as a file read from disk would be.
-      const raw: { header: { appCustomProperties: unknown } }[] = JSON.parse(
-        JSON.stringify(exportSlef(build)),
-      );
+      const raw = JSON.parse(JSON.stringify(exportSlef(build))) as {
+        header: { appCustomProperties: unknown };
+      }[];
       raw[0].header.appCustomProperties = { plannedFuel: fuel, plannedCargo: cargo };
       expect(importSlef(raw)[0]).toMatchObject({ fuel: 0, cargo: 0 });
     }
@@ -90,9 +90,9 @@ describe('Progression, constrained fitting and loadout exchange', () => {
   });
   it('validates the shield mass curve and basic hull model independently', () => {
     const sg = catalog.modules.find((m) => m.group === 'sg' && m.class === 6 && m.rating === 'A')!;
-    expect(shieldAtMass(sg.optmass, 100, sg)).toBeCloseTo(100 * sg.optmul);
-    expect(shieldAtMass(sg.minmass, 100, sg, 1.2)).toBeCloseTo(100 * sg.maxmul * 1.2);
-    expect(shieldAtMass(sg.maxmass + 1, 100, sg)).toBeNull();
+    expect(shieldAtMass(sg.optmass!, 100, sg)).toBeCloseTo(100 * sg.optmul!);
+    expect(shieldAtMass(sg.minmass!, 100, sg, 1.2)).toBeCloseTo(100 * sg.maxmul! * 1.2);
+    expect(shieldAtMass(sg.maxmass! + 1, 100, sg)).toBeNull();
     const b = newBuild('python');
     expect(defense(b).hull).toBe(468);
     const guardian = catalog.modules.find((m) => m.group === 'gsrp')!;

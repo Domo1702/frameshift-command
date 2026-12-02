@@ -1,4 +1,4 @@
-import { useEffect, useRef, useImperativeHandle, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useImperativeHandle, type Ref } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -6,9 +6,11 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import type { ShipModelAsset } from '../lib/ship-models';
 
 export type ModelControls = { reset: () => void; zoom: (factor: number) => void };
+/** A mesh, typed with its geometry and materials (`instanceof` alone narrows to `Mesh<any>`). */
+const isMesh = (node: THREE.Object3D): node is THREE.Mesh => node instanceof THREE.Mesh;
 function disposeModel(model: THREE.Object3D) {
   model.traverse((node) => {
-    if (!(node instanceof THREE.Mesh)) return;
+    if (!isMesh(node)) return;
     node.geometry.dispose();
     for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
       for (const value of Object.values(material))
@@ -34,7 +36,9 @@ export default function ShipModelCanvas({
   const host = useRef<HTMLDivElement>(null);
   const actions = useRef<ModelControls>({ reset: () => {}, zoom: () => {} });
   const spin = useRef(spinning);
-  spin.current = spinning;
+  useLayoutEffect(() => {
+    spin.current = spinning;
+  }, [spinning]);
   const wake = useRef(() => {});
   useEffect(() => {
     wake.current();
@@ -183,7 +187,7 @@ export default function ShipModelCanvas({
         }
         let triangleVertices = 0;
         model.traverse((node) => {
-          if (node instanceof THREE.Mesh)
+          if (isMesh(node))
             triangleVertices +=
               node.geometry.index?.count ?? node.geometry.getAttribute('position')?.count ?? 0;
         });

@@ -87,32 +87,36 @@ export function EngineeringWorkbench({
     [editing, setEditing] = useState<EngineeringGoal | null>(null);
   const [guidanceOpen, setGuidanceOpen] = useState(() => window.innerWidth > 1120);
   const studioRequest = useStudioNavigation((s) => s.request);
-  useEffect(() => {
-    if (
-      studioRequest?.page !== 'Engineers' ||
-      studioRequest.owner !== (c?.id ?? '') ||
-      studioRequest.demo !== demo ||
-      !engineerReference(studioRequest.engineer ?? '')
-    )
-      return;
+  // A request from the build planner opens the planner on that engineer (and module), once; the effect below
+  // clears it.
+  const forThisScreen =
+    studioRequest?.page === 'Engineers' &&
+    studioRequest.owner === (c?.id ?? '') &&
+    studioRequest.demo === demo &&
+    !!engineerReference(studioRequest.engineer ?? '');
+  const [shownRequest, setShownRequest] = useState<typeof studioRequest>();
+  if (forThisScreen && studioRequest.engineer && studioRequest !== shownRequest) {
+    setShownRequest(studioRequest);
     setTab('Engineering Planner');
     setKind('ship');
     setFocus('All Engineers');
-    setSelected(studioRequest.engineer!);
+    setSelected(studioRequest.engineer);
     if (studioRequest.assignment)
       setEditing({
-        id: crypto.randomUUID(),
+        id: studioRequest.id,
         name: 'Ship build upgrade',
         desired: 'Upgrade the selected draft module',
         state: 'active',
-        engineers: [studioRequest.engineer!],
-        created: new Date().toISOString(),
+        engineers: [studioRequest.engineer],
+        created: studioRequest.at,
         notes: '',
         assignment: structuredClone(studioRequest.assignment),
         moduleSource: 'Ships & Builds draft',
       });
-    useStudioNavigation.setState({ request: undefined });
-  }, [studioRequest, c?.id, demo]);
+  }
+  useEffect(() => {
+    if (forThisScreen) useStudioNavigation.setState({ request: undefined });
+  }, [forThisScreen]);
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
     const media = window.matchMedia('(max-width:1120px)');
@@ -556,11 +560,15 @@ function RequirementCard({
     [completed, setCompleted] = useState(
       manual?.completed == null ? 'unknown' : manual.completed ? 'yes' : 'no',
     );
-  useEffect(() => {
+  // A saved check that changes elsewhere replaces what is being edited here.
+  const savedKey = JSON.stringify([manual?.amount, manual?.note, manual?.completed]);
+  const [shownSaved, setShownSaved] = useState(savedKey);
+  if (shownSaved !== savedKey) {
+    setShownSaved(savedKey);
     setAmount(manual?.amount?.toString() ?? '');
     setNote(manual?.note ?? '');
     setCompleted(manual?.completed == null ? 'unknown' : manual.completed ? 'yes' : 'no');
-  }, [manual?.amount, manual?.note, manual?.completed]);
+  }
   const invalid =
     amount !== '' &&
     (!Number.isFinite(Number(amount)) || Number(amount) < 0 || Number(amount) > 1e9);
@@ -746,13 +754,12 @@ function UpgradePlanner({
       editing?.assignment?.rollsByGrade ?? progressionBudget(maxGrade),
     );
   const [experimental, setExperimental] = useState(editing?.assignment?.experimental ?? '');
-  useEffect(() => {
-    if (grade > maxGrade) {
-      setGrade(maxGrade);
-      setRolls(progressionBudget(maxGrade));
-    }
-  }, [grade, maxGrade]);
-  const specials = (catalog.engineeringModules[module?.group ?? '']?.specials ?? []) as string[];
+  // A grade above what the chosen blueprint offers drops to its highest.
+  if (grade > maxGrade) {
+    setGrade(maxGrade);
+    setRolls(progressionBudget(maxGrade));
+  }
+  const specials = catalog.engineeringModules[module?.group ?? '']?.specials ?? [];
   const personalOptions = personalRecipes
     .map((r, index) => ({ r, index }))
     .filter(
@@ -822,7 +829,7 @@ function UpgradePlanner({
     if (!supported) return;
     const desired = personal
       ? `${recipe.name} · ${recipe.equipment}`
-      : `${chosen!.name} G${grade}${experimental ? ` + ${engineeringName(experimental)}` : ''} · ${componentName(module!.symbol)}`;
+      : `${chosen.name} G${grade}${experimental ? ` + ${engineeringName(experimental)}` : ''} · ${componentName(module!.symbol)}`;
     const goal: EngineeringGoal = {
       id: editing?.id ?? crypto.randomUUID(),
       created: editing?.created ?? new Date().toISOString(),
@@ -839,6 +846,12 @@ function UpgradePlanner({
     if (await save(goal))
       setSaved('Engineering goal saved locally. Inventory and loadout are unchanged.');
   }
+  // The recorded grade of the selected module, when its blueprint is the one being planned.
+  const recordedLevel =
+    selected?.engineering?.BlueprintName === chosen?.blueprint
+      ? selected?.engineering?.Level
+      : undefined;
+  const recordedQuality = selected?.engineering?.Quality;
   return (
     <Panel
       title={editing ? 'Edit Engineering Goal' : 'Engineering Blueprint Planner'}
@@ -999,10 +1012,10 @@ function UpgradePlanner({
                 partial progress in game. No assumption of full completion from an engineering
                 level.
               </p>
-              {selected?.engineering?.BlueprintName === chosen?.blueprint &&
-                Number.isInteger(selected?.engineering?.Level) &&
-                selected.engineering.Level >= 1 &&
-                selected.engineering.Level <= 5 && (
+              {recordedLevel != null &&
+                Number.isInteger(recordedLevel) &&
+                recordedLevel >= 1 &&
+                recordedLevel <= 5 && (
                   <Button
                     type="button"
                     size="sm"
@@ -1011,11 +1024,7 @@ function UpgradePlanner({
                       setRolls(
                         progressionBudget(
                           grade,
-                          Math.min(
-                            grade,
-                            selected.engineering!.Level -
-                              (selected.engineering!.Quality === 1 ? 0 : 1),
-                          ),
+                          Math.min(grade, recordedLevel - (recordedQuality === 1 ? 0 : 1)),
                         ),
                       )
                     }

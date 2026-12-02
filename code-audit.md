@@ -502,6 +502,16 @@ code reached in this stage. Each finding names the stage where the detailed work
    memoised (the compiler can now keep its manual memo) and its looked-up details are applied by an effect event that
    checks the selection is still current. `useNow` takes an interval; report-expiry labels use one minute. Left: 342
    problems in 41 files; `JournalRecord` has 85 uses left.
+   Batch 5, ships and builds: 18 files left the list (41 to 23). The bundled catalogue is typed from its data:
+   bulkheads, stock fits, experimental effects and modifiers have exact types, and a module declares the stats it
+   always carries as numbers or text, with the rest under an `unknown` index; code using an optional stat now checks
+   it (the shield mass curve, burst fire rate). SLEF import checks every field through `source-row` with the same
+   errors as before; recorded loadouts use the generated `Ship` / `ShipModule` / `Engineering` types; the stored
+   EngineerCraft/EngineerContribution events are `SourceRow`s read with checks. Hooks: requests from the build
+   planner carry their own id and time (set when made), so the Engineers screen follows them during render; resets
+   on saved values and grade limits are adjusted during render; the build planner's handed-over draft and tab switch
+   are effect events; the 3D viewer narrows meshes with a type guard (`instanceof` alone gives `Mesh<any>`). Left:
+   189 problems in 23 files; `JournalRecord` has 54 uses left.
 
 10. `src/lib/navigation-action.ts:11`, `src/lib/voice.ts:35`, `src/lib/tactical-hud/store.ts:34`,
     `src/lib/explorer-workspace.ts:73`, `src/lib/use-route-knowledge.ts:11`: **The same "serialise writes" mechanism is

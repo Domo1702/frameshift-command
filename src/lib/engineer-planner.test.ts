@@ -170,7 +170,10 @@ describe('engineering recipe and storage safety', () => {
     expect(
       goalModuleProgress(c, { ...goal, moduleSource: 'catalog:' + module.id })?.text,
     ).toContain('not recorded');
-    c.companion['EngineerCraft:42:FrameShiftDrive'].Module = 'different module';
+    c.companion['EngineerCraft:42:FrameShiftDrive'] = {
+      ...c.companion['EngineerCraft:42:FrameShiftDrive'],
+      Module: 'different module',
+    };
     expect(goalModuleProgress(c, goal)?.text).toContain('40.0%');
     c.companion['EngineerCraft:42:FrameShiftDrive'] = {
       timestamp: '2026-10-14T10:01:00Z',

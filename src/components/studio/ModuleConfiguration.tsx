@@ -316,7 +316,7 @@ export function ModuleConfiguration({
               {capable.map((name) => {
                 const max = Math.max(
                   ...Object.entries(recipe.grades)
-                    .filter(([, r]: [string, any]) => r.engineers?.includes(name))
+                    .filter(([, r]) => r.engineers.includes(name))
                     .map(([g]) => Number(g)),
                 );
                 const observed = engineerObservation(c, name);

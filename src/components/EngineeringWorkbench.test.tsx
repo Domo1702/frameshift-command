@@ -25,13 +25,11 @@ const preferences = new Map<string, unknown>();
 beforeEach(() => {
   preferences.clear();
   vi.mocked(command).mockReset();
-  vi.mocked(command).mockImplementation(async (name, args: any) => {
-    if (name === 'get_preference') return preferences.get(args.key) ?? null;
-    if (name === 'set_preference') {
-      preferences.set(args.key, structuredClone(args.value));
-      return;
-    }
-    return null;
+  vi.mocked(command).mockImplementation((name, args) => {
+    const key = String(args?.key);
+    if (name === 'get_preference') return Promise.resolve(preferences.get(key) ?? null);
+    if (name === 'set_preference') preferences.set(key, structuredClone(args?.value));
+    return Promise.resolve(null);
   });
 });
 afterEach(cleanup);

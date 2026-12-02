@@ -1,3 +1,4 @@
+import { record, rows } from './source-row';
 export type ShipModelAsset = {
   hull: string;
   name: string;
@@ -29,7 +30,9 @@ export async function modelStorage(
           : action === 'put'
             ? store.put(asset)
             : store.delete(hull);
-      tx.oncomplete = () => resolve(action === 'get' ? request.result : undefined);
+      // WHY: IndexedDB returns stored values untyped; this store only ever holds the assets `put` writes here.
+      tx.oncomplete = () =>
+        resolve(action === 'get' ? (request.result as ShipModelAsset | undefined) : undefined);
       tx.onerror = () => reject(new Error('Could not save the model locally.'));
       tx.onabort = () => reject(new Error('Local model storage was interrupted.'));
     });
@@ -60,12 +63,13 @@ export async function readModelFile(file: File, hull: string): Promise<ShipModel
       throw new Error('This is not a valid GLB 2.0 file.');
     const length = view.getUint32(12, true);
     if (length > data.byteLength - 20) throw new Error('The GLB file is incomplete.');
-    const json = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 20, length)));
-    for (const resource of [...(json.buffers ?? []), ...(json.images ?? [])]) {
-      if (resource.uri && !resource.uri.startsWith('data:'))
+    const json = record(JSON.parse(new TextDecoder().decode(new Uint8Array(data, 20, length))));
+    for (const resource of [...rows(json?.buffers), ...rows(json?.images)]) {
+      const uri = resource.uri;
+      if (uri && (typeof uri !== 'string' || !uri.startsWith('data:')))
         throw new Error('Use a self-contained GLB with embedded textures and buffers.');
     }
-    if (json.extensionsRequired?.length)
+    if (Array.isArray(json?.extensionsRequired) && json.extensionsRequired.length)
       throw new Error('Export an uncompressed GLB without required extensions.');
   } else if (
     data.byteLength >= 84 &&

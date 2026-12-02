@@ -1,3 +1,5 @@
+import { text as textValue, type SourceRow } from './source-row';
+import type { Engineering } from './generated/Engineering';
 import { engineerReferences, engineerReference, engineerKey, commanderRank } from './engineers';
 import { engineerServices, moduleNames } from './engineer-services';
 import { engineerDistance } from './engineer-distances';
@@ -13,7 +15,7 @@ import {
 import { engineeringRequirements, evaluate, type Assignment, type Build } from './builder';
 import { planTrade, tradableMaterials } from './intelligence';
 import personal from '../../data/personal-engineering.json';
-import type { Commander, JournalRecord } from './types';
+import type { Commander } from './types';
 
 export const plannerReferenceDate = '2026-10-14';
 export const focuses = [
@@ -208,13 +210,13 @@ function contribution(
       : []
   ).filter(
     (v) =>
-      (v.Engineer
+      (typeof v.Engineer === 'string' && v.Engineer
         ? engineerKey(v.Engineer) === engineerKey(name)
         : observed?.EngineerID != null && observed.EngineerID === v.EngineerID) &&
       (credit
-        ? normalize(String(v.Type)) === type
-        : aliases.has(normalize(String(v.Material ?? v.Commodity ?? ''))) &&
-          ['commodity', 'materials', 'material'].includes(normalize(String(v.Type)))),
+        ? normalize(textValue(v.Type) ?? '') === type
+        : aliases.has(normalize(textValue(v.Material ?? v.Commodity) ?? '')) &&
+          ['commodity', 'materials', 'material'].includes(normalize(textValue(v.Type) ?? ''))),
   );
   // A single absolute counter; no summing duplicate snapshots or mixing factions.
   return { required, current: rows.length === 1 ? finite(rows[0].TotalQuantity) : undefined };
@@ -509,7 +511,7 @@ export function recordedModules(c: Commander | undefined, builds: Build[]) {
     label: string;
     moduleId: string;
     buildId?: string;
-    engineering?: JournalRecord;
+    engineering?: Engineering;
   }[] = [];
   for (const [shipId, ship] of Object.entries(c?.ships ?? {}))
     for (const row of ship.Modules ?? []) {
@@ -569,13 +571,15 @@ export function goalModuleProgress(c: Commander | undefined, goal: EngineeringGo
     ? c?.ships[goal.moduleSource.split(':')[1]]?.timestamp
     : undefined;
   const useCraft =
-    craftMatches && (!loadoutTime || Date.parse(craft.timestamp) > Date.parse(loadoutTime));
-  const observed = useCraft ? craft : recorded?.engineering;
+    craftMatches &&
+    (!loadoutTime || Date.parse(textValue(craft.timestamp) ?? '') > Date.parse(loadoutTime));
+  // The craft event or the loadout's engineering, read by field name.
+  const observed: SourceRow | undefined = useCraft ? craft : recorded?.engineering;
   if (!observed)
     return { text: 'Module engineering progress is not recorded for this target.', met: undefined };
   const current = finite(observed.Level),
     quality = finite(observed.Quality),
-    blueprint = observed.BlueprintName ?? observed.Blueprint;
+    blueprint = textValue(observed.BlueprintName ?? observed.Blueprint);
   const matching = blueprint === goal.assignment.blueprint;
   const experimentalMatches =
     !goal.assignment.experimental || observed.ExperimentalEffect === goal.assignment.experimental;

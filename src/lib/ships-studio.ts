@@ -12,7 +12,8 @@ import {
 } from './catalog';
 import { importBuild, newBuild, type Build, type Assignment } from './builder';
 import { importSlef } from './slef';
-import type { Commander, JournalRecord, StoredModule } from './types';
+import type { Commander, StoredModule } from './types';
+import type { Ship } from './generated/Ship';
 
 export const studioTabs = ['My Fleet', 'Stored Modules', 'Build Planner', 'Saved Builds'] as const;
 export type StudioTab = (typeof studioTabs)[number];
@@ -66,16 +67,17 @@ export const useShipsStudio = create<{
   ),
 );
 
-export function recordedDraft(ship: JournalRecord): Build {
+export function recordedDraft(ship: Ship): Build {
   if (!shipCatalogKey(ship.Ship)) throw Error('This hull is not supported by the bundled catalog.');
   if (!Array.isArray(ship.Modules)) throw Error('No recorded loadout is available for this ship.');
   const incompleteEngineering: string[] = [];
-  const modules = ship.Modules.map((row: JournalRecord) => {
+  const modules = ship.Modules.map((row) => {
     const copy = structuredClone(row);
     if (copy.Engineering) {
       const e = copy.Engineering;
       if (
         typeof e.Quality !== 'number' ||
+        typeof e.Level !== 'number' ||
         !Number.isInteger(e.Level) ||
         typeof e.BlueprintName !== 'string'
       ) {
@@ -102,7 +104,7 @@ export function recordedDraft(ship: JournalRecord): Build {
   }
   if (/changed|incomplete/i.test(ship.loadout_status ?? ''))
     warnings.push('Recorded loadout changed after its snapshot; review before planning.');
-  if (modules.some((m: JournalRecord) => m.Engineering))
+  if (modules.some((m) => m.Engineering))
     warnings.push(
       'Observed engineering is retained with the imported loadout; draft statistics use the supported target-grade model, not exact observed modifier values.',
     );

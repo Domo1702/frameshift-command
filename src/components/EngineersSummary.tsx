@@ -1,4 +1,4 @@
-import type { Commander, JournalRecord } from '../lib/types';
+import type { Commander, Engineer } from '../lib/types';
 import { EngineerPortrait } from './EngineerPortrait';
 import { EngineerDistance } from './EngineerDistance';
 import { groupEngineers } from '../lib/engineer-distances';
@@ -55,7 +55,7 @@ function EngineerSummaryEntry({
   system,
   band,
 }: {
-  e: JournalRecord;
+  e: Engineer;
   distance: number | null;
   system: string | undefined;
   band?: string;

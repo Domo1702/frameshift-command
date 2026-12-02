@@ -1,8 +1,13 @@
+import type { SourceRow } from './source-row';
 import raw from '../../data/catalog.json';
 import outfittingText from '../../data/outfitting.csv?raw';
 import shipyardText from '../../data/shipyard.csv?raw';
-import type { JournalRecord } from './types';
-export type Module = JournalRecord & {
+/**
+ * A fittable module from the bundled catalogue. Modules carry many optional stats besides these (damage, range,
+ * optimal mass…), read by name; their values must be checked where they are read.
+ */
+export type Module = {
+  [stat: string]: unknown;
   id: string;
   symbol: string;
   name: string;
@@ -16,6 +21,160 @@ export type Module = JournalRecord & {
   pgen?: number;
   cargo?: number;
   fuel?: number;
+  // Stats some modules have, always numbers in the bundled catalogue.
+  activepower?: number;
+  ammo?: number;
+  ammocost?: number;
+  angle?: number;
+  bays?: number;
+  bins?: number;
+  boot?: number;
+  boottime?: number;
+  breachdmg?: number;
+  breachmax?: number;
+  breachmin?: number;
+  brokenregen?: number;
+  burst?: number;
+  burstrof?: number;
+  causres?: number;
+  charge?: number;
+  chargetime?: number;
+  chargeup?: number;
+  clip?: number;
+  cooldown?: number;
+  damage?: number;
+  distdraw?: number;
+  drain?: number;
+  duration?: number;
+  eddbID?: number;
+  eff?: number;
+  engcap?: number;
+  engrate?: number;
+  eps?: number;
+  explres?: number;
+  facinglimit?: number;
+  falloff?: number;
+  fightercost?: number;
+  fireint?: number;
+  fuelmul?: number;
+  fuelpower?: number;
+  hacktime?: number;
+  hps?: number;
+  hullreinforcement?: number;
+  integrity?: number;
+  jitter?: number;
+  jumpboost?: number;
+  kinres?: number;
+  maxangle?: number;
+  maxfuel?: number;
+  maximum?: number;
+  maxmass?: number;
+  maxmul?: number;
+  maxmulacceleration?: number;
+  maxmulrotation?: number;
+  maxmulspeed?: number;
+  minmass?: number;
+  minmul?: number;
+  minmulacceleration?: number;
+  minmulrotation?: number;
+  minmulspeed?: number;
+  optmass?: number;
+  optmul?: number;
+  optmulacceleration?: number;
+  optmulrotation?: number;
+  optmulspeed?: number;
+  passengers?: number;
+  passive?: number;
+  piercing?: number;
+  proberadius?: number;
+  protection?: number;
+  range?: number;
+  ranget?: number;
+  rate?: number;
+  rebuildsperbay?: number;
+  regen?: number;
+  reload?: number;
+  repair?: number;
+  roundspershot?: number;
+  scanrange?: number;
+  scantime?: number;
+  shieldaddition?: number;
+  shieldboost?: number;
+  shieldreinforcement?: number;
+  shotspeed?: number;
+  spinup?: number;
+  syscap?: number;
+  sysrate?: number;
+  thermload?: number;
+  thermres?: number;
+  time?: number;
+  wepcap?: number;
+  weprate?: number;
+  // Text facts some modules have.
+  grp?: string;
+  info?: string;
+  missile?: string;
+  powerplay?: string;
+  pp?: string;
+  rechargerating?: string;
+  restrictedToSlot?: string;
+  restriction?: string;
+  ship?: string;
+  special?: string;
+  type?: string;
+  ukDiscript?: string;
+  ukName?: string;
+  upstreamId?: string;
+  experimental?: boolean;
+  /** The game's numeric module id; missing for a few catalogue-only entries. */
+  edID?: number | null;
+  mount?: string;
+  /** Set on modules that come already engineered (rewards); they cannot be re-engineered here. */
+  preEngineered?: {
+    reengineerable: boolean;
+    gradeChangeable: boolean;
+    blueprints: string[];
+    grade: number;
+    canApplyExperimental: boolean;
+    description?: string;
+  };
+};
+/** A hull's armour option, with its resistances and hull boost (fractions). */
+export type Bulkhead = {
+  id: string;
+  edID: number;
+  eddbID?: number;
+  grp: string;
+  name: string;
+  cost: number;
+  mass: number;
+  causres: number;
+  explres: number;
+  kinres: number;
+  thermres: number;
+  axres?: number;
+  hullboost: number;
+  /** The journal symbol, where it differs from the hull's usual pattern. */
+  symbol?: string;
+};
+/** An experimental effect: its name and the materials it costs. */
+export type Special = {
+  id: number;
+  edname: string;
+  name: string;
+  description?: string;
+  uuid: string;
+  components?: Record<string, number>;
+};
+/** How a modifier is shown and applied. */
+export type Modification = {
+  id: number;
+  name: string;
+  type: string;
+  method: string;
+  higherbetter?: boolean;
+  hidden?: boolean;
+  aggregated?: boolean;
 };
 export type ShipCatalog = {
   properties: {
@@ -40,8 +199,13 @@ export type ShipCatalog = {
     hardpoints: (number | { class: number; name: string; eligible: Record<string, number> })[];
     hardpointAllowances?: Record<string, string[]>;
   };
-  bulkheads: JournalRecord[];
-  defaults: JournalRecord;
+  bulkheads: Bulkhead[];
+  /** The stock fit: module ids (or 0 for empty) per slot. */
+  defaults: {
+    standard: string[];
+    hardpoints: (number | string)[];
+    internal: (number | string)[];
+  };
 };
 export type Material = {
   symbol: string;
@@ -82,8 +246,8 @@ export const catalog = raw as unknown as {
   materials: Material[];
   blueprints: Record<string, Blueprint>;
   engineeringModules: Record<string, EngineeringModule>;
-  specials: JournalRecord;
-  modifications: JournalRecord;
+  specials: Record<string, Special>;
+  modifications: Record<string, Modification>;
 };
 export const moduleById = new Map(catalog.modules.map((m) => [m.id, m]));
 export const moduleBySymbol = new Map(
@@ -152,7 +316,7 @@ export function shipJournalSymbol(value: unknown): string {
 }
 const outfittingIds = new Map(csvRows(outfittingText).map((r) => [Number(r[0]), r]));
 export function hasOutfittingIdentity(module: Module): boolean {
-  const reference = outfittingIds.get(module.edID);
+  const reference = module.edID == null ? undefined : outfittingIds.get(module.edID);
   return (
     !module.preEngineered &&
     !!reference &&
@@ -190,8 +354,8 @@ const isReadable = (value: unknown): value is string =>
   !!value.trim() &&
   !/^\$|;$|_name$/i.test(value.trim()) &&
   !/^(?:int|hpt)_|_armou?r_/i.test(value.trim());
-export function componentName(value?: string | JournalRecord | null): string {
-  const record = typeof value === 'object' && value ? value : {};
+export function componentName(value?: string | SourceRow | null): string {
+  const record: SourceRow = typeof value === 'object' && value ? value : {};
   const localized = [
     record.Item_Localised,
     record.Name_Localised,
@@ -246,11 +410,11 @@ export function componentName(value?: string | JournalRecord | null): string {
     if (module) return `${module.class}${module.rating} ${module.name}`;
   }
   if (isReadable(record.name)) return record.name.trim();
-  const fallback = symbols.find((s) => typeof s === 'string' && s.trim());
+  const fallback = symbols.find((s): s is string => typeof s === 'string' && !!s.trim());
   return fallback ? readableIdentifier(fallback) : 'Unknown component';
 }
-export function componentType(value?: string | JournalRecord | null): string {
-  const record = typeof value === 'object' && value ? value : {};
+export function componentType(value?: string | SourceRow | null): string {
+  const record: SourceRow = typeof value === 'object' && value ? value : {};
   for (const symbol of [
     typeof value === 'string' ? value : undefined,
     record.Name,
@@ -270,8 +434,8 @@ export function componentType(value?: string | JournalRecord | null): string {
   }
   return 'Unknown type';
 }
-export function componentSize(value?: string | JournalRecord | null): number | 'hull' | null {
-  const record = typeof value === 'object' && value ? value : {};
+export function componentSize(value?: string | SourceRow | null): number | 'hull' | null {
+  const record: SourceRow = typeof value === 'object' && value ? value : {};
   for (const symbol of [
     typeof value === 'string' ? value : undefined,
     record.Name,

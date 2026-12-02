@@ -7,7 +7,7 @@ import {
   type Assignment,
   type Build,
 } from './builder';
-import type { JournalRecord } from './types';
+import { record, scalar } from './source-row';
 import { applicationVersion } from './build-info';
 const core = [
   'PowerPlant',
@@ -92,38 +92,46 @@ export function exportSlef(build: Build) {
 }
 /** A planned fuel or cargo amount from an imported file: a finite, non-negative number, otherwise 0. */
 function plannedAmount(custom: unknown, key: 'plannedFuel' | 'plannedCargo'): number {
-  const value: unknown =
-    custom && typeof custom === 'object' ? (custom as Record<string, unknown>)[key] : undefined;
+  const value = record(custom)?.[key];
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0;
 }
 export function importSlef(raw: unknown): Build[] {
   if (!Array.isArray(raw) || !raw.length || raw.length > 50)
     throw new Error('Expected 1–50 SLEF loadouts');
-  return raw.map((entry: JournalRecord) => {
+  // A pasted or loaded file: every field is checked before it is used.
+  return (raw as unknown[]).map((item) => {
+    const entry = record(item),
+      header = record(entry?.header),
+      data = record(entry?.data),
+      modules: unknown = data?.Modules;
     if (
-      !entry ||
-      typeof entry.header?.appName !== 'string' ||
-      typeof entry.header?.appVersion !== 'string' ||
-      !Array.isArray(entry.data?.Modules)
+      !header ||
+      !data ||
+      typeof header.appName !== 'string' ||
+      typeof header.appVersion !== 'string' ||
+      !Array.isArray(modules)
     )
       throw new Error('Invalid SLEF envelope');
-    const ship = shipCatalogKey(entry.data.Ship);
-    if (!ship) throw new Error(`Unsupported hull: ${journalSymbol(entry.data.Ship)}`);
+    const ship = shipCatalogKey(data.Ship);
+    if (!ship) throw new Error(`Unsupported hull: ${journalSymbol(data.Ship)}`);
     const build = newBuild(ship);
-    build.name = String(
-      entry.data.ShipName || `${catalog.ships[ship].properties.name} imported`,
-    ).slice(0, 200);
-    if (entry.header.appName === 'FrameShift Command') {
-      const custom: unknown = entry.header.appCustomProperties;
+    build.name = (scalar(data.ShipName) || `${catalog.ships[ship].properties.name} imported`).slice(
+      0,
+      200,
+    );
+    if (header.appName === 'FrameShift Command') {
+      const custom = header.appCustomProperties;
       build.fuel = plannedAmount(custom, 'plannedFuel');
       build.cargo = plannedAmount(custom, 'plannedCargo');
     }
     const mapping = journalSlots(ship),
       warnings: string[] = [],
       seen = new Set<string>();
-    for (const row of entry.data.Modules) {
+    for (const value of modules as unknown[]) {
+      const row = record(value);
       if (!row || typeof row.Item !== 'string' || typeof row.Slot !== 'string')
         throw new Error('SLEF modules require Slot and Item');
+      const item = row.Item;
       const slotName = row.Slot.toLowerCase();
       if (seen.has(slotName)) throw new Error(`Duplicate SLEF slot: ${row.Slot}`);
       seen.add(slotName);
@@ -132,9 +140,9 @@ export function importSlef(raw: unknown): Build[] {
         continue;
       }
       if (slotName === 'armour') {
-        const item = journalSymbol(row.Item);
+        const symbol = journalSymbol(item);
         const exact = catalog.ships[ship].bulkheads.findIndex(
-          (b) => b.symbol && journalSymbol(b.symbol) === item,
+          (b) => b.symbol && journalSymbol(b.symbol) === symbol,
         );
         const index =
           exact >= 0
@@ -145,12 +153,12 @@ export function importSlef(raw: unknown): Build[] {
                   : armourSuffixes[i];
                 return (
                   suffix &&
-                  (item === `${ship}_armour_${suffix}` ||
-                    item === `${shipJournalSymbol(ship)}_armour_${suffix}`)
+                  (symbol === `${ship}_armour_${suffix}` ||
+                    symbol === `${shipJournalSymbol(ship)}_armour_${suffix}`)
                 );
               });
         if (index < 0 || row.Engineering)
-          warnings.push(`Armour assignment or engineering not modeled: ${row.Item}`);
+          warnings.push(`Armour assignment or engineering not modeled: ${item}`);
         else build.bulkhead = index;
         continue;
       }
@@ -158,11 +166,11 @@ export function importSlef(raw: unknown): Build[] {
         slot = slotsFor(ship).find((s) => s.id === id);
       const module = slot
         ? catalog.modules.find(
-            (m) => m.symbol.toLowerCase() === row.Item.toLowerCase() && compatible(slot, m),
+            (m) => m.symbol.toLowerCase() === item.toLowerCase() && compatible(slot, m),
           )
         : undefined;
       if (!id || !module || !slot || !compatible(slot, module)) {
-        warnings.push(`Unsupported assignment: ${row.Slot} / ${row.Item}`);
+        warnings.push(`Unsupported assignment: ${row.Slot} / ${item}`);
         continue;
       }
       const a: Assignment = {
@@ -171,9 +179,11 @@ export function importSlef(raw: unknown): Build[] {
         priority: row.Priority == null ? 1 : Number(row.Priority) + 1,
       };
       if (row.Engineering) {
-        const e = row.Engineering;
+        const e = record(row.Engineering);
         if (
+          !e ||
           typeof e.BlueprintName !== 'string' ||
+          typeof e.Level !== 'number' ||
           !Number.isInteger(e.Level) ||
           typeof e.Quality !== 'number' ||
           e.Quality < 0 ||
@@ -186,7 +196,7 @@ export function importSlef(raw: unknown): Build[] {
         a.quality = e.Quality;
         a.experimental = e.ExperimentalEffect || undefined;
         if (
-          !catalog.engineeringModules[module.group]?.blueprints?.[a.blueprint!]?.grades?.[
+          !catalog.engineeringModules[module.group]?.blueprints?.[a.blueprint]?.grades?.[
             String(a.grade)
           ] ||
           (a.experimental &&

@@ -373,7 +373,7 @@ export function importBuild(raw: unknown): Build {
   )
     throw new Error('Unsupported FrameShift build schema');
   for (const key of ['updatedAt', 'createdAt', 'role', 'notes', 'commanderId'] as const) {
-    if (b[key] != null && (typeof b[key] !== 'string' || b[key]!.length > 2000))
+    if (b[key] != null && (typeof b[key] !== 'string' || b[key].length > 2000))
       throw new Error(`Invalid build metadata: ${key}`);
   }
   if (

@@ -299,7 +299,7 @@ export function SavedBuildsView({
                       </td>
                       <td>
                         {left[key] != null && right?.[key] != null
-                          ? `${right[key]! - left[key]! > 0 ? '+' : ''}${formatNumber(right[key]! - left[key]!)} ${unit}`
+                          ? `${right[key] - left[key] > 0 ? '+' : ''}${formatNumber(right[key] - left[key])} ${unit}`
                           : '—'}
                       </td>
                     </tr>

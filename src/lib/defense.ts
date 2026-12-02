@@ -8,6 +8,16 @@ export function shieldAtMass(
   booster = 1,
 ): number | null {
   const { minmass, optmass, maxmass, minmul, optmul, maxmul } = generator;
+  // A generator without its full mass curve cannot be modelled.
+  if (
+    minmass == null ||
+    optmass == null ||
+    maxmass == null ||
+    minmul == null ||
+    optmul == null ||
+    maxmul == null
+  )
+    return null;
   if (
     ![hullMass, base, minmass, optmass, maxmass, minmul, optmul, maxmul, booster].every((n) =>
       Number.isFinite(n),
