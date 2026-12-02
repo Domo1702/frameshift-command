@@ -65,7 +65,11 @@ take plain arguments and return values, so they test without Tauri.
    wait for their newline; malformed complete lines become diagnostics and are skipped. Truncated or replaced files
    restart; stored source hashes stop double application. Companion files (`Status.json`, `Cargo.json`, ...) are
    reconciled after replay against a matching commander and a newer timestamp. The watcher thread in `desktop.rs`
-   (`connect`) feeds changed paths through a bounded channel.
+   (`connect`) feeds changed paths through a bounded channel. On Windows, a 250 ms fallback checks the active
+   journal, its previous file and companion snapshots. Journal discovery refreshes once a second during quiet
+   periods and filesystem notifications can deliver new files immediately. The fallback reads journal contents
+   through the byte checkpoint and compares companion contents before reconciling an idle snapshot. A full scan
+   remains the overflow and periodic recovery path.
 2. **Reduction** (`state.rs`). `GalaxyState::apply` folds one event into the authoritative state. It is deterministic:
    new historical files trigger a replay of stored events in timestamp and source-position order, never deltas on top
    of current balances. Source position is identity, so two identical legitimate events at different offsets both

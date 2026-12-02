@@ -189,60 +189,89 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
         let (sender, receiver) = std::sync::mpsc::sync_channel(128);
         let overflow = Arc::new(AtomicBool::new(false));
         let missed = overflow.clone();
-        let mut watcher = match notify::recommended_watcher(move |event| {
-            if sender.try_send(event).is_err() {
-                missed.store(true, Ordering::Relaxed);
-            }
-        }) {
-            Ok(w) => w,
-            Err(e) => {
-                connection(&app, Connection::error(&e));
-                return;
-            }
-        };
+        let mut watcher =
+            match notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
+                // WHY: polling reads can themselves generate access notifications.
+                if matches!(&event, Ok(event) if matches!(event.kind, notify::EventKind::Access(_)))
+                {
+                    return;
+                }
+                if sender.try_send(event).is_err() {
+                    missed.store(true, Ordering::Relaxed);
+                }
+            }) {
+                Ok(w) => w,
+                Err(e) => {
+                    connection(&app, Connection::error(&e));
+                    return;
+                }
+            };
         if let Err(e) = watcher.watch(&directory, RecursiveMode::NonRecursive) {
             connection(&app, Connection::error(&e));
             return;
         }
         let mut hud_session = 0;
-        let mut scan_once = |historical, changed: Option<&[PathBuf]>| -> Result<bool> {
-            if flag.load(Ordering::SeqCst) {
-                return Ok(false);
-            }
-            let mut db = live.lock().map_err(|_| "Database lock failed")?;
-            if flag.load(Ordering::SeqCst) {
-                return Ok(false);
-            }
-            let added = match changed {
-                Some(paths) => journal::scan_changed(&mut db, &directory, paths)?,
-                None => journal::scan(&mut db, &directory, historical)?,
-            };
-            if changed.is_none() || added > 0 {
-                hud_session = crate::hud_telemetry::Production::session_boundary(&db, &directory)?;
-            }
-            let (snapshots, status) =
-                journal::reconcile_companions_with_status(&mut db, &directory)?;
-            let hud = app.state::<crate::tactical_hud_desktop::HudRuntime>();
-            if !flag.load(Ordering::SeqCst) {
-                let speech = hud.observe(
-                    &app,
-                    crate::hud_telemetry::Poll {
-                        db: &db,
-                        directory: &directory,
-                        status: status.as_ref(),
-                        session_ms: hud_session,
-                        historical,
-                        journal_changed: added > 0 || changed.is_none(),
-                    },
-                );
-                drop(db);
-                if !speech.is_empty() && !flag.load(Ordering::SeqCst) {
-                    crate::voice::hud_announcements(&app, speech);
+        let mut last_files = None;
+        let mut last_hud_status = None;
+        // WHY: keep companion reads outside the database lock and reuse the quiet-poll guard
+        // for the notifier and recovery paths, which still run HUD maintenance.
+        let mut scan_once =
+            |historical, changed: Option<&[PathBuf]>, idle_poll: bool| -> Result<bool> {
+                if flag.load(Ordering::SeqCst) {
+                    return Ok(false);
                 }
-            }
-            Ok(added > 0 || snapshots)
-        };
-        if let Err(e) = scan_once(true, None) {
+                let files = changed.map(|_| {
+                    journal::CompanionFiles::read(&directory, last_files.as_ref(), !idle_poll)
+                });
+                let mut db = live.lock().map_err(|_| "Database lock failed")?;
+                if flag.load(Ordering::SeqCst) {
+                    return Ok(false);
+                }
+                let added = match changed {
+                    Some([]) => 0,
+                    Some(paths) => journal::scan_changed(&mut db, &directory, paths)?,
+                    None => journal::scan(&mut db, &directory, historical)?,
+                };
+                if changed.is_none() || added > 0 {
+                    hud_session =
+                        crate::hud_telemetry::Production::session_boundary(&db, &directory)?;
+                }
+                let files = files.unwrap_or_else(|| {
+                    journal::CompanionFiles::read(&directory, last_files.as_ref(), true)
+                });
+                if idle_poll && added == 0 && last_files.as_ref() == Some(&files) {
+                    return Ok(false);
+                }
+                let (snapshots, status) =
+                    journal::reconcile_companions_with_status(&mut db, &directory, &files)?;
+                let status_changed = status.is_some() && status != last_hud_status;
+                if status.is_some() || files.status_missing() {
+                    last_hud_status = status;
+                }
+                last_files = Some(files);
+                let hud = app.state::<crate::tactical_hud_desktop::HudRuntime>();
+                if !flag.load(Ordering::SeqCst)
+                    && (!idle_poll || added > 0 || snapshots || status_changed)
+                {
+                    let speech = hud.observe(
+                        &app,
+                        crate::hud_telemetry::Poll {
+                            db: &db,
+                            directory: &directory,
+                            status: last_hud_status.as_ref(),
+                            session_ms: hud_session,
+                            historical,
+                            journal_changed: added > 0 || changed.is_none(),
+                        },
+                    );
+                    drop(db);
+                    if !speech.is_empty() && !flag.load(Ordering::SeqCst) {
+                        crate::voice::hud_announcements(&app, speech);
+                    }
+                }
+                Ok(added > 0 || snapshots)
+            };
+        if let Err(e) = scan_once(true, None, false) {
             connection(&app, Connection::error(&e));
             return;
         }
@@ -255,32 +284,82 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
                 .in_directory(&directory)
                 .synced_now(),
         );
-        let mut recovery = std::time::Instant::now();
+        use std::{sync::mpsc::RecvTimeoutError, time::Instant};
+        let poll_interval = if cfg!(windows) {
+            Duration::from_millis(250)
+        } else {
+            Duration::from_secs(1)
+        };
+        let mut recovery = Instant::now();
+        let mut next_poll = recovery + poll_interval;
+        let mut next_tail_refresh = recovery;
+        let mut tail = Vec::new();
         while !flag.load(Ordering::SeqCst) {
-            let event = receiver.recv_timeout(Duration::from_secs(1));
-            let mut paths = match event {
-                Ok(Ok(event)) if !matches!(event.kind, notify::EventKind::Access(_)) => event.paths,
-                Ok(Ok(_)) => continue,
-                Ok(Err(_)) => vec![],
-                Err(_) if recovery.elapsed() > Duration::from_secs(30) => vec![],
-                Err(_) => continue,
-            };
-            let mut full_scan = paths.is_empty()
-                || overflow.swap(false, Ordering::Relaxed)
-                || recovery.elapsed() > Duration::from_secs(30);
-            // Coalesce notifications generated by the same file append.
-            std::thread::sleep(Duration::from_millis(20));
-            while let Ok(event) = receiver.try_recv() {
-                match event {
-                    Ok(event) if !matches!(event.kind, notify::EventKind::Access(_)) => {
-                        full_scan |= event.paths.is_empty();
-                        paths.extend(event.paths);
+            let event = receiver.recv_timeout(next_poll.saturating_duration_since(Instant::now()));
+            if flag.load(Ordering::SeqCst) || matches!(event, Err(RecvTimeoutError::Disconnected)) {
+                break;
+            }
+            let notified = event.is_ok();
+            let mut paths = Vec::new();
+            let mut full_scan = overflow.swap(false, Ordering::Relaxed)
+                || recovery.elapsed() >= Duration::from_secs(30);
+            if let Ok(first) = event {
+                // WHY: coalesce one bounded channel's worth of notifications without starving the timer.
+                std::thread::sleep(
+                    Duration::from_millis(20)
+                        .min(next_poll.saturating_duration_since(Instant::now())),
+                );
+                for event in std::iter::once(first).chain(receiver.try_iter().take(128)) {
+                    match event {
+                        Ok(event) => {
+                            full_scan |= event.paths.is_empty() || event.paths.contains(&directory);
+                            paths.extend(event.paths);
+                        }
+                        Err(_) => full_scan = true,
                     }
-                    Err(_) => full_scan = true,
-                    _ => {}
                 }
             }
-            match scan_once(false, if full_scan { None } else { Some(&paths) }) {
+            let now = Instant::now();
+            let poll_due = now >= next_poll;
+            if poll_due {
+                next_poll = now + poll_interval;
+            }
+            let tail_due = cfg!(windows) && poll_due;
+            if tail_due && now >= next_tail_refresh {
+                // WHY: keep directory enumeration off three out of four quiet ticks. The notify
+                // path imports new journal names immediately and requests an early refresh.
+                next_tail_refresh = now + Duration::from_secs(1);
+                match journal::active_journals(&directory) {
+                    Ok(files) => tail = files,
+                    Err(error) => {
+                        tracing::warn!(%error, "Could not refresh the active journal paths")
+                    }
+                }
+            }
+            if cfg!(windows)
+                && paths.iter().any(|path| {
+                    !tail.contains(path)
+                        && path
+                            .file_name()
+                            .and_then(|name| name.to_str())
+                            .is_some_and(|name| {
+                                name.starts_with("Journal.") && name.ends_with(".log")
+                            })
+                })
+            {
+                next_tail_refresh = now;
+            }
+            if tail_due && !full_scan {
+                paths.extend(tail.iter().cloned());
+            }
+            if !full_scan && !notified && !tail_due {
+                continue;
+            }
+            match scan_once(
+                false,
+                if full_scan { None } else { Some(&paths) },
+                !full_scan && !notified,
+            ) {
                 Ok(true) => connection(
                     &app,
                     Connection::new(ConnectionStatus::Watching)
@@ -291,7 +370,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
                 Err(e) => connection(&app, Connection::error(&e).in_directory(&directory)),
             }
             if full_scan {
-                recovery = std::time::Instant::now();
+                recovery = Instant::now();
             }
         }
     });
