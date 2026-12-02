@@ -164,6 +164,8 @@ calls narrow tools (open a page or tab, HGE search, saved builds and parts, save
 protocol, validation limits and error codes are in `docs/ELITE-INTEL.md`, which is the contract: change it together
 with the code.
 
+The Tactical HUD can send opted-in alert titles through the existing announcement message. The Rust notification engine supplies eligible speech and selects one owner. A separate local action console uses the existing HUD controller and module APIs without requiring a peer. [Phase 6 implementation](docs/tactical-hud/PHASE-6-IMPLEMENTATION.md)
+
 **This integration is in active development.** Deep integration between FrameShift Command 2.0.0 and Elite Intel 2.0
 is an ongoing joint project, and what it should do is still being worked out in play. Expect tools, payloads, the
 split of responsibilities between the two apps, and HUD involvement to shift. For agents this means:

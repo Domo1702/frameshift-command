@@ -4,7 +4,14 @@ use std::collections::{BTreeMap, VecDeque};
 pub fn supports_voice(category: &str) -> bool {
     matches!(
         category,
-        "safety" | "combat" | "missions" | "navigation" | "materials"
+        "safety"
+            | "combat"
+            | "missions"
+            | "navigation"
+            | "materials"
+            | "mining"
+            | "exobiology"
+            | "system"
     )
 }
 

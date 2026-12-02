@@ -131,6 +131,71 @@ test('saved enablement reconnects after reload, manual disconnect pauses and off
   }
 });
 
+test('opens Tactical HUD on the agreed socket and keeps new HUD commands local', async ({
+  page,
+}) => {
+  const server = await eliteIntelServer();
+  try {
+    await page.goto('/');
+    await connect(page, server.address);
+    server.send({
+      ...openPage('settings', 'hud-settings'),
+      arguments: { page: 'settings', tab: 'tactical-hud' },
+    });
+    await expect(page.getByRole('heading', { name: 'Tactical HUD', exact: true })).toBeVisible();
+    await expect
+      .poll(() => server.messages.find((m) => m.id === 'hud-settings'))
+      .toMatchObject({
+        ok: true,
+        data: { tab: 'tactical-hud' },
+      });
+    server.send({ ...openPage('settings', 'hud-write'), tool: 'frameshift_hud_control' });
+    await expect
+      .poll(() => server.messages.find((m) => m.id === 'hud-write'))
+      .toMatchObject({
+        ok: false,
+        error: { code: 'unknown_tool' },
+      });
+
+    const panel = await settings(page);
+    await panel
+      .getByRole('checkbox', { name: 'Speak Tactical HUD alerts through Elite Intel' })
+      .check();
+    await panel.getByRole('button', { name: 'Test Elite Intel speech' }).click();
+    await expect(
+      panel.getByText('Elite Intel accepted the announcement for speech.'),
+    ).toBeVisible();
+    expect(server.messages.find((m) => m.type === 'announce')).toMatchObject({
+      source: 'frameshift-command',
+      text: 'FrameShift Tactical HUD speech test.',
+    });
+
+    await panel.getByText('Local Tactical HUD action console').click();
+    await panel
+      .getByRole('combobox', { name: 'Action', exact: true })
+      .selectOption('overlay.selectMode');
+    await expect(panel.getByRole('button', { name: 'Run local action' })).toBeDisabled();
+    await panel
+      .getByRole('checkbox', {
+        name: 'Apply this change to my current FrameShift settings or session',
+      })
+      .check();
+    await panel
+      .getByRole('textbox', { name: 'Arguments', exact: true })
+      .fill('{"mode":"mining","unexpected":true}');
+    await expect(panel.getByRole('button', { name: 'Run local action' })).toBeDisabled();
+    await page.setViewportSize({ width: 560, height: 900 });
+    await expect(panel).toBeVisible();
+    expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+    await page.screenshot({
+      path: 'test-results/screenshots/elite-intel/phase-6-integration.png',
+      fullPage: true,
+    });
+  } finally {
+    await server.close();
+  }
+});
+
 test('transport loss reconnects but old commands are not replayed', async ({ page }) => {
   const server = await eliteIntelServer();
   try {

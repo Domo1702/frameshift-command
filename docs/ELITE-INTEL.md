@@ -1,5 +1,7 @@
 # Elite Intel page integration
 
+The Tactical HUD Phase 6 Preview adds the `tactical-hud` tab under `settings` and uses Elite Intel's existing `announce` request for opt-in spoken HUD titles. Elite Intel `v-1.2.0002` implements both wire features. Additional route, HGE and ship-build support depends on the paired adapter. New HUD control and intelligence actions are available in the FrameShift local console pending a matched adapter. [Phase 6 compatibility, setup and limits](tactical-hud/PHASE-6-IMPLEMENTATION.md)
+
 Page navigation was introduced in v0.12.3. Named tabs are available in **v0.12.4** and **0.12.4-preview.1**.
 
 FrameShift can optionally connect to Elite Intel's local WebSocket server and let its assistant open FrameShift pages. On Windows, use an Elite Intel build that supports the integration and accepts the packaged FrameShift WebView origin, http://tauri.localhost. The paired Elite Intel Integration Preview used for acceptance meets that requirement.
@@ -273,6 +275,7 @@ Tabs Elite Intel can open:
 | `ships-builds` | `my-fleet`, `stored-modules`, `build-planner`, `saved-builds` |
 | `explorer` | `overview`, `active-route`, `system-bodies`, `exobiology` |
 | `fleet-carrier` | `overview`, `services`, `jump-history` |
+| `settings` | `tactical-hud` |
 
 Use registration as the authoritative list. Display labels may differ from internal/legacy sidebar names. Hidden legacy routes, and tabs not listed here, are not public commands.
 

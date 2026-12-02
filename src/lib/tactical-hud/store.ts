@@ -97,11 +97,7 @@ export const useHud = create<State>((set, get) => ({
   busy: false,
   update(change) {
     if (!get().ready) return;
-    const next = readConfig(change(get().config));
-    set({ config: next, error: null });
-    void writes
-      .run('config', () => command('set_preference', { key: preferenceKey, value: next }))
-      .catch(() => set({ error: 'The Tactical HUD preference could not be saved.' }));
+    void saveHudSettings(change).catch(() => undefined);
   },
   setPreview(previewMode) {
     set({ previewMode });
@@ -141,6 +137,27 @@ export const useHud = create<State>((set, get) => ({
     }
   },
 }));
+
+export async function saveHudSettings(change: (config: Config) => Config) {
+  const { config, ready } = useHud.getState();
+  if (!ready) throw Error('Tactical HUD preferences are still loading.');
+  const next = readConfig(change(config));
+  useHud.setState({ config: next, error: null });
+  try {
+    await writes.run('config', () =>
+      command('set_preference', { key: preferenceKey, value: next }),
+    );
+  } catch {
+    const message = 'The Tactical HUD preference could not be saved.';
+    useHud.setState({ error: message });
+    throw Error(message);
+  }
+}
+
+export async function hudPresentation(refreshScene = false) {
+  if (refreshScene) await sceneSync?.();
+  return command<NativeStatus>('tactical_hud_status');
+}
 
 export function applyProduction(view: Production) {
   const previous = useHud.getState().production;

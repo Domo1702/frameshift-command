@@ -289,7 +289,7 @@ export default function TacticalHudSettings() {
           <Crosshair size={23} aria-hidden="true" />
           <div>
             <h2>Tactical HUD</h2>
-            <p>Experimental · Phase 5</p>
+            <p>Experimental · Phase 6</p>
           </div>
         </div>
         <Toggle
@@ -1248,7 +1248,16 @@ function NotificationControls({
         checked={rule.visual}
         change={(visual) => editRule({ visual })}
       />
-      {['safety', 'combat', 'missions', 'navigation', 'materials'].includes(category) && (
+      {[
+        'safety',
+        'combat',
+        'missions',
+        'navigation',
+        'materials',
+        'mining',
+        'exobiology',
+        'system',
+      ].includes(category) && (
         <Toggle
           label="Speak this category"
           checked={rule.voice}

@@ -102,6 +102,51 @@ async function ready() {
   return { ...f, socket: f.sockets[0] };
 }
 
+it('speaks only opted-in, current HUD announcements and correlates the queue receipt', async () => {
+  const { client, socket } = await ready();
+  const notice = {
+    id: 'notice-1',
+    text: 'shields offline',
+    expiresAt: Date.now() + 1000,
+    priority: 0,
+  };
+  expect(client.announceHud(notice)).toBe(false);
+  await client.configure({ ...config, hudSpeech: true });
+  expect(client.announceHud(notice)).toBe(true);
+  const announcement = socket.sent.at(-1);
+  expect(announcement).toMatchObject({
+    version: 1,
+    type: 'announce',
+    source: 'frameshift-command',
+    text: 'shields offline',
+  });
+  expect(client.announceHud(notice)).toBe(false);
+  socket.message({ version: 1, type: 'announce_result', id: 'unrelated', ok: true });
+  expect(client.getSnapshot().hudSpeechStatus).toBe('waiting');
+  socket.message({ version: 1, type: 'announce_result', id: field(announcement, 'id'), ok: true });
+  expect(client.getSnapshot().hudSpeechStatus).toBe('accepted');
+  await vi.advanceTimersByTimeAsync(1001);
+  expect(client.announceHud({ ...notice, id: 'expired' })).toBe(false);
+  expect(client.testHudSpeech()).toBe(true);
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(client.getSnapshot().hudSpeechStatus).toBe('unavailable');
+  expect(client.getSnapshot().phase).toBe('connected');
+  client.disconnect();
+  expect(client.testHudSpeech()).toBe(false);
+});
+
+it('limits routine speech and reserves capacity for one critical alert', async () => {
+  const { client, socket } = await ready();
+  await client.configure({ ...config, hudSpeech: true });
+  const notice = { text: 'activity update', expiresAt: Date.now() + 20000, priority: 3 };
+  for (let index = 0; index < 4; index++)
+    expect(client.announceHud({ ...notice, id: String(index) })).toBe(true);
+  expect(client.announceHud({ ...notice, id: 'routine' })).toBe(false);
+  expect(client.announceHud({ ...notice, id: 'critical', priority: 0 })).toBe(true);
+  expect(client.announceHud({ ...notice, id: 'second critical', priority: 0 })).toBe(false);
+  expect(socket.sent.filter((message) => field(message, 'type') === 'announce')).toHaveLength(5);
+});
+
 it('defaults to disabled and validates local addresses without credentials', async () => {
   const { client, sockets, save } = fixture(null);
   await client.start();

@@ -4,6 +4,7 @@ import { appendFileSync, copyFileSync, mkdtempSync, mkdirSync, writeFileSync } f
 import { once } from 'node:events';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { eliteIntelServer, openPage } from '../tests/elite-intel-server.mjs';
 
 if (process.platform !== 'win32') throw Error('The WebView2 desktop test requires Windows.');
 const output = resolve('.tools/tactical-hud');
@@ -43,6 +44,7 @@ const hudPid = () =>
   );
 let browser;
 let fixture;
+let integration;
 const pause = (ms) => new Promise((resolveDelay) => setTimeout(resolveDelay, ms));
 async function until(fn, description, timeout = 10000) {
   const stopAt = Date.now() + timeout;
@@ -650,6 +652,67 @@ try {
       async () => !(await production()).facts['combat.target'],
       'target release clears scan',
     );
+    if (args.includes('--elite-intel-fixture')) {
+      integration = await eliteIntelServer();
+      await page.getByRole('button', { name: 'Integrations', exact: true }).click();
+      await page.getByRole('button', { name: 'Elite Intel', exact: true }).click();
+      const panel = page.locator('.elite-intel-settings');
+      await panel.getByText('Advanced connection settings').click();
+      await panel.getByLabel('Elite Intel socket address').fill(integration.address);
+      await panel.getByRole('button', { name: 'Apply address' }).click();
+      await panel.getByLabel('Enable Elite Intel connection').check();
+      await panel.locator('[data-phase="connected"]').waitFor();
+      await panel.getByLabel('Speak Tactical HUD alerts through Elite Intel').check();
+      await panel.getByRole('button', { name: 'Test Elite Intel speech' }).click();
+      await panel.getByText('Elite Intel accepted the announcement for speech.').waitFor();
+      if (process.env.FRAMESHIFT_ELITE_INTEL_SCREENSHOT) {
+        await panel.screenshot({ path: process.env.FRAMESHIFT_ELITE_INTEL_SCREENSHOT });
+      }
+      await page.evaluate(async () => {
+        const key = 'tactical_hud_v1';
+        const hud = await window.__TAURI_INTERNALS__.invoke('get_preference', { key });
+        hud.notifications.voice = true;
+        hud.notifications.categories.safety.voice = true;
+        await window.__TAURI_INTERNALS__.invoke('set_preference', { key, value: hud });
+      });
+      await until(async () => (await status()).visible, 'eligible renderer before HUD speech');
+      appendFileSync(
+        journal,
+        lines(
+          { event: 'ShieldState', ShieldsUp: true },
+          { event: 'ShieldState', ShieldsUp: false },
+        ),
+      );
+      await until(
+        () =>
+          integration.messages.some((m) => m.type === 'announce' && m.text === 'shields offline'),
+        'live HUD speech over the packaged socket',
+      );
+      assert.equal(integration.messages.filter((m) => m.text === 'shields offline').length, 1);
+      await panel.getByText('Local Tactical HUD action console').click();
+      await panel
+        .getByRole('combobox', { name: 'Action', exact: true })
+        .selectOption('combat.status');
+      await panel.getByRole('button', { name: 'Run local action' }).click();
+      await panel.getByText('Combat intelligence from recorded observations.').waitFor();
+      assert.equal(
+        JSON.parse(await panel.locator('.elite-intel-action-result').innerText()).readings
+          .estimatedPendingCredits,
+        2500,
+      );
+      integration.send({
+        ...openPage('settings', 'phase6-settings'),
+        arguments: { page: 'settings', tab: 'tactical-hud' },
+      });
+      await until(
+        () =>
+          integration.messages.some(
+            (m) => m.id === 'phase6-settings' && m.ok && m.data?.tab === 'tactical-hud',
+          ),
+        'packaged Tactical HUD page control',
+      );
+      console.log(JSON.stringify({ eliteIntelFixturePassed: true }));
+    }
     appendFileSync(journal, JSON.stringify({ timestamp: timestamp(), event: 'Shutdown' }) + '\n');
     await until(async () => {
       const value = await status();
@@ -689,6 +752,7 @@ try {
     ),
   );
 } finally {
+  if (integration) await integration.close();
   if (fixture?.exitCode === null) fixture.kill();
   if (app.exitCode === null) app.kill();
   if (browser) await browser.close().catch(() => undefined);
