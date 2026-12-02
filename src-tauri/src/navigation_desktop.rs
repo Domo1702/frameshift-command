@@ -138,10 +138,10 @@ pub async fn navigation_lookup(
     let runtime = app.state::<Runtime>();
     access(&runtime, &commander_id, demo)?;
     let cache_key = format!("Navigation:Spansh:system:{address}");
+    // Provider caches live on disk whatever the mode (see `Runtime`); `access` already refuses the replay.
     {
         use rusqlite::OptionalExtension;
-        let db = runtime.state_db();
-        let db = db.lock().map_err(|_| "Database unavailable")?;
+        let db = runtime.disk.lock().map_err(|_| "Database unavailable")?;
         let cached: Option<String> = db
             .connection
             .query_row(
@@ -196,8 +196,7 @@ pub async fn navigation_lookup(
         .remove(&lookup_key);
     let value = result.map_err(|_| "Lookup cancelled")??;
     access(&runtime, &commander_id, demo)?;
-    let db = runtime.state_db();
-    let db = db.lock().map_err(|_| "Database unavailable")?;
+    let db = runtime.disk.lock().map_err(|_| "Database unavailable")?;
     let now = chrono::Utc::now();
     db.connection.execute("INSERT OR REPLACE INTO external_cache(key,provider,retrieved,expires,data) VALUES(?1,'Spansh',?2,?3,?4)",rusqlite::params![cache_key,now.to_rfc3339(),(now+chrono::Duration::hours(24)).to_rfc3339(),value.to_string()]).map_err(|e|e.to_string())?;
     db.connection.execute("DELETE FROM external_cache WHERE key LIKE 'Navigation:Spansh:system:%' AND key NOT IN (SELECT key FROM external_cache WHERE key LIKE 'Navigation:Spansh:system:%' ORDER BY retrieved DESC LIMIT 200)",[]).map_err(|e|e.to_string())?;

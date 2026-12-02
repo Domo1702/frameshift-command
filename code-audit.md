@@ -930,6 +930,8 @@ Worth keeping through any refactor:
     an `Unknown` catch-all where stored data is read, so older or newer records still load. All are generated for
     TypeScript. The browser preview's demo commander now reports `Live Odyssey`, as the desktop replay of the same
     fixture does (it said `Simulated`). Left for 4e: mission status, which lives in still-untyped mission records.
+    **Status: resolved** (group 2 type work): missions are typed (`missions.rs`) with a `MissionStatus` enum for the
+    five statuses.
 
 31. `src-tauri/src/state.rs:102-108` and callers: **Identifiers are formed several different ways, and a missing one
     becomes the text `"null"`.** `id()` returns `v[key].to_string()` for non-strings, so an absent field becomes the
@@ -1404,6 +1406,8 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     `Waypoint` and `Completion` are generated for TypeScript and replace the hand-written `RoutePlan`. The HUD
     `Lifecycle` is an enum serialised as the on-screen words. Left for 4e: `Navigation.telemetry`, still an untyped
     `Value`.
+    **Status: resolved** (group 2 type work): `Navigation.telemetry` is the typed `NavigationTelemetry` with its
+    readings, generated for TypeScript.
 
 60. About 25 small JSON helpers are re-declared across 20 modules (`norm` 3 times in the exobiology modules, `star`
     twice, `string`/`identity`/`name` variants in `carrier`, `powerplay`, `operations`, `navigation`,
@@ -1457,6 +1461,9 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     **Status: moved to step 2** (error handling), with the database choice in finding 33.
     **Status: partly resolved** (step 2). The cache read propagates database errors (`.optional()`); an unreadable
     entry is a documented miss. The database choice stays with finding 33 (step 3).
+    **Status: resolved** (group 2). The lookup cache reads and writes `runtime.disk`, like every other provider cache
+    (the rule documented on `Runtime`). In practice it already used the on-disk database, because `access` refuses
+    lookups during the replay; naming it closes the gap between that check and the separate database fetch.
 
 ---
 
