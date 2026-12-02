@@ -149,10 +149,10 @@ test('filters, paging, provider errors, abandoned requests and replay keep their
   await expect(page.getByRole('alert')).toContainText('Synthetic provider error');
   await expect(page.locator('.mining-table tbody')).toContainText('JOURNAL CONFIRMED');
   await page.evaluate(() => {
-    const scope = window as any;
+    const scope = window;
     scope.__dashboardFixture.failSearch = false;
     const original = scope.__TAURI_INTERNALS__.invoke;
-    scope.__TAURI_INTERNALS__.invoke = (name: string, args: Record<string, unknown>) => {
+    scope.__TAURI_INTERNALS__.invoke = (name: string, args: Record<string, unknown> = {}) => {
       if (name === 'query_spansh' && args.refresh === false) {
         return new Promise((resolve) => {
           scope.__finishMining = async () => {
@@ -166,8 +166,8 @@ test('filters, paging, provider errors, abandoned requests and replay keep their
   });
   await page.getByRole('button', { name: 'Search Locations', exact: true }).click();
   await page.getByLabel('Mining resource', { exact: true }).selectOption('Painite');
-  await page.evaluate(() => (window as any).__finishMining());
-  await expect.poll(() => page.evaluate(() => (window as any).__miningFinished)).toBe(true);
+  await page.evaluate(() => window.__finishMining!());
+  await expect.poll(() => page.evaluate(() => window.__miningFinished)).toBe(true);
   await expect(page.locator('.mining-table tbody tr')).toHaveCount(0);
   await expect(page.locator('.mining-operations')).not.toContainText('Synthetic Nearby');
   await page.getByLabel('Mining reference system').fill('Manual Origin');

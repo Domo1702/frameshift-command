@@ -87,7 +87,7 @@ test('pledged portraits cover every power and follow Commander switching without
       ...structuredClone(first),
       id: 'SECOND:Live',
       name: 'SECOND SYNTHETIC CMDR',
-      powerplay: { ...first.powerplay!, power: 'Nakato Kaine' },
+      powerplay: { ...first.powerplay, power: 'Nakato Kaine' },
     };
     f.update(s);
   });

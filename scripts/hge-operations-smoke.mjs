@@ -144,7 +144,6 @@ const value = (label, value) =>
     'const e=document.querySelector(`[aria-label="${arguments[0]}"]`);if(!e)throw Error("Missing "+arguments[0]);Object.getOwnPropertyDescriptor(e instanceof HTMLSelectElement?HTMLSelectElement.prototype:HTMLInputElement.prototype,"value").set.call(e,String(arguments[1]));e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}));',
     [label, value],
   );
-const mode = (name) => value('System Search workflow', name);
 const checks = [],
   tabSwitches = [],
   measurements = [];

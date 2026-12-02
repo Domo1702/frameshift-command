@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { installBridge } from '../fixture-bridge';
 import { fixtureSnapshot } from '../dashboard-fixture.mjs';
 import { mkdirSync } from 'node:fs';
@@ -19,7 +19,7 @@ function snapshot() {
   });
   return value;
 }
-async function open(page: any, tab = 'Engineering Planner') {
+async function open(page: Page, tab = 'Engineering Planner') {
   await page.goto('/');
   await page
     .getByRole('navigation')

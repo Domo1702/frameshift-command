@@ -7,6 +7,13 @@ export async function eliteIntelServer({ acknowledge = true } = {}) {
     server.once('listening', resolve);
     server.once('error', reject);
   });
+  /**
+   * Every message FrameShift sent, parsed. The fields the specs read; others are kept as sent.
+   * @type {Array<{ version?: number; type?: string; id?: string; ok?: boolean;
+   *   data?: Record<string, unknown>; error?: { code: string; message: string };
+   *   pages?: { id: string; label: string; tabs?: unknown[] }[]; tools?: { name: string }[];
+   *   [key: string]: unknown }>}
+   */
   const messages = [];
   let connections = 0;
   server.on('connection', (socket) => {

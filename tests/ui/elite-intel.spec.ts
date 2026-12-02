@@ -45,7 +45,7 @@ test('a real socket opens every advertised page, returns correlated results and 
     await connect(page, server.address);
     const registration = server.messages.find((message) => message.type === 'integration.register');
     expect(registration).toMatchObject({ version: 1, client: 'frameshift-command' });
-    expect(registration.pages).toHaveLength(18);
+    expect(registration!.pages).toHaveLength(18);
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
     const names: Record<string, string> = {
       'system-search': 'Live Galaxy',
@@ -53,7 +53,7 @@ test('a real socket opens every advertised page, returns correlated results and 
       navigation: 'Navigation',
       'ai-search': 'AI Search AI',
     };
-    for (const destination of registration.pages) {
+    for (const destination of registration!.pages!) {
       const id = `ui-${destination.id}`;
       server.send(openPage(destination.id, id));
       await expect(

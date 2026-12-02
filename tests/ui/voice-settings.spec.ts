@@ -28,7 +28,7 @@ test('Kokoro is opt-in, searchable and independently previewed before assignment
   await expect(page.getByText('Not installed', { exact: true })).toBeVisible();
   expect(
     await page.evaluate(() =>
-      (window as any).__voiceFixture.calls.some((c: any) => c.name === 'voice_library_install'),
+      window.__voiceFixture.calls.some((c) => c.name === 'voice_library_install'),
     ),
   ).toBe(false);
   await page.getByLabel('Voice gender filter').selectOption('Male');
@@ -45,9 +45,7 @@ test('Kokoro is opt-in, searchable and independently previewed before assignment
   );
   expect(
     await page.evaluate(
-      () =>
-        (window as any).__voiceFixture.calls.filter((c: any) => c.name === 'voice_configure')
-          .length,
+      () => window.__voiceFixture.calls.filter((c) => c.name === 'voice_configure').length,
     ),
   ).toBe(0);
   await page.getByRole('button', { name: 'Assign to hge', exact: true }).click();
@@ -101,8 +99,8 @@ test('preview and stop are explicit, and missing voices/devices have truthful la
   await page.getByRole('button', { name: 'Stop Playback', exact: true }).click();
   await page.getByLabel('Exobiology voice', { exact: true }).selectOption('qa-female');
   await page.evaluate(() => {
-    const f = (window as any).__voiceFixture;
-    f.voices = f.voices.filter((v: any) => v.gender === 'Male');
+    const f = window.__voiceFixture;
+    f.voices = f.voices.filter((v) => v.gender === 'Male');
     f.outputs = [];
     f.error = 'Selected audio output is unavailable.';
   });

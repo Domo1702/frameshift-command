@@ -1,8 +1,7 @@
 import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
-import { DatabaseSync } from 'node:sqlite';
 // Real signed updater feed with isolated synthetic data. No installation is executed.
 const app = resolve(
   process.env.UPDATE_TEST_APP || '.tools/update-verification/0.1.25/frameshift-command.exe',

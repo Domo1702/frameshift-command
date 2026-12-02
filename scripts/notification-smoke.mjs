@@ -1,12 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import {
-  appendFileSync,
-  readFileSync,
-  writeFileSync,
-  mkdirSync,
-  existsSync,
-  readdirSync,
-} from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 // Real packaged WebView, Tauri IPC, SQLite and read-only synthetic journal files.
@@ -227,13 +220,6 @@ async function stop() {
     session = undefined;
     await pause(1500);
   }
-}
-async function paint() {
-  await request('POST', `/session/${session}/execute/async`, {
-    script:
-      'const done=arguments[arguments.length-1];Promise.all(Array.from(document.images).map(e=>e.decode().catch(()=>{}))).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))));',
-    args: [],
-  });
 }
 
 const checks = [],
@@ -687,8 +673,7 @@ try {
       Genus: '$Codex_Ent_Stratum_Genus_Name;',
     });
     await eventually(() => visible(), 'Journal-triggered unified overlay');
-    const begun = os().shownAt,
-      first = assertWindow();
+    const first = assertWindow();
     await eventually(
       () => execute('return !!document.querySelector(".unified-notice-layer")'),
       'Same application popup',
@@ -726,8 +711,7 @@ try {
       await click('Test overlay');
       await focusGame();
       await eventually(() => visible(), 'Explicit settings overlay test');
-      const t = os().shownAt,
-        v = assertWindow();
+      const v = assertWindow();
       await capture(`test-${duration}-${position}`);
       await eventually(() => !visible(), 'Selected duration expiry', 12000);
       const elapsed = os().eventVisibleMs;

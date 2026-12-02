@@ -8,10 +8,12 @@ export function installBridge(
   snapshot: Snapshot,
   report: (search: never) => unknown = fixtureReport,
 ) {
-  // WHY: the state crosses into the page as plain serialised data, and Playwright's argument typing cannot walk the
-  // whole Snapshot type (it recurses too deeply), so it is passed on untyped.
+  // WHY: the bridge takes the state as plain serialised data (`snapshot: unknown` in its JSDoc). Passing it through an
+  // `unknown` variable stops Playwright's argument typing from walking the whole Snapshot type, which recurses too
+  // deeply for the compiler (TS2589).
+  const state: unknown = snapshot;
   return page.addInitScript(installFixtureBridge, {
-    snapshot: snapshot as unknown,
+    snapshot: state,
     reportFunction: report.toString(),
   });
 }

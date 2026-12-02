@@ -124,15 +124,15 @@ test('failed save can be retried and rapid moves serialize their saved positions
       base = t.invoke;
     let failed = false,
       pending = 0;
-    (window as any).__layoutConcurrent = false;
-    t.invoke = async (name: string, args: any) => {
-      if (name === 'set_preference' && args.key.startsWith('operations_combat_layout:')) {
+    window.__layoutConcurrent = false;
+    t.invoke = async (name: string, args: Record<string, unknown> = {}) => {
+      if (name === 'set_preference' && String(args.key).startsWith('operations_combat_layout:')) {
         if (!failed) {
           failed = true;
           throw new Error('Synthetic disk write failure');
         }
         pending++;
-        if (pending > 1) (window as any).__layoutConcurrent = true;
+        if (pending > 1) window.__layoutConcurrent = true;
         await new Promise((r) => setTimeout(r, 150));
         const result = await base(name, args);
         pending--;
@@ -154,11 +154,11 @@ test('failed save can be retried and rapid moves serialize their saved positions
         const key = Object.keys(localStorage).find((k) =>
           k.startsWith('qa:preference:operations_combat_layout:'),
         );
-        return key ? JSON.parse(localStorage.getItem(key)!).order : null;
+        return key ? (JSON.parse(localStorage.getItem(key)!) as { order: string[] }).order : null;
       }),
     )
     .toEqual(['ship', 'session', 'activity', 'history', 'target', 'loadout']);
-  expect(await page.evaluate(() => (window as any).__layoutConcurrent)).toBe(false);
+  expect(await page.evaluate(() => window.__layoutConcurrent)).toBe(false);
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 

@@ -28,7 +28,7 @@ test('consent, real-data structure, contradictions, selection, copy, filters and
   page,
 }) => {
   await open(page);
-  expect(await page.evaluate(() => (window as any).__vaultFixture.calls.length)).toBe(0);
+  expect(await page.evaluate(() => window.__vaultFixture.calls.length)).toBe(0);
   await enable(page);
   await expect(page.locator('.pp-vault-layout')).toContainText('Sources disagree');
   await page
@@ -45,8 +45,8 @@ test('consent, real-data structure, contradictions, selection, copy, filters and
   await expect
     .poll(() =>
       page.evaluate(() =>
-        (window as any).__vaultFixture.calls.some(
-          (c: any) => c.args?.search.system === 'Synthetic Other' && c.args.refresh,
+        window.__vaultFixture.calls.some(
+          (c) => c.args?.search.system === 'Synthetic Other' && c.args.refresh,
         ),
       ),
     )
@@ -78,13 +78,13 @@ test('provider schema/auth/rate/offline errors, cache labels, cache clear and se
     ['offline', 'offline or timed out'],
   ]) {
     await page.evaluate((m) => {
-      (window as any).__vaultFixture.mode = m;
+      window.__vaultFixture.mode = m;
     }, mode);
     await page.getByRole('button', { name: 'Refresh reports', exact: true }).click();
     await expect(page.locator('.pp-intelligence').getByRole('alert')).toContainText(message);
   }
   await page.evaluate(() => {
-    (window as any).__vaultFixture.mode = 'cached';
+    window.__vaultFixture.mode = 'cached';
   });
   await page.getByRole('button', { name: 'Refresh reports', exact: true }).click();
   await expect(page.locator('.pp-intelligence')).toContainText('Cached community reports');
@@ -112,7 +112,7 @@ test('obsolete search, system changes and replay cannot display another context'
   await open(page);
   await enable(page);
   await page.evaluate(() => {
-    (window as any).__vaultFixture.delay = 800;
+    window.__vaultFixture.delay = 800;
   });
   await page.getByRole('button', { name: 'Refresh reports', exact: true }).click();
   await page.evaluate(() => {
@@ -189,7 +189,7 @@ test('merit updates stay silent while significant Powerplay changes still notify
       s = f.snapshot(),
       p = s.state.commanders[s.state.active!].powerplay;
     p!.revision++;
-    const row = Object.values(p!.systems).find((r: any) => r.name === 'Synthetic Anchor') as any;
+    const row = Object.values(p!.systems).find((r) => r.name === 'Synthetic Anchor')!;
     row.state = 'Fortified';
     row.observed_at = new Date().toISOString();
     row.evidence.classification = 'LIVE_CONFIRMED';

@@ -475,6 +475,17 @@ code reached in this stage. Each finding names the stage where the detailed work
    and `Rings`). `npm run lint` covers `src`, `tests` and `scripts` (type-aware rules for the specs, the recommended
    rules for `.mjs` fixtures and smoke scripts); 35 files that do not pass yet are on a new `eslint-pending.js`
    (425 problems, mostly other `window as any` page globals), which only shrinks.
+   Done (group 2, tests and scripts): the second pending list is cleared and `eslint-pending.js` is deleted, so
+   `npm run lint` covers `src`, `tests` and `scripts` with no exceptions. The other page globals (`__routeQa`,
+   `__systemFixture`, `__vaultFixture`, `__biologyFixture`, `__voiceFixture` and the single-spec hooks) are declared
+   in `tests/globals.d.ts`, with the recorded searches typed `NearbySearch` and `VaultSearch`; every `window as any`
+   and `any` parameter is gone. Saved UI settings and surface targets are read through `tests/ui/saved-state.ts`;
+   specs import the store and modules by literal path, so the imports are typed; the fake Elite Intel server's
+   messages carry a JSDoc type. `invoke` is declared as a function property, which is how the specs save and wrap it.
+   The bridge passes the snapshot through an `unknown` variable (`// WHY:` TS2589). In the smoke scripts only dead
+   code was removed (unused imports, helpers copied from other scripts and never called, superseded journal copies:
+   the journal-unchanged checks are still there); `require` is allowed in the one CommonJS script. The smoke scripts
+   need the Windows build and were syntax-checked, not run.
    ESLint pending list, batch 1 (cleanup after the type work): 84 files left the list (180 to 96). 25 already passed
    once the state was typed; 59 more were fixed: promise handling at event boundaries (`void` at the handler,
    mocks returning `Promise.resolve` instead of needless `async`), `act` used synchronously or with a returned

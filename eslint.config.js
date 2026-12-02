@@ -1,7 +1,6 @@
 import { defineConfig } from 'eslint/config';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
-import { notYetLinted } from './eslint-pending.js';
 
 // The Node and browser globals the fixtures and smoke scripts use (no `globals` dependency for a short list).
 const nodeAndPageGlobals = Object.fromEntries(
@@ -43,7 +42,6 @@ export default defineConfig(
       'src/lib/generated/**',
       'test-results/**',
       'playwright-report/**',
-      ...notYetLinted,
     ],
   },
   {
@@ -71,5 +69,11 @@ export default defineConfig(
     files: ['tests/**/*.mjs', 'scripts/**/*.{mjs,cjs}'],
     extends: [tseslint.configs.recommended],
     languageOptions: { globals: nodeAndPageGlobals },
+    rules: { '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }] },
+  },
+  {
+    // CommonJS scripts load modules with `require`; that is the module system, not a style choice.
+    files: ['scripts/**/*.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
 );

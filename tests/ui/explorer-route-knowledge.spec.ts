@@ -31,7 +31,7 @@ async function setup(
   await page.addInitScript(installExplorerBridge);
   await page.addInitScript(
     ({ consent, fail, delayed }: { consent: boolean; fail: boolean; delayed: boolean }) => {
-      const w = window as any,
+      const w = window,
         original = w.__TAURI_INTERNALS__.invoke;
       w.__routeQa = { fail, delayed, calls: [], release: null };
       w.__TAURI_INTERNALS__.invoke = async (name: string, args: Record<string, unknown> = {}) => {
@@ -96,21 +96,21 @@ test('route names use muted coverage colours without changing journal discovery 
     .getByRole('button', { name: 'Active Route', exact: true })
     .click();
   await expect(page.locator('.ex-route-stops [data-edsm=unreported]')).toHaveCount(1);
-  expect(await page.evaluate(() => (window as any).__routeQa.calls.length)).toBe(1);
+  expect(await page.evaluate(() => window.__routeQa.calls.length)).toBe(1);
 });
 test('lookup pending and failures remain neutral and can be retried', async ({ page }) => {
   await setup(page, { delayed: true, fail: true });
   const route = page.getByRole('region', { name: 'Upcoming route systems' });
   await expect(route.locator('[data-edsm=pending]')).toHaveCount(3);
   await page.evaluate(() => {
-    const q = (window as any).__routeQa;
+    const q = window.__routeQa;
     q.delayed = false;
-    q.release();
+    q.release!();
   });
   await expect(route.locator('[data-edsm=unavailable]')).toHaveCount(3);
   await expect(route.locator('[data-edsm=unreported]')).toHaveCount(0);
   await page.evaluate(() => {
-    (window as any).__routeQa.fail = false;
+    window.__routeQa.fail = false;
   });
   await page.getByRole('button', { name: 'Retry EDSM route checks' }).click();
   await expect(route.locator('[data-edsm=known]')).toHaveCount(2);
@@ -119,7 +119,7 @@ for (const option of ['consent', 'replay'])
   test(`route lookups stay off with ${option} disabled or isolated`, async ({ page }) => {
     await setup(page, option === 'consent' ? { consent: false } : { replay: true });
     await expect(page.locator('.ex-summary-route [data-edsm=off]')).toHaveCount(3);
-    expect(await page.evaluate(() => (window as any).__routeQa.calls.length)).toBe(0);
+    expect(await page.evaluate(() => window.__routeQa.calls.length)).toBe(0);
   });
 
 test('a late lookup cannot restore destinations removed by a newly plotted route', async ({
@@ -128,17 +128,18 @@ test('a late lookup cannot restore destinations removed by a newly plotted route
   await setup(page, { delayed: true });
   await expect(page.locator('.ex-summary-route [data-edsm=pending]')).toHaveCount(3);
   await page.evaluate(() => {
-    const w = window as any,
+    const w = window,
       snapshot = w.__dashboardFixture.snapshot();
     const c = snapshot.state.commanders[snapshot.state.active!];
-    c.explorer.route.Route = [
-      c.explorer.route.Route[0],
+    const route = c.explorer!.route!;
+    route.Route = [
+      route.Route[0],
       { StarSystem: 'Replacement Target', SystemAddress: 5, StarPos: [50, 0, 0] },
     ];
-    c.explorer.revision += 1;
+    c.explorer!.revision += 1;
     w.__dashboardFixture.update(snapshot);
     w.__routeQa.delayed = false;
-    w.__routeQa.release();
+    w.__routeQa.release!();
   });
   const route = page.getByRole('region', { name: 'Upcoming route systems' });
   await expect(route.locator('[data-edsm=known]')).toHaveCount(1);

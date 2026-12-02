@@ -79,7 +79,7 @@ test('stored inventory combines filters, leaves unknown estimates unknown and re
   await page.evaluate(() => {
     const b = window.__dashboardFixture,
       s = b.snapshot();
-    s.state.commanders[s.state.active!].stored_modules.forEach((m: any) => delete m.StarSystem);
+    s.state.commanders[s.state.active!].stored_modules.forEach((m) => delete m.StarSystem);
     b.update(s);
   });
   await expect(page.locator('.studio-summary-strip')).toContainText('0 known systems');
@@ -242,7 +242,7 @@ test('optimizer remains reviewable and FrameShift/SLEF exchange round-trips thro
       .getByRole('button', { name: format === 'SLEF' ? 'Export SLEF' : 'Export', exact: true })
       .click();
     const download = await pending;
-    const data = await readFile((await download.path())!);
+    const data = await readFile(await download.path());
     expect(JSON.parse(data.toString())).toBeTruthy();
     await page.getByLabel('Import build file').setInputFiles({
       name: download.suggestedFilename(),

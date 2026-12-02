@@ -1,3 +1,4 @@
+import { savedSurfaceTarget } from './saved-state';
 import { test, expect, type Page } from '@playwright/test';
 async function open(page: Page) {
   await page.goto('/');
@@ -57,8 +58,9 @@ test('modal preserves grid width, copies exact fields, tracks and restores focus
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: {
-        writeText: async (value: string) => {
-          (window as any).__copied = value;
+        writeText: (value: string) => {
+          window.__copied = value;
+          return Promise.resolve();
         },
       },
     }),
@@ -75,22 +77,20 @@ test('modal preserves grid width, copies exact fields, tracks and restores focus
   ).toBe(width);
   await expect(dialog.locator('.material-location')).toHaveCount(2);
   await dialog.getByRole('button', { name: 'Copy system HIP 36601', exact: true }).first().click();
-  expect(await page.evaluate(() => (window as any).__copied)).toBe('HIP 36601');
+  expect(await page.evaluate(() => window.__copied)).toBe('HIP 36601');
   await expect(dialog.getByRole('status')).toContainText('System copied');
   await dialog
     .getByRole('button', { name: 'Copy coordinates -57.4599, 126.9543', exact: true })
     .click();
-  expect(await page.evaluate(() => (window as any).__copied)).toBe('-57.4599, 126.9543');
+  expect(await page.evaluate(() => window.__copied)).toBe('-57.4599, 126.9543');
   await expect(dialog.locator('.location-body').first()).toHaveText('C 1 A');
   await expect(dialog.locator('.location-body button')).toHaveCount(0);
   await dialog.getByRole('radio').nth(1).check();
   await dialog.getByRole('button', { name: 'Track Location', exact: true }).click();
   await expect(dialog.getByRole('status')).toContainText('Target saved');
-  const target = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem('preview:surface_target:simulated:DEMO:Live') ?? 'null'),
-  );
-  expect(target.latitude).toBe(-28.25);
-  expect(target.longitude).toBe(-2.54);
+  const target = await savedSurfaceTarget(page, 'preview:surface_target:simulated:DEMO:Live');
+  expect(target?.latitude).toBe(-28.25);
+  expect(target?.longitude).toBe(-2.54);
   await dialog.getByRole('button', { name: 'Add to Watchlist' }).click();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
@@ -140,9 +140,7 @@ test('personal sites persist separately and clipboard failures remain readable',
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: {
-        writeText: async () => {
-          throw new Error('Denied');
-        },
+        writeText: () => Promise.reject(new Error('Denied')),
       },
     }),
   );

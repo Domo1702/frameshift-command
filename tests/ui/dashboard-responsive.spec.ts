@@ -105,8 +105,7 @@ test('long identities, missing data, failed artwork and optional provider errors
   await expect(page.locator('.widget-banner')).toContainText('Ship artwork unavailable');
   await expect(page.locator('.commander-artwork')).toHaveCount(0);
   await page.evaluate(async () => {
-    const p = '/src/lib/store.ts';
-    const { useApp } = await import(p);
+    const { useApp } = await import('/src/lib/store.ts');
     useApp.getState().setTextSize('extra-large');
   });
   for (const width of [560, 744, 1064]) {

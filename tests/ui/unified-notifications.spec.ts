@@ -1,3 +1,4 @@
+import type { NotificationInput } from '../../src/lib/notification-core';
 import { openSettingsGroup } from './settings-fixture';
 import { installBridge } from '../fixture-bridge';
 import { test, expect, type Page } from '@playwright/test';
@@ -10,9 +11,9 @@ async function open(page: Page) {
 async function notify(
   page: Page,
   id = 'sample',
-  category = 'exobiology',
-  severity = 'info',
-  verification = 'journal',
+  category: NotificationInput['category'] = 'exobiology',
+  severity: NotificationInput['severity'] = 'info',
+  verification: NotificationInput['verification'] = 'journal',
 ) {
   await page.evaluate(
     async ({ id, category, severity, verification }) => {
@@ -33,7 +34,7 @@ async function notify(
         dedupKey: id,
         estimatedValue: { credits: 19010800, basis: 'organic' },
         destination: { module: 'Explorer', bodyKey: 'missing' },
-      } as any);
+      });
     },
     { id, category, severity, verification },
   );
@@ -181,7 +182,7 @@ test('four categories share a single popup, history and sound; dedup survives re
     ['mining', 'info'],
     ['hge', 'high'],
     ['powerplay', 'info'],
-  ])
+  ] as const)
     await notify(page, category, category, severity);
   await expect(page.locator('.unified-notice-layer .unified-notice')).toHaveCount(1);
   await page.waitForTimeout(13500);
@@ -190,8 +191,7 @@ test('four categories share a single popup, history and sound; dedup survives re
   await expect(history.getByRole('article')).toHaveCount(3);
   expect(
     await page.evaluate(
-      () =>
-        window.__dashboardFixture.calls.filter((c: any) => c.name === 'notification_sound').length,
+      () => window.__dashboardFixture.calls.filter((c) => c.name === 'notification_sound').length,
     ),
   ).toBe(4);
   await page.screenshot({
@@ -288,10 +288,10 @@ test('game-only queues for focus, both shares one ID/history and settings test i
       page.evaluate(
         () =>
           window.__dashboardFixture.calls.filter(
-            (c: any) =>
+            (c) =>
               c.name === 'notification_overlay_present' &&
               c.args.presentation &&
-              !c.args.presentation.awaitingGame,
+              !(c.args.presentation as { awaitingGame?: boolean }).awaitingGame,
           ).length,
       ),
     )
@@ -349,7 +349,7 @@ test('dashboard keeps a single green Exobiology opportunity and detailed lighter
     ['Green biology', 'exobiology', 'high', 'journal'],
     ['Potential material', 'hge', 'potential', 'predicted'],
     ['Confirmed signal', 'hge', 'high', 'journal'],
-  ]) {
+  ] as const) {
     await notify(page, id, category, severity, verification);
     const popup = page.locator('.unified-notice-layer .unified-notice');
     await expect(popup).toBeVisible();

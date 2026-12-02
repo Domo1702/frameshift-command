@@ -101,8 +101,11 @@ test('portable JSON remains exportable and the saved library does not switch tra
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   const stream = await (await download).createReadStream();
   const chunks: Buffer[] = [];
-  for await (const chunk of stream!) chunks.push(chunk);
-  const exported = JSON.parse(Buffer.concat(chunks).toString());
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  const exported = JSON.parse(Buffer.concat(chunks).toString()) as {
+    format: string;
+    route: { reviewed: boolean };
+  };
   expect(exported.format).toBe('frameshift-navigation');
   expect(exported.route.reviewed).toBe(false);
   expect(

@@ -48,7 +48,7 @@ for (const kind of ['neutron', 'carrier'])
       const n = await page.evaluate(
         () => window.__dashboardFixture.snapshot().state.commanders['QA:Live'].navigation,
       );
-      const r = n!.routes.find((r: any) => r.id === n!.active);
+      const r = n!.routes.find((r) => r.id === n!.active);
       expect(r).toMatchObject({
         kind,
         reviewed: true,
@@ -76,10 +76,10 @@ test('cancel, malformed files and Commander changes cannot save a stale import',
   });
   await expect(page.getByRole('alert')).toContainText('invalid leg distance');
   await page.evaluate(() => {
-    const original = File.prototype.text;
+    // `File` inherits `text` from `Blob`; the replacement calls that original once released.
     File.prototype.text = function () {
       return new Promise<string>((resolve) => {
-        (window as any).releaseImport = async () => resolve(await original.call(this));
+        window.releaseImport = async () => resolve(await Blob.prototype.text.call(this));
       });
     };
   });
@@ -97,7 +97,7 @@ test('cancel, malformed files and Commander changes cannot save a stale import',
     f.update(s);
   });
   await expect(page.locator('.nav-workspace')).toContainText('Import a route to begin');
-  await page.evaluate(() => (window as any).releaseImport());
+  await page.evaluate(() => window.releaseImport!());
   await expect(page.getByRole('region', { name: 'Imported route preview' })).toHaveCount(0);
   expect(
     await page.evaluate(
@@ -133,12 +133,13 @@ test('switching Commander while saving cannot start tracking in the abandoned pr
   await page.evaluate(() => {
     const api = window.__TAURI_INTERNALS__,
       base = api.invoke;
-    (window as any).__routeActions = [];
-    api.invoke = async (name: string, args: any) => {
+    window.__routeActions = [];
+    api.invoke = async (name: string, args: Record<string, unknown> = {}) => {
       if (name === 'navigation_action') {
-        (window as any).__routeActions.push(args.request.action);
-        if (args.request.action === 'save')
-          await new Promise<void>((resolve) => ((window as any).__releaseSave = resolve));
+        const action = (args.request as { action: string }).action;
+        window.__routeActions!.push(action);
+        if (action === 'save')
+          await new Promise<void>((resolve) => (window.__releaseSave = resolve));
       }
       return base(name, args);
     };
@@ -160,8 +161,8 @@ test('switching Commander while saving cannot start tracking in the abandoned pr
     f.update(s);
   });
   await expect(page.locator('.nav-workspace')).toContainText('Import a route to begin');
-  await page.evaluate(() => (window as any).__releaseSave());
-  await expect.poll(() => page.evaluate(() => (window as any).__routeActions)).toEqual(['save']);
+  await page.evaluate(() => window.__releaseSave!());
+  await expect.poll(() => page.evaluate(() => window.__routeActions)).toEqual(['save']);
   expect(
     await page.evaluate(
       () => window.__dashboardFixture.snapshot().state.commanders['SECOND:Live'].navigation!.active,

@@ -135,9 +135,9 @@ test('advanced filters are sent to the supported backend and newer journal facts
   ).toHaveCount(0);
   const q = await page.evaluate(
     () =>
-      (window as any).__systemFixture.calls
-        .filter((c: any) => c.name === 'query_spansh' && c.args.search.kind === 'intelligence')
-        .at(-1).args.search,
+      window.__systemFixture.calls
+        .filter((c) => c.name === 'query_spansh' && c.args.search.kind === 'intelligence')
+        .at(-1)!.args.search,
   );
   expect(q.power).toBe('Aisling Duval');
   expect(q.population_max).toBe(10000);
@@ -167,9 +167,9 @@ test('nearby pages, service ALL/ANY filters, pad compatibility and missing-data 
   expect(
     await page.evaluate(
       () =>
-        (window as any).__systemFixture.calls
-          .filter((c: any) => c.name === 'query_spansh' && c.args.search.kind === 'services')
-          .at(-1).args.search.services,
+        window.__systemFixture.calls
+          .filter((c) => c.name === 'query_spansh' && c.args.search.kind === 'services')
+          .at(-1)!.args.search.services,
     ),
   ).toEqual(['raw', 'repair']);
   await page.locator('.sys-services-menu summary').click();
@@ -225,18 +225,18 @@ test('offline cache and consent remain usable and abandoned searches cannot repl
   await page.getByRole('button', { name: 'Search Systems', exact: true }).click();
   await expect(page.locator('.sys-result')).toHaveCount(1);
   await page.evaluate(() => {
-    (window as any).__systemFixture.fail = true;
+    window.__systemFixture.fail = true;
   });
   await page.getByRole('button', { name: 'Refresh', exact: true }).first().click();
   await expect(page.locator('.sys-console')).toContainText('Synthetic provider unavailable');
   await expect(page.locator('.sys-selected-banner')).toContainText('Karama');
-  const before = await page.evaluate(() => (window as any).__systemFixture.calls.length);
+  const before = await page.evaluate(() => window.__systemFixture.calls.length);
   await page.getByLabel('Local / saved records only', { exact: true }).check();
   await page.getByRole('button', { name: 'Search Systems', exact: true }).click();
-  expect(await page.evaluate(() => (window as any).__systemFixture.calls.length)).toBe(before);
+  expect(await page.evaluate(() => window.__systemFixture.calls.length)).toBe(before);
   await page.getByLabel('Local / saved records only', { exact: true }).uncheck();
   await page.evaluate(() => {
-    const f = (window as any).__systemFixture;
+    const f = window.__systemFixture;
     f.fail = false;
     f.delay = 500;
   });

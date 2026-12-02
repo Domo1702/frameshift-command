@@ -73,16 +73,6 @@ async function screenshot(file) {
   const data = await request('GET', `/session/${session}/screenshot`);
   writeFileSync(`docs/screenshots/${file}`, Buffer.from(data, 'base64'));
 }
-const catalog = JSON.parse(readFileSync('data/catalog.json'));
-const fsd = catalog.modules.find((m) => m.edID === 128064122);
-const sco = catalog.modules.find((m) => m.edID === 129030592);
-const choose = (label, value) =>
-  execute(
-    'const e=document.querySelector(arguments[0]);e.value=arguments[1];e.dispatchEvent(new Event("change",{bubbles:true}));',
-    [`select[aria-label="${label}"]`, value],
-  );
-const rowSelector = `tr[data-module-id="${fsd.id}"]`;
-let verifiedSeller;
 
 const journal = resolve(journals, 'Journal.2026-10-12T120000.01.log');
 function cacheFor(system) {

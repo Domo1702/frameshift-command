@@ -1,12 +1,5 @@
-import { spawn, spawnSync } from 'node:child_process';
-import {
-  appendFileSync,
-  readFileSync,
-  writeFileSync,
-  mkdirSync,
-  existsSync,
-  readdirSync,
-} from 'node:fs';
+import { spawn } from 'node:child_process';
+import { appendFileSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 // Real packaged WebView, Tauri IPC, SQLite and read-only synthetic journal files.
@@ -115,7 +108,6 @@ const route = () => ({
   })),
 });
 writeFileSync(resolve(journals, 'NavRoute.json'), JSON.stringify(route()));
-const initialJournal = readFileSync(log);
 const driver = spawn(
   process.env.TAURI_DRIVER || 'tauri-driver.exe',
   [
@@ -177,20 +169,7 @@ async function eventually(check, label, timeout = 45000) {
   }
   throw Error(label + ': ' + (last?.message ?? 'timeout'));
 }
-const has = (t) => execute('return document.body.innerText.includes(arguments[0])', [t]);
 const count = (s) => execute('return document.querySelectorAll(arguments[0]).length', [s]);
-async function click(label, selector = 'button') {
-  const el = await execute(
-    'const e=Array.from(document.querySelectorAll(arguments[1])).find(e=>e.textContent.trim()===arguments[0]||e.getAttribute("aria-label")===arguments[0]);if(!e)throw Error("Missing "+arguments[0]);e.scrollIntoView({block:"center",inline:"nearest"});return e;',
-    [label, selector],
-  );
-  await pause(100);
-  await request(
-    'POST',
-    `/session/${session}/element/${el['element-6066-11e4-a52e-4f735466cecf']}/click`,
-    {},
-  );
-}
 async function start() {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -220,13 +199,6 @@ async function stop() {
     session = undefined;
     await pause(1500);
   }
-}
-async function paint() {
-  await request('POST', `/session/${session}/execute/async`, {
-    script:
-      'const done=arguments[arguments.length-1];Promise.all(Array.from(document.images).map(e=>e.decode().catch(()=>{}))).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))));',
-    args: [],
-  });
 }
 
 const checks = [],

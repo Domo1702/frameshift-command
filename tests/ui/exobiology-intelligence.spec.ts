@@ -180,17 +180,17 @@ test('provider consent, refresh errors and stale cache stay available in data se
   page,
 }) => {
   await open(page);
-  expect(await page.evaluate(() => (window as any).__biologyFixture.calls.length)).toBe(0);
+  expect(await page.evaluate(() => window.__biologyFixture.calls.length)).toBe(0);
   await settings(page);
   await page.getByRole('checkbox', { name: 'Allow Canonn read-only system lookups' }).check();
   await expect(page.locator('.ex-community-status')).toContainText('reports loaded');
   await page.keyboard.press('Escape');
   await expect(findings(page)).toContainText('Community');
   await settings(page);
-  await page.evaluate(() => ((window as any).__biologyFixture.mode = 'offline'));
+  await page.evaluate(() => (window.__biologyFixture.mode = 'offline'));
   await page.getByRole('button', { name: 'Refresh community data' }).click();
   await expect(page.getByRole('dialog')).toContainText('timed out');
-  await page.evaluate(() => ((window as any).__biologyFixture.mode = 'cached'));
+  await page.evaluate(() => (window.__biologyFixture.mode = 'cached'));
   await page.getByRole('button', { name: 'Refresh community data' }).click();
   await expect(page.locator('.ex-community-status')).toContainText('stale community cache');
   await page

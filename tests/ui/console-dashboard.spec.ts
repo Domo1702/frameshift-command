@@ -29,7 +29,7 @@ test('console retains exactly four ordered sections, fits primary windows and ke
   expect(
     await page
       .locator('.console-grid > .widget')
-      .evaluateAll((els) => els.map((el) => el.className.match(/widget-(\w+)/)?.[1])),
+      .evaluateAll((els: Element[]) => els.map((el) => /widget-(\w+)/.exec(el.className)?.[1])),
   ).toEqual(['banner', 'system', 'station', 'ai']);
   await page.screenshot({
     path: 'test-results/screenshots/panel-reference/browser-1200x960.png',

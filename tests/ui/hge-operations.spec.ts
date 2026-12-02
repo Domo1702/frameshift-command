@@ -159,7 +159,7 @@ test('replay disables external search and avoids live confirmation styling', asy
   await expect(page.locator('.hge-signal.is-confirmed')).toHaveCount(0);
   expect(
     await page.evaluate(
-      () => window.__dashboardFixture.calls.filter((c: any) => c.name === 'query_spansh').length,
+      () => window.__dashboardFixture.calls.filter((c) => c.name === 'query_spansh').length,
     ),
   ).toBe(0);
 });
@@ -173,9 +173,7 @@ test('Commander sessions and consent remain isolated; clipboard failures are vis
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: {
-        writeText: async () => {
-          throw Error('denied');
-        },
+        writeText: () => Promise.reject(Error('denied')),
       },
     });
   });
