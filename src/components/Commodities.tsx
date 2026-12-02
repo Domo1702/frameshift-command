@@ -158,9 +158,6 @@ export function Commodities({
     if (typeof workspace.value.quantity === 'number' && workspace.value.quantity >= 0)
       setQuantity(workspace.value.quantity);
   }
-  useEffect(() => {
-    if (!manualSystem.current) setQuery((q) => ({ ...q, system: c?.system?.StarSystem ?? '' }));
-  }, [c?.system?.StarSystem]);
   // A request from another screen (for this commander) sets the tab and search here; the effect below marks a
   // requested system as chosen by hand and clears the request.
   const ownRequest = !!request && workspace.ready && (!request.owner || request.owner === c?.id);
@@ -188,6 +185,11 @@ export function Commodities({
     if (ownRequest && requestSystem) manualSystem.current = true;
     useMarkets.setState({ request: undefined });
   }, [requestSerial, workspace.ready, ownRequest, requestSystem]);
+  // Declared after the request effect on purpose: effects run in order, so on mount a requested system is
+  // already marked as chosen by hand when this sync would otherwise replace it with the current system.
+  useEffect(() => {
+    if (!manualSystem.current) setQuery((q) => ({ ...q, system: c?.system?.StarSystem ?? '' }));
+  }, [c?.system?.StarSystem]);
   function selectTab(t: TradingTab) {
     setTab(t);
     setQuery((q) => ({ ...q, side: t === 'Buy' ? 'buy' : 'sell', page: 0 }));
