@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   bodyEstimate,
   bodyValueNote,
@@ -25,6 +25,16 @@ import {
   sale,
   surfaceBody,
 } from '../test/arrival-fixtures';
+
+// A fixed clock: these checks compare against freshness windows, so they must not depend on when the run happens.
+const fixedNow = Date.parse('2026-12-01T12:00:00Z');
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(fixedNow);
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 let serial = 0;
 it('discovery notification values require supported species or matching scanned body evidence', () => {
   const c = commander();

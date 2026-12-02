@@ -1,9 +1,19 @@
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { DashboardMissions } from './DashboardMissions';
 import { CurrentShipBanner } from './CurrentShipBanner';
 import { useApp } from '../lib/store';
 import type { Commander } from '../lib/types';
+
+// A fixed clock: these checks compare against freshness windows, so they must not depend on when the run happens.
+const fixedNow = Date.parse('2026-12-01T12:00:00Z');
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(fixedNow);
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 afterEach(cleanup);
 it('shows all active missions, preserves unknown fields and updates redirects and completion', () => {

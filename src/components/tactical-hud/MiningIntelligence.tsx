@@ -90,6 +90,9 @@ function ProfileEditor({
   disabled: boolean;
 }) {
   const [draft, setDraft] = useState(profile);
+  // A key that stays with each rule as rules are added and removed (stored rules have no id), so removing one does not
+  // move the inputs or focus of the rules after it.
+  const [ruleKeys, setRuleKeys] = useState(() => profile.rules.map(() => crypto.randomUUID()));
   const edit = <K extends keyof MiningProfile>(key: K, value: MiningProfile[K]) =>
     setDraft((previous) => ({ ...previous, [key]: value }));
   function newProfile(copy: boolean) {
@@ -139,7 +142,7 @@ function ProfileEditor({
       </Field>
       <h4>Concentration rules</h4>
       {draft.rules.map((rule, index) => (
-        <fieldset key={index} className="mining-profile-rule">
+        <fieldset key={ruleKeys[index] ?? index} className="mining-profile-rule">
           <legend>Mineral rule {index + 1}</legend>
           <Field label="Mineral">
             <input
@@ -175,12 +178,13 @@ function ProfileEditor({
           ))}
           <Button
             variant="outline"
-            onClick={() =>
+            onClick={() => {
+              setRuleKeys((keys) => keys.filter((_, i) => i !== index));
               edit(
                 'rules',
                 draft.rules.filter((_, i) => i !== index),
-              )
-            }
+              );
+            }}
           >
             Remove rule
           </Button>
@@ -189,12 +193,13 @@ function ProfileEditor({
       <Button
         variant="outline"
         disabled={draft.rules.length >= 24}
-        onClick={() =>
+        onClick={() => {
+          setRuleKeys((keys) => [...keys, crypto.randomUUID()]);
           edit('rules', [
             ...draft.rules,
             { mineral: '', minimum: 25, preferred: 35, excellent: 45, remaining: 20 },
-          ])
-        }
+          ]);
+        }}
       >
         Add mineral rule
       </Button>

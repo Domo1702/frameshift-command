@@ -462,6 +462,10 @@ code reached in this stage. Each finding names the stage where the detailed work
    **Status: resolved**, apart from what is tracked elsewhere: `tests/` and `scripts/` are not linted yet, the
    stricter `tsc` flags are not adopted, Playwright is still outside CI (finding 73), and there is no dependency
    audit gate (finding 86).
+   Measured for `tests/` and `scripts/` (group 2): `tsconfig.json` includes only `src`, so the Playwright specs are
+   not type-checked either. Type-checking `tests/` gives 164 errors (85 are `.mjs` fixtures without declarations,
+   27 unresolved imports); the recommended lint rules give 238 problems (196 explicit `any`, 33 unused variables), 197
+   in `tests/` and 41 in `scripts/`. Bringing both under the gates is its own step.
    ESLint pending list, batch 1 (cleanup after the type work): 84 files left the list (180 to 96). 25 already passed
    once the state was typed; 59 more were fixed: promise handling at event boundaries (`void` at the handler,
    mocks returning `Promise.resolve` instead of needless `async`), `act` used synchronously or with a returned
@@ -1708,7 +1712,8 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     added and removed (62), and each is keyed by its index. Inputs are controlled, so values stay correct, but
     removing a rule shifts DOM identity and can move focus. The other 27 index keys in components are on static or
     append-only lists and are fine. Fix: give each rule an id. Labels: `robustness`.
-    **Status: folded into the ESLint rollout** (`MiningIntelligence.tsx` module).
+    **Status: resolved** (group 2). Stored rules keep their format (no id); the editor keeps a key per rule beside
+    them, added and removed with the rule, so removing one no longer moves the inputs or focus of the rules after it.
 
 77. `src/App.tsx:87,90,92-109`, `ShipModelCanvas.tsx:20`, `tactical-hud/TacticalHudSettings.tsx:56`: **Small
     shell inconsistencies.** One effect is written on a single 300-character line (90, a Prettier gap), and the
@@ -1823,7 +1828,8 @@ Date: 2026-11-30. Branch `2.0.0-house-keeping` at `9de320b`, clean tree.
     unit tests read the real clock** without fake timers, using it as a base for freshness checks. This is
     deterministic unless a slow run crosses a freshness window, so the flake risk is small. Fix: `vi.setSystemTime` in
     those files. Labels: `testing`.
-    **Status: folded into the ESLint rollout:** fix each file's clock use when its module is cleaned up.
+    **Status: resolved** (group 2). The eight test files that still read the real clock pin it to a fixed time
+    (`vi.useFakeTimers({ toFake: ['Date'] })` with `vi.setSystemTime`; only `Date` is faked, so timers stay real).
 
 83. `.github/workflows/linux-build.yml:62-105`: **Correction to the stage 1 gates table.** The CI Preview job also
     builds the native Tactical HUD, runs its protocol self-test (`ctest`) and checks that the binary is in the deb,

@@ -1,6 +1,16 @@
 import { NotificationManager, type NotificationInput } from './notification-core';
-import { it, expect } from 'vitest';
-const start = Date.now();
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+// A fixed clock: these checks compare against freshness windows, so they must not depend on when the run happens.
+const fixedNow = Date.parse('2026-12-01T12:00:00Z');
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(fixedNow);
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+const start = fixedNow;
 function prepared() {
   const m = new NotificationManager();
   m.setContext({ scope: 'live:F1', systemKey: '1', watching: true, replay: false }, start);
