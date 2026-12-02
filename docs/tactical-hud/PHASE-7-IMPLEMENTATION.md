@@ -22,6 +22,8 @@ The first experimental backend uses Valve's independent `IVROverlay::SetOverlayR
 
 ## Compatibility and acceptance
 
+The completion report records the verified package behavior, test results and remaining headset checks. [Phase 7 completion report](PHASE-7-COMPLETION-REPORT.md)
+
 | Environment | Classification |
 | --- | --- |
 | Windows x64, registered SteamVR, SteamVR-compatible headset | Experimental. Native loader and no-runtime/idle behavior can be tested without a headset. Verify colour, alpha, tracking and teardown in the headset. |
@@ -31,3 +33,17 @@ The first experimental backend uses Valve's independent `IVROverlay::SetOverlayR
 | Direct OpenXR | Deferred. The registry describes an overlay extension, but a separate OpenXR session alone does not establish access to a game's compositor. |
 
 Headset family names are not capability claims. Verify Windows SteamVR and Linux/Proton separately with the actual headset, GPU, graphics driver, window visibility and compositor. Confirm startup and teardown, separate panel placement, exclusion of the reticle and instruments, seated recenter, dashboard and map suppression, removal on headset loss, emergency hide and fallback. Test Mining, Exobiology and Combat changes before recording comfortable angles or real render performance. [SteamVR for Linux](https://github.com/ValveSoftware/SteamVR-for-Linux) · [Khronos overlay extension](https://registry.khronos.org/OpenXR/specs/1.0/man/html/XR_EXTX_overlay.html)
+
+### Physical acceptance
+
+Record the headset, SteamVR version, game mode, GPU, driver and display session for each run. Include the Proton version and the X11 or XWayland window mapping on Linux.
+
+| Test | Expected observation |
+| --- | --- |
+| Start with Desktop only, then select VR only with tracking and a verified game scene | Native panels appear in the headset. The desktop output is suppressed. Text, transparency and per-panel placement are legible at normal viewing distance. |
+| Try head-relative placement, then capture the seated reference | The first layout follows the headset. The seated panels stay at the captured location when the pilot looks around. Recenter clears the seated reference. |
+| Enter a map or menu, open the SteamVR dashboard, lose tracking, and switch to an unrelated VR scene | Gameplay panels hide in each case and only reappear once the game and runtime meet the visibility conditions again. |
+| Trigger Emergency hide, then change target or enter calibration | Both outputs stay hidden until Resume HUD is used. |
+| Exercise Mining, Exobiology and Combat, including a manual lock and a defensive interruption | The activity panels follow the authoritative HUD mode. Verify glance readability, expiry of transient cards and a single speech announcement for each event in Desktop and VR mode. |
+| Stop or restart SteamVR and the native helper while Automatic is selected | Stale headset panels clear. Desktop resumes while the allowed game is visible and the VR scene is unavailable. Restarting requires a new seated capture. |
+| Run a representative session alongside the VR overlays normally used | Record frame pacing, dropped frames, helper resource use and any discomfort or interference with game instruments. |
