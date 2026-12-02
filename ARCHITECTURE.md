@@ -69,7 +69,9 @@ take plain arguments and return values, so they test without Tauri.
    journal, its previous file and companion snapshots. Journal discovery refreshes once a second during quiet
    periods and filesystem notifications can deliver new files immediately. The fallback reads journal contents
    through the byte checkpoint and compares companion contents before reconciling an idle snapshot. A full scan
-   remains the overflow and periodic recovery path.
+   remains the overflow and periodic recovery path. On Windows, `game_clock.rs` uses advancing live timestamps
+   to estimate the PC clock offset. Confirmed samples expire and a wall-clock step clears the estimate. The watcher
+   uses corrected game time for freshness comparisons and reports large offsets in Journal Connection settings.
 2. **Reduction** (`state.rs`). `GalaxyState::apply` folds one event into the authoritative state. It is deterministic:
    new historical files trigger a replay of stored events in timestamp and source-position order, never deltas on top
    of current balances. Source position is identity, so two identical legitimate events at different offsets both

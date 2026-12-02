@@ -213,77 +213,118 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
         let mut hud_session = 0;
         let mut last_files = None;
         let mut last_hud_status = None;
+        let mut game_clock = crate::game_clock::GameClock::default();
+        let mut logged_offset: Option<i64> = None;
         // WHY: keep companion reads outside the database lock and reuse the quiet-poll guard
         // for the notifier and recovery paths, which still run HUD maintenance.
-        let mut scan_once =
-            |historical, changed: Option<&[PathBuf]>, idle_poll: bool| -> Result<bool> {
-                if flag.load(Ordering::SeqCst) {
-                    return Ok(false);
+        let mut scan_once = |historical,
+                             changed: Option<&[PathBuf]>,
+                             idle_poll: bool,
+                             active_file: Option<&Path>|
+         -> Result<(bool, Option<String>)> {
+            if flag.load(Ordering::SeqCst) {
+                return Ok((false, None));
+            }
+            let files = changed.map(|_| {
+                journal::CompanionFiles::read(&directory, last_files.as_ref(), !idle_poll)
+            });
+            let mut db = live.lock().map_err(|_| "Database lock failed")?;
+            if flag.load(Ordering::SeqCst) {
+                return Ok((false, None));
+            }
+            let batch = match changed {
+                Some([]) => journal::JournalBatch::default(),
+                Some(paths) => {
+                    journal::scan_changed_with_sample(&mut db, &directory, paths, active_file)?
                 }
-                let files = changed.map(|_| {
-                    journal::CompanionFiles::read(&directory, last_files.as_ref(), !idle_poll)
-                });
-                let mut db = live.lock().map_err(|_| "Database lock failed")?;
-                if flag.load(Ordering::SeqCst) {
-                    return Ok(false);
-                }
-                let added = match changed {
-                    Some([]) => 0,
-                    Some(paths) => journal::scan_changed(&mut db, &directory, paths)?,
-                    None => journal::scan(&mut db, &directory, historical)?,
-                };
-                if changed.is_none() || added > 0 {
-                    hud_session =
-                        crate::hud_telemetry::Production::session_boundary(&db, &directory)?;
-                }
-                let files = files.unwrap_or_else(|| {
-                    journal::CompanionFiles::read(&directory, last_files.as_ref(), true)
-                });
-                if idle_poll && added == 0 && last_files.as_ref() == Some(&files) {
-                    return Ok(false);
-                }
-                let (snapshots, status) =
-                    journal::reconcile_companions_with_status(&mut db, &directory, &files)?;
-                let status_changed = status.is_some() && status != last_hud_status;
-                if status.is_some() || files.status_missing() {
-                    last_hud_status = status;
-                }
-                last_files = Some(files);
-                let hud = app.state::<crate::tactical_hud_desktop::HudRuntime>();
-                if !flag.load(Ordering::SeqCst)
-                    && (!idle_poll || added > 0 || snapshots || status_changed)
-                {
-                    let speech = hud.observe(
-                        &app,
-                        crate::hud_telemetry::Poll {
-                            db: &db,
-                            directory: &directory,
-                            status: last_hud_status.as_ref(),
-                            session_ms: hud_session,
-                            historical,
-                            journal_changed: added > 0 || changed.is_none(),
-                        },
-                    );
-                    drop(db);
-                    if !speech.is_empty() && !flag.load(Ordering::SeqCst) {
-                        crate::voice::hud_announcements(&app, speech);
-                    }
-                }
-                Ok(added > 0 || snapshots)
+                None => journal::JournalBatch {
+                    added: journal::scan(&mut db, &directory, historical)?,
+                    live_stamp_ms: None,
+                },
             };
-        if let Err(e) = scan_once(true, None, false) {
+            let added = batch.added;
+            if changed.is_none() || added > 0 {
+                hud_session = crate::hud_telemetry::Production::session_boundary(&db, &directory)?;
+            }
+            let files = files.unwrap_or_else(|| {
+                journal::CompanionFiles::read(&directory, last_files.as_ref(), true)
+            });
+            let files_changed = last_files.as_ref() != Some(&files);
+            let wall_now = Utc::now();
+            let previous_correction = game_clock.correction_ms();
+            let stamp = if cfg!(windows) && !historical && changed.is_some() && hud_session > 0 {
+                let status_stamp = if files_changed {
+                    last_hud_status
+                        .as_ref()
+                        .and_then(|previous| files.advancing_status_stamp(previous))
+                } else {
+                    None
+                };
+                status_stamp
+                    .max(batch.live_stamp_ms)
+                    .filter(|stamp| *stamp >= hud_session)
+            } else {
+                None
+            };
+            game_clock.update(Instant::now(), wall_now.timestamp_millis(), stamp);
+            if let Some(offset) = game_clock.estimate_ms() {
+                if logged_offset.is_none_or(|last| offset.abs_diff(last) >= 5_000) {
+                    tracing::info!(
+                        offset_ms = offset,
+                        "Measured PC clock offset from live game timestamps"
+                    );
+                    logged_offset = Some(offset);
+                }
+            }
+            let correction = game_clock.correction_ms();
+            let clock_changed = correction != previous_correction;
+            let warning = game_clock.warning();
+            if idle_poll && added == 0 && !clock_changed && !files_changed {
+                return Ok((false, warning));
+            }
+            let game_now = wall_now - chrono::Duration::milliseconds(correction);
+            let (snapshots, status) =
+                journal::reconcile_read_companions(&mut db, &directory, &files, game_now)?;
+            let status_changed = status.is_some() && status != last_hud_status;
+            if status.is_some() || files.status_missing() {
+                last_hud_status = status;
+            }
+            last_files = Some(files);
+            let hud = app.state::<crate::tactical_hud_desktop::HudRuntime>();
+            if !flag.load(Ordering::SeqCst)
+                && (!idle_poll || added > 0 || snapshots || status_changed || clock_changed)
+            {
+                let speech = hud.observe(
+                    &app,
+                    crate::hud_telemetry::Poll {
+                        db: &db,
+                        directory: &directory,
+                        status: last_hud_status.as_ref(),
+                        session_ms: hud_session,
+                        historical,
+                        journal_changed: added > 0 || changed.is_none(),
+                        clock_correction_ms: correction,
+                    },
+                );
+                drop(db);
+                if !speech.is_empty() && !flag.load(Ordering::SeqCst) {
+                    crate::voice::hud_announcements(&app, speech);
+                }
+            }
+            Ok((added > 0 || snapshots, warning))
+        };
+        if let Err(e) = scan_once(true, None, false, None) {
             connection(&app, Connection::error(&e));
             return;
         }
         if flag.load(Ordering::SeqCst) {
             return;
         }
-        connection(
-            &app,
-            Connection::new(ConnectionStatus::Watching)
-                .in_directory(&directory)
-                .synced_now(),
-        );
+        let mut watching = Connection::new(ConnectionStatus::Watching)
+            .in_directory(&directory)
+            .synced_now();
+        connection(&app, watching.clone());
+        let mut watching_failed = false;
         use std::{sync::mpsc::RecvTimeoutError, time::Instant};
         let poll_interval = if cfg!(windows) {
             Duration::from_millis(250)
@@ -336,7 +377,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
                     }
                 }
             }
-            if cfg!(windows)
+            let new_journal = cfg!(windows)
                 && paths.iter().any(|path| {
                     !tail.contains(path)
                         && path
@@ -345,8 +386,8 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
                             .is_some_and(|name| {
                                 name.starts_with("Journal.") && name.ends_with(".log")
                             })
-                })
-            {
+                });
+            if new_journal {
                 next_tail_refresh = now;
             }
             if tail_due && !full_scan {
@@ -355,19 +396,32 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
             if !full_scan && !notified && !tail_due {
                 continue;
             }
-            match scan_once(
+            let active_file = tail.last().filter(|_| !new_journal).map(PathBuf::as_path);
+            let result = scan_once(
                 false,
                 if full_scan { None } else { Some(&paths) },
                 !full_scan && !notified,
-            ) {
-                Ok(true) => connection(
-                    &app,
-                    Connection::new(ConnectionStatus::Watching)
-                        .in_directory(&directory)
-                        .synced_now(),
-                ),
-                Ok(false) => {}
-                Err(e) => connection(&app, Connection::error(&e).in_directory(&directory)),
+                active_file,
+            );
+            if flag.load(Ordering::SeqCst) {
+                break;
+            }
+            match result {
+                Ok((synced, warning))
+                    if watching_failed || synced || watching.message != warning =>
+                {
+                    if synced {
+                        watching = watching.synced_now();
+                    }
+                    watching.message = warning;
+                    connection(&app, watching.clone());
+                    watching_failed = false;
+                }
+                Ok(_) => {}
+                Err(e) => {
+                    connection(&app, Connection::error(&e).in_directory(&directory));
+                    watching_failed = true;
+                }
             }
             if full_scan {
                 recovery = Instant::now();

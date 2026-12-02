@@ -511,12 +511,15 @@ pub struct Poll<'a> {
     pub historical: bool,
     /// True when this poll read new journal lines.
     pub journal_changed: bool,
+    /// PC UTC minus game time, used only for game timestamp comparisons.
+    pub clock_correction_ms: i64,
 }
 pub struct Production {
     revision: u64,
     lifecycle: Lifecycle,
     session: String,
     session_ms: i64,
+    clock_correction_ms: i64,
     mining: Option<crate::mining_intel::MiningView>,
     exobiology: Option<crate::hud_exobiology::ExobiologyView>,
     cursor: i64,
@@ -537,6 +540,7 @@ impl Default for Production {
             lifecycle: Lifecycle::Disconnected,
             session: String::new(),
             session_ms: 0,
+            clock_correction_ms: 0,
             mining: None,
             exobiology: None,
             cursor: 0,
@@ -602,6 +606,7 @@ impl Production {
             value,
             Lifecycle::Disconnected | Lifecycle::Replaying | Lifecycle::Initialising
         ) {
+            self.clock_correction_ms = 0;
             self.reset();
             self.cursor = 0;
             self.diagnostics = Diagnostics::default();
@@ -776,7 +781,12 @@ impl Production {
             session_ms,
             historical,
             journal_changed,
+            clock_correction_ms,
         } = poll;
+        self.clock_correction_ms = clock_correction_ms;
+        // WHY: locally scheduled notices keep their wall-clock expiry and cooldowns. Only game
+        // facts are timed against the corrected clock.
+        let game_now = self.game_now(now);
         let start = std::time::Instant::now();
         let revision = self.revision;
         if self.diagnostics.directory != directory.to_string_lossy() {
@@ -799,7 +809,7 @@ impl Production {
                 && Telemetry::from_status(v, self.session_ms)
                     .gui_focus
                     .is_some()
-                && stamp(v).is_some_and(|at| at <= now + 10_000)
+                && stamp(v).is_some_and(|at| at <= game_now + 10_000)
         });
         self.read_status(status, historical, eligible, now);
         if eligible && self.prefs.missed_summary && !historical {
@@ -829,7 +839,7 @@ impl Production {
                 let snapshot = c.cargo.as_ref()?;
                 let at = timestamp_ms(snapshot.timestamp.as_deref()?)?;
                 if self.session_ms <= 0
-                    || !(self.session_ms.max(self.ship_since)..=now + 10_000).contains(&at)
+                    || !(self.session_ms.max(self.ship_since)..=game_now + 10_000).contains(&at)
                     || snapshot.vessel.as_deref() != Some("Ship")
                 {
                     return None;
@@ -861,11 +871,13 @@ impl Production {
                 let route = c.explorer.route.as_ref()?;
                 let at = timestamp_ms(&route.timestamp)?;
                 let destination = display_name(&route.stops.last()?.star_system, 80)?;
-                (self.session_ms > 0 && (self.session_ms..=now + 10_000).contains(&at))
+                (self.session_ms > 0 && (self.session_ms..=game_now + 10_000).contains(&at))
                     .then_some((at, destination))
             });
         if let Some((at, destination)) = route {
-            if !historical && timely(now, at) && self.text("nav.destination") != Some(&destination)
+            if !historical
+                && timely(game_now, at)
+                && self.text("nav.destination") != Some(&destination)
             {
                 self.deliver(
                     Candidate::new(
@@ -906,15 +918,20 @@ impl Production {
         Ok(())
     }
 
+    fn game_now(&self, wall_now: i64) -> i64 {
+        wall_now.saturating_sub(self.clock_correction_ms)
+    }
+
     pub fn refresh_exobiology(&mut self, db: &Database, now: i64, notify: bool, eligible: bool) {
         use crate::hud_exobiology::{ChainStatus, GuidanceStatus, TripStatus};
+        let game_now = self.game_now(now);
         let next = db
             .state
             .active
             .as_ref()
             .and_then(|id| db.state.commanders.get(id))
             .filter(|_| self.session_ms > 0)
-            .map(|c| crate::hud_exobiology::view_data(c, now, false));
+            .map(|c| crate::hud_exobiology::view_data(c, game_now, false));
         if self.exobiology == next {
             return;
         }
@@ -928,7 +945,8 @@ impl Production {
             return;
         };
         let previous = previous.as_ref();
-        let fresh = |at: Option<i64>| at.is_some_and(|at| at >= self.session_ms && timely(now, at));
+        let fresh =
+            |at: Option<i64>| at.is_some_and(|at| at >= self.session_ms && timely(game_now, at));
         let chain = current.chain.as_ref();
         let previous_chain = previous.and_then(|view| view.chain.as_ref());
         let mut notices = Vec::new();
@@ -1054,13 +1072,14 @@ impl Production {
     }
     pub fn refresh_mining(&mut self, db: &Database, now: i64, notify: bool, eligible: bool) {
         use crate::mining_intel::{LimpetLevel, Tier};
+        let game_now = self.game_now(now);
         let next = db
             .state
             .active
             .as_ref()
             .and_then(|id| db.state.commanders.get(id))
             .filter(|_| self.session_ms > 0)
-            .map(|commander| crate::mining_intel::view_data(commander, now, false));
+            .map(|commander| crate::mining_intel::view_data(commander, game_now, false));
         if self.mining == next {
             return;
         }
@@ -1078,7 +1097,7 @@ impl Production {
                 .map(|old| &old.id)
                 != Some(&scan.id)
                 && scan.at >= self.session_ms
-                && timely(now, scan.at)
+                && timely(game_now, scan.at)
         }) {
             let tier = current.advice.as_ref().map(|advice| advice.tier);
             let title = match tier {
@@ -1117,7 +1136,7 @@ impl Production {
         }
         if let Some(at) = current
             .cargo_at
-            .filter(|at| *at >= self.session_ms && timely(now, *at))
+            .filter(|at| *at >= self.session_ms && timely(game_now, *at))
         {
             let shipments_match = previous.as_ref().is_some_and(|old| {
                 old.scope == current.scope
@@ -1216,7 +1235,7 @@ impl Production {
         let status = trip.map(|trip| trip.status());
         if let Some(at) = trip
             .map(|trip| trip.status_at())
-            .filter(|at| *at >= self.session_ms && timely(now, *at))
+            .filter(|at| *at >= self.session_ms && timely(game_now, *at))
         {
             if !same_trip || status != previous_trip.map(|old| old.status()) {
                 let title = match status {
@@ -1247,7 +1266,7 @@ impl Production {
                 .and_then(|view| view.last_completed.as_ref())
                 != Some(*done)
                 && done.at >= self.session_ms
-                && timely(now, done.at)
+                && timely(game_now, done.at)
         }) {
             candidates.push((
                 Candidate::new(
@@ -1265,7 +1284,7 @@ impl Production {
         if let (true, Some(trip), Some(previous_trip)) = (same_trip, trip, previous_trip) {
             let sale = trip.sale_revenue();
             let previous_sale = previous_trip.sale_revenue();
-            if sale > previous_sale && trip.last_sale_at().is_some_and(|at| timely(now, at)) {
+            if sale > previous_sale && trip.last_sale_at().is_some_and(|at| timely(game_now, at)) {
                 candidates.push((
                     Candidate::new(
                         "mining",
@@ -1335,8 +1354,9 @@ impl Production {
     ) -> Result<()> {
         let (lo, hi) = source_range(directory);
         let previous = self.cursor;
+        let game_now = self.game_now(now);
         let boundary = Self::boundary(db, directory)?
-            .filter(|b| b.active && (1..=now + 10_000).contains(&b.stamp));
+            .filter(|b| b.active && (1..=game_now + 10_000).contains(&b.stamp));
         if let Some(b) = boundary {
             let session = digest(format!("{}:{}:{}", b.source, b.position, b.stamp).as_bytes())
                 [..24]
@@ -1393,7 +1413,7 @@ impl Production {
                     self.diagnostics.invalid += 1;
                     continue;
                 };
-                let Some(at) = stamp(&raw).filter(|at| (b.stamp..=now + 10_000).contains(at))
+                let Some(at) = stamp(&raw).filter(|at| (b.stamp..=game_now + 10_000).contains(at))
                 else {
                     self.diagnostics.invalid += 1;
                     continue;
@@ -1406,7 +1426,7 @@ impl Production {
                     self.diagnostics.out_of_order += 1;
                     continue;
                 }
-                let replay = historical || rowid <= previous || !timely(now, at);
+                let replay = historical || rowid <= previous || !timely(game_now, at);
                 if replay {
                     self.diagnostics.replayed += 1;
                 }
@@ -1477,7 +1497,12 @@ impl Production {
             if at < previous_at {
                 return;
             }
-            if !historical && was_ship && ship && !is_set(flags, flags::DOCKED) && timely(now, at) {
+            if !historical
+                && was_ship
+                && ship
+                && !is_set(flags, flags::DOCKED)
+                && timely(self.game_now(now), at)
+            {
                 use Priority::{Information, Success, Warning};
                 for (index, on, category, title, priority, icon) in [
                     (flags::LOW_FUEL, true, "safety", "LOW FUEL", Warning, "fuel"),
@@ -2402,6 +2427,7 @@ mod tests {
             session_ms: session,
             historical: past,
             journal_changed: added > 0,
+            clock_correction_ms: 0,
         };
         p.advance(poll, visible, now).unwrap();
     }
@@ -2409,6 +2435,62 @@ mod tests {
         let mut p = Production::default();
         p.prefs.enabled = true;
         p
+    }
+
+    #[test]
+    fn corrected_game_time_keeps_status_and_live_voice_without_reviving_stale_history() {
+        let game_now = 1_791_600_000_000;
+        for offset in [-30_000, -3_600_000, 3_600_000] {
+            let wall_now = game_now + offset;
+            let dir = tempfile::tempdir().unwrap();
+            let file = dir.path().join("Journal.001.log");
+            append(
+                &file,
+                &[
+                    event(
+                        "LoadGame",
+                        game_now - 240_000,
+                        json!({"Commander":"Fixture","FID":"TEST","Ship":"CobraMkIV"}),
+                    ),
+                    event("Location", game_now - 239_000, json!({"StarSystem":"Sol"})),
+                    event(
+                        "ShieldState",
+                        game_now - 121_000,
+                        json!({"ShieldsUp":false}),
+                    ),
+                    event("ShieldState", game_now - 1_000, json!({"ShieldsUp":false})),
+                ],
+            );
+            let mut db = Database::memory().unwrap();
+            let added = journal::scan(&mut db, dir.path(), false).unwrap();
+            let mut p = enabled();
+            p.prefs.voice = true;
+            p.prefs.categories.insert(
+                "safety".into(),
+                Category {
+                    voice: true,
+                    ..Category::default()
+                },
+            );
+            let telemetry = status(game_now, 0, 0);
+            p.advance(
+                Poll {
+                    db: &db,
+                    directory: dir.path(),
+                    status: Some(&telemetry),
+                    session_ms: Production::session_boundary(&db, dir.path()).unwrap(),
+                    historical: false,
+                    journal_changed: added > 0,
+                    clock_correction_ms: offset,
+                },
+                true,
+                wall_now,
+            )
+            .unwrap();
+            assert!(p.diagnostics.status_at.is_some());
+            assert_eq!(p.engine.speech.len(), 1, "offset {offset}");
+            assert!(p.engine.active[0].expires_at > wall_now);
+        }
     }
     fn material(at: i64, count: u32) -> Value {
         event(
