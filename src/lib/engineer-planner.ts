@@ -78,6 +78,8 @@ export type PersonalRecipe = {
   engineers: string[];
   source: string;
 };
+// WHY: the JSON import types each recipe's `components` by its own keys, so the list is read as recipes. The file
+// is bundled; engineer-planner.test.ts checks every recipe's fields.
 export const personalRecipes = personal.recipes as unknown as PersonalRecipe[];
 
 // Resolve referral aliases in the existing curated reference, not a second catalog.
@@ -151,9 +153,10 @@ export { checkKey };
 
 function measured(c: Commander | undefined, text: string) {
   const stats = c?.companion?.Statistics;
-  if (/([\d,]+) LY from starting system/i.test(text))
+  const distance = /([\d,]+) LY from starting system/i.exec(text);
+  if (distance)
     return {
-      required: Number(text.match(/([\d,]+) LY/)![1].replaceAll(',', '')),
+      required: Number(distance[1].replaceAll(',', '')),
       current: finite(stats?.Exploration?.Greatest_Distance_From_Start),
       detail:
         'Statistics: greatest distance from the career starting system, not distance from your current position.',
@@ -235,7 +238,8 @@ export function requirements(
   const result: Requirement[] = [];
   for (const parent of prerequisites(name)) {
     const invitation = ['Invited', 'Acquainted', 'Unlocked'].includes(status);
-    const p = engineerReference(parent)!;
+    const p = engineerReference(parent);
+    if (!p) continue; // `prerequisites` names only known engineers.
     result.push({
       id: `referral-${engineerKey(parent)}`,
       parent,
@@ -479,19 +483,19 @@ export function materialPlan(
 export function buildEngineerPlan(c: Commander | undefined, build: Build) {
   const chosen = new Set<string>();
   for (const assignment of Object.values(build.modules)) {
-    if (!assignment.blueprint || !assignment.grade) continue;
+    const { blueprint, grade } = assignment;
+    if (!blueprint || !grade) continue;
     const module = moduleById.get(assignment.moduleId);
     if (!module) continue;
     const engineers = engineerReferences.filter(
       (r) =>
         r.kind === 'ship' &&
         engineerServices(r.name).some(
-          (s) => s.name === moduleNames[module.group] && (s.grade ?? 0) >= assignment.grade!,
+          (s) => s.name === moduleNames[module.group] && (s.grade ?? 0) >= grade,
         ) &&
         (
-          catalog.engineeringModules[module.group]?.blueprints?.[assignment.blueprint!]?.grades?.[
-            String(assignment.grade)
-          ]?.engineers ?? []
+          catalog.engineeringModules[module.group]?.blueprints?.[blueprint]?.grades?.[String(grade)]
+            ?.engineers ?? []
         ).some((n: string) => engineerKey(n) === engineerKey(r.name)),
     );
     engineers.sort(
@@ -586,7 +590,7 @@ export function goalModuleProgress(c: Commander | undefined, goal: EngineeringGo
   const complete =
     matching &&
     current != null &&
-    current >= goal.assignment.grade! &&
+    current >= (goal.assignment.grade ?? Infinity) &&
     quality === 1 &&
     experimentalMatches;
   return {
@@ -618,7 +622,7 @@ export function goalNextAction(
   if (unavailable) return nextAction(c, unavailable.name, checks);
   if (goal.assignment) {
     const observed = engineerObservation(c, goal.engineers[0]);
-    if (typeof observed?.Rank === 'number' && observed.Rank < goal.assignment.grade!)
+    if (typeof observed?.Rank === 'number' && observed.Rank < (goal.assignment.grade ?? 0))
       return `Improve ${goal.engineers[0]} workshop access from G${observed.Rank} to G${goal.assignment.grade}.`;
   }
   const materials = materialPlan(c, goal.assignment, goal.personalRecipe, build),
@@ -638,6 +642,8 @@ export function validatePlanner(raw: unknown): PlannerRecord {
   if (raw == null) return emptyPlanner();
   if (typeof raw !== 'object' || Array.isArray(raw))
     throw new Error('Saved planner is unreadable. Original data has been preserved.');
+  // WHY: the saved planner is read in its own shape and then checked field by field below; anything else is refused
+  // and the stored data kept.
   const value = raw as PlannerRecord;
   if (
     value.schema !== 1 ||
@@ -677,9 +683,10 @@ export function validatePlanner(raw: unknown): PlannerRecord {
       if (
         !m ||
         !a.blueprint ||
+        typeof a.grade !== 'number' ||
         !Number.isInteger(a.grade) ||
-        a.grade! < 1 ||
-        a.grade! > 5 ||
+        a.grade < 1 ||
+        a.grade > 5 ||
         !catalog.engineeringModules[m.group]?.blueprints?.[a.blueprint]?.grades?.[
           String(a.grade)
         ] ||
@@ -688,7 +695,7 @@ export function validatePlanner(raw: unknown): PlannerRecord {
         throw new Error('Saved upgrade is incompatible with the bundled catalog.');
       if (
         a.rollsByGrade &&
-        Object.keys(a.rollsByGrade).some((g) => !/^([1-5])$/.test(g) || Number(g) > a.grade!)
+        Object.keys(a.rollsByGrade).some((g) => !/^([1-5])$/.test(g) || Number(g) > (a.grade ?? 0))
       )
         throw new Error('Invalid saved roll budget.');
       engineeringRequirements(a);

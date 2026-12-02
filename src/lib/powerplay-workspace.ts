@@ -41,7 +41,8 @@ const loads = new Map<string, Promise<void>>(),
   saves = serialQueue();
 export function loadPowerWorkspace(scope: string, force = false) {
   if (!force && usePowerWorkspace.getState().loaded[scope]) return Promise.resolve();
-  if (loads.has(scope)) return loads.get(scope)!;
+  const loading = loads.get(scope);
+  if (loading) return loading;
   const pending = (async () => {
     try {
       const raw = await command<Partial<PowerWorkspace> | null>('get_preference', {

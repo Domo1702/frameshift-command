@@ -10,7 +10,7 @@ const bodyKey = (spot: PristineSpot) => miningNotificationBody(spot).toLowerCase
 const snapshotKey = (findings: MiningNotificationFinding[]) => {
   let hash = 14695981039346656037n;
   for (const char of JSON.stringify(findings))
-    hash = BigInt.asUintN(64, (hash ^ BigInt(char.codePointAt(0)!)) * 1099511628211n);
+    hash = BigInt.asUintN(64, (hash ^ BigInt(char.codePointAt(0) ?? 0)) * 1099511628211n);
   return hash.toString(16);
 };
 

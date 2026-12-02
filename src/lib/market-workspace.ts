@@ -6,6 +6,7 @@ import type { Commander } from './types';
 import type { MarketAlert, MarketQuery, TradeRoute, TradingTab } from './markets';
 import { marketScope } from './markets';
 import { serialQueue } from './serial-queue';
+import { isOneOf } from './closed-sets';
 
 export type Workspace = {
   alerts: MarketAlert[];
@@ -47,8 +48,8 @@ export const useMarkets = create<State>((set, get) => ({
         routes: Array.isArray(raw?.routes) ? raw.routes.slice(0, 20) : [],
         query: raw?.query,
         quantity: raw?.quantity,
-        commodityKind: ['All', 'Rare', 'Standard'].includes(raw?.commodityKind ?? '')
-          ? raw!.commodityKind
+        commodityKind: isOneOf(['All', 'Rare', 'Standard'], raw?.commodityKind)
+          ? raw.commodityKind
           : 'All',
       };
       set((s) => ({ entries: { ...s.entries, [scope]: { ready: true, value } } }));

@@ -178,15 +178,17 @@ export function explorerIndex(c?: Commander, scope?: string): ExplorerIndex {
       body.explorer_system_key ?? body.system_address ?? `name:${normalize(body.system)}`,
     );
     const row = { ...body, key };
-    if (!bodies.has(system)) bodies.set(system, []);
-    bodies.get(system)!.push(row);
+    const list = bodies.get(system) ?? [];
+    list.push(row);
+    bodies.set(system, list);
     if (!systems.has(system))
       systems.set(system, { id: system, name: body.system, address: body.system_address });
   }
   for (const row of Object.values(c.explorer?.organics ?? {})) {
     const key = `${row.system_key ?? row.system_address}:${row.body_id}`;
-    if (!organics.has(key)) organics.set(key, []);
-    organics.get(key)!.push(row);
+    const list = organics.get(key) ?? [];
+    list.push(row);
+    organics.set(key, list);
   }
   const index = {
     systems,
@@ -198,7 +200,8 @@ export function explorerIndex(c?: Commander, scope?: string): ExplorerIndex {
       text(b.timestamp).localeCompare(text(a.timestamp)),
     ),
   };
-  if (indexes.size > 8) indexes.delete(indexes.keys().next().value!);
+  const oldest = indexes.keys().next();
+  if (indexes.size > 8 && !oldest.done) indexes.delete(oldest.value);
   indexes.set(token, { fingerprint, index });
   return index;
 }
@@ -389,7 +392,9 @@ export function parseCsv(input: string): Waypoint[] {
     const raw = [r[cols.x], r[cols.y], r[cols.z]];
     if (raw.some(Boolean) && (!raw.every(Boolean) || raw.some((n) => !Number.isFinite(Number(n)))))
       throw new Error(`Row ${i + 2}: invalid or incomplete coordinates.`);
-    const coords = raw.every(Boolean) ? (raw.map(Number) as Point) : undefined;
+    const coords: Point | undefined = raw.every(Boolean)
+      ? [Number(raw[0]), Number(raw[1]), Number(raw[2])]
+      : undefined;
     const key = JSON.stringify([normalize(r[system]), normalize(r[cols.body])]);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -455,14 +460,14 @@ export function exobiologyNavigation(
   const valid = nav.status === 'active' || nav.status === 'arrived';
   const radius = c?.companion?.Status?.PlanetRadius;
   const samples = record?.samples ?? [];
+  const { latitude, longitude } = nav;
   const distances =
-    valid && finite(radius) && radius > 0
+    valid && finite(radius) && radius > 0 && finite(latitude) && finite(longitude)
       ? samples
           .filter((p) => finite(p.latitude) && finite(p.longitude))
           .map(
             (p) =>
-              sphericalNavigation(nav.latitude!, nav.longitude!, p.latitude, p.longitude, radius)
-                .distance!,
+              sphericalNavigation(latitude, longitude, p.latitude, p.longitude, radius).distance,
           )
           .filter(finite)
       : [];

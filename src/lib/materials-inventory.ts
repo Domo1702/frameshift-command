@@ -1,3 +1,5 @@
+import { isOneOf } from './closed-sets';
+import { record } from './source-row';
 import { catalog, journalSymbol, materialByName, normalize, type Material } from './catalog';
 import { evaluate, engineeringRequirements, type Build } from './builder';
 import { personalRecipes, type EngineeringGoal } from './engineer-planner';
@@ -37,14 +39,11 @@ export function materialDisplayFamily(m: Pick<Material, 'family' | 'symbol'>) {
   return 'Special';
 }
 export function parseMaterialView(raw: unknown) {
-  const saved = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-  const category: MaterialCategory = materialCategories.includes(saved.category as MaterialCategory)
-    ? (saved.category as MaterialCategory)
+  const saved = record(raw) ?? {};
+  const category: MaterialCategory = isOneOf(materialCategories, saved.category)
+    ? saved.category
     : 'Raw';
-  const f =
-    saved.filter && typeof saved.filter === 'object'
-      ? (saved.filter as Record<string, unknown>)
-      : {};
+  const f = record(saved.filter) ?? {};
   const filter = defaultMaterialFilters();
   if (typeof f.query === 'string') filter.query = f.query.slice(0, 200);
   if (
@@ -191,7 +190,7 @@ export function materialRows(
       m.category === category &&
       (filter.grade == null || m.grade === filter.grade) &&
       (!filter.owned || (m.owned ?? 0) > 0) &&
-      (!filter.missing || (m.required > 0 && (m.owned == null || m.missing! > 0))) &&
+      (!filter.missing || (m.required > 0 && (m.owned == null || (m.missing ?? 0) > 0))) &&
       (!filter.favorites || favorites.includes(m.symbol)) &&
       (filter.family === 'All' ||
         m.family === filter.family ||

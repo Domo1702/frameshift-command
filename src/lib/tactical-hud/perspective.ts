@@ -1,3 +1,12 @@
+/** A canvas's 2D context; the HUD's canvases are created for 2D drawing, so it is always available. */
+export function context2d(
+  canvas: HTMLCanvasElement,
+  options?: CanvasRenderingContext2DSettings,
+): CanvasRenderingContext2D {
+  const ctx = canvas.getContext('2d', options);
+  if (!ctx) throw new Error('Canvas 2D drawing is unavailable');
+  return ctx;
+}
 export type PanelAngles = { twist: number; tilt: number };
 type Point = { x: number; y: number };
 
@@ -49,11 +58,11 @@ export function projectPanelArtwork(
   if (angles.twist === 0 && angles.tilt === 0) return source;
   const { width, height } = source;
   const { unproject } = panelProjection(width, height, angles);
-  const input = source.getContext('2d')!.getImageData(0, 0, width, height).data;
+  const input = context2d(source).getImageData(0, 0, width, height).data;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  const ctx = context2d(canvas, { willReadFrequently: true });
   const output = ctx.createImageData(width, height);
   const pixels = output.data;
 

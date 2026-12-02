@@ -693,6 +693,27 @@ code reached in this stage. Each finding names the stage where the detailed work
     `robustness`. Stages 4 and 5.
     **Status: mostly resolved.** The casts that came from `JournalRecord` went with it (ESLint batches 2 to 6), and
     each new cast at a boundary carries a `// WHY:`. Not done: a recount of the remaining casts and `!` assertions.
+    **Recount (group 2)**, with the TypeScript parser rather than by pattern (production code under `src/`, tests
+    and generated types excluded): 185 `as` casts (6 with a `// WHY:`) and 200 non-null `!`, so the original estimate
+    was low. Most were one of a few shapes: a value checked against a list and then cast, a `!` on a value checked
+    earlier (often in another closure), a check-then-cast of stored data, and `Object.fromEntries`/`Object.keys`
+    typing.
+    **Batch 1, `src/lib`: done.** Of its 237 sites, about 218 were removed and 18 now carry a `// WHY:`. New helpers in `closed-sets.ts`: `isOneOf` (a
+    membership check that narrows, used for stored settings and chosen values), `fromKeys` and `keysOf` (each holds
+    its one documented cast); `source-row.ts` gained `isRecord`, and local "is this an object" casts use `record()`.
+    `!` went by narrowing once into a local (arrival alerts, defense, the Elite Intel tool handlers now receive the
+    dependency they were dispatched for, the build plan loop, Powerplay support links), by returning early, or by a
+    clear error where a lookup cannot fail (`slotsFor`, canvas 2D contexts). The preview backend returns `unknown`
+    instead of claiming every `T`; the one cast is at its caller in `bridge.ts`, like `invoke<T>`. Casts that remain
+    carry a `// WHY:`: check-then-cast boundary readers that validate every field (builds, planner, routes, surface
+    targets, personal sources), the stored store state, snapshot patches, and bundled JSON typed on import. Each
+    bundled-data cast now points at a check: `catalog.test.ts` (new: module stats and engineering blueprints against
+    the `Module` and `EngineeringModule` types, which gained `damagedist`), the extended curated-source and personal
+    recipe tests, or the desktop app's strict start-up parse (`reference_data`). Two small fixes along the way:
+    the Elite Intel answer cache no longer looks an entry up again after it may have been evicted, and a saved Ships
+    Studio session keeps only its known fields. Left: `voice-library.ts` (one cast, with the voice-engine work).
+    Batch 2 is the components: 142 sites without a `// WHY:` (2 in `VoiceLibrary.tsx`, left with the voice work),
+    mostly select values (38 casts) and `!` after checks in render code.
     Earlier: casts went as each projection was typed (cargo: the `as number` casts and
     `JournalRecord` row annotations in `operations.ts` and `markets.ts`; ships: the `Modules`, `MaxJumpRange` and
     `CargoCapacity` casts in `ship-readings.ts`, `markets.ts`, `operations.ts` and `console-details.ts`).

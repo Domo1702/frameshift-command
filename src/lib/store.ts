@@ -1,3 +1,4 @@
+import { record } from './source-row';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { settingsStorage } from './settings-storage';
@@ -34,10 +35,10 @@ type Layout = {
 export const consoleWidgetIds = ['banner', 'system', 'station', 'ai'] as const;
 const defaultLayout = (): Layout => ({ order: [...consoleWidgetIds], hidden: [], sizes: {} });
 export function migrateConsoleDashboardLayout(value: unknown): Layout {
-  const previous = (value && typeof value === 'object' ? value : {}) as Partial<Layout>;
+  const previous = record(record(value)?.sizes);
   const sizes: Layout['sizes'] = {};
   for (const id of consoleWidgetIds) {
-    const size = previous.sizes?.[id];
+    const size = previous?.[id];
     if (size === 'normal' || size === 'wide' || size === 'tall') sizes[id] = size;
   }
   return { ...defaultLayout(), sizes };
@@ -247,6 +248,8 @@ export const useApp = create<Store>()(
       storage: createJSONStorage(() => settingsStorage),
       version: 5,
       migrate: (persisted, version) => {
+        // WHY: the stored state is what an earlier version of this store saved under the same name; the fields that
+        // changed between versions are converted below.
         const previous = persisted as Partial<Store>;
         const savedSource =
           version < 3 ? previous.savedLayout || previous.layout : previous.savedLayout;

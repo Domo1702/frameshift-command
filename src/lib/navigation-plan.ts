@@ -1,3 +1,4 @@
+import { record } from './source-row';
 import type { NavigationTelemetry } from './generated/NavigationTelemetry';
 import type { NavigationLogEntry } from './generated/NavigationLogEntry';
 import type { NavigationNotice } from './generated/NavigationNotice';
@@ -71,6 +72,7 @@ const label = (v: unknown, max: number): v is string =>
   typeof v === 'string' && v.trim().length > 0 && v.length <= max && !/[\x00-\x1f\x7f]/.test(v);
 export function validatePlan(value: unknown): RoutePlan {
   if (!value || typeof value !== 'object') throw Error('Expected a route object');
+  // WHY: a route is read in its own shape and then checked field by field below, waypoints included.
   const r = value as RoutePlan;
   if (
     !label(r.name, 120) ||
@@ -155,14 +157,16 @@ export function importPlan(text: string) {
   } catch {
     throw Error('Choose a FrameShift Navigation JSON file');
   }
-  const data = v as { format?: unknown; version?: unknown; route?: unknown };
+  const data = record(v);
   if (data?.format !== 'frameshift-navigation' || data.version !== 1)
     throw Error('Unsupported navigation format or version');
   return { ...validatePlan(data.route), reviewed: false };
 }
 export function distance(a: Waypoint, b: Waypoint): number | null {
-  return a.coords && b.coords
-    ? Math.hypot(...a.coords.map((x, i) => x - b.coords![i]))
+  const from = a.coords,
+    to = b.coords;
+  return from && to
+    ? Math.hypot(from[0] - to[0], from[1] - to[1], from[2] - to[2])
     : (b.distance ?? null);
 }
 export function routeTotals(r: RoutePlan, s: NavigationSettings) {

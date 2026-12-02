@@ -1,3 +1,4 @@
+import { record } from './source-row';
 import {
   importPlan,
   validatePlan,
@@ -14,8 +15,7 @@ export type NavigationImport = {
 };
 type Row = Record<string, unknown>;
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-const object = (v: unknown): Row | null =>
-  v != null && typeof v === 'object' && !Array.isArray(v) ? (v as Row) : null;
+const object = (v: unknown): Row | null => record(v) ?? null;
 /** The row fields a system address is read from, and the only fields `exactAddresses` quotes. */
 const addressFields = ['id64', 'systemaddress'] as const;
 /**
@@ -46,7 +46,8 @@ export function importNavigationFile(
   if (new TextEncoder().encode(text).length > 2_000_000) throw Error('Import exceeds 2 MB');
   text = text.replace(/^\uFEFF/, '').trim();
   if (!text) throw Error('The route file is empty');
-  let rows: Row[],
+  // Each row is checked to be a record where it is read.
+  let rows: unknown[],
     kind: NavigationKind = hint,
     chooseKind = false;
   const warnings: string[] = [];
@@ -64,9 +65,9 @@ export function importNavigationFile(
     const result = object(root?.result) ?? root;
     if (Array.isArray(result?.system_jumps)) {
       kind = 'neutron';
-      rows = result.system_jumps as Row[];
+      rows = result.system_jumps;
     } else if (Array.isArray(result?.jumps)) {
-      rows = result.jumps as Row[];
+      rows = result.jumps;
       if (
         rows.some(
           (r) =>
@@ -185,6 +186,7 @@ export function importNavigationFile(
     const jumps = num(get('jumps'), 'jump count');
     return {
       system,
+      // WHY: the coordinates are passed on as read; `validatePlan` below refuses any that are not three finite numbers.
       coords: convertedCoords as Waypoint['coords'],
       address:
         typeof address === 'string' || typeof address === 'number' ? String(address) || null : null,

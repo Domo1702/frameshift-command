@@ -94,34 +94,39 @@ export function filterMarkets(
   now = Date.now(),
 ) {
   const volume = q.side === 'buy' ? 'supply' : 'demand';
-  const filtered = rows.filter(
-    (r) =>
+  const filtered = rows.filter((r) => {
+    const price = r[q.side],
+      available = r[volume],
+      age = observationAge(r.observedAt, now);
+    return (
       commodityKey(r.commodity) === commodityKey(q.commodity) &&
-      validNumber(r[q.side]) &&
-      r[q.side]! > 0 &&
-      validNumber(r[volume]) &&
-      r[volume] >= Math.max(1, q.min_volume) &&
+      validNumber(price) &&
+      price > 0 &&
+      validNumber(available) &&
+      available >= Math.max(1, q.min_volume) &&
       validNumber(r.distance) &&
       r.distance <= q.radius &&
       (!q.large_pad || r.pad === 'L') &&
       (q.planetary || r.planetary === false) &&
-      observationAge(r.observedAt, now) != null &&
-      observationAge(r.observedAt, now)! <= q.max_age * 3600000,
-  );
+      age != null &&
+      age <= q.max_age * 3600000
+    );
+  });
+  // The filter above admits only rows with a valid price, volume and distance, so `?? 0` never applies.
   return filtered.sort((a, b) => {
     // Adequate demand/supply is ranked before price for the entered load.
     if (sort === 'price') {
-      const enough = Number(b[volume]! >= quantity) - Number(a[volume]! >= quantity);
+      const enough = Number((b[volume] ?? 0) >= quantity) - Number((a[volume] ?? 0) >= quantity);
       if (enough) return enough;
     }
-    if (sort === 'distance') return a.distance! - b.distance!;
-    if (sort === 'volume') return b[volume]! - a[volume]!;
+    if (sort === 'distance') return (a.distance ?? 0) - (b.distance ?? 0);
+    if (sort === 'volume') return (b[volume] ?? 0) - (a[volume] ?? 0);
     if (sort === 'age')
       return (
         (observationAge(a.observedAt, now) ?? Infinity) -
         (observationAge(b.observedAt, now) ?? Infinity)
       );
-    return q.side === 'buy' ? a.buy! - b.buy! : b.sell! - a.sell!;
+    return q.side === 'buy' ? (a.buy ?? 0) - (b.buy ?? 0) : (b.sell ?? 0) - (a.sell ?? 0);
   });
 }
 export function localMarket(c: Commander | undefined, demo: boolean): MarketRow[] {
@@ -197,13 +202,13 @@ export function cargoRows(c?: Commander) {
       };
     });
 }
+/** Landing pad size by hull class. */
+const padSizes: Record<number, string | undefined> = { 1: 'S', 2: 'M', 3: 'L' };
 export function tradingShip(c?: Commander) {
   const ship = c?.current_ship ? c.ships[c.current_ship] : undefined,
     key = shipCatalogKey(ship?.Ship),
     hull = key ? shipCatalog.ships[key] : undefined;
-  const pad =
-    ({ 1: 'S', 2: 'M', 3: 'L' } as Record<number, string>)[Number(hull?.properties.class)] ??
-    'Unknown';
+  const pad = padSizes[Number(hull?.properties.class)] ?? 'Unknown';
   const hold = ship?.CargoCapacity;
   const capacity =
     validNumber(hold) && !/changed|incomplete/i.test(ship?.loadout_status ?? '') ? hold : null;
@@ -267,14 +272,15 @@ export function routeEstimate(
   )
     return null;
   let distance: number | null = null;
-  const a = buy.coordinates,
-    b = sell.coordinates;
+  const a = buy.coordinates ?? [],
+    b = sell.coordinates ?? [],
+    both = [...a, ...b];
   if (
-    a?.length === 3 &&
-    b?.length === 3 &&
-    [...a, ...b].every((n) => typeof n === 'number' && Number.isFinite(n))
+    a.length === 3 &&
+    b.length === 3 &&
+    both.every((n): n is number => typeof n === 'number' && Number.isFinite(n))
   )
-    distance = Math.hypot(...a.map((n, i) => n! - b[i]!));
+    distance = Math.hypot(both[0] - both[3], both[1] - both[4], both[2] - both[5]);
   else if (buy.system === sell.system) distance = 0;
   // These are lower bounds, never a claim that intermediate stars form a viable route.
   const estimatedJumps =
@@ -404,7 +410,9 @@ export function alertMatches(alert: MarketAlert, rows: MarketRow[]) {
   return rows.filter(
     (r) =>
       validNumber(r[alert.query.side]) &&
-      (alert.query.side === 'sell' ? r.sell! >= alert.price : r.buy! <= alert.price) &&
+      (alert.query.side === 'sell'
+        ? (r.sell ?? 0) >= alert.price
+        : (r.buy ?? Infinity) <= alert.price) &&
       ((alert.query.side === 'sell' ? r.demand : r.supply) ?? 0) >= alert.volume,
   );
 }

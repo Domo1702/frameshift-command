@@ -1,3 +1,5 @@
+import { isOneOf } from './closed-sets';
+import { record } from './source-row';
 import type { ErrorCode } from './generated/ErrorCode';
 
 const errorCodes = [
@@ -34,9 +36,7 @@ export class CommandError extends Error {
 
 /** Turns the backend's `{ code, message }` rejection into a `CommandError`; anything else passes through. */
 export function commandError(e: unknown): unknown {
-  if (!e || typeof e !== 'object') return e;
-  const { code, message } = e as { code?: unknown; message?: unknown };
+  const { code, message } = record(e) ?? {};
   if (typeof code !== 'string' || typeof message !== 'string') return e;
-  const known = (errorCodes as readonly string[]).includes(code);
-  return new CommandError(known ? (code as ErrorCode) : 'internal', message);
+  return new CommandError(isOneOf(errorCodes, code) ? code : 'internal', message);
 }

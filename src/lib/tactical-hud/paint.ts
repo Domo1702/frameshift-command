@@ -1,5 +1,5 @@
 import { referenceSize } from './model';
-import { projectPanelArtwork } from './perspective';
+import { projectPanelArtwork, context2d } from './perspective';
 import { tones, type Card, type Icon } from './skin';
 import sprites from './sprites.json';
 
@@ -631,7 +631,8 @@ function render(card: Card, atlas: HTMLImageElement) {
   ]);
   const saved = cache.get(key);
   if (saved) return saved;
-  if (cache.size >= 48) cache.delete(cache.keys().next().value!);
+  const oldest = cache.keys().next();
+  if (cache.size >= 48 && !oldest.done) cache.delete(oldest.value);
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(design.width * referenceSize[0]);
   canvas.height = Math.round(design.height * referenceSize[1]);
@@ -678,7 +679,7 @@ export async function rendererArtwork(live: Card[], fixture: Card[]) {
 }
 function packCanvas(canvas: HTMLCanvasElement) {
   const { width, height } = canvas;
-  const rgba = canvas.getContext('2d')!.getImageData(0, 0, width, height).data;
+  const rgba = context2d(canvas).getImageData(0, 0, width, height).data;
   const pixels = new Uint32Array(width * height);
   // Premultiplied BGRA is accepted by both the Direct2D and OpenGL texture paths.
   for (let i = 0; i < pixels.length; i++) {

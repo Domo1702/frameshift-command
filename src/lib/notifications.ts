@@ -71,11 +71,13 @@ export const notificationManager = new NotificationManager(
       return false;
     });
     voiceDecisions.set(event.id, decision);
-    if (voiceDecisions.size > 1000) voiceDecisions.delete(voiceDecisions.keys().next().value!);
+    const oldest = voiceDecisions.keys().next();
+    if (voiceDecisions.size > 1000 && !oldest.done) voiceDecisions.delete(oldest.value);
   },
 );
 export async function loadNotifications(scope: string) {
-  if (loads.has(scope)) return loads.get(scope)!;
+  const loading = loads.get(scope);
+  if (loading) return loading;
   const job = (async () => {
     try {
       if (!useNotifications.getState().ready) {

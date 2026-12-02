@@ -96,10 +96,11 @@ export function usePowerplayIntelligence(
       const jobKey = context + ':' + force + ':' + prefs.automatic;
       let job = pending.get(jobKey);
       if (!job) {
+        const search: unknown = JSON.parse(key);
         job = command<VaultReport>('query_powerplay_intelligence', {
           scope,
           location,
-          search: JSON.parse(key) as unknown,
+          search,
           refresh: force,
           cacheOnly: !force && !prefs.automatic,
         });

@@ -4,6 +4,13 @@ import type { SearchRadius } from './search-preferences';
 import type { ShipBuildVoice } from './ship-build-voice';
 import type { RouteVoice } from './route-voice';
 
+/** Runs a search on the HGE Finder page as the commander would; `radius` is one the page offers. */
+type HgeSearch = (
+  material: string,
+  radius: SearchRadius | undefined,
+  signal: AbortSignal,
+) => Promise<HgeVoiceOutcome>;
+
 export const eliteIntelPreference = 'elite_intel_integration_v1';
 export const eliteIntelDefaultAddress = 'ws://127.0.0.1:7497';
 /** A tab Elite Intel may open: `id` is what the page's `useRoutedTab` receives. */
@@ -223,11 +230,7 @@ export class EliteIntelClient {
        * Runs a search on the HGE Finder page as if the commander had entered it. Without it, the search is not
        * declared to Elite Intel. `radius` is one the page offers; absent, the page keeps its own.
        */
-      findHge?: (
-        material: string,
-        radius: SearchRadius | undefined,
-        signal: AbortSignal,
-      ) => Promise<HgeVoiceOutcome>;
+      findHge?: HgeSearch;
       /**
        * Answers the ship-build tools from the saved builds. Without it, they are not declared to Elite Intel.
        */
@@ -514,19 +517,20 @@ export class EliteIntelClient {
       fail('unsupported_version', 'FrameShift supports integration protocol version 1.');
       return;
     }
-    if (value.tool === eliteIntelHgeTool && this.deps.findHge) {
-      this.findHge(id, value.arguments, fail);
+    const { findHge, shipBuilds, routes } = this.deps;
+    if (value.tool === eliteIntelHgeTool && findHge) {
+      this.findHge(id, value.arguments, fail, findHge);
       return;
     }
     if (
       (value.tool === eliteIntelListBuildsTool || value.tool === eliteIntelBuildPartsTool) &&
-      this.deps.shipBuilds
+      shipBuilds
     ) {
-      this.shipBuildCall(id, value.tool, value.arguments, fail);
+      this.shipBuildCall(id, value.tool, value.arguments, fail, shipBuilds);
       return;
     }
-    if (typeof value.tool === 'string' && routeTools.includes(value.tool) && this.deps.routes) {
-      this.routeCall(id, value.tool, value.arguments, fail);
+    if (typeof value.tool === 'string' && routeTools.includes(value.tool) && routes) {
+      this.routeCall(id, value.tool, value.arguments, fail, routes);
       return;
     }
     if (value.tool !== 'frameshift_open_page') {
@@ -571,8 +575,10 @@ export class EliteIntelClient {
       fail('busy', 'Another page-opening request is still completing. Please retry.');
       return;
     }
-    if (this.cache.size >= 128) this.cache.delete(this.cache.keys().next().value!);
-    this.cache.set(id, { fingerprint });
+    const oldest = this.cache.keys().next();
+    if (this.cache.size >= 128 && !oldest.done) this.cache.delete(oldest.value);
+    const entry: CacheEntry = { fingerprint };
+    this.cache.set(id, entry);
     if (this.shows(destination, tab)) {
       this.finish(id, destination, tab);
       return;
@@ -585,7 +591,7 @@ export class EliteIntelClient {
         'navigation_timeout',
         'The requested page did not finish opening in time.',
       );
-      this.cache.get(id)!.result = result;
+      entry.result = result;
       this.send(result);
     }, 2000);
     this.pending = { id, destination, tab, timer };
@@ -600,7 +606,7 @@ export class EliteIntelClient {
         'navigation_failed',
         'FrameShift could not open the requested page.',
       );
-      this.cache.get(id)!.result = result;
+      entry.result = result;
       this.send(result);
     }
   }
@@ -608,7 +614,12 @@ export class EliteIntelClient {
    * Opens the HGE Finder and runs the search there, then answers with the systems it shows, in its order. One
    * search at a time; a repeated id while it runs is ignored.
    */
-  private findHge(id: string, args: unknown, fail: (code: string, message: string) => void) {
+  private findHge(
+    id: string,
+    args: unknown,
+    fail: (code: string, message: string) => void,
+    search: HgeSearch,
+  ) {
     if (
       !object(args) ||
       typeof args.material !== 'string' ||
@@ -666,7 +677,7 @@ export class EliteIntelClient {
     };
     try {
       this.deps.navigate('HGE Finder');
-      this.deps.findHge!(material, radius, abort.signal).then(settle, () =>
+      search(material, radius, abort.signal).then(settle, () =>
         settle({ ok: false, code: 'search_failed', message: 'The HGE search failed.' }),
       );
     } catch {
@@ -699,6 +710,7 @@ export class EliteIntelClient {
     tool: string,
     args: unknown,
     fail: (code: string, message: string) => void,
+    voice: RouteVoice,
   ) {
     const list = tool === eliteIntelListRoutesTool;
     if (
@@ -709,12 +721,13 @@ export class EliteIntelClient {
       fail('invalid_arguments', list ? 'Supply no arguments.' : 'Supply a route id from the list.');
       return;
     }
-    const voice = this.deps.routes!;
+    // Checked above: a string id for every tool but the list.
+    const routeId = String(args.id);
     const answer = list
       ? voice.list()
       : tool === eliteIntelRouteWaypointsTool
-        ? voice.waypoints(args.id as string)
-        : voice.track(args.id as string);
+        ? voice.waypoints(routeId)
+        : voice.track(routeId);
     try {
       this.deps.navigate('Navigation');
     } catch {
@@ -748,6 +761,7 @@ export class EliteIntelClient {
     tool: string,
     args: unknown,
     fail: (code: string, message: string) => void,
+    voice: ShipBuildVoice,
   ) {
     const list = tool === eliteIntelListBuildsTool;
     const allowed = list ? ['hull'] : ['buildId', 'shipId'];
@@ -757,7 +771,7 @@ export class EliteIntelClient {
       ('hull' in args && (typeof args.hull !== 'string' || args.hull.length > 64)) ||
       (!list &&
         (typeof args.buildId !== 'string' || !args.buildId.length || args.buildId.length > 128)) ||
-      ('shipId' in args && (!Number.isInteger(args.shipId) || (args.shipId as number) < 0))
+      ('shipId' in args && (!Number.isInteger(args.shipId) || Number(args.shipId) < 0))
     ) {
       fail(
         'invalid_arguments',
@@ -767,10 +781,13 @@ export class EliteIntelClient {
       );
       return;
     }
-    const voice = this.deps.shipBuilds!;
+    // Checked above: an optional text hull, a text build id, and an optional whole-number ShipID.
     const answer = list
-      ? voice.list(args.hull as string | undefined)
-      : voice.parts(args.buildId as string, args.shipId as number | undefined);
+      ? voice.list(typeof args.hull === 'string' ? args.hull : undefined)
+      : voice.parts(
+          String(args.buildId),
+          typeof args.shipId === 'number' ? args.shipId : undefined,
+        );
     try {
       this.deps.navigate('Ships & Builds', 'saved-builds');
     } catch {

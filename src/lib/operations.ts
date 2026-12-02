@@ -8,6 +8,9 @@ import type { OperationWarning } from './generated/OperationWarning';
 import type { Commander } from './types';
 import { componentName, moduleBySymbol, journalSymbol, shipName } from './catalog';
 import collectorReference from '../../data/collector-reference.json';
+/** Collector limpet controllers by module symbol; most symbols have no entry. */
+const collectorControllers: Record<string, { capacity: number; lifetime: number } | undefined> =
+  collectorReference.controllers;
 import { commodityKey } from './markets';
 export type MiningPriceQuote = { price: number; source: string; timestamp: string };
 export type OperationKind = 'mining' | 'combat';
@@ -256,12 +259,12 @@ export function valuation(c: Commander | undefined, session: OperationSession, n
       return quote.price;
     }
     const item = rows.find((r) => commodityKey(r.Name) === key);
-    if (ageMs(stamp, now) <= 30 * 86400000 && item) {
+    if (stamp && ageMs(stamp, now) <= 30 * 86400000 && item) {
       const sell = numeric(item.SellPrice) && item.SellPrice > 0;
       const p = sell ? item.SellPrice : item.MeanPrice;
       if (numeric(p) && p > 0) {
         references.add(
-          `${ageMs(stamp, now) > 86400000 ? 'Historical ' : ''}${sell ? 'sell price' : 'galactic average'} · ${market?.StationName ?? 'recorded market'} · ${new Date(stamp!).toLocaleDateString()}`,
+          `${ageMs(stamp, now) > 86400000 ? 'Historical ' : ''}${sell ? 'sell price' : 'galactic average'} · ${market?.StationName ?? 'recorded market'} · ${new Date(stamp).toLocaleDateString()}`,
         );
         return p;
       }
@@ -322,7 +325,7 @@ export function collectorEstimate(c: Commander | undefined, now = Date.now(), li
   for (const m of modules) {
     const key = journalSymbol(m.record.Item),
       known = moduleBySymbol.get(key),
-      ref = collectorReference.controllers[key as keyof typeof collectorReference.controllers];
+      ref = collectorControllers[key];
     const max = ref?.capacity ?? known?.maximum,
       seconds = ref?.lifetime ?? known?.time;
     if (numeric(max) && max > 0) capacity += max;

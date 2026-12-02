@@ -69,17 +69,13 @@ function generator(r: ShipModule, m: Module): Module | null {
   if (mass == null && changed(r, 'optmass')) return null;
   const massRatio = mass == null ? 1 : mass / Number(m.optmass);
   if (![ratio, massRatio].every((n) => Number.isFinite(n) && n > 0)) return null;
+  const minStrength = actual(r, 'ShieldGenMinStrength'),
+    maxStrength = actual(r, 'ShieldGenMaxStrength');
   return {
     ...m,
     optmul: strength == null ? m.optmul : strength / 100,
-    minmul:
-      actual(r, 'ShieldGenMinStrength') == null
-        ? Number(m.minmul) * ratio
-        : actual(r, 'ShieldGenMinStrength')! / 100,
-    maxmul:
-      actual(r, 'ShieldGenMaxStrength') == null
-        ? Number(m.maxmul) * ratio
-        : actual(r, 'ShieldGenMaxStrength')! / 100,
+    minmul: minStrength == null ? Number(m.minmul) * ratio : minStrength / 100,
+    maxmul: maxStrength == null ? Number(m.maxmul) * ratio : maxStrength / 100,
     optmass: mass ?? m.optmass,
     minmass: actual(r, 'ShieldGenMinimumMass') ?? Number(m.minmass) * massRatio,
     maxmass: actual(r, 'ShieldGenMaximumMass') ?? Number(m.maxmass) * Math.max(1, massRatio),
@@ -108,11 +104,16 @@ export function shipReadings(c?: Commander) {
   const ship = c?.current_ship != null ? c.ships[c.current_ship] : undefined;
   const range = ship?.MaxJumpRange;
   const max = finite(range) ? range : null;
-  const result = {
+  const result: {
+    range: number | null;
+    rangeBasis: string;
+    dps: number | null;
+    shield: number | null;
+  } = {
     range: max,
     rangeBasis: 'Last journal maximum jump range',
-    dps: null as number | null,
-    shield: null as number | null,
+    dps: null,
+    shield: null,
   };
   if (!ship || !Array.isArray(ship.Modules)) return result;
   const rows = ship.Modules.filter(
@@ -131,11 +132,13 @@ export function shipReadings(c?: Commander) {
   const unknownShield = fitted.some(
     ({ r, m }) => !m && /shield|guardian.*reinforcement/i.test(r.Item),
   );
-  const shields = fitted.filter(({ m }) => m && ['sg', 'bsg', 'psg'].includes(m.group));
+  const shields = fitted.flatMap(({ r, m }) =>
+    m && ['sg', 'bsg', 'psg'].includes(m.group) ? [{ r, m }] : [],
+  );
   if (loadoutStatAvailable(ship, 'shield') && hull && !unknownShield && shields.length <= 1) {
     if (!shields.length) result.shield = 0;
     else {
-      const gen = generator(shields[0].r, shields[0].m!);
+      const gen = generator(shields[0].r, shields[0].m);
       let boost = 1,
         addition = 0,
         known = !!gen;
@@ -194,7 +197,7 @@ export function shipReadings(c?: Commander) {
     const optmass = value(drive.r, 'FSDOptimalMass', drive.m.optmass, 'optmass');
     const maxfuel = value(drive.r, 'MaxFuelPerJump', drive.m.maxfuel, 'maxfuel');
     const boosters = fitted.filter(({ m }) => m?.group === 'gfsb');
-    const boost = boosters.reduce((sum, { m }) => sum + Number(m!.jumpboost ?? 0), 0);
+    const boost = boosters.reduce((sum, { m }) => sum + Number(m?.jumpboost ?? 0), 0);
     if (
       optmass != null &&
       maxfuel != null &&

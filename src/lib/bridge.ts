@@ -18,11 +18,16 @@ export async function command<T>(
 ): Promise<T> {
   if (desktop)
     return (
-      name === 'get_snapshot' ? (snapshotReceiver.refresh() as Promise<T>) : invoke<T>(name, args)
-    ).catch((e: unknown) => {
-      throw commandError(e);
-    });
-  return Promise.resolve().then(() => previewCommand<T>(name, args));
+      // WHY: a `get_snapshot` caller asks for a Snapshot, which is what the receiver returns.
+      (
+        name === 'get_snapshot' ? (snapshotReceiver.refresh() as Promise<T>) : invoke<T>(name, args)
+      ).catch((e: unknown) => {
+        throw commandError(e);
+      })
+    );
+  // WHY: as with `invoke<T>` above, the caller names the answer's type; the preview answers each command it supports
+  // in the shape the desktop backend does.
+  return Promise.resolve().then(() => previewCommand(name, args) as T);
 }
 export async function subscribe(fn: (s: Snapshot) => void): Promise<() => void> {
   if (desktop) {

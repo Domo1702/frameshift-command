@@ -50,7 +50,8 @@ async function drain() {
   try {
     while (pending.length) {
       pending.sort((a, b) => priority(a.search) - priority(b.search));
-      const task = pending.shift()!;
+      const task = pending.shift();
+      if (!task) break;
       task.signal.removeEventListener('abort', task.abort);
       try {
         task.signal.throwIfAborted();

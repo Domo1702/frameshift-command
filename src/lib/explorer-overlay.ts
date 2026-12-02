@@ -1,3 +1,4 @@
+import { isOneOf } from './closed-sets';
 // Legacy preference normalizer retained for old saved data; delivery is owned by notifications.ts.
 export const overlayPositions = [
   'top-left',
@@ -38,13 +39,9 @@ export function normalizeOverlaySettings(raw?: Partial<OverlaySettings> | null):
     typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 1000 ? v : fallback;
   return {
     enabled: s.enabled ?? true,
-    mode: ['game', 'app', 'both'].includes(s.mode ?? '') ? s.mode! : defaultOverlaySettings.mode,
-    position: overlayPositions.includes(s.position!)
-      ? s.position!
-      : defaultOverlaySettings.position,
-    size: ['small', 'medium', 'large'].includes(s.size ?? '')
-      ? s.size!
-      : defaultOverlaySettings.size,
+    mode: isOneOf(['game', 'app', 'both'], s.mode) ? s.mode : defaultOverlaySettings.mode,
+    position: isOneOf(overlayPositions, s.position) ? s.position : defaultOverlaySettings.position,
+    size: isOneOf(['small', 'medium', 'large'], s.size) ? s.size : defaultOverlaySettings.size,
     display:
       typeof s.display === 'string' && s.display.length > 0 && s.display.length <= 200
         ? s.display

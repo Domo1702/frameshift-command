@@ -6,6 +6,9 @@ import { contextVersion, speciesContext } from './exobiology-context';
 
 export const biologyRuleVersion = `${rules.version}+${contextVersion}`;
 export const biologyRuleSource = rules.source;
+// WHY: the JSON import types each rule by its own fields, so the list is read as occurrence rules. The file is
+// bundled, and the desktop app parses the same file strictly at start-up (`reference_data::SpeciesRule`).
+const occurrenceRules = rules.rules as unknown as OccurrenceRule[];
 const species = new Map(reference.species.map((s) => [s.id, s]));
 export type PredictionContext = { bodies?: readonly BodyFacts[]; coords?: unknown };
 export type EnvironmentPrediction = {
@@ -74,7 +77,7 @@ export function environmentPredictions(
       ? biological.reduce((total, r) => total + r.Count, 0)
       : undefined;
   if (signalCount === 0) return [];
-  return (rules.rules as unknown as OccurrenceRule[]).flatMap((rule) => {
+  return occurrenceRules.flatMap((rule) => {
     const s = species.get(rule.species);
     if (!s) return [];
     const genusMatch = genuses.some((g) => bioNormalize(g.Genus).includes(bioNormalize(s.genus)));

@@ -47,7 +47,8 @@ export function exportSlef(build: Build) {
     throw new Error('Resolve incomplete imported assignments before exporting SLEF');
   const reverse = new Map([...journalSlots(build.ship)].map(([name, id]) => [id, name]));
   const modules = Object.entries(build.modules).map(([slot, a]) => {
-    const module = moduleById.get(a.moduleId)!;
+    const module = moduleById.get(a.moduleId);
+    if (!module) throw new Error(`Unknown module ${a.moduleId}`); // validateBuild above refuses these.
     return {
       Slot: reverse.get(slot),
       Item: module.symbol,
@@ -99,7 +100,8 @@ export function importSlef(raw: unknown): Build[] {
   if (!Array.isArray(raw) || !raw.length || raw.length > 50)
     throw new Error('Expected 1–50 SLEF loadouts');
   // A pasted or loaded file: every field is checked before it is used.
-  return (raw as unknown[]).map((item) => {
+  const items: unknown[] = raw;
+  return items.map((item) => {
     const entry = record(item),
       header = record(entry?.header),
       data = record(entry?.data),
@@ -127,7 +129,8 @@ export function importSlef(raw: unknown): Build[] {
     const mapping = journalSlots(ship),
       warnings: string[] = [],
       seen = new Set<string>();
-    for (const value of modules as unknown[]) {
+    const moduleRows: unknown[] = modules;
+    for (const value of moduleRows) {
       const row = record(value);
       if (!row || typeof row.Item !== 'string' || typeof row.Slot !== 'string')
         throw new Error('SLEF modules require Slot and Item');

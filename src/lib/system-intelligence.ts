@@ -161,11 +161,13 @@ export function stationIntel(
     restock: 'rearm',
     interstellarfactorscontact: 'facilitator',
   };
-  for (const item of Array.isArray(values) ? (values as unknown[]) : []) {
+  const aliasOf: Record<string, string | undefined> = aliases;
+  const items: unknown[] = Array.isArray(values) ? values : [];
+  for (const item of items) {
     const label = strings(typeof item === 'string' ? item : record(item)?.name);
     if (label) {
       const id = cleanService(label);
-      services[aliases[id as keyof typeof aliases] ?? id] = journal ? 'observed' : 'reported';
+      services[aliasOf[id] ?? id] = journal ? 'observed' : 'reported';
     }
   }
   for (const [id, flag] of [
@@ -254,7 +256,7 @@ export function systemIntel(row: SourceRow, report?: ProviderResult): SystemInte
   };
   const rawPowers = row.Powers ?? row.power;
   const powers = Array.isArray(rawPowers)
-    ? (rawPowers as unknown[]).filter((p): p is string => typeof p === 'string')
+    ? rawPowers.filter((p: unknown): p is string => typeof p === 'string')
     : typeof rawPowers === 'string'
       ? [rawPowers]
       : undefined;
@@ -265,17 +267,15 @@ export function systemIntel(row: SourceRow, report?: ProviderResult): SystemInte
     undefined;
   if (coords) fields.Coordinates = coords;
   for (const [key, value] of Object.entries(fields)) {
-    if (
-      typeof value === 'boolean' ||
-      knownNumber(value) ||
-      (typeof value === 'string' && value.trim()) ||
-      (key === 'Coordinates' && coords)
-    )
-      facts[key] = {
-        value:
-          typeof value === 'string' ? consoleLabel(value) : (value as number | boolean | Point),
-        origin,
-      };
+    const fact =
+      typeof value === 'boolean' || knownNumber(value)
+        ? value
+        : typeof value === 'string' && value.trim()
+          ? consoleLabel(value)
+          : key === 'Coordinates' && coords
+            ? coords
+            : undefined;
+    if (fact !== undefined) facts[key] = { value: fact, origin };
   }
   const controlling = text(fields['Controlling faction']) ?? '';
   const factions: FactionIntel[] = rows(row.Factions ?? row.minor_faction_presences).flatMap(
@@ -391,7 +391,7 @@ export function localIntelligenceIndex(c?: Commander): ReadonlyMap<string, Syste
       systemKey(s.name),
       {
         ...s,
-        bodies: [] as BodyIntel[],
+        bodies: new Array<BodyIntel>(),
         coverage: 'Known journal observations; incomplete survey',
       },
     ]),
@@ -437,15 +437,17 @@ export function mergeStations(a: StationIntel[], b: StationIntel[]) {
     if (index < 0) result.push(row);
     else {
       const previous = result[index];
+      const serviceOrigins: Record<string, Origin> = {},
+        fieldOrigins: Record<string, Origin> = {};
       const merged: StationIntel = {
         ...row,
         services: { ...previous.services, ...row.services },
-        serviceOrigins: {},
-        fieldOrigins: {},
+        serviceOrigins,
+        fieldOrigins,
         otherOrigins: [],
       };
       for (const id of Object.keys(merged.services))
-        merged.serviceOrigins![id] = Object.hasOwn(row.services, id)
+        serviceOrigins[id] = Object.hasOwn(row.services, id)
           ? (row.serviceOrigins?.[id] ?? row.origin)
           : (previous.serviceOrigins?.[id] ?? previous.origin);
       for (const field of [
@@ -461,14 +463,14 @@ export function mergeStations(a: StationIntel[], b: StationIntel[]) {
       ] as const) {
         if (merged[field] == null && previous[field] != null)
           Object.assign(merged, { [field]: previous[field] });
-        merged.fieldOrigins![field] =
+        fieldOrigins[field] =
           row[field] != null
             ? (row.fieldOrigins?.[field] ?? row.origin)
             : (previous.fieldOrigins?.[field] ?? previous.origin);
       }
       merged.otherOrigins = [
         ...new Map(
-          [...Object.values(merged.serviceOrigins!), ...Object.values(merged.fieldOrigins!)]
+          [...Object.values(serviceOrigins), ...Object.values(fieldOrigins)]
             .filter(
               (origin) =>
                 origin.provider !== row.origin.provider || origin.observed !== row.origin.observed,
@@ -553,10 +555,11 @@ export function mergeIntelligence(
         merged.set(systemKey(body.name), body);
         continue;
       }
+      const fieldOrigins: Record<string, Origin> = {};
       const next: BodyIntel = {
         ...previous,
         ...Object.fromEntries(Object.entries(body).filter(([, v]) => v !== undefined)),
-        fieldOrigins: {},
+        fieldOrigins,
         otherOrigins: [],
       };
       for (const field of [
@@ -570,13 +573,13 @@ export function mergeIntelligence(
         'materials',
         'parents',
       ] as const)
-        next.fieldOrigins![field] =
+        fieldOrigins[field] =
           body[field] != null
             ? (body.fieldOrigins?.[field] ?? body.origin)
             : (previous.fieldOrigins?.[field] ?? previous.origin);
       next.otherOrigins = [
         ...new Map(
-          Object.values(next.fieldOrigins!)
+          Object.values(fieldOrigins)
             .filter(
               (origin) =>
                 origin.provider !== body.origin.provider ||

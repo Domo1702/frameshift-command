@@ -1,3 +1,4 @@
+import { record } from './source-row';
 import { useEffect, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { command, desktop } from './bridge';
@@ -24,7 +25,7 @@ const defaults: SurfaceSettings = {
   restore: false,
 };
 function settingsValue(raw: unknown): SurfaceSettings {
-  const s = raw && typeof raw === 'object' ? (raw as Partial<SurfaceSettings>) : {};
+  const s = record(raw) ?? {};
   return {
     arrival:
       typeof s.arrival === 'number' &&

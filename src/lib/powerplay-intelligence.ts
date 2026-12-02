@@ -69,10 +69,10 @@ export function intelligencePrefs(
 export function vaultRows(report: VaultReport | undefined, search: VaultSearch, sort = 'distance') {
   const origin = coordinates(report?.reference.coords);
   return (report?.rows ?? [])
-    .map((r) => ({
-      ...r,
-      distance: origin && coordinates(r.coords) ? distance(origin, r.coords!) : undefined,
-    }))
+    .map((r) => {
+      const at = coordinates(r.coords);
+      return { ...r, distance: origin && at ? distance(origin, at) : undefined };
+    })
     .filter(
       (r) =>
         r.distance != null &&

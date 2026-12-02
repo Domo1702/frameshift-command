@@ -25,6 +25,13 @@ const sameName = (a: unknown, b: unknown) =>
   a.trim().toLowerCase() === b.trim().toLowerCase();
 const mappedMineral = (value: string) =>
   hotspotCommodities.find((name) => miningName(name) === miningName(value));
+/** What the arrival alerts see in the current system, whether or not anything is new. */
+type ArrivalCurrent = {
+  hge: number;
+  spots: PristineSpot[];
+  potential: string[];
+  informationSpots: PristineSpot[];
+};
 export function arrivalVisitKey(c?: Commander) {
   return c?.system?.StarSystem
     ? `${c.id}:${c.system.StarSystem}:${c.system.SystemAddress ?? ''}:${c.system.evidence?.observed_at ?? ''}:${c.companion?.SurfaceSession?.timestamp ?? ''}`
@@ -262,32 +269,26 @@ export class ArrivalTracker {
     const hge = liveHgeSignals(c, now);
     const signature = (s: Signal) =>
       `${s.evidence.source_id}:${s.evidence.observed_at}:${s.USSType ?? s.SignalName}:${s.TimeRemaining ?? ''}:${Object.entries(c?.signals ?? {}).find(([, value]) => value === s)?.[0] ?? ''}`;
-    if (!enabled || demo || !key) {
+    // `key` is empty unless the commander has a current system, so the last check only tells the compiler so.
+    if (!enabled || demo || !key || !c?.system) {
       this.visit = '';
       this.commander = '';
       this.session = '';
       this.armed = false;
-      return {
-        key,
-        opportunity: null,
-        current: {
-          hge: 0,
-          spots: [] as PristineSpot[],
-          potential: [] as string[],
-          informationSpots: [] as PristineSpot[],
-        },
-      };
+      const nothing: ArrivalCurrent = { hge: 0, spots: [], potential: [], informationSpots: [] };
+      return { key, opportunity: null, current: nothing };
     }
+    const system = c.system;
     if (key !== this.visit) {
       this.armed =
-        this.commander === c!.id &&
+        this.commander === c.id &&
         this.session === session &&
         !!this.visit &&
-        ['FSDJump', 'CarrierJump'].includes(c!.system!.event ?? '') &&
-        c!.system!.evidence?.classification === 'LIVE_CONFIRMED' &&
-        dateKnown(c!.system!.evidence?.observed_at, now);
+        ['FSDJump', 'CarrierJump'].includes(system.event ?? '') &&
+        system.evidence?.classification === 'LIVE_CONFIRMED' &&
+        dateKnown(system.evidence?.observed_at, now);
       this.visit = key;
-      this.commander = c!.id;
+      this.commander = c.id;
       this.session = session;
       this.announced.clear();
       this.knownHge = new Set(this.armed ? [] : hge.map(signature));
@@ -303,15 +304,13 @@ export class ArrivalTracker {
     const reports = this.armed
       ? [report, ...miningReports].filter((r): r is ProviderResult => !!r)
       : [];
-    const remote = reports.flatMap((r) =>
-      pristineCommunitySpots(r, c!.system!.StarSystem ?? '', now),
-    );
+    const remote = reports.flatMap((r) => pristineCommunitySpots(r, system.StarSystem ?? '', now));
     const byRing = new Map<string, PristineSpot>();
     [...remote, ...local].forEach((s) => byRing.set(`${s.ring}:${s.mineral}`, s));
     const spots = [...byRing.values()];
     const informationByRing = new Map<string, PristineSpot>();
     [
-      ...reports.flatMap((r) => pristineCommunitySpots(r, c!.system!.StarSystem ?? '', now, false)),
+      ...reports.flatMap((r) => pristineCommunitySpots(r, system.StarSystem ?? '', now, false)),
       ...localInformation,
     ].forEach((s) => {
       if (!byRing.has(`${s.ring}:${s.mineral}`)) informationByRing.set(`${s.ring}:${s.mineral}`, s);
@@ -340,14 +339,14 @@ export class ArrivalTracker {
     if (newPotential) this.announced.add('potential');
     const notify =
       newPotential || freshHge.length > 0 || freshSpots.length > 0 || freshInformation.length > 0;
-    const current = { hge: hge.length, spots, potential, informationSpots };
+    const current: ArrivalCurrent = { hge: hge.length, spots, potential, informationSpots };
     return {
       key,
       current,
       opportunity: notify
         ? {
             visit: key,
-            system: c!.system!.StarSystem,
+            system: system.StarSystem,
             hge: freshHge.length ? hge.length : 0,
             spots: freshSpots,
             informationSpots: freshInformation,

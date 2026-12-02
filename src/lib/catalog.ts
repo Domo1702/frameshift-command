@@ -110,6 +110,8 @@ export type Module = {
   time?: number;
   wepcap?: number;
   weprate?: number;
+  /** Damage share by type (T thermal, K kinetic, X explosive, A absolute, E anti-xeno), for weapons. */
+  damagedist?: Record<string, number>;
   // Text facts some modules have.
   grp?: string;
   info?: string;
@@ -237,6 +239,9 @@ export type EngineeringModule = {
   specials_S?: string[];
   specials_D?: string[];
 };
+// WHY: the JSON import's inferred type widens unions (such as `category`) to string and mixes the per-module stat
+// fields, so it is read as the catalogue type. The file is bundled; catalog.test.ts checks its modules and engineering
+// blueprints against that type.
 export const catalog = raw as unknown as {
   version: string;
   retrieved: string;
@@ -465,10 +470,11 @@ export const componentSizeLabel = (size: ReturnType<typeof componentSize>) =>
 export const shipName = (symbol?: string) => {
   const key = journalSymbol(symbol);
   const hull = shipCatalogKey(symbol);
-  return key
+  // `key` is empty unless `symbol` is text.
+  return key && symbol
     ? ((hull && catalog.ships[hull].properties.name) ??
         shipNames.get(key) ??
-        readableIdentifier(symbol!))
+        readableIdentifier(symbol))
     : 'Unknown ship';
 };
 export function journalSlotName(value: unknown): string {

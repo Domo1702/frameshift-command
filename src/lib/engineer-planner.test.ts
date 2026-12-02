@@ -254,6 +254,11 @@ describe('engineering recipe and storage safety', () => {
     for (const r of personalRecipes) {
       expect(r.source).toMatch(/^https:\/\/inara.cz\/elite\/equipment-blueprint\/\d+\/$/);
       expect(Object.values(r.components).every((n) => Number.isInteger(n) && n > 0)).toBe(true);
+      // The fields engineer-planner.ts reads the bundled file as.
+      expect(typeof r.equipment === 'string' && typeof r.name === 'string').toBe(true);
+      expect(r.grade === null || Number.isInteger(r.grade)).toBe(true);
+      expect(Number.isFinite(r.credits)).toBe(true);
+      expect(r.engineers.every((e) => typeof e === 'string')).toBe(true);
     }
   });
   it('isolates live, legacy, commanders and replay, preserving invalid data instead of resetting it', () => {

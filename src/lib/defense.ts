@@ -37,13 +37,14 @@ export function shieldAtMass(
 }
 export function defense(build: Build) {
   const hull = catalog.ships[build.ship];
-  const modules = Object.values(build.modules)
-    .map((a) => ({ a, m: moduleById.get(a.moduleId) }))
-    .filter((r) => r.m);
+  const modules = Object.values(build.modules).flatMap((a) => {
+    const m = moduleById.get(a.moduleId);
+    return m ? [{ a, m }] : [];
+  });
   const shielding = modules.filter(
-    ({ a, m }) => a.enabled && ['sg', 'bsg', 'psg', 'sb', 'gsrp'].includes(m!.group),
+    ({ a, m }) => a.enabled && ['sg', 'bsg', 'psg', 'sb', 'gsrp'].includes(m.group),
   );
-  const generator = shielding.find(({ m }) => ['sg', 'bsg', 'psg'].includes(m!.group))?.m;
+  const generator = shielding.find(({ m }) => ['sg', 'bsg', 'psg'].includes(m.group))?.m;
   const modeled = !build.importWarnings?.length;
   const shield =
     modeled && !shielding.some(({ a }) => a.blueprint || a.experimental)
@@ -52,17 +53,17 @@ export function defense(build: Build) {
             Number(hull.properties.hullMass),
             Number(hull.properties.baseShieldStrength),
             generator,
-            1 + shielding.reduce((n, { m }) => n + Number(m!.shieldboost ?? 0), 0),
+            1 + shielding.reduce((n, { m }) => n + Number(m.shieldboost ?? 0), 0),
           )
         : 0
       : null;
-  const shieldAddition = shielding.reduce((n, { m }) => n + Number(m!.shieldaddition ?? 0), 0);
-  const armour = modules.filter(({ m }) => ['hr', 'ghrp', 'mahr'].includes(m!.group));
+  const shieldAddition = shielding.reduce((n, { m }) => n + Number(m.shieldaddition ?? 0), 0);
+  const armour = modules.filter(({ m }) => ['hr', 'ghrp', 'mahr'].includes(m.group));
   const hullStrength =
     modeled && !armour.some(({ a }) => a.blueprint || a.experimental)
       ? Number(hull.properties.baseArmour) *
           (1 + Number(hull.bulkheads[build.bulkhead ?? 0]?.hullboost ?? 0)) +
-        armour.reduce((n, { m }) => n + Number(m!.hullreinforcement ?? 0), 0)
+        armour.reduce((n, { m }) => n + Number(m.hullreinforcement ?? 0), 0)
       : null;
   return {
     shield: shield == null ? null : generator ? shield + shieldAddition : 0,

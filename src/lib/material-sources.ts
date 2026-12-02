@@ -22,6 +22,8 @@ export type MaterialSource = {
   personal?: boolean;
 };
 export const materialSourceVersion = reference.version;
+// WHY: the JSON import types `observedAt` from its values alone (never null in the file), so the list is read as
+// sources. The file is bundled; materials-inventory.test.ts checks every source's fields.
 export const curatedSources = reference.sources as MaterialSource[];
 export function materialSources(
   material: Pick<Material, 'symbol' | 'name'>,
@@ -72,11 +74,12 @@ export function sourceFreshness(s: MaterialSource, mode = 'Live', now = Date.now
 }
 export function sourceDistance(c: Commander | undefined, s: MaterialSource) {
   if (!s.systemName || !c?.system?.StarSystem) return null;
-  if (normalize(s.systemName) === normalize(c.system.StarSystem)) return 0;
+  const target = normalize(s.systemName);
+  if (target === normalize(c.system.StarSystem)) return 0;
   const known = Object.entries(c.known_systems ?? {}).find(
-    ([name]) => normalize(name) === normalize(s.systemName!),
+    ([name]) => normalize(name) === target,
   )?.[1];
-  const fixed = reference.systems.find((row) => normalize(row.name) === normalize(s.systemName!));
+  const fixed = reference.systems.find((row) => normalize(row.name) === target);
   const from = coordinates(c.system.StarPos),
     to = coordinates(known?.coords) ?? coordinates(fixed?.coords);
   return from && to ? distance(from, to) : null;
@@ -99,6 +102,7 @@ export function sourceTarget(s: MaterialSource, materialId: string): SurfaceTarg
 }
 export function validatePersonalSource(raw: unknown): MaterialSource {
   if (!raw || typeof raw !== 'object') throw new Error('Invalid personal location');
+  // WHY: a saved personal location is read in its own shape and then checked field by field below.
   const s = raw as MaterialSource;
   if (
     !s.personal ||
@@ -142,7 +146,7 @@ export function tradeOptions(
     )
     .map((m) => ({
       material: m,
-      owned: Number(c!.materials[m.symbol].count),
+      owned: Number(c?.materials[m.symbol]?.count ?? 0),
       ratio: tradeRatio(m, target),
     }))
     .slice(0, 12);

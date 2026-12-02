@@ -412,7 +412,7 @@ export function buildScene(
       );
     }
   } else {
-    const banner = reference ? referenceAlerts[mode as Activity] : undefined;
+    const banner = reference ? referenceAlerts[mode] : undefined;
     if (banner)
       add(
         'reference-alert',

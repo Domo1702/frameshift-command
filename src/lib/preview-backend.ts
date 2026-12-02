@@ -9,7 +9,7 @@ import type { CommandName } from './generated/commands';
 /** A saved build as the preview keeps it in browser storage; only the fields the preview checks are typed. */
 type BuildRecord = { id: string; commanderId?: string };
 const isBuild = (value: unknown): value is BuildRecord =>
-  typeof value === 'object' && value !== null && typeof (value as { id?: unknown }).id === 'string';
+  typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'string';
 /** The builds saved in this browser (written only by `save_build` below). */
 function savedBuilds(): BuildRecord[] {
   const saved: unknown = JSON.parse(localStorage.getItem('preview:builds') ?? '[]');
@@ -44,15 +44,15 @@ export function subscribePreview(fn: (s: Snapshot) => void): () => void {
     listeners.delete(fn);
   };
 }
-/** Answers a backend command in the browser preview. */
-export function previewCommand<T>(name: CommandName, args: Record<string, unknown> = {}): T {
+/** Answers a backend command in the browser preview, in the shape the desktop backend answers it. */
+export function previewCommand(name: CommandName, args: Record<string, unknown> = {}): unknown {
   switch (name) {
     case 'get_snapshot':
-      return structuredClone(preview) as T;
+      return structuredClone(preview);
     case 'start_demo':
       preview = replay();
       notify();
-      return undefined as T;
+      return undefined;
     case 'advance_demo': {
       const c = preview.state.commanders['DEMO:Live'];
       if (!c) throw new Error('Start simulated replay first');
@@ -81,24 +81,22 @@ export function previewCommand<T>(name: CommandName, args: Record<string, unknow
       preview.state.events_processed += 3;
       preview.connection.last_sync = observed;
       notify();
-      return undefined as T;
+      return undefined;
     }
     case 'explorer_history':
-      return (
-        preview.state.commanders[String(args.commander)] ? structuredClone(demoHistory) : []
-      ) as T;
+      return preview.state.commanders[String(args.commander)] ? structuredClone(demoHistory) : [];
     case 'detect_directory':
-      return null as T;
+      return null;
     case 'get_preference':
-      return JSON.parse(localStorage.getItem(`preview:${String(args.key)}`) ?? 'null') as T;
+      return JSON.parse(localStorage.getItem(`preview:${String(args.key)}`) ?? 'null');
     case 'query_powerplay_intelligence':
       throw new Error(
         'EliteHub queries require the Windows desktop app; journal views remain available.',
       );
     case 'clear_powerplay_cache':
-      return 0 as T;
+      return 0;
     case 'powerplay_key_configured':
-      return false as T;
+      return false;
     case 'set_powerplay_key':
       throw new Error(
         'EliteHub credentials require the desktop app and a system credential store.',
@@ -108,10 +106,10 @@ export function previewCommand<T>(name: CommandName, args: Record<string, unknow
         'Canonn lookups require the desktop Preview; local journal evidence is available.',
       );
     case 'clear_exobiology_cache':
-      return undefined as T;
+      return undefined;
     case 'set_preference':
       localStorage.setItem(`preview:${String(args.key)}`, JSON.stringify(args.value));
-      return undefined as T;
+      return undefined;
     case 'save_build': {
       const build: unknown = args.build;
       if (!isBuild(build)) throw Error('Build has no id');
@@ -123,7 +121,7 @@ export function previewCommand<T>(name: CommandName, args: Record<string, unknow
         'preview:builds',
         JSON.stringify([build, ...saved.filter((x) => x.id !== build.id)]),
       );
-      return undefined as T;
+      return undefined;
     }
     case 'delete_build': {
       const saved = savedBuilds();
@@ -134,21 +132,21 @@ export function previewCommand<T>(name: CommandName, args: Record<string, unknow
       );
       if (!owned) throw Error('Build not found for this Commander');
       localStorage.setItem('preview:builds', JSON.stringify(saved.filter((b) => b.id !== args.id)));
-      return undefined as T;
+      return undefined;
     }
     case 'list_builds':
       return savedBuilds().filter(
         (b) => !args.commanderId || !b.commanderId || b.commanderId === args.commanderId,
-      ) as T;
+      );
     case 'api_key_configured':
-      return false as T;
+      return false;
     case 'diagnostics':
       return {
         mode: 'Browser preview; simulated data',
         events_processed: preview.state.events_processed,
         errors: [],
         database_path: 'Native desktop only',
-      } as T;
+      };
     case 'disconnect_journal':
       preview = {
         demo: true,
@@ -156,7 +154,7 @@ export function previewCommand<T>(name: CommandName, args: Record<string, unknow
         connection: { status: 'Browser preview' },
       };
       notify();
-      return undefined as T;
+      return undefined;
     default:
       throw new Error(
         'This feature requires the installed Windows desktop app. Browser preview is simulated.',

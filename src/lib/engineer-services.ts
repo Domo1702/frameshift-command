@@ -82,9 +82,7 @@ for (const [group, data] of Object.entries(catalog.engineeringModules)) {
   const module = moduleNames[group];
   if (!module) continue;
   for (const [blueprint, recipe] of Object.entries(data.blueprints ?? {})) {
-    for (const [level, grade] of Object.entries(
-      (recipe as { grades?: Record<string, { engineers?: string[] }> }).grades ?? {},
-    )) {
+    for (const [level, grade] of Object.entries(recipe.grades)) {
       for (const name of grade.engineers ?? []) {
         const key = engineerKey(name);
         const cap = engineerServices(name).find((s) => s.name === module)?.grade;

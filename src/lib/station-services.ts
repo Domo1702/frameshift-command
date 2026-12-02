@@ -71,9 +71,8 @@ export function matchStationReport(
 export function stationServices(station: StationLocation, report?: StationReport | null) {
   const journalKnown = Array.isArray(station.StationServices);
   const external = report?.row;
-  const externalServices: unknown[] = Array.isArray(external?.otherServices)
-    ? (external.otherServices as unknown[])
-    : [];
+  const otherServices = external?.otherServices;
+  const externalServices: unknown[] = Array.isArray(otherServices) ? otherServices : [];
   const values: unknown[] = station.StationServices ?? externalServices;
   const ids = new Set(
     values

@@ -1,3 +1,5 @@
+import { isOneOf } from './closed-sets';
+import { record } from './source-row';
 export const combatPanelIds = [
   'target',
   'ship',
@@ -8,10 +10,8 @@ export const combatPanelIds = [
 ] as const;
 export type CombatPanelId = (typeof combatPanelIds)[number];
 export function combatOrder(value: unknown): CombatPanelId[] {
-  const raw = value && typeof value === 'object' ? (value as { order?: unknown }).order : null;
-  const saved = Array.isArray(raw)
-    ? raw.filter((v): v is CombatPanelId => combatPanelIds.includes(v as CombatPanelId))
-    : [];
+  const raw = record(value)?.order;
+  const saved = Array.isArray(raw) ? raw.filter((v) => isOneOf(combatPanelIds, v)) : [];
   return [...new Set([...saved, ...combatPanelIds])];
 }
 export function moveCombatPanel(order: CombatPanelId[], from: CombatPanelId, to: CombatPanelId) {

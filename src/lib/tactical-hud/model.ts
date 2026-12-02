@@ -1,3 +1,5 @@
+import { fromKeys, isOneOf } from '../closed-sets';
+import { record as sourceRecord } from '../source-row';
 import type { PanelAngles } from './perspective';
 import { defaultNotifications, readNotifications, type NotificationSettings } from './production';
 
@@ -111,28 +113,23 @@ const referenceAngles: Record<Activity, Record<SidePanel, PanelAngles>> = {
 export const twistLimit = 30;
 export const tiltLimit = 10;
 export function defaultLayout(mode: Activity): Layout {
-  return Object.fromEntries(
-    layoutPanels(mode).map((id) => {
-      const [x, y] = id === 'prospect-cue' ? prospectBox : referenceBoxes[mode][id];
-      const angles =
-        id === 'prospect-cue'
-          ? prospectAngles
-          : hasPanelAngles(id)
-            ? referenceAngles[mode][id]
-            : { twist: 0, tilt: 0 };
-      return [
-        id,
-        {
-          x: x / referenceSize[0],
-          y: y / referenceSize[1],
-          enabled: true,
-          scale: 1,
-          opacity: 1,
-          ...angles,
-        },
-      ];
-    }),
-  ) as Layout;
+  return fromKeys(layoutPanels(mode), (id) => {
+    const [x, y] = id === 'prospect-cue' ? prospectBox : referenceBoxes[mode][id];
+    const angles =
+      id === 'prospect-cue'
+        ? prospectAngles
+        : hasPanelAngles(id)
+          ? referenceAngles[mode][id]
+          : { twist: 0, tilt: 0 };
+    return {
+      x: x / referenceSize[0],
+      y: y / referenceSize[1],
+      enabled: true,
+      scale: 1,
+      opacity: 1,
+      ...angles,
+    };
+  });
 }
 function oldPosition(panel: CommonPanel, mode: Activity): Omit<Position, keyof PanelAngles> {
   const regular = mode !== 'notifications';
@@ -187,16 +184,13 @@ export function defaults(): Config {
 }
 export const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
-const record = (value: unknown): Record<string, unknown> =>
-  value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
+const record = (value: unknown) => sourceRecord(value) ?? {};
 const numeric = (value: unknown, fallback: number, lo: number, hi: number) =>
   typeof value === 'number' && Number.isFinite(value) ? clamp(value, lo, hi) : fallback;
 const toggle = (value: unknown, fallback: boolean) =>
   typeof value === 'boolean' ? value : fallback;
 function member<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
-  return allowed.includes(value as T) ? (value as T) : fallback;
+  return isOneOf(allowed, value) ? value : fallback;
 }
 export function readConfig(value: unknown): Config {
   const result = defaults();
@@ -239,15 +233,14 @@ export function readConfig(value: unknown): Config {
 export const validProfileName = (name: string) =>
   /^[a-z][a-z0-9 _-]{0,23}$/i.test(name) && !Object.hasOwn(Object.prototype, name);
 function readLayouts(value: unknown, migrate: boolean): Record<Activity, Layout> {
-  const layouts = Object.fromEntries(
-    activities.map((mode) => [mode, defaultLayout(mode)]),
-  ) as Record<Activity, Layout>;
+  const layouts = fromKeys(activities, defaultLayout);
   for (const mode of activities) {
     const sourceLayout = record(record(value)[mode]);
     const layout = layouts[mode];
     for (const key of layoutPanels(mode)) {
       const source = record(sourceLayout[key]);
-      const target = layout[key]!;
+      const target = layout[key];
+      if (!target) continue; // `defaultLayout` gives every panel of the mode a position.
       if (migrate && key !== 'prospect-cue') {
         const old = oldPosition(key, mode);
         const prior = Object.entries(old).every(

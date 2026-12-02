@@ -11,6 +11,9 @@ import { tripLabels } from './mining';
 import { expeditionLabels, sampleLabels, separationLabels, surfaceDistance } from './exobiology';
 import { type Card, type Icon } from './skin';
 import sprites from './sprites.json';
+import { record } from '../source-row';
+
+const isIcon = (name: string): name is Icon => Object.hasOwn(sprites, name);
 
 export function productionScene(
   mode: Activity | 'minimal' | 'disabled',
@@ -166,8 +169,8 @@ export function productionScene(
       const guidance = position ? exo?.guidance : null;
       const degrees = guidance?.heading?.degrees;
       const separation =
-        guidance && guidance.referenceM !== null
-          ? surfaceDistance(guidance.referenceM, exo!.distanceUnit)
+        guidance && exo && guidance.referenceM !== null
+          ? surfaceDistance(guidance.referenceM, exo.distanceUnit)
           : undefined;
       rows('left', 'SAMPLE TRACKING', 'dna', [
         ['SPECIES', chain?.speciesName],
@@ -238,8 +241,7 @@ export function productionScene(
         panel('bottom', 'Exobiology expedition', { kind: 'footer', segments });
       }
     } else if (mode === 'combat') {
-      const target = fact('combat.target') as
-        { ship?: unknown; hullPercent?: unknown; shieldPercent?: unknown } | undefined;
+      const target = record(fact('combat.target'));
       rows('left', 'TARGET SNAPSHOT', 'aim', [
         ['TYPE', text(target?.ship)],
         ['HULL AT SCAN', formatted(target?.hullPercent, '%')],
@@ -299,7 +301,7 @@ export function productionScene(
       success: 'green',
       information: 'cyan',
     } as const;
-    const icon = Object.hasOwn(sprites, notice.icon) ? (notice.icon as Icon) : 'bell';
+    const icon = isIcon(notice.icon) ? notice.icon : 'bell';
     const bounds = { x: left ? 0.009 : 0.991 - w, y: top + index * (h + gap), width: w, height: h };
     const design = {
       ...bounds,

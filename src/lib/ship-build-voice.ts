@@ -1,3 +1,4 @@
+import { record } from './source-row';
 import { listBuilds } from './saved-builds';
 import {
   buildParts,
@@ -39,9 +40,7 @@ export const shipBuildVoice: ShipBuildVoice = {
   async parts(buildId, shipId) {
     const commander = activeCommander();
     if (refused(commander)) return commander;
-    const build = (await savedBuilds(commander)).find(
-      (b) => !!b && typeof b === 'object' && (b as { id?: unknown }).id === buildId,
-    );
+    const build = (await savedBuilds(commander)).find((b) => record(b)?.id === buildId);
     if (!build) return { ok: false, code: 'unknown_build', message: 'No saved build has that id.' };
     const parts = buildParts(build, commander, shipId);
     return 'ok' in parts ? parts : { ok: true, fid: commanderFid(commander), parts };

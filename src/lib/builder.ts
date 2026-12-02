@@ -189,7 +189,8 @@ export function validateBuild(build: Build): string[] {
             !Number.isInteger(n) ||
             n < 0 ||
             n > 100 ||
-            !catalog.blueprints[assignment.blueprint!]?.grades?.[g],
+            !assignment.blueprint ||
+            !catalog.blueprints[assignment.blueprint]?.grades?.[g],
         ))
     )
       errors.push(`Invalid progression budget in ${slot.name}`);
@@ -233,24 +234,26 @@ export function progressionBudget(target: number, completedGrade = 0): Record<st
     Array.from({ length: target }, (_, i) => [String(i + 1), i + 1 > completedGrade ? i + 1 : 0]),
   );
 }
+const positive = (n: number | undefined): n is number =>
+  n !== undefined && Number.isFinite(n) && n > 0;
+/** Jump range in light years; 0 when a drive stat, the mass or the fuel is missing or not positive. */
 export function jumpRange(
-  fsd: { maxfuel: number; fuelmul: number; fuelpower: number; optmass: number },
+  fsd: Pick<Module, 'maxfuel' | 'fuelmul' | 'fuelpower' | 'optmass'>,
   mass: number,
   fuel: number,
   boost = 0,
 ) {
+  const { maxfuel, fuelmul, fuelpower, optmass } = fsd;
   if (
-    ![fsd.maxfuel, fsd.fuelmul, fsd.fuelpower, fsd.optmass, mass].every(
-      (n) => Number.isFinite(n) && n > 0,
-    ) ||
-    !Number.isFinite(fuel) ||
-    fuel <= 0
+    !positive(maxfuel) ||
+    !positive(fuelmul) ||
+    !positive(fuelpower) ||
+    !positive(optmass) ||
+    !positive(mass) ||
+    !positive(fuel)
   )
     return 0;
-  return (
-    ((Math.min(fuel, fsd.maxfuel) / fsd.fuelmul) ** (1 / fsd.fuelpower) * fsd.optmass) / mass +
-    boost
-  );
+  return ((Math.min(fuel, maxfuel) / fuelmul) ** (1 / fuelpower) * optmass) / mass + boost;
 }
 // One recipe calculation for both ship builds and individual upgrade goals.
 export function engineeringRequirements(a: Assignment) {
@@ -338,7 +341,7 @@ export function evaluate(build: Build) {
     !missingCore.length &&
     !Object.values(build.modules).some((a) => a.blueprint && a.quality != null && a.quality < 1) &&
     !build.importWarnings?.length
-      ? jumpRange(fsd as unknown as Parameters<typeof jumpRange>[0], ladenMass, build.fuel, boost)
+      ? jumpRange(fsd, ladenMass, build.fuel, boost)
       : null;
   let cumulative = 0;
   const poweredPriorities = priorities.map((draw, i) => {
@@ -362,6 +365,8 @@ export function evaluate(build: Build) {
 }
 export function importBuild(raw: unknown): Build {
   if (!raw || typeof raw !== 'object') throw new Error('Invalid build file');
+  // WHY: an imported file is read as a build and then checked field by field below, including every module through
+  // `validateBuild`; anything that does not match is refused.
   const b = raw as Build;
   if (
     b.schema !== 1 ||
@@ -396,8 +401,10 @@ export function optimizeJumpFit(build: Build, maxCost: number, minCargo: number)
   if (!Number.isFinite(maxCost) || maxCost <= 0 || !Number.isFinite(minCargo) || minCargo < 0)
     throw new Error('Enter a positive budget and nonnegative cargo requirement');
   const slots = slotsFor(build.ship),
-    fsdSlot = slots.find((s) => s.group === 'fsd')!,
-    plantSlot = slots.find((s) => s.group === 'pp')!;
+    fsdSlot = slots.find((s) => s.group === 'fsd'),
+    plantSlot = slots.find((s) => s.group === 'pp');
+  if (!fsdSlot || !plantSlot)
+    throw new Error('This hull has no frame shift drive or power plant slot');
   const drives = catalog.modules.filter((m) => compatible(fsdSlot, m) && m.group === 'fsd'),
     plants = catalog.modules.filter((m) => compatible(plantSlot, m) && m.group === 'pp');
   let best: Build | null = null,
@@ -432,6 +439,7 @@ export function optimizeJumpFit(build: Build, maxCost: number, minCargo: number)
 }
 export function proposalDraft(value: unknown): Build {
   if (!value || typeof value !== 'object') throw new Error('Invalid draft proposal');
+  // WHY: the assistant's proposal is read in its expected shape and every field is checked just below.
   const p = value as {
     ship: string;
     role: string;
@@ -463,7 +471,8 @@ export function proposalDraft(value: unknown): Build {
   return build;
 }
 export function preset(build: Build, role: string): Build {
-  const result = { ...build, modules: {} as Build['modules'] };
+  const modules: Build['modules'] = {};
+  const result = { ...build, modules };
   for (const slot of slotsFor(build.ship)) {
     let group = slot.group;
     if (slot.category === 'internal')

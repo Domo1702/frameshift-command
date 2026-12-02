@@ -1,3 +1,5 @@
+import { fromKeys, isOneOf, keysOf } from '../closed-sets';
+import { record } from '../source-row';
 import type { Priority } from './model';
 import type { MiningView } from './mining';
 import type { ExobiologyView } from './exobiology';
@@ -17,7 +19,7 @@ export const categories = {
   system: 'System diagnostics',
 } as const;
 export type Category = keyof typeof categories;
-export const categoryKeys = Object.keys(categories) as Category[];
+export const categoryKeys = keysOf(categories);
 export const presets = [
   'Balanced',
   'Minimal',
@@ -62,20 +64,16 @@ export const severity: Record<Priority, number> = {
   warning: 2,
   critical: 3,
 };
+type CategoryRule = NotificationSettings['categories'][Category];
 export function defaultNotifications(): NotificationSettings {
-  const rules = Object.fromEntries(
-    categoryKeys.map((category) => [
-      category,
-      {
-        enabled: !['navigation', 'exploration', 'system'].includes(category),
-        visual: true,
-        voice: false,
-        minimum: 'information',
-        cooldownSeconds: 2,
-        durationSeconds: null,
-      },
-    ]),
-  ) as NotificationSettings['categories'];
+  const rules = fromKeys(categoryKeys, (category): CategoryRule => ({
+    enabled: !['navigation', 'exploration', 'system'].includes(category),
+    visual: true,
+    voice: false,
+    minimum: 'information',
+    cooldownSeconds: 2,
+    durationSeconds: null,
+  }));
   return {
     visual: true,
     voice: false,
@@ -109,32 +107,18 @@ export function applyPreset(settings: NotificationSettings, preset: Preset): Not
   if (preset === 'Custom')
     return { ...settings, preset, categories: customCategories, customCategories };
   const balanced = defaultNotifications().categories;
-  const rules = Object.fromEntries(
-    categoryKeys.map((key) => [
-      key,
-      {
-        ...settings.categories[key],
-        enabled:
-          preset === 'Critical only'
-            ? true
-            : (focus[preset]?.includes(key) ?? balanced[key].enabled),
-        minimum:
-          preset === 'Critical only'
-            ? 'critical'
-            : preset === 'Minimal'
-              ? 'warning'
-              : 'information',
-      },
-    ]),
-  ) as NotificationSettings['categories'];
+  const rules = fromKeys(categoryKeys, (key): CategoryRule => ({
+    ...settings.categories[key],
+    enabled:
+      preset === 'Critical only' ? true : (focus[preset]?.includes(key) ?? balanced[key].enabled),
+    minimum:
+      preset === 'Critical only' ? 'critical' : preset === 'Minimal' ? 'warning' : 'information',
+  }));
   return { ...settings, preset, categories: rules, customCategories };
 }
 
 export function readNotifications(raw: unknown, oldLimit: number): NotificationSettings {
-  const obj = (value: unknown): Record<string, unknown> =>
-    value !== null && typeof value === 'object' && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : {};
+  const obj = (value: unknown) => record(value) ?? {};
   const settings = defaultNotifications();
   const input = obj(raw);
   const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
@@ -155,10 +139,8 @@ export function readNotifications(raw: unknown, oldLimit: number): NotificationS
   settings.days = Math.round(bounded(input.days, 1, 30, settings.days));
   settings.scale = bounded(input.scale, 0.65, 1.2, settings.scale);
   settings.opacity = bounded(input.opacity, 0.2, 1, settings.opacity);
-  settings.preset = presets.includes(input.preset as Preset)
-    ? (input.preset as Preset)
-    : settings.preset;
-  for (const key of Object.keys(severity) as Priority[]) {
+  settings.preset = isOneOf(presets, input.preset) ? input.preset : settings.preset;
+  for (const key of keysOf(severity)) {
     settings.durations[key] = Math.round(
       bounded(obj(input.durations)[key], 1, 15, settings.durations[key]),
     );
@@ -171,10 +153,7 @@ export function readNotifications(raw: unknown, oldLimit: number): NotificationS
         enabled: bool(rule.enabled, settings[group][key].enabled),
         visual: bool(rule.visual, true),
         voice: bool(rule.voice, false),
-        minimum:
-          typeof rule.minimum === 'string' && Object.hasOwn(severity, rule.minimum)
-            ? (rule.minimum as Priority)
-            : 'information',
+        minimum: isOneOf(keysOf(severity), rule.minimum) ? rule.minimum : 'information',
         cooldownSeconds: Math.round(bounded(rule.cooldownSeconds, 0, 60, 2)),
         durationSeconds:
           typeof rule.durationSeconds === 'number' && Number.isFinite(rule.durationSeconds)

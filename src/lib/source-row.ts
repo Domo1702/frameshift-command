@@ -5,9 +5,12 @@
  */
 export type SourceRow = Readonly<Record<string, unknown>>;
 
+/** True for a plain record (an object that is not an array). */
+export const isRecord = (v: unknown): v is SourceRow =>
+  v != null && typeof v === 'object' && !Array.isArray(v);
+
 /** The value as a record, when it is one. */
-export const record = (v: unknown): SourceRow | undefined =>
-  v != null && typeof v === 'object' && !Array.isArray(v) ? (v as SourceRow) : undefined;
+export const record = (v: unknown): SourceRow | undefined => (isRecord(v) ? v : undefined);
 
 /** The records in a list; anything else in it is skipped. */
 export const rows = (v: unknown): SourceRow[] =>

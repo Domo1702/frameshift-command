@@ -108,7 +108,7 @@ export function occurrenceConditions(
     const stars = system.filter((s) => s.StarType);
     if (!stars.length) missing.push('System star classes unavailable');
     else if (
-      !stars.some((s) => rule.requiredSystemStars!.some((t) => star(t) === star(s.StarType)))
+      !stars.some((s) => (rule.requiredSystemStars ?? []).some((t) => star(t) === star(s.StarType)))
     )
       return fail();
   }

@@ -1,3 +1,5 @@
+import { isOneOf } from '../closed-sets';
+import { record } from '../source-row';
 import { priorities, type Activity, type Config, type GameState, type Priority } from './model';
 
 export const alerts = {
@@ -15,6 +17,7 @@ export const alerts = {
   asteroid: ['success', 'HIGH-YIELD ASTEROID', 'Platinum above demo threshold'],
 } as const satisfies Record<string, readonly [Priority, string, string]>;
 export type AlertId = keyof typeof alerts;
+const isAlertId = (name: string): name is AlertId => Object.hasOwn(alerts, name);
 export type Notice = { id: AlertId; detail: string; at: number; until: number };
 export type Simulation = {
   seq: number;
@@ -118,14 +121,17 @@ export function event(
   return { seq: state.seq + 1, at, type, value };
 }
 export function applyFixture(state: Simulation, input: unknown, config: Config): Simulation {
-  if (!input || typeof input !== 'object') return state;
-  const { seq, at, type, value } = input as FixtureEvent;
+  const fixture = record(input);
+  if (!fixture) return state;
+  const { seq, at, type, value } = fixture;
   if (
+    typeof seq !== 'number' ||
     !Number.isSafeInteger(seq) ||
     seq <= state.seq ||
+    typeof at !== 'number' ||
     !Number.isSafeInteger(at) ||
     at < state.at ||
-    !events.includes(type)
+    !isOneOf(events, type)
   )
     return state;
   let next: Simulation = {
@@ -188,8 +194,8 @@ export function applyFixture(state: Simulation, input: unknown, config: Config):
       if (!next.shields) send('shields');
       break;
     case 'alert':
-      if (typeof value !== 'string' || !Object.hasOwn(alerts, value)) return state;
-      send(value as AlertId);
+      if (typeof value !== 'string' || !isAlertId(value)) return state;
+      send(value);
       break;
     case 'menu':
       if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || value > 99)
@@ -206,13 +212,8 @@ export function applyFixture(state: Simulation, input: unknown, config: Config):
       next.game = { ...state.game, valid: false };
       break;
     case 'visibility':
-      if (
-        typeof value !== 'string' ||
-        !['focused', 'minimized', 'hyperspace', 'surface'].includes(value)
-      )
-        return state;
-      const key = value as 'focused' | 'minimized' | 'hyperspace' | 'surface';
-      next.game = { ...state.game, [key]: !state.game[key] };
+      if (!isOneOf(['focused', 'minimized', 'hyperspace', 'surface'], value)) return state;
+      next.game = { ...state.game, [value]: !state.game[value] };
       break;
   }
   return next;
@@ -223,12 +224,13 @@ export function runScenario(
   at: number,
   config: Config,
 ): Simulation {
-  const sequence: FixtureEvent['type'][] = {
+  const scenarios: Record<Activity, EventName[]> = {
     mining: ['limpet', 'refine', 'cargo', 'prospect'],
     exobiology: ['navigate', 'sample'],
     combat: ['target', 'scan', 'bounty', 'shields'],
     notifications: ['alert', 'alert', 'alert'],
-  }[mode] as FixtureEvent['type'][];
+  };
+  const sequence = scenarios[mode];
   const examples = ['mission', 'material', 'fuel'];
   return sequence.reduce(
     (next, type, i) => applyFixture(next, event(next, type, at, examples[i]), config),

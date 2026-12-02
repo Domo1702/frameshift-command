@@ -15,6 +15,8 @@ export type ContextRule = {
   temperatureAdvisory?: boolean;
 };
 export const contextVersion = table.version;
+// WHY: the JSON import types each species by its own fields, so the table is read as context rules. The file is
+// bundled, and the desktop app parses the same file strictly at start-up (`reference_data::ContextRule`).
 export const contextRules = table.species as Record<string, ContextRule>;
 const norm = (s: unknown) =>
   typeof s === 'string'
@@ -81,7 +83,9 @@ export function speciesContext(id: string, body: BodyFacts, stars: BodyFacts[], 
   if (rule.variantStars?.length) {
     if (!stars.length) missing.push('Parent star class unavailable');
     else if (
-      !stars.some((s) => rule.variantStars!.some((v) => starClass(v) === starClass(s.StarType)))
+      !stars.some((s) =>
+        (rule.variantStars ?? []).some((v) => starClass(v) === starClass(s.StarType)),
+      )
     )
       return { excluded: true, evidence, missing };
     else evidence.push('An eligible star-dependent variant remains possible; colour unconfirmed');
@@ -91,7 +95,7 @@ export function speciesContext(id: string, body: BodyFacts, stars: BodyFacts[], 
     else if (
       !body.Materials.some(
         (m) =>
-          rule.variantMaterials!.some((v) => norm(v) === norm(m?.Name)) &&
+          (rule.variantMaterials ?? []).some((v) => norm(v) === norm(m?.Name)) &&
           typeof m.Percent === 'number' &&
           Number.isFinite(m.Percent) &&
           m.Percent > 0 &&

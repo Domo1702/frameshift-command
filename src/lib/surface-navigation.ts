@@ -50,6 +50,7 @@ export function bodyKey(system: string, body: string) {
 }
 export function validateTarget(raw: unknown): SurfaceTarget | null {
   if (!raw || typeof raw !== 'object') return null;
+  // WHY: a saved target is read in its own shape and then checked field by field below.
   const t = raw as SurfaceTarget;
   if (
     ![t.id, t.materialId, t.systemName, t.bodyName, t.siteName].every(

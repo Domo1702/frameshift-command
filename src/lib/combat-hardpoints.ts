@@ -35,7 +35,7 @@ export function combatHardpoints(c?: Commander): CombatHardpoint[] {
         : clip !== null || reserve !== null
           ? 'recorded'
           : 'unknown';
-    const damage = model?.damagedist as Record<string, number> | undefined;
+    const damage = model?.damagedist;
     const names: Record<string, string> = {
       T: 'Thermal',
       K: 'Kinetic',

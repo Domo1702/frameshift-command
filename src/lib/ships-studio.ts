@@ -1,3 +1,5 @@
+import { isOneOf } from './closed-sets';
+import { record } from './source-row';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { settingsStorage } from './settings-storage';
@@ -46,15 +48,16 @@ export const useShipsStudio = create<{
       partialize: (s) => ({ sessions: s.sessions }),
       merge: (raw, current) => {
         const sessions: Record<string, StudioSession> = {};
-        const saved = (raw as { sessions?: Record<string, StudioSession> } | undefined)?.sessions;
-        for (const [key, value] of Object.entries(saved ?? {})) {
+        const saved = record(record(raw)?.sessions) ?? {};
+        for (const [key, stored] of Object.entries(saved)) {
+          const value = record(stored) ?? {};
           try {
             const draft = importBuild(value.draft);
             sessions[key] = {
-              ...value,
               draft,
               baseline: typeof value.baseline === 'string' ? value.baseline : fingerprint(draft),
-              tab: studioTabs.includes(value.tab) ? value.tab : 'My Fleet',
+              tab: isOneOf(studioTabs, value.tab) ? value.tab : 'My Fleet',
+              fleet: typeof value.fleet === 'string' ? value.fleet : undefined,
               editor: undefined,
             };
           } catch {

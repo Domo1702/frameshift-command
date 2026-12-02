@@ -6,6 +6,7 @@ import { miningCatalogue, miningName, reportedHotspots } from './intelligence';
 import { miningBodyRows } from './mining';
 import { spanshRows } from './spansh';
 import { coordinates, distance } from './routes';
+import { isOneOf } from './closed-sets';
 
 export type MiningMode = 'Asteroid Mining' | 'Rhino Surface Mining';
 export type MiningSearch = 'Reported Sites' | 'Prospect Locations';
@@ -89,20 +90,22 @@ export const useMiningWorkspace = create(
   ),
 );
 export function miningFilters(raw?: Partial<MiningFilters>): MiningFilters {
+  const { resource, reserve, ring, freshness, minCount, sort } = raw ?? {};
   return {
-    resource: asteroidResources.some((r) => r.name === raw?.resource) ? raw!.resource! : 'Platinum',
+    resource:
+      typeof resource === 'string' && asteroidResources.some((r) => r.name === resource)
+        ? resource
+        : 'Platinum',
     reference: typeof raw?.reference === 'string' ? raw.reference.slice(0, 200) : '',
     source: raw?.source === 'journal' ? 'journal' : 'all',
-    reserve: ['Pristine', 'Major', 'Common', 'Low', 'Depleted'].includes(raw?.reserve ?? '')
-      ? raw!.reserve!
-      : 'All',
-    ring: ['Metallic', 'Metal Rich', 'Rocky', 'Icy'].includes(raw?.ring ?? '') ? raw!.ring! : 'All',
-    freshness: [7, 30, 90].includes(raw?.freshness ?? 0) ? raw!.freshness! : 0,
+    reserve: isOneOf(['Pristine', 'Major', 'Common', 'Low', 'Depleted'], reserve) ? reserve : 'All',
+    ring: isOneOf(['Metallic', 'Metal Rich', 'Rocky', 'Icy'], ring) ? ring : 'All',
+    freshness: isOneOf([7, 30, 90], freshness) ? freshness : 0,
     minCount:
-      Number.isInteger(raw?.minCount) && raw!.minCount! >= 0 && raw!.minCount! <= 100
-        ? raw!.minCount!
+      typeof minCount === 'number' && Number.isInteger(minCount) && minCount >= 0 && minCount <= 100
+        ? minCount
         : 0,
-    sort: ['freshness', 'reserve', 'count'].includes(raw?.sort ?? '') ? raw!.sort! : 'distance',
+    sort: isOneOf(['freshness', 'reserve', 'count'], sort) ? sort : 'distance',
     currentOnly: raw?.currentOnly === true,
     favoritesOnly: raw?.favoritesOnly === true,
   };
@@ -384,7 +387,7 @@ export function filterMiningRows(
         (filters.reserve === 'All' || r.reserve === filters.reserve) &&
         (filters.ring === 'All' || r.composition === filters.ring) &&
         (!filters.minCount || (r.count ?? 0) >= filters.minCount) &&
-        (!filters.freshness || (miningAge(r) !== null && miningAge(r)! <= filters.freshness)) &&
+        (!filters.freshness || (miningAge(r) ?? Infinity) <= filters.freshness) &&
         (!filters.favoritesOnly || favorites.includes(r.id)),
     )
     .sort(

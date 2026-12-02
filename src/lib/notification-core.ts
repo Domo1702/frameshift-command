@@ -1,3 +1,4 @@
+import { fromKeys, isOneOf } from './closed-sets';
 export const notificationCategories = [
   'exobiology',
   'mining',
@@ -117,37 +118,34 @@ export function normalizeNotificationSettings(
     r = raw ?? {};
   return {
     version: 1,
-    location: ['app', 'game', 'both', 'off'].includes(r.location ?? '') ? r.location! : d.location,
-    duration:
-      Number(r.duration) === 8 ? 10 : [3, 5, 10].includes(r.duration ?? 0) ? r.duration! : 3,
+    location: isOneOf(['app', 'game', 'both', 'off'], r.location) ? r.location : d.location,
+    duration: Number(r.duration) === 8 ? 10 : isOneOf([3, 5, 10], r.duration) ? r.duration : 3,
     sound: r.sound === true,
     sampleCollections: r.sampleCollections !== false,
-    categories: Object.fromEntries(
-      notificationCategories.map((c) => [
-        c,
-        typeof r.categories?.[c] === 'boolean' ? r.categories[c] : true,
-      ]),
-    ) as NotificationSettings['categories'],
+    categories: fromKeys(notificationCategories, (c) =>
+      typeof r.categories?.[c] === 'boolean' ? r.categories[c] : true,
+    ),
     overlay: {
       enabled: r.overlay?.enabled === true,
       monitor:
         typeof r.overlay?.monitor === 'string' && r.overlay.monitor.length < 200
           ? r.overlay.monitor
           : 'auto',
-      position: [
-        'centre',
-        'top-centre',
-        'bottom-centre',
-        'top-left',
-        'top-right',
-        'bottom-left',
-        'bottom-right',
-      ].includes(r.overlay?.position ?? '')
-        ? r.overlay!.position
+      position: isOneOf(
+        [
+          'centre',
+          'top-centre',
+          'bottom-centre',
+          'top-left',
+          'top-right',
+          'bottom-left',
+          'bottom-right',
+        ],
+        r.overlay?.position,
+      )
+        ? r.overlay.position
         : 'centre',
-      size: ['compact', 'normal', 'large'].includes(r.overlay?.size ?? '')
-        ? r.overlay!.size
-        : 'normal',
+      size: isOneOf(['compact', 'normal', 'large'], r.overlay?.size) ? r.overlay.size : 'normal',
       opacity:
         typeof r.overlay?.opacity === 'number' && Number.isFinite(r.overlay.opacity)
           ? Math.max(0.35, Math.min(1, r.overlay.opacity))
@@ -373,7 +371,7 @@ export class NotificationManager {
             (Array.isArray(e.scanSpecies.identified) &&
               e.scanSpecies.identified.length <= 128 &&
               e.scanSpecies.identified.every(
-                (s) => typeof s === 'string' && e.scanSpecies!.species.includes(s),
+                (s) => typeof s === 'string' && (e.scanSpecies?.species ?? []).includes(s),
               ))))) &&
       (!e.sampleCollection ||
         (e.category === 'exobiology' &&

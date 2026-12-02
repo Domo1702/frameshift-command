@@ -178,6 +178,21 @@ it('validates source identities, surface coordinates, HGE separation and provena
   for (const s of curatedSources) {
     for (const id of s.materials) expect(materialBySymbol.has(id), id).toBe(true);
     expect(s.referenceUrl).toMatch(/^https:\/\//);
+    // The fields material-sources.ts reads the bundled file as.
+    for (const key of [
+      'id',
+      'sourceType',
+      'siteName',
+      'notes',
+      'compatibility',
+      'confidence',
+    ] as const)
+      expect(typeof s[key], `${s.id} ${key}`).toBe('string');
+    for (const key of ['systemName', 'bodyName', 'reviewedAt'] as const)
+      expect(['string', 'undefined'], `${s.id} ${key}`).toContain(typeof s[key]);
+    for (const key of ['latitude', 'longitude'] as const)
+      expect(['number', 'undefined'], `${s.id} ${key}`).toContain(typeof s[key]);
+    expect(s.observedAt === null || typeof s.observedAt === 'string').toBe(true);
     if (s.latitude != null) expect(sourceTarget(s, s.materials[0])).not.toBeNull();
   }
   const polonium = materialBySymbol.get('polonium')!;
