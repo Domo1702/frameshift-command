@@ -86,6 +86,10 @@ test('simple overview fits the approved half-screen layout and wraps safely at s
     [544, 561],
   ]) {
     await page.setViewportSize({ width, height });
+    // The workspace height is refitted in an animation frame after the resize; measure after it.
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+    );
     await page.evaluate(() => window.scrollTo(0, 0));
     const layout = await page.getByLabel('Simple Explorer overview').evaluate((el) => ({
       overflow: document.documentElement.scrollWidth > innerWidth,
