@@ -715,7 +715,10 @@ try {
       'target release clears scan',
     );
     if (args.includes('--readiness-fixture')) {
-      await ui.getByRole('button', { name: 'Diagnostics', exact: true }).click();
+      await ui
+        .getByRole('navigation', { name: 'Tactical HUD settings' })
+        .getByRole('button', { name: 'Diagnostics', exact: true })
+        .click();
       await ui.getByRole('button', { name: 'Review support report' }).click();
       const reviewed = ui.getByRole('textbox', { name: 'Redacted diagnostic JSON' });
       await reviewed.waitFor();

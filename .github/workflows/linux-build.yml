@@ -67,11 +67,14 @@ jobs:
             libgl1-mesa-dev libx11-dev libxext-dev libxrender-dev libxrandr-dev xfonts-base rpm xvfb xauth xcompmgr libgl1-mesa-dri
           rustup default stable
       - run: npm ci
-      - name: Build Debian, RPM and AppImage packages
-        run: npm run desktop:preview:linux -- --all-bundles
-      - name: Test FrameShift and production telemetry on Linux
-        run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml --features preview --lib
+      - name: Build and verify the native HUD helper
+        run: |
+          npm run build:hud
+          ctest --test-dir .tools/tactical-hud/linux-x64 --output-on-failure
       - name: Check managed X11 transport with a headless display
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '2'
         run: |
           xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +extension RENDER' bash -c '
             xcompmgr -n &
@@ -80,10 +83,13 @@ jobs:
             sleep 1
             node scripts/test-tactical-hud-native.mjs
           '
+      - name: Build Debian, RPM and AppImage packages
+        run: npm run desktop:preview:linux -- --all-bundles
+      - name: Test FrameShift and production telemetry on Linux
+        run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml --features preview --lib
       - name: Verify package contents and HUD helper
         shell: bash
         run: |
-          ctest --test-dir .tools/tactical-hud/linux-x64 --output-on-failure
           bundle=src-tauri/target/release/bundle
           deb=("$bundle"/deb/*.deb)
           rpm=("$bundle"/rpm/*.rpm)
