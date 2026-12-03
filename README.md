@@ -2,6 +2,8 @@
 
 ## Tactical HUD internal downloads
 
+Phase 8 `2.0.0-rc.1` is an internal candidate for owner review. The private draft contains the installers and verification files. [Phase 8 candidate](https://github.com/Domo1702/frameshift-command/releases/tag/untagged-7c1a3809051ef551ed81) · [Release-readiness report](docs/tactical-hud/PHASE-8-COMPLETION-REPORT.md)
+
 | Build | App version | Windows x64 | Debian/Ubuntu x86-64 | RPM x86-64 | Linux x86-64 |
 | --- | --- | --- | --- | --- | --- |
 | [HUD Phase 7 Native VR](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase7) | `1.0.1-preview.7` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase7/FrameShift-Command-Preview-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase7/FrameShift-Command-Preview-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase7/FrameShift-Command-Preview-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase7/FrameShift-Command-Preview-linux-x86_64.AppImage) |

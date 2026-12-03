@@ -1,6 +1,6 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.12.4-preview.1**. It contains Navigation alongside **Explorer, Exobiology, Powerplay, Live Mining, Combat Operations and offline Windows/Kokoro voice announcements together**. All stable v0.12.4 features are retained. Discovery notifications use the approved Option 01 style.
+The combined private development build uses branch **`2.0.0`** and the **FrameShift Command Preview** identity. It includes Navigation, Explorer, Exobiology, Powerplay, Live Mining, Combat Operations, offline voice announcements and the opt-in Tactical HUD. Earlier Preview sections record feature acceptance for their specific versions. [Phase 8 internal candidate guide](tactical-hud/PHASE-8-IMPLEMENTATION.md)
 
 ## Compact Settings
 
@@ -58,15 +58,16 @@ Live Mining and Combat Operations now join the combined Preview. Existing Mining
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.12.4 (27 November 2026) |
-| Preview | Same private repository, branch `preview` | All work under test, combined in one application |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source |
+| Development | Same private repository, branch `2.0.0` | All feature and fix development, combined in one Preview application |
+| Historical Preview | Same private repository, branch `preview` | Earlier shared Preview builds |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 
-Do future feature work on `preview`, retaining reviewable commits. Do not create a branch or application identity for every feature. Test the combined application, then promote to Master and publish Public only when the user authorises release. Previous feature-branch commits remain in Preview's history; see [consolidation record](preview-branch-consolidation.json).
+Keep feature work on `2.0.0` in reviewable commits. Use the existing Preview identity for internal builds. The owner approves any promotion to Master and public distribution separately. [Historical Preview consolidation](preview-branch-consolidation.json)
 
 ## Install
 
-Run **FrameShift Command Preview_0.12.4-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Close the existing Preview first. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Navigation appears under Operations, between Combat Operations and Explorer. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
+Choose the versioned combined installer from the private `2.0.0` README. Close the existing Preview first. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Navigation appears under Operations, between Combat Operations and Explorer. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
