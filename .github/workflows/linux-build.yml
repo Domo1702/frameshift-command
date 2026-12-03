@@ -99,6 +99,13 @@ jobs:
           grep -E 'tactical-hud/frameshift-tactical-hud .* 0100755 ' "$RUNNER_TEMP/rpm-files"
           grep -E 'tactical-hud/libopenvr_api.so ' "$RUNNER_TEMP/rpm-files"
           grep -E 'tactical-hud/OPENVR-LICENSE.txt ' "$RUNNER_TEMP/rpm-files"
+          sudo dpkg -i "$deb"
+          package="$(dpkg-deb --field "$deb" Package)"
+          installed_helper="$(dpkg-query -L "$package" | grep -E '/tactical-hud/frameshift-tactical-hud$')"
+          test -x "$installed_helper"
+          "$installed_helper" --self-test
+          cmp "$(dirname "$installed_helper")/libopenvr_api.so" native/tactical-hud/vendor/openvr/libopenvr_api.so
+          cmp "$(dirname "$installed_helper")/OPENVR-LICENSE.txt" native/tactical-hud/vendor/openvr/LICENSE
           (
             cd "$RUNNER_TEMP"
             "$GITHUB_WORKSPACE/$appimage" --appimage-extract > /dev/null

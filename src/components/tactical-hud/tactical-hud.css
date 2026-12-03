@@ -320,10 +320,18 @@
   display: block;
   color: #c9a99b;
 }
-.tactical-hud-setup ol {
+.tactical-hud-setup ol,
+.tactical-hud-setup ul {
   margin: 0.6rem 0;
   padding-inline-start: 1.4rem;
+}
+
+.tactical-hud-setup ol {
   list-style: decimal;
+}
+
+.tactical-hud-setup ul {
+  list-style: disc;
 }
 
 .tactical-hud-setup li {

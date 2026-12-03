@@ -1366,7 +1366,7 @@ impl Database {
             );
         }
         self.connection
-            .backup("main", path, None)
+            .backup("main", path, rusqlite::backup::NO_PROGRESS)
             .map_err(|e| e.to_string())
     }
 }

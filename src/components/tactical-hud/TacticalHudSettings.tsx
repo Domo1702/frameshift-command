@@ -420,15 +420,21 @@ export default function TacticalHudSettings() {
                 <summary>Set up the Tactical HUD</summary>
                 <ol>
                   <li>Connect your game journal under Settings → Journal Connection.</li>
-                  <li>Use borderless or windowed mode for the desktop overlay.</li>
-                  <li>Enable the HUD and select Launch prototype test mode to check placement.</li>
+                  <li>
+                    Use borderless or windowed mode for desktop. Open Virtual reality to choose
+                    SteamVR or Automatic.
+                  </li>
+                  <li>
+                    Enable the HUD and select Launch prototype test mode. Adjust placement in Layout
+                    editor, activity selection in Adaptive HUD, and alerts in Notifications.
+                  </li>
                   <li>
                     Check the emergency shortcut under Visibility, then select Start for live data.
                   </li>
                 </ol>
                 <p className="tactical-hud-note">
-                  For SteamVR placement, open Virtual reality. For connection or renderer problems,
-                  open Diagnostics.
+                  Voice integration is optional under Settings → Integrations. Open Diagnostics to
+                  check a connection or renderer problem.
                 </p>
               </details>
               <h3>Runtime</h3>
@@ -844,6 +850,27 @@ export default function TacticalHudSettings() {
           {tab === 'Virtual reality' && <VrSettings />}
           {tab === 'Diagnostics' && (
             <>
+              <details className="tactical-hud-setup">
+                <summary>Compatibility and troubleshooting</summary>
+                <ul>
+                  <li>
+                    For a missing or inactive game window, try borderless mode and focus Elite
+                    Dangerous.
+                  </li>
+                  <li>
+                    For disconnected telemetry, check the selected journal folder and the in-game
+                    session.
+                  </li>
+                  <li>
+                    On Linux, use X11 or an XWayland session with matching game-window detection.
+                  </li>
+                  <li>
+                    For SteamVR status, open Virtual reality. For voice registration, open Settings
+                    → Integrations → Elite Intel.
+                  </li>
+                  <li>If emergency hide is active, use Visibility → Resume when eligible.</li>
+                </ul>
+              </details>
               <h3>Production telemetry</h3>
               {production && (
                 <Readout

@@ -1,6 +1,12 @@
 name: Windows Preview installer
 on:
   workflow_dispatch:
+  push:
+    branches: [2.0.0]
+    paths:
+      - 'src-tauri/tauri.preview.conf.json'
+      - 'src-tauri/Cargo.lock'
+      - '.github/workflows/windows-preview.yml'
 
 permissions:
   contents: read
