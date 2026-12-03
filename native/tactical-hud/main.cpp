@@ -199,6 +199,16 @@ int main(int argc, char** argv) {
     std::string hotkey;
     std::uint64_t last_id{};
     bool shown{}, key_pressed{}, emergency_latched{}, key_ok{true};
+    auto apply_emergency = [&](bool hide) {
+        emergency_latched = hide;
+        active.visible = false;
+        vr_visible = false;
+        if (hide) {
+            backend.hide();
+            spatial_renderer.hide();
+            shown = false;
+        }
+    };
     double frame_ms{};
     std::deque<Clock::time_point> draws;
     auto last_heartbeat = Clock::now(), last_report = Clock::time_point{};
@@ -206,7 +216,7 @@ int main(int argc, char** argv) {
         std::deque<std::string> messages;
         {
             std::lock_guard lock(inbox->mutex);
-            if (inbox->closed && inbox->messages.empty()) break;
+            if (inbox->closed) break;
             messages.swap(inbox->messages);
         }
         for (const auto& message : messages) {
@@ -232,6 +242,18 @@ int main(int argc, char** argv) {
                 ack(id, "ok");
                 return 0;
             }
+            if (type == "Emergency") {
+                bool hide{};
+                if (!fields.flag(hide) || !fields.complete()) {
+                    ack(id, "invalid emergency state");
+                    continue;
+                }
+                apply_emergency(hide);
+                last_id = id;
+                last_heartbeat = Clock::now();
+                ack(id, "ok");
+                continue;
+            }
             if ((type == "Gate" || type == "VrGate") && frame_ready) {
                 bool visible{};
                 bool headset_visible{};
@@ -244,7 +266,6 @@ int main(int argc, char** argv) {
                 active.visible = visible;
                 vr_visible = headset_visible;
                 active.expected_start = expected;
-                if (!visible && !vr_visible) emergency_latched = false;
                 last_id = id;
                 last_heartbeat = Clock::now();
                 ack(id, "ok");
@@ -262,7 +283,6 @@ int main(int argc, char** argv) {
             }
             last_id = id;
             last_heartbeat = Clock::now();
-            if (!next.visible && !next_vr_visible) emergency_latched = false;
             for (auto& card : next.cards) {
                 if (!card.expires_at || !card.artwork) continue;
                 const auto previous = std::find_if(active.cards.begin(), active.cards.end(), [&](const Card& old) {
@@ -283,10 +303,7 @@ int main(int argc, char** argv) {
 
         if (!backend.pump(key_pressed)) break;
         if (key_pressed) {
-            backend.hide();
-            spatial_renderer.hide();
-            shown = false;
-            emergency_latched = true;
+            apply_emergency(true);
             key_pressed = false;
             std::cout << "EMERGENCY\t2" << std::endl;
         }
@@ -315,12 +332,12 @@ int main(int argc, char** argv) {
             && active.visible && !emergency_latched && target.detected && !target.minimized &&
             (active.test || (active.expected_start && active.expected_start == target.started_ms)) &&
             (target.focused || active.allow_inactive) && target.bounds.width > 0 && target.bounds.height > 0;
-        auto visible_cards = active.cards;
-        std::erase_if(visible_cards, [millis](const Card& card) {
-            return card.expires_at != 0 && card.expires_at <= millis;
-        });
+        std::vector<Card> visible_cards;
         if (eligible) {
-            for (auto& card : visible_cards) {
+            visible_cards.reserve(active.cards.size());
+            for (const auto& source : active.cards) {
+                if (source.expires_at && source.expires_at <= millis) continue;
+                auto& card = visible_cards.emplace_back(source);
                 if (!card.expires_at || !card.artwork) continue;
                 const auto elapsed = millis > card.appeared_at ? millis - card.appeared_at : 0;
                 const auto in = std::min(elapsed / 20, std::uint64_t{8});
@@ -358,4 +375,5 @@ int main(int argc, char** argv) {
         std::this_thread::sleep_for(shown ? 16ms : 40ms);
     }
     backend.hide();
+    spatial_renderer.hide();
 }

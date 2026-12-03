@@ -31,16 +31,18 @@ test('components use module type/size filters and keep portrait overflow inside 
     await expect(row.locator('td:first-child strong')).toContainText('(SCO)');
   for (const width of [560, 760, 1440]) {
     await page.setViewportSize({ width, height: 1100 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-      true,
-    );
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      .toBe(true);
     if (width <= 1100)
-      expect(
-        await rows
-          .first()
-          .locator('.component-seller')
-          .evaluate((el) => el.getBoundingClientRect().right <= innerWidth),
-      ).toBe(true);
+      await expect
+        .poll(() =>
+          rows
+            .first()
+            .locator('.component-seller')
+            .evaluate((el) => el.getBoundingClientRect().right <= innerWidth),
+        )
+        .toBe(true);
   }
   await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
   await expect(page.getByLabel('Component category')).toHaveValue('All types');

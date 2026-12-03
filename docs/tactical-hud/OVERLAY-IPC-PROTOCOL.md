@@ -25,6 +25,7 @@ The native transport uses newline-terminated UTF-8, with tab-separated fields an
 
     HUD  2  id  Frame  test  permitted  allowInactive  expectedProcessStartMs  monitor  emergencyChord  cardCount  card…
     HUD  2  id  Gate   permitted  expectedProcessStartMs
+    HUD  2  id  Emergency  latched
     HUD  2  id  Stop
     READY  2  rendererName
     ACK  2  id  ok-or-error
@@ -39,6 +40,8 @@ In Phase 1 the Tauri frame also identifies its production session and scene revi
 Artwork starts with width and height as 16-bit little-endian integers and contains premultiplied BGRA pixels. A packet header stores count minus one in the low seven bits. A set high bit repeats one pixel for count pixels. A clear high bit copies count literal pixels. The scene and tile size limits apply before compositing.
 
 Changed scenes transmit their artwork once. The parent uses a small Gate record for subsequent visibility changes and for heartbeats about every 350 ms. The helper hides and exits after roughly 1.6 seconds without a heartbeat or when its input closes. The supervisor checks handshake, status and acknowledgement deadlines. On shutdown it sends Stop and terminates the child if the bounded grace period expires.
+
+The HUD hotkey latches emergency hide inside the helper and reports `EMERGENCY` to the parent. The parent also sends `Emergency 1` for the application control and reasserts the latch after a helper restart. It can queue a single emergency hide behind an in-flight layout update. The helper hides both outputs before acknowledging. Only an explicit resume sends `Emergency 0`, and the helper still requires a subsequent eligible gate. Ordinary frames and gates cannot release the latch. A helper and parent must come from the same package.
 
 Phase 7 retains the version-2 desktop frame unchanged. With another presentation target the same helper accepts the following records:
 

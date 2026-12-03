@@ -10,6 +10,8 @@ const exe = resolve(
     '.tools/tactical-hud/bundle/' +
       (process.platform === 'win32' ? 'frameshift-tactical-hud.exe' : 'frameshift-tactical-hud'),
 );
+const soakSeconds = Number(process.env.FRAMESHIFT_HUD_SOAK_SECONDS ?? 0);
+assert.ok(Number.isInteger(soakSeconds) && soakSeconds >= 0 && soakSeconds <= 28800);
 const child = spawn(exe, ['--managed'], { stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true });
 const exit = once(child, 'exit');
 const output = createInterface({ input: child.stdout });
@@ -21,7 +23,14 @@ async function waitFor(select, timeout = 2500) {
   while (performance.now() < deadline) {
     for (; cursor < records.length; cursor++) {
       if (records[cursor][0] === 'ERROR') throw new Error(records[cursor].slice(2).join(' '));
-      if (select(records[cursor])) return records[cursor++];
+      if (select(records[cursor])) {
+        const selected = records[cursor++];
+        if (cursor >= 128) {
+          records.splice(0, cursor);
+          cursor = 0;
+        }
+        return selected;
+      }
     }
     if (child.exitCode !== null) throw new Error('Renderer exited before replying');
     await new Promise((ok) => setTimeout(ok, 6));
@@ -59,6 +68,38 @@ const frame = (id, visible) => [
   'Tactical HUD managed test',
   'AQABAAAAAP//',
 ];
+async function soak() {
+  const start = performance.now();
+  const memory = { minimumMiB: Infinity, maximumMiB: 0, lastMiB: 0 };
+  let worstAckMs = 0;
+  let transitions = 0;
+  let wasVisible = true;
+  let count = 0;
+  while (performance.now() - start < soakSeconds * 1000) {
+    const id = 11 + count;
+    const visible = Number(count % 20 < 16);
+    const before = performance.now();
+    send(count % 20 === 0 ? frame(id, visible) : ['HUD', 2, id, 'Gate', visible, 0]);
+    assert.equal((await waitFor((r) => r[0] === 'ACK' && Number(r[2]) === id))[3], 'ok');
+    worstAckMs = Math.max(worstAckMs, performance.now() - before);
+    const snapshot = await waitFor((r) => r[0] === 'STATUS' && Number(r[5]) === visible);
+    const workingSet = Number(snapshot[10]);
+    memory.minimumMiB = Math.min(memory.minimumMiB, workingSet);
+    memory.maximumMiB = Math.max(memory.maximumMiB, workingSet);
+    memory.lastMiB = workingSet;
+    if (wasVisible !== Boolean(visible)) transitions++;
+    wasVisible = Boolean(visible);
+    count++;
+    await new Promise((ok) => setTimeout(ok, Math.max(0, 350 - (performance.now() - before))));
+  }
+  return {
+    seconds: (performance.now() - start) / 1000,
+    heartbeats: count,
+    transitions,
+    worstAckMs,
+    memory,
+  };
+}
 try {
   const [, , backend] = await waitFor((r) => r[0] === 'READY');
   send(['HUD', 9, 1, 'Frame']);
@@ -86,6 +127,25 @@ try {
   const hideMs = performance.now() - hideAt;
   send(['HUD', 2, 4, 'Stop']);
   assert.equal((await waitFor((r) => r[0] === 'ACK' && r[2] === '4'))[3], 'invalid identifier');
+  send(frame(5, 1));
+  assert.equal((await waitFor((r) => r[0] === 'ACK' && r[2] === '5'))[3], 'ok');
+  await waitFor((r) => r[0] === 'STATUS' && r[5] === '1');
+  const emergencyAt = performance.now();
+  send(['HUD', 2, 6, 'Emergency', 1]);
+  assert.equal((await waitFor((r) => r[0] === 'ACK' && r[2] === '6'))[3], 'ok');
+  const emergencyAckMs = performance.now() - emergencyAt;
+  await waitFor((r) => r[0] === 'STATUS' && r[5] === '0' && r[11] === 'parent-suppressed');
+  send(['HUD', 2, 7, 'Gate', 0, 0]);
+  send(frame(8, 1));
+  assert.equal((await waitFor((r) => r[0] === 'ACK' && r[2] === '8'))[3], 'ok');
+  assert.equal((await waitFor((r) => r[0] === 'STATUS'))[5], '0');
+  send(['HUD', 2, 9, 'Emergency', 0]);
+  assert.equal((await waitFor((r) => r[0] === 'ACK' && r[2] === '9'))[3], 'ok');
+  assert.equal((await waitFor((r) => r[0] === 'STATUS'))[5], '0');
+  send(['HUD', 2, 10, 'Gate', 1, 0]);
+  assert.equal((await waitFor((r) => r[0] === 'ACK' && r[2] === '10'))[3], 'ok');
+  await waitFor((r) => r[0] === 'STATUS' && r[5] === '1');
+  const soakResult = soakSeconds > 0 ? await soak() : null;
   const waitAt = performance.now();
   assert.equal((await exit)[0], 0);
   console.log(
@@ -94,9 +154,11 @@ try {
         backend,
         ackMs,
         hideReportMs: hideMs,
+        emergencyAckMs,
         testFrameMs: Number(shown[8]),
         memoryMib: Number(suppressed[10]),
         heartbeatExitMs: performance.now() - waitAt,
+        soak: soakResult,
       },
       null,
       2,

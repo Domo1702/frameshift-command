@@ -8,6 +8,7 @@ use crate::{
 use serde::Serialize;
 use serde_json::Value;
 use std::{
+    collections::VecDeque,
     io::{BufRead, BufReader, Read, Write},
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
@@ -357,7 +358,8 @@ struct Running {
     last_sent: Instant,
     last_scene: Option<u64>,
     last_gate: (bool, bool, i64),
-    pending: Option<(u64, Instant)>,
+    pending: VecDeque<(u64, Instant)>,
+    emergency_sent: bool,
     id: u64,
     ready: bool,
 }
@@ -449,7 +451,8 @@ impl Running {
             last_sent: now,
             last_scene: None,
             last_gate: (false, false, 0),
-            pending: None,
+            pending: VecDeque::new(),
+            emergency_sent: false,
             id: 0,
             ready: false,
         })
@@ -498,6 +501,8 @@ impl Running {
                     return Err((*message).into())
                 }
                 ["EMERGENCY", _] if self.ready => {
+                    // WHY: Reassert the latch if the helper reported its hotkey while a resume was in flight.
+                    self.emergency_sent = false;
                     state.clear_notices();
                     state.status.emergency = true;
                     state.status.visible = false;
@@ -511,7 +516,7 @@ impl Running {
                 }
                 ["ACK", _, id, response] if self.ready => {
                     let parsed = id.parse::<u64>().ok();
-                    let Some((expected, sent)) = self.pending else {
+                    let Some((expected, sent)) = self.pending.pop_front() else {
                         return Err("Unexpected IPC acknowledgement".into());
                     };
                     if parsed != Some(expected) || *response != "ok" {
@@ -522,7 +527,6 @@ impl Running {
                     }
                     state.status.ack = format!("HUD update {id} acknowledged");
                     state.status.ack_ms = Some(sent.elapsed().as_secs_f64() * 1000.0);
-                    self.pending = None;
                 }
                 ["STATUS", _, found, focused, minimized, visible, instance, start, ms, fps, memory, reason, key]
                     if self.ready =>
@@ -566,6 +570,7 @@ impl Running {
             || self.last_message.elapsed() > Duration::from_millis(1400)
             || self
                 .pending
+                .front()
                 .is_some_and(|(_, at)| at.elapsed() > Duration::from_millis(900))
         {
             return Err("Renderer heartbeat or frame acknowledgement timed out".into());
@@ -582,7 +587,24 @@ impl Running {
     }
 
     fn send(&mut self, state: &mut Inner, mode: Run) -> Result<()> {
-        if !self.ready || self.pending.is_some() {
+        if !self.ready {
+            return Ok(());
+        }
+        let emergency = state.status.emergency;
+        // WHY: One hide may follow an unacknowledged frame. Showing again always waits.
+        if emergency != self.emergency_sent
+            && (self.pending.is_empty() || (emergency && self.pending.len() == 1))
+        {
+            self.enqueue(format!(
+                "HUD\t{PROTOCOL}\t{}\tEmergency\t{}\n",
+                self.id + 1,
+                u8::from(emergency)
+            ))?;
+            self.emergency_sent = emergency;
+            self.last_gate = (false, false, 0);
+            return Ok(());
+        }
+        if !self.pending.is_empty() {
             return Ok(());
         }
         let Some(frame) = &state.frame else {
@@ -632,10 +654,10 @@ impl Running {
             || gate != self.last_gate
             || self.last_sent.elapsed() >= Duration::from_millis(350)
         {
-            self.id += 1;
+            let id = self.id + 1;
             let line = if changed {
                 frame.encode_target(
-                    self.id,
+                    id,
                     mode.test(),
                     visible,
                     started,
@@ -646,25 +668,31 @@ impl Running {
             } else if frame.target() != Target::Desktop {
                 format!(
                     "HUD\t{PROTOCOL}\t{}\tVrGate\t{}\t{}\t{started}\n",
-                    self.id,
+                    id,
                     u8::from(visible),
                     u8::from(vr_visible)
                 )
             } else {
                 format!(
                     "HUD\t{PROTOCOL}\t{}\tGate\t{}\t{started}\n",
-                    self.id,
+                    id,
                     u8::from(visible)
                 )
             };
-            self.tx
-                .try_send(line)
-                .map_err(|_| "Renderer IPC is blocked")?;
-            self.last_sent = Instant::now();
-            self.pending = Some((self.id, self.last_sent));
+            self.enqueue(line)?;
             self.last_scene = Some(state.frame_revision);
             self.last_gate = gate;
         }
+        Ok(())
+    }
+
+    fn enqueue(&mut self, line: String) -> Result<()> {
+        self.tx
+            .try_send(line)
+            .map_err(|_| "Renderer IPC is blocked")?;
+        self.id += 1;
+        self.last_sent = Instant::now();
+        self.pending.push_back((self.id, self.last_sent));
         Ok(())
     }
 }
@@ -1166,8 +1194,39 @@ pub fn tactical_hud_capabilities() -> &'static [crate::hud_telemetry::Capability
     crate::hud_telemetry::CAPABILITIES
 }
 #[tauri::command]
-pub fn tactical_hud_export(runtime: State<'_, HudRuntime>) -> crate::error::CommandResult<Value> {
-    (runtime.with(|inner| inner.production.diagnostics_export()))
+pub fn tactical_hud_export(
+    app: tauri::AppHandle,
+    runtime: State<'_, HudRuntime>,
+) -> crate::error::CommandResult<Value> {
+    let display = match std::env::consts::OS {
+        "windows" => "windows",
+        "linux" if std::env::var_os("WAYLAND_DISPLAY").is_some() => "wayland",
+        "linux" if std::env::var_os("DISPLAY").is_some() => "x11",
+        _ => "unknown",
+    };
+    runtime
+        .with(|inner| {
+            let status = &inner.status;
+            let configured = inner.frame.as_ref().map(|frame| {
+                serde_json::json!({"enabled":frame.enabled,"target":frame.target()})
+            });
+            serde_json::json!({
+                "schemaVersion": 2,
+                "applicationVersion": app.package_info().version.to_string(),
+                "platform": {"os":std::env::consts::OS,"arch":std::env::consts::ARCH,"display":display},
+                "protocol":PROTOCOL,
+                "configured":configured,
+                "renderer":{
+                    "process":status.process,"backend":status.backend,"connection":status.connection,
+                    "gameDetected":status.game_detected,"focused":status.focused,"minimized":status.minimized,
+                    "visible":status.visible,"telemetry":status.telemetry_status,
+                    "guiFocus":status.gui_focus,"emergency":status.emergency,"hotkeyReady":status.hotkey_ready,
+                    "frameMs":status.frame_ms,"presentsPerSecond":status.fps,"workingSetMiB":status.memory_mib,
+                    "ackMs":status.ack_ms,"errorPresent":status.error.is_some(),"demo":status.test,"vr":status.vr
+                },
+                "telemetry":inner.production.diagnostics_export()
+            })
+        })
         .map_err(crate::error::AppError::from)
 }
 #[tauri::command]

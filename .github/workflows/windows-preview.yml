@@ -1,0 +1,55 @@
+name: Windows Preview installer
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview-installer:
+    if: github.ref == 'refs/heads/2.0.0'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - name: Build the combined Preview
+        run: npm run desktop:preview
+      - name: Check packaged HUD components
+        shell: pwsh
+        run: |
+          ctest --test-dir .tools/tactical-hud/win32-x64 -C Release --output-on-failure
+          if ($LASTEXITCODE -ne 0) { throw 'Native HUD tests failed' }
+          $config = Get-Content -Raw 'src-tauri/tauri.preview.conf.json' | ConvertFrom-Json
+          $installer = ".tools/preview/delivery/$($config.productName)_$($config.version)_x64-setup.exe"
+          $inspection = Join-Path $env:RUNNER_TEMP 'frameshift-preview-inspection'
+          & 'C:/Program Files/7-Zip/7z.exe' x "-o$inspection" $installer -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Could not extract installer for validation' }
+          $hud = Join-Path $inspection 'tactical-hud'
+          & "$hud/frameshift-tactical-hud.exe" --self-test
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged HUD helper self-test failed' }
+          foreach ($item in @(@{ installed = 'openvr_api.dll'; source = 'openvr_api.dll' }, @{ installed = 'OPENVR-LICENSE.txt'; source = 'LICENSE' })) {
+            $actual = (Get-FileHash -LiteralPath "$hud/$($item.installed)").Hash
+            $expected = (Get-FileHash -LiteralPath "native/tactical-hud/vendor/openvr/$($item.source)").Hash
+            if ($actual -ne $expected) { throw "Packaged $($item.installed) differs from the pinned SDK" }
+          }
+          $stage = New-Item -ItemType Directory -Force '.tools/hud-windows'
+          $name = 'FrameShift-Command-Preview-windows-x64.exe'
+          Copy-Item -LiteralPath $installer -Destination (Join-Path $stage.FullName $name)
+          $digest = (Get-FileHash -LiteralPath (Join-Path $stage.FullName $name)).Hash.ToLowerInvariant()
+          "$digest  $name" | Set-Content -LiteralPath (Join-Path $stage.FullName 'windows-sha256.txt') -Encoding ascii
+          git rev-parse HEAD | Set-Content -LiteralPath (Join-Path $stage.FullName 'source.txt') -Encoding ascii
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frameshift-2.0.0-preview-windows-x64
+          path: .tools/hud-windows/*
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0

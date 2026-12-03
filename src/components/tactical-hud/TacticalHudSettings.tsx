@@ -9,6 +9,7 @@ import {
 } from '../../lib/tactical-hud/client';
 import { Crosshair, EyeOff, Play, RefreshCw, Square } from 'lucide-react';
 import { desktop } from '../../lib/bridge';
+import { download } from '../../lib/utils';
 import {
   activities,
   anchors,
@@ -226,6 +227,7 @@ export default function TacticalHudSettings() {
   const [importMessage, setImportMessage] = useState('');
   const [capabilities, setCapabilities] = useState<Capability[]>([]);
   const [diagnosticsMessage, setDiagnosticsMessage] = useState('');
+  const [diagnostics, setDiagnostics] = useState<{ data: unknown } | null>(null);
   const name = profileName.trim();
   const saveProfile =
     validProfileName(name) &&
@@ -268,20 +270,12 @@ export default function TacticalHudSettings() {
   function trigger(type: Parameters<typeof event>[1], value?: unknown) {
     simulate(event(simulation, type, Date.now(), value));
   }
-  async function downloadDiagnostics() {
+  async function reviewDiagnostics() {
+    setDiagnosticsMessage('');
     try {
-      const data = await hudExport();
-      const url = URL.createObjectURL(
-        new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-      );
-      const link = Object.assign(document.createElement('a'), {
-        href: url,
-        download: 'tactical-hud-diagnostics.json',
-      });
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setDiagnostics({ data: await hudExport() });
     } catch {
-      setDiagnosticsMessage('Could not export Tactical HUD diagnostics.');
+      setDiagnosticsMessage('Could not prepare Tactical HUD diagnostics.');
     }
   }
   return (
@@ -291,7 +285,7 @@ export default function TacticalHudSettings() {
           <Crosshair size={23} aria-hidden="true" />
           <div>
             <h2>Tactical HUD</h2>
-            <p>Experimental · Phase 7</p>
+            <p>Experimental · Internal preview</p>
           </div>
         </div>
         <Toggle
@@ -422,6 +416,21 @@ export default function TacticalHudSettings() {
         <section className="tactical-hud-inspector" aria-label={tab}>
           {tab === 'Overview' && (
             <>
+              <details className="tactical-hud-setup">
+                <summary>Set up the Tactical HUD</summary>
+                <ol>
+                  <li>Connect your game journal under Settings → Journal Connection.</li>
+                  <li>Use borderless or windowed mode for the desktop overlay.</li>
+                  <li>Enable the HUD and select Launch prototype test mode to check placement.</li>
+                  <li>
+                    Check the emergency shortcut under Visibility, then select Start for live data.
+                  </li>
+                </ol>
+                <p className="tactical-hud-note">
+                  For SteamVR placement, open Virtual reality. For connection or renderer problems,
+                  open Diagnostics.
+                </p>
+              </details>
               <h3>Runtime</h3>
               <Field label="Requested overlay mode">
                 <select
@@ -447,7 +456,7 @@ export default function TacticalHudSettings() {
                     'Effective mode',
                     status.test
                       ? modeNames[previewMode] + ' (desktop test)'
-                      : modeNames[config.mode === 'automatic' ? 'notifications' : config.mode],
+                      : modeNames[production?.adaptive?.layout ?? config.mode],
                   ],
                   ['Provider', status.test ? 'Demonstration' : 'Production journal'],
                   ['Production telemetry', production?.lifecycle ?? 'Disconnected'],
@@ -888,9 +897,12 @@ export default function TacticalHudSettings() {
                   size="sm"
                   variant="outline"
                   disabled={!desktop}
-                  onClick={() => void downloadDiagnostics()}
+                  onClick={() => {
+                    if (diagnostics) setDiagnostics(null);
+                    else void reviewDiagnostics();
+                  }}
                 >
-                  Export redacted diagnostics
+                  {diagnostics ? 'Close support report' : 'Review support report'}
                 </Button>
                 <Button
                   size="sm"
@@ -909,6 +921,24 @@ export default function TacticalHudSettings() {
                   {capabilities.length ? 'Hide capabilities' : 'Show capabilities'}
                 </Button>
               </div>
+              {diagnostics && (
+                <div className="tactical-hud-support">
+                  <label htmlFor="tactical-hud-support-json">Redacted diagnostic JSON</label>
+                  <textarea
+                    id="tactical-hud-support-json"
+                    rows={9}
+                    readOnly
+                    value={JSON.stringify(diagnostics.data, null, 2)}
+                  />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => download('tactical-hud-diagnostics.json', diagnostics.data)}
+                  >
+                    Download support report
+                  </Button>
+                </div>
+              )}
               {diagnosticsMessage && (
                 <p className="tactical-hud-error" role="alert">
                   {diagnosticsMessage}

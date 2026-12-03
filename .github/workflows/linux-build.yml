@@ -72,7 +72,6 @@ jobs:
       - name: Test FrameShift and production telemetry on Linux
         run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml --features preview --lib
       - name: Check managed X11 transport with a headless display
-        continue-on-error: true
         run: |
           xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +extension RENDER' bash -c '
             xcompmgr -n &
@@ -113,7 +112,8 @@ jobs:
           cp "$deb" "$stage/FrameShift-Command-Preview-linux-x86_64.deb"
           cp "$rpm" "$stage/FrameShift-Command-Preview-linux-x86_64.rpm"
           cp "$appimage" "$stage/FrameShift-Command-Preview-linux-x86_64.AppImage"
-          ( cd "$stage" && sha256sum ./* > linux-sha256.txt )
+          git rev-parse HEAD > "$stage/source.txt"
+          ( cd "$stage" && sha256sum FrameShift-Command-Preview-* > linux-sha256.txt )
       - uses: actions/upload-artifact@v7
         with:
           name: frameshift-2.0.0-preview-linux-x86_64

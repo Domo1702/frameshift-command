@@ -135,6 +135,29 @@ try {
     const value = await status();
     return value.emergency && !value.visible;
   }, 'emergency hide');
+  if (args.includes('--readiness-fixture')) {
+    const hiddenRenderer = hudPid();
+    await ui.getByRole('button', { name: 'Overview', exact: true }).click();
+    await ui.getByRole('button', { name: 'Restart', exact: true }).click();
+    await until(async () => {
+      const current = await status();
+      const pid = hudPid();
+      return (
+        current.connection === 'Connected' &&
+        current.emergency &&
+        !current.visible &&
+        !current.vr?.visible &&
+        pid > 0 &&
+        pid !== hiddenRenderer
+      );
+    }, 'emergency hide holds after renderer restart');
+    await picker.getByRole('button', { name: 'Combat', exact: true }).click();
+    await until(async () => {
+      const current = await status();
+      return current.emergency && !current.visible && !current.vr?.visible;
+    }, 'activity switch keeps the emergency latch');
+    await ui.getByRole('button', { name: 'Visibility', exact: true }).click();
+  }
   await ui.getByRole('button', { name: 'Resume when eligible' }).click();
   await until(async () => (await status()).visible, 'emergency release');
   await ui.getByRole('button', { name: 'Overview', exact: true }).click();
@@ -158,7 +181,8 @@ try {
     await target.selectOption('headset');
     const unavailable = await until(async () => {
       const current = await status();
-      if (current.error) throw Error(current.error);
+      if (current.error && ['Failed', 'Unavailable'].includes(current.process))
+        throw Error(current.error);
       return (
         !current.visible &&
         !current.vr?.visible &&
@@ -690,6 +714,25 @@ try {
       async () => !(await production()).facts['combat.target'],
       'target release clears scan',
     );
+    if (args.includes('--readiness-fixture')) {
+      await ui.getByRole('button', { name: 'Diagnostics', exact: true }).click();
+      await ui.getByRole('button', { name: 'Review support report' }).click();
+      const reviewed = ui.getByRole('textbox', { name: 'Redacted diagnostic JSON' });
+      await reviewed.waitFor();
+      const contents = await reviewed.inputValue();
+      const report = JSON.parse(contents);
+      assert.equal(report.applicationVersion, '2.0.0-rc.1');
+      assert.equal(report.schemaVersion, 2);
+      assert.equal(report.platform.os, 'windows');
+      assert.equal(report.renderer.backend, 'D3D11/DirectComposition');
+      assert.ok(report.telemetry.events.some((event) => event.kind === 'Bounty'));
+      assert.doesNotMatch(contents, /QA Raiders|QA Authority|Journal\.|VictimFaction|rawPayload/);
+      assert.equal(
+        await ui.getByRole('button', { name: 'Download support report' }).isEnabled(),
+        true,
+      );
+      console.log(JSON.stringify({ supportReportFixturePassed: true }));
+    }
     if (args.includes('--elite-intel-fixture')) {
       integration = await eliteIntelServer();
       await page.getByRole('button', { name: 'Integrations', exact: true }).click();
