@@ -67,12 +67,14 @@ jobs:
             libgl1-mesa-dev libx11-dev libxext-dev libxrender-dev libxrandr-dev xfonts-base rpm xvfb xauth xcompmgr libgl1-mesa-dri
           rustup default stable
       - run: npm ci
-      - name: Build Debian, RPM and AppImage packages
-        run: npm run desktop:preview:linux -- --all-bundles
-      - name: Test FrameShift and production telemetry on Linux
-        run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml --features preview --lib
+      - name: Build and verify the native HUD helper
+        run: |
+          npm run build:hud
+          ctest --test-dir .tools/tactical-hud/linux-x64 --output-on-failure
       - name: Check managed X11 transport with a headless display
-        continue-on-error: true
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '2'
         run: |
           xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +extension RENDER' bash -c '
             xcompmgr -n &
@@ -81,10 +83,13 @@ jobs:
             sleep 1
             node scripts/test-tactical-hud-native.mjs
           '
+      - name: Build Debian, RPM and AppImage packages
+        run: npm run desktop:preview:linux -- --all-bundles
+      - name: Test FrameShift and production telemetry on Linux
+        run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml --features preview --lib
       - name: Verify package contents and HUD helper
         shell: bash
         run: |
-          ctest --test-dir .tools/tactical-hud/linux-x64 --output-on-failure
           bundle=src-tauri/target/release/bundle
           deb=("$bundle"/deb/*.deb)
           rpm=("$bundle"/rpm/*.rpm)
@@ -100,6 +105,13 @@ jobs:
           grep -E 'tactical-hud/frameshift-tactical-hud .* 0100755 ' "$RUNNER_TEMP/rpm-files"
           grep -E 'tactical-hud/libopenvr_api.so ' "$RUNNER_TEMP/rpm-files"
           grep -E 'tactical-hud/OPENVR-LICENSE.txt ' "$RUNNER_TEMP/rpm-files"
+          sudo dpkg -i "$deb"
+          package="$(dpkg-deb --field "$deb" Package)"
+          installed_helper="$(dpkg-query -L "$package" | grep -E '/tactical-hud/frameshift-tactical-hud$')"
+          test -x "$installed_helper"
+          "$installed_helper" --self-test
+          cmp "$(dirname "$installed_helper")/libopenvr_api.so" native/tactical-hud/vendor/openvr/libopenvr_api.so
+          cmp "$(dirname "$installed_helper")/OPENVR-LICENSE.txt" native/tactical-hud/vendor/openvr/LICENSE
           (
             cd "$RUNNER_TEMP"
             "$GITHUB_WORKSPACE/$appimage" --appimage-extract > /dev/null
@@ -113,7 +125,8 @@ jobs:
           cp "$deb" "$stage/FrameShift-Command-Preview-linux-x86_64.deb"
           cp "$rpm" "$stage/FrameShift-Command-Preview-linux-x86_64.rpm"
           cp "$appimage" "$stage/FrameShift-Command-Preview-linux-x86_64.AppImage"
-          ( cd "$stage" && sha256sum ./* > linux-sha256.txt )
+          git rev-parse HEAD > "$stage/source.txt"
+          ( cd "$stage" && sha256sum FrameShift-Command-Preview-* > linux-sha256.txt )
       - uses: actions/upload-artifact@v7
         with:
           name: frameshift-2.0.0-preview-linux-x86_64

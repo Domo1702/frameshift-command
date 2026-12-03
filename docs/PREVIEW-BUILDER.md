@@ -41,7 +41,8 @@ speak. If it fails on Windows, use the GitHub Windows job instead.
 
 ## GitHub Actions
 
-Both jobs are started by hand on `2.0.0`, from the Actions tab or with:
+Both jobs can be started by hand on `2.0.0`, from the Actions tab or with the commands below. The Windows job also
+runs by itself on a push to `2.0.0` that changes the lockfiles, the Preview config or the workflow.
 
 ```sh
 gh workflow run linux-build.yml --ref 2.0.0         # deb, rpm, AppImage, built on Ubuntu 22.04

@@ -320,6 +320,50 @@
   display: block;
   color: #c9a99b;
 }
+.tactical-hud-setup ol,
+.tactical-hud-setup ul {
+  margin: 0.6rem 0;
+  padding-inline-start: 1.4rem;
+}
+
+.tactical-hud-setup ol {
+  list-style: decimal;
+}
+
+.tactical-hud-setup ul {
+  list-style: disc;
+}
+
+.tactical-hud-setup li {
+  margin-block: 0.25rem;
+}
+
+.tactical-hud-setup summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tactical-hud-support {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin-block: 0.65rem;
+}
+
+.tactical-hud-support textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  font-family: monospace;
+  font-size: 0.8rem;
+  resize: vertical;
+}
+
+.tactical-hud-support button {
+  justify-self: start;
+}
+
 .tactical-hud-error {
   padding: 7px;
   color: #ffc0b6;

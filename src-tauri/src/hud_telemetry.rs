@@ -540,20 +540,11 @@ pub struct Diagnostics {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct EventReceipt {
-    schema_version: u8,
-    id: String,
     kind: String,
     source: &'static str,
-    game_at: i64,
-    received_at: i64,
-    session: String,
-    commander: Option<String>,
-    system: Option<String>,
-    body: Option<String>,
     quality: &'static str,
     replay: bool,
     simulated: bool,
-    payload: Value,
 }
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -867,18 +858,23 @@ impl Production {
         Ok(())
     }
     pub fn diagnostics_export(&self) -> Value {
-        let events: Vec<_> = self.recent.iter().map(|e|json!({
-            "id":e.id,"kind":e.kind,"source":e.source,"schemaVersion":e.schema_version,"gameAt":e.game_at,
-            "receivedAt":e.received_at,"quality":e.quality,"replay":e.replay,
-            "payload":redacted_payload(&e.kind,&e.payload)
-        })).collect();
-        json!({"schemaVersion":1,"lifecycle":self.lifecycle,"revision":self.revision,"events":events,
+        let history: Vec<_> = self
+            .adaptive
+            .view
+            .history
+            .iter()
+            .map(|row| json!({"from":row.from,"to":row.to,"reason":row.reason}))
+            .collect();
+        let evidence: Vec<_> = self.adaptive.view.evidence.iter()
+            .map(|item| json!({"source":item.source,"activity":item.activity,"explanation":item.explanation}))
+            .collect();
+        json!({"schemaVersion":2,"lifecycle":self.lifecycle,"revision":self.revision,"events":self.recent,
             "adaptive":{"activity":self.adaptive.view.activity,"confidence":self.adaptive.view.confidence,
               "requested":self.adaptive.view.requested,"layout":self.adaptive.view.layout,
               "hybrid":self.adaptive.view.hybrid,"reason":self.adaptive.view.reason,
               "vehicle":self.adaptive.view.context.vehicle,"movement":self.adaptive.view.context.movement,
               "guiFocus":self.adaptive.view.context.gui_focus,"generation":self.adaptive.view.context_generation,
-              "evidence":self.adaptive.view.evidence,"history":self.adaptive.view.history},
+              "evidence":evidence,"history":history},
             "counters":{"received":self.diagnostics.received,"ignored":self.diagnostics.ignored,"invalid":self.diagnostics.invalid,
               "replayed":self.diagnostics.replayed,"parseErrors":self.diagnostics.parse_errors,"fileErrors":self.diagnostics.file_errors,
               "processingMs":self.diagnostics.processing_ms},"notifications":self.engine.counts})
@@ -2300,23 +2296,12 @@ impl Production {
         self.diagnostics.processed += 1;
         self.diagnostics.last_event = Some(kind.into());
         self.diagnostics.last_event_at = Some(at);
-        if payload.is_null() {
-            payload = event_payload(kind, raw);
-        }
         if self.recent.len() >= 80 {
             self.recent.pop_front();
         }
         self.recent.push_back(EventReceipt {
-            schema_version: 1,
-            id: id.clone(),
             kind: kind.into(),
             source,
-            game_at: at,
-            received_at: now,
-            commander: self.text("session.commander").map(str::to_owned),
-            session: self.session.clone(),
-            system: self.text("nav.system").map(str::to_owned),
-            body: self.text("nav.body").map(str::to_owned),
             quality: if matches!(kind, "ShipTargeted" | "ScanOrganic" | "ProspectedAsteroid") {
                 "SNAPSHOT"
             } else {
@@ -2324,58 +2309,12 @@ impl Production {
             },
             replay,
             simulated: false,
-            payload,
         });
         if !replay {
             if let Some(notice) = rule {
                 self.deliver(notice, &id, now, eligible);
             }
         }
-    }
-}
-
-fn event_payload(kind: &str, raw: &Value) -> Value {
-    match kind {
-        "MaterialCollected" | "MaterialDiscovered" => json!({
-            "name":name(raw,&["Name_Localised","Name"]),"category":name(raw,&["Category"]),
-            "quantity":raw["Count"].as_u64()
-        }),
-        "ShieldState" => json!({"shieldsUp":raw["ShieldsUp"].as_bool()}),
-        "Bounty" => json!({"rewardCredits":raw["TotalReward"].as_u64()}),
-        "HullDamage" => {
-            json!({"healthFraction":number(&raw["Health"],0.,1.),"isFighter":raw["Fighter"].as_bool()})
-        }
-        "FSDJump" | "CarrierJump" | "Location" => json!({
-            "systemAddress":raw["SystemAddress"].as_u64(),"system":name(raw,&["StarSystem"]),
-            "distanceLy":number(&raw["JumpDist"],0.,100_000.)
-        }),
-        "MiningRefined" | "CollectCargo" | "EjectCargo" => json!({
-            "commodity":name(raw,&["Type_Localised","Type"]),"quantity":raw["Count"].as_u64()
-        }),
-        "MissionAccepted" | "MissionCompleted" | "MissionFailed" | "MissionAbandoned"
-        | "MissionRedirected" => json!({"missionId":raw["MissionID"].as_u64()}),
-        "FSSSignalDiscovered" => {
-            json!({"type":name(raw,&["SignalName"]),"expiresInSeconds":number(&raw["TimeRemaining"],0.,86400.)})
-        }
-        _ => Value::Null,
-    }
-}
-
-fn redacted_payload(kind: &str, payload: &Value) -> Value {
-    if matches!(
-        kind,
-        "MaterialCollected"
-            | "MaterialDiscovered"
-            | "ShieldState"
-            | "Bounty"
-            | "HullDamage"
-            | "MiningRefined"
-            | "CollectCargo"
-            | "EjectCargo"
-    ) {
-        payload.clone()
-    } else {
-        Value::Null
     }
 }
 
@@ -3143,8 +3082,13 @@ mod tests {
             true,
         );
         assert_eq!(p.engine.active[0].message, "Details hidden");
-        let exported = p.diagnostics_export().to_string();
+        let report = p.diagnostics_export();
+        let exported = report.to_string();
         assert!(!exported.contains("Private pilot") && !exported.contains("Private chat"));
+        assert_eq!(
+            report["events"][0],
+            json!({"kind":"ReceiveText","source":"Player Journal","quality":"DIRECT","replay":false,"simulated":false})
+        );
         assert!(p.engine.speech.is_empty());
         p.apply_event(
             &event("ShieldState", at, json!({"ShieldsUp":false})),
