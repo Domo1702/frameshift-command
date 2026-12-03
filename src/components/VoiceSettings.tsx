@@ -7,19 +7,19 @@ import {
   useVoice,
   voiceAction,
   voiceCategories,
+  voiceCategoryLabels as labels,
   type VoiceCategory,
   type VoiceSettings,
 } from '../lib/voice';
 import './voice-settings.css';
 import { VoiceLibrary, type VoiceSection } from './VoiceLibrary';
-import { loadLibrary, withVoiceAssignment, type LibraryStatus } from '../lib/voice-library';
+import {
+  loadLibrary,
+  supertonicVoicePrefix,
+  withVoiceAssignment,
+  type LibraryStatus,
+} from '../lib/voice-library';
 
-const labels: Record<VoiceCategory, string> = {
-  hge: 'HGE',
-  exobiology: 'Exobiology',
-  mining: 'Mining',
-  other: 'Other',
-};
 const styles: Record<VoiceCategory, string> = {
   hge: 'Calm, authoritative',
   exobiology: 'Scientific, clear',
@@ -54,12 +54,16 @@ const options: Record<VoiceCategory, [string, string][]> = {
 export function VoiceSettingsPanel() {
   const [section, setSection] = useState<VoiceSection>('General');
   const [library, setLibrary] = useState<LibraryStatus | null>(null);
+  // WHY: the first screen depends on whether the voices are installed, so nothing is shown until that is known.
+  const [libraryChecked, setLibraryChecked] = useState(false);
   const refreshLibrary = async () => {
     try {
       const s = await loadLibrary();
       if (s?.voices) setLibrary(s);
     } catch {
       // WHY: Windows TTS remains usable if library discovery fails.
+    } finally {
+      setLibraryChecked(true);
     }
   };
 
@@ -76,6 +80,9 @@ export function VoiceSettingsPanel() {
         })
         .catch(() => {
           // WHY: Windows TTS remains usable if library discovery fails.
+        })
+        .finally(() => {
+          if (mounted) setLibraryChecked(true);
         });
     };
     poll();
@@ -88,11 +95,23 @@ export function VoiceSettingsPanel() {
   if (!desktop)
     return (
       <p className="subtle">
-        Offline voice announcements are available in the Windows desktop application.
+        Offline voice announcements are available in the FrameShift desktop application.
       </p>
     );
-  if (!status) return <p role="status">{error || 'Detecting Windows voices…'}</p>;
+  if (!status || !libraryChecked) return <p role="status">{error || 'Detecting voices…'}</p>;
+  // WHY: only Windows has system voices and an output list; elsewhere every voice is an installed Supertonic one.
+  const windows = status.platform === 'windows';
+  // WHY: without system voices there is nothing to configure until the voices are installed, so a first visit
+  // shows only the install. Windows voices keep working without the pack, so Windows always shows the settings.
+  if (!windows && library && !library.installed)
+    return (
+      <div className="voice-settings">
+        <VoiceLibrary library={library} status={status} section="Setup" refresh={refreshLibrary} />
+      </div>
+    );
   const s = status.settings;
+  const automatic = windows ? 'Windows automatic' : 'Automatic',
+    noVoices = !status.catalog.voices.length;
   const patch = (p: Partial<VoiceSettings>) => configureVoice({ ...s, ...p });
   const profile = (category: VoiceCategory, p: Partial<VoiceSettings['profiles'][VoiceCategory]>) =>
     patch({ profiles: { ...s.profiles, [category]: { ...s.profiles[category], ...p } } });
@@ -126,13 +145,14 @@ export function VoiceSettingsPanel() {
               type="checkbox"
               checked={s.enabled}
               onChange={(e) => patch({ enabled: e.target.checked })}
-              disabled={!status.supported}
             />
             Enable voice announcements
           </label>
           <p className="subtle">
-            Local Windows and optional Kokoro voices. Works while FrameShift is minimised and
-            watching live journals. No cloud, subscription or microphone access.
+            Optional Supertonic voices (shared with Elite Intel) and, on Windows, the system voices;
+            or the ship’s voice in Elite Intel when Speak through Elite Intel is on. Works while
+            FrameShift is minimised and watching live journals. No cloud, subscription or microphone
+            access.
           </p>
           <div className="voice-general">
             <label>
@@ -146,24 +166,31 @@ export function VoiceSettingsPanel() {
                 <option value="all">All enabled categories</option>
               </select>
             </label>
-            <label>
-              Speech output device
-              <select
-                aria-label="Speech output device"
-                value={s.output}
-                onChange={(e) => patch({ output: e.target.value })}
-              >
-                <option value="">Windows default output</option>
-                {s.output && !status.catalog.outputs.some((o) => o.id === s.output) && (
-                  <option value={s.output}>Selected output unavailable</option>
-                )}
-                {status.catalog.outputs.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {windows ? (
+              <label>
+                Speech output device
+                <select
+                  aria-label="Speech output device"
+                  value={s.output}
+                  onChange={(e) => patch({ output: e.target.value })}
+                >
+                  <option value="">Windows default output</option>
+                  {s.output && !status.catalog.outputs.some((o) => o.id === s.output) && (
+                    <option value={s.output}>Selected output unavailable</option>
+                  )}
+                  {status.catalog.outputs.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <p className="subtle">
+                Speech plays on the system default output through pw-play, paplay or aplay. Route it
+                in your sound settings.
+              </p>
+            )}
             <label>
               Master speech volume · {s.volume}%
               <input
@@ -196,16 +223,15 @@ export function VoiceSettingsPanel() {
             />
             Suppress repeated announcements during this system visit
           </label>
-          <p className="subtle">
-            Only this application's speech is routed. Windows, GoXLR, game and Discord settings
-            remain unchanged. A missing selected device stops speech until you choose another
-            output.
-          </p>
+          {windows && (
+            <p className="subtle">
+              Only this application's speech is routed. Windows, GoXLR, game and Discord settings
+              remain unchanged. A missing selected device stops speech until you choose another
+              output.
+            </p>
+          )}
           <div className="button-row">
-            <button
-              onClick={() => void voiceAction('voice_test', 'other')}
-              disabled={!status.catalog.voices.length}
-            >
+            <button onClick={() => void voiceAction('voice_test', 'other')} disabled={noVoices}>
               <Volume2 size={15} />
               Test announcement
             </button>
@@ -252,9 +278,15 @@ export function VoiceSettingsPanel() {
                     value={p.voice}
                     onChange={(e) => profile(category, withVoiceAssignment(p, e.target.value))}
                   >
-                    <option value="">Windows automatic · prefer {preferred.toLowerCase()}</option>
+                    <option value="">
+                      {automatic} · prefer {preferred.toLowerCase()}
+                    </option>
                     {p.voice && !status.catalog.voices.some((v) => v.id === p.voice) && (
-                      <option value={p.voice}>Requested voice unavailable · fallback active</option>
+                      <option value={p.voice}>
+                        {effective?.awaitingDefault
+                          ? `Default Supertonic voice · ${automatic} until installed`
+                          : 'Requested voice unavailable · fallback active'}
+                      </option>
                     )}
                     {status.catalog.voices.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -271,23 +303,25 @@ export function VoiceSettingsPanel() {
                     : 'No compatible installed voice'}
                 </p>
                 {effective?.fallback && <p className="voice-warning">{effective.fallback}</p>}
-                <label>
-                  Windows fallback voice
-                  <select
-                    aria-label={`${labels[category]} fallback voice`}
-                    value={p.fallbackVoice ?? ''}
-                    onChange={(e) => profile(category, { fallbackVoice: e.target.value })}
-                  >
-                    <option value="">Windows automatic · prefer {preferred.toLowerCase()}</option>
-                    {status.catalog.voices
-                      .filter((v) => !v.id.startsWith('kokoro:'))
-                      .map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.name} · {v.gender}
-                        </option>
-                      ))}
-                  </select>
-                </label>
+                {windows && (
+                  <label>
+                    Windows fallback voice
+                    <select
+                      aria-label={`${labels[category]} fallback voice`}
+                      value={p.fallbackVoice ?? ''}
+                      onChange={(e) => profile(category, { fallbackVoice: e.target.value })}
+                    >
+                      <option value="">Windows automatic · prefer {preferred.toLowerCase()}</option>
+                      {status.catalog.voices
+                        .filter((v) => !v.id.startsWith(supertonicVoicePrefix))
+                        .map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.name} · {v.gender}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                )}
                 <div className="voice-sliders">
                   <label>
                     Profile volume · {p.volume}%
@@ -329,7 +363,7 @@ export function VoiceSettingsPanel() {
                 </div>
                 <button
                   onClick={() => void voiceAction('voice_test', category)}
-                  disabled={!status.catalog.voices.length}
+                  disabled={noVoices}
                 >
                   <Volume2 size={14} />
                   Preview {labels[category]} voice

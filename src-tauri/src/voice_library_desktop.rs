@@ -97,13 +97,13 @@ pub fn voice_library_install(
         }
         l.busy = true;
         l.error = None;
-        l.progress = json!({"phase":"Preparing","done":0,"total":155628110u64});
+        l.progress = json!({"phase":"Preparing","done":0,"total":download_bytes()});
     }
     library.cancel.store(false, Ordering::SeqCst);
     std::thread::Builder::new().name("voice-pack-installer".into()).spawn(move||{
         let result=install(&library,archives.map(|v|v.into_iter().map(PathBuf::from).collect()));
         let ok=result.is_ok();
-        {let mut l=library.library();l.busy=false;l.verified=ok;l.error=result.err();l.progress=json!({"phase":if ok{"Installed"}else if library.stopped(){"Cancelled"}else{"Failed"},"done":if ok{155628110u64}else{0},"total":155628110u64});}
+        {let total=download_bytes();let mut l=library.library();l.busy=false;l.verified=ok;l.error=result.err();l.progress=json!({"phase":if ok{"Installed"}else if library.stopped(){"Cancelled"}else{"Failed"},"done":if ok{total}else{0},"total":total});}
         if let Some(r)=app.try_state::<VoiceRuntime>(){let _=crate::voice::voice_refresh(r);}
     }).map_err(|e|e.to_string())?;
     Ok(())
@@ -126,10 +126,10 @@ pub async fn voice_library_maintain(
             p.values().any(|p| {
                 p["voice"]
                     .as_str()
-                    .is_some_and(|v| v.starts_with("kokoro:"))
+                    .is_some_and(|v| migrated_voice(v).starts_with(VOICE_PREFIX))
             })
         }) {
-            return Err("Assign Windows voices to all categories before removing this pack".into());
+            return Err("Assign other voices to all categories before removing this pack".into());
         }
     }
     crate::voice::voice_stop(runtime.clone())?;

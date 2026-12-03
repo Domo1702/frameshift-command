@@ -9,18 +9,32 @@ use std::{
     path::{Component, Path, PathBuf},
     sync::{
         atomic::{AtomicBool, Ordering},
-        Arc, Mutex,
+        Arc, Mutex, OnceLock,
     },
 };
 
-pub const PACK: &str = "kokoro-1.0-int8-sherpa-1.12.38";
+pub const PACK: &str = "supertonic-3-int8-sherpa-1.13.8";
+/// The Kokoro pack Supertonic replaced in 2.0.0. No build since can use it; installing Supertonic removes it.
+const LEGACY_PACK: &str = "kokoro-1.0-int8-sherpa-1.12.38";
 const MARKER: &str = "FrameShift managed voice storage v1\n";
-pub const ARCHIVES: [(&str, u64, &str); 2] = [
-    ("https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.38/sherpa-onnx-v1.12.38-win-x64-shared-MT-Release.tar.bz2", 23_274_700, "44ce8c15c90927dde99d36949ee897675cf38e6a60e0ba1a2e8673e8a5e4dcb6"),
-    ("https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_0.tar.bz2", 132_353_410, "72c347230107ef8a31098ec4d468a605244beef5f1ed00db97efa13518800653"),
-];
+/// The runtime archive this build installs; the model archive is the same everywhere.
+const PLATFORM: &str = if cfg!(windows) { "windows" } else { "linux" };
+/// Elite Intel's Supertonic voice styles: the 10 upstream presets and its fitted cast, in sid order. They exist
+/// nowhere else, so they ship with FrameShift and replace the model archive's own `voice.bin`.
+const VOICE_STYLES: &[u8] = include_bytes!("../../data/voices/supertonic/voice.bin");
+const BUNDLED_VOICE_STYLES: &str = "bundled:voice.bin";
+/// One pinned upstream archive.
+#[derive(Clone, Deserialize)]
+pub struct Archive {
+    platform: String,
+    pub url: String,
+    pub size: u64,
+    pub sha256: String,
+}
+/// One file of the installed pack, taken from an archive or, for a `bundled:` source, from FrameShift itself.
 #[derive(Clone, Deserialize)]
 pub struct Asset {
+    platform: String,
     pub source: String,
     pub target: String,
     pub size: u64,
@@ -29,13 +43,47 @@ pub struct Asset {
 #[derive(Deserialize)]
 struct Manifest {
     id: String,
+    archives: Vec<Archive>,
     files: Vec<Asset>,
 }
+/// The bundled manifest, parsed once: it is compiled in and never changes, and progress and status read it often.
+fn manifest() -> &'static Manifest {
+    static MANIFEST: OnceLock<Manifest> = OnceLock::new();
+    MANIFEST.get_or_init(|| {
+        let m: Manifest =
+            serde_json::from_str(include_str!("../../data/voices/supertonic-v1.json"))
+                .expect("the bundled voice manifest is valid JSON, checked by the tests");
+        assert_eq!(m.id, PACK, "the bundled voice manifest names this pack");
+        m
+    })
+}
+fn for_this_platform(platform: &str) -> bool {
+    platform == "all" || platform == PLATFORM
+}
+/// The archives this build downloads: its platform's runtime, then the model.
+pub fn archives() -> Vec<Archive> {
+    manifest()
+        .archives
+        .iter()
+        .filter(|a| for_this_platform(&a.platform))
+        .cloned()
+        .collect()
+}
+pub fn download_bytes() -> u64 {
+    manifest()
+        .archives
+        .iter()
+        .filter(|a| for_this_platform(&a.platform))
+        .map(|a| a.size)
+        .sum()
+}
 pub fn assets() -> Vec<Asset> {
-    let m: Manifest = serde_json::from_str(include_str!("../../data/voices/kokoro-v1.json"))
-        .expect("bundled voice manifest");
-    assert_eq!(m.id, PACK);
-    m.files
+    manifest()
+        .files
+        .iter()
+        .filter(|a| for_this_platform(&a.platform))
+        .cloned()
+        .collect()
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -131,7 +179,7 @@ impl Manager {
     }
     pub fn status(&self) -> Value {
         let l = self.library();
-        json!({"packId":PACK,"installed":l.verified,"present":l.root.join(PACK).exists(),"root":l.root,"settings":l.settings,"busy":l.busy,"progress":l.progress,"error":l.error,"metrics":l.metrics,"downloadBytes":ARCHIVES.iter().map(|a|a.1).sum::<u64>(),"installedBytes":if l.verified{assets().iter().map(|f|f.size).sum::<u64>()}else{0},"cacheBytes":cache_files(&l.root.join("cache")).iter().map(|(_,s,_)|s).sum::<u64>(),"voices":library_voices(l.verified)})
+        json!({"packId":PACK,"installed":l.verified,"present":l.root.join(PACK).exists(),"root":l.root,"settings":l.settings,"busy":l.busy,"progress":l.progress,"error":l.error,"metrics":l.metrics,"downloadBytes":download_bytes(),"installedBytes":if l.verified{assets().iter().map(|f|f.size).sum::<u64>()}else{0},"cacheBytes":cache_files(&l.root.join("cache")).iter().map(|(_,s,_)|s).sum::<u64>(),"voices":library_voices(l.verified)})
     }
 }
 /// Reject junctions/symlinks in every existing ancestor, including a user-selected storage path.
@@ -247,12 +295,38 @@ fn unpack(archive: &Path, stage: &Path, stop: impl Fn() -> bool) -> Result<(), S
             .map_err(|e| e.to_string())?;
         std::io::copy(&mut e, &mut out).map_err(|e| e.to_string())?;
         out.sync_all().map_err(|e| e.to_string())?;
+        drop(out);
         if hash_file(&dest)? != a.sha256 {
             return Err("Extracted voice file failed integrity verification".into());
+        }
+        // WHY: the Linux runner is an executable; keep the archive's execute bits, never write or set-id bits.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = e.header().mode().map_err(|e| e.to_string())?;
+            fs::set_permissions(&dest, fs::Permissions::from_mode(0o644 | (mode & 0o111)))
+                .map_err(|e| e.to_string())?;
         }
     }
     Ok(())
 }
+/// Writes the files FrameShift ships itself into the staged pack, checked against the manifest like the rest.
+fn write_bundled(stage: &Path) -> Result<(), String> {
+    for a in assets().iter().filter(|a| a.source.starts_with("bundled:")) {
+        if a.source != BUNDLED_VOICE_STYLES {
+            return Err(format!("Unknown bundled voice asset {}", a.source));
+        }
+        let dest = stage.join(&a.target);
+        fs::create_dir_all(dest.parent().ok_or("Bundled asset has no folder")?)
+            .map_err(|e| e.to_string())?;
+        fs::write(&dest, VOICE_STYLES).map_err(|e| e.to_string())?;
+        if hash_file(&dest)? != a.sha256 {
+            return Err("Bundled voice styles failed integrity verification".into());
+        }
+    }
+    Ok(())
+}
+
 fn download(
     manager: &Manager,
     url: &str,
@@ -321,11 +395,7 @@ fn download(
                 return Err("Voice download exceeded its manifest size".into());
             }
             out.write_all(&buffer).map_err(|e| e.to_string())?;
-            manager.progress(
-                "Downloading",
-                offset + total,
-                ARCHIVES.iter().map(|a| a.1).sum(),
-            );
+            manager.progress("Downloading", offset + total, download_bytes());
         }
         out.sync_all().map_err(|e| e.to_string())?;
         if total != size || hash_file(dest)? != digest {
@@ -340,7 +410,8 @@ pub fn install(manager: &Manager, imports: Option<Vec<PathBuf>>) -> Result<(), S
     if root.join(PACK).exists() {
         return Err("Remove the existing unused pack before reinstalling".into());
     }
-    if imports.as_ref().is_some_and(|v| v.len() != 2) {
+    let archives = archives();
+    if imports.as_ref().is_some_and(|v| v.len() != archives.len()) {
         return Err("Select both original runtime and model archives".into());
     }
     let stage = root.join(format!(
@@ -350,7 +421,16 @@ pub fn install(manager: &Manager, imports: Option<Vec<PathBuf>>) -> Result<(), S
     fs::create_dir(&stage).map_err(|e| e.to_string())?;
     let result = (|| {
         let mut offset = 0;
-        for (i, (url, size, digest)) in ARCHIVES.iter().enumerate() {
+        for (
+            i,
+            Archive {
+                url,
+                size,
+                sha256: digest,
+                ..
+            },
+        ) in archives.iter().enumerate()
+        {
             let archive = if let Some(paths) = &imports {
                 let p = paths
                     .iter()
@@ -401,15 +481,12 @@ pub fn install(manager: &Manager, imports: Option<Vec<PathBuf>>) -> Result<(), S
                 download(manager, url, *size, digest, &p, offset)?;
                 p
             };
-            manager.progress(
-                "Verifying and extracting",
-                offset,
-                ARCHIVES.iter().map(|a| a.1).sum(),
-            );
+            manager.progress("Verifying and extracting", offset, download_bytes());
             unpack(&archive, &stage, || manager.stopped())?;
             offset += size;
             fs::remove_file(&archive).map_err(|e| e.to_string())?;
         }
+        write_bundled(&stage)?;
         verify_pack(&stage, || manager.stopped())?;
         if manager.stopped() {
             return Err("Voice installation cancelled".into());
@@ -419,7 +496,16 @@ pub fn install(manager: &Manager, imports: Option<Vec<PathBuf>>) -> Result<(), S
             include_str!("../../data/voices/ATTRIBUTION.txt"),
         )
         .map_err(|e| e.to_string())?;
+        fs::write(
+            stage.join("LICENSE-OpenRAIL-M.txt"),
+            include_str!("../../data/licenses/Supertonic-3-OpenRAIL-M.txt"),
+        )
+        .map_err(|e| e.to_string())?;
         fs::rename(&stage, root.join(PACK)).map_err(|e| e.to_string())?;
+        // WHY: the new pack is installed either way; a Kokoro pack that cannot go only costs disk space.
+        if let Err(error) = remove_legacy_pack(&root) {
+            tracing::warn!(%error, "Kept the Kokoro voice pack that Supertonic replaced");
+        }
         Ok(())
     })();
     if stage.exists() {
@@ -427,6 +513,39 @@ pub fn install(manager: &Manager, imports: Option<Vec<PathBuf>>) -> Result<(), S
         fs::remove_dir_all(&stage).map_err(|e| e.to_string())?;
     }
     result
+}
+/// Removes the Kokoro pack Supertonic replaced (about 183 MiB). Its manifest is gone, so instead of checking every
+/// file it checks the layout every Kokoro pack had: `ATTRIBUTION.txt`, `model/` and `runtime/`, holding only plain
+/// files and folders. Anything else means the commander put files there, and the pack is kept.
+fn remove_legacy_pack(root: &Path) -> Result<(), String> {
+    let pack = root.join(LEGACY_PACK);
+    if !pack.exists() {
+        return Ok(());
+    }
+    safe_path(&pack)?;
+    fn plain(dir: &Path) -> Result<(), String> {
+        for e in fs::read_dir(dir).map_err(|e| e.to_string())? {
+            let e = e.map_err(|e| e.to_string())?;
+            let kind = e.file_type().map_err(|e| e.to_string())?;
+            if kind.is_dir() {
+                plain(&e.path())?
+            } else if !kind.is_file() {
+                return Err("The Kokoro pack contains links or special files".into());
+            }
+        }
+        Ok(())
+    }
+    for e in fs::read_dir(&pack).map_err(|e| e.to_string())? {
+        let e = e.map_err(|e| e.to_string())?;
+        let kind = e.file_type().map_err(|e| e.to_string())?;
+        let name = e.file_name();
+        match name.to_str() {
+            Some("ATTRIBUTION.txt") if kind.is_file() => {}
+            Some("model" | "runtime") if kind.is_dir() => plain(&e.path())?,
+            _ => return Err("The Kokoro pack contains files FrameShift did not install".into()),
+        }
+    }
+    fs::remove_dir_all(&pack).map_err(|e| e.to_string())
 }
 pub fn remove(root: &Path) -> Result<(), String> {
     owned(root, false)?;
@@ -436,7 +555,7 @@ pub fn remove(root: &Path) -> Result<(), String> {
     let expected: BTreeSet<String> = assets()
         .iter()
         .map(|a| a.target.clone())
-        .chain(["ATTRIBUTION.txt".into()])
+        .chain(["ATTRIBUTION.txt".into(), "LICENSE-OpenRAIL-M.txt".into()])
         .collect();
     fn check(dir: &Path, base: &Path, expected: &BTreeSet<String>) -> Result<(), String> {
         for e in fs::read_dir(dir).map_err(|e| e.to_string())? {
@@ -504,83 +623,223 @@ pub fn trim_cache(root: &Path, limit: u64) -> Result<(), String> {
     }
     Ok(())
 }
-/// Used by the Kokoro engine, which runs on Windows only.
-#[cfg(any(windows, test))]
-pub fn cache_key(text: &str, voice: &str, rate: i32, threads: u32) -> String {
+/// Cached audio is keyed by everything that changes it, so a new pack, voice or language never replays old audio.
+pub fn cache_key(text: &str, voice: &str, language: &str, rate: i32, threads: u32) -> String {
     format!(
         "{:x}",
         Sha256::digest(
-            serde_json::to_vec(&(PACK, "kokoro", voice, text, rate, threads, "pcm16-v1")).unwrap()
+            serde_json::to_vec(&(PACK, voice, language, text, rate, threads, "pcm16-boost-v2"))
+                .expect("a tuple of strings and numbers serializes")
         )
     )
 }
-const NAMES: [&str; 28] = [
-    "af_alloy",
-    "af_aoede",
-    "af_bella",
-    "af_heart",
-    "af_jessica",
-    "af_kore",
-    "af_nicole",
-    "af_nova",
-    "af_river",
-    "af_sarah",
-    "af_sky",
-    "am_adam",
-    "am_echo",
-    "am_eric",
-    "am_fenrir",
-    "am_liam",
-    "am_michael",
-    "am_onyx",
-    "am_puck",
-    "am_santa",
-    "bf_alice",
-    "bf_emma",
-    "bf_isabella",
-    "bf_lily",
-    "bm_daniel",
-    "bm_fable",
-    "bm_george",
-    "bm_lewis",
+/// Elite Intel's Supertonic cast (`SupertonicVoices` there): stored name, sid in `voice.bin`, display name, male.
+/// The stored names are Elite Intel's, so a name means the same speaker in both apps. Sids must match the
+/// bundled `voice.bin`.
+const VOICES: [(&str, u8, &str, bool); 45] = [
+    ("F1", 0, "Astra", false),
+    ("F2", 1, "Lyra", false),
+    ("F3", 2, "Vesper", false),
+    ("F4", 3, "Nyx", false),
+    ("F5", 4, "Solara", false),
+    ("M1", 5, "Orion", true),
+    ("M2", 6, "Atlas", true),
+    ("M3", 7, "Rook", true),
+    ("M4", 8, "Cassian", true),
+    ("M5", 9, "Draven", true),
+    ("ALLOY", 10, "Alloy", false),
+    ("AOEDE", 11, "Aoede", false),
+    ("BELLA", 12, "Bella", false),
+    ("HEART", 13, "Heart", false),
+    ("JESSICA", 14, "Jessica", false),
+    ("KORE", 15, "Kore", false),
+    ("NICOLE", 16, "Nicole", false),
+    ("NOVA", 17, "Nova", false),
+    ("RIVER", 18, "River", false),
+    ("SARAH", 19, "Sarah", false),
+    ("SKY", 20, "Sky", false),
+    ("ADAM", 21, "Adam", true),
+    ("ECHO", 22, "Echo", true),
+    ("ERIC", 23, "Eric", true),
+    ("FENRIR", 24, "Fenrir", true),
+    ("LIAM", 25, "Liam", true),
+    ("MICHAEL", 26, "Michael", true),
+    ("ONYX", 27, "Onyx", true),
+    ("PUCK", 28, "Puck", true),
+    ("ALICE", 29, "Alice", false),
+    ("EMMA", 30, "Emma", false),
+    ("ISABELLA", 31, "Isabella", false),
+    ("LILY", 32, "Lily", false),
+    ("DANIEL", 33, "Daniel", true),
+    ("FABLE", 34, "Fable", true),
+    ("GEORGE", 35, "George", true),
+    ("LEWIS", 36, "Lewis", true),
+    ("ES_ALEX", 37, "Alejandro", true),
+    ("FR_SIWIS", 38, "Siwis", false),
+    ("HI_ALPHA", 39, "Alpha", false),
+    ("HI_BETA", 40, "Beta", false),
+    ("HI_OMEGA", 41, "Omega", true),
+    ("HI_PSI", 42, "Psi", true),
+    ("IT_NICOLA", 43, "Nicola", true),
+    ("PT_ALEX", 44, "Alexandre", true),
 ];
-/// Used by the Kokoro engine, which runs on Windows only.
-#[cfg(any(windows, test))]
-pub fn speaker(voice: &str) -> Option<(usize, bool)> {
-    let n = voice.strip_prefix("kokoro:")?;
-    NAMES
-        .iter()
-        .position(|v| *v == n)
-        .map(|i| (i, n.starts_with('b')))
+pub const VOICE_PREFIX: &str = "supertonic:";
+/// The voices a new install speaks with, chosen by the user: Draven (rate +3) for the male categories and Emma
+/// (rate 0) for Exobiology.
+pub const DEFAULT_MALE_VOICE: &str = "supertonic:M5";
+pub const DEFAULT_MALE_RATE: i32 = 3;
+pub const DEFAULT_FEMALE_VOICE: &str = "supertonic:EMMA";
+/// The sid of a Supertonic voice id (`supertonic:GEORGE`).
+pub fn speaker(voice: &str) -> Option<u8> {
+    let name = voice.strip_prefix(VOICE_PREFIX)?;
+    VOICES.iter().find(|v| v.0 == name).map(|v| v.1)
+}
+/// A voice saved before Supertonic replaced Kokoro becomes the Supertonic voice fitted to it (`kokoro:bm_george`
+/// is `supertonic:GEORGE`); a Kokoro voice with no fitted twin becomes the default voice. Other ids are kept.
+pub fn migrated_voice(voice: &str) -> String {
+    let Some(kokoro) = voice.strip_prefix("kokoro:") else {
+        return voice.into();
+    };
+    let name = kokoro
+        .split_once('_')
+        .map_or(kokoro, |(_, name)| name)
+        .to_ascii_uppercase();
+    if VOICES.iter().any(|v| v.0 == name) {
+        format!("{VOICE_PREFIX}{name}")
+    } else {
+        String::new()
+    }
 }
 pub fn library_voices(installed: bool) -> Vec<Value> {
-    NAMES.iter().map(|n|{
-    let british=n.starts_with('b');let female=n.as_bytes()[1]==b'f';let short=n.split('_').nth(1).unwrap();let mut chars=short.chars();let name=chars.next().unwrap().to_uppercase().to_string()+chars.as_str();
-    json!({"id":format!("kokoro:{n}"),"name":format!("{name} · Kokoro"),"provider":"Kokoro","language":"English","accent":if british{"British"}else{"American"},"gender":if female{"Female"}else{"Male"},"installed":installed,"downloadBytes":ARCHIVES.iter().map(|a|a.1).sum::<u64>()})
-}).collect()
+    let download = download_bytes();
+    VOICES
+        .iter()
+        .map(|(name, _, display, male)| {
+            json!({"id":format!("{VOICE_PREFIX}{name}"),"name":format!("{display} · Supertonic"),"provider":"Supertonic","language":"Multilingual","accent":"","gender":if *male {"Male"} else {"Female"},"installed":installed,"downloadBytes":download})
+        })
+        .collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     #[test]
-    fn catalogue_is_documented_and_consistent() {
+    #[ignore = "imports the real upstream archives; set FRAMESHIFT_VOICE_ARCHIVES to their folder"]
+    fn real_archives_install_a_verified_pack_on_this_platform() {
+        let folder = PathBuf::from(std::env::var("FRAMESHIFT_VOICE_ARCHIVES").unwrap());
+        let imports = archives()
+            .iter()
+            .map(|a| folder.join(a.url.rsplit('/').next().unwrap()))
+            .collect();
+        let root = std::env::temp_dir().join(format!("fs-voice-{}", std::process::id()));
+        let manager = Manager::new(root.clone(), EngineSettings::default());
+        let installed = install(&manager, Some(imports));
+        let verified = manager.verify();
+        let pack = root.join(PACK);
+        #[cfg(unix)]
+        let runner_mode = {
+            use std::os::unix::fs::PermissionsExt;
+            fs::metadata(pack.join("runtime/sherpa-onnx-offline-tts"))
+                .map(|m| m.permissions().mode() & 0o777)
+        };
+        let styles = fs::read(pack.join("model/voice.bin"));
+        let _ = fs::remove_dir_all(&root);
+        installed.unwrap();
+        assert_eq!(verified, Ok(true));
+        assert_eq!(
+            styles.unwrap(),
+            VOICE_STYLES,
+            "Elite Intel's voice.bin, not upstream's"
+        );
+        #[cfg(unix)]
+        assert_eq!(runner_mode.unwrap(), 0o755);
+    }
+    #[test]
+    fn catalogue_matches_elite_intel_sids() {
         let v = library_voices(false);
-        assert_eq!(v.len(), 28);
-        assert_eq!(speaker("kokoro:bm_george"), Some((26, true)));
-        assert_eq!(speaker("kokoro:am_michael"), Some((16, false)));
-        assert_eq!(v.iter().filter(|v| v["gender"] == "Male").count(), 13);
-        assert_eq!(v.iter().filter(|v| v["accent"] == "British").count(), 8);
-        assert!(speaker("kokoro:invented").is_none());
+        assert_eq!(v.len(), 45);
+        assert!(VOICES
+            .iter()
+            .enumerate()
+            .all(|(i, v)| usize::from(v.1) == i));
+        assert_eq!(speaker("supertonic:GEORGE"), Some(35));
+        assert_eq!(speaker("supertonic:F1"), Some(0));
+        assert_eq!(v.iter().filter(|v| v["gender"] == "Male").count(), 22);
+        assert!(speaker("supertonic:invented").is_none());
+        assert!(speaker("GEORGE").is_none());
+    }
+    #[test]
+    fn saved_kokoro_voices_become_their_fitted_supertonic_twins() {
+        assert_eq!(migrated_voice("kokoro:bm_george"), "supertonic:GEORGE");
+        assert_eq!(migrated_voice("kokoro:af_heart"), "supertonic:HEART");
+        assert_eq!(migrated_voice("kokoro:am_santa"), "");
+        assert_eq!(migrated_voice("windows-voice-token"), "windows-voice-token");
+        assert_eq!(migrated_voice("supertonic:NOVA"), "supertonic:NOVA");
+    }
+    #[test]
+    fn bundled_voice_styles_match_the_manifest() {
+        let bundled = assets()
+            .into_iter()
+            .find(|a| a.source == BUNDLED_VOICE_STYLES)
+            .expect("the manifest lists the bundled voice styles");
+        assert_eq!(bundled.target, "model/voice.bin");
+        assert_eq!(bundled.size, VOICE_STYLES.len() as u64);
+        assert_eq!(
+            format!("{:x}", Sha256::digest(VOICE_STYLES)),
+            bundled.sha256
+        );
+    }
+    fn legacy_pack(name: &str) -> (PathBuf, PathBuf) {
+        let root = std::env::temp_dir().join(format!("fs-legacy-{name}-{}", std::process::id()));
+        let pack = root.join(LEGACY_PACK);
+        fs::create_dir_all(pack.join("model/espeak-ng-data")).unwrap();
+        fs::create_dir_all(pack.join("runtime")).unwrap();
+        fs::write(pack.join("ATTRIBUTION.txt"), "a").unwrap();
+        fs::write(pack.join("model/model.int8.onnx"), "m").unwrap();
+        fs::write(pack.join("model/espeak-ng-data/en_dict"), "d").unwrap();
+        fs::write(pack.join("runtime/sherpa-onnx-offline-tts.exe"), "r").unwrap();
+        (root, pack)
+    }
+    #[test]
+    fn the_kokoro_pack_is_removed_when_it_holds_only_what_frameshift_installed() {
+        let (root, pack) = legacy_pack("clean");
+        let removed = remove_legacy_pack(&root);
+        let gone = !pack.exists();
+        fs::remove_dir_all(&root).unwrap();
+        assert_eq!(removed, Ok(()));
+        assert!(gone);
+        assert_eq!(remove_legacy_pack(&root), Ok(()), "no pack, nothing to do");
+    }
+    #[test]
+    fn the_kokoro_pack_is_kept_when_the_commander_added_files() {
+        let (root, pack) = legacy_pack("user");
+        fs::write(pack.join("my-notes.txt"), "mine").unwrap();
+        let removed = remove_legacy_pack(&root);
+        let kept = pack.join("my-notes.txt").exists();
+        fs::remove_dir_all(&root).unwrap();
+        assert!(removed.is_err());
+        assert!(kept);
+    }
+    #[cfg(unix)]
+    #[test]
+    fn the_kokoro_pack_is_kept_when_it_holds_a_link() {
+        let (root, pack) = legacy_pack("link");
+        std::os::unix::fs::symlink(&root, pack.join("model/elsewhere")).unwrap();
+        let removed = remove_legacy_pack(&root);
+        let kept = pack.exists();
+        fs::remove_dir_all(&root).unwrap();
+        assert!(removed.is_err());
+        assert!(kept);
     }
     #[test]
     fn cache_is_settings_sensitive() {
-        let k = cache_key("Hello", "kokoro:bf_emma", 0, 2);
+        let k = cache_key("Hello", "supertonic:EMMA", "en", 0, 2);
         for other in [
-            cache_key("hello", "kokoro:bf_emma", 0, 2),
-            cache_key("Hello", "kokoro:bm_george", 0, 2),
-            cache_key("Hello", "kokoro:bf_emma", 1, 2),
-            cache_key("Hello", "kokoro:bf_emma", 0, 1),
+            cache_key("hello", "supertonic:EMMA", "en", 0, 2),
+            cache_key("Hello", "supertonic:GEORGE", "en", 0, 2),
+            cache_key("Hello", "supertonic:EMMA", "de", 0, 2),
+            cache_key("Hello", "supertonic:EMMA", "en", 1, 2),
+            cache_key("Hello", "supertonic:EMMA", "en", 0, 1),
         ] {
             assert_ne!(k, other)
         }
@@ -590,7 +849,7 @@ mod tests {
         for p in ["../model", "/model", "C:/model", "a/../../b", "a\\..\\x"] {
             assert!(!archive_path_ok(Path::new(p)), "{p}")
         }
-        assert!(archive_path_ok(Path::new("model/espeak-ng-data/en_dict")));
+        assert!(archive_path_ok(Path::new("model/tts.json")));
     }
     #[test]
     fn refuses_unowned_storage() {
@@ -628,13 +887,27 @@ mod tests {
         assert_eq!((s.threads, s.cache_mb, s.timeout_seconds), (4, 512, 15));
     }
     #[test]
-    fn manifest_has_only_curated_executables() {
-        let a = assets();
-        assert_eq!(a.len(), 364);
-        assert_eq!(a.iter().filter(|f| f.target.ends_with(".exe")).count(), 1);
-        assert!(a
+    fn manifest_has_one_runner_per_platform_and_pinned_files() {
+        let m = manifest();
+        for platform in ["windows", "linux"] {
+            let runners = m
+                .files
+                .iter()
+                .filter(|f| {
+                    f.platform == platform
+                        && f.target.starts_with("runtime/sherpa-onnx-offline-tts")
+                })
+                .count();
+            assert_eq!(runners, 1, "{platform}");
+        }
+        assert_eq!(archives().len(), 2);
+        assert!(m
+            .files
             .iter()
             .all(|a| archive_path_ok(Path::new(&a.target)) && a.sha256.len() == 64));
+        assert!(m.archives.iter().all(|a| a
+            .url
+            .starts_with("https://github.com/k2-fsa/sherpa-onnx/releases/download/")));
     }
     #[test]
     fn archive_links_are_rejected_before_extraction() {

@@ -4,12 +4,19 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, VecDeque};
 
+use crate::voice_library::{
+    DEFAULT_FEMALE_VOICE, DEFAULT_MALE_RATE, DEFAULT_MALE_VOICE, VOICE_PREFIX,
+};
+
 pub const CATEGORIES: [&str; 4] = ["hge", "exobiology", "mining", "other"];
 pub const MAX_QUEUE: usize = 6;
 pub const MAX_AGE_MS: i64 = 20_000;
 pub const MAX_PLAY_MS: i64 = 25_000;
 pub const SUSPEND_MS: i64 = 5_000;
 pub const CATEGORY_COOLDOWN_MS: i64 = 1_500;
+/// The language every script below is written in, as Elite Intel names it (`docs/ELITE-INTEL.md`, "Speech").
+/// FrameShift is English-only today. Localisation replaces this with the language the scripts were rendered in.
+pub const SCRIPT_LANGUAGE: &str = "en";
 pub fn suspension_gap(previous: i64, current: i64) -> bool {
     current < previous || current - previous > SUSPEND_MS
 }
@@ -62,15 +69,7 @@ impl Default for Settings {
             output: String::new(),
             profiles: CATEGORIES
                 .iter()
-                .map(|c| {
-                    (
-                        c.to_string(),
-                        Profile {
-                            rate: if ["hge", "mining"].contains(c) { -1 } else { 0 },
-                            ..Default::default()
-                        },
-                    )
-                })
+                .map(|c| (c.to_string(), default_profile(c)))
                 .collect(),
             options: [
                 ("hgeConfirmed", true),
@@ -108,7 +107,7 @@ impl Settings {
             let p = self.profiles.entry(c.into()).or_default();
             p.rate = p.rate.clamp(-5, 5);
             p.volume = p.volume.min(100);
-            p.voice = bounded_id(&p.voice);
+            p.voice = bounded_id(&crate::voice_library::migrated_voice(&p.voice));
             p.fallback_voice = bounded_id(&p.fallback_voice);
         }
         for (k, v) in &defaults.options {
@@ -151,12 +150,52 @@ pub struct Catalog {
     pub voices: Vec<Voice>,
     pub outputs: Vec<Output>,
 }
+/// The profile a new install starts with: Draven at rate +3, or Emma for the female categories.
+pub fn default_profile(category: &str) -> Profile {
+    if preferred_gender(category) == "Female" {
+        Profile {
+            voice: DEFAULT_FEMALE_VOICE.into(),
+            ..Default::default()
+        }
+    } else {
+        Profile {
+            voice: DEFAULT_MALE_VOICE.into(),
+            rate: DEFAULT_MALE_RATE,
+            ..Default::default()
+        }
+    }
+}
+/// The voice and rate a profile asks for. WHY: a profile still on its category's default Supertonic voice and rate
+/// while that voice is not installed was never the commander's choice, so it speaks as automatic at rate 0 with no
+/// "requested voice unavailable" warning; Draven's +3 is not applied to a substitute voice. Once installed, the
+/// default voice speaks as chosen.
+pub fn requested_voice<'a>(
+    category: &str,
+    profile: &'a Profile,
+    catalog: &Catalog,
+) -> (&'a str, i32) {
+    let default = default_profile(category);
+    let untouched_default = profile.voice == default.voice && profile.rate == default.rate;
+    if untouched_default && !catalog.voices.iter().any(|v| v.id == profile.voice) {
+        return ("", 0);
+    }
+    (&profile.voice, profile.rate)
+}
 pub fn preferred_gender(category: &str) -> &'static str {
     if category == "exobiology" {
         "Female"
     } else {
         "Male"
     }
+}
+/// Whether a Tactical HUD alert of this priority is spoken. A line Elite Intel will speak follows the commander's
+/// Tactical HUD notification choices alone. Spoken locally, it also needs voice announcements on, the Other
+/// category on and, with "important only", an urgent priority (0 or 1).
+pub fn speaks_hud_alert(settings: &Settings, through_elite_intel: bool, priority: u8) -> bool {
+    through_elite_intel
+        || (settings.enabled
+            && settings.categories.get("other") == Some(&true)
+            && (!settings.important_only || priority <= 1))
 }
 pub fn select_voice<'a>(
     catalog: &'a Catalog,
@@ -167,11 +206,23 @@ pub fn select_voice<'a>(
         return Some((v, None));
     }
     let gender = preferred_gender(category);
+    // WHY this order: the default Supertonic voice for the category first, then a Windows system voice, so a
+    // missing pack still leaves Windows speaking in the right gender.
+    let default = if gender == "Female" {
+        DEFAULT_FEMALE_VOICE
+    } else {
+        DEFAULT_MALE_VOICE
+    };
+    let system = |v: &&Voice| !v.id.starts_with(VOICE_PREFIX);
+    let of_gender = |v: &&Voice| v.gender.eq_ignore_ascii_case(gender);
     let v = catalog
         .voices
         .iter()
-        .find(|v| !v.id.starts_with("kokoro:") && v.gender.eq_ignore_ascii_case(gender))
-        .or_else(|| catalog.voices.iter().find(|v| !v.id.starts_with("kokoro:")))?;
+        .find(|v| v.id == default)
+        .or_else(|| catalog.voices.iter().find(|v| system(v) && of_gender(v)))
+        .or_else(|| catalog.voices.iter().find(system))
+        .or_else(|| catalog.voices.iter().find(of_gender))
+        .or_else(|| catalog.voices.first())?;
     let warning = if !requested.is_empty() {
         Some(format!(
             "Requested voice unavailable. Using {} ({}).",
@@ -179,7 +230,7 @@ pub fn select_voice<'a>(
         ))
     } else if !v.gender.eq_ignore_ascii_case(gender) {
         Some(format!(
-            "No {gender} SAPI voice is available. Using {} ({}).",
+            "No {gender} voice is available. Using {} ({}).",
             v.name, v.gender
         ))
     } else {
@@ -214,17 +265,17 @@ pub fn select_profile<'a>(
     requested: &str,
 ) -> Option<(&'a Voice, Option<String>)> {
     let missing =
-        requested.starts_with("kokoro:") && !catalog.voices.iter().any(|v| v.id == requested);
+        requested.starts_with(VOICE_PREFIX) && !catalog.voices.iter().any(|v| v.id == requested);
     if missing && !profile.fallback_voice.is_empty() {
         if let Some(v) = catalog
             .voices
             .iter()
-            .find(|v| v.id == profile.fallback_voice && !v.id.starts_with("kokoro:"))
+            .find(|v| v.id == profile.fallback_voice && !v.id.starts_with(VOICE_PREFIX))
         {
             return Some((
                 v,
                 Some(format!(
-                    "Requested Kokoro voice unavailable. Windows fallback: {} ({}).",
+                    "Requested Supertonic voice unavailable. Windows fallback: {} ({}).",
                     v.name, v.gender
                 )),
             ));
@@ -247,14 +298,19 @@ pub fn play_job(
         .profiles
         .get(&job.script.category)
         .ok_or("Unknown voice profile")?;
-    let requested = job.preview_voice.as_deref().unwrap_or(&profile.voice);
+    let (requested, profile_rate) = match job.preview_voice.as_deref() {
+        Some(sample) => (sample, profile.rate),
+        None => requested_voice(&job.script.category, profile, catalog),
+    };
     let neural_missing =
-        requested.starts_with("kokoro:") && !catalog.voices.iter().any(|v| v.id == requested);
+        requested.starts_with(VOICE_PREFIX) && !catalog.voices.iter().any(|v| v.id == requested);
     if neural_missing && !provider.fallback_allowed() {
-        return Err("Selected Kokoro pack is unavailable and Windows fallback is disabled".into());
+        return Err(
+            "The Supertonic voice pack is unavailable and Windows fallback is disabled".into(),
+        );
     }
     let (voice, warning) = select_profile(catalog, &job.script.category, profile, requested)
-        .ok_or("No compatible Windows SAPI voices are available")?;
+        .ok_or("No voice is available. Install the Supertonic voices in the Voice Library.")?;
     if !settings.output.is_empty() && !catalog.outputs.iter().any(|o| o.id == settings.output) {
         return Err("Selected audio output is unavailable. Select an available output in Voice Announcements.".into());
     }
@@ -263,7 +319,7 @@ pub fn play_job(
         &job.script.text,
         &voice.id,
         &settings.output,
-        (settings.rate + profile.rate).clamp(-10, 10),
+        (settings.rate + profile_rate).clamp(-10, 10),
         ((settings.volume as u32 * profile.volume as u32) / 100) as u16,
     )?;
     Ok(Playback {
@@ -770,6 +826,20 @@ impl Scheduler {
             }
         }
         self.queue.push(job);
+    }
+    /// Whether a line waiting in the queue should cut off the one playing. A critical alert (priority 0) cuts
+    /// off any lower line, even an older line on its protected turn; an urgent line (priority 1) cuts off a
+    /// routine one that is not on its protected turn.
+    pub fn preempts(&self, playing: &Job, now: i64) -> bool {
+        let playing_priority = playing.script.priority;
+        self.queue
+            .iter()
+            .filter(|waiting| waiting.script.due <= now)
+            .any(|waiting| match waiting.script.priority {
+                0 => playing_priority > 0,
+                1 => !playing.protected && playing_priority > 1,
+                _ => false,
+            })
     }
     pub fn next(&mut self, now: i64) -> Option<Job> {
         self.queue.retain(|j| j.fresh(now, &self.context));

@@ -82,8 +82,11 @@ mod signals;
 #[cfg(feature = "desktop")]
 mod snapshot_stream;
 mod spansh_gate;
-#[cfg(all(feature = "desktop", windows))]
+mod speech_elite_intel;
+#[cfg(feature = "desktop")]
 mod speech_local;
+#[cfg(all(feature = "desktop", not(windows)))]
+mod speech_player;
 #[cfg(all(feature = "desktop", windows))]
 mod speech_windows;
 mod state;

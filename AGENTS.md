@@ -7,7 +7,7 @@ The user requires stable and development source branches and one public distribu
 - `preview`: the existing shared Preview channel.
 - `Domo1702/frameshift-command-releases`: public stable downloads/updater feed, not a third source branch.
 
-Commit and push all updates directly to `2.0.0` in reviewable commits. Run tests and builds on `2.0.0` or from a detached checkout of the exact commit being tested or packaged. Creating a branch for a feature, update or build requires an explicit user request. Use the combined Preview application and data identity. Preserve existing Preview features when adding another feature.
+Commit and push all updates directly to `2.0.0` in reviewable commits. Run tests and builds on `2.0.0` or from a detached checkout of the exact commit being tested or packaged. The one exception is the Preview builder container (`npm run desktop:preview:container`, `docs/PREVIEW-BUILDER.md`): the user's own tool for intermediate installers of the working tree, uncommitted changes included, to try a change as a user would and hand it to a particular tester before committing or pushing. Agents do not run it, and its installers are never releases or updater builds. Creating a branch for a feature, update or build requires an explicit user request. Use the combined Preview application and data identity. Preserve existing Preview features when adding another feature.
 
 Build the combined Preview through `scripts/build-preview.ps1` / `npm run desktop:preview`, using `src-tauri/tauri.preview.conf.json` and identity `com.frameshift.command.preview`. Legacy feature build scripts forward to this builder. Preview remains isolated from production data and production update installation.
 

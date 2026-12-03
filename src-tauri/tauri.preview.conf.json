@@ -66,6 +66,7 @@
     "resources": {
       "../data/licenses/EDDI-Apache-2.0.md": "_up_/data/licenses/EDDI-Apache-2.0.md",
       "../data/licenses/EliteDangerousRegionMap-MIT.txt": "_up_/data/licenses/EliteDangerousRegionMap-MIT.txt",
+      "../data/licenses/Supertonic-3-OpenRAIL-M.txt": "_up_/data/licenses/Supertonic-3-OpenRAIL-M.txt",
       "../.tools/tactical-hud/bundle/": "tactical-hud/",
       "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
     }

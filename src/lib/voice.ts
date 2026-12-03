@@ -5,6 +5,12 @@ import type { NotificationInput } from './notification-core';
 
 export const voiceCategories = ['hge', 'exobiology', 'mining', 'other'] as const;
 export type VoiceCategory = (typeof voiceCategories)[number];
+export const voiceCategoryLabels: Readonly<Record<VoiceCategory, string>> = {
+  hge: 'HGE',
+  exobiology: 'Exobiology',
+  mining: 'Mining',
+  other: 'Other',
+};
 export type VoiceProfile = { voice: string; fallbackVoice?: string; rate: number; volume: number };
 export type VoiceSettings = {
   enabled: boolean;
@@ -19,12 +25,23 @@ export type VoiceSettings = {
 };
 export type InstalledVoice = { id: string; name: string; gender: string; language: string };
 export type VoiceStatus = {
-  supported: boolean;
   provider: string;
   settings: VoiceSettings;
+  /** The profiles a new install starts with (`Settings::default` in Rust), offered as the recommended voices. */
+  defaultProfiles: Record<VoiceCategory, VoiceProfile>;
   catalog: { voices: InstalledVoice[]; outputs: { id: string; name: string }[] };
+  /** The OS the app runs on (`windows`, `linux`); only Windows has system voices and outputs. */
+  platform: string;
   profiles: Partial<
-    Record<VoiceCategory, { voice: InstalledVoice; fallback: string | null } | null>
+    Record<
+      VoiceCategory,
+      {
+        voice: InstalledVoice;
+        fallback: string | null;
+        /** The profile names its default Supertonic voice, not yet installed; automatic speaks until then. */
+        awaitingDefault: boolean;
+      } | null
+    >
   >;
   error: string | null;
   warning: string | null;

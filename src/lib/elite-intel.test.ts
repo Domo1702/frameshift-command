@@ -4,6 +4,8 @@ import {
   eliteIntelDefaultAddress,
   eliteIntelHgeTimeoutMs,
   eliteIntelPages,
+  eliteIntelSpeechReady,
+  isEliteIntelSpeechRequest,
   validateEliteIntelAddress,
 } from './elite-intel';
 import { coveringRadius, hgeVoiceMaterials } from './hge-voice-search';
@@ -49,12 +51,13 @@ class FakeSocket {
     this.readyState = 3;
     this.onclose?.call(this as unknown as WebSocket, new CloseEvent('close'));
   }
-  acknowledge() {
+  acknowledge(extra: Record<string, unknown> = {}) {
     this.message({
       version: 1,
       type: 'integration.registered',
       client: 'frameshift-command',
       ok: true,
+      ...extra,
     });
   }
 }
@@ -71,11 +74,13 @@ const config = { enabled: true, address: eliteIntelDefaultAddress, autoReconnect
 function fixture(saved: unknown = config) {
   const sockets: FakeSocket[] = [],
     navigate = vi.fn(),
+    speechFinished = vi.fn(),
     save = vi.fn().mockResolvedValue(undefined);
   const client = new EliteIntelClient({
     load: vi.fn().mockResolvedValue(saved),
     save,
     navigate,
+    speechFinished,
     createSocket: () => {
       const socket = new FakeSocket();
       sockets.push(socket);
@@ -83,7 +88,7 @@ function fixture(saved: unknown = config) {
     },
   });
   clients.push(client);
-  return { client, sockets, navigate, save };
+  return { client, sockets, navigate, save, speechFinished };
 }
 const request = (page = 'materials', id: unknown = '123', extra = {}) => ({
   version: 1,
@@ -102,49 +107,110 @@ async function ready() {
   return { ...f, socket: f.sockets[0] };
 }
 
-it('speaks only opted-in, current HUD announcements and correlates the queue receipt', async () => {
-  const { client, socket } = await ready();
-  const notice = {
-    id: 'notice-1',
-    text: 'shields offline',
-    expiresAt: Date.now() + 1000,
-    priority: 0,
-  };
-  expect(client.announceHud(notice)).toBe(false);
+const line = (id: string, critical = false) =>
+  ({ kind: 'announce', id, text: 'Shields down', lang: 'en', critical }) as const;
+async function speaking() {
+  const f = fixture({ ...config, hudSpeech: true });
+  await f.client.start();
+  f.sockets[0].open();
+  f.sockets[0].acknowledge({ speechLifecycle: true });
+  return { ...f, socket: f.sockets[0] };
+}
+
+it('hands lines to Elite Intel only when it offers the speech lifecycle and the switch is on', async () => {
+  const { client, socket, speechFinished } = await ready();
   await client.configure({ ...config, hudSpeech: true });
-  expect(client.announceHud(notice)).toBe(true);
-  const announcement = socket.sent.at(-1);
-  expect(announcement).toMatchObject({
-    version: 1,
-    type: 'announce',
-    source: 'frameshift-command',
-    text: 'shields offline',
-  });
-  expect(client.announceHud(notice)).toBe(false);
-  socket.message({ version: 1, type: 'announce_result', id: 'unrelated', ok: true });
-  expect(client.getSnapshot().hudSpeechStatus).toBe('waiting');
-  socket.message({ version: 1, type: 'announce_result', id: field(announcement, 'id'), ok: true });
-  expect(client.getSnapshot().hudSpeechStatus).toBe('accepted');
-  await vi.advanceTimersByTimeAsync(1001);
-  expect(client.announceHud({ ...notice, id: 'expired' })).toBe(false);
-  expect(client.testHudSpeech()).toBe(true);
-  await vi.advanceTimersByTimeAsync(5000);
-  expect(client.getSnapshot().hudSpeechStatus).toBe('unavailable');
-  expect(client.getSnapshot().phase).toBe('connected');
-  client.disconnect();
-  expect(client.testHudSpeech()).toBe(false);
+  expect(eliteIntelSpeechReady(client.getSnapshot())).toBe(false);
+  client.announce(line('sp-1'));
+  expect(speechFinished).toHaveBeenCalledWith('sp-1', 'undelivered');
+  expect(socket.sent.some((m) => field(m, 'type') === 'announce')).toBe(false);
+
+  const lifecycle = await speaking();
+  expect(eliteIntelSpeechReady(lifecycle.client.getSnapshot())).toBe(true);
+  await lifecycle.client.configure(config);
+  expect(eliteIntelSpeechReady(lifecycle.client.getSnapshot())).toBe(false);
 });
 
-it('limits routine speech and reserves capacity for one critical alert', async () => {
-  const { client, socket } = await ready();
-  await client.configure({ ...config, hudSpeech: true });
-  const notice = { text: 'activity update', expiresAt: Date.now() + 20000, priority: 3 };
-  for (let index = 0; index < 4; index++)
-    expect(client.announceHud({ ...notice, id: String(index) })).toBe(true);
-  expect(client.announceHud({ ...notice, id: 'routine' })).toBe(false);
-  expect(client.announceHud({ ...notice, id: 'critical', priority: 0 })).toBe(true);
-  expect(client.announceHud({ ...notice, id: 'second critical', priority: 0 })).toBe(false);
-  expect(socket.sent.filter((message) => field(message, 'type') === 'announce')).toHaveLength(5);
+it('reports each line finished once, when Elite Intel finishes or refuses it', async () => {
+  const { client, socket, speechFinished } = await speaking();
+  client.announce(line('sp-1', true));
+  expect(socket.sent.at(-1)).toEqual({
+    version: 1,
+    type: 'announce',
+    id: 'sp-1',
+    source: 'frameshift-command',
+    text: 'Shields down',
+    lang: 'en',
+    critical: true,
+  });
+  socket.message({ version: 1, type: 'announce_result', id: 'sp-1', ok: true });
+  socket.message({ version: 1, type: 'announce_finished', id: 'unrelated', ok: true });
+  expect(speechFinished).not.toHaveBeenCalled();
+  socket.message({ version: 1, type: 'announce_finished', id: 'sp-1', ok: true });
+  socket.message({ version: 1, type: 'announce_finished', id: 'sp-1', ok: true });
+  expect(speechFinished).toHaveBeenCalledTimes(1);
+  expect(speechFinished).toHaveBeenLastCalledWith('sp-1', 'finished');
+
+  client.announce(line('sp-2'));
+  socket.message({ version: 1, type: 'announce_result', id: 'sp-2', ok: false });
+  expect(speechFinished).toHaveBeenLastCalledWith('sp-2', 'failed');
+});
+
+it('cancels only unfinished lines, reports them cut off when the connection drops and hands the next line back', async () => {
+  const { client, socket, speechFinished } = await speaking();
+  client.announce(line('sp-1'));
+  client.cancelAnnouncement('sp-1');
+  client.cancelAnnouncement('unknown');
+  expect(socket.sent.filter((m) => field(m, 'type') === 'announce_cancel')).toEqual([
+    { version: 1, type: 'announce_cancel', id: 'sp-1', source: 'frameshift-command' },
+  ]);
+  socket.close();
+  expect(speechFinished).toHaveBeenCalledWith('sp-1', 'disconnected');
+  // The speech worker can hand over the next line before it hears that Elite Intel is gone.
+  client.announce(line('sp-2'));
+  expect(speechFinished).toHaveBeenLastCalledWith('sp-2', 'undelivered');
+  expect(socket.sent.some((m) => field(m, 'id') === 'sp-2')).toBe(false);
+});
+
+it('accepts only well-formed speech requests from the speech worker', () => {
+  const announce = {
+    kind: 'announce',
+    id: 'sp-1',
+    text: 'Shields down',
+    lang: 'en',
+    critical: false,
+  };
+  expect(isEliteIntelSpeechRequest(announce)).toBe(true);
+  expect(isEliteIntelSpeechRequest({ kind: 'cancel', id: 'sp-1' })).toBe(true);
+  for (const broken of [
+    null,
+    'sp-1',
+    [announce],
+    { ...announce, id: 1 },
+    { ...announce, kind: 'speak' },
+    { ...announce, text: undefined },
+    { ...announce, lang: null },
+    { ...announce, critical: 'no' },
+    { kind: 'cancel' },
+  ])
+    expect(isEliteIntelSpeechRequest(broken)).toBe(false);
+});
+
+it('tests Elite Intel speech on demand and correlates the receipt', async () => {
+  const { client, socket, speechFinished } = await speaking();
+  expect(client.testSpeech()).toBe(true);
+  const test = socket.sent.at(-1);
+  expect(test).toMatchObject({ type: 'announce', text: 'FrameShift speech test.', lang: 'en' });
+  expect(client.getSnapshot().speechTestStatus).toBe('waiting');
+  socket.message({ version: 1, type: 'announce_result', id: field(test, 'id'), ok: true });
+  expect(client.getSnapshot().speechTestStatus).toBe('accepted');
+  socket.message({ version: 1, type: 'announce_finished', id: field(test, 'id'), ok: true });
+  expect(speechFinished).not.toHaveBeenCalled();
+  expect(client.testSpeech()).toBe(true);
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(client.getSnapshot().speechTestStatus).toBe('unavailable');
+  client.disconnect();
+  expect(client.testSpeech()).toBe(false);
 });
 
 it('defaults to disabled and validates local addresses without credentials', async () => {

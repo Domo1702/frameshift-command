@@ -197,6 +197,7 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
         );
       if (name === 'notification_overlay_present') return true;
       if (name === 'notification_sound') return;
+      if (name === 'voice_elite_intel_ready' || name === 'voice_elite_intel_finished') return;
       if (name === 'api_key_configured') return false;
       if (name === 'detect_directory') return null;
       if (name === 'list_builds')

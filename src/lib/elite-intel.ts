@@ -3,6 +3,8 @@ import { coveringRadius, hgeVoiceMaterials, type HgeVoiceOutcome } from './hge-v
 import type { SearchRadius } from './search-preferences';
 import type { ShipBuildVoice } from './ship-build-voice';
 import type { RouteVoice } from './route-voice';
+import type { EliteIntelLineOutcome } from './generated/EliteIntelLineOutcome';
+import type { EliteIntelSpeechRequest } from './generated/EliteIntelSpeechRequest';
 
 /** Runs a search on the HGE Finder page as the commander would; `radius` is one the page offers. */
 type HgeSearch = (
@@ -127,14 +129,11 @@ export type EliteIntelConfig = {
   enabled: boolean;
   address: string;
   autoReconnect: boolean;
+  /** The "Speak through Elite Intel" switch. The stored name predates speech beyond Tactical HUD alerts. */
   hudSpeech?: true;
 };
-export type HudSpeech = {
-  id: string;
-  text: string;
-  expiresAt: number;
-  priority: number;
-};
+/** A line FrameShift's speech worker hands Elite Intel (`docs/ELITE-INTEL.md`, "Speech"). */
+export type EliteIntelAnnouncement = Extract<EliteIntelSpeechRequest, { kind: 'announce' }>;
 export type EliteIntelPhase =
   | 'disabled'
   | 'loading'
@@ -150,8 +149,18 @@ export type EliteIntelState = {
   detail: string;
   loaded: boolean;
   lastOpened: string | null;
-  hudSpeechStatus: 'untested' | 'waiting' | 'accepted' | 'refused' | 'unavailable';
+  /** Elite Intel acknowledged registration with `speechLifecycle`, so it can speak FrameShift's lines. */
+  speechLifecycle: boolean;
+  speechTestStatus: 'untested' | 'waiting' | 'accepted' | 'refused' | 'unavailable';
 };
+/**
+ * The fixed line the speech test sends. Its `lang` is the language of this sentence, written here; it is not
+ * `SCRIPT_LANGUAGE`, which describes the announcement scripts in Rust. Localising the test means changing both here.
+ */
+const speechTestLine = { text: 'FrameShift speech test.', lang: 'en' } as const;
+/** Whether FrameShift's speech should go to Elite Intel now. */
+export const eliteIntelSpeechReady = (state: EliteIntelState) =>
+  state.phase === 'connected' && state.speechLifecycle && state.config.hudSpeech === true;
 type Socket = Pick<
   WebSocket,
   'readyState' | 'onopen' | 'onmessage' | 'onerror' | 'onclose' | 'send' | 'close'
@@ -214,6 +223,17 @@ const defaultConfig = (): EliteIntelConfig => ({
 });
 const object = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && !Array.isArray(v);
+/** Checks a speech request from the speech worker (the `elite-intel-speech` event) before it is trusted. */
+export function isEliteIntelSpeechRequest(value: unknown): value is EliteIntelSpeechRequest {
+  if (!object(value) || typeof value.id !== 'string') return false;
+  if (value.kind === 'cancel') return true;
+  return (
+    value.kind === 'announce' &&
+    typeof value.text === 'string' &&
+    typeof value.lang === 'string' &&
+    typeof value.critical === 'boolean'
+  );
+}
 
 export class EliteIntelClient {
   private state: EliteIntelState = {
@@ -222,7 +242,8 @@ export class EliteIntelClient {
     detail: 'Connection is off.',
     loaded: false,
     lastOpened: null,
-    hudSpeechStatus: 'untested',
+    speechLifecycle: false,
+    speechTestStatus: 'untested',
   };
   private listeners = new Set<() => void>();
   private running = false;
@@ -238,10 +259,10 @@ export class EliteIntelClient {
   private pending: Pending | undefined;
   private hgePending: HgePending | undefined;
   private cache = new Map<string, CacheEntry>();
-  private speechRequest = 0;
-  private speechPending = new Map<string, ReturnType<typeof setTimeout>>();
-  private speechTimes: number[] = [];
-  private spoken = new Set<string>();
+  private speechTests = 0;
+  private speechTestPending = new Map<string, ReturnType<typeof setTimeout>>();
+  /** Lines handed to Elite Intel that it has not yet reported finished. */
+  private unfinished = new Set<string>();
   constructor(
     private deps: {
       load: () => Promise<unknown>;
@@ -259,6 +280,8 @@ export class EliteIntelClient {
       shipBuilds?: ShipBuildVoice;
       /** Answers the route tools from the saved routes. Without it, they are not declared to Elite Intel. */
       routes?: RouteVoice;
+      /** Tells the speech worker how a line it handed over ended. */
+      speechFinished?: (id: string, outcome: EliteIntelLineOutcome) => void;
       createSocket?: (address: string) => Socket;
     },
   ) {}
@@ -327,7 +350,8 @@ export class EliteIntelClient {
     }
     this.hgePending = undefined;
     this.cache.clear();
-    this.clearSpeech();
+    this.clearSpeechTests();
+    this.settleUnfinished();
     const socket = this.socket;
     this.socket = null;
     if (socket) {
@@ -356,10 +380,10 @@ export class EliteIntelClient {
       throw Error('Could not save connection settings. Please try again.');
     }
     if (!this.running || lifecycle !== this.lifecycle) return;
-    if (previous.hudSpeech !== config.hudSpeech) this.clearSpeech();
+    if (previous.hudSpeech !== config.hudSpeech) this.clearSpeechTests();
     this.update({
       config,
-      ...(previous.hudSpeech !== config.hudSpeech ? { hudSpeechStatus: 'untested' as const } : {}),
+      ...(previous.hudSpeech !== config.hudSpeech ? { speechTestStatus: 'untested' as const } : {}),
     });
     if (!config.enabled) {
       this.teardown();
@@ -396,7 +420,8 @@ export class EliteIntelClient {
     this.update({
       phase: 'connecting',
       detail: 'Connecting to Elite Intel…',
-      hudSpeechStatus: 'untested',
+      speechLifecycle: false,
+      speechTestStatus: 'untested',
     });
     let socket: Socket;
     try {
@@ -493,65 +518,76 @@ export class EliteIntelClient {
       return false;
     }
   }
-  private clearSpeech() {
-    for (const timeout of this.speechPending.values()) clearTimeout(timeout);
-    this.speechPending.clear();
-  }
-  announceHud(notice: HudSpeech) {
-    const now = Date.now();
-    if (
-      this.state.phase !== 'connected' ||
-      this.state.config.hudSpeech !== true ||
-      notice.expiresAt <= now ||
-      this.spoken.has(notice.id)
-    )
-      return false;
-    this.speechTimes = this.speechTimes.filter((at) => now - at < 10000);
-    // Keep an eligible slot for a critical notice when routine speech fills the window.
-    if (this.speechTimes.length >= (notice.priority === 0 ? 5 : 4)) return false;
-    const id = `hud-${this.epoch}-${++this.speechRequest}`;
-    if (
-      !this.send({
+  /**
+   * Hands one line to Elite Intel. A line that cannot be sent is reported undelivered at once: nothing reached
+   * Elite Intel, so the speech worker speaks it locally instead of losing it.
+   */
+  announce(line: EliteIntelAnnouncement) {
+    const sent =
+      eliteIntelSpeechReady(this.state) &&
+      this.send({
         version: 1,
         type: 'announce',
-        id,
+        id: line.id,
         source: 'frameshift-command',
-        text: notice.text,
-      })
-    )
-      return false;
-    this.speechTimes.push(now);
-    this.spoken.add(notice.id);
-    for (const oldest of this.spoken) {
-      if (this.spoken.size <= 128) break;
-      this.spoken.delete(oldest);
-    }
-    this.speechPending.set(
+        text: line.text,
+        lang: line.lang,
+        critical: line.critical,
+      });
+    if (sent) this.unfinished.add(line.id);
+    else this.deps.speechFinished?.(line.id, 'undelivered');
+  }
+  /** Withdraws a line that went stale. Elite Intel still reports it finished. */
+  cancelAnnouncement(id: string) {
+    if (this.unfinished.has(id))
+      this.send({ version: 1, type: 'announce_cancel', id, source: 'frameshift-command' });
+  }
+  /** Asks Elite Intel to speak a fixed line now, so the commander can hear that speech works. */
+  testSpeech() {
+    if (!eliteIntelSpeechReady(this.state)) return false;
+    const id = `test-${this.epoch}-${++this.speechTests}`;
+    const sent = this.send({
+      version: 1,
+      type: 'announce',
+      id,
+      source: 'frameshift-command',
+      ...speechTestLine,
+    });
+    if (!sent) return false;
+    this.speechTestPending.set(
       id,
       setTimeout(() => {
-        this.speechPending.delete(id);
-        this.update({ hudSpeechStatus: 'unavailable' });
+        this.speechTestPending.delete(id);
+        this.update({ speechTestStatus: 'unavailable' });
       }, 5000),
     );
-    this.update({ hudSpeechStatus: 'waiting' });
+    this.update({ speechTestStatus: 'waiting' });
     return true;
   }
-  testHudSpeech() {
-    return this.announceHud({
-      id: `test-${this.epoch}-${this.speechRequest}`,
-      text: 'FrameShift Tactical HUD speech test.',
-      expiresAt: Date.now() + 5000,
-      priority: 3,
-    });
+  private clearSpeechTests() {
+    for (const timeout of this.speechTestPending.values()) clearTimeout(timeout);
+    this.speechTestPending.clear();
+  }
+  // WHY: Elite Intel will never report a line unfinished when the connection drops, so the speech worker hears
+  // it now and moves on; the next line goes local.
+  private settleUnfinished() {
+    for (const id of this.unfinished) this.deps.speechFinished?.(id, 'disconnected');
+    this.unfinished.clear();
   }
   private receiveSpeech(value: Record<string, unknown>) {
     if (value.version !== 1 || typeof value.id !== 'string' || typeof value.ok !== 'boolean')
       return;
-    const timeout = this.speechPending.get(value.id);
-    if (timeout === undefined) return;
-    clearTimeout(timeout);
-    this.speechPending.delete(value.id);
-    this.update({ hudSpeechStatus: value.ok ? 'accepted' : 'refused' });
+    const test = this.speechTestPending.get(value.id);
+    if (test !== undefined && value.type === 'announce_result') {
+      clearTimeout(test);
+      this.speechTestPending.delete(value.id);
+      this.update({ speechTestStatus: value.ok ? 'accepted' : 'refused' });
+      return;
+    }
+    // An accepted line stays unfinished until announce_finished; a refused one is over now.
+    if (value.type === 'announce_result' && value.ok) return;
+    if (!this.unfinished.delete(value.id)) return;
+    this.deps.speechFinished?.(value.id, value.ok ? 'finished' : 'failed');
   }
   private result(id: string, code: string, message: string): Result {
     return {
@@ -574,7 +610,7 @@ export class EliteIntelClient {
       return;
     }
     if (!object(value)) return;
-    if (value.type === 'announce_result') {
+    if (value.type === 'announce_result' || value.type === 'announce_finished') {
       this.receiveSpeech(value);
       return;
     }
@@ -599,6 +635,7 @@ export class EliteIntelClient {
       this.update({
         phase: 'connected',
         detail: 'Connected. Elite Intel can open the advertised FrameShift pages.',
+        speechLifecycle: value.speechLifecycle === true,
       });
       return;
     }
