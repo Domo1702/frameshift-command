@@ -4,6 +4,7 @@ on:
   push:
     branches: [2.0.0]
     paths:
+      - 'package-lock.json'
       - 'src-tauri/tauri.preview.conf.json'
       - 'src-tauri/Cargo.lock'
       - '.github/workflows/windows-preview.yml'
