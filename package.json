@@ -9,6 +9,7 @@
     "build:preview": "tsc -b && vite build --mode preview --outDir dist-preview",
     "build:hud": "node scripts/build-tactical-hud.mjs",
     "desktop:preview:linux": "node scripts/build-preview-linux.mjs",
+    "desktop:preview:container": "node scripts/build-preview-container.mjs",
     "desktop:preview": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-preview.ps1",
     "test": "vitest run",
     "test:ui": "playwright test",
