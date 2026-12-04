@@ -1,7 +1,13 @@
 # Building Preview installers for testers
 
 Two ways to make the combined Preview installers without owning both operating systems. Neither publishes anything:
-the files go only to the people you hand them to. Both build a committed revision, so commit before building.
+the files go only to the people you hand them to.
+
+The container is for intermediate builds. It builds whatever branch is checked out, uncommitted changes included, so
+you can install a change and use it as a user would, then hand the installer to a particular tester (for example a
+Windows build from a Linux machine) and get a confirmation or a bug report before committing and pushing. It is a
+person's tool: agents do not run it (`AGENTS.md`), and its installers are never releases or updater builds. GitHub
+Actions builds pushed commits.
 
 | Route | Linux packages | Windows installer | Runs on |
 | --- | --- | --- | --- |
@@ -17,9 +23,14 @@ npm run desktop:preview:container -- windows # Windows installer only
 ```
 
 The script builds the image from `packaging/preview-builder/` (the first run downloads several gigabytes and takes a
-while; later runs reuse the cached layers), clones the repository inside the container at the current `HEAD` commit
-and builds from that clean clone. Uncommitted changes are not included; the script warns when there are any. The
-installers and `SHA256SUMS.txt` land in `.tools/preview/delivery/<version>-<commit>/`. Crate, npm and compile caches
+while; later runs reuse the cached layers), and builds the working tree of the current branch from a clean clone inside the container. With uncommitted
+changes, the script first writes the working tree (tracked and new, not ignored, files) as a snapshot commit through a
+temporary index; the branch, index and refs are untouched, and the container fetches the snapshot by ID. The
+installers and `SHA256SUMS.txt` land in `.tools/preview/delivery/<version>-<commit>/`, or
+`<version>-<commit>-wip-<snapshot>/` with uncommitted changes. The snapshot carries HEAD's dates, so the same working
+tree always gives the same folder; `node scripts/build-preview-container.mjs --label` prints it, so another script can
+find the build for what is on disk. New files are included unless git ignores them, so keep stray local files out of the
+tree or ignored. Crate, npm and compile caches
 live in the `frameshift-preview-cargo`, `frameshift-preview-npm` and `frameshift-preview-target` volumes; remove them
 to start from scratch.
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs inside the preview builder image. Clones the mounted repository at one commit, builds the requested
-# Preview installers and copies them, with SHA-256 checksums, to /out.
+# Preview installers and copies them, with SHA-256 checksums, to /out. The commit may be a working tree snapshot
+# that no branch points to; it is fetched by ID.
 #   build.sh <commit> <linux|windows|all>
 set -euo pipefail
 
@@ -15,6 +16,7 @@ main() {
   # WHY: a fresh clone builds exactly the named commit (AGENTS.md) and keeps the host's node_modules, which may hold
   # Windows binaries, out of the build.
   git clone --quiet --no-hardlinks /src /work
+  git -C /work fetch --quiet origin "$commit"
   git -C /work checkout --quiet --detach "$commit"
   cd /work
   npm ci --no-audit --no-fund

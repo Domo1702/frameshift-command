@@ -5,6 +5,7 @@ import type { CommandName } from '../lib/generated/commands';
 import {
   configureVoice,
   voiceCategories,
+  voiceCategoryLabels,
   type VoiceStatus,
   type VoiceCategory,
 } from '../lib/voice';
@@ -14,9 +15,24 @@ import {
   withVoiceAssignment,
   type LibraryStatus,
   type LibraryVoice,
+  supertonicVoicePrefix,
 } from '../lib/voice-library';
+/**
+ * `Setup` is the first-run screen where there are no system voices (not Windows): only the voice pack install,
+ * before anything else can be configured.
+ */
 export type VoiceSection =
-  'General' | 'Voice Assignments' | 'Voice Library' | 'Speech Engines' | 'Advanced';
+  'Setup' | 'General' | 'Voice Assignments' | 'Voice Library' | 'Speech Engines' | 'Advanced';
+/** The recommended (default) voice per category, by name: `HGE: Draven, rate +3 · Exobiology: Emma · ...`. */
+function recommendedSummary(status: VoiceStatus) {
+  return voiceCategories
+    .map((c) => {
+      const { voice, rate } = status.defaultProfiles[c];
+      const name = status.catalog.voices.find((v) => v.id === voice)?.name.split(' · ')[0] ?? voice;
+      return `${voiceCategoryLabels[c]}: ${name}${rate ? `, rate ${rate > 0 ? '+' : ''}${rate}` : ''}`;
+    })
+    .join(' · ');
+}
 export function VoiceLibrary({
   library,
   status,
@@ -48,8 +64,9 @@ export function VoiceLibrary({
       setPending(false);
     }
   }
+  const onWindows = status.platform === 'windows';
   const windows: LibraryVoice[] = status.catalog.voices
-    .filter((v) => !v.id.startsWith('kokoro:'))
+    .filter((v) => !v.id.startsWith(supertonicVoicePrefix))
     .map((v) => ({
       ...v,
       provider: 'Windows TTS',
@@ -67,10 +84,10 @@ export function VoiceLibrary({
       },
     });
   const pack = library && (
-    <section className="voice-pack" aria-label="Kokoro voice pack">
+    <section className="voice-pack" aria-label="Supertonic voice pack">
       <div>
-        <h3>Kokoro · Local neural voices</h3>
-        <p>28 English voices · American &amp; British · CPU · Offline after installation</p>
+        <h3>Supertonic · Local neural voices</h3>
+        <p>45 voices shared with Elite Intel · Multilingual · CPU · Offline after installation</p>
         <p className="subtle">
           Shared download {voiceBytes(library.downloadBytes)} · Installed{' '}
           {voiceBytes(library.installedBytes)}. No Python or cloud account required.
@@ -89,7 +106,7 @@ export function VoiceLibrary({
             disabled={pending || library.busy}
             onClick={() => void action('voice_library_install')}
           >
-            Download &amp; install Kokoro
+            Download &amp; install Supertonic
           </button>
         )}
         {!library.present && (
@@ -99,7 +116,7 @@ export function VoiceLibrary({
               void (async () => {
                 const files = await open({
                   multiple: true,
-                  filters: [{ name: 'Official Kokoro/runtime archives', extensions: ['bz2'] }],
+                  filters: [{ name: 'Official Supertonic/runtime archives', extensions: ['bz2'] }],
                 });
                 if (files)
                   await action('voice_library_install', {
@@ -146,10 +163,10 @@ export function VoiceLibrary({
         <summary>Import details, sources &amp; licences</summary>
         <p>
           Install only on request. Imports require both unmodified, pinned upstream archives.
-          SHA-256 verification is mandatory. Model: Apache 2.0; runtime includes Apache/MIT and GPL
-          phonemization components.{' '}
+          SHA-256 verification is mandatory. Model and voices: OpenRAIL-M; runtime includes
+          Apache/MIT and GPL phonemization components.{' '}
           <a
-            href="https://github.com/k2-fsa/sherpa-onnx/tree/v1.12.38"
+            href="https://github.com/k2-fsa/sherpa-onnx/tree/v1.13.8"
             target="_blank"
             rel="noreferrer"
           >
@@ -160,6 +177,20 @@ export function VoiceLibrary({
       </details>
     </section>
   );
+  if (section === 'Setup')
+    return (
+      <div className="voice-library">
+        <section className="voice-pack">
+          <h3>Install the voice engine</h3>
+          <p>
+            FrameShift speaks its announcements with Supertonic 3: the same 45 voices as Elite
+            Intel, generated on your computer. Install it once to turn on and configure voice
+            announcements. It works offline afterwards.
+          </p>
+        </section>
+        {pack}
+      </div>
+    );
   return (
     <div className="voice-library">
       {section === 'Voice Library' && (
@@ -168,28 +199,29 @@ export function VoiceLibrary({
           {library?.installed &&
             !library.settings.recommendationsDismissed &&
             voiceCategories.some(
-              (c) => !status.settings.profiles[c].voice.startsWith('kokoro:'),
+              (c) => !status.settings.profiles[c].voice.startsWith(supertonicVoicePrefix),
             ) && (
               <div className="voice-pack">
                 <h3>Recommended category voices</h3>
                 <p>
-                  George · HGE, Emma · Exobiology, Michael · Mining, Daniel · Other. Your current
-                  Windows choice is retained for fallback.
+                  {recommendedSummary(status)}.
+                  {onWindows && ' Your current Windows choice is retained for fallback.'}
                 </p>
                 <button
                   onClick={() => {
-                    const recommended: Record<VoiceCategory, string> = {
-                      hge: 'kokoro:bm_george',
-                      exobiology: 'kokoro:bf_emma',
-                      mining: 'kokoro:am_michael',
-                      other: 'kokoro:bm_daniel',
-                    };
+                    const recommended = status.defaultProfiles;
                     configureVoice({
                       ...status.settings,
                       profiles: Object.fromEntries(
                         voiceCategories.map((c) => [
                           c,
-                          withVoiceAssignment(status.settings.profiles[c], recommended[c]),
+                          {
+                            ...withVoiceAssignment(
+                              status.settings.profiles[c],
+                              recommended[c].voice,
+                            ),
+                            rate: recommended[c].rate,
+                          },
                         ]),
                       ) as VoiceStatus['settings']['profiles'],
                     });
@@ -198,7 +230,7 @@ export function VoiceLibrary({
                     });
                   }}
                 >
-                  Apply recommended Kokoro voices
+                  Apply recommended Supertonic voices
                 </button>
                 <button
                   onClick={() =>
@@ -231,9 +263,9 @@ export function VoiceLibrary({
             </label>
             {Object.entries({
               gender: ['Male', 'Female'],
-              language: ['English'],
+              language: ['English', 'Multilingual'],
               accent: ['American', 'British'],
-              provider: ['Kokoro', 'Windows TTS'],
+              provider: onWindows ? ['Supertonic', 'Windows TTS'] : ['Supertonic'],
               availability: ['installed', 'download'],
             }).map(([key, options]) => (
               <label key={key}>
@@ -304,13 +336,15 @@ export function VoiceLibrary({
       )}
       {section === 'Speech Engines' && (
         <>
-          <section className="voice-pack">
-            <h3>Windows TTS · Installed</h3>
-            <p>
-              {windows.length} Microsoft desktop voices. Existing SAPI output routing and
-              preferences are retained.
-            </p>
-          </section>
+          {onWindows && (
+            <section className="voice-pack">
+              <h3>Windows TTS · Installed</h3>
+              <p>
+                {windows.length} Microsoft desktop voices. Existing SAPI output routing and
+                preferences are retained.
+              </p>
+            </section>
+          )}
           {pack}
           <section className="voice-pack">
             <h3>Optional engines</h3>
@@ -319,8 +353,8 @@ export function VoiceLibrary({
               build. No model download or background service is started for them.
             </p>
             <p className="subtle">
-              Kokoro uses CPU inference. GPU acceleration and advanced voice design have not been
-              validated; no acceleration is claimed.
+              Supertonic uses CPU inference. GPU acceleration and advanced voice design have not
+              been validated; no acceleration is claimed.
             </p>
           </section>
         </>
@@ -357,18 +391,20 @@ export function VoiceLibrary({
                   />
                 </label>
               ))}
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={library.settings.fallback}
-                  onChange={(e) =>
-                    void action('voice_library_configure', {
-                      settings: { ...library.settings, fallback: e.target.checked },
-                    })
-                  }
-                />
-                Use Windows speech if neural generation fails or times out
-              </label>
+              {onWindows && (
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={library.settings.fallback}
+                    onChange={(e) =>
+                      void action('voice_library_configure', {
+                        settings: { ...library.settings, fallback: e.target.checked },
+                      })
+                    }
+                  />
+                  Use Windows speech if neural generation fails or times out
+                </label>
+              )}
             </div>
           </section>
           <section className="voice-pack">

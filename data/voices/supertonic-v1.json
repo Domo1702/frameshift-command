@@ -1,0 +1,116 @@
+{
+  "id": "supertonic-3-int8-sherpa-1.13.8",
+  "archives": [
+    {
+      "platform": "windows",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-v1.13.8-win-x64-shared-MT-Release.tar.bz2",
+      "sha256": "6dffdc715a4465b989446a6105265d2cb345e7101591a17d35534b6758f6e8df",
+      "size": 24805859
+    },
+    {
+      "platform": "linux",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-v1.13.8-linux-x64-shared.tar.bz2",
+      "sha256": "c0bdb7907d3a74bba1d55d22bf4d9fa75586cf1530614ebe88a27b9118e015c4",
+      "size": 28156791
+    },
+    {
+      "platform": "all",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2",
+      "sha256": "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427",
+      "size": 128774318
+    }
+  ],
+  "files": [
+    {
+      "platform": "windows",
+      "source": "sherpa-onnx-v1.13.8-win-x64-shared-MT-Release/bin/sherpa-onnx-offline-tts.exe",
+      "target": "runtime/sherpa-onnx-offline-tts.exe",
+      "size": 2768896,
+      "sha256": "17ae204c3d82e05a15d96c37e57ddd6210e9ffe27d1f0408d99ea54ba1b2d2f6"
+    },
+    {
+      "platform": "windows",
+      "source": "sherpa-onnx-v1.13.8-win-x64-shared-MT-Release/bin/onnxruntime.dll",
+      "target": "runtime/onnxruntime.dll",
+      "size": 17799168,
+      "sha256": "7f66f939a881baf4f46a2216496798edf4a1429878b646d12674aa62f27d8a25"
+    },
+    {
+      "platform": "windows",
+      "source": "sherpa-onnx-v1.13.8-win-x64-shared-MT-Release/bin/onnxruntime_providers_shared.dll",
+      "target": "runtime/onnxruntime_providers_shared.dll",
+      "size": 104960,
+      "sha256": "551d0e1fe4c227d8542314ba718d52f4379e0c7bfe729a37c59833a884e27b4d"
+    },
+    {
+      "platform": "linux",
+      "source": "sherpa-onnx-v1.13.8-linux-x64-shared/bin/sherpa-onnx-offline-tts",
+      "target": "runtime/sherpa-onnx-offline-tts",
+      "size": 2551488,
+      "sha256": "dde4fbd93181de356d9dc32cd734407be0da64c10ad5883a5a1a1328e9fbc879"
+    },
+    {
+      "platform": "linux",
+      "source": "sherpa-onnx-v1.13.8-linux-x64-shared/lib/libonnxruntime.so",
+      "target": "runtime/libonnxruntime.so",
+      "size": 27026609,
+      "sha256": "4b3607aebd1784b26b6f9b20e4bd974c7ab8287043e4d095cb7d2cb40b5e566e"
+    },
+    {
+      "platform": "all",
+      "source": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11/duration_predictor.int8.onnx",
+      "target": "model/duration_predictor.int8.onnx",
+      "size": 3700147,
+      "sha256": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db"
+    },
+    {
+      "platform": "all",
+      "source": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11/text_encoder.int8.onnx",
+      "target": "model/text_encoder.int8.onnx",
+      "size": 36416150,
+      "sha256": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff"
+    },
+    {
+      "platform": "all",
+      "source": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11/vector_estimator.int8.onnx",
+      "target": "model/vector_estimator.int8.onnx",
+      "size": 78400833,
+      "sha256": "20cd86fa5c6effedfda0e7cffe5b0569ca401c440a0c3a1d72bf39286c0db3fd"
+    },
+    {
+      "platform": "all",
+      "source": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11/vocoder.int8.onnx",
+      "target": "model/vocoder.int8.onnx",
+      "size": 25991073,
+      "sha256": "e923d60f53f95eb1ce235f1dc33ec56d9c057823c96fa6f8acf98f32b0da6152"
+    },
+    {
+      "platform": "all",
+      "source": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11/tts.json",
+      "target": "model/tts.json",
+      "size": 8253,
+      "sha256": "42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09"
+    },
+    {
+      "platform": "all",
+      "source": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11/unicode_indexer.bin",
+      "target": "model/unicode_indexer.bin",
+      "size": 262144,
+      "sha256": "8402ca48e5189a8950138580b0fff64db6f072f24ac07cd54ba8b2fbb9883b30"
+    },
+    {
+      "platform": "all",
+      "source": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11/LICENSE",
+      "target": "model/LICENSE",
+      "size": 1070,
+      "sha256": "0dfe0d0ba84416fe3879d9a34f4909d8d0137c78d1e95834177b0414ac096fa2"
+    },
+    {
+      "platform": "all",
+      "source": "bundled:voice.bin",
+      "target": "model/voice.bin",
+      "size": 2327088,
+      "sha256": "72dddbd36c8eb078a3b3578c4832ace66f702bda3daa38e045c60f7cdef298e2"
+    }
+  ]
+}

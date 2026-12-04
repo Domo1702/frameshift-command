@@ -1,4 +1,35 @@
-# Local AI Voice Library — v0.11.0
+# Local AI Voice Library — Supertonic 3
+
+Since 2.0.0 the voice library installs **Supertonic 3** voices instead of Kokoro, on Windows and Linux. The 45 voices are Elite Intel's cast: the same names and the same voice styles (`voice.bin`), so a voice is the same speaker in both applications. Supertonic speaks every language the game supports, which Kokoro could not. FrameShift's own scripts are still English only; `SCRIPT_LANGUAGE` in `src-tauri/src/voice_core.rs` is the seam for localisation.
+
+When **Speak through Elite Intel** is on and Elite Intel is connected, announcements are spoken by Elite Intel in the ship's voice and this library is not used. It is the local fallback.
+
+## Install
+
+1. Open **Settings → Voice Announcements**. On Linux, which has no system voices, that page shows only the voice engine install until the voices are installed; the voice settings appear once it is installed. On Windows the settings stay available with the Windows voices, and the install is under **Voice Library** and **Speech Engines**. Select **Download & install Supertonic**. Windows downloads 153,580,177 bytes (the sherpa-onnx v1.13.8 Windows runtime and the model); Linux downloads 156,931,109 bytes. Installed, the pack occupies 167,779,782 bytes on Windows and 176,684,855 bytes on Linux, plus the bounded audio cache.
+2. Alternatively, import the two original archives: the runtime for your platform (`sherpa-onnx-v1.13.8-win-x64-shared-MT-Release.tar.bz2` or `sherpa-onnx-v1.13.8-linux-x64-shared.tar.bz2`) and `sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2`. Sizes, archive SHA-256 and every extracted file must match `data/voices/supertonic-v1.json`.
+3. The model archive's own `voice.bin` is never extracted. FrameShift writes Elite Intel's `voice.bin`, which it ships, and checks it against the manifest like every other file.
+4. Installing Supertonic removes the Kokoro pack it replaces (`kokoro-1.0-int8-sherpa-1.12.38`, about 183 MiB) from the voice storage folder, because no 2.0.0 build can use it. If that folder holds anything FrameShift did not put there, or a link, it is kept and can be deleted by hand.
+
+## Voices and saved choices
+
+Voice ids are `supertonic:` plus Elite Intel's stored name, for example `supertonic:GEORGE` (George) or `supertonic:F1` (Astra). The sid order is the order of `voice.bin` and is fixed by a test. A new install speaks with Draven (`supertonic:M5`) at rate +3 for HGE, Mining and Other, and Emma at rate 0 for Exobiology. A category left on automatic also picks Draven or Emma when installed. Until the voices are installed, a category still on its default voice and rate speaks as automatic at rate 0, without a warning (on Windows a system voice); a voice or rate the commander chose keeps the "requested voice unavailable" warning.
+
+A voice saved under Kokoro loads as the Supertonic voice of the same name: `kokoro:bm_george` becomes `supertonic:GEORGE`. A Kokoro voice with no Supertonic twin (`am_santa`) becomes the default voice for its category.
+
+## Engine
+
+One `sherpa-onnx-offline-tts` process generates each phrase with Elite Intel's settings (10 flow steps, base pace 0.85, scaled by the master and profile rates) and exits; no model stays loaded. On Windows the audio plays through SAPI on the chosen output, and a failed generation can fall back to a Windows system voice. Linux has no system voices: audio plays on the default output through `pw-play`, then `paplay`, then `aplay`, whichever is installed first. `aplay` ignores the volume setting. The stream is called **FrameShift Command** with the media role `Assistant`, so PipeWire remembers its volume separately; `pw-play`'s default role is `Music`, whose remembered volume FrameShift would otherwise inherit. Generated audio gets Elite Intel's Supertonic boost (+60%, with a soft ceiling above 85% of full scale), so a voice is as loud as in Elite Intel.
+
+Supertonic reads a full stop out as "dot", as Elite Intel found. FrameShift's scripts are whole sentences without decimals, so a sentence's full stop becomes a comma before synthesis.
+
+The sherpa-onnx runner still includes eSpeak NG (GPL-3) phonemisation, which Supertonic does not use. Licences are listed in [pack attribution](../data/voices/ATTRIBUTION.txt); the model weights are under the [OpenRAIL-M licence](../data/licenses/Supertonic-3-OpenRAIL-M.txt).
+
+Storage, cache, threads, timeout and removal work as described for Kokoro below.
+
+# History: Kokoro voice library — v0.11.0
+
+The rest of this document is the v0.11.0 record of the Kokoro library that Supertonic replaced. Its measurements and receipts are historical.
 
 Available in stable v0.11.0 and the combined Preview. The user approved promotion of the existing Phase 12 speech system and optional local voice library. Stable retains its production identity/data; Preview retains `com.frameshift.command.preview`. No Preview data is copied into production. The original Preview 2 performance and acceptance measurements below remain historical records; no journals are edited and no installer is executed automatically.
 

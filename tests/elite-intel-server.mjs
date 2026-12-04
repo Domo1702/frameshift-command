@@ -1,7 +1,12 @@
 import { WebSocketServer, WebSocket } from 'ws';
 
 // A synthetic implementation of the agreed server extension. Never opens Elite Intel.
-export async function eliteIntelServer({ acknowledge = true, announce = true } = {}) {
+// `speech` offers the speech lifecycle (docs/ELITE-INTEL.md, "Speech"): every accepted line is reported finished.
+export async function eliteIntelServer({
+  acknowledge = true,
+  announce = true,
+  speech = true,
+} = {}) {
   const server = new WebSocketServer({ host: '127.0.0.1', port: 0 });
   await new Promise((resolve, reject) => {
     server.once('listening', resolve);
@@ -28,6 +33,7 @@ export async function eliteIntelServer({ acknowledge = true, announce = true } =
             type: 'integration.registered',
             client: 'frameshift-command',
             ok: true,
+            ...(speech ? { speechLifecycle: true } : {}),
           }),
         );
       }
@@ -35,6 +41,10 @@ export async function eliteIntelServer({ acknowledge = true, announce = true } =
         socket.send(
           JSON.stringify({ version: 1, type: 'announce_result', id: message.id, ok: true }),
         );
+        if (speech)
+          socket.send(
+            JSON.stringify({ version: 1, type: 'announce_finished', id: message.id, ok: true }),
+          );
       }
     });
   });

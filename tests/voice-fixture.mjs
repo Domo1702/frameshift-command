@@ -25,6 +25,15 @@ export function installVoiceBridge() {
     ),
   };
   let settings = JSON.parse(localStorage.getItem('qa:voice') || 'null') || defaults;
+  // The Rust defaults (`Settings::default`): Draven at rate +3, Emma for Exobiology.
+  const defaultProfiles = Object.fromEntries(
+    categories.map((c) => [
+      c,
+      c === 'exobiology'
+        ? { voice: 'supertonic:EMMA', fallbackVoice: '', rate: 0, volume: 100 }
+        : { voice: 'supertonic:M5', fallbackVoice: '', rate: 3, volume: 100 },
+    ]),
+  );
   const fixture = {
     calls: [],
     voices: [
@@ -34,47 +43,58 @@ export function installVoiceBridge() {
     outputs: [{ id: 'qa-headphones', name: 'Synthetic Headphones' }],
     error: null,
     active: null,
+    platform: localStorage.getItem('qa:voice-platform') || 'windows',
   };
   scope.__voiceFixture = fixture;
+  // WHY: Linux has no system voices or output list; only installed Supertonic voices appear.
+  if (fixture.platform !== 'windows') {
+    fixture.voices = [];
+    fixture.outputs = [];
+  }
   const neural = [
-    ['bm_george', 'George', 'Male', 'British'],
-    ['bf_emma', 'Emma', 'Female', 'British'],
-    ['am_michael', 'Michael', 'Male', 'American'],
-    ['bm_daniel', 'Daniel', 'Male', 'British'],
-  ].map(([id, name, gender, accent]) => ({
-    id: 'kokoro:' + id,
-    name: name + ' · Kokoro',
+    ['GEORGE', 'George', 'Male'],
+    ['EMMA', 'Emma', 'Female'],
+    ['MICHAEL', 'Michael', 'Male'],
+    ['DANIEL', 'Daniel', 'Male'],
+    ['M5', 'Draven', 'Male'],
+  ].map(([id, name, gender]) => ({
+    id: 'supertonic:' + id,
+    name: name + ' · Supertonic',
     gender,
-    accent,
-    language: 'English',
-    provider: 'Kokoro',
+    accent: '',
+    language: 'Multilingual',
+    provider: 'Supertonic',
     installed: false,
-    downloadBytes: 155628110,
+    downloadBytes: 156931109,
   }));
   const library = {
-    packId: 'kokoro-1.0-int8-sherpa-1.12.38',
+    packId: 'supertonic-3-int8-sherpa-1.13.8',
     installed: false,
     present: false,
     busy: false,
     root: 'C:/Synthetic/voice-library',
     settings: { threads: 2, cacheMb: 128, timeoutSeconds: 10, fallback: true },
     voices: neural,
-    downloadBytes: 155628110,
+    downloadBytes: 156931109,
     installedBytes: 0,
     cacheBytes: 0,
     progress: null,
     error: null,
     metrics: null,
   };
+  const install = () => {
+    library.installed = true;
+    library.present = true;
+    library.installedBytes = 176684855;
+    neural.forEach((v) => (v.installed = true));
+    fixture.voices.push(...neural);
+  };
+  if (localStorage.getItem('qa:voice-installed') === '1') install();
   scope.__TAURI_INTERNALS__.invoke = async (name, args = {}) => {
     if (name.startsWith('voice_')) fixture.calls.push({ name, args });
     if (name === 'voice_library_status') return structuredClone(library);
     if (name === 'voice_library_install') {
-      library.installed = true;
-      library.present = true;
-      library.installedBytes = 191590689;
-      neural.forEach((v) => (v.installed = true));
-      fixture.voices.push(...neural);
+      install();
       return;
     }
     if (name === 'voice_sample') {
@@ -89,13 +109,20 @@ export function installVoiceBridge() {
     if (name === 'voice_library_cancel') return;
     if (name === 'voice_status')
       return {
-        supported: true,
         provider: 'windows-sapi',
+        platform: fixture.platform,
         settings: structuredClone(settings),
+        defaultProfiles,
         catalog: { voices: fixture.voices, outputs: fixture.outputs },
         profiles: Object.fromEntries(
           categories.map((c) => {
-            const requested = fixture.voices.find((v) => v.id === settings.profiles[c].voice),
+            const profile = settings.profiles[c],
+              requested = fixture.voices.find((v) => v.id === profile.voice),
+              // As `requested_voice` in Rust: an untouched default voice that is not installed is automatic.
+              awaitingDefault =
+                !requested &&
+                profile.voice === defaultProfiles[c].voice &&
+                profile.rate === defaultProfiles[c].rate,
               gender = c === 'exobiology' ? 'Female' : 'Male',
               v = requested || fixture.voices.find((v) => v.gender === gender) || fixture.voices[0];
             return [
@@ -103,14 +130,15 @@ export function installVoiceBridge() {
               v
                 ? {
                     voice: v,
+                    awaitingDefault,
                     fallback: requested
                       ? null
-                      : settings.profiles[c].voice
+                      : profile.voice && !awaitingDefault
                         ? 'Requested voice unavailable. Using ' + v.name + '.'
                         : v.gender !== gender
                           ? 'No ' +
                             gender +
-                            ' SAPI voice is available. Using ' +
+                            ' voice is available. Using ' +
                             v.name +
                             ' (' +
                             v.gender +

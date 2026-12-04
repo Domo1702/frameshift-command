@@ -105,9 +105,10 @@ can never touch real data. Commands that must not act on replay data return the 
   session and window state, and supervises the native helper in `native/tactical-hud` (D3D11/DirectComposition on
   Windows, OpenGL/GLX/XShape on Linux, XWayland on Wayland). Details: `docs/tactical-hud/ARCHITECTURE.md` and
   `docs/tactical-hud/OVERLAY-IPC-PROTOCOL.md`.
-- **Voice** (`voice_core.rs` scripts and scheduling, `voice.rs` delivery, `speech_windows.rs` SAPI,
-  `speech_local.rs` local model, `voice_library*.rs` managed offline voices). The voice engine is being replaced in a
-  separate piece of work; do not mix voice-engine changes into unrelated changes.
+- **Voice** (`voice_core.rs` scripts and scheduling, `voice.rs` delivery and the choice of engine per line,
+  `speech_elite_intel.rs` lines spoken by Elite Intel, `speech_local.rs` the Supertonic engine on both platforms,
+  `speech_windows.rs` SAPI voices and playback on Windows, `speech_player.rs` playback on Linux, `voice_library*.rs`
+  the managed Supertonic pack and its Elite Intel voice cast).
 
 ### Outside services
 
@@ -166,7 +167,7 @@ calls narrow tools (open a page or tab, HGE search, saved builds and parts, save
 protocol, validation limits and error codes are in `docs/ELITE-INTEL.md`, which is the contract: change it together
 with the code.
 
-The Tactical HUD can send opted-in alert titles through the existing announcement message. The Rust notification engine supplies eligible speech and selects one owner. A separate local action console uses the existing HUD controller and module APIs without requiring a peer. [Phase 6 implementation](docs/tactical-hud/PHASE-6-IMPLEMENTATION.md)
+With "Speak through Elite Intel" on, every spoken line (announcements and Tactical HUD alerts) is still scheduled by `voice.rs`, which hands it to Elite Intel one at a time through the main window while Elite Intel offers the speech lifecycle, and speaks it locally otherwise (`docs/ELITE-INTEL.md`, "Speech"). A separate local action console uses the existing HUD controller and module APIs without requiring a peer. [Phase 6 implementation](docs/tactical-hud/PHASE-6-IMPLEMENTATION.md)
 
 **This integration is in active development.** Deep integration between FrameShift Command 2.0.0 and Elite Intel 2.0
 is an ongoing joint project, and what it should do is still being worked out in play. Expect tools, payloads, the

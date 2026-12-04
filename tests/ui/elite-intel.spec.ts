@@ -158,16 +158,13 @@ test('opens Tactical HUD on the agreed socket and keeps new HUD commands local',
       });
 
     const panel = await settings(page);
-    await panel
-      .getByRole('checkbox', { name: 'Speak Tactical HUD alerts through Elite Intel' })
-      .check();
+    await panel.getByRole('checkbox', { name: 'Speak through Elite Intel' }).check();
     await panel.getByRole('button', { name: 'Test Elite Intel speech' }).click();
-    await expect(
-      panel.getByText('Elite Intel accepted the announcement for speech.'),
-    ).toBeVisible();
+    await expect(panel.getByText('Elite Intel accepted the test line for speech.')).toBeVisible();
     expect(server.messages.find((m) => m.type === 'announce')).toMatchObject({
       source: 'frameshift-command',
-      text: 'FrameShift Tactical HUD speech test.',
+      text: 'FrameShift speech test.',
+      lang: 'en',
     });
 
     await panel.getByText('Local Tactical HUD action console').click();

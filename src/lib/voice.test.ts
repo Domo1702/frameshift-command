@@ -18,7 +18,7 @@ vi.mock('./bridge', () => ({
 }));
 const mocked = vi.mocked(command);
 const settings = (volume: number) => ({ enabled: true, volume }) as VoiceSettings;
-const status = (volume: number) => ({ supported: true, settings: settings(volume) }) as VoiceStatus;
+const status = (volume: number) => ({ settings: settings(volume) }) as VoiceStatus;
 const shownVolume = () => useVoice.getState().status?.settings.volume;
 beforeEach(() => {
   mocked.mockReset();

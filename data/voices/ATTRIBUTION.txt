@@ -1,19 +1,24 @@
-Kokoro 1.0 INT8 voice pack, downloaded separately on explicit user request.
-Kokoro-82M by hexgrad: Apache License 2.0. Model license included as model/LICENSE.
-https://huggingface.co/hexgrad/Kokoro-82M
-https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
-The library exposes the 28 documented American/British English voices only.
+Supertonic 3 INT8 voice pack, downloaded separately on explicit user request.
+Supertonic 3 by Supertone. Model weights: BigScience OpenRAIL-M License, included
+as LICENSE-OpenRAIL-M.txt; its use restrictions apply to everyone who uses the voices.
+The upstream archive's LICENSE (MIT, Supertone's sample code, not the model) is kept as model/LICENSE.
+https://huggingface.co/Supertone/supertonic-3
+
+Voice styles (model/voice.bin): the Elite Intel voice cast, built into FrameShift
+and written in place of the upstream voice.bin; the OpenRAIL-M licence above covers
+it and ships with the FrameShift installer. The 45 voices and their names are shared with
+Elite Intel, so a voice is the same speaker in both applications.
 Voice names do not imply actor identity or a guaranteed performance style.
 
 Pinned ONNX conversion and native runner from k2-fsa/sherpa-onnx:
 https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
-https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.12.38
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.8
 Sherpa-ONNX source: Apache License 2.0.
 ONNX Runtime: MIT License, https://github.com/microsoft/onnxruntime
-This older runner includes eSpeak NG / piper phonemization for offline
-out-of-vocabulary pronunciation. eSpeak NG: GPL version 3 or later;
+The runner includes eSpeak NG / piper phonemization, which Supertonic does not use.
+eSpeak NG: GPL version 3 or later;
 https://github.com/espeak-ng/espeak-ng/blob/master/COPYING
-https://github.com/k2-fsa/sherpa-onnx/tree/v1.12.38/cmake
+https://github.com/k2-fsa/sherpa-onnx/tree/v1.13.8/cmake
 Source and build instructions for the separately downloaded upstream runtime
 are available from the pinned upstream tag above. Runtime is a separate
 process; it is not linked into or bundled with FrameShift's installer.

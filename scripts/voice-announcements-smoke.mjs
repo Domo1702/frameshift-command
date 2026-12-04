@@ -291,12 +291,12 @@ try {
     report.checks.neuralDownloadCancellation = true;
     const source = resolve('.tools/neural-voice/packs');
     const archives = [
-      'sherpa-onnx-v1.12.38-win-x64-shared-MT-Release.tar.bz2',
-      'kokoro-int8-multi-lang-v1_0.tar.bz2',
+      'sherpa-onnx-v1.13.8-win-x64-shared-MT-Release.tar.bz2',
+      'sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2',
     ].map((n) => resolve(source, n));
     const corrupt = resolve(root, 'import');
     fs.mkdirSync(corrupt);
-    const broken = resolve(corrupt, 'sherpa-onnx-v1.12.38-win-x64-shared-MT-Release.tar.bz2');
+    const broken = resolve(corrupt, 'sherpa-onnx-v1.13.8-win-x64-shared-MT-Release.tar.bz2');
     const content = fs.readFileSync(archives[0]);
     content[100] ^= 1;
     fs.writeFileSync(broken, content);
@@ -318,8 +318,8 @@ try {
     assert.equal(l.installed, true, JSON.stringify(l));
     await until(
       async () =>
-        (await status()).catalog.voices.filter((v) => v.id.startsWith('kokoro:')).length === 28,
-      'Kokoro catalogue',
+        (await status()).catalog.voices.filter((v) => v.id.startsWith('supertonic:')).length === 45,
+      'Supertonic catalogue',
     );
     assert.deepEqual(latest.settings, before);
     report.checks.nativeVerifiedPackImport = {
@@ -328,10 +328,10 @@ try {
     };
     report.checks.installDoesNotOverridePreferences = true;
     const ids = {
-      hge: 'kokoro:bm_george',
-      exobiology: 'kokoro:bf_emma',
-      mining: 'kokoro:am_michael',
-      other: 'kokoro:bm_daniel',
+      hge: 'supertonic:GEORGE',
+      exobiology: 'supertonic:EMMA',
+      mining: 'supertonic:MICHAEL',
+      other: 'supertonic:DANIEL',
     };
     await save({
       profiles: Object.fromEntries(
@@ -357,7 +357,7 @@ try {
     assert.equal((await lib()).metrics.cacheHit, true);
     report.checks.neuralCacheHit = true;
     await invoke('voice_sample', {
-      voice: 'kokoro:bf_emma',
+      voice: 'supertonic:EMMA',
       text: 'Commander, the local voice library is operational.',
     });
     const preview = await started('manual-test', Date.now() - 1000);
@@ -366,7 +366,7 @@ try {
     report.checks.librarySampleWithoutAssignmentChange = true;
     let t = Date.now();
     await invoke('voice_sample', {
-      voice: 'kokoro:am_michael',
+      voice: 'supertonic:MICHAEL',
       text: 'Commander, a new uncached phrase must stop when requested.',
     });
     const job = await started('manual-test', t);
@@ -403,7 +403,7 @@ try {
     await invoke('voice_library_install', { archives });
     await until(async () => !(await lib()).busy, 'offline reimport', 120000);
     await until(
-      async () => (await status()).catalog.voices.some((v) => v.id === 'kokoro:bf_emma'),
+      async () => (await status()).catalog.voices.some((v) => v.id === 'supertonic:EMMA'),
       'restored imported catalogue',
     );
     await save({ profiles: retainedProfiles });
@@ -648,7 +648,7 @@ try {
   report.checks.restartPreferencesAndNoBacklog = true;
   if (neuralMode) {
     for (const category of ['hge', 'exobiology', 'mining', 'other'])
-      assert.ok(latest.settings.profiles[category].voice.startsWith('kokoro:'));
+      assert.ok(latest.settings.profiles[category].voice.startsWith('supertonic:'));
     report.checks.fourNeuralAssignmentsPersistAfterRestart = true;
     const restored = await invoke('voice_library_status');
     assert.equal(restored.settings.threads, 1);
@@ -666,7 +666,7 @@ try {
     await invoke('voice_refresh');
     await until(async () => !(await lib()).installed, 'corrupt model detection');
     await until(
-      async () => (await status()).catalog.voices.every((v) => !v.id.startsWith('kokoro:')),
+      async () => (await status()).catalog.voices.every((v) => !v.id.startsWith('supertonic:')),
       'corrupt model excluded',
     );
     const t = Date.now();
@@ -681,7 +681,7 @@ try {
     await invoke('voice_refresh');
     await until(async () => (await lib()).installed, 'repaired model');
     await until(
-      async () => (await status()).catalog.voices.some((v) => v.id === 'kokoro:bf_emma'),
+      async () => (await status()).catalog.voices.some((v) => v.id === 'supertonic:EMMA'),
       'restored neural catalogue',
     );
     await manual('exobiology');
@@ -689,7 +689,7 @@ try {
     l = await lib();
     await invoke('voice_library_configure', { settings: { ...l.settings, timeoutSeconds: 3 } });
     await invoke('voice_sample', {
-      voice: 'kokoro:bm_daniel',
+      voice: 'supertonic:DANIEL',
       text: 'Commander, this deliberately long synthetic voice sample checks that slow generation yields to the configured Windows fallback rather than blocking the announcement queue. All model generation runs locally on this machine.',
     });
     await until(

@@ -67,7 +67,7 @@ Keep feature work on `2.0.0` in reviewable commits. Use the existing Preview ide
 
 ## Install
 
-Choose the versioned combined installer from the private `2.0.0` README. Close the existing Preview first. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Navigation appears under Operations, between Combat Operations and Explorer. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
+Choose the versioned combined installer from the private `2.0.0` README. Close the existing Preview first. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Navigation appears under Operations, between Combat Operations and Explorer. Optional Supertonic voices install from Settings → Voice Announcements (under Voice Library on Windows).
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 

@@ -44,6 +44,14 @@ Preview and identity
   Full licence: public/art/tactical-hud/skin/OFL.txt
   https://github.com/google/fonts/tree/main/ofl/robotocondensed
 
+Supertonic 3 voice styles
+  The Elite Intel voice cast for Supertonic 3 by Supertone (voice.bin) is
+  built into the application and written into the voice pack on install.
+  Supertonic 3 model weights and voice styles: BigScience OpenRAIL-M License.
+  Its use restrictions apply to everyone who uses the voices. Full licence:
+  data/licenses/Supertonic-3-OpenRAIL-M.txt
+  https://huggingface.co/Supertone/supertonic-3
+
 Existing FrameShift notices remain applicable, including
   data/licenses/EDDI-Apache-2.0.md
   data/licenses/EliteDangerousRegionMap-MIT.txt

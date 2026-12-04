@@ -750,13 +750,13 @@ try {
       await until(() => enabled.isChecked(), 'persisted Elite Intel enablement');
       await panel.locator('[data-phase="connected"]').waitFor();
       const speech = panel.getByRole('checkbox', {
-        name: 'Speak Tactical HUD alerts through Elite Intel',
+        name: 'Speak through Elite Intel',
       });
       await until(() => speech.isEnabled(), 'speech consent available');
       await speech.press('Space');
       await until(() => speech.isChecked(), 'persisted speech consent');
       await panel.getByRole('button', { name: 'Test Elite Intel speech' }).click();
-      await panel.getByText('Elite Intel accepted the announcement for speech.').waitFor();
+      await panel.getByText('Elite Intel accepted the test line for speech.').waitFor();
       if (process.env.FRAMESHIFT_ELITE_INTEL_SCREENSHOT) {
         await panel.screenshot({ path: process.env.FRAMESHIFT_ELITE_INTEL_SCREENSHOT });
       }

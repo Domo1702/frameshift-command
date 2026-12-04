@@ -1,4 +1,8 @@
-use crate::{desktop::Runtime, voice_core::*};
+use crate::{
+    desktop::Runtime,
+    speech_elite_intel::{EliteIntelLineOutcome, EliteIntelSpeech, EliteIntelSpeechRequest},
+    voice_core::*,
+};
 use serde_json::{json, Value};
 use std::{
     collections::{BTreeMap, VecDeque},
@@ -26,6 +30,83 @@ struct Shared {
     active: Option<Value>,
     results: VecDeque<Value>,
     claimed: VecDeque<String>,
+    intel: EliteIntelSpeech,
+}
+/// How the line being spoken ended, as recorded in the speech results.
+#[derive(Debug, PartialEq, Eq)]
+enum Ended {
+    Completed,
+    Cancelled(String),
+    Failed(String),
+    /// It never reached Elite Intel: the same job is spoken locally now, with nothing recorded for the attempt.
+    SpeakLocally,
+}
+/// Which engine is speaking the current line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Route {
+    Local,
+    EliteIntel,
+}
+#[derive(Debug)]
+struct Playing {
+    job: Job,
+    started: i64,
+    generation: u64,
+    route: Route,
+}
+/// The engine that speaks a job: Elite Intel while it is ready, except for a voice sample, which is a local voice
+/// by definition; otherwise the local engine, if it has a voice.
+fn route(elite_intel_ready: bool, job: &Job, catalog: &Catalog) -> Option<Route> {
+    if elite_intel_ready && job.preview_voice.is_none() {
+        return Some(Route::EliteIntel);
+    }
+    (!catalog.voices.is_empty()).then_some(Route::Local)
+}
+/// What Elite Intel's report on a line means for the speech results.
+fn elite_intel_ended(outcome: EliteIntelLineOutcome, settings: &Settings, job: &Job) -> Ended {
+    match outcome {
+        EliteIntelLineOutcome::Finished => Ended::Completed,
+        EliteIntelLineOutcome::Failed => {
+            Ended::Failed("Elite Intel could not speak the line".into())
+        }
+        // WHY: not replayed locally; Elite Intel may already have spoken some or all of it.
+        EliteIntelLineOutcome::Disconnected => {
+            Ended::Cancelled("Elite Intel disconnected before the line finished".into())
+        }
+        // WHY: Elite Intel went away before the line reached it; speaking it locally now keeps it from being lost
+        // in the moment before the main window reports the disconnect.
+        EliteIntelLineOutcome::Undelivered if local_speech_allows(settings, job) => {
+            Ended::SpeakLocally
+        }
+        EliteIntelLineOutcome::Undelivered => Ended::Cancelled(
+            "Elite Intel was not ready and local speech is off for this alert".into(),
+        ),
+    }
+}
+/// The line stops when settings or context changed, it ran too long, it went stale, or a more urgent line is due.
+fn interrupted(playing: &Playing, s: &Shared, time: i64) -> bool {
+    let job = &playing.job;
+    playing.generation != s.generation
+        || time - playing.started > MAX_PLAY_MS
+        || (!job.test && !job.fresh(time, &s.scheduler.context))
+        || s.scheduler.preempts(job, time)
+}
+/// Hands Elite Intel requests to the main window, which owns the socket. An announcement that cannot reach the
+/// window counts as failed at once, so the worker does not wait out the speaking limit for it.
+fn deliver(app: &tauri::AppHandle, inner: &Mutex<Shared>, outbox: Vec<EliteIntelSpeechRequest>) {
+    for request in outbox {
+        let Err(error) = app.emit_to("main", "elite-intel-speech", &request) else {
+            continue;
+        };
+        tracing::warn!(%error, "Could not hand speech to the Elite Intel connection");
+        // WHY: failed, not undelivered: the window may have received it, and a line Elite Intel may speak must
+        // never also be spoken locally.
+        if let EliteIntelSpeechRequest::Announce { id, .. } = &request {
+            if let Ok(mut s) = inner.lock() {
+                s.intel.finished(id, EliteIntelLineOutcome::Failed);
+            }
+        }
+    }
 }
 pub struct VoiceRuntime {
     inner: Arc<Mutex<Shared>>,
@@ -114,7 +195,6 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
         .and_then(|v| serde_json::from_value(v).ok())
         .unwrap_or_default();
     let library = crate::voice_library_desktop::initialize(app)?;
-    #[cfg_attr(not(windows), allow(unused_variables))]
     let worker_library = library.clone();
     let shared = Arc::new(Mutex::new(Shared {
         settings: settings.normalized(),
@@ -128,53 +208,187 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
         active: None,
         results: VecDeque::new(),
         claimed: VecDeque::new(),
+        intel: EliteIntelSpeech::default(),
     }));
     let (tx, rx) = sync_channel(1);
     let inner = shared.clone();
-    let worker=std::thread::Builder::new().name("frameshift-offline-speech".into()).spawn(move||{
-        #[cfg(windows)] let mut provider=crate::speech_local::LocalSpeech::new(worker_library.clone()).map(|p|Box::new(p) as Box<dyn SpeechProvider>);
-        #[cfg(not(windows))] let mut provider:Result<Box<dyn SpeechProvider>,String>=Err("Offline Windows speech is supported on Windows only".into());
-        let mut current:Option<(Job,i64,u64)>=None;let mut last_tick=now();
-        loop {
-            let time=now();let mut s=match inner.lock(){Ok(s)=>s,Err(_)=>break};
-            if s.shutdown {drop(s);if let Ok(p)=provider.as_mut(){let _=p.cancel();}break;}
-            if suspension_gap(last_tick,time) {s.scheduler.queue.clear();s.generation+=1;}
-            last_tick=time;
-            if s.refresh {
-                s.refresh=false;drop(s);
-                #[cfg(windows)] if provider.is_err(){provider=crate::speech_local::LocalSpeech::new(worker_library.clone()).map(|p|Box::new(p) as Box<dyn SpeechProvider>);}
-                let catalog=provider.as_mut().map_err(|e|e.clone()).and_then(|p|p.catalog());
-                s=match inner.lock(){Ok(s)=>s,Err(_)=>break};
-                match catalog {Ok(c)=>{s.catalog=c;s.error=None;},Err(e)=>{s.error=Some(e);s.catalog=Catalog::default();}}
-            }
-            let interrupt=current.as_ref().is_some_and(|(job,started,generation)|
-                *generation!=s.generation||time-*started>MAX_PLAY_MS||(!job.test&&!job.fresh(time,&s.scheduler.context))||
-                (!job.protected&&job.script.priority>1&&s.scheduler.queue.iter().any(|j|j.script.priority==1&&j.script.due<=time)));
-            if interrupt {if let Some((job,_,_))=current.take(){record(&mut s,&job,"cancelled",None);}s.active=None;drop(s);if let Ok(p)=provider.as_mut(){let _=p.cancel();}s=match inner.lock(){Ok(s)=>s,Err(_)=>break};}
-            if let Some((job,_,_))=&current {
-                let job=job.clone();drop(s);let speaking=provider.as_mut().map_err(|e|e.clone()).and_then(|p|p.speaking());
-                let diagnostic=provider.as_mut().ok().and_then(|p|p.diagnostic());
-                s=match inner.lock(){Ok(s)=>s,Err(_)=>break};
-                if diagnostic.is_some(){if let Some(a)=s.active.as_mut(){a["voice"]=serde_json::json!("Windows fallback - see diagnostic");}s.warning=diagnostic;}
-                match speaking {Ok(true)=>{},Ok(false)=>{record(&mut s,&job,"completed",None);s.active=None;current=None;},Err(e)=>{s.error=Some(e.clone());record(&mut s,&job,"failed",Some(e));s.active=None;current=None;}}
-            }
-            if current.is_none() {
-                if let Some(job)=s.scheduler.next(time) {
-                    let settings=s.settings.clone();let generation=s.generation;
-                    if !s.catalog.voices.is_empty() {
-                        s.error=None;let catalog=s.catalog.clone();drop(s);
-                        let result=provider.as_mut().map_err(|e|e.clone()).and_then(|p|play_job(p.as_mut(),&job,&settings,&catalog));
-                        s=match inner.lock(){Ok(s)=>s,Err(_)=>break};
-                        match result {
-                            Ok(playback)=>{s.warning=playback.warning;s.active=Some(json!({"id":job.id,"category":job.script.category,"text":job.script.text,"voice":playback.voice.name,"startedAt":time,"test":job.test}));record(&mut s,&job,"started",None);current=Some((job,time,generation));},
-                            Err(e)=>{s.error=Some(e.clone());record(&mut s,&job,"failed",Some(e));}
-                        }
-                    } else {s.error=Some("No compatible Windows SAPI voices are installed or available.".into());record(&mut s,&job,"failed",Some("No available voice".into()));}
+    let app_handle = app.clone();
+    // WHY: one loop owns the provider (COM on Windows) and the line being spoken; splitting it would pass the
+    // lock guard and the provider between functions on every turn.
+    let worker = std::thread::Builder::new()
+        .name("frameshift-offline-speech".into())
+        .spawn(move || {
+            let mut provider = crate::speech_local::LocalSpeech::new(worker_library.clone())
+                .map(|p| Box::new(p) as Box<dyn SpeechProvider>);
+            let mut current: Option<Playing> = None;
+            let mut last_tick = now();
+            loop {
+                let time = now();
+                let mut outbox = Vec::new();
+                // A line that never reached Elite Intel, to be spoken locally this turn instead of the next one due.
+                let mut undelivered = None;
+                let Ok(mut s) = inner.lock() else { break };
+                if s.shutdown {
+                    drop(s);
+                    if let Ok(p) = provider.as_mut() {
+                        let _ = p.cancel();
+                    }
+                    break;
                 }
+                if suspension_gap(last_tick, time) {
+                    s.scheduler.queue.clear();
+                    s.generation += 1;
+                }
+                last_tick = time;
+                if s.refresh {
+                    s.refresh = false;
+                    drop(s);
+                    if provider.is_err() {
+                        provider = crate::speech_local::LocalSpeech::new(worker_library.clone())
+                            .map(|p| Box::new(p) as Box<dyn SpeechProvider>);
+                    }
+                    let catalog = provider.as_mut().map_err(|e| e.clone()).and_then(|p| p.catalog());
+                    let Ok(guard) = inner.lock() else { break };
+                    s = guard;
+                    match catalog {
+                        Ok(c) => {
+                            s.catalog = c;
+                            s.error = None;
+                        }
+                        Err(e) => {
+                            s.error = Some(e);
+                            s.catalog = Catalog::default();
+                        }
+                    }
+                }
+                if let Some(playing) = current.take_if(|p| interrupted(p, &s, time)) {
+                    record(&mut s, &playing.job, "cancelled", None);
+                    s.active = None;
+                    match playing.route {
+                        Route::EliteIntel => outbox.extend(s.intel.cancel()),
+                        Route::Local => {
+                            drop(s);
+                            if let Ok(p) = provider.as_mut() {
+                                let _ = p.cancel();
+                            }
+                            let Ok(guard) = inner.lock() else { break };
+                            s = guard;
+                        }
+                    }
+                }
+                if let Some(playing) = &current {
+                    let outcome = match playing.route {
+                        Route::EliteIntel => s.intel.take_outcome().map(|outcome| {
+                            elite_intel_ended(outcome, &s.settings, &playing.job)
+                        }),
+                        Route::Local => {
+                            drop(s);
+                            let speaking = provider
+                                .as_mut()
+                                .map_err(|e| e.clone())
+                                .and_then(|p| p.speaking());
+                            let diagnostic = provider.as_mut().ok().and_then(|p| p.diagnostic());
+                            let Ok(guard) = inner.lock() else { break };
+                            s = guard;
+                            if diagnostic.is_some() {
+                                if let Some(a) = s.active.as_mut() {
+                                    a["voice"] = json!("Windows fallback - see diagnostic");
+                                }
+                                s.warning = diagnostic;
+                            }
+                            match speaking {
+                                Ok(true) => None,
+                                Ok(false) => Some(Ended::Completed),
+                                Err(e) => {
+                                    s.error = Some(e.clone());
+                                    Some(Ended::Failed(e))
+                                }
+                            }
+                        }
+                    };
+                    if let Some(outcome) = outcome {
+                        if let Some(playing) = current.take() {
+                            match outcome {
+                                Ended::Completed => {
+                                    record(&mut s, &playing.job, "completed", None)
+                                }
+                                Ended::Cancelled(reason) => {
+                                    record(&mut s, &playing.job, "cancelled", Some(reason))
+                                }
+                                Ended::Failed(e) => {
+                                    record(&mut s, &playing.job, "failed", Some(e))
+                                }
+                                Ended::SpeakLocally => undelivered = Some(playing.job),
+                            }
+                        }
+                        s.active = None;
+                    }
+                }
+                if current.is_none() {
+                    if let Some(job) = undelivered.or_else(|| s.scheduler.next(time)) {
+                        let generation = s.generation;
+                        match route(s.intel.ready(), &job, &s.catalog) {
+                            Some(Route::EliteIntel) => {
+                                outbox.push(s.intel.announce(&job));
+                                s.active = Some(json!({"id":job.id,"category":job.script.category,"text":job.script.text,"voice":"Elite Intel","startedAt":time,"test":job.test}));
+                                record(&mut s, &job, "started", None);
+                                current = Some(Playing {
+                                    job,
+                                    started: time,
+                                    generation,
+                                    route: Route::EliteIntel,
+                                });
+                            }
+                            Some(Route::Local) => {
+                                s.error = None;
+                                let settings = s.settings.clone();
+                                let catalog = s.catalog.clone();
+                                drop(s);
+                                let result = provider
+                                    .as_mut()
+                                    .map_err(|e| e.clone())
+                                    .and_then(|p| play_job(p.as_mut(), &job, &settings, &catalog));
+                                let Ok(guard) = inner.lock() else { break };
+                                s = guard;
+                                match result {
+                                    Ok(playback) => {
+                                        s.warning = playback.warning;
+                                        s.active = Some(json!({"id":job.id,"category":job.script.category,"text":job.script.text,"voice":playback.voice.name,"startedAt":time,"test":job.test}));
+                                        record(&mut s, &job, "started", None);
+                                        current = Some(Playing {
+                                            job,
+                                            started: time,
+                                            generation,
+                                            route: Route::Local,
+                                        });
+                                    }
+                                    Err(e) => {
+                                        s.error = Some(e.clone());
+                                        record(&mut s, &job, "failed", Some(e));
+                                    }
+                                }
+                            }
+                            None => {
+                                s.error = Some(
+                                    "No voice is available. Install the Supertonic voices in the Voice Library."
+                                        .into(),
+                                );
+                                record(&mut s, &job, "failed", Some("No available voice".into()));
+                            }
+                        }
+                    }
+                }
+                drop(s);
+                deliver(&app_handle, &inner, outbox);
+                let _ = rx.recv_timeout(Duration::from_millis(if current.is_some() {
+                    50
+                } else {
+                    500
+                }));
+                while rx.try_recv().is_ok() {}
             }
-            drop(s);let _=rx.recv_timeout(Duration::from_millis(if current.is_some(){50}else{500}));while rx.try_recv().is_ok(){}
-        }
-    }).map_err(|e|e.to_string())?;
+        })
+        .map_err(|e| e.to_string())?;
     app.manage(VoiceRuntime {
         inner: shared,
         library,
@@ -215,11 +429,16 @@ pub fn voice_status(
         .iter()
         .map(|c| {
             let profile = &s.settings.profiles[*c];
-            let selected = select_profile(&s.catalog, c, profile, &profile.voice);
+            let (requested, _) = requested_voice(c, profile, &s.catalog);
+            // The profile names its default voice, which speaks once installed; automatic stands in until then.
+            let awaiting_default = requested.is_empty() && !profile.voice.is_empty();
+            let selected = select_profile(&s.catalog, c, profile, requested);
             (
                 c.to_string(),
                 selected
-                    .map(|(v, w)| json!({"voice":v,"fallback":w}))
+                    .map(
+                        |(v, w)| json!({"voice":v,"fallback":w,"awaitingDefault":awaiting_default}),
+                    )
                     .unwrap_or(Value::Null),
             )
         })
@@ -229,7 +448,7 @@ pub fn voice_status(
         .and_then(|w| w.is_minimized().ok())
         .unwrap_or(false);
     Ok(
-        json!({"supported":cfg!(windows),"provider":"local-speech","settings":s.settings,"catalog":s.catalog,"profiles":profiles,"error":s.error,"warning":s.warning,"active":s.active,"queued":s.scheduler.queue.len(),"results":s.results,"context":s.scheduler.context,"windowMinimised":minimised}),
+        json!({"provider":"local-speech","platform":std::env::consts::OS,"settings":s.settings,"defaultProfiles":Settings::default().profiles,"catalog":s.catalog,"profiles":profiles,"error":s.error,"warning":s.warning,"active":s.active,"queued":s.scheduler.queue.len(),"results":s.results,"context":s.scheduler.context,"windowMinimised":minimised}),
     )
 }
 #[tauri::command]
@@ -277,6 +496,13 @@ pub fn voice_enqueue(app: tauri::AppHandle, event: Value) -> crate::error::Comma
     Ok(accepted)
 }
 
+/// Job ids of Tactical HUD alerts start with this.
+const HUD_JOB_PREFIX: &str = "hud:";
+/// Whether the local voice may speak a job. Tactical HUD alerts admitted for Elite Intel skipped the local speech
+/// settings, so spoken locally they must pass them.
+fn local_speech_allows(settings: &Settings, job: &Job) -> bool {
+    !job.id.starts_with(HUD_JOB_PREFIX) || speaks_hud_alert(settings, false, job.script.priority)
+}
 pub(crate) fn hud_announcements(
     app: &tauri::AppHandle,
     notices: Vec<crate::hud_notifications::Announcement>,
@@ -284,25 +510,16 @@ pub(crate) fn hud_announcements(
     let Some(runtime) = app.try_state::<VoiceRuntime>() else {
         return;
     };
-    let intel_speech = app
-        .state::<Runtime>()
-        .disk
-        .lock()
-        .ok()
-        .and_then(|db| db.get_pref("elite_intel_integration_v1").ok().flatten())
-        .is_some_and(|p| p["enabled"] == true && p["hudSpeech"] == true);
     sync_context(app);
     let Ok(mut state) = runtime.inner.lock() else {
         return;
     };
-    if !state.scheduler.context.live
-        || (!intel_speech
-            && (!state.settings.enabled || state.settings.categories.get("other") != Some(&true)))
-    {
+    // Ready means connected, offering the speech lifecycle and "Speak through Elite Intel" on.
+    let through_elite_intel = state.intel.ready();
+    if !state.scheduler.context.live || (!through_elite_intel && state.catalog.voices.is_empty()) {
         return;
     }
     let time = now();
-    let mut external = Vec::new();
     for notice in notices {
         use crate::hud_notifications::Priority;
         let priority = match notice.priority {
@@ -312,23 +529,11 @@ pub(crate) fn hud_announcements(
             Priority::Information => 4,
         };
         if notice.expires_at <= time
-            || (!intel_speech && state.settings.important_only && priority > 1)
+            || !speaks_hud_alert(&state.settings, through_elite_intel, priority)
         {
             continue;
         }
-        if intel_speech {
-            external.push(json!({
-                "id": notice.id,
-                "text": notice.spoken,
-                "priority": priority,
-                "expiresAt": notice.expires_at
-            }));
-            continue;
-        }
-        if state.catalog.voices.is_empty() {
-            continue;
-        }
-        let id = format!("hud:{}", notice.id);
+        let id = format!("{HUD_JOB_PREFIX}{}", notice.id);
         if state.scheduler.seen.contains(&id) {
             continue;
         }
@@ -356,16 +561,45 @@ pub(crate) fn hud_announcements(
         });
     }
     drop(state);
-    if intel_speech {
-        // A failed send cannot tell us whether the peer queued it. Never replay it in another voice.
-        if !external.is_empty() {
-            if let Err(error) = app.emit_to("main", "tactical-hud-speech", external) {
-                tracing::warn!(%error, "Could not deliver Tactical HUD speech to the main window");
-            }
-        }
-        return;
-    }
     wake(&runtime);
+}
+
+/// The main window reports whether Elite Intel can take FrameShift's lines: connected, offering the speech
+/// lifecycle, and the commander's "Speak through Elite Intel" switch on.
+#[tauri::command]
+pub fn voice_elite_intel_ready(
+    runtime: State<VoiceRuntime>,
+    ready: bool,
+) -> crate::error::CommandResult<()> {
+    let mut guard = runtime.inner.lock().map_err(|_| "Speech lock failed")?;
+    let s = &mut *guard;
+    s.intel.set_ready(ready);
+    if !ready {
+        // WHY: Tactical HUD alerts queued for Elite Intel skipped the local speech settings, so the ones those
+        // settings would not speak must not fall through to the local voice.
+        s.scheduler
+            .queue
+            .retain(|job| local_speech_allows(&s.settings, job));
+    }
+    drop(guard);
+    wake(&runtime);
+    Ok(())
+}
+/// The main window reports how a line handed to Elite Intel ended (`EliteIntelLineOutcome`).
+#[tauri::command]
+pub fn voice_elite_intel_finished(
+    runtime: State<VoiceRuntime>,
+    id: String,
+    outcome: EliteIntelLineOutcome,
+) -> crate::error::CommandResult<()> {
+    runtime
+        .inner
+        .lock()
+        .map_err(|_| "Speech lock failed")?
+        .intel
+        .finished(&id, outcome);
+    wake(&runtime);
+    Ok(())
 }
 
 pub(crate) fn cancel_hud(app: &tauri::AppHandle, id: Option<&str>) {
@@ -375,9 +609,10 @@ pub(crate) fn cancel_hud(app: &tauri::AppHandle, id: Option<&str>) {
     let Ok(mut state) = runtime.inner.lock() else {
         return;
     };
-    let id = id.map(|value| format!("hud:{value}"));
-    let matches =
-        |value: &str| value.starts_with("hud:") && id.as_deref().is_none_or(|id| id == value);
+    let id = id.map(|value| format!("{HUD_JOB_PREFIX}{value}"));
+    let matches = |value: &str| {
+        value.starts_with(HUD_JOB_PREFIX) && id.as_deref().is_none_or(|id| id == value)
+    };
     state.scheduler.queue.retain(|job| !matches(&job.id));
     if state
         .active
@@ -482,4 +717,149 @@ fn preview(
     drop(s);
     wake(runtime);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn job(id: &str, priority: u8) -> Job {
+        Job {
+            preview_voice: None,
+            id: id.into(),
+            script: Script {
+                category: "other".into(),
+                kind: "synthetic".into(),
+                text: "Shields down".into(),
+                priority,
+                repeat: String::new(),
+                due: 0,
+            },
+            context: Context::default(),
+            created: 0,
+            expires: 1,
+            test: false,
+            protected: false,
+        }
+    }
+    fn with_voice() -> Catalog {
+        Catalog {
+            voices: vec![Voice {
+                id: "supertonic:EMMA".into(),
+                name: "Emma".into(),
+                gender: "Female".into(),
+                language: "Multilingual".into(),
+            }],
+            outputs: vec![],
+        }
+    }
+    fn speaking_locally() -> Settings {
+        let mut settings = Settings {
+            enabled: true,
+            important_only: false,
+            ..Default::default()
+        };
+        settings.categories.insert("other".into(), true);
+        settings
+    }
+
+    #[test]
+    fn elite_intel_speaks_while_ready_except_voice_samples_and_the_local_voice_otherwise() {
+        let line = job("line", 3);
+        let sample = Job {
+            preview_voice: Some("supertonic:EMMA".into()),
+            ..line.clone()
+        };
+        assert_eq!(route(true, &line, &with_voice()), Some(Route::EliteIntel));
+        assert_eq!(
+            route(true, &line, &Catalog::default()),
+            Some(Route::EliteIntel),
+            "Elite Intel needs no local voice"
+        );
+        assert_eq!(route(true, &sample, &with_voice()), Some(Route::Local));
+        assert_eq!(route(false, &line, &with_voice()), Some(Route::Local));
+        assert_eq!(route(false, &line, &Catalog::default()), None);
+        assert_eq!(route(true, &sample, &Catalog::default()), None);
+    }
+
+    #[test]
+    fn elite_intel_reports_become_results_and_a_cut_off_line_is_never_replayed() {
+        let settings = speaking_locally();
+        let line = job("line", 3);
+        let ended = |outcome| elite_intel_ended(outcome, &settings, &line);
+        assert_eq!(ended(EliteIntelLineOutcome::Finished), Ended::Completed);
+        assert!(matches!(
+            ended(EliteIntelLineOutcome::Failed),
+            Ended::Failed(_)
+        ));
+        assert!(matches!(
+            ended(EliteIntelLineOutcome::Disconnected),
+            Ended::Cancelled(_)
+        ));
+        assert_eq!(
+            ended(EliteIntelLineOutcome::Undelivered),
+            Ended::SpeakLocally
+        );
+    }
+
+    #[test]
+    fn an_undelivered_hud_alert_is_spoken_locally_only_if_local_speech_allows_it() {
+        let alert = job(&format!("{HUD_JOB_PREFIX}1"), 3);
+        assert_eq!(
+            elite_intel_ended(
+                EliteIntelLineOutcome::Undelivered,
+                &speaking_locally(),
+                &alert
+            ),
+            Ended::SpeakLocally
+        );
+        assert!(matches!(
+            elite_intel_ended(
+                EliteIntelLineOutcome::Undelivered,
+                &Settings::default(),
+                &alert
+            ),
+            Ended::Cancelled(_)
+        ));
+        let important_only = Settings {
+            important_only: true,
+            ..speaking_locally()
+        };
+        assert!(matches!(
+            elite_intel_ended(EliteIntelLineOutcome::Undelivered, &important_only, &alert),
+            Ended::Cancelled(_)
+        ));
+        assert_eq!(
+            elite_intel_ended(
+                EliteIntelLineOutcome::Undelivered,
+                &important_only,
+                &job(&format!("{HUD_JOB_PREFIX}2"), 0)
+            ),
+            Ended::SpeakLocally
+        );
+    }
+
+    #[test]
+    fn after_a_disconnect_the_line_is_cancelled_and_the_next_goes_to_the_local_voice() {
+        let mut intel = EliteIntelSpeech::default();
+        intel.set_ready(true);
+        let first = job("first", 3);
+        assert_eq!(
+            route(intel.ready(), &first, &with_voice()),
+            Some(Route::EliteIntel)
+        );
+        let EliteIntelSpeechRequest::Announce { id, .. } = intel.announce(&first) else {
+            panic!("announce must build an announcement");
+        };
+        intel.finished(&id, EliteIntelLineOutcome::Disconnected);
+        let outcome = intel.take_outcome().expect("the disconnect ends the line");
+        assert!(matches!(
+            elite_intel_ended(outcome, &speaking_locally(), &first),
+            Ended::Cancelled(_)
+        ));
+        assert_eq!(
+            route(intel.ready(), &job("next", 3), &with_voice()),
+            Some(Route::Local)
+        );
+    }
 }

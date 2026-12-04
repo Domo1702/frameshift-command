@@ -541,11 +541,6 @@ fn set_preference(
     db.set_pref(&key, &value)?;
     if key == "tactical_hud_v1" {
         crate::tactical_hud_desktop::update_preferences(&app, &db, &value);
-    } else if key == "elite_intel_integration_v1"
-        && value["enabled"] == true
-        && value["hudSpeech"] == true
-    {
-        crate::voice::cancel_hud(&app, None);
     }
     Ok(())
 }
@@ -1420,6 +1415,8 @@ pub fn run() {
             crate::voice::voice_configure,
             crate::voice::voice_enqueue,
             crate::voice::voice_stop,
+            crate::voice::voice_elite_intel_ready,
+            crate::voice::voice_elite_intel_finished,
             crate::voice::voice_refresh,
             crate::voice::voice_test,
             crate::voice::voice_sample,

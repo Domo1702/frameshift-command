@@ -31,7 +31,8 @@
     "longDescription": "A local-first desktop companion for Elite Dangerous: Odyssey. It reads the game's journal files without changing them and turns them into a live dashboard, fleet and engineering tools, exploration and exobiology intelligence, Powerplay planning and an in-game Tactical HUD.",
     "resources": [
       "../data/licenses/EDDI-Apache-2.0.md",
-      "../data/licenses/EliteDangerousRegionMap-MIT.txt"
+      "../data/licenses/EliteDangerousRegionMap-MIT.txt",
+      "../data/licenses/Supertonic-3-OpenRAIL-M.txt"
     ],
     "active": true,
     "targets": [
