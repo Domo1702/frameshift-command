@@ -131,7 +131,7 @@ test('saved enablement reconnects after reload, manual disconnect pauses and off
   }
 });
 
-test('opens Tactical HUD on the agreed socket and keeps new HUD commands local', async ({
+test('opens Tactical HUD, refuses unregistered HUD tools and declares the HUD switch', async ({
   page,
 }) => {
   const server = await eliteIntelServer();
@@ -156,6 +156,18 @@ test('opens Tactical HUD on the agreed socket and keeps new HUD commands local',
         ok: false,
         error: { code: 'unknown_tool' },
       });
+    expect(
+      server.messages.find((m) => m.type === 'integration.register')?.tools?.map((t) => t.name),
+    ).toContain('frameshift_tactical_hud');
+    server.send({
+      ...openPage('settings', 'hud-hide'),
+      tool: 'frameshift_tactical_hud',
+      arguments: { action: 'hide' },
+    });
+    // The browser has no native renderer, so the switch refuses rather than pretend.
+    await expect
+      .poll(() => server.messages.find((m) => m.id === 'hud-hide'))
+      .toMatchObject({ ok: false, error: { code: 'not_ready' } });
 
     const panel = await settings(page);
     await panel.getByRole('checkbox', { name: 'Speak through Elite Intel' }).check();

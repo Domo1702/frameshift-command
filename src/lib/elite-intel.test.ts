@@ -814,3 +814,68 @@ it('refuses bad route arguments before reading anything', async () => {
   expect(routes.waypoints).not.toHaveBeenCalled();
   expect(routes.track).not.toHaveBeenCalled();
 });
+
+async function hudReady(
+  hud = vi.fn().mockResolvedValue({ ok: true, enabled: false, visible: false }),
+) {
+  const sockets: FakeSocket[] = [],
+    navigate = vi.fn();
+  const client = new EliteIntelClient({
+    load: vi.fn().mockResolvedValue(config),
+    save: vi.fn(),
+    navigate,
+    hud,
+    createSocket: () => {
+      const socket = new FakeSocket();
+      sockets.push(socket);
+      return socket;
+    },
+  });
+  clients.push(client);
+  await client.start();
+  sockets[0].open();
+  sockets[0].acknowledge();
+  return { socket: sockets[0], navigate, hud };
+}
+
+it('declares the Tactical HUD tool only when it can answer it', async () => {
+  const { socket } = await hudReady();
+  expect(field(socket.sent[0], 'tools')).toEqual([{ name: 'frameshift_tactical_hud' }]);
+  const { socket: none } = await routesReady();
+  expect(toolNames(none.sent[0])).not.toContain('frameshift_tactical_hud');
+});
+
+it('turns the Tactical HUD off and on without opening a page, passing refusals back', async () => {
+  const { socket, navigate, hud } = await hudReady();
+  socket.message(buildRequest('frameshift_tactical_hud', { action: 'hide' }, 'h1'));
+  expect(hud).toHaveBeenLastCalledWith('hide');
+  await vi.waitFor(() =>
+    expect(field(socket.sent.at(-1), 'data')).toEqual({ enabled: false, visible: false }),
+  );
+
+  hud.mockResolvedValueOnce({ ok: true, enabled: true, visible: true });
+  socket.message(buildRequest('frameshift_tactical_hud', { action: 'show' }, 's1'));
+  expect(hud).toHaveBeenLastCalledWith('show');
+  await vi.waitFor(() =>
+    expect(field(socket.sent.at(-1), 'data')).toEqual({ enabled: true, visible: true }),
+  );
+  expect(navigate).not.toHaveBeenCalled();
+
+  hud.mockResolvedValueOnce({ ok: false, code: 'not_ready', message: 'Still loading' });
+  socket.message(buildRequest('frameshift_tactical_hud', { action: 'show' }, 's2'));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'error', 'code')).toBe('not_ready'));
+
+  hud.mockRejectedValueOnce(new Error('IPC unavailable'));
+  socket.message(buildRequest('frameshift_tactical_hud', { action: 'hide' }, 'h2'));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'error', 'code')).toBe('hud_failed'));
+  expect(field(socket.sent.at(-1), 'error', 'message')).not.toContain('IPC');
+});
+
+it('refuses bad Tactical HUD arguments before touching the HUD', async () => {
+  const { socket, hud } = await hudReady();
+  for (const args of [{}, { action: 'resume' }, { action: 'hide', card: 'left' }, { action: 1 }]) {
+    socket.message(buildRequest('frameshift_tactical_hud', args, JSON.stringify(args)));
+    expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
+  }
+  expect(hud).not.toHaveBeenCalled();
+});

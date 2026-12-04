@@ -5,6 +5,8 @@ import type { ShipBuildVoice } from './ship-build-voice';
 import type { RouteVoice } from './route-voice';
 import type { EliteIntelLineOutcome } from './generated/EliteIntelLineOutcome';
 import type { EliteIntelSpeechRequest } from './generated/EliteIntelSpeechRequest';
+import type { HudVoice, HudVoiceAction } from './hud-voice';
+import { isOneOf } from './closed-sets';
 
 /** Runs a search on the HGE Finder page as the commander would; `radius` is one the page offers. */
 type HgeSearch = (
@@ -118,6 +120,9 @@ export const eliteIntelBuildPartsTool = 'frameshift_build_parts';
 export const eliteIntelListRoutesTool = 'frameshift_list_routes';
 export const eliteIntelRouteWaypointsTool = 'frameshift_route_waypoints';
 export const eliteIntelTrackRouteTool = 'frameshift_track_route';
+/** Turns the whole Tactical HUD on or off through its Enable Tactical HUD setting; declared at registration. */
+export const eliteIntelTacticalHudTool = 'frameshift_tactical_hud';
+const hudActions = ['hide', 'show'] as const satisfies readonly HudVoiceAction[];
 const routeTools: readonly string[] = [
   eliteIntelListRoutesTool,
   eliteIntelRouteWaypointsTool,
@@ -282,6 +287,8 @@ export class EliteIntelClient {
       routes?: RouteVoice;
       /** Tells the speech worker how a line it handed over ended. */
       speechFinished?: (id: string, outcome: EliteIntelLineOutcome) => void;
+      /** Turns the Tactical HUD on or off. Without it, the HUD tool is not declared to Elite Intel. */
+      hud?: HudVoice;
       createSocket?: (address: string) => Socket;
     },
   ) {}
@@ -651,7 +658,7 @@ export class EliteIntelClient {
       fail('unsupported_version', 'FrameShift supports integration protocol version 1.');
       return;
     }
-    const { findHge, shipBuilds, routes } = this.deps;
+    const { findHge, shipBuilds, routes, hud } = this.deps;
     if (value.tool === eliteIntelHgeTool && findHge) {
       this.findHge(id, value.arguments, fail, findHge);
       return;
@@ -665,6 +672,10 @@ export class EliteIntelClient {
     }
     if (typeof value.tool === 'string' && routeTools.includes(value.tool) && routes) {
       this.routeCall(id, value.tool, value.arguments, fail, routes);
+      return;
+    }
+    if (value.tool === eliteIntelTacticalHudTool && hud) {
+      this.hudCall(id, value.arguments, fail, hud);
       return;
     }
     if (value.tool !== 'frameshift_open_page') {
@@ -832,7 +843,45 @@ export class EliteIntelClient {
         ? [{ name: eliteIntelListBuildsTool }, { name: eliteIntelBuildPartsTool }]
         : []),
       ...(this.deps.routes ? routeTools.map((name) => ({ name })) : []),
+      ...(this.deps.hud ? [{ name: eliteIntelTacticalHudTool }] : []),
     ];
+  }
+  /**
+   * Turns the whole Tactical HUD on or off, as the Enable Tactical HUD switch does. No page opens: the commander is
+   * in the game, and the HUD is what they look at.
+   */
+  private hudCall(
+    id: string,
+    args: unknown,
+    fail: (code: string, message: string) => void,
+    voice: HudVoice,
+  ) {
+    if (
+      !object(args) ||
+      Object.keys(args).some((k) => k !== 'action') ||
+      !isOneOf(hudActions, args.action)
+    ) {
+      fail('invalid_arguments', 'Supply an action of hide or show.');
+      return;
+    }
+    voice(args.action).then(
+      (outcome) => {
+        if (!outcome.ok) {
+          fail(outcome.code, outcome.message);
+          return;
+        }
+        const { ok, ...data } = outcome;
+        this.send({
+          version: 1,
+          type: 'tool_result',
+          id,
+          source: 'frameshift-command',
+          ok: true,
+          data,
+        } satisfies Result);
+      },
+      () => fail('hud_failed', 'FrameShift could not change the Tactical HUD.'),
+    );
   }
   /**
    * Lists the saved routes, reads one, or tracks one as the Track or Restart button does, showing the Route Planner

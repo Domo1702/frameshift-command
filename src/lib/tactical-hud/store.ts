@@ -41,6 +41,8 @@ export type NativeStatus = {
   productionRevision: number;
   vr?: VrStatus;
 };
+/** What the desktop renderer can be asked to do; `hide` and `resume` are the Emergency hide and its release. */
+export type HudAction = 'start' | 'stop' | 'restart' | 'test' | 'hide' | 'resume';
 const browserStatus: NativeStatus = {
   process: 'Browser preview',
   backend: 'Browser',
@@ -71,7 +73,7 @@ type State = {
   previewMode: Activity;
   now: number;
   production: Production | null;
-  emergency: boolean;
+  /** The renderer's last report. `status.emergency` is the one Emergency hide flag. */
   status: NativeStatus;
   error: string | null;
   busy: boolean;
@@ -80,7 +82,11 @@ type State = {
   setPreview: (mode: Activity) => void;
   simulate: (input: unknown) => void;
   scenario: (run: (state: Simulation, config: Config, at: number) => Simulation) => void;
-  action: (action: string) => Promise<void>;
+  /**
+   * Runs a renderer action. False when it did not run (another action is in progress, or the browser preview has no
+   * renderer) or failed; the failure is shown on the HUD page.
+   */
+  action: (action: HudAction) => Promise<boolean>;
 };
 const writes = serialQueue();
 let boot: Promise<void> | undefined;
@@ -92,7 +98,6 @@ export const useHud = create<State>((set, get) => ({
   now: Date.now(),
   previewMode: 'mining',
   production: null,
-  emergency: false,
   status: desktop
     ? { ...browserStatus, process: 'Stopped', backend: 'Pending', connection: 'Disconnected' }
     : browserStatus,
@@ -119,11 +124,12 @@ export const useHud = create<State>((set, get) => ({
     });
   },
   async action(action) {
-    const current = get();
-    if (current.busy && action !== 'hide') return;
-    if (action === 'hide') set({ emergency: true });
-    if (action === 'resume' && !desktop) set({ emergency: false });
-    if (!desktop) return;
+    if (get().busy && action !== 'hide') return false;
+    // WHY: Hide at once, before the renderer answers; the browser preview has no renderer to resume.
+    if (action === 'hide') set((state) => ({ status: { ...state.status, emergency: true } }));
+    if (action === 'resume' && !desktop)
+      set((state) => ({ status: { ...state.status, emergency: false } }));
+    if (!desktop) return action === 'hide' || action === 'resume';
     if (action !== 'hide') set({ busy: true, error: null });
     try {
       if (['start', 'test', 'restart'].includes(action)) {
@@ -132,10 +138,11 @@ export const useHud = create<State>((set, get) => ({
         await writes.run('config', () => Promise.resolve());
         await sceneSync?.();
       }
-      const status = await command<NativeStatus>('tactical_hud_action', { action });
-      set({ status, emergency: status.emergency });
+      set({ status: await command<NativeStatus>('tactical_hud_action', { action }) });
+      return true;
     } catch (error) {
       set({ error: typeof error === 'string' ? error : 'Tactical HUD runtime action failed.' });
+      return false;
     } finally {
       if (action !== 'hide') set({ busy: false });
     }
@@ -307,7 +314,7 @@ export function useTacticalHudRuntime() {
               frame: { ...settings, ...textures },
             });
             accepted = key;
-            if (mounted) useHud.setState({ status: response, emergency: response.emergency });
+            if (mounted) useHud.setState({ status: response });
           }
         })
         .finally(() => {
@@ -338,7 +345,7 @@ export function useTacticalHudRuntime() {
       polling = true;
       try {
         const status = await command<NativeStatus>('tactical_hud_status');
-        if (mounted) useHud.setState({ status, emergency: status.emergency });
+        if (mounted) useHud.setState({ status });
         if (status.productionRevision > (useHud.getState().production?.revision ?? -1))
           await refresh();
       } catch {
