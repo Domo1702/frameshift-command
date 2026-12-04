@@ -59,7 +59,10 @@ export async function switchHud(
   // WHY: The setting is on, but an Emergency hide that would not clear keeps the HUD off screen until the commander
   // releases it here. Saying it appears once the screen allows would be wrong, so this is its own refusal.
   if (!(await resumed(store)))
-    return refusal('emergency_hidden', 'The Tactical HUD is on, but Emergency hide still keeps it off screen.');
+    return refusal(
+      'emergency_hidden',
+      'The Tactical HUD is on, but Emergency hide still keeps it off screen.',
+    );
   return answer(store, await drawn(store, waitMs));
 }
 
