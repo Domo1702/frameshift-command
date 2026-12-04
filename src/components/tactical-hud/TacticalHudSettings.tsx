@@ -193,7 +193,6 @@ export default function TacticalHudSettings() {
     simulation,
     previewMode,
     now,
-    emergency,
     status,
     error,
     busy,
@@ -245,7 +244,7 @@ export default function TacticalHudSettings() {
       setImportMessage('Choose a supported Tactical HUD version 1 JSON file under 32 KiB.');
     }
   }
-  const decision = decide(config, simulation.game, emergency, true);
+  const decision = decide(config, simulation.game, status.emergency, true);
   const scene = useMemo(
     () => buildScene(previewMode, config, simulation, now, true),
     [previewMode, config, simulation, now],
@@ -833,7 +832,7 @@ export default function TacticalHudSettings() {
                 <Button
                   variant="outline"
                   size="sm"
-                  disabled={!emergency}
+                  disabled={!status.emergency}
                   onClick={() => void action('resume')}
                 >
                   Resume when eligible

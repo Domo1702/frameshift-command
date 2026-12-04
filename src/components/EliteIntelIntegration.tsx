@@ -7,6 +7,7 @@ import { requestTab, useRoutedTabs } from '../lib/routed-tab';
 import { requestHgeSearch } from '../lib/hge-voice-search';
 import { shipBuildVoice } from '../lib/ship-build-voice';
 import { routeVoice } from '../lib/route-voice';
+import { hudVoice } from '../lib/hud-voice';
 import type { Page } from '../lib/types';
 import { command, desktop } from '../lib/bridge';
 import { applicationVersion } from '../lib/build-info';
@@ -38,6 +39,7 @@ export const eliteIntel = new EliteIntelClient({
     if (desktop)
       void command('voice_elite_intel_finished', { id, outcome }).catch(speechUnavailable);
   },
+  hud: hudVoice,
 });
 function speechUnavailable() {
   useApp.getState().setError('Elite Intel speech is unavailable.');

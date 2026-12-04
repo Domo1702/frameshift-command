@@ -162,8 +162,9 @@ The experimental SteamVR adapter consumes the same revisioned HUD scene. The nat
 
 FrameShift is a WebSocket client of Elite Intel's local server (`ws://127.0.0.1:7497`, loopback only, off by
 default). Only the main window connects. FrameShift registers its pages, tabs and tools; Elite Intel's assistant then
-calls narrow tools (open a page or tab, HGE search, saved builds and parts, saved routes and tracking). The client is
-`src/lib/elite-intel.ts`; tools are wired in `hge-voice-search.ts`, `ship-build-voice.ts` and `route-voice.ts`. The
+calls narrow tools (open a page or tab, HGE search, saved builds and parts, saved routes and tracking, turn the
+Tactical HUD on or off). The client is `src/lib/elite-intel.ts`; tools are wired in `hge-voice-search.ts`,
+`ship-build-voice.ts`, `route-voice.ts` and `hud-voice.ts`. The
 protocol, validation limits and error codes are in `docs/ELITE-INTEL.md`, which is the contract: change it together
 with the code.
 

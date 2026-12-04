@@ -312,6 +312,28 @@ FrameShift is English-only today, so every line carries `"lang": "en"`. For anno
 
 The scheduler and the choice between Elite Intel and local speech are in `src-tauri/src/voice.rs`; the Elite Intel side of it is `speech_elite_intel.rs`. The main window carries lines to the socket and reports `announce_finished` back (`src/lib/elite-intel.ts`, `src/components/EliteIntelIntegration.tsx`).
 
+## Tactical HUD
+
+Registration also declares `{ "name": "frameshift_tactical_hud" }`. Elite Intel offers its two voice commands, "turn off the FrameShift HUD" and "turn on the FrameShift HUD", only while it is declared. For Elite Intel the choice is whether to use FrameShift's HUD at all. They switch the whole Tactical HUD, never single cards or other settings: the commander sets those up here.
+
+```json
+{ "tool": "frameshift_tactical_hud", "arguments": { "action": "hide" } }
+```
+
+`action` is `hide` (off) or `show` (on). It changes the **Enable Tactical HUD** setting, exactly as the switch on the Tactical HUD page does (`saveHudSettings`), so the page shows the same state. Turning it on starts the live renderer, as that switch does, and clears an Emergency hide left on from earlier, so the HUD the commander asked for is not kept off screen. No page opens. The answer is:
+
+```json
+{ "enabled": true, "visible": true }
+```
+
+`enabled` is the setting and `visible` says whether the HUD draws right now, on the desktop or in a headset, both as they stand when FrameShift answers. After `hide`, `visible` is `false`. After turning it on it may still be `false`, with the galaxy map open or the HUD suppressed in that context, so FrameShift waits up to 3 seconds for the renderer to start and report drawing before it answers. There is no `fid`: the HUD is not commander data.
+
+If the HUD switches but the setting cannot be written, the answer still reports the switch, because the HUD did change for this session. The Tactical HUD page shows the save error, and the HUD returns to its saved setting at the next start.
+
+Errors: `invalid_arguments`, `not_ready` (the browser preview, or settings still loading), `hud_failed` (the HUD could not be switched) and `emergency_hidden` (turning it on saved the setting, but an Emergency hide could not be cleared and still keeps the HUD off screen; the commander releases it with **Resume when eligible** on the Tactical HUD page).
+
+The tool is wired in `src/lib/hud-voice.ts`.
+
 ## Advertised pages
 
 | ID | Page |
@@ -355,7 +377,7 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Validation and execution limits
 
-- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_list_routes`, `frameshift_route_waypoints` or `frameshift_track_route` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the route tools open the Route Planner, read the saved routes and track one; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. Speech messages (`announce_result`, `announce_finished`) only settle lines FrameShift sent; they never start speech or any other action. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
+- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route` or `frameshift_tactical_hud` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tool turns the Enable Tactical HUD setting on or off; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. Speech messages (`announce_result`, `announce_finished`) only settle lines FrameShift sent; they never start speech or any other action. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
 - IDs must be nonempty strings of at most 128 characters, without control characters. Invalid JSON, binary frames, oversized text (over 65,536 characters), chatter, missing/invalid IDs and messages for other targets are ignored.
 - A call before acknowledgement gets `not_ready`. Other errors are `unsupported_version`, `unknown_tool`, `invalid_arguments`, `unsupported_page`, `unsupported_tab`, `duplicate_request_id`, `busy`, `navigation_timeout` and `navigation_failed`.
 - Only one opening can be pending. Another gets `busy`; no work is queued. A local page commit exceeding two seconds gets `navigation_timeout`, leaving time for Elite Intel's five-second timeout. An acknowledgement confirms navigation, not completion of background lookups or data loading.
@@ -364,11 +386,11 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Checks
 
-The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection and check 1440/1080/560-pixel layouts.
+The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, saved routes and the Tactical HUD switch. The adapters behind the tools have their own tests (`ship-build-voice`, `route-voice`, `hud-voice`). Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, check that the Tactical HUD switch is declared and refused in the browser preview, and check 1440/1080/560-pixel layouts.
 
 ```powershell
 npm run check
-npm test -- --maxWorkers=2 src/lib/elite-intel.test.ts src/components/EliteIntelIntegration.test.tsx
+npm test -- --maxWorkers=2 src/lib/elite-intel.test.ts src/components/EliteIntelIntegration.test.tsx src/lib/ship-build-voice.test.ts src/lib/route-voice.test.ts src/lib/hud-voice.test.ts
 npm run test:ui -- tests/ui/elite-intel.spec.ts --workers=1
 ```
 
