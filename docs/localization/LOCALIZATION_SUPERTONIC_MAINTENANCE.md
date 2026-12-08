@@ -4,6 +4,8 @@ The pinned pack is `supertonic-3-int8-sherpa-1.13.8`. It includes quantized dura
 
 `en-GB` maps to `en`, `de-DE` to `de`, `fr-FR` to `fr`, `es-ES` to `es`, `ru-RU` to `ru`, and `pt-BR` to `pt`. Windows uses the application C-API worker and Linux uses the pinned local CLI. The style table contains 45 selectable styles. Sherpa-ONNX is Apache-2.0 and Supertonic 3 and the voice styles have BigScience OpenRAIL-M use restrictions and notice obligations. Keep model assets outside installer history and review redistribution terms before supplying archives to others. [Third-party notices](../../THIRD-PARTY-NOTICES.txt) · [Model licence](../../data/licenses/Supertonic-3-OpenRAIL-M.txt)
 
+The pinned Sherpa download includes an MIT text in `model/LICENSE`. Supertone documents MIT coverage for its sample code and OpenRAIL-M coverage for the model. The packaged OpenRAIL-M notice therefore matters even when the downloaded archive also contains the MIT text. [Supertone model card](https://huggingface.co/Supertone/supertonic-3#license) · [Sherpa-ONNX 1.13.8 licence](https://github.com/k2-fsa/sherpa-onnx/blob/v1.13.8/LICENSE)
+
 Use an existing verified pack and an unused output directory.
 
 ```sh

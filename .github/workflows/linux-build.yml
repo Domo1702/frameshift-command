@@ -115,8 +115,16 @@ jobs:
           sudo dpkg -i "$deb"
           package="$(dpkg-deb --field "$deb" Package)"
           installed_helper="$(dpkg-query -L "$package" | grep -E '/tactical-hud/frameshift-tactical-hud$')"
+          installed_app="$(dpkg-query -L "$package" | grep -Ex '/usr/bin/frameshift-command')"
           test -x "$installed_helper"
+          test -x "$installed_app"
           "$installed_helper" --self-test
+          profile="$(mktemp -d "$RUNNER_TEMP/frameshift-deb-profile.XXXXXX")"
+          status=0
+          FRAMESHIFT_PREVIEW_DATA_DIR="$profile" XDG_DATA_HOME="$profile/data" \
+            LIBGL_ALWAYS_SOFTWARE=1 timeout --kill-after=5s 15s xvfb-run -a "$installed_app" || status=$?
+          test "$status" -eq 124
+          test -s "$profile/frameshift.sqlite"
           cmp "$(dirname "$installed_helper")/libopenvr_api.so" native/tactical-hud/vendor/openvr/libopenvr_api.so
           cmp "$(dirname "$installed_helper")/OPENVR-LICENSE.txt" native/tactical-hud/vendor/openvr/LICENSE
           (
@@ -143,7 +151,7 @@ jobs:
               printf '%s\t%s\tlinux\tx86_64\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
                 "$file" "$version" "${file##*.}" "$(stat --printf='%s' "$archive")" \
                 "$(sha256sum "$archive" | cut -d' ' -f1)" "$GITHUB_SHA" "$RUNNER_OS $RUNNER_ARCH ${ImageOS:-}" \
-                "$(date -u +%FT%TZ)" 'unsigned' 'extracted resources and package contents' 'Voice library'
+                "$(date -u +%FT%TZ)" 'unsigned' 'extracted notices and resources; DEB startup under Xvfb' 'Voice library'
             done
           } > "$stage/artifacts.tsv"
       - uses: actions/upload-artifact@v7

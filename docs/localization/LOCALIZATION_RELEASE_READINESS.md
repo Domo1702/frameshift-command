@@ -20,7 +20,7 @@
 | Stability | NOT TESTED | Run sustained idle, mixed event, notification and speech workloads at the durations in the acceptance plan |
 | Packaging | BLOCKED | Windows NSIS package built. Build Linux packages for the same source and verify the installed outputs |
 | Linguistic review | NOT TESTED | Native speakers review UI copy, terms and the real speech recordings in context |
-| Maintenance tooling | PASS | Combined catalogue, terminology, JSX and speech gates passed, along with three contribution test groups |
+| Maintenance tooling | PASS | Combined catalogue, terminology, JSX and speech gates passed, along with four Node tooling test groups |
 | Documentation | PASS | Translation maintenance, contribution, install, evidence and artifact guides are linked from the documentation index |
 
 [Phase L7 report](LOCALIZATION_PHASE_L7_REPORT.md) · [Phase L8 report](LOCALIZATION_PHASE_L8_REPORT.md) · [Platform matrix](LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md) · [Documentation index](LOCALIZATION_DOCUMENTATION_INDEX.md)

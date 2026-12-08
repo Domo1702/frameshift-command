@@ -6,7 +6,7 @@ The public stable manifests retain `1.0.1`. The current combined Preview uses `2
 | --- | --- | --- |
 | Build and inspect | NSIS rebuild and extraction verified against the repository notices. The packaged HUD helper passed its self-test. | Private Ubuntu workflow builds and inspects DEB, RPM and AppImage. Results are tracked in the artifact manifest. |
 | Localized startup | Extracted executable passed 36 combinations in an isolated WebView and Preview profile. | Native desktop evidence pending. |
-| Journals and stored data | Synthetic journal unchanged during locale tests. L7 verified isolated executable upgrade and SQLite integrity. | Native package lifecycle evidence pending. |
+| Journals and stored data | Synthetic journal unchanged during locale tests. L8 repeated the previous-executable upgrade on the final payload, preserving 11 journal entries, one checkpoint, preferences and backup integrity. | Native package lifecycle evidence pending. |
 | Inference and audio | Verified pinned archive import, six-language synthesis and Windows output completion. | Native pack initialization and playback pending. |
 | Clean install, reinstall, upgrade and uninstall | NSIS registration, shortcuts, interactive upgrade and uninstall require a disposable Windows account or VM. | Test supported distributions and native desktop environments. The private runner exercises DEB installation and package inspection. |
 

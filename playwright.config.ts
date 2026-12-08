@@ -11,6 +11,11 @@ export default defineConfig({
     viewport: { width: 1440, height: 960 },
     screenshot: 'only-on-failure',
   },
-  webServer: { command: 'npm run dev', url: 'http://127.0.0.1:1420', reuseExistingServer: true },
+  webServer: {
+    command: 'npm run dev',
+    env: { FRAMESHIFT_BROWSER_TEST: '1' },
+    url: 'http://127.0.0.1:1420',
+    reuseExistingServer: !process.env.CI,
+  },
   reporter: 'list',
 });

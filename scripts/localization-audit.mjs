@@ -109,7 +109,7 @@ export function jsxText(text) {
 
 export function visible(text) {
   return (
-    /[A-Za-z]{2}/.test(text) &&
+    /\p{L}{2}/u.test(text) &&
     !skipText.test(text.trim()) &&
     !/^(?:https?:|#[\da-f]{3,8}$|[a-z]+[-_.][a-z]+$)/i.test(text.trim())
   );

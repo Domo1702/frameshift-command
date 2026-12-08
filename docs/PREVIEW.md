@@ -67,7 +67,7 @@ Keep feature work on `2.0.0` in reviewable commits. Use the existing Preview ide
 
 ## Install
 
-Choose the versioned combined installer from the private `2.0.0` README. Close the existing Preview first. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Navigation appears under Operations, between Combat Operations and Explorer. Optional Supertonic voices install from Settings → Voice Announcements (under Voice Library on Windows).
+Choose a versioned combined installer from the approved Preview artifacts. Close the existing Preview first. Launch **FrameShift Command Preview** and select the journal folder under **Settings → Journal Connection**. Navigation appears under Operations, between Combat Operations and Explorer. **Settings → Language & Voice** sets the interface and speech languages independently. **Voice library** provisions the verified Supertonic pack, including offline archive import. [Windows instructions](INSTALL-WINDOWS.md) · [Linux instructions](INSTALL-LINUX.md) · [Localization validation](localization/LOCALIZATION_DOCUMENTATION_INDEX.md)
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 

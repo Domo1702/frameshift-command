@@ -3,8 +3,10 @@ import { mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import ts from 'typescript';
 import { git, readCatalogue } from './i18n-catalogues.mjs';
 import { exportTranslations, importTranslations } from './i18n-exchange.mjs';
+import { candidates } from './localization-audit.mjs';
 
 test('translation packets are deterministic and scoped to locale plural forms', () => {
   const packet = exportTranslations('ru-RU', 'navigation');
@@ -99,3 +101,20 @@ function withPacket(exercise) {
     rmdirSync(folder);
   }
 }
+
+test('finds direct visible JSX copy in both Latin and Cyrillic scripts', () => {
+  const file = ts.createSourceFile(
+    'test.tsx',
+    '<button aria-label="Открыть настройки">Écran</button>',
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  assert.deepEqual(
+    candidates(file).map(({ kind, value }) => [kind, value]),
+    [
+      ['attribute', 'Открыть настройки'],
+      ['JSX text', 'Écran'],
+    ],
+  );
+});
