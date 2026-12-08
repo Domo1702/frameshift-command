@@ -37,6 +37,9 @@ jobs:
       - name: Type check
         run: npm run check
       - name: ESLint
+        # Type-aware linting of the multilingual catalogue imports exceeds Node's default heap on this runner.
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         run: npm run lint
       - name: Vitest
         run: npm test
