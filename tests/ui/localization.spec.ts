@@ -19,7 +19,7 @@ test('changes and persists the interface language across browser preview windows
     'aria-current',
     'page',
   );
-  await expect(page.getByRole('button', { name: 'Übersicht', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Dashboard', exact: true })).toBeVisible();
   await expect(page.locator('.connection-state')).toHaveText('Browser-Vorschau');
   await expect(page.locator('.credits')).toHaveText('Unbekannt Cr');
   await expect(overlay.getByRole('heading', { name: 'Oberflächen-Tracker' })).toBeVisible();
