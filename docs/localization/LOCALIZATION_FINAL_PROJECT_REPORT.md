@@ -10,7 +10,7 @@
 | L5 | Connected localization to overlays, structured notification copy and notification history. | [Overlay and notification report](LOCALIZATION_PHASE_L5_REPORT.md) distinguishes translated and retained source fields. Real game focus and display coverage remain open. |
 | L6 | Made Supertonic the sole speech provider. Added independent language, six speech catalogues, existing priority behavior and Unicode synthesis. | [Speech integration report](LOCALIZATION_PHASE_L6_REPORT.md) covers the 66-utterance Windows sweep, pack integrity and recovery. Listening and native Linux are open. |
 | L7 | Validated Windows Preview, 36 locale pairs, real playback, synthetic journals and executable-to-executable profile upgrade. | [Cross-platform report](LOCALIZATION_PHASE_L7_REPORT.md) records SQLite integrity and queue evidence. Installer registration, Linux runtime, physical hardware and full offline acceptance remain open. |
-| L8 | Added maintenance gates, translation packet exchange, repeatable inference and package resource receipts. | [Delivery report](LOCALIZATION_PHASE_L8_REPORT.md) records local checks and the repository delivery status. |
+| L8 | Added maintenance gates, translation packet exchange, repeatable inference and package resource receipts. Delivered the private development update and generated all four supported Preview formats. | [Delivery report](LOCALIZATION_PHASE_L8_REPORT.md) records Windows and Ubuntu verification, CI success and the remaining native and linguistic gates. |
 
 ## Language readiness
 

@@ -2,7 +2,7 @@
 
 The project packages Windows x64 through NSIS and Linux x86-64 through DEB, RPM and AppImage. The Preview uses a separate identity and data directory on both platforms. Ubuntu 22.04 is the existing Linux build runner. A package format indicates a build target. Acceptance depends on the distribution, desktop, compositor and audio setup.
 
-The L8 Windows reference run repeated the complete 36-pair application and speech language matrix and six-locale software playback through the extracted NSIS candidate. Linux package receipts and supported native desktop acceptance remain separate. [L8 report](LOCALIZATION_PHASE_L8_REPORT.md) · [Installer validation](LOCALIZATION_INSTALLER_VALIDATION.md)
+The L8 Windows reference run repeated the complete 36-pair application and speech language matrix and six-locale software playback through the extracted NSIS candidate. L8 also built and inspected all three Linux packages on Ubuntu 22.04, tested the native HUD in Xvfb, and started the installed DEB with a disposable profile. Interactive Linux X11, Wayland and audio acceptance remain open. The table preserves the L7 evidence. [L8 report](LOCALIZATION_PHASE_L8_REPORT.md) · [Installer validation](LOCALIZATION_INSTALLER_VALIDATION.md)
 
 | Environment | L7 status | Evidence or blocker |
 | --- | --- | --- |

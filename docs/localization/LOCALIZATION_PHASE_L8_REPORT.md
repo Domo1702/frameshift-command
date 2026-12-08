@@ -28,3 +28,14 @@ The test and build evidence is under `%TEMP%/frameshift-l8`. Start with `native-
 ## Private repository delivery
 
 The first fast-forward delivered `2550d65` and `817efb3` from `35d0a49` to `origin/2.0.0`. The branch verified at `817efb3e1424e25b42b9bd5f068131ccae8e9a3a` with zero divergence and a clean working tree. GitHub produced a private Windows installer. Windows checks, Linux Rust and browser checks passed. The frontend runner exhausted the default Node heap during ESLint. Linux generated all three packages and passed 442 Rust tests with 14 ignored before package inspection exited after the DEB notice check. The follow-up gives ESLint a larger heap and inspects RPMs with libarchive. [Windows installer run](https://github.com/Domo1702/frameshift-command/actions/runs/48022623754) · [Initial checks](https://github.com/Domo1702/frameshift-command/actions/runs/48022623679) · [Initial Linux run](https://github.com/Domo1702/frameshift-command/actions/runs/48022680237)
+
+The CI correction `b870773a3596b2cea85240e27fae194821a1699c` fast-forwarded to private `origin/2.0.0` with zero divergence and a clean checkout. The private stable branch still pointed to `a061c16542d9ccfa9dca69ef908ee4194c57d2b9`. The corrected Checks run passed frontend validation, 276 browser tests and 442 Linux Rust tests with 14 ignored. The Ubuntu 22.04 Preview workflow rebuilt DEB, RPM and AppImage, verified four bundled notices per package, installed and started the DEB under Xvfb with a fresh SQLite database, and uploaded the packages privately. The downloaded archive and each package matched their recorded SHA-256. [Passing Checks run](https://github.com/Domo1702/frameshift-command/actions/runs/48068097228) · [Passing Linux workflow](https://github.com/Domo1702/frameshift-command/actions/runs/48068148994) · [Windows checks](https://github.com/Domo1702/frameshift-command/actions/runs/48022623577) · [Artifact manifest](LOCALIZATION_ARTIFACT_MANIFEST.md)
+
+## Final verdicts
+
+| Area | Result |
+| --- | --- |
+| Localization development | Delivered. Catalogue, terminology, speech and translation exchange gates passed across the supported registry. |
+| Installer and package readiness | Partially verified. All four builds and packaged resources are verified. The Windows extracted runtime and Linux DEB reference smoke tests passed. Interactive installer lifecycle, Linux audio and physical overlays still need acceptance. |
+| Repository delivery | Pushed and verified on the private development branch. |
+| Public-release readiness | Blocked by outstanding native and linguistic evidence. Release approval remains manual. |

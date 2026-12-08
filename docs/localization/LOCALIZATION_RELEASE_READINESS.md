@@ -7,7 +7,7 @@
 | Functional acceptance | NOT TESTED | Complete the module-by-locale native matrix and live gameplay scenarios |
 | Translation completeness | PASS | Six resource sets pass key, value, UTF-8, placeholder and plural validation |
 | Windows runtime acceptance | NOT TESTED | Reference host passed focused native checks. Cover the remaining supported Windows installs, game focus and display configurations |
-| Linux runtime acceptance | BLOCKED | Run this source on the supported Linux desktops |
+| Linux runtime acceptance | BLOCKED | The Ubuntu runner launched the DEB and verified the HUD under Xvfb. Interactive X11 and Wayland desktops, native audio and physical game focus remain open |
 | Overlays | NOT TESTED | Complete foreground, click-through, DPI, multi-monitor and compositor checks |
 | Notifications | NOT TESTED | Confirm native popup rendering, visual delivery, actions and history in isolated native sessions |
 | Supertonic inference | BLOCKED | Windows passed the 18-sample L8 corpus. Verify the pinned Linux runtime and model with the same samples |
@@ -18,9 +18,11 @@
 | Security | NOT TESTED | The npm audit and contribution input protections passed. Complete platform-specific runtime and signature acceptance and approve redistribution before release |
 | Performance | NOT TESTED | Compare like-for-like Linux and Windows gameplay, latency and resource usage |
 | Stability | NOT TESTED | Run sustained idle, mixed event, notification and speech workloads at the durations in the acceptance plan |
-| Packaging | BLOCKED | Windows NSIS package built. Build Linux packages for the same source and verify the installed outputs |
+| Preview packaging | PASS | Windows NSIS and Linux DEB, RPM and AppImage builds passed resource checks. The Ubuntu runner installed the DEB and started it under Xvfb |
 | Linguistic review | NOT TESTED | Native speakers review UI copy, terms and the real speech recordings in context |
 | Maintenance tooling | PASS | Combined catalogue, terminology, JSX and speech gates passed, along with four Node tooling test groups |
+| CI/CD integration | PASS | Frontend, browser, Rust and private Preview package workflows passed after the runner and packaging fixes |
+| Repository delivery | PASS | Implementation and CI correction verified on private `origin/2.0.0` |
 | Documentation | PASS | Translation maintenance, contribution, install, evidence and artifact guides are linked from the documentation index |
 
 [Phase L7 report](LOCALIZATION_PHASE_L7_REPORT.md) · [Phase L8 report](LOCALIZATION_PHASE_L8_REPORT.md) · [Platform matrix](LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md) · [Documentation index](LOCALIZATION_DOCUMENTATION_INDEX.md)
