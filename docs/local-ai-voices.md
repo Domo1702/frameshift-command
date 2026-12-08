@@ -2,7 +2,7 @@
 
 Since 2.0.0 the voice library installs **Supertonic 3** voices instead of Kokoro, on Windows and Linux. The 45 voices are Elite Intel's cast: the same names and the same voice styles (`voice.bin`), so a voice is the same speaker in both applications. Supertonic speaks every language the game supports, which Kokoro could not. FrameShift's own scripts are still English only; `SCRIPT_LANGUAGE` in `src-tauri/src/voice_core.rs` is the seam for localisation.
 
-FrameShift uses Supertonic for its own speech announcements. Elite Intel page and intelligence tools remain available through their separate integration.
+FrameShift uses Supertonic for its own speech announcements. When **Speak through Elite Intel** is on and Elite Intel is connected, announcements are spoken by Elite Intel in the ship's voice and this library is not used. It is the local fallback.
 
 ## Install
 

@@ -134,8 +134,12 @@ export type EliteIntelConfig = {
   enabled: boolean;
   address: string;
   autoReconnect: boolean;
-  /** The "Speak through Elite Intel" switch. The stored name predates speech beyond Tactical HUD alerts. */
-  hudSpeech?: true;
+  /**
+   * The "Speak through Elite Intel" switch, on unless the commander turned it off: with both apps running, the
+   * other choice is two voices talking over each other. A saved setting without it (older builds, where off was
+   * the default) counts as on. The stored name predates speech beyond Tactical HUD alerts.
+   */
+  hudSpeech: boolean;
 };
 /** A line FrameShift's speech worker hands Elite Intel (`docs/ELITE-INTEL.md`, "Speech"). */
 export type EliteIntelAnnouncement = Extract<EliteIntelSpeechRequest, { kind: 'announce' }>;
@@ -159,13 +163,15 @@ export type EliteIntelState = {
   speechTestStatus: 'untested' | 'waiting' | 'accepted' | 'refused' | 'unavailable';
 };
 /**
- * The fixed line the speech test sends. Its `lang` is the language of this sentence, written here; it is not
- * `SCRIPT_LANGUAGE`, which describes the announcement scripts in Rust. Localising the test means changing both here.
+ * The `lang` Elite Intel reads a line in, for a FrameShift locale (docs/ELITE-INTEL.md, "Language"): the language
+ * part, except Brazilian Portuguese, which Elite Intel tells apart from European Portuguese. The speech worker's
+ * twin is `elite_intel_language` in `speech_elite_intel.rs`.
  */
-const speechTestLine = { text: 'FrameShift speech test.', lang: 'en' } as const;
+export const eliteIntelLanguage = (locale: string) =>
+  locale === 'pt-BR' ? 'pt-BR' : locale.split('-')[0];
 /** Whether FrameShift's speech should go to Elite Intel now. */
 export const eliteIntelSpeechReady = (state: EliteIntelState) =>
-  state.phase === 'connected' && state.speechLifecycle && state.config.hudSpeech === true;
+  state.phase === 'connected' && state.speechLifecycle && state.config.hudSpeech;
 type Socket = Pick<
   WebSocket,
   'readyState' | 'onopen' | 'onmessage' | 'onerror' | 'onclose' | 'send' | 'close'
@@ -225,6 +231,7 @@ const defaultConfig = (): EliteIntelConfig => ({
   enabled: false,
   address: eliteIntelDefaultAddress,
   autoReconnect: true,
+  hudSpeech: true,
 });
 const object = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && !Array.isArray(v);
@@ -318,7 +325,7 @@ export class EliteIntelClient {
         );
         config.enabled = raw.enabled === true;
         config.autoReconnect = raw.autoReconnect !== false;
-        if (raw.hudSpeech === true) config.hudSpeech = true;
+        config.hudSpeech = raw.hudSpeech !== false;
       }
       this.paused = false;
       this.update({
@@ -376,7 +383,7 @@ export class EliteIntelClient {
       enabled: input.enabled === true,
       address: validateEliteIntelAddress(input.address),
       autoReconnect: input.autoReconnect === true,
-      ...(input.hudSpeech === true ? { hudSpeech: true as const } : {}),
+      hudSpeech: input.hudSpeech !== false,
     };
     const previous = this.state.config;
     const lifecycle = this.lifecycle;
@@ -549,8 +556,11 @@ export class EliteIntelClient {
     if (this.unfinished.has(id))
       this.send({ version: 1, type: 'announce_cancel', id, source: 'frameshift-command' });
   }
-  /** Asks Elite Intel to speak a fixed line now, so the commander can hear that speech works. */
-  testSpeech() {
+  /**
+   * Asks Elite Intel to speak a fixed line now, so the commander can hear that speech works. `line.lang` is the
+   * language `line.text` is written in.
+   */
+  testSpeech(line: { text: string; lang: string }) {
     if (!eliteIntelSpeechReady(this.state)) return false;
     const id = `test-${this.epoch}-${++this.speechTests}`;
     const sent = this.send({
@@ -558,7 +568,8 @@ export class EliteIntelClient {
       type: 'announce',
       id,
       source: 'frameshift-command',
-      ...speechTestLine,
+      text: line.text,
+      lang: line.lang,
     });
     if (!sent) return false;
     this.speechTestPending.set(

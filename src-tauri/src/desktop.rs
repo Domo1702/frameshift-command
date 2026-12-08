@@ -1454,6 +1454,8 @@ pub fn run() {
             crate::voice::voice_refresh,
             crate::voice::voice_test,
             crate::voice::voice_sample,
+            crate::voice::voice_elite_intel_ready,
+            crate::voice::voice_elite_intel_finished,
             crate::voice_library_desktop::voice_library_status,
             crate::voice_library_desktop::voice_library_install,
             crate::voice_library_desktop::voice_library_cancel,

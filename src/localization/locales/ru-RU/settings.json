@@ -97,6 +97,23 @@
     "message": {
       "eliteIntelMust": "Elite Intel должен работать на этом компьютере. по умолчанию адрес {{eliteIntelDefaultAddress}} .",
       "availablePages": "Доступные страницы ( {{length}} )"
+    },
+    "speech": {
+      "explanation": "Когда озвучка включена, объявления FrameShift и голосовые оповещения Tactical HUD произносит Elite Intel, пока он подключён, а в остальное время — собственный голос FrameShift. Так два приложения никогда не говорят одновременно.",
+      "speakThrough": "Озвучивать через Elite Intel",
+      "untilConnected": "FrameShift говорит своим голосом, пока Elite Intel не подключится.",
+      "notOffered": "Эта версия Elite Intel не поддерживает озвучку FrameShift. FrameShift говорит своим голосом. Обновите Elite Intel, чтобы использовать его голос.",
+      "testAction": "Проверить озвучку Elite Intel",
+      "testLine": "Проверка озвучки FrameShift.",
+      "testUnavailable": "Проверка озвучки недоступна. Попробуйте ещё раз чуть позже.",
+      "historyHint": "Включите историю уведомлений HUD, чтобы просматривать оповещения, когда озвучка недоступна.",
+      "test": {
+        "untested": "Elite Intel произносит объявления FrameShift голосом корабля.",
+        "waiting": "Ожидание, пока Elite Intel примет тестовую фразу.",
+        "accepted": "Elite Intel принял тестовую фразу.",
+        "refused": "Elite Intel отклонил тестовую фразу.",
+        "unavailable": "Это подключение не подтвердило тестовую фразу."
+      }
     }
   },
   "settings": {

@@ -74,6 +74,8 @@ export const commandNames = [
   'tactical_hud_status',
   'tactical_hud_sync',
   'voice_configure',
+  'voice_elite_intel_finished',
+  'voice_elite_intel_ready',
   'voice_enqueue',
   'voice_library_cancel',
   'voice_library_configure',

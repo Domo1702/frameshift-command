@@ -4,6 +4,7 @@ import {
   eliteIntelDefaultAddress,
   eliteIntelHgeTimeoutMs,
   eliteIntelPages,
+  eliteIntelLanguage,
   eliteIntelSpeechReady,
   isEliteIntelSpeechRequest,
   validateEliteIntelAddress,
@@ -70,7 +71,12 @@ afterEach(() => {
   clients.forEach((c) => c.stop());
   vi.useRealTimers();
 });
-const config = { enabled: true, address: eliteIntelDefaultAddress, autoReconnect: true };
+const config = {
+  enabled: true,
+  address: eliteIntelDefaultAddress,
+  autoReconnect: true,
+  hudSpeech: true,
+};
 function fixture(saved: unknown = config) {
   const sockets: FakeSocket[] = [],
     navigate = vi.fn(),
@@ -127,8 +133,23 @@ it('hands lines to Elite Intel only when it offers the speech lifecycle and the 
 
   const lifecycle = await speaking();
   expect(eliteIntelSpeechReady(lifecycle.client.getSnapshot())).toBe(true);
-  await lifecycle.client.configure(config);
+  await lifecycle.client.configure({ ...config, hudSpeech: false });
   expect(eliteIntelSpeechReady(lifecycle.client.getSnapshot())).toBe(false);
+});
+
+it('speaks through Elite Intel by default, and keeps it off only when the commander turned it off', async () => {
+  const { enabled, address, autoReconnect } = config;
+  for (const [saved, speech] of [
+    [{ enabled, address, autoReconnect }, true],
+    [{ enabled, address, autoReconnect, hudSpeech: false }, false],
+    [null, true],
+  ] as const) {
+    const { client, save } = fixture(saved);
+    await client.start();
+    expect(client.getSnapshot().config.hudSpeech).toBe(speech);
+    await client.configure(client.getSnapshot().config);
+    expect(save.mock.calls.at(-1)?.[0]).toMatchObject({ hudSpeech: speech });
+  }
 });
 
 it('reports each line finished once, when Elite Intel finishes or refuses it', async () => {
@@ -198,19 +219,31 @@ it('accepts only well-formed speech requests from the speech worker', () => {
 
 it('tests Elite Intel speech on demand and correlates the receipt', async () => {
   const { client, socket, speechFinished } = await speaking();
-  expect(client.testSpeech()).toBe(true);
+  const line = { text: 'Test vocal de FrameShift.', lang: 'fr' };
+  expect(client.testSpeech(line)).toBe(true);
   const test = socket.sent.at(-1);
-  expect(test).toMatchObject({ type: 'announce', text: 'FrameShift speech test.', lang: 'en' });
+  expect(test).toMatchObject({ type: 'announce', ...line });
   expect(client.getSnapshot().speechTestStatus).toBe('waiting');
   socket.message({ version: 1, type: 'announce_result', id: field(test, 'id'), ok: true });
   expect(client.getSnapshot().speechTestStatus).toBe('accepted');
   socket.message({ version: 1, type: 'announce_finished', id: field(test, 'id'), ok: true });
   expect(speechFinished).not.toHaveBeenCalled();
-  expect(client.testSpeech()).toBe(true);
+  expect(client.testSpeech(line)).toBe(true);
   await vi.advanceTimersByTimeAsync(5000);
   expect(client.getSnapshot().speechTestStatus).toBe('unavailable');
   client.disconnect();
-  expect(client.testSpeech()).toBe(false);
+  expect(client.testSpeech(line)).toBe(false);
+});
+
+it('names each FrameShift locale the way Elite Intel reads it', () => {
+  expect(['en-GB', 'de-DE', 'fr-FR', 'es-ES', 'ru-RU', 'pt-BR'].map(eliteIntelLanguage)).toEqual([
+    'en',
+    'de',
+    'fr',
+    'es',
+    'ru',
+    'pt-BR',
+  ]);
 });
 
 it('defaults to disabled and validates local addresses without credentials', async () => {

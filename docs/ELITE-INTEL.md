@@ -1,6 +1,6 @@
 # Elite Intel page integration
 
-Elite Intel can open FrameShift pages, including Tactical HUD settings, and use the paired route, HGE and ship-build tools. The local Tactical HUD action console is available independently. FrameShift’s own announcements use Supertonic. [Phase 6 implementation](tactical-hud/PHASE-6-IMPLEMENTATION.md)
+Elite Intel can open FrameShift pages, including Tactical HUD settings, and use the paired route, HGE and ship-build tools. The local Tactical HUD action console is available independently. FrameShift's announcements are voiced by Elite Intel while it is connected, so the two apps never speak over each other ([Speech](#speech)); otherwise FrameShift speaks with its own Supertonic voice. **Speak through Elite Intel** is on by default. [Phase 6 implementation](tactical-hud/PHASE-6-IMPLEMENTATION.md)
 
 Page navigation was introduced in v0.12.3. Named tabs are available in **v0.12.4** and **0.12.4-preview.1**.
 
@@ -244,7 +244,73 @@ The tools are wired in `src/lib/route-voice.ts`.
 
 ## Speech
 
-FrameShift generates its own announcements locally with Supertonic. Current builds do not subscribe to the previous speech bridge or send `announce` requests to Elite Intel, even if an older peer advertises `speechLifecycle` or a stored preference still contains `hudSpeech`. The integration socket continues to carry the tool requests and results documented here. [Local voice setup](local-ai-voices.md)
+With **Speak through Elite Intel** on, FrameShift's spoken announcements (discoveries, mining, exobiology, Tactical HUD alerts) are voiced by Elite Intel, in the active ship's voice, through its own speech queue. The switch is on by default, because with both apps running the alternative is two voices talking over each other. It is stored as `hudSpeech` in `elite_intel_integration_v1`; only a saved `false` turns it off, so a setting saved by an older build, where off was the default and was stored as nothing, now counts as on. FrameShift still decides what is said and when: its scheduler (`voice_core.rs`) keeps priority, expiry, spacing and the checks that drop a line made stale by a jump, a Commander change or a replay. It hands Elite Intel one line at a time and sends the next only when Elite Intel reports the current one finished.
+
+When Elite Intel is not connected, or does not offer the speech lifecycle below, the same lines go to FrameShift's local speech engine. A line already handed to Elite Intel is never replayed locally. Tactical HUD alerts follow the Tactical HUD notification choices alone while Elite Intel speaks them. Spoken locally, they also need Voice Announcements on, its Other category on and, with "important only", an urgent priority (`speaks_hud_alert` in `voice_core.rs`); alerts queued for Elite Intel that fail those checks are dropped when Elite Intel stops being ready.
+
+### Lifecycle flag
+
+Elite Intel offers the lifecycle by adding `speechLifecycle` to its registration acknowledgement:
+
+```json
+{ "version": 1, "type": "integration.registered", "client": "frameshift-command", "ok": true, "speechLifecycle": true }
+```
+
+Without it FrameShift speaks locally and sends no announcements.
+
+### Announce
+
+```json
+{ "version": 1, "type": "announce", "id": "sp-41", "source": "frameshift-command",
+  "text": "Biological signals detected.", "lang": "en", "critical": false }
+```
+
+- `text` is spoken word for word. No language model sees it, and nothing rewords or translates it.
+- `lang` is the language `text` is written in: `en`, `ru`, `uk`, `de`, `fr`, `es`, `pt`, `pt-BR` or `it`. Elite Intel reads the line in that language whatever the commander's own language is. Without `lang` it reads it in the commander's language. Another value is refused with `unsupported_language`.
+- `critical: true` makes the line mission-critical. It cannot be interrupted by the commander's voice. It interrupts Elite Intel speech in progress and drops queued speech that could be interrupted (VEGA's answers among them), exactly as the commander's voice does, unless a mission-critical line is playing; then it waits for that line. Critical lines are exempt from the rate limit. Without `critical` the line is ordinary system speech, which the commander's voice can interrupt.
+- `id` is required for the lifecycle; a line without one gets no `announce_finished`.
+
+The existing rules still apply: control characters become spaces, at most 300 characters, and at most 5 accepted non-critical lines in any 10 seconds. Elite Intel answers at once with `announce_result`, which means accepted and queued, not heard:
+
+```json
+{ "version": 1, "type": "announce_result", "id": "sp-41", "ok": true }
+```
+
+Refusals carry `error.code`: `not_registered`, `empty_text`, `text_too_long`, `rate_limited` or `unsupported_language`. FrameShift drops a refused line and moves on.
+
+### Finished
+
+Once an accepted line has left the speech queue, whether spoken to the end, interrupted or cancelled, Elite Intel sends one:
+
+```json
+{ "version": 1, "type": "announce_finished", "id": "sp-41", "ok": true }
+```
+
+`ok` is `false` only when speech failed (no speech engine running, or synthesis failed). FrameShift does not tell an interrupted line from a finished one, because it replays neither.
+
+### Cancel
+
+FrameShift withdraws a line that went stale before it was heard:
+
+```json
+{ "version": 1, "type": "announce_cancel", "id": "sp-41", "source": "frameshift-command" }
+```
+
+A queued line is dropped and a playing one stops. A critical line cannot be cancelled. An unknown or finished `id` is ignored. Elite Intel still sends `announce_finished` for a cancelled line. When the FrameShift connection closes, Elite Intel cancels its unfinished lines the same way.
+
+### Limits on FrameShift's side
+
+FrameShift waits at most 25 seconds (its existing speaking limit) for `announce_finished`, counted from sending, then cancels the line and moves on. A line that waits behind a long VEGA answer can therefore be dropped; it would be stale by then. If the socket drops while a line is unfinished, FrameShift records it as cancelled (it may have been heard, so it is not replayed) and speaks the next line locally. The main window reports each line's end to the speech worker as finished, failed, disconnected or undelivered (`EliteIntelLineOutcome` in `speech_elite_intel.rs`). Undelivered means nothing was sent, because Elite Intel had stopped being ready by the time the line reached the main window, for example in the moment after a disconnect; the worker then treats Elite Intel as not ready and speaks that line locally, so it is not lost. A line the worker could not hand to the main window at all counts as failed, because it may have arrived, and is never spoken in both places.
+
+Tactical HUD `Critical` alerts are sent with `critical: true`. Everything else is ordinary speech.
+
+### Language
+
+Every line goes to Elite Intel in FrameShift's speech language (Settings → Language & Voice), rendered from the same translated scripts the local voice speaks, and `lang` names that language: `en`, `de`, `fr`, `es` or `ru`, and `pt-BR` for Brazilian Portuguese, which Elite Intel tells apart from European Portuguese. The worker's mapping is `elite_intel_language` in `src-tauri/src/speech_elite_intel.rs`. The speech test's sentence is in the application language and carries that language beside it (`eliteIntelLanguage` in `src/lib/elite-intel.ts`).
+
+### Where it lives
+
+The scheduler and the choice between Elite Intel and local speech are in `src-tauri/src/voice.rs`; the Elite Intel side of it is `speech_elite_intel.rs`. The main window carries lines to the socket and reports `announce_finished` back (`src/lib/elite-intel.ts`, `src/components/EliteIntelIntegration.tsx`).
 
 ## Tactical HUD
 
@@ -311,7 +377,7 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Validation and execution limits
 
-- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route` or `frameshift_tactical_hud` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tool turns the Enable Tactical HUD setting on or off; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
+- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route` or `frameshift_tactical_hud` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tool turns the Enable Tactical HUD setting on or off; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. Speech messages (`announce_result`, `announce_finished`) only settle lines FrameShift sent; they never start speech or any other action. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
 - IDs must be nonempty strings of at most 128 characters, without control characters. Invalid JSON, binary frames, oversized text (over 65,536 characters), chatter, missing/invalid IDs and messages for other targets are ignored.
 - A call before acknowledgement gets `not_ready`. Other errors are `unsupported_version`, `unknown_tool`, `invalid_arguments`, `unsupported_page`, `unsupported_tab`, `duplicate_request_id`, `busy`, `navigation_timeout` and `navigation_failed`.
 - Only one opening can be pending. Another gets `busy`; no work is queued. A local page commit exceeding two seconds gets `navigation_timeout`, leaving time for Elite Intel's five-second timeout. An acknowledgement confirms navigation, not completion of background lookups or data loading.

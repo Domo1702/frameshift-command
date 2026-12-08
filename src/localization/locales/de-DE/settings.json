@@ -97,6 +97,23 @@
     "message": {
       "eliteIntelMust": "Elite Intel muss auf diesem Computer ausgeführt werden. Die Standardadresse ist {{eliteIntelDefaultAddress}} .",
       "availablePages": "Verfügbare Seiten ( {{length}} )"
+    },
+    "speech": {
+      "explanation": "Ist die Sprachausgabe an, spricht Elite Intel die Ansagen von FrameShift und die gesprochenen Tactical-HUD-Warnungen, solange es verbunden ist, sonst FrameShifts eigene Stimme. So sprechen die beiden Apps nie gleichzeitig.",
+      "speakThrough": "Über Elite Intel sprechen",
+      "untilConnected": "FrameShift spricht mit seiner eigenen Stimme, bis Elite Intel verbunden ist.",
+      "notOffered": "Diese Elite-Intel-Version bietet keine Sprachausgabe für FrameShift an. FrameShift spricht mit seiner eigenen Stimme. Aktualisieren Sie Elite Intel, um dessen Stimme zu nutzen.",
+      "testAction": "Sprachausgabe von Elite Intel testen",
+      "testLine": "Sprachtest von FrameShift.",
+      "testUnavailable": "Der Sprachtest ist nicht verfügbar. Versuchen Sie es gleich noch einmal.",
+      "historyHint": "Aktivieren Sie den HUD-Benachrichtigungsverlauf, um Warnungen nachzulesen, wenn keine Sprachausgabe verfügbar ist.",
+      "test": {
+        "untested": "Elite Intel spricht die Ansagen von FrameShift mit der Stimme des Schiffs.",
+        "waiting": "Warte darauf, dass Elite Intel die Testzeile annimmt.",
+        "accepted": "Elite Intel hat die Testzeile zur Sprachausgabe angenommen.",
+        "refused": "Elite Intel hat die Testzeile abgelehnt.",
+        "unavailable": "Diese Verbindung hat die Testzeile nicht bestätigt."
+      }
     }
   },
   "settings": {

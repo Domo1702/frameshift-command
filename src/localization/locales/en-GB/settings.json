@@ -97,6 +97,23 @@
     "message": {
       "eliteIntelMust": "Elite Intel must run on this computer. The default address is {{eliteIntelDefaultAddress}}.",
       "availablePages": "Available pages ({{length}})"
+    },
+    "speech": {
+      "explanation": "With speech on, FrameShift’s announcements and spoken Tactical HUD alerts are voiced by Elite Intel while it is connected, and by FrameShift’s own voice otherwise, so the two apps never talk at once.",
+      "speakThrough": "Speak through Elite Intel",
+      "untilConnected": "FrameShift speaks with its own voice until Elite Intel connects.",
+      "notOffered": "This Elite Intel does not offer FrameShift speech. FrameShift speaks with its own voice. Update Elite Intel to use its voice.",
+      "testAction": "Test Elite Intel speech",
+      "testLine": "FrameShift speech test.",
+      "testUnavailable": "Speech test is unavailable. Try again shortly.",
+      "historyHint": "Enable HUD notification history to review alerts when speech is unavailable.",
+      "test": {
+        "untested": "Elite Intel speaks FrameShift announcements in the ship’s voice.",
+        "waiting": "Waiting for Elite Intel to accept the test line.",
+        "accepted": "Elite Intel accepted the test line for speech.",
+        "refused": "Elite Intel refused the test line.",
+        "unavailable": "This connection did not acknowledge the test line."
+      }
     }
   },
   "settings": {

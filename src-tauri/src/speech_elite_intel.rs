@@ -1,6 +1,7 @@
 //! Speaking through Elite Intel (`docs/ELITE-INTEL.md`, "Speech"). FrameShift's scheduler still decides what is
 //! said; this hands Elite Intel one line at a time and learns when it has finished. The main window carries each
 //! request over the Elite Intel socket and reports back, so this module only keeps the state of the one line.
+use crate::speech_messages::SpeechLocale;
 use crate::voice_core::Job;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -37,6 +38,15 @@ pub enum EliteIntelLineOutcome {
     Undelivered,
 }
 
+/// The `lang` Elite Intel reads a line in (`docs/ELITE-INTEL.md`, "Language"): the speech locale's model language,
+/// except Brazilian Portuguese, which Elite Intel tells apart from European Portuguese and Supertonic does not.
+pub(crate) fn elite_intel_language(locale: SpeechLocale) -> &'static str {
+    match locale.id {
+        "pt-BR" => "pt-BR",
+        _ => locale.code,
+    }
+}
+
 /// The line handed to Elite Intel, if any, and whether Elite Intel can take lines at all.
 #[derive(Debug, Default)]
 pub struct EliteIntelSpeech {
@@ -63,8 +73,14 @@ impl EliteIntelSpeech {
         self.ready = ready;
     }
 
-    /// Hands a job's line to Elite Intel. Tactical HUD `Critical` alerts (priority 0) are mission-critical there.
-    pub fn announce(&mut self, job: &Job) -> EliteIntelSpeechRequest {
+    /// Hands a job's line to Elite Intel, as `text` rendered in `locale`. Tactical HUD `Critical` alerts
+    /// (priority 0) are mission-critical there.
+    pub(crate) fn announce(
+        &mut self,
+        job: &Job,
+        text: String,
+        locale: SpeechLocale,
+    ) -> EliteIntelSpeechRequest {
         self.sent += 1;
         let id = format!("sp-{}", self.sent);
         let critical = job.script.priority == 0;
@@ -75,8 +91,8 @@ impl EliteIntelSpeech {
         });
         EliteIntelSpeechRequest::Announce {
             id,
-            text: job.script.text.english(),
-            lang: crate::speech_messages::SpeechLocale::english().code.into(),
+            text,
+            lang: elite_intel_language(locale).into(),
             critical,
         }
     }
@@ -141,7 +157,7 @@ mod tests {
     fn announces_in_the_script_language_with_a_fresh_wire_id() {
         let mut speech = EliteIntelSpeech::default();
         assert_eq!(
-            speech.announce(&job(1)),
+            speech.announce(&job(1), "Shields down".into(), SpeechLocale::english()),
             EliteIntelSpeechRequest::Announce {
                 id: "sp-1".into(),
                 text: "Shields down".into(),
@@ -149,7 +165,8 @@ mod tests {
                 critical: false,
             }
         );
-        let EliteIntelSpeechRequest::Announce { id, critical, .. } = speech.announce(&job(0))
+        let EliteIntelSpeechRequest::Announce { id, critical, .. } =
+            speech.announce(&job(0), "Shields down".into(), SpeechLocale::english())
         else {
             panic!("announce must build an announcement");
         };
@@ -157,9 +174,32 @@ mod tests {
     }
 
     #[test]
+    fn announces_the_rendered_line_in_the_speech_language() {
+        let mut speech = EliteIntelSpeech::default();
+        for (locale, lang) in [
+            ("fr-FR", "fr"),
+            ("de-DE", "de"),
+            ("ru-RU", "ru"),
+            ("pt-BR", "pt-BR"),
+        ] {
+            let locale = SpeechLocale::resolve(locale).expect("speech locale is registered");
+            let EliteIntelSpeechRequest::Announce {
+                text, lang: sent, ..
+            } = speech.announce(&job(1), "Boucliers hors service".into(), locale)
+            else {
+                panic!("announce must build an announcement");
+            };
+            assert_eq!(
+                (text.as_str(), sent.as_str()),
+                ("Boucliers hors service", lang)
+            );
+        }
+    }
+
+    #[test]
     fn takes_the_outcome_of_the_current_line_once_and_ignores_stale_reports() {
         let mut speech = EliteIntelSpeech::default();
-        speech.announce(&job(1));
+        speech.announce(&job(1), "Shields down".into(), SpeechLocale::english());
         speech.finished("sp-0", EliteIntelLineOutcome::Finished);
         assert_eq!(speech.take_outcome(), None);
         speech.finished("sp-1", EliteIntelLineOutcome::Failed);
@@ -171,7 +211,7 @@ mod tests {
     fn a_line_cut_off_by_a_disconnect_means_elite_intel_is_no_longer_ready() {
         let mut speech = EliteIntelSpeech::default();
         speech.set_ready(true);
-        speech.announce(&job(1));
+        speech.announce(&job(1), "Shields down".into(), SpeechLocale::english());
         speech.finished("sp-1", EliteIntelLineOutcome::Disconnected);
         assert!(!speech.ready());
         assert_eq!(
@@ -184,7 +224,7 @@ mod tests {
     fn an_undelivered_line_means_elite_intel_is_no_longer_ready() {
         let mut speech = EliteIntelSpeech::default();
         speech.set_ready(true);
-        speech.announce(&job(1));
+        speech.announce(&job(1), "Shields down".into(), SpeechLocale::english());
         speech.finished("sp-0", EliteIntelLineOutcome::Undelivered);
         assert!(speech.ready(), "a stale report changes nothing");
         speech.finished("sp-1", EliteIntelLineOutcome::Undelivered);
@@ -198,15 +238,15 @@ mod tests {
     #[test]
     fn cancels_only_an_unfinished_ordinary_line() {
         let mut speech = EliteIntelSpeech::default();
-        speech.announce(&job(1));
+        speech.announce(&job(1), "Shields down".into(), SpeechLocale::english());
         assert_eq!(
             speech.cancel(),
             Some(EliteIntelSpeechRequest::Cancel { id: "sp-1".into() })
         );
         assert_eq!(speech.cancel(), None);
-        speech.announce(&job(0));
+        speech.announce(&job(0), "Shields down".into(), SpeechLocale::english());
         assert_eq!(speech.cancel(), None, "critical lines cannot be cancelled");
-        speech.announce(&job(1));
+        speech.announce(&job(1), "Shields down".into(), SpeechLocale::english());
         speech.finished("sp-3", EliteIntelLineOutcome::Finished);
         assert_eq!(speech.cancel(), None, "a finished line needs no cancel");
         assert_eq!(speech.take_outcome(), None);
