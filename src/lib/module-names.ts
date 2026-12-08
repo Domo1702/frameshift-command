@@ -5,6 +5,7 @@ import type { LearnedGameName } from './generated/LearnedGameName';
 import { gameNames, learnedNames, type VoiceGameNames } from './voice-game-names';
 import { englishLocale, type LocaleId } from '../localization/locale-registry';
 import { useGameTermLocale } from '../localization/terminology/presentation';
+import { resolveGameTerm } from '../localization/terminology/resolve';
 import eddi from '../localization/terminology/eddi.json';
 
 export type ModuleName = (value?: string | SourceRow | null) => string;
@@ -60,7 +61,26 @@ export type ModuleNames = {
   readonly label: ModuleName;
   /** A catalogue module's bare name, for a screen that shows size, class and mount itself. */
   readonly name: (module: CatalogModule) => string;
+  /**
+   * An engineering blueprint (`FSD_LongRange`, or its English name) in the display language, from EDDI; `english` is
+   * what the screen showed before, and what English and an untranslated blueprint keep.
+   */
+  readonly blueprint: (id: string | null | undefined, english: string) => string;
+  /** An experimental effect, the same way. No source translates them yet, so today it answers `english`. */
+  readonly experimental: (id: string | null | undefined, english: string) => string;
 };
+
+/** A game term in `locale` when a translation exists, else `english`. */
+function translated(
+  locale: LocaleId,
+  category: 'blueprint' | 'experimental',
+  id: string | null | undefined,
+  english: string,
+) {
+  if (locale === englishLocale || !id) return english;
+  const resolved = resolveGameTerm(category, id, locale, { fallback: english });
+  return resolved.status === 'resource' ? resolved.label : english;
+}
 
 /**
  * Names modules in FrameShift's display language: the name the game wrote in journals of that language, else
@@ -83,13 +103,20 @@ export function useModuleNames(): ModuleNames {
     };
   }, [locale]);
   return useMemo(() => {
-    if (locale === englishLocale) return { label: componentName, name: (module) => module.name };
+    const blueprint: ModuleNames['blueprint'] = (id, english) =>
+      translated(locale, 'blueprint', id, english);
+    const experimental: ModuleNames['experimental'] = (id, english) =>
+      translated(locale, 'experimental', id, english);
+    if (locale === englishLocale)
+      return { label: componentName, name: (module) => module.name, blueprint, experimental };
     const names = gameNames(locale, learned?.locale === locale ? learned.rows : []);
     return {
       label: (value) => localizedComponentName(value, locale, names),
       name: (module) =>
         (module.edID != null && names('module', String(module.edID), '')) ||
         names('module', module.symbol, module.name),
+      blueprint,
+      experimental,
     };
   }, [locale, learned]);
 }

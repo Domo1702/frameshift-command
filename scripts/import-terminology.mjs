@@ -109,7 +109,7 @@ for (const [category, family] of Object.entries(manifest.categories).sort(sort))
   const entries = {};
   for (const [key, { id, text }] of [...baseline].sort(sort)) {
     if (available && !available.has(key)) continue;
-    if (category === 'planetClass' && id === 'None') continue;
+    if ((category === 'planetClass' || category === 'blueprint') && id === 'None') continue;
     const names = {};
     for (const [locale, translations] of Object.entries(localized)) {
       const name = translations.get(key)?.text;

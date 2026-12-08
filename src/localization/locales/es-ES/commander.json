@@ -179,7 +179,8 @@
       "maximumFullFit": "Coste máximo de la configuración completa (Cr)",
       "minimumCargoCapacity": "Capacidad de carga mínima (t)",
       "current": "Actual: ",
-      "ly": "{{value}} LY"
+      "ly": "{{value}} LY",
+      "draftName": "{{name}} (borrador)"
     },
     "accessible": {
       "buildHull": "Casco de la configuración",
@@ -214,6 +215,19 @@
       "capacity": "Capacidad {{cargoCapacity}} t de carga / {{fuelCapacity}} t de combustible · Masa cargada{{value3}}{{value4}} t",
       "priority": "Prioridad {{priority}}",
       "candidate": "Candidata: {{value}} LY ·{{value2}}{{value3}} Cr"
+    },
+    "preset": {
+      "combat": "Combate",
+      "exploration": "Exploración",
+      "trading": "Comercio",
+      "laserMining": "Minería láser",
+      "coreMining": "Minería de núcleo",
+      "materialFarming": "Recolección de materiales",
+      "axCombat": "Combate AX",
+      "generalPurpose": "Polivalente"
+    },
+    "error": {
+      "noFeasibleFit": "Ninguna configuración posible cumple estas restricciones. Completa las demás ranuras o revisa el presupuesto."
     }
   },
   "fleetView": {
@@ -244,7 +258,8 @@
       "notRecorded": "No registrado",
       "disabled": "Desactivado",
       "enabled": "Activado",
-      "noRecordedLoadout": "No hay configuración registrada. Esto no indica que la nave esté vacía."
+      "noRecordedLoadout": "No hay configuración registrada. Esto no indica que la nave esté vacía.",
+      "recordedDraftName": "{{name}} (borrador registrado)"
     },
     "action": {
       "viewShipModel": "Ver modelo de la nave",
@@ -260,6 +275,33 @@
       "shipTypeZ": "Tipo de nave (A–Z)",
       "nameZ": "Nombre (A–Z)",
       "lastObservation": "Última observación"
+    },
+    "detail": {
+      "shipName": "Nombre de la nave",
+      "shipId": "ID de la nave",
+      "currentSystem": "Sistema actual",
+      "lastSystem": "Último sistema",
+      "station": "Estación (registrada)",
+      "lastObserved": "Última observación",
+      "rebuyValue": "Valor de recompra",
+      "provenance": "Procedencia"
+    },
+    "value": {
+      "jumpRangeRecorded": "{{range}} LY · máximo registrado",
+      "jumpRangeLive": "{{range}} LY · combustible/carga actuales",
+      "engineeredModules": "{{engineered}} / {{total}} módulos registrados",
+      "currentJournal": "Nave actual · diario",
+      "storedRecorded": "Almacenada / último registro"
+    },
+    "loadoutStatus": {
+      "cachedJournal": "Configuración del diario en caché",
+      "verified": "Verificada en el momento del evento",
+      "storedShip": "Nave almacenada; configuración en caché o desconocida",
+      "changed": "Cambiada desde el último Loadout; en caché"
+    },
+    "error": {
+      "unsupportedHull": "El catálogo incluido no admite este casco.",
+      "noRecordedLoadout": "No hay ninguna configuración registrada para esta nave."
     }
   },
   "moduleConfiguration": {
@@ -324,6 +366,18 @@
     },
     "message": {
       "maxG": "Máx. G{{max}}"
+    },
+    "base": {
+      "mass": "Masa base",
+      "power": "Energía base",
+      "cost": "Coste base"
+    },
+    "stat": {
+      "mass": "masa",
+      "power": "energía",
+      "pgen": "energía generada",
+      "optmass": "masa óptima",
+      "maxfuel": "combustible máx. por salto"
     }
   },
   "savedBuildsView": {
@@ -493,6 +547,10 @@
       "source": "Fuente",
       "journalSnapshot": "Instantánea del diario",
       "observed": "Observado"
+    },
+    "information": {
+      "systemUnknown": "Sistema desconocido",
+      "engineeringUnknown": "Ingeniería desconocida / sin ingeniería"
     }
   },
   "studioModal": {
@@ -556,5 +614,129 @@
       "duplicateSlot": "Ranura SLEF duplicada: {{slot}}",
       "invalidEngineering": "Campos Engineering de SLEF no válidos"
     }
+  },
+  "shipSlot": {
+    "core": {
+      "armour": "Blindaje",
+      "powerPlant": "Núcleo de energía",
+      "thrusters": "Impulsores",
+      "frameShiftDrive": "Motor de salto",
+      "lifeSupport": "Soporte vital",
+      "powerDistributor": "Distribuidor de energía",
+      "sensors": "Sensores",
+      "fuelTank": "Tanque de combustible",
+      "cargoHatch": "Escotilla de carga"
+    },
+    "hardpoint": "Punto de armamento {{number}}",
+    "utilityMount": "Soporte de utilidad {{number}}",
+    "miningHardpoint": "Punto de armamento de minería {{number}}",
+    "sizedHardpoint": {
+      "small": "Punto de armamento pequeño {{number}}",
+      "medium": "Punto de armamento mediano {{number}}",
+      "large": "Punto de armamento grande {{number}}",
+      "huge": "Punto de armamento enorme {{number}}"
+    },
+    "optionalInternal": "Ranura opcional {{number}}",
+    "optionalInternalClass": "Ranura opcional {{number}} (clase {{size}})",
+    "militaryInternal": "Ranura militar {{number}}",
+    "compartment": {
+      "planetaryApproachSuite": "Equipo de aproximación planetaria",
+      "military": "Militar",
+      "cargo": "Carga",
+      "limpets": "Drones",
+      "fighter": "Caza",
+      "cargoCompartment": "Compartimento de carga",
+      "militaryCompartment1": "Compartimento militar 1",
+      "militaryCompartment2": "Compartimento militar 2"
+    },
+    "unknown": "Ranura desconocida",
+    "other": "{{name}}"
+  },
+  "slotGroup": {
+    "core": "Módulos principales",
+    "optional": "Módulos opcionales",
+    "hardpoints": "Armamento",
+    "utility": "Soportes de utilidad"
+  },
+  "moduleType": {
+    "armour": "Blindaje / mamparos",
+    "frameShiftDrives": "Motores de salto (FSD)",
+    "cargoRacks": "Bodegas de carga",
+    "unknown": "Tipo desconocido"
+  },
+  "componentCategory": {
+    "frameShiftDrives": "Motores de salto",
+    "cargoRacks": "Bodegas de carga",
+    "armour": "Blindaje / Mamparos",
+    "unknown": "Categoría desconocida"
+  },
+  "componentSize": {
+    "hull": "Específico del casco",
+    "utility": "0 (utilidad)"
+  },
+  "outfittingCatalogue": {
+    "eyebrow": "CATÁLOGO DEL JUEGO VERSIONADO",
+    "detail": "{{length}} módulos catalogados. Filtra por categoría y tamaño y luego busca vendedores informados cerca de tu posición del diario.",
+    "emptyTitle": "Ningún componente coincide con estos filtros",
+    "emptyDetail": "Restablece los filtros para ver el catálogo completo.",
+    "clipboardUnavailable": "Portapapeles no disponible. Selecciona el nombre del sistema y cópialo manualmente."
+  },
+  "studioModule": {
+    "unrecognised": {
+      "powerPlant": "Núcleo de energía no reconocido",
+      "thrusters": "Impulsores no reconocidos",
+      "frameShiftDrive": "Motor de salto no reconocido",
+      "lifeSupport": "Soporte vital no reconocido",
+      "powerDistributor": "Distribuidor de energía no reconocido",
+      "sensors": "Sensores no reconocidos",
+      "fuelTank": "Tanque de combustible no reconocido",
+      "module": "módulo faltante"
+    }
+  },
+  "buildStats": {
+    "shieldEstimate": "Estimación del escudo",
+    "hullIntegrityModel": "Modelo de integridad del casco",
+    "dryMass": "Masa en vacío",
+    "powerUsage": "Consumo de energía",
+    "powerDraw": "Demanda de energía",
+    "singleJumpEstimate": "Estimación de salto único",
+    "basePurchaseCost": "Coste de compra base",
+    "baseBuildCost": "Coste base de la configuración",
+    "incompleteUnsupported": "Incompleto / no compatible"
+  },
+  "buildCheck": {
+    "error": {
+      "unknownShip": "La nave no está en el catálogo versionado",
+      "unknownBulkhead": "Mamparo desconocido",
+      "incompatibleModule": "Módulo incompatible o desconocido en {{slot}}",
+      "onlyOneShield": "Solo se puede instalar un escudo",
+      "onlyOne": "Solo se puede instalar un módulo {{family}}",
+      "fighterHangar": "No se ha validado si esta nave admite un hangar de cazas",
+      "unsupportedBlueprint": "Plano o grado no compatible en {{slot}}",
+      "unsupportedExperimental": "Efecto experimental no compatible en {{slot}}",
+      "invalidPriority": "Prioridad de energía no válida en {{slot}}",
+      "invalidRolls": "Número de tiradas no válido en {{slot}}",
+      "invalidQuality": "Calidad de ingeniería no válida en {{slot}}",
+      "invalidProgression": "Presupuesto de progresión no válido en {{slot}}",
+      "invalidLoad": "La carga y el combustible deben ser finitos y no negativos",
+      "cargoExceedsCapacity": "La carga supera la capacidad instalada",
+      "fuelExceedsCapacity": "El combustible supera la capacidad instalada"
+    },
+    "warning": {
+      "recipeUnavailable": "No está disponible una receta de ingeniería o un presupuesto de tiradas restantes.",
+      "experimentalNotModelled": "Los efectos experimentales se incluyen en el plan de materiales; sus cambios en las estadísticas no se modelan.",
+      "incompleteCore": "Módulos principales incompletos: {{slots}}"
+    },
+    "importWarning": {
+      "cargoHatchPower": "No se modela el ajuste de energía de la escotilla de carga",
+      "armourNotModelled": "Asignación o ingeniería del blindaje no modelada: {{item}}",
+      "unsupportedAssignment": "Asignación no compatible: {{slot}} / {{item}}",
+      "unsupportedEngineering": "Ingeniería no compatible: {{slot}}",
+      "partialQuality": "Se conserva la calidad de ingeniería parcial para {{slot}}; los cálculos requieren la calidad completa del grado",
+      "incompleteObservedEngineering": "Ingeniería observada incompleta para {{slot}}; solo se copió el equipamiento base del catálogo.",
+      "loadoutChanged": "La configuración registrada cambió después de su instantánea; revísala antes de planificar.",
+      "observedEngineering": "La ingeniería observada se conserva con la configuración importada; las estadísticas del borrador usan el modelo de grado objetivo compatible, no los valores exactos de los modificadores observados."
+    },
+    "verbatim": "{{text}}"
   }
 }

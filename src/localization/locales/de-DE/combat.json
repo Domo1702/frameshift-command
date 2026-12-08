@@ -72,6 +72,14 @@
       "silentRunning": "Schleichfahrt",
       "massLock": "Massensperre",
       "heatWarning": "Hitzewarnung"
+    },
+    "damage": {
+      "thermal": "Thermisch",
+      "kinetic": "Kinetisch",
+      "explosive": "Explosiv",
+      "absolute": "Absolut",
+      "antiXeno": "Anti-Xeno",
+      "unknown": "Unbekannt"
     }
   },
   "state": {

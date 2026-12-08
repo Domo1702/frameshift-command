@@ -83,6 +83,7 @@ const invariant = new Set([
 const identicalWords = {
   'de-DE': [
     'Status',
+    'Anti Xeno',
     'Information',
     'Navigation',
     'Export',

@@ -299,17 +299,17 @@ export function SavedBuildsView({
                 <tbody>
                   {(
                     [
-                      ['range', 'Single Jump Estimate', 'LY'],
-                      ['cargo', 'Cargo Capacity', 't'],
-                      ['power', 'Power Draw', 'MW'],
-                      ['mass', 'Dry Mass', 't'],
-                      ['shield', 'Shield Estimate', 'MJ'],
-                      ['hull', 'Hull Integrity Model', ''],
-                      ['cost', 'Base Build Cost', 'Cr'],
+                      ['range', 'buildStats.singleJumpEstimate', 'LY'],
+                      ['cargo', 'commanderBanner.text.cargoCapacity', 't'],
+                      ['power', 'buildStats.powerDraw', 'MW'],
+                      ['mass', 'buildStats.dryMass', 't'],
+                      ['shield', 'buildStats.shieldEstimate', 'MJ'],
+                      ['hull', 'buildStats.hullIntegrityModel', ''],
+                      ['cost', 'buildStats.baseBuildCost', 'Cr'],
                     ] as const
                   ).map(([key, label, unit]) => (
                     <tr key={key}>
-                      <td>{label}</td>
+                      <td>{l10n(label)}</td>
                       <td>
                         {left[key] == null
                           ? l10n('savedBuildsView.text.notModelledIncomplete')

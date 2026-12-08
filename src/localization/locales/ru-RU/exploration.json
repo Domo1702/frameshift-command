@@ -686,7 +686,8 @@
   },
   "copyText": {
     "action": {
-      "copied": "Скопировано"
+      "copied": "Скопировано",
+      "copy": "Копировать"
     }
   },
   "miniProgress": {

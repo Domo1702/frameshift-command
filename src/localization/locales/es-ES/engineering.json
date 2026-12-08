@@ -88,12 +88,25 @@
     },
     "text": {
       "savedUpgrade": "Mejora guardada",
-      "pinned": "Fijado"
+      "pinned": "Fijado",
+      "pinnedManual": "Plano fijado (manual)",
+      "savedManual": "Mejora guardada (manual)",
+      "pinnedBlueprint": "Plano fijado",
+      "reference": "Referencia ",
+      "moduleNotRecorded": "{{blueprint}} · módulo no registrado"
     }
   },
   "status": {
     "text": {
       "accessG": " · Acceso G{{c}}"
+    },
+    "progress": {
+      "known": "Conocido",
+      "invited": "Invitado",
+      "acquainted": "Presentado",
+      "unlocked": "Desbloqueado",
+      "barred": "Vetado",
+      "unknown": "Desconocido"
     }
   },
   "engineeringWorkbench": {
@@ -150,6 +163,20 @@
       "engineeringPlanner": "Planificador de ingeniería",
       "unlockTree": "Árbol de desbloqueo",
       "pinnedBlueprints": "Planos fijados"
+    },
+    "focus": {
+      "jumpRange": "Alcance de salto / FSD",
+      "thrusters": "Impulsores",
+      "shields": "Escudos",
+      "weapons": "Armas y combate",
+      "powerPlant": "Núcleo de energía",
+      "powerDistributor": "Distribuidor de energía",
+      "armour": "Blindaje y casco",
+      "sensors": "Sensores y utilidades",
+      "otherShip": "Otra ingeniería de naves",
+      "odysseySuits": "Trajes de Odyssey",
+      "odysseyWeapons": "Armas de Odyssey",
+      "allEngineers": "Todos los ingenieros"
     }
   },
   "unlockGraph": {
@@ -222,7 +249,8 @@
       "defaultBudgetUses": "El presupuesto predeterminado usa 1 / 2 / 3 / 4 / 5 tiradas. Ponga a 0 los grados completados y ajuste el progreso parcial del juego. No se supone que un nivel de ingeniería esté completo.",
       "recordedWorkshopAccess": "El acceso registrado al taller está por debajo del grado previsto. Mejore el acceso antes de aplicar este objetivo.",
       "combinedStockShortages": "Existencias y carencias combinadas",
-      "noCompatibleVerified": "No hay ninguna receta o módulo compatible verificado para esta selección."
+      "noCompatibleVerified": "No hay ninguna receta o módulo compatible verificado para esta selección.",
+      "goalSaved": "Objetivo de ingeniería guardado localmente. El inventario y la configuración no cambian."
     },
     "option": {
       "none": "Ninguno"
@@ -310,6 +338,10 @@
     "message": {
       "next": "Siguiente: {{c}}",
       "remainingMaterialBudget": "Presupuesto de materiales restante ({{length}} tipos)"
+    },
+    "state": {
+      "active": "activo",
+      "paused": "en pausa"
     }
   },
   "engineersSummary": {
@@ -650,6 +682,82 @@
       "recorded": "{{module}} · {{ship}} / {{slot}} (equipamiento registrado)",
       "stored": "{{module}} · almacenado (registrado)",
       "planned": "{{module}} · plan {{build}} / {{slot}} (propiedad sin verificar)"
+    },
+    "evidence": {
+      "journalConfirmed": "Confirmado por el diario",
+      "manuallyRecorded": "Registrado manualmente",
+      "derived": "Deducido",
+      "unknown": "Desconocido"
+    },
+    "good": {
+      "amount": "{{amount}} × {{good}}",
+      "minedAmount": "{{amount}} × {{good}} (extraído)"
+    },
+    "trade": "{{cost}} × {{from}} → {{gained}} × {{to}}",
+    "measured": {
+      "distance": "Estadísticas: mayor distancia desde el sistema inicial de la carrera, no la distancia desde su posición actual.",
+      "mining": "Cantidad extraída según las estadísticas totales. Esto no demuestra que se haya extraído una mercancía concreta.",
+      "markets": "Mercados distintos según las estadísticas totales.",
+      "blackMarkets": "Mercados negros distintos según las estadísticas totales.",
+      "bounties": "Recompensas cobradas según las estadísticas totales."
+    },
+    "requirement": {
+      "referral": "Recomendación de {{engineer}}",
+      "referralShipDetail": "Avance hasta el acceso G3–G4 con este ingeniero. Solo la recomendación o invitación real confirma que está completado; el rango por sí solo no.",
+      "referralPersonalDetail": "Complete la tarea de acceso y recomendación del ingeniero que recomienda: {{task}}. Se necesitan todos los ingenieros previos.",
+      "referralAction": "Seleccione a {{engineer}} y cumpla sus requisitos de recomendación.",
+      "conditionDetail": "El diario conservado no confirma esta condición por completo. Compruebe la reputación, los permisos o la actividad en el juego.",
+      "completeOrVerify": "Complete o compruebe: {{condition}}.",
+      "rank": "Rango {{category}}: {{condition}}",
+      "rankDetail": "Registro Rank / Promotion del diario. Los valores numéricos son índices de rango, no un porcentaje.",
+      "rankAction": "Alcance el rango {{category}} necesario.",
+      "deliveryDetail": "EngineerContribution TotalQuantity registra la entrega. La carga o las existencias de materiales no demuestran por sí solas la entrega.",
+      "uncalculatedDetail": "Esta condición no se puede calcular de forma fiable con las pruebas conservadas; confírmela en el juego.",
+      "deliverAction": "Consiga lo que falta y entréguelo en {{base}}.",
+      "outgoingReferral": "Recomendación al siguiente ingeniero: {{condition}}",
+      "outgoingReferralDetail": "Esta donación recomienda a otro ingeniero; es independiente del acceso a este taller.",
+      "outgoingReferralAction": "Entregue {{condition}} a {{engineer}} para la siguiente recomendación.",
+      "unlockedDetail": "El diario registra a este ingeniero como desbloqueado, lo que confirma los requisitos de acceso anteriores. Las cantidades exactas entregadas no están disponibles.",
+      "manualDetail": "Solo es una nota local. No confirma el acceso real en el juego."
+    },
+    "rank": {
+      "category": {
+        "exploration": "de exploración",
+        "combat": "de combate",
+        "trade": "de comercio",
+        "federation": "de la Federación",
+        "empire": "del Imperio"
+      },
+      "condition": {
+        "exploration": "{{rank}}",
+        "combat": "{{rank}}",
+        "trade": "{{rank}}",
+        "federalNavy": "{{rank}}",
+        "index": "rango {{value}}"
+      }
+    },
+    "next": {
+      "barred": "Compruebe las restricciones de acceso del ingeniero en el juego; el estado registrado es Vetado.",
+      "conflict": "Revise las pruebas manuales y del diario que se contradicen: {{requirement}}.",
+      "visit": "Visite {{base}} para aplicar las mejoras previstas.",
+      "verifyInvitation": "Compruebe la invitación y visite el taller. Las listas de comprobación manuales no confirman el acceso real.",
+      "improveAccess": "Mejore el acceso al taller de {{engineer}} de G{{from}} a G{{to}}.",
+      "acquire": "Consiga {{amount}} × {{good}}.{{sourcing}}",
+      "possibleTrade": " Intercambio posible con las existencias registradas: {{trade}}.",
+      "openSourcing": " Abra Materiales o Comerciantes para planificar cómo conseguirlo.",
+      "verifyStock": "Compruebe sus existencias de {{good}} antes de aplicar este objetivo; las existencias registradas son desconocidas.",
+      "reviewRolls": "El evento correspondiente del diario confirma el objetivo del módulo en ese momento. Revise el presupuesto de tiradas restante y marque el objetivo local como completado cuando esté conforme.",
+      "restoreBuild": "Restaure o seleccione la configuración vinculada; su presupuesto de materiales actual no está disponible."
+    },
+    "progress": {
+      "notRecorded": "El progreso de ingeniería del módulo no está registrado para este objetivo.",
+      "summary": "{{source}}: {{blueprint}} G{{grade}}{{quality}}. {{verdict}}",
+      "craft": "Actividad de ingeniería del diario",
+      "loadout": "Última instantánea de la configuración",
+      "unknownBlueprint": "plano desconocido",
+      "quality": " · calidad {{percent}} %",
+      "met": "Objetivo cumplido en ese evento; revise las tiradas restantes antes de marcar el objetivo local como completado.",
+      "notMet": "No se confirma que el objetivo esté cumplido. Revise el módulo registrado y el presupuesto de tiradas restante."
     }
   }
 }

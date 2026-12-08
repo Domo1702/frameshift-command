@@ -184,6 +184,16 @@ const importedAliases: Partial<Record<GameTermCategory, Record<string, readonly 
   ring: { MetalRich: ['Metal-rich'] },
 };
 
+const blueprintStandIns: Readonly<Record<string, string>> = {
+  PowerDistributor_PriorityEngines: 'PowerDistributorPriorityEngine',
+  PowerDistributor_PrioritySystems: 'PowerDistributorPrioritySystem',
+  PowerDistributor_PriorityWeapons: 'PowerDistributorPriorityWeapon',
+  Misc_ChaffCapacity: 'ChaffLauncherChaffCapacity',
+  Misc_HeatSinkCapacity: 'HeatSinkLauncherHeatSinkCapacity',
+  Misc_PointDefenseCapacity: 'PointDefencePointDefenceCapacity',
+  MC_Overcharged: 'MulticannonOvercharged',
+};
+
 for (const category of gameTermCategories) {
   if (!Object.hasOwn(eddi.categories, category)) continue;
   const resource = eddi.categories[category as keyof typeof eddi.categories];
@@ -209,6 +219,17 @@ for (const category of gameTermCategories) {
         symbol === undefined
           ? undefined
           : (kinds[symbols[symbol]] ?? byEnglish.get(term.english.toLowerCase()));
+      return row ? { ...term, names: resourceNames(row, resource.family) } : term;
+    });
+    continue;
+  }
+  // EDDI names a blueprint by its journal name without underscores (FSD_LongRange is FSDLongRange). Where FrameShift's
+  // generic blueprint has only module-specific EDDI names, the one for its module stands in.
+  if (category === 'blueprint') {
+    const flat = (id: string) => id.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const rows = new Map(Object.entries(resource.entries).map(([id, row]) => [flat(id), row]));
+    categories[category] = categories[category].map((term) => {
+      const row = rows.get(flat(blueprintStandIns[term.id] ?? term.id));
       return row ? { ...term, names: resourceNames(row, resource.family) } : term;
     });
     continue;

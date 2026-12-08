@@ -40,7 +40,7 @@ export function CandidateSystemName({
   compact = false,
   showName = true,
   heading = false,
-  label = 'Copy',
+  label,
 }: {
   name: string;
   compact?: boolean;
@@ -73,7 +73,9 @@ export function CandidateSystemName({
           onClick={() => void copy()}
         >
           {status === 'copied' ? <Check size={13} /> : <Copy size={13} />}
-          {status === 'copied' ? l10n('candidateSystemName.action.copied') : label}
+          {status === 'copied'
+            ? l10n('candidateSystemName.action.copied')
+            : (label ?? l10n('copyText.action.copy'))}
         </Button>
       </div>
       {status === 'copied' && (

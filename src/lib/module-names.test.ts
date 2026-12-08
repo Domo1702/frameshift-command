@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { componentName } from './catalog';
 import { localizedComponentName } from './module-names';
 import { gameNames } from './voice-game-names';
+import { gameLabel } from '../localization/terminology/presentation';
 
 const german = gameNames('de-DE', []);
 
@@ -75,4 +76,13 @@ it("links a module EDDI's symbol list misses by its English name", () => {
   expect(german('module', 'Int_Repairer_Size1_Class5', 'x')).toBe(
     'Automatische Feldwartungs-Einheit',
   );
+});
+
+it("names blueprints as EDDI does, by the journal's blueprint name or FrameShift's English one", () => {
+  for (const id of ['FSD_LongRange', 'fsd_longrange', 'Increased range'])
+    expect(gameLabel('de-DE', 'blueprint', id, 'x')).toBe('Erhöhte FSA-Reichweite');
+  expect(gameLabel('de-DE', 'blueprint', 'PowerDistributor_PriorityEngines', 'x')).toBe(
+    'Antriebsfokussierter Energieverteiler',
+  );
+  expect(gameLabel('en-GB', 'blueprint', 'FSD_LongRange', 'x')).toBe('Increased range');
 });

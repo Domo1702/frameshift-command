@@ -343,6 +343,1771 @@
         }
       }
     },
+    "blueprint": {
+      "family": "Modifications",
+      "entries": {
+        "AFMShielded": {
+          "english": "Shielded Maintenance Unit",
+          "names": {
+            "de-DE": "Abgeschirmte Wartungseinheit",
+            "fr-FR": "MTA renforcé",
+            "es-ES": "Unidad de automantenimiento blindada",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Unidade de Manutenção Protegida"
+          }
+        },
+        "ArmourAdvanced": {
+          "english": "Lightweight Armour",
+          "names": {
+            "de-DE": "Leichte Panzerung",
+            "fr-FR": "Alliage Léger",
+            "es-ES": "Aleaciones ligeras",
+            "ru-RU": "Броня из легких сплавов",
+            "pt-BR": "Blindagem Leve"
+          }
+        },
+        "ArmourExplosive": {
+          "english": "Blast Resistant Armour",
+          "names": {
+            "de-DE": "Explosionsresistente Panzerung",
+            "fr-FR": "Blindage Anti-Explosion",
+            "es-ES": "Casco resistencia explosiva",
+            "ru-RU": "Взрывостойкая обшивка",
+            "pt-BR": "Blindagem de Resistência a Explosões"
+          }
+        },
+        "ArmourHeavyDuty": {
+          "english": "Heavy Duty Armour",
+          "names": {
+            "de-DE": "Schwere Panzerung",
+            "fr-FR": "Alliage lourd",
+            "es-ES": "Casco alta resistencia",
+            "ru-RU": "Толстая броня",
+            "pt-BR": "Blindagem Pesada"
+          }
+        },
+        "ArmourKinetic": {
+          "english": "Kinetic Resistant Armour",
+          "names": {
+            "de-DE": "Geschossresistente Panzerung",
+            "fr-FR": "Résistance cinétique du blindage",
+            "es-ES": "Casco resistencia cinética",
+            "ru-RU": "Противокинетическая броня",
+            "pt-BR": "Blindagem de Resistência Cinética"
+          }
+        },
+        "ArmourThermic": {
+          "english": "Thermal Resistant Armour",
+          "names": {
+            "de-DE": "Hitzebeständige Panzerung",
+            "fr-FR": "Résistance thermique du blindage",
+            "es-ES": "Casco resistencia térmica",
+            "ru-RU": "Термостойкая броня",
+            "pt-BR": "Blindagem de Resistência Térmica"
+          }
+        },
+        "BeamLaserEfficient": {
+          "english": "Efficient Beam Laser",
+          "names": {
+            "de-DE": "Effizienter Strahlenlaser",
+            "es-ES": "Láser de Rayo eficiente",
+            "ru-RU": "Эффективный пучковый лазер",
+            "pt-BR": "Laser Contínuo Eficiente"
+          }
+        },
+        "BeamLaserLightWeight": {
+          "english": "Light Weight Beam Laser",
+          "names": {
+            "de-DE": "Leichter Strahlenlaser",
+            "es-ES": "Láser de Rayo Ligero",
+            "ru-RU": "Облегченный пучковый лазер",
+            "pt-BR": "Laser Contínuo Leve"
+          }
+        },
+        "BeamLaserLongRange": {
+          "english": "Long Range Beam Laser",
+          "names": {
+            "de-DE": "Langstrecken-Strahlenlaser",
+            "es-ES": "Láser de Rayo de Largo Alcance",
+            "ru-RU": "Дальнобойный пучковый лазер",
+            "pt-BR": "Laser Contínuo de Longo Alcance"
+          }
+        },
+        "BeamLaserOvercharged": {
+          "english": "Overcharged Beam Laser",
+          "names": {
+            "de-DE": "Überladungs-Strahlenlaser",
+            "es-ES": "Láser de Rayo Sobrecargado",
+            "ru-RU": "Перегруженный пучковый лазер",
+            "pt-BR": "Laser Contínuo Sobrecarregado"
+          }
+        },
+        "BeamLaserShortRange": {
+          "english": "Short Range Beam Laser",
+          "names": {
+            "de-DE": "Kurzstrecken-Strahlenlaser",
+            "es-ES": "Láser de Rayo de Corto Alcance",
+            "ru-RU": "Пучковый лазер ближнего действия",
+            "pt-BR": "Laser Contínuo de Curto Alcance"
+          }
+        },
+        "BeamLaserSturdy": {
+          "english": "Sturdy Beam Laser",
+          "names": {
+            "de-DE": "Stabiler Strahlenlaser",
+            "es-ES": "Láser de Rayo Robusto",
+            "ru-RU": "Надежный пучковый лазер",
+            "pt-BR": "Laser Contínuo Robusto"
+          }
+        },
+        "BurstLaserEfficient": {
+          "english": "Efficient Burst Laser",
+          "names": {
+            "de-DE": "Effizienter Salvenlaser",
+            "es-ES": "Láser de Ráfagas Eficiente",
+            "ru-RU": "Эффективный пульсирующий лазер",
+            "pt-BR": "Laser de Rajada Eficiente"
+          }
+        },
+        "BurstLaserFocused": {
+          "english": "Focused Burst Laser",
+          "names": {
+            "de-DE": "Fokussierter Salvenlaser",
+            "es-ES": "Láser de Ráfagas Eficiente",
+            "ru-RU": "Сфокусированный пульсирующий лазер",
+            "pt-BR": "Laser de Rajada Com Foco"
+          }
+        },
+        "BurstLaserLightWeight": {
+          "english": "Light Weight Burst Laser",
+          "names": {
+            "de-DE": "Leichter Salvenlaser",
+            "es-ES": "Láser de Ráfagas Ligero",
+            "ru-RU": "Облегченный пульсирующий лазер",
+            "pt-BR": "Laser de Rajada Leve"
+          }
+        },
+        "BurstLaserLongRange": {
+          "english": "Long Range Burst Laser",
+          "names": {
+            "de-DE": "Langstrecken-Salvenlaser",
+            "es-ES": "Láser de Ráfagas de Largo Alcance",
+            "ru-RU": "Дальнобойный пульсирующий лазер",
+            "pt-BR": "Laser de Rajada de Longo Alcance"
+          }
+        },
+        "BurstLaserOvercharged": {
+          "english": "Overcharged Burst Laser",
+          "names": {
+            "de-DE": "Überladungs-Salvenlaser",
+            "es-ES": "Láser de Ráfagas Sobrecargado",
+            "ru-RU": "Перегруженный пульсирующий лазер",
+            "pt-BR": "Laser de Rajada Sobrecarregado"
+          }
+        },
+        "BurstLaserRapidFire": {
+          "english": "Rapid Fire Burst Laser",
+          "names": {
+            "de-DE": "Schnellfeuer-Salvenlaser",
+            "es-ES": "Láser de Ráfagas Sobrecargado",
+            "ru-RU": "Скорострельный пульсирующий лазер",
+            "pt-BR": "Laser de Rajada de Disparo Rápido"
+          }
+        },
+        "BurstLaserShortRange": {
+          "english": "Short Range Burst Laser",
+          "names": {
+            "de-DE": "Kurzstrecken-Salvenlaser",
+            "es-ES": "Láser de Ráfagas de Corto Alcance",
+            "ru-RU": "Пульсирующий лазер ближнего действия",
+            "pt-BR": "Laser de Rajada de Curto Alcance"
+          }
+        },
+        "BurstLaserSturdy": {
+          "english": "Sturdy Burst Laser",
+          "names": {
+            "de-DE": "Stabiler Salvenlaser",
+            "es-ES": "Láser de Ráfagas Robusto",
+            "ru-RU": "Надежный пульсирующий лазер",
+            "pt-BR": "Laser de Rajada Robusto"
+          }
+        },
+        "CannonEfficient": {
+          "english": "Efficient Cannon",
+          "names": {
+            "de-DE": "Effiziente Kanone",
+            "es-ES": "Cañón Eficiente",
+            "ru-RU": "Эффективная пушка",
+            "pt-BR": "Canhão Eficiente"
+          }
+        },
+        "CannonHighCapacity": {
+          "english": "High Capacity Cannon",
+          "names": {
+            "de-DE": "Hochleistungskanone",
+            "es-ES": "Cañón de Alta Capacidad",
+            "ru-RU": "Пушка большой емкости",
+            "pt-BR": "Canhão de Alta Capacidade"
+          }
+        },
+        "CannonLightWeight": {
+          "english": "Light Weight Cannon",
+          "names": {
+            "de-DE": "Leichte Kanone",
+            "fr-FR": "Canon léger",
+            "es-ES": "Cañón Ligero",
+            "ru-RU": "Облегченная пушка",
+            "pt-BR": "Canhão Leve"
+          }
+        },
+        "CannonLongRange": {
+          "english": "Long Range Cannon",
+          "names": {
+            "de-DE": "Langstrecken-Kanone",
+            "fr-FR": "Canon à longue portée",
+            "es-ES": "Cañón de Largo Alcance",
+            "ru-RU": "Дальнобойная пушка",
+            "pt-BR": "Canhão de Longo Alcance"
+          }
+        },
+        "CannonOvercharged": {
+          "english": "Overcharged Cannon",
+          "names": {
+            "de-DE": "Überladungs-Kanone",
+            "fr-FR": "Canon surchargé",
+            "es-ES": "Cañón Sobrecargado",
+            "ru-RU": "Перегруженная пушка",
+            "pt-BR": "Canhão Sobrecarregado"
+          }
+        },
+        "CannonRapidFire": {
+          "english": "Rapid Fire Cannon",
+          "names": {
+            "de-DE": "Schnellfeuer-Kanone",
+            "es-ES": "Cañón de Disparo Rápido",
+            "ru-RU": "Скорострельная пушка",
+            "pt-BR": "Canhão de Disparo Rápido"
+          }
+        },
+        "CannonShortRange": {
+          "english": "Short Range Cannon",
+          "names": {
+            "de-DE": "Kurzstrecken-Kanone",
+            "es-ES": "Cañón de Corto Alcance",
+            "ru-RU": "Пушка ближнего действия",
+            "pt-BR": "Canhão de Curto Alcance"
+          }
+        },
+        "CannonSturdy": {
+          "english": "Sturdy Cannon",
+          "names": {
+            "de-DE": "Stabile Kanone",
+            "es-ES": "Cañón Robusto",
+            "ru-RU": "Надежная пушка",
+            "pt-BR": "Canhão Robusto"
+          }
+        },
+        "CargoRackExtended": {
+          "english": "Extended Cargo Rack",
+          "names": {}
+        },
+        "CargoRackIncreasedCapacity": {
+          "english": "Expanded Cargo Rack",
+          "names": {
+            "de-DE": "Frachtgestell für MK II",
+            "pt-BR": "Estante de Carga Expandida"
+          }
+        },
+        "CargoRackS6C1Extended": {
+          "english": "Extended Cargo Rack",
+          "names": {}
+        },
+        "CargoScannerFastScan": {
+          "english": "Fast Cargo Scanner",
+          "names": {
+            "de-DE": "Schneller Fracht-Scanner",
+            "fr-FR": "Scanner de soute rapide",
+            "es-ES": "Escáner de manifiesto rápido",
+            "ru-RU": "Быстрый сканер",
+            "pt-BR": "Scanner Rápido"
+          }
+        },
+        "CargoScannerLightWeight": {
+          "english": "Light Weight Cargo Scanner",
+          "names": {
+            "de-DE": "Leichter Fracht-Scanner",
+            "fr-FR": "Scanner de soute léger",
+            "es-ES": "Escáner de manifiesto ligero",
+            "ru-RU": "Облегченное прочее",
+            "pt-BR": "Scanner Leve"
+          }
+        },
+        "CargoScannerLongRange": {
+          "english": "Long-Range Scanner",
+          "names": {
+            "de-DE": "Langstreckenscanner",
+            "fr-FR": "Scanner à longue portée",
+            "es-ES": "Escáner de Largo Alcance",
+            "ru-RU": "Сканер дальнего действия",
+            "pt-BR": "Scanner de Longo Alcance"
+          }
+        },
+        "CargoScannerReinforced": {
+          "english": "Reinforced Cargo Scanner",
+          "names": {
+            "de-DE": "Verstärkter Fracht-Scanner",
+            "fr-FR": "Scanner de soute renforcé",
+            "es-ES": "Escáner de manifiesto reforzado",
+            "ru-RU": "Усиленное прочее",
+            "pt-BR": "Scanner Reforçado"
+          }
+        },
+        "CargoScannerShielded": {
+          "english": "Shielded Cargo Scanner",
+          "names": {
+            "de-DE": "Abgeschirmter Fracht-Scanner",
+            "fr-FR": "Scanner de soute blindé",
+            "es-ES": "Escáner de manifiesto blindado",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Scanner Protegido"
+          }
+        },
+        "CargoScannerWideAngle": {
+          "english": "Wide Angle Scanner",
+          "names": {
+            "de-DE": "Weitwinkelscanner",
+            "es-ES": "Escáner de Ángulo Amplio",
+            "ru-RU": "Широкоугольный сканер",
+            "pt-BR": "Scanner de Ângulo Amplo"
+          }
+        },
+        "ChaffLauncherChaffCapacity": {
+          "english": "Chaff Ammo Capacity",
+          "names": {
+            "de-DE": "Düppel-Kapazität",
+            "fr-FR": "Capacité de munition de contre-mesures",
+            "es-ES": "Lanzador de señuelos capacidad de munición",
+            "ru-RU": "Вместимость припасов дипольного отражателя",
+            "pt-BR": "Capacidade de Munição de Chaff"
+          }
+        },
+        "ChaffLauncherLightWeight": {
+          "english": "Light Weight Chaff Launcher",
+          "names": {
+            "de-DE": "Leichter Düppel-Werfer",
+            "fr-FR": "Contre-mesures légères",
+            "es-ES": "Lanzador de señuelos ligero",
+            "ru-RU": "Облегченное прочее",
+            "pt-BR": "Lançador de Chaff Leve"
+          }
+        },
+        "ChaffLauncherReinforced": {
+          "english": "Reinforced Chaff Launcher",
+          "names": {
+            "de-DE": "Verstärkter Düppel-Werfer",
+            "fr-FR": "Contre-mesures renforcées",
+            "es-ES": "Lanzador de señuelos reforzado",
+            "ru-RU": "Усиленное прочее",
+            "pt-BR": "Lançador de Chaff Reforçado"
+          }
+        },
+        "ChaffLauncherShielded": {
+          "english": "Shielded Chaff Launcher",
+          "names": {
+            "de-DE": "Abgeschirmter Düppel-Werfer",
+            "fr-FR": "Contre-mesures blindées",
+            "es-ES": "Lanzador de señuelos blindado",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Lançador de Chaff Protegido"
+          }
+        },
+        "CollectionLimpetLightWeight": {
+          "english": "Light Weight Collector Limpet",
+          "names": {
+            "de-DE": "Leichte Sammeldrohne",
+            "fr-FR": "Drone collecteur léger",
+            "es-ES": "Controlador de drones de recogida ligero",
+            "ru-RU": "Облегченное прочее",
+            "pt-BR": "Drone de Coleta Leve"
+          }
+        },
+        "CollectionLimpetReinforced": {
+          "english": "Reinforced Collector Limpet",
+          "names": {
+            "de-DE": "Verstärkte Sammeldrohne",
+            "fr-FR": "Drone collecteur renforcé",
+            "es-ES": "Controlador de drones de recogida reforzado",
+            "ru-RU": "Усиленное прочее",
+            "pt-BR": "Drone de Coleta Reforçado"
+          }
+        },
+        "CollectionLimpetShielded": {
+          "english": "Shielded Collector Limpet",
+          "names": {
+            "de-DE": "Abgeschirmte Sammeldrohne",
+            "fr-FR": "Drone collecteur blindé",
+            "es-ES": "Controlador de drones de recogida blindado",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Drone de Coleta Protegido"
+          }
+        },
+        "DecorativeGreen": {
+          "english": "Decorative Green",
+          "names": {
+            "de-DE": "Dekoratives Grün",
+            "ru-RU": "Декоративный зеленый",
+            "pt-BR": "Verde Decorativo"
+          }
+        },
+        "DecorativeRed": {
+          "english": "Decorative Red",
+          "names": {
+            "de-DE": "Dekoratives Rot",
+            "ru-RU": "Декоративный красный",
+            "pt-BR": "Vermelho Decorativo"
+          }
+        },
+        "DecorativeYellow": {
+          "english": "Decorative Yellow",
+          "names": {
+            "de-DE": "Dekoratives Gelb",
+            "ru-RU": "Декоративный желтый",
+            "pt-BR": "Amarelo Decorativo"
+          }
+        },
+        "ECMLightWeight": {
+          "english": "Light Weight Electronic Counter Measures",
+          "names": {
+            "de-DE": "Leichte elektronische Gegenmaßnahme",
+            "fr-FR": "CME léger",
+            "es-ES": "Contramedidas electronicas Ligero",
+            "ru-RU": "Облегченное прочее",
+            "pt-BR": "Contramedida Eletrônica Leve"
+          }
+        },
+        "ECMReinforced": {
+          "english": "Reinforced Electronic Counter Measures",
+          "names": {
+            "de-DE": "Verstärkte elektronische Gegenmaßnahmen",
+            "fr-FR": "CME renforcé",
+            "es-ES": "Contramedidas electronicas Reforzado",
+            "ru-RU": "Усиленное прочее",
+            "pt-BR": "Contramedida Eletrônica Reforçada"
+          }
+        },
+        "ECMShielded": {
+          "english": "Shielded Electronic Counter Measures",
+          "names": {
+            "de-DE": "Abgeschirmte elektronische Gegenmaßnahmen",
+            "fr-FR": "CME renforcé",
+            "es-ES": "Contramedidas electrónicas blindadas",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Contramedida Eletrônica Protegida"
+          }
+        },
+        "EngineDirty": {
+          "english": "Dirty Drive Tuning",
+          "names": {
+            "de-DE": "Dirty Drive Tuning",
+            "fr-FR": "Optimisation de réacteur détériorante",
+            "es-ES": "Modificación de motor sucio",
+            "ru-RU": "«Грязная» донастройка двигателя",
+            "pt-BR": "Ajuste de Motor Sujo"
+          }
+        },
+        "EngineReinforced": {
+          "english": "Drive Strengthening",
+          "names": {
+            "de-DE": "Anstriebsstärkung",
+            "fr-FR": "Renforcement du réacteur",
+            "es-ES": "Fortalecimiento de motor",
+            "ru-RU": "Усиление двигателя",
+            "pt-BR": "Reforçamento do Motor"
+          }
+        },
+        "EngineTuned": {
+          "english": "Clean Drive Tuning",
+          "names": {
+            "de-DE": "Clean Drive Tuning",
+            "fr-FR": "Optimisation de réacteur propre",
+            "es-ES": "Modificación de motor limpio",
+            "ru-RU": "«Чистая» донастройка двигателя",
+            "pt-BR": "Ajuste de Motor Limpo"
+          }
+        },
+        "FragCannonDoubleShot": {
+          "english": "Double Shot Frag Cannon",
+          "names": {
+            "de-DE": "Doppelschuss-Splitterkanone",
+            "es-ES": "Cañón de Fragmentación de Disparo Doble",
+            "ru-RU": "Осколочная пушка с двойным выстрелом",
+            "pt-BR": "Canhão de Fragmentação de Tiro Duplo"
+          }
+        },
+        "FragCannonEfficient": {
+          "english": "Efficient Frag Cannon",
+          "names": {
+            "de-DE": "Effiziente Splitterkanone",
+            "es-ES": "Cañón de Fragmentación Eficiente",
+            "ru-RU": "Эффективная осколочная пушка",
+            "pt-BR": "Canhão de Fragmentação Eficiente"
+          }
+        },
+        "FragCannonHighCapacity": {
+          "english": "High Capacity Frag Cannon",
+          "names": {
+            "de-DE": "Hochleistungs-Splitterkanone",
+            "es-ES": "Cañón de Fragmentación de Alta Capacidad",
+            "ru-RU": "Осколочная пушка большой емкости",
+            "pt-BR": "Canhão de Fragmentação de Alta Capacidade"
+          }
+        },
+        "FragCannonLightWeight": {
+          "english": "Light Weight Frag Cannon",
+          "names": {
+            "de-DE": "Leichte Splitterkanone",
+            "es-ES": "Cañón de Fragmentación Ligero",
+            "ru-RU": "Облегченная осколочная пушка",
+            "pt-BR": "Canhão de Fragmentação Leve"
+          }
+        },
+        "FragCannonOvercharged": {
+          "english": "Overcharged Frag Cannon",
+          "names": {
+            "de-DE": "Überladungs-Splitterkanone",
+            "es-ES": "Cañón de Fragmentación Sobrecargado",
+            "ru-RU": "Перегруженная осколочная пушка",
+            "pt-BR": "Canhão de Fragmentação Sobrecarregado"
+          }
+        },
+        "FragCannonRapidFire": {
+          "english": "Rapid Fire Frag Cannon",
+          "names": {
+            "de-DE": "Schnellfeuer-Splitterkanone",
+            "es-ES": "Cañón de Fragmentación de Disparo Rápido",
+            "ru-RU": "Скорострельная осколочная пушка",
+            "pt-BR": "Canhão de Fragmentação de Disparo Rápido"
+          }
+        },
+        "FragCannonSturdy": {
+          "english": "Sturdy Frag Cannon",
+          "names": {
+            "de-DE": "Stabile Splitterkanone",
+            "es-ES": "Cañón de Fragmentación Robusto",
+            "ru-RU": "Надежная осколочная пушка",
+            "pt-BR": "Canhão de Fragmentação Robusto"
+          }
+        },
+        "FragmentCannonDoubleScreaming": {
+          "english": "Double Screaming Fragment Cannon",
+          "names": {}
+        },
+        "FSDFastBoot": {
+          "english": "Faster FSD Boot Sequence",
+          "names": {
+            "de-DE": "Schnellere FSA-Start-Sequenz",
+            "fr-FR": "Chargement FSD accéléré",
+            "es-ES": "Secuencia de inicio rápido de mdd",
+            "ru-RU": "Последовательность быстрого запуска FSD",
+            "pt-BR": "Sequência de Inicialização do MDD Mais Rápida"
+          }
+        },
+        "FSDinterdictorExpanded": {
+          "english": "Expanded FSD Interdictor Capture Arc",
+          "names": {
+            "de-DE": "Erweiterter Bereich für den FSA-Abfänger",
+            "fr-FR": "Intercepteur FSD à angle de capture augmenté",
+            "es-ES": "Ángulo de captura ampliado de Interdictór MDD",
+            "ru-RU": "FSD-перехватчик с расширенной дугой захвата",
+            "pt-BR": "Arco de Captura do Interditor de MDD Expandido"
+          }
+        },
+        "FSDinterdictorLongRange": {
+          "english": "Longer Range FSD Interdictor",
+          "names": {
+            "de-DE": "Verlängerter Bereich für den FSA-Abfänger",
+            "fr-FR": "Intercepteur FSD longue portée",
+            "es-ES": "Interdictór de MDD de largo alcance",
+            "ru-RU": "FSD-перехватчик большой дальности",
+            "pt-BR": "Interditor de MDD de Longo Alcance"
+          }
+        },
+        "FSDLongRange": {
+          "english": "Increased FSD Range",
+          "names": {
+            "de-DE": "Erhöhte FSA-Reichweite",
+            "fr-FR": "Portée FSD améliorée",
+            "es-ES": "Motor de salto rango aumentado",
+            "ru-RU": "Увеличенная дальность FSD",
+            "pt-BR": "Alcance do MDD Aumentado"
+          }
+        },
+        "FSDShielded": {
+          "english": "Shielded FSD",
+          "names": {
+            "de-DE": "Geschirmter FSA",
+            "fr-FR": "FSD renforcé",
+            "es-ES": "Motor de salto blindado",
+            "ru-RU": "Защищенный FSD",
+            "pt-BR": "MDD Protegido"
+          }
+        },
+        "FuelScoopEfficiency": {
+          "english": "Scoop Rate Enhanced",
+          "names": {}
+        },
+        "FuelScoopShielded": {
+          "english": "Shielded Fuel Scoop",
+          "names": {
+            "de-DE": "Abgeschirmter Treibstoffsammler",
+            "fr-FR": "Récupérateur de carburant renforcé",
+            "es-ES": "Colector de combustible blindado",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Coletor de Combustível Protegido"
+          }
+        },
+        "FuelTransferLimpetLightWeight": {
+          "english": "Light Weight Fuel Transfer Limpet",
+          "names": {
+            "de-DE": "Leichte Treibstofftransferdrohne",
+            "fr-FR": "Drone ravitailleur de carburant léger",
+            "es-ES": "Controladora de drónes de transferencia de combustible ligera",
+            "ru-RU": "Облегченное прочее",
+            "pt-BR": "Drone de Transferência de Combustível Leve"
+          }
+        },
+        "FuelTransferLimpetReinforced": {
+          "english": "Reinforced Fuel Transfer Limpet",
+          "names": {
+            "de-DE": "Verstärkte Treibstofftransferdrohne",
+            "fr-FR": "Drone ravitailleur de carburant renforcé",
+            "es-ES": "Controladora de drónes de transferencia de combustible reforzada",
+            "ru-RU": "Усиленное прочее",
+            "pt-BR": "Drone de Transferência de Combustível Reforçado"
+          }
+        },
+        "FuelTransferLimpetShielded": {
+          "english": "Shielded Fuel Transfer Limpet",
+          "names": {
+            "de-DE": "Abgeschirmte Treibstofftransferdrohne",
+            "fr-FR": "Drone ravitailleur de carburant blindé",
+            "es-ES": "Controladora de drónes de transferencia de combustible blindada",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Drone de Transferência de Combustível Protegido"
+          }
+        },
+        "GuardianWeaponSturdy": {
+          "english": "Anti-Guardian Zone Resistance",
+          "names": {
+            "de-DE": "Anti-Guardian-Zonen-Widerstand",
+            "pt-BR": "Resistência à Zona Anti-Guardian"
+          }
+        },
+        "HatchBreakerLimpetLightWeight": {
+          "english": "Light Weight Hatch Breaker Limpet",
+          "names": {
+            "de-DE": "Leichte Frachtlukenbrecherdrohne",
+            "fr-FR": "Drone perce-soute léger",
+            "es-ES": "Controladora de drónes de extracción ligera",
+            "ru-RU": "Облегченное прочее",
+            "pt-BR": "Drone Quebra-Escotilha Leve"
+          }
+        },
+        "HatchBreakerLimpetReinforced": {
+          "english": "Reinforced Hatch Breaker Limpet",
+          "names": {
+            "de-DE": "Verstärkte Frachtlukenbrecherdrohne",
+            "fr-FR": "Drone perce-soute renforcé",
+            "es-ES": "Controladora de drónes de extracción reforzada",
+            "ru-RU": "Усиленное прочее",
+            "pt-BR": "Drone Quebra-Escotilha Reforçado"
+          }
+        },
+        "HatchBreakerLimpetShielded": {
+          "english": "Shielded Hatch Breaker Limpet",
+          "names": {
+            "de-DE": "Abgeschirmte Frachtlukenbrecherdrohne",
+            "fr-FR": "Drone perce-soute blindé",
+            "es-ES": "Controladora de drónes de extracción blindada",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Drone Quebra-Escotilha Protegido"
+          }
+        },
+        "HeatSinkLauncherHeatSinkCapacity": {
+          "english": "Heatsink Ammo Capacity",
+          "names": {
+            "de-DE": "Kühlkörper-Kapazität",
+            "fr-FR": "Capacité de munition du dissipateur thermique",
+            "es-ES": "Lanzador de eyector térmico capacidad de munición",
+            "ru-RU": "Вместимость припасов теплоотвода",
+            "pt-BR": "Capacidade de Munição de Dissipador Térmico"
+          }
+        },
+        "HeatSinkLauncherLightWeight": {
+          "english": "Light Weight Heatsink Launcher",
+          "names": {
+            "de-DE": "Leichter Kühlkörperwerfer",
+            "fr-FR": "Lanceur de dissipateur thermique léger",
+            "es-ES": "Lanzador de eyector térmico ligero",
+            "ru-RU": "Облегченное прочее",
+            "pt-BR": "Lançador de Dissipador Térmico Leve"
+          }
+        },
+        "HeatSinkLauncherReinforced": {
+          "english": "Reinforced Heatsink Launcher",
+          "names": {
+            "de-DE": "Verstärkter Kühlkörperwerfer",
+            "fr-FR": "Lanceur de dissipateur thermique renforcé",
+            "es-ES": "Lanzador de eyector térmico reforzado",
+            "ru-RU": "Усиленное прочее",
+            "pt-BR": "Lançador de Dissipador Térmico Reforçado"
+          }
+        },
+        "HeatSinkLauncherShielded": {
+          "english": "Shielded Heatsink Launcher",
+          "names": {
+            "de-DE": "Abgeschirmter Kühlkörperwerfer",
+            "fr-FR": "Lanceur de dissipateur thermique blindé",
+            "es-ES": "Lanzador de eyector térmico blindado",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Lançador de Dissipador Térmico Protegido"
+          }
+        },
+        "HullReinforcementAdvanced": {
+          "english": "Lightweight Hull Reinforcement",
+          "names": {
+            "de-DE": "Leichte Rumpfhüllenverstärkung",
+            "fr-FR": "Renforcement de coque léger",
+            "es-ES": "Refuerzo estructural ligero",
+            "ru-RU": "Легкое усиление корпуса",
+            "pt-BR": "Reforço de Casco Leve"
+          }
+        },
+        "HullReinforcementExplosive": {
+          "english": "Blast Resistant Hull Reinforcement",
+          "names": {
+            "de-DE": "Explosionsfeste Rumpfhüllenverstärkung",
+            "fr-FR": "Renforts de coque Anti-Explosion",
+            "es-ES": "Refuerzo estructural resistencia explosiva",
+            "ru-RU": "Взрывостойкое усиление корпуса",
+            "pt-BR": "Reforço de Casco Resistente à Explosão"
+          }
+        },
+        "HullReinforcementHeavyDuty": {
+          "english": "Heavy Duty Hull Reinforcement",
+          "names": {
+            "de-DE": "Schwere Rumpfhüllenverstärkung",
+            "fr-FR": "Renforts de coque lourd",
+            "es-ES": "Refuerzo estructural Alta resistencia",
+            "ru-RU": "Надежное усиление корпуса",
+            "pt-BR": "Reforço de Casco Pesado"
+          }
+        },
+        "HullReinforcementKinetic": {
+          "english": "Kinetic Resistant Hull Reinforcement",
+          "names": {
+            "de-DE": "Geschossresistente Rumpfhüllenverstärkung",
+            "fr-FR": "Renforts de coque Anti-Cinétique",
+            "es-ES": "Refuerzo estructural resistencia cinética",
+            "ru-RU": "Противокинетическое усиление корпуса",
+            "pt-BR": "Reforço de Casco Resistência Cinética"
+          }
+        },
+        "HullReinforcementThermic": {
+          "english": "Thermal Resistant Hull Reinforcement",
+          "names": {
+            "de-DE": "Hitzebeständige Rumpfhüllenverstärkung",
+            "fr-FR": "Renforts de coque Antithermique",
+            "es-ES": "Refuerzo estructural resistencia térmica",
+            "ru-RU": "Термостойкое усиление корпуса",
+            "pt-BR": "Reforço de Casco Resistência Térmica"
+          }
+        },
+        "KillWarrantScannerFastScan": {
+          "english": "Fast Kill Warrant Scanner",
+          "names": {
+            "de-DE": "Beschleunigter Tötungsbefehl-Scanner",
+            "fr-FR": "Scanner d'avis de recherches rapide",
+            "es-ES": "Escáner Detector de Recompensas",
+            "ru-RU": "Быстрый сканер",
+            "pt-BR": "Scanner Rápido"
+          }
+        },
+        "KillWarrantScannerLightWeight": {
+          "english": "Light Weight Kill Warrant Scanner",
+          "names": {
+            "de-DE": "Leichter Tötungsbefehl-Scanner",
+            "fr-FR": "Scanner d'avis de recherches léger",
+            "es-ES": "Escáner de registro criminal ligero",
+            "ru-RU": "Облегченное прочее",
+            "pt-BR": "Scanner Leve"
+          }
+        },
+        "KillWarrantScannerLongRange": {
+          "english": "Long-Range Scanner",
+          "names": {
+            "de-DE": "Langstreckenscanner",
+            "fr-FR": "Scanner à longue portée",
+            "es-ES": "Escáner de Largo Alcance",
+            "ru-RU": "Сканер дальнего действия",
+            "pt-BR": "Scanner de Longo Alcance"
+          }
+        },
+        "KillWarrantScannerReinforced": {
+          "english": "Reinforced Kill Warrant Scanner",
+          "names": {
+            "de-DE": "Verstärkter Tötungsbefehl-Scanner",
+            "fr-FR": "Scanner d'avis de recherches renforcé",
+            "es-ES": "Escáner de registro criminal reforzado",
+            "ru-RU": "Усиленное прочее",
+            "pt-BR": "Scanner Reforçado"
+          }
+        },
+        "KillWarrantScannerShielded": {
+          "english": "Shielded Kill Warrant Scanner",
+          "names": {
+            "de-DE": "Abgeschirmter Tötungsbefehl-Scanner",
+            "fr-FR": "Scanner d'avis de recherches blindé",
+            "es-ES": "Escáner de registro criminal blindado",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Scanner Protegido"
+          }
+        },
+        "KillWarrantScannerWideAngle": {
+          "english": "Wide Angle Scanner",
+          "names": {
+            "de-DE": "Weitwinkelscanner",
+            "es-ES": "Escáner de Ángulo Amplio",
+            "ru-RU": "Широкоугольный сканер",
+            "pt-BR": "Scanner de Ângulo Amplo"
+          }
+        },
+        "LaserThermalPlasmaConversion": {
+          "english": "Plasma Conversion",
+          "names": {}
+        },
+        "LifeSupportLightWeight": {
+          "english": "Light Weight Life Support",
+          "names": {
+            "de-DE": "Leichte Lebenserhaltung",
+            "fr-FR": "Système de survie léger",
+            "es-ES": "Soporte vital ligero",
+            "ru-RU": "Облегченное прочее",
+            "pt-BR": "Suporte de Vida Leve"
+          }
+        },
+        "LifeSupportReinforced": {
+          "english": "Reinforced Life Support",
+          "names": {
+            "de-DE": "Verstärkte Lebenserhaltung",
+            "fr-FR": "Système de survie renforcé",
+            "es-ES": "Soporte vital reforzado",
+            "ru-RU": "Усиленное прочее",
+            "pt-BR": "Suporte de Vida Reforçado"
+          }
+        },
+        "LifeSupportShielded": {
+          "english": "Shielded Life Support",
+          "names": {
+            "de-DE": "Abgeschirmte Lebenserhaltung",
+            "fr-FR": "Système de survie blindé",
+            "es-ES": "Soporte vital blindado",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Suporte de Vida Protegido"
+          }
+        },
+        "MineHighCapacity": {
+          "english": "High Capacity Mine",
+          "names": {
+            "de-DE": "Hochleistungsmine",
+            "es-ES": "Mina de Alta Capacidad",
+            "ru-RU": "Пусковая установка мин большой емкости",
+            "pt-BR": "Mina de Alta Capacidade"
+          }
+        },
+        "MineLightWeight": {
+          "english": "Light Weight Mine",
+          "names": {
+            "de-DE": "Leichte Mine",
+            "fr-FR": "Mine légère",
+            "es-ES": "Mina Ligera",
+            "ru-RU": "Облегченная пусковая установка мин",
+            "pt-BR": "Mina Leve"
+          }
+        },
+        "MineRapidFire": {
+          "english": "Rapid Fire Mine",
+          "names": {
+            "de-DE": "Schnellfeuer-Mine",
+            "es-ES": "Mina de Disparo Rápido",
+            "ru-RU": "Скорострельная пусковая установка мин",
+            "pt-BR": "Mina de Disparo Rápido"
+          }
+        },
+        "MineSturdy": {
+          "english": "Sturdy Mine",
+          "names": {
+            "de-DE": "Stabile Mine",
+            "es-ES": "Mina Robusta",
+            "ru-RU": "Надежная пусковая установка мин",
+            "pt-BR": "Mina Robusta"
+          }
+        },
+        "MiscLightWeight": {
+          "english": "Miscellaneous Light Weight",
+          "names": {
+            "de-DE": "Sonstiger Leichtbau",
+            "es-ES": "Peso ligero diverso",
+            "ru-RU": "Различный легкий вес",
+            "pt-BR": "Peso Leve Variado"
+          }
+        },
+        "MissileHighCapacity": {
+          "english": "High Capacity Missile",
+          "names": {
+            "de-DE": "Hochleistungsrakete",
+            "es-ES": "Misil de Alta Capacidad",
+            "ru-RU": "Пусковая установка ракет большой емкости",
+            "pt-BR": "Míssel de Alta Capacidade"
+          }
+        },
+        "MissileLightWeight": {
+          "english": "Light Weight Missile",
+          "names": {
+            "de-DE": "Leichte Rakete",
+            "fr-FR": "Missile léger",
+            "es-ES": "Misil Ligero",
+            "ru-RU": "Облегченная пусковая установка ракет",
+            "pt-BR": "Míssel Leve"
+          }
+        },
+        "MissileRapidFire": {
+          "english": "Rapid Fire Missile",
+          "names": {
+            "de-DE": "Schnellfeuer-Rakete",
+            "es-ES": "Misil de Disparo Rápido",
+            "ru-RU": "Скорострельная пусковая установка ракет",
+            "pt-BR": "Míssel de Disparo Rápido"
+          }
+        },
+        "MissileSturdy": {
+          "english": "Sturdy Missile",
+          "names": {
+            "de-DE": "Stabile Rakete",
+            "es-ES": "Misil Robusto",
+            "ru-RU": "Надежная пусковая установка ракет",
+            "pt-BR": "Míssel Robusto"
+          }
+        },
+        "ModuleReinforcementHeavyDuty": {
+          "english": "Heavy Duty Module Reinforcement Package",
+          "names": {}
+        },
+        "MulticannonEfficient": {
+          "english": "Efficient Multi-Cannon",
+          "names": {
+            "de-DE": "Effizientes Mehrfachgeschütz",
+            "es-ES": "Multicañón eficiente",
+            "ru-RU": "Эффективная многоствольная пушка",
+            "pt-BR": "Canhão de Repetição Eficiente"
+          }
+        },
+        "MulticannonHighCapacity": {
+          "english": "High Capacity Multi-Cannon",
+          "names": {
+            "de-DE": "Hochleistungs-Mehrfachgeschütz",
+            "es-ES": "Multicañón de Alta Capacidad",
+            "ru-RU": "Многоствольная пушка большой емкости",
+            "pt-BR": "Canhão de Repetição de Alta Capacidade"
+          }
+        },
+        "MulticannonLightWeight": {
+          "english": "Light Weight Multi-Cannon",
+          "names": {
+            "de-DE": "Leichtes Mehrfachgeschütz",
+            "fr-FR": "Multi-canon léger",
+            "es-ES": "Multicañón Ligero",
+            "ru-RU": "Облегченная многоствольная пушка",
+            "pt-BR": "Canhão de Repetição Leve"
+          }
+        },
+        "MulticannonLongRange": {
+          "english": "Long Range Multi-Cannon",
+          "names": {
+            "de-DE": "Langstrecken-Mehrfachgeschütz",
+            "fr-FR": "Multi-canon à longue portée",
+            "es-ES": "Multicañón de Largo Alcance",
+            "ru-RU": "Дальнобойная многоствольная пушка",
+            "pt-BR": "Canhão de Repetição de Longo Alcance"
+          }
+        },
+        "MulticannonOvercharged": {
+          "english": "Overcharged Multi-Cannon",
+          "names": {
+            "de-DE": "Überladungs-Mehrfachgeschütz",
+            "es-ES": "Multicañón Sobrecargado",
+            "ru-RU": "Перегруженная многоствольная пушка",
+            "pt-BR": "Canhão de Repetição Sobrecarregado"
+          }
+        },
+        "MultiCannonRapid": {
+          "english": "Rapid Phase Multicannon",
+          "names": {}
+        },
+        "MulticannonRapidFire": {
+          "english": "Rapid Fire Multi-Cannon",
+          "names": {
+            "de-DE": "Schnellfeuer-Mehrfachgeschütz",
+            "es-ES": "Multicañón de Disparo Rápido",
+            "ru-RU": "Скорострельная многоствольная пушка",
+            "pt-BR": "Canhão de Repetição de Disparo Rápido"
+          }
+        },
+        "MulticannonShortRange": {
+          "english": "Short Range Multi-Cannon",
+          "names": {
+            "de-DE": "Kurzstrecken-Mehrfachgeschütz",
+            "es-ES": "Multicañón de Corto Alcance",
+            "ru-RU": "Многоствольная пушка ближнего действия",
+            "pt-BR": "Canhão de Repetição de Curto Alcance"
+          }
+        },
+        "MulticannonSturdy": {
+          "english": "Sturdy Multi-Cannon",
+          "names": {
+            "de-DE": "Stabiles Mehrfachgeschütz",
+            "es-ES": "Multicañón Robusto",
+            "ru-RU": "Надежная многоствольная пушка",
+            "pt-BR": "Canhão de Repetição Robusto"
+          }
+        },
+        "PAOvercharged": {
+          "english": "Overcharged Plasma Accelerator",
+          "names": {
+            "de-DE": "Optimierter Plasmabeschleuniger",
+            "fr-FR": "Accélérateur à plasma surchargé",
+            "es-ES": "Acelerador de Plasma sobrecargado",
+            "ru-RU": "Усиленное орудие",
+            "pt-BR": "Arma Sobrecarregada"
+          }
+        },
+        "PlasmaAcceleratorEfficient": {
+          "english": "Efficient Plasma Accelerator",
+          "names": {
+            "de-DE": "Effizienter Plasmabeschleuniger",
+            "es-ES": "Acelerador de Plasma Eficiente",
+            "ru-RU": "Эффективный ускоритель плазмы",
+            "pt-BR": "Acelerador de Plasma Eficiente"
+          }
+        },
+        "PlasmaAcceleratorFocused": {
+          "english": "Focused Plasma Accelerator",
+          "names": {
+            "de-DE": "Fokussierter Plasmabeschleuniger",
+            "es-ES": "Acelerador de Plasma Concentrado",
+            "ru-RU": "Сфокусированный ускоритель плазмы",
+            "pt-BR": "Acelerador de Plasma Com Foco"
+          }
+        },
+        "PlasmaAcceleratorLightWeight": {
+          "english": "Light Weight Plasma Accelerator",
+          "names": {
+            "de-DE": "Leichter Plasmabeschleuniger",
+            "fr-FR": "Accélérateur à plasma léger",
+            "es-ES": "Acelerador de Plasma Ligero",
+            "ru-RU": "Облегченный ускоритель плазмы",
+            "pt-BR": "Acelerador de Plasma Leve"
+          }
+        },
+        "PlasmaAcceleratorLongRange": {
+          "english": "Long Range Plasma Accelerator",
+          "names": {
+            "de-DE": "Langstrecken-Plasmabeschleuniger",
+            "es-ES": "Acelerador de Plasma de Largo Alcance",
+            "ru-RU": "Дальнобойный ускоритель плазмы",
+            "pt-BR": "Acelerador de Plasma de Longa Distância"
+          }
+        },
+        "PlasmaAcceleratorOvercharged": {
+          "english": "Overcharged Plasma Accelerator",
+          "names": {
+            "de-DE": "Überladungs-Plasmabeschleuniger",
+            "es-ES": "Acelerador de Plasma Sobrecargado",
+            "ru-RU": "Перегруженный ускоритель плазмы",
+            "pt-BR": "Acelerador de Plasma Sobrecarregado"
+          }
+        },
+        "PlasmaAcceleratorRapidFire": {
+          "english": "Rapid Fire Plasma Accelerator",
+          "names": {
+            "de-DE": "Schnellfeuer-Plasmabeschleuniger",
+            "es-ES": "Acelerador de Plasma de Disparo Rápido",
+            "ru-RU": "Скорострельный ускоритель плазмы",
+            "pt-BR": "Acelerador de Plasma de Disparo Rápido"
+          }
+        },
+        "PlasmaAcceleratorShortRange": {
+          "english": "Short Range Plasma Accelerator",
+          "names": {
+            "de-DE": "Kurzstrecken-Plasmabeschleuniger",
+            "es-ES": "Acelerador de Plasma de Corto Alcance",
+            "ru-RU": "Ускоритель плазмы ближнего действия",
+            "pt-BR": "Acelerador de Plasma de Curto Alcance"
+          }
+        },
+        "PlasmaAcceleratorSturdy": {
+          "english": "Sturdy Plasma Accelerator",
+          "names": {
+            "de-DE": "Stabiler Plasmabeschleuniger",
+            "es-ES": "Acelerador de Plasma Robusto",
+            "ru-RU": "Надежный ускоритель плазмы",
+            "pt-BR": "Acelerador de Plasma Robusto"
+          }
+        },
+        "PointDefenceLightWeight": {
+          "english": "Light Weight Point Defence",
+          "names": {
+            "de-DE": "Leichte Punktverteidigung",
+            "fr-FR": "Défense ponctuelle légère",
+            "es-ES": "Defensa de punto ligera",
+            "ru-RU": "Облегченное прочее",
+            "pt-BR": "Defesa de Ponto Leve"
+          }
+        },
+        "PointDefencePointDefenceCapacity": {
+          "english": "Point Defence Ammo Capacity",
+          "names": {
+            "de-DE": "Kapazität der Punktverteidigung",
+            "fr-FR": "Capacité de munition de la défense ponctuelle",
+            "es-ES": "Defensa de punto capacidad de munición",
+            "ru-RU": "Вместимость припасов точечной обороны",
+            "pt-BR": "Capacidade de Munição de Defesa de Ponto"
+          }
+        },
+        "PointDefenceReinforced": {
+          "english": "Reinforced Point Defence",
+          "names": {
+            "de-DE": "Verstärkte Punktverteidigung",
+            "fr-FR": "Défense ponctuelle renforcée",
+            "es-ES": "Defensa de punto reforzada",
+            "ru-RU": "Усиленное прочее",
+            "pt-BR": "Defesa de Ponto Reforçada"
+          }
+        },
+        "PointDefenceShielded": {
+          "english": "Shielded Point Defence",
+          "names": {
+            "de-DE": "Abgeschirmte Punktverteidigung",
+            "fr-FR": "Défense ponctuelle blindée",
+            "es-ES": "Defensa de punto blindada",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Defesa de Ponto Protegida"
+          }
+        },
+        "PowerDistributorBalanced": {
+          "english": "Balanced Power Distributor",
+          "names": {}
+        },
+        "PowerDistributorHighCapacity": {
+          "english": "High Charge Capacity Power Distributor",
+          "names": {
+            "de-DE": "Energieverteiler mit hoher Ladekapazität",
+            "fr-FR": "Capacité surchargée du répartiteur de puissance",
+            "es-ES": "Distribuidor de energía alta capacidad de carga",
+            "ru-RU": "Высокоемкий распределитель питания",
+            "pt-BR": "Distribuidor de Energia de Alta Capacidade"
+          }
+        },
+        "PowerDistributorHighFrequency": {
+          "english": "Charge Enhanced Power Distributor",
+          "names": {
+            "de-DE": "Energieverteiler mit erhöhter Laderate",
+            "fr-FR": "Répartiteur de puissance rapide",
+            "es-ES": "Distribuidor de energía carga mejorada",
+            "ru-RU": "Быстрозаряжающийся распределитель питания",
+            "pt-BR": "Distribuidor de Energia de Recarga Melhorada"
+          }
+        },
+        "PowerDistributorPriorityEngine": {
+          "english": "Engine Focused Power Distributor",
+          "names": {
+            "de-DE": "Antriebsfokussierter Energieverteiler",
+            "fr-FR": "Optimisation moteur du répartiteur de puissance",
+            "es-ES": "Distribuidor de energía enfocado a motores",
+            "ru-RU": "Распределитель питания на двигатель",
+            "pt-BR": "Distribuidor de Energia com Foco nos Motores"
+          }
+        },
+        "PowerDistributorPrioritySystem": {
+          "english": "System Focused Power Distributor",
+          "names": {
+            "de-DE": "Systemfokussierter Energieverteiler",
+            "fr-FR": "Optimisation des systèmes du répartiteur de puissance",
+            "es-ES": "Distribuidor de energía enfocado a sistemas",
+            "ru-RU": "Распределитель питания на систему",
+            "pt-BR": "Distribuidor de Energia com Foco nos Sistemas"
+          }
+        },
+        "PowerDistributorPriorityWeapon": {
+          "english": "Weapon Focused Power Distributor",
+          "names": {
+            "de-DE": "Waffenfokussierter Energieverteiler",
+            "fr-FR": "Optimisation des armes du répartiteur de puissance",
+            "es-ES": "Distribuidor de energía enfocado a armas",
+            "ru-RU": "Распределитель питания на орудия",
+            "pt-BR": "Distribuidor de Energia com Foco nas Armas"
+          }
+        },
+        "PowerDistributorShielded": {
+          "english": "Shielded Power Distributor",
+          "names": {
+            "de-DE": "Abgeschirmter Energieverteiler",
+            "fr-FR": "Répartiteur de puissance renforcé",
+            "es-ES": "Distribuidor de energía blindado",
+            "ru-RU": "Защищенный распределитель питания",
+            "pt-BR": "Distribuidor de Energia Protegido"
+          }
+        },
+        "PowerDistributorSupportFocused": {
+          "english": "Support Focused Power Distributor",
+          "names": {}
+        },
+        "PowerPlantArmoured": {
+          "english": "Armoured Power Plant",
+          "names": {
+            "de-DE": "Gepanzertes Kraftwerk",
+            "fr-FR": "Générateur blindé",
+            "es-ES": "Planta de energía blindada",
+            "ru-RU": "Бронированная силовая установка",
+            "pt-BR": "Gerador de Energia Blindado"
+          }
+        },
+        "PowerPlantBoosted": {
+          "english": "Overcharged Power Plant",
+          "names": {
+            "de-DE": "Überladungskraftwerk",
+            "fr-FR": "Générateur surchargé",
+            "es-ES": "Planta de energía sobrecargada",
+            "ru-RU": "Усиленная силовая установка",
+            "pt-BR": "Gerador de Energia Sobrecarregado"
+          }
+        },
+        "PowerPlantStealth": {
+          "english": "Low Emissions Power Plant",
+          "names": {
+            "de-DE": "Strahlungsarmes Kraftwerk",
+            "fr-FR": "Générateur basse émission",
+            "es-ES": "Planta de energía bajas emisiones",
+            "ru-RU": "Силовая установка с малым излучением",
+            "pt-BR": "Gerador de Energia de Baixa Emissão"
+          }
+        },
+        "ProspectingLimpetLightWeight": {
+          "english": "Light Weight Prospecting Limpet",
+          "names": {
+            "de-DE": "Leichte Erzsucherdrohne",
+            "fr-FR": "Drone de prospection léger",
+            "es-ES": "Controlador de drones de recogida ligero",
+            "ru-RU": "Облегченное прочее",
+            "pt-BR": "Drone de Prospecção Leve"
+          }
+        },
+        "ProspectingLimpetReinforced": {
+          "english": "Reinforced Prospecting Limpet",
+          "names": {
+            "de-DE": "Verstärkte Erzsucherdrohne",
+            "fr-FR": "Drone de prospection renforcé",
+            "es-ES": "Controlador de drones de recogida reforzado",
+            "ru-RU": "Усиленное прочее",
+            "pt-BR": "Drone de Prospecção Reforçado"
+          }
+        },
+        "ProspectingLimpetShielded": {
+          "english": "Shielded Prospecting Limpet",
+          "names": {
+            "de-DE": "Abgeschirmte Erzsucherdrohne",
+            "fr-FR": "Drone de prospection blindé",
+            "es-ES": "Controlador de drones de recogida blindado",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Drone de Prospecção Protegido"
+          }
+        },
+        "PulseLaserEfficient": {
+          "english": "Efficient Pulse Laser",
+          "names": {
+            "de-DE": "Effizienter Pulslaser",
+            "es-ES": "Láser de Pulso Eficiente",
+            "ru-RU": "Эффективный импульсный лазер",
+            "pt-BR": "Laser de Pulso Eficiente"
+          }
+        },
+        "PulseLaserFocused": {
+          "english": "Focused Pulse Laser",
+          "names": {
+            "de-DE": "Fokussierter Pulslaser",
+            "es-ES": "Láser de Pulso Concentrado",
+            "ru-RU": "Сфокусированный импульсный лазер",
+            "pt-BR": "Laser de Pulso Com Foco"
+          }
+        },
+        "PulseLaserLightWeight": {
+          "english": "Light Weight Pulse Laser",
+          "names": {
+            "de-DE": "Leichter Pulslaser",
+            "es-ES": "Láser de Pulso Ligero",
+            "ru-RU": "Облегченный импульсный лазер",
+            "pt-BR": "Laser de Pulso Leve"
+          }
+        },
+        "PulseLaserLongRange": {
+          "english": "Long Range Pulse Laser",
+          "names": {
+            "de-DE": "Langstrecken-Pulslaser",
+            "es-ES": "Láser de Pulso de Largo Alcance",
+            "ru-RU": "Дальнобойный импульсный лазер",
+            "pt-BR": "Laser de Pulso de Longa Distância"
+          }
+        },
+        "PulseLaserOvercharged": {
+          "english": "Overcharged Pulse Laser",
+          "names": {
+            "de-DE": "Überladungs-Pulslaser",
+            "es-ES": "Láser de Pulso Sobrecargado",
+            "ru-RU": "Перегруженный импульсный лазер",
+            "pt-BR": "Laser de Pulso Sobrecarregado"
+          }
+        },
+        "PulseLaserRapidFire": {
+          "english": "Rapid Fire Pulse Laser",
+          "names": {
+            "de-DE": "Schnellfeuer-Pulslaser",
+            "es-ES": "Láser de Pulso de Disparo Rápido",
+            "ru-RU": "Скорострельный импульсный лазер",
+            "pt-BR": "Laser de Pulso de Disparo Rápido"
+          }
+        },
+        "PulseLaserShortRange": {
+          "english": "Short Range Pulse Laser",
+          "names": {
+            "de-DE": "Kurzstrecken-Pulslaser",
+            "es-ES": "Láser de Pulso de Corto Alcance",
+            "ru-RU": "Импульсный лазер ближнего действия",
+            "pt-BR": "Laser de Pulso de Curto Alcance"
+          }
+        },
+        "PulseLaserSturdy": {
+          "english": "Sturdy Pulse Laser",
+          "names": {
+            "de-DE": "Stabiler Pulslaser",
+            "es-ES": "Láser de Pulso Robusto",
+            "ru-RU": "Надежный импульсный лазер",
+            "pt-BR": "Laser de Pulso Robusto"
+          }
+        },
+        "RailGunHighCapacity": {
+          "english": "High Capacity Rail Gun",
+          "names": {
+            "de-DE": "Hochleistungsschienenkanone",
+            "es-ES": "Cañón de Riel de Alta Capacidad",
+            "ru-RU": "Электромагнитная пушка большой емкости",
+            "pt-BR": "Canhão Elétrico de Alta Capacidade"
+          }
+        },
+        "RailGunLightWeight": {
+          "english": "Light Weight Rail Gun",
+          "names": {
+            "de-DE": "Leichte Schinenkanone",
+            "es-ES": "Cañón de Riel Ligero",
+            "ru-RU": "Облегченная электромагнитная пушка",
+            "pt-BR": "Canhão Elétrico Leve"
+          }
+        },
+        "RailGunLongRange": {
+          "english": "Long Range Rail Gun",
+          "names": {
+            "de-DE": "Langstrecken-Schinenkanone",
+            "es-ES": "Cañón de Riel de Largo Alcance",
+            "ru-RU": "Дальнобойная электромагнитная пушка",
+            "pt-BR": "Canhão Elétrico de Longa Distância"
+          }
+        },
+        "RailGunLongShot": {
+          "english": "Enduring Feedback Railgun",
+          "names": {}
+        },
+        "RailGunShortRange": {
+          "english": "Short Range Rail Gun",
+          "names": {
+            "de-DE": "Kurzstrecken-Schienenkanone",
+            "es-ES": "Cañón de Riel de Corto Alcance",
+            "ru-RU": "Электромагнитная пушка ближнего действия",
+            "pt-BR": "Canhão Elétrico de Curto Alcance"
+          }
+        },
+        "RailGunSturdy": {
+          "english": "Sturdy Rail Gun",
+          "names": {
+            "de-DE": "Stabile Schinenkanone",
+            "es-ES": "Cañón de Riel Robusto",
+            "ru-RU": "Надежная электромагнитная пушка",
+            "pt-BR": "Canhão Elétrico Robusto"
+          }
+        },
+        "RefineriesShielded": {
+          "english": "Shielded Refinery",
+          "names": {
+            "de-DE": "Abgeschirmte Raffinerie",
+            "fr-FR": "Raffinerie blindée",
+            "es-ES": "Refinería blindada",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Refinaria Protegida"
+          }
+        },
+        "SeekerMissileRackDrag": {
+          "english": "Drag Seeker Missile Rack",
+          "names": {}
+        },
+        "SensorExpanded": {
+          "english": "Expanded Probe Scanning Radius",
+          "names": {
+            "de-DE": "Erweiterter Scannradius",
+            "fr-FR": "Rayon de balayage de sonde élargi",
+            "es-ES": "Radio ampliado de escaneo de sonda",
+            "ru-RU": "Зонды с расширенным диапазоном сканирования",
+            "pt-BR": "Expansão do raio de escaneamento da sonda"
+          }
+        },
+        "SensorLightWeight": {
+          "english": "Light Weight Sensor",
+          "names": {
+            "de-DE": "Leichter Sensor",
+            "fr-FR": "Capteur léger",
+            "es-ES": "Sensores ligeros",
+            "ru-RU": "Облегченный сканер",
+            "pt-BR": "Sensor Leve"
+          }
+        },
+        "SensorLongRange": {
+          "english": "Long-Range Sensor",
+          "names": {
+            "de-DE": "Langstreckensensor",
+            "fr-FR": "Scanner longue portée",
+            "es-ES": "Sensores de largo alcance",
+            "ru-RU": "Сканер дальнего действия",
+            "pt-BR": "Scanner de Longo Alcance"
+          }
+        },
+        "SensorWideAngle": {
+          "english": "Wide Angle Scanner",
+          "names": {
+            "de-DE": "Weitwinkelscanner",
+            "fr-FR": "Scanner à angle large",
+            "es-ES": "Escáner de Ángulo Amplio",
+            "ru-RU": "Широкоугольный сканер",
+            "pt-BR": "Scanner de Ângulo Amplo"
+          }
+        },
+        "ShieldBoosterExplosive": {
+          "english": "Blast Resistant Shield Booster",
+          "names": {
+            "de-DE": "Explosionsresistente Schildverstärker",
+            "fr-FR": "Survolteur de bouclier Anti-Explosion",
+            "es-ES": "Potenciador de escudos resistencia explosiva",
+            "ru-RU": "Взрывостойкий усилитель щита",
+            "pt-BR": "Potenciador de Escudo Resistência à Explosão"
+          }
+        },
+        "ShieldBoosterHeavyDuty": {
+          "english": "Heavy Duty Shield Booster",
+          "names": {
+            "de-DE": "Schwere Schildverstärker",
+            "fr-FR": "Renforts de coque lourd du survolteur de bouclier",
+            "es-ES": "Potenciador de escudos alta resistencia",
+            "ru-RU": "Надежный усилитель щита",
+            "pt-BR": "Potenciador de Escudo Pesado"
+          }
+        },
+        "ShieldBoosterKinetic": {
+          "english": "Kinetic Resistant Shield Booster",
+          "names": {
+            "de-DE": "Geschossresistente Schildverstärker",
+            "fr-FR": "Résistance cinétique du survolteur de bouclier",
+            "es-ES": "Potenciador de escudos resistencia cinética",
+            "ru-RU": "Противокинетический усилитель щита",
+            "pt-BR": "Potenciador de Escudo de Resistência Cinética"
+          }
+        },
+        "ShieldBoosterResistive": {
+          "english": "Resistance Augmented Shield Booster",
+          "names": {
+            "de-DE": "Widerstandsverstärkter Schildverstärker",
+            "fr-FR": "Résistances augmentées du survolteur de bouclier",
+            "es-ES": "Potenciador de escudos resistencia aumentada",
+            "ru-RU": "Усилитель щита с универсальной защитой",
+            "pt-BR": "Potenciador de Escudo com Resistência Aumentada"
+          }
+        },
+        "ShieldBoosterThermic": {
+          "english": "Thermal Resistant Shield Booster",
+          "names": {
+            "de-DE": "Hitzebeständige Schildverstärker",
+            "fr-FR": "Résistance thermique du survolteur de bouclier",
+            "es-ES": "Potenciador de escudos resitencia térmica",
+            "ru-RU": "Термостойкий усилитель щита",
+            "pt-BR": "Potenciador de Escudo de Resistência Térmica"
+          }
+        },
+        "ShieldCellBankRapid": {
+          "english": "Rapid Charge Shield Cell Bank",
+          "names": {
+            "de-DE": "Schnelllade-Schildzellenbank",
+            "fr-FR": "Chargement rapide des Cellules d'énergie",
+            "es-ES": "Células de escudo carga rápida",
+            "ru-RU": "Щитонакопитель быстрой зарядки",
+            "pt-BR": "Carga Rápida do Banco de Célula de Escudo"
+          }
+        },
+        "ShieldCellBankSpecialised": {
+          "english": "Specialised Shield Cell Bank",
+          "names": {
+            "de-DE": "Spezialisierte Schildzellenbank",
+            "fr-FR": "Cellules d'énergie spécialisées",
+            "es-ES": "Células de escudo especializadas",
+            "ru-RU": "Адаптивный щитонакопитель",
+            "pt-BR": "Banco de Célula de Escudo Especializado"
+          }
+        },
+        "ShieldGeneratorKinetic": {
+          "english": "Kinetic Resistant Shields",
+          "names": {
+            "de-DE": "Geschossresistente Schilde",
+            "fr-FR": "Bouclier à résistance cinétique",
+            "es-ES": "Escudos resistencia cinética",
+            "ru-RU": "Противокинетические щиты",
+            "pt-BR": "Escudos com Resistência Cinética"
+          }
+        },
+        "ShieldGeneratorOptimised": {
+          "english": "Enhanced, Low Power Shields",
+          "names": {
+            "de-DE": "Verbesserte Gering-Energie-Schilde",
+            "fr-FR": "Bouclier amélioré à consommation réduite",
+            "es-ES": "Células de escudo de baja energía",
+            "ru-RU": "Усиленные энергосберегающие щиты",
+            "pt-BR": "Escudos de Baixo Consumo, Aprimorados"
+          }
+        },
+        "ShieldGeneratorReinforced": {
+          "english": "Reinforced Shields",
+          "names": {
+            "de-DE": "Verstärkte Schilde",
+            "fr-FR": "Bouclier renforcé",
+            "es-ES": "Escudos reforzados",
+            "ru-RU": "Усиленные щиты",
+            "pt-BR": "Escudos Reforçados"
+          }
+        },
+        "ShieldGeneratorThermic": {
+          "english": "Thermal Resistant Shields",
+          "names": {
+            "de-DE": "Hitzebeständige Schilde",
+            "fr-FR": "Bouclier à résistance thermique",
+            "es-ES": "Escudos resitencia térmica",
+            "ru-RU": "Термостойкие щиты",
+            "pt-BR": "Escudos Resistentes Térmica"
+          }
+        },
+        "SurfaceScannerExpanded": {
+          "english": "Expanded Probe Scanning Radius",
+          "names": {
+            "de-DE": "Erweiterter Scannradius",
+            "fr-FR": "Rayon de balayage de sonde élargi",
+            "es-ES": "Radio de escaneo de sonda ampliado",
+            "ru-RU": "Увеличение радиуса сканирования зондов",
+            "pt-BR": "Expansão do raio de escaneamento da sonda"
+          }
+        },
+        "TorpedoLightWeight": {
+          "english": "Light Weight Torpedo",
+          "names": {
+            "de-DE": "Leichter Torpedo",
+            "fr-FR": "Torpille légère",
+            "es-ES": "Torpedo Ligero",
+            "ru-RU": "Облегченная пусковая установка торпед",
+            "pt-BR": "Torpedo Leve"
+          }
+        },
+        "TorpedoSturdy": {
+          "english": "Sturdy Torpedo",
+          "names": {
+            "de-DE": "Stabiler Torpedo",
+            "es-ES": "Torpedo Robusto",
+            "ru-RU": "Надежная пусковая установка торпед",
+            "pt-BR": "Torpedo Robusto"
+          }
+        },
+        "WakeScannerFastScan": {
+          "english": "Fast Wake Scanner",
+          "names": {
+            "de-DE": "Schneller Sogwolken-Scanner",
+            "fr-FR": "Scanner de sillage rapide",
+            "es-ES": "Escáner de estelas de salto rápido",
+            "ru-RU": "Быстрый сканер",
+            "pt-BR": "Scanner Rápido"
+          }
+        },
+        "WakeScannerLightWeight": {
+          "english": "Light Weight Wake Scanner",
+          "names": {
+            "de-DE": "Leichter Sogwolken-Scanner",
+            "fr-FR": "Scanner de sillage léger",
+            "es-ES": "Escáner de estelas de salto ligero",
+            "ru-RU": "Облегченное прочее",
+            "pt-BR": "Scanner Leve"
+          }
+        },
+        "WakeScannerLongRange": {
+          "english": "Long-Range Scanner",
+          "names": {
+            "de-DE": "Langstreckenscanner",
+            "fr-FR": "Scanner à longue portée",
+            "es-ES": "Escáner de Largo Alcance",
+            "ru-RU": "Сканер дальнего действия",
+            "pt-BR": "Scanner de Longo Alcance"
+          }
+        },
+        "WakeScannerReinforced": {
+          "english": "Reinforced Wake Scanner",
+          "names": {
+            "de-DE": "Verstärkter Sogwolken-Scanner",
+            "fr-FR": "Scanner de sillage renforcé",
+            "es-ES": "Escáner de estelas de salto reforzado",
+            "ru-RU": "Усиленное прочее",
+            "pt-BR": "Scanner Reforçado"
+          }
+        },
+        "WakeScannerShielded": {
+          "english": "Shielded Wake Scanner",
+          "names": {
+            "de-DE": "Abgeschirmter Sogwolken-Scanner",
+            "fr-FR": "Scanner de sillage blindé",
+            "es-ES": "Escáner de estelas de salto blindado",
+            "ru-RU": "Защищенное прочее",
+            "pt-BR": "Scanner Protegido"
+          }
+        },
+        "WakeScannerWideAngle": {
+          "english": "Wide Angle Scanner",
+          "names": {
+            "de-DE": "Weitwinkelscanner",
+            "fr-FR": "Scanner à angle large",
+            "es-ES": "Escáner de Ángulo Amplio",
+            "ru-RU": "Широкоугольный сканер",
+            "pt-BR": "Scanner de Ângulo Amplo"
+          }
+        },
+        "WeaponDoubleShot": {
+          "english": "Double Shot",
+          "names": {
+            "de-DE": "Doppelschuss",
+            "fr-FR": "Double tir",
+            "es-ES": "Doble disparo",
+            "ru-RU": "Двойной выстрел",
+            "pt-BR": "Tiro Duplo"
+          }
+        },
+        "WeaponEfficient": {
+          "english": "Efficient Weapon",
+          "names": {
+            "de-DE": "Effiziente Waffe",
+            "fr-FR": "Arme efficace",
+            "es-ES": "Arma eficiente",
+            "ru-RU": "Эффективное орудие",
+            "pt-BR": "Arma Eficiente"
+          }
+        },
+        "WeaponFocused": {
+          "english": "Focused Weapon",
+          "names": {
+            "de-DE": "Fokussierte Waffe",
+            "fr-FR": "Tir concentré",
+            "es-ES": "Arma concentrada",
+            "ru-RU": "Точное орудие",
+            "pt-BR": "Arma com Foco"
+          }
+        },
+        "WeaponHighCapacity": {
+          "english": "High Capacity Magazine",
+          "names": {
+            "de-DE": "Magazin mit hoher Kapazität",
+            "fr-FR": "Chargeur grande capacité",
+            "es-ES": "Cargador de alta capacidad",
+            "ru-RU": "Вместительный магазин",
+            "pt-BR": "Cartucho de Alta Capacidade"
+          }
+        },
+        "WeaponLightWeight": {
+          "english": "Light Weight Mount",
+          "names": {
+            "de-DE": "Leichtmontage",
+            "fr-FR": "Support léger",
+            "es-ES": "Anclaje ligero",
+            "ru-RU": "Легкое крепление",
+            "pt-BR": "Encaixe Leve"
+          }
+        },
+        "WeaponLongRange": {
+          "english": "Long-Range Weapon",
+          "names": {
+            "de-DE": "Langstreckenwaffe",
+            "fr-FR": "Arme à longue portée",
+            "es-ES": "Arma de largo alcance",
+            "ru-RU": "Дальнобойное орудие",
+            "pt-BR": "Arma de Longa Distância"
+          }
+        },
+        "WeaponOvercharged": {
+          "english": "Overcharged Weapon",
+          "names": {
+            "de-DE": "Überladungswaffe",
+            "fr-FR": "Arme surchargée",
+            "es-ES": "Arma sobrecargada",
+            "ru-RU": "Усиленное орудие",
+            "pt-BR": "Arma Sobrecarregada"
+          }
+        },
+        "WeaponRapidFire": {
+          "english": "Rapid Fire Modification",
+          "names": {
+            "de-DE": "Schnellfeuermodifikation",
+            "fr-FR": "Modification cadence rapide",
+            "es-ES": "Modificación de disparo rápido",
+            "ru-RU": "Улучшение скорострельности",
+            "pt-BR": "Modificação de Disparo Rápido"
+          }
+        },
+        "WeaponShortRange": {
+          "english": "Short-Range Blaster",
+          "names": {
+            "de-DE": "Kurzstrecken-Zerstörer",
+            "fr-FR": "Tir à courte portée",
+            "es-ES": "Arma de corto alcance",
+            "ru-RU": "Бластер малого радиуса действия",
+            "pt-BR": "Disparo de Curto Alcance"
+          }
+        },
+        "WeaponSturdy": {
+          "english": "Sturdy Mount",
+          "names": {
+            "de-DE": "Stabile Montage",
+            "fr-FR": "Support robuste",
+            "es-ES": "Montaje robusto",
+            "ru-RU": "Прочное крепление",
+            "pt-BR": "Encaixe Robusto"
+          }
+        }
+      }
+    },
     "combatRank": {
       "family": "CombatRatings",
       "entries": {

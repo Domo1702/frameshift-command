@@ -88,12 +88,25 @@
     },
     "text": {
       "savedUpgrade": "Saved upgrade",
-      "pinned": "Pinned"
+      "pinned": "Pinned",
+      "pinnedManual": "Pinned blueprint (manual)",
+      "savedManual": "Saved upgrade (manual)",
+      "pinnedBlueprint": "Pinned blueprint",
+      "reference": "Reference ",
+      "moduleNotRecorded": "{{blueprint}} · module not recorded"
     }
   },
   "status": {
     "text": {
       "accessG": " · Access G{{c}}"
+    },
+    "progress": {
+      "known": "Known",
+      "invited": "Invited",
+      "acquainted": "Acquainted",
+      "unlocked": "Unlocked",
+      "barred": "Barred",
+      "unknown": "Unknown"
     }
   },
   "engineeringWorkbench": {
@@ -150,6 +163,20 @@
       "engineeringPlanner": "Engineering Planner",
       "unlockTree": "Unlock Tree",
       "pinnedBlueprints": "Pinned Blueprints"
+    },
+    "focus": {
+      "jumpRange": "Jump Range / FSD",
+      "thrusters": "Thrusters",
+      "shields": "Shields",
+      "weapons": "Weapons & Combat",
+      "powerPlant": "Power Plant",
+      "powerDistributor": "Power Distributor",
+      "armour": "Armour & Hull",
+      "sensors": "Sensors & Utilities",
+      "otherShip": "Other Ship Engineering",
+      "odysseySuits": "Odyssey Suits",
+      "odysseyWeapons": "Odyssey Weapons",
+      "allEngineers": "All Engineers"
     }
   },
   "unlockGraph": {
@@ -222,7 +249,8 @@
       "defaultBudgetUses": "Default budget uses 1 / 2 / 3 / 4 / 5 rolls. Set completed grades to 0 and adjust partial progress in game. No assumption of full completion from an engineering level.",
       "recordedWorkshopAccess": "Recorded workshop access is below the planned grade. Improve access before applying this goal.",
       "combinedStockShortages": "Combined stock and shortages",
-      "noCompatibleVerified": "No compatible verified recipe or module is available for this selection."
+      "noCompatibleVerified": "No compatible verified recipe or module is available for this selection.",
+      "goalSaved": "Engineering goal saved locally. Inventory and loadout are unchanged."
     },
     "option": {
       "none": "None"
@@ -310,6 +338,10 @@
     "message": {
       "next": "Next: {{c}}",
       "remainingMaterialBudget": "Remaining material budget ({{length}} types)"
+    },
+    "state": {
+      "active": "active",
+      "paused": "paused"
     }
   },
   "engineersSummary": {
@@ -650,6 +682,82 @@
       "recorded": "{{module}} · {{ship}} / {{slot}} (recorded loadout)",
       "stored": "{{module}} · stored (recorded)",
       "planned": "{{module}} · plan {{build}} / {{slot}} (ownership unverified)"
+    },
+    "evidence": {
+      "journalConfirmed": "Journal confirmed",
+      "manuallyRecorded": "Manually recorded",
+      "derived": "Derived",
+      "unknown": "Unknown"
+    },
+    "good": {
+      "amount": "{{amount}} {{good}}",
+      "minedAmount": "{{amount}} mined {{good}}"
+    },
+    "trade": "{{cost}} {{from}} → {{gained}} {{to}}",
+    "measured": {
+      "distance": "Statistics: greatest distance from the career starting system, not distance from your current position.",
+      "mining": "Lifetime Statistics mining quantity. This does not establish that a particular commodity was mined.",
+      "markets": "Lifetime Statistics distinct markets.",
+      "blackMarkets": "Lifetime Statistics distinct black markets.",
+      "bounties": "Lifetime Statistics bounty claims."
+    },
+    "requirement": {
+      "referral": "{{engineer}} referral",
+      "referralShipDetail": "Work toward G3–G4 access with this engineer. The actual referral/invitation establishes completion; rank alone does not.",
+      "referralPersonalDetail": "Complete the referring engineer’s access and referral task: {{task}}. All parents are required.",
+      "referralAction": "Select {{engineer}} and complete its referral requirements.",
+      "conditionDetail": "The retained journal does not establish this entire condition. Check reputation, permits or activity in game.",
+      "completeOrVerify": "Complete or verify: {{condition}}.",
+      "rank": "{{category}} rank: {{condition}}",
+      "rankDetail": "Rank / Promotion record. Numeric values are rank indices, not a percentage.",
+      "rankAction": "Reach the required {{category}} rank.",
+      "deliveryDetail": "EngineerContribution TotalQuantity records delivery. Cargo or material stock alone does not prove delivery.",
+      "uncalculatedDetail": "This condition cannot be calculated reliably from the retained evidence; confirm it in game.",
+      "deliverAction": "Acquire and deliver the remaining requirement to {{base}}.",
+      "outgoingReferral": "Referral to next engineer: {{condition}}",
+      "outgoingReferralDetail": "This donation refers another engineer; it is separate from gaining access to this workshop.",
+      "outgoingReferralAction": "Provide {{condition}} to {{engineer}} for the next referral.",
+      "unlockedDetail": "The journal records this engineer as Unlocked, establishing past access requirements. Exact delivered quantities are unavailable.",
+      "manualDetail": "Local note only. This does not establish actual in-game access."
+    },
+    "rank": {
+      "category": {
+        "exploration": "Exploration",
+        "combat": "Combat",
+        "trade": "Trade",
+        "federation": "Federation",
+        "empire": "Empire"
+      },
+      "condition": {
+        "exploration": "exploration {{rank}}",
+        "combat": "combat {{rank}}",
+        "trade": "trade {{rank}}",
+        "federalNavy": "Federal Navy {{rank}}",
+        "index": "rank {{value}}"
+      }
+    },
+    "next": {
+      "barred": "Check the engineer’s access restrictions in game; recorded status is Barred.",
+      "conflict": "Review conflicting manual and journal evidence: {{requirement}}.",
+      "visit": "Visit {{base}} to apply your planned upgrades.",
+      "verifyInvitation": "Verify the invitation and visit the workshop. Manual checklists do not establish actual access.",
+      "improveAccess": "Improve {{engineer}} workshop access from G{{from}} to G{{to}}.",
+      "acquire": "Acquire {{amount}} {{good}}.{{sourcing}}",
+      "possibleTrade": " Possible recorded-stock trade: {{trade}}.",
+      "openSourcing": " Open Materials or Traders to plan sourcing.",
+      "verifyStock": "Verify {{good}} inventory before applying this goal; recorded stock is unknown.",
+      "reviewRolls": "The matching journal event establishes the module target at that time. Review the remaining roll budget and mark the local goal complete when satisfied.",
+      "restoreBuild": "Restore or select the linked build; its current material budget is unavailable."
+    },
+    "progress": {
+      "notRecorded": "Module engineering progress is not recorded for this target.",
+      "summary": "{{source}}: {{blueprint}} G{{grade}}{{quality}}. {{verdict}}",
+      "craft": "Journal engineering activity",
+      "loadout": "Last loadout snapshot",
+      "unknownBlueprint": "unknown blueprint",
+      "quality": " · quality {{percent}}%",
+      "met": "Target met at that event; review remaining rolls before marking the local goal complete.",
+      "notMet": "Target completion is not established. Review the recorded module and remaining roll budget."
     }
   }
 }

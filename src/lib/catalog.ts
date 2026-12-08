@@ -1,4 +1,5 @@
 import type { SourceRow } from './source-row';
+import { englishText, type CatalogueKey, type CatalogueText } from './localized-text';
 import raw from '../../data/catalog.json';
 import outfittingText from '../../data/outfitting.csv?raw';
 import shipyardText from '../../data/shipyard.csv?raw';
@@ -475,6 +476,18 @@ export function moduleTermId(id: string): string {
   const key = journalSymbol(id);
   return componentNames.get(key)?.[0] ?? moduleKinds.get(key.replace(sizeAndClass, '')) ?? id;
 }
+/** The module types {@link componentType} names itself rather than by a module, with their words in the catalogue. */
+const ownModuleTypes = {
+  'Armour / bulkheads': 'commander:moduleType.armour',
+  'Frame shift drives (FSD)': 'commander:moduleType.frameShiftDrives',
+  'Cargo racks': 'commander:moduleType.cargoRacks',
+  'Unknown type': 'commander:moduleType.unknown',
+} as const satisfies Record<string, CatalogueKey>;
+/**
+ * A stored or catalogue module's type, as the module-type filters group them. The type is also the filter's value, so
+ * it stays English: a screen shows {@link componentTypeText}'s words for one of its own types, and a module's name
+ * translated otherwise.
+ */
 export function componentType(value?: string | SourceRow | null): string {
   const record: SourceRow = typeof value === 'object' && value ? value : {};
   for (const symbol of [
@@ -496,6 +509,12 @@ export function componentType(value?: string | SourceRow | null): string {
   }
   return 'Unknown type';
 }
+/** The words for a {@link componentType} that is not a module's name; undefined for a module's name. */
+export function componentTypeText(type: string): CatalogueText | undefined {
+  return Object.hasOwn(ownModuleTypes, type)
+    ? { key: ownModuleTypes[type as keyof typeof ownModuleTypes] }
+    : undefined;
+}
 export function componentSize(value?: string | SourceRow | null): number | 'hull' | null {
   const record: SourceRow = typeof value === 'object' && value ? value : {};
   for (const symbol of [
@@ -516,14 +535,6 @@ export function componentSize(value?: string | SourceRow | null): number | 'hull
   }
   return null;
 }
-export const componentSizeLabel = (size: ReturnType<typeof componentSize>) =>
-  size === 'hull'
-    ? 'Hull-specific'
-    : size == null
-      ? 'Unknown size'
-      : size === 0
-        ? '0 (utility)'
-        : String(size);
 export const shipName = (symbol?: string) => {
   const key = journalSymbol(symbol);
   const hull = shipCatalogKey(symbol);
@@ -534,31 +545,51 @@ export const shipName = (symbol?: string) => {
         readableIdentifier(symbol))
     : 'Unknown ship';
 };
-export function journalSlotName(value: unknown): string {
-  if (typeof value !== 'string' || !value.trim()) return 'Unknown slot';
-  const core: Record<string, string> = {
-    armour: 'Armour',
-    powerplant: 'Power plant',
-    mainengines: 'Thrusters',
-    frameshiftdrive: 'Frame shift drive',
-    lifesupport: 'Life support',
-    powerdistributor: 'Power distributor',
-    radar: 'Sensors',
-    fueltank: 'Fuel tank',
-    cargohatch: 'Cargo hatch',
-  };
+/** The core slots' words in the catalogue, by the journal's slot name. */
+const coreJournalSlots = {
+  armour: 'commander:shipSlot.core.armour',
+  powerplant: 'commander:shipSlot.core.powerPlant',
+  mainengines: 'commander:shipSlot.core.thrusters',
+  frameshiftdrive: 'commander:shipSlot.core.frameShiftDrive',
+  lifesupport: 'commander:shipSlot.core.lifeSupport',
+  powerdistributor: 'commander:shipSlot.core.powerDistributor',
+  radar: 'commander:shipSlot.core.sensors',
+  fueltank: 'commander:shipSlot.core.fuelTank',
+  cargohatch: 'commander:shipSlot.core.cargoHatch',
+} as const satisfies Record<string, CatalogueKey>;
+const sizedHardpoints = {
+  small: 'commander:shipSlot.sizedHardpoint.small',
+  medium: 'commander:shipSlot.sizedHardpoint.medium',
+  large: 'commander:shipSlot.sizedHardpoint.large',
+  huge: 'commander:shipSlot.sizedHardpoint.huge',
+} as const satisfies Record<string, CatalogueKey>;
+/** A journal slot (`Slot03_Size6`, `TinyHardpoint2`) named for the screen to translate. */
+export function journalSlotText(value: unknown): CatalogueText {
+  if (typeof value !== 'string' || !value.trim()) return { key: 'commander:shipSlot.unknown' };
   const key = journalSymbol(value);
-  if (core[key]) return core[key];
+  if (Object.hasOwn(coreJournalSlots, key))
+    return { key: coreJournalSlots[key as keyof typeof coreJournalSlots] };
   const optional = key.match(/^slot(\d+)_size(\d+)$/);
-  if (optional) return `Optional internal ${Number(optional[1])} (class ${optional[2]})`;
+  if (optional)
+    return {
+      key: 'commander:shipSlot.optionalInternalClass',
+      values: { number: Number(optional[1]), size: optional[2] },
+    };
   const hardpoint = key.match(/^(tiny|small|medium|large|huge)hardpoint(\d+)$/);
   if (hardpoint)
     return hardpoint[1] === 'tiny'
-      ? `Utility mount ${hardpoint[2]}`
-      : `${readableIdentifier(hardpoint[1])} hardpoint ${hardpoint[2]}`;
+      ? { key: 'commander:shipSlot.utilityMount', values: { number: hardpoint[2] } }
+      : {
+          key: sizedHardpoints[hardpoint[1] as keyof typeof sizedHardpoints],
+          values: { number: hardpoint[2] },
+        };
   const military = key.match(/^military(\d+)$/);
-  return military ? `Military internal ${Number(military[1])}` : readableIdentifier(value);
+  return military
+    ? { key: 'commander:shipSlot.militaryInternal', values: { number: Number(military[1]) } }
+    : { key: 'commander:shipSlot.other', values: { name: readableIdentifier(value) } };
 }
+/** A journal slot's English name: `Optional internal 3 (class 6)`. */
+export const journalSlotName = (value: unknown): string => englishText(journalSlotText(value));
 export const engineeringName = (value: unknown) => {
   const name = typeof value === 'string' ? value : '';
   const blueprint = Object.entries(catalog.blueprints).find(

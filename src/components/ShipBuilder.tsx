@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { catalog } from '../lib/catalog';
 import { deleteBuild, saveBuild } from '../lib/saved-builds';
 import { useEffect, useRef, useState, useEffectEvent } from 'react';
 import { Ship, Boxes, Wrench, Library } from 'lucide-react';
@@ -57,7 +58,17 @@ function ShipStudio({
   const { t: l10n, i18n } = useTranslation(['commander', 'common']);
   const scope = studioScope(c, demo);
   const savedSession = useShipsStudio((s) => s.sessions[scope]);
-  const [initial] = useState(() => freshSession(useApp.getState().builderHull));
+  const [initial] = useState(() => {
+    const fresh = freshSession(useApp.getState().builderHull);
+    // The first draft is named in the display language, as the planner names the drafts it makes.
+    const draft = {
+      ...fresh.draft,
+      name: l10n('buildPlannerView.text.draftName', {
+        name: catalog.ships[fresh.draft.ship].properties.name,
+      }),
+    };
+    return { ...fresh, draft, baseline: fingerprint(draft) };
+  });
   const session = savedSession ?? initial,
     build = session.draft;
   const [notice, setNotice] = useState(''),

@@ -4,6 +4,7 @@ import { Engineers } from './Inventory';
 import { command } from '../lib/bridge';
 import { plannerPreference } from '../lib/engineer-planner';
 import type { Commander } from '../lib/types';
+import { translator } from '../localization/i18n';
 vi.mock('../lib/bridge', async (original) => ({
   ...(await original<typeof import('../lib/bridge')>()),
   command: vi.fn(),
@@ -110,4 +111,40 @@ it('keeps saved plans intact when loading fails and does not allow writes until 
   expect(vi.mocked(command).mock.calls.filter(([name]) => name === 'set_preference')).toHaveLength(
     0,
   );
+});
+it('shows the planner in the display language, with game terms in their game names', async () => {
+  await act(() => translator.change('de-DE'));
+  try {
+    render(<Engineers c={c} demo={false} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Engineering-Planer' }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Engineering-Ziel speichern' })).toBeEnabled(),
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Engineering-Planer');
+    const focus = screen.getByLabelText('Engineering-Fokus');
+    expect(focus).toHaveValue('Jump Range / FSD');
+    expect(within(focus).getByRole('option', { name: 'Sprungreichweite / FSA' })).toBeVisible();
+    const profile = screen.getByRole('heading', { level: 2, name: 'Felicity Farseer' })
+      .parentElement as HTMLElement;
+    expect(profile).toHaveTextContent('Eingeladen');
+    expect(
+      screen.getByRole('region', { name: 'Modifikationsarten von Felicity Farseer' }),
+    ).toHaveTextContent('Frameshiftantrieb');
+    expect(screen.getByRole('button', { name: 'System Deciat kopieren' })).toHaveTextContent(
+      'Kopieren',
+    );
+    expect(screen.getByLabelText('Engineering-Kategorie')).toHaveValue('Frame Shift Drive');
+    expect(screen.getByLabelText('Bauplan')).toHaveTextContent('Erhöhte FSA-Reichweite');
+    expect(screen.getByLabelText('Experimenteller Effekt')).toHaveTextContent('Mass Manager');
+    const requirement = screen.getByRole('article', {
+      name: 'Anforderung: 1 × Meta-Legierungen',
+    });
+    expect(requirement).toHaveTextContent('Unbekannt');
+    expect(
+      screen.getByRole('article', { name: 'Anforderung: Rang (Erkundung): Scout' }),
+    ).toHaveTextContent('Erreichen Sie den erforderlichen Rang (Erkundung).');
+    expect(screen.queryByText(/Special Fsd|Journal confirmed|Pinned blueprint/)).toBeNull();
+  } finally {
+    await act(() => translator.change('en-GB'));
+  }
 });

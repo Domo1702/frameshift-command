@@ -10,12 +10,12 @@ import {
   catalog,
   componentName,
   componentSize,
-  componentSizeLabel,
   componentType,
   moduleById,
   hasOutfittingIdentity,
   type Module,
 } from '../lib/catalog';
+import { englishLocale } from '../localization/locale-registry';
 import type { Commander, ProviderResult } from '../lib/types';
 import { errorText, formatNumber, formatTime } from '../lib/utils';
 import { SearchInput, ViewHeading } from './Inventory';
@@ -32,13 +32,16 @@ const modules = catalog.modules.map((module) => ({
   type: componentType(module),
   size: String(componentSize(module) ?? 'unknown'),
 }));
-const types = [...new Set(modules.map((m) => m.type))].sort((a, b) => a.localeCompare(b));
-const categoryLabels: Record<string, string> = {
-  'Frame shift drives (FSD)': 'Frame Shift Drives',
-  'Cargo racks': 'Cargo Racks',
-  'Armour / bulkheads': 'Armour / Bulkheads',
-  'Unknown type': 'Unknown Category',
-};
+/** Each module type (the filter's value, in English) with a module of that type, to name the type by. */
+const typeModules = new Map(modules.map((m) => [m.type, m.module]));
+const types = [...typeModules.keys()].sort((a, b) => a.localeCompare(b));
+/** The categories this screen names itself rather than by a module. */
+const categoryLabels = {
+  'Frame shift drives (FSD)': 'commander:componentCategory.frameShiftDrives',
+  'Cargo racks': 'commander:componentCategory.cargoRacks',
+  'Armour / bulkheads': 'commander:componentCategory.armour',
+  'Unknown type': 'commander:componentCategory.unknown',
+} as const;
 const sizes = [...new Set(modules.map((m) => m.size))].sort(
   (a, b) => Number(a) - Number(b) || a.localeCompare(b),
 );
@@ -64,9 +67,27 @@ export function Components({
   initialModuleId?: string;
   onStation?: (station: StationIntel) => void;
 }) {
-  const { t: l10n } = useTranslation('common');
+  const { t: l10n } = useTranslation(['common', 'commander']);
   const termLocale = useGameTermLocale();
-  const moduleName = useModuleNames().label;
+  const moduleNames = useModuleNames();
+  const moduleName = moduleNames.label;
+  const typeLabel = (type: string) =>
+    Object.hasOwn(categoryLabels, type)
+      ? l10n(categoryLabels[type as keyof typeof categoryLabels])
+      : moduleNames.name({ symbol: typeModules.get(type)?.symbol ?? '', name: type });
+  // English keeps the catalogue's order; another language lists the categories by their names there.
+  const typeOptions =
+    termLocale === englishLocale
+      ? types
+      : [...types].sort((a, b) => typeLabel(a).localeCompare(typeLabel(b), termLocale));
+  const sizeLabel = (s: string) =>
+    s === 'hull'
+      ? l10n('commander:componentSize.hull')
+      : s === 'unknown'
+        ? l10n('commander:storedModulesView.option.unknownSize')
+        : s === '0'
+          ? l10n('commander:componentSize.utility')
+          : s;
   const scope = systemScope(c, demo);
   const saved = integrated ? useSystemWorkspace.getState().entries[scope]?.outfitting : undefined;
   // A module another screen opened this one for shows on its own, with no other filters.
@@ -149,9 +170,9 @@ export function Components({
     >
       {!integrated && (
         <ViewHeading
-          eyebrow="VERSIONED GAME CATALOG"
+          eyebrow={l10n('commander:outfittingCatalogue.eyebrow')}
           title={l10n('components.title.components')}
-          detail={`${catalog.modules.length} cataloged modules. Filter by category and size, then find reported sellers near your journal position.`}
+          detail={l10n('commander:outfittingCatalogue.detail', { length: catalog.modules.length })}
         />
       )}
       <Panel
@@ -184,9 +205,9 @@ export function Components({
               onChange={(e) => setType(e.target.value)}
             >
               <option value="All types">{l10n('components.option.allCategories')}</option>
-              {types.map((t) => (
+              {typeOptions.map((t) => (
                 <option key={t} value={t}>
-                  {categoryLabels[t] ?? t}
+                  {typeLabel(t)}
                 </option>
               ))}
             </select>
@@ -201,7 +222,7 @@ export function Components({
               <option value="all">{l10n('components.option.allSizes')}</option>
               {sizes.map((s) => (
                 <option key={s} value={s}>
-                  {componentSizeLabel(s === 'hull' ? 'hull' : s === 'unknown' ? null : Number(s))}
+                  {sizeLabel(s)}
                 </option>
               ))}
             </select>
@@ -287,8 +308,8 @@ export function Components({
           />
         ) : (
           <Empty
-            text="No components match these filters"
-            detail="Clear filters to see the complete catalog."
+            text={l10n('commander:outfittingCatalogue.emptyTitle')}
+            detail={l10n('commander:outfittingCatalogue.emptyDetail')}
           />
         )}
         <div className="button-row">
@@ -349,7 +370,7 @@ function ComponentTable({
   pad?: 'Any' | 'S' | 'M' | 'L';
   onStation?: (station: StationIntel) => void;
 }) {
-  const { t: l10n } = useTranslation('common');
+  const { t: l10n } = useTranslation(['common', 'commander']);
   const moduleName = useModuleNames().label;
   const [lookups, setLookups] = useState<Record<string, Lookup>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -407,7 +428,7 @@ function ComponentTable({
     } catch {
       if (generation.current === ticket)
         update(module.id, {
-          error: 'Clipboard unavailable. Select the system name and copy it manually.',
+          error: l10n('commander:outfittingCatalogue.clipboardUnavailable'),
         });
     }
   }

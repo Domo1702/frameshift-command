@@ -179,7 +179,8 @@
       "maximumFullFit": "Maximum full-fit cost (Cr)",
       "minimumCargoCapacity": "Minimum cargo capacity (t)",
       "current": "Current: ",
-      "ly": "{{value}} LY"
+      "ly": "{{value}} LY",
+      "draftName": "{{name}} draft"
     },
     "accessible": {
       "buildHull": "Build hull",
@@ -214,6 +215,19 @@
       "capacity": "Capacity {{cargoCapacity}} t cargo / {{fuelCapacity}} t fuel · Laden mass{{value3}}{{value4}} t",
       "priority": "Priority {{priority}}",
       "candidate": "Candidate: {{value}} LY ·{{value2}}{{value3}} Cr"
+    },
+    "preset": {
+      "combat": "Combat",
+      "exploration": "Exploration",
+      "trading": "Trading",
+      "laserMining": "Laser mining",
+      "coreMining": "Core mining",
+      "materialFarming": "Material farming",
+      "axCombat": "AX combat",
+      "generalPurpose": "General-purpose"
+    },
+    "error": {
+      "noFeasibleFit": "No feasible fit meets these constraints. Complete the other slots or revise the budget."
     }
   },
   "fleetView": {
@@ -244,7 +258,8 @@
       "notRecorded": "Not recorded",
       "disabled": "Disabled",
       "enabled": "Enabled",
-      "noRecordedLoadout": "No recorded loadout. This is not evidence of an empty ship."
+      "noRecordedLoadout": "No recorded loadout. This is not evidence of an empty ship.",
+      "recordedDraftName": "{{name}} recorded draft"
     },
     "action": {
       "viewShipModel": "View Ship Model",
@@ -260,6 +275,33 @@
       "shipTypeZ": "Ship type (A–Z)",
       "nameZ": "Name (A–Z)",
       "lastObservation": "Last observation"
+    },
+    "detail": {
+      "shipName": "Ship Name",
+      "shipId": "Ship ID",
+      "currentSystem": "Current System",
+      "lastSystem": "Last System",
+      "station": "Station (recorded)",
+      "lastObserved": "Last Observed",
+      "rebuyValue": "Rebuy Value",
+      "provenance": "Provenance"
+    },
+    "value": {
+      "jumpRangeRecorded": "{{range}} LY · recorded max",
+      "jumpRangeLive": "{{range}} LY · live fuel/cargo",
+      "engineeredModules": "{{engineered}} / {{total}} recorded modules",
+      "currentJournal": "Current ship · journal",
+      "storedRecorded": "Stored / last recorded"
+    },
+    "loadoutStatus": {
+      "cachedJournal": "Cached journal loadout",
+      "verified": "Verified at event time",
+      "storedShip": "Stored ship; cached or unknown loadout",
+      "changed": "Changed since last Loadout; cached"
+    },
+    "error": {
+      "unsupportedHull": "This hull is not supported by the bundled catalog.",
+      "noRecordedLoadout": "No recorded loadout is available for this ship."
     }
   },
   "moduleConfiguration": {
@@ -324,6 +366,18 @@
     },
     "message": {
       "maxG": "Max G{{max}}"
+    },
+    "base": {
+      "mass": "Base Mass",
+      "power": "Base Power",
+      "cost": "Base Cost"
+    },
+    "stat": {
+      "mass": "mass",
+      "power": "power",
+      "pgen": "pgen",
+      "optmass": "optmass",
+      "maxfuel": "maxfuel"
     }
   },
   "savedBuildsView": {
@@ -492,6 +546,10 @@
       "source": "Source",
       "journalSnapshot": "Journal snapshot",
       "observed": "Observed"
+    },
+    "information": {
+      "systemUnknown": "System unknown",
+      "engineeringUnknown": "Engineering unknown / unengineered"
     }
   },
   "studioModal": {
@@ -555,5 +613,129 @@
       "duplicateSlot": "Duplicate SLEF slot: {{slot}}",
       "invalidEngineering": "Invalid SLEF Engineering fields"
     }
+  },
+  "shipSlot": {
+    "core": {
+      "armour": "Armour",
+      "powerPlant": "Power plant",
+      "thrusters": "Thrusters",
+      "frameShiftDrive": "Frame shift drive",
+      "lifeSupport": "Life support",
+      "powerDistributor": "Power distributor",
+      "sensors": "Sensors",
+      "fuelTank": "Fuel tank",
+      "cargoHatch": "Cargo hatch"
+    },
+    "hardpoint": "Hardpoint {{number}}",
+    "utilityMount": "Utility mount {{number}}",
+    "miningHardpoint": "Mining hardpoint {{number}}",
+    "sizedHardpoint": {
+      "small": "Small hardpoint {{number}}",
+      "medium": "Medium hardpoint {{number}}",
+      "large": "Large hardpoint {{number}}",
+      "huge": "Huge hardpoint {{number}}"
+    },
+    "optionalInternal": "Optional internal {{number}}",
+    "optionalInternalClass": "Optional internal {{number}} (class {{size}})",
+    "militaryInternal": "Military internal {{number}}",
+    "compartment": {
+      "planetaryApproachSuite": "PlanetaryApproachSuite",
+      "military": "Military",
+      "cargo": "Cargo",
+      "limpets": "Limpets",
+      "fighter": "Fighter",
+      "cargoCompartment": "Cargo compartment",
+      "militaryCompartment1": "Military compartment 1",
+      "militaryCompartment2": "Military compartment 2"
+    },
+    "unknown": "Unknown slot",
+    "other": "{{name}}"
+  },
+  "slotGroup": {
+    "core": "Core Internals",
+    "optional": "Optional Internals",
+    "hardpoints": "Hardpoints",
+    "utility": "Utility Mounts"
+  },
+  "moduleType": {
+    "armour": "Armour / bulkheads",
+    "frameShiftDrives": "Frame shift drives (FSD)",
+    "cargoRacks": "Cargo racks",
+    "unknown": "Unknown type"
+  },
+  "componentCategory": {
+    "frameShiftDrives": "Frame Shift Drives",
+    "cargoRacks": "Cargo Racks",
+    "armour": "Armour / Bulkheads",
+    "unknown": "Unknown Category"
+  },
+  "componentSize": {
+    "hull": "Hull-specific",
+    "utility": "0 (utility)"
+  },
+  "outfittingCatalogue": {
+    "eyebrow": "VERSIONED GAME CATALOG",
+    "detail": "{{length}} cataloged modules. Filter by category and size, then find reported sellers near your journal position.",
+    "emptyTitle": "No components match these filters",
+    "emptyDetail": "Clear filters to see the complete catalog.",
+    "clipboardUnavailable": "Clipboard unavailable. Select the system name and copy it manually."
+  },
+  "studioModule": {
+    "unrecognised": {
+      "powerPlant": "Unrecognised Power Plant",
+      "thrusters": "Unrecognised Thrusters",
+      "frameShiftDrive": "Unrecognised Frame Shift Drive",
+      "lifeSupport": "Unrecognised Life Support",
+      "powerDistributor": "Unrecognised Power Distributor",
+      "sensors": "Unrecognised Sensors",
+      "fuelTank": "Unrecognised Fuel Tank",
+      "module": "missing module"
+    }
+  },
+  "buildStats": {
+    "shieldEstimate": "Shield Estimate",
+    "hullIntegrityModel": "Hull Integrity Model",
+    "dryMass": "Dry Mass",
+    "powerUsage": "Power Usage",
+    "powerDraw": "Power Draw",
+    "singleJumpEstimate": "Single Jump Estimate",
+    "basePurchaseCost": "Base Purchase Cost",
+    "baseBuildCost": "Base Build Cost",
+    "incompleteUnsupported": "Incomplete / unsupported"
+  },
+  "buildCheck": {
+    "error": {
+      "unknownShip": "Ship is not in the versioned catalog",
+      "unknownBulkhead": "Unknown bulkhead",
+      "incompatibleModule": "Incompatible or unknown module in {{slot}}",
+      "onlyOneShield": "Only one shield can be installed",
+      "onlyOne": "Only one {{family}} can be installed",
+      "fighterHangar": "Fighter hangar eligibility has not been validated for this ship",
+      "unsupportedBlueprint": "Unsupported blueprint or grade in {{slot}}",
+      "unsupportedExperimental": "Unsupported experimental effect in {{slot}}",
+      "invalidPriority": "Invalid power priority in {{slot}}",
+      "invalidRolls": "Invalid roll count in {{slot}}",
+      "invalidQuality": "Invalid engineering quality in {{slot}}",
+      "invalidProgression": "Invalid progression budget in {{slot}}",
+      "invalidLoad": "Cargo and fuel must be finite and nonnegative",
+      "cargoExceedsCapacity": "Cargo exceeds fitted capacity",
+      "fuelExceedsCapacity": "Fuel exceeds fitted capacity"
+    },
+    "warning": {
+      "recipeUnavailable": "An engineering recipe or remaining roll budget is unavailable.",
+      "experimentalNotModelled": "Experimental effects are included in the material plan; their statistic changes are not modeled.",
+      "incompleteCore": "Incomplete core internals: {{slots}}"
+    },
+    "importWarning": {
+      "cargoHatchPower": "Cargo hatch power setting is not modeled",
+      "armourNotModelled": "Armour assignment or engineering not modeled: {{item}}",
+      "unsupportedAssignment": "Unsupported assignment: {{slot}} / {{item}}",
+      "unsupportedEngineering": "Unsupported engineering: {{slot}}",
+      "partialQuality": "Partial engineering quality preserved for {{slot}}; calculations require full grade quality",
+      "incompleteObservedEngineering": "Incomplete observed engineering for {{slot}}; copied catalog base fitting only.",
+      "loadoutChanged": "Recorded loadout changed after its snapshot; review before planning.",
+      "observedEngineering": "Observed engineering is retained with the imported loadout; draft statistics use the supported target-grade model, not exact observed modifier values."
+    },
+    "verbatim": "{{text}}"
   }
 }

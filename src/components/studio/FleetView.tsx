@@ -1,16 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { useModuleNames } from '../../lib/module-names';
 import { useRef, useState } from 'react';
 import { Ship, Boxes, FilePlus2, Layers3, Eye } from 'lucide-react';
-import {
-  componentSize,
-  engineeringName,
-  journalSlotName,
-  shipCatalogKey,
-  shipName,
-} from '../../lib/catalog';
+import { catalog, componentSize, shipCatalogKey, shipName } from '../../lib/catalog';
 import { newBuild, type Build } from '../../lib/builder';
-import { recordedDraft, storedBase } from '../../lib/ships-studio';
+import { LocalizedError, localizedErrorText } from '../../lib/localized-text';
+import { recordedDraft, storedBase, useStudioText } from '../../lib/ships-studio';
 import { shipReadings } from '../../lib/ship-readings';
 import { commanderDetails } from '../../lib/console-details';
 import { shipJournalSymbol } from '../../lib/catalog';
@@ -25,8 +19,15 @@ import { Button } from '../ui/button';
 /** A stored module's size and class, from the catalogue when known. */
 function storedSize(m: Parameters<typeof storedBase>[0]) {
   const base = storedBase(m);
-  return base ? `${base.class}${base.rating}` : (componentSize(m) ?? 'Unknown');
+  return base ? `${base.class}${base.rating}` : componentSize(m);
 }
+/** What the backend records about a loadout's freshness (`Ship.loadout_status`), with its words in the catalogue. */
+const loadoutStatuses = {
+  'Cached journal loadout': 'fleetView.loadoutStatus.cachedJournal',
+  'Verified at event time': 'fleetView.loadoutStatus.verified',
+  'Stored ship; cached or unknown loadout': 'fleetView.loadoutStatus.storedShip',
+  'Changed since last Loadout; cached': 'fleetView.loadoutStatus.changed',
+} as const;
 
 export function FleetView({
   c,
@@ -43,8 +44,14 @@ export function FleetView({
   onStored: () => void;
   onError: (message: string) => void;
 }) {
-  const { t: l10n } = useTranslation(['commander', 'common']);
-  const moduleNames = useModuleNames();
+  const { t: l10n, i18n } = useTranslation(['commander', 'common']);
+  const studio = useStudioText();
+  const moduleNames = studio.moduleNames;
+  const unknown = l10n('common:status.unknown');
+  const loadoutStatus = (status: string | null | undefined) =>
+    status && Object.hasOwn(loadoutStatuses, status)
+      ? l10n(loadoutStatuses[status as keyof typeof loadoutStatuses])
+      : status;
   const [sort, setSort] = useState('type');
   const [viewer, setViewer] = useState(false);
   const loadout = useRef<HTMLDivElement>(null);
@@ -70,22 +77,32 @@ export function FleetView({
   const symbol = shipJournalSymbol(ship.Ship ?? '');
   const observed = { ...c, current_ship: id };
   const readings = shipReadings(observed),
-    details = commanderDetails(observed);
+    details = commanderDetails(observed, {
+      unknown,
+      unavailable: l10n('common:status.unavailable'),
+      rankUnknown: l10n('commanderBanner.text.rankUnknown'),
+    });
   const current = id === c.current_ship;
   const modules = ship.Modules;
   const groups = [
-    ['Core Internals', (s: string) => !/^(slot|military|.*hardpoint)/i.test(s)],
-    ['Optional Internals', (s: string) => /^(slot|military)/i.test(s)],
-    ['Hardpoints', (s: string) => /^(small|medium|large|huge)hardpoint/i.test(s)],
-    ['Utility Mounts', (s: string) => /^tinyhardpoint/i.test(s)],
+    ['slotGroup.core', (s: string) => !/^(slot|military|.*hardpoint)/i.test(s)],
+    ['slotGroup.optional', (s: string) => /^(slot|military)/i.test(s)],
+    ['slotGroup.hardpoints', (s: string) => /^(small|medium|large|huge)hardpoint/i.test(s)],
+    ['slotGroup.utility', (s: string) => /^tinyhardpoint/i.test(s)],
   ] as const;
   const draft = (fromRecorded: boolean) => {
     try {
       const hull = shipCatalogKey(ship.Ship);
-      if (!hull) throw Error('This hull is not supported by the bundled catalog.');
-      onDraft(fromRecorded ? recordedDraft(ship) : newBuild(hull));
+      if (!hull) throw new LocalizedError('commander:fleetView.error.unsupportedHull');
+      // The build's name is the commander's to edit, so it is worded in the display language.
+      const build = fromRecorded ? recordedDraft(ship) : newBuild(hull);
+      const hullName = catalog.ships[build.ship].properties.name;
+      build.name = fromRecorded
+        ? l10n('fleetView.text.recordedDraftName', { name: ship.ShipName || hullName })
+        : l10n('buildPlannerView.text.draftName', { name: hullName });
+      onDraft(build);
     } catch (error) {
-      onError(String(error));
+      onError(localizedErrorText(i18n, error));
     }
   };
   return (
@@ -102,33 +119,55 @@ export function FleetView({
             <p className="cyan">{ship.ShipName || l10n('fleetView.text.noCustomShip')}</p>
             <dl>
               {[
-                ['Ship Name', ship.ShipName || 'Unknown'],
-                ['Hull', shipName(symbol)],
-                ['Ship ID', id],
+                [l10n('fleetView.detail.shipName'), ship.ShipName || unknown],
+                [l10n('buildPlannerView.text.hull'), shipName(symbol)],
+                [l10n('fleetView.detail.shipId'), id],
                 [
-                  current ? 'Current System' : 'Last System',
                   current
-                    ? c.system?.StarSystem || ship.StarSystem || 'Unknown'
-                    : ship.StarSystem || 'Unknown',
+                    ? l10n('fleetView.detail.currentSystem')
+                    : l10n('fleetView.detail.lastSystem'),
+                  current
+                    ? c.system?.StarSystem || ship.StarSystem || unknown
+                    : ship.StarSystem || unknown,
                 ],
-                ['Station (recorded)', ship.StationName || 'Unknown'],
-                ['Last Observed', formatTime(ship.timestamp || ship.evidence?.observed_at)],
-                ['Rebuy Value', details.rebuy],
-                ['Cargo Capacity', details.cargo],
+                [l10n('fleetView.detail.station'), ship.StationName || unknown],
                 [
-                  'Jump Range',
+                  l10n('fleetView.detail.lastObserved'),
+                  formatTime(ship.timestamp || ship.evidence?.observed_at),
+                ],
+                [l10n('fleetView.detail.rebuyValue'), details.rebuy],
+                [l10n('commanderBanner.text.cargoCapacity'), details.cargo],
+                [
+                  l10n('commanderBanner.text.jumpRange'),
                   readings.range == null
-                    ? 'Unavailable'
-                    : `${formatNumber(readings.range)} LY · ${readings.rangeBasis.startsWith('Last') ? 'recorded max' : 'live fuel/cargo'}`,
+                    ? l10n('common:status.unavailable')
+                    : readings.rangeBasis.startsWith('Last')
+                      ? l10n('fleetView.value.jumpRangeRecorded', {
+                          range: formatNumber(readings.range),
+                        })
+                      : l10n('fleetView.value.jumpRangeLive', {
+                          range: formatNumber(readings.range),
+                        }),
                 ],
                 [
-                  'Engineering',
+                  l10n('fleetView.text.engineering'),
                   modules
-                    ? `${modules.filter((m) => m.Engineering).length} / ${modules.length} recorded modules`
-                    : 'Unknown',
+                    ? l10n('fleetView.value.engineeredModules', {
+                        engineered: modules.filter((m) => m.Engineering).length,
+                        total: modules.length,
+                      })
+                    : unknown,
                 ],
-                ['Provenance', current ? 'Current ship · journal' : 'Stored / last recorded'],
-                ['Source', ship.evidence?.provider || 'Journal snapshot'],
+                [
+                  l10n('fleetView.detail.provenance'),
+                  current
+                    ? l10n('fleetView.value.currentJournal')
+                    : l10n('fleetView.value.storedRecorded'),
+                ],
+                [
+                  l10n('storedModulesView.detail.source'),
+                  ship.evidence?.provider || l10n('storedModulesView.detail.journalSnapshot'),
+                ],
               ].map(([name, value]) => (
                 <div key={name}>
                   <dt>{name}</dt>
@@ -137,7 +176,7 @@ export function FleetView({
               ))}
             </dl>
             <small className="studio-source">
-              {ship.loadout_status || l10n('fleetView.text.loadoutStatusUnknown')}
+              {loadoutStatus(ship.loadout_status) || l10n('fleetView.text.loadoutStatusUnknown')}
             </small>
           </div>
           <div className="studio-hero-actions">
@@ -225,7 +264,7 @@ export function FleetView({
         >
           <p className="studio-caption">
             {l10n('fleetView.text.recordedFittedModules')}
-            {ship.loadout_status || l10n('fleetView.text.freshnessUnknown')}
+            {loadoutStatus(ship.loadout_status) || l10n('fleetView.text.freshnessUnknown')}
           </p>
           {modules ? (
             <div className="studio-recorded-loadout">
@@ -234,7 +273,7 @@ export function FleetView({
                 return rows.length ? (
                   <details key={name} open>
                     <summary>
-                      {name} ({rows.length})
+                      {l10n(name)} ({rows.length})
                     </summary>
                     <div className="table-scroll">
                       <table>
@@ -251,12 +290,12 @@ export function FleetView({
                         <tbody>
                           {rows.map((m, i) => (
                             <tr key={`${m.Slot}:${i}`}>
-                              <td>{journalSlotName(m.Slot)}</td>
-                              <td>{storedSize(m)}</td>
+                              <td>{studio.journalSlot(m.Slot)}</td>
+                              <td>{storedSize(m) ?? unknown}</td>
                               <td>{moduleNames.label(m)}</td>
                               <td>
                                 {m.Engineering
-                                  ? `${engineeringName(m.Engineering.BlueprintName)} · G${m.Engineering.Level ?? '?'}`
+                                  ? `${studio.blueprint(m.Engineering.BlueprintName)} · G${m.Engineering.Level ?? '?'}`
                                   : l10n('fleetView.text.notRecorded')}
                               </td>
                               <td>

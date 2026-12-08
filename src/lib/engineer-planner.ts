@@ -23,6 +23,95 @@ import {
   type CatalogueText,
   type CatalogueValues,
 } from './localized-text';
+import { findGameTerm } from '../localization/terminology/resolve';
+import eddi from '../localization/terminology/eddi.json';
+
+/** A material or commodity in planner copy, by the English name it is shown with; `id` finds its game name. */
+export type PlannerGood = {
+  readonly good: string;
+  readonly id: string;
+  readonly material?: boolean;
+};
+/** A journal blueprint name (`FSD_LongRange`) in planner copy, shown as `english` until it is translated. */
+export type PlannerBlueprint = { readonly blueprint: string; readonly english: string };
+/** A combat rank (`Dangerous`) in planner copy. */
+export type PlannerCombatRank = { readonly combatRank: string };
+export type PlannerValue =
+  string | number | PlannerCopy | PlannerGood | PlannerBlueprint | PlannerCombatRank;
+/**
+ * Planner copy for the screen to show in its language: a catalogue key whose values may themselves be copy, or game
+ * terms the screen names. {@link plannerEnglish} reads it in the English master's words.
+ */
+export type PlannerCopy = {
+  readonly key: CatalogueKey;
+  readonly values?: Readonly<Record<string, PlannerValue>>;
+};
+const copy = (key: CatalogueKey, values?: Record<string, PlannerValue>): PlannerCopy => ({
+  key,
+  values,
+});
+/** Planner copy in the English master's words. */
+export function plannerEnglish(value: PlannerValue): string {
+  if (typeof value !== 'object') return String(value);
+  if ('key' in value)
+    return englishText({
+      key: value.key,
+      values: Object.fromEntries(
+        Object.entries(value.values ?? {}).map(([name, v]) => [name, plannerEnglish(v)]),
+      ),
+    });
+  if ('good' in value) return value.good;
+  if ('blueprint' in value) return value.english;
+  return value.combatRank;
+}
+/** The reference's names for goods the game names otherwise (`Meta Alloy` is the commodity `MetaAlloys`). */
+const goodAliases: Readonly<Record<string, string>> = {
+  'Meta Alloy': 'MetaAlloys',
+  'Sensor Fragments': 'UnknownEnergySource',
+  'Xihe Companions': 'XiheCompanions',
+  'Occupied Escape Pods': 'OccupiedCryoPod',
+};
+/**
+ * A reference condition (`1 Meta Alloy`, `10 mined Painite`) as copy naming its good, when it is an amount of a
+ * material or commodity the game names; any other condition is reference prose and stays as it reads.
+ */
+export function conditionCopy(text: string): PlannerValue {
+  const match = /^([\d,]+) (mined )?(.+)$/.exec(text);
+  if (!match) return text;
+  const [, amount, mined, good] = match;
+  const id = goodAliases[good] ?? good;
+  const material = !findGameTerm('commodity', id) && !!findGameTerm('material', id);
+  if (!material && !findGameTerm('commodity', id)) return text;
+  return copy(
+    mined
+      ? 'engineering:engineeringPlanner.good.minedAmount'
+      : 'engineering:engineeringPlanner.good.amount',
+    { amount, good: { good, id, material } },
+  );
+}
+/** A material the planner counts, by its catalogue name. */
+const materialTerm = (name: string): PlannerGood => ({ good: name, id: name, material: true });
+
+/** The engineering types the reference names that EDDI names otherwise. */
+const typeAliases: Readonly<Record<string, string>> = { 'Guardian Shard Cannon': 'ShardCannon' };
+const flat = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+const moduleKinds = eddi.categories.module;
+const kindByName = new Map(
+  Object.entries(moduleKinds.entries).map(([kind, row]) => [flat(row.english), kind]),
+);
+const kindSymbol = new Map<string, string>();
+for (const [symbol, kind] of Object.entries(moduleKinds.symbols))
+  if (!kindSymbol.has(kind)) kindSymbol.set(kind, symbol);
+/**
+ * A module of an engineering type the reference names (`Frame Shift Drive`): a journal symbol of that kind and the
+ * reference's English name, for a screen to name the type in its language (`useModuleNames().name`). Undefined for a
+ * type no module kind matches (`Armour`, Odyssey upgrades).
+ */
+export function engineeringTypeModule(english: string) {
+  const kind = typeAliases[english] ?? kindByName.get(flat(english));
+  const symbol = kind && kindSymbol.get(kind);
+  return symbol ? { symbol, name: english } : undefined;
+}
 
 export const plannerReferenceDate = '2026-10-14';
 export const focuses = [
@@ -52,9 +141,22 @@ export type Requirement = {
   evidence: 'Journal confirmed' | 'Manually recorded' | 'Derived' | 'Unknown';
   detail: string;
   action: string;
+  /** `text`, `detail` and `action` for the screen to show in its language. */
+  copy: {
+    readonly text: PlannerValue;
+    readonly detail: PlannerValue;
+    readonly action: PlannerValue;
+  };
   conflict?: boolean;
   parent?: string;
 };
+/** A requirement's words, in English and as copy. */
+const worded = (text: PlannerValue, detail: PlannerValue, action: PlannerValue) => ({
+  text: plannerEnglish(text),
+  detail: plannerEnglish(detail),
+  action: plannerEnglish(action),
+  copy: { text, detail, action },
+});
 export type EngineeringGoal = {
   id: string;
   name: string;
@@ -165,33 +267,31 @@ function measured(c: Commander | undefined, text: string) {
     return {
       required: Number(distance[1].replaceAll(',', '')),
       current: finite(stats?.Exploration?.Greatest_Distance_From_Start),
-      detail:
-        'Statistics: greatest distance from the career starting system, not distance from your current position.',
+      detail: copy('engineering:engineeringPlanner.measured.distance'),
     };
   if (/mine 500 t/i.test(text))
     return {
       required: 500,
       current: finite(stats?.Mining?.Quantity_Mined),
-      detail:
-        'Lifetime Statistics mining quantity. This does not establish that a particular commodity was mined.',
+      detail: copy('engineering:engineeringPlanner.measured.mining'),
     };
   if (/more than 50 markets/i.test(text))
     return {
       required: 51,
       current: finite(stats?.Trading?.Markets_Traded_With),
-      detail: 'Lifetime Statistics distinct markets.',
+      detail: copy('engineering:engineeringPlanner.measured.markets'),
     };
   if (/5 black markets/i.test(text))
     return {
       required: 5,
       current: finite(stats?.Smuggling?.Black_Markets_Traded_With),
-      detail: 'Lifetime Statistics distinct black markets.',
+      detail: copy('engineering:engineeringPlanner.measured.blackMarkets'),
     };
   if (/more than 15 bounty vouchers/i.test(text))
     return {
       required: 16,
       current: finite(stats?.Combat?.Bounties_Claimed),
-      detail: 'Lifetime Statistics bounty claims.',
+      detail: copy('engineering:engineeringPlanner.measured.bounties'),
     };
   return null;
 }
@@ -234,6 +334,36 @@ function contribution(
 /** An `EngineerContribution:<engineer>:…` record key in `Commander.companion`. */
 const isContributionKey = (key: string): key is `EngineerContribution:${string}` =>
   key.startsWith('EngineerContribution:');
+const rankCategories: Readonly<Record<string, CatalogueKey>> = {
+  Exploration: 'engineering:engineeringPlanner.rank.category.exploration',
+  Combat: 'engineering:engineeringPlanner.rank.category.combat',
+  Trade: 'engineering:engineeringPlanner.rank.category.trade',
+  Federation: 'engineering:engineeringPlanner.rank.category.federation',
+  Empire: 'engineering:engineeringPlanner.rank.category.empire',
+};
+/** A reference rank category (`Exploration`) as copy. */
+const rankCategory = (rank: string): PlannerValue =>
+  Object.hasOwn(rankCategories, rank) ? copy(rankCategories[rank]) : rank;
+const rankConditions: readonly (readonly [RegExp, CatalogueKey])[] = [
+  [/^exploration (.+)$/, 'engineering:engineeringPlanner.rank.condition.exploration'],
+  [/^combat (.+)$/, 'engineering:engineeringPlanner.rank.condition.combat'],
+  [/^trade (.+)$/, 'engineering:engineeringPlanner.rank.condition.trade'],
+  [/^Federal Navy (.+)$/, 'engineering:engineeringPlanner.rank.condition.federalNavy'],
+];
+/** A reference rank condition (`exploration Scout`) as copy; combat ranks are game terms with translations. */
+function rankCondition(text: string): PlannerValue {
+  for (const [pattern, key] of rankConditions) {
+    const rank = pattern.exec(text)?.[1];
+    if (rank)
+      return copy(key, {
+        rank:
+          key === 'engineering:engineeringPlanner.rank.condition.combat'
+            ? { combatRank: rank }
+            : rank,
+      });
+  }
+  return text;
+}
 export function requirements(
   c: Commander | undefined,
   name: string,
@@ -250,14 +380,17 @@ export function requirements(
     result.push({
       id: `referral-${engineerKey(parent)}`,
       parent,
-      text: `${parent} referral`,
       met: invitation ? true : undefined,
       evidence: invitation ? 'Derived' : 'Unknown',
-      detail:
+      ...worded(
+        copy('engineering:engineeringPlanner.requirement.referral', { engineer: parent }),
         p.kind === 'ship'
-          ? 'Work toward G3–G4 access with this engineer. The actual referral/invitation establishes completion; rank alone does not.'
-          : `Complete the referring engineer’s access and referral task: ${p.referral ?? p.unlock}. All parents are required.`,
-      action: `Select ${parent} and complete its referral requirements.`,
+          ? copy('engineering:engineeringPlanner.requirement.referralShipDetail')
+          : copy('engineering:engineeringPlanner.requirement.referralPersonalDetail', {
+              task: conditionCopy(p.referral ?? p.unlock),
+            }),
+        copy('engineering:engineeringPlanner.requirement.referralAction', { engineer: parent }),
+      ),
     });
   }
   const meeting =
@@ -273,57 +406,77 @@ export function requirements(
     const value = measured(c, text);
     result.push({
       id: `discovery-${i}`,
-      text,
-      ...value,
+      required: value?.required,
+      current: value?.current,
       evidence: value?.current != null ? 'Journal confirmed' : 'Unknown',
-      detail:
-        value?.detail ??
-        'The retained journal does not establish this entire condition. Check reputation, permits or activity in game.',
-      action: `Complete or verify: ${text}.`,
+      ...worded(
+        text,
+        value?.detail ?? copy('engineering:engineeringPlanner.requirement.conditionDetail'),
+        copy('engineering:engineeringPlanner.requirement.completeOrVerify', { condition: text }),
+      ),
     });
   });
   if (r.rank && r.minimumRank != null) {
     const current = commanderRank(c, r.rank);
+    const condition = r.meeting
+      .split(';')
+      .find((p) => /exploration|combat|trade|Federal Navy|Empire/i.test(p))
+      ?.trim();
+    const category = rankCategory(r.rank);
     result.push({
       id: 'rank',
-      text: `${r.rank} rank: ${
-        r.meeting
-          .split(';')
-          .find((p) => /exploration|combat|trade|Federal Navy|Empire/i.test(p))
-          ?.trim() ?? `rank ${r.minimumRank}`
-      }`,
       required: r.minimumRank,
       current,
       evidence: current != null ? 'Journal confirmed' : 'Unknown',
-      detail: 'Rank / Promotion record. Numeric values are rank indices, not a percentage.',
-      action: `Reach the required ${r.rank} rank.`,
+      ...worded(
+        copy('engineering:engineeringPlanner.requirement.rank', {
+          category,
+          condition: condition
+            ? rankCondition(condition)
+            : copy('engineering:engineeringPlanner.rank.condition.index', {
+                value: r.minimumRank,
+              }),
+        }),
+        copy('engineering:engineeringPlanner.requirement.rankDetail'),
+        copy('engineering:engineeringPlanner.requirement.rankAction', { category }),
+      ),
     });
   }
   const delivered = contribution(c, name, r.unlock);
+  const unlock = conditionCopy(r.unlock);
   result.push({
     id: 'unlock',
-    text: r.unlock,
     ...delivered,
     evidence: delivered.current != null ? 'Journal confirmed' : 'Unknown',
-    detail:
+    ...worded(
+      unlock,
       delivered.required != null
-        ? 'EngineerContribution TotalQuantity records delivery. Cargo or material stock alone does not prove delivery.'
-        : 'This condition cannot be calculated reliably from the retained evidence; confirm it in game.',
-    action:
+        ? copy('engineering:engineeringPlanner.requirement.deliveryDetail')
+        : copy('engineering:engineeringPlanner.requirement.uncalculatedDetail'),
       delivered.required != null
-        ? `Acquire and deliver the remaining requirement to ${r.base}.`
-        : `Complete or verify: ${r.unlock}.`,
+        ? copy('engineering:engineeringPlanner.requirement.deliverAction', { base: r.base })
+        : copy('engineering:engineeringPlanner.requirement.completeOrVerify', {
+            condition: unlock,
+          }),
+    ),
   });
   if (r.referral) {
     const delivered = contribution(c, name, r.referral);
+    const referral = conditionCopy(r.referral);
     result.push({
       id: 'outgoing-referral',
-      text: `Referral to next engineer: ${r.referral}`,
       ...delivered,
       evidence: delivered.current != null ? 'Journal confirmed' : 'Unknown',
-      detail:
-        'This donation refers another engineer; it is separate from gaining access to this workshop.',
-      action: `Provide ${r.referral} to ${r.name} for the next referral.`,
+      ...worded(
+        copy('engineering:engineeringPlanner.requirement.outgoingReferral', {
+          condition: referral,
+        }),
+        copy('engineering:engineeringPlanner.requirement.outgoingReferralDetail'),
+        copy('engineering:engineeringPlanner.requirement.outgoingReferralAction', {
+          condition: referral,
+          engineer: r.name,
+        }),
+      ),
     });
   }
   return result.map((row) => {
@@ -337,8 +490,11 @@ export function requirements(
         ...row,
         met: true,
         evidence: 'Derived',
-        detail:
-          'The journal records this engineer as Unlocked, establishing past access requirements. Exact delivered quantities are unavailable.',
+        ...worded(
+          row.copy.text,
+          copy('engineering:engineeringPlanner.requirement.unlockedDetail'),
+          row.copy.action,
+        ),
         conflict: manual?.completed === false,
       };
     if (authoritative)
@@ -365,7 +521,11 @@ export function requirements(
         missing:
           current != null && row.required != null ? Math.max(0, row.required - current) : undefined,
         evidence: 'Manually recorded',
-        detail: manual.note || 'Local note only. This does not establish actual in-game access.',
+        ...worded(
+          row.copy.text,
+          manual.note || copy('engineering:engineeringPlanner.requirement.manualDetail'),
+          row.copy.action,
+        ),
       };
     }
     return row;
@@ -399,24 +559,34 @@ export function suggestedOrder(
   }
   return output;
 }
-export function nextAction(
+/** The next step toward an engineer's access, as copy. */
+export function nextActionCopy(
   c: Commander | undefined,
   name: string,
   checks: PlannerRecord['checks'],
-) {
-  if (accessStatus(c, name) === 'Barred')
-    return 'Check the engineer’s access restrictions in game; recorded status is Barred.';
+): PlannerValue {
+  if (accessStatus(c, name) === 'Barred') return copy('engineering:engineeringPlanner.next.barred');
   const rows = requirements(c, name, checks);
   const conflict = rows.find((r) => r.conflict);
-  if (conflict) return `Review conflicting manual and journal evidence: ${conflict.text}.`;
+  if (conflict)
+    return copy('engineering:engineeringPlanner.next.conflict', {
+      requirement: conflict.copy.text,
+    });
   const pending = rows.find((r) => r.id !== 'outgoing-referral' && r.met !== true);
   return (
-    pending?.action ??
+    pending?.copy.action ??
     (accessStatus(c, name) === 'Unlocked'
-      ? `Visit ${engineerReference(name)?.base} to apply your planned upgrades.`
-      : 'Verify the invitation and visit the workshop. Manual checklists do not establish actual access.')
+      ? copy('engineering:engineeringPlanner.next.visit', {
+          base: String(engineerReference(name)?.base),
+        })
+      : copy('engineering:engineeringPlanner.next.verifyInvitation'))
   );
 }
+export const nextAction = (
+  c: Commander | undefined,
+  name: string,
+  checks: PlannerRecord['checks'],
+) => plannerEnglish(nextActionCopy(c, name, checks));
 export function recordedStock(c: Commander | undefined, name: string): number | undefined {
   const m = materialByName.get(normalize(name)) ?? materialBySymbol.get(name.toLowerCase());
   const row = m ? c?.materials?.[m.symbol] : undefined;
@@ -461,7 +631,7 @@ export function materialPlan(
       const material = materialByName.get(normalize(name)),
         owned = recordedStock(c, name),
         missing = owned != null ? Math.max(0, required - owned) : undefined;
-      const trades =
+      const tradeCopy =
         material && missing && missing <= 1000
           ? tradableMaterials
               .filter(
@@ -479,12 +649,27 @@ export function materialPlan(
                   owned,
                 );
                 return trade.affordable && trade.fits !== false
-                  ? [`${trade.cost} ${from.name} → ${trade.gained} ${name}`]
+                  ? [
+                      copy('engineering:engineeringPlanner.trade', {
+                        cost: trade.cost,
+                        from: materialTerm(from.name),
+                        gained: trade.gained,
+                        to: materialTerm(name),
+                      }),
+                    ]
                   : [];
               })
               .slice(0, 2)
           : [];
-      return { name, required, owned, missing, grade: material?.grade, trades };
+      return {
+        name,
+        required,
+        owned,
+        missing,
+        grade: material?.grade,
+        trades: tradeCopy.map(plannerEnglish),
+        tradeCopy,
+      };
     });
 }
 export function buildEngineerPlan(c: Commander | undefined, build: Build) {
@@ -607,8 +792,10 @@ export function goalModuleProgress(c: Commander | undefined, goal: EngineeringGo
     (!loadoutTime || Date.parse(textValue(craft.timestamp) ?? '') > Date.parse(loadoutTime));
   // The craft event or the loadout's engineering, read by field name.
   const observed: SourceRow | undefined = useCraft ? craft : recorded?.engineering;
-  if (!observed)
-    return { text: 'Module engineering progress is not recorded for this target.', met: undefined };
+  if (!observed) {
+    const text = copy('engineering:engineeringPlanner.progress.notRecorded');
+    return { text: plannerEnglish(text), copy: text, met: undefined };
+  }
   const current = finite(observed.Level),
     quality = finite(observed.Quality),
     blueprint = textValue(observed.BlueprintName ?? observed.Blueprint);
@@ -621,17 +808,37 @@ export function goalModuleProgress(c: Commander | undefined, goal: EngineeringGo
     current >= (goal.assignment.grade ?? Infinity) &&
     quality === 1 &&
     experimentalMatches;
-  return {
-    text: `${useCraft ? 'Journal engineering activity' : 'Last loadout snapshot'}: ${blueprint ?? 'unknown blueprint'} G${current ?? '?'}${quality != null && quality <= 1 ? ` · quality ${(quality * 100).toFixed(1)}%` : ''}. ${complete ? 'Target met at that event; review remaining rolls before marking the local goal complete.' : 'Target completion is not established. Review the recorded module and remaining roll budget.'}`,
-    met: complete ? true : undefined,
-  };
+  const text = copy('engineering:engineeringPlanner.progress.summary', {
+    source: copy(
+      useCraft
+        ? 'engineering:engineeringPlanner.progress.craft'
+        : 'engineering:engineeringPlanner.progress.loadout',
+    ),
+    blueprint: blueprint
+      ? { blueprint, english: blueprint }
+      : copy('engineering:engineeringPlanner.progress.unknownBlueprint'),
+    grade: current ?? '?',
+    quality:
+      quality != null && quality <= 1
+        ? copy('engineering:engineeringPlanner.progress.quality', {
+            percent: (quality * 100).toFixed(1),
+          })
+        : '',
+    verdict: copy(
+      complete
+        ? 'engineering:engineeringPlanner.progress.met'
+        : 'engineering:engineeringPlanner.progress.notMet',
+    ),
+  });
+  return { text: plannerEnglish(text), copy: text, met: complete ? true : undefined };
 }
-export function goalNextAction(
+/** A goal's next step, as copy. */
+export function goalNextActionCopy(
   c: Commander | undefined,
   goal: EngineeringGoal,
   checks: PlannerRecord['checks'],
   build?: Build,
-) {
+): PlannerValue {
   const names = new Set(goal.engineers);
   const visit = (name: string) => {
     for (const parent of prerequisites(name))
@@ -647,25 +854,44 @@ export function goalNextAction(
     checks,
   );
   const unavailable = order.find((r) => accessStatus(c, r.name) !== 'Unlocked');
-  if (unavailable) return nextAction(c, unavailable.name, checks);
+  if (unavailable) return nextActionCopy(c, unavailable.name, checks);
   if (goal.assignment) {
     const observed = engineerObservation(c, goal.engineers[0]);
     if (typeof observed?.Rank === 'number' && observed.Rank < (goal.assignment.grade ?? 0))
-      return `Improve ${goal.engineers[0]} workshop access from G${observed.Rank} to G${goal.assignment.grade}.`;
+      return copy('engineering:engineeringPlanner.next.improveAccess', {
+        engineer: goal.engineers[0],
+        from: observed.Rank,
+        to: String(goal.assignment.grade),
+      });
   }
   const materials = materialPlan(c, goal.assignment, goal.personalRecipe, build),
     missing = materials.find((r) => r.missing != null && r.missing > 0),
     unknown = materials.find((r) => r.owned == null);
   if (missing)
-    return `Acquire ${missing.missing} ${missing.name}.${missing.trades[0] ? ` Possible recorded-stock trade: ${missing.trades[0]}.` : ' Open Materials or Traders to plan sourcing.'}`;
+    return copy('engineering:engineeringPlanner.next.acquire', {
+      amount: String(missing.missing),
+      good: materialTerm(missing.name),
+      sourcing: missing.tradeCopy[0]
+        ? copy('engineering:engineeringPlanner.next.possibleTrade', {
+            trade: missing.tradeCopy[0],
+          })
+        : copy('engineering:engineeringPlanner.next.openSourcing'),
+    });
   if (unknown)
-    return `Verify ${unknown.name} inventory before applying this goal; recorded stock is unknown.`;
+    return copy('engineering:engineeringPlanner.next.verifyStock', {
+      good: materialTerm(unknown.name),
+    });
   if (goalModuleProgress(c, goal)?.met)
-    return 'The matching journal event establishes the module target at that time. Review the remaining roll budget and mark the local goal complete when satisfied.';
-  if (goal.buildId && !build)
-    return 'Restore or select the linked build; its current material budget is unavailable.';
-  return nextAction(c, goal.engineers[0], checks);
+    return copy('engineering:engineeringPlanner.next.reviewRolls');
+  if (goal.buildId && !build) return copy('engineering:engineeringPlanner.next.restoreBuild');
+  return nextActionCopy(c, goal.engineers[0], checks);
 }
+export const goalNextAction = (
+  c: Commander | undefined,
+  goal: EngineeringGoal,
+  checks: PlannerRecord['checks'],
+  build?: Build,
+) => plannerEnglish(goalNextActionCopy(c, goal, checks, build));
 export function validatePlanner(raw: unknown): PlannerRecord {
   if (raw == null) return emptyPlanner();
   if (typeof raw !== 'object' || Array.isArray(raw))

@@ -25,8 +25,8 @@ import {
   focuses,
   materialPlan,
   goalModuleProgress,
-  goalNextAction,
-  nextAction,
+  goalNextActionCopy,
+  nextActionCopy,
   personalRecipes,
   plannerPreference,
   plannerReferenceDate,
@@ -42,7 +42,7 @@ import {
 } from '../lib/engineer-planner';
 import { engineerDistance } from '../lib/engineer-distances';
 import { EngineerPortrait } from './EngineerPortrait';
-import { EngineerServices, EngineerPinnedBlueprint } from './EngineerServices';
+import { EngineerServices, EngineerPinnedBlueprint, useEngineeringCopy } from './EngineerServices';
 import { EngineerPlans } from './EngineerPlans';
 import { EngineerDistance } from './EngineerDistance';
 import { CandidateSystemName } from './Nearby';
@@ -58,12 +58,38 @@ const tabLabels = {
   'Unlock Tree': 'engineeringWorkbench.tab.unlockTree',
   'Pinned Blueprints': 'engineeringWorkbench.tab.pinnedBlueprints',
 } as const;
+/** The focus choices' names; the focus itself stays English, as saved goals and the unlock tree read it. */
+const focusLabels = {
+  'Jump Range / FSD': 'engineeringWorkbench.focus.jumpRange',
+  Thrusters: 'engineeringWorkbench.focus.thrusters',
+  Shields: 'engineeringWorkbench.focus.shields',
+  'Weapons & Combat': 'engineeringWorkbench.focus.weapons',
+  'Power Plant': 'engineeringWorkbench.focus.powerPlant',
+  'Power Distributor': 'engineeringWorkbench.focus.powerDistributor',
+  'Armour & Hull': 'engineeringWorkbench.focus.armour',
+  'Sensors & Utilities': 'engineeringWorkbench.focus.sensors',
+  'Other Ship Engineering': 'engineeringWorkbench.focus.otherShip',
+  'Odyssey Suits': 'engineeringWorkbench.focus.odysseySuits',
+  'Odyssey Weapons': 'engineeringWorkbench.focus.odysseyWeapons',
+  'All Engineers': 'engineeringWorkbench.focus.allEngineers',
+} as const satisfies Record<Focus, string>;
+const evidenceLabels = {
+  'Journal confirmed': 'engineeringPlanner.evidence.journalConfirmed',
+  'Manually recorded': 'engineeringPlanner.evidence.manuallyRecorded',
+  Derived: 'engineeringPlanner.evidence.derived',
+  Unknown: 'engineeringPlanner.evidence.unknown',
+} as const satisfies Record<Requirement['evidence'], string>;
+const goalStates = {
+  active: 'goalCard.state.active',
+  paused: 'goalCard.state.paused',
+} as const;
 function Status({ c, name }: { c?: Commander; name: string }) {
   const { t: l10n } = useTranslation('engineering');
+  const copy = useEngineeringCopy();
   const status = accessStatus(c, name);
   return (
     <span className={`engineering-status ${status.toLowerCase()}`}>
-      {status}
+      {copy.progress(status)}
       {engineerReference(name)?.kind === 'ship' && engineerObservationRank(c, name) != null
         ? l10n('status.text.accessG', { c: engineerObservationRank(c, name) })
         : ''}
@@ -92,6 +118,7 @@ export function EngineeringWorkbench({
   overview: ReactNode;
 }) {
   const { t: l10n } = useTranslation(['engineering', 'common']);
+  const copy = useEngineeringCopy();
   const planner = useEngineeringPlanner(plannerPreference(c?.id, demo));
   const [tab, setTab] = useState('Overview'),
     [focus, setFocus] = useState<Focus>('Jump Range / FSD'),
@@ -220,7 +247,7 @@ export function EngineeringWorkbench({
           <div className="engineering-title">
             <GitBranch />
             <div>
-              <h1>{tab}</h1>
+              <h1>{isOneOf(tabs, tab) ? l10n(tabLabels[tab]) : tab}</h1>
               <p>
                 {l10n('engineeringWorkbench.text.planNextUpgrade')}{' '}
                 {c?.name
@@ -240,7 +267,9 @@ export function EngineeringWorkbench({
                 }}
               >
                 {focuses.map((f) => (
-                  <option key={f}>{f}</option>
+                  <option key={f} value={f}>
+                    {l10n(focusLabels[f])}
+                  </option>
                 ))}
               </select>
             </label>
@@ -345,7 +374,11 @@ export function EngineeringWorkbench({
                 </div>
               </div>
               <p className="engineering-base">{reference.base}</p>
-              <CandidateSystemName name={reference.system} compact />
+              <CandidateSystemName
+                name={reference.system}
+                compact
+                label={l10n('common:actions.copy')}
+              />
               <EngineerServices name={name} />
               <EngineerPinnedBlueprint name={name} records={records} reference />
               <details className="engineering-access-checklist" open={tab === 'Unlock Tree'}>
@@ -388,14 +421,16 @@ export function EngineeringWorkbench({
                     {l10n('engineeringWorkbench.text.nextBestAction')}
                   </span>
                   <p>
-                    {editing
-                      ? goalNextAction(
-                          c,
-                          editing,
-                          planner.value.checks,
-                          builds.find((b) => b.id === editing.buildId),
-                        )
-                      : nextAction(c, name, planner.value.checks)}
+                    {copy.text(
+                      editing
+                        ? goalNextActionCopy(
+                            c,
+                            editing,
+                            planner.value.checks,
+                            builds.find((b) => b.id === editing.buildId),
+                          )
+                        : nextActionCopy(c, name, planner.value.checks),
+                    )}
                   </p>
                 </div>
                 <div className="engineering-actions">
@@ -506,6 +541,9 @@ function UnlockGraph({
   select: (name: string) => void;
 }) {
   const { t: l10n } = useTranslation('engineering');
+  const copy = useEngineeringCopy();
+  const service = (s: { name: string; grade: number | null }) =>
+    `${copy.type(s.name)}${s.grade != null ? ` G${s.grade}` : ''}`;
   const positions = new Map<string, { x: number; y: number }>(),
     counts = new Map<number, number>();
   for (const row of rows) {
@@ -552,9 +590,7 @@ function UnlockGraph({
               aria-label={l10n('unlockGraph.accessible.selectEngineer', { name: r.name })}
               aria-pressed={selected === r.name}
               onClick={() => select(r.name)}
-              title={services
-                .map((s) => `${s.name}${s.grade != null ? ` G${s.grade}` : ''}`)
-                .join(', ')}
+              title={services.map(service).join(', ')}
             >
               <div className="engineering-node-top">
                 <EngineerPortrait name={r.name} />
@@ -565,10 +601,7 @@ function UnlockGraph({
               </div>
               <Status c={c} name={r.name} />
               <span className="engineering-node-services">
-                {services
-                  .slice(0, 3)
-                  .map((s) => `${s.name}${s.grade != null ? ` G${s.grade}` : ''}`)
-                  .join(' · ')}
+                {services.slice(0, 3).map(service).join(' · ')}
                 {services.length > 3
                   ? l10n('unlockGraph.text.services', { value: services.length - 3 })
                   : ''}
@@ -601,6 +634,8 @@ function RequirementCard({
   c?: Commander;
 }) {
   const { t: l10n } = useTranslation(['engineering', 'common']);
+  const copy = useEngineeringCopy();
+  const text = copy.text(row.copy.text);
   const key = checkKey(name, row.id),
     manual = planner.value.checks[key];
   const [amount, setAmount] = useState(manual?.amount?.toString() ?? ''),
@@ -624,11 +659,11 @@ function RequirementCard({
   return (
     <article
       className={`engineering-requirement ${row.met === true ? 'met' : ''}`}
-      aria-label={l10n('requirementCard.accessible.requirement', { text: row.text })}
+      aria-label={l10n('requirementCard.accessible.requirement', { text })}
     >
       <div className="engineering-requirement-top">
-        <strong>{row.text}</strong>
-        <span className="engineering-evidence">{row.evidence}</span>
+        <strong>{text}</strong>
+        <span className="engineering-evidence">{l10n(evidenceLabels[row.evidence])}</span>
       </div>
       <p>
         {row.met === true
@@ -646,7 +681,7 @@ function RequirementCard({
           ? l10n('requirementCard.text.missing', { value: row.missing.toLocaleString() })
           : ''}
       </p>
-      <p className="subtle">{row.detail}</p>
+      <p className="subtle">{copy.text(row.copy.detail)}</p>
       {row.conflict && (
         <p className="error-line" role="alert">
           {l10n('requirementCard.text.manualNoteConflicts')}
@@ -655,7 +690,7 @@ function RequirementCard({
       {row.met !== true && (
         <p className="engineering-requirement-action">
           <ArrowRight size={13} />
-          {row.action}
+          {copy.text(row.copy.action)}
         </p>
       )}
       {parent && (
@@ -702,7 +737,7 @@ function RequirementCard({
                 max="1000000000"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                aria-label={l10n('requirementCard.accessible.manualAmountFor', { text: row.text })}
+                aria-label={l10n('requirementCard.accessible.manualAmountFor', { text })}
               />
             </label>
           )}
@@ -762,6 +797,7 @@ function UpgradePlanner({
 }) {
   const { t: l10n } = useTranslation('engineering');
   const moduleLabels = useModuleNames().label;
+  const copy = useEngineeringCopy();
   const personal = engineerReference(name)?.kind === 'personal';
   const options = engineerBlueprints(name),
     groups = [...new Set(options.map((b) => b.module))];
@@ -896,8 +932,7 @@ function UpgradePlanner({
       buildId: linkedBuild?.id,
       personalRecipe: personal ? personalRecipe : undefined,
     };
-    if (await save(goal))
-      setSaved('Engineering goal saved locally. Inventory and loadout are unchanged.');
+    if (await save(goal)) setSaved(l10n('upgradePlanner.text.goalSaved'));
   }
   // The recorded grade of the selected module, when its blueprint is the one being planned.
   const recordedLevel =
@@ -942,7 +977,9 @@ function UpgradePlanner({
                 {l10n('upgradePlanner.text.engineeringCategory')}
                 <select value={group} onChange={(e) => changeGroup(e.target.value)}>
                   {groups.map((g) => (
-                    <option key={g}>{g}</option>
+                    <option key={g} value={g}>
+                      {copy.type(g)}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -959,7 +996,7 @@ function UpgradePlanner({
                     <optgroup label={l10n('upgradePlanner.label.recordedModulesLocal')}>
                       {owned.map((o) => (
                         <option key={o.key} value={o.key}>
-                          {o.label}
+                          {copy.text(o.labelText)}
                         </option>
                       ))}
                     </optgroup>
@@ -989,7 +1026,10 @@ function UpgradePlanner({
                 >
                   {blueprints.map((b) => (
                     <option key={b.id} value={b.blueprint}>
-                      {l10n('upgradePlanner.message.maximumG', { name: b.name, grade: b.grade })}
+                      {l10n('upgradePlanner.message.maximumG', {
+                        name: copy.blueprint(b.blueprint, b.name),
+                        grade: b.grade,
+                      })}
                     </option>
                   ))}
                 </select>
@@ -1017,7 +1057,7 @@ function UpgradePlanner({
                   <option value="">{l10n('upgradePlanner.option.none')}</option>
                   {specials.map((s) => (
                     <option key={s} value={s}>
-                      {engineeringName(s)}
+                      {copy.experimental(s, catalog.specials[s]?.name ?? engineeringName(s))}
                     </option>
                   ))}
                 </select>
@@ -1047,10 +1087,17 @@ function UpgradePlanner({
         ) : (
           <>
             <p className="subtle">
-              {selected?.label ?? l10n('upgradePlanner.text.catalogPlanningTarget')}
+              {selected
+                ? copy.text(selected.labelText)
+                : l10n('upgradePlanner.text.catalogPlanningTarget')}
               {selected?.engineering
                 ? l10n('upgradePlanner.text.lastLoadoutEngineering', {
-                    value: selected.engineering.BlueprintName ?? 'unknown blueprint',
+                    value: selected.engineering.BlueprintName
+                      ? copy.blueprint(
+                          selected.engineering.BlueprintName,
+                          selected.engineering.BlueprintName,
+                        )
+                      : l10n('engineeringPlanner.progress.unknownBlueprint'),
                     value2: selected.engineering.Level ?? '?',
                   })
                 : ''}
@@ -1197,6 +1244,7 @@ function UpgradePlanner({
 function MaterialBudget({ title, rows }: { title: string; rows: ReturnType<typeof materialPlan> }) {
   const { t: l10n } = useTranslation(['engineering', 'common']);
   const termLocale = useGameTermLocale();
+  const copy = useEngineeringCopy();
   return (
     <section className="engineering-material-budget" aria-label={title}>
       <h3>{title}</h3>
@@ -1210,9 +1258,9 @@ function MaterialBudget({ title, rows }: { title: string; rows: ReturnType<typeo
                   ? l10n('materialBudget.text.grade', { grade: r.grade })
                   : l10n('materialBudget.text.personalEquipmentMaterial')}
               </small>
-              {r.trades.map((trade) => (
-                <small className="cyan" key={trade}>
-                  {l10n('materialBudget.message.possibleTrade', { trade })}
+              {r.tradeCopy.map((trade, i) => (
+                <small className="cyan" key={r.trades[i]}>
+                  {l10n('materialBudget.message.possibleTrade', { trade: copy.text(trade) })}
                 </small>
               ))}
             </div>
@@ -1342,6 +1390,7 @@ function GoalCard({
   edit: (goal: EngineeringGoal) => void;
 }) {
   const { t: l10n } = useTranslation('engineering');
+  const copy = useEngineeringCopy();
   const [title, setTitle] = useState(goal.name),
     [notes, setNotes] = useState(goal.notes);
   const names = new Set(goal.engineers);
@@ -1375,11 +1424,13 @@ function GoalCard({
         <span
           className={`engineering-status ${goal.state === 'complete' ? 'unlocked' : 'invited'}`}
         >
-          {goal.state === 'complete' ? l10n('goalCard.text.locallyComplete') : goal.state}
+          {goal.state === 'complete'
+            ? l10n('goalCard.text.locallyComplete')
+            : l10n(goalStates[goal.state])}
         </span>
       </div>
       <p>{goal.desired}</p>
-      {moduleProgress && <p className="cyan">{moduleProgress.text}</p>}
+      {moduleProgress && <p className="cyan">{copy.text(moduleProgress.copy)}</p>}
       <ul>
         {order.map((r) => (
           <li key={r.name}>
@@ -1387,14 +1438,16 @@ function GoalCard({
             <small>
               {requirements(c, r.name, planner.value.checks)
                 .filter((row) => row.met !== true && row.id !== 'outgoing-referral')
-                .map((row) => row.text)
+                .map((row) => copy.text(row.copy.text))
                 .join(' · ') || l10n('goalCard.text.accessRequirementsEstablished')}
             </small>
           </li>
         ))}
       </ul>
       <p className="engineering-next">
-        {l10n('goalCard.message.next', { c: goalNextAction(c, goal, planner.value.checks, build) })}
+        {l10n('goalCard.message.next', {
+          c: copy.text(goalNextActionCopy(c, goal, planner.value.checks, build)),
+        })}
       </p>
       {goal.assignment || goal.personalRecipe != null || goal.buildId ? (
         <details>

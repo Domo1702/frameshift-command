@@ -88,12 +88,25 @@
     },
     "text": {
       "savedUpgrade": "Gespeichertes Upgrade",
-      "pinned": "Angeheftet"
+      "pinned": "Angeheftet",
+      "pinnedManual": "Angehefteter Bauplan (manuell)",
+      "savedManual": "Gespeichertes Upgrade (manuell)",
+      "pinnedBlueprint": "Angehefteter Bauplan",
+      "reference": "Referenz ",
+      "moduleNotRecorded": "{{blueprint}} · Modul nicht erfasst"
     }
   },
   "status": {
     "text": {
       "accessG": " · Zugang G{{c}}"
+    },
+    "progress": {
+      "known": "Bekannt",
+      "invited": "Eingeladen",
+      "acquainted": "Bekanntschaft gemacht",
+      "unlocked": "Freigeschaltet",
+      "barred": "Gesperrt",
+      "unknown": "Unbekannt"
     }
   },
   "engineeringWorkbench": {
@@ -150,6 +163,20 @@
       "engineeringPlanner": "Engineering-Planer",
       "unlockTree": "Freischaltbaum",
       "pinnedBlueprints": "Angeheftete Baupläne"
+    },
+    "focus": {
+      "jumpRange": "Sprungreichweite / FSA",
+      "thrusters": "Schubdüsen",
+      "shields": "Schilde",
+      "weapons": "Waffen & Kampf",
+      "powerPlant": "Kraftwerk",
+      "powerDistributor": "Energieverteiler",
+      "armour": "Panzerung & Hülle",
+      "sensors": "Sensoren & Hilfsmodule",
+      "otherShip": "Weiteres Schiffs-Engineering",
+      "odysseySuits": "Odyssey-Anzüge",
+      "odysseyWeapons": "Odyssey-Waffen",
+      "allEngineers": "Alle Ingenieure"
     }
   },
   "unlockGraph": {
@@ -222,7 +249,8 @@
       "defaultBudgetUses": "Das Standardbudget nutzt 1 / 2 / 3 / 4 / 5 Durchläufe. Setzen Sie abgeschlossene Stufen auf 0 und passen Sie Teilfortschritt im Spiel an. Aus einer Ingenieursstufe wird kein vollständiger Abschluss abgeleitet.",
       "recordedWorkshopAccess": "Der erfasste Werkstattzugang liegt unter der geplanten Stufe. Verbessern Sie den Zugang, bevor Sie dieses Ziel anwenden.",
       "combinedStockShortages": "Gesamtbestand und Fehlmengen",
-      "noCompatibleVerified": "Für diese Auswahl ist kein kompatibles bestätigtes Rezept oder Modul verfügbar."
+      "noCompatibleVerified": "Für diese Auswahl ist kein kompatibles bestätigtes Rezept oder Modul verfügbar.",
+      "goalSaved": "Engineering-Ziel lokal gespeichert. Inventar und Ausstattung bleiben unverändert."
     },
     "option": {
       "none": "Keiner"
@@ -310,6 +338,10 @@
     "message": {
       "next": "Nächstes: {{c}}",
       "remainingMaterialBudget": "Verbleibendes Materialbudget ({{length}} Arten)"
+    },
+    "state": {
+      "active": "aktiv",
+      "paused": "pausiert"
     }
   },
   "engineersSummary": {
@@ -650,6 +682,82 @@
       "recorded": "{{module}} · {{ship}} / {{slot}} (erfasste Ausstattung)",
       "stored": "{{module}} · eingelagert (erfasst)",
       "planned": "{{module}} · Plan {{build}} / {{slot}} (Besitz nicht bestätigt)"
+    },
+    "evidence": {
+      "journalConfirmed": "Vom Journal bestätigt",
+      "manuallyRecorded": "Manuell erfasst",
+      "derived": "Abgeleitet",
+      "unknown": "Unbekannt"
+    },
+    "good": {
+      "amount": "{{amount}} × {{good}}",
+      "minedAmount": "{{amount}} × {{good}} (abgebaut)"
+    },
+    "trade": "{{cost}} × {{from}} → {{gained}} × {{to}}",
+    "measured": {
+      "distance": "Statistik: größte Entfernung vom Startsystem der Karriere, nicht die Entfernung von Ihrer aktuellen Position.",
+      "mining": "Abbaumenge laut Gesamtstatistik. Damit ist nicht belegt, dass eine bestimmte Ware abgebaut wurde.",
+      "markets": "Verschiedene Märkte laut Gesamtstatistik.",
+      "blackMarkets": "Verschiedene Schwarzmärkte laut Gesamtstatistik.",
+      "bounties": "Eingelöste Kopfgelder laut Gesamtstatistik."
+    },
+    "requirement": {
+      "referral": "Empfehlung von {{engineer}}",
+      "referralShipDetail": "Arbeiten Sie bei diesem Ingenieur auf Zugang G3–G4 hin. Erst die tatsächliche Empfehlung/Einladung belegt den Abschluss; der Rang allein nicht.",
+      "referralPersonalDetail": "Erfüllen Sie die Zugangs- und Empfehlungsaufgabe des empfehlenden Ingenieurs: {{task}}. Alle Vorgänger sind erforderlich.",
+      "referralAction": "Wählen Sie {{engineer}} aus und erfüllen Sie die Empfehlungsbedingungen.",
+      "conditionDetail": "Das vorhandene Journal belegt diese Bedingung nicht vollständig. Prüfen Sie Ruf, Genehmigungen oder Aktivitäten im Spiel.",
+      "completeOrVerify": "Erfüllen oder prüfen: {{condition}}.",
+      "rank": "Rang ({{category}}): {{condition}}",
+      "rankDetail": "Journal-Eintrag Rank / Promotion. Zahlenwerte sind Rangindizes, keine Prozentangaben.",
+      "rankAction": "Erreichen Sie den erforderlichen Rang ({{category}}).",
+      "deliveryDetail": "EngineerContribution TotalQuantity erfasst die Lieferung. Fracht- oder Materialbestand allein belegt keine Lieferung.",
+      "uncalculatedDetail": "Diese Bedingung lässt sich aus den vorhandenen Nachweisen nicht zuverlässig berechnen; bestätigen Sie sie im Spiel.",
+      "deliverAction": "Beschaffen Sie den Rest und liefern Sie ihn an {{base}}.",
+      "outgoingReferral": "Empfehlung an den nächsten Ingenieur: {{condition}}",
+      "outgoingReferralDetail": "Diese Spende empfiehlt einen weiteren Ingenieur; sie ist vom Zugang zu dieser Werkstatt getrennt.",
+      "outgoingReferralAction": "Übergeben Sie {{engineer}} {{condition}} für die nächste Empfehlung.",
+      "unlockedDetail": "Das Journal führt diesen Ingenieur als freigeschaltet; damit sind frühere Zugangsbedingungen belegt. Genaue Liefermengen sind nicht verfügbar.",
+      "manualDetail": "Nur lokale Notiz. Sie belegt keinen tatsächlichen Zugang im Spiel."
+    },
+    "rank": {
+      "category": {
+        "exploration": "Erkundung",
+        "combat": "Kampf",
+        "trade": "Handel",
+        "federation": "Föderation",
+        "empire": "Imperium"
+      },
+      "condition": {
+        "exploration": "{{rank}}",
+        "combat": "{{rank}}",
+        "trade": "{{rank}}",
+        "federalNavy": "{{rank}}",
+        "index": "Rangstufe {{value}}"
+      }
+    },
+    "next": {
+      "barred": "Prüfen Sie die Zugangsbeschränkungen des Ingenieurs im Spiel; der erfasste Status ist „Gesperrt“.",
+      "conflict": "Prüfen Sie widersprüchliche manuelle und Journal-Nachweise: {{requirement}}.",
+      "visit": "Besuchen Sie {{base}}, um Ihre geplanten Upgrades anzuwenden.",
+      "verifyInvitation": "Prüfen Sie die Einladung und besuchen Sie die Werkstatt. Manuelle Checklisten belegen keinen tatsächlichen Zugang.",
+      "improveAccess": "Verbessern Sie den Werkstattzugang bei {{engineer}} von G{{from}} auf G{{to}}.",
+      "acquire": "Beschaffen Sie {{amount}} × {{good}}.{{sourcing}}",
+      "possibleTrade": " Möglicher Tausch aus erfasstem Bestand: {{trade}}.",
+      "openSourcing": " Öffnen Sie Materialien oder Händler, um die Beschaffung zu planen.",
+      "verifyStock": "Prüfen Sie den Bestand an {{good}}, bevor Sie dieses Ziel anwenden; der erfasste Bestand ist unbekannt.",
+      "reviewRolls": "Das passende Journal-Ereignis belegt das Modulziel zu diesem Zeitpunkt. Prüfen Sie das verbleibende Durchlaufbudget und markieren Sie das lokale Ziel als abgeschlossen, wenn Sie zufrieden sind.",
+      "restoreBuild": "Stellen Sie den verknüpften Build wieder her oder wählen Sie ihn aus; sein aktuelles Materialbudget ist nicht verfügbar."
+    },
+    "progress": {
+      "notRecorded": "Der Engineering-Fortschritt des Moduls ist für dieses Ziel nicht erfasst.",
+      "summary": "{{source}}: {{blueprint}} G{{grade}}{{quality}}. {{verdict}}",
+      "craft": "Engineering-Aktivität laut Journal",
+      "loadout": "Letzter Ausstattungs-Snapshot",
+      "unknownBlueprint": "unbekannter Bauplan",
+      "quality": " · Qualität {{percent}} %",
+      "met": "Ziel zu diesem Ereignis erreicht; prüfen Sie die verbleibenden Durchläufe, bevor Sie das lokale Ziel als abgeschlossen markieren.",
+      "notMet": "Das Erreichen des Ziels ist nicht belegt. Prüfen Sie das erfasste Modul und das verbleibende Durchlaufbudget."
     }
   }
 }

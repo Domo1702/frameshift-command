@@ -72,6 +72,14 @@
       "silentRunning": "Mode silencieux",
       "massLock": "Verrouillage de masse",
       "heatWarning": "Alerte de chaleur"
+    },
+    "damage": {
+      "thermal": "Thermique",
+      "kinetic": "Cinétique",
+      "explosive": "Explosif",
+      "absolute": "Absolu",
+      "antiXeno": "Anti-xéno",
+      "unknown": "Inconnu"
     }
   },
   "state": {

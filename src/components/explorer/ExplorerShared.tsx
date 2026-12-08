@@ -59,8 +59,9 @@ export function BodyArt({ body }: { body?: BodyFacts }) {
 export function Status({ children, kind = 'info' }: { children: ReactNode; kind?: string }) {
   return <span className={`ex-badge ex-${kind}`}>{children}</span>;
 }
-export function CopyText({ value, label = 'Copy' }: { value: string; label?: string }) {
+export function CopyText({ value, label: given }: { value: string; label?: string }) {
   const { t: l10n } = useTranslation('exploration');
+  const label = given ?? l10n('copyText.action.copy');
   const [state, setState] = useState('');
   return (
     <>

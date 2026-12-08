@@ -1,15 +1,21 @@
 import { useTranslation } from 'react-i18next';
-import { useModuleNames } from '../../lib/module-names';
 import { useState, type ReactNode } from 'react';
 import { Boxes, Wrench, MapPin, Clock, Copy, type LucideIcon } from 'lucide-react';
-import { catalog, componentSize, componentType, engineeringName } from '../../lib/catalog';
+import { catalog, componentSize, componentType } from '../../lib/catalog';
 import { compatible, slotsFor, type Build } from '../../lib/builder';
-import { moduleInformation, storedBase, storedEngineering } from '../../lib/ships-studio';
+import {
+  moduleInformation,
+  storedBase,
+  storedEngineering,
+  useStudioText,
+} from '../../lib/ships-studio';
 import { formatNumber, formatTime, formatTransferTime } from '../../lib/utils';
 import { openStudioFeature } from '../../lib/studio-navigation';
 import type { Commander, StoredModule } from '../../lib/types';
 import { Panel } from '../ui/panel';
 import { Button } from '../ui/button';
+import { englishLocale } from '../../localization/locale-registry';
+import { useGameTermLocale } from '../../localization/terminology/presentation';
 import { StudioModal } from './StudioModal';
 
 export function StoredModulesView({
@@ -26,7 +32,9 @@ export function StoredModulesView({
   onError: (s: string) => void;
 }) {
   const { t: l10n } = useTranslation(['commander', 'common']);
-  const moduleNames = useModuleNames();
+  const locale = useGameTermLocale();
+  const studio = useStudioText();
+  const moduleNames = studio.moduleNames;
   const rows = c?.stored_modules ?? [];
   const [type, setType] = useState(''),
     [size, setSize] = useState(''),
@@ -38,7 +46,13 @@ export function StoredModulesView({
     [target, setTarget] = useState(''),
     [transfer, setTransfer] = useState(false),
     [notice, setNotice] = useState('');
-  const types = [...new Set(rows.map(componentType))].sort();
+  // Each module type (the filter's value, in English) with the symbol of a stored module of that type, to name it by.
+  const typeSymbols = new Map(rows.map((m) => [componentType(m), m.Name ?? '']));
+  const typeLabel = (type: string) => studio.moduleType(type, typeSymbols.get(type) ?? '');
+  const types = [...typeSymbols.keys()].sort();
+  // English keeps this order; another language lists the types by their names there.
+  if (locale !== englishLocale)
+    types.sort((a, b) => typeLabel(a).localeCompare(typeLabel(b), locale));
   const sizes = [...new Set(rows.map((m) => String(componentSize(m) ?? 'unknown')))].sort();
   const locations = [...new Set(rows.map((m) => m.StarSystem || 'Unknown'))].sort();
   const knownLocationCount = locations.filter((location) => location !== 'Unknown').length;
@@ -73,7 +87,10 @@ export function StoredModulesView({
     : [];
   async function copy(m: StoredModule) {
     try {
-      await navigator.clipboard.writeText(moduleInformation(m, moduleNames.label));
+      await navigator.clipboard.writeText(
+        // The blueprint as recorded, unless the display language has a name for it.
+        moduleInformation(m, moduleNames.label, studio.text, (id) => moduleNames.blueprint(id, id)),
+      );
       setNotice(l10n('storedModulesView.message.copied'));
     } catch {
       onError(l10n('storedModulesView.message.clipboardUnavailable'));
@@ -139,7 +156,9 @@ export function StoredModulesView({
             >
               <option value="">{l10n('storedModulesView.option.allTypes')}</option>
               {types.map((t) => (
-                <option key={t}>{t}</option>
+                <option key={t} value={t}>
+                  {typeLabel(t)}
+                </option>
               ))}
             </select>
           </label>
@@ -270,7 +289,7 @@ export function StoredModulesView({
                     </td>
                     <td>
                       {e.blueprint
-                        ? `${engineeringName(e.blueprint)}${e.grade ? ` · G${e.grade}` : ''}`
+                        ? `${studio.blueprint(e.blueprint)}${e.grade ? ` · G${e.grade}` : ''}`
                         : e.engineered
                           ? l10n('storedModulesView.text.recordedDetailsUnknown')
                           : l10n('storedModulesView.text.noneRecorded')}
@@ -366,7 +385,7 @@ export function StoredModulesView({
                 'engineering',
                 l10n('storedModulesView.text.engineering'),
                 storedEngineering(record).blueprint
-                  ? engineeringName(storedEngineering(record).blueprint)
+                  ? studio.blueprint(storedEngineering(record).blueprint)
                   : l10n('storedModulesView.detail.noneOrUnknown'),
               ],
               [
@@ -432,7 +451,7 @@ export function StoredModulesView({
               {slots.map((s) => (
                 <option key={s.id} value={s.id}>
                   {l10n('storedModulesView.message.destinationSlot', {
-                    name: s.name,
+                    name: studio.slot(s),
                     size: s.size,
                   })}
                 </option>

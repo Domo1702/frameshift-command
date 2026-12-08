@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { useModuleNames } from '../lib/module-names';
 import {
@@ -25,7 +26,16 @@ import type { Commander } from '../lib/types';
 import { CombatShipArt } from './CombatShipArt';
 import './combat-ship-status.css';
 
-const stamp = (value?: string) => (value ? new Date(value).toLocaleString() : 'Time unavailable');
+const damageKeys = {
+  T: 'combatShipStatus.damage.thermal',
+  K: 'combatShipStatus.damage.kinetic',
+  X: 'combatShipStatus.damage.explosive',
+  A: 'combatShipStatus.damage.absolute',
+  E: 'combatShipStatus.damage.antiXeno',
+  '?': 'combatShipStatus.damage.unknown',
+} as const;
+const stamp = (l10n: TFunction<'combat'>, value?: string) =>
+  value ? new Date(value).toLocaleString() : l10n('format.timeUnavailable');
 export function CombatShipStatus({
   c,
   telemetry,
@@ -75,7 +85,7 @@ export function CombatShipStatus({
                     ? `${number(hull.value * 100)}%`
                     : l10n('combatShipStatus.text.unavailable')}
                 </b>
-                <small className="ops-recorded-badge" title={stamp(hull?.timestamp)}>
+                <small className="ops-recorded-badge" title={stamp(l10n, hull?.timestamp)}>
                   {l10n('combatShipStatus.text.lastReported')}
                 </small>
               </div>
@@ -113,7 +123,7 @@ export function CombatShipStatus({
                 <small>{l10n('combatShipStatus.text.chargeUnavailable')}</small>
               </div>
               {eventNewer && (
-                <small title={stamp(report.timestamp)}>
+                <small title={stamp(l10n, report.timestamp)}>
                   {l10n('combatShipStatus.text.lastReportedShield')}
                 </small>
               )}
@@ -229,7 +239,7 @@ export function CombatShipStatus({
       >
         <header>
           <h3>{l10n('combatShipStatus.heading.fittedHardpointsAmmunition')}</h3>
-          <small className="ops-recorded-badge" title={stamp(observedTime(info.ship))}>
+          <small className="ops-recorded-badge" title={stamp(l10n, observedTime(info.ship))}>
             {info.stale
               ? l10n('combatShipStatus.text.lastRecordedFit')
               : l10n('combatShipStatus.text.lastRecorded')}
@@ -261,7 +271,11 @@ export function CombatShipStatus({
                         )}
                       </span>
                     </td>
-                    <td>{r.baseDamage}</td>
+                    <td>
+                      {r.damage
+                        ? r.damage.map((code) => l10n(damageKeys[code])).join(' / ')
+                        : l10n('combatShipStatus.text.unavailable')}
+                    </td>
                     <td className="ops-ammo-value">
                       {r.ammo === 'energy'
                         ? l10n('combatShipStatus.text.noAmmunition')

@@ -179,7 +179,8 @@
       "maximumFullFit": "Maximale Ausstattungskosten (Cr)",
       "minimumCargoCapacity": "Mindestfrachtkapazität (t)",
       "current": "Aktuell: ",
-      "ly": "{{value}} LY"
+      "ly": "{{value}} LY",
+      "draftName": "{{name}} (Entwurf)"
     },
     "accessible": {
       "buildHull": "Build-Rumpf",
@@ -214,6 +215,19 @@
       "capacity": "Kapazität {{cargoCapacity}} t Fracht / {{fuelCapacity}} t Treibstoff · Masse beladen{{value3}}{{value4}} t",
       "priority": "Priorität {{priority}}",
       "candidate": "Kandidat: {{value}} LY ·{{value2}}{{value3}} Cr"
+    },
+    "preset": {
+      "combat": "Kampf",
+      "exploration": "Erkundung",
+      "trading": "Handel",
+      "laserMining": "Laserabbau",
+      "coreMining": "Kernabbau",
+      "materialFarming": "Materialsammeln",
+      "axCombat": "AX-Kampf",
+      "generalPurpose": "Allzweck"
+    },
+    "error": {
+      "noFeasibleFit": "Keine mögliche Ausstattung erfüllt diese Vorgaben. Vervollständigen Sie die anderen Slots oder passen Sie das Budget an."
     }
   },
   "fleetView": {
@@ -244,7 +258,8 @@
       "notRecorded": "Nicht erfasst",
       "disabled": "Deaktiviert",
       "enabled": "Aktiviert",
-      "noRecordedLoadout": "Keine erfasste Ausstattung. Das bedeutet nicht, dass das Schiff leer ist."
+      "noRecordedLoadout": "Keine erfasste Ausstattung. Das bedeutet nicht, dass das Schiff leer ist.",
+      "recordedDraftName": "{{name}} (erfasster Entwurf)"
     },
     "action": {
       "viewShipModel": "Schiffmodell ansehen",
@@ -260,6 +275,33 @@
       "shipTypeZ": "Schiffstyp (A–Z)",
       "nameZ": "Name (A–Z)",
       "lastObservation": "Letzte Beobachtung"
+    },
+    "detail": {
+      "shipName": "Schiffsname",
+      "shipId": "Schiffs-ID",
+      "currentSystem": "Aktuelles System",
+      "lastSystem": "Letztes System",
+      "station": "Station (erfasst)",
+      "lastObserved": "Zuletzt beobachtet",
+      "rebuyValue": "Rückkaufwert",
+      "provenance": "Herkunft"
+    },
+    "value": {
+      "jumpRangeRecorded": "{{range}} LY · erfasstes Maximum",
+      "jumpRangeLive": "{{range}} LY · aktueller Treibstoff/Fracht",
+      "engineeredModules": "{{engineered}} / {{total}} erfasste Module",
+      "currentJournal": "Aktuelles Schiff · Journal",
+      "storedRecorded": "Eingelagert / zuletzt erfasst"
+    },
+    "loadoutStatus": {
+      "cachedJournal": "Zwischengespeicherte Journal-Ausstattung",
+      "verified": "Zum Ereigniszeitpunkt bestätigt",
+      "storedShip": "Eingelagertes Schiff; Ausstattung zwischengespeichert oder unbekannt",
+      "changed": "Seit dem letzten Loadout geändert; zwischengespeichert"
+    },
+    "error": {
+      "unsupportedHull": "Dieser Rumpf wird vom mitgelieferten Katalog nicht unterstützt.",
+      "noRecordedLoadout": "Für dieses Schiff ist keine erfasste Ausstattung verfügbar."
     }
   },
   "moduleConfiguration": {
@@ -324,6 +366,18 @@
     },
     "message": {
       "maxG": "Max. G{{max}}"
+    },
+    "base": {
+      "mass": "Grundmasse",
+      "power": "Grundenergiebedarf",
+      "cost": "Grundkosten"
+    },
+    "stat": {
+      "mass": "Masse",
+      "power": "Energiebedarf",
+      "pgen": "Energieerzeugung",
+      "optmass": "Optimale Masse",
+      "maxfuel": "Max. Treibstoff pro Sprung"
     }
   },
   "savedBuildsView": {
@@ -492,6 +546,10 @@
       "source": "Quelle",
       "journalSnapshot": "Journal-Stand",
       "observed": "Beobachtet"
+    },
+    "information": {
+      "systemUnknown": "System unbekannt",
+      "engineeringUnknown": "Engineering unbekannt / unmodifiziert"
     }
   },
   "studioModal": {
@@ -555,5 +613,129 @@
       "duplicateSlot": "Doppelter SLEF-Slot: {{slot}}",
       "invalidEngineering": "Ungültige Engineering-Felder in SLEF"
     }
+  },
+  "shipSlot": {
+    "core": {
+      "armour": "Panzerung",
+      "powerPlant": "Kraftwerk",
+      "thrusters": "Schubdüsen",
+      "frameShiftDrive": "Frameshiftantrieb",
+      "lifeSupport": "Lebenserhaltung",
+      "powerDistributor": "Energieverteiler",
+      "sensors": "Sensoren",
+      "fuelTank": "Treibstofftank",
+      "cargoHatch": "Frachtluke"
+    },
+    "hardpoint": "Waffenhalterung {{number}}",
+    "utilityMount": "Werkzeughalterung {{number}}",
+    "miningHardpoint": "Abbau-Waffenhalterung {{number}}",
+    "sizedHardpoint": {
+      "small": "Kleine Waffenhalterung {{number}}",
+      "medium": "Mittlere Waffenhalterung {{number}}",
+      "large": "Große Waffenhalterung {{number}}",
+      "huge": "Riesige Waffenhalterung {{number}}"
+    },
+    "optionalInternal": "Optionaler Slot {{number}}",
+    "optionalInternalClass": "Optionaler Slot {{number}} (Klasse {{size}})",
+    "militaryInternal": "Militärslot {{number}}",
+    "compartment": {
+      "planetaryApproachSuite": "Planetenanflug-Suite",
+      "military": "Militär",
+      "cargo": "Fracht",
+      "limpets": "Drohnen",
+      "fighter": "Jäger",
+      "cargoCompartment": "Frachtfach",
+      "militaryCompartment1": "Militärfach 1",
+      "militaryCompartment2": "Militärfach 2"
+    },
+    "unknown": "Unbekannter Slot",
+    "other": "{{name}}"
+  },
+  "slotGroup": {
+    "core": "Kernmodule",
+    "optional": "Optionale Module",
+    "hardpoints": "Waffenhalterungen",
+    "utility": "Werkzeughalterungen"
+  },
+  "moduleType": {
+    "armour": "Panzerung / Schotten",
+    "frameShiftDrives": "Frameshiftantriebe (FSA)",
+    "cargoRacks": "Frachtgestelle",
+    "unknown": "Unbekannter Typ"
+  },
+  "componentCategory": {
+    "frameShiftDrives": "Frameshiftantriebe",
+    "cargoRacks": "Frachtgestelle",
+    "armour": "Panzerung / Schotten",
+    "unknown": "Unbekannte Kategorie"
+  },
+  "componentSize": {
+    "hull": "Rumpfspezifisch",
+    "utility": "0 (Werkzeug)"
+  },
+  "outfittingCatalogue": {
+    "eyebrow": "VERSIONIERTER SPIELKATALOG",
+    "detail": "{{length}} katalogisierte Module. Nach Kategorie und Größe filtern, dann gemeldete Verkäufer in der Nähe Ihrer Journal-Position finden.",
+    "emptyTitle": "Keine Komponenten entsprechen diesen Filtern",
+    "emptyDetail": "Setzen Sie die Filter zurück, um den vollständigen Katalog zu sehen.",
+    "clipboardUnavailable": "Zwischenablage nicht verfügbar. Markieren Sie den Systemnamen und kopieren Sie ihn manuell."
+  },
+  "studioModule": {
+    "unrecognised": {
+      "powerPlant": "Unerkanntes Kraftwerk",
+      "thrusters": "Unerkannte Schubdüsen",
+      "frameShiftDrive": "Unerkannter Frameshiftantrieb",
+      "lifeSupport": "Unerkannte Lebenserhaltung",
+      "powerDistributor": "Unerkannter Energieverteiler",
+      "sensors": "Unerkannte Sensoren",
+      "fuelTank": "Unerkannter Treibstofftank",
+      "module": "fehlendes Modul"
+    }
+  },
+  "buildStats": {
+    "shieldEstimate": "Schildschätzung",
+    "hullIntegrityModel": "Modell der Rumpfintegrität",
+    "dryMass": "Leermasse",
+    "powerUsage": "Energieverbrauch",
+    "powerDraw": "Energiebedarf",
+    "singleJumpEstimate": "Geschätzte Einzelsprungweite",
+    "basePurchaseCost": "Grundkaufpreis",
+    "baseBuildCost": "Grundkosten des Builds",
+    "incompleteUnsupported": "Unvollständig / nicht unterstützt"
+  },
+  "buildCheck": {
+    "error": {
+      "unknownShip": "Schiff ist nicht im versionierten Katalog",
+      "unknownBulkhead": "Unbekannte Schotten",
+      "incompatibleModule": "Inkompatibles oder unbekanntes Modul in {{slot}}",
+      "onlyOneShield": "Es kann nur ein Schild eingebaut werden",
+      "onlyOne": "Es kann nur ein Modul vom Typ {{family}} eingebaut werden",
+      "fighterHangar": "Die Eignung dieses Schiffs für einen Jägerhangar ist nicht geprüft",
+      "unsupportedBlueprint": "Nicht unterstützter Bauplan oder Grad in {{slot}}",
+      "unsupportedExperimental": "Nicht unterstützter experimenteller Effekt in {{slot}}",
+      "invalidPriority": "Ungültige Energiepriorität in {{slot}}",
+      "invalidRolls": "Ungültige Anzahl an Durchläufen in {{slot}}",
+      "invalidQuality": "Ungültige Engineering-Qualität in {{slot}}",
+      "invalidProgression": "Ungültiges Stufenbudget in {{slot}}",
+      "invalidLoad": "Fracht und Treibstoff müssen endlich und nicht negativ sein",
+      "cargoExceedsCapacity": "Die Fracht übersteigt die eingebaute Kapazität",
+      "fuelExceedsCapacity": "Der Treibstoff übersteigt die eingebaute Kapazität"
+    },
+    "warning": {
+      "recipeUnavailable": "Ein Engineering-Rezept oder Budget für verbleibende Durchläufe ist nicht verfügbar.",
+      "experimentalNotModelled": "Experimentelle Effekte sind im Materialplan enthalten; ihre Werteänderungen werden nicht modelliert.",
+      "incompleteCore": "Unvollständige Kernmodule: {{slots}}"
+    },
+    "importWarning": {
+      "cargoHatchPower": "Die Energieeinstellung der Frachtluke wird nicht modelliert",
+      "armourNotModelled": "Panzerung oder deren Engineering nicht modelliert: {{item}}",
+      "unsupportedAssignment": "Nicht unterstützte Zuordnung: {{slot}} / {{item}}",
+      "unsupportedEngineering": "Nicht unterstütztes Engineering: {{slot}}",
+      "partialQuality": "Teilweise Engineering-Qualität für {{slot}} übernommen; Berechnungen erfordern die volle Stufenqualität",
+      "incompleteObservedEngineering": "Unvollständiges beobachtetes Engineering für {{slot}}; nur die Katalog-Grundausstattung übernommen.",
+      "loadoutChanged": "Die erfasste Ausstattung hat sich nach ihrer Momentaufnahme geändert; vor der Planung prüfen.",
+      "observedEngineering": "Beobachtetes Engineering bleibt mit der importierten Ausstattung erhalten; die Entwurfswerte nutzen das unterstützte Zielstufenmodell, nicht die genauen beobachteten Modifikatorwerte."
+    },
+    "verbatim": "{{text}}"
   }
 }

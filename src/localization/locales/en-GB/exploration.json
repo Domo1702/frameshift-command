@@ -682,7 +682,8 @@
   },
   "copyText": {
     "action": {
-      "copied": "Copied"
+      "copied": "Copied",
+      "copy": "Copy"
     }
   },
   "miniProgress": {

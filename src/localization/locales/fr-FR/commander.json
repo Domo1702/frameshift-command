@@ -179,7 +179,8 @@
       "maximumFullFit": "Coût maximal de la configuration complète (Cr)",
       "minimumCargoCapacity": "Capacité de soute minimale (t)",
       "current": "Actuel : ",
-      "ly": "{{value}} LY"
+      "ly": "{{value}} LY",
+      "draftName": "{{name}} (brouillon)"
     },
     "accessible": {
       "buildHull": "Coque de la configuration",
@@ -214,6 +215,19 @@
       "capacity": "Capacité {{cargoCapacity}} t de cargaison / {{fuelCapacity}} t de carburant · Masse en charge{{value3}}{{value4}} t",
       "priority": "Priorité {{priority}}",
       "candidate": "Candidat : {{value}} LY ·{{value2}}{{value3}} Cr"
+    },
+    "preset": {
+      "combat": "Combat",
+      "exploration": "Explorateur",
+      "trading": "Commerce",
+      "laserMining": "Minage laser",
+      "coreMining": "Minage de cœur",
+      "materialFarming": "Collecte de matériaux",
+      "axCombat": "Combat AX",
+      "generalPurpose": "Polyvalent"
+    },
+    "error": {
+      "noFeasibleFit": "Aucune configuration possible ne respecte ces contraintes. Complétez les autres emplacements ou revoyez le budget."
     }
   },
   "fleetView": {
@@ -244,7 +258,8 @@
       "notRecorded": "Non enregistré",
       "disabled": "Désactivé",
       "enabled": "Activé",
-      "noRecordedLoadout": "Aucune configuration enregistrée. Cela ne prouve pas que le vaisseau est vide."
+      "noRecordedLoadout": "Aucune configuration enregistrée. Cela ne prouve pas que le vaisseau est vide.",
+      "recordedDraftName": "{{name}} (brouillon enregistré)"
     },
     "action": {
       "viewShipModel": "Voir le modèle du vaisseau",
@@ -260,6 +275,33 @@
       "shipTypeZ": "Type de vaisseau (A–Z)",
       "nameZ": "Nom (A–Z)",
       "lastObservation": "Dernière observation"
+    },
+    "detail": {
+      "shipName": "Nom du vaisseau",
+      "shipId": "ID du vaisseau",
+      "currentSystem": "Système actuel",
+      "lastSystem": "Dernier système",
+      "station": "Station (enregistrée)",
+      "lastObserved": "Dernière observation",
+      "rebuyValue": "Valeur de rachat",
+      "provenance": "Origine"
+    },
+    "value": {
+      "jumpRangeRecorded": "{{range}} LY · max. enregistré",
+      "jumpRangeLive": "{{range}} LY · carburant/cargaison actuels",
+      "engineeredModules": "{{engineered}} / {{total}} modules enregistrés",
+      "currentJournal": "Vaisseau actuel · journal",
+      "storedRecorded": "Entreposé / dernier relevé"
+    },
+    "loadoutStatus": {
+      "cachedJournal": "Configuration du journal en cache",
+      "verified": "Vérifiée au moment de l'événement",
+      "storedShip": "Vaisseau entreposé ; configuration en cache ou inconnue",
+      "changed": "Modifiée depuis le dernier Loadout ; en cache"
+    },
+    "error": {
+      "unsupportedHull": "Cette coque n'est pas prise en charge par le catalogue intégré.",
+      "noRecordedLoadout": "Aucune configuration enregistrée n'est disponible pour ce vaisseau."
     }
   },
   "moduleConfiguration": {
@@ -324,6 +366,18 @@
     },
     "message": {
       "maxG": "Max G{{max}}"
+    },
+    "base": {
+      "mass": "Masse de base",
+      "power": "Puissance de base",
+      "cost": "Coût de base"
+    },
+    "stat": {
+      "mass": "masse",
+      "power": "puissance",
+      "pgen": "puissance générée",
+      "optmass": "masse optimale",
+      "maxfuel": "carburant max. par saut"
     }
   },
   "savedBuildsView": {
@@ -493,6 +547,10 @@
       "source": "Source",
       "journalSnapshot": "Relevé du journal",
       "observed": "Observé"
+    },
+    "information": {
+      "systemUnknown": "Système inconnu",
+      "engineeringUnknown": "Ingénierie inconnue / non modifié"
     }
   },
   "studioModal": {
@@ -556,5 +614,129 @@
       "duplicateSlot": "Emplacement SLEF en double : {{slot}}",
       "invalidEngineering": "Champs Engineering SLEF non valides"
     }
+  },
+  "shipSlot": {
+    "core": {
+      "armour": "Blindage",
+      "powerPlant": "Générateur",
+      "thrusters": "Propulseurs",
+      "frameShiftDrive": "Réacteur FSD",
+      "lifeSupport": "Système de survie",
+      "powerDistributor": "Répartiteur de puissance",
+      "sensors": "Capteurs",
+      "fuelTank": "Réservoir",
+      "cargoHatch": "Écoutille de soute"
+    },
+    "hardpoint": "Point d'emport {{number}}",
+    "utilityMount": "Support utilitaire {{number}}",
+    "miningHardpoint": "Point d'emport de minage {{number}}",
+    "sizedHardpoint": {
+      "small": "Petit point d'emport {{number}}",
+      "medium": "Point d'emport moyen {{number}}",
+      "large": "Grand point d'emport {{number}}",
+      "huge": "Point d'emport énorme {{number}}"
+    },
+    "optionalInternal": "Emplacement optionnel {{number}}",
+    "optionalInternalClass": "Emplacement optionnel {{number}} (classe {{size}})",
+    "militaryInternal": "Emplacement militaire {{number}}",
+    "compartment": {
+      "planetaryApproachSuite": "Installation d'approche planétaire",
+      "military": "Militaire",
+      "cargo": "Soute",
+      "limpets": "Drones",
+      "fighter": "Chasseur",
+      "cargoCompartment": "Compartiment de soute",
+      "militaryCompartment1": "Compartiment militaire 1",
+      "militaryCompartment2": "Compartiment militaire 2"
+    },
+    "unknown": "Emplacement inconnu",
+    "other": "{{name}}"
+  },
+  "slotGroup": {
+    "core": "Modules principaux",
+    "optional": "Modules optionnels",
+    "hardpoints": "Points d'emport",
+    "utility": "Supports utilitaires"
+  },
+  "moduleType": {
+    "armour": "Blindage / cloisons",
+    "frameShiftDrives": "Réacteurs FSD",
+    "cargoRacks": "Compartiments de soute",
+    "unknown": "Type inconnu"
+  },
+  "componentCategory": {
+    "frameShiftDrives": "Réacteurs FSD",
+    "cargoRacks": "Compartiments de soute",
+    "armour": "Blindage / Cloisons",
+    "unknown": "Catégorie inconnue"
+  },
+  "componentSize": {
+    "hull": "Propre à la coque",
+    "utility": "0 (utilitaire)"
+  },
+  "outfittingCatalogue": {
+    "eyebrow": "CATALOGUE DE JEU VERSIONNÉ",
+    "detail": "{{length}} modules catalogués. Filtrez par catégorie et taille, puis trouvez les vendeurs signalés près de votre position du journal.",
+    "emptyTitle": "Aucun composant ne correspond à ces filtres",
+    "emptyDetail": "Réinitialisez les filtres pour voir le catalogue complet.",
+    "clipboardUnavailable": "Presse-papiers indisponible. Sélectionnez le nom du système et copiez-le manuellement."
+  },
+  "studioModule": {
+    "unrecognised": {
+      "powerPlant": "Générateur non reconnu",
+      "thrusters": "Propulseurs non reconnus",
+      "frameShiftDrive": "Réacteur FSD non reconnu",
+      "lifeSupport": "Système de survie non reconnu",
+      "powerDistributor": "Répartiteur de puissance non reconnu",
+      "sensors": "Capteurs non reconnus",
+      "fuelTank": "Réservoir non reconnu",
+      "module": "module manquant"
+    }
+  },
+  "buildStats": {
+    "shieldEstimate": "Estimation du bouclier",
+    "hullIntegrityModel": "Modèle d'intégrité de la coque",
+    "dryMass": "Masse à vide",
+    "powerUsage": "Consommation d'énergie",
+    "powerDraw": "Puissance requise",
+    "singleJumpEstimate": "Estimation d'un saut",
+    "basePurchaseCost": "Coût d'achat de base",
+    "baseBuildCost": "Coût de base de la configuration",
+    "incompleteUnsupported": "Incomplet / non pris en charge"
+  },
+  "buildCheck": {
+    "error": {
+      "unknownShip": "Le vaisseau ne figure pas dans le catalogue versionné",
+      "unknownBulkhead": "Cloison inconnue",
+      "incompatibleModule": "Module incompatible ou inconnu dans {{slot}}",
+      "onlyOneShield": "Un seul bouclier peut être installé",
+      "onlyOne": "Un seul module {{family}} peut être installé",
+      "fighterHangar": "L'éligibilité de ce vaisseau au hangar à chasseurs n'a pas été validée",
+      "unsupportedBlueprint": "Plan ou grade non pris en charge dans {{slot}}",
+      "unsupportedExperimental": "Effet expérimental non pris en charge dans {{slot}}",
+      "invalidPriority": "Priorité d'alimentation non valide dans {{slot}}",
+      "invalidRolls": "Nombre de jets non valide dans {{slot}}",
+      "invalidQuality": "Qualité d'ingénierie non valide dans {{slot}}",
+      "invalidProgression": "Budget de progression non valide dans {{slot}}",
+      "invalidLoad": "La cargaison et le carburant doivent être finis et non négatifs",
+      "cargoExceedsCapacity": "La cargaison dépasse la capacité installée",
+      "fuelExceedsCapacity": "Le carburant dépasse la capacité installée"
+    },
+    "warning": {
+      "recipeUnavailable": "Une recette d'ingénierie ou un budget de jets restants est indisponible.",
+      "experimentalNotModelled": "Les effets expérimentaux sont inclus dans le plan de matériaux ; leurs modifications de statistiques ne sont pas modélisées.",
+      "incompleteCore": "Modules principaux incomplets : {{slots}}"
+    },
+    "importWarning": {
+      "cargoHatchPower": "Le réglage d'alimentation de l'écoutille de soute n'est pas modélisé",
+      "armourNotModelled": "Blindage ou ingénierie du blindage non modélisés : {{item}}",
+      "unsupportedAssignment": "Affectation non prise en charge : {{slot}} / {{item}}",
+      "unsupportedEngineering": "Ingénierie non prise en charge : {{slot}}",
+      "partialQuality": "Qualité d'ingénierie partielle conservée pour {{slot}} ; les calculs exigent la qualité complète du grade",
+      "incompleteObservedEngineering": "Ingénierie observée incomplète pour {{slot}} ; seul l'équipement de base du catalogue a été copié.",
+      "loadoutChanged": "La configuration enregistrée a changé depuis son relevé ; vérifiez-la avant de planifier.",
+      "observedEngineering": "L'ingénierie observée est conservée avec la configuration importée ; les statistiques du brouillon utilisent le modèle de grade cible pris en charge, pas les valeurs exactes des modificateurs observés."
+    },
+    "verbatim": "{{text}}"
   }
 }

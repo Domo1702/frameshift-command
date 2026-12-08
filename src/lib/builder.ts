@@ -1,8 +1,17 @@
-import { catalog, moduleById, type Module } from './catalog';
-import { LocalizedError } from './localized-text';
+import { catalog, moduleById, type Module, type ShipCatalog } from './catalog';
+import { english } from '../localization/catalogues';
+import {
+  englishText,
+  LocalizedError,
+  type CatalogueKey,
+  type CatalogueText,
+  type CatalogueValues,
+} from './localized-text';
 export type Slot = {
   id: string;
+  /** The slot's English name; {@link Slot.text} has it for the screen to translate. */
   name: string;
+  text: CatalogueText;
   category: Module['category'];
   size: number;
   group?: string;
@@ -44,23 +53,55 @@ export type Build = {
   recordedSource?: Record<string, unknown>;
 };
 const coreGroups = ['pp', 't', 'fsd', 'ls', 'pd', 's', 'ft'];
-const coreNames = [
-  'Power plant',
-  'Thrusters',
-  'Frame shift drive',
-  'Life support',
-  'Power distributor',
-  'Sensors',
-  'Fuel tank',
-];
-export function slotsFor(ship: string): Slot[] {
-  if (!Object.hasOwn(catalog.ships, ship)) return [];
+const coreSlots = [
+  'commander:shipSlot.core.powerPlant',
+  'commander:shipSlot.core.thrusters',
+  'commander:shipSlot.core.frameShiftDrive',
+  'commander:shipSlot.core.lifeSupport',
+  'commander:shipSlot.core.powerDistributor',
+  'commander:shipSlot.core.sensors',
+  'commander:shipSlot.core.fuelTank',
+] as const satisfies readonly CatalogueKey[];
+/** The catalogue's dedicated compartments, by the name it gives them. */
+const compartments: Readonly<Record<string, CatalogueKey>> = {
+  PlanetaryApproachSuite: 'commander:shipSlot.compartment.planetaryApproachSuite',
+  Military: 'commander:shipSlot.compartment.military',
+  Cargo: 'commander:shipSlot.compartment.cargo',
+  Limpets: 'commander:shipSlot.compartment.limpets',
+  Fighter: 'commander:shipSlot.compartment.fighter',
+  'Cargo compartment': 'commander:shipSlot.compartment.cargoCompartment',
+  'Military compartment 1': 'commander:shipSlot.compartment.militaryCompartment1',
+  'Military compartment 2': 'commander:shipSlot.compartment.militaryCompartment2',
+};
+const hardpointText = (
+  size: ShipCatalog['slots']['hardpoints'][number],
+  number: number,
+): CatalogueText =>
+  typeof size === 'number'
+    ? {
+        key: size === 0 ? 'commander:shipSlot.utilityMount' : 'commander:shipSlot.hardpoint',
+        values: { number },
+      }
+    : size.name === 'Mining'
+      ? { key: 'commander:shipSlot.miningHardpoint', values: { number } }
+      : { key: 'commander:shipSlot.other', values: { name: `${size.name} hardpoint ${number}` } };
+const internalText = (
+  size: ShipCatalog['slots']['internal'][number],
+  number: number,
+): CatalogueText =>
+  typeof size === 'number'
+    ? { key: 'commander:shipSlot.optionalInternal', values: { number } }
+    : Object.hasOwn(compartments, size.name)
+      ? { key: compartments[size.name] }
+      : { key: 'commander:shipSlot.other', values: { name: size.name } };
+const named = (text: CatalogueText) => ({ name: englishText(text), text });
+function hullSlots(ship: string): Slot[] {
   const s = catalog.ships[ship];
   if (!s) return [];
   return [
     ...s.slots.standard.map((size, i) => ({
       id: `core:${i}`,
-      name: coreNames[i],
+      ...named({ key: coreSlots[i] }),
       category: 'standard' as const,
       size,
       group: coreGroups[i],
@@ -68,12 +109,7 @@ export function slotsFor(ship: string): Slot[] {
     })),
     ...s.slots.hardpoints.map((size, i) => ({
       id: `hardpoint:${i}`,
-      name:
-        typeof size === 'number'
-          ? size === 0
-            ? `Utility mount ${i + 1}`
-            : `Hardpoint ${i + 1}`
-          : `${size.name} hardpoint ${i + 1}`,
+      ...named(hardpointText(size, i + 1)),
       category: 'hardpoints' as const,
       size: typeof size === 'number' ? size : size.class,
       eligible: typeof size === 'number' ? undefined : size.eligible,
@@ -83,7 +119,7 @@ export function slotsFor(ship: string): Slot[] {
     })),
     ...s.slots.internal.map((size, i) => ({
       id: `internal:${i}`,
-      name: typeof size === 'number' ? `Optional internal ${i + 1}` : size.name,
+      ...named(internalText(size, i + 1)),
       category: 'internal' as const,
       size: typeof size === 'number' ? size : size.class,
       eligible: typeof size === 'number' ? undefined : size.eligible,
@@ -93,6 +129,14 @@ export function slotsFor(ship: string): Slot[] {
       ship,
     })),
   ];
+}
+/** Each hull's slots, built once: their English names are read from the catalogue. */
+const slotCache = new Map<string, readonly Slot[]>();
+export function slotsFor(ship: string): Slot[] {
+  if (!Object.hasOwn(catalog.ships, ship)) return [];
+  let slots = slotCache.get(ship);
+  if (!slots) slotCache.set(ship, (slots = hullSlots(ship)));
+  return slots.map((slot) => ({ ...slot }));
 }
 export function compatible(slot: Slot, m: Module) {
   if (m.preEngineered) return false; // Combined factory engineering requires a separately validated modifier model.
@@ -122,26 +166,51 @@ export function newBuild(ship = 'python'): Build {
     fuel: 0,
   };
 }
-export function validateBuild(build: Build): string[] {
-  const errors: string[] = [];
+/**
+ * A finding about a build, for the screen to translate. `names` are put into its text as they read in the screen's
+ * language: a slot's name, or several joined by commas.
+ */
+export type BuildMessage = CatalogueText & {
+  readonly names?: Readonly<Record<string, CatalogueText | readonly CatalogueText[]>>;
+};
+/** A {@link BuildMessage}'s words, each catalogue text put in words by `text`. */
+export function buildMessageText(message: BuildMessage, text: (t: CatalogueText) => string) {
+  const values: CatalogueValues = { ...message.values };
+  for (const [name, value] of Object.entries(message.names ?? {}))
+    values[name] = 'key' in value ? text(value) : value.map(text).join(', ');
+  return text({ key: message.key, values });
+}
+const englishMessage = (message: BuildMessage) => buildMessageText(message, englishText);
+const inSlot = (key: CatalogueKey, slot: Slot): BuildMessage => ({
+  key,
+  names: { slot: slot.text },
+});
+/** The problems that make a build invalid, for the screen to translate; {@link validateBuild} words them in English. */
+export function validateBuildMessages(build: Build): BuildMessage[] {
+  const errors: BuildMessage[] = [];
   const slots = slotsFor(build.ship);
-  if (!slots.length) return ['Ship is not in the versioned catalog'];
+  if (!slots.length) return [{ key: 'commander:buildCheck.error.unknownShip' }];
   const singleton = new Set<string>();
   if (
     build.bulkhead != null &&
     (!Number.isInteger(build.bulkhead) || !catalog.ships[build.ship].bulkheads[build.bulkhead])
   )
-    errors.push('Unknown bulkhead');
+    errors.push({ key: 'commander:buildCheck.error.unknownBulkhead' });
   for (const [key, assignment] of Object.entries(build.modules)) {
     const slot = slots.find((s) => s.id === key);
     const module = moduleById.get(assignment.moduleId);
     if (!slot || !module || !compatible(slot, module)) {
-      errors.push(`Incompatible or unknown module in ${key}`);
+      errors.push({ key: 'commander:buildCheck.error.incompatibleModule', values: { slot: key } });
       continue;
     }
     if (['sg', 'bsg', 'psg', 'gfsb', 'dc', 'sua', 'ss'].includes(module.group)) {
       const family = ['sg', 'bsg', 'psg'].includes(module.group) ? 'shield' : module.group;
-      if (singleton.has(family)) errors.push(`Only one ${family} can be installed`);
+      if (singleton.has(family))
+        errors.push(
+          family === 'shield'
+            ? { key: 'commander:buildCheck.error.onlyOneShield' }
+            : { key: 'commander:buildCheck.error.onlyOne', values: { family } },
+        );
       singleton.add(family);
     }
     if (
@@ -151,35 +220,35 @@ export function validateBuild(build: Build): string[] {
         catalog.ships[build.ship].properties.fighterHangars
       )
     )
-      errors.push('Fighter hangar eligibility has not been validated for this ship');
+      errors.push({ key: 'commander:buildCheck.error.fighterHangar' });
     if (
       assignment.blueprint &&
       !catalog.engineeringModules[module.group]?.blueprints?.[assignment.blueprint]?.grades?.[
         String(assignment.grade)
       ]
     )
-      errors.push(`Unsupported blueprint or grade in ${slot.name}`);
+      errors.push(inSlot('commander:buildCheck.error.unsupportedBlueprint', slot));
     if (
       assignment.experimental &&
       !catalog.engineeringModules[module.group]?.specials?.includes(assignment.experimental)
     )
-      errors.push(`Unsupported experimental effect in ${slot.name}`);
+      errors.push(inSlot('commander:buildCheck.error.unsupportedExperimental', slot));
     if (
       !Number.isInteger(assignment.priority) ||
       assignment.priority < 1 ||
       assignment.priority > 5
     )
-      errors.push(`Invalid power priority in ${slot.name}`);
+      errors.push(inSlot('commander:buildCheck.error.invalidPriority', slot));
     if (
       assignment.rolls != null &&
       (!Number.isInteger(assignment.rolls) || assignment.rolls < 1 || assignment.rolls > 100)
     )
-      errors.push(`Invalid roll count in ${slot.name}`);
+      errors.push(inSlot('commander:buildCheck.error.invalidRolls', slot));
     if (
       assignment.quality != null &&
       (!Number.isFinite(assignment.quality) || assignment.quality < 0 || assignment.quality > 1)
     )
-      errors.push(`Invalid engineering quality in ${slot.name}`);
+      errors.push(inSlot('commander:buildCheck.error.invalidQuality', slot));
     if (
       assignment.rollsByGrade &&
       (!assignment.blueprint ||
@@ -194,7 +263,7 @@ export function validateBuild(build: Build): string[] {
             !catalog.blueprints[assignment.blueprint]?.grades?.[g],
         ))
     )
-      errors.push(`Invalid progression budget in ${slot.name}`);
+      errors.push(inSlot('commander:buildCheck.error.invalidProgression', slot));
   }
   if (
     !Number.isFinite(build.cargo) ||
@@ -202,8 +271,42 @@ export function validateBuild(build: Build): string[] {
     build.cargo < 0 ||
     build.fuel < 0
   )
-    errors.push('Cargo and fuel must be finite and nonnegative');
+    errors.push({ key: 'commander:buildCheck.error.invalidLoad' });
   return errors;
+}
+/** The problems that make a build invalid, in English. */
+export function validateBuild(build: Build): string[] {
+  return validateBuildMessages(build).map(englishMessage);
+}
+/** The warnings an import stores with a build (`importWarnings`), in English, by their catalogue key. */
+const importWarnings = english.commander.buildCheck.importWarning;
+const importWarningPatterns = Object.entries(importWarnings).map(([name, template]) => {
+  const names: string[] = [];
+  const source = template
+    .split(/\{\{\s*(\w+)\s*\}\}/)
+    .map((part, i) => {
+      if (i % 2 === 0) return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      names.push(part);
+      return '(.+?)';
+    })
+    .join('');
+  return {
+    key: `commander:buildCheck.importWarning.${name}` as CatalogueKey,
+    names,
+    pattern: new RegExp(`^${source}$`),
+  };
+});
+/**
+ * A warning an import stored with a build, for the screen to translate. The build keeps it in English, so it is
+ * matched against the English wording; a warning worded otherwise is shown as it is.
+ */
+export function importWarningMessage(text: string): BuildMessage {
+  for (const { key, names, pattern } of importWarningPatterns) {
+    const match = pattern.exec(text);
+    if (match)
+      return { key, values: Object.fromEntries(names.map((name, i) => [name, match[i + 1]])) };
+  }
+  return { key: 'commander:buildCheck.verbatim', values: { text } };
 }
 export function engineered(module: Module, a: Assignment): Module {
   const output = { ...module };
@@ -283,7 +386,7 @@ export function engineeringRequirements(a: Assignment) {
 }
 export function evaluate(build: Build) {
   const s = catalog.ships[build.ship];
-  const errors = validateBuild(build);
+  const errorMessages = validateBuildMessages(build);
   const requirements: Record<string, number> = {};
   let mass = Number(s?.properties.hullMass ?? 0),
     power = 0,
@@ -294,7 +397,7 @@ export function evaluate(build: Build) {
     boost = 0;
   let fsd: Module | undefined;
   const priorities = [0, 0, 0, 0, 0];
-  const warnings: string[] = [...(build.importWarnings ?? [])];
+  const warningMessages: BuildMessage[] = (build.importWarnings ?? []).map(importWarningMessage);
   const bulkhead = s?.bulkheads[build.bulkhead ?? 0];
   mass += Number(bulkhead?.mass ?? 0);
   cost += Number(bulkhead?.cost ?? 0);
@@ -320,22 +423,28 @@ export function evaluate(build: Build) {
         for (const [name, qty] of Object.entries(engineeringRequirements(a)))
           requirements[name] = (requirements[name] ?? 0) + qty;
       } catch {
-        warnings.push('An engineering recipe or remaining roll budget is unavailable.');
+        warningMessages.push({ key: 'commander:buildCheck.warning.recipeUnavailable' });
       }
     }
     if (a.experimental) {
-      warnings.push(
-        'Experimental effects are included in the material plan; their statistic changes are not modeled.',
-      );
+      warningMessages.push({ key: 'commander:buildCheck.warning.experimentalNotModelled' });
     }
   }
   const missingCore = slotsFor(build.ship).filter(
     (s) => s.category === 'standard' && !build.modules[s.id],
   );
   if (missingCore.length)
-    warnings.push(`Incomplete core internals: ${missingCore.map((s) => s.name).join(', ')}`);
-  if (build.cargo > cargoCapacity) errors.push('Cargo exceeds fitted capacity');
-  if (build.fuel > fuelCapacity) errors.push('Fuel exceeds fitted capacity');
+    warningMessages.push({
+      key: 'commander:buildCheck.warning.incompleteCore',
+      names: { slots: missingCore.map((s) => s.text) },
+    });
+  if (build.cargo > cargoCapacity)
+    errorMessages.push({ key: 'commander:buildCheck.error.cargoExceedsCapacity' });
+  if (build.fuel > fuelCapacity)
+    errorMessages.push({ key: 'commander:buildCheck.error.fuelExceedsCapacity' });
+  const errors = errorMessages.map(englishMessage);
+  // One message per wording, as the build shows them.
+  const warnings = new Map(warningMessages.map((m) => [englishMessage(m), m]));
   const reserve = Number(s?.properties.reserveFuelCapacity ?? 0);
   const ladenMass = mass + build.cargo + build.fuel + reserve;
   const range =
@@ -363,7 +472,9 @@ export function evaluate(build: Build) {
     requirements,
     poweredPriorities,
     errors,
-    warnings: [...new Set(warnings)],
+    warnings: [...warnings.keys()],
+    /** {@link errors} and {@link warnings} for the screen to translate. */
+    messages: { errors: errorMessages, warnings: [...warnings.values()] },
   };
 }
 export function importBuild(raw: unknown): Build {

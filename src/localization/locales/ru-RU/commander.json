@@ -179,7 +179,8 @@
       "maximumFullFit": "Максимальная стоимость полной сборки (Cr)",
       "minimumCargoCapacity": "Минимальная грузоподъёмность (т)",
       "current": "Текущее: ",
-      "ly": "{{value}} св. лет"
+      "ly": "{{value}} св. лет",
+      "draftName": "{{name}} (черновик)"
     },
     "accessible": {
       "buildHull": "Корпус сборки",
@@ -214,6 +215,19 @@
       "capacity": "Вместимость: {{cargoCapacity}} т груза / {{fuelCapacity}} т топлива · Масса с грузом{{value3}}{{value4}} т",
       "priority": "Приоритет {{priority}}",
       "candidate": "Вариант: {{value}} св. лет ·{{value2}}{{value3}} Cr"
+    },
+    "preset": {
+      "combat": "Бой",
+      "exploration": "Исследование",
+      "trading": "Торговля",
+      "laserMining": "Лазерная добыча",
+      "coreMining": "Глубинная добыча",
+      "materialFarming": "Сбор материалов",
+      "axCombat": "Бой с таргоидами",
+      "generalPurpose": "Универсальная"
+    },
+    "error": {
+      "noFeasibleFit": "Ни одна сборка не удовлетворяет этим ограничениям. Заполните остальные слоты или измените бюджет."
     }
   },
   "fleetView": {
@@ -244,7 +258,8 @@
       "notRecorded": "Не зафиксировано",
       "disabled": "Отключено",
       "enabled": "Включено",
-      "noRecordedLoadout": "Оснащение не зафиксировано. Это не значит, что корабль пуст."
+      "noRecordedLoadout": "Оснащение не зафиксировано. Это не значит, что корабль пуст.",
+      "recordedDraftName": "{{name}} (черновик по записи)"
     },
     "action": {
       "viewShipModel": "Модель корабля",
@@ -260,6 +275,33 @@
       "shipTypeZ": "Тип корабля (A–Z)",
       "nameZ": "Название (A–Z)",
       "lastObservation": "Последнее наблюдение"
+    },
+    "detail": {
+      "shipName": "Название корабля",
+      "shipId": "ID корабля",
+      "currentSystem": "Текущая система",
+      "lastSystem": "Последняя система",
+      "station": "Станция (записана)",
+      "lastObserved": "Последнее наблюдение",
+      "rebuyValue": "Стоимость выкупа",
+      "provenance": "Происхождение"
+    },
+    "value": {
+      "jumpRangeRecorded": "{{range}} св. лет · записанный максимум",
+      "jumpRangeLive": "{{range}} св. лет · текущие топливо/груз",
+      "engineeredModules": "{{engineered}} / {{total}} записанных модулей",
+      "currentJournal": "Текущий корабль · журнал",
+      "storedRecorded": "На хранении / последняя запись"
+    },
+    "loadoutStatus": {
+      "cachedJournal": "Кэшированная сборка из журнала",
+      "verified": "Подтверждено на момент события",
+      "storedShip": "Корабль на хранении; сборка из кэша или неизвестна",
+      "changed": "Изменено после последнего Loadout; из кэша"
+    },
+    "error": {
+      "unsupportedHull": "Этот корпус не поддерживается встроенным каталогом.",
+      "noRecordedLoadout": "Для этого корабля нет записанной сборки."
     }
   },
   "moduleConfiguration": {
@@ -324,6 +366,18 @@
     },
     "message": {
       "maxG": "Макс. G{{max}}"
+    },
+    "base": {
+      "mass": "Базовая масса",
+      "power": "Базовое потребление",
+      "cost": "Базовая стоимость"
+    },
+    "stat": {
+      "mass": "масса",
+      "power": "потребление",
+      "pgen": "выработка",
+      "optmass": "оптимальная масса",
+      "maxfuel": "макс. топливо на прыжок"
     }
   },
   "savedBuildsView": {
@@ -494,6 +548,10 @@
       "source": "Источник",
       "journalSnapshot": "Снимок журнала",
       "observed": "Наблюдение"
+    },
+    "information": {
+      "systemUnknown": "Система неизвестна",
+      "engineeringUnknown": "Модификации неизвестны / без модификаций"
     }
   },
   "studioModal": {
@@ -557,5 +615,129 @@
       "duplicateSlot": "Повторяющийся слот SLEF: {{slot}}",
       "invalidEngineering": "Недопустимые поля Engineering в SLEF"
     }
+  },
+  "shipSlot": {
+    "core": {
+      "armour": "Броня",
+      "powerPlant": "Силовая установка",
+      "thrusters": "Двигатели",
+      "frameShiftDrive": "Рамочно-сместительный двигатель",
+      "lifeSupport": "Система жизнеобеспечения",
+      "powerDistributor": "Распределитель питания",
+      "sensors": "Сенсоры",
+      "fuelTank": "Топливный бак",
+      "cargoHatch": "Грузовой люк"
+    },
+    "hardpoint": "Точка подвеса {{number}}",
+    "utilityMount": "Вспомогательный слот {{number}}",
+    "miningHardpoint": "Горнодобывающая точка подвеса {{number}}",
+    "sizedHardpoint": {
+      "small": "Малая точка подвеса {{number}}",
+      "medium": "Средняя точка подвеса {{number}}",
+      "large": "Большая точка подвеса {{number}}",
+      "huge": "Огромная точка подвеса {{number}}"
+    },
+    "optionalInternal": "Дополнительный слот {{number}}",
+    "optionalInternalClass": "Дополнительный слот {{number}} (класс {{size}})",
+    "militaryInternal": "Военный слот {{number}}",
+    "compartment": {
+      "planetaryApproachSuite": "Комплект для сближения с планетой",
+      "military": "Военный",
+      "cargo": "Груз",
+      "limpets": "Дроны",
+      "fighter": "Истребитель",
+      "cargoCompartment": "Грузовой отсек",
+      "militaryCompartment1": "Военный отсек 1",
+      "militaryCompartment2": "Военный отсек 2"
+    },
+    "unknown": "Неизвестный слот",
+    "other": "{{name}}"
+  },
+  "slotGroup": {
+    "core": "Основные модули",
+    "optional": "Дополнительные модули",
+    "hardpoints": "Точки подвеса",
+    "utility": "Вспомогательные слоты"
+  },
+  "moduleType": {
+    "armour": "Броня / переборки",
+    "frameShiftDrives": "Рамочно-сместительные двигатели (РСД)",
+    "cargoRacks": "Грузовые стеллажи",
+    "unknown": "Неизвестный тип"
+  },
+  "componentCategory": {
+    "frameShiftDrives": "Рамочно-сместительные двигатели",
+    "cargoRacks": "Грузовые стеллажи",
+    "armour": "Броня / переборки",
+    "unknown": "Неизвестная категория"
+  },
+  "componentSize": {
+    "hull": "Зависит от корпуса",
+    "utility": "0 (вспомогательный)"
+  },
+  "outfittingCatalogue": {
+    "eyebrow": "ВЕРСИОНИРОВАННЫЙ КАТАЛОГ ИГРЫ",
+    "detail": "Модулей в каталоге: {{length}}. Отфильтруйте по категории и размеру, затем найдите продавцов рядом с вашей позицией по журналу.",
+    "emptyTitle": "Нет компонентов, подходящих под эти фильтры",
+    "emptyDetail": "Сбросьте фильтры, чтобы увидеть весь каталог.",
+    "clipboardUnavailable": "Буфер обмена недоступен. Выделите название системы и скопируйте его вручную."
+  },
+  "studioModule": {
+    "unrecognised": {
+      "powerPlant": "Нераспознанная силовая установка",
+      "thrusters": "Нераспознанные двигатели",
+      "frameShiftDrive": "Нераспознанный рамочно-сместительный двигатель",
+      "lifeSupport": "Нераспознанная система жизнеобеспечения",
+      "powerDistributor": "Нераспознанный распределитель питания",
+      "sensors": "Нераспознанные сенсоры",
+      "fuelTank": "Нераспознанный топливный бак",
+      "module": "отсутствующий модуль"
+    }
+  },
+  "buildStats": {
+    "shieldEstimate": "Оценка щита",
+    "hullIntegrityModel": "Модель целостности корпуса",
+    "dryMass": "Сухая масса",
+    "powerUsage": "Потребление энергии",
+    "powerDraw": "Потребляемая мощность",
+    "singleJumpEstimate": "Оценка одиночного прыжка",
+    "basePurchaseCost": "Базовая стоимость покупки",
+    "baseBuildCost": "Базовая стоимость сборки",
+    "incompleteUnsupported": "Неполно / не поддерживается"
+  },
+  "buildCheck": {
+    "error": {
+      "unknownShip": "Корабля нет в версионированном каталоге",
+      "unknownBulkhead": "Неизвестная переборка",
+      "incompatibleModule": "Несовместимый или неизвестный модуль в {{slot}}",
+      "onlyOneShield": "Можно установить только один щит",
+      "onlyOne": "Можно установить только один модуль {{family}}",
+      "fighterHangar": "Совместимость ангара истребителей с этим кораблём не проверена",
+      "unsupportedBlueprint": "Неподдерживаемый чертёж или уровень в {{slot}}",
+      "unsupportedExperimental": "Неподдерживаемый экспериментальный эффект в {{slot}}",
+      "invalidPriority": "Недопустимый приоритет питания в {{slot}}",
+      "invalidRolls": "Недопустимое число применений в {{slot}}",
+      "invalidQuality": "Недопустимое качество модификации в {{slot}}",
+      "invalidProgression": "Недопустимый план по уровням в {{slot}}",
+      "invalidLoad": "Груз и топливо должны быть конечными и неотрицательными",
+      "cargoExceedsCapacity": "Груз превышает установленную вместимость",
+      "fuelExceedsCapacity": "Топливо превышает установленную вместимость"
+    },
+    "warning": {
+      "recipeUnavailable": "Рецепт модификации или бюджет оставшихся применений недоступен.",
+      "experimentalNotModelled": "Экспериментальные эффекты учтены в плане материалов; их влияние на характеристики не моделируется.",
+      "incompleteCore": "Не заполнены основные модули: {{slots}}"
+    },
+    "importWarning": {
+      "cargoHatchPower": "Настройка питания грузового люка не моделируется",
+      "armourNotModelled": "Броня или её модификации не моделируются: {{item}}",
+      "unsupportedAssignment": "Неподдерживаемое назначение: {{slot}} / {{item}}",
+      "unsupportedEngineering": "Неподдерживаемая модификация: {{slot}}",
+      "partialQuality": "Для {{slot}} сохранено неполное качество модификации; для расчётов нужно полное качество уровня",
+      "incompleteObservedEngineering": "Неполные наблюдаемые модификации для {{slot}}; скопирована только базовая версия из каталога.",
+      "loadoutChanged": "Записанная сборка изменилась после снимка; проверьте её перед планированием.",
+      "observedEngineering": "Наблюдаемые модификации сохранены вместе с импортированной сборкой; характеристики черновика рассчитаны по поддерживаемой модели целевого уровня, а не по точным наблюдаемым значениям модификаторов."
+    },
+    "verbatim": "{{text}}"
   }
 }

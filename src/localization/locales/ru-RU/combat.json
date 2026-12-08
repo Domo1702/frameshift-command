@@ -72,6 +72,14 @@
       "silentRunning": "Тихий ход",
       "massLock": "Массовая блокировка",
       "heatWarning": "Перегрев"
+    },
+    "damage": {
+      "thermal": "Термический",
+      "kinetic": "Кинетический",
+      "explosive": "Взрывной",
+      "absolute": "Абсолютный",
+      "antiXeno": "Антиксено",
+      "unknown": "Неизвестно"
     }
   },
   "state": {
