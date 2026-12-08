@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useGameTermLocale } from '../localization/terminology/presentation';
+import { useModuleNames } from '../lib/module-names';
 import { findGameTerm, searchGameTerms } from '../localization/terminology/resolve';
 import { termSearchText } from '../localization/terminology/identity';
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
@@ -65,6 +66,7 @@ export function Components({
 }) {
   const { t: l10n } = useTranslation('common');
   const termLocale = useGameTermLocale();
+  const moduleName = useModuleNames().label;
   const scope = systemScope(c, demo);
   const saved = integrated ? useSystemWorkspace.getState().entries[scope]?.outfitting : undefined;
   // A module another screen opened this one for shows on its own, with no other filters.
@@ -123,9 +125,9 @@ export function Components({
       (type === 'All types' || m.type === type) &&
       (size === 'all' || m.size === size) &&
       (rating === 'all' || m.module.rating === rating) &&
-      (termSearchText([componentName(m.module), m.module.name, m.module.symbol].join(' ')).includes(
-        q,
-      ) ||
+      (termSearchText(
+        [componentName(m.module), moduleName(m.module), m.module.name, m.module.symbol].join(' '),
+      ).includes(q) ||
         matchingModuleIds.has(findGameTerm('module', m.module.edID ?? m.module.id)?.id ?? '')),
   );
   const origin =
@@ -348,6 +350,7 @@ function ComponentTable({
   onStation?: (station: StationIntel) => void;
 }) {
   const { t: l10n } = useTranslation('common');
+  const moduleName = useModuleNames().label;
   const [lookups, setLookups] = useState<Record<string, Lookup>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [details, setDetails] = useState<{ module: Module; result: ProviderResult }>();
@@ -447,7 +450,7 @@ function ComponentTable({
               return (
                 <tr key={module.id} data-module-id={module.id}>
                   <td>
-                    <strong title={module.symbol}>{componentName(module)}</strong>
+                    <strong title={module.symbol}>{moduleName(module)}</strong>
                     <span className="component-compact-details subtle">
                       {formatNumber(module.mass)} t · {formatNumber(module.power)} MW
                       <br />
@@ -484,7 +487,7 @@ function ComponentTable({
                                 size="sm"
                                 variant="outline"
                                 aria-label={l10n('componentTable.accessible.copySystemFor', {
-                                  module: componentName(module),
+                                  module: moduleName(module),
                                 })}
                                 onClick={() => void copy(module, seller.system_name ?? '')}
                               >
@@ -609,7 +612,7 @@ function ComponentTable({
           onClose={() => setDetails(undefined)}
           actions={<Button onClick={() => setDetails(undefined)}>{l10n('actions.close')}</Button>}
         >
-          <h3>{componentName(details.module)}</h3>
+          <h3>{moduleName(details.module)}</h3>
           <p>{l10n('componentTable.message.reportedExactVariant', { origin, radius })}</p>
           {spanshRows(details.result).map((seller) => (
             <article

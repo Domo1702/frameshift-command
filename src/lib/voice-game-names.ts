@@ -2,6 +2,7 @@ import { command, desktop } from './bridge';
 import type { LearnedGameName } from './generated/LearnedGameName';
 import type { LocaleId } from '../localization/locale-registry';
 import { findGameTerm, resolveGameTerm } from '../localization/terminology/resolve';
+import { moduleTermId } from './catalog';
 
 /**
  * The game client languages Elite Intel names in a tool's `language` argument (docs/ELITE-INTEL.md, "Languages"),
@@ -34,17 +35,27 @@ export async function voiceGameNames(
   learn: Learn = learnedNames,
 ): Promise<VoiceGameNames> {
   const locale = clientLocales[language ?? 'en'];
+  return gameNames(locale, await learn(locale));
+}
+
+/**
+ * {@link voiceGameNames} for `locale`, with the names already `learned` from its journals. A module symbol a reward
+ * variant shares with a regular module names the regular one, as its English label does.
+ */
+export function gameNames(locale: LocaleId, learned: readonly LearnedGameName[]): VoiceGameNames {
+  const term = (category: VoiceNameCategory, id: string) =>
+    category === 'module' ? moduleTermId(id) : id;
   const key = (category: VoiceNameCategory, id: string) =>
-    category + ':' + (findGameTerm(category, id)?.id ?? id.toLowerCase());
+    category + ':' + (findGameTerm(category, term(category, id))?.id ?? id.toLowerCase());
   const heard = new Map<string, string>();
-  for (const row of await learn(locale)) {
+  for (const row of learned) {
     if (row.category === 'module' || row.category === 'material')
       heard.set(key(row.category, row.id), row.label);
   }
   return (category, id, fallback) => {
     const name = heard.get(key(category, id));
     if (name) return name;
-    const resolved = resolveGameTerm(category, id, locale, { fallback });
+    const resolved = resolveGameTerm(category, term(category, id), locale, { fallback });
     return resolved.status === 'resource' || resolved.status === 'english'
       ? resolved.label
       : fallback;
@@ -52,7 +63,7 @@ export async function voiceGameNames(
 }
 
 /** The names the game wrote in the journals of `locale`; none outside the desktop app or when they cannot be read. */
-async function learnedNames(locale: LocaleId): Promise<readonly LearnedGameName[]> {
+export async function learnedNames(locale: LocaleId): Promise<readonly LearnedGameName[]> {
   if (!desktop) return [];
   try {
     return await command<LearnedGameName[]>('journal_learned_names', { locale });

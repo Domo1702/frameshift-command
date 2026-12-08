@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useModuleNames } from '../lib/module-names';
 import {
   Boxes,
   Crosshair,
@@ -35,8 +36,9 @@ export function CombatShipStatus({
   ops: ReturnType<typeof emptyOperations>;
 }) {
   const { t: l10n } = useTranslation('combat');
-  const info = shipOperational(c),
-    rows = combatHardpoints(c);
+  const moduleLabels = useModuleNames().label;
+  const info = shipOperational(c, moduleLabels),
+    rows = combatHardpoints(c, moduleLabels);
   const hull =
     ops.hull &&
     String(ops.hull.ship) === String(c?.current_ship) &&

@@ -292,6 +292,14 @@ for (const row of outfittingRows) {
   if (!previous || (previous[2] === 'mercgear' && row[2] !== 'mercgear'))
     componentNames.set(key, row);
 }
+// EDDI names a module by its kind, which every size and class shares: a size the game data lacks takes a sibling's.
+const sizeAndClass = /_size\d+_class\d+$/;
+const moduleKinds = new Map<string, string>();
+for (const [id, symbol, category] of outfittingRows) {
+  const kind = symbol.toLowerCase().replace(sizeAndClass, '');
+  if (kind !== symbol.toLowerCase() && category !== 'mercgear' && !moduleKinds.has(kind))
+    moduleKinds.set(kind, id);
+}
 const shipyardRows = csvRows(shipyardText);
 export const shipTerminologyRows = shipyardRows.map(([id, symbol, name]) => ({ id, symbol, name }));
 export const moduleTerminologyRows = outfittingRows.map(([id, symbol, , name]) => ({
@@ -425,6 +433,47 @@ export function componentName(value?: string | SourceRow | null): string {
   if (isReadable(record.name)) return record.name.trim();
   const fallback = symbols.find((s): s is string => typeof s === 'string' && !!s.trim());
   return fallback ? readableIdentifier(fallback) : 'Unknown component';
+}
+/**
+ * The pieces of a module's label a translated name is put between: the module term to name it by, its size and class
+ * (`5A`), and its mount as FDevIDs spells it (`Gimballed`). A symbol a reward variant shares with a regular module
+ * names the regular one, as {@link componentName} does. Undefined for a symbol no catalogue knows.
+ */
+export function componentParts(
+  value?: string | SourceRow | null,
+): { termId: string; designation: string; mount?: string } | undefined {
+  const record: SourceRow = typeof value === 'object' && value ? value : {};
+  for (const symbol of [
+    typeof value === 'string' ? value : undefined,
+    record.Item,
+    record.Name,
+    record.symbol,
+  ]) {
+    const key = journalSymbol(symbol);
+    if (!key) continue;
+    if (armourPattern.test(key)) return { termId: key, designation: '' };
+    const reference = componentNames.get(key);
+    if (reference) {
+      const [id, , , , mount, , , size, rating] = reference;
+      return {
+        termId: id,
+        designation: size?.trim() && rating ? `${size}${rating.toUpperCase()}` : '',
+        mount: mount || undefined,
+      };
+    }
+    const module = moduleBySymbol.get(key);
+    if (module)
+      return { termId: moduleTermId(key), designation: `${module.class}${module.rating}` };
+  }
+  return undefined;
+}
+/**
+ * The module term a symbol names: the regular module where a reward variant shares its symbol, and a module of the
+ * same kind where the game data lacks this size or class. Anything else is returned as it is.
+ */
+export function moduleTermId(id: string): string {
+  const key = journalSymbol(id);
+  return componentNames.get(key)?.[0] ?? moduleKinds.get(key.replace(sizeAndClass, '')) ?? id;
 }
 export function componentType(value?: string | SourceRow | null): string {
   const record: SourceRow = typeof value === 'object' && value ? value : {};

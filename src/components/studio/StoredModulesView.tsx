@@ -1,13 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { useModuleNames } from '../../lib/module-names';
 import { useState, type ReactNode } from 'react';
 import { Boxes, Wrench, MapPin, Clock, Copy, type LucideIcon } from 'lucide-react';
-import {
-  catalog,
-  componentName,
-  componentSize,
-  componentType,
-  engineeringName,
-} from '../../lib/catalog';
+import { catalog, componentSize, componentType, engineeringName } from '../../lib/catalog';
 import { compatible, slotsFor, type Build } from '../../lib/builder';
 import { moduleInformation, storedBase, storedEngineering } from '../../lib/ships-studio';
 import { formatNumber, formatTime, formatTransferTime } from '../../lib/utils';
@@ -31,6 +26,7 @@ export function StoredModulesView({
   onError: (s: string) => void;
 }) {
   const { t: l10n } = useTranslation(['commander', 'common']);
+  const moduleNames = useModuleNames();
   const rows = c?.stored_modules ?? [];
   const [type, setType] = useState(''),
     [size, setSize] = useState(''),
@@ -54,7 +50,7 @@ export function StoredModulesView({
         (!size || String(componentSize(m) ?? 'unknown') === size) &&
         (!location || (m.StarSystem || 'Unknown') === location) &&
         (!engineering || storedEngineering(m).engineered === (engineering === 'yes')) &&
-        `${componentName(m)} ${m.StarSystem ?? ''} ${m.StationName ?? ''}`
+        `${moduleNames.label(m)} ${m.StarSystem ?? ''} ${m.StationName ?? ''}`
           .toLowerCase()
           .includes(search.toLowerCase()),
     )
@@ -65,7 +61,7 @@ export function StoredModulesView({
           ? (a.m.TransferTime ?? Infinity) - (b.m.TransferTime ?? Infinity)
           : sort === 'location'
             ? String(a.m.StarSystem ?? '').localeCompare(String(b.m.StarSystem ?? ''))
-            : componentName(a.m).localeCompare(componentName(b.m)),
+            : moduleNames.label(a.m).localeCompare(moduleNames.label(b.m)),
     );
   const record = selected != null ? rows[selected] : undefined;
   const base = record ? storedBase(record) : undefined;
@@ -77,7 +73,7 @@ export function StoredModulesView({
     : [];
   async function copy(m: StoredModule) {
     try {
-      await navigator.clipboard.writeText(moduleInformation(m));
+      await navigator.clipboard.writeText(moduleInformation(m, moduleNames.label));
       setNotice(l10n('storedModulesView.message.copied'));
     } catch {
       onError(l10n('storedModulesView.message.clipboardUnavailable'));
@@ -264,7 +260,7 @@ export function StoredModulesView({
                           setTransfer(false);
                         }}
                       >
-                        {componentName(m)}
+                        {moduleNames.label(m)}
                       </button>
                     </td>
                     <td>
@@ -296,7 +292,7 @@ export function StoredModulesView({
                         size="sm"
                         variant="outline"
                         aria-label={l10n('storedModulesView.accessible.copy', {
-                          m: componentName(m),
+                          m: moduleNames.label(m),
                         })}
                         onClick={() => void copy(m)}
                       >
@@ -363,7 +359,7 @@ export function StoredModulesView({
             </>
           }
         >
-          <h3>{componentName(record)}</h3>
+          <h3>{moduleNames.label(record)}</h3>
           <dl className="studio-detail-lines">
             {[
               [

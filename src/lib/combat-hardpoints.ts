@@ -1,3 +1,4 @@
+import type { SourceRow } from './source-row';
 import { componentName, journalSymbol, moduleBySymbol } from './catalog';
 import { numeric, shipOperational } from './operations';
 import type { Commander } from './types';
@@ -14,9 +15,12 @@ export type CombatHardpoint = {
   slots: string[];
 };
 /** Group only equal fitted variants AND equal observed counts. Never assume a full magazine. */
-export function combatHardpoints(c?: Commander): CombatHardpoint[] {
+export function combatHardpoints(
+  c?: Commander,
+  moduleName: (record: SourceRow) => string = componentName,
+): CombatHardpoint[] {
   const groups = new Map<string, CombatHardpoint>();
-  for (const m of shipOperational(c).modules) {
+  for (const m of shipOperational(c, moduleName).modules) {
     if (!/hardpoint/i.test(m.slot) || /^tinyhardpoint/i.test(m.slot)) continue;
     const r = m.record,
       symbol = journalSymbol(r.Item),
@@ -57,7 +61,7 @@ export function combatHardpoints(c?: Commander): CombatHardpoint[] {
     } else
       groups.set(key, {
         key,
-        name: componentName(r),
+        name: m.name,
         count: 1,
         baseDamage: baseDamage || 'Unavailable',
         clip,

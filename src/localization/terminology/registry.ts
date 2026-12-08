@@ -201,9 +201,14 @@ for (const category of gameTermCategories) {
     const kinds: Record<string, { english: string; names: Record<string, string> }> =
       resource.entries;
     const symbols: Record<string, string> = resource.symbols;
+    // A module EDDI's symbol list misses (the Auto Field-Maintenance Unit) takes the kind of the same English name.
+    const byEnglish = new Map(Object.values(kinds).map((row) => [row.english.toLowerCase(), row]));
     categories[category] = categories[category].map((term) => {
       const symbol = moduleSymbols.get(term.id);
-      const row = symbol === undefined ? undefined : kinds[symbols[symbol]];
+      const row =
+        symbol === undefined
+          ? undefined
+          : (kinds[symbols[symbol]] ?? byEnglish.get(term.english.toLowerCase()));
       return row ? { ...term, names: resourceNames(row, resource.family) } : term;
     });
     continue;

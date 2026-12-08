@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useModuleNames } from '../lib/module-names';
 import type { ParseKeys } from 'i18next';
 import { operationsControl } from '../lib/operations-control';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -272,7 +273,8 @@ function OwnShip({
 }
 function Loadout({ c, mining = false }: { c?: Commander; mining?: boolean }) {
   const { t: l10n } = useTranslation('combat');
-  const info = shipOperational(c),
+  const moduleLabels = useModuleNames().label;
+  const info = shipOperational(c, moduleLabels),
     rows = info.modules.filter((m) => (mining ? m.mining : m.combat));
   return (
     <Card

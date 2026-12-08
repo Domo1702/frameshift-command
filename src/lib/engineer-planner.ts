@@ -521,7 +521,12 @@ const moduleLabel = (key: CatalogueKey, values: CatalogueValues) => ({
   label: englishText({ key, values }),
   labelText: { key, values } satisfies CatalogueText,
 });
-export function recordedModules(c: Commander | undefined, builds: Build[]) {
+/** @param name how a module is named in the labels: the English label unless a screen names it in its language */
+export function recordedModules(
+  c: Commander | undefined,
+  builds: Build[],
+  name: (symbol: string) => string = componentName,
+) {
   const modules: {
     key: string;
     label: string;
@@ -540,7 +545,7 @@ export function recordedModules(c: Commander | undefined, builds: Build[]) {
           key: `ship:${shipId}:${row.Slot}`,
           moduleId: module.id,
           ...moduleLabel('engineering:engineeringPlanner.module.recorded', {
-            module: componentName(module.symbol),
+            module: name(module.symbol),
             ship: ship.ShipName || ship.Ship || shipId,
             slot: row.Slot,
           }),
@@ -562,7 +567,7 @@ export function recordedModules(c: Commander | undefined, builds: Build[]) {
         key: `stored:${row.StorageSlot ?? i}`,
         moduleId: module.id,
         ...moduleLabel('engineering:engineeringPlanner.module.stored', {
-          module: componentName(module.symbol),
+          module: name(module.symbol),
         }),
       });
   }
@@ -575,7 +580,7 @@ export function recordedModules(c: Commander | undefined, builds: Build[]) {
           moduleId: module.id,
           buildId: build.id,
           ...moduleLabel('engineering:engineeringPlanner.module.planned', {
-            module: componentName(module.symbol),
+            module: name(module.symbol),
             build: build.name,
             slot,
           }),

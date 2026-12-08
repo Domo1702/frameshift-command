@@ -140,9 +140,12 @@ export function storedEngineering(record: StoredModule) {
     grade: record.Level,
   };
 }
-export function moduleInformation(record: StoredModule) {
+export function moduleInformation(
+  record: StoredModule,
+  name: (record: StoredModule) => string = componentName,
+) {
   const e = storedEngineering(record);
-  return `${componentName(record)}\n${record.StarSystem || 'System unknown'} · ${record.StationName || 'Station unknown'}\n${e.blueprint || 'Engineering unknown / unengineered'}${e.grade ? ` G${e.grade}` : ''}`;
+  return `${name(record)}\n${record.StarSystem || 'System unknown'} · ${record.StationName || 'Station unknown'}\n${e.blueprint || 'Engineering unknown / unengineered'}${e.grade ? ` G${e.grade}` : ''}`;
 }
 
 export function materialShortages(requirements: Record<string, number>, c?: Commander) {

@@ -1,3 +1,4 @@
+import type { SourceRow } from './source-row';
 import type { OperationSession } from './generated/OperationSession';
 import type { OperationFields } from './generated/OperationFields';
 import type { CollectorLaunch } from './generated/CollectorLaunch';
@@ -189,7 +190,11 @@ export function commodityName(symbol: unknown, localized?: unknown): string {
   const match = findCommodity(aliases[key] ?? key);
   return match?.name ?? (key ? key.replace(/([a-z])([A-Z])/g, '$1 $2') : 'Unknown commodity');
 }
-export function shipOperational(c?: Commander) {
+/** @param moduleName how a fitted module is named: the English label unless a screen names it in its language */
+export function shipOperational(
+  c?: Commander,
+  moduleName: (record: SourceRow) => string = componentName,
+) {
   const ship = c?.current_ship ? c.ships[c.current_ship] : undefined;
   const modules = ship?.Modules ?? [];
   const configured = modules
@@ -198,7 +203,7 @@ export function shipOperational(c?: Commander) {
       const m = moduleBySymbol.get(journalSymbol(r.Item));
       return {
         record: r,
-        name: componentName(r),
+        name: moduleName(r),
         slot: String(r.Slot ?? 'Unknown slot'),
         group: m?.group,
         size: m?.class,

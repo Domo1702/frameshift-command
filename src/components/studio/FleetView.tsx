@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { useModuleNames } from '../../lib/module-names';
 import { useRef, useState } from 'react';
 import { Ship, Boxes, FilePlus2, Layers3, Eye } from 'lucide-react';
 import {
-  componentName,
   componentSize,
   engineeringName,
   journalSlotName,
@@ -44,6 +44,7 @@ export function FleetView({
   onError: (message: string) => void;
 }) {
   const { t: l10n } = useTranslation(['commander', 'common']);
+  const moduleNames = useModuleNames();
   const [sort, setSort] = useState('type');
   const [viewer, setViewer] = useState(false);
   const loadout = useRef<HTMLDivElement>(null);
@@ -252,7 +253,7 @@ export function FleetView({
                             <tr key={`${m.Slot}:${i}`}>
                               <td>{journalSlotName(m.Slot)}</td>
                               <td>{storedSize(m)}</td>
-                              <td>{componentName(m)}</td>
+                              <td>{moduleNames.label(m)}</td>
                               <td>
                                 {m.Engineering
                                   ? `${engineeringName(m.Engineering.BlueprintName)} · G${m.Engineering.Level ?? '?'}`

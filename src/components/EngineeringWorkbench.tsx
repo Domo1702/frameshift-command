@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useModuleNames } from '../lib/module-names';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { isOneOf } from '../lib/closed-sets';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -760,6 +761,7 @@ function UpgradePlanner({
   openBuild?: (build: Build) => void;
 }) {
   const { t: l10n } = useTranslation('engineering');
+  const moduleLabels = useModuleNames().label;
   const personal = engineerReference(name)?.kind === 'personal';
   const options = engineerBlueprints(name),
     groups = [...new Set(options.map((b) => b.module))];
@@ -785,7 +787,7 @@ function UpgradePlanner({
       moduleNames[m.group] === group &&
       catalog.engineeringModules[m.group]?.blueprints?.[chosen?.blueprint ?? ''],
   );
-  const owned = recordedModules(c, builds).filter((m) =>
+  const owned = recordedModules(c, builds, moduleLabels).filter((m) =>
     available.some((a) => a.id === m.moduleId),
   );
   const [moduleSource, setModuleSource] = useState(
@@ -966,7 +968,7 @@ function UpgradePlanner({
                     {available.map((m) => (
                       <option key={m.id} value={`catalog:${m.id}`}>
                         {l10n('upgradePlanner.message.catalogTarget', {
-                          value: componentName(m.symbol),
+                          value: moduleLabels(m.symbol),
                         })}
                       </option>
                     ))}

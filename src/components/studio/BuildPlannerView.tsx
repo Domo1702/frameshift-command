@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useModuleNames } from '../../lib/module-names';
 import { useMemo, useState } from 'react';
 import {
   Save,
@@ -55,6 +56,7 @@ export function BuildPlannerView({
   selectedSlot?: string;
 }) {
   const { t: l10n } = useTranslation(['commander', 'common']);
+  const moduleNames = useModuleNames();
   const stats = useMemo(() => evaluate(build), [build]),
     defenses = defense(build),
     slots = useMemo(() => slotsFor(build.ship), [build.ship]);
@@ -247,7 +249,9 @@ export function BuildPlannerView({
                       {m ? `${m.class}${m.rating}` : s.size || 'U'}
                     </span>
                     <span>
-                      <strong>{m?.name || l10n('buildPlannerView.text.emptySlot')}</strong>
+                      <strong>
+                        {(m && moduleNames.name(m)) || l10n('buildPlannerView.text.emptySlot')}
+                      </strong>
                       <small>
                         {l10n('buildPlannerView.message.size', {
                           name: s.name,
@@ -422,7 +426,11 @@ export function BuildPlannerView({
                     })}
                   </p>
                   {['core:0', 'core:2'].map((key) => (
-                    <p key={key}>{moduleById.get(candidate.modules[key].moduleId)?.name}</p>
+                    <p key={key}>
+                      {moduleNames.name(
+                        moduleById.get(candidate.modules[key].moduleId) ?? { symbol: '', name: '' },
+                      )}
+                    </p>
                   ))}
                   <Button
                     onClick={() => {

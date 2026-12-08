@@ -1,13 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { useModuleNames } from '../../lib/module-names';
 import { useMemo, useState } from 'react';
 import { Check, Wrench } from 'lucide-react';
-import {
-  catalog,
-  moduleById,
-  componentName,
-  engineeringName,
-  journalSymbol,
-} from '../../lib/catalog';
+import { catalog, moduleById, engineeringName, journalSymbol } from '../../lib/catalog';
 import {
   compatible,
   engineered,
@@ -47,6 +42,7 @@ export function ModuleConfiguration({
   cancel: () => void;
 }) {
   const { t: l10n } = useTranslation(['commander', 'common']);
+  const moduleNames = useModuleNames();
   const [selectedEngineer, setSelectedEngineer] = useState('');
   const candidates = useMemo(
     () =>
@@ -102,7 +98,7 @@ export function ModuleConfiguration({
         {l10n('moduleConfiguration.heading.class')}
         {slot.size}{' '}
         {module
-          ? `— ${module.class}${module.rating} ${module.name}`
+          ? `— ${module.class}${module.rating} ${moduleNames.name(module)}`
           : l10n('moduleConfiguration.heading.emptySlot')}
       </h3>
       <label>
@@ -120,7 +116,7 @@ export function ModuleConfiguration({
           {candidates.map((m) => (
             <option key={m.id} value={m.id}>
               {m.class}
-              {m.rating} {m.name}
+              {m.rating} {moduleNames.name(m)}
               {m.mount ? ` (${m.mount})` : ''} · {formatNumber(m.cost)} Cr
             </option>
           ))}
@@ -143,7 +139,7 @@ export function ModuleConfiguration({
           {c?.stored_modules.map((m, i) =>
             candidates.some((v) => v.symbol.toLowerCase() === journalSymbol(m.Name)) ? (
               <option key={i} value={i}>
-                {componentName(m)} ·{' '}
+                {moduleNames.label(m)} ·{' '}
                 {m.StarSystem || l10n('moduleConfiguration.option.unknownLocation')}
                 {m.EngineerModifications
                   ? l10n('moduleConfiguration.option.observedEngineeringRetained')
