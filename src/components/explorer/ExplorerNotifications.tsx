@@ -119,6 +119,21 @@ export function ExplorerNotifications({
           ...base(r),
           severity: opportunity.kind === 'exobiology-high' ? 'high' : 'potential',
           title: opportunity.title,
+          localizedCopy: {
+            title:
+              opportunity.kind === 'exobiology-high'
+                ? 'events.exoConfirmed'
+                : 'events.exoPotential',
+            ...(opportunity.place && {
+              detail: {
+                key:
+                  opportunity.kind === 'exobiology-high'
+                    ? 'events.exoIdentified'
+                    : 'events.exoPredicted',
+                values: { place: opportunity.place },
+              },
+            }),
+          },
           description: opportunity.detail,
           verification: opportunity.kind === 'exobiology-high' ? 'journal' : 'predicted',
           dedupKey: signature,
@@ -128,13 +143,15 @@ export function ExplorerNotifications({
       }
       const value = discoveryValue(c, r);
       let kind = '',
-        title = '';
+        title = '',
+        titleKey: NonNullable<NotificationInput['localizedCopy']>['title'];
       if (
         r.event === 'ScanOrganic' &&
         ['analyse', 'analyze'].includes(String(r.scan_type).toLowerCase())
       ) {
         kind = 'analysis';
         title = 'Genetic analysis complete';
+        titleKey = 'events.analysis';
       } else if (
         r.event === 'ScanOrganic' &&
         ['log', 'sample'].includes(String(r.scan_type).toLowerCase())
@@ -144,18 +161,23 @@ export function ExplorerNotifications({
           String(r.scan_type).toLowerCase() === 'log'
             ? 'First genetic sample recorded'
             : 'Genetic sample recorded';
+        titleKey =
+          String(r.scan_type).toLowerCase() === 'log' ? 'events.firstSample' : 'events.sample';
       } else if (['SAASignalsFound', 'FSSBodySignals'].includes(r.event)) {
         if (r.biological_confirmed === true) {
           kind = 'biology';
           title = 'Biological signals confirmed';
+          titleKey = 'events.biology';
         }
       } else if (r.event === 'CodexEntry') {
         kind = 'codex';
         title = 'Codex entry recorded';
+        titleKey = 'events.codex';
       } else if (['Scan', 'SAAScanComplete'].includes(r.event)) {
         if ((value?.credits ?? 0) >= 100000) {
           kind = 'value';
           title = 'High-value body observed';
+          titleKey = 'events.valuableBody';
         }
       }
       if (kind && !(opportunity && scan) && (prefs[kind] ?? kind === 'sampling'))
@@ -163,6 +185,14 @@ export function ExplorerNotifications({
           ...base(r),
           severity: 'info',
           title,
+          localizedCopy: {
+            ...(titleKey && { title: titleKey }),
+            ...(!r.species &&
+              !r.body &&
+              !r.system && {
+                detail: { key: 'events.explorationUpdated' },
+              }),
+          },
           description:
             [r.species, r.body, r.system].filter(Boolean).join(' · ') ||
             'Exploration journal updated',

@@ -1,0 +1,14 @@
+{
+  "languageSave": "Не удалось сохранить языковые настройки.",
+  "language": {
+    "unavailable": "Языковые настройки недоступны",
+    "mainWindow": "Изменить языковые настройки из главного окна",
+    "unsupported": "Выберите поддерживаемый язык"
+  },
+  "native": {
+    "startupRecovery": "Не удалось запустить FrameShift Command. Инструкции по восстановлению базы данных приведены в файле README.",
+    "renderingStopped": "FrameShift Command — отрисовка прервана. Закройте приложение и запустите его снова.",
+    "hudRuntimeMissing": "В этой сборке FrameShift отсутствует исполняемый файл HUD.",
+    "hudCompositionLost": "Поверхность композиции недоступна."
+  }
+}

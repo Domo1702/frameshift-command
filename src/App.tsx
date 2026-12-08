@@ -39,7 +39,7 @@ import {
 } from './lib/journal-connection';
 import { applicationVersion, previewBuild } from './lib/build-info';
 import { useApp } from './lib/store';
-import type { Page } from './lib/types';
+import type { Page, Snapshot } from './lib/types';
 import type { Build } from './lib/builder';
 import { shipName } from './lib/catalog';
 import { errorText, formatNumber, formatTime } from './lib/utils';
@@ -59,6 +59,9 @@ import { UpdateBanner } from './components/AppUpdates';
 import { appUpdates } from './lib/updates';
 import { PowerplayOperations } from './components/PowerplayOperations';
 import { SurfaceTrackerLauncher } from './components/SurfaceTracker';
+import { useTranslation } from 'react-i18next';
+import { formatters } from './localization/formatters';
+import { englishLocale, isLocale } from './localization/locale-registry';
 import { useMiningSpots } from './lib/mining-spots';
 import { Commodities } from './components/Commodities';
 import { MarketAlerts, MarketAlertMonitor } from './components/MarketAlerts';
@@ -74,27 +77,55 @@ import { ExplorerOperations } from './components/ExplorerOperations';
 import { ExplorerNotifications } from './components/explorer/ExplorerNotifications';
 import { PowerplayIntelligenceRuntime } from './components/powerplay/PowerplayIntelligenceRuntime';
 import { aiModel, defaultAiModel } from './lib/ai-models';
-const navigation: { name: Page; label?: string; icon: typeof Home; section?: string }[] = [
-  { name: 'Dashboard', icon: Home },
-  { name: 'Live Galaxy', label: 'System Search', icon: Search, section: 'GALAXY INTELLIGENCE' },
-  { name: 'HGE Finder', icon: Radar },
-  { name: 'Missions', icon: ClipboardList },
-  { name: 'Materials', icon: Boxes },
-  { name: 'Commodities', icon: Box },
-  { name: 'Engineers', label: 'Engineering', icon: Shield, section: 'OPERATIONS' },
-  { name: 'Ships & Builds', icon: Ship },
-  { name: 'Mining', icon: Orbit },
-  { name: 'Combat Operations', icon: Swords },
-  { name: 'Navigation', icon: Compass },
-  { name: 'Explorer', icon: Compass },
-  { name: 'Powerplay', icon: Flag },
-  { name: 'Fleet Carrier', icon: Ship },
-  { name: 'AI Search', icon: Sparkles, section: 'UTILITIES' },
-  { name: 'Market Alerts', icon: Bell },
-  { name: 'Galaxy Map', icon: Globe2 },
-  { name: 'Settings', icon: Settings2 },
-];
+type NavigationKey = import('i18next').ParseKeys<'navigation'>;
+
+const navigation = [
+  { name: 'Dashboard', title: 'pages.dashboard', icon: Home },
+  {
+    name: 'Live Galaxy',
+    title: 'pages.systemSearch',
+    icon: Search,
+    accessible: 'aria.liveGalaxy',
+    section: 'sections.galaxyIntelligence',
+  },
+  { name: 'HGE Finder', title: 'pages.hgeFinder', icon: Radar },
+  { name: 'Missions', title: 'pages.missions', icon: ClipboardList },
+  { name: 'Materials', title: 'pages.materials', icon: Boxes },
+  { name: 'Commodities', title: 'pages.commodities', icon: Box },
+  {
+    name: 'Engineers',
+    title: 'pages.engineering',
+    icon: Shield,
+    accessible: 'aria.engineers',
+    section: 'sections.operations',
+  },
+  { name: 'Ships & Builds', title: 'pages.shipsBuilds', icon: Ship },
+  { name: 'Mining', title: 'pages.mining', icon: Orbit },
+  { name: 'Combat Operations', title: 'pages.combatOperations', icon: Swords },
+  { name: 'Navigation', title: 'pages.navigation', icon: Compass },
+  { name: 'Explorer', title: 'pages.explorer', icon: Compass },
+  { name: 'Powerplay', title: 'pages.powerplay', icon: Flag },
+  { name: 'Fleet Carrier', title: 'pages.fleetCarrier', icon: Ship },
+  {
+    name: 'AI Search',
+    title: 'pages.aiSearch',
+    icon: Sparkles,
+    accessible: 'aria.aiSearchAi',
+    section: 'sections.utilities',
+  },
+  { name: 'Market Alerts', title: 'pages.marketAlerts', icon: Bell },
+  { name: 'Galaxy Map', title: 'pages.galaxyMap', icon: Globe2 },
+  { name: 'Settings', title: 'settings', icon: Settings2 },
+] satisfies {
+  name: Page;
+  title: NavigationKey;
+  accessible?: NavigationKey;
+  icon: typeof Home;
+  section?: NavigationKey;
+}[];
 export function App() {
+  const { t: l10n, i18n } = useTranslation('navigation');
+  const locale = isLocale(i18n.language) ? i18n.language : englishLocale;
   useTacticalHudRuntime();
   const [navigationSettingsRequest, setNavigationSettingsRequest] = useState(0);
   useTauriEvent('navigation-settings', () => {
@@ -119,6 +150,25 @@ export function App() {
     setNavigation = useApp((s) => s.setNavigation),
     error = useApp((s) => s.error),
     setError = useApp((s) => s.setError);
+  const eventCount = snapshot?.state.events_processed ?? 0;
+  const connectionStatus = snapshot?.connection.status;
+  const connectionLabels = {
+    Disconnected: 'app.text.disconnected',
+    Importing: 'app.text.importing',
+    Watching: 'app.text.watching',
+    Simulated: 'app.text.simulated',
+    Error: 'app.text.connectionError',
+    'Browser preview': 'app.text.browserConnectionPreview',
+  } as const satisfies Record<Snapshot['connection']['status'], string>;
+  const connectionLabel = l10n(
+    connectionStatus ? connectionLabels[connectionStatus] : 'app.text.starting',
+  );
+  const lastSync = snapshot?.connection.last_sync;
+  const syncTime = lastSync
+    ? locale === englishLocale
+      ? formatTime(lastSync)
+      : formatters(locale).timestamp(lastSync)
+    : l10n('app.text.notObserved');
   const [preferences, setPreferences] = useState<Preferences>({
       external: false,
       spansh: false,
@@ -394,9 +444,13 @@ export function App() {
       <header className="topbar">
         <button
           className="navigation-toggle"
-          aria-label={rail ? 'Expand navigation' : 'Collapse navigation'}
+          aria-label={
+            rail
+              ? l10n('app.accessible.expandNavigation')
+              : l10n('app.accessible.collapseNavigation')
+          }
           aria-expanded={!rail}
-          title={rail ? 'Expand navigation' : 'Collapse navigation'}
+          title={rail ? l10n('app.title.expandNavigation') : l10n('app.title.collapseNavigation')}
           onClick={() => setNavigation(rail ? 'expanded' : 'rail')}
         >
           {rail ? <PanelLeftOpen size={22} /> : <PanelLeftClose size={22} />}
@@ -404,12 +458,14 @@ export function App() {
         <div className="brand">
           <BrandMark />
           <span>
-            FrameShift <b>Command</b>
+            FrameShift <b>{l10n('app.text.command')}</b>
           </span>
           <small>{applicationVersion}</small>
           {previewBuild && (
             <span className="preview-build-tag">
-              v{applicationVersion.split('-')[0]} PREVIEW <small>{applicationVersion}</small>
+              v{applicationVersion.split('-')[0]}
+              {l10n('app.text.preview')}
+              <small>{applicationVersion}</small>
             </span>
           )}
         </div>
@@ -417,11 +473,13 @@ export function App() {
           <label className="commander-select">
             <Users size={14} />
             <select
-              aria-label="Commander profile"
+              aria-label={l10n('app.accessible.commanderProfile')}
               value={activeId ?? ''}
               onChange={(e) => select(e.target.value || null)}
             >
-              <option value="">{c ? 'Following active commander' : 'No commander'}</option>
+              <option value="">
+                {c ? l10n('app.option.followingActiveCommander') : l10n('app.option.noCommander')}
+              </option>
               {Object.values(snapshot?.state.commanders ?? {}).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} · {c.mode}
@@ -429,8 +487,13 @@ export function App() {
               ))}
             </select>
           </label>
-          <span className="credits" title="Estimate reconciles on LoadGame">
-            {formatNumber(c?.credits)} <small>Cr</small>
+          <span className="credits" title={l10n('app.title.estimateReconcilesLoadgame')}>
+            {c?.credits == null
+              ? l10n('app.text.unknownCredits')
+              : locale === englishLocale
+                ? formatNumber(c.credits)
+                : formatters(locale).decimal(c.credits)}{' '}
+            <small>Cr</small>
           </span>
           <span className="header-location">
             <Ship size={13} />
@@ -438,35 +501,36 @@ export function App() {
           </span>
           <span className="header-location">
             <Orbit size={13} />
-            {c?.system?.StarSystem || 'Location unknown'}
+            {c?.system?.StarSystem || l10n('app.text.locationUnknown')}
           </span>
           {['Commodities', 'Market Alerts'].includes(page) && (
             <span
               className="market-header-journal"
-              title={`Last sync: ${formatTime(snapshot?.connection.last_sync)}`}
+              title={l10n('app.message.lastSync', { time: syncTime })}
             >
               <Activity size={12} />
-              Journal · {demo ? 'Simulated' : (snapshot?.connection.status ?? 'Starting')}
+              {l10n('app.text.journal')}
+              {demo ? l10n('app.text.simulated') : connectionLabel}
             </span>
           )}
         </div>
       </header>
       <aside className="sidebar">
-        <nav aria-label="Main navigation">
-          {navigation.map(({ name, label, icon: Icon, section }) => (
+        <nav aria-label={l10n('app.accessible.mainNavigation')}>
+          {navigation.map(({ name, title, accessible, icon: Icon, section }) => (
             <div key={name}>
-              {section && <div className="nav-section">{section}</div>}
+              {section && <div className="nav-section">{l10n(section)}</div>}
               <button
                 className={`nav-item ${page === name || (['Components', 'Traders'].includes(page) && name === 'Live Galaxy') || (page === 'Data' && name === 'Settings') ? 'active' : ''}`}
                 aria-current={
                   page === name || (page === 'Data' && name === 'Settings') ? 'page' : undefined
                 }
-                aria-label={name === 'AI Search' ? 'AI Search AI' : name}
-                title={label ?? name}
+                aria-label={l10n(accessible ?? title)}
+                title={l10n(title)}
                 onClick={() => setPage(name)}
               >
                 <Icon size={18} />
-                <span>{label ?? name}</span>
+                <span>{l10n(title)}</span>
                 {name === 'AI Search' && <span className="optional-tag">AI</span>}
               </button>
             </div>
@@ -474,74 +538,77 @@ export function App() {
         </nav>
         <div className="sidebar-footer">
           <div className="command-sidebar-motto">
-            <span>EXPLORE</span>
-            <span>BUILD</span>
-            <span>TRADE</span>
-            <span>FIGHT</span>
-            <span>DISCOVER</span>
+            <span>{l10n('app.text.explore')}</span>
+            <span>{l10n('app.text.build')}</span>
+            <span>{l10n('app.text.trade')}</span>
+            <span>{l10n('app.text.fight')}</span>
+            <span>{l10n('app.text.discover')}</span>
           </div>
           <span>
-            Your galaxy.
+            {l10n('app.text.galaxy')}
             <br />
-            <b>One command.</b>
+            <b>{l10n('app.text.oneCommand')}</b>
           </span>
           <div className="sidebar-accent" />
-          <small>Local first. Journal driven.</small>
+          <small>{l10n('app.text.localFirstJournal')}</small>
         </div>
       </aside>
       <div className="workspace">
         <div className="connection-bar">
           <div className="source-pills">
-            <span className="source-caption">Data sources:</span>
+            <span className="source-caption">{l10n('app.text.dataSources')}</span>
             <span
               className={`source-pill ${snapshot?.connection.status === 'Watching' ? 'live' : ''}`}
             >
               <Activity size={12} />
-              Journal
+              {l10n('app.text.journalSource')}
             </span>
             <span
               className="source-pill inara-reference"
-              title="Bundled engineer portraits and requirements; no Inara account/API connection."
+              title={l10n('app.title.bundledEngineerPortraits')}
             >
               <Globe2 size={10} />
-              Inara · reference
+              {l10n('app.text.inaraReference')}
             </span>
             <span className={`source-pill ${preferences.external ? 'enabled' : ''}`}>
               <Wifi size={12} />
-              EDSM {preferences.external ? 'enabled' : 'off'}
+              EDSM {preferences.external ? l10n('app.text.enabled') : l10n('app.text.off')}
             </span>
             <span
               className={`source-pill ${preferences.spansh ? 'enabled' : ''}`}
-              title="On-demand community searches, subject to your Spansh setting."
+              title={l10n('app.title.demandCommunitySearches')}
             >
               <Globe2 size={10} />
-              Spansh {preferences.spansh ? 'enabled' : 'off'}
+              Spansh {preferences.spansh ? l10n('app.text.enabled') : l10n('app.text.off')}
             </span>
-            <span className="source-note">No journal uploads</span>
+            <span className="source-note">{l10n('app.text.noJournalUploads')}</span>
           </div>
           <div className="sync-status">
-            <span>Last sync: {formatTime(snapshot?.connection.last_sync)}</span>
+            <span>{l10n('app.message.lastSync', { time: syncTime })}</span>
             <span
               className={`connection-state ${snapshot?.connection.status === 'Watching' ? 'live' : ''}`}
             >
               <i />
-              {snapshot?.connection.status ?? 'Starting'}
+              {connectionLabel}
             </span>
           </div>
         </div>
         {demo && (
           <div className="demo-banner">
             <span>
-              <Play size={13} /> {desktop ? 'SIMULATED REPLAY' : 'BROWSER PREVIEW'} · All commander
-              records shown here are simulated.
+              <Play size={13} />{' '}
+              {desktop ? l10n('app.text.simulatedReplay') : l10n('app.text.browserPreview')}
+              {l10n('app.text.allCommanderRecords')}
             </span>
             {snapshot?.state.active ? (
               <button onClick={() => void act(advanceDemo)}>
-                Advance replay <ArrowRight size={13} />
+                {l10n('app.action.advanceReplay')}
+                <ArrowRight size={13} />
               </button>
             ) : (
               <button onClick={() => void act(startDemo)}>
-                Load replay <ArrowRight size={13} />
+                {l10n('app.action.loadReplay')}
+                <ArrowRight size={13} />
               </button>
             )}
           </div>
@@ -554,13 +621,10 @@ export function App() {
                 <Radar size={32} />
               </div>
               <div>
-                <div className="eyebrow">WELCOME, COMMANDER</div>
-                <h2>Connect your galaxy.</h2>
-                <p>
-                  Import Elite Dangerous journals to reconstruct your commander, then follow every
-                  new event as it arrives.
-                </p>
-                {detected && <small>Journal folder detected on this computer.</small>}
+                <div className="eyebrow">{l10n('app.text.welcomeCommander')}</div>
+                <h2>{l10n('app.heading.connectGalaxy')}</h2>
+                <p>{l10n('app.text.importEliteDangerous')}</p>
+                {detected && <small>{l10n('app.text.journalFolderDetected')}</small>}
               </div>
               <div className="onboarding-actions">
                 <Button
@@ -569,11 +633,13 @@ export function App() {
                     else setPage('Settings');
                   }}
                 >
-                  {detected ? 'Import detected journals' : 'Connect journals'}
+                  {detected
+                    ? l10n('app.action.importDetectedJournals')
+                    : l10n('app.action.connectJournals')}
                 </Button>
                 <Button variant="outline" onClick={() => void act(startDemo)}>
                   <Play size={14} />
-                  Try simulated replay
+                  {l10n('app.action.trySimulatedReplay')}
                 </Button>
               </div>
             </div>
@@ -583,11 +649,25 @@ export function App() {
         </main>
         <footer className="status-footer">
           <span>
-            <Shield size={11} /> {demo ? 'SIMULATED DATA' : 'LOCAL JOURNAL DATA'}
+            <Shield size={11} />{' '}
+            {demo ? l10n('app.text.simulatedData') : l10n('app.text.localJournalData')}
           </span>
-          <span>{formatNumber(snapshot?.state.events_processed ?? 0)} events processed</span>
           <span>
-            DATA <b>›</b> INSIGHT <b>›</b> PREPARATION <b>›</b> FURTHER
+            {l10n('app.message.eventsProcessed', {
+              count: eventCount,
+              displayCount:
+                locale === englishLocale
+                  ? formatNumber(eventCount)
+                  : formatters(locale).integer(eventCount),
+            })}
+          </span>
+          <span>
+            {l10n('app.text.footerData')} <b>›</b>
+            {l10n('app.text.insight')}
+            <b>›</b>
+            {l10n('app.text.preparation')}
+            <b>›</b>
+            {l10n('app.text.further')}
           </span>
         </footer>
       </div>
@@ -627,7 +707,7 @@ export function App() {
       {error && (
         <div className="error-toast" role="alert">
           <span>{error}</span>
-          <button aria-label="Dismiss error" onClick={() => setError(null)}>
+          <button aria-label={l10n('app.accessible.dismissError')} onClick={() => setError(null)}>
             <X size={17} />
           </button>
         </div>

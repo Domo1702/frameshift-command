@@ -1,0 +1,449 @@
+{
+  "commanderBanner": {
+    "accessible": {
+      "currentShip": "Current ship",
+      "commanderCredits": "Commander credits",
+      "openShipsBuilds": "Open Ships & Builds"
+    },
+    "title": {
+      "genericHelmetIllustration": "Generic helmet illustration, not your in-game character portrait",
+      "superpowerAssociatedPledged": "Superpower associated with your pledged Power; separate from system or squadron allegiance",
+      "recordedReputationCurrent": "Recorded reputation with the current controlling faction",
+      "recordedMainFuel": "Recorded main fuel tank capacity",
+      "lastRecordedHull": "Last recorded hull health percentage, not armour hit points",
+      "calculatedFittedMaximum": "Calculated fitted maximum shield capacity; remaining shield MJ is not exposed by journal telemetry",
+      "balanceReconcilesAt": "Balance reconciles at LoadGame and updates with recorded credit transactions",
+      "aiArtworkBased": "AI artwork based on the real ship reference; Elite Dangerous ship design by Frontier Developments",
+      "fittedWeaponBurst": "Fitted weapon burst DPS from actual engineering modifiers or base catalog stats, before target resistance, range falloff, reloads and capacitor limits",
+      "calculatedMaximumShield": "Calculated maximum shield capacity from recorded fitted modules and engineering values, not remaining shield health"
+    },
+    "heading": {
+      "cmdr": "CMDR {{value}}",
+      "commanderUnknown": "Commander unknown"
+    },
+    "text": {
+      "powerAllegiance": "Power Allegiance",
+      "power": "Power",
+      "squadron": "Squadron",
+      "balance": "Balance",
+      "creditsUnknown": "Credits unknown",
+      "cr": "{{credits}} Cr",
+      "localRep": "Local Rep",
+      "noCurrentShip": "No current ship recorded",
+      "locationUnknown": "Location unknown",
+      "rankUnknown": "Rank unknown",
+      "jumpRange": "Jump Range",
+      "unavailable": "Unavailable",
+      "ly": "{{value}} LY",
+      "max": " max",
+      "cargoCapacity": "Cargo Capacity",
+      "fuelCapacity": "Fuel Capacity",
+      "hullIntegrity": "Hull Integrity",
+      "shieldStrength": "Shield Strength",
+      "mj": "{{value}} MJ",
+      "rebuyCost": "Rebuy Cost",
+      "recordedFittedModules": "Recorded fitted modules",
+      "loadoutDetailsUnavailable": "Loadout details unavailable",
+      "dpsBurst": "DPS (Burst) · ",
+      "cmdr": "CMDR {{value}}",
+      "commanderUnknown": "Commander unknown",
+      "shipArtworkUnavailable": "Ship artwork unavailable",
+      "awaitingShipTelemetry": "Awaiting ship telemetry",
+      "aiArtworkFrontier": "AI artwork · Frontier ship design",
+      "artwork": "Artwork · ",
+      "frontier": "Frontier",
+      "shieldCapacity": "Shield Capacity",
+      "burstDps": "DPS (Burst)"
+    },
+    "action": {
+      "currentLoadout": "Current Loadout"
+    }
+  },
+  "shipStudio": {
+    "heading": {
+      "shipsBuilds": "Ships & Builds"
+    },
+    "text": {
+      "fleetManagementOutfitting": "Fleet management, outfitting, and deterministic build planning.",
+      "simulatedReplayFleet": "SIMULATED REPLAY · fleet, drafts and saved builds are isolated from live records",
+      "importedSlefLoadouts": "Imported SLEF loadouts",
+      "buildNotesRole": "Build Notes & Role",
+      "roleLocalLabel": "Role (local label)",
+      "notes": "Notes"
+    },
+    "accessible": {
+      "shipsBuildsViews": "Ships & Builds views",
+      "importBuildFile": "Import build file",
+      "importedLoadout": "Imported loadout",
+      "buildRole": "Build role",
+      "buildNotes": "Build notes"
+    }
+  },
+  "shipModelCanvas": {
+    "accessible": {
+      "shipViewerDrag": "Ship viewer. Drag to rotate, scroll to zoom. Arrow keys rotate, plus and minus zoom, Home resets."
+    }
+  },
+  "shipVisualContent": {
+    "alt": {
+      "hullIllustration": "{{name}} hull illustration",
+      "shipPhoto": "{{name}} ship photo"
+    },
+    "text": {
+      "noHullArtwork": "No hull artwork available",
+      "shipPhoto": "Ship photo · {{value}}",
+      "local": "{{value}} · local {{value2}}",
+      "dHullIllustration": "2D hull illustration",
+      "glbStlSaved": "GLB / STL · saved per hull"
+    },
+    "accessible": {
+      "shipImageSlideshow": "Ship image slideshow",
+      "showCurrentShip": "Show current ship visual",
+      "showMatchingShip": "Show matching ship photo",
+      "resumeShipSlideshow": "Resume ship slideshow",
+      "pauseShipSlideshow": "Pause ship slideshow",
+      "zoomShip": "Zoom in on ship",
+      "zoomOutShip": "Zoom out from ship",
+      "importDModel": "Import 3D model for {{name}}"
+    },
+    "action": {
+      "hull": "Hull",
+      "photo": "Photo",
+      "dModelViewer": "3D model & viewer controls ",
+      "pauseRotation": "Pause rotation",
+      "autoRotate": "Auto rotate",
+      "resetView": "Reset view",
+      "replaceMesh": "Replace mesh",
+      "importDMesh": "Import 3D mesh",
+      "removeMesh": "Remove mesh"
+    },
+    "title": {
+      "alternatesEverySeconds": "Alternates every 30 seconds"
+    },
+    "message": {
+      "dragRotateScroll": "{{name}} · drag to rotate, scroll to zoom"
+    }
+  },
+  "buildPlannerView": {
+    "text": {
+      "unsavedLocalDraft": "Unsaved local draft",
+      "localDraft": "Local draft",
+      "notFittedShip": " · not a fitted ship",
+      "hull": "Hull",
+      "buildName": "Build Name",
+      "starterFit": "Starter Fit",
+      "bulkheads": "Bulkheads",
+      "emptySlot": "Empty slot",
+      "selectSlotConfigure": "Select a slot to configure its module, engineering and priorities.",
+      "buildValidationMaterial": "Build Validation & Material Plan",
+      "cargoLoadT": "Cargo load (t)",
+      "fuelLoadT": "Fuel load (t)",
+      "powerDemandExceeds": "Power demand exceeds available plant power.",
+      "powerPrioritiesFull": "Power Priorities · Full Plant Output",
+      "mw": " MW · ",
+      "powered": "Powered",
+      "shed": "Shed",
+      "modelScopeFitted": "Model Scope & Fitted Engineering",
+      "unengineeredShieldBoosters": "Unengineered shield, boosters and Guardian additions; bulkheads and unengineered hull reinforcements. Engineering mass, power and FSD use full target-grade values. Experimental statistic effects, combat DPS, resistance, pips and thermals are NOT MODELLED.",
+      "constrainedJumpFit": "Constrained Jump Fit Search",
+      "boundedFsdPower": "Bounded FSD / power-plant search using compatible base modules, full-fit cost, minimum cargo and available power. Other slots stay fixed.",
+      "maximumFullFit": "Maximum full-fit cost (Cr)",
+      "minimumCargoCapacity": "Minimum cargo capacity (t)",
+      "current": "Current: ",
+      "ly": "{{value}} LY"
+    },
+    "accessible": {
+      "buildHull": "Build hull",
+      "buildName": "Build name",
+      "buildPreset": "Build preset",
+      "buildBulkheads": "Build bulkheads",
+      "configure": "Configure {{name}}",
+      "cargoLoad": "Cargo load",
+      "fuelLoad": "Fuel load",
+      "maximumFullFit": "Maximum full-fit cost",
+      "minimumCargoCapacity": "Minimum cargo capacity"
+    },
+    "option": {
+      "custom": "Custom"
+    },
+    "action": {
+      "duplicate": "Duplicate",
+      "findJumpFit": "Find jump fit",
+      "applyCandidateDraft": "Apply candidate to draft",
+      "discardCandidate": "Discard candidate",
+      "exportSlef": "Export SLEF",
+      "openCommoditiesMy": "Open Commodities / My Cargo",
+      "openMining": "Open Mining"
+    },
+    "heading": {
+      "buildLayout": "Build Layout"
+    },
+    "message": {
+      "size": "{{name}} · size {{size}}{{value3}}",
+      "localPlanningWorkspace": "{{name}} · local planning workspace",
+      "plannedModules": "{{length}} planned modules",
+      "capacity": "Capacity {{cargoCapacity}} t cargo / {{fuelCapacity}} t fuel · Laden mass{{value3}}{{value4}} t",
+      "priority": "Priority {{priority}}",
+      "candidate": "Candidate: {{value}} LY ·{{value2}}{{value3}} Cr"
+    }
+  },
+  "fleetView": {
+    "title": {
+      "myFleet": "My Fleet",
+      "myFleetShips": "My Fleet · {{length}} ships recorded",
+      "loadoutSummary": "{{value}} — Loadout Summary",
+      "shipModel": "{{symbol}} — Ship Model"
+    },
+    "text": {
+      "noShipsRecorded": "No ships recorded. LoadGame, Loadout and StoredShips events populate your fleet.",
+      "noCustomShip": "No custom ship name recorded",
+      "loadoutStatusUnknown": "Loadout status unknown",
+      "unnamedShip": "Unnamed ship",
+      "currentShip": "Current ship",
+      "recordedShip": "Recorded ship",
+      "stationUnknown": "Station unknown",
+      "modulesRecorded": "{{length}} modules recorded",
+      "loadoutUnknown": "Loadout unknown",
+      "recordedFittedModules": "Recorded fitted modules · ",
+      "freshnessUnknown": "Freshness unknown",
+      "slot": "Slot",
+      "classRating": "Class / Rating",
+      "module": "Module",
+      "engineering": "Engineering",
+      "state": "State",
+      "valueCr": "Value (Cr)",
+      "notRecorded": "Not recorded",
+      "disabled": "Disabled",
+      "enabled": "Enabled",
+      "noRecordedLoadout": "No recorded loadout. This is not evidence of an empty ship."
+    },
+    "action": {
+      "viewShipModel": "View Ship Model",
+      "viewLoadout": "View Loadout",
+      "createEmptyDraft": "Create Empty Draft",
+      "createRecordedLoadout": "Create From Recorded Loadout",
+      "storedModules": "Stored Modules"
+    },
+    "accessible": {
+      "fleetSort": "Fleet sort"
+    },
+    "option": {
+      "shipTypeZ": "Ship type (A–Z)",
+      "nameZ": "Name (A–Z)",
+      "lastObservation": "Last observation"
+    }
+  },
+  "moduleConfiguration": {
+    "title": {
+      "moduleConfiguration": "Module Configuration"
+    },
+    "text": {
+      "changesApplyLocal": "Changes apply to this local draft only.",
+      "compatibleModule": "Compatible module",
+      "reuseRecordedStored": "Reuse recorded stored module (base fit only)",
+      "recordedExperimentalEffect": "The recorded experimental effect is already fitted. Its materials are counted only if you select a different effect.",
+      "powerPriority": "Power priority",
+      "moduleEnabled": "Module enabled",
+      "engineeringBlueprint": "Engineering blueprint",
+      "targetGrade": "Target grade",
+      "remainingRollsAt": "Remaining rolls at target grade",
+      "remainingRolls": " remaining rolls",
+      "budgetsAssumeRemaining": "Budgets assume remaining rolls, not guaranteed outcomes or engineer access. Zero marks a completed grade.",
+      "experimentalEffectMaterials": "Experimental effect (materials only)",
+      "homeUnknown": "Home unknown",
+      "reputationG": " · reputation G{{Rank}}",
+      "noCatalogEngineer": "No catalog engineer supports this blueprint and grade.",
+      "engineeringPreviewSupported": "Engineering Preview · Supported Model",
+      "property": "Property",
+      "catalogBase": "Catalog Base",
+      "targetGradeModel": "Target Grade Model",
+      "speedBoostRotation": "Speed, boost, rotation, DPS, resistance, thermals and experimental statistic changes:",
+      "notModelled": "NOT MODELLED",
+      "fullTargetGrade": ". Full target-grade estimates are not an exact reproduction of a partially engineered module."
+    },
+    "action": {
+      "applyDraft": "Apply to Draft",
+      "planAllGrades": "Plan all grades · G5 engineer reputation",
+      "useTargetGrade": "Use target-grade budget only",
+      "openEngineering": "Open in Engineering",
+      "findWhereBuy": "Find Where To Buy"
+    },
+    "heading": {
+      "class": " · class ",
+      "emptySlot": "— Empty slot",
+      "availableEngineersFor": "Available Engineers For This Blueprint & Grade",
+      "requiredMaterials": "Required Materials"
+    },
+    "accessible": {
+      "compatibleModule": "Compatible module",
+      "reuseStoredModule": "Reuse stored module",
+      "powerPriority": "Power priority",
+      "moduleEnabled": "Module enabled",
+      "engineeringBlueprint": "Engineering blueprint",
+      "engineeringGrade": "Engineering grade",
+      "rollsAtGrade": "Rolls at this grade",
+      "gRemainingRolls": "G{{g}} remaining rolls",
+      "experimentalEffect": "Experimental effect"
+    },
+    "option": {
+      "empty": "Empty",
+      "chooseCompatibleRecorded": "Choose a compatible recorded module…",
+      "unknownLocation": "Unknown location",
+      "observedEngineeringRetained": " · observed engineering retained in inventory, not applied",
+      "unengineered": "Unengineered",
+      "none": "None"
+    },
+    "message": {
+      "maxG": "Max G{{max}}"
+    }
+  },
+  "savedBuildsView": {
+    "title": {
+      "savedBuildLibrary": "Saved Build Library",
+      "buildComparison": "Build Comparison",
+      "keyStatisticsComparison": "Key Statistics Comparison",
+      "engineeringMaterialsMissing": "Engineering Materials Missing"
+    },
+    "text": {
+      "savedPlansGrouped": "Saved plans, grouped by hull · not fitted in-game ships",
+      "hull": "Hull",
+      "sort": "Sort",
+      "roleNotAssigned": "Role not assigned",
+      "updateTimeNot": "Update time not recorded",
+      "noSavedBuilds": "No saved builds match this library.",
+      "compareAgainst": "Compare against",
+      "updated": "Updated",
+      "catalog": "Catalog",
+      "owner": "Owner",
+      "currentCommander": "Current Commander",
+      "unassignedLocal": "Unassigned local",
+      "notes": "Notes",
+      "chooseSecondBuild": "Choose a second build for a side-by-side comparison.",
+      "saveDraftImport": "Save a draft or import a supported file to start.",
+      "differencesShowRight": "Differences show right minus left. Lower mass, cost and power are not automatically better across different roles. Estimates use the existing bounded models.",
+      "metric": "Metric",
+      "difference": "Difference",
+      "notModelledIncomplete": "NOT MODELLED / incomplete",
+      "unknownNotModelled": "Unknown / not modelled",
+      "emptyComparison": "Choose second build"
+    },
+    "accessible": {
+      "searchSavedBuilds": "Search saved builds",
+      "savedBuildHull": "Saved build hull filter",
+      "sortSavedBuilds": "Sort saved builds",
+      "selectSavedBuild": "Select saved build {{name}}",
+      "duplicateSavedBuild": "Duplicate saved build {{name}}",
+      "compareBuild": "Compare build"
+    },
+    "placeholder": {
+      "searchSavedBuilds": "Search saved builds…"
+    },
+    "option": {
+      "allShips": "All ships",
+      "lastUpdated": "Last updated",
+      "nameZ": "Name (A–Z)",
+      "chooseAnotherSaved": "Choose another saved build…"
+    },
+    "action": {
+      "importFrameshiftJson": "Import FrameShift JSON / SLEF",
+      "loadBuild": "Load Build",
+      "duplicate": "Duplicate",
+      "exportFrameshiftJson": "Export FrameShift JSON",
+      "exportSlef": "Export SLEF",
+      "loadComparison": "Load This Build"
+    },
+    "heading": {
+      "compare": "Compare With",
+      "primaryBuild": "Primary Build"
+    },
+    "message": {
+      "savedBuilds": "{{length}} saved builds"
+    }
+  },
+  "artwork": {
+    "alt": {
+      "artwork": "{{symbol}} artwork"
+    },
+    "accessible": {
+      "neutralShipSilhouette": "Neutral ship silhouette"
+    },
+    "text": {
+      "shipArtworkUnavailable": "Ship artwork unavailable"
+    }
+  },
+  "storedModulesView": {
+    "title": {
+      "filterStoredModules": "Filter Stored Modules",
+      "knownStoredModules": "Known Stored Modules",
+      "planTransferInformation": "Plan Transfer — Information Only",
+      "storedModuleDetails": "Stored Module Details"
+    },
+    "text": {
+      "moduleType": "Module Type",
+      "size": "Size",
+      "storageLocation": "Storage Location",
+      "engineeringState": "Engineering State",
+      "module": "Module",
+      "classRating": "Class / Rating",
+      "engineering": "Engineering",
+      "storedAt": "Stored At",
+      "transferCost": "Transfer Cost",
+      "transferTime": "Transfer Time",
+      "actions": "Actions",
+      "recordedDetailsUnknown": "Recorded · details unknown",
+      "noneRecorded": "None recorded",
+      "stationUnknown": "Station unknown",
+      "cr": "{{value}} Cr",
+      "noStoredModules": "No stored modules match these filters.",
+      "noStoredModule": "No stored module snapshot recorded.",
+      "planTransferInformational": "Plan Transfer is informational. Arrange any transfer inside Elite Dangerous. Reusing a module copies its catalog base fit only; actual inventory, location and recorded engineering remain unchanged.",
+      "compatibleSlot": "Compatible slot in ",
+      "noCompatibleSlot": "No compatible slot in the current draft. Select an appropriate hull in Build Planner first.",
+      "compatibilityUnavailableFor": "Compatibility unavailable for this module."
+    },
+    "accessible": {
+      "storedModuleType": "Stored module type",
+      "storedModuleSize": "Stored module size",
+      "storageLocation": "Storage location",
+      "storedEngineeringState": "Stored engineering state",
+      "searchStoredModules": "Search stored modules",
+      "sortStoredModules": "Sort stored modules",
+      "copy": "Copy {{m}}",
+      "storedModuleTarget": "Stored module target slot"
+    },
+    "option": {
+      "allTypes": "All types",
+      "allSizes": "All sizes",
+      "unknownSize": "Unknown size",
+      "class": "Class {{s}}",
+      "allLocations": "All locations",
+      "allStates": "All states",
+      "engineered": "Engineered",
+      "noEngineeringRecorded": "No engineering recorded",
+      "moduleTypeName": "Module type / name",
+      "storageLocation": "Storage location",
+      "transferCost": "Transfer cost",
+      "transferTime": "Transfer time"
+    },
+    "placeholder": {
+      "searchModules": "Search modules…"
+    },
+    "action": {
+      "clearFilters": "Clear filters",
+      "planTransfer": "Plan Transfer",
+      "copyModuleInformation": "Copy Module Information",
+      "viewComponentSearch": "View Component Search",
+      "useBaseFit": "Use Base Fit In Build Draft"
+    },
+    "message": {
+      "storedModulesEstimates": "{{length}} of {{length2}} stored modules · estimates from the recorded snapshot",
+      "compatibleCatalogHulls": "Compatible catalog hulls ({{length}})",
+      "destinationSlot": "{{name}} · class {{size}}"
+    }
+  },
+  "studioModal": {
+    "accessible": {
+      "close": "Close {{title}}"
+    }
+  }
+}

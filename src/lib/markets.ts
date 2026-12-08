@@ -42,6 +42,7 @@ export type MarketRow = {
   station: string;
   system: string;
   commodity: string;
+  commodityId?: number;
   buy: number | null;
   sell: number | null;
   supply: number | null;
@@ -153,6 +154,7 @@ export function localMarket(c: Commander | undefined, demo: boolean): MarketRow[
         station: station.StationName,
         system: station.StarSystem ?? '',
         commodity: item.name,
+        commodityId: item.id,
         buy: validNumber(r.BuyPrice) ? r.BuyPrice : null,
         sell: validNumber(r.SellPrice) ? r.SellPrice : null,
         supply: validNumber(r.Stock) ? r.Stock : null,

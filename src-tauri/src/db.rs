@@ -495,7 +495,10 @@ pub fn is_backend_preference(key: &str) -> bool {
     key.starts_with("companion:")
         || matches!(
             key,
-            "journal_directory" | "selected_commander" | "tactical_hud_activity_history_v1"
+            "journal_directory"
+                | "selected_commander"
+                | "tactical_hud_activity_history_v1"
+                | crate::localization::PREF
         )
         || SUFFIXES.iter().any(|suffix| key.ends_with(suffix))
 }

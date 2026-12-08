@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ArrowRight, ClipboardList, Clock } from 'lucide-react';
 import type { Commander } from '../lib/types';
 import { formatNumber, formatTime, formatTransferTime } from '../lib/utils';
@@ -5,13 +6,18 @@ import { useApp } from '../lib/store';
 import { Empty, useNow } from './records';
 
 export function DashboardMissions({ c }: { c?: Commander }) {
+  const { t: l10n } = useTranslation('dashboard');
   const now = useNow();
   const navigate = useApp((s) => s.setPage);
   const missions = Object.values(c?.missions ?? {}).filter((m) => m.status === 'Active');
   return (
     <>
       {missions.length ? (
-        <div className="dashboard-mission-list" role="list" aria-label="Active missions">
+        <div
+          className="dashboard-mission-list"
+          role="list"
+          aria-label={l10n('dashboardMissions.accessible.activeMissions')}
+        >
           {missions.map((mission, index) => {
             const expiry = typeof mission.Expiry === 'string' ? Date.parse(mission.Expiry) : NaN;
             const expired = Number.isFinite(expiry) && expiry <= now;
@@ -33,19 +39,19 @@ export function DashboardMissions({ c }: { c?: Commander }) {
                       mission.Name?.replace(/^\$?Mission_/, '')
                         .replace(/;$/, '')
                         .replaceAll('_', ' ') ||
-                      'Mission'}
+                      l10n('dashboardMissions.text.mission')}
                   </strong>
                   <span>
                     {[mission.DestinationSystem, mission.DestinationStation]
                       .filter(Boolean)
-                      .join(' · ') || 'Destination unknown'}
+                      .join(' · ') || l10n('dashboardMissions.text.destinationUnknown')}
                   </span>
                 </div>
                 <div className="dashboard-mission-reward">
                   <strong>
                     {typeof mission.Reward === 'number' && Number.isFinite(mission.Reward)
-                      ? `${formatNumber(mission.Reward)} Cr`
-                      : 'Reward unknown'}
+                      ? l10n('dashboardMissions.text.cr', { value: formatNumber(mission.Reward) })
+                      : l10n('dashboardMissions.text.rewardUnknown')}
                   </strong>
                   <span
                     className={expired ? 'mission-deadline-elapsed' : ''}
@@ -66,7 +72,8 @@ export function DashboardMissions({ c }: { c?: Commander }) {
         />
       )}
       <button className="command-widget-link" onClick={() => navigate('Missions')}>
-        Open Missions <ArrowRight size={14} />
+        {l10n('dashboardMissions.action.openMissions')}
+        <ArrowRight size={14} />
       </button>
     </>
   );

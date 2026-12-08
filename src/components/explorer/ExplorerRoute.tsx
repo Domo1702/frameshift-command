@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { gameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
 import { isOneOf } from '../../lib/closed-sets';
 import { useRef, useState } from 'react';
 import { Download, FileUp, MapPin, Plus, Trash2, RefreshCw } from 'lucide-react';
@@ -44,6 +46,8 @@ export function ExplorerRoute({
   onSystem: (id: string) => void;
   onError: (error: string) => void;
 }) {
+  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const termLocale = useGameTermLocale();
   const input = useRef<HTMLInputElement>(null);
   const [manual, setManual] = useState(''),
     [page, setPage] = useState(0);
@@ -74,10 +78,10 @@ export function ExplorerRoute({
   const stopList = (
     <ExplorerPanel
       className="ex-route-stops"
-      title={`Route Stops (${route.length})`}
+      title={l10n('explorerRoute.title.routeStops', { length: route.length })}
       actions={
         <button
-          aria-label="Retry EDSM route checks"
+          aria-label={l10n('explorerRoute.accessible.retryEdsmRoute')}
           disabled={!knowledge.enabled || knowledge.busy}
           onClick={knowledge.refresh}
         >
@@ -112,8 +116,9 @@ export function ExplorerRoute({
                       <PriorDiscovery body={waypointDiscovery(r, index)} context="Arrival star" />
                     )}
                     <small>
-                      {r.starClass || 'Unknown star'} ·{' '}
-                      {known(start && r.coords ? distance(start, r.coords) : undefined, ' LY')}
+                      {gameLabel(termLocale, 'starClass', r.starClass) ||
+                        l10n('explorerRoute.text.unknownStar')}{' '}
+                      · {known(start && r.coords ? distance(start, r.coords) : undefined, ' LY')}
                     </small>
                     {r.body && (
                       <small className="ex-route-body">
@@ -123,11 +128,15 @@ export function ExplorerRoute({
                   </td>
                   <td>
                     <Status kind={matchesWaypoint(r, c) ? 'orange' : r.visited ? 'good' : 'info'}>
-                      {matchesWaypoint(r, c) ? 'Current' : r.visited ? 'Visited' : 'Unvisited'}
+                      {matchesWaypoint(r, c)
+                        ? l10n('explorerRoute.text.current')
+                        : r.visited
+                          ? l10n('explorerRoute.text.visited')
+                          : l10n('explorerRoute.text.unvisited')}
                     </Status>
                   </td>
                   <td>
-                    <CopyText value={r.system} label="Copy" />
+                    <CopyText value={r.system} label={l10n('explorerRoute.label.copy')} />
                   </td>
                 </tr>
               );
@@ -137,13 +146,13 @@ export function ExplorerRoute({
       </div>
       <div className="ex-pagination">
         <button disabled={!p} onClick={() => setPage(p - 1)}>
-          Previous
+          {l10n('explorerRoute.action.previous')}
         </button>
         <span>
           {p + 1} / {Math.max(1, Math.ceil(route.length / 14))}
         </span>
         <button disabled={(p + 1) * 14 >= route.length} onClick={() => setPage(p + 1)}>
-          Next
+          {l10n('common:actions.next')}
         </button>
       </div>
     </ExplorerPanel>
@@ -154,13 +163,13 @@ export function ExplorerRoute({
         <div>
           <ExplorerPanel
             className="ex-route-file"
-            title="Route File"
+            title={l10n('explorerRoute.title.routeFile')}
             actions={<FileUp size={18} />}
           >
             <label>
-              Route mode
+              {l10n('explorerRoute.text.routeMode')}
               <select
-                aria-label="Route mode"
+                aria-label={l10n('explorerRoute.accessible.routeMode')}
                 value={session.mode}
                 onChange={(e) => {
                   if (!isOneOf(routeModes, e.target.value)) return;
@@ -177,24 +186,24 @@ export function ExplorerRoute({
               {session.mode === 'Imported CSV'
                 ? session.importedName
                 : session.mode === 'In-game Route'
-                  ? 'Elite Dangerous plotted route'
-                  : 'Local destination list'}
+                  ? l10n('explorerRoute.heading.eliteDangerousPlotted')
+                  : l10n('explorerRoute.heading.localDestinationList')}
             </h3>
             <Fact
-              label="Recorded arrivals / waypoints"
+              label={l10n('explorerRoute.label.recordedArrivalsWaypoints')}
               value={`${progress.visited} / ${route.length}`}
             />
             <MiniProgress value={progress.visited} max={route.length} />
             <div className="ex-actions">
               <button onClick={() => input.current?.click()}>
                 <FileUp size={15} />
-                Import CSV
+                {l10n('explorerRoute.action.importCsv')}
               </button>
               <input
                 ref={input}
                 type="file"
                 accept=".csv,text/csv"
-                aria-label="Import Spansh CSV"
+                aria-label={l10n('explorerRoute.accessible.importSpanshCsv')}
                 hidden
                 onChange={(e) => {
                   const f = e.target.files?.[0];
@@ -207,20 +216,20 @@ export function ExplorerRoute({
                 onClick={() => exportCsv('frameshift-exploration-route.csv', routeCsv(route))}
               >
                 <Download size={15} />
-                Export route
+                {l10n('explorerRoute.action.exportRoute')}
               </button>
             </div>
             <details>
-              <summary>Route source & behavior</summary>
+              <summary>{l10n('explorerRoute.text.routeSourceBehavior')}</summary>
               <Note>
                 {session.mode === 'In-game Route'
-                  ? 'Detected read-only from NavRoute.json. Plot or clear the route in Elite Dangerous.'
-                  : 'This route is a local plan. It has not been plotted in Elite Dangerous.'}
+                  ? l10n('explorerRoute.text.detectedReadOnly')
+                  : l10n('explorerRoute.text.routeLocalPlan')}
               </Note>
             </details>
           </ExplorerPanel>
           {stopList}
-          <ExplorerPanel title="Saved Destinations">
+          <ExplorerPanel title={l10n('explorerRoute.title.savedDestinations')}>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -236,9 +245,9 @@ export function ExplorerRoute({
               }}
             >
               <label>
-                System name
+                {l10n('explorerRoute.text.systemName')}
                 <input
-                  aria-label="Manual destination system"
+                  aria-label={l10n('explorerRoute.accessible.manualDestinationSystem')}
                   value={manual}
                   maxLength={250}
                   onChange={(e) => setManual(e.target.value)}
@@ -246,26 +255,30 @@ export function ExplorerRoute({
               </label>
               <button disabled={!manual.trim()}>
                 <Plus size={15} />
-                Add destination
+                {l10n('explorerRoute.action.addDestination')}
               </button>
             </form>
-            <Note>Saved destinations never change the game's route.</Note>
+            <Note>{l10n('explorerRoute.text.savedDestinationsNever')}</Note>
           </ExplorerPanel>
         </div>
         <div>
           <ExplorerPanel
-            title="Route Overview"
-            actions={<Status kind="good">Journal driven</Status>}
+            title={l10n('explorerRoute.title.routeOverview')}
+            actions={<Status kind="good">{l10n('explorerRoute.text.journalDriven')}</Status>}
           >
             <div className="ex-route-art">
               <div>
-                <span>Current system</span>
+                <span>{l10n('explorerRoute.text.currentSystem')}</span>
                 <h2>
                   <MapPin size={21} />
-                  {c?.system?.StarSystem || 'Unknown'}
+                  {c?.system?.StarSystem || l10n('common:status.unknown')}
                 </h2>
               </div>
-              <svg viewBox="0 0 450 90" role="img" aria-label="Schematic route progress">
+              <svg
+                viewBox="0 0 450 90"
+                role="img"
+                aria-label={l10n('explorerRoute.accessible.schematicRouteProgress')}
+              >
                 <path
                   d="M15 65 L90 35 L170 70 L260 30 L350 50 L430 15"
                   fill="none"
@@ -286,48 +299,54 @@ export function ExplorerRoute({
                 ))}
               </svg>
               <div>
-                <span>Next waypoint</span>
+                <span>{l10n('explorerRoute.text.nextWaypoint')}</span>
                 <h3>
                   {progress.next?.system ||
                     (!route.length ? 'No route detected' : 'No remaining waypoint')}
                 </h3>
-                <small>Schematic illustration · not a spatial map</small>
+                <small>{l10n('explorerRoute.text.schematicIllustrationNot')}</small>
               </div>
             </div>
             <div className="ex-metrics">
-              <Fact label="Remaining jumps" value={progress.remaining} />
-              <Fact label="Route distance remaining" value={known(progress.distance, ' LY')} />
-              <Fact label="Final destination" value={progress.final?.system} />
+              <Fact label={l10n('explorerRoute.label.remainingJumps')} value={progress.remaining} />
+              <Fact
+                label={l10n('explorerRoute.label.routeDistanceRemaining')}
+                value={known(progress.distance, ' LY')}
+              />
+              <Fact
+                label={l10n('explorerRoute.label.finalDestination')}
+                value={progress.final?.system}
+              />
             </div>
-            {!route.length && (
-              <Note>
-                No active in-game route detected. Plot a route in the game's Galaxy Map, import a
-                CSV, or create saved destinations.
-              </Note>
-            )}
+            {!route.length && <Note>{l10n('explorerRoute.text.noActiveGame')}</Note>}
           </ExplorerPanel>
           <ExplorerPanel
-            title="Selected Waypoint"
-            actions={w && <CopyText value={w.system} label="Copy system" />}
+            title={l10n('explorerRoute.title.selectedWaypoint')}
+            actions={
+              w && <CopyText value={w.system} label={l10n('explorerRoute.label.copySystem')} />
+            }
           >
             {w ? (
               <>
                 <h3>{w.system}</h3>
                 <div className="ex-facts-grid">
-                  <Fact label="Star class" value={w.starClass} />
                   <Fact
-                    label="Previous leg"
+                    label={l10n('explorerRoute.label.starClass')}
+                    value={gameLabel(termLocale, 'starClass', w.starClass)}
+                  />
+                  <Fact
+                    label={l10n('explorerRoute.label.previousLeg')}
                     value={known(
                       w.coords && previousCoords ? distance(w.coords, previousCoords) : undefined,
                       ' LY',
                     )}
                   />
                   <Fact
-                    label="From live position"
+                    label={l10n('explorerRoute.label.livePosition')}
                     value={known(start && w.coords ? distance(start, w.coords) : undefined, ' LY')}
                   />
                   <Fact
-                    label="Visit status"
+                    label={l10n('explorerRoute.label.visitStatus')}
                     value={
                       matchesWaypoint(w, c)
                         ? 'Current location'
@@ -337,12 +356,16 @@ export function ExplorerRoute({
                     }
                   />
                   <Fact
-                    label="Known personal bodies"
+                    label={l10n('explorerRoute.label.knownPersonalBodies')}
                     value={system ? (index.bodies.get(String(system.id))?.length ?? 0) : 'Unknown'}
                   />
-                  <Fact label="Target body" value={w.body} />
+                  <Fact label={l10n('explorerRoute.label.targetBody')} value={w.body} />
                   <Fact
-                    label={w.body ? 'Prior discovery' : 'Arrival star discovery'}
+                    label={
+                      w.body
+                        ? l10n('explorerRoute.label.priorDiscovery')
+                        : l10n('explorerRoute.label.arrivalStarDiscovery')
+                    }
                     value={
                       <PriorDiscovery
                         body={waypointDiscovery(w, index)}
@@ -352,7 +375,7 @@ export function ExplorerRoute({
                     }
                   />
                   <Fact
-                    label="Coverage"
+                    label={l10n('explorerRoute.label.coverage')}
                     value={
                       system ? 'Partial personal journal coverage' : 'Unknown — no observations'
                     }
@@ -363,10 +386,10 @@ export function ExplorerRoute({
                   <button
                     onClick={() => openSystemSearch({ system: w.system, returnTo: 'Explorer' })}
                   >
-                    Open System Search
+                    {l10n('explorerRoute.action.openSystemSearch')}
                   </button>
                   <button disabled={!system} onClick={() => onSystem(String(system?.id))}>
-                    Inspect known bodies
+                    {l10n('explorerRoute.action.inspectKnownBodies')}
                   </button>
                   {session.mode === 'Saved Destinations' && (
                     <button
@@ -378,17 +401,17 @@ export function ExplorerRoute({
                       }
                     >
                       <Trash2 size={15} />
-                      Remove destination
+                      {l10n('explorerRoute.action.removeDestination')}
                     </button>
                   )}
                 </div>
                 <Note>
-                  NavRoute supplies waypoints, not a planet or organism catalogue. Missing data is
-                  Unknown. Journal observed {system?.visited_at || 'Unknown'}.
+                  {l10n('explorerRoute.text.navrouteSuppliesWaypoints')}
+                  {system?.visited_at || l10n('common:status.unknown')}.
                 </Note>
               </>
             ) : (
-              <Note>Select a waypoint to inspect its recorded evidence.</Note>
+              <Note>{l10n('explorerRoute.text.selectWaypointInspect')}</Note>
             )}
           </ExplorerPanel>
         </div>

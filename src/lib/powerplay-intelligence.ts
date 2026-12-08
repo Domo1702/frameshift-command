@@ -110,6 +110,8 @@ export type PowerNotice = {
   title: string;
   detail: string;
   kind: 'powerplay-change' | 'powerplay-significant';
+  power?: string | undefined;
+  rank?: number;
 };
 export function journalPowerSystem(
   c: Commander | undefined,
@@ -174,6 +176,8 @@ export function journalPowerNotice(
     return {
       scope,
       title: 'Powerplay rank updated',
+      power: after.power ?? undefined,
+      rank: after.rank,
       detail: `${after.power ?? 'Recorded Power'} · Rank ${after.rank}`,
       kind: 'powerplay-change',
     };

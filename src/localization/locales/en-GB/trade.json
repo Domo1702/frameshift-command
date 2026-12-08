@@ -1,0 +1,453 @@
+{
+  "commodities": {
+    "results": {
+      "buying_one": "{{count}} qualifying report for {{commodity}} within {{radius}} LY (buying)",
+      "buying_other": "{{count}} qualifying reports for {{commodity}} within {{radius}} LY (buying)",
+      "selling_one": "{{count}} qualifying report for {{commodity}} within {{radius}} LY (selling)",
+      "selling_other": "{{count}} qualifying reports for {{commodity}} within {{radius}} LY (selling)"
+    },
+    "heading": {
+      "commodityMarketSearch": "Commodity Market Search",
+      "tradeRoutes": "Trade Routes",
+      "marketDetails": "Market details"
+    },
+    "text": {
+      "findBestPrices": "Find the best prices, track markets, and plan profitable trade routes across the galaxy.",
+      "goodsType": "Goods type",
+      "commodity": "Commodity",
+      "referenceSystem": "Reference System",
+      "searchRadius": "Search Radius",
+      "largePadsOnly": "Large pads only",
+      "planetaryPorts": "Planetary ports",
+      "maxMarketAge": "Max market age",
+      "cargoAmount": "Cargo amount",
+      "minimumDemand": "Minimum demand",
+      "buyingBudgetCr": "Buying budget Cr",
+      "minimumGrossMargin": "Minimum gross margin Cr",
+      "sort": "Sort",
+      "searchReportedSources": "Search reported sources and buyers to calculate constrained estimates.",
+      "marketSourceConsent": "Market source, consent & offline settings ·",
+      "simulatedQuotes": "Simulated quotes",
+      "noExternalReport": "No external report",
+      "cached": " · Cached",
+      "provider": "Provider",
+      "simulatedMarketData": "SIMULATED MARKET DATA",
+      "spanshEddata": "Spansh {{value}} · EDData {{value2}}",
+      "allowEddataQueries": "Allow EDData queries (system and filters)",
+      "cachedReports": "Cached reports",
+      "retrievedReports": "Retrieved reports",
+      "retrieved": " · Retrieved ",
+      "observed": " · Observed ",
+      "buy": "Buy ",
+      "crTSell": " Cr/t · Sell ",
+      "crTSupply": " Cr/t · Supply ",
+      "tDemand": " t · Demand",
+      "permits": "Permits",
+      "required": "Required",
+      "notReportedRequired": "Not reported required",
+      "accessRequiresGame": " · Access requires in-game verification."
+    },
+    "accessible": {
+      "commodityType": "Commodity type",
+      "searchCommodities": "Search commodities",
+      "referenceSystem": "Reference System",
+      "useLiveSystem": "Use live system",
+      "marketSearchRadius": "Market search radius",
+      "maxMarketAge": "Max market age",
+      "marketCargoAmount": "Market cargo amount",
+      "minimumDemand": "Minimum demand",
+      "buyingBudget": "Buying budget",
+      "minimumGrossMargin": "Minimum gross margin",
+      "marketProvider": "Market provider",
+      "marketDetails": "Market details"
+    },
+    "option": {
+      "allCommodities": "All commodities",
+      "commodities": "{{kind}} commodities",
+      "rare": "Rare · ",
+      "highestGrossMargin": "Highest gross margin",
+      "marginPerTonne": "Margin per tonne",
+      "shortestStraightLine": "Shortest straight-line distance",
+      "fewestJumpsLower": "Fewest jumps (lower bound)",
+      "freshestObservations": "Freshest observations"
+    },
+    "placeholder": {
+      "searchCommodities": "Search commodities…"
+    },
+    "title": {
+      "useCurrentJournal": "Use current journal system"
+    },
+    "action": {
+      "searching": "Searching…",
+      "searchRoutes": "Search Routes",
+      "searchMarkets": "Search Markets",
+      "saveSearchAlert": "Save search alert"
+    },
+    "message": {
+      "rareGoodsLimited": "{{length}} rare goods · limited allocations and stock may vary. The same distance, pad and freshness filters apply; missing reports do not establish availability.",
+      "hours": "{{n}} hours",
+      "availableCargo": "Available cargo: {{capacity}} t · Ship pad: {{pad}}",
+      "savedRoutes": "Saved routes ({{length}})",
+      "crRecordedEstimate": "{{commodity}}: {{system}} → {{system3}} · {{value4}} Cr (recorded estimate)"
+    }
+  },
+  "carrierCountdown": {
+    "accessible": {
+      "carrierJumpCountdown": "Carrier jump countdown",
+      "timeRemaining": "Time remaining",
+      "scheduledJumpPreparation": "Scheduled jump preparation"
+    },
+    "text": {
+      "jump": "JUMP IN",
+      "destinationUnknown": "Destination unknown"
+    },
+    "message": {
+      "scheduledDeparture": "Scheduled departure · {{departure}}"
+    }
+  },
+  "overlaySettings": {
+    "accessible": {
+      "carrierOverlaySettings": "Carrier overlay settings",
+      "width": "Width",
+      "textSize": "Text size",
+      "backgroundOpacity": "Background opacity"
+    },
+    "heading": {
+      "overlaySettings": " Overlay settings"
+    },
+    "text": {
+      "lockPosition": "Lock position",
+      "clickThroughGame": "Click through to game",
+      "showServices": "Show services",
+      "width": "Width",
+      "textSize": "Text size",
+      "backgroundOpacity": "Background opacity",
+      "dragOverlayHeader": "Drag the overlay header to move it. Click-through disables its buttons; unlock it here. It stays above desktop windows while FrameShift is running."
+    },
+    "action": {
+      "unlockRecenterOverlay": " Unlock and recenter overlay",
+      "topRight": "Top right",
+      "bottomRight": "Bottom right"
+    },
+    "message": {
+      "px": "{{n}} px"
+    }
+  },
+  "fleetCarrier": {
+    "heading": {
+      "fleetCarrier": "Fleet Carrier",
+      "selectCommander": "Select a Commander",
+      "noOwnedCarrier": "No owned carrier recorded",
+      "carrierNameUnknown": "Carrier name unknown",
+      "scheduledJump": " Scheduled jump",
+      "availableServices": " Available services",
+      "jumpHistory": "Jump history"
+    },
+    "text": {
+      "carrierScheduledJumps": "Your carrier, scheduled jumps and available services",
+      "simulatedReplaySeparate": "SIMULATED REPLAY · separate from your live carrier",
+      "selectImportedCommander": "Select an imported Commander to view their carrier.",
+      "openCarrierManagement": "Open your carrier management screen in Elite to refresh its details. Visiting another carrier does not establish ownership.",
+      "callsignUnknown": "Callsign unknown",
+      "locationUnknown": "Location unknown",
+      "originUnknown": "Origin unknown",
+      "destinationUnknown": "Destination unknown",
+      "freeCapacity": "Free capacity",
+      "dockingAccess": "Docking access",
+      "lastRecordedStatus": "Last recorded status ·",
+      "updateTimeUnknown": "Update time unknown",
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled",
+      "requested": "Requested",
+      "noRecordedJump": "No recorded jump history.",
+      "showJumpOverlay": " Show jump overlay",
+      "separateDesktopOverlay": "The separate desktop overlay is available in the Windows app.",
+      "savedCountdownContinues": "The saved countdown continues when Elite closes. Changes and arrival await a new game update."
+    },
+    "accessible": {
+      "carrierViews": "Carrier views",
+      "ownedCarrier": "Owned carrier"
+    },
+    "action": {
+      "overlaySettings": " Overlay settings"
+    },
+    "label": {
+      "copyDestination": "Copy destination"
+    }
+  },
+  "carrierOverlay": {
+    "accessible": {
+      "carrierJumpOverlay": "Carrier jump overlay",
+      "unlockOverlayPosition": "Unlock overlay position",
+      "lockOverlayPosition": "Lock overlay position",
+      "openCarrierOverlay": "Open carrier overlay settings",
+      "hideCarrierOverlay": "Hide carrier overlay"
+    },
+    "text": {
+      "fleetCarrier": "Fleet Carrier",
+      "simulatedReplay": "SIMULATED REPLAY",
+      "noOwnedCarrier": "No owned carrier recorded for this Commander"
+    }
+  },
+  "marketAlertMonitor": {
+    "text": {
+      "newMarketReport": "New market report"
+    },
+    "action": {
+      "viewSavedAlerts": "View saved alerts"
+    },
+    "accessible": {
+      "dismissMarketNotice": "Dismiss market notice"
+    }
+  },
+  "marketAlerts": {
+    "heading": {
+      "marketAlerts": "Market Alerts"
+    },
+    "action": {
+      "createCommoditiesSearch": "Create from Commodities search",
+      "checking": "Checking…",
+      "checkNow": "Check now",
+      "openSearch": "Open search"
+    },
+    "text": {
+      "checksRunLocally": "Checks run locally while FrameShift is open, at most one every 30 seconds. Each alert has a minimum five-minute interval. Reports may be delayed; a match is not a guaranteed current price. Popup notices follow Settings → Arrival alerts.",
+      "name": "Name",
+      "sellAtAbove": "Sell at or above",
+      "buyAtBelow": "Buy at or below",
+      "priceCrT": "Price Cr/t",
+      "minimum": "Minimum ",
+      "demand": "demand",
+      "supply": "supply",
+      "checkInterval": "Check interval",
+      "scheduledChecks": "Scheduled checks",
+      "lastChecked": "Last checked: ",
+      "never": "Never",
+      "noCheckYet": "No check yet",
+      "noSavedAlerts": "No saved alerts for this Commander. Save a search from Commodities to set its price and volume conditions."
+    },
+    "message": {
+      "minutes": "{{n}} minutes"
+    }
+  },
+  "dockedMarket": {
+    "heading": {
+      "dockedStationCommodities": "Docked Station Commodities"
+    },
+    "alt": {
+      "stationTypeIllustration": "Station type illustration"
+    },
+    "text": {
+      "faction": "Faction",
+      "government": "Government",
+      "services": "Services",
+      "shipyardOutfittingMissions": "Shipyard, outfitting and missions open recorded in-app data; unseen station stock/offers remain unknown.",
+      "commodity": "Commodity",
+      "buyCr": "Buy CR",
+      "sellCr": "Sell CR",
+      "supply": "Supply",
+      "demand": "Demand",
+      "noMatchingMarket": "No matching Market.json snapshot. Open Commodities in game to record this station's market.",
+      "noCurrentDocked": "No current docked station. Historical station markets are not shown as your current location."
+    },
+    "action": {
+      "commodities": "Commodities",
+      "shipyard": "Shipyard",
+      "outfitting": "Outfitting",
+      "missionBoard": "Mission Board",
+      "findBuyers": "Find Buyers",
+      "findCheapestSource": "Find Cheapest Source",
+      "searchTradeRoute": "Search Trade Route"
+    },
+    "accessible": {
+      "searchStationCommodities": "Search station commodities",
+      "localMarketCategory": "Local market category"
+    },
+    "placeholder": {
+      "searchStationCommodities": "Search station commodities…"
+    },
+    "option": {
+      "all": "All"
+    },
+    "message": {
+      "arrival": "From arrival: {{value}} Ls",
+      "localJournal": "Local journal · {{value}} old · Buy/Sell use your viewpoint"
+    }
+  },
+  "miningBuyers": {
+    "heading": {
+      "miningSellResources": "Mining → Sell Resources"
+    },
+    "text": {
+      "cargoAmount": "Cargo amount",
+      "estimatedGrossRevenue": "Estimated gross revenue",
+      "crT": "{{value}} Cr/t · {{station}}",
+      "searchSellRetrieve": "Search Sell to retrieve reported buyers",
+      "revenueDemandLimited": "Revenue is demand-limited; acquisition costs and bulk-sale price changes are not included.",
+      "stationSystem": "Station / System",
+      "priceCrT": "Price Cr/t",
+      "demandT": "Demand t",
+      "distLy": "Dist LY",
+      "age": "Age",
+      "noQualifiedBuyer": "No qualified buyer reports loaded.",
+      "resource": "Resource"
+    },
+    "accessible": {
+      "miningCargoAmount": "Mining cargo amount",
+      "miningSellResource": "Mining sell resource"
+    },
+    "action": {
+      "openCommodities": "Open in Commodities",
+      "addRoute": "Add to Route"
+    },
+    "message": {
+      "bestNearbyBuyers": "Best nearby buyers for {{commodity}}",
+      "qualifyingReportedStations": "{{length}} qualifying reported stations"
+    }
+  },
+  "tradeRouteCard": {
+    "heading": {
+      "tradeRoutePlanner": "Trade Route Planner"
+    },
+    "text": {
+      "buyHere": "Buy here",
+      "sellHere": "Sell here",
+      "searchTradeRoutes": "Search Trade Routes to choose a reported ",
+      "source": "source",
+      "buyer": "buyer",
+      "grossMarginTonne": "Gross margin / tonne",
+      "totalGrossMargin": "Total gross margin",
+      "straightLineLy": "Straight-line LY",
+      "jumpLowerBound": "Jump lower bound",
+      "padSize": "Pad size",
+      "tPurchaseCr": "{{tonnes}} t · Purchase {{value}} Cr · Revenue {{value3}} Cr. ",
+      "grossMarginExcludes": "Gross margin excludes operating costs. Jump lower bounds are not plotted or guaranteed viable routes."
+    },
+    "alt": {
+      "stationIllustration": "Station illustration"
+    },
+    "action": {
+      "addRoutePlanner": "Add to Route Planner",
+      "viewMarketDetails": "View Market Details"
+    },
+    "message": {
+      "crT": "{{value}} Cr/t"
+    },
+    "label": {
+      "copySystems": "Copy Systems"
+    }
+  },
+  "marketAssistant": {
+    "heading": {
+      "aiSearchAssistant": "AI Search / Assistant"
+    },
+    "accessible": {
+      "marketQuestion": "Market question",
+      "searchCommodityQuestion": "Search commodity question"
+    },
+    "placeholder": {
+      "whereCanI": "Where can I sell 120t of Platinum within 100 LY?"
+    },
+    "text": {
+      "searchQuestionsUse": "Search questions use the same factual market service. Optional AI can explain cached results when enabled."
+    },
+    "action": {
+      "crT": " Cr/t",
+      "openCommodities": "Open Commodities",
+      "openRouteFinder": "Open route finder",
+      "askConfiguredAi": "Ask configured AI"
+    },
+    "label": {
+      "copy": "Copy"
+    }
+  },
+  "cargoView": {
+    "heading": {
+      "myCargo": "My Cargo · "
+    },
+    "text": {
+      "commodity": "Commodity",
+      "quantity": "Quantity",
+      "acquisitionCost": "Acquisition cost",
+      "estimatedSaleRevenue": "Estimated sale revenue",
+      "grossMargin": "Gross margin",
+      "actions": "Actions",
+      "missionCargo": " · Mission cargo",
+      "stolen": " · Stolen",
+      "noRecordedCargo": "No recorded cargo for the active ship. Cargo.json is authoritative; unknown stock is not reconstructed from guesses."
+    },
+    "action": {
+      "findBestBuyers": "Find Best Buyers"
+    },
+    "message": {
+      "capacity": "Capacity {{value}} t · Available {{value2}} t · Recorded journal inventory"
+    }
+  },
+  "marketResults": {
+    "accessible": {
+      "searchResults": "Search results",
+      "previousResults": "Previous results",
+      "nextResults": "Next results"
+    },
+    "heading": {
+      "searchResults": "Search Results"
+    },
+    "alt": {
+      "stationIllustration": "Station illustration"
+    },
+    "title": {
+      "observedRetrieved": "{{source}} · Observed {{value}} · Retrieved {{retrievedAt}}"
+    },
+    "text": {
+      "searchingReportedMarkets": "Searching reported markets…",
+      "noMatchingReports": "No matching reports. Try a wider radius or a longer maximum age. Unknown ages and incompatible/unknown landing conditions are excluded."
+    },
+    "action": {
+      "previousSourcePage": "Previous source page",
+      "moreReports": "More reports"
+    },
+    "message": {
+      "qualifyingRecordsProvider": "{{length}} qualifying records on provider page {{value2}}. Community coverage is incomplete."
+    }
+  },
+  "marketUtilities": {
+    "heading": {
+      "galaxyMapRecorded": "Galaxy Map · Recorded Systems"
+    },
+    "text": {
+      "recordedSystemDirectory": "Recorded-system directory with journal coordinates. This is not a full galaxy map or game route plotter.",
+      "noVisitedSystems": "No visited systems recorded."
+    },
+    "action": {
+      "searchMarketsHere": "Search markets here"
+    }
+  },
+  "tradePlanner": {
+    "title": {
+      "materialTradePlanner": "Material Trade Planner"
+    },
+    "text": {
+      "category": "Category",
+      "give": "Give",
+      "receive": "Receive",
+      "quantityWanted": "Quantity wanted",
+      "bundleRate": "Bundle rate",
+      "projectedStockAfter": "Projected stock after trade",
+      "givenMaterial": " given material · ",
+      "target": " target",
+      "sourceStockUnknown": "Source stock unknown.",
+      "sourceStockSufficient": "Source stock is sufficient.",
+      "insufficientSourceStock": "Insufficient source stock.",
+      "targetCapacityCannot": "Target capacity cannot be checked without its stock.",
+      "targetFitsIts": "Target fits its material capacity.",
+      "targetWouldExceed": "Target would exceed its material capacity.",
+      "planningOnlyRecorded": "Planning only; recorded inventory changes when the game reports the trade. Same family: 6:1 per grade up, 1:3 per grade down. Cross-family trades add a 6:1 penalty. Odyssey and Guardian materials are excluded.",
+      "tradeReference": "Trade reference"
+    },
+    "message": {
+      "given": "{{pay}} given → {{receive}} received",
+      "tradeForAt": "Trade for at least {{wanted}}",
+      "exchangeAmounts": "Give {{given}} · Receive {{received}}"
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import { Orbit, Info, Copy } from 'lucide-react';
 import { useState } from 'react';
@@ -30,10 +31,11 @@ export function ExplorerPanel({
   );
 }
 export function Fact({ label, value }: { label: string; value: ReactNode }) {
+  const { t: l10n } = useTranslation(['exploration', 'common']);
   return (
     <div className="ex-fact">
       <span>{label}</span>
-      <strong>{value ?? 'Unknown'}</strong>
+      <strong>{value ?? l10n('common:status.unknown')}</strong>
     </div>
   );
 }
@@ -58,6 +60,7 @@ export function Status({ children, kind = 'info' }: { children: ReactNode; kind?
   return <span className={`ex-badge ex-${kind}`}>{children}</span>;
 }
 export function CopyText({ value, label = 'Copy' }: { value: string; label?: string }) {
+  const { t: l10n } = useTranslation('exploration');
   const [state, setState] = useState('');
   return (
     <>
@@ -72,7 +75,7 @@ export function CopyText({ value, label = 'Copy' }: { value: string; label?: str
         }
       >
         <Copy size={14} />
-        {state === 'Copied' ? 'Copied' : label}
+        {state === 'Copied' ? l10n('copyText.action.copied') : label}
       </button>
       {state && (
         <span role="status" className={state === 'Copied' ? 'sr-only' : 'ex-error'}>
@@ -83,11 +86,12 @@ export function CopyText({ value, label = 'Copy' }: { value: string; label?: str
   );
 }
 export function MiniProgress({ value, max }: { value: number; max: number }) {
+  const { t: l10n } = useTranslation('exploration');
   return (
     <progress
       value={value}
       max={Math.max(1, max)}
-      aria-label={`${known(value)} of ${known(max)}`}
+      aria-label={l10n('miniProgress.accessible.of', { value: known(value), max: known(max) })}
     />
   );
 }

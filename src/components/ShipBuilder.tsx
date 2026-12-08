@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { deleteBuild, saveBuild } from '../lib/saved-builds';
 import { useEffect, useRef, useState, useEffectEvent } from 'react';
 import { Ship, Boxes, Wrench, Library } from 'lucide-react';
@@ -51,6 +52,7 @@ function ShipStudio({
   initialDraft?: Build | null;
   consumeDraft?: () => void;
 }) {
+  const { t: l10n } = useTranslation(['commander', 'common']);
   const scope = studioScope(c, demo);
   const savedSession = useShipsStudio((s) => s.sessions[scope]);
   const [initial] = useState(() => freshSession(useApp.getState().builderHull));
@@ -221,11 +223,11 @@ function ShipStudio({
         <div>
           <Ship size={34} />
           <span>
-            <h1>Ships & Builds</h1>
-            <p>Fleet management, outfitting, and deterministic build planning.</p>
+            <h1>{l10n('shipStudio.heading.shipsBuilds')}</h1>
+            <p>{l10n('shipStudio.text.fleetManagementOutfitting')}</p>
           </span>
         </div>
-        <nav aria-label="Ships & Builds views" className="studio-tabs">
+        <nav aria-label={l10n('shipStudio.accessible.shipsBuildsViews')} className="studio-tabs">
           {studioTabs.map((name, i) => {
             const Icon = [Ship, Boxes, Wrench, Library][i];
             return (
@@ -237,11 +239,7 @@ function ShipStudio({
           })}
         </nav>
       </header>
-      {demo && (
-        <p className="studio-caption">
-          SIMULATED REPLAY · fleet, drafts and saved builds are isolated from live records
-        </p>
-      )}
+      {demo && <p className="studio-caption">{l10n('shipStudio.text.simulatedReplayFleet')}</p>}
       {notice && (
         <p className="studio-notice" role="status">
           {notice}
@@ -252,7 +250,7 @@ function ShipStudio({
         hidden
         type="file"
         accept=".json"
-        aria-label="Import build file"
+        aria-label={l10n('shipStudio.accessible.importBuildFile')}
         onChange={(e) => void importFile(e.target.files?.[0])}
       />
       {tab === 'My Fleet' && (
@@ -305,9 +303,9 @@ function ShipStudio({
         <>
           {imported.length > 1 && (
             <label>
-              Imported SLEF loadouts
+              {l10n('shipStudio.text.importedSlefLoadouts')}
               <select
-                aria-label="Imported loadout"
+                aria-label={l10n('shipStudio.accessible.importedLoadout')}
                 value={build.id}
                 onChange={(e) => {
                   const next = imported.find((b) => b.id === e.target.value);
@@ -345,19 +343,19 @@ function ShipStudio({
             selectedSlot={session.editor?.slot}
           />
           <details className="studio-frame studio-build-metadata">
-            <summary>Build Notes & Role</summary>
+            <summary>{l10n('shipStudio.text.buildNotesRole')}</summary>
             <label>
-              Role (local label)
+              {l10n('shipStudio.text.roleLocalLabel')}
               <input
-                aria-label="Build role"
+                aria-label={l10n('shipStudio.accessible.buildRole')}
                 value={build.role ?? ''}
                 onChange={(e) => edit({ ...build, role: e.target.value.slice(0, 100) })}
               />
             </label>
             <label>
-              Notes
+              {l10n('shipStudio.text.notes')}
               <textarea
-                aria-label="Build notes"
+                aria-label={l10n('shipStudio.accessible.buildNotes')}
                 value={build.notes ?? ''}
                 onChange={(e) => edit({ ...build, notes: e.target.value.slice(0, 2000) })}
               />
@@ -423,10 +421,10 @@ function ShipStudio({
                   action();
                 }}
               >
-                Confirm
+                {l10n('common:actions.confirm')}
               </Button>
               <Button variant="outline" onClick={() => setConfirmation(null)}>
-                Cancel
+                {l10n('common:actions.cancel')}
               </Button>
             </>
           }

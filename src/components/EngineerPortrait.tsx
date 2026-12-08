@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Shield } from 'lucide-react';
 import { engineerPortrait } from '../lib/engineers';
 
 export function EngineerPortrait({ name }: { name: string }) {
+  const { t: l10n } = useTranslation('engineering');
   const portrait = engineerPortrait(name);
   const [failed, setFailed] = useState<string | null>(null);
   if (!portrait || failed === portrait.local)
@@ -10,7 +12,7 @@ export function EngineerPortrait({ name }: { name: string }) {
       <span
         className="engineer-portrait engineer-portrait-fallback"
         role="img"
-        aria-label={`Portrait unavailable for ${name}`}
+        aria-label={l10n('engineerPortrait.accessible.portraitUnavailableFor', { name })}
       >
         <Shield size={28} aria-hidden="true" />
       </span>
@@ -19,7 +21,7 @@ export function EngineerPortrait({ name }: { name: string }) {
     <img
       className="engineer-portrait"
       src={portrait.local}
-      alt={`${name} portrait`}
+      alt={l10n('engineerPortrait.alt.portrait', { name })}
       width={64}
       height={76}
       loading="lazy"

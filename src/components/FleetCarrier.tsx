@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import {
   Ship,
@@ -84,6 +85,7 @@ export function CarrierCountdown({
   carrier: Carrier | null;
   overlay?: boolean;
 }) {
+  const { t: l10n } = useTranslation('trade');
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const update = () => setNow(Date.now());
@@ -98,19 +100,34 @@ export function CarrierCountdown({
   }, []);
   const status = jumpStatus(carrier, now);
   return (
-    <div className="carrier-countdown" role="group" aria-label="Carrier jump countdown">
-      {overlay && <small>JUMP IN</small>}
-      <strong className="carrier-clock" aria-label="Time remaining">
+    <div
+      className="carrier-countdown"
+      role="group"
+      aria-label={l10n('carrierCountdown.accessible.carrierJumpCountdown')}
+    >
+      {overlay && <small>{l10n('carrierCountdown.text.jump')}</small>}
+      <strong
+        className="carrier-clock"
+        aria-label={l10n('carrierCountdown.accessible.timeRemaining')}
+      >
         {status.countdown}
       </strong>
       <span className="carrier-jump-label">{status.label}</span>
       {overlay && (
-        <b className="carrier-destination">{carrier?.jump?.destination ?? 'Destination unknown'}</b>
+        <b className="carrier-destination">
+          {carrier?.jump?.destination ?? l10n('carrierCountdown.text.destinationUnknown')}
+        </b>
       )}
       {status.progress !== null && (
-        <progress aria-label="Scheduled jump preparation" max={1} value={status.progress} />
+        <progress
+          aria-label={l10n('carrierCountdown.accessible.scheduledJumpPreparation')}
+          max={1}
+          value={status.progress}
+        />
       )}
-      <small>Scheduled departure · {status.departure}</small>
+      <small>
+        {l10n('carrierCountdown.message.scheduledDeparture', { departure: status.departure })}
+      </small>
     </div>
   );
 }
@@ -121,12 +138,17 @@ function OverlaySettings({
   settings: CarrierSettings;
   configure: (s: CarrierSettings) => Promise<void>;
 }) {
+  const { t: l10n } = useTranslation('trade');
   const [error, setError] = useState('');
   const update = (patch: Partial<CarrierSettings>) => void configure({ ...settings, ...patch });
   return (
-    <section className="carrier-panel carrier-settings" aria-label="Carrier overlay settings">
+    <section
+      className="carrier-panel carrier-settings"
+      aria-label={l10n('overlaySettings.accessible.carrierOverlaySettings')}
+    >
       <h2>
-        <Settings2 size={20} /> Overlay settings
+        <Settings2 size={20} />
+        {l10n('overlaySettings.heading.overlaySettings')}
       </h2>
       <div className="carrier-settings-grid">
         <label>
@@ -135,7 +157,7 @@ function OverlaySettings({
             checked={settings.locked}
             onChange={(e) => update({ locked: e.target.checked, clickThrough: false })}
           />{' '}
-          Lock position
+          {l10n('overlaySettings.text.lockPosition')}
         </label>
         <label>
           <input
@@ -143,7 +165,7 @@ function OverlaySettings({
             checked={settings.clickThrough}
             onChange={(e) => update({ clickThrough: e.target.checked })}
           />{' '}
-          Click through to game
+          {l10n('overlaySettings.text.clickThroughGame')}
         </label>
         <label>
           <input
@@ -151,26 +173,26 @@ function OverlaySettings({
             checked={settings.services}
             onChange={(e) => update({ services: e.target.checked })}
           />{' '}
-          Show services
+          {l10n('overlaySettings.text.showServices')}
         </label>
         <label>
-          Width{' '}
+          {l10n('overlaySettings.text.width')}{' '}
           <select
-            aria-label="Width"
+            aria-label={l10n('overlaySettings.accessible.width')}
             value={settings.width}
             onChange={(e) => update({ width: Number(e.target.value) })}
           >
             {[380, 420, 440].map((n) => (
               <option key={n} value={n}>
-                {n} px
+                {l10n('overlaySettings.message.px', { n })}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Text size{' '}
+          {l10n('overlaySettings.text.textSize')}{' '}
           <select
-            aria-label="Text size"
+            aria-label={l10n('overlaySettings.accessible.textSize')}
             value={settings.scale}
             onChange={(e) => update({ scale: Number(e.target.value) })}
           >
@@ -182,9 +204,9 @@ function OverlaySettings({
           </select>
         </label>
         <label>
-          Background opacity{' '}
+          {l10n('overlaySettings.text.backgroundOpacity')}{' '}
           <select
-            aria-label="Background opacity"
+            aria-label={l10n('overlaySettings.accessible.backgroundOpacity')}
             value={settings.opacity}
             onChange={(e) => update({ opacity: Number(e.target.value) })}
           >
@@ -203,18 +225,16 @@ function OverlaySettings({
             .catch((e) => setError(String(e)))
         }
       >
-        <UnlockKeyhole size={16} /> Unlock and recenter overlay
+        <UnlockKeyhole size={16} />
+        {l10n('overlaySettings.action.unlockRecenterOverlay')}
       </button>
       <button onClick={() => void carrierAction('top-right').catch((e) => setError(String(e)))}>
-        Top right
+        {l10n('overlaySettings.action.topRight')}
       </button>
       <button onClick={() => void carrierAction('bottom-right').catch((e) => setError(String(e)))}>
-        Bottom right
+        {l10n('overlaySettings.action.bottomRight')}
       </button>
-      <p>
-        Drag the overlay header to move it. Click-through disables its buttons; unlock it here. It
-        stays above desktop windows while FrameShift is running.
-      </p>
+      <p>{l10n('overlaySettings.text.dragOverlayHeader')}</p>
       {error && <p role="alert">{error}</p>}
     </section>
   );
@@ -228,6 +248,7 @@ export function FleetCarrier({
   demo: boolean;
   settingsRequest?: number;
 }) {
+  const { t: l10n } = useTranslation(['trade', 'common']);
   const view = useCarrierView();
   const carrier = ownedCarrier(c?.carrier);
   const [tab, setTab] = useState('Overview'),
@@ -251,12 +272,14 @@ export function FleetCarrier({
       <header className="carrier-page-title">
         <Ship size={32} />
         <div>
-          <h1>Fleet Carrier</h1>
-          <p>Your carrier, scheduled jumps and available services</p>
+          <h1>{l10n('fleetCarrier.heading.fleetCarrier')}</h1>
+          <p>{l10n('fleetCarrier.text.carrierScheduledJumps')}</p>
         </div>
       </header>
-      {demo && <p className="carrier-replay">SIMULATED REPLAY · separate from your live carrier</p>}
-      <nav aria-label="Carrier views" className="carrier-tabs">
+      {demo && (
+        <p className="carrier-replay">{l10n('fleetCarrier.text.simulatedReplaySeparate')}</p>
+      )}
+      <nav aria-label={l10n('fleetCarrier.accessible.carrierViews')} className="carrier-tabs">
         {carrierTabs.map((name) => (
           <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
             {name}
@@ -265,41 +288,45 @@ export function FleetCarrier({
       </nav>
       {!c ? (
         <section className="carrier-panel">
-          <h2>Select a Commander</h2>
-          <p>Select an imported Commander to view their carrier.</p>
+          <h2>{l10n('fleetCarrier.heading.selectCommander')}</h2>
+          <p>{l10n('fleetCarrier.text.selectImportedCommander')}</p>
         </section>
       ) : !carrier ? (
         <section className="carrier-panel">
-          <h2>No owned carrier recorded</h2>
-          <p>
-            Open your carrier management screen in Elite to refresh its details. Visiting another
-            carrier does not establish ownership.
-          </p>
+          <h2>{l10n('fleetCarrier.heading.noOwnedCarrier')}</h2>
+          <p>{l10n('fleetCarrier.text.openCarrierManagement')}</p>
         </section>
       ) : (
         <>
-          <section className="carrier-hero" aria-label="Owned carrier">
+          <section
+            className="carrier-hero"
+            aria-label={l10n('fleetCarrier.accessible.ownedCarrier')}
+          >
             <div>
               <h2>
-                {carrier.name ?? 'Carrier name unknown'}{' '}
-                <small>· {carrier.callsign ?? 'Callsign unknown'}</small>
+                {carrier.name ?? l10n('fleetCarrier.heading.carrierNameUnknown')}{' '}
+                <small>· {carrier.callsign ?? l10n('fleetCarrier.text.callsignUnknown')}</small>
               </h2>
-              <p>{carrier.location ?? 'Location unknown'}</p>
+              <p>{carrier.location ?? l10n('fleetCarrier.text.locationUnknown')}</p>
             </div>
           </section>
           {tab === 'Overview' && (
             <div className="carrier-overview">
               <section className="carrier-panel carrier-jump">
                 <h2>
-                  <Navigation size={20} /> Scheduled jump
+                  <Navigation size={20} />
+                  {l10n('fleetCarrier.heading.scheduledJump')}
                 </h2>
                 <p className="carrier-route">
-                  {carrier.jump?.origin ?? 'Origin unknown'} <span>→</span>{' '}
-                  {carrier.jump?.destination ?? 'Destination unknown'}
+                  {carrier.jump?.origin ?? l10n('fleetCarrier.text.originUnknown')} <span>→</span>{' '}
+                  {carrier.jump?.destination ?? l10n('fleetCarrier.text.destinationUnknown')}
                 </p>
                 <CarrierCountdown carrier={carrier} />
                 {carrier.jump?.destination && (
-                  <CopyButton text={carrier.jump.destination} label="Copy destination" />
+                  <CopyButton
+                    text={carrier.jump.destination}
+                    label={l10n('fleetCarrier.label.copyDestination')}
+                  />
                 )}
               </section>
               <aside className="carrier-stats">
@@ -313,15 +340,15 @@ export function FleetCarrier({
                 <div className="carrier-panel">
                   <Boxes size={28} />
                   <div>
-                    <span>Free capacity</span>
+                    <span>{l10n('fleetCarrier.text.freeCapacity')}</span>
                     <strong>{count(carrier.stats?.SpaceUsage?.FreeSpace, 't')}</strong>
                   </div>
                 </div>
                 <div className="carrier-panel">
                   <DoorOpen size={28} />
                   <div>
-                    <span>Docking access</span>
-                    <strong>{carrier.stats?.DockingAccess ?? 'Unknown'}</strong>
+                    <span>{l10n('fleetCarrier.text.dockingAccess')}</span>
+                    <strong>{carrier.stats?.DockingAccess ?? l10n('common:status.unknown')}</strong>
                   </div>
                 </div>
               </aside>
@@ -330,37 +357,40 @@ export function FleetCarrier({
           {tab !== 'Jump history' && (
             <section className="carrier-panel">
               <h2>
-                <Wrench size={20} /> Available services
+                <Wrench size={20} />
+                {l10n('fleetCarrier.heading.availableServices')}
               </h2>
               <ServiceTiles carrier={carrier} full={tab === 'Services'} />
               <p className="carrier-note">
-                Last recorded status ·{' '}
+                {l10n('fleetCarrier.text.lastRecordedStatus')}{' '}
                 {carrier.updated
                   ? new Date(carrier.updated).toLocaleString()
-                  : 'Update time unknown'}
+                  : l10n('fleetCarrier.text.updateTimeUnknown')}
               </p>
             </section>
           )}
           {tab === 'Jump history' && (
             <section className="carrier-panel">
-              <h2>Jump history</h2>
+              <h2>{l10n('fleetCarrier.heading.jumpHistory')}</h2>
               <div className="carrier-history">
                 {carrier.history.length ? (
                   carrier.history.map((row, i) => (
                     <div key={`${row.timestamp}:${i}`}>
                       <time>{new Date(row.timestamp ?? '').toLocaleString()}</time>
-                      <strong>{row.destination ?? 'Destination unknown'}</strong>
+                      <strong>
+                        {row.destination ?? l10n('fleetCarrier.text.destinationUnknown')}
+                      </strong>
                       <span>
                         {row.status === 'completed'
-                          ? 'Confirmed'
+                          ? l10n('fleetCarrier.text.confirmed')
                           : row.status === 'cancelled'
-                            ? 'Cancelled'
-                            : 'Requested'}
+                            ? l10n('fleetCarrier.text.cancelled')
+                            : l10n('fleetCarrier.text.requested')}
                       </span>
                     </div>
                   ))
                 ) : (
-                  <p>No recorded jump history.</p>
+                  <p>{l10n('fleetCarrier.text.noRecordedJump')}</p>
                 )}
               </div>
             </section>
@@ -369,7 +399,8 @@ export function FleetCarrier({
       )}
       <section className="carrier-panel carrier-controls">
         <label>
-          <Monitor size={20} /> Show jump overlay{' '}
+          <Monitor size={20} />
+          {l10n('fleetCarrier.text.showJumpOverlay')}{' '}
           <input
             type="checkbox"
             disabled={!desktop}
@@ -378,24 +409,21 @@ export function FleetCarrier({
           />
         </label>
         <button onClick={() => setShowSettings((v) => !v)} aria-expanded={showSettings}>
-          <Settings2 size={18} /> Overlay settings
+          <Settings2 size={18} />
+          {l10n('fleetCarrier.action.overlaySettings')}
         </button>
       </section>
       {!desktop && (
-        <p className="carrier-note">
-          The separate desktop overlay is available in the Windows app.
-        </p>
+        <p className="carrier-note">{l10n('fleetCarrier.text.separateDesktopOverlay')}</p>
       )}
       {showSettings && <OverlaySettings settings={view.settings} configure={view.configure} />}
       {view.error && <p role="alert">{view.error}</p>}
-      <p className="carrier-note">
-        The saved countdown continues when Elite closes. Changes and arrival await a new game
-        update.
-      </p>
+      <p className="carrier-note">{l10n('fleetCarrier.text.savedCountdownContinues')}</p>
     </div>
   );
 }
 export function CarrierOverlay() {
+  const { t: l10n } = useTranslation('trade');
   const view = useCarrierView(),
     { carrier, settings } = view;
   const [error, setError] = useState('');
@@ -404,7 +432,7 @@ export function CarrierOverlay() {
   return (
     <section
       className="carrier-floating"
-      aria-label="Carrier jump overlay"
+      aria-label={l10n('carrierOverlay.accessible.carrierJumpOverlay')}
       style={{ '--carrier-opacity': settings.opacity, '--carrier-scale': settings.scale }}
     >
       <header
@@ -414,30 +442,39 @@ export function CarrierOverlay() {
         }}
       >
         <Ship size={22} aria-hidden="true" />
-        <strong>{carrier?.name ?? 'Fleet Carrier'}</strong>
+        <strong>{carrier?.name ?? l10n('carrierOverlay.text.fleetCarrier')}</strong>
         <button
-          aria-label={settings.locked ? 'Unlock overlay position' : 'Lock overlay position'}
+          aria-label={
+            settings.locked
+              ? l10n('carrierOverlay.accessible.unlockOverlayPosition')
+              : l10n('carrierOverlay.accessible.lockOverlayPosition')
+          }
           onClick={() => void view.configure({ ...settings, locked: !settings.locked })}
         >
           {settings.locked ? <LockKeyhole size={16} /> : <UnlockKeyhole size={16} />}
         </button>
-        <button aria-label="Open carrier overlay settings" onClick={() => action('settings')}>
+        <button
+          aria-label={l10n('carrierOverlay.accessible.openCarrierOverlay')}
+          onClick={() => action('settings')}
+        >
           <Settings2 size={16} />
         </button>
         <button
-          aria-label="Hide carrier overlay"
+          aria-label={l10n('carrierOverlay.accessible.hideCarrierOverlay')}
           onClick={() => void view.configure({ ...settings, visible: false })}
         >
           <X size={18} />
         </button>
       </header>
-      {view.demo && <small className="carrier-replay">SIMULATED REPLAY</small>}
+      {view.demo && (
+        <small className="carrier-replay">{l10n('carrierOverlay.text.simulatedReplay')}</small>
+      )}
       {carrier ? (
         <CarrierCountdown carrier={carrier} overlay />
       ) : (
         <div className="carrier-overlay-empty">
           <Ship size={32} />
-          <p>No owned carrier recorded for this Commander</p>
+          <p>{l10n('carrierOverlay.text.noOwnedCarrier')}</p>
         </div>
       )}
       {settings.services && <ServiceTiles carrier={carrier} compact />}

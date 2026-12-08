@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { explorerHistory } from '../../lib/explorer-workspace';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -82,6 +83,7 @@ export function ExplorerHistory({
   index: ExplorerIndex;
   onClose: () => void;
 }) {
+  const { t: l10n } = useTranslation(['exploration', 'common']);
   // The full history stays in the database; it is read when this view opens, and again when a new observation arrives.
   const history = useQuery({
     queryKey: ['explorer_history', commander?.id, commander?.explorer?.latest_id],
@@ -130,21 +132,21 @@ export function ExplorerHistory({
     );
   return (
     <StudioModal
-      title="Exploration History & Discoveries"
+      title={l10n('explorerHistory.title.explorationHistoryDiscoveries')}
       wide
       onClose={onClose}
       actions={
         <>
           <button onClick={exportRows}>
             <Download size={15} />
-            Export filtered CSV
+            {l10n('explorerHistory.action.exportFilteredCsv')}
           </button>
-          <button onClick={onClose}>Close</button>
+          <button onClick={onClose}>{l10n('common:actions.close')}</button>
         </>
       }
     >
       <div className="explorer-operations">
-        <nav className="ex-tabs" aria-label="History views">
+        <nav className="ex-tabs" aria-label={l10n('explorerHistory.accessible.historyViews')}>
           {['History', 'Checklist', 'Sales'].map((t) => (
             <button
               key={t}
@@ -161,9 +163,9 @@ export function ExplorerHistory({
         </nav>
         <div className="ex-toolbar">
           <label>
-            Search system, body, species
+            {l10n('explorerHistory.text.searchSystemBody')}
             <input
-              aria-label="Search exploration history"
+              aria-label={l10n('explorerHistory.accessible.searchExplorationHistory')}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -172,19 +174,21 @@ export function ExplorerHistory({
             />
           </label>
           <label>
-            Recorded date
+            {l10n('explorerHistory.text.recordedDate')}
             <input
               type="date"
-              aria-label="History date"
+              aria-label={l10n('explorerHistory.accessible.historyDate')}
               value={date}
               onChange={(e) => setDate(e.target.value)}
             />
           </label>
           {tab === 'History' && (
             <label>
-              Category
+              {l10n('explorerHistory.text.category')}
               <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option>All categories</option>
+                <option value={'All categories'}>
+                  {l10n('explorerHistory.option.allCategories')}
+                </option>
                 {[...new Set(historyRows.map((r) => r.event))].sort().map((e) => (
                   <option key={e}>{e}</option>
                 ))}
@@ -193,13 +197,11 @@ export function ExplorerHistory({
           )}
         </div>
         {tab === 'History' && history.isError && (
-          <Note>History could not be read: {String(history.error)}</Note>
+          <Note>
+            {l10n('explorerHistory.message.historyCouldNot', { value: String(history.error) })}
+          </Note>
         )}
-        <Note>
-          Personal journal observations only. New to this Commander does not mean a new global
-          discovery. Region completeness is unavailable; regions are displayed only where a Codex
-          journal event supplied one.
-        </Note>
+        <Note>{l10n('explorerHistory.text.personalJournalObservations')}</Note>
         <div className="ex-table-wrap">
           <table>
             <thead>
@@ -216,39 +218,46 @@ export function ExplorerHistory({
                 <tr key={r.id}>
                   <td>{r.timestamp}</td>
                   <td>
-                    {r.system || 'Not supplied'}
+                    {r.system || l10n('explorerHistory.text.notSupplied')}
                     <small>{r.body || ''}</small>
                   </td>
                   <td>
                     {r.title}
                     {r.species && <small>{r.species}</small>}
                     {r.name && <small>{r.name}</small>}
-                    {r.region && <small>Recorded Codex region: {r.region}</small>}
+                    {r.region && (
+                      <small>
+                        {l10n('explorerHistory.message.recordedCodexRegion', { region: r.region })}
+                      </small>
+                    )}
                     {tab === 'Sales' && <strong>{known(r.total, ' Cr')}</strong>}
                   </td>
                   <td>
-                    <Status kind="good">Journal confirmed</Status>
+                    <Status kind="good">{l10n('explorerHistory.text.journalConfirmed')}</Status>
                     {r.progress != null && <small>{r.progress} / 3</small>}
                   </td>
                   <td>
-                    <CopyText value={r.system || ''} label="Copy system" />
+                    <CopyText
+                      value={r.system || ''}
+                      label={l10n('explorerHistory.label.copySystem')}
+                    />
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        {!rows.length && <Note>No matching recorded history.</Note>}
+        {!rows.length && <Note>{l10n('explorerHistory.text.noMatchingRecorded')}</Note>}
         <div className="ex-pagination">
-          <span>{rows.length} observations</span>
+          <span>{l10n('explorerHistory.message.observations', { length: rows.length })}</span>
           <button disabled={!p} onClick={() => setPage(p - 1)}>
-            Previous
+            {l10n('explorerHistory.action.previous')}
           </button>
           <span>
             {p + 1} / {Math.max(1, Math.ceil(rows.length / 30))}
           </span>
           <button disabled={(p + 1) * 30 >= rows.length} onClick={() => setPage(p + 1)}>
-            Next
+            {l10n('common:actions.next')}
           </button>
         </div>
       </div>

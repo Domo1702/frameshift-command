@@ -1,4 +1,5 @@
 import type { Commander } from './types';
+import { surfaceLabels } from '../localization/locales/en-GB/overlay.json';
 
 export type SurfaceTarget = {
   mode?: 'material';
@@ -20,6 +21,7 @@ export type NavigationStatus =
 export type SurfaceNavigation = {
   status: NavigationStatus;
   message: string;
+  messageKey: keyof typeof surfaceLabels;
   body?: string;
   latitude?: number;
   longitude?: number;
@@ -31,6 +33,7 @@ export type SurfaceNavigation = {
   age?: number;
   timestamp?: string;
   context?: string;
+  contextKey?: 'onFoot' | 'srv' | 'ship';
 };
 export const degrees = (radians: number) => (radians * 180) / Math.PI;
 const radians = (angle: number) => (angle * Math.PI) / 180;
@@ -115,19 +118,25 @@ export function surfaceNavigation(
     staleSeconds?: number;
   } = {},
 ): SurfaceNavigation {
-  if (!target) return { status: 'stopped', message: 'Select a surface location in Materials' };
+  if (!target)
+    return { status: 'stopped', message: surfaceLabels.selectTarget, messageKey: 'selectTarget' };
   if (
     c?.mode === 'Legacy' &&
     (target.compatibility?.includes('4.0') || target.compatibility === 'Live')
   )
-    return { status: 'lost', message: 'This source uses Live terrain; select a Legacy location' };
+    return { status: 'lost', message: surfaceLabels.legacyTerrain, messageKey: 'legacyTerrain' };
   if (!c || c.id !== options.activeId)
     return {
       status: 'lost',
-      message: 'Navigation data unavailable — selected Commander is not the active journal profile',
+      message: surfaceLabels.inactiveCommander,
+      messageKey: 'inactiveCommander',
     };
   if (key(c.system?.StarSystem) !== key(target.systemName))
-    return { status: 'wrong-system', message: 'Travel to target system' };
+    return {
+      status: 'wrong-system',
+      message: surfaceLabels.wrongSystem,
+      messageKey: 'wrongSystem',
+    };
   const s = c.companion.Status;
   const timestamp = typeof s?.timestamp === 'string' ? s.timestamp : undefined;
   const stamp = Date.parse(timestamp ?? ''),
@@ -145,13 +154,21 @@ export function surfaceNavigation(
   )
     return {
       status: 'lost',
-      message: 'Navigation data unavailable',
+      message: surfaceLabels.lost,
+      messageKey: 'lost',
       timestamp,
       age: Number.isFinite(age) ? Math.max(0, age) : undefined,
     };
   const body = typeof s.BodyName === 'string' ? s.BodyName : '';
   if (body && bodyKey(target.systemName, body) !== bodyKey(target.systemName, target.bodyName))
-    return { status: 'wrong-body', message: 'Travel to target planet', body, timestamp, age };
+    return {
+      status: 'wrong-body',
+      message: surfaceLabels.wrongBody,
+      messageKey: 'wrongBody',
+      body,
+      timestamp,
+      age,
+    };
   const flags = Number(s.Flags);
   if (
     !body ||
@@ -166,7 +183,8 @@ export function surfaceNavigation(
   )
     return {
       status: 'waiting',
-      message: 'Waiting for planetary coordinates',
+      message: surfaceLabels.waiting,
+      messageKey: 'waiting',
       body,
       timestamp,
       age,
@@ -182,7 +200,8 @@ export function surfaceNavigation(
   const arrived = nav.distance != null && nav.distance <= (options.arrival ?? 100);
   return {
     status: arrived ? 'arrived' : 'active',
-    message: arrived ? 'TARGET REACHED' : 'On target planet',
+    message: arrived ? surfaceLabels.arrived : surfaceLabels.onPlanet,
+    messageKey: arrived ? 'arrived' : 'onPlanet',
     body,
     latitude: s.Latitude,
     longitude: s.Longitude,
@@ -194,5 +213,6 @@ export function surfaceNavigation(
     timestamp,
     age: Math.max(0, age),
     context: Number(s.Flags2) & 1 ? 'On foot' : flags & (1 << 26) ? 'SRV' : 'Ship / approach',
+    contextKey: Number(s.Flags2) & 1 ? 'onFoot' : flags & (1 << 26) ? 'srv' : 'ship',
   };
 }

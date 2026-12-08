@@ -25,6 +25,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Localization resources and contribution tooling
+        run: |
+          npm run i18n:check
+          node --test scripts/i18n.test.mjs
       # Known advisories in npm dependencies, development tools included (finding 86).
       - name: Dependency audit
         run: npm audit --audit-level=moderate

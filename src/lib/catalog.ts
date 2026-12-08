@@ -259,6 +259,7 @@ export const moduleBySymbol = new Map(
   catalog.modules.filter((m) => !m.preEngineered).map((m) => [m.symbol.toLowerCase(), m]),
 );
 export const materialBySymbol = new Map(catalog.materials.map((m) => [m.symbol, m]));
+export const materialTerminologyRows = raw.materials;
 export const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 export const materialByName = new Map(catalog.materials.map((m) => [normalize(m.name), m]));
 // FDevIDs includes journal aliases and armour that the bounded fitting catalog does not.
@@ -282,7 +283,8 @@ export const journalSymbol = (value: unknown) =>
         .toLowerCase()
     : '';
 const componentNames = new Map<string, string[]>();
-for (const row of csvRows(outfittingText)) {
+const outfittingRows = csvRows(outfittingText);
+for (const row of outfittingRows) {
   const key = row[1].toLowerCase();
   const previous = componentNames.get(key);
   // Reward variants can share a journal symbol with regular modules. A symbol alone
@@ -291,6 +293,12 @@ for (const row of csvRows(outfittingText)) {
     componentNames.set(key, row);
 }
 const shipyardRows = csvRows(shipyardText);
+export const shipTerminologyRows = shipyardRows.map(([id, symbol, name]) => ({ id, symbol, name }));
+export const moduleTerminologyRows = outfittingRows.map(([id, symbol, , name]) => ({
+  id,
+  symbol,
+  name,
+}));
 const shipNames = new Map(shipyardRows.map((r) => [journalSymbol(r[1]), r[2]]));
 // FDevIDs journal identifiers differ from Coriolis hull keys. Resolve only exact
 // identities/names; keep unknown ships unsupported rather than guessing a hull.
@@ -319,7 +327,7 @@ export function shipJournalSymbol(value: unknown): string {
   const key = shipCatalogKey(value);
   return (key && journalShips.get(key)) || journalSymbol(value);
 }
-const outfittingIds = new Map(csvRows(outfittingText).map((r) => [Number(r[0]), r]));
+const outfittingIds = new Map(outfittingRows.map((r) => [Number(r[0]), r]));
 export function hasOutfittingIdentity(module: Module): boolean {
   const reference = module.edID == null ? undefined : outfittingIds.get(module.edID);
   return (

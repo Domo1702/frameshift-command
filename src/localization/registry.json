@@ -1,0 +1,68 @@
+{
+  "en-GB": {
+    "nativeName": "English",
+    "englishName": "English",
+    "direction": "ltr",
+    "osAliases": ["en"],
+    "gameAliases": ["English/UK", "English/GB", "English/US"],
+    "readiness": "available",
+    "supertonicCode": "en",
+    "modelLanguage": true,
+    "speechImplemented": true
+  },
+  "de-DE": {
+    "nativeName": "Deutsch",
+    "englishName": "German",
+    "direction": "ltr",
+    "osAliases": ["de"],
+    "gameAliases": ["German/DE"],
+    "readiness": "preview",
+    "supertonicCode": "de",
+    "modelLanguage": true,
+    "speechImplemented": true
+  },
+  "fr-FR": {
+    "nativeName": "Français",
+    "englishName": "French",
+    "direction": "ltr",
+    "osAliases": ["fr"],
+    "gameAliases": ["French/FR"],
+    "readiness": "preview",
+    "supertonicCode": "fr",
+    "modelLanguage": true,
+    "speechImplemented": true
+  },
+  "es-ES": {
+    "nativeName": "Español",
+    "englishName": "Spanish",
+    "direction": "ltr",
+    "osAliases": ["es"],
+    "gameAliases": ["Spanish/ES"],
+    "readiness": "preview",
+    "supertonicCode": "es",
+    "modelLanguage": true,
+    "speechImplemented": true
+  },
+  "ru-RU": {
+    "nativeName": "Русский",
+    "englishName": "Russian",
+    "direction": "ltr",
+    "osAliases": ["ru"],
+    "gameAliases": ["Russian/RU"],
+    "readiness": "preview",
+    "supertonicCode": "ru",
+    "modelLanguage": true,
+    "speechImplemented": true
+  },
+  "pt-BR": {
+    "nativeName": "Português (Brasil)",
+    "englishName": "Brazilian Portuguese",
+    "direction": "ltr",
+    "osAliases": ["pt"],
+    "gameAliases": ["Portuguese/BR", "Brazilian Portuguese/BR", "Portuguese/Brazil"],
+    "readiness": "preview",
+    "supertonicCode": "pt",
+    "modelLanguage": true,
+    "speechImplemented": true
+  }
+}

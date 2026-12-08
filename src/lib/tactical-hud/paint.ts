@@ -1,3 +1,5 @@
+import { tHud } from './copy';
+import { translator } from '../../localization/i18n';
 import { referenceSize } from './model';
 import { projectPanelArtwork, context2d } from './perspective';
 import { tones, type Card, type Icon } from './skin';
@@ -292,8 +294,8 @@ class Painter {
     this.meter(right, 164, this.w - right - 22, progress / 3, 3, '#39fcb0', false);
     for (const [i, [icon, label, value]] of (
       [
-        ['sign', 'BIOLOGICAL SIGNALS', '5'],
-        ['planet', 'CURRENT BODY', body],
+        ['sign', tHud('biologicalSignals'), '5'],
+        ['planet', tHud('currentBody'), body],
         [
           'info',
           progress === 3
@@ -366,7 +368,7 @@ class Painter {
     };
     value(
       'OWN SHIELDS',
-      graphic.shields ? 'Online' : 'Offline',
+      graphic.shields ? tHud('online') : tHud('offline'),
       'shieldBlue',
       75,
       graphic.shields ? tones.cyan : tones.red,
@@ -506,7 +508,7 @@ class Painter {
     }
     this.bevel(2, 3, this.w - 5, this.h - 6, { cut: 5, color: '#bb701b', soft: true });
     this.text(
-      'D E M O   D A T A',
+      tHud('demoData'),
       this.w / 2,
       this.h / 2,
       11,
@@ -548,7 +550,7 @@ class Painter {
   notifications() {
     this.bevel(5, 5, this.w - 10, this.h - 10, { cut: 15, soft: true });
     this.icon('radio', 25, 16, 36, 27);
-    this.text('LIVE NOTIFICATIONS', 74, 27, 20, light, 241, 'left', 550);
+    this.text(tHud('liveNotices'), 74, 27, 20, light, 241, 'left', 550);
     this.streak(this.w * 0.09, 45, this.w * 0.84);
   }
   noticeRow(notice: Extract<Graphic, { kind: 'notice-row' }>['item']) {
@@ -616,6 +618,7 @@ function render(card: Card, atlas: HTMLImageElement) {
   const { design, title, graphic, accent, opacity, background, fontSize, border, glow, angles } =
     card;
   const key = JSON.stringify([
+    translator.engine.language,
     design.width,
     design.height,
     title,

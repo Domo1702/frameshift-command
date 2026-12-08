@@ -1,0 +1,134 @@
+{
+  "explorerBiology": {
+    "title": {
+      "currentBody": "Le corps actuel",
+      "trackedSpecies": "Spécies traquées",
+      "surfaceTrackerSampling": "Surface Tracker et Sampling",
+      "exobiologyAssistant": "Assistant Exobiologique",
+      "openCompactNative": "Tracker indigène ouvert",
+      "nativeWindowsApp": "Native Windows app requise",
+      "biologicalSurvey": "Enquête biologique ( {{length}} )",
+      "biologicalEvidence": "Evidence biologique"
+    },
+    "text": {
+      "selectedBody": "Le corps sélectionné",
+      "unknownClass": "Une classe inconnue",
+      "possibilitiesNarrowAfter": "Possibilités étroites après DSS et l'identification des espèces. * Incomplète sous-total ou gamme de référence du genre. valeurs de base excluent les bonus de découverte et ne sont pas recueillies crédits.",
+      "genusSignalsAlone": "Seuls les signaux de genre ne identifient pas une espèce. seuls ScanOrganic peut avancer l'échantillonnage.",
+      "thematicIllustrationSurface": "Illustration thématique · carte de surface inaccessible",
+      "selectBodyInspect": "Sélectionnez un corps pour inspecter les preuves biologiques enregistrées.",
+      "partialUnknown": "Partiel / inconnu",
+      "analysed": "Analyse",
+      "progress": "En progrès",
+      "noScanorganicObservation": "Pas d'observation scanorganique pour ce corps céleste.Découvrir une espèce avec l'échantillon en jeu."
+    },
+    "accessible": {
+      "exobiologyBody": "Le corps exobiologique"
+    },
+    "option": {
+      "selectRecordedBody": "Sélectionnez un corps enregistré",
+      "body": "Corps {{BodyID}}"
+    },
+    "heading": {
+      "noBodySelected": "Pas de corps sélectionné",
+      "noJournalRecorded": "Aucune espèce enregistrée"
+    },
+    "label": {
+      "atmosphere": "Atmosphère",
+      "gravity": "Gravité",
+      "surfaceTemperature": "Température de surface",
+      "biologicalSignals": "Signaux biologiques",
+      "surveyEvidence": "Les preuves d'enquête",
+      "possibleBodyBase": "Possible base corporelle",
+      "sampleProgress": "Le progrès de l’échantillon",
+      "baseEstimate": "Évaluation de base"
+    },
+    "action": {
+      "openBodyDetails": "Les détails du corps ouvert",
+      "showPredictions": "Afficher les prédictions",
+      "surfaceTracker": "Suivi de surface",
+      "evidence": "Les preuves",
+      "inspectSampling": "Vérification de l’échantillon",
+      "trackSpecies": "Track espèces",
+      "openSurfaceTracker": "Surface Tracker ouvert",
+      "popOutTracker": "Tracker de pop-out",
+      "track": "Suivre"
+    },
+    "message": {
+      "model": "Modèle {{model}} · base {{value2}}",
+      "journal": "Journal · {{value}}",
+      "modelWithModel": "Modèle {{model}} . aucun bonus de probabilité, variante ou première découverte n'est conclu. complétité du Codex régional n'est pas disponible sans un ensemble de données de limites autorisées."
+    }
+  },
+  "compass": {
+    "text": {
+      "waitingForFresh": "Attendre une position de surface fraîche sur le corps d'échantillonnage.",
+      "distancesFollowSpherical": "Les distances suivent le modèle de surface sphérique. Confirmez le terrain et l'éligibilité des échantillons dans le jeu."
+    }
+  },
+  "exobiologyIntelligence": {
+    "heading": {
+      "exobiologyIntelligence": "Intelligence exobiologique",
+      "biologicalCompass": "Compass biologique",
+      "surfaceWaypoints": "Surface des points",
+      "organicRecords": "Les enregistrements organiques",
+      "vistaGenomicsSales": "Vue des ventes génomiques",
+      "isolatedReplay": "Réplay isolé"
+    },
+    "accessible": {
+      "exobiologyIntelligenceViews": "Exobiologie Intelligence Vues",
+      "exobiologyPresets": "Exobiologie prédécesse"
+    },
+    "text": {
+      "connectLiveCommander": "Connectez un Commandant en direct pour afficher les sondages enregistrés ou démarrer une expédition.",
+      "waitingForJournal": "En attendant des rapports de journaux sur les corps céleste dans le système actuel.",
+      "signalsUnreported": "Les signaux non rapportés",
+      "unknownSpecies": "Espèces inconnues",
+      "analysisObserved": " • Analyse observée",
+      "referenceValuesSpacing": "Valeurs de référence et espaces du catalogue des faits EDDI combinés. Dataset EDDI-facts-2026-10-23.",
+      "sample": "Échantillon ",
+      "coordinateUnavailable": "Coordonner inaccessible",
+      "at": " à",
+      "firstLoggedEligibility": "L'éligibilité d'une première connexion reste inédite jusqu'à ce que Vista Genomics enregistre un paiement.",
+      "stationUnreported": "Station non rapportée",
+      "speciesUnreported": "Les espèces non rapportées",
+      "base": " La base",
+      "bonus": " Le bonus",
+      "uniqueRecordedMatch": "Un match unique enregistré",
+      "attributionUnresolved": "L’attribution non résolue",
+      "footSrvEligibility": "On-foot et SRV éligibilité sont dans Visibilité. la position du panneau et la visibilité sont dans l'éditeur Layout.",
+      "reconciliationHistory": "Histoire de la réconciliation"
+    },
+    "action": {
+      "openHudLayout": "Ouverture HUD éditeur de layout",
+      "useCurrentPosition": "Utiliser la position actuelle",
+      "saveWaypoint": "Réservez le waypoint",
+      "mark": "Marque ",
+      "startExpedition": "Début de l’expédition",
+      "renameExpedition": "Renommée expédition",
+      "pauseExpedition": "Expédition de pause",
+      "resumeExpedition": "Résumé de l'expédition",
+      "awaitVistaSale": "Attendre la vente",
+      "completeExpedition": "Expédition complète",
+      "export": "Exportation ",
+      "exportRedactedDiagnostics": "Les diagnostics d'exportation rédigés",
+      "loadReplay": "Résumé Replay",
+      "previousEvent": "Événement précédent",
+      "nextEvent": "Suivant Événement"
+    },
+    "label": {
+      "searchBiologicalReference": "Recherche de référence biologique",
+      "genus": "Genre",
+      "waypointName": "Le nom de Waypoint",
+      "waypointLatitude": "Le point latitude",
+      "waypointLongitude": "La longueur de la route",
+      "expeditionName": "Nom de l’expédition",
+      "viewExpedition": "Voir l’expédition",
+      "distanceUnits": "Unités de distance",
+      "exobiologyReplayScenario": "Scénario de réplay exobiologique"
+    },
+    "option": {
+      "allGenera": "Toutes les générations"
+    }
+  }
+}

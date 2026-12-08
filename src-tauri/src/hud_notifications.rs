@@ -133,6 +133,10 @@ pub struct Notice {
     pub priority: Priority,
     pub title: String,
     pub message: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub localized_title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub localized_detail: Option<crate::localization::LocalizedMessage>,
     pub icon: String,
     pub system: Option<String>,
     pub body: Option<String>,
@@ -166,6 +170,7 @@ pub struct Candidate {
     pub aggregate: Option<(String, u64)>,
     pub valid_until: Option<i64>,
     pub distinct_transition: bool,
+    pub localized_detail: Option<crate::localization::LocalizedMessage>,
 }
 
 impl Candidate {
@@ -187,6 +192,7 @@ impl Candidate {
             aggregate: None,
             valid_until: None,
             distinct_transition: false,
+            localized_detail: None,
         }
     }
 }
@@ -206,12 +212,92 @@ pub struct Counters {
 #[cfg_attr(not(feature = "desktop"), allow(dead_code))]
 pub struct Announcement {
     pub id: String,
-    pub spoken: String,
+    pub speech_key: &'static str,
     pub category: String,
     pub priority: Priority,
     pub created_at: i64,
     pub expires_at: i64,
     pub repeat: String,
+}
+
+fn speech_key(title: &str) -> Option<&'static str> {
+    Some(match title {
+        "IMPORTANT EVENTS MISSED" => "hud.importantEventsMissed",
+        "ROUTE UPDATED" => "hud.routeUpdated",
+        "HUD ACTIVITY CHANGED" => "hud.hudActivityChanged",
+        "COMBAT MISSION EXPIRING" => "hud.combatMissionExpiring",
+        "BIOLOGICAL SPECIES IDENTIFIED" => "hud.biologicalSpeciesIdentified",
+        "BIOLOGICAL SAMPLE LOGGED" => "hud.biologicalSampleLogged",
+        "ANALYSIS COMPLETE" => "hud.analysisComplete",
+        "SAMPLE PROGRESS UNCONFIRMED" => "hud.sampleProgressUnconfirmed",
+        "OUTSIDE RECORDED SAMPLE RANGES" => "hud.outsideRecordedSampleRanges",
+        "VISTA GENOMICS SALE RECORDED" => "hud.vistaGenomicsSaleRecorded",
+        "ORGANIC DATA STATUS UNCERTAIN" => "hud.organicDataStatusUncertain",
+        "EXOBIOLOGY EXPEDITION STARTED" => "hud.exobiologyExpeditionStarted",
+        "EXOBIOLOGY EXPEDITION PAUSED" => "hud.exobiologyExpeditionPaused",
+        "EXOBIOLOGY EXPEDITION RESUMED" => "hud.exobiologyExpeditionResumed",
+        "EXOBIOLOGY EXPEDITION INTERRUPTED" => "hud.exobiologyExpeditionInterrupted",
+        "EXPEDITION AWAITING SALE" => "hud.expeditionAwaitingSale",
+        "LIMPET ADVISORY" => "hud.limpetAdvisory",
+        "LIMPETS REPLENISHED" => "hud.limpetsReplenished",
+        "LOW LIMPETS" => "hud.lowLimpets",
+        "NO LIMPETS REMAIN" => "hud.noLimpetsRemain",
+        "CARGO HOLD FULL" => "hud.cargoHoldFull",
+        "CARGO HOLD FILLING" => "hud.cargoHoldFilling",
+        "MINING TRIP STARTED" => "hud.miningTripStarted",
+        "MINING TRIP PAUSED" => "hud.miningTripPaused",
+        "MINING TRIP RESUMED" => "hud.miningTripResumed",
+        "MINING TRIP COMPLETED" => "hud.miningTripCompleted",
+        "AWAITING MINING SALE" => "hud.awaitingMiningSale",
+        "COMMODITY SALE RECORDED" => "hud.commoditySaleRecorded",
+        "PRODUCTION MILESTONE" => "hud.productionMilestone",
+        "ESTIMATED VALUE MILESTONE" => "hud.estimatedValueMilestone",
+        "LOW FUEL" => "hud.lowFuel",
+        "LOW FUEL CLEARED" => "hud.lowFuelCleared",
+        "OVERHEATING" => "hud.overheating",
+        "FSD COOLDOWN COMPLETE" => "hud.fsdCooldownComplete",
+        "DESTINATION REACHED" => "hud.destinationReached",
+        "SHIELDS RESTORED" => "hud.shieldsRestored",
+        "SHIELDS OFFLINE" => "hud.shieldsOffline",
+        "HULL DAMAGE REPORTED" => "hud.hullDamageReported",
+        "HEAT DAMAGE REPORTED" => "hud.heatDamageReported",
+        "HEAT WARNING" => "hud.heatWarning",
+        "INTERDICTION REPORTED" => "hud.interdictionReported",
+        "ESCAPED INTERDICTION" => "hud.escapedInterdiction",
+        "FIGHTER DESTROYED" => "hud.fighterDestroyed",
+        "UNDER ATTACK" => "hud.underAttack",
+        "HIGH-VALUE BOUNTY AWARDED" => "hud.highValueBountyAwarded",
+        "BOUNTY AWARDED" => "hud.bountyAwarded",
+        "COMBAT BOND AWARDED" => "hud.combatBondAwarded",
+        "SYSTEM ENTERED" => "hud.systemEntered",
+        "ROUTE CLEARED" => "hud.routeCleared",
+        "DOCKED" => "hud.docked",
+        "UNDOCKED" => "hud.undocked",
+        "LANDING COMPLETE" => "hud.landingComplete",
+        "LIFTOFF" => "hud.liftoff",
+        "MATERIAL COLLECTED" => "hud.materialCollected",
+        "MATERIAL DISCOVERED" => "hud.materialDiscovered",
+        "CARGO COLLECTED" => "hud.cargoCollected",
+        "CARGO EJECTED" => "hud.cargoEjected",
+        "MINERAL REFINED" => "hud.mineralRefined",
+        "MOTHERLODE DETECTED" => "hud.motherlodeDetected",
+        "HIGH-YIELD PLATINUM" => "hud.highYieldPlatinum",
+        "PROSPECTOR ANALYSIS" => "hud.prospectorAnalysis",
+        "ASTEROID CRACKED" => "hud.asteroidCracked",
+        "ORGANIC SPECIMEN LOGGED" => "hud.organicSpecimenLogged",
+        "ORGANIC SAMPLE RECORDED" => "hud.organicSampleRecorded",
+        "ORGANIC ANALYSIS COMPLETE" => "hud.organicAnalysisComplete",
+        "BIOLOGICAL SIGNALS REPORTED" => "hud.biologicalSignalsReported",
+        "MISSION ACCEPTED" => "hud.missionAccepted",
+        "MISSION COMPLETED" => "hud.missionCompleted",
+        "MISSION FAILED" => "hud.missionFailed",
+        "MISSION ABANDONED" => "hud.missionAbandoned",
+        "MISSION REDIRECTED" => "hud.missionRedirected",
+        "PREFERRED MINERAL DETECTED" => "hud.preferredMineralDetected",
+        "PROSPECTOR ADVISORY" => "hud.prospectorAdvisory",
+        "EXCELLENT YIELD" => "hud.excellentYield",
+        _ => return None,
+    })
 }
 
 #[derive(Default)]
@@ -354,6 +440,27 @@ impl Engine {
             priority: item.priority,
             title: item.title.into(),
             message: item.message,
+            localized_title: match item.title {
+                "SHIELDS RESTORED" => Some("operations.shieldUp"),
+                "SHIELDS OFFLINE" => Some("operations.shieldDown"),
+                "HULL DAMAGE REPORTED" => Some("events.reportedHull"),
+                "HEAT DAMAGE REPORTED" => Some("operations.heatDamage"),
+                "HEAT WARNING" => Some("operations.overheating"),
+                "INTERDICTION REPORTED" => Some("operations.interdicted"),
+                "ESCAPED INTERDICTION" => Some("operations.escaped"),
+                "FIGHTER DESTROYED" => Some("operations.fighterDestroyed"),
+                "UNDER ATTACK" => Some("operations.attack"),
+                "BOUNTY AWARDED" => Some("operations.bounty"),
+                "HIGH-VALUE BOUNTY AWARDED" => Some("events.bountyHigh"),
+                "COMBAT BOND AWARDED" => Some("operations.bond"),
+                "LOW FUEL" => Some("events.fuelLow"),
+                "LOW LIMPETS" => Some("events.limpetsLow"),
+                "CARGO HOLD FULL" => Some("operations.cargoFull"),
+                "CARGO HOLD FILLING" => Some("operations.cargoFilling"),
+                _ => None,
+            }
+            .map(str::to_owned),
+            localized_detail: item.localized_detail,
             icon: item.icon.into(),
             system: system.map(str::to_owned),
             body: body.map(str::to_owned),
@@ -376,15 +483,17 @@ impl Engine {
                 self.missed.pop_front();
             }
         }
-        if eligible
-            && prefs.voice
-            && category.voice
-            && supports_voice(&notice.category)
-            && self.speech.len() < 3
-        {
+        let speech_key = speech_key(item.title);
+        if let Some(speech_key) = speech_key.filter(|_| {
+            eligible
+                && prefs.voice
+                && category.voice
+                && supports_voice(&notice.category)
+                && self.speech.len() < 3
+        }) {
             self.speech.push(Announcement {
                 id: notice.id.clone(),
-                spoken: notice.title.to_lowercase(),
+                speech_key,
                 category: notice.category.clone(),
                 priority: notice.priority,
                 created_at: now,

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   clearPowerplayCache,
   powerplayKeyConfigured,
@@ -12,6 +13,7 @@ import {
   usePowerIntelligencePrefs,
 } from '../../lib/use-powerplay-intelligence';
 export function PowerplaySettings() {
+  const { t: l10n } = useTranslation('settings');
   const { prefs, loaded, error } = usePowerIntelligencePrefs();
   const [key, setKey] = useState(''),
     [configured, setConfigured] = useState(false),
@@ -60,13 +62,12 @@ export function PowerplaySettings() {
     }
   }
   return (
-    <section className="pp-intelligence-settings" aria-label="Powerplay Intelligence settings">
-      <h3>Powerplay Intelligence</h3>
-      <p>
-        Read-only EliteHub Vault GraphQL. Anonymous access works without a key. Only search system
-        names, selected Power/state and pagination are sent; journals and Commander names are never
-        uploaded.
-      </p>
+    <section
+      className="pp-intelligence-settings"
+      aria-label={l10n('powerplaySettings.accessible.powerplayIntelligenceSettings')}
+    >
+      <h3>{l10n('powerplaySettings.heading.powerplayIntelligence')}</h3>
+      <p>{l10n('powerplaySettings.text.readOnlyElitehub')}</p>
       {error && <p role="alert">{error}</p>}
       <div className="pp-settings-toggles">
         {(
@@ -88,22 +89,22 @@ export function PowerplaySettings() {
         ))}
       </div>
       <label>
-        Preferred Power
+        {l10n('powerplaySettings.text.preferredPower')}
         <select
-          aria-label="Preferred Power"
+          aria-label={l10n('powerplaySettings.accessible.preferredPower')}
           value={prefs.preferredPower}
           onChange={(e) => save({ preferredPower: e.target.value })}
         >
-          <option value="">All Powers</option>
+          <option value="">{l10n('powerplaySettings.option.allPowers')}</option>
           {powers.map((p) => (
             <option key={p.name}>{p.name}</option>
           ))}
         </select>
       </label>
       <label>
-        Powerplay search radius
+        {l10n('powerplaySettings.text.powerplaySearchRadius')}
         <select
-          aria-label="Powerplay search radius"
+          aria-label={l10n('powerplaySettings.accessible.powerplaySearchRadius')}
           value={prefs.radius}
           onChange={(e) => save({ radius: Number(e.target.value) })}
         >
@@ -114,38 +115,36 @@ export function PowerplaySettings() {
           ))}
         </select>
       </label>
-      <p>
-        Automatic requests use a ten-minute cache. Manual refresh respects pacing, timeouts and
-        provider backoff. Replay and Legacy profiles do not initiate community queries.
-      </p>
+      <p>{l10n('powerplaySettings.text.automaticRequestsUse')}</p>
       <label>
-        Optional EliteHub API key
+        {l10n('powerplaySettings.text.optionalElitehubApi')}
         <input
           type="password"
           autoComplete="off"
           value={key}
           onChange={(e) => setKey(e.target.value)}
           maxLength={512}
-          placeholder={configured ? 'Key securely stored' : 'Not required for anonymous access'}
+          placeholder={
+            configured
+              ? l10n('powerplaySettings.placeholder.keySecurelyStored')
+              : l10n('powerplaySettings.placeholder.notRequiredFor')
+          }
           disabled={!desktop}
         />
       </label>
       <div className="pp-actions">
         <button disabled={!desktop || busy || !key.trim()} onClick={() => void credentials()}>
-          Store EliteHub key securely
+          {l10n('powerplaySettings.action.storeElitehubKey')}
         </button>
         <button disabled={!desktop || busy || !configured} onClick={() => void credentials(true)}>
-          Remove EliteHub key
+          {l10n('powerplaySettings.action.removeElitehubKey')}
         </button>
         <button disabled={busy} onClick={() => void clearCache()}>
-          Clear Powerplay community cache
+          {l10n('powerplaySettings.action.clearPowerplayCommunity')}
         </button>
       </div>
       {message && <p role="status">{message}</p>}
-      <p>
-        Vulnerability and historical change feeds are unavailable in the verified schema. SSE is
-        deferred; no background uploads or automatic Galaxy Map entry are implemented.
-      </p>
+      <p>{l10n('powerplaySettings.text.vulnerabilityHistoricalChange')}</p>
     </section>
   );
 }

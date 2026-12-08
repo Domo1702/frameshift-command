@@ -184,7 +184,9 @@ export function materialRows(
   category: MaterialCategory,
   filter: MaterialFilters,
   favorites: string[],
+  matchesLocalized?: (material: InventoryMaterial) => boolean,
 ) {
+  const search = normalize(filter.query);
   const rows = items.filter(
     (m) =>
       m.category === category &&
@@ -195,7 +197,9 @@ export function materialRows(
       (filter.family === 'All' ||
         m.family === filter.family ||
         materialDisplayFamily(m) === filter.family) &&
-      normalize(m.name + ' ' + m.symbol).includes(normalize(filter.query)),
+      (!filter.query.trim() ||
+        (!!search && normalize(m.name + ' ' + m.symbol).includes(search)) ||
+        matchesLocalized?.(m)),
   );
   const order = families[category];
   rows.sort((a, b) =>

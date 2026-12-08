@@ -53,6 +53,16 @@ export function PowerplayIntelligenceRuntime({
       category: 'powerplay',
       severity: notice.kind === 'powerplay-significant' ? 'high' : 'info',
       title: notice.title,
+      localizedCopy: {
+        title: notice.kind === 'powerplay-significant' ? 'events.powerChange' : 'events.powerRank',
+        ...(notice.power &&
+          notice.rank != null && {
+            detail: {
+              key: 'events.powerRankDetail',
+              values: { power: notice.power, rank: notice.rank },
+            },
+          }),
+      },
       description: notice.detail,
       system: c?.system?.StarSystem,
       systemKey: notificationSystemKey(c),

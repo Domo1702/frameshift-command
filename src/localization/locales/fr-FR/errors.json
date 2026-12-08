@@ -1,0 +1,14 @@
+{
+  "languageSave": "Impossible d’enregistrer vos paramètres de langue.",
+  "language": {
+    "unavailable": "Les paramètres linguistiques inaccessibles",
+    "mainWindow": "Changer les paramètres de langage à partir de la fenêtre principale",
+    "unsupported": "Choisissez une langue soutenue"
+  },
+  "native": {
+    "startupRecovery": "FrameShift Command n’a pas pu démarrer. Consultez la procédure de récupération de la base de données dans le fichier README.",
+    "renderingStopped": "FrameShift Command — affichage interrompu. Fermez puis rouvrez l’application.",
+    "hudRuntimeMissing": "L’exécutable du HUD manque dans cette version de FrameShift.",
+    "hudCompositionLost": "La surface d’affichage est devenue indisponible."
+  }
+}

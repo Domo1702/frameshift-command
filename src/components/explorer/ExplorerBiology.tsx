@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import { organicGameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
+import { useJournalGameTerms } from '../../localization/terminology/journal';
 import { useState } from 'react';
 import { Footprints, Leaf, Maximize2 } from 'lucide-react';
 import type { Commander } from '../../lib/types';
@@ -5,7 +8,6 @@ import {
   biologicalSignals,
   bodyOrganics,
   known,
-  organicName,
   organicValue,
   predictOrganics,
   text,
@@ -45,10 +47,13 @@ export function ExplorerBiology({
   onDetails: (b: IndexedBody) => void;
   onError: (e: string) => void;
 }) {
+  const { t: l10n } = useTranslation('exobiology');
+  const termLocale = useGameTermLocale();
   const [tracker, setTracker] = useState(false),
     [details, setDetails] = useState<string>();
   const rows = body ? bodyOrganics(index, body) : [];
   const selected = rows.find((r) => r.id === species) || rows.find((r) => !r.complete) || rows[0];
+  const gameTerms = useJournalGameTerms([selected?.evidence, ...rows.map((row) => row.evidence)]);
   const predictions = body ? predictOrganics(body, rows, index) : [];
   const biology = body
     ? biologyBodies(
@@ -72,21 +77,21 @@ export function ExplorerBiology({
     <>
       <div className="ex-biology-grid">
         <div>
-          <ExplorerPanel title="Current Body">
+          <ExplorerPanel title={l10n('explorerBiology.title.currentBody')}>
             <label>
-              Selected body
+              {l10n('explorerBiology.text.selectedBody')}
               <select
-                aria-label="Exobiology body"
+                aria-label={l10n('explorerBiology.accessible.exobiologyBody')}
                 value={body?.key ?? ''}
                 onChange={(e) => {
                   const b = bodies.find((b) => b.key === e.target.value);
                   if (b) onBody(b);
                 }}
               >
-                <option value="">Select a recorded body</option>
+                <option value="">{l10n('explorerBiology.option.selectRecordedBody')}</option>
                 {bodies.map((b) => (
                   <option key={b.key} value={b.key}>
-                    {b.body || `Body ${b.BodyID}`}
+                    {b.body || l10n('explorerBiology.option.body', { BodyID: b.BodyID })}
                   </option>
                 ))}
               </select>
@@ -94,43 +99,55 @@ export function ExplorerBiology({
             <div className="ex-body-preview">
               <BodyArt body={body} />
               <div>
-                <h3>{body?.body || 'No body selected'}</h3>
-                <p>{body?.PlanetClass || 'Unknown class'}</p>
+                <h3>{body?.body || l10n('explorerBiology.heading.noBodySelected')}</h3>
+                <p>{body?.PlanetClass || l10n('explorerBiology.text.unknownClass')}</p>
               </div>
             </div>
-            <Fact label="Atmosphere" value={body?.Atmosphere || body?.AtmosphereType} />
             <Fact
-              label="Gravity"
+              label={l10n('explorerBiology.label.atmosphere')}
+              value={body?.Atmosphere || body?.AtmosphereType}
+            />
+            <Fact
+              label={l10n('explorerBiology.label.gravity')}
               value={known(
                 body?.SurfaceGravity == null ? undefined : body.SurfaceGravity / 9.80665,
                 ' G',
               )}
             />
-            <Fact label="Surface temperature" value={known(body?.SurfaceTemperature, ' K')} />
-            <Fact label="Biological signals" value={known(biologicalSignals(body))} />
-            <Fact label="Survey evidence" value={biology?.surveyStage ?? 'Unsurveyed'} />
             <Fact
-              label="Possible body base"
+              label={l10n('explorerBiology.label.surfaceTemperature')}
+              value={known(body?.SurfaceTemperature, ' K')}
+            />
+            <Fact
+              label={l10n('explorerBiology.label.biologicalSignals')}
+              value={known(biologicalSignals(body))}
+            />
+            <Fact
+              label={l10n('explorerBiology.label.surveyEvidence')}
+              value={biology?.surveyStage ?? 'Unsurveyed'}
+            />
+            <Fact
+              label={l10n('explorerBiology.label.possibleBodyBase')}
               value={
                 biology
                   ? `${biologyRangeLabel(biology.valueRange)}${biology.valueRange.incomplete && biology.valueRange.max != null ? '*' : ''}`
                   : 'No estimate'
               }
             />
-            <Note>
-              Possibilities narrow after DSS and species identification. * Incomplete subtotal or
-              genus reference range. Base values exclude discovery bonuses and are not collected
-              credits.
-            </Note>
+            <Note>{l10n('explorerBiology.text.possibilitiesNarrowAfter')}</Note>
             <button disabled={!body} onClick={() => body && onDetails(body)}>
-              Open Body Details
+              {l10n('explorerBiology.action.openBodyDetails')}
             </button>
           </ExplorerPanel>
-          <ExplorerPanel title="Tracked Species">
+          <ExplorerPanel title={l10n('explorerBiology.title.trackedSpecies')}>
             <Leaf size={24} />
-            <h3>{selected ? organicName(selected) : 'No journal-recorded species'}</h3>
+            <h3>
+              {selected
+                ? organicGameLabel(termLocale, selected, gameTerms)
+                : l10n('explorerBiology.heading.noJournalRecorded')}
+            </h3>
             <Fact
-              label="Sample progress"
+              label={l10n('explorerBiology.label.sampleProgress')}
               value={
                 selected?.complete
                   ? '3 / 3 · Analysed'
@@ -141,21 +158,25 @@ export function ExplorerBiology({
             />
             <MiniProgress value={selected?.progress ?? 0} max={3} />
             <Fact
-              label="Base estimate"
+              label={l10n('explorerBiology.label.baseEstimate')}
               value={known(selected ? organicValue(selected) : undefined, ' Cr')}
             />
-            <Note>
-              Genus signals alone do not identify a species. Only ScanOrganic can advance sampling.
-            </Note>
+            <Note>{l10n('explorerBiology.text.genusSignalsAlone')}</Note>
           </ExplorerPanel>
         </div>
         <div>
           <ExplorerPanel
-            title={tracker ? 'Surface Tracker & Sampling' : 'Exobiology Assistant'}
+            title={
+              tracker
+                ? l10n('explorerBiology.title.surfaceTrackerSampling')
+                : l10n('explorerBiology.title.exobiologyAssistant')
+            }
             actions={
               <button disabled={!selected} onClick={() => setTracker(!tracker)}>
                 <Footprints size={15} />
-                {tracker ? 'Show predictions' : 'Surface Tracker'}
+                {tracker
+                  ? l10n('explorerBiology.action.showPredictions')
+                  : l10n('explorerBiology.action.surfaceTracker')}
               </button>
             }
           >
@@ -165,7 +186,7 @@ export function ExplorerBiology({
               <>
                 <div className="ex-landscape">
                   <BodyArt body={body} />
-                  <span>Thematic illustration · surface map unavailable</span>
+                  <span>{l10n('explorerBiology.text.thematicIllustrationSurface')}</span>
                 </div>
                 {predictions.map((p) => (
                   <article className="ex-organic" key={p.id}>
@@ -174,14 +195,19 @@ export function ExplorerBiology({
                       <h3>{p.species || p.genus}</h3>
                       <p>{p.evidence}</p>
                       <small>
-                        Model {p.model} · base {known(p.value, ' Cr')}
+                        {l10n('explorerBiology.message.model', {
+                          model: p.model,
+                          value2: known(p.value, ' Cr'),
+                        })}
                       </small>
                     </div>
                     <div>
                       <Status kind={p.classification === 'CONFIRMED' ? 'good' : 'info'}>
                         {p.classification}
                       </Status>
-                      <button onClick={() => setDetails(p.id)}>Evidence</button>
+                      <button onClick={() => setDetails(p.id)}>
+                        {l10n('explorerBiology.action.evidence')}
+                      </button>
                       {p.record && (
                         <button
                           onClick={() => {
@@ -189,33 +215,41 @@ export function ExplorerBiology({
                             setTracker(true);
                           }}
                         >
-                          {p.record.complete ? 'Inspect sampling' : 'Track species'}
+                          {p.record.complete
+                            ? l10n('explorerBiology.action.inspectSampling')
+                            : l10n('explorerBiology.action.trackSpecies')}
                         </button>
                       )}
                     </div>
                   </article>
                 ))}
-                {!body && <Note>Select a body to inspect recorded biological evidence.</Note>}
+                {!body && <Note>{l10n('explorerBiology.text.selectBodyInspect')}</Note>}
               </>
             )}
             <div className="ex-actions">
               <button disabled={!selected} onClick={() => setTracker(true)}>
                 <Footprints size={16} />
-                Open Surface Tracker
+                {l10n('explorerBiology.action.openSurfaceTracker')}
               </button>
               <button
                 disabled={!selected || !desktop}
-                title={desktop ? 'Open compact native tracker' : 'Native Windows app required'}
+                title={
+                  desktop
+                    ? l10n('explorerBiology.title.openCompactNative')
+                    : l10n('explorerBiology.title.nativeWindowsApp')
+                }
                 onClick={() => void popout()}
               >
                 <Maximize2 size={16} />
-                Pop-out tracker
+                {l10n('explorerBiology.action.popOutTracker')}
               </button>
             </div>
           </ExplorerPanel>
         </div>
       </div>
-      <ExplorerPanel title={`Biological Survey (${rows.length})`}>
+      <ExplorerPanel
+        title={l10n('explorerBiology.title.biologicalSurvey', { length: rows.length })}
+      >
         <div className="ex-table-wrap">
           <table>
             <thead>
@@ -230,15 +264,23 @@ export function ExplorerBiology({
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className={r.id === selected?.id ? 'ex-selected' : ''}>
-                  <td>{organicName(r)}</td>
-                  <td>{r.progress != null ? `${r.progress} / 3` : 'Partial / unknown'}</td>
+                  <td>{organicGameLabel(termLocale, r, gameTerms)}</td>
+                  <td>
+                    {r.progress != null
+                      ? `${r.progress} / 3`
+                      : l10n('explorerBiology.text.partialUnknown')}
+                  </td>
                   <td>
                     <Status kind={r.complete ? 'good' : 'orange'}>
-                      {r.complete ? 'Analysed' : 'In progress'}
+                      {r.complete
+                        ? l10n('explorerBiology.text.analysed')
+                        : l10n('explorerBiology.text.progress')}
                     </Status>
                   </td>
                   <td>{known(organicValue(r), ' Cr')}</td>
-                  <td>Journal · {text(r.last_recorded)}</td>
+                  <td>
+                    {l10n('explorerBiology.message.journal', { value: text(r.last_recorded) })}
+                  </td>
                   <td>
                     <button
                       onClick={() => {
@@ -246,7 +288,7 @@ export function ExplorerBiology({
                         setTracker(true);
                       }}
                     >
-                      Track
+                      {l10n('explorerBiology.action.track')}
                     </button>
                   </td>
                 </tr>
@@ -254,14 +296,13 @@ export function ExplorerBiology({
             </tbody>
           </table>
         </div>
-        {!rows.length && (
-          <Note>
-            No ScanOrganic observation for this body. Discover a species with the in-game sampler.
-          </Note>
-        )}
+        {!rows.length && <Note>{l10n('explorerBiology.text.noScanorganicObservation')}</Note>}
       </ExplorerPanel>
       {details && (
-        <StudioModal title="Biological Evidence" onClose={() => setDetails(undefined)}>
+        <StudioModal
+          title={l10n('explorerBiology.title.biologicalEvidence')}
+          onClose={() => setDetails(undefined)}
+        >
           <div className="explorer-operations">
             {predictions
               .filter((p) => p.id === details)
@@ -270,11 +311,7 @@ export function ExplorerBiology({
                   <h2>{p.species || p.genus}</h2>
                   <Status>{p.classification}</Status>
                   <p>{p.evidence}</p>
-                  <Note>
-                    Model {p.model}. No probability, variant or first-discovery bonus is inferred.
-                    Regional Codex completeness is unavailable without a licensed boundaries
-                    dataset.
-                  </Note>
+                  <Note>{l10n('explorerBiology.message.modelWithModel', { model: p.model })}</Note>
                 </article>
               ))}
           </div>

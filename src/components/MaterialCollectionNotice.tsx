@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
+import { useJournalGameTerms } from '../localization/terminology/journal';
 import { useEffect, useRef, useState } from 'react';
 import { PackagePlus, X } from 'lucide-react';
 import type { Commander } from '../lib/types';
@@ -14,6 +17,8 @@ import './material-collection.css';
 
 type RecentPickup = MaterialPickup & { expires: number };
 export function MaterialCollectionNotice({ c, demo }: { c?: Commander; demo: boolean }) {
+  const { t: l10n } = useTranslation('engineering');
+  const termLocale = useGameTermLocale();
   const watching = useApp((s) => s.snapshot?.connection.status === 'Watching');
   const scope = JSON.stringify([
     c?.id,
@@ -73,18 +78,23 @@ export function MaterialCollectionNotice({ c, demo }: { c?: Commander; demo: boo
     return () => clearTimeout(timeout);
   }, [recent]);
   const visible = !demo && watching && recent.scope === scope ? recent.rows : [];
+  const terms = useJournalGameTerms(visible.map((row) => row.evidence));
   return (
     <div className="material-collection-region" role="status" aria-live="polite" aria-atomic="true">
       {!!c && visible.length > 0 && (
-        <section className="material-collection-notice" aria-label="Material collection storage">
+        <section
+          className="material-collection-notice"
+          aria-label={l10n('materialCollectionNotice.accessible.materialCollectionStorage')}
+        >
           <header>
             <span>
-              <PackagePlus size={18} /> MATERIALS COLLECTED
+              <PackagePlus size={18} />
+              {l10n('materialCollectionNotice.text.materialsCollected')}
             </span>
             <Button
               size="sm"
               variant="ghost"
-              aria-label="Dismiss material collection notice"
+              aria-label={l10n('materialCollectionNotice.accessible.dismissMaterialCollection')}
               onClick={() => setRecent({ scope, rows: [] })}
             >
               <X size={16} />
@@ -94,6 +104,10 @@ export function MaterialCollectionNotice({ c, demo }: { c?: Commander; demo: boo
             {visible.map((pickup) => {
               const storage = pickupStorage(c, pickup),
                 art = materialArtwork(pickup.name.toLowerCase());
+              const label = gameLabel(termLocale, 'material', pickup.name, storage.name, {
+                sourceId: pickup.evidence.source_id,
+                terms,
+              });
               const tone =
                 storage.percentFree === 0
                   ? 'full'
@@ -105,17 +119,22 @@ export function MaterialCollectionNotice({ c, demo }: { c?: Commander; demo: boo
                   {art ? <img src={art} alt="" /> : <PackagePlus size={26} aria-hidden="true" />}
                   <div className="material-pickup-info">
                     <strong>
-                      {storage.name} <span>+{pickup.collected}</span>
+                      {label} <span>+{pickup.collected}</span>
                     </strong>
                     <small>
                       {storage.category} ·{' '}
                       {storage.owned != null
-                        ? `${storage.owned}${storage.capacity ? ` / ${storage.capacity}` : ''} stored`
-                        : 'Inventory total unknown'}
+                        ? l10n('materialCollectionNotice.text.stored', {
+                            owned: storage.owned,
+                            value: storage.capacity ? ` / ${storage.capacity}` : '',
+                          })
+                        : l10n('materialCollectionNotice.text.inventoryTotalUnknown')}
                     </small>
                     {storage.percentFree != null && (
                       <progress
-                        aria-label={`${storage.name} storage used`}
+                        aria-label={l10n('materialCollectionNotice.accessible.storageUsed', {
+                          name: label,
+                        })}
                         max={storage.capacity ?? 0}
                         value={Math.min(storage.owned ?? 0, storage.capacity ?? 0)}
                       />
@@ -125,19 +144,17 @@ export function MaterialCollectionNotice({ c, demo }: { c?: Commander; demo: boo
                     <strong>{storage.percentFree != null ? `${storage.percentFree}%` : '—'}</strong>
                     <small>
                       {storage.percentFree == null
-                        ? 'limit unverified'
+                        ? l10n('materialCollectionNotice.text.limitUnverified')
                         : storage.percentFree === 0
                           ? 'FULL'
-                          : 'space left'}
+                          : l10n('materialCollectionNotice.text.spaceLeft')}
                     </small>
                   </div>
                 </article>
               );
             })}
           </div>
-          <footer>
-            Storage limits apply to each material · Latest pickups · Clears after 30 seconds
-          </footer>
+          <footer>{l10n('materialCollectionNotice.text.storageLimitsApply')}</footer>
         </section>
       )}
     </div>

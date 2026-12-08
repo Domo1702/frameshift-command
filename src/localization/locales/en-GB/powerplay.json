@@ -1,0 +1,374 @@
+{
+  "powerplayOperations": {
+    "accessible": {
+      "powerplayOperations": "Powerplay Operations",
+      "powerplayWorkspaceViews": "Powerplay workspace views",
+      "powerplaySearchFilters": "Powerplay search filters",
+      "powerplaySystemName": "Powerplay system name",
+      "powerplayReferenceSystem": "Powerplay reference system",
+      "useCurrentSystem": "Use current system as reference",
+      "powerplaySearchRadius": "Powerplay search radius",
+      "powerplayPowerFilter": "Powerplay power filter",
+      "powerplayStateFilter": "Powerplay state filter",
+      "powerplayEvidenceFreshness": "Powerplay evidence freshness",
+      "powerplayTargetType": "Powerplay target type",
+      "powerplaySort": "Powerplay sort",
+      "inspect": "Inspect {{name}}",
+      "networkSystemSelection": "Network system selection"
+    },
+    "heading": {
+      "powerplay": "POWERPLAY",
+      "locationUnknown": "Location unknown",
+      "noMatchingRecorded": "No matching recorded systems"
+    },
+    "text": {
+      "commanderOperationsPledge": "Commander operations · pledge, territory and strategic planning",
+      "simulatedReplay": "Simulated replay",
+      "personalJournalIntelligence": "Personal journal intelligence",
+      "cmdr": "CMDR {{name}}",
+      "noCommanderSelected": "No Commander selected",
+      "loadingPowerplayWorkspace": "Loading Powerplay workspace…",
+      "journalObservation": "Journal observation",
+      "noPledgeEvidence": "No pledge evidence",
+      "affiliationUnknown": "Affiliation unknown",
+      "personalPledgeIndependent": "Personal pledge · independent of the system’s controlling power",
+      "recordedLoyaltyRank": "Recorded loyalty rank",
+      "recordedMerits": "Recorded merits",
+      "powerplayGuide": "Powerplay guide ↗",
+      "rankInitialAssignments": "Rank 0 · initial assignments gate. Assignment completion is not established by these journal fields.",
+      "nextRankReference": "Next rank reference threshold",
+      "referenceThresholdReached": "Reference threshold reached. The journal-reported rank remains authoritative; starter requirements or a later update may still be pending.",
+      "rankProgressNeeds": "Rank progress needs a supported Powerplay 2.0 rank and merit balance. Legacy or missing observations are not converted to current ranks.",
+      "observedMeritChanges": "Observed merit changes · current pledge",
+      "observedSessionChanges": "Observed session changes",
+      "localSystemCoverage": "Local system coverage",
+      "nextScheduledTerritorial": "Next scheduled territorial tick · UTC",
+      "referenceSchedule": "Reference schedule",
+      "noPowerplaySystem": "No Powerplay system observation recorded. Connect your journal and visit a system.",
+      "searchSystems": "Search systems",
+      "referenceSystem": "Reference system",
+      "searchRadius": "Search radius",
+      "selectedPower": "Selected power",
+      "controllingPower": "Controlling power",
+      "state": "State",
+      "evidenceFreshness": "Evidence freshness",
+      "targetType": "Target type",
+      "sort": "Sort",
+      "localObservations": "Local observations",
+      "system": "System",
+      "distance": "Distance",
+      "powerState": "Power / state",
+      "userSavedTarget": "User-saved target",
+      "ly": "{{value}} LY",
+      "unknownController": "Unknown controller",
+      "searchUsesAvailable": "Search uses your available observations. Visit systems to add evidence, adjust the filters, or inspect saved targets.",
+      "userSavedTargetPriorityNotes": "User-saved target. Priority and notes are your plan.",
+      "selectRecordedSystem": "Select a recorded system to inspect its evidence.",
+      "selectedNetworkSystem": "Selected network system · ",
+      "matchingObservations": " matching observations",
+      "personalJournalFacts": "Personal journal facts, reference rules and hypothetical scenarios remain separate.",
+      "powerManagementReward": "Power management and reward claims take place in Elite Dangerous. FrameShift does not pledge, defect or leave a power for you.",
+      "localJournalObservations": "Local journal observations are available offline and are never uploaded by this module. Older records show their original observation date. A weekly boundary flags territorial evidence as stale without resetting personal merits.",
+      "elitehubVaultRead": "EliteHub Vault read-only GraphQL is available through the Intelligence view with separate consent. The older Systems, Targets and Strategy views continue to use your local journal observations. EDPowerPlay is a public mechanics reference, not an integrated data source. No undocumented endpoints, portraits, logos or galaxy datasets are copied.",
+      "rulesPp2Local": "Rules: pp2-local-2026-10-23. Progression is a reference calculation; recorded rank stays authoritative. The reward list covers signature modules only.",
+      "frontierJournalManual": "Frontier journal manual (legacy schema baseline)",
+      "edcdPowerplayEvent": "EDCD Powerplay 2.0 event schema audit",
+      "publicSupportRange": "Public support-range mechanics",
+      "playerObservedRank": "Player-observed rank progression reference",
+      "limitedRewardReference": "Limited reward reference",
+      "observationColumn": "Observed"
+    },
+    "action": {
+      "retryLoad": "Retry load",
+      "powerInformation": "Power information",
+      "viewAllFilter": "View all / filter",
+      "fullIntelligence": "Full intelligence",
+      "searchTargets": "Search targets",
+      "searchSystems": "Search systems",
+      "openCommunityIntelligence": "Open community Intelligence",
+      "previous": "Previous",
+      "saveAsTarget": "Save as target",
+      "sourcesCoverage": "Sources & coverage",
+      "refreshLocalView": "Refresh local view"
+    },
+    "title": {
+      "pledgedPower": "Pledged power",
+      "cycleIdentifierUnavailable": "Cycle identifier unavailable",
+      "meritActivity": "Merit activity",
+      "currentSystem": "Current system",
+      "savedTargetsRetained": "Saved targets are retained outside the search radius",
+      "targetSystems": "Target systems",
+      "systems": "Systems",
+      "targetDetails": "Target details",
+      "systemIntelligence": "System intelligence",
+      "powerplayMeritHistory": "Powerplay merit history",
+      "powerplaySystemIntelligence": "Powerplay system intelligence",
+      "powerInformation": "Power information",
+      "powerplaySourcesCoverage": "Powerplay sources and coverage"
+    },
+    "placeholder": {
+      "searchRecordedSystems": "Search recorded systems…"
+    },
+    "option": {
+      "pledgeAny": "Your pledge / any",
+      "anyPower": "Any power",
+      "allRecordedStates": "All recorded states",
+      "noRecordedSystems": "No recorded systems",
+      "ly": " · {{value}} LY"
+    },
+    "message": {
+      "observed": "Observed {{value}}",
+      "rankObservation": "Rank observation: {{value}}",
+      "observedBalance": "Observed balance: {{value}}",
+      "merits": "{{value}} merits ·{{value2}}{{value3}} remaining",
+      "systems": "{{length}} systems",
+      "available": "{{length}} available",
+      "records": "{{length}} records · {{length2}} saved targets",
+      "recordsHaveUnknown": "{{unknownDistances}} records have unknown coordinates and cannot pass a radius filter."
+    }
+  },
+  "targetNotes": {
+    "text": {
+      "myPriority": "My priority",
+      "myTargetNotes": "My target notes",
+      "notesSavedLocally": "Notes saved locally."
+    },
+    "accessible": {
+      "savedTargetPriority": "Saved target priority",
+      "targetNotes": "Target notes"
+    },
+    "action": {
+      "saveNotes": "Save notes",
+      "removeTarget": "Remove target"
+    },
+    "message": {
+      "saved": "{{length}} / 500 · saved {{value2}}"
+    }
+  },
+  "powerPortrait": {
+    "accessible": {
+      "powerPortraitUnavailable": "Power portrait unavailable"
+    },
+    "alt": {
+      "portrait": "{{name}} portrait"
+    }
+  },
+  "powerplayIntelligence": {
+    "accessible": {
+      "powerplayIntelligence": "Powerplay 2.0 Intelligence",
+      "elitehubSearchFilters": "EliteHub search filters",
+      "referenceSystem": "Reference system",
+      "exactSystemName": "Exact system name (optional)",
+      "controllingPower": "Controlling Power",
+      "reportedState": "Reported state",
+      "searchRadius": "Search radius",
+      "vulnerability": "Vulnerability",
+      "scrollableCommunitySystem": "Scrollable community system reports",
+      "inspectCommunity": "Inspect community {{name}}"
+    },
+    "title": {
+      "commanderPowerplayStatus": "Commander Powerplay status",
+      "noVulnerabilityField": "No vulnerability field exists in the verified EliteHub schema",
+      "powerplaySystemReports": "Powerplay system reports",
+      "selectedSystemDetails": "Selected system details",
+      "currentSystemLocal": "Current system · local journal observation"
+    },
+    "text": {
+      "powerplayIntelligenceSettings": " Powerplay Intelligence settings",
+      "referenceSystem": "Reference system",
+      "exactSystemName": "Exact system name (optional)",
+      "controllingPower": "Controlling Power",
+      "reportedState": "Reported state",
+      "searchRadius": "Search radius",
+      "vulnerability": "Vulnerability",
+      "replayLocalEvidence": "Replay · local evidence only",
+      "intelligenceDisabled": "Intelligence disabled",
+      "communityDataDisabled": "Community data disabled",
+      "loadingElitehubReports": "Loading EliteHub reports…",
+      "cachedCommunityReports": "Cached community reports",
+      "communityReported": "Community Reported",
+      "noCommunityReports": "No community reports loaded",
+      "retrievedCacheExpires": "Retrieved {{value}} · cache expires {{value2}}",
+      "enableCommunityData": "Enable community data in the settings above to search EliteHub.",
+      "sortReports": "Sort reports",
+      "unavailable": "Unavailable",
+      "cached": "Cached · ",
+      "elitehubVault": "EliteHub Vault",
+      "loadingReports": "Loading reports…",
+      "noMatchingReports": "No matching reports in this provider page/radius. Missing data does not mean unclaimed.",
+      "noCommunityData": "No community data available. Your journal status remains available.",
+      "refreshingSelectedSystem": "Refreshing selected system…",
+      "noAcquisitionConflict": "No acquisition conflict data in this result. Refresh system data for a detailed lookup.",
+      "sourcesDisagree": "Sources disagree",
+      "noReliableVulnerability": "No reliable vulnerability recommendation is available. Tier progress and reinforcement/undermining alone do not establish a vulnerability threshold or objective priority.",
+      "selectAvailableCommunity": "Select an available community report to inspect it.",
+      "localJournalEvidence": "Local journal evidence remains authoritative for your Commander. Community reports above are separate observations; no missing controller is treated as unclaimed.",
+      "cachedElitehubVault": "Cached · EliteHub Vault",
+      "communityReportedElitehub": "Community Reported · EliteHub Vault",
+      "currentSystemSources": "Current-system sources disagree",
+      "noCommunityObservation": "No community observation available for the current system.",
+      "evidenceCached": "Cached"
+    },
+    "action": {
+      "useCurrentSystem": "Use current system",
+      "usePreferredFilters": "Use preferred filters",
+      "searchCommunitySystems": "Search community systems",
+      "refreshReports": "Refresh reports",
+      "firstPage": "First page",
+      "nextProviderPage": "Next provider page",
+      "refreshSystemData": "Refresh system data"
+    },
+    "placeholder": {
+      "fullNameLeave": "Full name, or leave blank for nearby"
+    },
+    "option": {
+      "allPowers": "All Powers",
+      "allStates": "All states",
+      "distance": "Distance",
+      "name": "Name",
+      "lastReportedUpdate": "Last reported update"
+    },
+    "heading": {
+      "reportedAcquisitionConflicts": "Reported acquisition conflicts",
+      "strategicOpportunities": "Strategic opportunities",
+      "currentSystemCommunity": "Current system · community observation"
+    },
+    "message": {
+      "radiusReportsProvider": "{{length}} in-radius reports · provider pages contain up to 25",
+      "journal": "Journal {{value}} · community{{value2}}{{value3}}"
+    },
+    "label": {
+      "copySystem": "Copy system",
+      "copyCoordinates": "Copy coordinates"
+    }
+  },
+  "powerplayNetwork": {
+    "title": {
+      "strategicNetworkObserved": "Strategic network · observed coverage",
+      "strategicAssessment": "Strategic assessment"
+    },
+    "accessible": {
+      "zoomNetworkOut": "Zoom network out",
+      "zoomNetwork": "Zoom network in",
+      "powerplaySupportNetwork": "Powerplay support network, schematic layout",
+      "selectNetworkSystem": "Select network system {{name}}",
+      "modelledSupportScenario": "Modelled support scenario"
+    },
+    "action": {
+      "resetView": "Reset view"
+    },
+    "text": {
+      "strongholdLy": "Stronghold · 30 LY",
+      "fortifiedLy": "Fortified · 20 LY",
+      "exploited": "Exploited",
+      "observedSamePower": "Observed same-power support relationships, calculated using three-dimensional coordinates",
+      "noCurrentCycle": "No current-cycle systems with valid coordinates in the available coverage.",
+      "schematicPositionsLinks": "Schematic positions; links use actual 3D distance. Up to 14 nearby nodes and 180 visible links. Older-cycle observations are excluded. Geography is incomplete; an absent support link is not proof that no support exists.",
+      "anchorDependent": "Anchor → dependent",
+      "distance": "Distance",
+      "range": "Range",
+      "noSupportDependencies": "No support dependencies established for this selection.",
+      "modelledScenario": "Modelled scenario",
+      "headquartersCannotModelled": "Headquarters cannot be modelled as a removable support anchor.",
+      "chooseCurrentSupport": "Choose a current support anchor to inspect a loss or downgrade scenario.",
+      "noLossAll": "No loss of all known support was established. Alternative observed anchors may remain.",
+      "selectSystemInspect": "Select a system to inspect its recorded network.",
+      "insufficientGeographicCoverage": "Insufficient geographic coverage for a complete cascade forecast. This model does not predict a system will fall, future influence, control scores or success probabilities. Unobserved anchors and later cycle changes may alter the result.",
+      "publicMechanicsReference": "Public mechanics reference"
+    },
+    "heading": {
+      "supportDependencies": "Support dependencies",
+      "potentialImpact": "Potential impact"
+    },
+    "message": {
+      "lySupportRange": "{{value}} LY · {{radius}} LY support range",
+      "hypothetical": "Hypothetical · {{value}}",
+      "recordedDependentsLose": "{{length}} recorded dependents lose all observed support in this scenario"
+    }
+  },
+  "pPSource": {
+    "text": {
+      "journalConfirmed": "Journal confirmed",
+      "cachedJournalObservation": "Cached journal observation"
+    }
+  },
+  "powerSystemDetails": {
+    "text": {
+      "controllingPowerUnknown": "Controlling power unknown",
+      "stateUnknown": "State unknown",
+      "controlProgressRecorded": "Control progress is the recorded tier progress, not a share of galactic influence. Missing fields remain unknown."
+    },
+    "heading": {
+      "recordedAcquisitionProgress": "Recorded acquisition progress"
+    },
+    "action": {
+      "openSystemSearch": "Open System Search",
+      "savedTarget": "Saved target",
+      "saveTarget": "Save target",
+      "fullIntelligence": "Full intelligence",
+      "openMining": "Open Mining",
+      "openCommodities": "Open Commodities"
+    }
+  },
+  "powerRewards": {
+    "title": {
+      "powerRewards": "Power rewards"
+    },
+    "text": {
+      "rewardReference": "Reward reference ",
+      "signatureModuleLoyalty": "Signature module · loyalty rank ",
+      "eligibilityUnknown": "Eligibility unknown",
+      "eligiblePurchase": "Eligible to purchase",
+      "rankRequirementNot": "Rank requirement not yet observed",
+      "recordedFitted": "Recorded fitted: ",
+      "yes": "Yes",
+      "notEstablished": "Not established",
+      "recordedStorage": "Recorded in storage: ",
+      "selectJournalConfirmed": "Select a journal-confirmed pledge to inspect its signature module.",
+      "limitedReferenceList": "Limited reference list. Other rank benefits and care-package contents are not catalogued here. Eligibility does not prove ownership, stock or a claimed reward. Check the in-game reward screen."
+    },
+    "action": {
+      "findOutfitting": "Find in Outfitting"
+    }
+  },
+  "powerHistory": {
+    "text": {
+      "system": "System",
+      "activity": "Activity",
+      "power": "Power",
+      "from": "From",
+      "to": "To",
+      "currentRecordedSession": "Current recorded session",
+      "loadingIndexedHistory": "Loading indexed history…",
+      "time": "Time",
+      "systemActivity": "System / activity",
+      "meritChange": "Merit change",
+      "evidence": "Evidence",
+      "unattributed": "Unattributed",
+      "contextLocation": " · Context location:",
+      "total": " · Total: ",
+      "journalConfirmed": "Journal confirmed",
+      "cachedJournal": "Cached journal",
+      "noMatchingPowerplay": "No matching Powerplay activity recorded.",
+      "meritChangesReconcile": "Merit changes reconcile successive total balances. Reported awards are retained separately. Missing attribution is not assigned to a guessed activity."
+    },
+    "accessible": {
+      "historySystem": "History system",
+      "historyActivity": "History activity",
+      "historyPower": "History power",
+      "historyDate": "History from date",
+      "toDate": "History to date"
+    },
+    "option": {
+      "allActivities": "All activities"
+    },
+    "action": {
+      "previous": "Previous"
+    },
+    "message": {
+      "reportedAward": "Reported award: {{value}}",
+      "recordsPage_one": "{{count}} record · page {{page}}",
+      "recordsPage_other": "{{count}} records · page {{page}}"
+    }
+  }
+}

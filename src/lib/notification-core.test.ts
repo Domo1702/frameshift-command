@@ -1,9 +1,12 @@
 import { describe, it, expect } from 'vitest';
+import { createTranslator } from '../localization/i18n';
+import { renderNotificationCopy } from './notification-copy';
 import {
   NotificationManager,
   defaultNotificationSettings,
   normalizeNotificationSettings,
   type NotificationInput,
+  type NotificationArchive,
 } from './notification-core';
 const now = Date.parse('2026-10-26T12:00:00Z');
 const event = (id = 'one', patch: Partial<NotificationInput> = {}): NotificationInput => ({
@@ -27,6 +30,57 @@ function manager() {
   return m;
 }
 describe('Unified notification manager', () => {
+  it('renders the same accepted notice and archived descriptor in the current locale', async () => {
+    const m = manager();
+    const translation = createTranslator(() => {});
+    await translation.initialize('en-GB');
+    let accepted = 0;
+    m.accepted = () => {
+      accepted++;
+    };
+    const input = event('test-id', {
+      localizedCopy: {
+        title: 'events.miningDetected',
+        detail: {
+          key: 'events.miningSummary',
+          values: { hotspots: 1234, rings: 2 },
+        },
+      },
+    });
+    m.receive(input, now);
+    m.advance(now, true, false);
+    const current = m.current;
+    const archive = JSON.stringify(m.archives[input.scope]);
+    await translation.change('fr-FR');
+    expect(
+      renderNotificationCopy(current?.event.localizedCopy, translation.engine, 'fr-FR'),
+    ).toEqual({
+      title: 'Zone de minage détectée',
+      detail: 'Zones de minage : 1\u202f234 · Anneaux : 2',
+    });
+    await translation.change('ru-RU');
+    expect(
+      renderNotificationCopy(current?.event.localizedCopy, translation.engine, 'ru-RU').title,
+    ).toBe('Обнаружена зона добычи');
+    expect(m.current).toBe(current);
+    expect(JSON.stringify(m.archives[input.scope])).toBe(archive);
+    const restored = manager();
+    restored.restore(input.scope, JSON.parse(archive) as NotificationArchive, now);
+    expect(restored.archives[input.scope].records[0].localizedCopy).toEqual(input.localizedCopy);
+    expect(m.receive(input, now)).toBeUndefined();
+    expect(accepted).toBe(1);
+    expect(m.current?.until).toBe(now + 3000);
+    expect(
+      renderNotificationCopy(
+        {
+          title: 'events.constructor',
+          detail: { key: 'events.miningSummary', values: { rings: 2 } },
+        },
+        translation.engine,
+        'ru-RU',
+      ),
+    ).toEqual({ title: undefined, detail: undefined });
+  });
   it('defaults to app, three seconds, all categories, overlay/sound off', () => {
     const s = defaultNotificationSettings();
     expect(s.location).toBe('app');

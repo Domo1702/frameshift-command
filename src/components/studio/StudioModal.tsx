@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
@@ -14,6 +15,7 @@ export function StudioModal({
   actions?: ReactNode;
   wide?: boolean;
 }) {
+  const { t: l10n } = useTranslation('commander');
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const opener = document.activeElement;
@@ -37,7 +39,7 @@ export function StudioModal({
     >
       <header>
         <h2>{title}</h2>
-        <button aria-label={`Close ${title}`} onClick={onClose}>
+        <button aria-label={l10n('studioModal.accessible.close', { title })} onClick={onClose}>
           <X size={20} />
         </button>
       </header>

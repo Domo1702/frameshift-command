@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { isOneOf, keysOf } from '../lib/closed-sets';
 import type { AiModel } from '../lib/generated/AiModel';
 import { useEffect, useRef, useState, useEffectEvent, useLayoutEffect } from 'react';
@@ -85,6 +86,7 @@ export function Commodities({
   aiReady: boolean;
   model: AiModel;
 }) {
+  const { t: l10n } = useTranslation(['trade', 'common']);
   const workspace = useMarketWorkspace(c, demo),
     request = useMarkets((s) => s.request);
   const [tab, setTab] = useState<TradingTab>('Buy'),
@@ -381,11 +383,8 @@ export function Commodities({
           <div>
             <Box size={30} />
             <div>
-              <h1>Commodity Market Search</h1>
-              <p>
-                Find the best prices, track markets, and plan profitable trade routes across the
-                galaxy.
-              </p>
+              <h1>{l10n('commodities.heading.commodityMarketSearch')}</h1>
+              <p>{l10n('commodities.text.findBestPrices')}</p>
             </div>
           </div>
           <div className="market-trading-tabs" role="tablist">
@@ -414,9 +413,9 @@ export function Commodities({
           }}
         >
           <label>
-            Goods type
+            {l10n('commodities.text.goodsType')}
             <select
-              aria-label="Commodity type"
+              aria-label={l10n('commodities.accessible.commodityType')}
               value={commodityKind}
               onChange={(e) => {
                 const kind = e.target.value;
@@ -431,16 +430,18 @@ export function Commodities({
             >
               {commodityKinds.map((kind) => (
                 <option key={kind} value={kind}>
-                  {kind === 'All' ? 'All commodities' : `${kind} commodities`}
+                  {kind === 'All'
+                    ? l10n('commodities.option.allCommodities')
+                    : l10n('commodities.option.commodities', { kind })}
                 </option>
               ))}
             </select>
           </label>
           <label className="market-commodity-field">
-            <span>Commodity</span>
+            <span>{l10n('commodities.text.commodity')}</span>
             <input
               list="commodity-catalog"
-              aria-label="Search commodities"
+              aria-label={l10n('commodities.accessible.searchCommodities')}
               value={query.commodity}
               onChange={(e) => {
                 const value = e.target.value;
@@ -449,7 +450,7 @@ export function Commodities({
                 if (item && commodityKind === 'Rare' && !item.rare) setCommodityKind('All');
                 if (item?.rare && commodityKind === 'Standard') setCommodityKind('Rare');
               }}
-              placeholder="Search commodities…"
+              placeholder={l10n('commodities.placeholder.searchCommodities')}
             />
             <datalist id="commodity-catalog">
               {commodities
@@ -458,7 +459,7 @@ export function Commodities({
                 )
                 .map((c) => (
                   <option key={c.id} value={c.name}>
-                    {c.rare ? 'Rare · ' : ''}
+                    {c.rare ? l10n('commodities.option.rare') : ''}
                     {c.category}
                   </option>
                 ))}
@@ -466,16 +467,14 @@ export function Commodities({
           </label>
           {(commodityKind === 'Rare' || findCommodity(query.commodity)?.rare) && (
             <p className="market-rare-note" role="note">
-              {rareCommodities.length} rare goods · limited allocations and stock may vary. The same
-              distance, pad and freshness filters apply; missing reports do not establish
-              availability.
+              {l10n('commodities.message.rareGoodsLimited', { length: rareCommodities.length })}
             </p>
           )}
           <label>
-            Reference System
+            {l10n('commodities.text.referenceSystem')}
             <div className="market-reference">
               <input
-                aria-label="Reference System"
+                aria-label={l10n('commodities.accessible.referenceSystem')}
                 value={query.system}
                 onChange={(e) => {
                   manualSystem.current = true;
@@ -484,8 +483,8 @@ export function Commodities({
               />
               <button
                 type="button"
-                aria-label="Use live system"
-                title="Use current journal system"
+                aria-label={l10n('commodities.accessible.useLiveSystem')}
+                title={l10n('commodities.title.useCurrentJournal')}
                 onClick={() => {
                   manualSystem.current = false;
                   setQuery({ ...query, system: c?.system?.StarSystem ?? '' });
@@ -496,9 +495,9 @@ export function Commodities({
             </div>
           </label>
           <label>
-            Search Radius
+            {l10n('commodities.text.searchRadius')}
             <select
-              aria-label="Market search radius"
+              aria-label={l10n('commodities.accessible.marketSearchRadius')}
               value={query.radius}
               onChange={(e) => setQuery({ ...query, radius: Number(e.target.value) })}
             >
@@ -516,7 +515,7 @@ export function Commodities({
               onChange={(e) => setQuery({ ...query, large_pad: e.target.checked })}
             />
             <span />
-            Large pads only
+            {l10n('commodities.text.largePadsOnly')}
           </label>
           <label className="market-toggle">
             <input
@@ -525,26 +524,26 @@ export function Commodities({
               onChange={(e) => setQuery({ ...query, planetary: e.target.checked })}
             />
             <span />
-            Planetary ports
+            {l10n('commodities.text.planetaryPorts')}
           </label>
           <label>
-            Max market age
+            {l10n('commodities.text.maxMarketAge')}
             <select
-              aria-label="Max market age"
+              aria-label={l10n('commodities.accessible.maxMarketAge')}
               value={query.max_age}
               onChange={(e) => setQuery({ ...query, max_age: Number(e.target.value) })}
             >
               {[1, 6, 24, 72, 168, 720].map((n) => (
                 <option key={n} value={n}>
-                  {n} hours
+                  {l10n('commodities.message.hours', { n })}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            Cargo amount
+            {l10n('commodities.text.cargoAmount')}
             <input
-              aria-label="Market cargo amount"
+              aria-label={l10n('commodities.accessible.marketCargoAmount')}
               type="number"
               min={0}
               max={1000000}
@@ -556,14 +555,18 @@ export function Commodities({
           </label>
           <button className="primary market-search-button" disabled={busy || !workspace.ready}>
             <Search size={17} />
-            {busy ? 'Searching…' : tab === 'Trade Routes' ? 'Search Routes' : 'Search Markets'}
+            {busy
+              ? l10n('commodities.action.searching')
+              : tab === 'Trade Routes'
+                ? l10n('commodities.action.searchRoutes')
+                : l10n('commodities.action.searchMarkets')}
           </button>
           {query.side === 'sell' && (
             <label className="market-extra-filter">
-              Minimum demand
+              {l10n('commodities.text.minimumDemand')}
               <input
                 type="number"
-                aria-label="Minimum demand"
+                aria-label={l10n('commodities.accessible.minimumDemand')}
                 min={1}
                 value={query.min_volume}
                 onChange={(e) =>
@@ -575,9 +578,9 @@ export function Commodities({
           {tab === 'Trade Routes' && (
             <>
               <label>
-                Buying budget Cr
+                {l10n('commodities.text.buyingBudgetCr')}
                 <input
-                  aria-label="Buying budget"
+                  aria-label={l10n('commodities.accessible.buyingBudget')}
                   type="number"
                   min={0}
                   max={1000000000000}
@@ -586,9 +589,9 @@ export function Commodities({
                 />
               </label>
               <label>
-                Minimum gross margin Cr
+                {l10n('commodities.text.minimumGrossMargin')}
                 <input
-                  aria-label="Minimum gross margin"
+                  aria-label={l10n('commodities.accessible.minimumGrossMargin')}
                   type="number"
                   min={0}
                   value={minimum}
@@ -596,7 +599,10 @@ export function Commodities({
                 />
               </label>
               <small>
-                Available cargo: {n(capacity)} t · Ship pad: {shipContext.pad}
+                {l10n('commodities.message.availableCargo', {
+                  capacity: n(capacity),
+                  pad: shipContext.pad,
+                })}
               </small>
             </>
           )}
@@ -611,15 +617,17 @@ export function Commodities({
         ) : tab === 'Trade Routes' ? (
           <section className="market-panel market-routes">
             <header>
-              <h3>Trade Routes</h3>
+              <h3>{l10n('commodities.heading.tradeRoutes')}</h3>
               <label>
-                Sort
+                {l10n('commodities.text.sort')}
                 <select value={routeSort} onChange={(e) => setRouteSort(e.target.value)}>
-                  <option value="profit">Highest gross margin</option>
-                  <option value="unit">Margin per tonne</option>
-                  <option value="distance">Shortest straight-line distance</option>
-                  <option value="jumps">Fewest jumps (lower bound)</option>
-                  <option value="age">Freshest observations</option>
+                  <option value="profit">{l10n('commodities.option.highestGrossMargin')}</option>
+                  <option value="unit">{l10n('commodities.option.marginPerTonne')}</option>
+                  <option value="distance">
+                    {l10n('commodities.option.shortestStraightLine')}
+                  </option>
+                  <option value="jumps">{l10n('commodities.option.fewestJumpsLower')}</option>
+                  <option value="age">{l10n('commodities.option.freshestObservations')}</option>
                 </select>
               </label>
             </header>
@@ -674,7 +682,7 @@ export function Commodities({
                   {!routes.length && (
                     <tr>
                       <td colSpan={9} className="market-empty">
-                        Search reported sources and buyers to calculate constrained estimates.
+                        {l10n('commodities.text.searchReportedSources')}
                       </td>
                     </tr>
                   )}
@@ -682,12 +690,18 @@ export function Commodities({
               </table>
             </div>
             <details>
-              <summary>Saved routes ({workspace.value.routes.length})</summary>
+              <summary>
+                {l10n('commodities.message.savedRoutes', { length: workspace.value.routes.length })}
+              </summary>
               {workspace.value.routes.map((r) => (
                 <div className="market-saved-route" key={r.id}>
                   <button onClick={() => setRoute(r)}>
-                    {r.buy.commodity}: {r.buy.system} → {r.sell.system} · {n(r.grossMargin)} Cr
-                    (recorded estimate)
+                    {l10n('commodities.message.crRecordedEstimate', {
+                      commodity: r.buy.commodity,
+                      system: r.buy.system,
+                      system3: r.sell.system,
+                      value4: n(r.grossMargin),
+                    })}
                   </button>
                   <button
                     onClick={() =>
@@ -696,7 +710,7 @@ export function Commodities({
                       })
                     }
                   >
-                    Remove
+                    {l10n('common:actions.remove')}
                   </button>
                 </div>
               ))}
@@ -711,7 +725,14 @@ export function Commodities({
             selected={selected?.id}
             onSelect={setSelected}
             busy={busy}
-            message={`${rows.length} qualifying reports for ${query.commodity} within ${query.radius} LY (${query.side === 'buy' ? 'buying' : 'selling'})`}
+            message={l10n(
+              query.side === 'buy' ? 'commodities.results.buying' : 'commodities.results.selling',
+              {
+                count: rows.length,
+                commodity: query.commodity,
+                radius: query.radius,
+              },
+            )}
             providerPage={query.page}
             loadPage={(page) => void run({ ...query, page })}
             hasMore={report?.data.hasMore ?? false}
@@ -719,15 +740,17 @@ export function Commodities({
         )}
         <details className="market-provider-options">
           <summary>
-            Market source, consent & offline settings ·{' '}
-            {demo ? 'Simulated quotes' : (report?.provider ?? 'No external report')}
-            {report?.classification === 'CACHED' ? ' · Cached' : ''}
+            {l10n('commodities.text.marketSourceConsent')}{' '}
+            {demo
+              ? l10n('commodities.text.simulatedQuotes')
+              : (report?.provider ?? l10n('commodities.text.noExternalReport'))}
+            {report?.classification === 'CACHED' ? l10n('commodities.text.cached') : ''}
           </summary>
           <div className="market-provider-strip">
             <label>
-              Provider
+              {l10n('commodities.text.provider')}
               <select
-                aria-label="Market provider"
+                aria-label={l10n('commodities.accessible.marketProvider')}
                 value={query.provider}
                 onChange={(e) => {
                   const provider = e.target.value;
@@ -743,8 +766,11 @@ export function Commodities({
             </label>
             <small>
               {demo
-                ? 'SIMULATED MARKET DATA'
-                : `Spansh ${spanshEnabled ? 'enabled' : 'off'} · EDData ${eddata ? 'enabled' : 'off'}`}
+                ? l10n('commodities.text.simulatedMarketData')
+                : l10n('commodities.text.spanshEddata', {
+                    value: spanshEnabled ? 'enabled' : 'off',
+                    value2: eddata ? 'enabled' : 'off',
+                  })}
             </small>
             <label>
               <input
@@ -757,11 +783,11 @@ export function Commodities({
                     .catch((failure) => setError(`Could not save EDData consent: ${failure}`));
                 }}
               />
-              Allow EDData queries (system and filters)
+              {l10n('commodities.text.allowEddataQueries')}
             </label>
             <button disabled={busy} onClick={() => void run(query, true)}>
               <RefreshCw size={12} />
-              Refresh
+              {l10n('common:actions.refresh')}
             </button>
             <button
               onClick={() => {
@@ -781,14 +807,17 @@ export function Commodities({
               }}
             >
               <Bell size={12} />
-              Save search alert
+              {l10n('commodities.action.saveSearchAlert')}
             </button>
           </div>
           {report && (
             <p className="market-source" title={`${report.source_id} · ${report.warning}`}>
               {report.provider} ·{' '}
-              {report.classification === 'CACHED' ? 'Cached reports' : 'Retrieved reports'} ·
-              Retrieved {new Date(report.retrieved_at).toLocaleString()} · {report.warning}
+              {report.classification === 'CACHED'
+                ? l10n('commodities.text.cachedReports')
+                : l10n('commodities.text.retrievedReports')}
+              {l10n('commodities.text.retrieved')}
+              {new Date(report.retrieved_at).toLocaleString()} · {report.warning}
             </p>
           )}
         </details>
@@ -845,27 +874,38 @@ export function Commodities({
           <section
             role="dialog"
             aria-modal="true"
-            aria-label="Market details"
+            aria-label={l10n('commodities.accessible.marketDetails')}
             className="market-panel"
             onClick={(e) => e.stopPropagation()}
           >
             <header>
-              <h3>Market details</h3>
+              <h3>{l10n('commodities.heading.marketDetails')}</h3>
               <button onClick={() => setDetails(undefined)} autoFocus>
-                Close
+                {l10n('common:actions.close')}
               </button>
             </header>
             {details.map((r) => (
               <p key={r.id}>
                 {r.station}, {r.system}
                 <br />
-                {r.source} · Observed {r.observedAt ?? 'Unknown'}
+                {r.source}
+                {l10n('commodities.text.observed')}
+                {r.observedAt ?? l10n('common:status.unknown')}
                 <br />
-                Buy {n(r.buy)} Cr/t · Sell {n(r.sell)} Cr/t · Supply {n(r.supply)} t · Demand{' '}
-                {n(r.demand)} t<br />
-                Permits{' '}
-                {r.permit == null ? 'Unknown' : r.permit ? 'Required' : 'Not reported required'} ·
-                Access requires in-game verification.
+                {l10n('commodities.text.buy')}
+                {n(r.buy)}
+                {l10n('commodities.text.crTSell')}
+                {n(r.sell)}
+                {l10n('commodities.text.crTSupply')}
+                {n(r.supply)}
+                {l10n('commodities.text.tDemand')} {n(r.demand)} t<br />
+                {l10n('commodities.text.permits')}{' '}
+                {r.permit == null
+                  ? l10n('common:status.unknown')
+                  : r.permit
+                    ? l10n('commodities.text.required')
+                    : l10n('commodities.text.notReportedRequired')}
+                {l10n('commodities.text.accessRequiresGame')}
               </p>
             ))}
           </section>

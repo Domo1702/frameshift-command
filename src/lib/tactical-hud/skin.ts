@@ -1,3 +1,4 @@
+import { tHud } from './copy';
 import type { PanelAngles } from './perspective';
 import {
   hasPanelAngles,
@@ -155,8 +156,10 @@ export function buildScene(
   state: Simulation,
   now: number,
   showReference = false,
+  locale?: string,
 ): Card[] {
   if (mode === 'disabled') return [];
+  const labelText = (key: Parameters<typeof tHud>[0]) => tHud(key, {}, locale);
   const base = {
     accent: config.accent,
     opacity: config.opacity,
@@ -225,22 +228,22 @@ export function buildScene(
         const osmium = refined - platinum - painite;
         banner(
           'pick',
-          'MINING MODE',
+          labelText('miningMode'),
           state.prospect >= config.mineThreshold
             ? 'HIGH-YIELD ASTEROID DETECTED'
             : 'PROSPECTOR ANALYSIS',
         );
         standard('left', 'PROSPECTOR ANALYSIS', 'aim', [
           label('ASTEROID TYPE', 'Metallic'),
-          label('MATERIAL CONTENT', 'High', undefined, 'green'),
+          label(labelText('materialContent'), 'High', undefined, 'green'),
           label('MOTHERLODE MINERAL', 'Platinum'),
-          label('REMAINING', '57.2%'),
+          label(labelText('remaining'), '57.2%'),
           label('TOP 3 MINERALS', '', undefined, 'amber'),
           label('Platinum', state.prospect.toFixed(1) + '%', 'platinum'),
           label('Painite', '12.7%', 'painite'),
           label('Osmium', '8.9%', 'osmium'),
         ]);
-        standard('right', 'MINING SESSION', 'graph', [
+        standard('right', labelText('miningSession'), 'graph', [
           label('CARGO USED', (reference ? 84 : state.cargo) + ' / 192 t', 'crate'),
           label('LIMPETS REMAINING', String(state.limpets), 'limpet'),
           label('REFINED (SESSION)', refined + ' t', 'refinery'),
@@ -257,9 +260,14 @@ export function buildScene(
           { icon: 'platinum', value: 'Platinum  ' + platinum + ' t' },
           { icon: 'painite', value: 'Painite  ' + painite + ' t' },
           { icon: 'osmium', value: 'Osmium  ' + osmium + ' t' },
-          { icon: 'limpet', label: 'LIMPETS', value: String(state.limpets), tone: 'green' },
+          {
+            icon: 'limpet',
+            label: labelText('limpets'),
+            value: String(state.limpets),
+            tone: 'green',
+          },
         ]);
-        panel('prospect-cue', 'Prospector advisory', {
+        panel('prospect-cue', labelText('prospectorAdvisory'), {
           kind: 'prospect-cue',
           advice: state.prospect >= config.mineThreshold ? 'MINE' : 'SKIP',
         });
@@ -268,18 +276,32 @@ export function buildScene(
       }
       case 'exobiology': {
         const progress = reference ? 2 : state.samples;
-        banner('leaf', 'EXOBIOLOGY MODE', 'ORGANIC SIGNAL CONFIRMED');
-        panel('left', 'SAMPLE TRACKING', { kind: 'samples', progress, body: 'HIP 118213 3 b' });
+        banner('leaf', labelText('exobiologyMode'), 'ORGANIC SIGNAL CONFIRMED');
+        panel('left', labelText('sampleTracking'), {
+          kind: 'samples',
+          progress,
+          body: 'HIP 118213 3 b',
+        });
         standard('right', 'SURVEY SESSION', 'flower', [
-          label('LATITUDE', '+' + state.latitude.toFixed(4) + '°', 'aim'),
-          label('LONGITUDE', state.longitude.toFixed(4) + '°', 'aim'),
-          label('HEADING', state.heading + '°', 'heading'),
-          label('ALTITUDE', '37 m', 'altitude'),
+          label(labelText('latitude'), '+' + state.latitude.toFixed(4) + '°', 'aim'),
+          label(labelText('longitude'), state.longitude.toFixed(4) + '°', 'aim'),
+          label(labelText('heading'), state.heading + '°', 'heading'),
+          label(labelText('altitude'), '37 m', 'altitude'),
           label('GRAVITY', '0.37 g', 'gravity'),
-          label('ATMOSPHERE', '0.02 atm (CO₂)', 'cloud'),
+          label(labelText('atmosphere'), '0.02 atm (CO₂)', 'cloud'),
           label('SURFACE TEMP.', '−27 °C', 'temperature'),
-          label('HEALTH', state.game.surface || reference ? '100%' : '—', 'heart', 'green'),
-          label('OXYGEN', state.game.surface || reference ? '98%' : '—', 'oxygen', 'green'),
+          label(
+            labelText('health'),
+            state.game.surface || reference ? '100%' : '—',
+            'heart',
+            'green',
+          ),
+          label(
+            labelText('oxygen'),
+            state.game.surface || reference ? '98%' : '—',
+            'oxygen',
+            'green',
+          ),
         ]);
         footer([
           { icon: 'field', label: 'SAMPLE-CHAIN HINT', value: '', progress },
@@ -298,11 +320,11 @@ export function buildScene(
         const name = state.target ? 'Cobra Mk IV' : 'Federal Gunship';
         banner(
           'aim',
-          'COMBAT MODE',
+          labelText('combatMode'),
           state.shields && !reference ? 'SCAN SNAPSHOT' : 'THREAT PRIORITY HIGH',
           state.shields && !reference ? undefined : 'red',
         );
-        panel('left', 'TARGET INTELLIGENCE', {
+        panel('left', labelText('targetIntelligence'), {
           kind: 'target',
           scan: state.hasScan,
           name,
@@ -328,7 +350,7 @@ export function buildScene(
         break;
       }
       case 'notifications':
-        banner('bell', 'FRAMESHIFT COMMAND', 'LIVE NOTIFICATIONS');
+        banner('bell', 'FRAMESHIFT COMMAND', labelText('liveNotices'));
         standard(
           'left',
           'COBRA MK IV',
@@ -396,7 +418,7 @@ export function buildScene(
         y = bottom ? 836 - height : 105;
       add(
         'notification-list',
-        'LIVE NOTIFICATIONS',
+        labelText('liveNotices'),
         { kind: 'notice-list' },
         pixels(x, y, 342, height),
         notices.length ? Math.max(...notices.map((n) => n.until)) : 0,

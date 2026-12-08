@@ -1,0 +1,44 @@
+[
+  {
+    "path": "src/components/FleetCarrier.tsx",
+    "kind": "JSX text",
+    "value": "Tritium",
+    "count": 1,
+    "reason": "Existing game material name; verify localized terminology in context."
+  },
+  {
+    "path": "src/components/MaterialDetails.tsx",
+    "kind": "JSX text",
+    "value": "required",
+    "count": 1,
+    "reason": "Existing quantity suffix awaiting translation as a complete phrase."
+  },
+  {
+    "path": "src/components/NavigationWorkspace.tsx",
+    "kind": "JSX text",
+    "value": "stops",
+    "count": 1,
+    "reason": "Existing route count awaiting a complete pluralized phrase."
+  },
+  {
+    "path": "src/components/PowerplayOperations.tsx",
+    "kind": "JSX text",
+    "value": "Zachary Hudson",
+    "count": 1,
+    "reason": "Canonical Power name."
+  },
+  {
+    "path": "src/components/explorer/ExplorerSimpleOverview.tsx",
+    "kind": "presentation property",
+    "value": "compact",
+    "count": 1,
+    "reason": "Component variant selector."
+  },
+  {
+    "path": "src/components/powerplay/PowerplayPanels.tsx",
+    "kind": "JSX text",
+    "value": "Power:",
+    "count": 1,
+    "reason": "Existing details label awaiting translation with the adjacent name."
+  }
+]

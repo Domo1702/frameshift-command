@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { isOneOf, keysOf } from '../../lib/closed-sets';
 import { useMemo, useState } from 'react';
 import { coordinates, distance } from '../../lib/routes';
@@ -34,6 +35,7 @@ export function PowerplayNetwork({
   change: Scenario;
   onChange: (c: Scenario) => void;
 }) {
+  const { t: l10n } = useTranslation(['powerplay', 'common']);
   const [zoom, setZoom] = useState(1);
   const model = useMemo(
     () => scenario(rows, selected?.id ?? '', change, now),
@@ -86,40 +88,37 @@ export function PowerplayNetwork({
   return (
     <div className="pp-strategy-grid">
       <PPPanel
-        title="Strategic network · observed coverage"
+        title={l10n('powerplayNetwork.title.strategicNetworkObserved')}
         action={
           <div className="pp-actions">
             <button
-              aria-label="Zoom network out"
+              aria-label={l10n('powerplayNetwork.accessible.zoomNetworkOut')}
               onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
             >
               −
             </button>
             <button
-              aria-label="Zoom network in"
+              aria-label={l10n('powerplayNetwork.accessible.zoomNetwork')}
               onClick={() => setZoom((z) => Math.min(3, z + 0.25))}
             >
               +
             </button>
-            <button onClick={() => setZoom(1)}>Reset view</button>
+            <button onClick={() => setZoom(1)}>{l10n('powerplayNetwork.action.resetView')}</button>
           </div>
         }
       >
         <div className="pp-network-legend">
-          <PPBadge>Stronghold · 30 LY</PPBadge>
-          <PPBadge tone="green">Fortified · 20 LY</PPBadge>
-          <PPBadge tone="amber">Exploited</PPBadge>
+          <PPBadge>{l10n('powerplayNetwork.text.strongholdLy')}</PPBadge>
+          <PPBadge tone="green">{l10n('powerplayNetwork.text.fortifiedLy')}</PPBadge>
+          <PPBadge tone="amber">{l10n('powerplayNetwork.text.exploited')}</PPBadge>
         </div>
         <svg
           className="pp-network"
           viewBox="0 0 720 410"
           role="img"
-          aria-label="Powerplay support network, schematic layout"
+          aria-label={l10n('powerplayNetwork.accessible.powerplaySupportNetwork')}
         >
-          <title>
-            Observed same-power support relationships, calculated using three-dimensional
-            coordinates
-          </title>
+          <title>{l10n('powerplayNetwork.text.observedSamePower')}</title>
           {links
             .flatMap((l) => {
               const a = positions.get(l.from),
@@ -138,7 +137,10 @@ export function PowerplayNetwork({
                   className={model.affected.some((r) => r.id === l.to) ? 'pp-link-affected' : ''}
                 >
                   <title>
-                    {formatNumber(l.distance)} LY · {l.radius} LY support range
+                    {l10n('powerplayNetwork.message.lySupportRange', {
+                      value: formatNumber(l.distance),
+                      radius: l.radius,
+                    })}
                   </title>
                 </line>
               );
@@ -152,7 +154,9 @@ export function PowerplayNetwork({
                 transform={`translate(${p.x},${p.y})`}
                 role="button"
                 tabIndex={0}
-                aria-label={`Select network system ${r.name}`}
+                aria-label={l10n('powerplayNetwork.accessible.selectNetworkSystem', {
+                  name: r.name,
+                })}
                 aria-pressed={selected?.id === r.id}
                 onClick={() => onSelect(r.id)}
                 onKeyDown={(e) => {
@@ -175,23 +179,17 @@ export function PowerplayNetwork({
           })}
         </svg>
         {!nodes.length && (
-          <p className="pp-empty">
-            No current-cycle systems with valid coordinates in the available coverage.
-          </p>
+          <p className="pp-empty">{l10n('powerplayNetwork.text.noCurrentCycle')}</p>
         )}
-        <p className="pp-note">
-          Schematic positions; links use actual 3D distance. Up to 14 nearby nodes and 180 visible
-          links. Older-cycle observations are excluded. Geography is incomplete; an absent support
-          link is not proof that no support exists.
-        </p>
-        <h3>Support dependencies</h3>
+        <p className="pp-note">{l10n('powerplayNetwork.text.schematicPositionsLinks')}</p>
+        <h3>{l10n('powerplayNetwork.heading.supportDependencies')}</h3>
         <div className="pp-table-scroll">
           <table>
             <thead>
               <tr>
-                <th>Anchor → dependent</th>
-                <th>Distance</th>
-                <th>Range</th>
+                <th>{l10n('powerplayNetwork.text.anchorDependent')}</th>
+                <th>{l10n('powerplayNetwork.text.distance')}</th>
+                <th>{l10n('powerplayNetwork.text.range')}</th>
               </tr>
             </thead>
             <tbody>
@@ -212,14 +210,14 @@ export function PowerplayNetwork({
               ))}
             </tbody>
           </table>
-          {!dependencies.length && <p>No support dependencies established for this selection.</p>}
+          {!dependencies.length && <p>{l10n('powerplayNetwork.text.noSupportDependencies')}</p>}
         </div>
       </PPPanel>
-      <PPPanel title="Strategic assessment">
+      <PPPanel title={l10n('powerplayNetwork.title.strategicAssessment')}>
         {selected ? (
           <>
             <h3>{selected.name}</h3>
-            <PPBadge>{selected.state ?? 'Unknown'}</PPBadge>
+            <PPBadge>{selected.state ?? l10n('common:status.unknown')}</PPBadge>
             <PPFacts
               rows={[
                 ['Recorded power', selected.power],
@@ -235,9 +233,9 @@ export function PowerplayNetwork({
               ]}
             />
             <label>
-              Modelled scenario
+              {l10n('powerplayNetwork.text.modelledScenario')}
               <select
-                aria-label="Modelled support scenario"
+                aria-label={l10n('powerplayNetwork.accessible.modelledSupportScenario')}
                 value={change}
                 disabled={!supportRadius(selected) || !!hq}
                 onChange={(e) => {
@@ -252,19 +250,24 @@ export function PowerplayNetwork({
               </select>
             </label>
             <div className="pp-scenario">
-              <PPBadge tone="amber">Hypothetical · {new Date().toLocaleDateString()}</PPBadge>
-              <h3>Potential impact</h3>
+              <PPBadge tone="amber">
+                {l10n('powerplayNetwork.message.hypothetical', {
+                  value: new Date().toLocaleDateString(),
+                })}
+              </PPBadge>
+              <h3>{l10n('powerplayNetwork.heading.potentialImpact')}</h3>
               {model.blocked ? (
                 <p>
                   {hq
-                    ? 'Headquarters cannot be modelled as a removable support anchor.'
-                    : 'Choose a current support anchor to inspect a loss or downgrade scenario.'}
+                    ? l10n('powerplayNetwork.text.headquartersCannotModelled')
+                    : l10n('powerplayNetwork.text.chooseCurrentSupport')}
                 </p>
               ) : (
                 <>
                   <strong>
-                    {model.affected.length} recorded dependents lose all observed support in this
-                    scenario
+                    {l10n('powerplayNetwork.message.recordedDependentsLose', {
+                      length: model.affected.length,
+                    })}
                   </strong>
                   <ul>
                     {model.affected.map((r) => (
@@ -273,26 +276,17 @@ export function PowerplayNetwork({
                       </li>
                     ))}
                   </ul>
-                  {!model.affected.length && (
-                    <p>
-                      No loss of all known support was established. Alternative observed anchors may
-                      remain.
-                    </p>
-                  )}
+                  {!model.affected.length && <p>{l10n('powerplayNetwork.text.noLossAll')}</p>}
                 </>
               )}
             </div>
           </>
         ) : (
-          <p>Select a system to inspect its recorded network.</p>
+          <p>{l10n('powerplayNetwork.text.selectSystemInspect')}</p>
         )}
-        <p className="pp-note">
-          Insufficient geographic coverage for a complete cascade forecast. This model does not
-          predict a system will fall, future influence, control scores or success probabilities.
-          Unobserved anchors and later cycle changes may alter the result.
-        </p>
+        <p className="pp-note">{l10n('powerplayNetwork.text.insufficientGeographicCoverage')}</p>
         <a href="https://edpowerplay.com/guide" target="_blank" rel="noreferrer">
-          Public mechanics reference
+          {l10n('powerplayNetwork.text.publicMechanicsReference')}
         </a>
       </PPPanel>
     </div>

@@ -240,11 +240,10 @@ pub async fn surface_window(
             .into(),
         ),
     )
-    .title(if exobiology {
-        "FrameShift Command — Exobiology Tracker"
-    } else {
-        "FrameShift Command — Surface Tracker"
-    })
+    .title(crate::localization_desktop::overlay_caption(
+        &app,
+        if exobiology { "exobiology" } else { "surface" },
+    ))
     .inner_size(
         if exobiology {
             360.0

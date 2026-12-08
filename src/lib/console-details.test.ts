@@ -46,6 +46,17 @@ it('retains unknown states and never invents full hull or shield health from mis
   expect(row.power).toBe('Unknown');
   expect(row.powerAllegiance).toBe('Unknown');
   expect(row.rank).toBe('Rank unknown');
+  expect(
+    commanderDetails(undefined, {
+      unknown: 'Unbekannt',
+      unavailable: 'Nicht verfügbar',
+      rankUnknown: 'Rang unbekannt',
+    }),
+  ).toMatchObject({
+    rank: 'Rang unbekannt',
+    powerAllegiance: 'Unbekannt',
+    hull: 'Nicht verfügbar',
+  });
 });
 
 it('retains Type-11 cargo, fuel and fitted module names after heat-sink engineering', () => {
@@ -119,7 +130,7 @@ it('scopes survey totals and observed ringed/station counts to the active system
     a: { system: 'Sol', SignalName: 'A', IsStation: true, evidence: journalEvidence() },
     b: { system: 'Elsewhere', SignalName: 'B', IsStation: true, evidence: journalEvidence() },
   };
-  expect(systemCounts(c)).toEqual({ bodies: '20 BODIES', ringed: 1, stations: 1 });
+  expect(systemCounts(c)).toEqual({ bodies: 20, ringed: 1, stations: 1 });
   c.system = { StarSystem: 'Unknown' };
-  expect(systemCounts(c)).toEqual({ bodies: 'BODIES UNKNOWN', ringed: 0, stations: 0 });
+  expect(systemCounts(c)).toEqual({ bodies: null, ringed: 0, stations: 0 });
 });

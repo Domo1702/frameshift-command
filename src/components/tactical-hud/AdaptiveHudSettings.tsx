@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { desktop } from '../../lib/bridge';
@@ -70,6 +71,7 @@ function Readings({ rows }: { rows: [string, ReactNode][] }) {
 }
 
 function ActivityReadout({ data, visibility }: { data: AdaptiveHudView; visibility: string }) {
+  const { t: l10n } = useTranslation('overlay');
   return (
     <>
       <Readings
@@ -103,7 +105,7 @@ function ActivityReadout({ data, visibility }: { data: AdaptiveHudView; visibili
       />
       {data.evidence.length > 0 && (
         <details>
-          <summary>Activity evidence</summary>
+          <summary>{l10n('activityReadout.text.activityEvidence')}</summary>
           <ul className="tactical-combat-entries">
             {data.evidence.map((entry) => (
               <li key={entry.source}>
@@ -118,7 +120,7 @@ function ActivityReadout({ data, visibility }: { data: AdaptiveHudView; visibili
       )}
       {data.history.length > 0 && (
         <details>
-          <summary>Activity transition history</summary>
+          <summary>{l10n('activityReadout.text.activityTransitionHistory')}</summary>
           <ul className="tactical-combat-entries">
             {data.history.map((entry) => (
               <li key={entry.at + ':' + entry.from + ':' + entry.to}>
@@ -138,6 +140,7 @@ function ActivityReadout({ data, visibility }: { data: AdaptiveHudView; visibili
 }
 
 function AdaptiveReplay({ config }: { config: Config }) {
+  const { t: l10n } = useTranslation(['overlay', 'common']);
   const [scenario, setScenario] = useState<(typeof scenarios)[number]>('Adaptive mining');
   const [cursor, setCursor] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -181,10 +184,10 @@ function AdaptiveReplay({ config }: { config: Config }) {
     profile && Object.hasOwn(config.profiles, profile) ? config.profiles[profile] : config.layouts;
   return (
     <>
-      <h3>Adaptive replay · Demo data</h3>
-      {!desktop && <p>Run replay in the FrameShift desktop app.</p>}
+      <h3>{l10n('adaptiveReplay.heading.adaptiveReplayDemo')}</h3>
+      {!desktop && <p>{l10n('adaptiveReplay.text.runReplayFrameshift')}</p>}
       <label className="tactical-hud-field">
-        <span>Replay scenario</span>
+        <span>{l10n('adaptiveReplay.text.replayScenario')}</span>
         <select
           value={scenario}
           onChange={(event) => {
@@ -198,8 +201,8 @@ function AdaptiveReplay({ config }: { config: Config }) {
           {scenarios.map((value) => (
             <option key={value} value={value}>
               {value === 'Adaptive mining'
-                ? 'Mining, attack and travel'
-                : 'Station and planetary sampling'}
+                ? l10n('adaptiveReplay.option.miningAttackTravel')
+                : l10n('adaptiveReplay.option.stationPlanetarySampling')}
             </option>
           ))}
         </select>
@@ -213,7 +216,7 @@ function AdaptiveReplay({ config }: { config: Config }) {
             setPlaying(!running);
           }}
         >
-          {running ? 'Pause' : 'Play'}
+          {running ? l10n('adaptiveReplay.action.pause') : l10n('adaptiveReplay.action.play')}
         </Button>
         <Button
           size="sm"
@@ -224,7 +227,7 @@ function AdaptiveReplay({ config }: { config: Config }) {
             setCursor(cursor + 1);
           }}
         >
-          Step
+          {l10n('adaptiveReplay.action.step')}
         </Button>
         <Button
           size="sm"
@@ -235,18 +238,22 @@ function AdaptiveReplay({ config }: { config: Config }) {
             setCursor(0);
           }}
         >
-          Reset
+          {l10n('common:actions.reset')}
         </Button>
       </div>
       <label>
         <input type="checkbox" checked={menu} onChange={(event) => setMenu(event.target.checked)} />{' '}
-        Simulate the galaxy map
+        {l10n('adaptiveReplay.text.simulateGalaxyMap')}
       </label>
-      {query.isError && <p role="alert">Adaptive replay could not be loaded.</p>}
+      {query.isError && <p role="alert">{l10n('adaptiveReplay.text.adaptiveReplayCould')}</p>}
       {frame && adaptive && mode !== 'automatic' && (
         <>
           <p role="status">
-            Frame {frame.cursor} of {frame.total} · {frame.last}
+            {l10n('adaptiveReplay.message.frame', {
+              cursor: frame.cursor,
+              total: frame.total,
+              last: frame.last,
+            })}
           </p>
           <HudPreview
             mode={previewMode}
@@ -268,6 +275,7 @@ function AdaptiveReplay({ config }: { config: Config }) {
 }
 
 export function AdaptiveHudSettings() {
+  const { t: l10n } = useTranslation('overlay');
   const config = useHud((s) => s.config);
   const production = useHud((s) => s.production);
   const status = useHud((s) => s.status);
@@ -323,7 +331,10 @@ export function AdaptiveHudSettings() {
     });
   return (
     <div className="tactical-combat-intel">
-      <nav className="tactical-hud-tabs" aria-label="Adaptive HUD views">
+      <nav
+        className="tactical-hud-tabs"
+        aria-label={l10n('adaptiveHudSettings.accessible.adaptiveHudViews')}
+      >
         {views.map((item) => (
           <button
             key={item}
@@ -338,7 +349,7 @@ export function AdaptiveHudSettings() {
       {view === 'Status' && (
         <>
           <label className="tactical-hud-field">
-            <span>Requested HUD mode</span>
+            <span>{l10n('adaptiveHudSettings.text.requestedHudMode')}</span>
             <select
               value={config.mode}
               onChange={(event) => {
@@ -361,12 +372,12 @@ export function AdaptiveHudSettings() {
               visibility={status.visible ? 'Visible' : status.reason}
             />
           ) : (
-            <p>Adaptive status appears when the desktop journal connection is available.</p>
+            <p>{l10n('adaptiveHudSettings.text.adaptiveStatusAppears')}</p>
           )}
           {desktop && config.mode !== 'disabled' && (
             <>
               <label className="tactical-hud-field">
-                <span>Temporary layout</span>
+                <span>{l10n('adaptiveHudSettings.text.temporaryLayout')}</span>
                 <select
                   value={tempMode}
                   onChange={(event) => {
@@ -383,7 +394,7 @@ export function AdaptiveHudSettings() {
               </label>
               <div className="tactical-hud-actions">
                 <Button size="sm" disabled={saving} onClick={() => void temporary(tempMode)}>
-                  Show for 60 seconds
+                  {l10n('adaptiveHudSettings.action.showForSeconds')}
                 </Button>
                 {production?.adaptive?.temporaryMode && (
                   <Button
@@ -392,7 +403,7 @@ export function AdaptiveHudSettings() {
                     disabled={saving}
                     onClick={() => void temporary(null)}
                   >
-                    End temporary layout
+                    {l10n('adaptiveHudSettings.action.endTemporaryLayout')}
                   </Button>
                 )}
               </div>
@@ -404,7 +415,7 @@ export function AdaptiveHudSettings() {
       {view === 'Detection' && (
         <>
           <label className="tactical-hud-field">
-            <span>Adaptive preset</span>
+            <span>{l10n('adaptiveHudSettings.text.adaptivePreset')}</span>
             <select
               value={preset}
               onChange={(event) => {
@@ -417,11 +428,11 @@ export function AdaptiveHudSettings() {
             </select>
           </label>
           <Button size="sm" variant="outline" onClick={applyPreset}>
-            Apply preset
+            {l10n('adaptiveHudSettings.action.applyPreset')}
           </Button>
           <div className="tactical-combat-fields">
             <label className="tactical-hud-field">
-              <span>Combat interruption</span>
+              <span>{l10n('adaptiveHudSettings.text.combatInterruption')}</span>
               <select
                 value={config.adaptive.interruption}
                 onChange={(event) => {
@@ -448,11 +459,11 @@ export function AdaptiveHudSettings() {
             ))}
           </div>
           <details>
-            <summary>Transition timing</summary>
+            <summary>{l10n('adaptiveHudSettings.text.transitionTiming')}</summary>
             <div className="tactical-combat-fields">
               {timingFields.map(([key, label, min, max]) => (
                 <label key={key} className="tactical-hud-field">
-                  <span>{label} (seconds)</span>
+                  <span>{l10n('adaptiveHudSettings.message.seconds', { label })}</span>
                   <input
                     type="number"
                     min={min}
@@ -469,7 +480,7 @@ export function AdaptiveHudSettings() {
       {view === 'Layouts' && (
         <>
           <label className="tactical-hud-field">
-            <span>Fallback layout</span>
+            <span>{l10n('adaptiveHudSettings.text.fallbackLayout')}</span>
             <select
               value={config.adaptive.fallback}
               onChange={(event) => {
@@ -477,8 +488,10 @@ export function AdaptiveHudSettings() {
                 if (layout === 'minimal' || layout === 'notifications') set('fallback', layout);
               }}
             >
-              <option value="notifications">Notifications</option>
-              <option value="minimal">Minimal</option>
+              <option value="notifications">
+                {l10n('adaptiveHudSettings.option.notifications')}
+              </option>
+              <option value="minimal">{l10n('adaptiveHudSettings.option.minimal')}</option>
             </select>
           </label>
           {adaptiveActivities
@@ -487,7 +500,9 @@ export function AdaptiveHudSettings() {
               <details key={activity}>
                 <summary>{activityNames[activity]}</summary>
                 <label className="tactical-hud-field">
-                  <span>{activityNames[activity]} layout</span>
+                  <span>
+                    {l10n('adaptiveHudSettings.message.layout', { value: activityNames[activity] })}
+                  </span>
                   <select
                     value={config.adaptive.mappings[activity] ?? ''}
                     onChange={(event) => {
@@ -498,7 +513,7 @@ export function AdaptiveHudSettings() {
                       set('mappings', mappings);
                     }}
                   >
-                    <option value="">Default</option>
+                    <option value="">{l10n('adaptiveHudSettings.option.default')}</option>
                     {adaptiveLayouts.map((mode) => (
                       <option key={mode} value={mode}>
                         {modeNames[mode]}
@@ -507,7 +522,11 @@ export function AdaptiveHudSettings() {
                   </select>
                 </label>
                 <label className="tactical-hud-field">
-                  <span>{activityNames[activity]} layout profile</span>
+                  <span>
+                    {l10n('adaptiveHudSettings.message.layoutProfile', {
+                      value: activityNames[activity],
+                    })}
+                  </span>
                   <select
                     value={config.adaptive.layoutProfiles[activity] ?? ''}
                     onChange={(event) => {
@@ -518,7 +537,7 @@ export function AdaptiveHudSettings() {
                       set('layoutProfiles', profiles);
                     }}
                   >
-                    <option value="">Current layout</option>
+                    <option value="">{l10n('adaptiveHudSettings.option.currentLayout')}</option>
                     {Object.keys(config.profiles).map((name) => (
                       <option key={name}>{name}</option>
                     ))}

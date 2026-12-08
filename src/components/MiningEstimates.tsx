@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { commodityKey, findCommodity, searchMarkets } from '../lib/markets';
 import {
@@ -19,6 +20,7 @@ export function MiningEstimates({
   prefs: CockpitPreferences;
   save: (p: CockpitPreferences) => Promise<void>;
 }) {
+  const { t: l10n } = useTranslation('mining');
   const symbols = [
     ...new Set(
       [
@@ -142,18 +144,14 @@ export function MiningEstimates({
   }
   return (
     <details className="ops-price-settings">
-      <summary>Price estimates · sources and manual prices</summary>
-      <p className="ops-muted">
-        Uses recorded prices or explicit estimates. Historical quotes and galactic averages are
-        labelled; these are not guaranteed sale proceeds. Limpets are excluded. Missing commodities
-        produce a partial estimate.
-      </p>
+      <summary>{l10n('miningEstimates.text.priceEstimatesSources')}</summary>
+      <p className="ops-muted">{l10n('miningEstimates.text.usesRecordedPrices')}</p>
       <div className="ops-price-actions">
         <button
           disabled={busy || demo || !symbols.length || !c.system?.StarSystem}
           onClick={() => void fetchPrices()}
         >
-          Fetch nearby sell prices
+          {l10n('miningEstimates.action.fetchNearbySell')}
         </button>
         {busy && (
           <button
@@ -163,17 +161,16 @@ export function MiningEstimates({
               setMessage('Stopped. The current provider request may finish in its cache.');
             }}
           >
-            Stop lookup
+            {l10n('miningEstimates.action.stopLookup')}
           </button>
         )}
-        <span>
-          Requires existing market-provider consent · within 100 LY · up to 20 commodities
-        </span>
+        <span>{l10n('miningEstimates.text.requiresExistingMarket')}</span>
       </div>
       <div className="ops-price-grid">
         {symbols.map((symbol) => (
           <label key={symbol}>
-            {commodityName(symbol)} · Cr/t
+            {commodityName(symbol)}
+            {l10n('miningEstimates.text.crT')}
             <input
               type="number"
               min="1"
@@ -182,14 +179,15 @@ export function MiningEstimates({
               onChange={(e) => setDraft({ ...draft, [symbol]: e.target.value })}
             />
             <small>
-              {prefs.price_quotes?.[symbol]?.source ?? 'Recorded market when available'}
+              {prefs.price_quotes?.[symbol]?.source ??
+                l10n('miningEstimates.text.recordedMarketAvailable')}
             </small>
           </label>
         ))}
       </div>
-      {!symbols.length && <p>Collect or refine a commodity to configure its estimate.</p>}
+      {!symbols.length && <p>{l10n('miningEstimates.text.collectRefineCommodity')}</p>}
       <button disabled={!Object.keys(draft).length} onClick={() => void saveManual()}>
-        Save manual prices
+        {l10n('miningEstimates.action.saveManualPrices')}
       </button>
       {message && <p role="status">{message}</p>}
     </details>

@@ -24,6 +24,7 @@ export function miningBodyNotifications(
   | 'body'
   | 'title'
   | 'description'
+  | 'localizedCopy'
   | 'source'
   | 'sourceId'
   | 'verification'
@@ -67,6 +68,10 @@ export function miningBodyNotifications(
       bodyKey: key,
       body,
       title: pristine ? 'Pristine mining hotspot identified' : 'Mining hotspot detected',
+      localizedCopy: {
+        title: pristine ? 'events.miningPristine' : 'events.miningDetected',
+        detail: { key: 'events.miningSummary', values: { hotspots: count, rings } },
+      },
       description: `${count} hotspot${count === 1 ? '' : 's'} across ${rings} ring${rings === 1 ? '' : 's'}. Evidence and reserve status are listed per resource.`,
       source:
         local && remote

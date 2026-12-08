@@ -5,6 +5,8 @@ import demoState from './generated/demo-state.json';
 import demoHistory from './generated/demo-explorer-history.json';
 import type { Snapshot } from './types';
 import type { CommandName } from './generated/commands';
+import { previewLanguage, savePreviewLanguage } from '../localization/preview';
+import { isPreferences } from '../localization/contract';
 
 /** A saved build as the preview keeps it in browser storage; only the fields the preview checks are typed. */
 type BuildRecord = { id: string; commanderId?: string };
@@ -47,6 +49,11 @@ export function subscribePreview(fn: (s: Snapshot) => void): () => void {
 /** Answers a backend command in the browser preview, in the shape the desktop backend answers it. */
 export function previewCommand(name: CommandName, args: Record<string, unknown> = {}): unknown {
   switch (name) {
+    case 'get_localization':
+      return previewLanguage();
+    case 'set_localization':
+      if (!isPreferences(args.preferences)) throw new Error('Choose a supported language');
+      return savePreviewLanguage(args.preferences);
     case 'get_snapshot':
       return structuredClone(preview);
     case 'start_demo':

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useSyncExternalStore } from 'react';
 import { Download, RefreshCw, X } from 'lucide-react';
 import { appUpdates } from '../lib/updates';
@@ -9,6 +10,7 @@ function useUpdates() {
   return useSyncExternalStore(appUpdates.subscribe, appUpdates.getSnapshot);
 }
 function Progress() {
+  const { t: l10n } = useTranslation('settings');
   const state = useUpdates();
   if (state.phase !== 'downloading' && state.phase !== 'installing') return null;
   const percent = state.total
@@ -18,41 +20,59 @@ function Progress() {
     <div className="update-progress" role="status">
       <span>
         {state.phase === 'installing'
-          ? 'Installing update… The app will close and reopen.'
-          : `Downloading update… ${percent == null ? `${(state.downloaded / 1_000_000).toFixed(1)} MB` : `${percent}%`}`}
+          ? l10n('progress.text.installingUpdateApp')
+          : l10n('progress.text.downloadingUpdate', {
+              value:
+                percent == null ? `${(state.downloaded / 1_000_000).toFixed(1)} MB` : `${percent}%`,
+            })}
       </span>
-      <progress aria-label="Update download progress" max={100} value={percent} />
+      <progress
+        aria-label={l10n('progress.accessible.updateDownloadProgress')}
+        max={100}
+        value={percent}
+      />
     </div>
   );
 }
 export function UpdateBanner() {
+  const { t: l10n } = useTranslation('settings');
   const state = useUpdates();
   if (!state.available || state.dismissed) return null;
   const busy = ['checking', 'downloading', 'installing'].includes(state.phase);
   return (
-    <section className="app-update-banner" aria-label="App update" aria-live="polite">
+    <section
+      className="app-update-banner"
+      aria-label={l10n('updateBanner.accessible.appUpdate')}
+      aria-live="polite"
+    >
       <Download size={22} aria-hidden="true" />
       <div className="update-copy">
-        <strong>Update available — v{state.available.version}</strong>
-        <span>Your settings and journal data are kept.</span>
+        <strong>
+          {l10n('updateBanner.message.updateAvailableV', { version: state.available.version })}
+        </strong>
+        <span>{l10n('updateBanner.text.settingsJournalData')}</span>
         {state.available.notes && (
           <details>
-            <summary>What’s new</summary>
+            <summary>{l10n('updateBanner.text.whatSNew')}</summary>
             <p className="release-notes">{state.available.notes}</p>
           </details>
         )}
-        {state.error && <p role="alert">Update could not complete: {state.error}</p>}
+        {state.error && (
+          <p role="alert">{l10n('updateBanner.message.updateCouldNot', { error: state.error })}</p>
+        )}
         <Progress />
       </div>
       <div className="update-actions">
         <Button disabled={busy} onClick={() => void appUpdates.install()}>
           <Download size={16} />
-          {state.phase === 'error' ? 'Retry update' : 'Update now'}
+          {state.phase === 'error'
+            ? l10n('updateBanner.action.retryUpdate')
+            : l10n('updateBanner.action.updateNow')}
         </Button>
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Remind me later"
+          aria-label={l10n('updateBanner.accessible.remindMeLater')}
           disabled={busy}
           onClick={() => appUpdates.dismiss()}
         >
@@ -63,14 +83,15 @@ export function UpdateBanner() {
   );
 }
 export function UpdateSettings() {
+  const { t: l10n } = useTranslation('settings');
   const state = useUpdates();
   const busy = ['checking', 'downloading', 'installing'].includes(state.phase);
   return (
-    <Panel title="Application Updates" icon={Download}>
+    <Panel title={l10n('updateSettings.title.applicationUpdates')} icon={Download}>
       <p className="subtle">
         {previewBuild
-          ? 'This private test build uses separate app storage. Install later previews separately.'
-          : 'Checks on startup and every six hours. Installation starts when you choose Update now.'}
+          ? l10n('updateSettings.text.privateTestBuild')
+          : l10n('updateSettings.text.checksStartupEvery')}
       </p>
       <label className="check">
         <input
@@ -79,7 +100,7 @@ export function UpdateSettings() {
           checked={appUpdates.supported && state.automatic}
           onChange={(event) => appUpdates.setAutomatic(event.target.checked)}
         />
-        Automatically check for updates
+        {l10n('updateSettings.text.automaticallyCheckFor')}
       </label>
       <div className="button-row">
         <Button
@@ -88,31 +109,37 @@ export function UpdateSettings() {
           onClick={() => void appUpdates.check(true)}
         >
           <RefreshCw size={16} />
-          {state.phase === 'checking' ? 'Checking…' : 'Check for updates'}
+          {state.phase === 'checking'
+            ? l10n('updateSettings.action.checking')
+            : l10n('updateSettings.action.checkForUpdates')}
         </Button>
         {state.available && (
           <Button disabled={busy} onClick={() => void appUpdates.install()}>
-            Update now — v{state.available.version}
+            {l10n('updateSettings.message.updateNowV', { version: state.available.version })}
           </Button>
         )}
       </div>
       <p role="status" className="subtle">
         {!appUpdates.supported
           ? previewBuild
-            ? 'Private preview: automatic updates and update installation are disabled.'
-            : 'Updates are available in the installed Windows app.'
+            ? l10n('updateSettings.text.privatePreviewAutomatic')
+            : l10n('updateSettings.text.updatesAvailableInstalled')
           : state.phase === 'current'
-            ? 'You’re up to date.'
+            ? l10n('updateSettings.text.reUpDate')
             : state.available
-              ? `Version ${state.available.version} is available.`
-              : 'No update check completed yet.'}
+              ? l10n('updateSettings.text.versionAvailable', { version: state.available.version })
+              : l10n('updateSettings.text.noUpdateCheck')}
       </p>
       {state.checkedAt && (
-        <p className="subtle">Last checked: {new Date(state.checkedAt).toLocaleString()}</p>
+        <p className="subtle">
+          {l10n('updateSettings.message.lastChecked', {
+            value: new Date(state.checkedAt).toLocaleString(),
+          })}
+        </p>
       )}
       {state.error && (
         <p className="error-line" role="alert">
-          Could not check or install the update. {state.error} You can retry when connected.
+          {l10n('updateSettings.message.couldNotCheck', { error: state.error })}
         </p>
       )}
       <Progress />

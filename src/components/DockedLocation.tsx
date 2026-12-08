@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { queryEdsm } from '../lib/edsm';
 import {
@@ -61,6 +62,7 @@ const label = (value: unknown) =>
     : 'Unknown';
 type ServiceTile = { id: string; label: string; icon: string; available: boolean; page?: Page };
 function StationServiceTile({ service }: { service: ServiceTile }) {
+  const { t: l10n } = useTranslation('dashboard');
   const navigate = useApp((s) => s.setPage);
   const Icon = service.label.startsWith('Raw Material')
     ? Gem
@@ -82,20 +84,18 @@ function StationServiceTile({ service }: { service: ServiceTile }) {
       {service.available && service.page ? (
         <button
           onClick={() => service.page && navigate(service.page)}
-          title={`Open ${service.page}`}
+          title={l10n('stationServiceTile.title.open', { page: service.page })}
         >
           {content}
         </button>
       ) : (
         <span
           title={
-            service.available
-              ? service.label
-              : 'Not listed in the available observation; availability is unknown'
+            service.available ? service.label : l10n('stationServiceTile.title.notListedAvailable')
           }
         >
           {content}
-          {!service.available && <small>Not listed</small>}
+          {!service.available && <small>{l10n('stationServiceTile.text.notListed')}</small>}
         </span>
       )}
     </li>
@@ -110,6 +110,7 @@ export function DockedLocation({
   demo: boolean;
   externalEnabled: boolean;
 }) {
+  const { t: l10n } = useTranslation(['dashboard', 'common']);
   const station = currentStation(c, demo),
     favoriteStations = useApp((s) => s.favoriteStations),
     toggleFavorite = useApp((s) => s.toggleFavoriteStation),
@@ -126,13 +127,17 @@ export function DockedLocation({
   });
   if (!station)
     return (
-      <Panel title="CURRENT LOCATION — NOT DOCKED" icon={Building2} className="location-undocked">
+      <Panel
+        title={l10n('dockedLocation.title.currentLocationNot')}
+        icon={Building2}
+        className="location-undocked"
+      >
         <div className="undocked-location">
           <ScanLine size={18} aria-hidden="true" />
           <span>
             {c?.system?.StarSystem
-              ? `${c.system.StarSystem} · No current docked station observation`
-              : 'Awaiting location telemetry'}
+              ? l10n('dockedLocation.text.noCurrentDocked', { StarSystem: c.system.StarSystem })
+              : l10n('dockedLocation.text.awaitingLocationTelemetry')}
           </span>
         </div>
       </Panel>
@@ -214,7 +219,11 @@ export function DockedLocation({
   );
   return (
     <Panel
-      title={station.OnFoot === true ? 'CURRENT LOCATION — ON FOOT' : 'STATION DOCKED AT'}
+      title={
+        station.OnFoot === true
+          ? l10n('dockedLocation.title.currentLocationFoot')
+          : l10n('dockedLocation.title.stationDockedAt')
+      }
       icon={Building2}
       className="docked-location-panel"
       action={<ConsoleArtworkStatus kind="station" />}
@@ -238,7 +247,12 @@ export function DockedLocation({
                 <h3>{station.StationName}</h3>
                 <button
                   className="system-favorite"
-                  aria-label={`${favoriteStations.includes(stationFavoriteKey) ? 'Unstar' : 'Star'} station ${station.StationName}`}
+                  aria-label={l10n(
+                    favoriteStations.includes(stationFavoriteKey)
+                      ? 'dockedLocation.accessible.unstarStation'
+                      : 'dockedLocation.accessible.starStation',
+                    { StationName: station.StationName },
+                  )}
                   aria-pressed={favoriteStations.includes(stationFavoriteKey)}
                   onClick={() => toggleFavorite(stationFavoriteKey)}
                 >
@@ -251,13 +265,15 @@ export function DockedLocation({
               <p
                 title={
                   !station.StationType && report
-                    ? 'Station type from EDSM community report'
-                    : 'Station type from journal'
+                    ? l10n('dockedLocation.title.stationTypeEdsm')
+                    : l10n('dockedLocation.title.stationTypeJournal')
                 }
               >
                 <strong>
                   {['coriolis', 'orbis', 'ocellus'].includes(stationTypeKey(stationType))
-                    ? `${label(stationTypeKey(stationType))} Starport`
+                    ? l10n('dockedLocation.text.starport', {
+                        value: label(stationTypeKey(stationType)),
+                      })
                     : label(stationType)}
                 </strong>
                 <span>
@@ -270,13 +286,15 @@ export function DockedLocation({
               </p>
             </div>
             <div className="station-arrival-distance">
-              <span>From arrival star</span>
+              <span>{l10n('dockedLocation.text.arrivalStar')}</span>
               <strong>
                 {typeof arrivalDistance === 'number' &&
                 Number.isFinite(arrivalDistance) &&
                 arrivalDistance >= 0
-                  ? `${formatNumber(arrivalDistance)} Ls`
-                  : 'Unknown'}
+                  ? l10n('dockedLocation.text.ls', {
+                      arrivalDistance: formatNumber(arrivalDistance),
+                    })
+                  : l10n('common:status.unknown')}
               </strong>
             </div>
           </div>
@@ -289,53 +307,58 @@ export function DockedLocation({
             ))}
             {station.StationState && (
               <div className="station-extra-fact">
-                <dt>Station state</dt>
+                <dt>{l10n('dockedLocation.text.stationState')}</dt>
                 <dd>{label(station.StationState)}</dd>
               </div>
             )}
             {pads && (
               <div className="station-extra-fact">
-                <dt>Landing pads</dt>
+                <dt>{l10n('dockedLocation.text.landingPads')}</dt>
                 <dd>
                   {(['Small', 'Medium', 'Large'] as const)
                     .filter((size) => Number.isInteger(pads[size]) && pads[size] >= 0)
                     .map((size) => `${size[0]} ${pads[size]}`)
-                    .join(' · ') || 'Unknown'}
+                    .join(' · ') || l10n('common:status.unknown')}
                 </dd>
               </div>
             )}
             {station.Taxi === true && (
               <div className="station-extra-fact">
-                <dt>Transport</dt>
-                <dd>Taxi arrival</dd>
+                <dt>{l10n('dockedLocation.text.transport')}</dt>
+                <dd>{l10n('dockedLocation.text.taxiArrival')}</dd>
               </div>
             )}
           </dl>
           <div className="docked-services-heading">
-            <h4>Station services</h4>
+            <h4>{l10n('dockedLocation.heading.stationServices')}</h4>
             <small>
               {services.known
                 ? demo
-                  ? 'Simulated record'
+                  ? l10n('dockedLocation.text.simulatedRecord')
                   : services.fromJournal
-                    ? 'Journal Confirmed'
-                    : 'Community Reported'
-                : 'Services unknown'}
+                    ? l10n('dockedLocation.text.journalConfirmed')
+                    : l10n('dockedLocation.text.communityReported')
+                : l10n('dockedLocation.text.servicesUnknown')}
             </small>
           </div>
           {services.known ? (
             <>
-              <ul className="docked-services" aria-label="Station services">
+              <ul
+                className="docked-services"
+                aria-label={l10n('dockedLocation.accessible.stationServices')}
+              >
                 {mainServices
                   .filter((s) => s.available || showUnavailable)
                   .map((service) => (
                     <StationServiceTile key={service.id} service={service} />
                   ))}
               </ul>
-              <h4 className="reference-traders-heading">Available Traders &amp; Services</h4>
+              <h4 className="reference-traders-heading">
+                {l10n('dockedLocation.heading.availableTradersServices')}
+              </h4>
               <ul
                 className="docked-services reference-trader-services"
-                aria-label="Available traders and services"
+                aria-label={l10n('dockedLocation.accessible.availableTradersServices')}
               >
                 {traderServices
                   .filter((s) => s.available || showUnavailable)
@@ -347,42 +370,60 @@ export function DockedLocation({
                 ))}
                 {!traderServices.some((s) => s.available) && !services.other.length && (
                   <li className="station-traders-unknown">
-                    <span>No trader service recorded</span>
+                    <span>{l10n('dockedLocation.text.noTraderService')}</span>
                   </li>
                 )}
               </ul>
             </>
           ) : (
             <p className="station-services-unknown">
-              No verified service list available. Facilities are not inferred from station type.
+              {l10n('dockedLocation.text.noVerifiedService')}
             </p>
           )}
           {services.known &&
             !services.primary.some((s) => s.available) &&
             !services.other.length && (
-              <p className="station-services-unknown">No services listed in this observation.</p>
+              <p className="station-services-unknown">
+                {l10n('dockedLocation.text.noServicesListed')}
+              </p>
             )}
           <div className="station-evidence">
-            <span>Journal · {formatTime(station.evidence?.observed_at)}</span>
+            <span>
+              {l10n('dockedLocation.message.journal', {
+                value: formatTime(station.evidence?.observed_at),
+              })}
+            </span>
             {station.services_evidence && (
-              <span>Services recorded {formatTime(station.services_evidence.observed_at)}</span>
+              <span>
+                {l10n('dockedLocation.message.servicesRecorded', {
+                  value: formatTime(station.services_evidence.observed_at),
+                })}
+              </span>
             )}
             {report && (
               <span title={report.source.warning ?? undefined}>
-                EDSM Community Reported ·{' '}
-                {formatTime(
-                  text(record(report.row.updateTime)?.information) ?? report.source.retrieved_at,
-                )}
+                {l10n('dockedLocation.message.edsmCommunityReported', {
+                  value: ' ',
+                  value2: formatTime(
+                    text(record(report.row.updateTime)?.information) ?? report.source.retrieved_at,
+                  ),
+                })}
               </span>
             )}
-            {reports.isFetching && <span role="status">Checking opted-in station reports…</span>}
+            {reports.isFetching && (
+              <span role="status">{l10n('dockedLocation.text.checkingOptedStation')}</span>
+            )}
             {externalEnabled && reports.isError && (
-              <span>Community data unavailable · journal retained</span>
+              <span>{l10n('dockedLocation.text.communityDataUnavailable')}</span>
             )}
             <span className="station-artwork-caption">
-              Thematic{' '}
-              {type === 'surface' ? 'surface' : type === 'orbital' ? 'orbital' : 'location'}{' '}
-              illustration
+              {l10n('dockedLocation.text.thematic')}{' '}
+              {type === 'surface'
+                ? l10n('dockedLocation.text.surface')
+                : type === 'orbital'
+                  ? l10n('dockedLocation.text.orbital')
+                  : l10n('dockedLocation.text.location')}{' '}
+              {l10n('dockedLocation.text.illustration')}
             </span>
           </div>
         </div>

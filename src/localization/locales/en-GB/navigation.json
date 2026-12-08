@@ -1,0 +1,233 @@
+{
+  "settings": "Settings",
+  "app": {
+    "accessible": {
+      "expandNavigation": "Expand navigation",
+      "collapseNavigation": "Collapse navigation",
+      "commanderProfile": "Commander profile",
+      "mainNavigation": "Main navigation",
+      "dismissError": "Dismiss error"
+    },
+    "title": {
+      "expandNavigation": "Expand navigation",
+      "collapseNavigation": "Collapse navigation",
+      "estimateReconcilesLoadgame": "Estimate reconciles on LoadGame",
+      "bundledEngineerPortraits": "Bundled engineer portraits and requirements; no Inara account/API connection.",
+      "demandCommunitySearches": "On-demand community searches, subject to your Spansh setting."
+    },
+    "text": {
+      "command": "Command",
+      "preview": " PREVIEW ",
+      "locationUnknown": "Location unknown",
+      "journal": "Journal · ",
+      "simulated": "Simulated",
+      "starting": "Starting",
+      "explore": "EXPLORE",
+      "discover": "DISCOVER",
+      "galaxy": "Your galaxy.",
+      "oneCommand": "One command.",
+      "localFirstJournal": "Local first. Journal driven.",
+      "dataSources": "Data sources:",
+      "inaraReference": "Inara · reference",
+      "enabled": "enabled",
+      "off": "off",
+      "noJournalUploads": "No journal uploads",
+      "notObserved": "Not observed",
+      "simulatedReplay": "SIMULATED REPLAY",
+      "browserPreview": "BROWSER PREVIEW",
+      "allCommanderRecords": " · All commander records shown here are simulated.",
+      "welcomeCommander": "WELCOME, COMMANDER",
+      "importEliteDangerous": "Import Elite Dangerous journals to reconstruct your commander, then follow every new event as it arrives.",
+      "journalFolderDetected": "Journal folder detected on this computer.",
+      "simulatedData": "SIMULATED DATA",
+      "localJournalData": "LOCAL JOURNAL DATA",
+      "insight": " INSIGHT ",
+      "preparation": " PREPARATION ",
+      "further": " FURTHER",
+      "build": "BUILD",
+      "trade": "TRADE",
+      "fight": "FIGHT",
+      "journalSource": "Journal",
+      "disconnected": "Disconnected",
+      "importing": "Importing",
+      "watching": "Watching",
+      "connectionError": "Error",
+      "browserConnectionPreview": "Browser preview",
+      "unknownCredits": "Unknown",
+      "footerData": "DATA"
+    },
+    "option": {
+      "followingActiveCommander": "Following active commander",
+      "noCommander": "No commander"
+    },
+    "action": {
+      "advanceReplay": "Advance replay ",
+      "loadReplay": "Load replay ",
+      "importDetectedJournals": "Import detected journals",
+      "connectJournals": "Connect journals",
+      "trySimulatedReplay": "Try simulated replay"
+    },
+    "heading": {
+      "connectGalaxy": "Connect your galaxy."
+    },
+    "message": {
+      "lastSync": "Last sync: {{time}}",
+      "eventsProcessed_one": "{{displayCount}} event processed",
+      "eventsProcessed_other": "{{displayCount}} events processed"
+    }
+  },
+  "missionRoute": {
+    "title": {
+      "missionStopPlanner": "Mission Stop Planner"
+    },
+    "text": {
+      "orderAcceptedDestinations": "Order accepted destinations by straight-line distance from your recorded system.",
+      "planningLimits": "Planning limits",
+      "reviewJumpRoutes": "Review jump routes, fuel, permits, cargo capacity and deadlines in game. This planner estimates stop order.",
+      "mission": " mission",
+      "coordinatesAvailable": "Coordinates available",
+      "coordinatesUnknown": "Coordinates unknown",
+      "edsmCoordinateLookups": "EDSM coordinate lookups require its separate Settings consent. Local coordinates work offline.",
+      "currentSystemCoordinates": "Current system coordinates are unknown.",
+      "selectAtMost": "Select at most 20 destination systems.",
+      "lyPreviousStop": " LY from previous stop ·",
+      "missions": " missions"
+    },
+    "action": {
+      "resolving": "Resolving…",
+      "resolveMissingCoordinates": "Resolve missing coordinates via EDSM"
+    },
+    "message": {
+      "resolvedStops": "{{length}} resolved stops · {{value2}} LY straight-line total.{{value3}}{{length4}}{{value5}}selected destinations remain unresolved."
+    }
+  },
+  "navigationWorkspace": {
+    "accessible": {
+      "navigationWorkspace": "Navigation workspace",
+      "routeOverlaySettings": "Route overlay settings",
+      "navigationRouteFile": "Navigation route file",
+      "savedRoutes": "Saved routes",
+      "importedRoutePreview": "Imported route preview",
+      "importedRouteName": "Imported route name"
+    },
+    "heading": {
+      "routePlanner": "Route Planner",
+      "savedRoutes": "Saved routes",
+      "importRoute": "Import route",
+      "importRouteBegin": "Import a route to begin"
+    },
+    "text": {
+      "importSpanshFile": "Import a Spansh file and follow your route.",
+      "replaySeparateLive": "Replay · separate from your live routes.",
+      "selectCommanderImport": "Select a Commander to import and track routes.",
+      "importedRoutesWill": "Your imported routes will be saved here.",
+      "routeName": "Route name",
+      "fleetCarrierJumps": "Fleet Carrier jumps",
+      "shipWaypoints": "Ship waypoints",
+      "currentRouteStays": ". Your current route stays unchanged until you choose to track this one.",
+      "fileDetails": "File details",
+      "destinationReached": "DESTINATION REACHED",
+      "nextSystem": "NEXT SYSTEM",
+      "waypointsOnlyIntermediate": "Waypoints only · intermediate jumps may not appear in the file.",
+      "progressUpdatesArrive": "Progress updates when you arrive. Use Mark reached only to correct a missed arrival.",
+      "routeLinkedAnother": "This route is linked to another ship. Switch to that ship to continue tracking.",
+      "routeLinkedDifferent": "This route is linked to a different carrier.",
+      "waitingForCarrier": "Waiting for your carrier to be identified.",
+      "downloadCompletedSpansh": "Download your completed Spansh route as JSON or CSV, then import it here."
+    },
+    "action": {
+      "readingFile": "Reading file…",
+      "importSpanshFile": "Import Spansh file",
+      "closeOverlaySettings": "Close overlay settings",
+      "saveTrack": "Save & track",
+      "saveForLater": "Save for later",
+      "cancelImport": "Cancel import",
+      "copyNextSystem": "Copy next system",
+      "pause": "Pause",
+      "markReached": "Mark reached",
+      "restartRoute": "Restart route",
+      "resumeRoute": "Resume route",
+      "trackRoute": "Track route",
+      "dismiss": "Dismiss"
+    },
+    "message": {
+      "stops": "{{value}} stops · {{r}}",
+      "showTrackingRoute": "Show tracking route: {{name}}",
+      "stopsReached": "{{reached}} / {{total}} stops reached",
+      "remaining": "{{value}} remaining"
+    }
+  },
+  "routeRows": {
+    "accessible": {
+      "routeStops": "Route stops",
+      "copy": "Copy {{system}}"
+    },
+    "heading": {
+      "routeStops": "Route stops"
+    },
+    "text": {
+      "start": "Start",
+      "markedReached": "Marked reached",
+      "arrived": "Arrived",
+      "next": "Next",
+      "skipped": "Skipped",
+      "upcoming": "Upcoming",
+      "neutronStop": " · Neutron stop",
+      "refuelStop": " · Refuel stop"
+    },
+    "title": {
+      "copySystem": "Copy system"
+    },
+    "action": {
+      "showMore": "Show 50 more"
+    },
+    "message": {
+      "systems": "{{length}} systems"
+    }
+  },
+  "routeActions": {
+    "text": {
+      "routeActions": "Route actions",
+      "routeName": "Route name",
+      "correctNextStop": "Correct next stop"
+    },
+    "accessible": {
+      "savedRouteName": "Saved route name",
+      "correctNextStop": "Correct next stop"
+    },
+    "action": {
+      "rename": "Rename",
+      "previousStop": "Previous stop",
+      "setNextStop": "Set next stop"
+    }
+  },
+  "pages": {
+    "dashboard": "Dashboard",
+    "systemSearch": "System Search",
+    "hgeFinder": "HGE Finder",
+    "missions": "Missions",
+    "materials": "Materials",
+    "commodities": "Commodities",
+    "engineering": "Engineering",
+    "shipsBuilds": "Ships & Builds",
+    "mining": "Mining",
+    "combatOperations": "Combat Operations",
+    "navigation": "Navigation",
+    "explorer": "Explorer",
+    "powerplay": "Powerplay",
+    "fleetCarrier": "Fleet Carrier",
+    "aiSearch": "AI Search",
+    "marketAlerts": "Market Alerts",
+    "galaxyMap": "Galaxy Map"
+  },
+  "aria": {
+    "liveGalaxy": "Live Galaxy",
+    "engineers": "Engineers",
+    "aiSearchAi": "AI Search AI"
+  },
+  "sections": {
+    "galaxyIntelligence": "GALAXY INTELLIGENCE",
+    "operations": "OPERATIONS",
+    "utilities": "UTILITIES"
+  }
+}

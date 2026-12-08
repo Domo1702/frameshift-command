@@ -36,24 +36,21 @@ export function installVoiceBridge() {
   );
   const fixture = {
     calls: [],
-    voices: [
-      { id: 'qa-male', name: 'Synthetic Windows Male', gender: 'Male', language: 'en-GB' },
-      { id: 'qa-female', name: 'Synthetic Windows Female', gender: 'Female', language: 'en-GB' },
-    ],
+    voices: [],
     outputs: [{ id: 'qa-headphones', name: 'Synthetic Headphones' }],
     error: null,
     active: null,
     platform: localStorage.getItem('qa:voice-platform') || 'windows',
   };
   scope.__voiceFixture = fixture;
-  // WHY: Linux has no system voices or output list; only installed Supertonic voices appear.
+  // WHY: both platforms require the Supertonic pack, and Linux uses the default audio output.
   if (fixture.platform !== 'windows') {
-    fixture.voices = [];
     fixture.outputs = [];
   }
   const neural = [
     ['GEORGE', 'George', 'Male'],
     ['EMMA', 'Emma', 'Female'],
+    ['NOVA', 'Nova', 'Female'],
     ['MICHAEL', 'Michael', 'Male'],
     ['DANIEL', 'Daniel', 'Male'],
     ['M5', 'Draven', 'Male'],
@@ -109,7 +106,7 @@ export function installVoiceBridge() {
     if (name === 'voice_library_cancel') return;
     if (name === 'voice_status')
       return {
-        provider: 'windows-sapi',
+        provider: 'local-speech',
         platform: fixture.platform,
         settings: structuredClone(settings),
         defaultProfiles,

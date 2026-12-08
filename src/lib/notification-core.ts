@@ -1,4 +1,6 @@
 import { fromKeys, isOneOf } from './closed-sets';
+import type { LocalizedMessage } from './generated/LocalizedMessage';
+import type { NotificationCopy } from './notification-copy';
 export const notificationCategories = [
   'exobiology',
   'mining',
@@ -22,6 +24,8 @@ export type NotificationEvent = {
   navigation?: { kind: string; speech: boolean };
   delivery?: { app: boolean; game: boolean };
   operation?: { kind: string; name?: string; value?: number; speech: boolean };
+  localizedDetail?: LocalizedMessage | undefined;
+  localizedCopy?: NotificationCopy;
   id: string;
   groupKey?: string;
   miningFindings?: MiningNotificationFinding[];

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { readPreference, savePreference } from '../lib/preferences';
 import {
   createContext,
@@ -31,6 +32,7 @@ export function CombatPanelLayout({
   banner?: ReactNode;
   toolbar?: ReactNode;
 }) {
+  const { t: l10n } = useTranslation('combat');
   const [order, setOrder] = useState(combatOrder(null));
   const [ready, setReady] = useState(false),
     [editing, setEditing] = useState(false);
@@ -198,11 +200,13 @@ export function CombatPanelLayout({
           }}
         >
           <Settings2 size={15} />
-          {editing ? 'Done arranging' : 'Arrange panels'}
+          {editing
+            ? l10n('combatPanelLayout.action.doneArranging')
+            : l10n('combatPanelLayout.action.arrangePanels')}
         </button>
         {editing && (
           <>
-            <span>Drag a panel handle, or use its arrow buttons. My Ship stays at the top.</span>
+            <span>{l10n('combatPanelLayout.text.dragPanelHandle')}</span>
             <button
               onClick={() => {
                 save(combatOrder(null));
@@ -210,7 +214,7 @@ export function CombatPanelLayout({
               }}
             >
               <RotateCcw size={14} />
-              Reset panel order
+              {l10n('combatPanelLayout.action.resetPanelOrder')}
             </button>
           </>
         )}
@@ -221,14 +225,16 @@ export function CombatPanelLayout({
           <span role="alert">
             {error}
             {ready && (
-              <button onClick={() => save(latest.current)}>Retry saving arrangement</button>
+              <button onClick={() => save(latest.current)}>
+                {l10n('combatPanelLayout.action.retrySavingArrangement')}
+              </button>
             )}
           </span>
         )}
       </div>
       <div
         className={`ops-combat-layout ${editing ? 'is-arranging' : ''}`}
-        aria-label="Combat panels"
+        aria-label={l10n('combatPanelLayout.accessible.combatPanels')}
       >
         {visible.map((panel, index) => (
           <Fragment key={panel.id}>
@@ -263,22 +269,28 @@ export function CombatPanelLayout({
                             cancelDrag();
                           }
                         }}
-                        aria-label={`Move ${panel.title}`}
-                        title="Drag, or use arrow keys to move"
+                        aria-label={l10n('combatPanelLayout.accessible.move', {
+                          title: panel.title,
+                        })}
+                        title={l10n('combatPanelLayout.title.dragUseArrow')}
                       >
                         <GripVertical size={17} />
                       </button>
                       <button
                         disabled={panel.id === movable[0]?.id}
                         onClick={() => step(panel.id, -1)}
-                        aria-label={`Move ${panel.title} earlier`}
+                        aria-label={l10n('combatPanelLayout.accessible.moveEarlier', {
+                          title: panel.title,
+                        })}
                       >
                         <ArrowUp size={14} />
                       </button>
                       <button
                         disabled={panel.id === movable[movable.length - 1]?.id}
                         onClick={() => step(panel.id, 1)}
-                        aria-label={`Move ${panel.title} later`}
+                        aria-label={l10n('combatPanelLayout.accessible.moveLater', {
+                          title: panel.title,
+                        })}
                       >
                         <ArrowDown size={14} />
                       </button>

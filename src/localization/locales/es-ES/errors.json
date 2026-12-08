@@ -1,0 +1,14 @@
+{
+  "languageSave": "No se han podido guardar los ajustes de idioma.",
+  "language": {
+    "unavailable": "El lenguaje no está disponible",
+    "mainWindow": "Cambiar las configuraciones del idioma desde la ventana principal",
+    "unsupported": "Elegir un lenguaje apoyado"
+  },
+  "native": {
+    "startupRecovery": "FrameShift Command no se ha podido iniciar. Consulta las instrucciones de recuperación de la base de datos en el archivo README.",
+    "renderingStopped": "FrameShift Command — la visualización se ha detenido. Cierra y vuelve a abrir la aplicación.",
+    "hudRuntimeMissing": "Falta el ejecutable del HUD en esta compilación de FrameShift.",
+    "hudCompositionLost": "La superficie de composición ya no está disponible."
+  }
+}

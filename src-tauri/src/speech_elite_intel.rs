@@ -1,7 +1,7 @@
 //! Speaking through Elite Intel (`docs/ELITE-INTEL.md`, "Speech"). FrameShift's scheduler still decides what is
 //! said; this hands Elite Intel one line at a time and learns when it has finished. The main window carries each
 //! request over the Elite Intel socket and reports back, so this module only keeps the state of the one line.
-use crate::voice_core::{Job, SCRIPT_LANGUAGE};
+use crate::voice_core::Job;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -75,8 +75,8 @@ impl EliteIntelSpeech {
         });
         EliteIntelSpeechRequest::Announce {
             id,
-            text: job.script.text.clone(),
-            lang: SCRIPT_LANGUAGE.into(),
+            text: job.script.text.english(),
+            lang: crate::speech_messages::SpeechLocale::english().code.into(),
             critical,
         }
     }

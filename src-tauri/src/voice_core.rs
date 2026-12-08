@@ -1,5 +1,7 @@
 //! Deterministic scripts and bounded scheduling for accepted unified notifications.
 //! No journal detector, cloud provider, durable speech queue or visual-popup clock.
+use crate::speech_messages::{SpeechLocale, Utterance};
+use crate::speech_terms::Term;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, VecDeque};
@@ -14,9 +16,7 @@ pub const MAX_AGE_MS: i64 = 20_000;
 pub const MAX_PLAY_MS: i64 = 25_000;
 pub const SUSPEND_MS: i64 = 5_000;
 pub const CATEGORY_COOLDOWN_MS: i64 = 1_500;
-/// The language every script below is written in, as Elite Intel names it (`docs/ELITE-INTEL.md`, "Speech").
-/// FrameShift is English-only today. Localisation replaces this with the language the scripts were rendered in.
-pub const SCRIPT_LANGUAGE: &str = "en";
+/// The Supertonic language code for the existing English scripts. Localized synthesis lands in L6.
 pub fn suspension_gap(previous: i64, current: i64) -> bool {
     current < previous || current - previous > SUSPEND_MS
 }
@@ -248,12 +248,20 @@ pub trait SpeechProvider {
         rate: i32,
         volume: u16,
     ) -> Result<(), String>;
+    fn start_localized(
+        &mut self,
+        text: &str,
+        _locale: SpeechLocale,
+        voice: &str,
+        output: &str,
+        rate: i32,
+        volume: u16,
+    ) -> Result<(), String> {
+        self.start(text, voice, output, rate, volume)
+    }
     fn speaking(&mut self) -> Result<bool, String>;
     fn cancel(&mut self) -> Result<(), String>;
     fn configure(&mut self, _settings: &Settings, _category: &str) {}
-    fn diagnostic(&mut self) -> Option<String> {
-        None
-    }
     fn fallback_allowed(&self) -> bool {
         true
     }
@@ -264,6 +272,16 @@ pub fn select_profile<'a>(
     profile: &Profile,
     requested: &str,
 ) -> Option<(&'a Voice, Option<String>)> {
+    if !requested.is_empty()
+        && !requested.starts_with(VOICE_PREFIX)
+        && catalog
+            .voices
+            .iter()
+            .all(|voice| voice.id.starts_with(VOICE_PREFIX))
+    {
+        // WHY: keep legacy user choices intact, but require an explicit Supertonic voice for this profile.
+        return None;
+    }
     let missing =
         requested.starts_with(VOICE_PREFIX) && !catalog.voices.iter().any(|v| v.id == requested);
     if missing && !profile.fallback_voice.is_empty() {
@@ -286,13 +304,25 @@ pub fn select_profile<'a>(
 #[derive(Clone, Debug)]
 pub struct Playback {
     pub voice: Voice,
+    pub text: String,
     pub warning: Option<String>,
 }
+#[cfg(test)]
 pub fn play_job(
     provider: &mut dyn SpeechProvider,
     job: &Job,
     settings: &Settings,
     catalog: &Catalog,
+) -> Result<Playback, String> {
+    play_job_in_locale(provider, job, settings, catalog, SpeechLocale::english())
+}
+
+pub fn play_job_in_locale(
+    provider: &mut dyn SpeechProvider,
+    job: &Job,
+    settings: &Settings,
+    catalog: &Catalog,
+    locale: SpeechLocale,
 ) -> Result<Playback, String> {
     let profile = settings
         .profiles
@@ -315,8 +345,10 @@ pub fn play_job(
         return Err("Selected audio output is unavailable. Select an available output in Voice Announcements.".into());
     }
     provider.configure(settings, &job.script.category);
-    provider.start(
-        &job.script.text,
+    let text = job.script.text.render(locale.id)?;
+    provider.start_localized(
+        &text,
+        locale,
         &voice.id,
         &settings.output,
         (settings.rate + profile_rate).clamp(-10, 10),
@@ -324,6 +356,7 @@ pub fn play_job(
     )?;
     Ok(Playback {
         voice: voice.clone(),
+        text,
         warning,
     })
 }
@@ -351,7 +384,7 @@ fn stamp(v: &Value) -> Option<i64> {
 pub struct Script {
     pub category: String,
     pub kind: String,
-    pub text: String,
+    pub text: Utterance,
     pub priority: u8,
     pub repeat: String,
     pub due: i64,
@@ -359,7 +392,7 @@ pub struct Script {
 fn script(
     category: &str,
     kind: &str,
-    text: String,
+    text: Utterance,
     priority: u8,
     repeat: String,
     now: i64,
@@ -380,23 +413,23 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
         }
         let kind = e["navigation"]["kind"].as_str().unwrap_or("");
         let text = match kind {
-            "calculated" => "Route plan saved. Review it before departure.",
-            "waypoint" => "Next navigation waypoint ready.",
-            "boost" => "Supercharge confirmed. Check the next jump and escape range.",
-            "refuel" => "Planned refuelling stop reached.",
-            "fsd" => "F S D warning. Inspect the module before another boost.",
-            "scheduled" => "Carrier jump scheduled. Awaiting arrival confirmation.",
-            "approaching" => "Carrier departure is approaching.",
-            "arrival" => "Carrier arrival confirmed.",
-            "fuel" => "Insufficient recorded Tritium for the remaining estimate and reserve.",
-            "completed" => "Route complete.",
-            "deviated" => "Route deviation. Review the next waypoint.",
+            "calculated" => Utterance::key("navigation.calculated"),
+            "waypoint" => Utterance::key("navigation.waypoint"),
+            "boost" => Utterance::key("navigation.boost"),
+            "refuel" => Utterance::key("navigation.refuel"),
+            "fsd" => Utterance::key("navigation.fsd"),
+            "scheduled" => Utterance::key("navigation.scheduled"),
+            "approaching" => Utterance::key("navigation.approaching"),
+            "arrival" => Utterance::key("navigation.arrival"),
+            "fuel" => Utterance::key("navigation.fuel"),
+            "completed" => Utterance::key("navigation.completed"),
+            "deviated" => Utterance::key("navigation.deviated"),
             _ => return vec![],
         };
         return vec![script(
             "other",
             kind,
-            text.into(),
+            text,
             if ["fsd", "fuel"].contains(&kind) {
                 0
             } else {
@@ -414,47 +447,65 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
         let material = name(&e["operation"]["name"]);
         let value = e["operation"]["value"].as_u64();
         let (category, text, priority) = match kind {
-            "core" if s.option("miningOperations") => {
-                ("mining", format!("Reported asteroid core: {material}."), 2)
-            }
+            "core" if s.option("miningOperations") => (
+                "mining",
+                Utterance::template(
+                    "mining.core",
+                    vec![("material", Utterance::Term(Term::mining(material.clone())))],
+                ),
+                2,
+            ),
             "composition" if s.option("miningOperations") => (
                 "mining",
-                format!("High composition report for {material}. Review the prospector readout."),
+                Utterance::template(
+                    "mining.composition",
+                    vec![("material", Utterance::Term(Term::mining(material.clone())))],
+                ),
                 3,
             ),
             "cargo" if s.option("miningOperations") => {
-                ("mining", "Mining cargo is nearly full.".into(), 2)
+                ("mining", Utterance::key("mining.cargoNearlyFull"), 2)
             }
             "cargo-full" if s.option("miningOperations") => {
-                ("mining", "Cargo hold is full.".into(), 1)
+                ("mining", Utterance::key("mining.cargoFull"), 1)
             }
             "heat-mining" if s.option("miningOperations") => {
-                ("mining", "Overheating warning. Check your ship.".into(), 0)
+                ("mining", Utterance::key("combat.overheat"), 0)
             }
             "interdicted" if s.option("combatOperations") => {
-                ("other", "Interdiction reported.".into(), 0)
+                ("other", Utterance::key("combat.interdiction"), 0)
             }
             "attack" if s.option("combatOperations") => {
-                ("other", "Incoming attack reported.".into(), 0)
+                ("other", Utterance::key("combat.attack"), 0)
             }
             "shield-down" if s.option("combatOperations") => {
-                ("other", "Shields offline.".into(), 0)
+                ("other", Utterance::key("combat.shieldsOffline"), 0)
             }
-            "shield-up" if s.option("combatOperations") => ("other", "Shields restored.".into(), 2),
-            "hull" if s.option("combatOperations") => {
-                ("other", "Serious hull damage reported.".into(), 0)
+            "shield-up" if s.option("combatOperations") => {
+                ("other", Utterance::key("combat.shieldsRestored"), 2)
             }
+            "hull" if s.option("combatOperations") => ("other", Utterance::key("combat.hull"), 0),
             "heat" if s.option("combatOperations") => {
-                ("other", "Overheating warning. Check your ship.".into(), 0)
+                ("other", Utterance::key("combat.overheat"), 0)
             }
             "bounty" if s.option("combatOperations") => match value {
-                Some(credits) => ("other", format!("Bounty awarded: {credits} credits."), 3),
+                Some(credits) => (
+                    "other",
+                    Utterance::template(
+                        "combat.bounty",
+                        vec![("credits", Utterance::Number(credits))],
+                    ),
+                    3,
+                ),
                 None => return vec![],
             },
             "bond" if s.option("combatOperations") => match value {
                 Some(credits) => (
                     "other",
-                    format!("Combat bond awarded: {credits} credits."),
+                    Utterance::template(
+                        "combat.bond",
+                        vec![("credits", Utterance::Number(credits))],
+                    ),
                     3,
                 ),
                 None => return vec![],
@@ -478,9 +529,9 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
     let verified = e["verification"].as_str().unwrap_or("");
     let body = name(&e["body"]);
     let at = if body.is_empty() {
-        String::new()
+        Utterance::from("")
     } else {
-        format!(" on {body}")
+        Utterance::template("biology.onSite", vec![("body", body.into())])
     };
     let mut result = vec![];
     let one = match cat {
@@ -490,7 +541,14 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
                     .as_i64()
                     .filter(|v| *v > now + 5_000)
                 {
-                    let mut warning=script(cat,"hge-expiring","A confirmed High Grade Emissions signal expires shortly. Check its remaining time.".into(),1,exp.to_string(),now);
+                    let mut warning = script(
+                        cat,
+                        "hge-expiring",
+                        Utterance::key("hge.expiring"),
+                        1,
+                        exp.to_string(),
+                        now,
+                    );
                     warning.due = (exp - 60_000).max(now + 1_000);
                     result.push(warning);
                 }
@@ -499,7 +557,7 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
                 Some(script(
                     cat,
                     "hge-confirmed",
-                    "High Grade Emissions detected in the current system.".into(),
+                    Utterance::key("hge.confirmed"),
                     1,
                     e["dedupKey"].as_str().unwrap_or("").into(),
                     now,
@@ -511,7 +569,7 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
         "hge" if verified == "predicted" && s.option("hgePredicted") => Some(script(
             cat,
             "hge-predicted",
-            "Conditions suggest possible High Grade Emissions in this system.".into(),
+            Utterance::key("hge.predicted"),
             4,
             "system".into(),
             now,
@@ -532,17 +590,20 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
                 String::new()
             };
             let suffix = if organism.is_empty() {
-                String::new()
+                Utterance::from("")
             } else {
-                format!(" {organism}.")
+                Utterance::template(
+                    "biology.speciesName",
+                    vec![("organism", Utterance::Term(Term::species(organism)))],
+                )
             };
-            let text: String = if complete {
-                "Genetic analysis complete. Sample collection successful.".into()
+            let text = if complete {
+                Utterance::key("biology.analysis")
             } else {
                 match a["progress"].as_u64() {
-                    Some(1) => "First genetic sample collected.".into(),
-                    Some(2) => "Second genetic sample collected. One sample remains.".into(),
-                    _ => "Genetic sample collected.".into(),
+                    Some(1) => Utterance::key("biology.firstSample"),
+                    Some(2) => Utterance::key("biology.secondSample"),
+                    _ => Utterance::key("biology.sample"),
                 }
             };
             Some(script(
@@ -552,7 +613,7 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
                 } else {
                     "bio-sample"
                 },
-                format!("{text}{suffix}"),
+                Utterance::Sequence(vec![text, suffix]),
                 2,
                 format!("{}:{}:{}", e["bodyKey"], a["name"], a["progress"]),
                 now,
@@ -571,7 +632,7 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
             let place = if body.is_empty() {
                 at.clone()
             } else {
-                format!(" on body {body}")
+                Utterance::template("biology.onBody", vec![("body", body.into())])
             };
             let first = e["scanSpecies"]["species"]
                 .as_array()
@@ -579,20 +640,23 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
                 .map(name)
                 .unwrap_or_default();
             let supported = if !first.is_empty() && s.option("bioSpecies") {
-                format!(" Possible species include {first}.")
+                Utterance::template(
+                    "biology.possibleSpecies",
+                    vec![("first", Utterance::Term(Term::species(first)))],
+                )
             } else {
-                String::new()
+                Utterance::from("")
             };
             Some(script(
                 cat,
                 "bio-signals",
-                format!(
-                    "{} detected{place}.{supported}",
+                Utterance::template(
                     if verified == "journal" {
-                        "Biological signals"
+                        "biology.signals"
                     } else {
-                        "Possible biological species"
-                    }
+                        "biology.possible"
+                    },
+                    vec![("place", place), ("supported", supported)],
                 ),
                 if high || verified == "journal" { 1 } else { 4 },
                 format!("{}:{}", e["bodyKey"], e["scanSpecies"]["species"]),
@@ -607,7 +671,7 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
             Some(script(
                 cat,
                 "bio-signals",
-                format!("Biological signals detected{at}. Further analysis is recommended."),
+                Utterance::template("biology.confirmation", vec![("at", at)]),
                 1,
                 e["bodyKey"].to_string(),
                 now,
@@ -621,13 +685,13 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
             Some(script(
                 cat,
                 "bio-high",
-                format!(
-                    "{} biological discovery{at}. Details are available in Explorer.",
+                Utterance::template(
                     if verified == "journal" {
-                        "High value"
+                        "biology.valuable"
                     } else {
-                        "Potential high value"
-                    }
+                        "biology.potentiallyValuable"
+                    },
+                    vec![("at", at)],
                 ),
                 1,
                 e["bodyKey"].to_string(),
@@ -644,20 +708,24 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
             let (kind, text, priority) = if pristine && s.option("miningPristine") {
                 (
                     "mining-pristine",
-                    format!("Pristine mineral reserves and mining hotspots detected{at}."),
+                    Utterance::template("mining.pristine", vec![("at", at)]),
                     1,
                 )
             } else if local && s.option("miningConfirmed") {
                 (
                     "mining-confirmed",
-                    format!("Mining hotspot identified{at}. Resource information is available."),
+                    Utterance::template("mining.hotspot", vec![("at", at)]),
                     3,
                 )
             } else if !local
                 && s.option("miningCommunity")
                 && findings.is_some_and(|a| !a.is_empty())
             {
-                ("mining-community",format!("Community reports suggest mining opportunities{at}. Local confirmation is required."),4)
+                (
+                    "mining-community",
+                    Utterance::template("mining.community", vec![("at", at)]),
+                    4,
+                )
             } else {
                 return vec![];
             };
@@ -683,7 +751,7 @@ pub fn scripts(e: &Value, s: &Settings, now: i64) -> Vec<Script> {
             Some(script(
                 "other",
                 "powerplay-important",
-                "An important Powerplay event was recorded. Review Powerplay for details.".into(),
+                Utterance::key("powerplay.important"),
                 4,
                 e["id"].to_string(),
                 now,

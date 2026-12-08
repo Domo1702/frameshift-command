@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { isOneOf } from '../../lib/closed-sets';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { layoutPanels, type Activity, type Panel } from '../../lib/tactical-hud/model';
@@ -72,6 +73,7 @@ export function HudPreview({
   decision: string;
   move: (panel: Panel, x: number, y: number) => void;
 }) {
+  const { t: l10n } = useTranslation('overlay');
   const stage = useRef<HTMLDivElement | null>(null);
   const drag = useRef<{
     id: Panel;
@@ -152,7 +154,7 @@ export function HudPreview({
     >
       <svg
         viewBox={'0 0 ' + width + ' ' + height}
-        aria-label="Cockpit overlay preview"
+        aria-label={l10n('hudPreview.accessible.cockpitOverlayPreview')}
         onPointerMove={motion}
         onPointerUp={() => {
           drag.current = null;
@@ -180,12 +182,12 @@ export function HudPreview({
       </svg>
       {shown && error && (
         <div className="tactical-hud-suppression" role="status">
-          HUD artwork could not be loaded
+          {l10n('hudPreview.text.hudArtworkCould')}
         </div>
       )}
       {!shown && (
         <div className="tactical-hud-suppression" role="status">
-          <b>HUD hidden</b>
+          <b>{l10n('hudPreview.text.hudHidden')}</b>
           <span>{decision}</span>
         </div>
       )}

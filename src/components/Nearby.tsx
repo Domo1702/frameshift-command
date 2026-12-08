@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Globe2, Radar, ScanLine, ArrowLeft, ArrowRight, Copy, Check } from 'lucide-react';
 import type { Commander, ProviderResult } from '../lib/types';
@@ -47,6 +48,7 @@ export function CandidateSystemName({
   heading?: boolean;
   label?: string;
 }) {
+  const { t: l10n } = useTranslation('exploration');
   const [status, setStatus] = useState<'idle' | 'copying' | 'copied' | 'failed'>('idle');
   async function copy() {
     setStatus('copying');
@@ -65,23 +67,23 @@ export function CandidateSystemName({
           type="button"
           size="sm"
           variant="outline"
-          aria-label={`Copy system ${name}`}
-          title="Copy system name for the galaxy map"
+          aria-label={l10n('candidateSystemName.accessible.copySystem', { name })}
+          title={l10n('candidateSystemName.title.copySystemName')}
           disabled={!name.trim() || status === 'copying'}
           onClick={() => void copy()}
         >
           {status === 'copied' ? <Check size={13} /> : <Copy size={13} />}
-          {status === 'copied' ? 'Copied' : label}
+          {status === 'copied' ? l10n('candidateSystemName.action.copied') : label}
         </Button>
       </div>
       {status === 'copied' && (
         <small role="status" className={compact ? 'sr-only' : undefined}>
-          System name copied
+          {l10n('candidateSystemName.text.systemNameCopied')}
         </small>
       )}
       {status === 'failed' && (
         <small role="alert" className="error-line">
-          Clipboard unavailable. Select the system name and press Ctrl+C.
+          {l10n('candidateSystemName.text.clipboardUnavailableSelect')}
         </small>
       )}
     </>
@@ -100,6 +102,7 @@ export function Nearby({
   kind: Kind;
   hge?: boolean;
 }) {
+  const { t: l10n } = useTranslation(['exploration', 'common']);
   const requestedMaterial = useApp((s) => s.hgeMaterial);
   const requestedRule = hgeRules.findIndex((r) => r.material === requestedMaterial);
   const discovery = useApp((s) => s.discoveryRequest);
@@ -201,11 +204,13 @@ export function Nearby({
     <Panel title={title} icon={hge ? Radar : kind === 'hotspots' ? ScanLine : Globe2}>
       {!enabled && (
         <div className="info-banner">
-          Enable “Spansh nearby searches” in Settings to search community records within{' '}
-          {hge || mining ? '5,000' : '100'} LY.
+          {l10n('nearby.message.enableSpanshNearby', {
+            value: ' ',
+            value2: hge || mining ? '5,000' : '100',
+          })}
         </div>
       )}
-      {demo && <p className="muted">External searches are disabled during simulated replay.</p>}
+      {demo && <p className="muted">{l10n('nearby.text.externalSearchesDisabled')}</p>}
       <form
         className="nearby-controls"
         onSubmit={(e) => {
@@ -214,22 +219,25 @@ export function Nearby({
         }}
       >
         <label className="field">
-          Reference system
+          {l10n('nearby.text.referenceSystem')}
           <input
-            aria-label={`${title} reference system`}
+            aria-label={l10n('nearby.accessible.referenceSystem', { title })}
             value={system}
             onChange={(e) => setSystem(e.target.value)}
-            placeholder={c?.system?.StarSystem || 'System name'}
+            placeholder={c?.system?.StarSystem || l10n('nearby.placeholder.systemName')}
             maxLength={200}
           />
         </label>
         <label className="field">
-          Radius (LY)
+          {l10n('nearby.text.radiusLy')}
           {hge || mining ? (
-            <SearchRadiusSelect kind={hge ? 'hge' : 'mining'} label={`${title} radius`} />
+            <SearchRadiusSelect
+              kind={hge ? 'hge' : 'mining'}
+              label={l10n('nearby.label.radius', { title: String(title) })}
+            />
           ) : (
             <input
-              aria-label={`${title} radius`}
+              aria-label={l10n('nearby.accessible.radius', { title })}
               type="number"
               min={1}
               max={100}
@@ -241,7 +249,7 @@ export function Nearby({
         </label>
         {kind === 'traders' && (
           <label className="field">
-            Trader category
+            {l10n('nearby.text.traderCategory')}
             <select value={category} onChange={(e) => setCategory(e.target.value)}>
               {['All', 'Raw', 'Manufactured', 'Encoded'].map((s) => (
                 <option key={s}>{s}</option>
@@ -251,7 +259,7 @@ export function Nearby({
         )}
         {kind === 'systems' && !hge && (
           <label className="field">
-            Faction state
+            {l10n('nearby.text.factionState')}
             <select value={state} onChange={(e) => setState(e.target.value)}>
               {[
                 'All',
@@ -279,7 +287,7 @@ export function Nearby({
         {hge && (
           <>
             <label className="field">
-              Desired material
+              {l10n('nearby.text.desiredMaterial')}
               <select
                 value={ruleIndex}
                 onChange={(e) => {
@@ -296,7 +304,7 @@ export function Nearby({
               </select>
             </label>
             <label className="field">
-              Suggested state
+              {l10n('nearby.text.suggestedState')}
               <select value={ruleState} onChange={(e) => setRuleState(e.target.value)}>
                 {rule.states.map((s) => (
                   <option key={s}>{s}</option>
@@ -307,7 +315,7 @@ export function Nearby({
         )}
         {['hotspots', 'markets'].includes(kind) && (
           <label className="field">
-            Commodity
+            {l10n('nearby.text.commodity')}
             <select value={mineral} onChange={(e) => setMineral(e.target.value)}>
               {(kind === 'hotspots' ? hotspotCommodities : miningCommodities).map((s) => (
                 <option key={s}>{s}</option>
@@ -323,7 +331,7 @@ export function Nearby({
                 checked={largePad}
                 onChange={(e) => setLargePad(e.target.checked)}
               />
-              Require large pad
+              {l10n('nearby.text.requireLargePad')}
             </label>
             <label className="check">
               <input
@@ -331,7 +339,7 @@ export function Nearby({
                 checked={excludePlanetary}
                 onChange={(e) => setExcludePlanetary(e.target.checked)}
               />
-              Exclude planetary stations
+              {l10n('nearby.text.excludePlanetaryStations')}
             </label>
           </>
         )}
@@ -342,12 +350,12 @@ export function Nearby({
               checked={excludePermit}
               onChange={(e) => setExcludePermit(e.target.checked)}
             />
-            Exclude permit systems
+            {l10n('nearby.text.excludePermitSystems')}
           </label>
         )}
         <div className="button-row">
           <Button type="submit" disabled={busy || !enabled || demo}>
-            {busy ? 'Searching…' : 'Search nearby'}
+            {busy ? l10n('nearby.action.searching') : l10n('nearby.action.searchNearby')}
           </Button>
           <Button
             type="button"
@@ -355,28 +363,27 @@ export function Nearby({
             disabled={busy || !enabled || demo || !lastSearch}
             onClick={() => void search(page, true, true)}
           >
-            Refresh results
+            {l10n('nearby.action.refreshResults')}
           </Button>
         </div>
       </form>
       {hge && (
         <p className="subtle">
-          Prediction rules {hgeRuleVersion} ·{' '}
+          {l10n('nearby.text.predictionRules')}
+          {hgeRuleVersion} ·{' '}
           <a href={hgeRuleSource} target="_blank" rel="noreferrer">
-            NEWP engineering guide
+            {l10n('nearby.text.newpEngineeringGuide')}
           </a>
-          . Matches indicate promising faction conditions, not a discovered signal or guaranteed
-          drop. None/Election is a conservative subset for allegiance drops; other conditions can
-          also produce them.
+          {l10n('nearby.text.matchesIndicatePromising')}
         </p>
       )}
       {kind === 'markets' && (
         <div className="nearby-controls">
           <Button onClick={() => openCommodities('Sell', mineral, c?.system?.StarSystem)}>
-            Open {mineral} in Commodities
+            {l10n('nearby.message.commodities', { mineral })}
           </Button>
           <label className="field">
-            Maximum observation age (hours)
+            {l10n('nearby.text.maximumObservationAge')}
             <input
               type="number"
               min={1}
@@ -386,7 +393,7 @@ export function Nearby({
             />
           </label>
           <label className="field">
-            Cargo to sell (tonnes)
+            {l10n('nearby.text.cargoSellTonnes')}
             <input
               type="number"
               min={0}
@@ -405,50 +412,52 @@ export function Nearby({
       {result && (
         <>
           <p className="muted">
-            Reference: {lastSearch?.system} · {lastSearch?.radius} LY · {formatNumber(data?.count)}{' '}
-            indexed matches · Page {page + 1}
-            {lastSearch?.state && lastSearch.state !== 'All' ? ` · ${lastSearch.state}` : ''}
-            {lastSearch?.mineral && (hge || ['markets', 'hotspots'].includes(kind))
-              ? ` · ${lastSearch.mineral}`
-              : ''}
+            {l10n('nearby.message.reference', {
+              system: lastSearch?.system,
+              radius: lastSearch?.radius,
+              value3: formatNumber(data?.count),
+              value4: ' ',
+              value5: page + 1,
+              value6:
+                lastSearch?.state && lastSearch.state !== 'All' ? ` · ${lastSearch.state}` : '',
+              value7:
+                lastSearch?.mineral && (hge || ['markets', 'hotspots'].includes(kind))
+                  ? ` · ${lastSearch.mineral}`
+                  : '',
+            })}
           </p>
-          {(hge || mining) && (
-            <p className="subtle">
-              Nearby matching reports ranked by distance and source observation age within this
-              page. Unknown dates remain unknown.
-            </p>
-          )}
+          {(hge || mining) && <p className="subtle">{l10n('nearby.text.nearbyMatchingReports')}</p>}
           <div className="table-scroll">
             <table>
               <thead>
                 <tr>
                   {kind === 'systems' ? (
                     <>
-                      <th>System / distance</th>
-                      <th>Matching faction conditions</th>
-                      <th>Population / permit</th>
-                      <th>Record updated</th>
+                      <th>{l10n('nearby.text.systemDistance')}</th>
+                      <th>{l10n('nearby.text.matchingFactionConditions')}</th>
+                      <th>{l10n('nearby.text.populationPermit')}</th>
+                      <th>{l10n('nearby.text.recordUpdated')}</th>
                     </>
                   ) : kind === 'traders' ? (
                     <>
-                      <th>Station / system</th>
-                      <th>Distance / arrival</th>
-                      <th>Category / pads</th>
-                      <th>Record updated</th>
+                      <th>{l10n('nearby.text.stationSystem')}</th>
+                      <th>{l10n('nearby.text.distanceArrival')}</th>
+                      <th>{l10n('nearby.text.categoryPads')}</th>
+                      <th>{l10n('nearby.text.recordUpdated')}</th>
                     </>
                   ) : kind === 'hotspots' ? (
                     <>
-                      <th>System / ring</th>
-                      <th>Distance / arrival</th>
-                      <th>Reported hotspot / composition</th>
-                      <th>Signal observation</th>
+                      <th>{l10n('nearby.text.systemRing')}</th>
+                      <th>{l10n('nearby.text.distanceArrival')}</th>
+                      <th>{l10n('nearby.text.reportedHotspotComposition')}</th>
+                      <th>{l10n('nearby.text.signalObservation')}</th>
                     </>
                   ) : (
                     <>
-                      <th>Market / system</th>
-                      <th>Price / demand</th>
-                      <th>Distance / pads</th>
-                      <th>Market observation</th>
+                      <th>{l10n('nearby.text.marketSystem')}</th>
+                      <th>{l10n('nearby.text.priceDemand')}</th>
+                      <th>{l10n('nearby.text.distancePads')}</th>
+                      <th>{l10n('nearby.text.marketObservation')}</th>
                     </>
                   )}
                 </tr>
@@ -464,7 +473,9 @@ export function Nearby({
                           r.name
                         )}
                         <small>{formatNumber(r.distance)} LY</small>
-                        {hge && <small className="orange">Predicted candidate</small>}
+                        {hge && (
+                          <small className="orange">{l10n('nearby.text.predictedCandidate')}</small>
+                        )}
                       </td>
                       <td>
                         {matchingFactions(
@@ -475,7 +486,7 @@ export function Nearby({
                           <div key={f.name}>
                             {f.name}
                             <small>
-                              {f.allegiance || 'Unknown'} ·{' '}
+                              {f.allegiance || l10n('common:status.unknown')} ·{' '}
                               {(f.active_states?.length
                                 ? f.active_states
                                 : [f.state || 'Unknown']
@@ -485,13 +496,15 @@ export function Nearby({
                         ))}
                       </td>
                       <td>
-                        {r.population == null ? 'Unknown' : formatNumber(r.population)}
+                        {r.population == null
+                          ? l10n('common:status.unknown')
+                          : formatNumber(r.population)}
                         <small>
                           {r.needs_permit == null
-                            ? 'Permit unknown'
+                            ? l10n('nearby.text.permitUnknown')
                             : r.needs_permit
-                              ? 'Permit required'
-                              : 'No permit reported'}
+                              ? l10n('nearby.text.permitRequired')
+                              : l10n('nearby.text.noPermitReported')}
                         </small>
                       </td>
                       <td>{formatTime(r.updated_at)}</td>
@@ -506,17 +519,21 @@ export function Nearby({
                       </td>
                       <td>
                         {formatNumber(r.distance)} LY
-                        <small>{formatNumber(r.distance_to_arrival)} ls</small>
+                        <small>
+                          {l10n('nearby.message.ls', {
+                            value: formatNumber(r.distance_to_arrival),
+                          })}
+                        </small>
                       </td>
                       <td>
-                        {r.material_trader || 'Unknown'}
+                        {r.material_trader || l10n('common:status.unknown')}
                         <small>
                           {padSize(r)} ·{' '}
                           {r.is_planetary == null
-                            ? 'Landing unknown'
+                            ? l10n('nearby.text.landingUnknown')
                             : r.is_planetary
-                              ? 'Planetary'
-                              : 'Orbital'}
+                              ? l10n('nearby.text.planetary')
+                              : l10n('nearby.text.orbital')}
                         </small>
                       </td>
                       <td>{formatTime(r.updated_at)}</td>
@@ -530,11 +547,14 @@ export function Nearby({
                         <small>{r.ring}</small>
                       </td>
                       <td>
-                        {formatNumber(r.distance)} LY<small>{formatNumber(r.arrival)} ls</small>
+                        {formatNumber(r.distance)} LY
+                        <small>
+                          {l10n('nearby.message.ls', { value: formatNumber(r.arrival) })}
+                        </small>
                       </td>
                       <td>
                         {r.mineral} × {r.count}
-                        <small>{r.composition || 'Composition unknown'}</small>
+                        <small>{r.composition || l10n('nearby.text.compositionUnknown')}</small>
                       </td>
                       <td>{formatTime(r.observed)}</td>
                     </tr>
@@ -545,21 +565,31 @@ export function Nearby({
                       <td>
                         {r.name}
                         <small>{r.system_name}</small>
-                        {cargo > r.demand && <small className="orange">Demand below cargo</small>}
+                        {cargo > r.demand && (
+                          <small className="orange">{l10n('nearby.text.demandBelowCargo')}</small>
+                        )}
                       </td>
                       <td>
-                        {formatNumber(r.sell_price)} Cr/t
-                        <small>Demand {formatNumber(r.demand)} t</small>
+                        {formatNumber(r.sell_price)}
+                        {l10n('nearby.text.crT')}
+                        <small>
+                          {l10n('nearby.message.demand', { value: formatNumber(r.demand) })}
+                        </small>
                         {cargo > 0 && (
                           <small>
-                            Listed gross {formatNumber(r.sell_price * Math.min(cargo, r.demand))} Cr
+                            {l10n('nearby.message.listedGross', {
+                              value: formatNumber(r.sell_price * Math.min(cargo, r.demand)),
+                            })}
                           </small>
                         )}
                       </td>
                       <td>
                         {formatNumber(r.distance)} LY
                         <small>
-                          {formatNumber(r.distance_to_arrival)} ls · {padSize(r)} pads
+                          {l10n('nearby.message.pads', {
+                            value: formatNumber(r.distance_to_arrival),
+                            r: padSize(r),
+                          })}
                         </small>
                       </td>
                       <td>{formatTime(r.market_updated_at)}</td>
@@ -585,7 +615,7 @@ export function Nearby({
               onClick={() => void search(page - 1, false, true)}
             >
               <ArrowLeft size={14} />
-              Previous
+              {l10n('nearby.action.previous')}
             </Button>
             <Button
               variant="outline"
@@ -594,16 +624,12 @@ export function Nearby({
               }
               onClick={() => void search(page + 1, false, true)}
             >
-              Next
+              {l10n('common:actions.next')}
               <ArrowRight size={14} />
             </Button>
           </div>
           {kind === 'markets' && (
-            <p className="subtle">
-              Nearby markets with recent observations are preferred on this page. Demand, docking
-              access, permits and bulk-sale price changes must be checked in game. Listed gross is
-              an estimate; it excludes travel costs and price changes.
-            </p>
+            <p className="subtle">{l10n('nearby.text.nearbyMarketsRecent')}</p>
           )}
           <Source result={result} />
         </>

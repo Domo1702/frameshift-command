@@ -1,3 +1,13 @@
+import { useTranslation } from 'react-i18next';
+import {
+  gameLabel,
+  miningGameLabel,
+  useGameTermLocale,
+} from '../localization/terminology/presentation';
+import { englishLocale, isLocale } from '../localization/locale-registry';
+import { messageText, readLocalizedMessage } from '../localization/messages';
+import { renderNotificationCopy } from '../lib/notification-copy';
+import { formatters } from '../localization/formatters';
 import { isOneOf } from '../lib/closed-sets';
 import { StudioModal } from './studio/StudioModal';
 import { DiscoveryWindow } from './DiscoveryWindow';
@@ -73,6 +83,12 @@ const names = {
   combat: 'Combat',
   navigation: 'Navigation',
 };
+const categoryKeys = {
+  exobiology: 'events.categoryExobiology',
+  mining: 'events.categoryMining',
+  combat: 'events.categoryCombat',
+  navigation: 'events.categoryNavigation',
+} as const;
 const icons = {
   exobiology: Dna,
   mining: Pickaxe,
@@ -104,6 +120,7 @@ function noticeIcon(event: NotificationEvent) {
   return Dna;
 }
 function HgeTime({ event }: { event: NotificationEvent }) {
+  const { t: l10n } = useTranslation('notifications');
   const [now, setNow] = useState(() => Date.now());
   const expiry = event.hgeSignals?.expiresAt;
   useEffect(() => {
@@ -112,7 +129,9 @@ function HgeTime({ event }: { event: NotificationEvent }) {
     return () => clearInterval(timer);
   }, [expiry]);
   return expiry != null && Number.isFinite(expiry) ? (
-    <p className="notification-signal-time">Time remaining: {remainingSignalTime(expiry, now)}</p>
+    <p className="notification-signal-time">
+      {l10n('hgeTime.message.timeRemaining', { expiry: remainingSignalTime(expiry, now) })}
+    </p>
   ) : null;
 }
 function MiningFindings({
@@ -124,25 +143,31 @@ function MiningFindings({
   compact?: boolean;
   overlay?: boolean;
 }) {
+  const { t: l10n } = useTranslation('notifications');
   const findings = event.miningFindings;
+  const termLocale = useGameTermLocale();
   if (!findings?.length) return null;
   return (
     <span className="notification-mining-findings">
       {(compact ? findings.slice(0, 1) : findings).map((f) => (
         <span key={`${f.ring}:${f.material}`}>
           <strong>
-            {f.material} ×{f.count}
+            {miningGameLabel(termLocale, f.material)} ×{f.count}
           </strong>{' '}
           · {f.ring}
           <small>
-            {f.pristine ? 'Pristine reserves' : 'Reserve grade unknown'}
+            {f.pristine
+              ? l10n('miningFindings.text.pristineReserves')
+              : l10n('miningFindings.text.reserveGradeUnknown')}
             {!overlay &&
               ` · ${f.source === 'journal' ? 'Journal confirmed' : 'Community reported'}`}
           </small>
         </span>
       ))}
       {compact && findings.length > 1 && (
-        <span>+{findings.length - 1} more resources in the dashboard card</span>
+        <span>
+          {l10n('miningFindings.message.moreResourcesDashboard', { count: findings.length - 1 })}
+        </span>
       )}
     </span>
   );
@@ -162,14 +187,17 @@ function SampleCollectionCard({
   leaving: boolean;
   sample: NonNullable<NotificationEvent['sampleCollection']>;
 }) {
+  const { t: l10n } = useTranslation('notifications');
   const base = event.estimatedValue?.basis === 'organic' ? event.estimatedValue.credits : undefined;
-  const value = (n?: number) => (n == null ? 'Unknown' : `${n.toLocaleString()} Cr`);
+  const termLocale = useGameTermLocale();
+  const { title } = useNoticeCopy(event);
+  const value = (n?: number) => formatters(termLocale).credits(n);
   return (
     <section
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      aria-label={event.test ? 'Test sample collection' : event.title}
+      aria-label={event.test ? l10n('sampleCollectionCard.accessible.testSampleCollection') : title}
       data-notification-id={event.id}
       data-category="exobiology"
       data-tone={notificationTone(event)}
@@ -181,10 +209,10 @@ function SampleCollectionCard({
         <div className="collection-heading">
           <small>
             {event.test
-              ? 'TEST · SAMPLE COLLECTION'
+              ? l10n('sampleCollectionCard.text.testSampleCollection')
               : sample.complete
-                ? 'ANALYSIS COMPLETE'
-                : 'SAMPLE COLLECTED'}
+                ? l10n('sampleCollectionCard.text.analysisComplete')
+                : l10n('sampleCollectionCard.text.sampleCollected')}
           </small>
           <strong className="collection-progress">{sample.progress ?? '?'} / 3</strong>
         </div>
@@ -192,38 +220,65 @@ function SampleCollectionCard({
           className="collection-location"
           title={[event.system, event.body].filter(Boolean).join(' · ')}
         >
-          {notificationLocation(event) || 'Body not recorded'}
+          {notificationLocation(event) || l10n('sampleCollectionCard.text.bodyNotRecorded')}
         </p>
         <div className="collection-values">
           <div>
-            <small>Estimated base</small>
+            <small>{l10n('sampleCollectionCard.text.estimatedBase')}</small>
             <strong>{value(base)}</strong>
           </div>
           <div>
-            <small>With first-logged bonus*</small>
+            <small>{l10n('sampleCollectionCard.text.firstLoggedBonus')}</small>
             <strong>{value(base == null ? undefined : base * 5)}</strong>
           </div>
         </div>
         {Number.isFinite(sample.separationMetres) && (
-          <p className="collection-separation">Sample separation: {sample.separationMetres} m</p>
+          <p className="collection-separation">
+            {l10n('sampleCollectionCard.message.sampleSeparation', {
+              separationMetres: sample.separationMetres,
+            })}
+          </p>
         )}
         <p className="collection-caveat">
-          * Conditional 5× total · eligibility unverified · paid after analysis and sale.
+          {l10n('sampleCollectionCard.text.conditionalTotalEligibility')}
         </p>
         {!overlay && open && (
           <button onClick={open} className="notification-open">
-            Open details <ArrowRight size={12} />
+            {l10n('sampleCollectionCard.action.openDetails')}
+            <ArrowRight size={12} />
           </button>
         )}
       </div>
       {!overlay && close && (
-        <button className="notification-close" aria-label="Dismiss popup" onClick={close}>
+        <button
+          className="notification-close"
+          aria-label={l10n('sampleCollectionCard.accessible.dismissPopup')}
+          onClick={close}
+        >
           <X size={16} />
         </button>
       )}
     </section>
   );
 }
+function useNoticeCopy(event: NotificationEvent) {
+  const { i18n } = useTranslation('notifications');
+  const locale = isLocale(i18n.language) ? i18n.language : englishLocale;
+  const message = readLocalizedMessage(event.localizedDetail);
+  const structured =
+    locale === englishLocale
+      ? undefined
+      : renderNotificationCopy(event.localizedCopy, i18n, locale);
+  const detail =
+    message?.messageKey === 'notifications:operations.hullAt'
+      ? messageText(i18n, locale, message)
+      : undefined;
+  return {
+    title: structured?.title ?? event.title,
+    detail: structured?.detail ?? detail,
+  };
+}
+
 export function NotificationCard({
   event,
   overlay = false,
@@ -237,6 +292,9 @@ export function NotificationCard({
   open?: () => void;
   leaving?: boolean;
 }) {
+  const { t: l10n } = useTranslation('notifications');
+  const { title, detail } = useNoticeCopy(event);
+  const termLocale = useGameTermLocale();
   const distanceLs = event.bodyDetails?.distanceLs;
   const knownDistance = Number.isFinite(distanceLs) ? distanceLs : undefined;
   if (overlay && event.scanSpecies)
@@ -245,7 +303,7 @@ export function NotificationCard({
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        aria-label={`Body ${event.scanSpecies.body}`}
+        aria-label={l10n('notificationCard.accessible.body', { body: event.scanSpecies.body })}
         data-notification-id={event.id}
         data-category="exobiology"
         data-tone={notificationTone(event)}
@@ -254,19 +312,25 @@ export function NotificationCard({
         <Dna className="unified-notice-icon" aria-hidden="true" />
         <div className="unified-notice-content">
           <h2>
-            {notificationTone(event) === 'confirmed' ? 'Species identified' : 'Possible Exobiology'}
+            {notificationTone(event) === 'confirmed'
+              ? l10n('notificationCard.heading.speciesIdentified')
+              : l10n('notificationCard.heading.possibleExobiology')}
           </h2>
-          <p className="notification-location">Body {event.scanSpecies.body}</p>
+          <p className="notification-location">
+            {l10n('notificationCard.message.body', { body: event.scanSpecies.body })}
+          </p>
           <ul className={event.scanSpecies.species.length > 8 ? 'scan-species-columns' : undefined}>
             {(event.scanSpecies.species.length
               ? event.scanSpecies.species
               : ['Species unknown']
             ).map((name) => (
-              <li key={name}>{name}</li>
+              <li key={name}>{gameLabel(termLocale, 'species', name, name)}</li>
             ))}
           </ul>
           <span className="notification-evidence">
-            {event.scanSpecies.species.length ? notificationEvidence(event) : 'Signals only'}
+            {event.scanSpecies.species.length
+              ? notificationEvidence(event, (key) => l10n(`evidence.${key}`))
+              : l10n('notificationCard.text.signalsOnly')}
           </span>
         </div>
       </section>
@@ -287,7 +351,7 @@ export function NotificationCard({
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      aria-label={event.test ? 'Test notification' : event.title}
+      aria-label={event.test ? l10n('notificationCard.accessible.testNotification') : title}
       data-notification-id={event.id}
       data-category={event.category}
       data-tone={notificationTone(event)}
@@ -299,31 +363,42 @@ export function NotificationCard({
         'aria-hidden': 'true',
       })}
       <div className="unified-notice-content">
-        <h2>{event.title}</h2>
+        <h2>{title}</h2>
         <p className="notification-location">{notificationLocation(event)}</p>
-        <p>{notificationDescription(event)}</p>
+        <p>{detail ?? notificationDescription(event)}</p>
         <MiningFindings event={event} compact={overlay} overlay={overlay} />
         <HgeTime event={event} />
         {event.bodyDetails?.type && <p>{event.bodyDetails.type}</p>}
-        {knownDistance != null && <p>{knownDistance.toLocaleString()} Ls</p>}
+        {knownDistance != null && <p>{formatters(termLocale).decimal(knownDistance)} Ls</p>}
         {event.bodyDetails?.terraformable && (
-          <p>Terraformable{event.bodyDetails.landable ? ' · Landable' : ''}</p>
+          <p>
+            {l10n('notificationCard.text.terraformable')}
+            {event.bodyDetails.landable ? l10n('notificationCard.text.landable') : ''}
+          </p>
         )}
-        <span className="notification-evidence">{notificationEvidence(event)}</span>
+        <span className="notification-evidence">
+          {notificationEvidence(event, (key) => l10n(`evidence.${key}`))}
+        </span>
         {event.estimatedValue && (
           <p className="notification-value">
-            Estimated base value {event.estimatedValue.credits.toLocaleString()} Cr{' '}
-            <small>Bonuses excluded</small>
+            {l10n('notificationCard.text.estimatedBaseValue')}
+            {formatters(termLocale).integer(event.estimatedValue.credits)} Cr{' '}
+            <small>{l10n('notificationCard.text.bonusesExcluded')}</small>
           </p>
         )}
         {!overlay && open && (
           <button onClick={open} className="notification-open">
-            Open details <ArrowRight size={14} />
+            {l10n('notificationCard.action.openDetails')}
+            <ArrowRight size={14} />
           </button>
         )}
       </div>
       {!overlay && close && (
-        <button className="notification-close" aria-label="Dismiss popup" onClick={close}>
+        <button
+          className="notification-close"
+          aria-label={l10n('notificationCard.accessible.dismissPopup')}
+          onClick={close}
+        >
           <X size={18} />
         </button>
       )}
@@ -339,6 +414,7 @@ export function NotificationsHost({
   demo: boolean;
   watching: boolean;
 }) {
+  const { t: l10n } = useTranslation('notifications');
   const revision = useNotifications((s) => s.revision),
     ready = useNotifications((s) => s.ready),
     overlay = useNotifications((s) => s.overlay);
@@ -481,7 +557,10 @@ export function NotificationsHost({
       {' '}
       {detail && <NotificationDetails event={detail} close={() => setDetail(null)} />}{' '}
       {displayed && visible && (
-        <div className="unified-notice-layer" aria-label="Discovery notifications">
+        <div
+          className="unified-notice-layer"
+          aria-label={l10n('notificationsHost.accessible.discoveryNotifications')}
+        >
           <NotificationCard
             key={displayed.event.id}
             event={displayed.event}
@@ -502,20 +581,26 @@ export function NotificationsHost({
   );
 }
 function NotificationDetails({ event, close }: { event: NotificationEvent; close: () => void }) {
+  const { t: l10n } = useTranslation('notifications');
+  const { title, detail } = useNoticeCopy(event);
   return (
-    <StudioModal title="Discovery details" onClose={close}>
-      <h3>{event.title}</h3>
+    <StudioModal title={l10n('notificationDetails.title.discoveryDetails')} onClose={close}>
+      <h3>{title}</h3>
       <p>{[event.system, event.body ?? event.site].filter(Boolean).join(' · ')}</p>
-      <p>{event.description}</p>
+      <p>{detail ?? event.description}</p>
       <MiningFindings event={event} />
       <p>
         {verificationLabel(event)} · {event.source}
       </p>
       <p>{new Date(event.timestamp).toLocaleString()}</p>
       {event.estimatedValue && (
-        <p>Base estimate: {event.estimatedValue.credits.toLocaleString()} Cr. Bonuses excluded.</p>
+        <p>
+          {l10n('notificationDetails.message.baseEstimate', {
+            value: event.estimatedValue.credits.toLocaleString(),
+          })}
+        </p>
       )}
-      <p className="subtle">The source record is not available for direct navigation.</p>
+      <p className="subtle">{l10n('notificationDetails.text.sourceRecordNot')}</p>
     </StudioModal>
   );
 }
@@ -578,24 +663,18 @@ const discoveryPanels = [
     name: 'Mining',
     page: 'Mining',
     action: 'Open Mining',
-    noun: 'body',
-    plural: 'bodies',
   },
   {
     category: 'hge',
     name: 'HGE',
     page: 'HGE Finder',
     action: 'Open HGE Finder',
-    noun: 'notice',
-    plural: 'notices',
   },
   {
     category: 'exobiology',
     name: 'Exobiology',
     page: 'Explorer',
     action: 'Open Explorer',
-    noun: 'finding',
-    plural: 'findings',
   },
 ] as const;
 
@@ -608,6 +687,8 @@ function DiscoveryEntry({
   scope: string;
   openDetails: (record: NotificationRecord) => void;
 }) {
+  const { t: l10n } = useTranslation('notifications');
+  const { title, detail } = useNoticeCopy(r);
   return (
     <article
       data-category={r.category}
@@ -628,31 +709,36 @@ function DiscoveryEntry({
           });
         }}
       >
-        <strong>{r.title}</strong>
+        <strong>{title}</strong>
         {(r.body || r.site) && (
           <span className="notification-history-location">{r.body ?? r.site}</span>
         )}
         <span className={`notification-verification verification-${r.verification}`}>
-          {notificationEvidence(r)}
+          {notificationEvidence(r, (key) => l10n(`evidence.${key}`))}
         </span>
-        <span className="notification-history-description">{notificationDescription(r)}</span>
+        <span className="notification-history-description">{detail ?? r.description}</span>
         <MiningFindings event={r} />
         {r.estimatedValue && (
           <span className="notification-history-value">
-            Estimated base: {r.estimatedValue.credits.toLocaleString()} Cr · Bonuses excluded
+            {l10n('discoveryEntry.message.estimatedBase', {
+              value: r.estimatedValue.credits.toLocaleString(),
+            })}
           </span>
         )}
         <small>{new Date(r.timestamp).toLocaleTimeString()}</small>
       </button>
       <div className="notification-history-actions">
         <button
-          aria-label={`Mark ${r.title} as read`}
+          aria-label={l10n('discoveryEntry.accessible.markAsRead', { title })}
           disabled={r.read}
           onClick={() => manager.read(scope, r.id)}
         >
           <Check size={14} />
         </button>
-        <button aria-label={`Dismiss ${r.title}`} onClick={() => manager.dismiss(scope, r.id)}>
+        <button
+          aria-label={l10n('discoveryEntry.accessible.dismiss', { title })}
+          onClick={() => manager.dismiss(scope, r.id)}
+        >
           <X size={14} />
         </button>
       </div>
@@ -661,6 +747,7 @@ function DiscoveryEntry({
 }
 
 export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean }) {
+  const { t: l10n } = useTranslation('notifications');
   useNotifications((s) => s.revision);
   const scope = systemScope(c, demo),
     [detail, setDetail] = useState<NotificationRecord | null>(null);
@@ -697,10 +784,12 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
     <DiscoveryWindow>
       <header>
         <h2>
-          <Bell size={20} /> Current System Discoveries
+          <Bell size={20} />
+          {l10n('recentDiscoveries.heading.currentSystemDiscoveries')}
         </h2>
         <small className="notification-current-system">
-          {c?.system?.StarSystem ?? 'Current system'} · Current visit
+          {c?.system?.StarSystem ?? l10n('recentDiscoveries.text.currentSystem')}
+          {l10n('recentDiscoveries.text.currentVisit')}
         </small>
       </header>
       <div className="discovery-panels">
@@ -716,7 +805,7 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
               key={`${scope}:${visitId}:${panel.category}`}
               className="discovery-panel"
               data-category={panel.category}
-              aria-label={`${panel.name} discoveries`}
+              aria-label={l10n('recentDiscoveries.accessible.discoveries', { name: panel.name })}
             >
               <header>
                 <Icon className="discovery-panel-icon" size={27} aria-hidden="true" />
@@ -725,15 +814,17 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
                   <small>
                     {panel.category === 'exobiology'
                       ? entries.length
-                        ? 'Potential in current system'
-                        : 'Current visit'
-                      : `${entries.length} ${entries.length === 1 ? panel.noun : panel.plural}`}
+                        ? l10n('recentDiscoveries.text.potentialCurrentSystem')
+                        : l10n('recentDiscoveries.text.emptyCurrentVisit')
+                      : l10n(`counts.${panel.category}`, { count: entries.length })}
                   </small>
                 </div>
                 <button
                   className="discovery-panel-clear"
-                  aria-label={`Clear ${panel.name} discoveries`}
-                  title={`Clear ${panel.name} discoveries for this visit`}
+                  aria-label={l10n('recentDiscoveries.accessible.clearDiscoveries', {
+                    name: panel.name,
+                  })}
+                  title={l10n('recentDiscoveries.title.clearDiscoveriesFor', { name: panel.name })}
                   disabled={!entries.length}
                   onClick={() => manager.clearVisit(scope, panel.category)}
                 >
@@ -743,15 +834,17 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
               <div
                 className="notification-history current-system-history"
                 role="region"
-                aria-label={`${panel.name} discovery list`}
+                aria-label={l10n('recentDiscoveries.accessible.discoveryList', {
+                  name: panel.name,
+                })}
                 tabIndex={0}
               >
                 {panel.category === 'exobiology' && entries.length ? (
                   <article data-category="exobiology" className="discovery-exobiology-summary">
                     <Leaf size={30} aria-hidden="true" />
-                    <strong>Possible exobiology in this system</strong>
+                    <strong>{l10n('recentDiscoveries.text.possibleExobiologySystem')}</strong>
                     <span>{c?.system?.StarSystem}</span>
-                    <small>View findings in Explorer.</small>
+                    <small>{l10n('recentDiscoveries.text.viewFindingsExplorer')}</small>
                   </article>
                 ) : entries.length ? (
                   entries.map((r) => (
@@ -760,10 +853,10 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
                 ) : (
                   <p className="discovery-panel-empty">
                     {demo
-                      ? 'Live discoveries appear when connected to your journals.'
+                      ? l10n('recentDiscoveries.text.liveDiscoveriesAppear')
                       : panel.category === 'exobiology'
-                        ? 'No exobiology possibilities reported for this visit yet.'
-                        : `No ${panel.name} findings recorded in this visit yet.`}
+                        ? l10n('recentDiscoveries.text.noExobiologyPossibilities')
+                        : l10n('recentDiscoveries.text.noFindingsRecorded', { name: panel.name })}
                   </p>
                 )}
               </div>
@@ -786,10 +879,11 @@ export function NotificationSettingsPanel({
 }: {
   section?: 'all' | 'delivery' | 'categories' | 'overlay';
 } = {}) {
+  const { t: l10n } = useTranslation('notifications');
   useNotifications((s) => s.revision);
   const { ready, error, overlay } = useNotifications(),
     s = manager.settings,
-    [message, setMessage] = useState('');
+    [message, setMessage] = useState<'events.testQueued' | 'events.sampleQueued'>();
   useEffect(() => {
     void loadNotifications(manager.context.scope);
     void refreshOverlayStatus();
@@ -797,14 +891,19 @@ export function NotificationSettingsPanel({
   const patch = (p: Partial<NotificationSettings>) => updateNotificationSettings(p),
     game = ['game', 'both'].includes(s.location);
   return (
-    <section className="notification-settings" aria-label="Notifications">
+    <section
+      className="notification-settings"
+      aria-label={l10n('notificationSettingsPanel.accessible.notifications')}
+    >
       {(section === 'all' || section === 'delivery') && (
         <>
-          {section === 'all' && <h3>Display Location</h3>}
+          {section === 'all' && (
+            <h3>{l10n('notificationSettingsPanel.heading.displayLocation')}</h3>
+          )}
           <label>
-            Notification destination
+            {l10n('notificationSettingsPanel.text.notificationDestination')}
             <select
-              aria-label="Notification destination"
+              aria-label={l10n('notificationSettingsPanel.accessible.notificationDestination')}
               disabled={!ready}
               value={s.location}
               onChange={(e) => {
@@ -816,25 +915,29 @@ export function NotificationSettingsPanel({
                 });
               }}
             >
-              <option value="app">FrameShift Command only</option>
+              <option value="app">
+                {l10n('notificationSettingsPanel.option.frameshiftCommandOnly')}
+              </option>
               <option disabled={!overlay.supported} value="game">
-                Elite Dangerous game overlay only
+                {l10n('notificationSettingsPanel.option.eliteDangerousGame')}
               </option>
               <option disabled={!overlay.supported} value="both">
-                Both application and game overlay
+                {l10n('notificationSettingsPanel.option.bothApplicationGame')}
               </option>
-              <option value="off">Popup notifications disabled</option>
+              <option value="off">
+                {l10n('notificationSettingsPanel.option.popupNotificationsDisabled')}
+              </option>
             </select>
           </label>
           {!overlay.supported && (
             <p className="subtle">
-              {overlay.error ?? 'Game overlay requires the Windows desktop application.'}
+              {overlay.error ?? l10n('notificationSettingsPanel.text.gameOverlayRequires')}
             </p>
           )}
           <label>
-            Popup duration
+            {l10n('notificationSettingsPanel.text.popupDuration')}
             <select
-              aria-label="Popup duration"
+              aria-label={l10n('notificationSettingsPanel.accessible.popupDuration')}
               value={s.duration}
               onChange={(e) => {
                 const duration = Number(e.target.value);
@@ -843,7 +946,7 @@ export function NotificationSettingsPanel({
             >
               {notificationDurations.map((v) => (
                 <option key={v} value={v}>
-                  {v} seconds
+                  {l10n('notificationSettingsPanel.message.seconds', { v })}
                 </option>
               ))}
             </select>
@@ -855,18 +958,15 @@ export function NotificationSettingsPanel({
               disabled={!desktop}
               onChange={(e) => patch({ sound: e.target.checked })}
             />
-            Play one notification sound
+            {l10n('notificationSettingsPanel.text.playOneNotification')}
           </label>
-          <p className="subtle">
-            Popups off continues history collection. Disabling a category stops new events from that
-            category. History belongs to the selected Commander; replay never produces live alerts.
-          </p>
+          <p className="subtle">{l10n('notificationSettingsPanel.text.popupsOffContinues')}</p>
         </>
       )}
       {(section === 'all' || section === 'categories') && (
         <>
           <fieldset>
-            <legend>Notification categories</legend>
+            <legend>{l10n('notificationSettingsPanel.text.notificationCategories')}</legend>
             {notificationCategories.map((k) => (
               <label className="check" key={k}>
                 <input
@@ -876,47 +976,45 @@ export function NotificationSettingsPanel({
                     patch({ categories: { ...s.categories, [k]: e.target.checked } })
                   }
                 />
-                {names[k]}
+                {k === 'hge' || k === 'powerplay' ? names[k] : l10n(categoryKeys[k])}
               </label>
             ))}
           </fieldset>
           <fieldset>
-            <legend>Sample collection</legend>
+            <legend>{l10n('notificationSettingsPanel.text.sampleCollection')}</legend>
             <label className="check">
               <input
                 type="checkbox"
                 checked={s.sampleCollections}
                 onChange={(e) => patch({ sampleCollections: e.target.checked })}
               />
-              Show sample collection cards
+              {l10n('notificationSettingsPanel.text.showSampleCollection')}
             </label>
-            <p className="subtle">
-              Shows the organism, sample progress, estimated base and conditional first-logged
-              total. Uses the destination, duration and game-overlay position below. Exobiology and
-              Explorer sample/analysis filters also apply.
-            </p>
+            <p className="subtle">{l10n('notificationSettingsPanel.text.showsOrganismSample')}</p>
           </fieldset>
         </>
       )}
       {(section === 'all' || section === 'overlay') && game && (
         <fieldset>
-          <legend>Game overlay</legend>
+          <legend>{l10n('notificationSettingsPanel.text.gameOverlay')}</legend>
           <label className="check">
             <input
               type="checkbox"
               checked={s.overlay.enabled}
               onChange={(e) => patch({ overlay: { ...s.overlay, enabled: e.target.checked } })}
             />
-            Overlay enabled
+            {l10n('notificationSettingsPanel.text.overlayEnabled')}
           </label>
           <label>
-            Monitor
+            {l10n('notificationSettingsPanel.text.monitor')}
             <select
-              aria-label="Overlay monitor"
+              aria-label={l10n('notificationSettingsPanel.accessible.overlayMonitor')}
               value={s.overlay.monitor}
               onChange={(e) => patch({ overlay: { ...s.overlay, monitor: e.target.value } })}
             >
-              <option value="auto">Automatic — game client</option>
+              <option value="auto">
+                {l10n('notificationSettingsPanel.option.automaticGameClient')}
+              </option>
               {overlay.displays.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.label}
@@ -925,9 +1023,9 @@ export function NotificationSettingsPanel({
             </select>
           </label>
           <label>
-            Position
+            {l10n('notificationSettingsPanel.text.position')}
             <select
-              aria-label="Overlay position"
+              aria-label={l10n('notificationSettingsPanel.accessible.overlayPosition')}
               value={s.overlay.position}
               onChange={(e) => {
                 const position = e.target.value;
@@ -943,9 +1041,9 @@ export function NotificationSettingsPanel({
             </select>
           </label>
           <label>
-            Popup size
+            {l10n('notificationSettingsPanel.text.popupSize')}
             <select
-              aria-label="Overlay size"
+              aria-label={l10n('notificationSettingsPanel.accessible.overlaySize')}
               value={s.overlay.size}
               onChange={(e) => {
                 const size = e.target.value;
@@ -958,9 +1056,10 @@ export function NotificationSettingsPanel({
             </select>
           </label>
           <label>
-            Opacity {Math.round(s.overlay.opacity * 100)}%
+            {l10n('notificationSettingsPanel.text.opacity')}
+            {Math.round(s.overlay.opacity * 100)}%
             <input
-              aria-label="Overlay opacity"
+              aria-label={l10n('notificationSettingsPanel.accessible.overlayOpacity')}
               type="range"
               min="35"
               max="100"
@@ -972,27 +1071,24 @@ export function NotificationSettingsPanel({
           </label>
           <p>
             {overlay.gameDetected
-              ? 'Elite Dangerous window detected.'
-              : 'Waiting for Elite Dangerous.'}{' '}
+              ? l10n('notificationSettingsPanel.text.eliteDangerousWindow')
+              : l10n('notificationSettingsPanel.text.waitingForElite')}{' '}
             {overlay.gameAvailable
-              ? 'Game is in the foreground.'
-              : 'Overlay remains hidden until the game has focus.'}
+              ? l10n('notificationSettingsPanel.text.gameForeground')
+              : l10n('notificationSettingsPanel.text.overlayRemainsHidden')}
           </p>
           {overlay.error && <p role="alert">{overlay.error}</p>}
-          <p className="subtle">
-            Manual monitor placement stays within the game client. Windowed and borderless modes
-            require game acceptance. Exclusive fullscreen is unverified and may hide desktop
-            overlays.
-          </p>
+          <p className="subtle">{l10n('notificationSettingsPanel.text.manualMonitorPlacement')}</p>
           <button
             disabled={!s.overlay.enabled || !overlay.gameDetected}
             onClick={() => {
-              setMessage('Test queued. Return to the game within 30 seconds.');
+              setMessage('events.testQueued');
               void emitNotification({
                 scope: manager.context.scope,
                 category: 'exobiology',
                 severity: 'info',
                 title: 'Game overlay test',
+                localizedCopy: { title: 'events.testTitle', detail: { key: 'events.testDetail' } },
                 description:
                   'Test notification — no live discovery. Your game controls remain active.',
                 source: 'Settings test',
@@ -1004,17 +1100,18 @@ export function NotificationSettingsPanel({
               });
             }}
           >
-            Test overlay
+            {l10n('notificationSettingsPanel.action.testOverlay')}
           </button>
           <button
             disabled={!s.overlay.enabled || !overlay.gameDetected}
             onClick={() => {
-              setMessage('Sample test queued. Return to the game within 30 seconds.');
+              setMessage('events.sampleQueued');
               void emitNotification({
                 scope: manager.context.scope,
                 category: 'exobiology',
                 severity: 'info',
                 title: 'Genetic sample recorded',
+                localizedCopy: { title: 'events.sample', detail: { key: 'events.testSample' } },
                 description: 'Synthetic sample test',
                 source: 'Settings test',
                 sourceId: 'sample-test',
@@ -1027,15 +1124,13 @@ export function NotificationSettingsPanel({
               });
             }}
           >
-            Test sample collection
+            {l10n('notificationSettingsPanel.action.testSampleCollection')}
           </button>
-          {message && <p role="status">{message}</p>}
+          {message && <p role="status">{l10n(message)}</p>}
         </fieldset>
       )}
       {section === 'overlay' && !game && (
-        <p className="subtle">
-          Choose a destination that includes the game overlay under Popup Delivery to configure it.
-        </p>
+        <p className="subtle">{l10n('notificationSettingsPanel.text.chooseDestinationIncludes')}</p>
       )}
       {error && <p role="alert">{error}</p>}
     </section>

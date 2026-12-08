@@ -84,7 +84,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     let w = crate::companion_window::create(
         app,
         LABEL,
-        "FrameShift Command — Carrier Companion",
+        crate::localization_desktop::overlay_caption(app, "carrier"),
         420.,
         350.,
         false,

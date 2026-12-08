@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Compass, Flag, MapPin, Navigation, Pin, Minus, X, Maximize2 } from 'lucide-react';
 import { materialBySymbol } from '../lib/catalog';
 import {
@@ -10,9 +11,17 @@ import {
 import { surfaceNavigation } from '../lib/surface-navigation';
 import { desktop } from '../lib/bridge';
 import { formatNumber } from '../lib/utils';
+import { formatters } from '../localization/formatters';
+import { englishLocale } from '../localization/locale-registry';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { MaterialArtwork } from './MaterialArtwork';
 
 export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
+  const { t: l10n } = useTranslation('overlay');
+  const { t } = useTranslation('overlay');
+  const locale = useGameTermLocale();
+  const format = formatters(locale);
+  const quantity = locale === englishLocale ? formatNumber : format.decimal;
   const state = useSurfaceState(),
     [now, setNow] = useState(() => Date.now()),
     [error, setError] = useState('');
@@ -29,20 +38,23 @@ export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
   });
   const live = nav.status === 'active' || nav.status === 'arrived';
   const material = materialBySymbol.get(state.target?.materialId ?? '');
+  const direction = l10n(
+    nav.turn != null && nav.turn < 0 ? 'surfaceLabels.left' : 'surfaceLabels.right',
+  );
   const action = (fn: () => Promise<unknown>) => void fn().catch((e) => setError(String(e)));
   return (
     <section
       className={`surface-tracker ${state.settings.compact ? 'surface-compact' : ''}`}
-      aria-label="Surface Tracker"
+      aria-label={t('surface.title')}
     >
       <header>
         <h1>
-          <Compass size={20} /> Surface Tracker
+          <Compass size={20} /> {t('surface.title')}
         </h1>
         <div>
           <button
-            title="Compact mode"
-            aria-label="Toggle compact tracker"
+            title={l10n('surfaceTracker.title.compactMode')}
+            aria-label={l10n('surfaceTracker.accessible.toggleCompactTracker')}
             aria-pressed={state.settings.compact}
             onClick={() =>
               action(() =>
@@ -55,13 +67,13 @@ export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
           {desktop && !preview && (
             <>
               <button
-                aria-label="Minimize tracker"
+                aria-label={l10n('surfaceTracker.accessible.minimizeTracker')}
                 onClick={() => action(() => surfaceWindow('minimize'))}
               >
                 <Minus size={16} />
               </button>
               <button
-                aria-label="Close tracker window"
+                aria-label={l10n('surfaceTracker.accessible.closeTrackerWindow')}
                 onClick={() => action(() => surfaceWindow('close'))}
               >
                 <X size={16} />
@@ -71,47 +83,56 @@ export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
         </div>
       </header>
       {state.snapshot?.demo && (
-        <p className="surface-demo">SIMULATED REPLAY · no live navigation</p>
+        <p className="surface-demo">{l10n('surfaceTracker.text.simulatedReplayNo')}</p>
       )}
       <div className="surface-target">
         {material && (
           <MaterialArtwork symbol={material.symbol} category={material.category} eager />
         )}
         <div className="surface-target-details">
-          <strong>{material?.name ?? 'No tracked material'}</strong>
-          <span>{state.target?.systemName ?? 'Select a location in Materials'}</span>
+          <strong>
+            {material
+              ? gameLabel(locale, 'material', material.symbol, material.name)
+              : l10n('surfaceTracker.text.noTrackedMaterial')}
+          </strong>
+          <span>
+            {state.target?.systemName ?? l10n('surfaceTracker.text.selectLocationMaterials')}
+          </span>
           <span>
             {state.target?.bodyName} {state.target?.siteName && `· ${state.target.siteName}`}
           </span>
         </div>
       </div>
       <p className={`surface-status status-${nav.status}`} role="status">
-        {nav.message}
+        {l10n(`surfaceLabels.${nav.messageKey}`)}
       </p>
       {state.target && (
         <p className="surface-compact-summary">
           {state.target?.bodyName} ·{' '}
           {live && nav.distance != null
             ? nav.distance < 1000
-              ? `${formatNumber(nav.distance)} m`
-              : `${formatNumber(nav.distance / 1000)} km`
-            : 'Distance unavailable'}
+              ? `${quantity(nav.distance)} m`
+              : l10n('surfaceTracker.text.km', { value: quantity(nav.distance / 1000) })
+            : l10n('surfaceTracker.text.distanceUnavailable')}
         </p>
       )}
       {nav.body && nav.status === 'wrong-body' && (
-        <p className="subtle">Current body: {nav.body}</p>
+        <p className="subtle">{l10n('surfaceTracker.message.currentBody', { body: nav.body })}</p>
       )}
       <div
         className={`surface-compass ${live ? '' : 'inactive'}`}
-        aria-label="Planetary navigation compass"
+        aria-label={l10n('surfaceTracker.accessible.planetaryNavigationCompass')}
       >
         <svg
           viewBox="0 0 240 240"
           role="img"
           aria-label={
             live && nav.turn != null
-              ? `Turn ${Math.abs(nav.turn).toFixed(0)} degrees ${nav.turn < 0 ? 'left' : 'right'}`
-              : 'No active direction'
+              ? l10n('surfaceTracker.accessible.turnDegrees', {
+                  value: Math.abs(nav.turn).toFixed(0),
+                  value2: direction,
+                })
+              : l10n('surfaceTracker.accessible.noActiveDirection')
           }
         >
           <circle cx="120" cy="120" r="107" />
@@ -152,70 +173,88 @@ export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
         </svg>
         <div className="compass-readout">
           <strong>{live && nav.heading != null ? `${nav.heading.toFixed(0)}°` : '—'}</strong>
-          <small>Current heading</small>
+          <small>{l10n('surfaceTracker.text.currentHeading')}</small>
           <b>{live && nav.bearing != null ? `${nav.bearing.toFixed(0)}°` : '—'}</b>
-          <small>Target bearing</small>
+          <small>{l10n('surfaceTracker.text.targetBearing')}</small>
         </div>
       </div>
       <p className="surface-turn">
         {!live
-          ? 'Guidance inactive'
+          ? l10n('surfaceTracker.text.guidanceInactive')
           : nav.status === 'arrived'
-            ? 'Coordinates reached · inspect the area'
+            ? l10n('surfaceTracker.text.coordinatesReachedInspect')
             : nav.turn == null
-              ? 'Bearing indeterminate at coincident / opposite coordinates'
+              ? l10n('surfaceTracker.text.bearingIndeterminateAt')
               : Math.abs(nav.turn) < 3
-                ? 'Proceed straight'
-                : `Turn ${nav.turn < 0 ? 'left' : 'right'} ${Math.abs(nav.turn).toFixed(0)}°`}
+                ? l10n('surfaceTracker.text.proceedStraight')
+                : l10n('surfaceTracker.text.turn', {
+                    value: direction,
+                    value2: Math.abs(nav.turn).toFixed(0),
+                  })}
       </p>
       <dl className="surface-readings">
         <div>
           <dt>
-            <Navigation size={16} /> Current coordinates
+            <Navigation size={16} />
+            {l10n('surfaceTracker.text.currentCoordinates')}
           </dt>
           <dd>
             {live && nav.latitude != null && nav.longitude != null
-              ? `${nav.latitude.toFixed(4)}, ${nav.longitude.toFixed(4)}`
-              : 'Unavailable'}
+              ? [format.fixed(nav.latitude, 4), format.fixed(nav.longitude, 4)].join(
+                  locale === englishLocale ? ', ' : ' · ',
+                )
+              : l10n('surfaceTracker.text.unavailable')}
           </dd>
         </div>
         <div>
           <dt>
-            <Flag size={16} /> Target coordinates
+            <Flag size={16} />
+            {l10n('surfaceTracker.text.targetCoordinates')}
           </dt>
           <dd>
             {state.target
-              ? `${state.target.latitude.toFixed(4)}, ${state.target.longitude.toFixed(4)}`
-              : 'No target'}
+              ? [
+                  format.fixed(state.target.latitude, 4),
+                  format.fixed(state.target.longitude, 4),
+                ].join(locale === englishLocale ? ', ' : ' · ')
+              : l10n('surfaceTracker.text.noTarget')}
           </dd>
         </div>
         <div>
           <dt>
-            <MapPin size={16} /> Surface distance
+            <MapPin size={16} />
+            {l10n('surfaceTracker.text.surfaceDistance')}
           </dt>
           <dd>
             {live && nav.distance != null
               ? nav.distance < 1000
-                ? `${formatNumber(nav.distance)} m`
-                : `${formatNumber(nav.distance / 1000)} km`
-              : 'Distance unavailable'}
+                ? `${quantity(nav.distance)} m`
+                : l10n('surfaceTracker.text.km', { value: quantity(nav.distance / 1000) })
+              : l10n('surfaceTracker.text.distanceUnavailable')}
           </dd>
         </div>
         <div className="surface-altitude">
-          <dt>Altitude</dt>
+          <dt>{l10n('surfaceTracker.text.altitude')}</dt>
           <dd>
-            {live && nav.altitude != null ? `${formatNumber(nav.altitude)} m` : 'Unavailable'}
+            {live && nav.altitude != null
+              ? `${quantity(nav.altitude)} m`
+              : l10n('surfaceTracker.text.unavailable')}
           </dd>
         </div>
       </dl>
       <p className="surface-freshness">
         {nav.timestamp
-          ? `${nav.age != null ? Math.floor(nav.age) + 's since telemetry' : 'Invalid telemetry time'} · ${live ? nav.context : 'inactive'}`
-          : 'Awaiting Status.json'}
-        {nav.status === 'arrived' && ' · Deposits are not confirmed by proximity'}
+          ? [
+              nav.age != null
+                ? l10n('surfaceLabels.elapsed', { seconds: format.integer(Math.floor(nav.age)) })
+                : l10n('surfaceLabels.invalidTime'),
+              l10n(`surfaceLabels.${live && nav.contextKey ? nav.contextKey : 'inactive'}`),
+            ].join(' · ')
+          : l10n('surfaceTracker.text.awaitingStatusJson')}
+        {nav.status === 'arrived' && l10n('surfaceLabels.proximity')}
       </p>
       <details className="surface-options">
-        <summary>Tracker settings</summary>
+        <summary>{l10n('surfaceTracker.text.trackerSettings')}</summary>
         <label>
           <input
             type="checkbox"
@@ -226,7 +265,8 @@ export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
               )
             }
           />
-          <Pin size={14} /> Always on top
+          <Pin size={14} />
+          {l10n('surfaceTracker.text.alwaysTop')}
         </label>
         <label>
           <input
@@ -236,10 +276,10 @@ export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
               action(() => saveSurfaceSettings({ ...state.settings, restore: e.target.checked }))
             }
           />{' '}
-          Restore window on app start
+          {l10n('surfaceTracker.text.restoreWindowApp')}
         </label>
         <label>
-          Arrival threshold (m)
+          {l10n('surfaceTracker.text.arrivalThresholdM')}
           <input
             type="number"
             min="10"
@@ -260,15 +300,16 @@ export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
             action(() => trackSurface(state.commanderId, state.snapshot?.demo ?? true, null))
           }
         >
-          Stop tracking
+          {l10n('surfaceTracker.action.stopTracking')}
         </button>
-        <span>Replace target in Materials</span>
+        <span>{l10n('surfaceTracker.text.replaceTargetMaterials')}</span>
       </footer>
       {(error || state.error) && <p role="alert">{error || state.error}</p>}
     </section>
   );
 }
 export function SurfaceTrackerLauncher() {
+  const { t: l10n } = useTranslation('overlay');
   const state = useSurfaceState(),
     checked = useRef(false),
     [error, setError] = useState('');
@@ -282,8 +323,10 @@ export function SurfaceTrackerLauncher() {
   return (
     <div className="surface-launcher">
       <button onClick={() => void surfaceWindow('open').catch((e) => setError(String(e)))}>
-        <Compass size={16} /> Surface Tracker ·{' '}
-        {materialBySymbol.get(state.target.materialId)?.name ?? 'Target'}
+        <Compass size={16} />
+        {l10n('surfaceTrackerLauncher.action.surfaceTracker')}{' '}
+        {materialBySymbol.get(state.target.materialId)?.name ??
+          l10n('surfaceTrackerLauncher.action.target')}
       </button>
       {error && <span role="status">{error}</span>}
     </div>

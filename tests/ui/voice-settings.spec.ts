@@ -47,7 +47,7 @@ test('on Windows the settings stay usable before Supertonic is installed, which 
   ).toBe(false);
   await page.getByRole('button', { name: 'Download & install Supertonic', exact: true }).click();
   await page.getByLabel('Voice gender filter').selectOption('Male');
-  await page.getByLabel('Voice provider filter').selectOption('Supertonic');
+  await expect(page.getByLabel('Voice provider filter')).toHaveCount(0);
   await page.getByLabel('Search voices').fill('George');
   await expect(page.locator('.voice-card')).toHaveCount(1);
   await page.getByLabel('Voice sample text').fill('Commander, High Grade Emissions detected.');
@@ -66,7 +66,7 @@ test('on Windows the settings stay usable before Supertonic is installed, which 
   await expect(page.getByLabel('threads')).toHaveValue('2');
   await expect(page.getByText('No neural generation in this session.')).toBeVisible();
 });
-test('on Windows without the pack, the untouched default voice reads as automatic without a warning', async ({
+test('on Windows without the pack, the untouched Supertonic default is shown without a fallback engine', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -95,12 +95,12 @@ test('on Windows without the pack, the untouched default voice reads as automati
   await page.getByRole('button', { name: 'Voice Assignments', exact: true }).click();
   const hge = page.getByLabel('HGE voice', { exact: true });
   await expect(hge.locator('option:checked')).toHaveText(
-    'Default Supertonic voice · Windows automatic until installed',
+    'Default Supertonic voice · install required',
   );
   await expect(page.locator('[data-voice-category="hge"] .voice-warning')).toHaveCount(0);
   await expect(
     page.getByLabel('Mining voice', { exact: true }).locator('option:checked'),
-  ).toHaveText('Requested voice unavailable · fallback active');
+  ).toHaveText('Requested voice unavailable · choose a Supertonic voice');
 });
 test('the recommended voices are the Rust defaults, named and applied with their rates', async ({
   page,
@@ -138,7 +138,7 @@ test('defaults off, resolves four profiles and persists independent voice/output
     await expect(
       page.locator(`[data-voice-category="${category}"] .voice-effective`),
     ).toContainText(category === 'exobiology' ? 'Female' : 'Male');
-  await page.getByLabel('HGE voice', { exact: true }).selectOption('qa-female');
+  await page.getByLabel('HGE voice', { exact: true }).selectOption('supertonic:EMMA');
   await expect(page.locator('[data-voice-category="hge"] .voice-effective')).toContainText(
     'Female',
   );
@@ -156,7 +156,7 @@ test('defaults off, resolves four profiles and persists independent voice/output
   await expect(page.getByLabel('Enable voice announcements')).toBeChecked();
   await expect(page.getByLabel('Speech output device')).toHaveValue('qa-headphones');
   await page.getByRole('button', { name: 'Voice Assignments', exact: true }).click();
-  await expect(page.getByLabel('HGE voice', { exact: true })).toHaveValue('qa-female');
+  await expect(page.getByLabel('HGE voice', { exact: true })).toHaveValue('supertonic:EMMA');
 });
 test('preview and stop are explicit, and missing voices/devices have truthful labels', async ({
   page,
@@ -167,7 +167,7 @@ test('preview and stop are explicit, and missing voices/devices have truthful la
   await page.getByRole('button', { name: 'Preview Exobiology voice', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Voice preview');
   await page.getByRole('button', { name: 'Stop Playback', exact: true }).click();
-  await page.getByLabel('Exobiology voice', { exact: true }).selectOption('qa-female');
+  await page.getByLabel('Exobiology voice', { exact: true }).selectOption('supertonic:NOVA');
   await page.evaluate(() => {
     const f = window.__voiceFixture;
     f.voices = f.voices.filter((v) => v.gender === 'Male');

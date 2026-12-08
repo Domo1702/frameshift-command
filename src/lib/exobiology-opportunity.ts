@@ -17,6 +17,7 @@ export function exobiologyOpportunity(row: Observation, prefs: IntelligencePrefe
   return {
     signature: candidate.signature,
     kind: confirmed ? 'exobiology-high' : 'exobiology-potential',
+    place: [candidate.body, candidate.species].filter(Boolean).join(' · '),
     title: confirmed
       ? 'EXOBIOLOGY · High-value species confirmed'
       : 'EXOBIOLOGY · Valuable candidate',

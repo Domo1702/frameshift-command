@@ -1,3 +1,13 @@
+## EDDI attribution
+
+Copyright 2017 by the EDCD organization EDDI development team.
+
+FrameShift reuses selected entity names from EDDI's localized RESX resources at
+revision `d3b964ea7c8bb959ad6537f55b308f293a326905`. FrameShift extracted labels,
+converted them to JSON, joined them to FrameShift's existing canonical catalogue
+and applied a separate verification policy. The upstream project and license
+notice are available at [EDDI](https://github.com/EDCD/EDDI/blob/d3b964ea7c8bb959ad6537f55b308f293a326905/LicenseFile.txt).
+
 Apache License
 ==============
 

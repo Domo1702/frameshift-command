@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Radar, RefreshCw } from 'lucide-react';
 import type { HgeCandidateScan } from '../lib/hge-candidates';
 import { hgeRadius, pinpointedHge } from '../lib/hge-candidates';
@@ -20,6 +21,7 @@ export function PredictedHgeCandidates({
   enabled: boolean;
   c?: Commander;
 }) {
+  const { t: l10n } = useTranslation('exploration');
   const now = useNow();
   const radius = scan?.radius ?? hgeRadius;
   const rows =
@@ -37,17 +39,23 @@ export function PredictedHgeCandidates({
       <div
         className="hge-candidate-context"
         role="group"
-        aria-label="HGE search controls"
-        title={`Automatic scan from ${scan?.origin || 'unknown location'} within ${formatNumber(radius)} LY. Nearby matching systems with recent record dates are preferred.`}
+        aria-label={l10n('predictedHgeCandidates.accessible.hgeSearchControls')}
+        title={l10n('predictedHgeCandidates.title.automaticScanWithin', {
+          value: scan?.origin || 'unknown location',
+          radius: formatNumber(radius),
+        })}
       >
         <label className="hge-radius-label">
-          <span>Search range</span>
-          <SearchRadiusSelect kind="hge" label="Dashboard HGE search radius" />
+          <span>{l10n('predictedHgeCandidates.text.searchRange')}</span>
+          <SearchRadiusSelect
+            kind="hge"
+            label={l10n('predictedHgeCandidates.label.dashboardHgeSearch')}
+          />
         </label>
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Refresh HGE candidates"
+          aria-label={l10n('predictedHgeCandidates.accessible.refreshHgeCandidates')}
           disabled={!scan?.eligible || scan.busy}
           onClick={() => scan?.refresh()}
         >
@@ -57,21 +65,21 @@ export function PredictedHgeCandidates({
       <div
         className="hge-candidates-list"
         role="region"
-        aria-label="Predicted HGE Candidates"
+        aria-label={l10n('predictedHgeCandidates.accessible.predictedHgeCandidates')}
         aria-busy={scan?.busy ?? false}
         tabIndex={0}
       >
         <div
           role="table"
-          aria-label="HGE candidate systems"
+          aria-label={l10n('predictedHgeCandidates.accessible.hgeCandidateSystems')}
           className="opportunity-table hge-table"
         >
           <div role="row" className="opportunity-columns">
-            <span role="columnheader">Material</span>
-            <span role="columnheader">System</span>
-            <span role="columnheader">Distance</span>
-            <span role="columnheader">Evidence</span>
-            <span role="columnheader">Action</span>
+            <span role="columnheader">{l10n('predictedHgeCandidates.text.material')}</span>
+            <span role="columnheader">{l10n('predictedHgeCandidates.text.system')}</span>
+            <span role="columnheader">{l10n('predictedHgeCandidates.text.distance')}</span>
+            <span role="columnheader">{l10n('predictedHgeCandidates.text.evidence')}</span>
+            <span role="columnheader">{l10n('predictedHgeCandidates.text.action')}</span>
           </div>
           <div role="rowgroup">
             {rows.map((row, index) => {
@@ -92,7 +100,7 @@ export function PredictedHgeCandidates({
                     </span>
                     <div>
                       <strong>{row.material}</strong>
-                      <small>Engineering material</small>
+                      <small>{l10n('predictedHgeCandidates.text.engineeringMaterial')}</small>
                     </div>
                   </div>
                   {row.candidate ? (
@@ -108,11 +116,13 @@ export function PredictedHgeCandidates({
                           className={`hge-candidate-state ${pinpointed ? 'pinpointed' : ''}`}
                           title={
                             pinpointed
-                              ? 'An unexpired HGE was observed in this system during the current visit. Its material is still predicted.'
-                              : 'Matching community faction conditions; no active HGE location has been confirmed.'
+                              ? l10n('predictedHgeCandidates.title.unexpiredHgeWas')
+                              : l10n('predictedHgeCandidates.title.matchingCommunityFaction')
                           }
                         >
-                          {pinpointed ? 'Pinpointed' : 'Predicted'}
+                          {pinpointed
+                            ? l10n('predictedHgeCandidates.text.pinpointed')
+                            : l10n('predictedHgeCandidates.text.predicted')}
                         </span>
                       </div>
                       <div role="cell" className="opportunity-copy">
@@ -127,23 +137,27 @@ export function PredictedHgeCandidates({
                   ) : (
                     <small role="cell" className="opportunity-empty">
                       {demo ? (
-                        'Replay · Searches off'
+                        l10n('predictedHgeCandidates.text.replaySearchesOff')
                       ) : !enabled ? (
-                        'Enable Spansh searches'
+                        l10n('predictedHgeCandidates.text.enableSpanshSearches')
                       ) : !scan?.origin ? (
-                        'Awaiting journal location'
+                        l10n('predictedHgeCandidates.text.awaitingJournalLocation')
                       ) : row.loading ? (
-                        'Searching…'
+                        l10n('predictedHgeCandidates.text.searching')
                       ) : row.error ? (
-                        <span title={row.error}>Search unavailable</span>
+                        <span title={row.error}>
+                          {l10n('predictedHgeCandidates.text.searchUnavailable')}
+                        </span>
                       ) : row.queried ? (
                         row.result?.data.count === 0 ? (
-                          `No indexed match within ${formatNumber(radius)} LY`
+                          l10n('predictedHgeCandidates.text.noIndexedMatch', {
+                            radius: formatNumber(radius),
+                          })
                         ) : (
-                          'No verified match in returned reports'
+                          l10n('predictedHgeCandidates.text.noVerifiedMatch')
                         )
                       ) : (
-                        'Waiting to search'
+                        l10n('predictedHgeCandidates.text.waitingSearch')
                       )}
                     </small>
                   )}
@@ -154,12 +168,11 @@ export function PredictedHgeCandidates({
         </div>
       </div>
       <p className="opportunity-explanation">
-        Faction matches predict materials. Pinpointed identifies an active journal HGE; its contents
-        remain predicted.
+        {l10n('predictedHgeCandidates.text.factionMatchesPredict')}
       </p>
       {scan?.busy && (
         <p className="intel-note" role="status">
-          Updating candidates…
+          {l10n('predictedHgeCandidates.text.updatingCandidates')}
         </p>
       )}
     </>

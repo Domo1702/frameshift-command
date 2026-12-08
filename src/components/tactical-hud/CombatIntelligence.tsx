@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { gameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
 import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { desktop } from '../../lib/bridge';
@@ -69,6 +71,7 @@ function saveLedger(data: CombatIntelligenceView) {
 }
 
 function CombatReplay() {
+  const { t: l10n } = useTranslation('combat');
   const [cursor, setCursor] = useState<number | null>(null);
   const query = useQuery({
     queryKey: ['combat-intelligence-replay', cursor],
@@ -78,8 +81,8 @@ function CombatReplay() {
   const frame = query.data;
   const detail = frame?.combatDetail;
   return (
-    <section aria-label="Combat journal replay">
-      <h3>Combat journal replay</h3>
+    <section aria-label={l10n('combatReplay.accessible.combatJournalReplay')}>
+      <h3>{l10n('combatReplay.heading.combatJournalReplay')}</h3>
       <div className="tactical-hud-actions">
         <Button
           variant="outline"
@@ -87,7 +90,9 @@ function CombatReplay() {
           disabled={query.isFetching}
           onClick={() => setCursor(cursor === null ? 1 : 0)}
         >
-          {cursor === null ? 'Load demo data' : 'Restart replay'}
+          {cursor === null
+            ? l10n('combatReplay.action.loadDemoData')
+            : l10n('combatReplay.action.restartReplay')}
         </Button>
         {frame && (
           <Button
@@ -95,11 +100,11 @@ function CombatReplay() {
             disabled={frame.cursor >= frame.total || query.isFetching}
             onClick={() => setCursor(frame.cursor + 1)}
           >
-            Next journal event
+            {l10n('combatReplay.action.nextJournalEvent')}
           </Button>
         )}
       </div>
-      {query.isError && <p role="alert">Combat replay could not be loaded.</p>}
+      {query.isError && <p role="alert">{l10n('combatReplay.text.combatReplayCould')}</p>}
       {frame && (
         <Readout
           values={[
@@ -137,6 +142,7 @@ function MissionDetails({
   mission: CombatMissionView;
   reconcile?: (count: number) => void;
 }) {
+  const { t: l10n } = useTranslation(['combat', 'common']);
   const progress =
     mission.estimate == null
       ? 'Unavailable'
@@ -144,7 +150,10 @@ function MissionDetails({
   return (
     <details>
       <summary>
-        {mission.name} · {mission.expired ? 'Deadline passed' : (mission.status ?? 'Unknown')}
+        {mission.name} ·{' '}
+        {mission.expired
+          ? l10n('missionDetails.text.deadlinePassed')
+          : (mission.status ?? l10n('common:status.unknown'))}
       </summary>
       <Readout
         values={[
@@ -168,7 +177,7 @@ function MissionDetails({
           }}
         >
           <label className="tactical-hud-field">
-            <span>Count checked in-game</span>
+            <span>{l10n('missionDetails.text.countCheckedGame')}</span>
             <input
               name="verified-count"
               type="number"
@@ -179,7 +188,7 @@ function MissionDetails({
             />
           </label>
           <Button type="submit" size="sm">
-            Record checked count
+            {l10n('missionDetails.action.recordCheckedCount')}
           </Button>
         </form>
       )}
@@ -200,6 +209,7 @@ function Profiles({
   manage: (change: CombatChange) => void;
   busy: boolean;
 }) {
+  const { t: l10n } = useTranslation(['combat', 'common']);
   const [values, setValues] = useState(initial);
   const [name, setName] = useState('');
   const profiles = keysOf(profileLabels);
@@ -212,7 +222,7 @@ function Profiles({
       }}
     >
       <label className="tactical-hud-field">
-        <span>Combat profile</span>
+        <span>{l10n('profiles.text.combatProfile')}</span>
         <select
           value={values.profile}
           onChange={(event) => {
@@ -235,7 +245,7 @@ function Profiles({
         </select>
       </label>
       <label className="tactical-hud-field">
-        <span>Fresh scan window (seconds)</span>
+        <span>{l10n('profiles.text.freshScanWindow')}</span>
         <input
           type="number"
           min="5"
@@ -253,7 +263,7 @@ function Profiles({
           checked={values.showStaleScan}
           onChange={(event) => setValues({ ...values, showStaleScan: event.target.checked })}
         />{' '}
-        Show older scans with a stale label
+        {l10n('profiles.text.showOlderScans')}
       </label>
       {(
         [
@@ -297,7 +307,7 @@ function Profiles({
           checked={values.showMissionStrip}
           onChange={(event) => setValues({ ...values, showMissionStrip: event.target.checked })}
         />{' '}
-        Show the mission and session strip
+        {l10n('profiles.text.showMissionSession')}
       </label>
       <label>
         <input
@@ -305,13 +315,13 @@ function Profiles({
           checked={values.showPilotNames}
           onChange={(event) => setValues({ ...values, showPilotNames: event.target.checked })}
         />{' '}
-        Show pilot names in target history
+        {l10n('profiles.text.showPilotNames')}
       </label>
       <Button type="submit" size="sm" disabled={busy}>
-        Save combat profile
+        {l10n('profiles.action.saveCombatProfile')}
       </Button>
       <label className="tactical-hud-field">
-        <span>Saved profile name</span>
+        <span>{l10n('profiles.text.savedProfileName')}</span>
         <input value={name} onChange={(event) => setName(event.target.value)} maxLength={40} />
       </label>
       <div className="tactical-hud-actions">
@@ -322,7 +332,7 @@ function Profiles({
           disabled={busy || !name.trim()}
           onClick={() => manage({ action: 'saveProfile', name, preferences: values })}
         >
-          Save under this name
+          {l10n('profiles.action.saveUnderName')}
         </Button>
         <Button
           type="button"
@@ -331,7 +341,7 @@ function Profiles({
           disabled={busy}
           onClick={() => manage({ action: 'resetProfile' })}
         >
-          Restore default settings
+          {l10n('profiles.action.restoreDefaultSettings')}
         </Button>
       </div>
       {Object.keys(saved).length > 0 && (
@@ -350,7 +360,7 @@ function Profiles({
                     manage({ action: 'loadProfile', name: profile });
                   }}
                 >
-                  Load
+                  {l10n('profiles.action.load')}
                 </Button>
                 <Button
                   type="button"
@@ -359,7 +369,7 @@ function Profiles({
                   disabled={busy}
                   onClick={() => manage({ action: 'deleteProfile', name: profile })}
                 >
-                  Delete
+                  {l10n('common:actions.delete')}
                 </Button>
               </div>
             </li>
@@ -371,6 +381,8 @@ function Profiles({
 }
 
 export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
+  const { t: l10n } = useTranslation('combat');
+  const termLocale = useGameTermLocale();
   const [tab, setTab] = useState<(typeof tabs)[number]>('Overview');
   const selected = useApp((s) => s.selected ?? s.snapshot?.state.active ?? null);
   const active = useApp((s) => s.snapshot?.state.active ?? null);
@@ -416,10 +428,13 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
     <div className="tactical-combat-intel">
       <div className="tactical-hud-actions">
         <Button variant="outline" size="sm" onClick={openLayout}>
-          Adjust Combat HUD layout
+          {l10n('combatIntelligence.action.adjustCombatHud')}
         </Button>
       </div>
-      <nav className="tactical-hud-tabs" aria-label="Combat Intelligence views">
+      <nav
+        className="tactical-hud-tabs"
+        aria-label={l10n('combatIntelligence.accessible.combatIntelligenceViews')}
+      >
         {tabs.map((section) => (
           <button
             key={section}
@@ -431,19 +446,21 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
           </button>
         ))}
       </nav>
-      {demo && <p role="status">Simulated replay · Separate Commander data</p>}
-      {query.isError && <p role="alert">Combat journal observations could not be loaded.</p>}
+      {demo && <p role="status">{l10n('combatIntelligence.text.simulatedReplaySeparate')}</p>}
+      {query.isError && (
+        <p role="alert">{l10n('combatIntelligence.text.combatJournalObservations')}</p>
+      )}
       {message && <p role="alert">{message}</p>}
       {!data && (
         <p>
           {query.isFetching
-            ? 'Loading combat observations…'
-            : 'Combat history appears after connecting a Commander journal.'}
+            ? l10n('combatIntelligence.text.loadingCombatObservations')
+            : l10n('combatIntelligence.text.combatHistoryAppears')}
         </p>
       )}
       {data && tab === 'Overview' && (
         <>
-          <h3>Defensive status</h3>
+          <h3>{l10n('combatIntelligence.heading.defensiveStatus')}</h3>
           <Readout
             values={[
               [
@@ -501,25 +518,37 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
       )}
       {data && tab === 'Target history' && (
         <>
-          <h3>Recorded target scans</h3>
-          {data.scans.length === 0 && <p>No target scans recorded.</p>}
+          <h3>{l10n('combatIntelligence.heading.recordedTargetScans')}</h3>
+          {data.scans.length === 0 && <p>{l10n('combatIntelligence.text.noTargetScans')}</p>}
           {data.scans.map((scan) => (
             <details key={scan.id}>
               <summary>
-                {scan.ship ?? 'Unreported ship'} · {moment(scan.at)}
+                {gameLabel(
+                  termLocale,
+                  'ship',
+                  scan.ship,
+                  scan.ship ?? l10n('combatIntelligence.text.unreportedShip'),
+                )}{' '}
+                · {moment(scan.at)}
               </summary>
               <Readout
                 values={[
                   ['Scan stage', scan.stage ?? 'Unreported'],
                   ['Legal status at scan', scan.legalStatus ?? 'Unreported'],
-                  ['Rank', scan.rank ?? 'Unreported'],
+                  [
+                    'Rank',
+                    gameLabel(termLocale, 'combatRank', scan.rank, scan.rank ?? 'Unreported'),
+                  ],
                   ['Faction', scan.faction ?? 'Unreported'],
                   ['Bounty at scan', credits(scan.bounty)],
                   ['Shields at scan', percent(scan.shieldPercent)],
                   ['Hull at scan', percent(scan.hullPercent)],
                   ['Subsystem at scan', scan.subsystem ?? 'Unreported'],
                   ['Subsystem health at scan', percent(scan.subsystemPercent)],
-                  ['Power affiliation', scan.power ?? 'Unreported'],
+                  [
+                    'Power affiliation',
+                    gameLabel(termLocale, 'power', scan.power, scan.power ?? 'Unreported'),
+                  ],
                   ...(data.summary.preferences.showPilotNames
                     ? [['Pilot', scan.pilot ?? 'Unreported'] as [string, ReactNode]]
                     : []),
@@ -531,9 +560,11 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
       )}
       {data && tab === 'Missions' && (
         <>
-          <h3>Combat missions</h3>
-          <p>Check estimated progress against the in-game mission panel.</p>
-          {data.missions.length === 0 && <p>No massacre or assassination missions recorded.</p>}
+          <h3>{l10n('combatIntelligence.heading.combatMissions')}</h3>
+          <p>{l10n('combatIntelligence.text.checkEstimatedProgress')}</p>
+          {data.missions.length === 0 && (
+            <p>{l10n('combatIntelligence.text.noMassacreAssassination')}</p>
+          )}
           {data.missions.map((mission) => (
             <MissionDetails
               key={mission.id}
@@ -550,12 +581,15 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
           ))}
           {data.adjustments.length > 0 && (
             <details>
-              <summary>Manual count audit</summary>
+              <summary>{l10n('combatIntelligence.text.manualCountAudit')}</summary>
               <ul className="tactical-combat-entries">
                 {data.adjustments.map((row) => (
                   <li key={`${row.missionId}-${row.at}-${row.reportedProgress}`}>
                     <strong>
-                      Mission {row.missionId} · {row.reportedProgress} reported
+                      {l10n('combatIntelligence.message.mission', {
+                        missionId: row.missionId,
+                        reportedProgress: row.reportedProgress,
+                      })}
                     </strong>
                     <small>{moment(row.at)}</small>
                   </li>
@@ -567,10 +601,10 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
       )}
       {data && tab === 'Reward ledger' && (
         <>
-          <h3>Combat reward ledger</h3>
+          <h3>{l10n('combatIntelligence.heading.combatRewardLedger')}</h3>
           <div className="tactical-hud-actions">
             <Button variant="outline" size="sm" onClick={() => saveLedger(data)}>
-              Export ledger and sessions
+              {l10n('combatIntelligence.action.exportLedgerSessions')}
             </Button>
           </div>
           <Readout
@@ -604,12 +638,14 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
             ]}
           />
           <label className="tactical-hud-field">
-            <span>Filter transactions</span>
+            <span>{l10n('combatIntelligence.text.filterTransactions')}</span>
             <select value={ledgerFilter} onChange={(event) => setLedgerFilter(event.target.value)}>
-              <option value="all">All transactions</option>
-              <option value="bounty">Bounties</option>
-              <option value="combatBond">Combat bonds</option>
-              <option value="unmatchedRedemption">Unmatched redemptions</option>
+              <option value="all">{l10n('combatIntelligence.option.allTransactions')}</option>
+              <option value="bounty">{l10n('combatIntelligence.option.bounties')}</option>
+              <option value="combatBond">{l10n('combatIntelligence.option.combatBonds')}</option>
+              <option value="unmatchedRedemption">
+                {l10n('combatIntelligence.option.unmatchedRedemptions')}
+              </option>
             </select>
           </label>
           <ul className="tactical-combat-entries">
@@ -642,10 +678,10 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
       )}
       {data && session && tab === 'Sessions' && (
         <>
-          <h3>Combat sessions</h3>
+          <h3>{l10n('combatIntelligence.heading.combatSessions')}</h3>
           <div className="tactical-hud-actions">
             <Button size="sm" disabled={busy || running} onClick={() => sessionAction('start')}>
-              Start combat session
+              {l10n('combatIntelligence.action.startCombatSession')}
             </Button>
             <Button
               variant="outline"
@@ -653,7 +689,7 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
               disabled={busy || !running}
               onClick={() => sessionAction('stop')}
             >
-              End combat session
+              {l10n('combatIntelligence.action.endCombatSession')}
             </Button>
           </div>
           <Readout
@@ -672,7 +708,8 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
           {data.sessions.map((row) => (
             <details key={`${row.session.started}-${row.session.ended}`}>
               <summary>
-                {moment(row.session.started)} · {row.system || 'System unreported'}
+                {moment(row.session.started)} ·{' '}
+                {row.system || l10n('combatIntelligence.text.systemUnreported')}
               </summary>
               <Readout
                 values={[
@@ -686,7 +723,7 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
           ))}
           {data.engagements.length > 0 && (
             <details>
-              <summary>Recent combat events</summary>
+              <summary>{l10n('combatIntelligence.text.recentCombatEvents')}</summary>
               <ul className="tactical-combat-entries">
                 {data.engagements.map((row) => {
                   const outcome =
@@ -737,7 +774,7 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
       )}
       {data && tab === 'Ship' && (
         <>
-          <h3>Ship intelligence</h3>
+          <h3>{l10n('combatIntelligence.heading.shipIntelligence')}</h3>
           {data.loadout ? (
             <>
               <Readout
@@ -760,7 +797,7 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
               </ul>
             </>
           ) : (
-            <p>A current ship loadout has not been reported.</p>
+            <p>{l10n('combatIntelligence.text.currentShipLoadout')}</p>
           )}
         </>
       )}
@@ -776,7 +813,7 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
       )}
       {tab === 'Diagnostics' && (
         <>
-          <h3>Combat evidence</h3>
+          <h3>{l10n('combatIntelligence.heading.combatEvidence')}</h3>
           <Readout
             values={[
               [

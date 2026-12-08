@@ -1,0 +1,264 @@
+{
+  "actions": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "apply": "Anwenden",
+    "close": "Schließen",
+    "remove": "Entfernen",
+    "refresh": "Erfrischung",
+    "copy": "Kopieren",
+    "search": "Suche",
+    "next": "Nächste",
+    "export": "Ausfuhr",
+    "delete": "Löschen",
+    "confirm": "Bestätigen",
+    "import": "Einfuhr",
+    "reset": "Wiederherstellen"
+  },
+  "status": {
+    "loading": "Wird geladen…",
+    "enabled": "Aktiviert",
+    "disabled": "Deaktiviert",
+    "unknown": "Unbekannte",
+    "unavailable": "Nicht zugänglich"
+  },
+  "assistant": {
+    "title": {
+      "aiSearch": "Wer sucht",
+      "commandAssistant": "Befehlassistent"
+    },
+    "text": {
+      "aiRequestsRequire": "AI-Anfragen erfordern die Windows Desktop-App.",
+      "importCommanderBefore": "Einführen Sie einen Kommandant, bevor Sie lokale Aufzeichnungen fragen.",
+      "enableDemandCommander": "Erlauben Sie den On-demand-Commandern die Datenübertragung in Settings.",
+      "storeOpenaiApi": "Speichern Sie eine OpenAI API-Schlüssel in Settings, um den Assistenten zu aktivieren.",
+      "commanderContextSimulated": "Commander-Kontext wird simuliert. Jede Antwort bezieht sich auf simulierte Aufzeichnungen.",
+      "askAboutRecorded": "Fragen Sie über Ihre registrierten Flotte, Ingenieurzugang, Materialien, akzeptierte Missionen oder beobachtete Hotspots.",
+      "frameshiftCommand": "Frameworkbefehl",
+      "powerDemandExceeds": "Die Stromnachfrage übersteigt die fixierte Anlagenproduktion.",
+      "reviewEquipmentEngineer": "Überprüfen Sie die Ausrüstung, Ingenieur Zugang und Lager vor dem Kauf. Die Anwendung öffnet ein editierbares Entwurf; Inventory und gespeicherte Bau ändert sich nur durch ihre eigenen expliciten Aktionen.",
+      "consultingRecordedEvidence": "Konsultation aufgeführter Beweise…"
+    },
+    "heading": {
+      "nextMoveInformed": "Ihr nächstes Schritt, informiert."
+    },
+    "action": {
+      "applyDraftPlanner": "Entwurf an den Planer anwenden"
+    },
+    "placeholder": {
+      "askQuestionAbout": "Fragen Sie sich eine Frage zu Ihrem Kommandant…"
+    },
+    "accessible": {
+      "aiQuestion": "Die Frage",
+      "sendAiQuestion": "Senden Sie eine Frage"
+    },
+    "message": {
+      "starterDraft": "Startplan · {{ship}} · {{value2}} Cr Katalogkosten · {{value3}} {{value4}} LY Modellierte Sprung · {{value5}} {{value6}} t Ladung",
+      "mwPower": "{{value}} / {{value2}} MW Strom",
+      "sentOnlySubmit": "{{model}} · OpenAI Antworten API · API-Nutzung kann Gebühren entfallen. Schlüssel bleiben in Ihrem System-Kreditierungsgeschäft. Erstellen von Änderungen erfordert Ihre manuelle Überprüfung."
+    }
+  },
+  "components": {
+    "accessible": {
+      "outfittingCatalogue": "Ausfüllung Katalog",
+      "componentCategory": "Komponentenkategorie",
+      "componentModuleSize": "Komponentenmodule Größe",
+      "componentRating": "Bestandteil Rating"
+    },
+    "title": {
+      "components": "Komponenten",
+      "outfittingCatalogue": "Ausrüstung Katalog",
+      "componentDatabase": "Komponente Datenbank"
+    },
+    "placeholder": {
+      "searchModules": "Suchmodule…",
+      "searchComponentsSymbols": "Suchkomponenten oder Symbole…"
+    },
+    "text": {
+      "category": "Kategorie",
+      "size": "Größe",
+      "rating": "Klasse",
+      "simulatedReference": "Simulierte Referenzen",
+      "reference": "Referenz",
+      "unknownPosition": "Unbekannte Position",
+      "within": "Inneres ",
+      "ly": " LY ·",
+      "selectedSearchReference": "Ausgewählte Suchreferenz",
+      "currentJournalLocation": "Aktuelle Tageszeitung Location",
+      "largeLandingPad": "Große Landung nur",
+      "sellerSearchesDisabled": "Verkäufer-Suchungen werden während der simulierten Wiedergabe deaktiviert.",
+      "enableAllowSpansh": "Aktivieren Sie „Spansh in der Nähe suchen“ in Einstellungen, um Verkäufer zu finden.",
+      "recordJournalLocation": "Aufzeichnen Sie eine Zeitung, bevor Sie nach nahe gelegenen Verkäufern suchen.",
+      "catalogueReportDetails": "Katalog und Bericht Details",
+      "baseCataloguePrices": "Grundkatalogpreise · Spansh Berichte können sich ändern; Überprüfen Sie die Aktien und den Zugriff auf das Spiel."
+    },
+    "option": {
+      "allCategories": "Alle Kategorien",
+      "allSizes": "Alle Größen",
+      "allRatings": "Alle Ratings"
+    },
+    "action": {
+      "clearFilters": "Klarer Filter",
+      "previousModules": "Vorherige Module",
+      "nextModules": "Nächste Module",
+      "sellerReportPage": "Nächste Suche {{pageSize}} Berichte"
+    },
+    "message": {
+      "matches": "{{length}} Spiele",
+      "showing": "Anzeigen {{value}} – {{value2}} von {{length}}",
+      "revision": "{{source}} · Revision {{value2}} · Retrieved {{value3}} {{retrieved}} ."
+    }
+  },
+  "componentTable": {
+    "text": {
+      "module": "Modul",
+      "classRating": "Klasse / Rating",
+      "mass": "Masse",
+      "powerDraw": "Power Drachen",
+      "baseCost": "Grundkosten",
+      "nearestReportedSeller": "Nächster Verkäufer",
+      "crBase": " Cr Grundlage",
+      "preEngineeredReward": "Vorgeführte Belohnung",
+      "rewardAvailabilityNot": "Belohnung zur Verfügbarkeit ist nicht station stock",
+      "noVerifiedOutfitting": "Keine verifizierte Identität",
+      "pad": "Landeplatz",
+      "ls": " Ls ·",
+      "station": "Stationen",
+      "noExactVariant": "Keine genaue Variante in den ersten {{value}} Stationsberichten.",
+      "searchLimitReached": "Suchgrenze erreicht; keine genaue Variante in 1.000 Berichten.",
+      "noExactStock": "Keine genaue Aktienberichte finden Sie unter {{radius}} LY .",
+      "staleReport": "Stahlbericht",
+      "cachedReport": "Versteckte Berichte",
+      "communityReport": "Gemeinschaftsbericht",
+      "sourceDetails": "· Quellinformationen",
+      "spansh": "Spansh ·",
+      "staleCache": "Stahl Cache",
+      "retrieved": "· zurückgegeben ",
+      "availabilityStationAccess": "Verfügbarkeit und Zugang zum Bahnhof erfordern die Überprüfung im Spiel.",
+      "systemCopied": "System kopiert"
+    },
+    "action": {
+      "searching": "Suchen…",
+      "searchNextReports": "Suche nach den nächsten 50 Berichten",
+      "refreshNearest": "Erfrischung in der Nähe",
+      "findNearest": "Finden Sie die nächste",
+      "copied": "Kopiert",
+      "stationDetails": "Stationsdetails",
+      "viewSellerReports": "Sehen Sie Verkäuferberichte",
+      "copySystem": "Kopierungssystem"
+    },
+    "accessible": {
+      "copySystemFor": "Kopierungssystem für {{module}}"
+    },
+    "title": {
+      "outfittingSellerReports": "Verkaufsberichte ausführen"
+    },
+    "message": {
+      "stockReported": "Stock ⁇  {{value}}",
+      "reportedExactVariant": "Berichte genaue Variante · Referenz {{origin}} · Inner {{radius}} LY . Verfügbarkeit ist nicht garantiert.",
+      "ly": "{{system_name}} · {{value2}} LY · {{value3}} {{value4}}",
+      "observation": "Beobachtung {{value}} · {{provider}} {{value3}} zurückgegeben {{value4}}"
+    }
+  },
+  "discoveryWindow": {
+    "accessible": {
+      "currentSystemDiscoveries": "Aktuelle Systementdeckungen",
+      "resizeCurrentSystem": "Aktuelle Systementdeckungen wiederherstellen",
+      "resetDiscoveriesHeight": "Wiederherstellung von Entdeckungen Höhe"
+    },
+    "title": {
+      "dragUpDown": "Treiben Sie auf oder unten. Treiben Sie die Schlüssel wieder; Shift bewegt sich schneller. Home/End wählen Sie Minimum/Maximum.",
+      "resetAutomaticHeight": "Zurück zur automatischen Höhe"
+    },
+    "text": {
+      "dragResize": "Drachen zu resize"
+    }
+  },
+  "source": {
+    "text": {
+      "cachedCommunityData": "Verborgenen Community-Daten",
+      "communityReported": "Gemeinschaftsgesellschaften"
+    },
+    "message": {
+      "retrieved": "{{provider}} · Abgerufen {{value2}}",
+      "cacheExpiry": "Cache ausgeschlossen {{value}}"
+    }
+  },
+  "empty": {
+    "action": {
+      "open": "Öffnen "
+    }
+  },
+  "provenance": {
+    "title": {
+      "observedRetrieved": "{{provider}} · {{source_id}} Beobachtet: {{value}} Retrieved: {{value4}}",
+      "noObservationAvailable": "Keine Beobachtung verfügbar"
+    }
+  },
+  "currentSystem": {
+    "text": {
+      "currentStarSystem": "Aktuelles Star-System",
+      "lastKnownStation": "Letzte bekannte Station",
+      "flightUnknown": "Auf dem Flug / Unbekannt",
+      "factionInfluenceSystem": "Faction Influence & Systemdetails",
+      "factionInfluence": "Faktion Einfluss",
+      "noFactionSnapshot": "Noch kein Snapshot aufgenommen wurde.",
+      "economy": "Wirtschaft",
+      "population": "Bevölkerung",
+      "coordinates": "Koordinaten",
+      "controllingFaction": "Kontrolle der Fraktion"
+    }
+  },
+  "currentShip": {
+    "text": {
+      "journalJumpRange": "Zeitung Jump Range",
+      "shipId": "Schiff ID",
+      "recordedModules": "Aufzeichnung Module",
+      "loadoutNotRecorded": "Loadout nicht registriert"
+    }
+  },
+  "materialsSummary": {
+    "title": {
+      "replenishCapacityOnly": "Die Kapazität beträgt {{percent}}%. nur die aufgeführten Bestände werden beurteilt; fehlende Mengen bleiben unbekannt.",
+      "capacityTarget": "Kapazität: {{value}} · Ziel: {{value2}}"
+    },
+    "accessible": {
+      "dashboardMaterialType": "Das Dashboard Material",
+      "replenishmentThresholdPercent": "Wiederholungsgrenze Prozent",
+      "grade": "Stufe {{grade}}",
+      "gradeUnknown": "Unbekannte Grade"
+    },
+    "text": {
+      "replenishBelow": "Wiederholen Sie unten",
+      "capacity": "% Kapazität",
+      "lowStockOnly": "Nur niedrige Aktien",
+      "material": "Material",
+      "owned": "Eigentümer",
+      "topUp": "Auffüllen",
+      "targetUnknown": "Ziel unbekannt",
+      "target": "Ziel {{target}}",
+      "get": "Erhalten Sie {{value}}",
+      "stocked": "Lagerung",
+      "recordHas": "Das Rekord hat",
+      "recordsHave": "Die Aufzeichnungen haben",
+      "unknownQuantitiesCapacities": " Unbekannte Mengen oder Kapazitäten. Deaktivieren Sie Low Stock nur, um sie zu sehen."
+    },
+    "message": {
+      "materialsBelowTarget": "{{lowCount}} {{value2}} Materialien unter dem Ziel"
+    }
+  },
+  "signalRows": {
+    "text": {
+      "factionUnknown": "Faktion Unbekannt",
+      "threat": " · Bedrohung",
+      "unknown": "Unbekannte",
+      "expiryUnknown": "Auslauf Unbekannt",
+      "expired": "Verlängert"
+    }
+  },
+  "recordDisclosure": {
+    "text": {
+      "noSnapshotRecorded": "Kein Snapshot aufgenommen."
+    }
+  }
+}

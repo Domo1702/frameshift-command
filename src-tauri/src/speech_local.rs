@@ -5,7 +5,7 @@
 use crate::speech_player::Player as System;
 #[cfg(windows)]
 use crate::speech_windows::Sapi as System;
-use crate::{voice_core::*, voice_library::*};
+use crate::{speech_messages::SpeechLocale, voice_core::*, voice_library::*};
 use serde_json::json;
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
@@ -31,18 +31,14 @@ struct Generation {
     cache: PathBuf,
     output: String,
     volume: u16,
-    text: String,
-    rate: i32,
     peak: u64,
+    locale: SpeechLocale,
 }
 pub struct LocalSpeech {
     system: System,
     library: SharedLibrary,
     generation: Option<Generation>,
     temporary: Option<PathBuf>,
-    fallback: String,
-    category: String,
-    warning: Option<String>,
 }
 impl LocalSpeech {
     pub fn new(library: SharedLibrary) -> Result<Self, String> {
@@ -51,33 +47,7 @@ impl LocalSpeech {
             library,
             generation: None,
             temporary: None,
-            fallback: String::new(),
-            category: "other".into(),
-            warning: None,
         })
-    }
-    fn fallback(
-        &mut self,
-        text: &str,
-        output: &str,
-        rate: i32,
-        volume: u16,
-        error: String,
-    ) -> Result<(), String> {
-        let enabled = self.library.inner.lock().unwrap().settings.fallback;
-        if !enabled {
-            return Err(error);
-        }
-        let cat = self.system.catalog()?;
-        let (v, w) = select_voice(&cat, &self.category, &self.fallback)
-            .ok_or("Supertonic failed and no Windows fallback is installed")?;
-        self.warning = Some(format!(
-            "{error} Windows fallback: {} ({}). {}",
-            v.name,
-            v.gender,
-            w.unwrap_or_default()
-        ));
-        self.system.start(text, &v.id, output, rate, volume)
     }
     fn metric(&self, value: serde_json::Value) {
         if let Ok(mut l) = self.library.inner.lock() {
@@ -91,20 +61,6 @@ impl LocalSpeech {
     }
 }
 impl SpeechProvider for LocalSpeech {
-    fn fallback_allowed(&self) -> bool {
-        self.library.inner.lock().unwrap().settings.fallback
-    }
-    fn configure(&mut self, s: &Settings, category: &str) {
-        self.category = category.into();
-        self.fallback = s
-            .profiles
-            .get(category)
-            .map(|p| p.fallback_voice.clone())
-            .unwrap_or_default();
-    }
-    fn diagnostic(&mut self) -> Option<String> {
-        self.warning.take()
-    }
     fn catalog(&mut self) -> Result<Catalog, String> {
         let mut c = self.system.catalog()?;
         let installed = self.library.verify().unwrap_or(false);
@@ -124,48 +80,46 @@ impl SpeechProvider for LocalSpeech {
         rate: i32,
         volume: u16,
     ) -> Result<(), String> {
+        self.start_localized(text, SpeechLocale::english(), voice, output, rate, volume)
+    }
+
+    fn start_localized(
+        &mut self,
+        text: &str,
+        locale: SpeechLocale,
+        voice: &str,
+        output: &str,
+        rate: i32,
+        volume: u16,
+    ) -> Result<(), String> {
         self.cancel()?;
-        self.warning = None;
-        if !voice.starts_with(VOICE_PREFIX) {
-            return self.system.start(text, voice, output, rate, volume);
-        }
         let sid = speaker(voice).ok_or("Unsupported Supertonic voice")?;
         let (root, settings, verified) = {
             let l = self.library.inner.lock().unwrap();
             (l.root.clone(), l.settings.clone(), l.verified && !l.busy)
         };
         if !verified {
-            return self.fallback(
-                text,
-                output,
-                rate,
-                volume,
-                "Supertonic voice pack unavailable.".into(),
-            );
+            return Err("Supertonic voice pack unavailable.".into());
         }
         let pack = root.join(PACK);
-        // Check executable and DLL integrity immediately before every process launch.
-        for a in assets().iter().filter(|a| a.target.starts_with("runtime/")) {
-            if hash_file(&pack.join(&a.target))? != a.sha256 {
-                return self.fallback(
-                    text,
-                    output,
-                    rate,
-                    volume,
-                    "Supertonic runtime failed integrity verification.".into(),
-                );
-            }
-        }
+        let text = crate::speech_messages::normalize(text);
+        #[cfg(windows)]
+        let use_utf8 = pack.join(crate::speech_supertonic_windows::DLL).is_file()
+            || locale.code != "en"
+            || !text.is_ascii();
+        #[cfg(not(windows))]
+        let use_utf8 = false;
+        verify_runtime(&pack, use_utf8)?;
         owned(&root, false)?;
         trim_cache(&root, u64::from(settings.cache_mb) * 1024 * 1024)?;
         let cache_dir = root.join("cache");
         safe_path(&cache_dir)?;
         fs::create_dir_all(&cache_dir).map_err(|e| e.to_string())?;
-        let key = cache_key(text, voice, SCRIPT_LANGUAGE, rate, settings.threads);
+        let key = cache_key(&text, voice, locale.id, rate, settings.threads);
         let cache = cache_dir.join(format!("{key}.wav"));
         if cache.exists() {
             if valid_wav(&cache).is_ok() {
-                self.metric(json!({"provider":"Supertonic","voice":voice,"cacheHit":true,"generationMs":0,"residentModel":false}));
+                self.metric(json!({"provider":"Supertonic","voice":voice,"speechLocale":locale.id,"modelLanguage":locale.code,"cacheHit":true,"generationMs":0,"residentModel":false}));
                 return self.system.play_wav(&cache, output, volume);
             }
             fs::remove_file(&cache).map_err(|e| e.to_string())?;
@@ -174,38 +128,52 @@ impl SpeechProvider for LocalSpeech {
             "generation-{}.wav",
             chrono::Utc::now().timestamp_nanos_opt().unwrap_or_default()
         ));
-        // All fixed model arguments are relative to this verified directory; user text is a single argv, never
-        // shell code.
         let started = Instant::now();
-        let mut cmd = Command::new(pack.join(RUNNER));
-        cmd.current_dir(pack.join("model"))
-            .args(["--debug=0", "--provider=cpu"])
-            .arg(format!("--num-threads={}", settings.threads))
-            .args([
-                "--supertonic-duration-predictor=./duration_predictor.int8.onnx",
-                "--supertonic-text-encoder=./text_encoder.int8.onnx",
-                "--supertonic-vector-estimator=./vector_estimator.int8.onnx",
-                "--supertonic-vocoder=./vocoder.int8.onnx",
-                "--supertonic-tts-json=./tts.json",
-                "--supertonic-unicode-indexer=./unicode_indexer.bin",
-                "--supertonic-voice-style=./voice.bin",
-            ])
-            .arg(format!("--lang={SCRIPT_LANGUAGE}"))
-            .arg(format!("--num-steps={FLOW_STEPS}"))
-            .arg(format!("--sid={sid}"))
-            .arg(format!(
-                "--speed={:.3}",
-                BASE_PACE * 2f64.powf(rate as f64 / 10.0)
-            ))
-            .arg(format!("--output-filename={}", path.display()))
-            .arg("--")
-            .arg(spoken_text(text))
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null());
+        let speed = BASE_PACE * 2f64.powf(rate as f64 / 10.0);
         #[cfg(windows)]
-        cmd.creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS);
-        match cmd.spawn() {
+        let child = if use_utf8 {
+            use crate::speech_supertonic_windows::Request;
+            use std::io::Write;
+            let request = serde_json::to_vec(&Request {
+                locale: locale.id.into(),
+                text: text.clone(),
+                threads: settings.threads,
+                speaker: sid as u32,
+                speed: speed as f32,
+                steps: FLOW_STEPS,
+            })
+            .map_err(|error| error.to_string())?;
+            let mut child =
+                Command::new(std::env::current_exe().map_err(|error| error.to_string())?)
+                    .arg("--supertonic-worker")
+                    .arg(&path)
+                    .current_dir(pack.join("model"))
+                    .creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS)
+                    .stdin(Stdio::piped())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .spawn()
+                    .map_err(|error| error.to_string())?;
+            let sent = child
+                .stdin
+                .take()
+                .ok_or("Missing Supertonic input pipe")
+                .and_then(|mut pipe| {
+                    pipe.write_all(&request)
+                        .map_err(|_| "Could not send Supertonic input")
+                });
+            if let Err(error) = sent {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(error.into());
+            }
+            Ok(child)
+        } else {
+            cli_command(&pack, &path, &text, locale, settings.threads, sid, speed).spawn()
+        };
+        #[cfg(not(windows))]
+        let child = cli_command(&pack, &path, &text, locale, settings.threads, sid, speed).spawn();
+        match child {
             Ok(child) => {
                 self.generation = Some(Generation {
                     child,
@@ -214,19 +182,12 @@ impl SpeechProvider for LocalSpeech {
                     cache,
                     output: output.into(),
                     volume,
-                    text: text.into(),
-                    rate,
                     peak: 0,
+                    locale,
                 });
                 Ok(())
             }
-            Err(e) => self.fallback(
-                text,
-                output,
-                rate,
-                volume,
-                format!("Supertonic startup failed: {e}"),
-            ),
+            Err(e) => Err(format!("Supertonic startup failed: {e}")),
         }
     }
     fn speaking(&mut self) -> Result<bool, String> {
@@ -255,7 +216,7 @@ impl SpeechProvider for LocalSpeech {
                     "Supertonic generation process failed".into()
                 })
             };
-            self.metric(json!({"provider":"Supertonic","cacheHit":false,"generationMs":elapsed,"peakWorkingSetBytes":g.peak,"residentModel":false,"success":result.is_ok()}));
+            self.metric(json!({"provider":"Supertonic","speechLocale":g.locale.id,"modelLanguage":g.locale.code,"cacheHit":false,"generationMs":elapsed,"peakWorkingSetBytes":g.peak,"residentModel":false,"success":result.is_ok()}));
             match result {
                 Ok(()) => {
                     let settings = self.library.inner.lock().unwrap().settings.clone();
@@ -266,15 +227,18 @@ impl SpeechProvider for LocalSpeech {
                         }
                         self.system.play_wav(&g.cache, &g.output, g.volume)?;
                     } else {
-                        self.system.play_wav(&g.path, &g.output, g.volume)?;
                         self.temporary = Some(g.path);
+                        self.system.play_wav(
+                            self.temporary.as_ref().unwrap(),
+                            &g.output,
+                            g.volume,
+                        )?;
                     }
                     Ok(true)
                 }
                 Err(e) => {
                     let _ = fs::remove_file(&g.path);
-                    self.fallback(&g.text, &g.output, g.rate, g.volume, e)?;
-                    Ok(true)
+                    Err(e)
                 }
             }
         } else {
@@ -311,6 +275,47 @@ impl SpeechProvider for LocalSpeech {
         Ok(())
     }
 }
+
+fn cli_command(
+    pack: &std::path::Path,
+    path: &std::path::Path,
+    text: &str,
+    locale: SpeechLocale,
+    threads: u32,
+    sid: u8,
+    speed: f64,
+) -> Command {
+    let mut cmd = Command::new(pack.join(RUNNER));
+    cmd.current_dir(pack.join("model"))
+        .args(["--debug=0", "--provider=cpu"])
+        .arg(format!("--num-threads={threads}"))
+        .args([
+            "--supertonic-duration-predictor=./duration_predictor.int8.onnx",
+            "--supertonic-text-encoder=./text_encoder.int8.onnx",
+            "--supertonic-vector-estimator=./vector_estimator.int8.onnx",
+            "--supertonic-vocoder=./vocoder.int8.onnx",
+            "--supertonic-tts-json=./tts.json",
+            "--supertonic-unicode-indexer=./unicode_indexer.bin",
+            "--supertonic-voice-style=./voice.bin",
+        ])
+        .arg(format!("--lang={}", locale.code))
+        .arg(format!("--num-steps={FLOW_STEPS}"))
+        .arg(format!("--sid={sid}"))
+        .arg(format!("--speed={speed:.3}"))
+        .arg({
+            let mut argument = std::ffi::OsString::from("--output-filename=");
+            argument.push(path);
+            argument
+        })
+        .arg("--")
+        .arg(text)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    #[cfg(windows)]
+    cmd.creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS);
+    cmd
+}
 impl Drop for LocalSpeech {
     fn drop(&mut self) {
         let _ = self.cancel();
@@ -324,11 +329,33 @@ fn valid_wav(path: &std::path::Path) -> Result<(), String> {
     let mut header = [0u8; 44];
     f.read_exact(&mut header)
         .map_err(|_| "Invalid speech audio")?;
+    let word = |offset| u16::from_le_bytes([header[offset], header[offset + 1]]);
+    let dword = |offset| {
+        u64::from(u32::from_le_bytes([
+            header[offset],
+            header[offset + 1],
+            header[offset + 2],
+            header[offset + 3],
+        ]))
+    };
+    let sample_rate = dword(24);
+    // Both pinned runners write a fixed, mono PCM16 header. Validate the payload length
+    // on cache hits as well, so an incomplete file is regenerated before playback.
     if !(100..=12_000_000).contains(&size)
         || &header[0..4] != b"RIFF"
+        || dword(4) + 8 != size
         || &header[8..12] != b"WAVE"
         || &header[12..16] != b"fmt "
-        || u16::from_le_bytes([header[20], header[21]]) != 1
+        || dword(16) != 16
+        || word(20) != 1
+        || word(22) != 1
+        || !(8_000..=192_000).contains(&sample_rate)
+        || dword(28) != sample_rate * 2
+        || word(32) != 2
+        || word(34) != 16
+        || &header[36..40] != b"data"
+        || dword(40) + 44 != size
+        || !size.is_multiple_of(2)
     {
         return Err("Supertonic returned unsupported audio".into());
     }
@@ -362,12 +389,6 @@ fn boost_wav(path: &std::path::Path) -> Result<(), String> {
     }
     fs::write(path, wav).map_err(|e| e.to_string())
 }
-/// The text as Supertonic is handed it. WHY: Elite Intel found that Supertonic reads a full stop out as "dot", so
-/// it drops dots before synthesis. FrameShift's scripts are whole sentences with no decimals, so a sentence's
-/// full stop becomes a comma, which keeps the pause between sentences.
-fn spoken_text(text: &str) -> String {
-    text.trim_end_matches('.').replace(". ", ", ")
-}
 #[cfg(windows)]
 fn peak_working_set(child: &Child) -> u64 {
     use std::os::windows::io::AsRawHandle;
@@ -396,7 +417,7 @@ fn peak_working_set(child: &Child) -> u64 {
 }
 #[cfg(test)]
 mod tests {
-    use super::{boosted, spoken_text};
+    use super::{boosted, valid_wav};
     #[test]
     fn the_boost_matches_elite_intel_and_never_clips() {
         assert_eq!(boosted(0), 0);
@@ -405,12 +426,23 @@ mod tests {
         assert!(boosted(i16::MAX) < i16::MAX && boosted(i16::MAX) > 30_000);
         assert!(boosted(i16::MIN) > i16::MIN && boosted(i16::MIN) < -30_000);
     }
+
     #[test]
-    fn full_stops_become_pauses_not_words() {
-        assert_eq!(
-            spoken_text("Biological signals detected. Further analysis is recommended."),
-            "Biological signals detected, Further analysis is recommended"
-        );
-        assert_eq!(spoken_text("Shields down"), "Shields down");
+    fn wav_validation_rejects_an_incomplete_payload_or_inconsistent_format() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("cached.wav");
+        let mut wav = b"RIFF\x5c\0\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x44\xac\0\0\x88\x58\x01\0\x02\0\x10\0data\x38\0\0\0".to_vec();
+        wav.resize(100, 0);
+        std::fs::write(&path, &wav).unwrap();
+        assert!(valid_wav(&path).is_ok());
+
+        wav[40] = 60;
+        std::fs::write(&path, &wav).unwrap();
+        assert!(valid_wav(&path).is_err());
+
+        wav[40] = 56;
+        wav[34] = 8;
+        std::fs::write(&path, &wav).unwrap();
+        assert!(valid_wav(&path).is_err());
     }
 }

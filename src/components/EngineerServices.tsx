@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   engineerServices,
   personalEngineer,
@@ -10,10 +11,18 @@ import { useState } from 'react';
 import { Button } from './ui/button';
 
 export function EngineerServices({ name }: { name: string }) {
+  const { t: l10n } = useTranslation('engineering');
   const services = engineerServices(name);
   return (
-    <section className="engineer-services" aria-label={`Engineering types for ${name}`}>
-      <h4>{personalEngineer(name) ? 'Suit & weapon upgrades' : 'Engineering types'}</h4>
+    <section
+      className="engineer-services"
+      aria-label={l10n('engineerServices.accessible.engineeringTypesFor', { name })}
+    >
+      <h4>
+        {personalEngineer(name)
+          ? l10n('engineerServices.heading.suitWeaponUpgrades')
+          : l10n('engineerServices.heading.engineeringTypes')}
+      </h4>
       {services.length ? (
         <ul className="engineer-service-tags">
           {services.map((s) => (
@@ -24,7 +33,7 @@ export function EngineerServices({ name }: { name: string }) {
           ))}
         </ul>
       ) : (
-        <p className="subtle">Engineering types not in the bundled reference.</p>
+        <p className="subtle">{l10n('engineerServices.text.engineeringTypesNot')}</p>
       )}
     </section>
   );
@@ -39,6 +48,7 @@ export function EngineerPinnedBlueprint({
   records: EngineerPins;
   reference?: boolean;
 }) {
+  const { t: l10n } = useTranslation(['engineering', 'common']);
   const [manual, setManual] = useState(false),
     [note, setNote] = useState('');
   const value = records.pins[engineerKey(name)] ?? '';
@@ -56,7 +66,11 @@ export function EngineerPinnedBlueprint({
       <label className="field">
         {label}
         <select
-          aria-label={`${reference ? 'Reference ' : ''}${personal ? 'Saved upgrade' : 'Pinned blueprint'} for ${name}`}
+          aria-label={l10n('engineerPinnedBlueprint.accessible.for', {
+            value: reference ? 'Reference ' : '',
+            value2: personal ? 'Saved upgrade' : 'Pinned blueprint',
+            name,
+          })}
           disabled={!records.ready || records.saving}
           value={manual ? '__manual' : value}
           onChange={(e) => {
@@ -69,14 +83,16 @@ export function EngineerPinnedBlueprint({
             }
           }}
         >
-          <option value="">None recorded</option>
+          <option value="">{l10n('engineerPinnedBlueprint.option.noneRecorded')}</option>
           {value && !known && <option value={value}>{pinnedBlueprintLabel(value, name)}</option>}
           {choices.map((b) => (
             <option key={b.id} value={b.id}>
               {b.label}
             </option>
           ))}
-          <option value="__manual">Other / enter manually…</option>
+          <option value="__manual">
+            {l10n('engineerPinnedBlueprint.option.otherEnterManually')}
+          </option>
         </select>
       </label>
       {manual && (
@@ -91,11 +107,14 @@ export function EngineerPinnedBlueprint({
           }}
         >
           <input
-            aria-label={`${reference ? 'Reference ' : ''}Manual blueprint for ${name}`}
+            aria-label={l10n('engineerPinnedBlueprint.accessible.manualBlueprintFor', {
+              value: reference ? 'Reference ' : '',
+              name,
+            })}
             value={note}
             maxLength={160}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="Module and blueprint name"
+            placeholder={l10n('engineerPinnedBlueprint.placeholder.moduleBlueprintName')}
             disabled={records.saving}
           />
           <Button
@@ -103,13 +122,18 @@ export function EngineerPinnedBlueprint({
             size="sm"
             disabled={!note.trim() || !records.ready || records.saving}
           >
-            Save
+            {l10n('common:actions.save')}
           </Button>
         </form>
       )}
       {value && (
         <p className="engineer-pin-current">
-          <strong>{personal ? 'Saved upgrade' : 'Pinned'}:</strong>{' '}
+          <strong>
+            {personal
+              ? l10n('engineerPinnedBlueprint.text.savedUpgrade')
+              : l10n('engineerPinnedBlueprint.text.pinned')}
+            :
+          </strong>{' '}
           {pinnedBlueprintLabel(value, name)}
         </p>
       )}

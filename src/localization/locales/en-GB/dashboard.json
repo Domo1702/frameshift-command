@@ -1,0 +1,222 @@
+{
+  "commandSystem": {
+    "text": {
+      "stationArtwork": "Station artwork",
+      "systemOverview": "System overview",
+      "allegiance": "Allegiance ",
+      "security": "Security",
+      "awaitingSystemTelemetry": "Awaiting system telemetry",
+      "connectJournals": "Connect journals to establish your location.",
+      "simulatedReplay": " · Simulated replay",
+      "flightUnknown": "In flight / unknown",
+      "stationTypeUnknown": "Station type unknown",
+      "noServicesListed": "No services listed in this record",
+      "servicesNotRecorded": "Services not recorded"
+    },
+    "accessible": {
+      "systemDetails": "System details",
+      "currentStation": "Current station"
+    },
+    "title": {
+      "journalObservation": "Journal observation: {{value}}{{value2}}",
+      "stationObservation": "Station observation: {{value}}"
+    },
+    "heading": {
+      "services": "Services"
+    },
+    "label": {
+      "faction": "Controlling faction",
+      "government": "Government",
+      "economy": "Economy",
+      "population": "Population",
+      "coordinates": "Coordinates"
+    },
+    "message": {
+      "lsArrivalStar": "{{value}} Ls from arrival star",
+      "factionInfluence": "Faction influence ({{length}})"
+    }
+  },
+  "commandTraders": {
+    "title": {
+      "retrieved": "{{value}} · Retrieved {{value2}}. {{value3}}",
+      "stationUpdated": "{{name}} · {{system_name}} · Station updated {{value}}"
+    },
+    "accessible": {
+      "traderCategory": "Trader category"
+    },
+    "text": {
+      "nearestLocations": "Nearest locations",
+      "locationUnknown": "Location unknown",
+      "ly": " · 100 LY",
+      "noMatchingCommunity": "No matching community reports within 100 LY.",
+      "communitySearchesDisabled": "Community searches are disabled in replay.",
+      "enableSpanshSearches": "Enable Spansh searches to find nearby traders.",
+      "searchReportedTraders": "Search reported traders near your journal position."
+    },
+    "action": {
+      "searching": "Searching…",
+      "findNearest": "Find Nearest",
+      "viewAllTraders": "View All Traders "
+    }
+  },
+  "consoleArtworkStatus": {
+    "title": {
+      "thematicIllustrationNot": "Thematic illustration, not an exact depiction of this location. Artwork remains stable until the location changes."
+    },
+    "text": {
+      "oneAiGenerated": "One of 10 AI-generated {{kind}} artworks{{value}}"
+    },
+    "accessible": {
+      "refreshJournalSnapshot": "Refresh {{kind}} journal snapshot"
+    }
+  },
+  "consoleSystemCounts": {
+    "title": {
+      "totalBodiesJournal": "Total bodies from a journal discovery scan. Ringed bodies and stations count recorded observations, not a complete system census."
+    },
+    "text": {
+      "bodiesObserved": "{{bodies}} BODIES",
+      "bodiesUnknown": "BODIES UNKNOWN",
+      "ringedObserved": "{{ringed}} RINGED OBSERVED",
+      "ringedUnknown": "RINGED UNKNOWN",
+      "stationsObserved": "{{stations}} STATIONS OBSERVED",
+      "stationsUnknown": "STATIONS UNKNOWN"
+    }
+  },
+  "consoleSystem": {
+    "title": {
+      "coordinates": "{{value}} · {{value2}} · Coordinates {{position}}",
+      "recordedGalacticCoordinates": "Recorded galactic coordinates"
+    },
+    "accessible": {
+      "decorativeSystemSchematic": "Decorative system schematic",
+      "systemDetails": "System details",
+      "openLiveGalaxy": "Open Live Galaxy",
+      "starSystem": "Star system {{name}}",
+      "unstarSystem": "Unstar system {{name}}"
+    },
+    "text": {
+      "systemUnknown": "SYSTEM UNKNOWN",
+      "schematic": "Schematic",
+      "simulatedJournal": "Simulated journal",
+      "journal": "Journal"
+    },
+    "heading": {
+      "awaitingSystemTelemetry": "Awaiting system telemetry"
+    },
+    "action": {
+      "viewSystemDetails": "View System Details "
+    }
+  },
+  "dashboard": {
+    "text": {
+      "dashboard": "DASHBOARD",
+      "shipInformationConsole": "Ship information console",
+      "spacing": "Spacing",
+      "showUnlistedStation": "Show unlisted station services",
+      "availableDemand": "Available on demand",
+      "optionalConfigureSettings": "Optional · configure in Settings"
+    },
+    "action": {
+      "explorerRoute": "Explorer route · ",
+      "waypoints": " waypoints",
+      "done": "Done",
+      "customize": "Customize",
+      "saveLayout": "Save layout",
+      "loadSaved": "Load saved",
+      "resetDefault": "Reset default",
+      "exportPreviousLayout": "Export previous layout"
+    },
+    "accessible": {
+      "dashboardPreferences": "Dashboard preferences",
+      "dashboardSpacing": "Dashboard spacing",
+      "aiQuickSearch": "AI quick search",
+      "openAiSearch": "Open AI search",
+      "assistantSuggestions": "Assistant suggestions"
+    },
+    "option": {
+      "compact": "Compact",
+      "comfortable": "Comfortable"
+    },
+    "title": {
+      "commanderShip": "COMMANDER / SHIP",
+      "currentSystem": "CURRENT SYSTEM",
+      "aiSearchAssistant": "AI SEARCH / ASSISTANT"
+    },
+    "placeholder": {
+      "askAboutSystems": "Ask about systems, services, engineering…"
+    }
+  },
+  "dashboardMissions": {
+    "accessible": {
+      "activeMissions": "Active missions"
+    },
+    "text": {
+      "mission": "Mission",
+      "destinationUnknown": "Destination unknown",
+      "cr": "{{value}} Cr",
+      "rewardUnknown": "Reward unknown"
+    },
+    "action": {
+      "openMissions": "Open Missions "
+    }
+  },
+  "stationServiceTile": {
+    "title": {
+      "open": "Open {{page}}",
+      "notListedAvailable": "Not listed in the available observation; availability is unknown"
+    },
+    "text": {
+      "notListed": "Not listed"
+    }
+  },
+  "dockedLocation": {
+    "title": {
+      "currentLocationNot": "CURRENT LOCATION — NOT DOCKED",
+      "currentLocationFoot": "CURRENT LOCATION — ON FOOT",
+      "stationDockedAt": "STATION DOCKED AT",
+      "stationTypeEdsm": "Station type from EDSM community report",
+      "stationTypeJournal": "Station type from journal"
+    },
+    "text": {
+      "noCurrentDocked": "{{StarSystem}} · No current docked station observation",
+      "awaitingLocationTelemetry": "Awaiting location telemetry",
+      "starport": "{{value}} Starport",
+      "arrivalStar": "From arrival star",
+      "ls": "{{arrivalDistance}} Ls",
+      "stationState": "Station state",
+      "landingPads": "Landing pads",
+      "transport": "Transport",
+      "taxiArrival": "Taxi arrival",
+      "simulatedRecord": "Simulated record",
+      "journalConfirmed": "Journal Confirmed",
+      "communityReported": "Community Reported",
+      "servicesUnknown": "Services unknown",
+      "noTraderService": "No trader service recorded",
+      "noVerifiedService": "No verified service list available. Facilities are not inferred from station type.",
+      "noServicesListed": "No services listed in this observation.",
+      "checkingOptedStation": "Checking opted-in station reports…",
+      "communityDataUnavailable": "Community data unavailable · journal retained",
+      "thematic": "Thematic",
+      "surface": "surface",
+      "orbital": "orbital",
+      "location": "location",
+      "illustration": "illustration"
+    },
+    "accessible": {
+      "stationServices": "Station services",
+      "availableTradersServices": "Available traders and services",
+      "starStation": "Star station {{StationName}}",
+      "unstarStation": "Unstar station {{StationName}}"
+    },
+    "heading": {
+      "stationServices": "Station services",
+      "availableTradersServices": "Available Traders & Services"
+    },
+    "message": {
+      "journal": "Journal · {{value}}",
+      "servicesRecorded": "Services recorded {{value}}",
+      "edsmCommunityReported": "EDSM Community Reported ·{{value}}{{value2}}"
+    }
+  }
+}

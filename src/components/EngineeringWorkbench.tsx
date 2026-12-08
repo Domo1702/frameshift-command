@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { isOneOf } from '../lib/closed-sets';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { GitBranch, Wrench, Compass, Target, Shield, ArrowRight, Plus, Pin } from 'lucide-react';
@@ -49,12 +51,13 @@ import { useStudioNavigation } from '../lib/studio-navigation';
 
 const tabs = ['Overview', 'Engineering Planner', 'Unlock Tree', 'Pinned Blueprints'];
 function Status({ c, name }: { c?: Commander; name: string }) {
+  const { t: l10n } = useTranslation('engineering');
   const status = accessStatus(c, name);
   return (
     <span className={`engineering-status ${status.toLowerCase()}`}>
       {status}
       {engineerReference(name)?.kind === 'ship' && engineerObservationRank(c, name) != null
-        ? ` · Access G${engineerObservationRank(c, name)}`
+        ? l10n('status.text.accessG', { c: engineerObservationRank(c, name) })
         : ''}
     </span>
   );
@@ -80,6 +83,7 @@ export function EngineeringWorkbench({
   openBuild?: (build: Build) => void;
   overview: ReactNode;
 }) {
+  const { t: l10n } = useTranslation(['engineering', 'common']);
   const planner = useEngineeringPlanner(plannerPreference(c?.id, demo));
   const [tab, setTab] = useState('Overview'),
     [focus, setFocus] = useState<Focus>('Jump Range / FSD'),
@@ -180,7 +184,10 @@ export function EngineeringWorkbench({
   });
   return (
     <div className="engineering-workbench">
-      <nav className="engineering-tabs" aria-label="Engineers sections">
+      <nav
+        className="engineering-tabs"
+        aria-label={l10n('engineeringWorkbench.accessible.engineersSections')}
+      >
         {tabs.map((value) => (
           <button key={value} aria-pressed={tab === value} onClick={() => setTab(value)}>
             {value}
@@ -194,8 +201,8 @@ export function EngineeringWorkbench({
           <div className="engineering-title">
             <Pin />
             <div>
-              <h1>Pinned Blueprints</h1>
-              <p>Local plans per Commander. Match these to your in-game pins.</p>
+              <h1>{l10n('engineeringWorkbench.heading.pinnedBlueprints')}</h1>
+              <p>{l10n('engineeringWorkbench.text.localPlansPer')}</p>
             </div>
           </div>
           <EngineerPlans c={c} records={records} />
@@ -207,15 +214,17 @@ export function EngineeringWorkbench({
             <div>
               <h1>{tab}</h1>
               <p>
-                Plan your next upgrade ·{' '}
-                {c?.name ? `CMDR ${c.name} · ${c.mode}` : 'Select a Commander'}
-                {demo ? ' · SIMULATED' : ''}
+                {l10n('engineeringWorkbench.text.planNextUpgrade')}{' '}
+                {c?.name
+                  ? l10n('engineeringWorkbench.text.cmdr', { name: c.name, mode: c.mode })
+                  : l10n('engineeringWorkbench.text.selectCommander')}
+                {demo ? l10n('engineeringWorkbench.text.simulated') : ''}
               </p>
             </div>
           </div>
           <div className="engineering-toolbar">
             <label>
-              Engineering focus
+              {l10n('engineeringWorkbench.text.engineeringFocus')}
               <select
                 value={focus}
                 onChange={(e) => {
@@ -227,7 +236,11 @@ export function EngineeringWorkbench({
                 ))}
               </select>
             </label>
-            <div className="engineering-switch" role="group" aria-label="Engineering system">
+            <div
+              className="engineering-switch"
+              role="group"
+              aria-label={l10n('engineeringWorkbench.accessible.engineeringSystem')}
+            >
               {(['ship', 'personal'] as const).map((value) => (
                 <button
                   key={value}
@@ -238,7 +251,9 @@ export function EngineeringWorkbench({
                     setEditing(null);
                   }}
                 >
-                  {value === 'ship' ? 'Ship engineers' : 'Odyssey engineers'}
+                  {value === 'ship'
+                    ? l10n('engineeringWorkbench.action.shipEngineers')
+                    : l10n('engineeringWorkbench.action.odysseyEngineers')}
                 </button>
               ))}
             </div>
@@ -248,42 +263,54 @@ export function EngineeringWorkbench({
               onClick={() => addUnlock([...relevant.direct], `${focus} progression`)}
             >
               <Plus size={14} />
-              Save focus goal
+              {l10n('engineeringWorkbench.action.saveFocusGoal')}
             </Button>
           </div>
           <div className="engineering-reference">
             <a href="https://inara.cz/elite/engineers/" target="_blank" rel="noreferrer">
-              Inara reference
+              {l10n('engineeringWorkbench.text.inaraReference')}
             </a>{' '}
-            · verified {plannerReferenceDate}. Solid lines = real referrals. Suggested order is
-            advisory. Missing journal history = unknown.
+            {l10n('engineeringWorkbench.text.verified')}
+            {plannerReferenceDate}
+            {l10n('engineeringWorkbench.text.solidLinesReal')}
           </div>
           {records.error && (
             <p role="alert" className="error-line">
-              Blueprint pins: {records.error}{' '}
+              {l10n('engineeringWorkbench.text.blueprintPins')}
+              {records.error}{' '}
               <Button size="sm" onClick={records.reload}>
-                Reload pins
+                {l10n('engineeringWorkbench.action.reloadPins')}
               </Button>
             </p>
           )}
           {!planner.ready && !planner.error && (
-            <p role="status">Loading saved engineering plans…</p>
+            <p role="status">{l10n('engineeringWorkbench.text.loadingSavedEngineering')}</p>
           )}
           {planner.error && (
             <p className="error-line" role="alert">
               {planner.error}{' '}
               <Button size="sm" onClick={planner.reload}>
-                Reload saved plans
+                {l10n('engineeringWorkbench.action.reloadSavedPlans')}
               </Button>
             </p>
           )}
-          {planner.saving && <p role="status">Saving local plan…</p>}
+          {planner.saving && (
+            <p role="status">{l10n('engineeringWorkbench.text.savingLocalPlan')}</p>
+          )}
           <div className="engineering-columns">
-            <Panel title="Engineer Unlock Tree" icon={GitBranch} className="engineering-tree-panel">
+            <Panel
+              title={l10n('engineeringWorkbench.title.engineerUnlockTree')}
+              icon={GitBranch}
+              className="engineering-tree-panel"
+            >
               <p className="engineering-legend">
-                <span className="engineering-status unlocked">Unlocked</span>
-                <span className="engineering-status invited">Invited</span>
-                <span className="engineering-status unknown">Unknown</span>
+                <span className="engineering-status unlocked">
+                  {l10n('engineeringWorkbench.text.unlocked')}
+                </span>
+                <span className="engineering-status invited">
+                  {l10n('engineeringWorkbench.text.invited')}
+                </span>
+                <span className="engineering-status unknown">{l10n('common:status.unknown')}</span>
               </p>
               <UnlockGraph
                 c={c}
@@ -293,11 +320,14 @@ export function EngineeringWorkbench({
                 select={select}
               />
               <p className="subtle">
-                Independent roots are alternatives, not referrals. Select a node for its
-                requirements and maximum services.
+                {l10n('engineeringWorkbench.text.independentRootsAlternatives')}
               </p>
             </Panel>
-            <Panel title="Selected Engineer" icon={Shield} className="engineering-detail-panel">
+            <Panel
+              title={l10n('engineeringWorkbench.title.selectedEngineer')}
+              icon={Shield}
+              className="engineering-detail-panel"
+            >
               <div className="engineering-profile">
                 <EngineerPortrait name={name} />
                 <div>
@@ -311,11 +341,8 @@ export function EngineeringWorkbench({
               <EngineerServices name={name} />
               <EngineerPinnedBlueprint name={name} records={records} reference />
               <details className="engineering-access-checklist" open={tab === 'Unlock Tree'}>
-                <summary>Unlock Requirements · evidence checklist</summary>
-                <p className="subtle">
-                  Invited is not Unlocked. Local checks never change game access. Journal counters
-                  may be historical snapshots.
-                </p>
+                <summary>{l10n('engineeringWorkbench.text.unlockRequirementsEvidence')}</summary>
+                <p className="subtle">{l10n('engineeringWorkbench.text.invitedNotUnlocked')}</p>
                 <div className="engineering-requirements">
                   {requirements(c, name, planner.value.checks).map((row) => (
                     <RequirementCard
@@ -335,7 +362,7 @@ export function EngineeringWorkbench({
                 onClick={() => addUnlock([name], `Unlock ${name}`)}
               >
                 <Target size={14} />
-                Add unlock goal
+                {l10n('engineeringWorkbench.action.addUnlockGoal')}
               </Button>
             </Panel>
             <details
@@ -345,11 +372,13 @@ export function EngineeringWorkbench({
             >
               <summary>
                 <Compass size={17} />
-                Guidance & Next Steps
+                {l10n('engineeringWorkbench.text.guidanceNextSteps')}
               </summary>
               <div className="panel-body">
                 <div className="engineering-next">
-                  <span className="eyebrow">NEXT BEST ACTION</span>
+                  <span className="eyebrow">
+                    {l10n('engineeringWorkbench.text.nextBestAction')}
+                  </span>
                   <p>
                     {editing
                       ? goalNextAction(
@@ -367,7 +396,7 @@ export function EngineeringWorkbench({
                     variant="outline"
                     onClick={() => useApp.getState().setPage('Materials')}
                   >
-                    Materials & trade planner
+                    {l10n('engineeringWorkbench.action.materialsTradePlanner')}
                   </Button>
                   <Button
                     size="sm"
@@ -380,7 +409,7 @@ export function EngineeringWorkbench({
                       })
                     }
                   >
-                    Find traders
+                    {l10n('engineeringWorkbench.action.findTraders')}
                   </Button>
                   <Button
                     size="sm"
@@ -389,14 +418,11 @@ export function EngineeringWorkbench({
                       openSystemSearch({ system: reference?.system, returnTo: 'Engineers' })
                     }
                   >
-                    Galaxy information
+                    {l10n('engineeringWorkbench.action.galaxyInformation')}
                   </Button>
                 </div>
-                <h3>Suggested progression</h3>
-                <p className="subtle">
-                  Prerequisites first, then recorded access, outstanding checks and straight-line
-                  distance. No route or drop guarantee.
-                </p>
+                <h3>{l10n('engineeringWorkbench.heading.suggestedProgression')}</h3>
+                <p className="subtle">{l10n('engineeringWorkbench.text.prerequisitesFirstThen')}</p>
                 <ol className="engineering-order">
                   {order.map((r) => (
                     <li key={r.name}>
@@ -405,15 +431,15 @@ export function EngineeringWorkbench({
                         <Status c={c} name={r.name} />
                         <small>
                           {relevant.direct.has(r.name)
-                            ? 'Provides selected upgrades'
-                            : 'Required referral ancestor'}{' '}
+                            ? l10n('engineeringWorkbench.text.providesSelectedUpgrades')
+                            : l10n('engineeringWorkbench.text.requiredReferralAncestor')}{' '}
                           ·{' '}
                           {
                             requirements(c, r.name, planner.value.checks).filter(
                               (row) => row.met !== true && row.id !== 'outgoing-referral',
                             ).length
                           }{' '}
-                          outstanding / unknown checks
+                          {l10n('engineeringWorkbench.text.outstandingUnknownChecks')}
                         </small>
                       </button>
                     </li>
@@ -471,6 +497,7 @@ function UnlockGraph({
   selected: string;
   select: (name: string) => void;
 }) {
+  const { t: l10n } = useTranslation('engineering');
   const positions = new Map<string, { x: number; y: number }>(),
     counts = new Map<number, number>();
   for (const row of rows) {
@@ -486,7 +513,7 @@ function UnlockGraph({
       className="engineering-graph-scroll"
       tabIndex={0}
       role="region"
-      aria-label="Scrollable engineer referral graph"
+      aria-label={l10n('unlockGraph.accessible.scrollableEngineerReferral')}
     >
       <div className="engineering-graph" style={{ width, height }}>
         <svg width={width} height={height} aria-hidden="true" className="engineering-connectors">
@@ -514,7 +541,7 @@ function UnlockGraph({
               className={`engineering-node ${selected === r.name ? 'selected' : ''} ${direct.has(r.name) ? 'objective' : 'ancestor'}`}
               style={{ left: p.x, top: p.y }}
               key={r.name}
-              aria-label={`Select engineer ${r.name}`}
+              aria-label={l10n('unlockGraph.accessible.selectEngineer', { name: r.name })}
               aria-pressed={selected === r.name}
               onClick={() => select(r.name)}
               title={services
@@ -534,11 +561,15 @@ function UnlockGraph({
                   .slice(0, 3)
                   .map((s) => `${s.name}${s.grade != null ? ` G${s.grade}` : ''}`)
                   .join(' · ')}
-                {services.length > 3 ? ` · +${services.length - 3} services` : ''}
+                {services.length > 3
+                  ? l10n('unlockGraph.text.services', { value: services.length - 3 })
+                  : ''}
               </span>
               <small className="engineering-node-prereq">
-                {parents.length ? `From ${parents.join(' + ')}` : 'Independent discovery'}
-                {!direct.has(r.name) ? ' · Referral ancestor' : ''}
+                {parents.length
+                  ? l10n('unlockGraph.text.from', { value: parents.join(' + ') })
+                  : l10n('unlockGraph.text.independentDiscovery')}
+                {!direct.has(r.name) ? l10n('unlockGraph.text.referralAncestor') : ''}
               </small>
             </button>
           );
@@ -561,6 +592,7 @@ function RequirementCard({
   select: (name: string) => void;
   c?: Commander;
 }) {
+  const { t: l10n } = useTranslation(['engineering', 'common']);
   const key = checkKey(name, row.id),
     manual = planner.value.checks[key];
   const [amount, setAmount] = useState(manual?.amount?.toString() ?? ''),
@@ -584,7 +616,7 @@ function RequirementCard({
   return (
     <article
       className={`engineering-requirement ${row.met === true ? 'met' : ''}`}
-      aria-label={`Requirement ${row.text}`}
+      aria-label={l10n('requirementCard.accessible.requirement', { text: row.text })}
     >
       <div className="engineering-requirement-top">
         <strong>{row.text}</strong>
@@ -592,21 +624,24 @@ function RequirementCard({
       </div>
       <p>
         {row.met === true
-          ? '✓ Condition established'
+          ? l10n('requirementCard.text.conditionEstablished')
           : row.met === false
-            ? 'Requirement pending'
-            : 'Completion unknown'}
-        {row.required != null ? ` · Required ${row.required.toLocaleString()}` : ''}
+            ? l10n('requirementCard.text.requirementPending')
+            : l10n('requirementCard.text.completionUnknown')}
+        {row.required != null
+          ? l10n('requirementCard.text.required', { value: row.required.toLocaleString() })
+          : ''}
         {row.current != null
-          ? ` · Recorded ${row.current.toLocaleString()}`
-          : ' · Progress unknown'}
-        {row.missing != null ? ` · Missing ${row.missing.toLocaleString()}` : ''}
+          ? l10n('requirementCard.text.recorded', { value: row.current.toLocaleString() })
+          : l10n('requirementCard.text.progressUnknown')}
+        {row.missing != null
+          ? l10n('requirementCard.text.missing', { value: row.missing.toLocaleString() })
+          : ''}
       </p>
       <p className="subtle">{row.detail}</p>
       {row.conflict && (
         <p className="error-line" role="alert">
-          Manual note conflicts with journal or derived evidence. Both are preserved; review the
-          manual entry.
+          {l10n('requirementCard.text.manualNoteConflicts')}
         </p>
       )}
       {row.met !== true && (
@@ -617,11 +652,14 @@ function RequirementCard({
       )}
       {parent && (
         <Button size="sm" variant="outline" onClick={() => select(parent)}>
-          Select {parent}
+          {l10n('requirementCard.message.select', { parent })}
         </Button>
       )}
       <details>
-        <summary>Manual tracking {manual ? '· saved' : ''}</summary>
+        <summary>
+          {l10n('requirementCard.text.manualTracking')}
+          {manual ? l10n('requirementCard.text.saved') : ''}
+        </summary>
         <form
           className="engineering-manual"
           onSubmit={(e) => {
@@ -640,28 +678,28 @@ function RequirementCard({
           }}
         >
           <label>
-            Local completion
+            {l10n('requirementCard.text.localCompletion')}
             <select value={completed} onChange={(e) => setCompleted(e.target.value)}>
-              <option value="unknown">Unknown</option>
-              <option value="yes">Manually completed</option>
-              <option value="no">Manually incomplete</option>
+              <option value="unknown">{l10n('common:status.unknown')}</option>
+              <option value="yes">{l10n('requirementCard.option.manuallyCompleted')}</option>
+              <option value="no">{l10n('requirementCard.option.manuallyIncomplete')}</option>
             </select>
           </label>
           {row.required != null && (
             <label>
-              Recorded amount
+              {l10n('requirementCard.text.recordedAmount')}
               <input
                 type="number"
                 min="0"
                 max="1000000000"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                aria-label={`Manual amount for ${row.text}`}
+                aria-label={l10n('requirementCard.accessible.manualAmountFor', { text: row.text })}
               />
             </label>
           )}
           <label>
-            Evidence note
+            {l10n('requirementCard.text.evidenceNote')}
             <input maxLength={240} value={note} onChange={(e) => setNote(e.target.value)} />
           </label>
           <Button
@@ -669,7 +707,7 @@ function RequirementCard({
             size="sm"
             disabled={!planner.ready || planner.saving || !c || invalid}
           >
-            Save manual record
+            {l10n('requirementCard.action.saveManualRecord')}
           </Button>
           {manual && (
             <Button
@@ -684,7 +722,7 @@ function RequirementCard({
                 })
               }
             >
-              Clear manual record
+              {l10n('requirementCard.action.clearManualRecord')}
             </Button>
           )}
         </form>
@@ -714,6 +752,7 @@ function UpgradePlanner({
   cancel: () => void;
   openBuild?: (build: Build) => void;
 }) {
+  const { t: l10n } = useTranslation('engineering');
   const personal = engineerReference(name)?.kind === 'personal';
   const options = engineerBlueprints(name),
     groups = [...new Set(options.map((b) => b.module))];
@@ -859,7 +898,11 @@ function UpgradePlanner({
   const recordedQuality = selected?.engineering?.Quality;
   return (
     <Panel
-      title={editing ? 'Edit Engineering Goal' : 'Engineering Blueprint Planner'}
+      title={
+        editing
+          ? l10n('upgradePlanner.title.editEngineeringGoal')
+          : l10n('upgradePlanner.title.engineeringBlueprintPlanner')
+      }
       icon={Wrench}
       className="engineering-upgrade"
     >
@@ -872,7 +915,7 @@ function UpgradePlanner({
         <div className="engineering-form-grid">
           {personal ? (
             <label>
-              Equipment & modification
+              {l10n('upgradePlanner.text.equipmentModification')}
               <select
                 value={personalRecipe}
                 onChange={(e) => setPersonalRecipe(Number(e.target.value))}
@@ -887,7 +930,7 @@ function UpgradePlanner({
           ) : (
             <>
               <label>
-                Engineering category
+                {l10n('upgradePlanner.text.engineeringCategory')}
                 <select value={group} onChange={(e) => changeGroup(e.target.value)}>
                   {groups.map((g) => (
                     <option key={g}>{g}</option>
@@ -895,7 +938,7 @@ function UpgradePlanner({
                 </select>
               </label>
               <label>
-                Compatible module
+                {l10n('upgradePlanner.text.compatibleModule')}
                 <select
                   value={moduleSource}
                   onChange={(e) => {
@@ -904,7 +947,7 @@ function UpgradePlanner({
                   }}
                 >
                   {owned.length > 0 && (
-                    <optgroup label="Recorded modules and local builds">
+                    <optgroup label={l10n('upgradePlanner.label.recordedModulesLocal')}>
                       {owned.map((o) => (
                         <option key={o.key} value={o.key}>
                           {o.label}
@@ -912,17 +955,19 @@ function UpgradePlanner({
                       ))}
                     </optgroup>
                   )}
-                  <optgroup label="Catalog targets — ownership unverified">
+                  <optgroup label={l10n('upgradePlanner.label.catalogTargetsOwnership')}>
                     {available.map((m) => (
                       <option key={m.id} value={`catalog:${m.id}`}>
-                        {componentName(m.symbol)} · catalog target
+                        {l10n('upgradePlanner.message.catalogTarget', {
+                          value: componentName(m.symbol),
+                        })}
                       </option>
                     ))}
                   </optgroup>
                 </select>
               </label>
               <label>
-                Blueprint
+                {l10n('upgradePlanner.text.blueprint')}
                 <select
                   value={chosen?.blueprint ?? ''}
                   onChange={(e) => {
@@ -935,13 +980,13 @@ function UpgradePlanner({
                 >
                   {blueprints.map((b) => (
                     <option key={b.id} value={b.blueprint}>
-                      {b.name} · maximum G{b.grade}
+                      {l10n('upgradePlanner.message.maximumG', { name: b.name, grade: b.grade })}
                     </option>
                   ))}
                 </select>
               </label>
               <label>
-                Desired grade
+                {l10n('upgradePlanner.text.desiredGrade')}
                 <select
                   value={grade}
                   onChange={(e) => {
@@ -952,15 +997,15 @@ function UpgradePlanner({
                 >
                   {Array.from({ length: maxGrade }, (_, i) => (
                     <option key={i} value={i + 1}>
-                      Grade {i + 1}
+                      {l10n('upgradePlanner.message.grade', { value: i + 1 })}
                     </option>
                   ))}
                 </select>
               </label>
               <label>
-                Experimental effect
+                {l10n('upgradePlanner.text.experimentalEffect')}
                 <select value={experimental} onChange={(e) => setExperimental(e.target.value)}>
-                  <option value="">None</option>
+                  <option value="">{l10n('upgradePlanner.option.none')}</option>
                   {specials.map((s) => (
                     <option key={s} value={s}>
                       {engineeringName(s)}
@@ -971,35 +1016,38 @@ function UpgradePlanner({
             </>
           )}
           <label>
-            Goal name
+            {l10n('upgradePlanner.text.goalName')}
             <input
               maxLength={120}
               value={goalName}
               onChange={(e) => setGoalName(e.target.value)}
-              placeholder="Use upgrade name"
+              placeholder={l10n('upgradePlanner.placeholder.useUpgradeName')}
             />
           </label>
         </div>
         {personal ? (
           <p className="subtle">
-            Fixed one-time engineer modification · {recipe?.credits.toLocaleString()} Cr. Target
-            ownership and available modification slots must be verified in game. Only
-            reference-verified compatible equipment is offered; no experimental grades apply.{' '}
+            {l10n('upgradePlanner.text.fixedOneTime')}
+            {recipe?.credits.toLocaleString()}
+            {l10n('upgradePlanner.text.crTargetOwnership')}{' '}
             <a href={recipe?.source} target="_blank" rel="noreferrer">
-              Recipe source
+              {l10n('upgradePlanner.text.recipeSource')}
             </a>
             .
           </p>
         ) : (
           <>
             <p className="subtle">
-              {selected?.label ?? 'Catalog planning target; ownership is not recorded.'}
+              {selected?.label ?? l10n('upgradePlanner.text.catalogPlanningTarget')}
               {selected?.engineering
-                ? ` · Last loadout engineering: ${selected.engineering.BlueprintName ?? 'unknown blueprint'} G${selected.engineering.Level ?? '?'}. This snapshot may be stale; remaining rolls are entered below.`
+                ? l10n('upgradePlanner.text.lastLoadoutEngineering', {
+                    value: selected.engineering.BlueprintName ?? 'unknown blueprint',
+                    value2: selected.engineering.Level ?? '?',
+                  })
                 : ''}
             </p>
             <fieldset className="engineering-rolls">
-              <legend>Estimated remaining rolls — editable, not guaranteed</legend>
+              <legend>{l10n('upgradePlanner.text.estimatedRemainingRolls')}</legend>
               {Object.keys(rolls).map((g) => (
                 <label key={g}>
                   G{g}
@@ -1013,11 +1061,7 @@ function UpgradePlanner({
                   />
                 </label>
               ))}
-              <p className="subtle">
-                Default budget uses 1 / 2 / 3 / 4 / 5 rolls. Set completed grades to 0 and adjust
-                partial progress in game. No assumption of full completion from an engineering
-                level.
-              </p>
+              <p className="subtle">{l10n('upgradePlanner.text.defaultBudgetUses')}</p>
               {recordedLevel != null &&
                 Number.isInteger(recordedLevel) &&
                 recordedLevel >= 1 &&
@@ -1035,42 +1079,53 @@ function UpgradePlanner({
                       )
                     }
                   >
-                    Use recorded module progress for budget
+                    {l10n('upgradePlanner.action.useRecordedModule')}
                   </Button>
                 )}
             </fieldset>
             {(engineerObservationRank(c, name) ?? Infinity) < grade && (
-              <p className="orange">
-                Recorded workshop access is below the planned grade. Improve access before applying
-                this goal.
-              </p>
+              <p className="orange">{l10n('upgradePlanner.text.recordedWorkshopAccess')}</p>
             )}
           </>
         )}
         {personal ? (
-          <MaterialBudget title="Fixed modification materials" rows={costs} />
+          <MaterialBudget
+            title={l10n('upgradePlanner.title.fixedModificationMaterials')}
+            rows={costs}
+          />
         ) : (
           <>
-            <MaterialBudget title="Estimated roll materials" rows={estimated} />
+            <MaterialBudget
+              title={l10n('upgradePlanner.title.estimatedRollMaterials')}
+              rows={estimated}
+            />
             {fixed.length > 0 && (
-              <MaterialBudget title="Fixed experimental cost — one application" rows={fixed} />
+              <MaterialBudget
+                title={l10n('upgradePlanner.title.fixedExperimentalCost')}
+                rows={fixed}
+              />
             )}
           </>
         )}
         {!personal && fixed.length > 0 && (
           <details>
-            <summary>Combined stock and shortages</summary>
-            <MaterialBudget title="Combined material budget" rows={costs} />
+            <summary>{l10n('upgradePlanner.text.combinedStockShortages')}</summary>
+            <MaterialBudget
+              title={l10n('upgradePlanner.title.combinedMaterialBudget')}
+              rows={costs}
+            />
           </details>
         )}
         <div className="engineering-actions">
           <Button type="submit" disabled={disabled || !supported}>
             <Target size={15} />
-            {editing ? 'Save goal changes' : 'Save engineering goal'}
+            {editing
+              ? l10n('upgradePlanner.action.saveGoalChanges')
+              : l10n('upgradePlanner.action.saveEngineeringGoal')}
           </Button>
           {editing && (
             <Button type="button" variant="outline" onClick={cancel}>
-              Cancel edit
+              {l10n('upgradePlanner.action.cancelEdit')}
             </Button>
           )}
           {chosen && (
@@ -1081,7 +1136,7 @@ function UpgradePlanner({
               disabled={!records.ready || records.saving}
               onClick={() => void records.pin(name, chosen.id)}
             >
-              Save manual blueprint pin
+              {l10n('upgradePlanner.action.saveManualBlueprint')}
             </Button>
           )}
           {personal && recipe && (
@@ -1097,7 +1152,7 @@ function UpgradePlanner({
                 )
               }
             >
-              Save manual upgrade note
+              {l10n('upgradePlanner.action.saveManualUpgrade')}
             </Button>
           )}
           {linkedBuild && openBuild && (
@@ -1107,7 +1162,7 @@ function UpgradePlanner({
               variant="outline"
               onClick={() => openBuild(linkedBuild)}
             >
-              Open planned build
+              {l10n('upgradePlanner.action.openPlannedBuild')}
             </Button>
           )}
           <Button
@@ -1116,14 +1171,10 @@ function UpgradePlanner({
             variant="outline"
             onClick={() => useApp.getState().setPage('Materials')}
           >
-            Open Materials / Trade Planner
+            {l10n('upgradePlanner.action.openMaterialsTrade')}
           </Button>
         </div>
-        {!supported && (
-          <p className="subtle">
-            No compatible verified recipe or module is available for this selection.
-          </p>
-        )}
+        {!supported && <p className="subtle">{l10n('upgradePlanner.text.noCompatibleVerified')}</p>}
         {saved && (
           <p role="status" className="cyan">
             {saved}
@@ -1135,6 +1186,8 @@ function UpgradePlanner({
 }
 
 function MaterialBudget({ title, rows }: { title: string; rows: ReturnType<typeof materialPlan> }) {
+  const { t: l10n } = useTranslation(['engineering', 'common']);
+  const termLocale = useGameTermLocale();
   return (
     <section className="engineering-material-budget" aria-label={title}>
       <h3>{title}</h3>
@@ -1142,40 +1195,41 @@ function MaterialBudget({ title, rows }: { title: string; rows: ReturnType<typeo
         {rows.map((r) => (
           <article key={r.name}>
             <div>
-              <strong>{r.name}</strong>
+              <strong>{gameLabel(termLocale, 'material', r.name, r.name)}</strong>
               <small>
-                {r.grade ? `Grade ${r.grade}` : 'Personal equipment material · no ship grade'}
+                {r.grade
+                  ? l10n('materialBudget.text.grade', { grade: r.grade })
+                  : l10n('materialBudget.text.personalEquipmentMaterial')}
               </small>
               {r.trades.map((trade) => (
                 <small className="cyan" key={trade}>
-                  Possible trade: {trade}
+                  {l10n('materialBudget.message.possibleTrade', { trade })}
                 </small>
               ))}
             </div>
             <dl>
               <div>
-                <dt>Required</dt>
+                <dt>{l10n('materialBudget.text.required')}</dt>
                 <dd>{r.required}</dd>
               </div>
               <div>
-                <dt>Recorded</dt>
-                <dd>{r.owned ?? 'Unknown'}</dd>
+                <dt>{l10n('materialBudget.text.recorded')}</dt>
+                <dd>{r.owned ?? l10n('common:status.unknown')}</dd>
               </div>
               <div>
-                <dt>Missing</dt>
-                <dd className={r.missing ? 'orange' : ''}>{r.missing ?? 'Unknown'}</dd>
+                <dt>{l10n('materialBudget.text.missing')}</dt>
+                <dd className={r.missing ? 'orange' : ''}>
+                  {r.missing ?? l10n('common:status.unknown')}
+                </dd>
               </div>
             </dl>
           </article>
         ))}
       </div>
       {!rows.length && (
-        <p className="subtle">No material requirements for the selected remaining budget.</p>
+        <p className="subtle">{l10n('materialBudget.text.noMaterialRequirements')}</p>
       )}
-      <p className="subtle">
-        Unknown stock remains unknown. Snapshots can be stale; check inventory before travel. Trader
-        conversions use recorded stock and the existing trade calculator.
-      </p>
+      <p className="subtle">{l10n('materialBudget.text.unknownStockRemains')}</p>
     </section>
   );
 }
@@ -1193,20 +1247,22 @@ function GoalList({
   openBuild?: (build: Build) => void;
   edit: (goal: EngineeringGoal) => void;
 }) {
+  const { t: l10n } = useTranslation('engineering');
   const [buildId, setBuildId] = useState('');
   const build = builds.find((b) => b.id === buildId && b.commanderId === c?.id);
   const engineers = build ? buildEngineerPlan(c, build) : [];
   return (
-    <Panel title="Personal Engineering Goals" icon={Target} className="engineering-goals">
-      <p className="subtle">
-        Saved per Commander and Live/Legacy profile. Replay goals are separate. Completion here is
-        local planning progress; actual access remains journal-derived.
-      </p>
+    <Panel
+      title={l10n('goalList.title.personalEngineeringGoals')}
+      icon={Target}
+      className="engineering-goals"
+    >
+      <p className="subtle">{l10n('goalList.text.savedPerCommander')}</p>
       <div className="engineering-toolbar">
         <label>
-          Plan a saved ship build
+          {l10n('goalList.text.planSavedShip')}
           <select value={buildId} onChange={(e) => setBuildId(e.target.value)}>
-            <option value="">Select a local build</option>
+            <option value="">{l10n('goalList.option.selectLocalBuild')}</option>
             {builds
               .filter((b) => b.commanderId === c?.id)
               .map((b) => (
@@ -1240,17 +1296,11 @@ function GoalList({
             }));
           }}
         >
-          Save build engineering goal
+          {l10n('goalList.action.saveBuildEngineering')}
         </Button>
       </div>
-      {build && !engineers.length && (
-        <p className="subtle">
-          This build has no supported graded engineering assignments to plan.
-        </p>
-      )}
-      {!planner.value.goals.length && (
-        <p>No saved goals. Save an upgrade, an engineer or the current focus to start a plan.</p>
-      )}
+      {build && !engineers.length && <p className="subtle">{l10n('goalList.text.buildHasNo')}</p>}
+      {!planner.value.goals.length && <p>{l10n('goalList.text.noSavedGoals')}</p>}
       <div className="engineering-goal-grid">
         {planner.value.goals.map((goal) => (
           <GoalCard
@@ -1282,6 +1332,7 @@ function GoalCard({
   openBuild?: (build: Build) => void;
   edit: (goal: EngineeringGoal) => void;
 }) {
+  const { t: l10n } = useTranslation('engineering');
   const [title, setTitle] = useState(goal.name),
     [notes, setNotes] = useState(goal.notes);
   const names = new Set(goal.engineers);
@@ -1306,13 +1357,16 @@ function GoalCard({
       goals: value.goals.map((g) => (g.id === goal.id ? { ...g, ...changes } : g)),
     }));
   return (
-    <article className="engineering-goal" aria-label={`Engineering goal ${goal.name}`}>
+    <article
+      className="engineering-goal"
+      aria-label={l10n('goalCard.accessible.engineeringGoal', { name: goal.name })}
+    >
       <div className="engineering-goal-heading">
         <h3>{goal.name}</h3>
         <span
           className={`engineering-status ${goal.state === 'complete' ? 'unlocked' : 'invited'}`}
         >
-          {goal.state === 'complete' ? 'Locally complete' : goal.state}
+          {goal.state === 'complete' ? l10n('goalCard.text.locallyComplete') : goal.state}
         </span>
       </div>
       <p>{goal.desired}</p>
@@ -1325,28 +1379,27 @@ function GoalCard({
               {requirements(c, r.name, planner.value.checks)
                 .filter((row) => row.met !== true && row.id !== 'outgoing-referral')
                 .map((row) => row.text)
-                .join(' · ') || 'Access requirements established'}
+                .join(' · ') || l10n('goalCard.text.accessRequirementsEstablished')}
             </small>
           </li>
         ))}
       </ul>
       <p className="engineering-next">
-        Next: {goalNextAction(c, goal, planner.value.checks, build)}
+        {l10n('goalCard.message.next', { c: goalNextAction(c, goal, planner.value.checks, build) })}
       </p>
       {goal.assignment || goal.personalRecipe != null || goal.buildId ? (
         <details>
-          <summary>Remaining material budget ({rows.length} types)</summary>
+          <summary>
+            {l10n('goalCard.message.remainingMaterialBudget', { length: rows.length })}
+          </summary>
           {goal.buildId && !build && (
-            <p className="orange">
-              Linked build is unavailable; its material budget is unknown. The goal has been
-              preserved.
-            </p>
+            <p className="orange">{l10n('goalCard.text.linkedBuildUnavailable')}</p>
           )}
-          <MaterialBudget title="Goal materials" rows={rows} />
+          <MaterialBudget title={l10n('goalCard.title.goalMaterials')} rows={rows} />
         </details>
       ) : null}
       <details>
-        <summary>Edit goal name and notes</summary>
+        <summary>{l10n('goalCard.text.editGoalName')}</summary>
         <form
           className="engineering-manual"
           onSubmit={(e) => {
@@ -1355,23 +1408,23 @@ function GoalCard({
           }}
         >
           <label>
-            Goal name
+            {l10n('goalCard.text.goalName')}
             <input maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
           </label>
           <label>
-            Planning notes
+            {l10n('goalCard.text.planningNotes')}
             <textarea maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </label>
           <Button type="submit" size="sm" disabled={planner.saving}>
-            Save name & notes
+            {l10n('goalCard.action.saveNameNotes')}
           </Button>
         </form>
       </details>
       <div className="engineering-actions">
         <Button size="sm" variant="outline" onClick={() => edit(goal)}>
           {goal.assignment || goal.personalRecipe != null
-            ? 'Edit upgrade plan'
-            : 'Select goal engineers'}
+            ? l10n('goalCard.action.editUpgradePlan')
+            : l10n('goalCard.action.selectGoalEngineers')}
         </Button>
         <Button
           size="sm"
@@ -1379,7 +1432,7 @@ function GoalCard({
           disabled={planner.saving}
           onClick={() => update({ state: goal.state === 'paused' ? 'active' : 'paused' })}
         >
-          {goal.state === 'paused' ? 'Resume' : 'Pause'}
+          {goal.state === 'paused' ? l10n('goalCard.action.resume') : l10n('goalCard.action.pause')}
         </Button>
         <Button
           size="sm"
@@ -1387,11 +1440,13 @@ function GoalCard({
           disabled={planner.saving}
           onClick={() => update({ state: goal.state === 'complete' ? 'active' : 'complete' })}
         >
-          {goal.state === 'complete' ? 'Reopen' : 'Mark locally complete'}
+          {goal.state === 'complete'
+            ? l10n('goalCard.action.reopen')
+            : l10n('goalCard.action.markLocallyComplete')}
         </Button>
         {build && openBuild && (
           <Button size="sm" variant="outline" onClick={() => openBuild(build)}>
-            Open planned build
+            {l10n('goalCard.action.openPlannedBuild')}
           </Button>
         )}
         <Button
@@ -1405,7 +1460,7 @@ function GoalCard({
             }))
           }
         >
-          Remove goal
+          {l10n('goalCard.action.removeGoal')}
         </Button>
       </div>
     </article>

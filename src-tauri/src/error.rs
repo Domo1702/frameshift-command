@@ -31,12 +31,15 @@ pub enum ErrorCode {
     Internal,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[derive(Clone, Debug, PartialEq, Serialize, ts_rs::TS)]
 #[ts(export)]
 pub struct AppError {
     pub code: ErrorCode,
     /// What the commander sees.
     pub message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub presentation: Option<crate::localization::LocalizedMessage>,
 }
 
 impl AppError {
@@ -44,6 +47,22 @@ impl AppError {
         Self {
             code,
             message: message.into(),
+            presentation: None,
+        }
+    }
+
+    #[cfg(feature = "desktop")]
+    pub(crate) fn localized(
+        code: ErrorCode,
+        presentation: crate::localization::LocalizedMessage,
+    ) -> Self {
+        let message = presentation
+            .english_error()
+            .expect("localized command errors have English fallback text");
+        Self {
+            code,
+            message: message.into(),
+            presentation: Some(presentation),
         }
     }
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Commander } from '../lib/types';
 import { alertMatches, filterMarkets, searchMarkets, type MarketAlert } from '../lib/markets';
@@ -60,6 +61,7 @@ export async function checkMarketAlert(
   }
 }
 export function MarketAlertMonitor({ c, demo }: { c?: Commander; demo: boolean }) {
+  const { t: l10n } = useTranslation('trade');
   const { scope, ready } = useMarketWorkspace(c, demo),
     enabled = useApp((s) => s.arrivalAlerts),
     notice = useMarkets((s) => s.notice);
@@ -88,7 +90,7 @@ export function MarketAlertMonitor({ c, demo }: { c?: Commander; demo: boolean }
   }, [notice]);
   return notice && enabled ? (
     <div className="market-alert-popup" role="status">
-      <strong>New market report</strong>
+      <strong>{l10n('marketAlertMonitor.text.newMarketReport')}</strong>
       <p>{notice}</p>
       <button
         onClick={() => {
@@ -96,10 +98,10 @@ export function MarketAlertMonitor({ c, demo }: { c?: Commander; demo: boolean }
           useMarkets.setState({ notice: undefined });
         }}
       >
-        View saved alerts
+        {l10n('marketAlertMonitor.action.viewSavedAlerts')}
       </button>
       <button
-        aria-label="Dismiss market notice"
+        aria-label={l10n('marketAlertMonitor.accessible.dismissMarketNotice')}
         onClick={() => useMarkets.setState({ notice: undefined })}
       >
         ×
@@ -108,6 +110,7 @@ export function MarketAlertMonitor({ c, demo }: { c?: Commander; demo: boolean }
   ) : null;
 }
 export function MarketAlerts({ c, demo }: { c?: Commander; demo: boolean }) {
+  const { t: l10n } = useTranslation(['trade', 'common']);
   const workspace = useMarketWorkspace(c, demo);
   const [checking, setChecking] = useState('');
   function update(id: string, changes: Partial<MarketAlert>) {
@@ -119,18 +122,16 @@ export function MarketAlerts({ c, demo }: { c?: Commander; demo: boolean }) {
     <div className="commodities-page">
       <section className="market-panel">
         <header>
-          <h1>Market Alerts</h1>
-          <button onClick={() => openCommodities()}>Create from Commodities search</button>
+          <h1>{l10n('marketAlerts.heading.marketAlerts')}</h1>
+          <button onClick={() => openCommodities()}>
+            {l10n('marketAlerts.action.createCommoditiesSearch')}
+          </button>
         </header>
-        <p className="market-message">
-          Checks run locally while FrameShift is open, at most one every 30 seconds. Each alert has
-          a minimum five-minute interval. Reports may be delayed; a match is not a guaranteed
-          current price. Popup notices follow Settings → Arrival alerts.
-        </p>
+        <p className="market-message">{l10n('marketAlerts.text.checksRunLocally')}</p>
         {workspace.value.alerts.map((a) => (
           <article className="market-alert-editor" key={a.id}>
             <label>
-              Name
+              {l10n('marketAlerts.text.name')}
               <input
                 value={a.name}
                 onChange={(e) => update(a.id, { name: e.target.value.slice(0, 100) })}
@@ -138,11 +139,13 @@ export function MarketAlerts({ c, demo }: { c?: Commander; demo: boolean }) {
             </label>
             <strong>
               {a.query.commodity} ·{' '}
-              {a.query.side === 'sell' ? 'Sell at or above' : 'Buy at or below'} · {a.query.system}{' '}
-              · {a.query.radius} LY
+              {a.query.side === 'sell'
+                ? l10n('marketAlerts.text.sellAtAbove')
+                : l10n('marketAlerts.text.buyAtBelow')}{' '}
+              · {a.query.system} · {a.query.radius} LY
             </strong>
             <label>
-              Price Cr/t
+              {l10n('marketAlerts.text.priceCrT')}
               <input
                 type="number"
                 min={0}
@@ -151,7 +154,11 @@ export function MarketAlerts({ c, demo }: { c?: Commander; demo: boolean }) {
               />
             </label>
             <label>
-              Minimum {a.query.side === 'sell' ? 'demand' : 'supply'} t
+              {l10n('marketAlerts.text.minimum')}
+              {a.query.side === 'sell'
+                ? l10n('marketAlerts.text.demand')
+                : l10n('marketAlerts.text.supply')}{' '}
+              t
               <input
                 type="number"
                 min={1}
@@ -160,14 +167,14 @@ export function MarketAlerts({ c, demo }: { c?: Commander; demo: boolean }) {
               />
             </label>
             <label>
-              Check interval
+              {l10n('marketAlerts.text.checkInterval')}
               <select
                 value={a.interval}
                 onChange={(e) => update(a.id, { interval: Number(e.target.value) })}
               >
                 {[5, 15, 30, 60].map((n) => (
                   <option key={n} value={n}>
-                    {n} minutes
+                    {l10n('marketAlerts.message.minutes', { n })}
                   </option>
                 ))}
               </select>
@@ -178,11 +185,14 @@ export function MarketAlerts({ c, demo }: { c?: Commander; demo: boolean }) {
                 checked={a.enabled}
                 onChange={(e) => update(a.id, { enabled: e.target.checked })}
               />
-              Scheduled checks
+              {l10n('marketAlerts.text.scheduledChecks')}
             </label>
             <small>
-              Last checked: {a.lastChecked ? new Date(a.lastChecked).toLocaleString() : 'Never'} ·{' '}
-              {a.lastMatch ?? 'No check yet'}
+              {l10n('marketAlerts.text.lastChecked')}
+              {a.lastChecked
+                ? new Date(a.lastChecked).toLocaleString()
+                : l10n('marketAlerts.text.never')}{' '}
+              · {a.lastMatch ?? l10n('marketAlerts.text.noCheckYet')}
             </small>
             {a.error && (
               <small role="status" className="red">
@@ -199,7 +209,9 @@ export function MarketAlerts({ c, demo }: { c?: Commander; demo: boolean }) {
                   );
                 }}
               >
-                {checking === a.id ? 'Checking…' : 'Check now'}
+                {checking === a.id
+                  ? l10n('marketAlerts.action.checking')
+                  : l10n('marketAlerts.action.checkNow')}
               </button>
               <button
                 onClick={() =>
@@ -210,23 +222,20 @@ export function MarketAlerts({ c, demo }: { c?: Commander; demo: boolean }) {
                   )
                 }
               >
-                Open search
+                {l10n('marketAlerts.action.openSearch')}
               </button>
               <button
                 onClick={() =>
                   workspace.save({ alerts: workspace.value.alerts.filter((v) => v.id !== a.id) })
                 }
               >
-                Remove
+                {l10n('common:actions.remove')}
               </button>
             </div>
           </article>
         ))}
         {!workspace.value.alerts.length && (
-          <p className="market-empty">
-            No saved alerts for this Commander. Save a search from Commodities to set its price and
-            volume conditions.
-          </p>
+          <p className="market-empty">{l10n('marketAlerts.text.noSavedAlerts')}</p>
         )}
       </section>
     </div>

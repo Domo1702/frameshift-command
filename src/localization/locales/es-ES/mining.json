@@ -1,0 +1,394 @@
+{
+  "miningEstimates": {
+    "text": {
+      "priceEstimatesSources": "Precios estimados · fuentes y precios manuales",
+      "usesRecordedPrices": "Usar precios registrados o estimaciones explícitas. se etiquetan las cuotas históricas y las medias galácticas; estos no son ingresos de venta garantizados. se excluyen los limpios. las mercancías perdidas producen una estimación parcial.",
+      "requiresExistingMarket": "Requiere el consentimiento existente del proveedor de mercado · dentro de 100 LY · hasta 20 productos",
+      "crT": " · Cr /t",
+      "recordedMarketAvailable": "Mercado registrado cuando está disponible",
+      "collectRefineCommodity": "Recoger o refinar una mercancía para configurar su estimación."
+    },
+    "action": {
+      "fetchNearbySell": "Fech cerca de la venta de precios",
+      "stopLookup": "Dejar de mirar",
+      "saveManualPrices": "Salva los precios manuales"
+    }
+  },
+  "miningLocations": {
+    "text": {
+      "ringTypesSuitable": "Prospect asteroides para verificar el recurso; estos son candidatos, sin un hotspot confirmado o rendimiento.",
+      "landableBodiesReported": "Cuerpos de aterrizaje con un porcentaje específico de superficie-material. Esta es la composición del cuerpo, no una probabilidad de caída o una ubicación exacta del depósito.",
+      "landableBodiesReportedPlanetaryMining": "Cuerpos de aterrizaje con locaciones de minería planetarias para la exploración de Rhino. mercancías específicas del lugar y coordenadas de depósito no se suministran por estos informes.",
+      "enableSpanshNearby": "Activar “Spansh búsquedas cercanas” en Settings para buscar registros de la comunidad.",
+      "externalSearchesDisabled": "Las búsquedas externas están desactivadas durante la reproducción simulada.",
+      "referenceSystem": "Sistema de referencia",
+      "radiusLy": "Radios ( LY )",
+      "rawMaterial": "Materiales crudos",
+      "commodity": "De mercancías",
+      "grade": " · Grado ",
+      "recordedStock": " • Los stocks registrados:",
+      "rhinoCommodities": "Productos de Rhino:",
+      "searchTheirSelling": "Buscar sus mercados de ventas por debajo.",
+      "frontierSurfaceMining": "La referencia de la minería fronteriza",
+      "nearbyRecordsRecent": "Los registros cercanos con las últimas fechas de fuente son preferidos dentro de esta página.",
+      "systemBody": "Sistema / cuerpo",
+      "distanceArrival": "Distancia y llegada",
+      "materialShareSurface": "Componente de material / superficie",
+      "ringComposition": "Rincón / Composición",
+      "miningLocationsSurface": "Lugar de minería / superficie",
+      "signalObservation": "Observación de señales",
+      "bodyRecordUpdated": "El registro corporal actualizado",
+      "reportedLocations": "{{sites}} ubicaciones reportadas",
+      "prospectConfirm": "{{composition}} · Prospecto para confirmar",
+      "volcanismUnknown": "El volcanismo desconocido",
+      "siteCommoditiesUnknown": "Sitio de productos desconocidos"
+    },
+    "accessible": {
+      "referenceSystem": "{{title}} Sistema de referencia",
+      "target": "{{title}} Objetivo"
+    },
+    "placeholder": {
+      "systemName": "Nombre del sistema"
+    },
+    "option": {
+      "noPlanetaryIndex": " No hay índice planetario"
+    },
+    "action": {
+      "searching": "Buscando…",
+      "searchNearby": "Buscar cerca",
+      "refreshResults": "Refrescar los resultados",
+      "previous": "Anterior"
+    },
+    "message": {
+      "reference": "Referencia: {{system}} · {{value2}} LY {{value3}} · {{value4}} {{value5}} partidos indexados · Página {{value6}}",
+      "ls": "{{value}} ls"
+    },
+    "label": {
+      "radius": "{{title}} rayos"
+    }
+  },
+  "modeTabs": {
+    "accessible": {
+      "method": "Modo de minería",
+      "source": "Tipo de búsqueda minera"
+    },
+    "text": {
+      "ringsHotspotsMineable": "Anillos y hotspots · Commodities Mineables",
+      "planetaryMiningLocations": "Lugares de minería planetaria · Observaciones del sitio",
+      "recordedScansCommunity": "Escaneos registrados y observaciones comunitarias",
+      "candidateLocationsSurvey": "Lugares de candidatos para la encuesta"
+    }
+  },
+  "miningOperations": {
+    "accessible": {
+      "miningOperations": "Operaciones mineras",
+      "miningLocationSearch": "Minas de búsqueda",
+      "miningResource": "Recursos Mineros",
+      "miningReferenceSystem": "Sistema de referencia minera",
+      "useCurrentMining": "Utilice el sistema de minería actual",
+      "miningReserveFilter": "El filtro de minería",
+      "miningRingFilter": "Rincón de minería filtro",
+      "refreshMiningLocations": "Lugares de minería refrescos",
+      "miningSourceFilter": "El filtro de fuentes mineras",
+      "miningReportFreshness": "El informe de la minería fresca",
+      "minimumMiningSites": "Mínimo de Minería",
+      "miningLocations": "Lugares Minerales",
+      "sortMiningLocations": "Lugares de minería",
+      "scrollableMiningResults": "Resultados de la minería escalable",
+      "openLocation": "Ubicación abierta {{system}} {{value}}",
+      "viewDetails": "Ver detalles {{system}} {{value}}",
+      "previousMiningRows": "Anteriores rutas de minería",
+      "nextMiningRows": "Siguiente Minas de Minas",
+      "previousCommunityMining": "Anterior Página de Minería",
+      "nextCommunityMining": "Artículo siguientePágina de minería",
+      "rhinoSellCommodity": "Rihanna vende productos"
+    },
+    "heading": {
+      "miningOperations": "Operaciones mineras",
+      "miningLocations": "Lugares Minerales",
+      "noVerifiedProspect": "No se verifican las perspectivas de los candidatos",
+      "searchingCommunityObservations": "Buscando observaciones comunitarias…",
+      "noMatchingMining": "No se encuentran ubicaciones mineras"
+    },
+    "text": {
+      "findAsteroidHotspots": "Encuentra los hotspots de asteroides y las minas planetarias utilizando escaneos de periódicos y inteligencia comunitaria.",
+      "commodity": "De mercancías",
+      "resourceCoverage": "Cobertura de recursos",
+      "referenceSystem": "Sistema de referencia",
+      "searchRadius": "Buscar el rayo",
+      "reserve": "Reserva",
+      "ringType": "Tipo de anillo",
+      "source": "Fuente",
+      "observationAge": "Edad de observación",
+      "minimum": "Minimo ",
+      "hotspots": "Los hotspots",
+      "sites": "Sitio",
+      "referenceSystemOnly": "El sistema de referencia sólo",
+      "favoritesOnly": "Sólo los favoritos",
+      "followingJournal": "Último periódico: {{value}} . ",
+      "manualReference": "Referencia manual: {{reference}} . ",
+      "noSeparateVerified": "No está disponible ningún conjunto de datos separado y verificado del prospecto Rhino.",
+      "ringCompositionIdentifies": "La composición del anillo identifica las perspectivas; la encuesta es necesaria. Hotspots y el rendimiento no están confirmados.",
+      "siteCommoditiesUnknown": "Las cuentas no identifican coordenadas de depósitos o orígenes.",
+      "hotspotCountsNot": "Los cálculos Hotspot no establecen sobrecargas o rendimientos.",
+      "spanshOffLocal": " Spansh está abierto; las observaciones locales permanecen disponibles.",
+      "externalSearchesDisabled": " Las búsquedas externas están desactivadas en la reproducción.",
+      "noCommunityHotspot": " No hay índice de hotspot comunitario para esta mercancía; use Prospect Locations.",
+      "matching": " Comparación ",
+      "prospects": "Perspectivas",
+      "observations": "Observaciones",
+      "noReference": "No hay referencia",
+      "sortBy": "Sorte por",
+      "systemRing": "El anillo / Ring",
+      "systemBody": "Sistema / cuerpo",
+      "resource": "Recursos",
+      "locationType": "Tipo de ubicación",
+      "miningLocations": "Lugares Minerales",
+      "bodyType": "Tipo de cuerpo",
+      "gravity": "Gravedad",
+      "distance": "Distancia",
+      "evidenceDate": "Evidencia / Fecha",
+      "evidenceObserved": "Evidencia / Observación",
+      "actions": "Acciones",
+      "saved": "¡Salvado",
+      "ringTypeUnknown": "Tipo de anillo desconocido",
+      "prospectSurveyRequired": "Prospecto · Investigación requerida",
+      "observedHotspot": "Los hotspot observados",
+      "landable": "Aterrizaje posible",
+      "landabilityUnknown": "Landabilidad desconocida",
+      "arrivalUnknown": "Llegada desconocida",
+      "ls": "{{value}} LS",
+      "unconfirmed": "No confirmado",
+      "observationDateUnknown": "Fecha de observación desconocida",
+      "currentProviderReports": "El proveedor actual informa los sitios de minería contados, sin un prospecto planetario independiente o un índice de composición de orígenes.",
+      "searchSuitableRing": "Buscar composiciones de anillos adecuadas, o escanear anillos localmente. un candidato no es un punto caliente confirmado.",
+      "searchCommunityReports": "Buscar informes de la comunidad o grabar escaneos que coinciden en el juego. la cobertura es incompleta; los informes desaparecidos no demuestran ausencia.",
+      "rows": "Rutas {{value}} – {{value2}} de {{length}}",
+      "noRows": "No hay líneas",
+      "sortingAppliesLoaded": "· La clasificación se aplica a las observaciones cargadas.",
+      "sellMiningResources": "Venta los recursos mineros",
+      "sharedCommoditiesSearch": "Busca de productos compartidos · sistema en vivo ·",
+      "tRecorded": "{{value}} toneladas registradas",
+      "cargoUnknownSearch": "Carga desconocida; la cantidad de búsqueda permanece editable",
+      "sellCommodity": "Venta las mercancías",
+      "journalConfirmedRecorded": "Periódico confirmado = escaneo registrado · Comunidad reportes = observación externa · Estale = más de 30 días · Prospecto = encuesta requerida · Datas son fechas de observación fuente, no tiempos de descarga.",
+      "spanshRetrieved": "Spansh recogido ",
+      "cacheExpires": "El cache expira",
+      "hotspotsColumn": "Los Hotspots",
+      "unreportedSiteCommodities": "Sitio de productos desconocidos"
+    },
+    "action": {
+      "engineeringMaterials": "Ingeniería Materiales ",
+      "searching": "Buscando…",
+      "searchLocations": "Lugares de búsqueda",
+      "resetFilters": "Recuperación de filtros",
+      "viewDetails": "Ver detalles",
+      "openCommoditiesSell": "Productos abiertos y vendidos "
+    },
+    "option": {
+      "allReportedMining": "Todas las ubicaciones de minería",
+      "journalCommunity": "Periódico + Comunidad",
+      "simulatedOnly": "Simulados únicamente",
+      "journalConfirmedOnly": "El periódico sólo confirmó",
+      "anyUnknown": "Cualquier / desconocido",
+      "withinDays": "Dentro de {{days}} días",
+      "distance": "Distancia",
+      "freshness": "Frescura",
+      "reserveLevel": "Nivel de reserva",
+      "reportedCount": "Cuenta informada"
+    },
+    "placeholder": {
+      "currentJournalSystem": "El sistema actual del periódico"
+    },
+    "title": {
+      "followCurrentJournal": "Seguir el sistema actual de periódicos",
+      "refreshSourceReports": "Reportaciones de fuentes"
+    },
+    "message": {
+      "requestedBody": "El cuerpo solicitado: {{body}} · {{system}} . La búsqueda utiliza datos específicos o la composición de los candidatos; esto no confirma un punto caliente.",
+      "localObservationsRemain": "{{text}} Las observaciones locales permanecen disponibles.",
+      "communityPage": "Página de la Comunidad {{value}} · {{value2}} organismos indexados",
+      "reportedSites": "{{quantity}} sitios"
+    },
+    "label": {
+      "miningSearchRadius": "El radio de la búsqueda"
+    }
+  },
+  "miningDetails": {
+    "heading": {
+      "locationDetails": "Detalles de ubicación"
+    },
+    "accessible": {
+      "closeMiningLocation": "Detalles de la ubicación de las minas"
+    },
+    "title": {
+      "copyOnlySystem": "Sólo copiar el nombre del sistema"
+    },
+    "text": {
+      "compositionSuitableFor": "La composición es adecuada para prospectar; no demuestra esta mercancía, un punto caliente o un rendimiento.",
+      "countsNotEstablish": "Las cuentas no establecen sobrecargas o rendimientos. No se suministran coordenadas de hotspot verificadas.",
+      "siteCommoditiesUnknown": "SITE COMMODITIES UNKNOWN. Los cuentas reportados no identifican coordenadas de las tarifas o depósitos.",
+      "communityCoverageCan": "La cobertura comunitaria puede ser incompleta o estancada."
+    },
+    "action": {
+      "copySystem": "Sistema de copia",
+      "removeFavorites": "Eliminar de los favoritos",
+      "addFavorites": "Añadir a los favoritos",
+      "openCommoditiesSell": "Productos abiertos y vendidos"
+    }
+  },
+  "nearbyMiningSpots": {
+    "accessible": {
+      "miningSearchControls": "Controles de búsqueda minera",
+      "dashboardMiningCommodity": "Commodidad de minería Dashboard",
+      "refreshMiningHotspots": "Refrescar los hotspots mineros",
+      "nearbyMiningHotspots": "Minería Hotspots",
+      "miningOpportunities": "Oportunidades de minería"
+    },
+    "title": {
+      "nearbyMiningWithin": "Minería cercana a partir de {{value}} dentro de {{radius}} LY . Los puntos calientes del sistema de corriente y los informes recientes de la zona cercana son preferidos.",
+      "hotspotObserved": "{{source}} hotspot · Observado {{value}} {{value3}} {{value4}}"
+    },
+    "text": {
+      "searchRange": "Rango de búsqueda",
+      "commodity": "De mercancías",
+      "ringSystem": "Rincón / Sistema",
+      "reserves": "Reservas",
+      "source": "Fuente",
+      "distance": "Distancia",
+      "action": "Acción",
+      "hotspot": "El hotspot",
+      "hotspots": "Los hotspots",
+      "replay": "Reproducción",
+      "replaySearchesOff": "Replay · Busca abajo",
+      "enableSpanshSearches": "Activar Spansh búsquedas",
+      "awaitingJournalLocation": "Localización del diario de espera",
+      "searching": "Buscando…",
+      "searchUnavailable": "Búsqueda inaccesible",
+      "noIndexedHotspot": "No hay hotspot indexado dentro de {{radius}} LY",
+      "noMappedHotspot": "No hay hotspot en los informes devueltos",
+      "waitingSearch": "Esperando la búsqueda",
+      "mappedJournalObservation": "Mapeado: observación del periódico · Reportado: datos de la comunidad · Reservas permanecen desconocidas hasta que se registren.",
+      "updatingNearbyHotspots": "Actualización de hotspots cercanos…"
+    },
+    "option": {
+      "allCommodities": "Todos los productos"
+    },
+    "label": {
+      "dashboardMiningSearch": "Desarrollo de la búsqueda del Dashboard Mining"
+    }
+  },
+  "profileEditor": {
+    "label": {
+      "profileName": "Nombre de perfil",
+      "method": "Método",
+      "preferredMotherlodesComma": "Preferidos mamíferos (comma-separados)",
+      "ignoredMineralsComma": "Minerales ignorados (comma separados)",
+      "mineral": "Minerales",
+      "minimumRemaining": "El porcentaje mínimo restante"
+    },
+    "heading": {
+      "concentrationRules": "Reglas de concentración"
+    },
+    "action": {
+      "removeRule": "Eliminar la regla",
+      "addMineralRule": "Añadir reglas minerales",
+      "saveProfile": "Salva el perfil",
+      "newProfile": "Nuevo perfil",
+      "duplicateProfile": "Duplicado de perfil",
+      "exportProfile": "El perfil de exportación"
+    },
+    "message": {
+      "mineralRule": "Reglamento Mineral {{value}}"
+    }
+  },
+  "miningIntelligence": {
+    "heading": {
+      "miningIntelligence": "Inteligencia Minera",
+      "lastProspectorScan": "El último prospector",
+      "scanHistory": "Historia de escaneamiento",
+      "estimatedPrices": "Precios estimados",
+      "production": "Producción",
+      "concentrationStatistics": "Estadísticas de concentración",
+      "limpetActivity": "Actividad limpia",
+      "recordedSales": "Las ventas registradas",
+      "miningJournalReplay": "Reproducción del diario Mining"
+    },
+    "accessible": {
+      "miningIntelligenceViews": "Vistas de Mining Intelligence"
+    },
+    "text": {
+      "openDesktopApp": "Abre la aplicación de escritorio y seleccione un comandante en vivo para ver las observaciones de minería.",
+      "miningActivityObserved": "Actividad minera observada. Comienza un viaje para rastrear la producción y las ventas.",
+      "waitingForNew": "Esperando un nuevo escáner en la ubicación actual.",
+      "noScansMatch": "No hay escaneos que coincidan con estos filtros.",
+      "noRecordedScans": "No hay escaneos registrados todavía.",
+      "materialContent": "Contenido material",
+      "recoveredJournal": " · Recuperación del periódico",
+      "waitingForComplete": "Esperando un snapshot completo de carga después del último cambio de inventario.",
+      "snapshotRecoveredJournal": "Snapshot se recuperó del periódico.",
+      "missionCargo": " · Carga de misión",
+      "cargoValue": "Valor de carga",
+      "tripProductionValue": "Valor de la producción Trip",
+      "partial": " · Parcialidad",
+      "missing": " · Desaparecidos ",
+      "stale": " • Estadio ",
+      "limitedDemandFor": " · Solicitud limitada de ",
+      "recordedProductionOver": "Producción registrada con el tiempo",
+      "scans": " Escanear · ",
+      "average": "% promedio ",
+      "highest": "% más alto",
+      "bought": " Comprado · ",
+      "sold": " El vendido",
+      "synthesisEvents": " Síntese de eventos",
+      "recordedLaunches": " Los lanzamientos registrados",
+      "attributed": "Atribuido",
+      "uncertainAttribution": "La asignación incerta",
+      "noMiningTrips": "No se registraron excursiones mineras."
+    },
+    "action": {
+      "startTrip": "Comienza el viaje",
+      "rearmAutoStart": "El auto-estart",
+      "pauseTrip": "Paso de viaje",
+      "resumeTrip": "Resumen de viaje",
+      "awaitSale": "Agardando la venta",
+      "completeTrip": "Viaje completo",
+      "openHudLayout": "Abierto HUD editor de layout",
+      "clearLastScan": "El último escáner",
+      "export": "Exportación ",
+      "deleteCustomProfile": "Eliminar el perfil personalizado",
+      "restoreBuiltDefaults": "Restaurar los defectos integrados",
+      "loadReplay": "Carga de reproducción",
+      "previousEvent": "Anterior Evento",
+      "nextEvent": "El siguiente evento"
+    },
+    "label": {
+      "searchScanHistory": "Historia de la búsqueda",
+      "mineralFilter": "Filtros minerales",
+      "recommendationFilter": "Recomendaciones Filter",
+      "tripFilter": "El filtro de viaje",
+      "sortScans": "Escanear",
+      "miningTrip": "Viajes Minerales",
+      "activeMiningProfile": "El perfil de minería activo",
+      "importMiningProfile": "El perfil de minería de importación",
+      "simulatedMiningScenario": "El escenario de la minería simulado"
+    },
+    "option": {
+      "allMinerals": "Todos los minerales",
+      "allRecommendations": "Todas las recomendaciones",
+      "excellent": "Excelente",
+      "recommended": "Recomendado",
+      "optional": "Opcional",
+      "skip": "Escape",
+      "insufficientData": "Datos insuficientes",
+      "allTrips": "Todos los viajes",
+      "mostRecent": "La más reciente",
+      "highestReportedConcentration": "La concentración más elevada",
+      "laserMiningSale": "Minería de láser y una venta",
+      "motherlodeCoreCracking": "Motherlode y cracking núcleo",
+      "scanQualityChanging": "Escanear la calidad y el inventario cambiante",
+      "mixedCargoPartial": "Cargo mixto, venta parcial y precios de acero",
+      "pauseDuplicateRecords": "Pausa, duplicados registros y pérdida de barco"
+    }
+  }
+}

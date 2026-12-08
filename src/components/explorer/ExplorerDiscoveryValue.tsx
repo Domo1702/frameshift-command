@@ -1,17 +1,21 @@
+import { useTranslation } from 'react-i18next';
 import './explorer-overlay.css';
 export type DiscoveryValue = { credits: number; basis: 'organic' | 'cartographic' };
 
 export function ExplorerDiscoveryValue({ value }: { value?: DiscoveryValue }) {
+  const { t: l10n } = useTranslation('exploration');
   return (
     <strong
       className="ex-discovery-value"
       title={
         value
-          ? 'Estimated base payout; discovery bonuses excluded. Credits are earned only after selling the data.'
-          : 'Insufficient identified discovery data for a supported value estimate.'
+          ? l10n('explorerDiscoveryValue.title.estimatedBasePayout')
+          : l10n('explorerDiscoveryValue.title.insufficientIdentifiedDiscovery')
       }
     >
-      {value ? `Est. base: ${value.credits.toLocaleString()} Cr` : 'Estimated value: Unknown'}
+      {value
+        ? l10n('explorerDiscoveryValue.text.estBaseCr', { value: value.credits.toLocaleString() })
+        : l10n('explorerDiscoveryValue.text.estimatedValueUnknown')}
     </strong>
   );
 }

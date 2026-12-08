@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   ArrowDownUp,
   Copy,
@@ -91,6 +92,7 @@ export function MarketResults({
   loadPage: (p: number) => void;
   hasMore: boolean;
 }) {
+  const { t: l10n } = useTranslation(['trade', 'common']);
   const [page, setPage] = useState(0);
   const max = Math.max(0, Math.ceil(rows.length / 8) - 1),
     p = Math.min(page, max);
@@ -106,11 +108,15 @@ export function MarketResults({
     ['Actions', undefined],
   ];
   return (
-    <section className="market-panel market-results" aria-label="Search results" aria-busy={busy}>
+    <section
+      className="market-panel market-results"
+      aria-label={l10n('marketResults.accessible.searchResults')}
+      aria-busy={busy}
+    >
       <header>
         <h3>
           <Crosshair size={15} />
-          Search Results
+          {l10n('marketResults.heading.searchResults')}
         </h3>
         <small>{message}</small>
       </header>
@@ -175,7 +181,7 @@ export function MarketResults({
               >
                 <td>
                   <div className="station-cell">
-                    <img src={marketImage(r)} alt="Station illustration" />
+                    <img src={marketImage(r)} alt={l10n('marketResults.alt.stationIllustration')} />
                     <div>
                       <strong>{r.station}</strong>
                       <small>{r.system}</small>
@@ -201,10 +207,14 @@ export function MarketResults({
                 </td>
                 <td className="numeric cyan">{n(r.distance)}</td>
                 <td>
-                  <span className="pad-badge">{r.pad || 'Unknown'}</span>
+                  <span className="pad-badge">{r.pad || l10n('common:status.unknown')}</span>
                 </td>
                 <td
-                  title={`${r.source} · Observed ${r.observedAt ?? 'unknown'} · Retrieved ${r.retrievedAt}`}
+                  title={l10n('marketResults.title.observedRetrieved', {
+                    source: r.source,
+                    value: r.observedAt ?? 'unknown',
+                    retrievedAt: r.retrievedAt,
+                  })}
                 >
                   <span
                     className="fresh-dot"
@@ -228,8 +238,8 @@ export function MarketResults({
               <tr>
                 <td colSpan={8} className="market-empty">
                   {busy
-                    ? 'Searching reported markets…'
-                    : 'No matching reports. Try a wider radius or a longer maximum age. Unknown ages and incompatible/unknown landing conditions are excluded.'}
+                    ? l10n('marketResults.text.searchingReportedMarkets')
+                    : l10n('marketResults.text.noMatchingReports')}
                 </td>
               </tr>
             )}
@@ -238,24 +248,34 @@ export function MarketResults({
       </div>
       <footer>
         <small>
-          {rows.length} qualifying records on provider page {providerPage + 1}. Community coverage
-          is incomplete.
+          {l10n('marketResults.message.qualifyingRecordsProvider', {
+            length: rows.length,
+            value2: providerPage + 1,
+          })}
         </small>
         <div>
-          <button disabled={!p} onClick={() => setPage(p - 1)} aria-label="Previous results">
+          <button
+            disabled={!p}
+            onClick={() => setPage(p - 1)}
+            aria-label={l10n('marketResults.accessible.previousResults')}
+          >
             <ChevronLeft size={12} />
           </button>
           <span>
             {p + 1} / {max + 1}
           </span>
-          <button disabled={p >= max} onClick={() => setPage(p + 1)} aria-label="Next results">
+          <button
+            disabled={p >= max}
+            onClick={() => setPage(p + 1)}
+            aria-label={l10n('marketResults.accessible.nextResults')}
+          >
             <ChevronRight size={12} />
           </button>
           <button disabled={providerPage === 0 || busy} onClick={() => loadPage(providerPage - 1)}>
-            Previous source page
+            {l10n('marketResults.action.previousSourcePage')}
           </button>
           <button disabled={!hasMore || busy} onClick={() => loadPage(providerPage + 1)}>
-            More reports
+            {l10n('marketResults.action.moreReports')}
           </button>
         </div>
       </footer>

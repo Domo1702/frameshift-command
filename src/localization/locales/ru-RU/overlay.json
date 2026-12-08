@@ -1,0 +1,664 @@
+{
+  "surface": {
+    "title": "Поверхностный трекер"
+  },
+  "nativeWindows": {
+    "carrier": "FrameShift Command — Помощник авианосца",
+    "discovery": "FrameShift Command — Уведомление об открытии",
+    "exobiology": "FrameShift Command — Отслеживание экзобиологии",
+    "navigation": "FrameShift — Навигационные подсказки",
+    "surface": "FrameShift Command — Отслеживание на поверхности"
+  },
+  "samples": {
+    "remaining_one": "Остался {{count}} образец",
+    "remaining_few": "Осталось {{count}} образца",
+    "remaining_many": "Осталось {{count}} образцов",
+    "remaining_other": "Осталось {{count}} образца"
+  },
+  "navigationOverlaySettings": {
+    "heading": {
+      "navigationHud": " Навигация HUD"
+    },
+    "text": {
+      "windowsCompanion": "Windows товарищ",
+      "availableDesktopApplication": "Доступно в приложении Desktop",
+      "movableResizableAlways": "Мобильный, рецидивируемый и всегда на вершине. Используйте безграничную игру. Эксклюзивный полный экран может покрыть настольные поверхности; переключитесь к безграничным, если HUD не видно.",
+      "showHud": "Показать HUD",
+      "lockPositionSize": "Позиция и размер замка",
+      "clickThrough": "Кликните через",
+      "mode": "Мода",
+      "optionalGlobalShortcuts": "Опциональные глобальные сокращения",
+      "ctrlAltPlus": "Ctrl+Alt плюс один верхний буквы или цифры. дефекты: Ctrl+Alt+N скрывает/показать, Ctrl+Alt+C копировать следующую систему.",
+      "enableGlobalShortcuts": "Возможность глобальных сокращений",
+      "hideShow": "Скриншоты / Show",
+      "copyNext": "Копировать следующее"
+    },
+    "action": {
+      "recoverUnlockHud": "Открыть / отключить HUD"
+    }
+  },
+  "navigationOverlay": {
+    "text": {
+      "navigation": " Навигация ",
+      "replay": "· Реплаировать",
+      "routeGuidance": "Руководство по маршруту",
+      "noObservedDeparture": "Отправки не планируются",
+      "tritiumEstimate": "Tritium Оценка:",
+      "tRemaining": "{{value}} т осталось",
+      "carrierArrivalRequires": "Прибытие перевозчика требует подтверждения.",
+      "boost": "Повышение :",
+      "observed": "{{value}} × наблюдался",
+      "notConfirmed": "Не подтверждается",
+      "fsd": "· FSD",
+      "unknown": "Неизвестный",
+      "refuellingStop": "Загрузка остановилась",
+      "neutronStopCheck": "Нейтрон остановка · проверка пробега диапазона"
+    },
+    "accessible": {
+      "openNavigationSettings": "Настройки открытой навигации",
+      "hideNavigationHud": "Скрытая навигация HUD",
+      "previousWaypoint": "Предыдущая статьяWaypoint"
+    },
+    "action": {
+      "copyNext": " Копировать следующее",
+      "manualNext": " Руководство следующее"
+    },
+    "title": {
+      "manuallyConfirmNext": "Ручно подтверждает следующий waypoint"
+    },
+    "message": {
+      "stopsComplete": "{{length}} / {{value2}} остановки полные · {{value3}} {{value4}} оставшиеся"
+    }
+  },
+  "surfaceTracker": {
+    "title": {
+      "compactMode": "Компактный режим"
+    },
+    "accessible": {
+      "toggleCompactTracker": "Совместим компактный тракер",
+      "minimizeTracker": "Минимальный тракер",
+      "closeTrackerWindow": "Прозорец Tracker",
+      "planetaryNavigationCompass": "Планетарный навигационный компас",
+      "turnDegrees": "Поверните на {{value}} градусов {{value2}}",
+      "noActiveDirection": "Нет активного направления"
+    },
+    "text": {
+      "simulatedReplayNo": "Симулированный реплик · нет живой навигации",
+      "noTrackedMaterial": "Нет отслеживаемого материала",
+      "selectLocationMaterials": "Выберите местоположение в разделе материалов",
+      "km": "{{value}} км",
+      "distanceUnavailable": "Расстояние недоступно",
+      "currentHeading": "Текущий курс",
+      "targetBearing": "Азимут на цель",
+      "guidanceInactive": "Навигация неактивна",
+      "coordinatesReachedInspect": "Координаты достигнутые · проверка территории",
+      "bearingIndeterminateAt": "Азимут не определён для совпадающих или противоположных координат",
+      "proceedStraight": "Продолжайте прямо",
+      "turn": "Поверните {{value}} на {{value2}}°",
+      "currentCoordinates": " Текущие координаты",
+      "unavailable": "Недоступно",
+      "targetCoordinates": " Целевые координаты",
+      "noTarget": "Цель не задана",
+      "surfaceDistance": " Расстояние поверхности",
+      "altitude": "Высота",
+      "awaitingStatusJson": "Ожидание Status.json",
+      "trackerSettings": "Настройки Tracker",
+      "alwaysTop": " Всегда на вершине",
+      "restoreWindowApp": "Восстановить окно в приложении Старт",
+      "arrivalThresholdM": "Прибыльный порог (м)",
+      "replaceTargetMaterials": "Замена целей в материалах"
+    },
+    "action": {
+      "stopTracking": "Перестаньте следить"
+    },
+    "message": {
+      "currentBody": "Текущее тело: {{body}}"
+    }
+  },
+  "surfaceTrackerLauncher": {
+    "action": {
+      "surfaceTracker": " Surface Tracker →",
+      "target": "Цель"
+    }
+  },
+  "samplingCompass": {
+    "accessible": {
+      "surfaceSamplingCompass": "Наверхностный образцовый компас — только записанные позиции"
+    },
+    "text": {
+      "waitingForLive": "В ожидании живого поверхностного положения",
+      "guidanceLimitations": "Ограничения руководства",
+      "onlyRecordedSample": "Показаны только зафиксированные позиции образца. образцы игры остаются авторитарными. отсутствие предыдущих позиций предотвращает полную проверку разделения."
+    },
+    "label": {
+      "heading": "Название",
+      "recordedProgress": "Запись прогресса",
+      "currentCoordinates": "Текущие координаты",
+      "nearestRecordedSample": "Ближайшая записанная проба",
+      "minimumGenusSeparation": "Минимальное разделение пола",
+      "copyCoordinates": "Копирование координатов"
+    },
+    "message": {
+      "northUp": "Северо-восток · {{value}} радиус"
+    }
+  },
+  "exobiologyTracker": {
+    "accessible": {
+      "exobiologyTracker": "Экзобиологический тракер",
+      "minimizeExobiologyTracker": "Минимальный экзобиологический тракер",
+      "closeExobiologyTracker": "Трейкер Exobiology Tracker"
+    },
+    "heading": {
+      "exobiologyTracker": "Экзобиологический тракер",
+      "noBodySelected": "Никакого избранного тела",
+      "selectObservedOrganism": "Выберите наблюдаемый организм в Explorer"
+    },
+    "text": {
+      "simulatedReplay": "Симулированный реплик"
+    }
+  },
+  "activityReadout": {
+    "text": {
+      "activityEvidence": "Доказательства деятельности",
+      "activityTransitionHistory": "История переходной деятельности"
+    }
+  },
+  "adaptiveReplay": {
+    "heading": {
+      "adaptiveReplayDemo": "Адаптивный реплей · Демо-данные"
+    },
+    "text": {
+      "runReplayFrameshift": "Продолжайте воспроизведение в приложении FrameShift.",
+      "replayScenario": "Репродуктивный сценарий",
+      "simulateGalaxyMap": "Изображение карты галактики",
+      "adaptiveReplayCould": "Адаптивное воспроизведение не может быть загружено."
+    },
+    "option": {
+      "miningAttackTravel": "Минобороны, атаки и путешествия",
+      "stationPlanetarySampling": "Станция и планетарные образцы"
+    },
+    "action": {
+      "pause": "Перерыв",
+      "play": "Играть",
+      "step": "Шаг"
+    },
+    "message": {
+      "frame": "Фрама {{cursor}} из {{total}} · {{last}}"
+    }
+  },
+  "adaptiveHudSettings": {
+    "accessible": {
+      "adaptiveHudViews": "Адаптивный HUD просмотров"
+    },
+    "text": {
+      "requestedHudMode": "Запрошенный HUD режим",
+      "adaptiveStatusAppears": "Адаптивный статус появляется, когда доступна связь с рабочим дневником.",
+      "temporaryLayout": "Временное распределение",
+      "adaptivePreset": "Адаптивный пресет",
+      "combatInterruption": "Борьба с перерывом",
+      "transitionTiming": "Время перехода",
+      "fallbackLayout": "Резервная раскладка"
+    },
+    "action": {
+      "showForSeconds": "Показать на 60 секунд",
+      "endTemporaryLayout": "Окончание временного расположения",
+      "applyPreset": "Применение пресета"
+    },
+    "option": {
+      "notifications": "Уведомления",
+      "minimal": "Минимальный",
+      "default": "Дефолт",
+      "currentLayout": "Текущий layout"
+    },
+    "message": {
+      "seconds": "{{label}} (вторая секунда)",
+      "layout": "{{value}} расположение",
+      "layoutProfile": "{{value}} Профиль расположения"
+    }
+  },
+  "hudPreview": {
+    "accessible": {
+      "cockpitOverlayPreview": "Cockpit Overlay Предыдущая запись"
+    },
+    "text": {
+      "hudArtworkCould": "HUD произведения искусства не могут быть загружены",
+      "hudHidden": "HUD скрытое"
+    }
+  },
+  "intelligenceConsole": {
+    "text": {
+      "localTacticalHud": "Местная тактическая консоль HUD",
+      "testHowFrameshift": "Проверьте, как FrameShift отвечает на структурированный запрос. HUD действия в этой консоли выполняются внутри FrameShift . голосовой контроль для этих действий требует совместимого адаптера Elite Intel.",
+      "action": "Действие",
+      "arguments": "Аргументы",
+      "applyChangeMy": "Применить эту изменение к моим текущим настройкам или сеансам FrameShift"
+    },
+    "action": {
+      "runLocalAction": "Проводит местную акцию"
+    }
+  },
+  "tacticalHudSettings": {
+    "heading": {
+      "tacticalHud": "Тактическая HUD",
+      "cockpitPreview": "Коктейль Preview",
+      "runtime": "РУНТИМ",
+      "theme": "Тема",
+      "notifications": "Уведомления",
+      "layoutProfiles": "Профиль Layout",
+      "automaticSuppression": "Автоматическое подавление",
+      "productionTelemetry": "Производственная телеметрия",
+      "rendererDiagnostics": "Диагностика Рендера",
+      "simulationControls": "Симуляторный контроль",
+      "notificationHistory": "История уведомления"
+    },
+    "text": {
+      "experimentalInternalPreview": "Экспериментальный · Internal preview",
+      "previewResolution": "Предварительная резолюция",
+      "setUpTactical": "Настройка тактического HUD",
+      "connectGameJournal": "Присоединяйтесь к журналу игры в разделе Settings → Journal Connection.",
+      "useBorderlessWindowed": "Откройте виртуальную реальность, чтобы выбрать SteamVR или Автоматический.",
+      "enableHudSelect": "Включите HUD и выберите режим тестирования прототипа запуска.Настройка размещения в редакторе расположения, выбор активности в Adaptive HUD и уведомления в Notifications.",
+      "checkEmergencyShortcut": "Проверьте аварийный сокращение в разделе Видимость, а затем выберите Старт для живых данных.",
+      "voiceIntegrationOptional": "Голосовая интеграция является опциональной в разделе Настройки → Интеграции. Откройте диагноз для проверки связи или проблемы с рендером.",
+      "useForPrimary": "Используйте −1 для основного экрана. режим игры следует окну Elite Dangerous.",
+      "startUsesConnected": "Старт использует подключенный дневник Elite Dangerous. режим тестирования прототипа использует данные демонстрации.",
+      "interactivePreviewAvailable": "Запустите настольное приложение FrameShift для запуска коренного рендера.",
+      "dragPanelUse": "Стягивайте панель или используйте его ключи стрелки. Позиции застряют в коктейле-безопасные границы.",
+      "minimisedWindowsUnknown": "Минимизированные окна и неизвестные игровые состояния всегда скрываются. меню Escape и внешние камеры могут не иметь отдельных игровых сигналов.",
+      "shortcutUnavailableAlready": "Недоступный или уже зарегистрированный.",
+      "compatibilityTroubleshooting": "Совместимость и разрешение проблем",
+      "forMissingInactive": "Для отсутствующего или неактивного игрового окна попробуйте безграничный режим и сосредоточьтесь на Elite Dangerous .",
+      "forDisconnectedTelemetry": "Для отключенной телеметрии проверьте выбранную папку журнала и сессию в игре.",
+      "linuxUseX11": "На Linux используйте X11 или сессию XWayland с соответствующим детективом игрового окна.",
+      "forSteamvrStatus": "Состояние SteamVR отображается в разделе «Виртуальная реальность».",
+      "emergencyHideActive": "Если аварийное скрытие является активным, используйте Видимость → Резюме, когда это допустимо.",
+      "redactedDiagnosticJson": "Редактированная диагностика JSON",
+      "noDemoNotifications": "Демо уведомлений не было.",
+      "demoTelemetryStays": "Демо-телеметрия остается отдельной от живого журнала."
+    },
+    "accessible": {
+      "tacticalHudSettings": "Тактическая HUD настройки",
+      "previewActivity": "Предварительная деятельность",
+      "expandedCockpitPreview": "Расширенный коктейль Preview",
+      "horizontalPosition": "Горизонтальная позиция",
+      "verticalPosition": "Вертикальная позиция"
+    },
+    "action": {
+      "expandPreview": "Расширение прогноза",
+      "runScenario": " Скачать сценарий",
+      "closePreview": "Ближайший прогноз",
+      "start": " Старт",
+      "stop": " Спрей",
+      "restart": " Перезагрузка",
+      "launchPrototypeTest": "Запуск прототипа испытательный режим",
+      "restoreLayout": "Восстановление этого расположения",
+      "saveCurrentLayouts": "Сохранение текущих расположений",
+      "loadLayouts": "Загрузка layouts",
+      "emergencyHide": " Скрытие чрезвычайной ситуации",
+      "resumeEligible": "Резюме, когда допустимо",
+      "closeSupportReport": "Доклад о поддержке",
+      "reviewSupportReport": "Отчет о поддержке",
+      "hideCapabilities": "Скрытые возможности",
+      "showCapabilities": "Показать возможности",
+      "downloadSupportReport": "Скачать отчет о поддержке",
+      "disconnectGame": "Отключение игры",
+      "reconnectGame": "Пересоедините игру",
+      "missingTelemetry": "Не хватает телеметрии",
+      "toggleGameFocus": "Совместная игра Фокус",
+      "toggleMinimised": "Совместное минимизирование",
+      "toggleHyperspace": "Объединитесь с Hyperspace",
+      "malformedEvent": "Ошибленное событие",
+      "delayedDuplicateEvent": "Задержанное / дублированное событие",
+      "resetSimulation": "Реставрация симуляции",
+      "sendNotification": "Отправить уведомление",
+      "restoreHudDefaults": "Обновление HUD дефектов"
+    },
+    "label": {
+      "simulatedGameMenu": "Игровое меню Simulated",
+      "requestedOverlayMode": "Требованный режим перегрузки",
+      "desktopTestMonitor": "Десктоп тест монитор",
+      "panelEdit": "Panel для редактирования",
+      "horizontal": "Горизонтальный процент",
+      "vertical": "Вертикальная %",
+      "hudAccent": "HUD акцент",
+      "notificationPosition": "Позиция уведомления",
+      "profileName": "Профильное имя",
+      "savedProfile": "Спасенный профиль",
+      "importHudSettings": "Импорт HUD настроек",
+      "emergencyHideShortcut": "Экстренная авария скрывается",
+      "simulatedNotification": "Симулятивное уведомление",
+      "enableTacticalHud": "Умение тактического HUD",
+      "panelScale": "Панельный масштаб",
+      "panelOpacity": "Панель оппозиции",
+      "twistYAxis": "Двойная (Y axis)",
+      "tilt": "ТИЛТ",
+      "hudOpacity": "HUD отклонение",
+      "backgroundOpacity": "Опасность фонов",
+      "fontSizeAt": "Размер шрифта в 1080p",
+      "borderThickness": "Граничная толщина",
+      "glowIntensity": "Глоуинтенсивность",
+      "previewPlatinumThreshold": "Предыдущая статьяПлатинный порог",
+      "notificationDuration": "Длительность уведомления",
+      "maximumSimultaneous": "Максимальное одновременное"
+    },
+    "option": {
+      "gameplay": "Геймплей",
+      "unknownInterface": "Неизвестный интерфейс",
+      "chooseProfile": "Выберите профиль",
+      "unassigned": "Неопределенный"
+    },
+    "placeholder": {
+      "eGUltrawide": "К. Ультраширочная"
+    },
+    "message": {
+      "layout": "{{value}} расположение"
+    }
+  },
+  "notificationControls": {
+    "heading": {
+      "liveNotifications": "Живые уведомления",
+      "displayDurations": "Длительность дисплея",
+      "categoryRules": "Правила категории",
+      "liveNotificationHistory": "История живых уведомлений"
+    },
+    "label": {
+      "notificationPreset": "Пресс-релиз Notification Preset",
+      "liveNotificationPosition": "Позиция живого уведомления",
+      "notificationCategory": "Категория Notification",
+      "minimumPriority": "Минимальный приоритет",
+      "categoryDuration": "Категория Длительность",
+      "searchNotificationHistory": "История поиска уведомления",
+      "historyCategory": "Категория История",
+      "historyPriority": "История Приоритет",
+      "historySession": "Историческая сессия",
+      "showLiveNotifications": "Показать живые уведомления",
+      "speakEligibleNotifications": "Говорят о приемлемых уведомлениях",
+      "compactNotifications": "Компактные уведомления",
+      "summarizeMissedWarnings": "Обсуждение пропущенных предупреждений",
+      "streamerPrivacy": "Стреймерная конфиденциальность",
+      "notificationScale": "Объем уведомления",
+      "notificationOpacity": "Объявление о непрозрачности",
+      "maximumLiveNotifications": "Максимальные живые уведомления",
+      "categoryEnabled": "Категория разрешена",
+      "showCategoryOverlay": "Показать категорию в Overlay",
+      "speakCategory": "Говорите об этой категории",
+      "categoryCooldown": "Категория Cooldown",
+      "keepNotificationHistory": "Сохраняйте историю уведомлений",
+      "keepHistoryAcross": "Сохраните историю через рестарты",
+      "historyRetention": "Историческое удержание"
+    },
+    "text": {
+      "enableOtherVoice": "Включите другие в голосовые объявления и выберите поддерживаемый местный голос.",
+      "noMatchingLive": "Нет соответствующих живых уведомлений."
+    },
+    "option": {
+      "usePriorityDuration": "Применение приоритетной продолжительности",
+      "allCategories": "Все категории",
+      "allPriorities": "Все приоритеты",
+      "allSessions": "Все сеансы",
+      "currentSession": "Текущая сессия"
+    },
+    "action": {
+      "clearVisible": "Яркое видимое",
+      "clearHistory": "Ясная история",
+      "markRead": "Марк читает",
+      "dismiss": "Дисмисс"
+    },
+    "message": {
+      "seconds": "{{value}} секунд"
+    }
+  },
+  "journalReplay": {
+    "heading": {
+      "journalReplayDemo": "Дневник репродукции · Demo data"
+    },
+    "label": {
+      "replayScenario": "Репродуктивный сценарий",
+      "replaySpeed": "Скорость воспроизведения"
+    },
+    "option": {
+      "recordedSpeed": "Скорость зафиксированная",
+      "faster": "{{rate}} × быстрее"
+    },
+    "action": {
+      "pauseReplay": "Перерыв реплики",
+      "playReplay": "Играть реплики",
+      "stepOneEvent": "Шаг 1 событие",
+      "resetReplay": "Реставрация репродукции"
+    },
+    "text": {
+      "couldNotLoad": "Я не могу перезагрузить журнал.",
+      "visualDeliverySuppressed": "Визуальная доставка подавлена"
+    },
+    "accessible": {
+      "replayNotificationHistory": "Переиздание истории уведомления"
+    }
+  },
+  "spatialPreview": {
+    "accessible": {
+      "approximateFrontView": "Приблизительный передний вид уголков панели наушников"
+    },
+    "text": {
+      "clearView": "Яркий взгляд"
+    },
+    "message": {
+      "awayCentre": "Переместите {{value}} вдали от центра."
+    }
+  },
+  "profileControls": {
+    "text": {
+      "profileName": "Профильное имя",
+      "savedProfiles": "Спасенные профили",
+      "importVrLayout": "Импорт VR расположение"
+    },
+    "action": {
+      "saveLayout": "Скачать Layout",
+      "loadLayout": "Загрузка Layout",
+      "removeProfile": "Удаление профиля",
+      "exportVrLayout": "Экспорт VR расположение"
+    },
+    "option": {
+      "selectProfile": "Выберите профиль"
+    }
+  },
+  "vrSettings": {
+    "accessible": {
+      "virtualRealitySettings": "Настройки виртуальной реальности"
+    },
+    "heading": {
+      "virtualReality": "Виртуальная реальность",
+      "spatialLayout": "Космический layout"
+    },
+    "text": {
+      "experimentalSteamvrCompositor": "Экспериментальные SteamVR композиторные панели. держите центр чистым и проверьте расположение инструмента в кабине.",
+      "presentationTarget": "Цель презентации",
+      "emergencyHideActive": "Экстренная авария активна",
+      "vrStatusUnavailable": "VR Статус недоступен",
+      "headsetTracking": "Слуховые отслеживания",
+      "valid": "Валидный",
+      "unavailable": "Недоступные",
+      "eliteDangerousVr": "Elite Dangerous VR сцена",
+      "confirmed": "Подтверждены",
+      "unconfirmed": "Неутвержденный",
+      "seatedReference": "Сидящая ссылка",
+      "captured": "Задержаны",
+      "uncalibrated": "Нескалибрированный",
+      "lastTextureUpload": "Последний текст upload",
+      "msUploads": "{{value}} мс · {{uploads}} загрузки",
+      "referenceSpace": "Референтное пространство",
+      "spatialPanel": "Космический панель",
+      "showSpatialPanel": "Показать этот космический панель",
+      "clearZoneHalf": "Чистая зона полуширина ",
+      "clearZoneHalfHeight": "Чистая зона полувысота "
+    },
+    "action": {
+      "showCalibrationPanels": "Показать панели калибрации",
+      "returnGameplayHud": "Возвращение к игре HUD",
+      "resumeHud": "Резюме HUD",
+      "emergencyHide": "Скрытие чрезвычайной ситуации",
+      "captureLookingStraight": "Запись смотреть прямо вперед",
+      "clearSeatedReference": "Яркие сиденные ссылки",
+      "mirrorLeftRight": "Зеркало в правом направлении",
+      "restoreDefaultVr": "Реставрация стандартного расположения VR"
+    },
+    "option": {
+      "calibratedSeatedReference": "Калибрированная седанная ссылка"
+    }
+  },
+  "liveHud": {
+    "miningMode": "РЕЖИМ ДОБЫЧИ",
+    "exobiologyMode": "РЕЖИМ ЭКЗОБИОЛОГИИ",
+    "combatMode": "БОЕВОЙ РЕЖИМ",
+    "liveTelemetry": "ТЕЛЕМЕТРИЯ В РЕАЛЬНОМ ВРЕМЕНИ",
+    "system": "СИСТЕМА",
+    "body": "НЕБЕСНОЕ ТЕЛО",
+    "station": "СТАНЦИЯ",
+    "context": "КОНТЕКСТ",
+    "ship": "КОРАБЛЬ",
+    "shields": "ЩИТЫ",
+    "online": "Активны",
+    "offline": "Отключены",
+    "hullAtReport": "КОРПУС ПО ОТЧЁТУ",
+    "fuel": "ТОПЛИВО",
+    "cargo": "ГРУЗ",
+    "fuelWarning": "ПРЕДУПРЕЖДЕНИЕ О ТОПЛИВЕ",
+    "lowFuel": "Мало топлива",
+    "lastProspectorScan": "ПОСЛЕДНЕЕ СКАНИРОВАНИЕ",
+    "observed": "НАБЛЮДЕНИЕ",
+    "underMinute": "<1 мин. назад",
+    "minutesAgo": "{{value}} мин. назад",
+    "materialContent": "СОДЕРЖАНИЕ МАТЕРИАЛОВ",
+    "motherlode": "ОСНОВНАЯ ЗАЛЕЖЬ",
+    "remaining": "ОСТАТОК",
+    "prospectorAdvisory": "Совет по разведке",
+    "lastScan": "Последнее сканирование",
+    "miningSession": "СЕССИЯ ДОБЫЧИ",
+    "cargoAtReport": "ГРУЗ ПО ОТЧЁТУ",
+    "limpetsAtReport": "ДРОНЫ ПО ОТЧЁТУ",
+    "refinedThisTrip": "ПЕРЕРАБОТАНО ЗА РЕЙС",
+    "coresCracked": "РАСКОЛОТО ЯДЕР",
+    "miningRate": "СКОРОСТЬ ДОБЫЧИ",
+    "partialValue": "ЧАСТИЧНАЯ ОЦЕНКА",
+    "productionValue": "ОЦЕНКА ДОБЫЧИ",
+    "miningTrip": "Рейс по добыче",
+    "miningTripLabel": "РЕЙС ПО ДОБЫЧЕ",
+    "scans": "СКАНИРОВАНИЯ",
+    "refined": "ПЕРЕРАБОТАНО",
+    "limpets": "ДРОНЫ",
+    "sampleTracking": "ОТСЛЕЖИВАНИЕ ОБРАЗЦОВ",
+    "species": "ВИД",
+    "variant": "ВАРИАНТ",
+    "progress": "ПРОГРЕСС",
+    "state": "СОСТОЯНИЕ",
+    "biologicalSignals": "БИОЛОГИЧЕСКИЕ СИГНАЛЫ",
+    "currentBody": "ТЕКУЩЕЕ ТЕЛО",
+    "referenceSpacing": "ОРИЕНТИР РАССТОЯНИЯ",
+    "surfaceSurvey": "СЪЁМКА ПОВЕРХНОСТИ",
+    "latitude": "ШИРОТА",
+    "longitude": "ДОЛГОТА",
+    "heading": "КУРС",
+    "altitude": "ВЫСОТА",
+    "gravityAtSurvey": "ИЗМЕРЕННАЯ ГРАВИТАЦИЯ",
+    "atmosphere": "АТМОСФЕРА",
+    "surfaceTemperature": "ТЕМП. ПОВЕРХНОСТИ",
+    "health": "ЗДОРОВЬЕ",
+    "oxygen": "КИСЛОРОД",
+    "sampleChain": "СЕРИЯ ОБРАЗЦОВ",
+    "unconfirmed": "Не подтверждено",
+    "nearestSample": "БЛИЖАЙШИЙ ОБРАЗЕЦ",
+    "estimatedHeading": "РАСЧЁТНЫЙ КУРС",
+    "expedition": "ЭКСПЕДИЦИЯ",
+    "unsoldBase": "ОЦЕНКА НЕПРОДАННОГО",
+    "exobiologyExpedition": "Экзобиологическая экспедиция",
+    "targetIntelligence": "ДАННЫЕ О ЦЕЛИ",
+    "shipAtScan": "КОРАБЛЬ ПРИ СКАНИРОВАНИИ",
+    "unreported": "Нет данных",
+    "legalStatus": "ПРАВОВОЙ СТАТУС",
+    "scanning": "Сканирование",
+    "staleSnapshot": "УСТАРЕВШИЕ ДАННЫЕ",
+    "scanAge": "ДАВНОСТЬ СКАНА",
+    "rank": "РАНГ",
+    "bountyAtScan": "НАГРАДА ПРИ СКАНИРОВАНИИ",
+    "hullAtScan": "КОРПУС ПРИ СКАНИРОВАНИИ",
+    "shieldsAtScan": "ЩИТЫ ПРИ СКАНИРОВАНИИ",
+    "subsystemAtScan": "ПОДСИСТЕМА ПРИ СКАНЕ",
+    "defensiveStatus": "СОСТОЯНИЕ ЗАЩИТЫ",
+    "controlledVehicle": "УПРАВЛЯЕМАЯ МАШИНА",
+    "lastReportedHull": "ПОСЛЕДНЕЕ СОСТОЯНИЕ КОРПУСА",
+    "charging": "Заряжается",
+    "cooldown": "Охлаждение",
+    "hardpoints": "ОРУДИЙНЫЕ УЗЛЫ",
+    "deployed": "Развёрнуты",
+    "advisory": "РЕКОМЕНДАЦИЯ",
+    "wing": "КРЫЛО",
+    "reportedWingmates": "Участников крыла по отчёту: {{value}}",
+    "inWing": "В крыле",
+    "mission": "МИССИЯ",
+    "checkedCount": "ПРОВЕРЕННОЕ ЧИСЛО",
+    "estimatedProgress": "РАСЧЁТНЫЙ ПРОГРЕСС",
+    "bondsEarned": "ПОЛУЧЕНО БОЕВЫХ ВАУЧЕРОВ",
+    "bountiesEarned": "ПОЛУЧЕНО НАГРАД",
+    "awards": "НАГРАДЫ",
+    "combatMissionSession": "Боевая миссия и сессия",
+    "shipReadout": "ДАННЫЕ КОРАБЛЯ",
+    "navigation": "НАВИГАЦИЯ",
+    "destination": "ПУНКТ НАЗНАЧЕНИЯ",
+    "location": "Местоположение",
+    "defensiveAssistance": "ПОМОЩЬ В ОБОРОНЕ",
+    "attackReported": "СООБЩЕНИЕ ОБ АТАКЕ",
+    "recentJournalEvent": "Недавнее событие в журнале",
+    "detailsHidden": "Подробности скрыты",
+    "active": "Активно",
+    "paused": "Приостановлено",
+    "awaitingSale": "Ожидает продажи",
+    "interrupted": "Прервано",
+    "completed": "Завершено",
+    "identified": "Определено",
+    "sampling": "Сбор образцов",
+    "analysed": "Анализ завершён",
+    "abandoned": "Оставлено",
+    "unknownProgress": "Ход сбора не подтверждён",
+    "moreSeparation": "Требуется увеличить расстояние",
+    "outsideRecorded": "Вне радиуса зарегистрированных образцов",
+    "nearBoundary": "Вблизи контрольной границы",
+    "unknown": "Расстояние не подтверждено",
+    "demoData": "ДАННЫЕ ДЕМОНСТРАЦИИ",
+    "liveNotices": "ТЕКУЩИЕ УВЕДОМЛЕНИЯ"
+  },
+  "surfaceLabels": {
+    "selectTarget": "Выберите место на поверхности в разделе материалов",
+    "legacyTerrain": "Источник использует рельеф Live. Выберите место в Legacy.",
+    "inactiveCommander": "Навигационные данные недоступны. Выбранный командир не совпадает с активным профилем журнала.",
+    "wrongSystem": "Отправляйтесь в целевую систему",
+    "lost": "Навигационные данные недоступны",
+    "wrongBody": "Отправляйтесь на целевую планету",
+    "waiting": "Ожидание координат на планете",
+    "arrived": "ЦЕЛЬ ДОСТИГНУТА",
+    "onPlanet": "На целевой планете",
+    "left": "влево",
+    "right": "вправо",
+    "elapsed": "{{seconds}} с с момента телеметрии",
+    "invalidTime": "Недопустимое время телеметрии",
+    "onFoot": "Пешком",
+    "srv": "Планетоход",
+    "ship": "Корабль / заход",
+    "inactive": "неактивно",
+    "proximity": " · Близость не подтверждает наличие залежей"
+  },
+  "routeLabels": {
+    "empty": "Нет активного маршрута",
+    "complete": "Маршрут завершён",
+    "carrier": "АВИАНОСЕЦ",
+    "neutron": "НЕЙТРОННЫЕ ЗВЁЗДЫ",
+    "galaxy": "ГАЛАКТИКА",
+    "unknown": "НЕИЗВЕСТНО",
+    "draft": "черновик",
+    "saved": "сохранён",
+    "active": "активен",
+    "paused": "приостановлен",
+    "scheduled": "запланирован",
+    "deviated": "отклонение",
+    "cancelled": "отменён",
+    "completed": "завершён"
+  }
+}

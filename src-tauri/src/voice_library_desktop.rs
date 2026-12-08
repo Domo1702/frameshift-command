@@ -87,6 +87,9 @@ pub fn voice_library_install(
 ) -> crate::error::CommandResult<()> {
     let runtime = app.state::<VoiceRuntime>();
     let library = runtime.library.clone();
+    let total = library.status()["downloadBytes"]
+        .as_u64()
+        .unwrap_or_else(download_bytes);
     {
         let mut l = library
             .inner
@@ -97,13 +100,13 @@ pub fn voice_library_install(
         }
         l.busy = true;
         l.error = None;
-        l.progress = json!({"phase":"Preparing","done":0,"total":download_bytes()});
+        l.progress = json!({"phase":"Preparing","done":0,"total":total});
     }
     library.cancel.store(false, Ordering::SeqCst);
     std::thread::Builder::new().name("voice-pack-installer".into()).spawn(move||{
         let result=install(&library,archives.map(|v|v.into_iter().map(PathBuf::from).collect()));
         let ok=result.is_ok();
-        {let total=download_bytes();let mut l=library.library();l.busy=false;l.verified=ok;l.error=result.err();l.progress=json!({"phase":if ok{"Installed"}else if library.stopped(){"Cancelled"}else{"Failed"},"done":if ok{total}else{0},"total":total});}
+        {let mut l=library.library();l.busy=false;l.verified=ok||l.verified;l.error=result.err();l.progress=json!({"phase":if ok{"Installed"}else if library.stopped(){"Cancelled"}else{"Failed"},"done":if ok{total}else{0},"total":total});}
         if let Some(r)=app.try_state::<VoiceRuntime>(){let _=crate::voice::voice_refresh(r);}
     }).map_err(|e|e.to_string())?;
     Ok(())

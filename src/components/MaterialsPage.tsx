@@ -1,3 +1,10 @@
+import { useTranslation } from 'react-i18next';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
+import {
+  compareGameLabels,
+  findGameTerm,
+  searchGameTerms,
+} from '../localization/terminology/resolve';
 import { isOneOf, keysOf } from '../lib/closed-sets';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { readPreference, savePreference } from '../lib/preferences';
@@ -37,49 +44,70 @@ const sortLabels: Record<MaterialFilters['sort'], string> = {
 };
 
 const categoryIcons = { Raw: Gem, Manufactured: Wrench, Encoded: Database };
-function MaterialTile({ m, onSelect }: { m: InventoryMaterial; onSelect: () => void }) {
+function MaterialTile({
+  m,
+  label,
+  onSelect,
+}: {
+  m: InventoryMaterial;
+  label: string;
+  onSelect: () => void;
+}) {
+  const { t: l10n } = useTranslation('engineering');
   const favorites = useApp((s) => s.favorites),
     toggle = useApp((s) => s.favorite);
   return (
     <article
       className={`trader-material material-card ${m.required > 0 ? ((m.missing ?? 0) > 0 ? 'stock-short' : 'stock-planned') : ''}`}
-      aria-label={m.name}
+      aria-label={label}
       data-grade={m.grade}
     >
-      <button className="material-open" onClick={onSelect} aria-label={`Details for ${m.name}`}>
+      <button
+        className="material-open"
+        onClick={onSelect}
+        aria-label={l10n('materialTile.accessible.detailsFor', { name: label })}
+      >
         <span className="material-tile-visual">
           <span
             className="material-tile-grade"
-            aria-label={m.grade == null ? 'Grade unknown' : `Grade ${m.grade}`}
+            aria-label={
+              m.grade == null
+                ? l10n('materialTile.accessible.gradeUnknown')
+                : l10n('materialTile.accessible.grade', { grade: m.grade })
+            }
           >
             G{m.grade ?? '?'}
           </span>
           <MaterialArtwork symbol={m.symbol} category={m.category} />
         </span>
         <span className="material-tile-content">
-          <strong title={m.name}>{m.name}</strong>
+          <strong title={label}>{label}</strong>
           <span className="material-tile-count">
             {m.owned == null
-              ? 'Quantity unknown'
+              ? l10n('materialTile.text.quantityUnknown')
               : m.capacity == null
-                ? `${m.owned} owned`
+                ? l10n('materialTile.text.owned', { owned: m.owned })
                 : `${m.owned} / ${m.capacity}`}
-            {m.capacity == null && <small className="material-tile-limit">Limit unverified</small>}
+            {m.capacity == null && (
+              <small className="material-tile-limit">
+                {l10n('materialTile.text.limitUnverified')}
+              </small>
+            )}
           </span>
           {m.required > 0 && (
             <small className="material-tile-need">
               {m.missing == null
-                ? `Need ${m.required} · stock unknown`
+                ? l10n('materialTile.text.needStockUnknown', { required: m.required })
                 : m.missing > 0
-                  ? `Short ${m.missing}`
-                  : `Ready · ${m.required} planned`}
+                  ? l10n('materialTile.text.short', { missing: m.missing })
+                  : l10n('materialTile.text.readyPlanned', { required: m.required })}
             </small>
           )}
         </span>
       </button>
       <button
         className="material-watch"
-        aria-label={`Favorite ${m.symbol}`}
+        aria-label={l10n('materialTile.accessible.favorite', { symbol: m.symbol })}
         aria-pressed={favorites.includes(m.symbol)}
         onClick={() => toggle(m.symbol)}
       >
@@ -89,6 +117,8 @@ function MaterialTile({ m, onSelect }: { m: InventoryMaterial; onSelect: () => v
   );
 }
 export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; builds: Build[] }) {
+  const { t: l10n } = useTranslation('engineering');
+  const termLocale = useGameTermLocale();
   const plans = useEngineeringPlanner(plannerPreference(c?.id, demo));
   const [category, setCategory] = useState<MaterialCategory>('Raw'),
     [filter, setFilter] = useState(defaultMaterialFilters),
@@ -157,8 +187,27 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
   useEffect(() => {
     if (forThisScreen) useStudioNavigation.setState({ request: undefined });
   }, [forThisScreen]);
-  const rows = materialRows(inventory, category, filter, favorites),
-    families = [...new Set(rows.map(materialDisplayFamily))];
+  const rows = useMemo(() => {
+    const matches = new Set(
+      searchGameTerms('material', filter.query, termLocale).map(({ id }) => id),
+    );
+    const items = materialRows(inventory, category, filter, favorites, (material) =>
+      matches.has(findGameTerm('material', material.symbol)?.id ?? ''),
+    );
+    if (filter.sort === 'alphabetical') {
+      items.sort((a, b) =>
+        compareGameLabels(
+          gameLabel(termLocale, 'material', a.symbol, a.name),
+          gameLabel(termLocale, 'material', b.symbol, b.name),
+          a.symbol,
+          b.symbol,
+          termLocale,
+        ),
+      );
+    }
+    return items;
+  }, [inventory, category, filter, favorites, termLocale]);
+  const families = [...new Set(rows.map(materialDisplayFamily))];
   const specialFamilies = ['Guardian', 'Thargoid', 'Special'];
   const groups =
     filter.sort === 'alphabetical'
@@ -207,42 +256,49 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
     <div className="materials-page">
       <div className="materials-title">
         <div>
-          <small>COMMANDER INVENTORY</small>
-          <h1>Materials</h1>
-          <p>Your inventory, engineering requirements and resource locations</p>
+          <small>{l10n('materials.text.commanderInventory')}</small>
+          <h1>{l10n('materials.heading.materials')}</h1>
+          <p>{l10n('materials.text.inventoryEngineeringRequirements')}</p>
         </div>
         <div className="materials-actions">
           <button
             className={view === 'Inventory' ? 'active' : ''}
             onClick={() => setView('Inventory')}
           >
-            Inventory
+            {l10n('materials.action.inventory')}
           </button>
           <button
             className={view === 'Trade planner' ? 'active' : ''}
             onClick={() => setView('Trade planner')}
           >
-            Trade planner
+            {l10n('materials.action.tradePlanner')}
           </button>
           {surface.target && (
             <button onClick={() => void surfaceWindow('open').catch((e) => setError(String(e)))}>
-              <Compass size={15} /> Tracker
+              <Compass size={15} />
+              {l10n('materials.action.tracker')}
             </button>
           )}
         </div>
       </div>
       {demo && (
-        <p className="material-simulation">
-          SIMULATED REPLAY · quantities and navigation are isolated from live Commander records
-        </p>
+        <p className="material-simulation">{l10n('materials.text.simulatedReplayQuantities')}</p>
       )}
       {error && <p role="alert">{error}</p>}
-      {plans.error && <p role="alert">Engineering goals could not be loaded: {plans.error}</p>}
+      {plans.error && (
+        <p role="alert">
+          {l10n('materials.message.engineeringGoalsCould', { error: plans.error })}
+        </p>
+      )}
       {view === 'Trade planner' ? (
         <TradePlanner c={c} />
       ) : (
         <>
-          <div className="material-primary-tabs" role="tablist" aria-label="Material type">
+          <div
+            className="material-primary-tabs"
+            role="tablist"
+            aria-label={l10n('materials.accessible.materialType')}
+          >
             {materialCategories.map((type) => {
               const TypeIcon = categoryIcons[type];
               return (
@@ -258,27 +314,34 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
               );
             })}
           </div>
-          <section className="material-toolbar" aria-label="Material filters">
+          <section
+            className="material-toolbar"
+            aria-label={l10n('materials.accessible.materialFilters')}
+          >
             <label className="material-search">
               <Search size={18} />
               <input
-                aria-label="Search materials"
-                placeholder="Search materials…"
+                aria-label={l10n('materials.accessible.searchMaterials')}
+                placeholder={l10n('materials.placeholder.searchMaterials')}
                 value={filter.query}
                 onChange={(e) => change({ query: e.target.value })}
               />
             </label>
-            <div className="material-grade-filter" role="group" aria-label="Material grade">
-              <span>Grade</span>
+            <div
+              className="material-grade-filter"
+              role="group"
+              aria-label={l10n('materials.accessible.materialGrade')}
+            >
+              <span>{l10n('materials.text.grade')}</span>
               <button aria-pressed={filter.grade == null} onClick={() => change({ grade: null })}>
-                All
+                {l10n('materials.action.all')}
               </button>
               {[1, 2, 3, 4, 5]
                 .filter((g) => category !== 'Raw' || g < 5)
                 .map((g) => (
                   <button
                     key={g}
-                    aria-label={`Grade ${g}`}
+                    aria-label={l10n('materials.accessible.grade', { g })}
                     aria-pressed={filter.grade === g}
                     onClick={() => change({ grade: g })}
                   >
@@ -292,7 +355,7 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
                 checked={filter.owned}
                 onChange={(e) => change({ owned: e.target.checked })}
               />{' '}
-              Owned only
+              {l10n('materials.text.ownedOnly')}
             </label>
             <label>
               <input
@@ -300,7 +363,7 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
                 checked={filter.missing}
                 onChange={(e) => change({ missing: e.target.checked })}
               />{' '}
-              Missing for builds
+              {l10n('materials.text.missingForBuilds')}
             </label>
             <label>
               <input
@@ -308,17 +371,19 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
                 checked={filter.favorites}
                 onChange={(e) => change({ favorites: e.target.checked })}
               />{' '}
-              Watchlist only
+              {l10n('materials.text.watchlistOnly')}
             </label>
             <label className="material-select">
-              Family
+              {l10n('materials.text.family')}
               <select
-                aria-label="Material family"
+                aria-label={l10n('materials.accessible.materialFamily')}
                 value={filter.family}
                 onChange={(e) => change({ family: e.target.value })}
               >
-                <option value="All">All families</option>
-                {filter.family === 'None' && <option value="None">All special materials</option>}
+                <option value="All">{l10n('materials.option.allFamilies')}</option>
+                {filter.family === 'None' && (
+                  <option value="None">{l10n('materials.option.allSpecialMaterials')}</option>
+                )}
                 {materialFamilies(category, inventory).map((f) => (
                   <option key={f} value={f}>
                     {familyName(category, f)}
@@ -327,9 +392,9 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
               </select>
             </label>
             <label className="material-select">
-              Sort
+              {l10n('materials.text.sort')}
               <select
-                aria-label="Material sort"
+                aria-label={l10n('materials.accessible.materialSort')}
                 value={filter.sort}
                 onChange={(e) => {
                   if (isOneOf(keysOf(sortLabels), e.target.value)) change({ sort: e.target.value });
@@ -343,18 +408,21 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
               </select>
             </label>
             <button onClick={() => setFilter(defaultMaterialFilters())}>
-              <RotateCcw size={15} /> Reset filters
+              <RotateCcw size={15} />
+              {l10n('materials.action.resetFilters')}
             </button>
           </section>
           <div className="materials-grid-heading">
             <h2>
-              <Icon size={18} /> {category} materials
+              <Icon size={18} /> {l10n('materials.message.categoryTitle', { category })}
             </h2>
-            <span>{rows.length} materials · capacities apply per material</span>
+            <span>
+              {l10n('materials.message.materialsCapacitiesApply', { length: rows.length })}
+            </span>
           </div>
           {!rows.length ? (
             <p className="material-empty" role="status">
-              No matching materials. Adjust or reset the filters.
+              {l10n('materials.text.noMatchingMaterials')}
             </p>
           ) : (
             <div className="material-trader-grid">
@@ -364,7 +432,9 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
                   <section
                     key={f}
                     className="material-family-row"
-                    aria-label={`${familyName(category, f)} family`}
+                    aria-label={l10n('materials.accessible.family', {
+                      category: familyName(category, f),
+                    })}
                   >
                     <h3>
                       <Icon size={23} />
@@ -372,31 +442,39 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
                         {familyName(category, f)}
                         <small>
                           {['Guardian', 'Thargoid', 'Special'].includes(f)
-                            ? 'Non-tradable materials'
+                            ? l10n('materials.text.nonTradableMaterials')
                             : f === 'Inventory'
-                              ? 'Alphabetical order'
-                              : 'Engineering materials'}
+                              ? l10n('materials.text.alphabeticalOrder')
+                              : l10n('materials.text.engineeringMaterials')}
                         </small>
                       </span>
                     </h3>
                     {materials.map((m) => (
-                      <MaterialTile key={m.symbol} m={m} onSelect={() => setSelected(m.symbol)} />
+                      <MaterialTile
+                        key={m.symbol}
+                        m={m}
+                        label={gameLabel(termLocale, 'material', m.symbol, m.name)}
+                        onSelect={() => setSelected(m.symbol)}
+                      />
                     ))}
                   </section>
                 ))}
             </div>
           )}
           <p className="material-catalog-note">
-            EDCD / FDevIDs · catalogue {catalog.version.slice(0, 8)} · G1–G5 capacities are per
-            material. Owned counts include recorded materials outside the catalogue. Plans include
-            saved builds and additional active goals; linked builds count once. Special material
-            limits stay unknown until verified.
+            {l10n('materials.message.edcdFdevidsCatalogue', { value: catalog.version.slice(0, 8) })}
           </p>
-          <Panel title="Cargo & Odyssey inventory" icon={Boxes}>
+          <Panel title={l10n('materials.title.cargoOdysseyInventory')} icon={Boxes}>
             <div className="two-column">
-              <RecordDisclosure title="Cargo snapshot" record={c?.cargo} />
-              <RecordDisclosure title="Backpack snapshot" record={c?.backpack} />
-              <RecordDisclosure title="Ship locker snapshot" record={c?.companion.ShipLocker} />
+              <RecordDisclosure title={l10n('materials.title.cargoSnapshot')} record={c?.cargo} />
+              <RecordDisclosure
+                title={l10n('materials.title.backpackSnapshot')}
+                record={c?.backpack}
+              />
+              <RecordDisclosure
+                title={l10n('materials.title.shipLockerSnapshot')}
+                record={c?.companion.ShipLocker}
+              />
             </div>
           </Panel>
         </>
@@ -404,7 +482,7 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
       {!desktopAvailable() && (
         <details className="material-tracker-preview">
           <summary onClick={() => setPreview(!preview)}>
-            Surface Tracker browser preview (simulated)
+            {l10n('materials.text.surfaceTrackerBrowser')}
           </summary>
           {preview && <SurfaceTracker preview />}
         </details>

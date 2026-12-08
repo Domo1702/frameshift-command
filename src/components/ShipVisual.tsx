@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw, Upload, ZoomIn, ZoomOut } from 'lucide-react';
 import { hullKey, modelStorage, readModelFile, type ShipModelAsset } from '../lib/ship-models';
@@ -15,6 +16,7 @@ export function ShipVisual({ symbol, compact = false }: { symbol: string; compac
   return <ShipVisualContent key={hullKey(symbol)} symbol={symbol} compact={compact} />;
 }
 function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boolean }) {
+  const { t: l10n } = useTranslation('commander');
   const hull = hullKey(symbol),
     name = shipName(symbol);
   const photo = shipPhoto(symbol);
@@ -98,10 +100,10 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
     <img
       className="ship-illustration"
       src={`/ships/${hull}.svg`}
-      alt={`${name} hull illustration`}
+      alt={l10n('shipVisualContent.alt.hullIllustration', { name: String(name) })}
     />
   ) : (
-    <div className="ship-model-missing">No hull artwork available</div>
+    <div className="ship-model-missing">{l10n('shipVisualContent.text.noHullArtwork')}</div>
   );
   return (
     <div className={`ship-visual${compact ? ' ship-visual-compact' : ''}`} data-hull={hull}>
@@ -131,7 +133,7 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
           <img
             className="ship-photo"
             src={photo.local}
-            alt={`${name} ship photo`}
+            alt={l10n('shipVisualContent.alt.shipPhoto', { name: String(name) })}
             hidden={!showPhoto}
             onLoad={() => setPhotoReady(true)}
             onError={() => {
@@ -144,35 +146,48 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
       <div className="ship-visual-caption">
         <span className="ship-view-label">
           {showPhoto && !photoFailed
-            ? `Ship photo · ${photo && 'provider' in photo ? photo.provider : 'Frontier'}`
+            ? l10n('shipVisualContent.text.shipPhoto', {
+                value: String(photo && 'provider' in photo ? photo.provider : 'Frontier'),
+              })
             : asset
-              ? `${ready ? '3D' : 'Loading 3D'} · local ${asset.format.toUpperCase()}`
-              : '2D hull illustration'}
+              ? l10n('shipVisualContent.text.local', {
+                  value: ready ? '3D' : 'Loading 3D',
+                  value2: asset.format.toUpperCase(),
+                })
+              : l10n('shipVisualContent.text.dHullIllustration')}
         </span>
         {photoReady && !photoFailed && (
-          <div className="ship-slideshow-controls" role="group" aria-label="Ship image slideshow">
+          <div
+            className="ship-slideshow-controls"
+            role="group"
+            aria-label={l10n('shipVisualContent.accessible.shipImageSlideshow')}
+          >
             <button
               type="button"
-              aria-label="Show current ship visual"
+              aria-label={l10n('shipVisualContent.accessible.showCurrentShip')}
               aria-pressed={!showPhoto}
               onClick={() => setShowPhoto(false)}
             >
-              Hull
+              {l10n('shipVisualContent.action.hull')}
             </button>
             <button
               type="button"
-              aria-label="Show matching ship photo"
+              aria-label={l10n('shipVisualContent.accessible.showMatchingShip')}
               aria-pressed={showPhoto}
               onClick={() => setShowPhoto(true)}
             >
-              Photo
+              {l10n('shipVisualContent.action.photo')}
             </button>
             <button
               type="button"
-              aria-label={slidePaused ? 'Resume ship slideshow' : 'Pause ship slideshow'}
+              aria-label={
+                slidePaused
+                  ? l10n('shipVisualContent.accessible.resumeShipSlideshow')
+                  : l10n('shipVisualContent.accessible.pauseShipSlideshow')
+              }
               aria-pressed={slidePaused}
               onClick={() => setSlidePaused((value) => !value)}
-              title="Alternates every 30 seconds"
+              title={l10n('shipVisualContent.title.alternatesEverySeconds')}
             >
               {slidePaused ? <Play size={12} /> : <Pause size={12} />}
             </button>
@@ -185,7 +200,8 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
           aria-expanded={toolsOpen}
           onClick={() => setToolsOpen(!toolsOpen)}
         >
-          3D model & viewer controls <span>{toolsOpen ? '−' : '+'}</span>
+          {l10n('shipVisualContent.action.dModelViewer')}
+          <span>{toolsOpen ? '−' : '+'}</span>
         </button>
       )}
       <div className={compact && !toolsOpen ? 'ship-toolbox collapsed' : 'ship-toolbox'}>
@@ -199,14 +215,16 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
               aria-pressed={spinning}
             >
               {spinning ? <Pause size={16} /> : <Play size={16} />}
-              {spinning ? 'Pause rotation' : 'Auto rotate'}
+              {spinning
+                ? l10n('shipVisualContent.action.pauseRotation')
+                : l10n('shipVisualContent.action.autoRotate')}
             </Button>
             <Button
               size="sm"
               variant="ghost"
               disabled={!ready || showPhoto}
               onClick={() => controls.current?.zoom(0.85)}
-              aria-label="Zoom in on ship"
+              aria-label={l10n('shipVisualContent.accessible.zoomShip')}
             >
               <ZoomIn size={18} />
             </Button>
@@ -215,7 +233,7 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
               variant="ghost"
               disabled={!ready || showPhoto}
               onClick={() => controls.current?.zoom(1.15)}
-              aria-label="Zoom out from ship"
+              aria-label={l10n('shipVisualContent.accessible.zoomOutShip')}
             >
               <ZoomOut size={18} />
             </Button>
@@ -226,7 +244,7 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
               onClick={() => controls.current?.reset()}
             >
               <RotateCcw size={16} />
-              Reset view
+              {l10n('shipVisualContent.action.resetView')}
             </Button>
           </div>
         )}
@@ -235,25 +253,27 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
             ref={fileInput}
             type="file"
             accept=".glb,.stl"
-            aria-label={`Import 3D model for ${name}`}
+            aria-label={l10n('shipVisualContent.accessible.importDModel', { name: String(name) })}
             onChange={(event) => void importFile(event.target.files?.[0])}
             hidden
           />
           <Button size="sm" variant="outline" onClick={() => fileInput.current?.click()}>
             <Upload size={16} />
-            {asset ? 'Replace mesh' : 'Import 3D mesh'}
+            {asset
+              ? l10n('shipVisualContent.action.replaceMesh')
+              : l10n('shipVisualContent.action.importDMesh')}
           </Button>
           {asset ? (
             <Button size="sm" variant="ghost" onClick={() => void remove()}>
-              Remove mesh
+              {l10n('shipVisualContent.action.removeMesh')}
             </Button>
           ) : (
-            <span className="subtle">GLB / STL · saved per hull</span>
+            <span className="subtle">{l10n('shipVisualContent.text.glbStlSaved')}</span>
           )}
         </div>
         {asset && (
           <p className="subtle ship-model-filename" title={asset.name}>
-            {asset.name} · drag to rotate, scroll to zoom
+            {l10n('shipVisualContent.message.dragRotateScroll', { name: asset.name })}
           </p>
         )}
         {message && (

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { isOneOf, keysOf } from '../../lib/closed-sets';
 import { memo, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
@@ -135,9 +136,9 @@ function SampleReadout({ chain }: { chain: BioChain }) {
   );
 }
 function Compass({ position, guidance, distanceUnit, northUp, waypoints }: ExobiologyView) {
+  const { t: l10n } = useTranslation('exobiology');
   const offset = northUp ? 0 : (position?.heading ?? 0);
-  if (!guidance || !position)
-    return <p>Waiting for a fresh surface position on the sampling body.</p>;
+  if (!guidance || !position) return <p>{l10n('compass.text.waitingForFresh')}</p>;
   const suggestion = guidance.heading;
   return (
     <>
@@ -205,10 +206,7 @@ function Compass({ position, guidance, distanceUnit, northUp, waypoints }: Exobi
           ]),
         ]}
       />
-      <p>
-        Distances follow the spherical surface model. Confirm terrain and sample eligibility in the
-        game.
-      </p>
+      <p>{l10n('compass.text.distancesFollowSpherical')}</p>
     </>
   );
 }
@@ -218,6 +216,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
 }: {
   openLayout: () => void;
 }) {
+  const { t: l10n } = useTranslation(['exobiology', 'common']);
   const [section, setSection] = useState<(typeof tabs)[number]>('Overview');
   const [data, setData] = useState<ExobiologyDetail | null>(null);
   const [notice, setNotice] = useState('');
@@ -367,8 +366,11 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
 
   return (
     <>
-      <h3>Exobiology Intelligence</h3>
-      <div className="tactical-hud-actions" aria-label="Exobiology Intelligence views">
+      <h3>{l10n('exobiologyIntelligence.heading.exobiologyIntelligence')}</h3>
+      <div
+        className="tactical-hud-actions"
+        aria-label={l10n('exobiologyIntelligence.accessible.exobiologyIntelligenceViews')}
+      >
         {tabs.map((tab) => (
           <Button
             key={tab}
@@ -382,7 +384,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
         ))}
       </div>
       {notice && <p role="status">{notice}</p>}
-      {!data && <p>Connect a live Commander to view recorded surveys or start an expedition.</p>}
+      {!data && <p>{l10n('exobiologyIntelligence.text.connectLiveCommander')}</p>}
       {section === 'Overview' && data && (
         <>
           <Readout
@@ -404,21 +406,21 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
           />
           {data.chain && <SampleReadout chain={data.chain} />}
           <Button variant="outline" onClick={openLayout}>
-            Open HUD layout editor
+            {l10n('exobiologyIntelligence.action.openHudLayout')}
           </Button>
         </>
       )}
       {section === 'Survey' && details && (
         <>
           {details.bodies.length === 0 && (
-            <p>Waiting for journal reports on bodies in the current system.</p>
+            <p>{l10n('exobiologyIntelligence.text.waitingForJournal')}</p>
           )}
           {details.bodies.map((body) => (
             <details key={body.key.address + ':' + body.key.id}>
               <summary>
                 {body.body || 'Body ' + body.key.id} ·{' '}
                 {body.signals === null
-                  ? 'Signals unreported'
+                  ? l10n('exobiologyIntelligence.text.signalsUnreported')
                   : body.signals + ' biological signals'}
               </summary>
               <Readout
@@ -435,9 +437,9 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
               />
               {body.identified.map((row, i) => (
                 <p key={i}>
-                  {row.species ?? 'Unknown species'}
+                  {row.species ?? l10n('exobiologyIntelligence.text.unknownSpecies')}
                   {row.variant ? ' · ' + row.variant : ''}
-                  {row.complete ? ' · Analysis observed' : ''}
+                  {row.complete ? l10n('exobiologyIntelligence.text.analysisObserved') : ''}
                 </p>
               ))}
             </details>
@@ -446,12 +448,12 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
       )}
       {section === 'Catalogue' && (
         <>
-          <Field label="Search biological reference">
+          <Field label={l10n('exobiologyIntelligence.label.searchBiologicalReference')}>
             <input value={filter} onChange={(event) => setFilter(event.target.value)} />
           </Field>
-          <Field label="Genus">
+          <Field label={l10n('exobiologyIntelligence.label.genus')}>
             <select value={genus} onChange={(event) => setGenus(event.target.value)}>
-              <option value="">All genera</option>
+              <option value="">{l10n('exobiologyIntelligence.option.allGenera')}</option>
               {[...new Set(datasets.map((row) => row.genus))].sort().map((key) => (
                 <option key={key} value={key}>
                   {key}
@@ -459,10 +461,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
               ))}
             </select>
           </Field>
-          <p>
-            Reference values and spacing from the bundled EDDI facts catalogue. Dataset
-            EDDI-facts-2026-10-23.
-          </p>
+          <p>{l10n('exobiologyIntelligence.text.referenceValuesSpacing')}</p>
           {matches.map((row) => (
             <details key={row.id}>
               <summary>{row.name}</summary>
@@ -483,7 +482,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
       )}
       {section === 'Navigation' && data && (
         <>
-          <h4>Biological compass</h4>
+          <h4>{l10n('exobiologyIntelligence.heading.biologicalCompass')}</h4>
           <Readout
             values={[
               ['Position', data.position ? coordinates(data.position.point) : 'Unavailable'],
@@ -495,15 +494,19 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
           <Compass {...data} />
           {data.chain?.positions.map((point, index) => (
             <p key={index}>
-              Sample {index + 1} · {point ? coordinates(point) : 'Coordinate unavailable'}
+              {l10n('exobiologyIntelligence.text.sample')}
+              {index + 1} ·{' '}
+              {point
+                ? coordinates(point)
+                : l10n('exobiologyIntelligence.text.coordinateUnavailable')}
             </p>
           ))}
-          <h4>Surface waypoints</h4>
+          <h4>{l10n('exobiologyIntelligence.heading.surfaceWaypoints')}</h4>
           {data.waypoints?.map((point) => (
             <div key={point.id} className="tactical-hud-actions">
               <span>
-                {point.name} · {surfaceDistance(point.distanceM, data.distanceUnit)} at{' '}
-                {degrees(point.bearing)}
+                {point.name} · {surfaceDistance(point.distanceM, data.distanceUnit)}
+                {l10n('exobiologyIntelligence.text.at')} {degrees(point.bearing)}
               </span>
               <Button
                 size="sm"
@@ -511,18 +514,18 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                 disabled={busy}
                 onClick={() => void control('removeWaypoint', point.id)}
               >
-                Remove
+                {l10n('common:actions.remove')}
               </Button>
             </div>
           ))}
-          <Field label="Waypoint name">
+          <Field label={l10n('exobiologyIntelligence.label.waypointName')}>
             <input
               maxLength={80}
               value={waypoint.name}
               onChange={(event) => setWaypoint({ ...waypoint, name: event.target.value })}
             />
           </Field>
-          <Field label="Waypoint latitude">
+          <Field label={l10n('exobiologyIntelligence.label.waypointLatitude')}>
             <input
               type="number"
               step="any"
@@ -532,7 +535,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
               onChange={(event) => setWaypoint({ ...waypoint, latitude: event.target.value })}
             />
           </Field>
-          <Field label="Waypoint longitude">
+          <Field label={l10n('exobiologyIntelligence.label.waypointLongitude')}>
             <input
               type="number"
               step="any"
@@ -555,7 +558,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                   });
               }}
             >
-              Use current position
+              {l10n('exobiologyIntelligence.action.useCurrentPosition')}
             </Button>
             <Button
               disabled={
@@ -573,7 +576,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                 })
               }
             >
-              Save waypoint
+              {l10n('exobiologyIntelligence.action.saveWaypoint')}
             </Button>
           </div>
         </>
@@ -595,8 +598,8 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
               ['Sale lines needing reconciliation', data.incompleteSales],
             ]}
           />
-          <p>First-logged eligibility remains unverified until Vista Genomics records a payment.</p>
-          <h4>Organic records</h4>
+          <p>{l10n('exobiologyIntelligence.text.firstLoggedEligibility')}</p>
+          <h4>{l10n('exobiologyIntelligence.heading.organicRecords')}</h4>
           {details.ledger.map(({ entry, bodyName }) => (
             <details key={entry.id}>
               <summary>
@@ -619,24 +622,32 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                       variant="outline"
                       onClick={() => void control('reconcile', { id: entry.id, status })}
                     >
-                      Mark {status}
+                      {l10n('exobiologyIntelligence.action.mark')}
+                      {status}
                     </Button>
                   ))}
                 </div>
               )}
             </details>
           ))}
-          <h4>Vista Genomics sales</h4>
+          <h4>{l10n('exobiologyIntelligence.heading.vistaGenomicsSales')}</h4>
           {details.sales.map((sale) => (
             <details key={sale.id}>
               <summary>
-                {moment(sale.at)} · {sale.station ?? sale.system ?? 'Station unreported'}
+                {moment(sale.at)} ·{' '}
+                {sale.station ??
+                  sale.system ??
+                  l10n('exobiologyIntelligence.text.stationUnreported')}
               </summary>
               {sale.lines.map((line, index) => (
                 <p key={index}>
-                  {line.species ?? 'Species unreported'} · {credits(line.base)} base ·{' '}
-                  {credits(line.bonus)} bonus ·{' '}
-                  {line.matched ? 'Unique recorded match' : 'Attribution unresolved'}
+                  {line.species ?? l10n('exobiologyIntelligence.text.speciesUnreported')} ·{' '}
+                  {credits(line.base)}
+                  {l10n('exobiologyIntelligence.text.base')} {credits(line.bonus)}
+                  {l10n('exobiologyIntelligence.text.bonus')}{' '}
+                  {line.matched
+                    ? l10n('exobiologyIntelligence.text.uniqueRecordedMatch')
+                    : l10n('exobiologyIntelligence.text.attributionUnresolved')}
                 </p>
               ))}
             </details>
@@ -645,7 +656,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
       )}
       {section === 'Expeditions' && details && (
         <>
-          <Field label="Expedition name">
+          <Field label={l10n('exobiologyIntelligence.label.expeditionName')}>
             <input
               maxLength={80}
               value={expeditionName}
@@ -658,7 +669,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                 disabled={busy || !expeditionName.trim()}
                 onClick={() => void control('start', expeditionName)}
               >
-                Start expedition
+                {l10n('exobiologyIntelligence.action.startExpedition')}
               </Button>
             ) : (
               <>
@@ -668,15 +679,15 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                   disabled={busy || !expeditionName.trim()}
                   onClick={() => void control('rename', expeditionName)}
                 >
-                  Rename expedition
+                  {l10n('exobiologyIntelligence.action.renameExpedition')}
                 </Button>
                 {trip.status === 'active' ? (
                   <Button disabled={busy} onClick={() => void control('pause')}>
-                    Pause expedition
+                    {l10n('exobiologyIntelligence.action.pauseExpedition')}
                   </Button>
                 ) : (
                   <Button disabled={busy} onClick={() => void control('resume')}>
-                    Resume expedition
+                    {l10n('exobiologyIntelligence.action.resumeExpedition')}
                   </Button>
                 )}
                 {trip.status !== 'awaitingSale' && (
@@ -685,18 +696,18 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                     disabled={busy}
                     onClick={() => void control('awaitSale')}
                   >
-                    Await Vista sale
+                    {l10n('exobiologyIntelligence.action.awaitVistaSale')}
                   </Button>
                 )}
                 <Button variant="outline" disabled={busy} onClick={() => void control('complete')}>
-                  Complete expedition
+                  {l10n('exobiologyIntelligence.action.completeExpedition')}
                 </Button>
               </>
             )}
           </div>
           {selected && (
             <>
-              <Field label="View expedition">
+              <Field label={l10n('exobiologyIntelligence.label.viewExpedition')}>
                 <select
                   value={selected.id}
                   onChange={(event) => setExpeditionId(event.target.value)}
@@ -728,7 +739,8 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
               <div className="tactical-hud-actions">
                 {(['json', 'csv', 'txt'] as const).map((format) => (
                   <Button key={format} variant="outline" onClick={() => exportTrip(format)}>
-                    Export {format.toUpperCase()}
+                    {l10n('exobiologyIntelligence.action.export')}
+                    {format.toUpperCase()}
                   </Button>
                 ))}
               </div>
@@ -738,7 +750,10 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
       )}
       {section === 'Preferences' && settings && (
         <>
-          <div className="tactical-hud-actions" aria-label="Exobiology presets">
+          <div
+            className="tactical-hud-actions"
+            aria-label={l10n('exobiologyIntelligence.accessible.exobiologyPresets')}
+          >
             {Object.entries(presets).map(([label, preset]) => (
               <Button
                 key={label}
@@ -772,7 +787,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
               <span>{label}</span>
             </label>
           ))}
-          <Field label="Distance units">
+          <Field label={l10n('exobiologyIntelligence.label.distanceUnits')}>
             <select
               value={settings.distanceUnit}
               disabled={busy}
@@ -809,12 +824,9 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
               </select>
             </Field>
           ))}
-          <p>
-            On-foot and SRV eligibility are in Visibility. Panel position and visibility are in the
-            Layout editor.
-          </p>
+          <p>{l10n('exobiologyIntelligence.text.footSrvEligibility')}</p>
           <Button variant="outline" onClick={openLayout}>
-            Open HUD layout editor
+            {l10n('exobiologyIntelligence.action.openHudLayout')}
           </Button>
         </>
       )}
@@ -832,11 +844,11 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
           )}
           {details && (
             <Button variant="outline" onClick={exportDiagnostics}>
-              Export redacted diagnostics
+              {l10n('exobiologyIntelligence.action.exportRedactedDiagnostics')}
             </Button>
           )}
-          <h4>Isolated replay</h4>
-          <Field label="Exobiology replay scenario">
+          <h4>{l10n('exobiologyIntelligence.heading.isolatedReplay')}</h4>
+          <Field label={l10n('exobiologyIntelligence.label.exobiologyReplayScenario')}>
             <select
               value={replayScenario}
               disabled={busy}
@@ -856,21 +868,21 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
           </Field>
           <div className="tactical-hud-actions">
             <Button disabled={!desktop || busy} onClick={() => void replayTo(0)}>
-              Load replay
+              {l10n('exobiologyIntelligence.action.loadReplay')}
             </Button>
             <Button
               variant="outline"
               disabled={busy || !replay || replayStep === 0}
               onClick={() => void replayTo(replayStep - 1)}
             >
-              Previous event
+              {l10n('exobiologyIntelligence.action.previousEvent')}
             </Button>
             <Button
               variant="outline"
               disabled={busy || !replay || replayStep >= replay.eventCount}
               onClick={() => void replayTo(replayStep + 1)}
             >
-              Next event
+              {l10n('exobiologyIntelligence.action.nextEvent')}
             </Button>
           </div>
           {replay && (
@@ -888,7 +900,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
           )}
           {details && (
             <details>
-              <summary>Reconciliation history</summary>
+              <summary>{l10n('exobiologyIntelligence.text.reconciliationHistory')}</summary>
               {details.audit.map((row, i) => (
                 <p key={row.at + ':' + i}>
                   {moment(row.at)} · {row.event}

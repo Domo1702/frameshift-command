@@ -56,6 +56,10 @@ export function useExobiologyCommunity(
           category: 'exobiology',
           severity: 'potential',
           title: 'Community-known organism',
+          localizedCopy: {
+            title: 'events.community',
+            detail: { key: 'events.communityDetail', values: { name } },
+          },
           description: `${name} · Previously reported; observation date unknown. Not confirmed by this Commander.`,
           system: c?.system?.StarSystem,
           systemKey: notificationSystemKey(c),

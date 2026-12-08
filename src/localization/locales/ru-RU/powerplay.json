@@ -1,0 +1,376 @@
+{
+  "powerplayOperations": {
+    "accessible": {
+      "powerplayOperations": "Powerplay Операции",
+      "powerplayWorkspaceViews": "Powerplay просмотров рабочего места",
+      "powerplaySearchFilters": "Powerplay поисковые фильтры",
+      "powerplaySystemName": "Powerplay Системное имя",
+      "powerplayReferenceSystem": "Powerplay Референтная система",
+      "useCurrentSystem": "Используйте текущую систему в качестве ссылки",
+      "powerplaySearchRadius": "Powerplay радиус поиска",
+      "powerplayPowerFilter": "Powerplay Фильтр питания",
+      "powerplayStateFilter": "Powerplay Государственный фильтр",
+      "powerplayEvidenceFreshness": "Powerplay доказательства свежести",
+      "powerplayTargetType": "Powerplay Тип цели",
+      "powerplaySort": "Powerplay разновидности",
+      "inspect": "Просмотр {{name}}",
+      "networkSystemSelection": "Выбор сетевой системы"
+    },
+    "heading": {
+      "powerplay": "PowerPlay →",
+      "locationUnknown": "Местоположение неизвестно",
+      "noMatchingRecorded": "Не совпадает с записанными системами"
+    },
+    "text": {
+      "commanderOperationsPledge": "Операции командования · обещания, территориальное и стратегическое планирование",
+      "simulatedReplay": "Симулированная репродукция",
+      "personalJournalIntelligence": "Персональный журнал интеллект",
+      "cmdr": "ЦМДР {{name}}",
+      "noCommanderSelected": "Никакого командира не выбрали",
+      "loadingPowerplayWorkspace": "Загрузка Powerplay рабочего пространства…",
+      "journalObservation": "Журнал наблюдения",
+      "noPledgeEvidence": "Нет обещанных доказательств",
+      "affiliationUnknown": "Афилирование неизвестно",
+      "personalPledgeIndependent": "Личная обязанность · независимая от контрольной силы системы",
+      "recordedLoyaltyRank": "Рекорд лояльности",
+      "recordedMerits": "Записи заслуг",
+      "powerplayGuide": "Powerplay водитель",
+      "rankInitialAssignments": "Ранг 0 · первоначальные задания ворота. завершение заданий не устанавливается этими журнальными полями.",
+      "nextRankReference": "Следующая статьяРанговый референтный порог",
+      "referenceThresholdReached": "Референтный порог достигнут. рейтинг, сообщённый в журнале, остается авторитетным; требования к стартам или поздние обновления могут все еще оставаться в ожидании.",
+      "rankProgressNeeds": "Прогресс ранга требует поддерживаемого Powerplay 2.0 ранга и баланса заслуг. наследие или отсутствующие наблюдения не конвертируются в текущие ранги.",
+      "observedMeritChanges": "Заметные изменения заслуг · текущее обещание",
+      "observedSessionChanges": "Заметные изменения сеанса",
+      "localSystemCoverage": "Местная система покрытия",
+      "nextScheduledTerritorial": "Следующая Планированный территориальный тик · UTC",
+      "referenceSchedule": "Референтный график",
+      "noPowerplaySystem": "No Powerplay системные наблюдения записаны. соедините свой журнал и посетите систему.",
+      "searchSystems": "Системы поиска",
+      "referenceSystem": "Референтная система",
+      "searchRadius": "Поиск радиуса",
+      "selectedPower": "Выбранная власть",
+      "controllingPower": "Контрольная сила",
+      "state": "Государство",
+      "evidenceFreshness": "Доказательство свежести",
+      "targetType": "Тип целевого",
+      "sort": "Сорт",
+      "localObservations": "Местные наблюдения",
+      "system": "Система",
+      "distance": "Расстояние",
+      "powerState": "Власть / государство",
+      "userSavedTarget": "Пользователь-спасенная цель",
+      "ly": "{{value}} LY",
+      "unknownController": "Неизвестный контролер",
+      "searchUsesAvailable": "Поиск использует ваши имеющиеся наблюдения. посетить системы, чтобы добавить доказательства, корректировать фильтры, или проверять спасенные цели.",
+      "userSavedTargetPriorityNotes": "Пользователь-спасенная цель.Приоритет и заметки – это ваш план.",
+      "selectRecordedSystem": "Выберите зарегистрированную систему для проверки ее доказательств.",
+      "selectedNetworkSystem": "Выбранная сетевая система; ",
+      "matchingObservations": " Соответствующие наблюдения",
+      "personalJournalFacts": "Личные факты журнала, правила ссылок и гипотетические сценарии остаются отдельными.",
+      "powerManagementReward": "Управление энергией и претензии на вознаграждение происходят в Elite Dangerous . FrameShift не обещает, дефект или оставляет за вас власть.",
+      "localJournalObservations": "Местные журнальные наблюдения доступны офлайн и никогда не загружаются этим модулем. Пожилые записи показывают их первоначальную дату наблюдения. Недельный граничный флаг свидетельствует о территориальных доказательствах, как сталь без восстановления личных заслуг.",
+      "elitehubVaultRead": "EliteHub Vault читает только GraphQL доступен через визию Intelligence с отдельным согласием. старые системы, цели и стратегии визиты продолжают использовать ваши местные журнальные наблюдения. EDPowerPlay является публичной механики ссылки, а не интегрированный источник данных. Нет бездокументированных конечных точек, портретов, логотипов или галактических наборов данных копируется.",
+      "rulesPp2Local": "Правила: pp2-local-2026-10-23.Прогрессия является референтным расчетом; записанный рейтинг остается авторитетным.",
+      "frontierJournalManual": "Фронтирующий дневник (Legacy Schema Baseline)",
+      "edcdPowerplayEvent": "EDCD Powerplay 2.0 Просмотр схемы событий",
+      "publicSupportRange": "Механика общественного поддержания",
+      "playerObservedRank": "Референт прогрессирования ранга, наблюдаемый игроком",
+      "limitedRewardReference": "Ограниченная награда",
+      "observationColumn": "Заметим"
+    },
+    "action": {
+      "retryLoad": "Возвратные нагрузки",
+      "powerInformation": "Силовая информация",
+      "viewAllFilter": "Смотреть все / Фильтр",
+      "fullIntelligence": "Полная интеллект",
+      "searchTargets": "Цели поиска",
+      "searchSystems": "Системы поиска",
+      "openCommunityIntelligence": "Открытая общественная интеллект",
+      "previous": "Предыдущий",
+      "saveAsTarget": "Спасти как цель",
+      "sourcesCoverage": "Источники и покрытие",
+      "refreshLocalView": "Обновление местного видения"
+    },
+    "title": {
+      "pledgedPower": "Разрушенная власть",
+      "cycleIdentifierUnavailable": "Цикл идентификатора недоступен",
+      "meritActivity": "Заслуженная деятельность",
+      "currentSystem": "Текущая система",
+      "savedTargetsRetained": "Спасенные цели сохраняются за пределами радиуса поиска",
+      "targetSystems": "Целевые системы",
+      "systems": "Системы",
+      "targetDetails": "Целевые детали",
+      "systemIntelligence": "Системная интеллект",
+      "powerplayMeritHistory": "Powerplay История заслуг",
+      "powerplaySystemIntelligence": "Powerplay Системная интеллект",
+      "powerInformation": "Силовая информация",
+      "powerplaySourcesCoverage": "Powerplay Источники и покрытие"
+    },
+    "placeholder": {
+      "searchRecordedSystems": "Поиск записанных систем…"
+    },
+    "option": {
+      "pledgeAny": "Ваше обещание / Any",
+      "anyPower": "Любая власть",
+      "allRecordedStates": "Все зарегистрированные государства",
+      "noRecordedSystems": "Нет записанных систем",
+      "ly": " · {{value}} LY"
+    },
+    "message": {
+      "observed": "Просмотрено {{value}}",
+      "rankObservation": "Рейтинг наблюдений: {{value}}",
+      "observedBalance": "Обнаруженный баланс: {{value}}",
+      "merits": "{{value}} заслуг · {{value2}} {{value3}} осталось",
+      "systems": "{{length}} системы",
+      "available": "{{length}} доступны",
+      "records": "{{length}} записей · {{length2}} спасенные цели",
+      "recordsHaveUnknown": "{{unknownDistances}} записи имеют неизвестные координаты и не могут проходить радиус-фильтр."
+    }
+  },
+  "targetNotes": {
+    "text": {
+      "myPriority": "Мой приоритет",
+      "myTargetNotes": "Мои целевые ноты",
+      "notesSavedLocally": "Записи спасены локально."
+    },
+    "accessible": {
+      "savedTargetPriority": "Сбереженный приоритет",
+      "targetNotes": "Целевые ноты"
+    },
+    "action": {
+      "saveNotes": "Сохранить ноты",
+      "removeTarget": "Удаление цели"
+    },
+    "message": {
+      "saved": "{{length}} / 500 · спас {{value2}}"
+    }
+  },
+  "powerPortrait": {
+    "accessible": {
+      "powerPortraitUnavailable": "Потенциальный портрет недоступен"
+    },
+    "alt": {
+      "portrait": "{{name}} Портрет"
+    }
+  },
+  "powerplayIntelligence": {
+    "accessible": {
+      "powerplayIntelligence": "Powerplay 2.0 Интелигентность",
+      "elitehubSearchFilters": "Поисковые фильтры EliteHub",
+      "referenceSystem": "Референтная система",
+      "exactSystemName": "Точное название системы (опциональное)",
+      "controllingPower": "Контроль силы",
+      "reportedState": "Сообщенное государство",
+      "searchRadius": "Поиск радиуса",
+      "vulnerability": "Уязвимость",
+      "scrollableCommunitySystem": "Скалируемая система сообщества",
+      "inspectCommunity": "Инспекционное сообщество {{name}}"
+    },
+    "title": {
+      "commanderPowerplayStatus": "Командир Powerplay статус",
+      "noVulnerabilityField": "Не существует поле уязвимости в проверенной схеме EliteHub",
+      "powerplaySystemReports": "Powerplay Системные отчеты",
+      "selectedSystemDetails": "Выбранные детали системы",
+      "currentSystemLocal": "Текущая система · Местный журнал наблюдения"
+    },
+    "text": {
+      "powerplayIntelligenceSettings": " Powerplay Настройки разведки",
+      "referenceSystem": "Референтная система",
+      "exactSystemName": "Точное название системы (опциональное)",
+      "controllingPower": "Контроль силы",
+      "reportedState": "Сообщенное государство",
+      "searchRadius": "Поиск радиуса",
+      "vulnerability": "Уязвимость",
+      "replayLocalEvidence": "Репродуцировать · местные доказательства только",
+      "intelligenceDisabled": "Интелигентный инвалид",
+      "communityDataDisabled": "Объединенные данные инвалиды",
+      "loadingElitehubReports": "Об этом сообщает EliteHub…",
+      "cachedCommunityReports": "Скрытые сообщественные отчеты",
+      "communityReported": "Сообщество сообщается",
+      "noCommunityReports": "Объединенных сообществ не загружены",
+      "retrievedCacheExpires": "Обновлено {{value}} · кеш истекает {{value2}}",
+      "enableCommunityData": "Допустить данные сообщества в вышеупомянутых настройках для поиска EliteHub.",
+      "sortReports": "Сорт отчетов",
+      "unavailable": "Недоступные",
+      "cached": "Закрытое ",
+      "elitehubVault": "Элитхуб ваут",
+      "loadingReports": "Загруженные отчеты…",
+      "noMatchingReports": "Нет соответствующих отчетов на этой странице/радиусе поставщика. пропущенные данные не означают, что они не подтверждены.",
+      "noCommunityData": "Данных об сообществе нет. статус журнала остается доступным.",
+      "refreshingSelectedSystem": "Выбор выбранной системы освещения…",
+      "noAcquisitionConflict": "Никаких конфликтных данных по приобретению в этом результате. обновлять данные системы для детального просмотра.",
+      "sourcesDisagree": "Источники не согласны",
+      "noReliableVulnerability": "Только уровень прогресса и укрепление/уничтожение не устанавливают порога уязвимости или объективный приоритет.",
+      "selectAvailableCommunity": "Выберите доступный сообщественный отчет, чтобы проверить его.",
+      "localJournalEvidence": "Доказательства местного дневника остаются авторитетными для вашего Командера. вышеуказанные сообщественные отчеты являются отдельными наблюдениями; отсутствующего контролера не рассматривается как непредсказуемого.",
+      "cachedElitehubVault": "Скриншоты EliteHub Vault",
+      "communityReportedElitehub": "Объединенные сообщества · EliteHub Vault",
+      "currentSystemSources": "Дальнейшие источники системы не согласны",
+      "noCommunityObservation": "Нет общественных наблюдений, доступных для текущей системы.",
+      "evidenceCached": "Закрыто"
+    },
+    "action": {
+      "useCurrentSystem": "Используйте текущую систему",
+      "usePreferredFilters": "Используйте предпочтительные фильтры",
+      "searchCommunitySystems": "Системы поиска сообщества",
+      "refreshReports": "Обновление отчетов",
+      "firstPage": "Первая страница",
+      "nextProviderPage": "Следующая страница Провайдер",
+      "refreshSystemData": "Обновление системных данных"
+    },
+    "placeholder": {
+      "fullNameLeave": "Полное имя, или оставить белый вблизи"
+    },
+    "option": {
+      "allPowers": "Все силы",
+      "allStates": "Все государства",
+      "distance": "Расстояние",
+      "name": "Название",
+      "lastReportedUpdate": "Последнее обновление"
+    },
+    "heading": {
+      "reportedAcquisitionConflicts": "Объявлены конфликты по приобретению",
+      "strategicOpportunities": "Стратегические возможности",
+      "currentSystemCommunity": "Современная система · Объединенное наблюдение"
+    },
+    "message": {
+      "radiusReportsProvider": "{{length}} In-radio отчеты · Страницы поставщика содержат до 25",
+      "journal": "Журнал {{value}} · сообщество {{value2}} {{value3}}"
+    },
+    "label": {
+      "copySystem": "Система копирования",
+      "copyCoordinates": "Копирование координатов"
+    }
+  },
+  "powerplayNetwork": {
+    "title": {
+      "strategicNetworkObserved": "Стратегическая сеть · наблюдаемое покрытие",
+      "strategicAssessment": "Стратегическая оценка"
+    },
+    "accessible": {
+      "zoomNetworkOut": "Zoom Network выходит",
+      "zoomNetwork": "Зом сети в",
+      "powerplaySupportNetwork": "Powerplay Сеть поддержки, схематическое расположение",
+      "selectNetworkSystem": "Выберите сетевую систему {{name}}",
+      "modelledSupportScenario": "Моделированный сценарий поддержки"
+    },
+    "action": {
+      "resetView": "Посмотреть Reset"
+    },
+    "text": {
+      "strongholdLy": "Силовая · 30 LY",
+      "fortifiedLy": "Укрепленный · 20 LY",
+      "exploited": "Использован",
+      "observedSamePower": "Обнаружены одноядерные взаимоотношения поддержки, рассчитанные с использованием трехмерных координатов",
+      "noCurrentCycle": "Нет систем текущего цикла с действительными координатами в имеющемся покрытии.",
+      "schematicPositionsLinks": "Схематические позиции; ссылки используют реальное 3D расстояние. До 14 близлежащих узлов и 180 видимых ссылок. Выключены наблюдения по старшему циклу. География неполна; отсутствующая поддержка ссылка не является доказательством того, что никакой поддержки нет.",
+      "anchorDependent": "Андорра зависима",
+      "distance": "Расстояние",
+      "range": "Ранг",
+      "noSupportDependencies": "Никаких поддерживающих зависимостей, установленных для этого подбора.",
+      "modelledScenario": "Моделированный сценарий",
+      "headquartersCannotModelled": "Штаб-квартира не может быть моделирована как удаляемая поддерживающая анкерка.",
+      "chooseCurrentSupport": "Выберите текущий анкер поддержки для проверки сценария потери или снижения.",
+      "noLossAll": "Не было установлено никакой потери всей известной поддержки. альтернативные наблюдаемые анкеры могут оставаться.",
+      "selectSystemInspect": "Выберите систему для проверки ее зарегистрированной сети.",
+      "insufficientGeographicCoverage": "Недостаточное географическое покрытие для полного прогноза каскада. Этот модель не предусматривает падения системы, будущего влияния, контрольных баллов или шансов на успех. Необычные анкеры и поздние изменения цикла могут изменить результат.",
+      "publicMechanicsReference": "Публичная механика ссылки"
+    },
+    "heading": {
+      "supportDependencies": "Поддержка зависимости",
+      "potentialImpact": "Потенциальный эффект"
+    },
+    "message": {
+      "lySupportRange": "{{value}} LY · {{radius}} LY поддерживающий диапазон",
+      "hypothetical": "Гипотетический · {{value}}",
+      "recordedDependentsLose": "{{length}} зарегистрированные зависимые теряют всю поддержку, наблюдаемую в этом сценарии"
+    }
+  },
+  "pPSource": {
+    "text": {
+      "journalConfirmed": "Журнал подтвердил",
+      "cachedJournalObservation": "Закрытый дневник наблюдения"
+    }
+  },
+  "powerSystemDetails": {
+    "text": {
+      "controllingPowerUnknown": "Контрольная мощность неизвестная",
+      "stateUnknown": "Государство неизвестно",
+      "controlProgressRecorded": "Контрольный прогресс – это зафиксированный уровень прогресса, а не доля галактического влияния."
+    },
+    "heading": {
+      "recordedAcquisitionProgress": "Рекордный прогресс приобретения"
+    },
+    "action": {
+      "openSystemSearch": "Открытая система поиска",
+      "savedTarget": "Спасенная цель",
+      "saveTarget": "Спасти цель",
+      "fullIntelligence": "Полная интеллект",
+      "openMining": "Открытое минное",
+      "openCommodities": "Открытые товары"
+    }
+  },
+  "powerRewards": {
+    "title": {
+      "powerRewards": "Награды мощности"
+    },
+    "text": {
+      "rewardReference": "Референт награды ",
+      "signatureModuleLoyalty": "Подписанный модуль · лояльность ранг ",
+      "eligibilityUnknown": "Квалификация неизвестна",
+      "eligiblePurchase": "Подлежат приобретению",
+      "rankRequirementNot": "Требования к рангу еще не соблюдены",
+      "recordedFitted": "Записанный фиксирован: ",
+      "yes": "Да",
+      "notEstablished": "Не устанавливается",
+      "recordedStorage": "Записан в хранилище: ",
+      "selectJournalConfirmed": "Выберите журнальный подтвержденный договор, чтобы проверить его модуль подписки.",
+      "limitedReferenceList": "Ограниченный список ссылок. Другие преимущества рейтинга и контент в упаковке не каталогизируются здесь. Пригодность не доказывает собственности, акций или претендуемого вознаграждения."
+    },
+    "action": {
+      "findOutfitting": "Найти в Outfitting"
+    }
+  },
+  "powerHistory": {
+    "text": {
+      "system": "Система",
+      "activity": "Активность",
+      "power": "Власть",
+      "from": "От",
+      "to": "Для",
+      "currentRecordedSession": "Текущая записанная сессия",
+      "loadingIndexedHistory": "Загрузка индексированной истории…",
+      "time": "Время",
+      "systemActivity": "Система / деятельность",
+      "meritChange": "Заслуги изменения",
+      "evidence": "Доказательства",
+      "unattributed": "Непризнанный",
+      "contextLocation": " • Контекстное местоположение:",
+      "total": " · В целом : ",
+      "journalConfirmed": "Журнал подтвердил",
+      "cachedJournal": "Закрытый журнал",
+      "noMatchingPowerplay": "Никакой совместимой работы Powerplay не зарегистрировано.",
+      "meritChangesReconcile": "Заслуги меняются, согласуются последовательные общие балансы.Отчеты о наградах сохраняются отдельно.Недостаточный присчет не присваивается предполагаемой деятельности."
+    },
+    "accessible": {
+      "historySystem": "Историческая система",
+      "historyActivity": "Историческая деятельность",
+      "historyPower": "Историческая власть",
+      "historyDate": "История с даты",
+      "toDate": "История до даты"
+    },
+    "option": {
+      "allActivities": "Все мероприятия"
+    },
+    "action": {
+      "previous": "Предыдущий"
+    },
+    "message": {
+      "reportedAward": "Объявленная награда: {{value}}",
+      "recordsPage_one": "{{count}} запись · страница {{page}}",
+      "recordsPage_few": "{{count}} записи · страница {{page}}",
+      "recordsPage_many": "{{count}} записей · страница {{page}}",
+      "recordsPage_other": "{{count}} записи · страница {{page}}"
+    }
+  }
+}

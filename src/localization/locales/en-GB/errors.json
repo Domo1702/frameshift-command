@@ -1,0 +1,14 @@
+{
+  "languageSave": "Could not save your language settings.",
+  "language": {
+    "unavailable": "Language settings unavailable",
+    "mainWindow": "Change language settings from the main window",
+    "unsupported": "Choose a supported language"
+  },
+  "native": {
+    "startupRecovery": "FrameShift Command failed to initialize. See database recovery guidance in README.",
+    "renderingStopped": "FrameShift Command — renderer stopped; close and reopen the app",
+    "hudRuntimeMissing": "Tactical HUD runtime binary is missing from this FrameShift build",
+    "hudCompositionLost": "Renderer lost the composition surface"
+  }
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Gem, RefreshCw } from 'lucide-react';
 import {
@@ -34,6 +35,7 @@ export function NearbyMiningSpots({
   demo: boolean;
   enabled: boolean;
 }) {
+  const { t: l10n } = useTranslation(['mining', 'common']);
   const now = useNow();
   const [commodity, setCommodity] = useState('All');
   const savedRadius = useApp((s) => normalizeSearchRadius(s.searchRadii.mining));
@@ -54,21 +56,27 @@ export function NearbyMiningSpots({
       <div
         className="mining-candidate-context"
         role="group"
-        aria-label="Mining search controls"
-        title={`Nearby mining from ${origin || 'unknown location'} within ${formatNumber(radius)} LY. Mapped current-system hotspots and recent nearby reports are preferred.`}
+        aria-label={l10n('nearbyMiningSpots.accessible.miningSearchControls')}
+        title={l10n('nearbyMiningSpots.title.nearbyMiningWithin', {
+          value: origin || 'unknown location',
+          radius: formatNumber(radius),
+        })}
       >
         <label className="mining-radius-label">
-          <span>Search range</span>
-          <SearchRadiusSelect kind="mining" label="Dashboard mining search radius" />
+          <span>{l10n('nearbyMiningSpots.text.searchRange')}</span>
+          <SearchRadiusSelect
+            kind="mining"
+            label={l10n('nearbyMiningSpots.label.dashboardMiningSearch')}
+          />
         </label>
         <label className="mining-commodity-label">
-          <span>Commodity</span>
+          <span>{l10n('nearbyMiningSpots.text.commodity')}</span>
           <select
-            aria-label="Dashboard mining commodity"
+            aria-label={l10n('nearbyMiningSpots.accessible.dashboardMiningCommodity')}
             value={commodity}
             onChange={(event) => setCommodity(event.target.value)}
           >
-            <option value="All">All commodities</option>
+            <option value="All">{l10n('nearbyMiningSpots.option.allCommodities')}</option>
             {miningTargets.map((material) => (
               <option key={material} value={material}>
                 {material}
@@ -79,7 +87,7 @@ export function NearbyMiningSpots({
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Refresh mining hotspots"
+          aria-label={l10n('nearbyMiningSpots.accessible.refreshMiningHotspots')}
           disabled={!scan?.eligible || scan.busy}
           onClick={() => scan?.refresh()}
         >
@@ -89,22 +97,22 @@ export function NearbyMiningSpots({
       <div
         className="mining-candidates-list"
         role="region"
-        aria-label="Nearby Mining Hotspots"
+        aria-label={l10n('nearbyMiningSpots.accessible.nearbyMiningHotspots')}
         aria-busy={scan?.busy ?? false}
         tabIndex={0}
       >
         <div
           role="table"
-          aria-label="Mining opportunities"
+          aria-label={l10n('nearbyMiningSpots.accessible.miningOpportunities')}
           className="opportunity-table mining-table"
         >
           <div role="row" className="opportunity-columns">
-            <span role="columnheader">Commodity</span>
-            <span role="columnheader">Ring / system</span>
-            <span role="columnheader">Reserves</span>
-            <span role="columnheader">Source</span>
-            <span role="columnheader">Distance</span>
-            <span role="columnheader">Action</span>
+            <span role="columnheader">{l10n('nearbyMiningSpots.text.commodity')}</span>
+            <span role="columnheader">{l10n('nearbyMiningSpots.text.ringSystem')}</span>
+            <span role="columnheader">{l10n('nearbyMiningSpots.text.reserves')}</span>
+            <span role="columnheader">{l10n('nearbyMiningSpots.text.source')}</span>
+            <span role="columnheader">{l10n('nearbyMiningSpots.text.distance')}</span>
+            <span role="columnheader">{l10n('nearbyMiningSpots.text.action')}</span>
           </div>
           <div role="rowgroup">
             {rows
@@ -116,7 +124,15 @@ export function NearbyMiningSpots({
                   key={row.material}
                   title={
                     row.spot
-                      ? `${row.spot.source} hotspot · Observed ${formatTime(row.spot.observed)}${row.spot.reserve ? ` · Reserves ${row.spot.reserve}` : ''}${row.spot.source === 'Reported' && row.result ? ` · ${Date.parse(row.result.expires_at) < now ? 'Stale cached report' : row.result.classification === 'CACHED' ? 'Cached report' : 'Community report'} · Retrieved ${formatTime(row.result.retrieved_at)}` : ''}`
+                      ? l10n('nearbyMiningSpots.title.hotspotObserved', {
+                          source: row.spot.source,
+                          value: formatTime(row.spot.observed),
+                          value3: row.spot.reserve ? ` · Reserves ${row.spot.reserve}` : '',
+                          value4:
+                            row.spot.source === 'Reported' && row.result
+                              ? ` · ${Date.parse(row.result.expires_at) < now ? 'Stale cached report' : row.result.classification === 'CACHED' ? 'Cached report' : 'Community report'} · Retrieved ${formatTime(row.result.retrieved_at)}`
+                              : '',
+                        })
                       : ''
                   }
                 >
@@ -132,7 +148,9 @@ export function NearbyMiningSpots({
                         <span className="mining-spot-ring">{row.spot.ring}</span>
                         <small className="mining-candidate-name">
                           <span>{row.spot.system}</span> · {formatNumber(row.spot.count)}{' '}
-                          {row.spot.count === 1 ? 'hotspot' : 'hotspots'}
+                          {row.spot.count === 1
+                            ? l10n('nearbyMiningSpots.text.hotspot')
+                            : l10n('nearbyMiningSpots.text.hotspots')}
                         </small>
                       </div>
                       <span
@@ -141,13 +159,13 @@ export function NearbyMiningSpots({
                       >
                         {(row.spot.reserve &&
                           (reserveLabels[row.spot.reserve] ?? row.spot.reserve)) ||
-                          'Unknown'}
+                          l10n('common:status.unknown')}
                       </span>
                       <div role="cell">
                         <span
                           className={`mining-candidate-state ${row.spot.source === 'Mapped' ? 'pinpointed' : ''}`}
                         >
-                          {demo ? 'Replay' : row.spot.source}
+                          {demo ? l10n('nearbyMiningSpots.text.replay') : row.spot.source}
                         </span>
                       </div>
                       <span role="cell" className="mining-candidate-distance">
@@ -165,23 +183,27 @@ export function NearbyMiningSpots({
                   ) : (
                     <small role="cell" className="opportunity-empty">
                       {demo ? (
-                        'Replay · Searches off'
+                        l10n('nearbyMiningSpots.text.replaySearchesOff')
                       ) : !enabled ? (
-                        'Enable Spansh searches'
+                        l10n('nearbyMiningSpots.text.enableSpanshSearches')
                       ) : !origin ? (
-                        'Awaiting journal location'
+                        l10n('nearbyMiningSpots.text.awaitingJournalLocation')
                       ) : row.loading ? (
-                        'Searching…'
+                        l10n('nearbyMiningSpots.text.searching')
                       ) : row.error ? (
-                        <span title={row.error}>Search unavailable</span>
+                        <span title={row.error}>
+                          {l10n('nearbyMiningSpots.text.searchUnavailable')}
+                        </span>
                       ) : row.queried ? (
                         row.result?.data.count === 0 ? (
-                          `No indexed hotspot within ${formatNumber(radius)} LY`
+                          l10n('nearbyMiningSpots.text.noIndexedHotspot', {
+                            radius: formatNumber(radius),
+                          })
                         ) : (
-                          'No mapped hotspot in returned reports'
+                          l10n('nearbyMiningSpots.text.noMappedHotspot')
                         )
                       ) : (
-                        'Waiting to search'
+                        l10n('nearbyMiningSpots.text.waitingSearch')
                       )}
                     </small>
                   )}
@@ -191,12 +213,11 @@ export function NearbyMiningSpots({
         </div>
       </div>
       <p className="opportunity-explanation">
-        Mapped: journal observation · Reported: community data · Reserves stay unknown until
-        recorded.
+        {l10n('nearbyMiningSpots.text.mappedJournalObservation')}
       </p>
       {scan?.busy && (
         <p className="intel-note" role="status">
-          Updating nearby hotspots…
+          {l10n('nearbyMiningSpots.text.updatingNearbyHotspots')}
         </p>
       )}
     </>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import { CircleHelp, Leaf, Map } from 'lucide-react';
 import { earnings, known, type ExplorerIndex } from '../../lib/explorer';
@@ -11,11 +12,12 @@ export function ExplorerEarningsStrip({
   demo: boolean;
   compact?: boolean;
 }) {
+  const { t: l10n } = useTranslation(['exploration', 'common']);
   const values = useMemo(() => earnings(index), [index]);
   return (
     <section
       className={`ex-earnings-strip ${compact ? 'ex-earnings-compact' : ''}`}
-      aria-label="Unsold exploration estimates"
+      aria-label={l10n('explorerEarningsStrip.accessible.unsoldExplorationEstimates')}
     >
       <div className="ex-earnings-values" aria-live="polite">
         {[
@@ -50,47 +52,62 @@ export function ExplorerEarningsStrip({
               {kind === 'exo' ? (
                 <div className="ex-earnings-dual">
                   <div>
-                    <small>Base</small>
+                    <small>{l10n('explorerEarningsStrip.text.base')}</small>
                     <strong>
-                      {unknown && count === unknown ? 'Unknown' : known(credits, ' Cr')}
+                      {unknown && count === unknown
+                        ? l10n('common:status.unknown')
+                        : known(credits, ' Cr')}
                     </strong>
                   </div>
                   <span className="ex-earnings-slash" aria-hidden="true">
                     /
                   </span>
                   <div
-                    title={`Potential additional bonus: ${unknown && count === unknown ? 'Unknown' : known(values.organicPotentialBonus, ' Cr')}. Total includes base. Assumes every included analysis qualifies; eligibility unverified.`}
+                    title={l10n('explorerEarningsStrip.title.potentialAdditionalBonus', {
+                      value:
+                        unknown && count === unknown
+                          ? 'Unknown'
+                          : known(values.organicPotentialBonus, ' Cr'),
+                    })}
                   >
-                    <small>With first bonus*</small>
+                    <small>{l10n('explorerEarningsStrip.text.firstBonus')}</small>
                     <span className="ex-earnings-bonus-total">
                       {unknown && count === unknown
-                        ? 'Unknown'
+                        ? l10n('common:status.unknown')
                         : known(values.organicWithBonus, ' Cr')}
                     </span>
                   </div>
                 </div>
               ) : (
-                <strong>{unknown && count === unknown ? 'Unknown' : known(credits, ' Cr')}</strong>
+                <strong>
+                  {unknown && count === unknown
+                    ? l10n('common:status.unknown')
+                    : known(credits, ' Cr')}
+                </strong>
               )}
               <small className="ex-earnings-count">
                 {known(count)} {unit}
-                {unknown > 0 ? ` · ${known(unknown)} unvalued` : ''}
-                {unknown > 0 && count > unknown ? ' · known subtotal' : ''}
+                {unknown > 0
+                  ? l10n('explorerEarningsStrip.text.unvalued', { unknown: known(unknown) })
+                  : ''}
+                {unknown > 0 && count > unknown
+                  ? l10n('explorerEarningsStrip.text.knownSubtotal')
+                  : ''}
               </small>
             </div>
             {compact && kind === 'carto' && (
               <small className="ex-earnings-caption">
                 {demo ? (
                   <>
-                    Replay estimates
+                    {l10n('explorerEarningsStrip.text.replayEstimates')}
                     <br />
-                    Base values
+                    {l10n('explorerEarningsStrip.text.baseValues')}
                   </>
                 ) : (
                   <>
-                    Awaiting sale
+                    {l10n('explorerEarningsStrip.text.awaitingSale')}
                     <br />
-                    Base estimate
+                    {l10n('explorerEarningsStrip.text.baseEstimate')}
                   </>
                 )}
               </small>
@@ -103,23 +120,22 @@ export function ExplorerEarningsStrip({
           {compact ? (
             <>
               <CircleHelp size={14} />
-              <span className="sr-only">{demo ? 'Replay estimate basis' : 'Estimate basis'}</span>
+              <span className="sr-only">
+                {demo
+                  ? l10n('explorerEarningsStrip.text.replayEstimateBasis')
+                  : l10n('explorerEarningsStrip.text.estimateBasis')}
+              </span>
             </>
           ) : (
             <>
-              {demo ? 'Replay estimates' : 'Awaiting sale · estimates'} · Base values · All recorded
-              systems
+              {demo
+                ? l10n('explorerEarningsStrip.text.replayEstimates')
+                : l10n('explorerEarningsStrip.text.awaitingSaleEstimates')}
+              {l10n('explorerEarningsStrip.text.baseValuesAll')}
             </>
           )}
         </summary>
-        <p>
-          Scans, mapping and completed genetic analyses since the latest recorded sale of each data
-          type or loss. Partial samples and predicted species are excluded. *With first bonus is a
-          conditional first-footfall / first-logged scenario: base plus an additional 4× bonus (5×
-          total), assuming every included analysis qualifies. First footfall alone is not treated as
-          confirmed eligibility. Other bonuses are excluded. Partial sales or missing journals can
-          leave these estimates incomplete; actual earnings are confirmed when sold.
-        </p>
+        <p>{l10n('explorerEarningsStrip.text.scansMappingCompleted')}</p>
       </details>
     </section>
   );

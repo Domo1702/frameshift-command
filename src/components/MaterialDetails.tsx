@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { readPreference, savePreference } from '../lib/preferences';
 import { spanshRows, querySpansh } from '../lib/spansh';
@@ -42,6 +44,9 @@ export function MaterialDetails({
   goals: EngineeringGoal[];
   close: () => void;
 }) {
+  const { t: l10n } = useTranslation(['engineering', 'common']);
+  const termLocale = useGameTermLocale();
+  const materialName = gameLabel(termLocale, 'material', m.symbol, m.name);
   const opener = useRef(document.activeElement);
   const dialog = useRef<HTMLDialogElement>(null),
     [tab, setTab] = useState(tabs[0]),
@@ -211,32 +216,44 @@ export function MaterialDetails({
           <small>G{m.grade ?? '?'}</small>
         </div>
         <div>
-          <h2 id="material-dialog-title">{m.name}</h2>
+          <h2 id="material-dialog-title">{materialName}</h2>
           <p>
-            {m.category} Material <b>· Grade {m.grade ?? 'unknown'}</b>
+            {m.category}
+            {l10n('materialDetails.text.material')}
+            <b>
+              {l10n('materialDetails.text.grade')}
+              {m.grade ?? l10n('materialDetails.text.unknown')}
+            </b>
           </p>
           <div className="material-detail-totals">
             <strong>
-              {m.owned ?? 'Unknown'}
+              {m.owned ?? l10n('common:status.unknown')}
               {m.capacity != null && ` / ${m.capacity}`}
-              <small>{m.capacity == null ? 'Owned · limit unverified' : 'Owned / capacity'}</small>
+              <small>
+                {m.capacity == null
+                  ? l10n('materialDetails.text.ownedLimitUnverified')
+                  : l10n('materialDetails.text.ownedCapacity')}
+              </small>
             </strong>
             <strong className={(m.missing ?? 0) > 0 ? 'material-shortage-value' : ''}>
               {m.required}
-              <small>Needed for builds / active goals</small>
+              <small>{l10n('materialDetails.text.neededForBuilds')}</small>
             </strong>
           </div>
         </div>
         <button
           className="material-dialog-x"
-          aria-label="Close material details"
+          aria-label={l10n('materialDetails.accessible.closeMaterialDetails')}
           autoFocus
           onClick={close}
         >
           <X size={23} />
         </button>
       </header>
-      <nav className="material-detail-tabs" aria-label="Material detail sections">
+      <nav
+        className="material-detail-tabs"
+        aria-label={l10n('materialDetails.accessible.materialDetailSections')}
+      >
         {tabs.map((name) => (
           <button
             key={name}
@@ -250,7 +267,10 @@ export function MaterialDetails({
       <div className="material-detail-scroll">
         {tab === 'Best locations' && (
           <>
-            <div className="location-filter" aria-label="Location type">
+            <div
+              className="location-filter"
+              aria-label={l10n('materialDetails.accessible.locationType')}
+            >
               {['All', 'Surface', 'HGE', 'Mission', 'Other'].map((f) => (
                 <button
                   key={f}
@@ -264,18 +284,16 @@ export function MaterialDetails({
                 </button>
               ))}
               <button disabled={!ready} onClick={() => setAdding(!adding)}>
-                <Plus size={14} /> Personal location
+                <Plus size={14} />
+                {l10n('materialDetails.action.personalLocation')}
               </button>
             </div>
-            <p className="subtle">
-              Select a source. Click system names or coordinates to copy; planet names are plain
-              text.
-            </p>
+            <p className="subtle">{l10n('materialDetails.text.selectSourceClick')}</p>
             {!displayed.length && (
               <p className="material-empty">
-                No reliable {filter === 'All' ? '' : filter.toLowerCase() + ' '}site is currently
-                available in the bundled reference for this material. See Details for acquisition
-                methods or add a personally verified location.
+                {l10n('materialDetails.message.noReliable', {
+                  value: filter === 'All' ? '' : filter.toLowerCase() + ' ',
+                })}
               </p>
             )}
             <div className="material-location-list">
@@ -299,23 +317,28 @@ export function MaterialDetails({
                       {s.systemName ? (
                         <button
                           className="location-copy"
-                          aria-label={`Copy system ${s.systemName}`}
+                          aria-label={l10n('materialDetails.accessible.copySystem', {
+                            systemName: s.systemName,
+                          })}
                           onClick={() => void copy(s.systemName ?? '', 'System')}
                         >
                           {s.systemName}
                           <Copy size={14} />
                         </button>
                       ) : (
-                        <strong>Use current HGE candidates</strong>
+                        <strong>{l10n('materialDetails.text.useCurrentHge')}</strong>
                       )}
                       {s.bodyName && <span className="location-body">{s.bodyName}</span>}
                     </div>
                     <div className="location-coordinates">
-                      <small>SURFACE COORDINATES</small>
+                      <small>{l10n('materialDetails.text.surfaceCoordinates')}</small>
                       {s.latitude != null && s.longitude != null ? (
                         <button
                           className="location-copy"
-                          aria-label={`Copy coordinates ${s.latitude.toFixed(4)}, ${s.longitude.toFixed(4)}`}
+                          aria-label={l10n('materialDetails.accessible.copyCoordinates', {
+                            value: s.latitude.toFixed(4),
+                            value2: s.longitude.toFixed(4),
+                          })}
                           onClick={() =>
                             void copy(
                               `${(s.latitude ?? 0).toFixed(4)}, ${(s.longitude ?? 0).toFixed(4)}`,
@@ -327,13 +350,15 @@ export function MaterialDetails({
                           <Copy size={14} />
                         </button>
                       ) : (
-                        <span>No fixed coordinates</span>
+                        <span>{l10n('materialDetails.text.noFixedCoordinates')}</span>
                       )}
                     </div>
                     <div className="location-method">
                       <strong>{s.sourceType}</strong>
                       <span>
-                        {dist == null ? 'Distance unavailable' : `${formatNumber(dist)} LY`}
+                        {dist == null
+                          ? l10n('materialDetails.text.distanceUnavailable')
+                          : l10n('materialDetails.text.ly', { dist: formatNumber(dist) })}
                       </span>
                     </div>
                     <div className="location-notes">
@@ -341,17 +366,19 @@ export function MaterialDetails({
                       <span className="location-confidence">{sourceFreshness(s, c?.mode)}</span>
                       <small>
                         {s.compatibility} ·{' '}
-                        {s.observedAt ? `Reported ${s.observedAt}` : 'Report date unknown'} ·
-                        Reference reviewed 2026-10-14
+                        {s.observedAt
+                          ? l10n('materialDetails.text.reported', { observedAt: s.observedAt })
+                          : l10n('materialDetails.text.reportDateUnknown')}
+                        {l10n('materialDetails.text.referenceReviewed')}
                       </small>
                       {s.referenceUrl && (
                         <a href={s.referenceUrl} target="_blank" rel="noreferrer">
-                          Source reference ↗
+                          {l10n('materialDetails.text.sourceReference')}
                         </a>
                       )}
                       {s.personal && (
                         <button onClick={() => void removePersonal(s.id)}>
-                          Remove personal site
+                          {l10n('materialDetails.action.removePersonalSite')}
                         </button>
                       )}
                     </div>
@@ -361,29 +388,29 @@ export function MaterialDetails({
             </div>
             {adding && (
               <form className="material-personal-form" onSubmit={(e) => void addPersonal(e)}>
-                <h3>Personally verified surface location</h3>
+                <h3>{l10n('materialDetails.heading.personallyVerifiedSurface')}</h3>
                 <label>
-                  System
+                  {l10n('materialDetails.text.system')}
                   <input name="system" required maxLength={200} />
                 </label>
                 <label>
-                  Planet / body
+                  {l10n('materialDetails.text.planetBody')}
                   <input name="body" required maxLength={200} />
                 </label>
                 <label>
-                  Site name
+                  {l10n('materialDetails.text.siteName')}
                   <input name="site" required maxLength={200} />
                 </label>
                 <label>
-                  Latitude
+                  {l10n('materialDetails.text.latitude')}
                   <input name="latitude" type="number" min="-90" max="90" step="any" required />
                 </label>
                 <label>
-                  Longitude
+                  {l10n('materialDetails.text.longitude')}
                   <input name="longitude" type="number" min="-180" max="180" step="any" required />
                 </label>
                 <label>
-                  Observed date
+                  {l10n('materialDetails.text.observedDate')}
                   <input
                     name="date"
                     type="date"
@@ -392,22 +419,24 @@ export function MaterialDetails({
                   />
                 </label>
                 <label>
-                  Game version
+                  {l10n('materialDetails.text.gameVersion')}
                   <select name="mode" defaultValue={c?.mode === 'Legacy' ? 'Legacy' : 'Live'}>
-                    <option>Live</option>
-                    <option>Legacy</option>
+                    <option value={'Live'}>{l10n('materialDetails.option.live')}</option>
+                    <option value={'Legacy'}>{l10n('materialDetails.option.legacy')}</option>
                   </select>
                 </label>
                 <label className="wide">
-                  Notes
+                  {l10n('materialDetails.text.notes')}
                   <textarea name="notes" maxLength={2000} />
                 </label>
                 <label className="wide">
-                  <input name="verified" type="checkbox" required /> I personally verified this
-                  material at these coordinates.
+                  <input name="verified" type="checkbox" required />
+                  {l10n('materialDetails.text.iPersonallyVerified')}
                 </label>
                 <button disabled={saving} type="submit">
-                  {saving ? 'Saving…' : 'Save personal location'}
+                  {saving
+                    ? l10n('materialDetails.action.saving')
+                    : l10n('materialDetails.action.savePersonalLocation')}
                 </button>
               </form>
             )}
@@ -415,27 +444,34 @@ export function MaterialDetails({
         )}
         {tab === 'Details' && (
           <div className="material-information">
-            <h3>Acquisition</h3>
+            <h3>{l10n('materialDetails.heading.acquisition')}</h3>
             <p>
               {m.category === 'Raw'
-                ? 'Collect raw materials through surface prospecting, appropriate biological/geological deposits, asteroid mining or eligible mission rewards. A planet or site must actually support the requested element.'
+                ? l10n('materialDetails.text.collectRawMaterials')
                 : m.category === 'Encoded'
-                  ? 'Obtain encoded data by scanning ships, wakes, data beacons and appropriate surface data points, or select eligible mission rewards. Fixed sites provide specific data families, not every encoded material.'
-                  : 'Collect manufactured materials from suitable ship salvage, signal sources, surface salvage and eligible mission rewards. Consult the material-specific source list; HGE conditions are predictions.'}
+                  ? l10n('materialDetails.text.obtainEncodedData')
+                  : l10n('materialDetails.text.collectManufacturedMaterials')}
             </p>
             <p>
-              Family: {m.family} · Grade {m.grade ?? 'unknown'} · Per-material capacity:{' '}
-              {m.capacity ?? 'Unknown'}
+              {l10n('materialDetails.message.familyGrade', {
+                family: m.family,
+                grade: m.grade ?? l10n('materialDetails.text.unknown'),
+              })}
+              {l10n('materialDetails.text.perMaterialCapacity')}{' '}
+              {m.capacity ?? l10n('common:status.unknown')}
             </p>
             <p>
               {m.owned == null
-                ? 'No quantity is recorded for this material in the selected profile.'
-                : `${m.owned} owned in the selected Commander inventory.`}
+                ? l10n('materialDetails.text.noQuantityRecorded')
+                : l10n('materialDetails.text.ownedSelectedCommander', { owned: m.owned })}
             </p>
             <p>
-              Required {m.required};{' '}
-              {m.missing == null ? 'stock unknown' : `${m.missing} missing for saved-build plans`}.
-              Quantities are not reserved.
+              {l10n('materialDetails.text.required')}
+              {m.required};{' '}
+              {m.missing == null
+                ? l10n('materialDetails.text.stockUnknown')
+                : l10n('materialDetails.text.missingForSaved', { missing: m.missing })}
+              {l10n('materialDetails.text.quantitiesNotReserved')}
             </p>
           </div>
         )}
@@ -448,10 +484,13 @@ export function MaterialDetails({
               .filter((r) => r.materialId === m.symbol)
               .map((row, i) => (
                 <p key={`goal:${i}`}>
-                  {row.source} · {row.required} required
+                  {l10n('materialDetails.message.sourceRequired', {
+                    source: row.source,
+                    required: row.required,
+                  })}
                 </p>
               ))}
-            <h3>Saved builds</h3>
+            <h3>{l10n('materialDetails.heading.savedBuilds')}</h3>
             {builds
               .filter((b) =>
                 Object.keys(evaluate(b).requirements).some(
@@ -469,7 +508,7 @@ export function MaterialDetails({
                   required
                 </p>
               ))}
-            <h3>Blueprints using {m.name}</h3>
+            <h3>{l10n('materialDetails.message.blueprintsUsing', { name: materialName })}</h3>
             {used.length ? (
               <ul>
                 {used.map((name) => (
@@ -477,21 +516,24 @@ export function MaterialDetails({
                 ))}
               </ul>
             ) : (
-              <p>No supported ship blueprint in the bundled catalogue lists this material.</p>
+              <p>{l10n('materialDetails.text.noSupportedShip')}</p>
             )}
           </div>
         )}
         {tab === 'Traders' && (
           <div className="material-information">
-            <h3>{m.category} material trading</h3>
-            <p>
-              Trade within this material type. Different families cost more; quantities are
-              estimates until you use an actual trader.
-            </p>
+            <h3>{l10n('materialDetails.message.materialTrading', { category: m.category })}</h3>
+            <p>{l10n('materialDetails.text.tradeWithinMaterial')}</p>
             {tradeOptions(m, c).map((o) => (
               <p key={o.material.symbol}>
-                Give {o.ratio.pay} {o.material.name} → receive {o.ratio.receive} {m.name} ·{' '}
-                {o.owned} recorded in stock
+                {l10n('materialDetails.message.receive', {
+                  pay: o.ratio.pay,
+                  name: gameLabel(termLocale, 'material', o.material.symbol, o.material.name),
+                  receive: o.ratio.receive,
+                  name4: materialName,
+                  value5: ' ',
+                  owned: o.owned,
+                })}
               </p>
             ))}
             <MaterialTraderLocations material={m} c={c} demo={demo} copy={copy} />
@@ -505,30 +547,28 @@ export function MaterialDetails({
                 });
               }}
             >
-              Find nearby material traders
+              {l10n('materialDetails.action.findNearbyMaterial')}
             </button>
-            <button onClick={() => setTab('Best locations')}>Back to locations</button>
+            <button onClick={() => setTab('Best locations')}>
+              {l10n('materialDetails.action.backLocations')}
+            </button>
           </div>
         )}
         {tab === 'Notes' && (
           <div className="material-information">
-            <h3>Source and farming notes</h3>
+            <h3>{l10n('materialDetails.heading.sourceFarmingNotes')}</h3>
             <p>
-              Reference version {materialSourceVersion}. Reports preserve their original dates. Old
-              reports and Live/Legacy terrain differences are marked explicitly. Distances use known
-              stellar coordinates only.
+              {l10n('materialDetails.text.referenceVersion')}
+              {materialSourceVersion}
+              {l10n('materialDetails.text.reportsPreserveTheir')}
             </p>
-            <p>
-              Source sites are reference areas; reaching coordinates does not confirm a deposit.
-              Check the game map and actual collected material. Personal sites stay separate for
-              this Commander and mode.
-            </p>
+            <p>{l10n('materialDetails.text.sourceSitesReference')}</p>
             {sources.map((s) => (
               <p key={s.id}>
                 <b>{s.siteName}</b> — {s.notes}{' '}
                 {s.referenceUrl && (
                   <a href={s.referenceUrl} target="_blank" rel="noreferrer">
-                    Reference ↗
+                    {l10n('materialDetails.text.reference')}
                   </a>
                 )}
               </p>
@@ -549,7 +589,8 @@ export function MaterialDetails({
           disabled={!chosen?.systemName}
           onClick={() => chosen?.systemName && void copy(chosen.systemName, 'System')}
         >
-          <Copy size={16} /> Copy System
+          <Copy size={16} />
+          {l10n('materialDetails.action.copySystem')}
         </button>
         {chosen?.sourceType === 'HGE' ? (
           <button
@@ -569,7 +610,8 @@ export function MaterialDetails({
               setPage('HGE Finder');
             }}
           >
-            <Navigation size={16} /> Find HGE Candidates
+            <Navigation size={16} />
+            {l10n('materialDetails.action.findHgeCandidates')}
           </button>
         ) : (
           <button
@@ -577,7 +619,8 @@ export function MaterialDetails({
             disabled={!target || !c || !compatible}
             onClick={() => void track()}
           >
-            <MapPin size={16} /> Track Location
+            <MapPin size={16} />
+            {l10n('materialDetails.action.trackLocation')}
           </button>
         )}
         <button
@@ -587,10 +630,12 @@ export function MaterialDetails({
             setNotice('Added to watchlist');
           }}
         >
-          <Star size={16} /> Add to Watchlist
+          <Star size={16} />
+          {l10n('materialDetails.action.addWatchlist')}
         </button>
         <button onClick={close}>
-          <X size={16} /> Close
+          <X size={16} />
+          {l10n('materialDetails.action.close')}
         </button>
       </footer>
     </dialog>
@@ -607,6 +652,7 @@ function MaterialTraderLocations({
   demo: boolean;
   copy: (value: string, kind: 'System' | 'Coordinates') => Promise<void>;
 }) {
+  const { t: l10n } = useTranslation('engineering');
   const spansh = useConsent('spansh_opt_in'),
     consent = spansh.enabled,
     [busy, setBusy] = useState(false),
@@ -635,32 +681,39 @@ function MaterialTraderLocations({
   }
   return (
     <section>
-      <h3>Nearby {material.category.toLowerCase()} traders</h3>
+      <h3>
+        {l10n('materialTraderLocations.message.nearby', { value: material.category.toLowerCase() })}
+      </h3>
       <button
         disabled={!supported || demo || !consent || !c?.system?.StarSystem || busy}
         onClick={() => void search()}
       >
-        {busy ? 'Searching…' : 'Search traders within 100 LY'}
+        {busy
+          ? l10n('materialTraderLocations.action.searching')
+          : l10n('materialTraderLocations.action.searchTradersWithin')}
       </button>
       {!supported ? (
-        <p>This is a special material, outside the standard Material Trader families.</p>
+        <p>{l10n('materialTraderLocations.text.specialMaterialOutside')}</p>
       ) : demo ? (
-        <p>Simulated replay does not query external providers.</p>
+        <p>{l10n('materialTraderLocations.text.simulatedReplayDoes')}</p>
       ) : !consent ? (
-        <p>
-          Enable Spansh system-name sharing in Settings to search real community station reports.
-        </p>
+        <p>{l10n('materialTraderLocations.text.enableSpanshSystem')}</p>
       ) : !c?.system?.StarSystem ? (
-        <p>Current system unknown.</p>
+        <p>{l10n('materialTraderLocations.text.currentSystemUnknown')}</p>
       ) : null}
       {result && (
         <>
           <p>
             {result.provider} ·{' '}
-            {result.classification === 'CACHED' ? 'Cached community reports' : 'Community reports'}{' '}
-            · Retrieved {result.retrieved_at}
+            {result.classification === 'CACHED'
+              ? l10n('materialTraderLocations.text.cachedCommunityReports')
+              : l10n('materialTraderLocations.text.communityReports')}{' '}
+            {l10n('materialTraderLocations.text.retrieved')}
+            {result.retrieved_at}
           </p>
-          {!spanshRows(result).length && <p>No matching trader reports returned.</p>}
+          {!spanshRows(result).length && (
+            <p>{l10n('materialTraderLocations.text.noMatchingTrader')}</p>
+          )}
           {spanshRows(result).map((r) => (
             <p key={r.id ?? `${r.system_name}:${r.name}`}>
               <strong>{r.name}</strong> ·{' '}
@@ -672,9 +725,10 @@ function MaterialTraderLocations({
               )}{' '}
               ·{' '}
               {typeof r.distance === 'number'
-                ? `${formatNumber(r.distance)} LY`
-                : 'Distance unavailable'}{' '}
-              · Updated {r.updated_at ?? 'unknown'}
+                ? l10n('materialTraderLocations.text.ly', { value: formatNumber(r.distance) })
+                : l10n('materialTraderLocations.text.distanceUnavailable')}{' '}
+              {l10n('materialTraderLocations.text.updated')}
+              {r.updated_at ?? l10n('materialTraderLocations.text.unknown')}
             </p>
           ))}
         </>

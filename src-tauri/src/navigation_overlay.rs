@@ -117,7 +117,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     let w = crate::companion_window::create(
         app,
         LABEL,
-        "FrameShift — Navigation guidance",
+        crate::localization_desktop::overlay_caption(app, "navigation"),
         420.,
         260.,
         true,

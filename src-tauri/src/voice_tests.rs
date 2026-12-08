@@ -11,7 +11,7 @@ fn navigation_uses_generic_opt_in_controlled_templates() {
     let v = scripts(&e, &s, NOW);
     assert_eq!(v[0].category, "other");
     assert_eq!(
-        v[0].text,
+        v[0].text.english(),
         "Supercharge confirmed. Check the next jump and escape range."
     );
     e["navigation"]["kind"] = json!("arbitrary speech");
@@ -211,23 +211,26 @@ fn sample_templates_keep_name_progress_and_uncertainty() {
     e["sampleCollection"] =
         json!({"name":"Stratum Tectonicas - Emerald","progress":1,"complete":false});
     let first = scripts(&e, &s, NOW);
-    assert!(first[0].text.contains("First genetic sample"));
-    assert!(first[0].text.contains("Stratum Tectonicas"));
+    assert!(first[0].text.english().contains("First genetic sample"));
+    assert!(first[0].text.english().contains("Stratum Tectonicas"));
     assert_eq!(first[0].priority, 2);
     e["sampleCollection"]["progress"] = json!(2);
-    assert!(scripts(&e, &s, NOW)[0].text.contains("Second"));
+    assert!(scripts(&e, &s, NOW)[0].text.english().contains("Second"));
     e["sampleCollection"]["progress"] = Value::Null;
-    assert!(!scripts(&e, &s, NOW)[0].text.contains("Second"));
+    assert!(!scripts(&e, &s, NOW)[0].text.english().contains("Second"));
     e["sampleCollection"]["complete"] = json!(true);
-    assert!(scripts(&e, &s, NOW)[0].text.contains("analysis complete"));
-    assert!(!scripts(&e, &s, NOW)[0].text.contains("bonus"));
+    assert!(scripts(&e, &s, NOW)[0]
+        .text
+        .english()
+        .contains("analysis complete"));
+    assert!(!scripts(&e, &s, NOW)[0].text.english().contains("bonus"));
 }
 #[test]
 fn scan_species_lists_are_short_and_never_claim_predicted_identifications() {
     let mut e = event("bio", "exobiology");
     e["verification"] = json!("predicted");
     e["scanSpecies"] = json!({"body":"AB 1 e","species":["Stratum Tectonicas","Concha Labiata","Bacterium Aurasus"]});
-    let message = &scripts(&e, &settings(), NOW)[0].text;
+    let message = &scripts(&e, &settings(), NOW)[0].text.english();
     assert!(message.contains("Possible"));
     assert!(message.contains("AB 1 e"));
     assert!(message.contains("Stratum Tectonicas"));
@@ -241,7 +244,7 @@ fn mining_is_grouped_and_keeps_community_evidence_uncertain() {
     let s = settings();
     let a = scripts(&e, &s, NOW);
     assert_eq!(a.len(), 1);
-    assert!(a[0].text.contains("Pristine"));
+    assert!(a[0].text.english().contains("Pristine"));
     assert_eq!(a[0].priority, 1);
     let mut q = queue();
     assert!(q.accept(&e, &s, NOW));
@@ -251,7 +254,10 @@ fn mining_is_grouped_and_keeps_community_evidence_uncertain() {
     assert!(scripts(&e, &s, NOW).is_empty());
     let mut s = s;
     s.options.insert("miningCommunity".into(), true);
-    assert!(scripts(&e, &s, NOW)[0].text.contains("Community reports"));
+    assert!(scripts(&e, &s, NOW)[0]
+        .text
+        .english()
+        .contains("Community reports"));
 }
 #[test]
 fn hge_warnings_use_actual_signal_expiry_not_visual_popup_ttl() {
@@ -279,7 +285,7 @@ fn predicted_hge_and_miscellaneous_types_require_opt_in() {
     e["verification"] = json!("predicted");
     assert!(scripts(&e, &s, NOW).is_empty());
     s.options.insert("hgePredicted".into(), true);
-    assert!(scripts(&e, &s, NOW)[0].text.contains("possible"));
+    assert!(scripts(&e, &s, NOW)[0].text.english().contains("possible"));
     let mut p = event("power", "powerplay");
     p["severity"] = json!("high");
     assert!(scripts(&p, &s, NOW).is_empty());
@@ -436,7 +442,7 @@ fn operations_use_existing_profiles_opt_in_and_critical_priority() {
     let rows = scripts(&e, &s, NOW);
     assert_eq!(rows[0].category, "other");
     assert_eq!(rows[0].priority, 0);
-    assert_eq!(rows[0].text, "Shields offline.");
+    assert_eq!(rows[0].text.english(), "Shields offline.");
     s.categories.insert("other".into(), true);
     let mut q = queue();
     assert!(q.accept(&e, &s, NOW));

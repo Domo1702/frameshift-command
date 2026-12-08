@@ -97,6 +97,16 @@ pub fn journal_files(dir: &Path) -> Result<Vec<PathBuf>> {
     Ok(files)
 }
 
+/// Half-open SQL range for journal source paths directly in the selected directory.
+pub(crate) fn source_range(directory: &Path) -> (String, String) {
+    let lo = directory.join("Journal.").to_string_lossy().into_owned();
+    let mut hi = lo.clone();
+    // WHY: '/' sorts immediately after '.', so every path beginning with the journal prefix is in range.
+    hi.pop();
+    hi.push('/');
+    (lo, hi)
+}
+
 #[cfg(any(feature = "desktop", test))]
 fn journal_name_order(path: &Path) -> Option<(NaiveDateTime, u32)> {
     let name = path.file_name()?.to_str()?;
@@ -128,6 +138,7 @@ pub fn import_file(db: &mut Database, path: &Path, historical: bool) -> Result<u
 pub(crate) struct JournalBatch {
     pub(crate) added: usize,
     pub(crate) live_stamp_ms: Option<i64>,
+    pub(crate) header_changed: bool,
 }
 
 fn read_file(db: &mut Database, path: &Path, historical: bool) -> Result<JournalBatch> {
@@ -212,7 +223,7 @@ fn read_file(db: &mut Database, path: &Path, historical: bool) -> Result<Journal
             }
             Err(e) => return Err(e.to_string()),
         }
-        batch.added += db.ingest(
+        let added = db.ingest(
             &source,
             offset,
             &digest(&prefix),
@@ -220,6 +231,14 @@ fn read_file(db: &mut Database, path: &Path, historical: bool) -> Result<Journal
             &errors,
             historical,
         )?;
+        batch.added += added;
+        batch.header_changed |= added > 0
+            && lines.iter().any(|(_, event)| {
+                matches!(
+                    event["event"].as_str(),
+                    Some("Fileheader" | "FileHeader" | "fileheader")
+                )
+            });
     }
     if is_append && (1..=2).contains(&complete_lines) && batch.added == complete_lines {
         batch.live_stamp_ms = newest_stamp_ms;
@@ -305,6 +324,7 @@ pub(crate) fn scan_changed_with_sample(
         return scan(db, dir, false).map(|added| JournalBatch {
             added,
             live_stamp_ms: None,
+            header_changed: added > 0,
         });
     }
     let files: std::collections::BTreeSet<_> = paths
@@ -322,6 +342,7 @@ pub(crate) fn scan_changed_with_sample(
     for file in files {
         let current = read_file(db, file, false)?;
         batch.added += current.added;
+        batch.header_changed |= current.header_changed;
         if active == Some(file.as_path()) {
             batch.live_stamp_ms = current.live_stamp_ms;
         }

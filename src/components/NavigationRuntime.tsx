@@ -25,6 +25,7 @@ export function navigationAlert(
   s: NavigationSettings,
   row: NavigationNotice,
   kind: NavigationEvent,
+  deficit?: number,
 ): NotificationInput {
   return {
     id: `navigation:${c.id}:${fnv1a32(row.id)}`,
@@ -32,6 +33,18 @@ export function navigationAlert(
     category: 'navigation',
     severity: ['fsd', 'fuel', 'deviated'].includes(kind) ? 'high' : 'info',
     title: row.title,
+    ...(kind === 'approaching' && { localizedCopy: { title: 'events.departure' as const } }),
+    ...(kind === 'fuel' && {
+      localizedCopy: {
+        title: 'events.tritium' as const,
+        ...(deficit != null && {
+          detail: {
+            key: 'events.tritiumDeficit' as const,
+            values: { amount: Math.round(deficit) },
+          },
+        }),
+      },
+    }),
     description: row.description,
     timestamp: row.timestamp,
     source: 'Navigation guidance',
@@ -82,6 +95,7 @@ export function NavigationRuntime({
     if (!c || !n || demo || !watching || !active) return;
     const route = currentRoute(n),
       pending = [...rows].reverse();
+    let deficit: number | undefined;
     if (route) {
       const schedule = scheduleStatus(n, route, now);
       if (schedule?.seconds != null && schedule.seconds > 0 && schedule.seconds <= 60)
@@ -109,6 +123,7 @@ export function NavigationRuntime({
           title: 'Insufficient recorded Tritium',
           description: `Estimated deficit: ${budget.deficit?.toFixed(0)} t including reserve`,
         });
+      if (low && budget.deficit != null) deficit = budget.deficit;
       state.low = low;
     }
     for (const row of pending) {
@@ -123,7 +138,7 @@ export function NavigationRuntime({
         now - (state.cooldowns.get(kind) ?? 0) < 10000
       )
         continue;
-      const event = navigationAlert(c, n.settings, row, kind);
+      const event = navigationAlert(c, n.settings, row, kind, deficit);
       state.cooldowns.set(kind, now);
       if (n.settings.notifications[kind] || n.settings.game[kind]) void emitNotification(event);
       // WHY: an announcement that fails to queue is dropped; the voice engine reports its own errors in Settings.

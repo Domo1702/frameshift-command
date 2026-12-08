@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { powerplayHistory } from '../../lib/powerplay-workspace';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ExternalLink, Flag, Shield } from 'lucide-react';
@@ -45,12 +46,13 @@ export function PPPanel({
   );
 }
 export function PPFacts({ rows }: { rows: [string, ReactNode][] }) {
+  const { t: l10n } = useTranslation(['powerplay', 'common']);
   return (
     <dl className="pp-facts">
       {rows.map(([k, v]) => (
         <div key={k}>
           <dt>{k}</dt>
-          <dd>{v ?? 'Unknown'}</dd>
+          <dd>{v ?? l10n('common:status.unknown')}</dd>
         </div>
       ))}
     </dl>
@@ -60,13 +62,14 @@ export function PPBadge({ children, tone = 'cyan' }: { children: ReactNode; tone
   return <span className={`pp-badge ${tone}`}>{children}</span>;
 }
 export function PPSource({ row }: { row: PowerSystem }) {
+  const { t: l10n } = useTranslation('powerplay');
   return (
     <div className="pp-source">
       <PPBadge tone={freshness(row) === 'This cycle' ? 'cyan' : 'amber'}>
         {row.evidence.classification === 'LIVE_CONFIRMED'
-          ? 'Journal confirmed'
+          ? l10n('pPSource.text.journalConfirmed')
           : row.evidence.classification === 'CACHED'
-            ? 'Cached journal observation'
+            ? l10n('pPSource.text.cachedJournalObservation')
             : row.evidence.classification}
       </PPBadge>
       <span>
@@ -86,14 +89,15 @@ export function PowerSystemDetails({
   expanded?: boolean;
   onExpand?: () => void;
 }) {
+  const { t: l10n } = useTranslation('powerplay');
   const saved = usePowerWorkspace((s) => s.entries[scope]?.targets.some((t) => t.id === row.id));
   return (
     <div className="pp-system-details">
       <div className="pp-system-hero">
         <div>
           <h3>{row.name}</h3>
-          <p>{row.power ?? 'Controlling power unknown'}</p>
-          <PPBadge>{row.state ?? 'State unknown'}</PPBadge>
+          <p>{row.power ?? l10n('powerSystemDetails.text.controllingPowerUnknown')}</p>
+          <PPBadge>{row.state ?? l10n('powerSystemDetails.text.stateUnknown')}</PPBadge>
           {row.distance != null && <span>{formatNumber(row.distance)} LY</span>}
         </div>
       </div>
@@ -129,7 +133,7 @@ export function PowerSystemDetails({
       />
       {!!Object.keys(row.conflicts).length && (
         <div className="pp-conflicts">
-          <h4>Recorded acquisition progress</h4>
+          <h4>{l10n('powerSystemDetails.heading.recordedAcquisitionProgress')}</h4>
           {Object.entries(row.conflicts).map(([power, fraction]) => (
             <div key={power}>
               <span>{power}</span>
@@ -138,19 +142,20 @@ export function PowerSystemDetails({
           ))}
         </div>
       )}
-      <p className="pp-note">
-        Control progress is the recorded tier progress, not a share of galactic influence. Missing
-        fields remain unknown.
-      </p>
+      <p className="pp-note">{l10n('powerSystemDetails.text.controlProgressRecorded')}</p>
       <div className="pp-actions">
         <CandidateSystemName name={row.name} showName={false} />
         <button onClick={() => openSystemSearch({ system: row.name, returnTo: 'Powerplay' })}>
-          Open System Search
+          {l10n('powerSystemDetails.action.openSystemSearch')}
         </button>
         <button disabled={saved} onClick={() => savePowerTarget(scope, row)}>
-          {saved ? 'Saved target' : 'Save target'}
+          {saved
+            ? l10n('powerSystemDetails.action.savedTarget')
+            : l10n('powerSystemDetails.action.saveTarget')}
         </button>
-        {!expanded && <button onClick={onExpand}>Full intelligence</button>}
+        {!expanded && (
+          <button onClick={onExpand}>{l10n('powerSystemDetails.action.fullIntelligence')}</button>
+        )}
       </div>
       {expanded && (
         <div className="pp-actions">
@@ -168,10 +173,10 @@ export function PowerSystemDetails({
               useApp.getState().setPage('Mining');
             }}
           >
-            Open Mining
+            {l10n('powerSystemDetails.action.openMining')}
           </button>
           <button onClick={() => openCommodities('Sell', undefined, row.name)}>
-            Open Commodities
+            {l10n('powerSystemDetails.action.openCommodities')}
           </button>
         </div>
       )}
@@ -179,6 +184,7 @@ export function PowerSystemDetails({
   );
 }
 export function PowerRewards({ c }: { c?: Commander }) {
+  const { t: l10n } = useTranslation('powerplay');
   const p = profile(c),
     meta = powerMeta(p.power);
   const modules = meta
@@ -204,10 +210,11 @@ export function PowerRewards({ c }: { c?: Commander }) {
     p.model === 'powerplay-2' && meta && p.rank != null ? p.rank >= meta.rank : undefined;
   return (
     <PPPanel
-      title="Power rewards"
+      title={l10n('powerRewards.title.powerRewards')}
       action={
         <a href={powerplayReference.sources.rewards} target="_blank" rel="noreferrer">
-          Reward reference <ExternalLink size={13} />
+          {l10n('powerRewards.text.rewardReference')}
+          <ExternalLink size={13} />
         </a>
       }
     >
@@ -217,22 +224,31 @@ export function PowerRewards({ c }: { c?: Commander }) {
             <Shield />
             <div>
               <h3>{meta.module}</h3>
-              <p>Signature module · loyalty rank {meta.rank}</p>
+              <p>
+                {l10n('powerRewards.text.signatureModuleLoyalty')}
+                {meta.rank}
+              </p>
             </div>
             <PPBadge tone={eligible ? 'green' : 'amber'}>
               {eligible === undefined
-                ? 'Eligibility unknown'
+                ? l10n('powerRewards.text.eligibilityUnknown')
                 : eligible
-                  ? 'Eligible to purchase'
-                  : 'Rank requirement not yet observed'}
+                  ? l10n('powerRewards.text.eligiblePurchase')
+                  : l10n('powerRewards.text.rankRequirementNot')}
             </PPBadge>
           </div>
           <div className="pp-reward-status">
             <span>
-              Recorded fitted: <strong>{fitted ? 'Yes' : 'Not established'}</strong>
+              {l10n('powerRewards.text.recordedFitted')}
+              <strong>
+                {fitted ? l10n('powerRewards.text.yes') : l10n('powerRewards.text.notEstablished')}
+              </strong>
             </span>
             <span>
-              Recorded in storage: <strong>{stored ? 'Yes' : 'Not established'}</strong>
+              {l10n('powerRewards.text.recordedStorage')}
+              <strong>
+                {stored ? l10n('powerRewards.text.yes') : l10n('powerRewards.text.notEstablished')}
+              </strong>
             </span>
           </div>
           {modules[0] && (
@@ -245,18 +261,14 @@ export function PowerRewards({ c }: { c?: Commander }) {
                 })
               }
             >
-              Find in Outfitting
+              {l10n('powerRewards.action.findOutfitting')}
             </button>
           )}
         </>
       ) : (
-        <p>Select a journal-confirmed pledge to inspect its signature module.</p>
+        <p>{l10n('powerRewards.text.selectJournalConfirmed')}</p>
       )}
-      <p className="pp-note">
-        Limited reference list. Other rank benefits and care-package contents are not catalogued
-        here. Eligibility does not prove ownership, stock or a claimed reward. Check the in-game
-        reward screen.
-      </p>
+      <p className="pp-note">{l10n('powerRewards.text.limitedReferenceList')}</p>
     </PPPanel>
   );
 }
@@ -270,6 +282,7 @@ type HistoryFilter = {
   page: number;
 };
 export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?: boolean }) {
+  const { t: l10n } = useTranslation(['powerplay', 'common']);
   const p = profile(c);
   const [filters, setFilters] = useState<HistoryFilter>({
     system: '',
@@ -348,21 +361,21 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
       {expanded && (
         <div className="pp-history-filters">
           <label>
-            System
+            {l10n('powerHistory.text.system')}
             <input
-              aria-label="History system"
+              aria-label={l10n('powerHistory.accessible.historySystem')}
               value={filters.system}
               onChange={(e) => filter({ system: e.target.value })}
             />
           </label>
           <label>
-            Activity
+            {l10n('powerHistory.text.activity')}
             <select
-              aria-label="History activity"
+              aria-label={l10n('powerHistory.accessible.historyActivity')}
               value={filters.event}
               onChange={(e) => filter({ event: e.target.value })}
             >
-              <option value="">All activities</option>
+              <option value="">{l10n('powerHistory.option.allActivities')}</option>
               {[
                 'Powerplay',
                 'PowerplayMerits',
@@ -380,27 +393,27 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
             </select>
           </label>
           <label>
-            Power
+            {l10n('powerHistory.text.power')}
             <input
-              aria-label="History power"
+              aria-label={l10n('powerHistory.accessible.historyPower')}
               value={filters.power}
               onChange={(e) => filter({ power: e.target.value })}
             />
           </label>
           <label>
-            From
+            {l10n('powerHistory.text.from')}
             <input
               type="date"
-              aria-label="History from date"
+              aria-label={l10n('powerHistory.accessible.historyDate')}
               value={filters.from}
               onChange={(e) => filter({ from: e.target.value })}
             />
           </label>
           <label>
-            To
+            {l10n('powerHistory.text.to')}
             <input
               type="date"
-              aria-label="History to date"
+              aria-label={l10n('powerHistory.accessible.toDate')}
               value={filters.to}
               onChange={(e) => filter({ to: e.target.value })}
             />
@@ -412,20 +425,20 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
               checked={!!filters.session}
               onChange={(e) => filter({ session: e.target.checked ? p.session : '' })}
             />
-            Current recorded session
+            {l10n('powerHistory.text.currentRecordedSession')}
           </label>
         </div>
       )}
-      {loading && <p role="status">Loading indexed history…</p>}
+      {loading && <p role="status">{l10n('powerHistory.text.loadingIndexedHistory')}</p>}
       {error && <p role="alert">{error}</p>}
       <div className="pp-table-scroll">
         <table>
           <thead>
             <tr>
-              <th>Time</th>
-              <th>System / activity</th>
-              <th>Merit change</th>
-              <th>Evidence</th>
+              <th>{l10n('powerHistory.text.time')}</th>
+              <th>{l10n('powerHistory.text.systemActivity')}</th>
+              <th>{l10n('powerHistory.text.meritChange')}</th>
+              <th>{l10n('powerHistory.text.evidence')}</th>
             </tr>
           </thead>
           <tbody>
@@ -433,58 +446,62 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
               <tr key={r.id}>
                 <td>{formatTime(r.timestamp)}</td>
                 <td>
-                  <strong>{r.system ?? 'Unattributed'}</strong>
+                  <strong>{r.system ?? l10n('powerHistory.text.unattributed')}</strong>
                   <span title={r.detail}>{r.event}</span>
                   {expanded && <small title={r.detail}>{r.detail}</small>}
                   {expanded && (
                     <small>
-                      Power: {r.power ?? 'Unknown'} · Context location:{' '}
-                      {r.location_context ?? 'Unknown'} · Total: {formatNumber(r.total)}
+                      Power: {r.power ?? l10n('common:status.unknown')}
+                      {l10n('powerHistory.text.contextLocation')}{' '}
+                      {r.location_context ?? l10n('common:status.unknown')}
+                      {l10n('powerHistory.text.total')}
+                      {formatNumber(r.total)}
                     </small>
                   )}
                 </td>
                 <td className={r.delta != null && r.delta >= 0 ? 'pp-positive' : ''}>
                   {r.delta == null
-                    ? 'Unknown'
+                    ? l10n('common:status.unknown')
                     : `${r.delta >= 0 ? '+' : ''}${formatNumber(r.delta)}`}
                   {expanded && r.reported_gain != null && (
-                    <small>Reported award: {formatNumber(r.reported_gain)}</small>
+                    <small>
+                      {l10n('powerHistory.message.reportedAward', {
+                        value: formatNumber(r.reported_gain),
+                      })}
+                    </small>
                   )}
                 </td>
                 <td>
                   {r.evidence.classification === 'LIVE_CONFIRMED'
-                    ? 'Journal confirmed'
-                    : 'Cached journal'}
+                    ? l10n('powerHistory.text.journalConfirmed')
+                    : l10n('powerHistory.text.cachedJournal')}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        {!rows.length && <p className="pp-empty">No matching Powerplay activity recorded.</p>}
+        {!rows.length && (
+          <p className="pp-empty">{l10n('powerHistory.text.noMatchingPowerplay')}</p>
+        )}
       </div>
       {expanded && (
         <div className="pp-pagination">
-          <span>
-            {count} records · page {filters.page + 1}
-          </span>
+          <span>{l10n('powerHistory.message.recordsPage', { count, page: filters.page + 1 })}</span>
           <button
             disabled={!filters.page || loading}
             onClick={() => setFilters((f) => ({ ...f, page: f.page - 1 }))}
           >
-            Previous
+            {l10n('powerHistory.action.previous')}
           </button>
           <button
             disabled={(filters.page + 1) * 50 >= count || loading}
             onClick={() => setFilters((f) => ({ ...f, page: f.page + 1 }))}
           >
-            Next
+            {l10n('common:actions.next')}
           </button>
         </div>
       )}
-      <p className="pp-note">
-        Merit changes reconcile successive total balances. Reported awards are retained separately.
-        Missing attribution is not assigned to a guessed activity.
-      </p>
+      <p className="pp-note">{l10n('powerHistory.text.meritChangesReconcile')}</p>
     </div>
   );
 }

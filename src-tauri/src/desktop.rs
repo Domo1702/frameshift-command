@@ -181,6 +181,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
     live.lock()
         .map_err(|_| "Database lock failed")?
         .set_pref("journal_directory", &json!(directory.to_string_lossy()))?;
+    crate::localization_desktop::track_directory(&app, &directory);
     connection(
         &app,
         Connection::new(ConnectionStatus::Importing).in_directory(&directory),
@@ -240,11 +241,15 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
                 None => journal::JournalBatch {
                     added: journal::scan(&mut db, &directory, historical)?,
                     live_stamp_ms: None,
+                    header_changed: true,
                 },
             };
             let added = batch.added;
             if changed.is_none() || added > 0 {
                 hud_session = crate::hud_telemetry::Production::session_boundary(&db, &directory)?;
+            }
+            if batch.header_changed {
+                crate::localization_desktop::observe_game_language(&app, &db, &directory, &flag);
             }
             let files = files.unwrap_or_else(|| {
                 journal::CompanionFiles::read(&directory, last_files.as_ref(), true)
@@ -488,6 +493,31 @@ fn explorer_history(
         ));
     }
     Ok(db.explorer_history(&commander)?)
+}
+#[tauri::command]
+fn journal_game_terms(
+    runtime: State<Runtime>,
+    requested: Vec<crate::journal_terminology::JournalTermObservation>,
+) -> crate::error::CommandResult<Vec<crate::journal_terminology::JournalGameTerm>> {
+    use crate::{
+        error::{AppError, ErrorCode},
+        journal_terminology,
+    };
+    if requested.len() > journal_terminology::BATCH_LIMIT {
+        return Err(AppError::new(
+            ErrorCode::InvalidInput,
+            "Too many journal observations",
+        ));
+    }
+    let db = runtime.state_db();
+    let db = db.lock().map_err(|_| "Database lock failed")?;
+    journal_terminology::read(&db, &requested).map_err(|error| {
+        tracing::warn!(%error, "Could not read journal terminology evidence");
+        AppError::new(
+            ErrorCode::Storage,
+            "Could not read journal terminology evidence",
+        )
+    })
 }
 #[tauri::command]
 fn select_commander(app: tauri::AppHandle, id: String) -> crate::error::CommandResult<()> {
@@ -1349,11 +1379,17 @@ pub fn run() {
             }
             std::fs::create_dir_all(&dir)?;
             let database_path = dir.join("frameshift.sqlite");
+            let fresh_database = !database_path.exists();
             let database = Database::open(&database_path).map_err(std::io::Error::other)?;
             let saved = database
                 .get_pref("journal_directory")
                 .map_err(std::io::Error::other)?
                 .and_then(|v| v.as_str().map(PathBuf::from));
+            app.manage(crate::localization_desktop::initial(
+                &database,
+                fresh_database,
+                saved.as_deref(),
+            ));
             app.manage(Runtime {
                 disk: Arc::new(Mutex::new(database)),
                 replay: Arc::new(Mutex::new(
@@ -1415,8 +1451,6 @@ pub fn run() {
             crate::voice::voice_configure,
             crate::voice::voice_enqueue,
             crate::voice::voice_stop,
-            crate::voice::voice_elite_intel_ready,
-            crate::voice::voice_elite_intel_finished,
             crate::voice::voice_refresh,
             crate::voice::voice_test,
             crate::voice::voice_sample,
@@ -1449,6 +1483,9 @@ pub fn run() {
             select_commander,
             get_preference,
             set_preference,
+            journal_game_terms,
+            crate::localization_desktop::get_localization,
+            crate::localization_desktop::set_localization,
             set_explorer_workspace,
             diagnostics,
             export_backup,

@@ -1,0 +1,9 @@
+{
+  "context": {
+    "speech:preview.customSample": {
+      "description": "Audible sample for the selected voice and speech language. Use a short sentence that sounds natural when read aloud.",
+      "terms": ["FrameShift Command"]
+    }
+  },
+  "approved": {}
+}

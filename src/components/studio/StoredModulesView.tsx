@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, type ReactNode } from 'react';
 import { Boxes, Wrench, MapPin, Clock, Copy, type LucideIcon } from 'lucide-react';
 import {
@@ -29,6 +30,7 @@ export function StoredModulesView({
   onReuse: (record: StoredModule, slot: string) => void;
   onError: (s: string) => void;
 }) {
+  const { t: l10n } = useTranslation(['commander', 'common']);
   const rows = c?.stored_modules ?? [];
   const [type, setType] = useState(''),
     [size, setSize] = useState(''),
@@ -120,66 +122,68 @@ export function StoredModulesView({
           );
         })}
       </div>
-      <Panel title="Filter Stored Modules" icon={Boxes}>
+      <Panel title={l10n('storedModulesView.title.filterStoredModules')} icon={Boxes}>
         <div className="studio-filter-toolbar">
           <label>
-            Module Type
+            {l10n('storedModulesView.text.moduleType')}
             <select
-              aria-label="Stored module type"
+              aria-label={l10n('storedModulesView.accessible.storedModuleType')}
               value={type}
               onChange={(e) => setType(e.target.value)}
             >
-              <option value="">All types</option>
+              <option value="">{l10n('storedModulesView.option.allTypes')}</option>
               {types.map((t) => (
                 <option key={t}>{t}</option>
               ))}
             </select>
           </label>
           <label>
-            Size
+            {l10n('storedModulesView.text.size')}
             <select
-              aria-label="Stored module size"
+              aria-label={l10n('storedModulesView.accessible.storedModuleSize')}
               value={size}
               onChange={(e) => setSize(e.target.value)}
             >
-              <option value="">All sizes</option>
+              <option value="">{l10n('storedModulesView.option.allSizes')}</option>
               {sizes.map((s) => (
                 <option key={s} value={s}>
-                  {s === 'unknown' ? 'Unknown size' : `Class ${s}`}
+                  {s === 'unknown'
+                    ? l10n('storedModulesView.option.unknownSize')
+                    : l10n('storedModulesView.option.class', { s: String(s) })}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            Storage Location
+            {l10n('storedModulesView.text.storageLocation')}
             <select
-              aria-label="Storage location"
+              aria-label={l10n('storedModulesView.accessible.storageLocation')}
               value={location}
               onChange={(e) => setLocation(e.target.value)}
             >
-              <option value="">All locations</option>
+              <option value="">{l10n('storedModulesView.option.allLocations')}</option>
               {locations.map((l) => (
                 <option key={l}>{l}</option>
               ))}
             </select>
           </label>
           <label>
-            Engineering State
+            {l10n('storedModulesView.text.engineeringState')}
             <select
-              aria-label="Stored engineering state"
+              aria-label={l10n('storedModulesView.accessible.storedEngineeringState')}
               value={engineering}
               onChange={(e) => setEngineering(e.target.value)}
             >
-              <option value="">All states</option>
-              <option value="yes">Engineered</option>
-              <option value="no">No engineering recorded</option>
+              <option value="">{l10n('storedModulesView.option.allStates')}</option>
+              <option value="yes">{l10n('storedModulesView.option.engineered')}</option>
+              <option value="no">{l10n('storedModulesView.option.noEngineeringRecorded')}</option>
             </select>
           </label>
           <label className="studio-search">
-            Search
+            {l10n('common:actions.search')}
             <input
-              aria-label="Search stored modules"
-              placeholder="Search modules…"
+              aria-label={l10n('storedModulesView.accessible.searchStoredModules')}
+              placeholder={l10n('storedModulesView.placeholder.searchModules')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -194,40 +198,43 @@ export function StoredModulesView({
               setSearch('');
             }}
           >
-            Clear filters
+            {l10n('storedModulesView.action.clearFilters')}
           </Button>
         </div>
       </Panel>
       <Panel
-        title="Known Stored Modules"
+        title={l10n('storedModulesView.title.knownStoredModules')}
         icon={Boxes}
         action={
           <select
-            aria-label="Sort stored modules"
+            aria-label={l10n('storedModulesView.accessible.sortStoredModules')}
             value={sort}
             onChange={(e) => setSort(e.target.value)}
           >
-            <option value="type">Module type / name</option>
-            <option value="location">Storage location</option>
-            <option value="cost">Transfer cost</option>
-            <option value="time">Transfer time</option>
+            <option value="type">{l10n('storedModulesView.option.moduleTypeName')}</option>
+            <option value="location">{l10n('storedModulesView.option.storageLocation')}</option>
+            <option value="cost">{l10n('storedModulesView.option.transferCost')}</option>
+            <option value="time">{l10n('storedModulesView.option.transferTime')}</option>
           </select>
         }
       >
         <p className="studio-caption" role="status">
-          {filtered.length} of {rows.length} stored modules · estimates from the recorded snapshot
+          {l10n('storedModulesView.message.storedModulesEstimates', {
+            length: filtered.length,
+            length2: rows.length,
+          })}
         </p>
         <div className="table-scroll studio-inventory-table">
           <table>
             <thead>
               <tr>
-                <th>Module</th>
-                <th>Class / Rating</th>
-                <th>Engineering</th>
-                <th>Stored At</th>
-                <th>Transfer Cost</th>
-                <th>Transfer Time</th>
-                <th>Actions</th>
+                <th>{l10n('storedModulesView.text.module')}</th>
+                <th>{l10n('storedModulesView.text.classRating')}</th>
+                <th>{l10n('storedModulesView.text.engineering')}</th>
+                <th>{l10n('storedModulesView.text.storedAt')}</th>
+                <th>{l10n('storedModulesView.text.transferCost')}</th>
+                <th>{l10n('storedModulesView.text.transferTime')}</th>
+                <th>{l10n('storedModulesView.text.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -249,30 +256,36 @@ export function StoredModulesView({
                       </button>
                     </td>
                     <td>
-                      {base ? `${base.class}${base.rating}` : (componentSize(m) ?? 'Unknown')}
+                      {base
+                        ? `${base.class}${base.rating}`
+                        : (componentSize(m) ?? l10n('common:status.unknown'))}
                     </td>
                     <td>
                       {e.blueprint
                         ? `${engineeringName(e.blueprint)}${e.grade ? ` · G${e.grade}` : ''}`
                         : e.engineered
-                          ? 'Recorded · details unknown'
-                          : 'None recorded'}
+                          ? l10n('storedModulesView.text.recordedDetailsUnknown')
+                          : l10n('storedModulesView.text.noneRecorded')}
                     </td>
                     <td>
-                      {m.StarSystem || 'Unknown'}
-                      <small>{m.StationName || 'Station unknown'}</small>
+                      {m.StarSystem || l10n('common:status.unknown')}
+                      <small>
+                        {m.StationName || l10n('storedModulesView.text.stationUnknown')}
+                      </small>
                     </td>
                     <td>
                       {typeof m.TransferCost === 'number'
-                        ? `${formatNumber(m.TransferCost)} Cr`
-                        : 'Unknown'}
+                        ? l10n('storedModulesView.text.cr', { value: formatNumber(m.TransferCost) })
+                        : l10n('common:status.unknown')}
                     </td>
                     <td>{formatTransferTime(m.TransferTime)}</td>
                     <td>
                       <Button
                         size="sm"
                         variant="outline"
-                        aria-label={`Copy ${componentName(m)}`}
+                        aria-label={l10n('storedModulesView.accessible.copy', {
+                          m: componentName(m),
+                        })}
                         onClick={() => void copy(m)}
                       >
                         <Copy size={13} />
@@ -286,7 +299,7 @@ export function StoredModulesView({
                           setTransfer(true);
                         }}
                       >
-                        Plan Transfer
+                        {l10n('storedModulesView.action.planTransfer')}
                       </Button>
                     </td>
                   </tr>
@@ -298,20 +311,24 @@ export function StoredModulesView({
         {!filtered.length && (
           <p>
             {rows.length
-              ? 'No stored modules match these filters.'
-              : 'No stored module snapshot recorded.'}
+              ? l10n('storedModulesView.text.noStoredModules')
+              : l10n('storedModulesView.text.noStoredModule')}
           </p>
         )}
         {notice && <p role="status">{notice}</p>}
       </Panel>
       {record && (
         <StudioModal
-          title={transfer ? 'Plan Transfer — Information Only' : 'Stored Module Details'}
+          title={
+            transfer
+              ? l10n('storedModulesView.title.planTransferInformation')
+              : l10n('storedModulesView.title.storedModuleDetails')
+          }
           onClose={() => setSelected(null)}
           actions={
             <>
               <Button variant="outline" onClick={() => void copy(record)}>
-                Copy Module Information
+                {l10n('storedModulesView.action.copyModuleInformation')}
               </Button>
               <Button
                 variant="outline"
@@ -320,7 +337,7 @@ export function StoredModulesView({
                   openStudioFeature('Components', c?.id ?? '', demo, { moduleId: base?.id })
                 }
               >
-                View Component Search
+                {l10n('storedModulesView.action.viewComponentSearch')}
               </Button>
               <Button
                 disabled={!slots.length}
@@ -329,7 +346,7 @@ export function StoredModulesView({
                   setSelected(null);
                 }}
               >
-                Use Base Fit In Build Draft
+                {l10n('storedModulesView.action.useBaseFit')}
               </Button>
             </>
           }
@@ -365,33 +382,32 @@ export function StoredModulesView({
             ))}
           </dl>
           <p className="studio-notice">
-            Plan Transfer is informational. Arrange any transfer inside Elite Dangerous. Reusing a
-            module copies its catalog base fit only; actual inventory, location and recorded
-            engineering remain unchanged.
+            {l10n('storedModulesView.text.planTransferInformational')}
           </p>
           <label>
-            Compatible slot in {draft.name}
+            {l10n('storedModulesView.text.compatibleSlot')}
+            {draft.name}
             <select
-              aria-label="Stored module target slot"
+              aria-label={l10n('storedModulesView.accessible.storedModuleTarget')}
               value={target || slots[0]?.id || ''}
               onChange={(e) => setTarget(e.target.value)}
             >
               {slots.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} · class {s.size}
+                  {l10n('storedModulesView.message.destinationSlot', {
+                    name: s.name,
+                    size: s.size,
+                  })}
                 </option>
               ))}
             </select>
           </label>
-          {!slots.length && (
-            <p>
-              No compatible slot in the current draft. Select an appropriate hull in Build Planner
-              first.
-            </p>
-          )}
+          {!slots.length && <p>{l10n('storedModulesView.text.noCompatibleSlot')}</p>}
           <details>
-            <summary>Compatible catalog hulls ({hulls.length})</summary>
-            <p>{hulls.join(' · ') || 'Compatibility unavailable for this module.'}</p>
+            <summary>
+              {l10n('storedModulesView.message.compatibleCatalogHulls', { length: hulls.length })}
+            </summary>
+            <p>{hulls.join(' · ') || l10n('storedModulesView.text.compatibilityUnavailableFor')}</p>
           </details>
         </StudioModal>
       )}

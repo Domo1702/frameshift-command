@@ -1,0 +1,449 @@
+{
+  "commanderBanner": {
+    "accessible": {
+      "currentShip": "Текущий корабль",
+      "commanderCredits": "Кредиты командира",
+      "openShipsBuilds": "Открытые корабли и конфигурации судов"
+    },
+    "title": {
+      "genericHelmetIllustration": "Генерическая иллюстрация шлема, а не портрет персонажа в игре",
+      "superpowerAssociatedPledged": "Супермощь, связанная с вашей обещанной Силой; отделенная от системной или эскадренной лояльности",
+      "recordedReputationCurrent": "Зарегистрированная репутация с действующей контрольной фракцией",
+      "recordedMainFuel": "Запись основного топливного резервуара",
+      "lastRecordedHull": "Последний зафиксированный процент здоровье лопаток, а не точки удара",
+      "calculatedFittedMaximum": "Расчет установленный максимальный прибор щита; оставшийся щит MJ не подвергается телеметрии журнала",
+      "balanceReconcilesAt": "Баланс согласовывается на LoadGame и обновляется с зарегистрированными кредитными транзакциями",
+      "aiArtworkBased": "ИИ произведение искусства, основанное на реальной судовой референции; Elite Dangerous дизайн судов Frontier Developments",
+      "fittedWeaponBurst": "Установленное оружие взрывает ДПС из реальных инженерных модификаторов или базовых каталоговых статистических данных, прежде чем нацелена сопротивление, пропуск диапазона, перегрузки и ограничения конденсатора.",
+      "calculatedMaximumShield": "Расчет максимальной емкости щита из зафиксированных фиксированных модулей и инженерных значений, не оставаясь здоровым щитом"
+    },
+    "heading": {
+      "cmdr": "ЦМДР {{value}}",
+      "commanderUnknown": "Командир неизвестный"
+    },
+    "text": {
+      "powerAllegiance": "Мощная алианс",
+      "power": "Власть",
+      "squadron": "Эскадры",
+      "balance": "Баланс",
+      "creditsUnknown": "Кредиты неизвестные",
+      "cr": "{{credits}} Cr",
+      "localRep": "Местный реп",
+      "noCurrentShip": "Существующего корабля не зарегистрировано",
+      "locationUnknown": "Местоположение неизвестно",
+      "rankUnknown": "Ранг неизвестен",
+      "jumpRange": "Дальность прыжка",
+      "unavailable": "Недоступные",
+      "ly": "{{value}} LY",
+      "max": " Макс",
+      "cargoCapacity": "Капацитет груза",
+      "fuelCapacity": "Капацитет топлива",
+      "hullIntegrity": "Закрыть целостность",
+      "shieldStrength": "Сила щита",
+      "mj": "{{value}} МЖ",
+      "rebuyCost": "Стоимость Rebuy",
+      "recordedFittedModules": "Записанные модули",
+      "loadoutDetailsUnavailable": "Детали загрузки недоступны",
+      "dpsBurst": "ДПС (Burst) → ",
+      "cmdr": "ЦМДР {{value}}",
+      "commanderUnknown": "Командир неизвестный",
+      "shipArtworkUnavailable": "Корабльная работа недоступна",
+      "awaitingShipTelemetry": "Чекающая телеметрия корабля",
+      "aiArtworkFrontier": "AI artwork · Frontier корабль дизайн",
+      "artwork": "Искусство · ",
+      "frontier": "Границы",
+      "shieldCapacity": "Способность щита",
+      "burstDps": "ДПС (Burst )"
+    },
+    "action": {
+      "currentLoadout": "Текущее оснащение"
+    }
+  },
+  "shipStudio": {
+    "heading": {
+      "shipsBuilds": "Конфигурации кораблей и судов"
+    },
+    "text": {
+      "fleetManagementOutfitting": "Управление флотом, фиксирование и детерминистическое строительство планирования.",
+      "simulatedReplayFleet": "Флота, рисунки и спасенные здания изолированы от живых записей",
+      "importedSlefLoadouts": "Импортированные SLEF загрузки",
+      "buildNotesRole": "Создание нотеров и роли",
+      "roleLocalLabel": "Роль (местная марка)",
+      "notes": "Примечания"
+    },
+    "accessible": {
+      "shipsBuildsViews": "Корабль и корабль конфигурации просмотров",
+      "importBuildFile": "Импортировать файл",
+      "importedLoadout": "Импортируемый лоудо",
+      "buildRole": "Строить роль",
+      "buildNotes": "Создайте ноты"
+    }
+  },
+  "shipModelCanvas": {
+    "accessible": {
+      "shipViewerDrag": "Корабль зритель. вытягивать на ротацию, поворачивать на зум. стрелять ключи на ротацию, плюс и минус зум, домашние ресеты."
+    }
+  },
+  "shipVisualContent": {
+    "alt": {
+      "hullIllustration": "{{name}} иллюстрация",
+      "shipPhoto": "{{name}} фото корабля"
+    },
+    "text": {
+      "noHullArtwork": "Никакого искусственного произведения нет",
+      "shipPhoto": "Корабль фото · {{value}}",
+      "local": "{{value}} · местный {{value2}}",
+      "dHullIllustration": "2D иллюстрация",
+      "glbStlSaved": "GLB / STL · спасен по hull"
+    },
+    "accessible": {
+      "shipImageSlideshow": "Корабль Слайдшоу",
+      "showCurrentShip": "Показать текущий корабль визуально",
+      "showMatchingShip": "Показать фото судна",
+      "resumeShipSlideshow": "Слайд-шоу корабля",
+      "pauseShipSlideshow": "Слайд-шоу корабля перерыва",
+      "zoomShip": "Зом в корабле",
+      "zoomOutShip": "Зом из корабля",
+      "importDModel": "Импортный 3D-модель для {{name}}"
+    },
+    "action": {
+      "hull": "Хулл",
+      "photo": "Фото",
+      "dModelViewer": "3D-модель и визуальный контроль ",
+      "pauseRotation": "Перерыв ротации",
+      "autoRotate": "Автомобиль ротация",
+      "resetView": "Посмотреть Reset",
+      "replaceMesh": "Замена мешки",
+      "importDMesh": "Импорт 3D меш",
+      "removeMesh": "Удаление мешки"
+    },
+    "title": {
+      "alternatesEverySeconds": "Алтернативы каждые 30 секунд"
+    },
+    "message": {
+      "dragRotateScroll": "{{name}} · притягивать к ротации, поворачивать к зуму"
+    }
+  },
+  "buildPlannerView": {
+    "text": {
+      "unsavedLocalDraft": "Недостаточный проект местного",
+      "localDraft": "Местный проект",
+      "notFittedShip": " • Не устроенный корабль",
+      "hull": "Хулл",
+      "buildName": "Строить имя",
+      "starterFit": "Старт Fit",
+      "bulkheads": "Булкеиды",
+      "emptySlot": "Пустой слот",
+      "selectSlotConfigure": "Выберите слот для настройки его модуля, инженерии и приоритетов.",
+      "buildValidationMaterial": "Создание плана валидации и материала",
+      "cargoLoadT": "Загрузка груза (т)",
+      "fuelLoadT": "Загрузка топлива (т)",
+      "powerDemandExceeds": "Потребность в электроэнергии превышает имеющуюся мощность.",
+      "powerPrioritiesFull": "Приоритеты электроэнергии · Полный выход завода",
+      "mw": " МВт · ",
+      "powered": "Помощь",
+      "shed": "Шейд",
+      "modelScopeFitted": "Модель масштаба и фиксированная инженерия",
+      "unengineeredShieldBoosters": "Неинженированный щит, усилители и добавки Guardian; бульхеды и неинженированные укрепления холлов. Инженерная масса, мощность и FSD используют ценности полного целевого класса. Экспериментальные статистические эффекты, боевые DPS, сопротивление, трубы и термалы НЕ МОДЕЛИРОВАНы.",
+      "constrainedJumpFit": "Задержанный Jump Fit Search",
+      "boundedFsdPower": "Ограниченный FSD / поиск электростанции с использованием совместимых базовых модулей, полной стоимости, минимального груза и доступной мощности.",
+      "maximumFullFit": "Максимальная стоимость полного назначения ( Cr )",
+      "minimumCargoCapacity": "Минимальная емкость груза (т)",
+      "current": "В настоящий момент: ",
+      "ly": "{{value}} LY"
+    },
+    "accessible": {
+      "buildHull": "Строить ГОЛУ",
+      "buildName": "Строить имя",
+      "buildPreset": "Создание пресета",
+      "buildBulkheads": "Создание бульхеад",
+      "configure": "Настройка {{name}}",
+      "cargoLoad": "Загрузка груза",
+      "fuelLoad": "Поточная нагрузка",
+      "maximumFullFit": "Максимальная полная стоимость",
+      "minimumCargoCapacity": "Минимальный грузовой потенциал"
+    },
+    "option": {
+      "custom": "Кстати"
+    },
+    "action": {
+      "duplicate": "Дублирование",
+      "findJumpFit": "Найти Jump Fit",
+      "applyCandidateDraft": "Приглашаем кандидата на проект",
+      "discardCandidate": "Отсутствие кандидата",
+      "exportSlef": "Экспорт SLEF",
+      "openCommoditiesMy": "Открытые товары / Мой груз",
+      "openMining": "Открытое минное"
+    },
+    "heading": {
+      "buildLayout": "Строительство Layout"
+    },
+    "message": {
+      "size": "{{name}} · размер {{size}} {{value3}}",
+      "localPlanningWorkspace": "{{name}} · Местное планирование рабочего пространства",
+      "plannedModules": "{{length}} Планированные модули",
+      "capacity": "Капацитет {{cargoCapacity}} т груза / {{fuelCapacity}} т топлива · Масса зарядки {{value3}} {{value4}} т",
+      "priority": "Приоритет {{priority}}",
+      "candidate": "Кандидат: {{value}} LY · {{value2}} {{value3}} Cr"
+    }
+  },
+  "fleetView": {
+    "title": {
+      "myFleet": "Мой флот",
+      "myFleetShips": "Мой флот · {{length}} кораблей зарегистрированных",
+      "loadoutSummary": "{{value}} — Скачать итоги",
+      "shipModel": "{{symbol}} — Модель судна"
+    },
+    "text": {
+      "noShipsRecorded": "События LoadGame, Loadout и StoredShips населяют ваш флот.",
+      "noCustomShip": "Название судна не зарегистрировано",
+      "loadoutStatusUnknown": "Статус Loadout неизвестный",
+      "unnamedShip": "Неизвестный корабль",
+      "currentShip": "Текущий корабль",
+      "recordedShip": "Записанный корабль",
+      "stationUnknown": "Станция неизвестна",
+      "modulesRecorded": "{{length}} записанные модули",
+      "loadoutUnknown": "Неизвестный Loadout",
+      "recordedFittedModules": "Зарегистрированные модули; ",
+      "freshnessUnknown": "Свежесть неизвестная",
+      "slot": "Слот",
+      "classRating": "Класс / рейтинг",
+      "module": "Модуль",
+      "engineering": "Инженер",
+      "state": "Государство",
+      "valueCr": "Стоимость ( Cr )",
+      "notRecorded": "Не записывается",
+      "disabled": "Отключено",
+      "enabled": "Включено",
+      "noRecordedLoadout": "Нет записанного загрузки. это не свидетельство пустого судна."
+    },
+    "action": {
+      "viewShipModel": "Смотреть Модель судна",
+      "viewLoadout": "Смотреть Loadout",
+      "createEmptyDraft": "Создание пустого проекта",
+      "createRecordedLoadout": "Создание из Recorded Loadout",
+      "storedModules": "Сохранение модулей"
+    },
+    "accessible": {
+      "fleetSort": "Флот Сорт"
+    },
+    "option": {
+      "shipTypeZ": "Тип судна (A – Z)",
+      "nameZ": "Название (A – Z)",
+      "lastObservation": "Последнее наблюдение"
+    }
+  },
+  "moduleConfiguration": {
+    "title": {
+      "moduleConfiguration": "Конфигурация модуля"
+    },
+    "text": {
+      "changesApplyLocal": "Изменения применяются только к настоящему местному проекту.",
+      "compatibleModule": "Совместимый модуль",
+      "reuseRecordedStored": "Повторное использование записанного хранимого модуля (база подходит только)",
+      "recordedExperimentalEffect": "Записанный экспериментальный эффект уже установлен. его материалы рассчитываются только в том случае, если вы выбираете другой эффект.",
+      "powerPriority": "Приоритет власти",
+      "moduleEnabled": "Модуль включен",
+      "engineeringBlueprint": "Инженерный blueprint",
+      "targetGrade": "Целевой класс",
+      "remainingRollsAt": "Продолжение ролей на целевом уровне",
+      "remainingRolls": " Остальные ролики",
+      "budgetsAssumeRemaining": "Бюджеты предполагают оставшиеся роли, не гарантированные результаты или инженерный доступ.",
+      "experimentalEffectMaterials": "Экспериментальный эффект (только материалы)",
+      "homeUnknown": "Домой Неизвестный",
+      "reputationG": " · репутация G {{Rank}}",
+      "noCatalogEngineer": "Ни один каталог-инженер не поддерживает этот бланк и класс.",
+      "engineeringPreviewSupported": "Инженерный прогноз · Поддержанная модель",
+      "property": "Имущество",
+      "catalogBase": "Каталог Базы",
+      "targetGradeModel": "Модель целевого уровня",
+      "speedBoostRotation": "Скорость, повышение, ротация, ДПС, сопротивление, термалы и экспериментальные статистические изменения:",
+      "notModelled": "Не моделировано",
+      "fullTargetGrade": "Полные оценки целевого уровня не являются точным воспроизведением частично разработанного модуля."
+    },
+    "action": {
+      "applyDraft": "Применить к проекту",
+      "planAllGrades": "Планирование всех уровней · репутация инженера G5",
+      "useTargetGrade": "Используйте бюджет только целевого уровня",
+      "openEngineering": "Открытое в инженерии",
+      "findWhereBuy": "Найти, где купить"
+    },
+    "heading": {
+      "class": " · класс ",
+      "emptySlot": "Пустой слот",
+      "availableEngineersFor": "Доступные инженеры для этого Blueprint & Grade",
+      "requiredMaterials": "Необходимые материалы"
+    },
+    "accessible": {
+      "compatibleModule": "Совместимый модуль",
+      "reuseStoredModule": "Реактивный модуль",
+      "powerPriority": "Приоритет власти",
+      "moduleEnabled": "Модуль включен",
+      "engineeringBlueprint": "Инженерный blueprint",
+      "engineeringGrade": "Инженерный класс",
+      "rollsAtGrade": "Роллы в этом классе",
+      "gRemainingRolls": "G {{g}} остальные ролки",
+      "experimentalEffect": "Экспериментальный эффект"
+    },
+    "option": {
+      "empty": "Пустой",
+      "chooseCompatibleRecorded": "Выберите совместимый записанный модуль…",
+      "unknownLocation": "Неизвестное местоположение",
+      "observedEngineeringRetained": " · наблюдаемая инженерия, сохраняемая в запасе, не применяемая",
+      "unengineered": "Неинженированный",
+      "none": "Никакого"
+    },
+    "message": {
+      "maxG": "Макс Г {{max}}"
+    }
+  },
+  "savedBuildsView": {
+    "title": {
+      "savedBuildLibrary": "Спасенная библиотека",
+      "buildComparison": "Создайте сравнение",
+      "keyStatisticsComparison": "Ключевые статистические сравнения",
+      "engineeringMaterialsMissing": "Недостаточные инженерные материалы"
+    },
+    "text": {
+      "savedPlansGrouped": "Спасенные планы, группируемые лодками · не оборудованные в игре корабли",
+      "hull": "Хулл",
+      "sort": "Сорт",
+      "roleNotAssigned": "Роль не присуждается",
+      "updateTimeNot": "Время обновления не зарегистрировано",
+      "noSavedBuilds": "Никаких спасенных строений не соответствует этой библиотеке.",
+      "compareAgainst": "По сравнению с",
+      "updated": "Обновлен",
+      "catalog": "Каталог",
+      "owner": "Владелец",
+      "currentCommander": "Настоящий командир",
+      "unassignedLocal": "Неопределенная местность",
+      "notes": "Примечания",
+      "chooseSecondBuild": "Выберите вторую конструкцию для страничного сравнения.",
+      "saveDraftImport": "Сохраните проект или импортируйте поддерживаемый файл, чтобы начать.",
+      "differencesShowRight": "Различия показывают правый минус левый. Низкая масса, стоимость и мощность не автоматически лучше в разных ролях. Оценки используют существующие ограниченные модели.",
+      "metric": "Метрика",
+      "difference": "Различия",
+      "notModelledIncomplete": "Неполный / неполный",
+      "unknownNotModelled": "Неизвестный / Немоделированный",
+      "emptyComparison": "Выберите второе строительство"
+    },
+    "accessible": {
+      "searchSavedBuilds": "Поиск спасенных зданий",
+      "savedBuildHull": "Спасенный строительный фильтр",
+      "sortSavedBuilds": "Сорт спасенных зданий",
+      "selectSavedBuild": "Выберите спасенный строй {{name}}",
+      "duplicateSavedBuild": "Двойная спасенная конструкция {{name}}",
+      "compareBuild": "Сравнить строительство"
+    },
+    "placeholder": {
+      "searchSavedBuilds": "Поиск спасенных зданий…"
+    },
+    "option": {
+      "allShips": "Все корабли",
+      "lastUpdated": "Последнее обновление",
+      "nameZ": "Название (A – Z)",
+      "chooseAnotherSaved": "Выберите еще один спасенный строй…"
+    },
+    "action": {
+      "importFrameshiftJson": "Импорт FrameShift JSON / SLEF",
+      "loadBuild": "Загрузка построена",
+      "duplicate": "Дублирование",
+      "exportFrameshiftJson": "Экспорт FrameShift JSON",
+      "exportSlef": "Экспорт SLEF",
+      "loadComparison": "Загрузите эту стройку"
+    },
+    "heading": {
+      "compare": "Сравнить с",
+      "primaryBuild": "Первичная постройка"
+    },
+    "message": {
+      "savedBuilds": "{{length}} Спасенные здания"
+    }
+  },
+  "artwork": {
+    "alt": {
+      "artwork": "{{symbol}} произведения искусства"
+    },
+    "accessible": {
+      "neutralShipSilhouette": "Нейтральная корабльная силуета"
+    },
+    "text": {
+      "shipArtworkUnavailable": "Корабльная работа недоступна"
+    }
+  },
+  "storedModulesView": {
+    "title": {
+      "filterStoredModules": "Фильтр хранимых модулей",
+      "knownStoredModules": "Известные хранимые модули",
+      "planTransferInformation": "План передачи — информация только",
+      "storedModuleDetails": "Модульные подробности"
+    },
+    "text": {
+      "moduleType": "Тип модуля",
+      "size": "Размеры",
+      "storageLocation": "Локация хранения",
+      "engineeringState": "Инженерное государство",
+      "module": "Модуль",
+      "classRating": "Класс / рейтинг",
+      "engineering": "Инженер",
+      "storedAt": "Сохранили в",
+      "transferCost": "Трансферные затраты",
+      "transferTime": "Трансферное время",
+      "actions": "Действия",
+      "recordedDetailsUnknown": "Записанные · детали неизвестны",
+      "noneRecorded": "Никаких записей",
+      "stationUnknown": "Станция неизвестна",
+      "cr": "{{value}} Cr",
+      "noStoredModules": "Никакие хранимые модули не соответствуют этим фильтрам.",
+      "noStoredModule": "Никакого хранимого модуля snapshot не было записано.",
+      "planTransferInformational": "План передачи является информативным. Определите любую передачу внутри Elite Dangerous . Использование модуля копирует его каталог базу только; реальный запас, местоположение и записанное инженерство остаются неизменными.",
+      "compatibleSlot": "Совместимый слот в ",
+      "noCompatibleSlot": "Нет совместимых слотов в текущем проекте.Сначала выберите соответствующую ловушку в Build Planner.",
+      "compatibilityUnavailableFor": "Совместимость недоступна для этого модуля."
+    },
+    "accessible": {
+      "storedModuleType": "Тип хранения модуля",
+      "storedModuleSize": "Размер модуля",
+      "storageLocation": "Место хранения",
+      "storedEngineeringState": "Сохранение инженерного государства",
+      "searchStoredModules": "Поиск хранимых модулей",
+      "sortStoredModules": "Сорт хранимых модулей",
+      "copy": "Копирование {{m}}",
+      "storedModuleTarget": "Загруженный модуль целевого слота"
+    },
+    "option": {
+      "allTypes": "Все типы",
+      "allSizes": "Все размеры",
+      "unknownSize": "Неизвестный размер",
+      "class": "Класс {{s}}",
+      "allLocations": "Все места",
+      "allStates": "Все государства",
+      "engineered": "Инженер",
+      "noEngineeringRecorded": "Инженерных записей не было",
+      "moduleTypeName": "Тип модуля / название",
+      "storageLocation": "Место хранения",
+      "transferCost": "Трансферные затраты",
+      "transferTime": "Время перевода"
+    },
+    "placeholder": {
+      "searchModules": "Поисковые модули…"
+    },
+    "action": {
+      "clearFilters": "Чистые фильтры",
+      "planTransfer": "План трансфера",
+      "copyModuleInformation": "Копирование модульной информации",
+      "viewComponentSearch": "Посмотреть Компонентный поиск",
+      "useBaseFit": "Используйте базовый фит в строительном проекте"
+    },
+    "message": {
+      "storedModulesEstimates": "{{length}} из {{length2}} хранимых модулей · оценки от записанного снимка",
+      "compatibleCatalogHulls": "Совместимые каталоги ( {{length}} )",
+      "destinationSlot": "{{name}} · класс {{size}}"
+    }
+  },
+  "studioModal": {
+    "accessible": {
+      "close": "Вблизи {{title}}"
+    }
+  }
+}

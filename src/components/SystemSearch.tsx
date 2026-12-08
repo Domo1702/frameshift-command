@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { isOneOf, keysOf } from '../lib/closed-sets';
 import { useEffect, useMemo, useRef, useState, useEffectEvent, useLayoutEffect } from 'react';
 import { queryEdsm } from '../lib/edsm';
@@ -184,6 +185,7 @@ export function SystemSearch({
   spanshEnabled: boolean;
   legacyMode?: SearchMode;
 }) {
+  const { t: l10n } = useTranslation(['exploration', 'common']);
   const scope = systemScope(c, demo);
   const saved = useSystemWorkspace((s) => s.entries[scope]);
   const session = useMemo(
@@ -720,13 +722,13 @@ export function SystemSearch({
       <header className="sys-page-heading">
         <Hexagon size={30} />
         <div>
-          <h1>System Search</h1>
-          <p>Find systems, stations, services and local intelligence across the galaxy.</p>
+          <h1>{l10n('systemSearch.heading.systemSearch')}</h1>
+          <p>{l10n('systemSearch.text.findSystemsStations')}</p>
         </div>
         <label>
-          Search mode
+          {l10n('systemSearch.text.searchMode')}
           <select
-            aria-label="System Search workflow"
+            aria-label={l10n('systemSearch.accessible.systemSearchWorkflow')}
             value={mode}
             onChange={(e) => {
               if (isOneOf(searchModes, e.target.value)) switchMode(e.target.value);
@@ -749,15 +751,15 @@ export function SystemSearch({
         {mode !== 'Outfitting' && (
           <label className="sys-name-field">
             {mode === 'Saved Destinations'
-              ? 'Filter saved destinations'
-              : 'Search systems (exact name with EDSM)'}
+              ? l10n('systemSearch.text.filterSavedDestinations')
+              : l10n('systemSearch.text.searchSystemsExact')}
             <div>
               <Search size={17} />
               <input
-                aria-label="Search systems"
+                aria-label={l10n('systemSearch.accessible.searchSystems')}
                 value={filters.name}
                 onChange={(e) => filter({ name: e.target.value })}
-                placeholder="Shinrarta Dezhra, Sol, HIP 11241"
+                placeholder={l10n('systemSearch.placeholder.shinrartaDezhraSol')}
                 maxLength={200}
               />
             </div>
@@ -766,19 +768,19 @@ export function SystemSearch({
         {mode !== 'Saved Destinations' && (
           <>
             <label>
-              Reference system
+              {l10n('systemSearch.text.referenceSystem')}
               <input
-                aria-label="System Search reference system"
-                placeholder={c?.system?.StarSystem ?? 'System name'}
+                aria-label={l10n('systemSearch.accessible.systemSearchReference')}
+                placeholder={c?.system?.StarSystem ?? l10n('systemSearch.placeholder.systemName')}
                 value={filters.reference}
                 onChange={(e) => filter({ reference: e.target.value })}
                 maxLength={200}
               />
             </label>
             <label>
-              Search radius
+              {l10n('systemSearch.text.searchRadius')}
               <select
-                aria-label="System Search radius"
+                aria-label={l10n('systemSearch.accessible.systemSearchRadius')}
                 value={filters.radius}
                 onChange={(e) => filter({ radius: Number(e.target.value) })}
               >
@@ -792,9 +794,9 @@ export function SystemSearch({
             {mode !== 'Outfitting' && (
               <>
                 <label>
-                  Allegiance
+                  {l10n('systemSearch.text.allegiance')}
                   <select
-                    aria-label="System allegiance"
+                    aria-label={l10n('systemSearch.accessible.systemAllegiance')}
                     value={filters.allegiance}
                     onChange={(e) => filter({ allegiance: e.target.value })}
                   >
@@ -804,9 +806,9 @@ export function SystemSearch({
                   </select>
                 </label>
                 <label>
-                  Economy
+                  {l10n('systemSearch.text.economy')}
                   <select
-                    aria-label="System economy"
+                    aria-label={l10n('systemSearch.accessible.systemEconomy')}
                     value={filters.economy}
                     onChange={(e) => filter({ economy: e.target.value })}
                   >
@@ -818,21 +820,22 @@ export function SystemSearch({
                 <details className="sys-services-menu">
                   <summary>
                     <Wrench size={16} />
-                    Services · {filters.services.length || 'All'}
+                    {l10n('systemSearch.text.services')}
+                    {filters.services.length || l10n('systemSearch.text.all')}
                   </summary>
                   <div>
                     <label>
-                      Match
+                      {l10n('systemSearch.text.match')}
                       <select
-                        aria-label="Service matching"
+                        aria-label={l10n('systemSearch.accessible.serviceMatching')}
                         value={filters.serviceMatch}
                         onChange={(e) => {
                           if (isOneOf(['all', 'any'], e.target.value))
                             filter({ serviceMatch: e.target.value });
                         }}
                       >
-                        <option value="all">ALL services at one station</option>
-                        <option value="any">ANY service · bounded page</option>
+                        <option value="all">{l10n('systemSearch.option.allServicesAt')}</option>
+                        <option value="any">{l10n('systemSearch.option.anyServiceBounded')}</option>
                       </select>
                     </label>
                     {searchServices.map((s) => (
@@ -841,7 +844,7 @@ export function SystemSearch({
                         key={s.id}
                         title={
                           mode === 'Systems' && ['raw', 'manufactured', 'encoded'].includes(s.id)
-                            ? 'Select Stations & Services for trader subtypes'
+                            ? l10n('systemSearch.title.selectStationsServices')
                             : undefined
                         }
                       >
@@ -867,9 +870,9 @@ export function SystemSearch({
               </>
             )}
             <label>
-              Landing pad
+              {l10n('systemSearch.text.landingPad')}
               <select
-                aria-label="System Search landing pad"
+                aria-label={l10n('systemSearch.accessible.systemSearchLanding')}
                 value={filters.pad}
                 onChange={(e) => {
                   if (isOneOf(landingPads, e.target.value)) filter({ pad: e.target.value });
@@ -884,10 +887,10 @@ export function SystemSearch({
               <button type="submit" className="sys-primary" disabled={busy}>
                 <Search size={17} />
                 {busy
-                  ? 'Searching…'
+                  ? l10n('systemSearch.action.searching')
                   : mode === 'Stations & Services'
-                    ? 'Search Stations'
-                    : 'Search Systems'}
+                    ? l10n('systemSearch.action.searchStations')
+                    : l10n('systemSearch.action.searchSystems')}
               </button>
             )}
           </>
@@ -898,7 +901,7 @@ export function SystemSearch({
               {mode !== 'Outfitting' && (
                 <button type="button" onClick={() => setDialog({ kind: 'advanced' })}>
                   <Filter size={14} />
-                  Advanced Filters
+                  {l10n('systemSearch.action.advancedFilters')}
                 </button>
               )}
               <label className="sys-check">
@@ -907,7 +910,7 @@ export function SystemSearch({
                   checked={filters.localOnly}
                   onChange={(e) => filter({ localOnly: e.target.checked })}
                 />
-                Local / saved records only
+                {l10n('systemSearch.text.localSavedRecords')}
               </label>
               {mode !== 'Outfitting' && (
                 <button
@@ -916,7 +919,7 @@ export function SystemSearch({
                   onClick={() => void search(session.lastSearch?.page ?? 0, true)}
                 >
                   <RefreshCw size={14} />
-                  Refresh
+                  {l10n('common:actions.refresh')}
                 </button>
               )}
             </>
@@ -928,27 +931,22 @@ export function SystemSearch({
               setModuleId(undefined);
             }}
           >
-            {mode === 'Outfitting' ? 'Reset search scope' : 'Clear filters'}
+            {mode === 'Outfitting'
+              ? l10n('systemSearch.action.resetSearchScope')
+              : l10n('systemSearch.action.clearFilters')}
           </button>
           {returnTo && (
             <button type="button" onClick={() => useApp.getState().setPage(returnTo)}>
               <ArrowLeft size={14} />
-              Return to {returnTo}
+              {l10n('systemSearch.action.return')}
+              {returnTo}
             </button>
           )}
         </div>
       </form>
-      {demo && (
-        <p className="sys-notice">
-          Simulated replay · external searches are disabled. Only this replay's records and
-          destinations are shown.
-        </p>
-      )}
+      {demo && <p className="sys-notice">{l10n('systemSearch.text.simulatedReplayExternal')}</p>}
       {!demo && !enabled && !spanshEnabled && (
-        <p className="sys-notice">
-          Providers are off. Journal and saved workspace records remain available offline. Enable
-          EDSM or Spansh in Settings for community lookups.
-        </p>
+        <p className="sys-notice">{l10n('systemSearch.text.providersOffJournal')}</p>
       )}
       {queryError && (
         <p role="alert" className="sys-error">
@@ -986,19 +984,25 @@ export function SystemSearch({
       ) : (
         <div className="sys-workspace">
           <IntelPanel
-            title={mode === 'Saved Destinations' ? 'Saved Destinations' : 'Search Results'}
+            title={
+              mode === 'Saved Destinations'
+                ? l10n('systemSearch.title.savedDestinations')
+                : l10n('systemSearch.title.searchResults')
+            }
             extra={
               <small>
                 {mode === 'Saved Destinations' ? savedMatches.length : visibleRows.length}{' '}
-                {mode === 'Saved Destinations' ? 'saved' : 'on page'}
+                {mode === 'Saved Destinations'
+                  ? l10n('systemSearch.text.saved')
+                  : l10n('systemSearch.text.page')}
               </small>
             }
             className="sys-results"
           >
             <label className="sys-sort">
-              Sort by
+              {l10n('systemSearch.text.sortBy')}
               <select
-                aria-label="System result sort"
+                aria-label={l10n('systemSearch.accessible.systemResultSort')}
                 value={filters.sort}
                 onChange={(e) => {
                   if (isOneOf(keysOf(sortLabels), e.target.value)) filter({ sort: e.target.value });
@@ -1029,13 +1033,17 @@ export function SystemSearch({
                         <LocationArtwork src={systemArtwork(d.system)} />
                         <span>
                           <strong>{d.station ?? d.system}</strong>
-                          <small>{d.system} · Saved locally</small>
+                          <small>
+                            {l10n('systemSearch.message.savedLocally', { system: d.system })}
+                          </small>
                         </span>
                       </button>
                       <label>
-                        Local note
+                        {l10n('systemSearch.text.localNote')}
                         <input
-                          aria-label={`Note for ${d.station ?? d.system}`}
+                          aria-label={l10n('systemSearch.accessible.noteFor', {
+                            value: d.station ?? d.system,
+                          })}
                           value={d.note}
                           maxLength={500}
                           onChange={(e) =>
@@ -1051,13 +1059,15 @@ export function SystemSearch({
                             setDialog({ kind: 'route' });
                           }}
                         >
-                          Add to Route
+                          {l10n('systemSearch.action.addRoute')}
                         </button>
                         <button
-                          aria-label={`Remove saved ${d.station ?? d.system}`}
+                          aria-label={l10n('systemSearch.accessible.removeSaved', {
+                            value: d.station ?? d.system,
+                          })}
                           onClick={() => useSystemWorkspace.getState().remove(scope, d.id)}
                         >
-                          Remove
+                          {l10n('common:actions.remove')}
                         </button>
                       </div>
                     </article>
@@ -1066,7 +1076,7 @@ export function SystemSearch({
                     <button
                       key={systemKey(s.name)}
                       className={`sys-result ${systemKey(s.name) === systemKey(selectedName) ? 'selected' : ''}`}
-                      aria-label={`Inspect system ${s.name}`}
+                      aria-label={l10n('systemSearch.accessible.inspectSystem', { name: s.name })}
                       aria-pressed={systemKey(s.name) === systemKey(selectedName)}
                       onClick={() => update({ selected: s.name })}
                     >
@@ -1075,7 +1085,9 @@ export function SystemSearch({
                         <span className="sys-result-title">
                           <strong>{s.name}</strong>
                           <small>
-                            {s.distance == null ? 'Unknown' : `${formatNumber(s.distance)} LY`}
+                            {s.distance == null
+                              ? l10n('common:status.unknown')
+                              : l10n('systemSearch.text.ly', { value: formatNumber(s.distance) })}
                           </small>
                         </span>
                         <span>
@@ -1085,34 +1097,37 @@ export function SystemSearch({
                         <small>{String(s.facts.Allegiance?.value ?? 'Allegiance unknown')}</small>
                         {s.stations[0] && <ServiceIcons station={s.stations[0]} />}
                         <small>
-                          {s.origin.provider} · {s.origin.cached ? 'Cached report' : 'Known record'}
+                          {s.origin.provider} ·{' '}
+                          {s.origin.cached
+                            ? l10n('systemSearch.text.cachedReport')
+                            : l10n('systemSearch.text.knownRecord')}
                         </small>
                       </span>
                       <ArrowRight size={15} />
                     </button>
                   ))}
               {!busy && !(mode === 'Saved Destinations' ? savedMatches.length : shown.length) && (
-                <p className="sys-empty">
-                  No records match. Search another system or adjust the supported filters.
-                </p>
+                <p className="sys-empty">{l10n('systemSearch.text.noRecordsMatch')}</p>
               )}
-              {busy && <p role="status">Searching supported records…</p>}
+              {busy && <p role="status">{l10n('systemSearch.text.searchingSupportedRecords')}</p>}
             </div>
             {mode !== 'Saved Destinations' && (
               <div className="sys-pagination">
                 <button
-                  aria-label="Previous result rows"
+                  aria-label={l10n('systemSearch.accessible.previousResultRows')}
                   disabled={!resultPage}
                   onClick={() => setResultPage((n) => n - 1)}
                 >
                   ‹
                 </button>
                 <small>
-                  Rows {visibleRows.length ? resultPage * 20 + 1 : 0}–
-                  {Math.min((resultPage + 1) * 20, visibleRows.length)}
+                  {l10n('systemSearch.message.rows', {
+                    value: visibleRows.length ? resultPage * 20 + 1 : 0,
+                    value2: Math.min((resultPage + 1) * 20, visibleRows.length),
+                  })}
                 </small>
                 <button
-                  aria-label="Next result rows"
+                  aria-label={l10n('systemSearch.accessible.nextResultRows')}
                   disabled={(resultPage + 1) * 20 >= visibleRows.length}
                   onClick={() => setResultPage((n) => n + 1)}
                 >
@@ -1124,7 +1139,7 @@ export function SystemSearch({
                       disabled={busy || session.lastSearch.page === 0}
                       onClick={() => void search((session.lastSearch?.page ?? 0) - 1)}
                     >
-                      Previous 50
+                      {l10n('systemSearch.action.previous')}
                     </button>
                     <button
                       disabled={
@@ -1134,7 +1149,7 @@ export function SystemSearch({
                       }
                       onClick={() => void search((session.lastSearch?.page ?? 0) + 1)}
                     >
-                      Next 50
+                      {l10n('systemSearch.action.next')}
                     </button>
                   </>
                 )}
@@ -1143,9 +1158,7 @@ export function SystemSearch({
           </IntelPanel>
           <div className="sys-intelligence" aria-busy={detailsBusy || busy}>
             {busy ? (
-              <div className="sys-empty">
-                Searching… Selected details will update with the new result set.
-              </div>
+              <div className="sys-empty">{l10n('systemSearch.text.searchingSelectedDetails')}</div>
             ) : selected.name ? (
               <>
                 <SystemBanner
@@ -1156,7 +1169,7 @@ export function SystemSearch({
                 <div className="sys-details-status">
                   <SourceNote origin={selected.origin} />
                   <button
-                    aria-label="Refresh selected system"
+                    aria-label={l10n('systemSearch.accessible.refreshSelectedSystem')}
                     disabled={!enabled || demo || detailsBusy}
                     onClick={() => {
                       setRefreshTarget(selectedName);
@@ -1164,18 +1177,18 @@ export function SystemSearch({
                     }}
                   >
                     <RefreshCw size={14} />
-                    {detailsBusy ? 'Loading…' : 'Refresh'}
+                    {detailsBusy ? l10n('common:status.loading') : l10n('common:actions.refresh')}
                   </button>
                 </div>
                 {detailsError && (
                   <details className="sys-provider-errors">
-                    <summary>Some intelligence is unavailable · known records retained</summary>
+                    <summary>{l10n('systemSearch.text.someIntelligenceUnavailable')}</summary>
                     <p role="alert">{detailsError}</p>
                   </details>
                 )}
                 {requestedStation && !detailsBusy && (
                   <p className="sys-notice">
-                    No matching station record for {requestedStation}; no details inferred.
+                    {l10n('systemSearch.message.noMatchingStation', { requestedStation })}
                   </p>
                 )}
                 <div className="sys-detail-grid">
@@ -1193,11 +1206,11 @@ export function SystemSearch({
                     onBody={(b) => setDialog({ kind: 'body', value: b })}
                   />
                 </div>
-                <IntelPanel title="Quick Links / Nearby Support">
+                <IntelPanel title={l10n('systemSearch.title.quickLinksNearby')}>
                   <div className="sys-support">
                     {nearest?.distance != null ? (
                       <button
-                        title="Bundled engineer reference; distance from selected system"
+                        title={l10n('systemSearch.title.bundledEngineerReference')}
                         onClick={() => {
                           openStudioFeature('Engineers', c?.id ?? '', demo, {
                             engineer: nearest.name,
@@ -1206,7 +1219,7 @@ export function SystemSearch({
                       >
                         {portrait?.local && <img src={portrait.local} alt="" />}
                         <span>
-                          <small>Closest known engineer</small>
+                          <small>{l10n('systemSearch.text.closestKnownEngineer')}</small>
                           <strong>{nearest.name}</strong>
                           <small>
                             {nearest.system} · {formatNumber(nearest.distance)} LY
@@ -1214,7 +1227,7 @@ export function SystemSearch({
                         </span>
                       </button>
                     ) : (
-                      <span>Engineer distance unavailable</span>
+                      <span>{l10n('systemSearch.text.engineerDistanceUnavailable')}</span>
                     )}
                     {[
                       ['Material Trader', 'materialtrader'],
@@ -1238,11 +1251,13 @@ export function SystemSearch({
                           <Wrench size={20} />
                           <span>
                             <small>{label}</small>
-                            <strong>{found?.name ?? 'Find reported service'}</strong>
+                            <strong>
+                              {found?.name ?? l10n('systemSearch.text.findReportedService')}
+                            </strong>
                             <small>
                               {found
-                                ? 'In selected system · known report'
-                                : 'No verified local result'}
+                                ? l10n('systemSearch.text.selectedSystemKnown')
+                                : l10n('systemSearch.text.noVerifiedLocal')}
                             </small>
                           </span>
                         </button>
@@ -1252,49 +1267,58 @@ export function SystemSearch({
                 </IntelPanel>
               </>
             ) : (
-              <p className="sys-empty">Select a system to inspect its intelligence.</p>
+              <p className="sys-empty">{l10n('systemSearch.text.selectSystemInspect')}</p>
             )}
           </div>
         </div>
       )}
       {session.lastSearch && mode !== 'Outfitting' && (
         <small className="sys-search-coverage">
-          Reference: {referenceUsed} · {session.lastSearch.coverage} · {session.lastSearch.count}{' '}
-          indexed candidate records, not a count of verified matching destinations.
+          {l10n('systemSearch.message.reference', {
+            referenceUsed,
+            coverage: session.lastSearch.coverage,
+            matches: session.lastSearch.count,
+          })}
         </small>
       )}
       {mode !== 'Outfitting' && (
         <div className="sys-action-bar">
           <CandidateSystemName name={validSelected ? selected.name : ''} showName={false} compact />
-          <small>Copy for Galaxy Map</small>
+          <small>{l10n('systemSearch.text.copyForGalaxy')}</small>
           <button
             disabled={!validSelected}
             onClick={() => openCommodities('Buy', undefined, selected.name)}
           >
             <Box size={18} />
-            Open Commodities
+            {l10n('systemSearch.action.openCommodities')}
           </button>
           <button disabled={!validSelected} onClick={() => addRoute()}>
             <MapPin size={18} />
-            Add to Route
+            {l10n('systemSearch.action.addRoute')}
           </button>
           <button disabled={!validSelected} onClick={() => bookmark()}>
             <Star size={18} />
-            {savedSystem ? 'System Bookmarked' : 'Bookmark System'}
+            {savedSystem
+              ? l10n('systemSearch.action.systemBookmarked')
+              : l10n('systemSearch.action.bookmarkSystem')}
           </button>
         </div>
       )}
       {dialog?.kind === 'advanced' && (
         <StudioModal
-          title="Advanced System Filters"
+          title={l10n('systemSearch.title.advancedSystemFilters')}
           onClose={() => setDialog(undefined)}
-          actions={<button onClick={() => setDialog(undefined)}>Apply Filters</button>}
+          actions={
+            <button onClick={() => setDialog(undefined)}>
+              {l10n('systemSearch.action.applyFilters')}
+            </button>
+          }
         >
           <div className="sys-advanced">
             <label>
-              System Power presence
+              {l10n('systemSearch.text.systemPowerPresence')}
               <select
-                aria-label="System Power presence"
+                aria-label={l10n('systemSearch.accessible.systemPowerPresence')}
                 value={filters.power}
                 onChange={(e) => filter({ power: e.target.value })}
               >
@@ -1307,7 +1331,7 @@ export function SystemSearch({
               <label key={key}>
                 {key}
                 <select
-                  aria-label={`Advanced ${key}`}
+                  aria-label={l10n('systemSearch.accessible.advanced', { key })}
                   disabled={key === 'security' && mode === 'Stations & Services'}
                   value={filters[key]}
                   onChange={(e) => filter({ [key]: e.target.value })}
@@ -1319,27 +1343,27 @@ export function SystemSearch({
               </label>
             ))}
             <label>
-              Minimum population
+              {l10n('systemSearch.text.minimumPopulation')}
               <input
                 type="number"
                 min={0}
-                aria-label="Minimum population"
+                aria-label={l10n('systemSearch.accessible.minimumPopulation')}
                 value={filters.minPopulation}
                 onChange={(e) => filter({ minPopulation: e.target.value })}
               />
             </label>
             <label>
-              Maximum population
+              {l10n('systemSearch.text.maximumPopulation')}
               <input
                 type="number"
                 min={0}
-                aria-label="Maximum population"
+                aria-label={l10n('systemSearch.accessible.maximumPopulation')}
                 value={filters.maxPopulation}
                 onChange={(e) => filter({ maxPopulation: e.target.value })}
               />
             </label>
             <label>
-              Permit requirement
+              {l10n('systemSearch.text.permitRequirement')}
               <select
                 disabled={mode === 'Stations & Services'}
                 value={filters.permit}
@@ -1353,7 +1377,7 @@ export function SystemSearch({
               </select>
             </label>
             <label>
-              Faction state
+              {l10n('systemSearch.text.factionState')}
               <select
                 disabled={mode === 'Stations & Services'}
                 value={filters.state}
@@ -1370,15 +1394,9 @@ export function SystemSearch({
                 checked={filters.excludePlanetary}
                 onChange={(e) => filter({ excludePlanetary: e.target.checked })}
               />
-              Exclude planetary ports (known records only)
+              {l10n('systemSearch.text.excludePlanetaryPorts')}
             </label>
-            <p>
-              Power presence uses Spansh or known journal records; it is separate from your
-              Commander pledge. Stations mode supports station allegiance/economy/government and
-              system population; security, permits and faction-state filters require Systems mode.
-              Local and EDSM sphere filters apply only to known returned records. Unknown values
-              cannot establish a match.
-            </p>
+            <p>{l10n('systemSearch.text.powerPresenceUses')}</p>
           </div>
         </StudioModal>
       )}

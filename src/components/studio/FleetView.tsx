@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useRef, useState } from 'react';
 import { Ship, Boxes, FilePlus2, Layers3, Eye } from 'lucide-react';
 import {
@@ -42,6 +43,7 @@ export function FleetView({
   onStored: () => void;
   onError: (message: string) => void;
 }) {
+  const { t: l10n } = useTranslation(['commander', 'common']);
   const [sort, setSort] = useState('type');
   const [viewer, setViewer] = useState(false);
   const loadout = useRef<HTMLDivElement>(null);
@@ -60,8 +62,8 @@ export function FleetView({
   const ship = id ? c?.ships[id] : undefined;
   if (!ship || !c)
     return (
-      <Panel title="My Fleet" icon={Ship}>
-        <p>No ships recorded. LoadGame, Loadout and StoredShips events populate your fleet.</p>
+      <Panel title={l10n('fleetView.title.myFleet')} icon={Ship}>
+        <p>{l10n('fleetView.text.noShipsRecorded')}</p>
       </Panel>
     );
   const symbol = shipJournalSymbol(ship.Ship ?? '');
@@ -96,7 +98,7 @@ export function FleetView({
               <Ship size={23} />
               {shipName(symbol)}
             </h2>
-            <p className="cyan">{ship.ShipName || 'No custom ship name recorded'}</p>
+            <p className="cyan">{ship.ShipName || l10n('fleetView.text.noCustomShip')}</p>
             <dl>
               {[
                 ['Ship Name', ship.ShipName || 'Unknown'],
@@ -134,13 +136,13 @@ export function FleetView({
               ))}
             </dl>
             <small className="studio-source">
-              {ship.loadout_status || 'Loadout status unknown'}
+              {ship.loadout_status || l10n('fleetView.text.loadoutStatusUnknown')}
             </small>
           </div>
           <div className="studio-hero-actions">
             <Button onClick={() => setViewer(true)}>
               <Eye size={15} />
-              View Ship Model
+              {l10n('fleetView.action.viewShipModel')}
             </Button>
             <Button
               variant="outline"
@@ -148,30 +150,34 @@ export function FleetView({
                 loadout.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
               }
             >
-              View Loadout
+              {l10n('fleetView.action.viewLoadout')}
             </Button>
             <Button variant="outline" onClick={() => draft(false)}>
               <FilePlus2 size={14} />
-              Create Empty Draft
+              {l10n('fleetView.action.createEmptyDraft')}
             </Button>
             <Button variant="outline" disabled={!modules} onClick={() => draft(true)}>
-              Create From Recorded Loadout
+              {l10n('fleetView.action.createRecordedLoadout')}
             </Button>
             <Button variant="outline" onClick={onStored}>
               <Boxes size={14} />
-              Stored Modules
+              {l10n('fleetView.action.storedModules')}
             </Button>
           </div>
         </section>
         <Panel
-          title={`My Fleet · ${entries.length} ships recorded`}
+          title={l10n('fleetView.title.myFleetShips', { length: entries.length })}
           icon={Ship}
           className="studio-fleet-list"
           action={
-            <select aria-label="Fleet sort" value={sort} onChange={(e) => setSort(e.target.value)}>
-              <option value="type">Ship type (A–Z)</option>
-              <option value="name">Name (A–Z)</option>
-              <option value="recent">Last observation</option>
+            <select
+              aria-label={l10n('fleetView.accessible.fleetSort')}
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+            >
+              <option value="type">{l10n('fleetView.option.shipTypeZ')}</option>
+              <option value="name">{l10n('fleetView.option.nameZ')}</option>
+              <option value="recent">{l10n('fleetView.option.lastObservation')}</option>
             </select>
           }
         >
@@ -185,20 +191,24 @@ export function FleetView({
               <ShipArtwork symbol={s.Ship ?? ''} />
               <span>
                 <strong>{shipName(s.Ship)}</strong>
-                <span className="cyan">{s.ShipName || 'Unnamed ship'}</span>
-                <small>{key === c.current_ship ? 'Current ship' : 'Recorded ship'}</small>
+                <span className="cyan">{s.ShipName || l10n('fleetView.text.unnamedShip')}</span>
+                <small>
+                  {key === c.current_ship
+                    ? l10n('fleetView.text.currentShip')
+                    : l10n('fleetView.text.recordedShip')}
+                </small>
               </span>
               <span>
                 <span>
                   {key === c.current_ship
-                    ? c.system?.StarSystem || s.StarSystem || 'Unknown'
-                    : s.StarSystem || 'Unknown'}
+                    ? c.system?.StarSystem || s.StarSystem || l10n('common:status.unknown')
+                    : s.StarSystem || l10n('common:status.unknown')}
                 </span>
-                <small>{s.StationName || 'Station unknown'}</small>
+                <small>{s.StationName || l10n('fleetView.text.stationUnknown')}</small>
                 <small>
                   {Array.isArray(s.Modules)
-                    ? `${s.Modules.length} modules recorded`
-                    : 'Loadout unknown'}
+                    ? l10n('fleetView.text.modulesRecorded', { length: s.Modules.length })
+                    : l10n('fleetView.text.loadoutUnknown')}
                 </small>
               </span>
             </button>
@@ -206,9 +216,15 @@ export function FleetView({
         </Panel>
       </div>
       <div ref={loadout}>
-        <Panel title={`${ship.ShipName || shipName(symbol)} — Loadout Summary`} icon={Layers3}>
+        <Panel
+          title={l10n('fleetView.title.loadoutSummary', {
+            value: String(ship.ShipName || shipName(symbol)),
+          })}
+          icon={Layers3}
+        >
           <p className="studio-caption">
-            Recorded fitted modules · {ship.loadout_status || 'Freshness unknown'}
+            {l10n('fleetView.text.recordedFittedModules')}
+            {ship.loadout_status || l10n('fleetView.text.freshnessUnknown')}
           </p>
           {modules ? (
             <div className="studio-recorded-loadout">
@@ -223,12 +239,12 @@ export function FleetView({
                       <table>
                         <thead>
                           <tr>
-                            <th>Slot</th>
-                            <th>Class / Rating</th>
-                            <th>Module</th>
-                            <th>Engineering</th>
-                            <th>State</th>
-                            <th>Value (Cr)</th>
+                            <th>{l10n('fleetView.text.slot')}</th>
+                            <th>{l10n('fleetView.text.classRating')}</th>
+                            <th>{l10n('fleetView.text.module')}</th>
+                            <th>{l10n('fleetView.text.engineering')}</th>
+                            <th>{l10n('fleetView.text.state')}</th>
+                            <th>{l10n('fleetView.text.valueCr')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -240,16 +256,20 @@ export function FleetView({
                               <td>
                                 {m.Engineering
                                   ? `${engineeringName(m.Engineering.BlueprintName)} · G${m.Engineering.Level ?? '?'}`
-                                  : 'Not recorded'}
+                                  : l10n('fleetView.text.notRecorded')}
                               </td>
                               <td>
                                 {m.On === false
-                                  ? 'Disabled'
+                                  ? l10n('fleetView.text.disabled')
                                   : m.On === true
-                                    ? 'Enabled'
-                                    : 'Unknown'}
+                                    ? l10n('fleetView.text.enabled')
+                                    : l10n('common:status.unknown')}
                               </td>
-                              <td>{m.Value == null ? 'Unknown' : formatNumber(m.Value)}</td>
+                              <td>
+                                {m.Value == null
+                                  ? l10n('common:status.unknown')
+                                  : formatNumber(m.Value)}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
@@ -260,13 +280,13 @@ export function FleetView({
               })}
             </div>
           ) : (
-            <p>No recorded loadout. This is not evidence of an empty ship.</p>
+            <p>{l10n('fleetView.text.noRecordedLoadout')}</p>
           )}
         </Panel>
       </div>
       {viewer && (
         <StudioModal
-          title={`${shipName(symbol)} — Ship Model`}
+          title={l10n('fleetView.title.shipModel', { symbol: String(shipName(symbol)) })}
           wide
           onClose={() => setViewer(false)}
         >

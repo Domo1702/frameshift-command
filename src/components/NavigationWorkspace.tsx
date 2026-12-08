@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useNow } from './records';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -56,6 +57,7 @@ export function NavigationWorkspace({
   demo: boolean;
   settingsRequest?: number;
 }) {
+  const { t: l10n } = useTranslation('navigation');
   const [error, setError] = useState(''),
     [message, setMessage] = useState(''),
     [acting, setActing] = useState(false),
@@ -176,14 +178,17 @@ export function NavigationWorkspace({
     reached = route ? new Set(route.completed.map((x) => x.index)).size : 0;
   const totals = route ? routeTotals(route, n.settings) : null;
   return (
-    <section className="nav-workspace nav-simple" aria-label="Navigation workspace">
+    <section
+      className="nav-workspace nav-simple"
+      aria-label={l10n('navigationWorkspace.accessible.navigationWorkspace')}
+    >
       <header className="nav-heading">
         <div>
           <h1>
             <Compass aria-hidden />
-            Route Planner
+            {l10n('navigationWorkspace.heading.routePlanner')}
           </h1>
-          <p>Import a Spansh file and follow your route.</p>
+          <p>{l10n('navigationWorkspace.text.importSpanshFile')}</p>
         </div>
         <div className="nav-actions">
           <button
@@ -192,10 +197,12 @@ export function NavigationWorkspace({
             onClick={() => file.current?.click()}
           >
             <Upload size={17} />
-            {reading ? 'Reading file…' : 'Import Spansh file'}
+            {reading
+              ? l10n('navigationWorkspace.action.readingFile')
+              : l10n('navigationWorkspace.action.importSpanshFile')}
           </button>
           <button
-            aria-label="Route overlay settings"
+            aria-label={l10n('navigationWorkspace.accessible.routeOverlaySettings')}
             aria-expanded={settings}
             onClick={() => setSettings(!settings)}
           >
@@ -206,7 +213,7 @@ export function NavigationWorkspace({
             hidden
             type="file"
             accept=".json,.csv,application/json,text/csv"
-            aria-label="Navigation route file"
+            aria-label={l10n('navigationWorkspace.accessible.navigationRouteFile')}
             onChange={(e) => {
               void readFile(e.target.files?.[0]);
               e.target.value = '';
@@ -214,7 +221,7 @@ export function NavigationWorkspace({
           />
         </div>
       </header>
-      {demo && <p className="nav-note">Replay · separate from your live routes.</p>}
+      {demo && <p className="nav-note">{l10n('navigationWorkspace.text.replaySeparateLive')}</p>}
       {error && (
         <p role="alert" className="nav-warning">
           {error}
@@ -229,20 +236,23 @@ export function NavigationWorkspace({
         <div className="nav-simple-settings">
           <button onClick={() => setSettings(false)}>
             <X size={15} />
-            Close overlay settings
+            {l10n('navigationWorkspace.action.closeOverlaySettings')}
           </button>
           <NavigationOverlaySettings />
         </div>
       )}
       {!c ? (
-        <p className="nav-note">Select a Commander to import and track routes.</p>
+        <p className="nav-note">{l10n('navigationWorkspace.text.selectCommanderImport')}</p>
       ) : (
         <div className="nav-simple-grid">
-          <aside className="nav-panel nav-library" aria-label="Saved routes">
+          <aside
+            className="nav-panel nav-library"
+            aria-label={l10n('navigationWorkspace.accessible.savedRoutes')}
+          >
             <header>
               <h2>
                 <Route size={18} />
-                Saved routes
+                {l10n('navigationWorkspace.heading.savedRoutes')}
               </h2>
               <span>{n.routes.length} / 20</span>
             </header>
@@ -265,26 +275,33 @@ export function NavigationWorkspace({
                       {r.waypoints[0].system} → {r.waypoints.at(-1)?.system}
                     </span>
                     <small>
-                      {r.waypoints.length - 1} stops · {routeStatus(r, r.id === active?.id)}
+                      {l10n('navigationWorkspace.message.stops', {
+                        value: r.waypoints.length - 1,
+                        r: routeStatus(r, r.id === active?.id),
+                      })}
                     </small>
                   </button>
                 ))
               ) : (
-                <p className="nav-note">Your imported routes will be saved here.</p>
+                <p className="nav-note">{l10n('navigationWorkspace.text.importedRoutesWill')}</p>
               )}
             </div>
           </aside>
           <div className="nav-tracker">
             {imported ? (
-              <article className="nav-panel" role="region" aria-label="Imported route preview">
+              <article
+                className="nav-panel"
+                role="region"
+                aria-label={l10n('navigationWorkspace.accessible.importedRoutePreview')}
+              >
                 <header>
-                  <h2>Import route</h2>
+                  <h2>{l10n('navigationWorkspace.heading.importRoute')}</h2>
                   <span>{imported.plan.waypoints.length - 1} stops</span>
                 </header>
                 <label className="nav-simple-name">
-                  Route name
+                  {l10n('navigationWorkspace.text.routeName')}
                   <input
-                    aria-label="Imported route name"
+                    aria-label={l10n('navigationWorkspace.accessible.importedRouteName')}
                     maxLength={120}
                     value={imported.plan.name}
                     onChange={(e) =>
@@ -301,9 +318,11 @@ export function NavigationWorkspace({
                   {imported.plan.waypoints.at(-1)?.system}
                 </p>
                 <p className="nav-note">
-                  {imported.plan.kind === 'carrier' ? 'Fleet Carrier jumps' : 'Ship waypoints'} ·{' '}
-                  {imported.format}. Your current route stays unchanged until you choose to track
-                  this one.
+                  {imported.plan.kind === 'carrier'
+                    ? l10n('navigationWorkspace.text.fleetCarrierJumps')
+                    : l10n('navigationWorkspace.text.shipWaypoints')}{' '}
+                  · {imported.format}
+                  {l10n('navigationWorkspace.text.currentRouteStays')}
                 </p>
                 <RouteRows
                   key={imported.plan.id}
@@ -311,7 +330,7 @@ export function NavigationWorkspace({
                   onCopy={(system) => void copy(system)}
                 />
                 <details className="nav-file-details">
-                  <summary>File details</summary>
+                  <summary>{l10n('navigationWorkspace.text.fileDetails')}</summary>
                   {imported.warnings.map((w) => (
                     <p className="nav-note" key={w}>
                       {w}
@@ -325,13 +344,13 @@ export function NavigationWorkspace({
                     onClick={() => void saveImport(true)}
                   >
                     <Play size={16} />
-                    Save &amp; track
+                    {l10n('navigationWorkspace.action.saveTrack')}
                   </button>
                   <button
                     disabled={busy || !imported.plan.name.trim()}
                     onClick={() => void saveImport(false)}
                   >
-                    Save for later
+                    {l10n('navigationWorkspace.action.saveForLater')}
                   </button>
                   <button
                     disabled={busy}
@@ -340,7 +359,7 @@ export function NavigationWorkspace({
                       setPending(null);
                     }}
                   >
-                    Cancel import
+                    {l10n('navigationWorkspace.action.cancelImport')}
                   </button>
                 </div>
               </article>
@@ -360,12 +379,14 @@ export function NavigationWorkspace({
                   </header>
                   {active && !tracking && (
                     <button className="nav-show-active" onClick={() => setSelected(active.id)}>
-                      Show tracking route: {active.name}
+                      {l10n('navigationWorkspace.message.showTrackingRoute', { name: active.name })}
                     </button>
                   )}
                   <div className="nav-next-system">
                     <small>
-                      {route.next >= route.waypoints.length ? 'DESTINATION REACHED' : 'NEXT SYSTEM'}
+                      {route.next >= route.waypoints.length
+                        ? l10n('navigationWorkspace.text.destinationReached')
+                        : l10n('navigationWorkspace.text.nextSystem')}
                     </small>
                     <h3>{route.waypoints[route.next]?.system ?? route.waypoints.at(-1)?.system}</h3>
                     <div className="nav-actions">
@@ -375,18 +396,18 @@ export function NavigationWorkspace({
                           onClick={() => void copy(route.waypoints[route.next].system)}
                         >
                           <Copy size={16} />
-                          Copy next system
+                          {l10n('navigationWorkspace.action.copyNextSystem')}
                         </button>
                       )}
                       {tracking && !finished ? (
                         <>
                           <button disabled={busy} onClick={() => void act({ action: 'pause' })}>
                             <Pause size={16} />
-                            Pause
+                            {l10n('navigationWorkspace.action.pause')}
                           </button>
                           <button disabled={busy} onClick={() => void act({ action: 'confirm' })}>
                             <Check size={16} />
-                            Mark reached
+                            {l10n('navigationWorkspace.action.markReached')}
                           </button>
                         </>
                       ) : (
@@ -397,32 +418,39 @@ export function NavigationWorkspace({
                         >
                           {finished ? <RotateCcw size={16} /> : <Play size={16} />}
                           {finished
-                            ? 'Restart route'
+                            ? l10n('navigationWorkspace.action.restartRoute')
                             : route.status === 'paused'
-                              ? 'Resume route'
-                              : 'Track route'}
+                              ? l10n('navigationWorkspace.action.resumeRoute')
+                              : l10n('navigationWorkspace.action.trackRoute')}
                         </button>
                       )}
                     </div>
                   </div>
                   <div className="nav-simple-progress">
                     <span>
-                      {reached} / {total} stops reached
+                      {l10n('navigationWorkspace.message.stopsReached', { reached, total })}
                     </span>
                     <b>{total ? Math.round((reached / total) * 100) : 0}%</b>
                     <progress max={Math.max(1, total)} value={reached} />
-                    <span>{Math.max(0, total - reached)} remaining</span>
-                    <small>{fmt(totals?.distance, ' LY')} remaining</small>
+                    <span>
+                      {l10n('navigationWorkspace.message.remaining', {
+                        value: Math.max(0, total - reached),
+                      })}
+                    </span>
+                    <small>
+                      {l10n('navigationWorkspace.message.remaining', {
+                        value: fmt(totals?.distance, ' LY'),
+                      })}
+                    </small>
                   </div>
                   {route.granularity === 'waypoints' && (
                     <p className="nav-note">
-                      Waypoints only · intermediate jumps may not appear in the file.
+                      {l10n('navigationWorkspace.text.waypointsOnlyIntermediate')}
                     </p>
                   )}
                   {tracking && (
                     <p className="nav-note">
-                      Progress updates when you arrive. Use Mark reached only to correct a missed
-                      arrival.
+                      {l10n('navigationWorkspace.text.progressUpdatesArrive')}
                     </p>
                   )}
                   {tracking && scheduleStatus(n, route, now) && (
@@ -432,26 +460,27 @@ export function NavigationWorkspace({
                     route.ship_id &&
                     route.ship_id !== c.current_ship && (
                       <p className="nav-warning">
-                        This route is linked to another ship. Switch to that ship to continue
-                        tracking.
+                        {l10n('navigationWorkspace.text.routeLinkedAnother')}
                       </p>
                     )}
                   {route.kind === 'carrier' &&
                     route.carrier_id &&
                     ownedCarrier(c.carrier)?.id &&
                     route.carrier_id !== ownedCarrier(c.carrier)?.id && (
-                      <p className="nav-warning">This route is linked to a different carrier.</p>
+                      <p className="nav-warning">
+                        {l10n('navigationWorkspace.text.routeLinkedDifferent')}
+                      </p>
                     )}
                   {tracking && n.telemetry?.warning && (
                     <div className="nav-warning">
                       {n.telemetry.warning.text}
                       <button onClick={() => void act({ action: 'dismiss_warning' })}>
-                        Dismiss
+                        {l10n('navigationWorkspace.action.dismiss')}
                       </button>
                     </div>
                   )}
                   {route.kind === 'carrier' && route.carrier_id && !ownedCarrier(c.carrier)?.id && (
-                    <p className="nav-note">Waiting for your carrier to be identified.</p>
+                    <p className="nav-note">{l10n('navigationWorkspace.text.waitingForCarrier')}</p>
                   )}
                 </article>
                 <RouteRows
@@ -470,14 +499,14 @@ export function NavigationWorkspace({
             ) : (
               <article className="nav-panel nav-empty">
                 <Upload size={32} />
-                <h2>Import a route to begin</h2>
-                <p>Download your completed Spansh route as JSON or CSV, then import it here.</p>
+                <h2>{l10n('navigationWorkspace.heading.importRouteBegin')}</h2>
+                <p>{l10n('navigationWorkspace.text.downloadCompletedSpansh')}</p>
                 <button
                   className="primary"
                   disabled={busy || reading}
                   onClick={() => file.current?.click()}
                 >
-                  Import Spansh file
+                  {l10n('navigationWorkspace.action.importSpanshFile')}
                 </button>
               </article>
             )}
@@ -494,12 +523,16 @@ export function RouteRows({
   plan: RoutePlan;
   onCopy: (name: string) => void;
 }) {
+  const { t: l10n } = useTranslation('navigation');
   const [limit, setLimit] = useState(50);
   return (
-    <article className="nav-panel nav-itinerary" aria-label="Route stops">
+    <article
+      className="nav-panel nav-itinerary"
+      aria-label={l10n('routeRows.accessible.routeStops')}
+    >
       <header>
-        <h2>Route stops</h2>
-        <span>{r.waypoints.length} systems</span>
+        <h2>{l10n('routeRows.heading.routeStops')}</h2>
+        <span>{l10n('routeRows.message.systems', { length: r.waypoints.length })}</span>
       </header>
       <div className="nav-route-list" role="list">
         {r.waypoints.slice(0, limit).map((w, i) => {
@@ -515,26 +548,26 @@ export function RouteRows({
                 <strong>{w.system}</strong>
                 <small>
                   {i === 0
-                    ? 'Start'
+                    ? l10n('routeRows.text.start')
                     : done
                       ? done.method === 'manual'
-                        ? 'Marked reached'
-                        : 'Arrived'
+                        ? l10n('routeRows.text.markedReached')
+                        : l10n('routeRows.text.arrived')
                       : i === r.next
-                        ? 'Next'
+                        ? l10n('routeRows.text.next')
                         : i < r.next
-                          ? 'Skipped'
-                          : 'Upcoming'}
-                  {w.neutron ? ' · Neutron stop' : ''}
-                  {w.refuel ? ' · Refuel stop' : ''}
+                          ? l10n('routeRows.text.skipped')
+                          : l10n('routeRows.text.upcoming')}
+                  {w.neutron ? l10n('routeRows.text.neutronStop') : ''}
+                  {w.refuel ? l10n('routeRows.text.refuelStop') : ''}
                 </small>
               </div>
               <span className="nav-leg-distance">
                 {i ? fmt(distance(r.waypoints[i - 1], w), ' LY') : '—'}
               </span>
               <button
-                aria-label={`Copy ${w.system}`}
-                title="Copy system"
+                aria-label={l10n('routeRows.accessible.copy', { system: w.system })}
+                title={l10n('routeRows.title.copySystem')}
                 onClick={() => onCopy(w.system)}
               >
                 <Copy size={16} />
@@ -544,7 +577,7 @@ export function RouteRows({
         })}
       </div>
       {r.waypoints.length > limit && (
-        <button onClick={() => setLimit((l) => l + 50)}>Show 50 more</button>
+        <button onClick={() => setLimit((l) => l + 50)}>{l10n('routeRows.action.showMore')}</button>
       )}
     </article>
   );
@@ -560,17 +593,18 @@ function RouteActions({
   busy: boolean;
   act: (request: NavigationAction) => Promise<boolean>;
 }) {
+  const { t: l10n } = useTranslation(['navigation', 'common']);
   const [name, setName] = useState(r.name),
     [next, setNext] = useState<number | null>(null);
   const nextStop = next ?? Math.min(r.next, r.waypoints.length - 1);
   return (
     <details className="nav-panel nav-route-actions">
-      <summary>Route actions</summary>
+      <summary>{l10n('routeActions.text.routeActions')}</summary>
       <div className="nav-actions">
         <label>
-          Route name
+          {l10n('routeActions.text.routeName')}
           <input
-            aria-label="Saved route name"
+            aria-label={l10n('routeActions.accessible.savedRouteName')}
             maxLength={120}
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -580,30 +614,30 @@ function RouteActions({
           disabled={busy || name === r.name || !name.trim()}
           onClick={() => void act({ action: 'rename', value: { id: r.id, name } })}
         >
-          Rename
+          {l10n('routeActions.action.rename')}
         </button>
         <button onClick={() => downloadPlan(r)}>
           <Download size={15} />
-          Export
+          {l10n('common:actions.export')}
         </button>
         <button
           disabled={busy || tracking}
           onClick={() => void act({ action: 'delete', value: r.id })}
         >
           <Trash2 size={15} />
-          Delete
+          {l10n('common:actions.delete')}
         </button>
       </div>
       {tracking && (
         <div className="nav-actions">
           <button disabled={busy || r.next <= 1} onClick={() => void act({ action: 'previous' })}>
             <ArrowLeft size={15} />
-            Previous stop
+            {l10n('routeActions.action.previousStop')}
           </button>
           <label>
-            Correct next stop
+            {l10n('routeActions.text.correctNextStop')}
             <select
-              aria-label="Correct next stop"
+              aria-label={l10n('routeActions.accessible.correctNextStop')}
               value={nextStop}
               onChange={(e) => setNext(Number(e.target.value))}
             >
@@ -622,7 +656,7 @@ function RouteActions({
               })
             }
           >
-            Set next stop
+            {l10n('routeActions.action.setNextStop')}
           </button>
         </div>
       )}

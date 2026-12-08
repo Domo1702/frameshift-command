@@ -7,11 +7,14 @@ import {
   type Panel,
 } from './model';
 import { severity, type Production } from './production';
-import { tripLabels } from './mining';
-import { expeditionLabels, sampleLabels, separationLabels, surfaceDistance } from './exobiology';
 import { type Card, type Icon } from './skin';
 import sprites from './sprites.json';
 import { record } from '../source-row';
+import { hudNoticeCopy, tHud } from './copy';
+import { formatters } from '../../localization/formatters';
+import { translator } from '../../localization/i18n';
+import { englishLocale, isLocale } from '../../localization/locale-registry';
+import { gameLabel, miningGameLabel } from '../../localization/terminology/presentation';
 
 const isIcon = (name: string): name is Icon => Object.hasOwn(sprites, name);
 
@@ -23,6 +26,12 @@ export function productionScene(
 ): Card[] {
   if (!data?.sessionMs || mode === 'disabled') return [];
   const result: Card[] = [];
+  const locale = isLocale(translator.engine.language) ? translator.engine.language : englishLocale;
+  const format = formatters(locale);
+  const distance = (metres: number, unit: 'metric' | 'kilometres') =>
+    unit === 'kilometres' || metres >= 1000
+      ? format.fixed(metres / 1000, 2) + ' km'
+      : format.fixed(metres, 0) + ' m';
   const base = {
     accent: config.accent,
     opacity: config.opacity,
@@ -40,7 +49,7 @@ export function productionScene(
   const text = (value: unknown) => (typeof value === 'string' ? value : undefined);
   const formatted = (value: unknown, unit: string, decimals = 0) =>
     typeof value === 'number' && Number.isFinite(value)
-      ? value.toFixed(decimals) + unit
+      ? format.fixed(value, decimals) + unit
       : undefined;
   const field = (name: string) => text(fact(name));
   type Reading = Extract<Card['graphic'], { kind: 'panel' }>['rows'][number];
@@ -80,27 +89,30 @@ export function productionScene(
   const context = field('player.context');
   if (mode !== 'minimal') {
     const layouts = {
-      mining: ['MINING MODE', 'pick'],
-      exobiology: ['EXOBIOLOGY MODE', 'leaf'],
-      combat: ['COMBAT MODE', 'aim'],
+      mining: [tHud('miningMode'), 'pick'],
+      exobiology: [tHud('exobiologyMode'), 'leaf'],
+      combat: [tHud('combatMode'), 'aim'],
       notifications: ['FRAMESHIFT COMMAND', 'bell'],
     } as const;
     const [label, icon] = layouts[mode];
-    panel('top', label, { kind: 'banner', icon, label, detail: 'LIVE TELEMETRY' });
+    panel('top', label, { kind: 'banner', icon, label, detail: tHud('liveTelemetry') });
     const reading = [
-      ['SYSTEM', system],
-      ['BODY', body],
-      ['STATION', field('nav.station')],
-      ['CONTEXT', context],
+      [tHud('system'), system],
+      [tHud('body'), body],
+      [tHud('station'), field('nav.station')],
+      [tHud('context'), context],
     ] satisfies [string, string | undefined][];
     const shields = fact('ship.shields');
     const shipRows: [string, string | undefined][] = [
-      ['SHIP', ship],
-      ['SHIELDS', typeof shields === 'boolean' ? (shields ? 'Online' : 'Offline') : undefined],
-      ['HULL AT REPORT', formatted(fact('ship.hull'), '%')],
-      ['FUEL', formatted(fact('ship.fuel'), ' t', 1)],
-      ['CARGO', formatted(fact('ship.cargo'), ' t', 1)],
-      ['FUEL WARNING', fact('ship.lowFuel') === true ? 'Low fuel' : undefined],
+      [tHud('ship'), ship],
+      [
+        tHud('shields'),
+        typeof shields === 'boolean' ? (shields ? tHud('online') : tHud('offline')) : undefined,
+      ],
+      [tHud('hullAtReport'), formatted(fact('ship.hull'), '%')],
+      [tHud('fuel'), formatted(fact('ship.fuel'), ' t', 1)],
+      [tHud('cargo'), formatted(fact('ship.cargo'), ' t', 1)],
+      [tHud('fuelWarning'), fact('ship.lowFuel') === true ? tHud('lowFuel') : undefined],
     ];
     if (mode === 'mining') {
       const mining = data.mining;
@@ -108,28 +120,42 @@ export function productionScene(
       const trip = mining?.trip;
       const age = scan ? Math.floor(Math.max(0, now - scan.at) / 60_000) : 0;
       if (scan && age < 20) {
-        rows('left', 'LAST PROSPECTOR SCAN', 'aim', [
-          ['OBSERVED', age === 0 ? '<1 min ago' : age + ' min ago'],
-          ['MATERIAL CONTENT', scan.content ?? undefined],
-          ['MOTHERLODE', scan.motherlodeName ?? undefined],
-          ['REMAINING', formatted(scan.remaining, '%', 1)],
+        rows('left', tHud('lastProspectorScan'), 'aim', [
+          [
+            tHud('observed'),
+            age === 0 ? tHud('underMinute') : tHud('minutesAgo', { value: format.integer(age) }),
+          ],
+          [tHud('materialContent'), scan.content ?? undefined],
+          [
+            tHud('motherlode'),
+            scan.motherlode
+              ? miningGameLabel(locale, scan.motherlode, scan.motherlodeName ?? undefined)
+              : (scan.motherlodeName ?? undefined),
+          ],
+          [tHud('remaining'), formatted(scan.remaining, '%', 1)],
           ...scan.minerals
             .slice(0, 3)
             .map((item): [string, string | undefined] => [
-              item.name,
+              miningGameLabel(locale, item.id, item.name),
               formatted(item.percent, '%', 1),
             ]),
         ]);
         const advice = mining?.advice;
         if (advice)
-          panel('prospect-cue', 'Prospector advisory', {
+          panel('prospect-cue', tHud('prospectorAdvisory'), {
             kind: 'prospect-cue',
             subject:
               scan.motherlodeName ??
               (scan.minerals[0]
-                ? scan.minerals[0].name + ' ' + scan.minerals[0].percent.toFixed(1) + '%'
-                : 'Last scan'),
-            advice: advice.label,
+                ? miningGameLabel(locale, scan.minerals[0].id, scan.minerals[0].name) +
+                  ' ' +
+                  format.fixed(scan.minerals[0].percent, 1) +
+                  '%'
+                : tHud('lastScan')),
+            advice:
+              locale === englishLocale
+                ? advice.label
+                : translator.engine.t(`mining:miningIntelligence.option.${advice.tier}`),
             positive: advice.tier === 'excellent' || advice.tier === 'recommended',
           });
       }
@@ -139,32 +165,38 @@ export function productionScene(
             ? undefined
             : mining.used + (mining.capacity === null ? ' t' : ' / ' + mining.capacity + ' t');
         const value = mining.valuation?.production;
-        rows('right', 'MINING SESSION', 'graph', [
-          ['CARGO AT REPORT', cargo],
-          ['LIMPETS AT REPORT', formatted(mining.limpets, '')],
-          ['REFINED THIS TRIP', formatted(trip?.totalRefined, ' t')],
+        rows('right', tHud('miningSession'), 'graph', [
+          [tHud('cargoAtReport'), cargo],
+          [tHud('limpetsAtReport'), formatted(mining.limpets, '')],
+          [tHud('refinedThisTrip'), formatted(trip?.totalRefined, ' t')],
           [
-            'CORES CRACKED',
+            tHud('coresCracked'),
             trip && mining.method === 'core' ? formatted(trip.cracked, '') : undefined,
           ],
-          ['MINING RATE', formatted(trip?.tonnesPerHour, ' t/h', 1)],
+          [tHud('miningRate'), formatted(trip?.tonnesPerHour, ' t/h', 1)],
           [
-            value?.partial ? 'PARTIAL VALUE EST.' : 'PRODUCTION VALUE EST.',
+            value?.partial ? tHud('partialValue') : tHud('productionValue'),
             value?.estimatedCr == null
               ? undefined
-              : '≈ ' + value.estimatedCr.toLocaleString() + ' Cr',
+              : '≈ ' + value.estimatedCr.toLocaleString(locale) + ' Cr',
           ],
         ]);
         if (trip)
-          panel('bottom', 'Mining trip', {
+          panel('bottom', tHud('miningTrip'), {
             kind: 'footer',
             segments: [
-              { icon: 'refinery', label: 'MINING TRIP', value: tripLabels[trip.status] },
-              { label: 'SCANS', value: String(trip.scans) },
-              { label: 'REFINED', value: trip.totalRefined + ' t' },
+              { icon: 'refinery', label: tHud('miningTripLabel'), value: tHud(trip.status) },
+              { label: tHud('scans'), value: String(trip.scans) },
+              { label: tHud('refined'), value: trip.totalRefined + ' t' },
               ...(mining.limpets === null
                 ? []
-                : [{ icon: 'limpet' as const, label: 'LIMPETS', value: String(mining.limpets) }]),
+                : [
+                    {
+                      icon: 'limpet' as const,
+                      label: tHud('limpets'),
+                      value: String(mining.limpets),
+                    },
+                  ]),
             ],
           });
       }
@@ -180,75 +212,88 @@ export function productionScene(
       const degrees = guidance?.heading?.degrees;
       const separation =
         guidance && exo && guidance.referenceM !== null
-          ? surfaceDistance(guidance.referenceM, exo.distanceUnit)
+          ? distance(guidance.referenceM, exo.distanceUnit)
           : undefined;
-      rows('left', 'SAMPLE TRACKING', 'dna', [
-        ['SPECIES', chain?.speciesName],
-        ['VARIANT', chain?.variantName ?? undefined],
+      rows('left', tHud('sampleTracking'), 'dna', [
         [
-          'PROGRESS',
+          tHud('species'),
+          chain ? gameLabel(locale, 'species', chain.species, chain.speciesName) : undefined,
+        ],
+        [
+          tHud('variant'),
+          chain?.variant
+            ? gameLabel(locale, 'variant', chain.variant, chain.variantName ?? undefined)
+            : (chain?.variantName ?? undefined),
+        ],
+        [
+          tHud('progress'),
           chain
             ? chain.progress === null
-              ? sampleLabels[chain.status]
+              ? tHud(chain.status)
               : chain.progress + ' / 3'
             : undefined,
         ],
-        ['STATE', chain && chain.progress !== null ? sampleLabels[chain.status] : undefined],
-        ['BIOLOGICAL SIGNALS', formatted(survey?.signals, '')],
-        ['CURRENT BODY', survey?.body || body],
-        ['REFERENCE SPACING', separation],
+        [tHud('state'), chain && chain.progress !== null ? tHud(chain.status) : undefined],
+        [tHud('biologicalSignals'), formatted(survey?.signals, '')],
+        [tHud('currentBody'), survey?.body || body],
+        [tHud('referenceSpacing'), separation],
       ]);
-      rows('right', 'SURFACE SURVEY', 'flower', [
-        ['LATITUDE', formatted(position?.point.latitude, '°', 4)],
-        ['LONGITUDE', formatted(position?.point.longitude, '°', 4)],
-        ['HEADING', formatted(position?.heading, '°')],
-        ['ALTITUDE', formatted(position?.altitudeM, ' m')],
+      rows('right', tHud('surfaceSurvey'), 'flower', [
+        [tHud('latitude'), formatted(position?.point.latitude, '°', 4)],
+        [tHud('longitude'), formatted(position?.point.longitude, '°', 4)],
+        [tHud('heading'), formatted(position?.heading, '°')],
+        [tHud('altitude'), formatted(position?.altitudeM, ' m')],
         [
-          'GRAVITY AT SURVEY',
+          tHud('gravityAtSurvey'),
           exo?.showEnvironment ? formatted(survey?.gravityG, ' g', 2) : undefined,
         ],
-        ['ATMOSPHERE', exo?.showEnvironment ? (survey?.atmosphere ?? undefined) : undefined],
+        [tHud('atmosphere'), exo?.showEnvironment ? (survey?.atmosphere ?? undefined) : undefined],
         [
-          'SURFACE TEMP. AT SCAN',
+          tHud('surfaceTemperature'),
           exo?.showEnvironment ? formatted(survey?.surfaceTemperatureK, ' K') : undefined,
         ],
-        ['HEALTH', formatted(position?.health == null ? undefined : position.health * 100, '%')],
-        ['OXYGEN', formatted(position?.oxygen == null ? undefined : position.oxygen * 100, '%')],
+        [
+          tHud('health'),
+          formatted(position?.health == null ? undefined : position.health * 100, '%'),
+        ],
+        [
+          tHud('oxygen'),
+          formatted(position?.oxygen == null ? undefined : position.oxygen * 100, '%'),
+        ],
       ]);
       if (exo && (chain || exo.trip || exo.inventory?.unsold)) {
         const segments: Extract<Card['graphic'], { kind: 'footer' }>['segments'] = [];
         if (chain)
           segments.push({
             icon: 'dna',
-            label: 'SAMPLE CHAIN',
-            value: chain.progress === null ? 'Unconfirmed' : chain.progress + ' / 3',
+            label: tHud('sampleChain'),
+            value: chain.progress === null ? tHud('unconfirmed') : chain.progress + ' / 3',
             ...(chain.progress === null ? {} : { progress: chain.progress }),
           });
         if (guidance?.nearestM != null)
           segments.push({
-            label: 'NEAREST SAMPLE',
-            value: surfaceDistance(guidance.nearestM, exo.distanceUnit),
+            label: tHud('nearestSample'),
+            value: distance(guidance.nearestM, exo.distanceUnit),
           });
         if (degrees !== undefined)
           segments.push({
-            label: 'EST. HEADING',
+            label: tHud('estimatedHeading'),
             value: (Math.round(degrees) % 360) + '°',
             tone: 'cyan',
           });
         else if (guidance)
           segments.push({
-            value: separationLabels[guidance.status],
+            value: tHud(guidance.status),
             tone: guidance.status === 'outsideRecorded' ? 'green' : 'amber',
           });
-        if (exo.trip)
-          segments.push({ label: 'EXPEDITION', value: expeditionLabels[exo.trip.status] });
+        if (exo.trip) segments.push({ label: tHud('expedition'), value: tHud(exo.trip.status) });
         if (exo.inventory?.baseEstimate != null)
           segments.push({
             icon: 'credits',
-            label: 'UNSOLD BASE EST.',
-            value: exo.inventory.baseEstimate.toLocaleString() + ' Cr',
+            label: tHud('unsoldBase'),
+            value: exo.inventory.baseEstimate.toLocaleString(locale) + ' Cr',
           });
-        panel('bottom', 'Exobiology expedition', { kind: 'footer', segments });
+        panel('bottom', tHud('exobiologyExpedition'), { kind: 'footer', segments });
       }
     } else if (mode === 'combat') {
       const target = record(fact('combat.target'));
@@ -263,39 +308,40 @@ export function productionScene(
       const subsystem = text(target?.subsystem);
       const stage = target?.stage;
       if (visibleScan && prefs?.profile !== 'defensive') {
-        rows('left', 'TARGET INTELLIGENCE', 'aim', [
-          ['SHIP AT SCAN', text(target.ship) ?? 'Unreported'],
+        rows('left', tHud('targetIntelligence'), 'aim', [
+          [tHud('shipAtScan'), text(target.ship) ?? tHud('unreported')],
           [
-            'LEGAL STATUS',
-            legalStatus ?? (typeof stage === 'number' && stage < 3 ? 'Scanning' : 'Unreported'),
+            tHud('legalStatus'),
+            legalStatus ??
+              (typeof stage === 'number' && stage < 3 ? tHud('scanning') : tHud('unreported')),
             legalStatus?.toLowerCase() === 'wanted'
               ? 'red'
               : legalStatus?.toLowerCase() === 'clean'
                 ? 'green'
                 : 'muted',
           ],
-          [stale ? 'STALE SNAPSHOT' : 'SCAN AGE', Math.floor(age / 5000) * 5 + ' s'],
-          ['RANK', text(target.rank)],
+          [stale ? tHud('staleSnapshot') : tHud('scanAge'), Math.floor(age / 5000) * 5 + ' s'],
+          [tHud('rank'), text(target.rank)],
           [
-            'BOUNTY AT SCAN',
+            tHud('bountyAtScan'),
             prefs?.showReportedBounty !== false && typeof target.bounty === 'number'
-              ? target.bounty.toLocaleString() + ' Cr'
+              ? target.bounty.toLocaleString(locale) + ' Cr'
               : undefined,
           ],
           [
-            'HULL AT SCAN',
+            tHud('hullAtScan'),
             prefs?.showTargetCondition !== false ? formatted(target.hullPercent, '%') : undefined,
             undefined,
             'hull',
           ],
           [
-            'SHIELDS AT SCAN',
+            tHud('shieldsAtScan'),
             prefs?.showTargetCondition !== false ? formatted(target.shieldPercent, '%') : undefined,
             'cyan',
             'shieldBlue',
           ],
           [
-            'SUBSYSTEM AT SCAN',
+            tHud('subsystemAtScan'),
             prefs?.showTargetCondition !== false && subsystem
               ? [subsystem, formatted(target.subsystemPercent, '%')].filter(Boolean).join(' · ')
               : undefined,
@@ -303,20 +349,20 @@ export function productionScene(
         ]);
       }
       const pips = fact('ship.pips');
-      rows('right', 'DEFENSIVE STATUS', 'graph', [
-        ['CONTROLLED VEHICLE', context],
+      rows('right', tHud('defensiveStatus'), 'graph', [
+        [tHud('controlledVehicle'), context],
         [
-          'SHIELDS',
+          tHud('shields'),
           context === 'Cockpit' && typeof shields === 'boolean'
             ? shields
-              ? 'Online'
-              : 'Offline'
+              ? tHud('online')
+              : tHud('offline')
             : undefined,
           shields === false ? 'red' : 'cyan',
           'shieldBlue',
         ],
         [
-          'LAST REPORTED HULL',
+          tHud('lastReportedHull'),
           context === 'Cockpit' ? formatted(fact('ship.hull'), '%') : undefined,
           undefined,
           'hull',
@@ -330,38 +376,38 @@ export function productionScene(
         [
           'FSD',
           fact('ship.fsdCharging') === true
-            ? 'Charging'
+            ? tHud('charging')
             : fact('ship.fsdCooldown') === true
-              ? 'Cooldown'
+              ? tHud('cooldown')
               : undefined,
         ],
-        ['HARDPOINTS', fact('ship.hardpoints') === true ? 'Deployed' : undefined],
-        ['ADVISORY', field('combat.advisory'), 'amber', 'alert'],
+        [tHud('hardpoints'), fact('ship.hardpoints') === true ? tHud('deployed') : undefined],
+        [tHud('advisory'), field('combat.advisory'), 'amber', 'alert'],
         [
-          'WING',
+          tHud('wing'),
           prefs?.showWing !== false && fact('ship.inWing') === true
             ? combat?.wingSize
-              ? String(combat.wingSize) + ' reported wingmates'
-              : 'In wing'
+              ? tHud('reportedWingmates', { value: format.integer(combat.wingSize) })
+              : tHud('inWing')
             : undefined,
         ],
-        ['FUEL', formatted(fact('ship.fuel'), ' t', 1)],
-        ['CARGO', formatted(fact('ship.cargo'), ' t', 1)],
+        [tHud('fuel'), formatted(fact('ship.fuel'), ' t', 1)],
+        [tHud('cargo'), formatted(fact('ship.cargo'), ' t', 1)],
       ]);
       const mission = combat?.mission;
       const session = combat?.session;
       if (combat?.preferences.showMissionStrip && (mission || session?.started)) {
         const segments: Extract<Card['graphic'], { kind: 'footer' }>['segments'] = [];
         if (mission) {
-          segments.push({ icon: 'mission', label: 'MISSION', value: mission.name });
+          segments.push({ icon: 'mission', label: tHud('mission'), value: mission.name });
           if (mission.adjustment)
             segments.push({
-              label: 'CHECKED COUNT',
+              label: tHud('checkedCount'),
               value: String(mission.adjustment.reportedProgress),
             });
           else if (mission.estimate != null && mission.objective != null)
             segments.push({
-              label: 'EST. PROGRESS',
+              label: tHud('estimatedProgress'),
               value: mission.estimate + ' / ' + mission.objective,
             });
         }
@@ -370,30 +416,31 @@ export function productionScene(
           const bonds = combat.preferences.profile === 'conflictZone';
           segments.push({
             icon: 'credits',
-            label: bonds ? 'BONDS EARNED' : 'BOUNTIES EARNED',
+            label: bonds ? tHud('bondsEarned') : tHud('bountiesEarned'),
             value:
-              (counts[bonds ? 'bond_credits' : 'bounty_credits'] ?? 0).toLocaleString() + ' Cr',
+              (counts[bonds ? 'bond_credits' : 'bounty_credits'] ?? 0).toLocaleString(locale) +
+              ' Cr',
           });
           segments.push({
-            label: 'AWARDS',
+            label: tHud('awards'),
             value: String((counts.bounty_awards ?? 0) + (counts.bond_awards ?? 0)),
           });
         }
-        panel('bottom', 'Combat mission and session', { kind: 'footer', segments });
+        panel('bottom', tHud('combatMissionSession'), { kind: 'footer', segments });
       }
     } else {
-      rows('left', 'SHIP READOUT', 'cobra', shipRows);
-      rows('right', 'NAVIGATION', 'route', [
-        ['DESTINATION', field('nav.destination')],
+      rows('left', tHud('shipReadout'), 'cobra', shipRows);
+      rows('right', tHud('navigation'), 'route', [
+        [tHud('destination'), field('nav.destination')],
         ...reading.slice(1),
       ]);
     }
     if (system && !result.some((card) => card.id === 'bottom'))
-      panel('bottom', 'Location', {
+      panel('bottom', tHud('location'), {
         kind: 'footer',
         segments: [
-          { icon: 'route', label: 'SYSTEM', value: system },
-          ...(body ? [{ label: 'BODY', value: body }] : []),
+          { icon: 'route', label: tHud('system'), value: system },
+          ...(body ? [{ label: tHud('body'), value: body }] : []),
         ],
       });
   }
@@ -406,23 +453,23 @@ export function productionScene(
     const advisory = field('combat.advisory');
     panel(
       'right',
-      'DEFENSIVE ASSISTANCE',
+      tHud('defensiveAssistance'),
       {
         kind: 'panel',
         icon: 'alert',
         rows: [
-          { label: 'ATTACK REPORTED', value: 'Recent journal event', tone: 'amber' },
+          { label: tHud('attackReported'), value: tHud('recentJournalEvent'), tone: 'amber' },
           ...(typeof shields === 'boolean'
             ? [
                 {
-                  label: 'SHIELDS',
-                  value: shields ? 'Online' : 'Offline',
+                  label: tHud('shields'),
+                  value: shields ? tHud('online') : tHud('offline'),
                   icon: 'shieldBlue' as const,
                 },
               ]
             : []),
-          ...(hull && context === 'Cockpit' ? [{ label: 'HULL AT REPORT', value: hull }] : []),
-          ...(advisory ? [{ label: 'ADVISORY', value: advisory }] : []),
+          ...(hull && context === 'Cockpit' ? [{ label: tHud('hullAtReport'), value: hull }] : []),
+          ...(advisory ? [{ label: tHud('advisory'), value: advisory }] : []),
         ],
       },
       mode === 'minimal' ? 'combat' : mode,
@@ -455,6 +502,7 @@ export function productionScene(
       : Math.min(0.851 - stack, side.y + side.height + gap);
   }
   active.forEach((notice, index) => {
+    const copy = hudNoticeCopy(notice);
     const tone = {
       critical: 'red',
       warning: 'amber',
@@ -473,7 +521,7 @@ export function productionScene(
       ...bounds,
       id: notice.id,
       design,
-      title: notice.title,
+      title: copy.title,
       expiresAt: notice.expiresAt,
       opacity: base.opacity * prefs.opacity,
       graphic: {
@@ -483,8 +531,8 @@ export function productionScene(
         detail: prefs.compact
           ? ''
           : prefs.streamer && ['communications', 'wing'].includes(notice.category)
-            ? 'Details hidden'
-            : notice.message,
+            ? tHud('detailsHidden')
+            : copy.detail,
       },
     });
   });

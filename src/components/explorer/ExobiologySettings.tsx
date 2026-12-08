@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { keysOf } from '../../lib/closed-sets';
 import { clearExobiologyCache } from '../../lib/use-exobiology-community';
 import { useEffect, useState } from 'react';
@@ -27,6 +28,7 @@ export function ExobiologySettings({
   commander?: Commander;
   replay?: boolean;
 }) {
+  const { t: l10n } = useTranslation('settings');
   const snapshot = useApp((s) => s.snapshot),
     selected = useApp((s) => s.selected);
   const c = commander ?? snapshot?.state.commanders[selected || snapshot.state.active || ''];
@@ -74,10 +76,8 @@ export function ExobiologySettings({
   }
   return (
     <div className="ex-intelligence-settings">
-      <h3>Exobiology Intelligence</h3>
-      <Note>
-        Preferences apply to this Commander and mode. Journal scans always remain available.
-      </Note>
+      <h3>{l10n('exobiologySettings.heading.exobiologyIntelligence')}</h3>
+      <Note>{l10n('exobiologySettings.text.preferencesApplyCommander')}</Note>
       {entriesOf({
         enabled: 'Enable exobiology intelligence',
         community: 'Include community reports',
@@ -94,9 +94,9 @@ export function ExobiologySettings({
         </label>
       ))}
       <label>
-        Minimum exobiology notification base value (Cr)
+        {l10n('exobiologySettings.text.minimumExobiologyNotification')}
         <input
-          aria-label="Minimum exobiology notification value"
+          aria-label={l10n('exobiologySettings.accessible.minimumExobiologyNotification')}
           type="number"
           min="0"
           max="1000000000"
@@ -114,31 +114,35 @@ export function ExobiologySettings({
           checked={consent.enabled}
           onChange={(e) => void provider(e.target.checked)}
         />
-        Allow Canonn read-only system lookups
+        {l10n('exobiologySettings.text.allowCanonnRead')}
       </label>
-      <Note>
-        Off by default. Sends the current system name or address to Canonn. No Commander name,
-        journal upload or credentials. Sightings are community reports; physical properties come
-        from Spansh via Canonn. Six-hour cache, bounded requests and offline fallback.
-      </Note>
+      <Note>{l10n('exobiologySettings.text.offByDefault')}</Note>
       <div className="ex-community-controls">
         <p className="ex-community-status" role="status">
           {community.loading
-            ? 'Loading Canonn reports…'
+            ? l10n('exobiologySettings.text.loadingCanonnReports')
             : community.data
-              ? `Canonn ${community.data.classification === 'CACHED' ? 'cached reports' : 'reports loaded'} · ${communityBodies(community.data).length} bodies · ${community.data.warning || 'Community sightings; not personal discoveries.'}`
-              : community.message || 'No community reports loaded.'}
+              ? l10n('exobiologySettings.text.canonnBodies', {
+                  value:
+                    community.data.classification === 'CACHED'
+                      ? 'cached reports'
+                      : 'reports loaded',
+                  length: communityBodies(community.data).length,
+                  value3:
+                    community.data.warning || 'Community sightings; not personal discoveries.',
+                })
+              : community.message || l10n('exobiologySettings.text.noCommunityReports')}
         </p>
         {community.error && <p role="alert">{community.error}</p>}
         <button
           disabled={!community.allowed || community.loading}
           onClick={() => void community.refresh()}
         >
-          Refresh community data
+          {l10n('exobiologySettings.action.refreshCommunityData')}
         </button>
       </div>
       <button disabled={busy || !desktop} onClick={() => void clear()}>
-        Clear exobiology community cache
+        {l10n('exobiologySettings.action.clearExobiologyCommunity')}
       </button>
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}

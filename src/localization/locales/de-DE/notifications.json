@@ -1,0 +1,257 @@
+{
+  "hull": {
+    "title": "Rumpf beschädigt",
+    "message": "Rumpfintegrität: {{percent}}"
+  },
+  "evidence": {
+    "test": "Testmeldung",
+    "complete": "Analyse abgeschlossen",
+    "logged": "Protokolliert",
+    "identified": "Identifiziert",
+    "predicted": "Prognose",
+    "mixed": "Gemischte Meldungen",
+    "reported": "Gemeldet",
+    "signal": "Bestätigtes Signal",
+    "confirmed": "Bestätigt",
+    "recorded": "Erfasst",
+    "unverified": "Ungeprüft"
+  },
+  "counts": {
+    "mining_one": "{{count}} Himmelskörper",
+    "mining_other": "{{count}} Himmelskörper",
+    "hge_one": "{{count}} Meldung",
+    "hge_other": "{{count}} Meldungen"
+  },
+  "operations": {
+    "hullAt": "Hüllenintegrität: {{percent}}",
+    "shieldUp": "Schilde wiederhergestellt",
+    "shieldDown": "Schilde ausgefallen",
+    "shieldsLost": "Schiffsschilde ausgefallen",
+    "heatDamage": "Hitzeschaden",
+    "overheating": "Überhitzungswarnung",
+    "checkShip": "Schiff prüfen",
+    "attack": "Unter Beschuss",
+    "attackFighter": "Angriff auf den Jäger gemeldet",
+    "attackMothership": "Angriff auf das Mutterschiff gemeldet",
+    "attackVehicle": "Angriff auf Ihr Fahrzeug gemeldet",
+    "incomingAttack": "Angriff gemeldet",
+    "interdicted": "Abgefangen",
+    "submission": "Unterwerfung gemeldet",
+    "forcedDrop": "Erzwungener Austritt aus dem Supercruise gemeldet",
+    "interdictionOutcome": "Ergebnis des Abfangversuchs gemeldet",
+    "escaped": "Dem Abfangversuch entkommen",
+    "escapeReported": "Flucht gemeldet",
+    "fighterDestroyed": "Jäger zerstört",
+    "fighterLoss": "Verlust des Jägers gemeldet",
+    "bounty": "Kopfgeld zugesprochen",
+    "bond": "Kampfprämie zugesprochen",
+    "reward": "{{credits}} Cr · zugesprochen, noch nicht eingelöst",
+    "core": "Asteroidenkern entdeckt",
+    "compositionExcellent": "Prospektoranalyse: ausgezeichneter Rohstoffgehalt",
+    "compositionRecommended": "Prospektoranalyse: empfehlenswerter Rohstoffgehalt",
+    "compositionReported": "{{name}} · Anteil von {{percent}} % gemeldet",
+    "cargoFilling": "Frachtraum füllt sich",
+    "cargoFull": "Frachtraum voll",
+    "cargoWeight": "{{used}} / {{capacity}} t"
+  },
+  "hgeTime": {
+    "message": {
+      "timeRemaining": "Überbleibende Zeit: {{expiry}}"
+    }
+  },
+  "miningFindings": {
+    "text": {
+      "pristineReserves": "Pristine Reservierungen",
+      "reserveGradeUnknown": "Reserve Grade Unbekannt"
+    },
+    "message": {
+      "moreResourcesDashboard_one": "+{{count}} weiterer Rohstoff in der Übersicht",
+      "moreResourcesDashboard_other": "+{{count}} weitere Rohstoffe in der Übersicht"
+    }
+  },
+  "sampleCollectionCard": {
+    "accessible": {
+      "testSampleCollection": "Testprobe Sammlung",
+      "dismissPopup": "Meldung schließen"
+    },
+    "text": {
+      "testSampleCollection": "Test · Sammlung von Proben",
+      "analysisComplete": "Vollständige Analyse",
+      "sampleCollected": "Sampling gesammelt",
+      "bodyNotRecorded": "Körper nicht registriert",
+      "estimatedBase": "Geschätzte Basis",
+      "firstLoggedBonus": "Mit einem erstmalig angemeldeten Bonus*",
+      "conditionalTotalEligibility": "* Bedingte 5× Gesamt · Zulässigkeit unverifiziert · bezahlt nach Analyse und Verkauf."
+    },
+    "action": {
+      "openDetails": "Offene Details "
+    },
+    "message": {
+      "sampleSeparation": "Probenabteilung: {{separationMetres}} m"
+    }
+  },
+  "notificationCard": {
+    "accessible": {
+      "body": "Körper {{body}}",
+      "testNotification": "Testmeldung",
+      "dismissPopup": "Meldung schließen"
+    },
+    "heading": {
+      "speciesIdentified": "Spezies identifiziert",
+      "possibleExobiology": "Mögliche Exobiologie"
+    },
+    "text": {
+      "signalsOnly": "Signale nur",
+      "terraformable": "Terrorming",
+      "landable": " · Landbar",
+      "estimatedBaseValue": "Estimierte Basiswert ",
+      "bonusesExcluded": "Bonus ausgeschlossen"
+    },
+    "action": {
+      "openDetails": "Offene Details "
+    },
+    "message": {
+      "body": "Körper {{body}}"
+    }
+  },
+  "notificationsHost": {
+    "accessible": {
+      "discoveryNotifications": "Entdeckungsnachrichten"
+    }
+  },
+  "notificationDetails": {
+    "title": {
+      "discoveryDetails": "Entdeckungsdetails"
+    },
+    "text": {
+      "sourceRecordNot": "Der Quellbuch ist nicht zur direkten Navigation verfügbar."
+    },
+    "message": {
+      "baseEstimate": "Grundschätzung: {{value}} Cr . Bonus ausgeschlossen."
+    }
+  },
+  "discoveryEntry": {
+    "accessible": {
+      "markAsRead": "Mark {{title}} wie gelesen",
+      "dismiss": "{{title}} schließen"
+    },
+    "message": {
+      "estimatedBase": "Estimierte Basis: {{value}} Cr · Bonussen ausgeschlossen"
+    }
+  },
+  "recentDiscoveries": {
+    "heading": {
+      "currentSystemDiscoveries": " Aktuelle Systementdeckungen"
+    },
+    "text": {
+      "currentSystem": "Aktuelles System",
+      "currentVisit": " · Aktuelles Besuch",
+      "potentialCurrentSystem": "Potenzial im aktuellen System",
+      "possibleExobiologySystem": "Eine mögliche Exobiologie in diesem System",
+      "viewFindingsExplorer": "Sehen Sie die Ergebnisse in Explorer an.",
+      "liveDiscoveriesAppear": "Live-Entdeckungen erscheinen, wenn Sie mit Ihren Zeitschriften verbunden sind.",
+      "noExobiologyPossibilities": "Noch keine exobiologischen Möglichkeiten für diesen Besuch berichtet.",
+      "noFindingsRecorded": "Nr. {{name}} Ergebnisse in diesem Besuch noch aufgeführt.",
+      "emptyCurrentVisit": "Aktuelles Besuch"
+    },
+    "accessible": {
+      "discoveries": "{{name}} Entdeckungen",
+      "clearDiscoveries": "Klar {{name}} Entdeckungen",
+      "discoveryList": "{{name}} Entdeckungsliste"
+    },
+    "title": {
+      "clearDiscoveriesFor": "Erklären Sie {{name}} Entdeckungen für diesen Besuch"
+    }
+  },
+  "notificationSettingsPanel": {
+    "accessible": {
+      "notifications": "Notifikationen",
+      "notificationDestination": "Benachrichtigungsziel",
+      "popupDuration": "Popup Dauer",
+      "overlayMonitor": "Überlastung Monitor",
+      "overlayPosition": "Überlegung Position",
+      "overlaySize": "Größe Overlay",
+      "overlayOpacity": "Überschwemmung der Opacity"
+    },
+    "heading": {
+      "displayLocation": "Anzeige Location"
+    },
+    "text": {
+      "notificationDestination": "Benachrichtigungsziel",
+      "gameOverlayRequires": "Game overlay erfordert die Windows Desktop-Anwendung.",
+      "popupDuration": "Popup Dauer",
+      "playOneNotification": "Spielen Sie eine Notification Sound",
+      "popupsOffContinues": "Popups off verfolgt die Sammlung von Geschichten. Die Deaktivierung einer Kategorie stoppt neue Ereignisse aus dieser Kategorie. Geschichte gehört zum ausgewählten Kommandant; Replay produziert niemals Live-Alerte.",
+      "notificationCategories": "Notifizierungskategorien",
+      "sampleCollection": "Sammlung von Proben",
+      "showSampleCollection": "Zeigen Sie die Sammelkarten",
+      "showsOrganismSample": "Zeigt den Organismus, die Probeentwicklung, die geschätzte Basis und die bedingungslose erstlogged Gesamt an. Verwenden Sie die Zielsetzung, Dauer und Spiel-Overlay-Position unten. Exobiology und Explorer Probe/Analyse Filter gelten auch.",
+      "gameOverlay": "Spiel überlösen",
+      "overlayEnabled": "Übertragung aktiviert",
+      "monitor": "Monitor",
+      "position": "Position",
+      "popupSize": "Popup Größe",
+      "opacity": "Opazität ",
+      "eliteDangerousWindow": "Elite Dangerous Fenster entdeckt.",
+      "waitingForElite": "Warten Sie auf Elite Dangerous .",
+      "gameForeground": "Das Spiel ist im Vordergrund.",
+      "overlayRemainsHidden": "Überlay bleibt verborgen, bis das Spiel fokussiert ist.",
+      "manualMonitorPlacement": "Die manuelle Monitor-Position bleibt innerhalb des Spielclients. Fensterfreie und grenzenlose Modes erfordern die Akzeptanz des Spiels. Der exklusive Vollbildschirm ist unbekannt und kann Desktop-Übersicht verstecken.",
+      "chooseDestinationIncludes": "Wählen Sie ein Ziel aus, das das Spiel überlay unter Popup Delivery enthält, um es zu konfigurieren."
+    },
+    "option": {
+      "frameshiftCommandOnly": "FrameShift Command nur",
+      "eliteDangerousGame": "Elite Dangerous Spiele nur überlegen",
+      "bothApplicationGame": "Sowohl Applikation als auch Game Overlay",
+      "popupNotificationsDisabled": "Popup Benachrichtigungen abgeschaltet",
+      "automaticGameClient": "Automatisch - Spielclient"
+    },
+    "action": {
+      "testOverlay": "Test Übersicht",
+      "testSampleCollection": "Testprobe Sammlung"
+    },
+    "message": {
+      "seconds": "{{v}} Sekunden"
+    }
+  },
+  "events": {
+    "hgeConfirmed": "Hochgradige Emissionen bestätigt",
+    "hgeActive": "Aktive bestätigte Signale: {{value}}. Signale können erlöschen.",
+    "hgePotential": "Mögliche HGE-Materialien",
+    "miningPristine": "Bergbau-Hotspot mit unberührten Reserven erkannt",
+    "miningDetected": "Bergbau-Hotspot erkannt",
+    "miningSummary": "Hotspots: {{hotspots}} · Ringe: {{rings}}",
+    "analysis": "Genanalyse abgeschlossen",
+    "firstSample": "Erste Genprobe erfasst",
+    "sample": "Genprobe erfasst",
+    "biology": "Biologische Signale bestätigt",
+    "codex": "Kodexeintrag erfasst",
+    "valuableBody": "Wertvoller Himmelskörper beobachtet",
+    "explorationUpdated": "Erkundungslogbuch aktualisiert",
+    "exoConfirmed": "EXOBIOLOGIE · Wertvolle Art bestätigt",
+    "exoPotential": "EXOBIOLOGIE · Potenziell wertvolle Art",
+    "exoIdentified": "{{place}} · Art bestimmt",
+    "exoPredicted": "{{place}} · Prognose · vor Ort prüfen",
+    "community": "Der Community bekannter Organismus",
+    "communityDetail": "{{name}} · Bereits gemeldet. Beobachtungsdatum unbekannt. Von deinem Commander noch nicht bestätigt.",
+    "powerChange": "Systemänderung im Machtspiel beobachtet",
+    "powerRank": "Machtspielrang aktualisiert",
+    "powerRankDetail": "{{power}} · Rang {{rank}}",
+    "departure": "Trägerabflug steht bevor",
+    "tritium": "Zu wenig Tritium gemeldet",
+    "tritiumDeficit": "Voraussichtlicher Fehlbestand: {{amount}} t einschließlich Reserve",
+    "testTitle": "Spiel-Overlay-Test",
+    "testDetail": "Dies ist ein Test der Benachrichtigungsanzeige im Spiel.",
+    "testSample": "Test mit simulierter Probe",
+    "testQueued": "Test bereit. Kehre innerhalb von 30 Sekunden ins Spiel zurück.",
+    "sampleQueued": "Probentest bereit. Kehre innerhalb von 30 Sekunden ins Spiel zurück.",
+    "categoryExobiology": "Exobiologie",
+    "categoryMining": "Bergbau",
+    "categoryCombat": "Kampf",
+    "categoryNavigation": "Routenführung",
+    "fuelLow": "WENIG TREIBSTOFF",
+    "limpetsLow": "WENIGE DROHNEN",
+    "reportedHull": "RUMPFSCHADEN GEMELDET",
+    "bountyHigh": "HOHES KOPFGELD ERWORBEN"
+  }
+}

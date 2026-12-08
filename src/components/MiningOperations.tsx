@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { isOneOf } from '../lib/closed-sets';
 import {
   useEffect,
@@ -59,17 +60,18 @@ function ModeTabs<T extends string>({
   values,
   value,
   select,
-  label,
+  variant,
   icons,
 }: {
   values: T[];
   value: T;
   select: (v: T) => void;
-  label: string;
+  variant: 'method' | 'source';
   icons: ReactNode[];
 }) {
+  const { t: l10n } = useTranslation('mining');
   return (
-    <div className="mining-tabs" role="tablist" aria-label={label}>
+    <div className="mining-tabs" role="tablist" aria-label={l10n(`modeTabs.accessible.${variant}`)}>
       {values.map((name, index) => (
         <button
           key={name}
@@ -96,13 +98,13 @@ function ModeTabs<T extends string>({
           <span>
             {name}
             <small>
-              {label === 'Mining mode'
+              {variant === 'method'
                 ? index === 0
-                  ? 'Rings & hotspots · Mineable commodities'
-                  : 'Planetary mining locations · Site observations'
+                  ? l10n('modeTabs.text.ringsHotspotsMineable')
+                  : l10n('modeTabs.text.planetaryMiningLocations')
                 : index === 0
-                  ? 'Recorded scans and community observations'
-                  : 'Candidate locations to survey'}
+                  ? l10n('modeTabs.text.recordedScansCommunity')
+                  : l10n('modeTabs.text.candidateLocationsSurvey')}
             </small>
           </span>
         </button>
@@ -127,6 +129,7 @@ export function MiningOperations({
   demo: boolean;
   enabled: boolean;
 }) {
+  const { t: l10n } = useTranslation(['mining', 'common']);
   const scope = miningScope(c, demo);
   const saved = useMiningWorkspace((s) => s.entries[scope]);
   const mode = miningModes.includes(saved?.mode) ? saved.mode : miningModes[0];
@@ -279,7 +282,7 @@ export function MiningOperations({
   return (
     <section
       className={`mining-operations ${asteroid ? 'asteroid-mode' : 'rhino-mode'}`}
-      aria-label="Mining Operations"
+      aria-label={l10n('miningOperations.accessible.miningOperations')}
     >
       <header
         className="mining-hero"
@@ -290,39 +293,42 @@ export function MiningOperations({
         <div className="mining-title">
           <Pickaxe size={36} />
           <div>
-            <h1>Mining Operations</h1>
-            <p>
-              Find asteroid hotspots and planetary mining locations using journal scans and
-              community intelligence.
-            </p>
+            <h1>{l10n('miningOperations.heading.miningOperations')}</h1>
+            <p>{l10n('miningOperations.text.findAsteroidHotspots')}</p>
           </div>
           <button
             className="mining-materials"
             onClick={() => useApp.getState().setPage('Materials')}
           >
-            Engineering Materials <ArrowRight size={16} />
+            {l10n('miningOperations.action.engineeringMaterials')}
+            <ArrowRight size={16} />
           </button>
         </div>
         <ModeTabs
           values={miningModes}
           value={mode}
           select={chooseMode}
-          label="Mining mode"
+          variant="method"
           icons={[<Pickaxe key="asteroid" />, <Truck key="rhino" />]}
         />
       </header>
       {discovery?.body && discovery.scope === systemScope(c, demo) && (
         <p className="info-banner">
-          Requested body: {discovery.body} · {discovery.system}. The search uses reported data or
-          composition candidates; this does not confirm a hotspot.
+          {l10n('miningOperations.message.requestedBody', {
+            body: discovery.body,
+            system: discovery.system,
+          })}
         </p>
       )}
-      <section className="mining-search-panel" aria-label="Mining location search">
+      <section
+        className="mining-search-panel"
+        aria-label={l10n('miningOperations.accessible.miningLocationSearch')}
+      >
         <ModeTabs
           values={miningSearches}
           value={searchMode}
           select={chooseSearch}
-          label="Mining search type"
+          variant="source"
           icons={[<CircleDot key="reported" />, <Compass key="prospect" />]}
         />
         <form
@@ -333,33 +339,37 @@ export function MiningOperations({
           }}
         >
           <label>
-            {asteroid ? 'Commodity' : 'Resource coverage'}
+            {asteroid
+              ? l10n('miningOperations.text.commodity')
+              : l10n('miningOperations.text.resourceCoverage')}
             <select
-              aria-label="Mining resource"
+              aria-label={l10n('miningOperations.accessible.miningResource')}
               value={asteroid ? filters.resource : 'All reported mining locations'}
               onChange={(e) => update({ resource: e.target.value })}
             >
               {asteroid ? (
                 asteroidResources.map((r) => <option key={r.name}>{r.name}</option>)
               ) : (
-                <option>All reported mining locations</option>
+                <option value={'All reported mining locations'}>
+                  {l10n('miningOperations.option.allReportedMining')}
+                </option>
               )}
             </select>
           </label>
           <label>
-            Reference system
+            {l10n('miningOperations.text.referenceSystem')}
             <div className="mining-reference">
               <input
-                aria-label="Mining reference system"
+                aria-label={l10n('miningOperations.accessible.miningReferenceSystem')}
                 value={filters.reference || reference}
                 onChange={(e) => update({ reference: e.target.value })}
                 maxLength={200}
-                placeholder="Current journal system"
+                placeholder={l10n('miningOperations.placeholder.currentJournalSystem')}
               />
               <button
                 type="button"
-                title="Follow current journal system"
-                aria-label="Use current mining system"
+                title={l10n('miningOperations.title.followCurrentJournal')}
+                aria-label={l10n('miningOperations.accessible.useCurrentMining')}
                 onClick={() => update({ reference: '' })}
               >
                 <Orbit size={15} />
@@ -367,15 +377,18 @@ export function MiningOperations({
             </div>
           </label>
           <label>
-            Search radius
-            <SearchRadiusSelect kind="mining" label="Mining search radius" />
+            {l10n('miningOperations.text.searchRadius')}
+            <SearchRadiusSelect
+              kind="mining"
+              label={l10n('miningOperations.label.miningSearchRadius')}
+            />
           </label>
           {asteroid && (
             <>
               <label>
-                Reserve
+                {l10n('miningOperations.text.reserve')}
                 <select
-                  aria-label="Mining reserve filter"
+                  aria-label={l10n('miningOperations.accessible.miningReserveFilter')}
                   value={filters.reserve}
                   onChange={(e) => update({ reserve: e.target.value })}
                 >
@@ -385,9 +398,9 @@ export function MiningOperations({
                 </select>
               </label>
               <label>
-                Ring type
+                {l10n('miningOperations.text.ringType')}
                 <select
-                  aria-label="Mining ring filter"
+                  aria-label={l10n('miningOperations.accessible.miningRingFilter')}
                   value={filters.ring}
                   onChange={(e) => update({ ring: e.target.value })}
                 >
@@ -405,12 +418,14 @@ export function MiningOperations({
               disabled={busy || !reference || unsupported}
             >
               <Search size={16} />
-              {busy ? 'Searching…' : 'Search Locations'}
+              {busy
+                ? l10n('miningOperations.action.searching')
+                : l10n('miningOperations.action.searchLocations')}
             </button>
             <button
               type="button"
-              title="Refresh source reports"
-              aria-label="Refresh mining locations"
+              title={l10n('miningOperations.title.refreshSourceReports')}
+              aria-label={l10n('miningOperations.accessible.refreshMiningLocations')}
               disabled={busy || !eligible || !result}
               onClick={() => void run(providerPage, true)}
             >
@@ -419,40 +434,49 @@ export function MiningOperations({
           </div>
           <div className="mining-filter-line">
             <label>
-              Source
+              {l10n('miningOperations.text.source')}
               <select
-                aria-label="Mining source filter"
+                aria-label={l10n('miningOperations.accessible.miningSourceFilter')}
                 value={filters.source}
                 onChange={(e) => {
                   if (isOneOf(['all', 'journal'], e.target.value))
                     update({ source: e.target.value });
                 }}
               >
-                <option value="all">Journal + community</option>
+                <option value="all">{l10n('miningOperations.option.journalCommunity')}</option>
                 <option value="journal">
-                  {demo ? 'Simulated only' : 'Journal confirmed only'}
+                  {demo
+                    ? l10n('miningOperations.option.simulatedOnly')
+                    : l10n('miningOperations.option.journalConfirmedOnly')}
                 </option>
               </select>
             </label>
             <label>
-              Observation age
+              {l10n('miningOperations.text.observationAge')}
               <select
-                aria-label="Mining report freshness"
+                aria-label={l10n('miningOperations.accessible.miningReportFreshness')}
                 value={filters.freshness}
                 onChange={(e) => update({ freshness: Number(e.target.value) })}
               >
-                <option value={0}>Any / unknown</option>
-                <option value={7}>Within 7 days</option>
-                <option value={30}>Within 30 days</option>
-                <option value={90}>Within 90 days</option>
+                <option value={0}>{l10n('miningOperations.option.anyUnknown')}</option>
+                <option value={7}>{l10n('miningOperations.option.withinDays', { days: 7 })}</option>
+                <option value={30}>
+                  {l10n('miningOperations.option.withinDays', { days: 30 })}
+                </option>
+                <option value={90}>
+                  {l10n('miningOperations.option.withinDays', { days: 90 })}
+                </option>
               </select>
             </label>
             {!prospect && (
               <label>
-                Minimum {asteroid ? 'hotspots' : 'sites'}
+                {l10n('miningOperations.text.minimum')}
+                {asteroid
+                  ? l10n('miningOperations.text.hotspots')
+                  : l10n('miningOperations.text.sites')}
                 <input
                   type="number"
-                  aria-label="Minimum mining sites"
+                  aria-label={l10n('miningOperations.accessible.minimumMiningSites')}
                   min={0}
                   max={100}
                   value={filters.minCount}
@@ -468,7 +492,7 @@ export function MiningOperations({
                 checked={filters.currentOnly}
                 onChange={(e) => update({ currentOnly: e.target.checked })}
               />
-              Reference system only
+              {l10n('miningOperations.text.referenceSystemOnly')}
             </label>
             <label className="mining-check">
               <input
@@ -476,7 +500,7 @@ export function MiningOperations({
                 checked={filters.favoritesOnly}
                 onChange={(e) => update({ favoritesOnly: e.target.checked })}
               />
-              Favorites only
+              {l10n('miningOperations.text.favoritesOnly')}
             </label>
             <button
               type="button"
@@ -487,7 +511,7 @@ export function MiningOperations({
                 setError(undefined);
               }}
             >
-              Reset filters
+              {l10n('miningOperations.action.resetFilters')}
             </button>
           </div>
         </form>
@@ -495,28 +519,30 @@ export function MiningOperations({
           <Info size={13} />
           <span>
             {!filters.reference
-              ? `Following journal: ${reference || 'location unknown'}. `
-              : `Manual reference: ${reference}. `}
+              ? l10n('miningOperations.text.followingJournal', {
+                  value: reference || 'location unknown',
+                })
+              : l10n('miningOperations.text.manualReference', { reference })}
             {unsupported
-              ? 'No separate, verified Rhino prospect dataset is available.'
+              ? l10n('miningOperations.text.noSeparateVerified')
               : prospect
-                ? 'Ring composition identifies prospects; survey required. Hotspots and yield are unconfirmed.'
+                ? l10n('miningOperations.text.ringCompositionIdentifies')
                 : !asteroid
-                  ? 'Site commodities unknown. Counts do not identify ore or deposit coordinates.'
-                  : 'Hotspot counts do not establish overlaps or yield.'}
+                  ? l10n('miningOperations.text.siteCommoditiesUnknown')
+                  : l10n('miningOperations.text.hotspotCountsNot')}
             {!enabled
-              ? ' Spansh is off; local observations remain available.'
+              ? l10n('miningOperations.text.spanshOffLocal')
               : demo
-                ? ' External searches are disabled in replay.'
+                ? l10n('miningOperations.text.externalSearchesDisabled')
                 : !indexed
-                  ? ' No community hotspot index for this commodity; use Prospect Locations.'
+                  ? l10n('miningOperations.text.noCommunityHotspot')
                   : ''}
           </span>
         </div>
       </section>
       {error?.context === context && (
         <p className="mining-message mining-error" role="alert">
-          {error.text} Local observations remain available.
+          {l10n('miningOperations.message.localObservationsRemain', { text: error.text })}
         </p>
       )}
       {notice && (
@@ -524,20 +550,28 @@ export function MiningOperations({
           {notice}
         </p>
       )}
-      <section className="mining-results" aria-label="Mining Locations" aria-busy={busy}>
+      <section
+        className="mining-results"
+        aria-label={l10n('miningOperations.accessible.miningLocations')}
+        aria-busy={busy}
+      >
         <header>
           <h2>
             <CircleDot size={17} />
-            Mining Locations
+            {l10n('miningOperations.heading.miningLocations')}
           </h2>
           <span>
-            {rows.length} matching {prospect ? 'prospects' : 'observations'} ·{' '}
-            {reference || 'No reference'} · {n(radius)} LY
+            {rows.length}
+            {l10n('miningOperations.text.matching')}
+            {prospect
+              ? l10n('miningOperations.text.prospects')
+              : l10n('miningOperations.text.observations')}{' '}
+            · {reference || l10n('miningOperations.text.noReference')} · {n(radius)} LY
           </span>
           <label>
-            Sort by
+            {l10n('miningOperations.text.sortBy')}
             <select
-              aria-label="Sort mining locations"
+              aria-label={l10n('miningOperations.accessible.sortMiningLocations')}
               value={filters.sort}
               onChange={(e) => {
                 // The options shown depend on the search; every one is a sort the filters accept.
@@ -545,35 +579,51 @@ export function MiningOperations({
                   update({ sort: e.target.value });
               }}
             >
-              <option value="distance">Distance</option>
-              <option value="freshness">Freshness</option>
-              {asteroid && <option value="reserve">Reserve level</option>}
-              {!prospect && <option value="count">Reported count</option>}
+              <option value="distance">{l10n('miningOperations.option.distance')}</option>
+              <option value="freshness">{l10n('miningOperations.option.freshness')}</option>
+              {asteroid && (
+                <option value="reserve">{l10n('miningOperations.option.reserveLevel')}</option>
+              )}
+              {!prospect && (
+                <option value="count">{l10n('miningOperations.option.reportedCount')}</option>
+              )}
             </select>
           </label>
         </header>
-        <div className="mining-table-scroll" tabIndex={0} aria-label="Scrollable mining results">
+        <div
+          className="mining-table-scroll"
+          tabIndex={0}
+          aria-label={l10n('miningOperations.accessible.scrollableMiningResults')}
+        >
           <table className="mining-table">
             <thead>
               <tr>
-                <th>{asteroid ? 'System / Ring' : 'System / Body'}</th>
+                <th>
+                  {asteroid
+                    ? l10n('miningOperations.text.systemRing')
+                    : l10n('miningOperations.text.systemBody')}
+                </th>
                 {asteroid ? (
                   <>
-                    <th>Resource</th>
-                    <th>Location type</th>
-                    <th>Reserve</th>
+                    <th>{l10n('miningOperations.text.resource')}</th>
+                    <th>{l10n('miningOperations.text.locationType')}</th>
+                    <th>{l10n('miningOperations.text.reserve')}</th>
                   </>
                 ) : (
                   <>
-                    <th>Mining locations</th>
-                    <th>Body type</th>
-                    <th>Gravity</th>
+                    <th>{l10n('miningOperations.text.miningLocations')}</th>
+                    <th>{l10n('miningOperations.text.bodyType')}</th>
+                    <th>{l10n('miningOperations.text.gravity')}</th>
                   </>
                 )}
-                <th>Distance</th>
-                {asteroid && <th>Hotspots</th>}
-                <th>{asteroid ? 'Evidence / Date' : 'Evidence / Observed'}</th>
-                <th>Actions</th>
+                <th>{l10n('miningOperations.text.distance')}</th>
+                {asteroid && <th>{l10n('miningOperations.text.hotspotsColumn')}</th>}
+                <th>
+                  {asteroid
+                    ? l10n('miningOperations.text.evidenceDate')
+                    : l10n('miningOperations.text.evidenceObserved')}
+                </th>
+                <th>{l10n('miningOperations.text.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -588,7 +638,10 @@ export function MiningOperations({
                     }
                   }}
                   tabIndex={0}
-                  aria-label={`Open location ${r.system} ${r.ring ?? r.body}`}
+                  aria-label={l10n('miningOperations.accessible.openLocation', {
+                    system: r.system,
+                    value: r.ring ?? r.body,
+                  })}
                 >
                   <td>
                     <div className="mining-destination">
@@ -597,7 +650,9 @@ export function MiningOperations({
                         <strong>{r.system}</strong>
                         <small>{r.ring ?? r.body}</small>
                         {favorites.includes(r.id) && (
-                          <small className="mining-favorite-mark">★ Saved</small>
+                          <small className="mining-favorite-mark">
+                            {l10n('miningOperations.text.saved')}
+                          </small>
                         )}
                       </span>
                     </div>
@@ -611,40 +666,59 @@ export function MiningOperations({
                         </span>
                       </td>
                       <td>
-                        {r.composition ?? 'Ring type unknown'}
+                        {r.composition ?? l10n('miningOperations.text.ringTypeUnknown')}
                         <small>
-                          {prospect ? 'Prospect · Survey required' : 'Observed hotspot'}
+                          {prospect
+                            ? l10n('miningOperations.text.prospectSurveyRequired')
+                            : l10n('miningOperations.text.observedHotspot')}
                         </small>
                       </td>
                       <td>
                         <span className={r.reserve === 'Pristine' ? 'mining-positive' : ''}>
-                          {r.reserve ?? 'Unknown'}
+                          {r.reserve ?? l10n('common:status.unknown')}
                         </span>
                       </td>
                     </>
                   ) : (
                     <>
                       <td>
-                        {countLabel(r)} sites<small>Site commodities unknown</small>
+                        {l10n('miningOperations.message.reportedSites', {
+                          quantity: countLabel(r),
+                        })}
+                        <small>{l10n('miningOperations.text.unreportedSiteCommodities')}</small>
                       </td>
                       <td>
-                        {r.bodyType ?? 'Unknown'}
-                        <small>{r.landable === true ? 'Landable' : 'Landability unknown'}</small>
+                        {r.bodyType ?? l10n('common:status.unknown')}
+                        <small>
+                          {r.landable === true
+                            ? l10n('miningOperations.text.landable')
+                            : l10n('miningOperations.text.landabilityUnknown')}
+                        </small>
                       </td>
-                      <td>{r.gravity === undefined ? 'Unknown' : `${n(r.gravity)} G`}</td>
+                      <td>
+                        {r.gravity === undefined
+                          ? l10n('common:status.unknown')
+                          : `${n(r.gravity)} G`}
+                      </td>
                     </>
                   )}
                   <td className="mining-distance">
                     {ly(r)}
                     <small>
-                      {r.arrival === undefined ? 'Arrival unknown' : `${n(r.arrival)} LS`}
+                      {r.arrival === undefined
+                        ? l10n('miningOperations.text.arrivalUnknown')
+                        : l10n('miningOperations.text.ls', { value: n(r.arrival) })}
                     </small>
                   </td>
-                  {asteroid && <td>{prospect ? 'Unconfirmed' : countLabel(r)}</td>}
+                  {asteroid && (
+                    <td>{prospect ? l10n('miningOperations.text.unconfirmed') : countLabel(r)}</td>
+                  )}
                   <td>
                     <MiningEvidence row={r} />
                     <small>
-                      {r.observed ? formatTime(r.observed) : 'Observation date unknown'}
+                      {r.observed
+                        ? formatTime(r.observed)
+                        : l10n('miningOperations.text.observationDateUnknown')}
                     </small>
                   </td>
                   <td>
@@ -654,9 +728,12 @@ export function MiningOperations({
                         e.stopPropagation();
                         setSelectedId(r.id);
                       }}
-                      aria-label={`View details ${r.system} ${r.ring ?? r.body}`}
+                      aria-label={l10n('miningOperations.accessible.viewDetails', {
+                        system: r.system,
+                        value: r.ring ?? r.body,
+                      })}
                     >
-                      View Details
+                      {l10n('miningOperations.action.viewDetails')}
                     </button>
                   </td>
                 </tr>
@@ -668,17 +745,17 @@ export function MiningOperations({
               <Compass size={30} />
               <h3>
                 {unsupported
-                  ? 'NO VERIFIED PROSPECT CANDIDATES AVAILABLE'
+                  ? l10n('miningOperations.heading.noVerifiedProspect')
                   : busy
-                    ? 'Searching community observations…'
-                    : 'No matching mining locations'}
+                    ? l10n('miningOperations.heading.searchingCommunityObservations')
+                    : l10n('miningOperations.heading.noMatchingMining')}
               </h3>
               <p>
                 {unsupported
-                  ? 'The current provider reports mapped mining-site counts, without an independent planetary prospect or ore-composition index.'
+                  ? l10n('miningOperations.text.currentProviderReports')
                   : prospect
-                    ? 'Search suitable ring compositions, or scan rings locally. A candidate is not a confirmed hotspot.'
-                    : 'Search community reports or record matching scans in game. Coverage is incomplete; missing reports do not prove absence.'}
+                    ? l10n('miningOperations.text.searchSuitableRing')
+                    : l10n('miningOperations.text.searchCommunityReports')}
               </p>
             </div>
           )}
@@ -686,33 +763,40 @@ export function MiningOperations({
         <footer className="mining-pagination">
           <span>
             {rows.length
-              ? `Rows ${page * 20 + 1}–${Math.min((page + 1) * 20, rows.length)} of ${rows.length}`
-              : 'No rows'}{' '}
-            · Sorting applies to loaded observations.
+              ? l10n('miningOperations.text.rows', {
+                  value: page * 20 + 1,
+                  value2: Math.min((page + 1) * 20, rows.length),
+                  length: rows.length,
+                })
+              : l10n('miningOperations.text.noRows')}{' '}
+            {l10n('miningOperations.text.sortingAppliesLoaded')}
           </span>
           <button
             disabled={page === 0}
             onClick={() => setLocalPage(page - 1)}
-            aria-label="Previous mining rows"
+            aria-label={l10n('miningOperations.accessible.previousMiningRows')}
           >
             <ChevronLeft size={14} />
           </button>
           <button
             disabled={(page + 1) * 20 >= rows.length}
             onClick={() => setLocalPage(page + 1)}
-            aria-label="Next mining rows"
+            aria-label={l10n('miningOperations.accessible.nextMiningRows')}
           >
             <ChevronRight size={14} />
           </button>
           {result && (
             <>
               <span>
-                Community page {providerPage + 1} · {n(providerData?.count)} indexed bodies
+                {l10n('miningOperations.message.communityPage', {
+                  value: providerPage + 1,
+                  value2: n(providerData?.count),
+                })}
               </span>
               <button
                 disabled={busy || providerPage <= 0}
                 onClick={() => void run(providerPage - 1)}
-                aria-label="Previous community mining page"
+                aria-label={l10n('miningOperations.accessible.previousCommunityMining')}
               >
                 <ChevronLeft size={14} />
               </button>
@@ -724,7 +808,7 @@ export function MiningOperations({
                   (providerPage + 1) * 50 >= result.data.count
                 }
                 onClick={() => void run(providerPage + 1)}
-                aria-label="Next community mining page"
+                aria-label={l10n('miningOperations.accessible.nextCommunityMining')}
               >
                 <ChevronRight size={14} />
               </button>
@@ -736,20 +820,20 @@ export function MiningOperations({
         <div>
           <Gem size={20} />
           <span>
-            <strong>Sell Mining Resources</strong>
+            <strong>{l10n('miningOperations.text.sellMiningResources')}</strong>
             <small>
-              Shared Commodities search · live system ·{' '}
+              {l10n('miningOperations.text.sharedCommoditiesSearch')}{' '}
               {knownCargo
-                ? `${n(cargo?.quantity ?? 0)} t recorded`
-                : 'Cargo unknown; search amount remains editable'}
+                ? l10n('miningOperations.text.tRecorded', { value: n(cargo?.quantity ?? 0) })
+                : l10n('miningOperations.text.cargoUnknownSearch')}
             </small>
           </span>
         </div>
         {!asteroid && (
           <label>
-            Sell commodity
+            {l10n('miningOperations.text.sellCommodity')}
             <select
-              aria-label="Rhino sell commodity"
+              aria-label={l10n('miningOperations.accessible.rhinoSellCommodity')}
               value={surfaceSale}
               onChange={(e) => setSurfaceSale(e.target.value)}
             >
@@ -760,18 +844,19 @@ export function MiningOperations({
           </label>
         )}
         <button className="mining-primary" onClick={() => sell()}>
-          Open Commodities → Sell <ArrowRight size={15} />
+          {l10n('miningOperations.action.openCommoditiesSell')}
+          <ArrowRight size={15} />
         </button>
       </footer>
       <p className="mining-legend">
-        Journal confirmed = recorded scan · Community reported = external observation · Stale = over
-        30 days · Prospect = survey required · Dates are source observation dates, not download
-        times.
+        {l10n('miningOperations.text.journalConfirmedRecorded')}
         {result && (
           <>
             {' '}
-            Spansh retrieved {formatTime(result.retrieved_at)}; cache expires{' '}
-            {formatTime(result.expires_at)}. {result.warning}
+            {l10n('miningOperations.text.spanshRetrieved')}
+            {formatTime(result.retrieved_at)}
+            {l10n('miningOperations.text.cacheExpires')} {formatTime(result.expires_at)}.{' '}
+            {result.warning}
           </>
         )}
       </p>
@@ -813,6 +898,7 @@ function MiningDetails({
   sell: () => void;
   close: () => void;
 }) {
+  const { t: l10n } = useTranslation(['mining', 'common']);
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef(document.activeElement);
   const [message, setMessage] = useState('');
@@ -883,9 +969,13 @@ function MiningDetails({
       <header>
         <h2 id="mining-details-title">
           <Pickaxe size={20} />
-          Location Details
+          {l10n('miningDetails.heading.locationDetails')}
         </h2>
-        <button autoFocus aria-label="Close mining location details" onClick={close}>
+        <button
+          autoFocus
+          aria-label={l10n('miningDetails.accessible.closeMiningLocation')}
+          onClick={close}
+        >
           <X size={20} />
         </button>
       </header>
@@ -898,7 +988,7 @@ function MiningDetails({
         >
           <button
             className="mining-copy-name"
-            title="Copy only the system name"
+            title={l10n('miningDetails.title.copyOnlySystem')}
             onClick={() => void copy()}
           >
             {row.system} <Copy size={17} />
@@ -917,26 +1007,28 @@ function MiningDetails({
         <p className="mining-uncertainty">
           <Info size={16} />
           {row.prospect
-            ? 'Composition is suitable for prospecting; it does not prove this commodity, a hotspot or yield.'
+            ? l10n('miningDetails.text.compositionSuitableFor')
             : mode === 'Asteroid Mining'
-              ? 'Counts do not establish overlaps or yield. No verified hotspot coordinates are supplied.'
-              : 'SITE COMMODITIES UNKNOWN. Reported counts do not identify ore or deposit coordinates.'}{' '}
-          Community coverage can be incomplete or stale.
+              ? l10n('miningDetails.text.countsNotEstablish')
+              : l10n('miningDetails.text.siteCommoditiesUnknown')}{' '}
+          {l10n('miningDetails.text.communityCoverageCan')}
         </p>
       </div>
       <footer>
         <button onClick={() => void copy()}>
           <Copy size={15} />
-          Copy System
+          {l10n('miningDetails.action.copySystem')}
         </button>
         <button aria-pressed={favorite} onClick={toggleFavorite}>
           <Star size={15} />
-          {favorite ? 'Remove from Favorites' : 'Add to Favorites'}
+          {favorite
+            ? l10n('miningDetails.action.removeFavorites')
+            : l10n('miningDetails.action.addFavorites')}
         </button>
         <button className="mining-primary" onClick={sell}>
-          Open Commodities → Sell
+          {l10n('miningDetails.action.openCommoditiesSell')}
         </button>
-        <button onClick={close}>Close</button>
+        <button onClick={close}>{l10n('common:actions.close')}</button>
       </footer>
       <p role="status" className="mining-copy-status">
         {message}

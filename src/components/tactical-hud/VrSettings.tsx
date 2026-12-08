@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { isOneOf } from '../../lib/closed-sets';
 import { record } from '../../lib/source-row';
@@ -53,6 +54,7 @@ const reasons: Record<string, string> = {
 };
 
 function SpatialPreview({ layout }: { layout: VrLayout }) {
+  const { t: l10n } = useTranslation('overlay');
   const { exclusionYaw, exclusionPitch, panels } = layout;
   const box = (yaw: number, pitch: number, width: number, height: number) => ({
     left: `${((yaw + 75) / 150) * 100}%`,
@@ -74,10 +76,10 @@ function SpatialPreview({ layout }: { layout: VrLayout }) {
       <div
         className="vr-angle-preview"
         role="img"
-        aria-label="Approximate front view of headset panel angles"
+        aria-label={l10n('spatialPreview.accessible.approximateFrontView')}
       >
         <div className="vr-exclusion" style={box(0, 0, exclusionYaw * 2, exclusionPitch * 2)}>
-          Clear view
+          {l10n('spatialPreview.text.clearView')}
         </div>
         {vrSlots
           .filter((slot) => panels[slot].enabled)
@@ -99,7 +101,11 @@ function SpatialPreview({ layout }: { layout: VrLayout }) {
           })}
       </div>
       {guarded.length > 0 && (
-        <p role="status">Move {guarded.map((s) => labels[s]).join(', ')} away from the centre.</p>
+        <p role="status">
+          {l10n('spatialPreview.message.awayCentre', {
+            value: guarded.map((s) => labels[s]).join(', '),
+          })}
+        </p>
       )}
     </>
   );
@@ -116,6 +122,7 @@ function ProfileControls({
   replace: (layout: VrLayout) => void;
   save: (profiles: Record<string, VrLayout>) => void;
 }) {
+  const { t: l10n } = useTranslation('overlay');
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const existing = Object.hasOwn(profiles, name);
@@ -134,7 +141,7 @@ function ProfileControls({
   return (
     <div className="vr-profiles">
       <label className="tactical-hud-field">
-        Profile name
+        {l10n('profileControls.text.profileName')}
         <input value={name} onChange={(event) => setName(event.target.value)} maxLength={24} />
       </label>
       <div className="button-row">
@@ -144,7 +151,7 @@ function ProfileControls({
           disabled={!validVrName(name) || (!existing && Object.keys(profiles).length >= 6)}
           onClick={() => save({ ...profiles, [name]: current })}
         >
-          Save layout
+          {l10n('profileControls.action.saveLayout')}
         </Button>
         <Button
           size="sm"
@@ -152,7 +159,7 @@ function ProfileControls({
           disabled={!existing}
           onClick={() => replace(profiles[name])}
         >
-          Load layout
+          {l10n('profileControls.action.loadLayout')}
         </Button>
         <Button
           size="sm"
@@ -164,14 +171,14 @@ function ProfileControls({
             save(next);
           }}
         >
-          Remove profile
+          {l10n('profileControls.action.removeProfile')}
         </Button>
       </div>
       {Object.keys(profiles).length > 0 && (
         <label className="tactical-hud-field">
-          Saved profiles
+          {l10n('profileControls.text.savedProfiles')}
           <select value={existing ? name : ''} onChange={(event) => setName(event.target.value)}>
-            <option value="">Select profile</option>
+            <option value="">{l10n('profileControls.option.selectProfile')}</option>
             {Object.keys(profiles).map((key) => (
               <option key={key}>{key}</option>
             ))}
@@ -190,10 +197,10 @@ function ProfileControls({
             })
           }
         >
-          Export VR layout
+          {l10n('profileControls.action.exportVrLayout')}
         </Button>
         <label className="tactical-hud-field">
-          Import VR layout
+          {l10n('profileControls.text.importVrLayout')}
           <input
             type="file"
             accept=".json,application/json"
@@ -211,6 +218,7 @@ function ProfileControls({
 }
 
 export function VrSettings() {
+  const { t: l10n } = useTranslation('overlay');
   const [slot, setSlot] = useState<VrSlot>('left');
   const config = useHud((state) => state.config);
   const status = useHud((state) => state.status);
@@ -223,14 +231,14 @@ export function VrSettings() {
   const test = config.enabled && target !== 'desktop' && target !== 'disabled' && !status.emergency;
   const detail = status.vr;
   return (
-    <section aria-label="Virtual reality settings" className="vr-settings">
-      <h3>Virtual reality</h3>
-      <p>
-        Experimental SteamVR compositor panels. Keep the centre clear and check instrument placement
-        in your cockpit.
-      </p>
+    <section
+      aria-label={l10n('vrSettings.accessible.virtualRealitySettings')}
+      className="vr-settings"
+    >
+      <h3>{l10n('vrSettings.heading.virtualReality')}</h3>
+      <p>{l10n('vrSettings.text.experimentalSteamvrCompositor')}</p>
       <label className="tactical-hud-field">
-        Presentation target
+        {l10n('vrSettings.text.presentationTarget')}
         <select
           value={target}
           onChange={(event) => {
@@ -248,32 +256,47 @@ export function VrSettings() {
       </label>
       <p role="status">
         {status.emergency
-          ? 'Emergency hide is active'
-          : (reasons[detail?.reason ?? 'disabled'] ?? 'VR status unavailable')}
+          ? l10n('vrSettings.text.emergencyHideActive')
+          : (reasons[detail?.reason ?? 'disabled'] ?? l10n('vrSettings.text.vrStatusUnavailable'))}
       </p>
       <dl className="tactical-hud-readout">
         <div>
-          <dt>Headset tracking</dt>
-          <dd>{detail?.tracking ? 'Valid' : 'Unavailable'}</dd>
-        </div>
-        <div>
-          <dt>Elite Dangerous VR scene</dt>
-          <dd>{detail?.gameScene ? 'Confirmed' : 'Unconfirmed'}</dd>
-        </div>
-        <div>
-          <dt>Seated reference</dt>
-          <dd>{detail?.calibrated ? 'Captured' : 'Uncalibrated'}</dd>
-        </div>
-        <div>
-          <dt>Last texture upload</dt>
+          <dt>{l10n('vrSettings.text.headsetTracking')}</dt>
           <dd>
-            {detail?.uploads ? `${detail.uploadMs.toFixed(2)} ms · ${detail.uploads} uploads` : '—'}
+            {detail?.tracking ? l10n('vrSettings.text.valid') : l10n('vrSettings.text.unavailable')}
+          </dd>
+        </div>
+        <div>
+          <dt>{l10n('vrSettings.text.eliteDangerousVr')}</dt>
+          <dd>
+            {detail?.gameScene
+              ? l10n('vrSettings.text.confirmed')
+              : l10n('vrSettings.text.unconfirmed')}
+          </dd>
+        </div>
+        <div>
+          <dt>{l10n('vrSettings.text.seatedReference')}</dt>
+          <dd>
+            {detail?.calibrated
+              ? l10n('vrSettings.text.captured')
+              : l10n('vrSettings.text.uncalibrated')}
+          </dd>
+        </div>
+        <div>
+          <dt>{l10n('vrSettings.text.lastTextureUpload')}</dt>
+          <dd>
+            {detail?.uploads
+              ? l10n('vrSettings.text.msUploads', {
+                  value: detail.uploadMs.toFixed(2),
+                  uploads: detail.uploads,
+                })
+              : '—'}
           </dd>
         </div>
       </dl>
       <div className="button-row">
         <Button size="sm" disabled={!test || busy} onClick={() => void action('test')}>
-          Show calibration panels
+          {l10n('vrSettings.action.showCalibrationPanels')}
         </Button>
         <Button
           size="sm"
@@ -281,24 +304,26 @@ export function VrSettings() {
           disabled={!test || busy}
           onClick={() => void action('start')}
         >
-          Return to gameplay HUD
+          {l10n('vrSettings.action.returnGameplayHud')}
         </Button>
         <Button
           size="sm"
           variant="outline"
           onClick={() => void action(status.emergency ? 'resume' : 'hide')}
         >
-          {status.emergency ? 'Resume HUD' : 'Emergency hide'}
+          {status.emergency
+            ? l10n('vrSettings.action.resumeHud')
+            : l10n('vrSettings.action.emergencyHide')}
         </Button>
       </div>
       <label className="tactical-hud-field">
-        Reference space
+        {l10n('vrSettings.text.referenceSpace')}
         <select
           value={layout.seated ? 'seated' : 'head'}
           onChange={(event) => replace({ ...layout, seated: event.target.value === 'seated' })}
         >
           <option value="head">Head-relative</option>
-          <option value="seated">Calibrated seated reference</option>
+          <option value="seated">{l10n('vrSettings.option.calibratedSeatedReference')}</option>
         </select>
       </label>
       {layout.seated && (
@@ -309,17 +334,17 @@ export function VrSettings() {
             disabled={!detail?.tracking || detail.dashboard || !test}
             onClick={() => useHud.setState({ vrCalibration: (Date.now() % 4294967295) + 1 })}
           >
-            Capture looking straight ahead
+            {l10n('vrSettings.action.captureLookingStraight')}
           </Button>
           <Button size="sm" variant="outline" onClick={() => useHud.setState({ vrCalibration: 0 })}>
-            Clear seated reference
+            {l10n('vrSettings.action.clearSeatedReference')}
           </Button>
         </div>
       )}
-      <h4>Spatial layout</h4>
+      <h4>{l10n('vrSettings.heading.spatialLayout')}</h4>
       <SpatialPreview layout={layout} />
       <label className="tactical-hud-field">
-        Spatial panel
+        {l10n('vrSettings.text.spatialPanel')}
         <select
           value={slot}
           onChange={(event) => {
@@ -344,7 +369,7 @@ export function VrSettings() {
             })
           }
         />
-        Show this spatial panel
+        {l10n('vrSettings.text.showSpatialPanel')}
       </label>
       {vrFields.map(([key, title, min, max, step, unit]) => (
         <label className="tactical-hud-range" key={key}>
@@ -377,7 +402,8 @@ export function VrSettings() {
       <div className="vr-exclusion-controls">
         <label className="tactical-hud-range">
           <span>
-            Clear zone half width <b>{layout.exclusionYaw}°</b>
+            {l10n('vrSettings.text.clearZoneHalf')}
+            <b>{layout.exclusionYaw}°</b>
           </span>
           <input
             type="range"
@@ -389,7 +415,8 @@ export function VrSettings() {
         </label>
         <label className="tactical-hud-range">
           <span>
-            Clear zone half height <b>{layout.exclusionPitch}°</b>
+            {l10n('vrSettings.text.clearZoneHalfHeight')}
+            <b>{layout.exclusionPitch}°</b>
           </span>
           <input
             type="range"
@@ -415,10 +442,10 @@ export function VrSettings() {
             });
           }}
         >
-          Mirror left to right
+          {l10n('vrSettings.action.mirrorLeftRight')}
         </Button>
         <Button size="sm" variant="outline" onClick={() => replace(defaultVrLayout())}>
-          Restore default VR layout
+          {l10n('vrSettings.action.restoreDefaultVr')}
         </Button>
       </div>
       <ProfileControls

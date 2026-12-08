@@ -176,6 +176,8 @@ export type Notice = {
   priority: Priority;
   title: string;
   message: string;
+  localizedTitle?: string;
+  localizedDetail?: import('../generated/LocalizedMessage').LocalizedMessage;
   icon: string;
   createdAt: number;
   expiresAt: number;

@@ -1,0 +1,591 @@
+{
+  "engineerDistance": {
+    "title": {
+      "straightLineSystem": "Прямая линия системы расстояния от текущего расположения журнала; не скачок маршрута или станции расстояния прибытия."
+    },
+    "text": {
+      "distanceUnavailable": "Расстояние недоступно",
+      "ly": "{{distance}} LY"
+    }
+  },
+  "engineerPlans": {
+    "title": {
+      "engineerLocationsBlueprints": "Местоположение и Blueprints"
+    },
+    "placeholder": {
+      "searchEngineerSystem": "Поисковый инженер, система или требование…"
+    },
+    "text": {
+      "reference": "Референт ",
+      "inaraEngineerRequirements": "Инженерные требования Inara",
+      "referralGradesGenerally": "Референтные степени обычно G3–G4; проверьте реальное приглашение. только EngineerProgress устанавливает реальный доступ.",
+      "accessUnknown": "Доступ неизвестный",
+      "meetingDiscovery": "Встреча / Открытие",
+      "unlockRequirement": "Открытое требование",
+      "referralAnotherEngineer": "Реферат на тему Инженер",
+      "rankRequirement": "Требования к рангу:",
+      "notRecorded": "Не записывается",
+      "recordedRankMeets": "Рекордный рейтинг соответствует этому условию",
+      "recordedRankBelow": "Рейтинг ниже требования"
+    },
+    "accessible": {
+      "locations": "Местоположение {{label}}",
+      "referenceFor": "Реферат на {{name}}"
+    }
+  },
+  "engineerPortrait": {
+    "accessible": {
+      "portraitUnavailableFor": "Портрет недоступен для {{name}}"
+    },
+    "alt": {
+      "portrait": "{{name}} Портрет"
+    }
+  },
+  "engineerRequirements": {
+    "accessible": {
+      "unlockRequirementsFor": "Отключение требований для {{name}}"
+    },
+    "heading": {
+      "unlock": "Отключить"
+    },
+    "text": {
+      "provide": "Обеспечьте ",
+      "visit": "Посещение ",
+      "invitationConditions": "Условия приглашения",
+      "referral": " и референт",
+      "partialDeliveriesTask": "Частные поставки и выполнение заданий не подтверждаются этими документами.",
+      "viewRequirementsInara": "Посмотреть требования к Inara",
+      "invitationRecordedPartial": "Частные поставки и выполнение заданий не подтверждаются этими записями; доступ к обновлениям при отчете журнала Отключен.",
+      "unlockRequirementsNot": "Требования к разблокированию не содержатся в обобщенной ссылке. Проверьте этого инженера в игре или на Inara."
+    },
+    "message": {
+      "referralAnotherEngineer": "Обратитесь к другому инженеру: {{referral}}"
+    }
+  },
+  "engineerServices": {
+    "accessible": {
+      "engineeringTypesFor": "Инженерные типы для {{name}}"
+    },
+    "heading": {
+      "suitWeaponUpgrades": "Суиты и оружие обновления",
+      "engineeringTypes": "Типы инженеров"
+    },
+    "text": {
+      "engineeringTypesNot": "Инженерные типы не в обобщенной ссылке."
+    }
+  },
+  "engineerPinnedBlueprint": {
+    "accessible": {
+      "for": "{{value}} {{value2}} для {{name}}",
+      "manualBlueprintFor": "{{value}} Ручная таблица для {{name}}"
+    },
+    "option": {
+      "noneRecorded": "Никаких записей",
+      "otherEnterManually": "Другие / вход вручную…"
+    },
+    "placeholder": {
+      "moduleBlueprintName": "Имя модуля и blueprint"
+    },
+    "text": {
+      "savedUpgrade": "Спасенная модернизация",
+      "pinned": "Пиннет"
+    }
+  },
+  "status": {
+    "text": {
+      "accessG": " · Доступ G {{c}}"
+    }
+  },
+  "engineeringWorkbench": {
+    "accessible": {
+      "engineersSections": "Инженеры секции",
+      "engineeringSystem": "Инженерная система"
+    },
+    "heading": {
+      "pinnedBlueprints": "Окрашенные синепринты",
+      "suggestedProgression": "Предложенный прогресс"
+    },
+    "text": {
+      "localPlansPer": "Местные планы по командующему. сопоставите их с вашими в игре пинами.",
+      "planNextUpgrade": "Планируйте следующее обновление;",
+      "cmdr": "CMDR {{name}} · {{mode}}",
+      "selectCommander": "Выберите командующего",
+      "simulated": " • Симуляция",
+      "engineeringFocus": "Инженерный фокус",
+      "inaraReference": "ИНАРА РЕФЕРЕНЦИЯ",
+      "verified": "· Проверяется ",
+      "solidLinesReal": ". твердые линии = реальные ссылки. предлагаемый заказ является консультативным. пропавшая история журнала = неизвестная.",
+      "blueprintPins": "Blueprint Пинс: ",
+      "loadingSavedEngineering": "Загрузка спасенных инженерных планов…",
+      "savingLocalPlan": "Сохранение местного плана…",
+      "unlocked": "Отключен",
+      "invited": "Приглашены",
+      "independentRootsAlternatives": "Независимые корни – это альтернативы, а не ссылки.Выберите узел для его требований и максимальных услуг.",
+      "unlockRequirementsEvidence": "Отключение требований · проверка доказательств",
+      "invitedNotUnlocked": "Местные проверки никогда не меняют доступ к игре. Журнальные счеты могут быть историческими снимками.",
+      "guidanceNextSteps": "Руководство и следующие шаги",
+      "nextBestAction": "Следующая Лучшая акция",
+      "prerequisitesFirstThen": "Преимущества в первую очередь, затем зарегистрированный доступ, выдающиеся проверки и прямая дистанция. Нет маршрута или гарантии падения.",
+      "providesSelectedUpgrades": "Выбираем выбранные обновления",
+      "requiredReferralAncestor": "Требуется референтный предшественник",
+      "outstandingUnknownChecks": "Неизвестные / неизвестные проверки"
+    },
+    "action": {
+      "shipEngineers": "Инженеры судов",
+      "odysseyEngineers": "Odyssey инженеры",
+      "saveFocusGoal": "Сохраните фокус",
+      "reloadPins": "Загрузить Pins",
+      "reloadSavedPlans": "Загрузить спасенные планы",
+      "addUnlockGoal": "Добавьте цель отключения",
+      "materialsTradePlanner": "Материалы и торговый план",
+      "findTraders": "Найти трейдеров",
+      "galaxyInformation": "Галактическая информация"
+    },
+    "title": {
+      "engineerUnlockTree": "Инженер разблокирует дерево",
+      "selectedEngineer": "Выбранный инженер"
+    }
+  },
+  "unlockGraph": {
+    "accessible": {
+      "scrollableEngineerReferral": "Скрулируемый инженер-референтный график",
+      "selectEngineer": "Выберите инженера {{name}}"
+    },
+    "text": {
+      "services": " · + {{value}} услуг",
+      "from": "От {{value}}",
+      "independentDiscovery": "Независимое открытие",
+      "referralAncestor": " • Рефератный предшественник"
+    }
+  },
+  "requirementCard": {
+    "accessible": {
+      "requirement": "Требования {{text}}",
+      "manualAmountFor": "Ручная сумма для {{text}}"
+    },
+    "text": {
+      "conditionEstablished": "При условии установленных",
+      "requirementPending": "Требования в ожидании",
+      "completionUnknown": "Дополнение неизвестно",
+      "required": " · Требуется {{value}}",
+      "recorded": " · Зарегистрирован {{value}}",
+      "progressUnknown": " • Прогресс неизвестный",
+      "missing": " · Произошло {{value}}",
+      "manualNoteConflicts": "Ручная запись конфликт с журналом или полученными доказательствами. оба сохраняются; пересмотреть ручную запись.",
+      "manualTracking": "Ручное отслеживания ",
+      "saved": "· Спасен",
+      "localCompletion": "Местное завершение",
+      "recordedAmount": "Записанная сумма",
+      "evidenceNote": "Доказатель ноты"
+    },
+    "action": {
+      "saveManualRecord": "Скачать рукописную запись",
+      "clearManualRecord": "Очистить ручную запись"
+    },
+    "option": {
+      "manuallyCompleted": "Ручно завершены",
+      "manuallyIncomplete": "Ручно неполный"
+    },
+    "message": {
+      "select": "Выберите {{parent}}"
+    }
+  },
+  "upgradePlanner": {
+    "title": {
+      "editEngineeringGoal": "Edit Инженерная цель",
+      "engineeringBlueprintPlanner": "Инженерный Blueprint Planner",
+      "fixedModificationMaterials": "Фиксированные модификационные материалы",
+      "estimatedRollMaterials": "Оценка ролловых материалов",
+      "fixedExperimentalCost": "Фиксированные экспериментальные затраты — одно заявление",
+      "combinedMaterialBudget": "Комбинированный материал бюджет"
+    },
+    "text": {
+      "equipmentModification": "Оборудование и модификация",
+      "engineeringCategory": "Инженерная категория",
+      "compatibleModule": "Совместимый модуль",
+      "blueprint": "Чертёж",
+      "desiredGrade": "Желаемый класс",
+      "experimentalEffect": "Экспериментальный эффект",
+      "goalName": "Целевое имя",
+      "fixedOneTime": "Регулируемая однократная модификация инженера; ",
+      "crTargetOwnership": " Cr . целевая собственность и доступные модификационные слоты должны быть проверены в игре. предлагается только сопутствующее оборудование, проверенное по ссылке; не применяются экспериментальные степени.",
+      "recipeSource": "Рецепт источник",
+      "catalogPlanningTarget": "Каталог планирования цели; собственность не зарегистрирована.",
+      "lastLoadoutEngineering": " · Последнее зарядное инженерство: {{value}} G {{value2}} . Этот сноуборд может быть стальным; оставшиеся ролки введены ниже.",
+      "estimatedRemainingRolls": "Ожидаемые оставшиеся ролики — редактируемые, не гарантированные",
+      "defaultBudgetUses": "Стандартный бюджет использует 1 / 2 / 3 / 4 / 5 ролл. Настройка завершенных градусов до 0 и корректировка частичного прогресса в игре. Нет предположения полного завершения с инженерного уровня.",
+      "recordedWorkshopAccess": "Зарегистрированный доступ к семинару находится ниже запланированного уровня.Улучшить доступ до реализации этой цели.",
+      "combinedStockShortages": "Комбинированные запасы и дефициты",
+      "noCompatibleVerified": "Нет совместимых проверенных рецептов или модулей для этого подбора."
+    },
+    "option": {
+      "none": "Никакого"
+    },
+    "placeholder": {
+      "useUpgradeName": "Используйте обновление имени"
+    },
+    "action": {
+      "useRecordedModule": "Используйте зафиксированный модуль прогресса для бюджета",
+      "saveGoalChanges": "Сохраните изменения цели",
+      "saveEngineeringGoal": "Спасение инженерной цели",
+      "cancelEdit": "Отменить Edit",
+      "saveManualBlueprint": "Скачать ручной blueprint pin",
+      "saveManualUpgrade": "Скачать manually Upgrade Note",
+      "openPlannedBuild": "Планированная открытая конструкция",
+      "openMaterialsTrade": "Открытые материалы / Торговый план"
+    },
+    "message": {
+      "catalogTarget": "{{value}} · каталог целевой",
+      "maximumG": "{{name}} · максимальный G {{grade}}",
+      "grade": "Уровень {{value}}"
+    },
+    "label": {
+      "recordedModulesLocal": "Зарегистрированные модули и местные здания",
+      "catalogTargetsOwnership": "Каталог целей — собственность неизвестна"
+    }
+  },
+  "materialBudget": {
+    "text": {
+      "grade": "Уровень {{grade}}",
+      "personalEquipmentMaterial": "Материал личного оборудования · Никакого класса судна",
+      "required": "Требуется",
+      "recorded": "Запись",
+      "missing": "Отсутствие",
+      "noMaterialRequirements": "Никаких материальных требований к выбранному оставшемуся бюджету.",
+      "unknownStockRemains": "Неизвестные акции остаются неизвестными.Снапсхоты могут быть стальными; проверяйте запасы перед поездкой.Трейдёрские конверсии используют зарегистрированные акции и существующий торговый калькулятор."
+    },
+    "message": {
+      "possibleTrade": "Возможная торговля: {{trade}}"
+    }
+  },
+  "goalList": {
+    "title": {
+      "personalEngineeringGoals": "Персональные инженерные цели"
+    },
+    "text": {
+      "savedPerCommander": "Спасен по командующему и Live/Legacy профилю. Цели реплея отдельны. Заполнение здесь является местным планированием прогресса; реальный доступ остается журналом.",
+      "planSavedShip": "Планируется построить спасенный корабль",
+      "buildHasNo": "Это здание не имеет поддерживаемых инженерных заданий для планирования.",
+      "noSavedGoals": "Сохраните обновление, инженера или текущий фокус, чтобы запустить план."
+    },
+    "option": {
+      "selectLocalBuild": "Выберите местное строительство"
+    },
+    "action": {
+      "saveBuildEngineering": "Сохраните строительную цель"
+    }
+  },
+  "goalCard": {
+    "accessible": {
+      "engineeringGoal": "Инженерная цель {{name}}"
+    },
+    "text": {
+      "locallyComplete": "Локально завершены",
+      "accessRequirementsEstablished": "Установленные требования к доступе",
+      "linkedBuildUnavailable": "Связанное строительство недоступно; его материальный бюджет неизвестен.",
+      "editGoalName": "Редактировать название и ноты",
+      "goalName": "Целевое имя",
+      "planningNotes": "Планирование ноте"
+    },
+    "title": {
+      "goalMaterials": "Целевые материалы"
+    },
+    "action": {
+      "saveNameNotes": "Сохраните имя и ноты",
+      "editUpgradePlan": "Редактировать план обновления",
+      "selectGoalEngineers": "Выберите целевых инженеров",
+      "resume": "Резюме",
+      "pause": "Перерыв",
+      "reopen": "Открыть",
+      "markLocallyComplete": "Марка локально завершена",
+      "openPlannedBuild": "Планированная открытая конструкция",
+      "removeGoal": "Удаление цели"
+    },
+    "message": {
+      "next": "Следующая: {{c}}",
+      "remainingMaterialBudget": "Сохранение материального бюджета ( {{length}} типов)"
+    }
+  },
+  "engineersSummary": {
+    "accessible": {
+      "nearbyEngineers": "Инженеры поблизости"
+    }
+  },
+  "engineerSummaryEntry": {
+    "accessible": {
+      "dashboardEngineer": "Инженер Dashboard {{Engineer}}"
+    },
+    "title": {
+      "accessGrade": "Уровень доступа {{value}}"
+    },
+    "text": {
+      "accessGrade": "Уровень доступа {{value}}",
+      "unlockRequirements": "Отключение требований"
+    }
+  },
+  "engineersOverview": {
+    "title": {
+      "engineers": "Инженеры",
+      "commanderProgress": "Командир прогресса",
+      "progressionChecklist": "Прогрессионный чеклист"
+    },
+    "placeholder": {
+      "searchEngineers": "Поисковые инженеры…"
+    },
+    "text": {
+      "engineeringTypesShow": "Инженерные типы показывают максимальную поддерживаемую степень каждого инженера; ваш доступ может быть ниже.",
+      "inaraReference": "ИНАРА РЕФЕРЕНЦИЯ",
+      "pinnedBlueprintsEntered": "Пинные бланки вводятся вручную и сохраняются по команде. Поставьте их, чтобы соответствовать вашим пинкам в игре. Персональные входы оборудования сохраняются ноты обновления.",
+      "savingBlueprint": "Сбережение blueprint…",
+      "accessGrade": "Уровень доступа",
+      "progress": "Прогресс",
+      "chooseModuleBlueprint": "Выберите модуль и плакат в конфигурациях судов и судов, чтобы увидеть требования к материалам и каталогизировать способных инженеров. Вышеуказанная ссылка охватывает известные места и требования. Заполнение незарегистрированных путешествий, торговли, шахт, разрешений и референтных условий необходимо проверить в игре."
+    },
+    "action": {
+      "retryLoadingPins": "Отзывы о зарядке Pins"
+    },
+    "accessible": {
+      "progress": "Прогресс {{label}}",
+      "progressFor": "Прогресс для {{Engineer}}"
+    },
+    "message": {
+      "catalogedBlueprints": "Каталогизированные blueprints ( {{length}} )"
+    }
+  },
+  "missions": {
+    "heading": {
+      "missions": "Миссии"
+    },
+    "text": {
+      "acceptedMissionsProgress": "Принятые миссии, прогресс и планирование назначения.",
+      "simulatedReplayMission": "Симулированная реплика · записи миссии изолированы от живой игры.",
+      "includeHistory": "Включает историю",
+      "mission": "Миссия",
+      "faction": "ФАЦИОН",
+      "destination": "Дестинации",
+      "reward": "Награды",
+      "expiry": "Истекает",
+      "status": "Статус",
+      "journalRecord": "Журнал рекордов",
+      "cr": "{{value}} Cr",
+      "pastExpiryAwaiting": "Прошлое истечение; ожидание статуса игры",
+      "destinationPlanner": " Планирование дестинации ",
+      "orderAcceptedMission": "Заказ принятой миссии прекращается",
+      "missionBoardOffers": "Оферты миссии не включены в стандартные журналы. Статус и прогресс обновления от принятых миссионных событий."
+    },
+    "title": {
+      "missionLog": "Миссия Log",
+      "missionTracker": "Миссия Tracker"
+    },
+    "placeholder": {
+      "searchMissions": "Поисковые миссии…"
+    },
+    "message": {
+      "shown": "{{length}} показан · {{value2}} {{length3}} активный",
+      "missionId": "Миссия {{id}}"
+    }
+  },
+  "materialCollectionNotice": {
+    "accessible": {
+      "materialCollectionStorage": "Материалы сборки хранилища",
+      "dismissMaterialCollection": "Объявление о сборке материалов Dismiss",
+      "storageUsed": "{{name}} используется хранилище"
+    },
+    "text": {
+      "materialsCollected": " Материалы собраны",
+      "stored": "{{owned}} {{value}} хранится",
+      "inventoryTotalUnknown": "Инвентаризация неизвестная",
+      "limitUnverified": "Ограничение неизвестно",
+      "spaceLeft": "Пространство left",
+      "storageLimitsApply": "Ограничения хранения применяются к каждому материалу · Последние подборки · Чистые после 30 секунд"
+    }
+  },
+  "materialDetails": {
+    "text": {
+      "material": " Материал ",
+      "grade": "· степень ",
+      "unknown": "Неизвестный",
+      "ownedLimitUnverified": "Оригинальное название: Limit Unified",
+      "ownedCapacity": "Владелец / Capacity",
+      "neededForBuilds": "Необходимы для строительных / активных целей",
+      "selectSourceClick": "Выберите источник.Нажмите на имена системы или координаты, чтобы копировать; имена планет являются плоским текстом.",
+      "useCurrentHge": "Используйте текущих HGE кандидатов",
+      "surfaceCoordinates": "Координаты поверхности",
+      "noFixedCoordinates": "Нет фиксированных координатов",
+      "distanceUnavailable": "Расстояние недоступно",
+      "ly": "{{dist}} LY",
+      "reported": "Объявлено {{observedAt}}",
+      "reportDateUnknown": "Дата отчета неизвестна",
+      "referenceReviewed": " · Пересмотренная ссылка 2026-10-14",
+      "sourceReference": "Источник ссылки",
+      "system": "Система",
+      "planetBody": "Планета / Тело",
+      "siteName": "Название сайта",
+      "latitude": "Латвии",
+      "longitude": "Длительность",
+      "observedDate": "Заметная дата",
+      "gameVersion": "Версия игры",
+      "notes": "Примечания",
+      "iPersonallyVerified": " Я лично проверил этот материал на этих координатах.",
+      "collectRawMaterials": "Собирайте сырье через поверхностный проспект, соответствующие биологические/геологические депозиты, астероидные шахты или допустимые миссионные награды.",
+      "obtainEncodedData": "Получить зашифрованные данные, сканируя корабли, пробуждения, баконы данных и соответствующие поверхностные точки данных или выберите приемлемые награды по миссии.",
+      "collectManufacturedMaterials": "Собирайте изготовленные материалы из подходящей спасения судна, источников сигналов, поверхностного спасения и приемлемых миссионных наград. Проверьте материал-специфический список источников; HGE условия являются прогнозами.",
+      "perMaterialCapacity": " · Перматериальный потенциал:",
+      "noQuantityRecorded": "Никакого количества для этого материала не записывается в выбранном профиле.",
+      "ownedSelectedCommander": "{{owned}} принадлежит в выбранном запасе командующего.",
+      "required": "Требуется ",
+      "stockUnknown": "Стоки неизвестные",
+      "missingForSaved": "{{missing}} отсутствует для спасенных строительных планов",
+      "quantitiesNotReserved": "Количество не сохраняется.",
+      "noSupportedShip": "Никакой поддерживаемый плакат судна в упакованном каталоге не перечисляет этот материал.",
+      "tradeWithinMaterial": "Разные семьи будут стоить больше; количество оценивается до тех пор, пока вы не используете настоящего трейдера.",
+      "referenceVersion": "Референтная версия ",
+      "reportsPreserveTheir": "Отчеты сохраняют свои первоначальные даты. старые отчеты и различия в живых / легальных тендерах явно отмечены. расстояния используют только известные звездные координаты.",
+      "sourceSitesReference": "Источники являются референтными зонами; координаты доступа не подтверждают депозит. Проверьте карту игры и реальный собранный материал. Личные сайты остаются отдельными для этого командора и режима.",
+      "reference": "Референт"
+    },
+    "accessible": {
+      "closeMaterialDetails": "Ближайшие материальные детали",
+      "materialDetailSections": "Материальные детали секции",
+      "locationType": "Тип местоположения",
+      "copySystem": "Система копирования {{systemName}}",
+      "copyCoordinates": "Копирующие координаты {{value}} , {{value2}}"
+    },
+    "action": {
+      "personalLocation": " Личное местоположение",
+      "removePersonalSite": "Удаление личного сайта",
+      "saving": "Сэкономить…",
+      "savePersonalLocation": "Сохраните личную локацию",
+      "findNearbyMaterial": "Найдите близлежащих торговцев материалами",
+      "backLocations": "Возвращение к местам",
+      "copySystem": " Система копирования",
+      "findHgeCandidates": " Найти HGE Кандидатов",
+      "trackLocation": " Трейк Локация",
+      "addWatchlist": " Добавить в Watchlist",
+      "close": " Близость"
+    },
+    "heading": {
+      "personallyVerifiedSurface": "Лично проверенное местоположение поверхности",
+      "acquisition": "Приобретение",
+      "savedBuilds": "Спасенные здания",
+      "sourceFarmingNotes": "Источник и сельскохозяйственные ноты"
+    },
+    "option": {
+      "live": "Жизнь",
+      "legacy": "Наследие"
+    },
+    "message": {
+      "noReliable": "На данный момент нет достоверного сайта {{value}} в обобщенной ссылке на этот материал. Смотреть Подробности о методах приобретения или добавить лично проверенное местоположение.",
+      "blueprintsUsing": "Blueprints с использованием {{name}}",
+      "materialTrading": "{{category}} Торговля материалами",
+      "receive": "Дайте {{pay}} {{name}} → получать {{receive}} {{name4}} · {{value5}} {{owned}} записанный в запасе",
+      "familyGrade": "Семейство: {{family}} · Степень {{grade}}",
+      "sourceRequired": "{{source}} · {{required}} требуется"
+    }
+  },
+  "materialTraderLocations": {
+    "action": {
+      "searching": "Поиск…",
+      "searchTradersWithin": "Поиск трейдеров в пределах 100 LY"
+    },
+    "text": {
+      "specialMaterialOutside": "Это особый материал, за пределами стандартных семей Material Trader.",
+      "simulatedReplayDoes": "Симулированное воспроизведение не требует внешних поставщиков.",
+      "enableSpanshSystem": "Уметь обмениваться именем системы Spansh в Настройки для поиска реальных сообщества станций отчетов.",
+      "currentSystemUnknown": "Современная система неизвестна.",
+      "cachedCommunityReports": "Скрытые сообщественные отчеты",
+      "communityReports": "Сообщественные отчеты",
+      "retrieved": "· Отзывы ",
+      "noMatchingTrader": "Никаких соответствующих отчетов трейдера не возвращено.",
+      "ly": "{{value}} LY",
+      "distanceUnavailable": "Расстояние недоступно",
+      "updated": "· Обновлено ",
+      "unknown": "Неизвестный"
+    },
+    "message": {
+      "nearby": "Поблизости {{value}} трейдеры"
+    }
+  },
+  "materialTile": {
+    "accessible": {
+      "detailsFor": "Сведения о материале {{name}}",
+      "gradeUnknown": "Неизвестный уровень",
+      "grade": "Уровень {{grade}}",
+      "favorite": "Любимый {{symbol}}"
+    },
+    "text": {
+      "quantityUnknown": "Количество неизвестно",
+      "owned": "{{owned}} собственность",
+      "limitUnverified": "Ограничение неизвестно",
+      "needStockUnknown": "Требуется {{required}} · запас неизвестный",
+      "short": "Короткий {{missing}}",
+      "readyPlanned": "Готов · {{required}} запланирован"
+    }
+  },
+  "materials": {
+    "text": {
+      "commanderInventory": "Командир изобретения",
+      "inventoryEngineeringRequirements": "Ваш инвентарь, инженерные требования и местоположения ресурсов",
+      "simulatedReplayQuantities": "Симулированный реплик · Количество и навигация изолированы от записей Live Commander",
+      "grade": "Степень",
+      "ownedOnly": "Владельцы только",
+      "missingForBuilds": "Отсутствие постройки",
+      "watchlistOnly": "Оценка только",
+      "family": "Семья",
+      "sort": "Сорт",
+      "noMatchingMaterials": "Нет соответствующих материалов. корректировать или перенаправлять фильтры.",
+      "nonTradableMaterials": "Непередаваемые материалы",
+      "alphabeticalOrder": "Алфавитный порядок",
+      "engineeringMaterials": "Инженерные материалы",
+      "surfaceTrackerBrowser": "Surface Tracker Browser Preview (изображение)"
+    },
+    "heading": {
+      "materials": "Материалы"
+    },
+    "action": {
+      "inventory": "Инвентарь",
+      "tradePlanner": "Планировщик обмена",
+      "tracker": " Трейкер",
+      "all": "Всем",
+      "resetFilters": " Реставрация фильтров"
+    },
+    "accessible": {
+      "materialType": "Тип материала",
+      "materialFilters": "Материалы фильтры",
+      "searchMaterials": "Поиск материалов",
+      "materialGrade": "Материальный класс",
+      "grade": "Уровень {{g}}",
+      "materialFamily": "Материальная семья",
+      "materialSort": "Материал разновидности",
+      "family": "{{category}} семья"
+    },
+    "placeholder": {
+      "searchMaterials": "Поиск материалов…"
+    },
+    "option": {
+      "allFamilies": "Все семьи",
+      "allSpecialMaterials": "Все специальные материалы"
+    },
+    "title": {
+      "cargoOdysseyInventory": "Cargo & Odyssey инвентарь",
+      "cargoSnapshot": "Скачать snapshot",
+      "backpackSnapshot": "Сноуборд snapshot",
+      "shipLockerSnapshot": "Корабль локкер snapshot"
+    },
+    "message": {
+      "engineeringGoalsCould": "Инженерные цели не могут быть заряжены: {{error}}",
+      "materialsCapacitiesApply": "{{length}} Материалы · Капацитеты применяются по материалам",
+      "edcdFdevidsCatalogue": "EDCD / FDevIDs · каталог {{value}} · Капацитеты G1–G5 по материалам. Владельческие счеты включают записанные материалы за пределами каталога. Планы включают сохранившиеся сооружения и дополнительные активные цели; связанные сооружения считаются один раз. Специальные ограничения материала остаются неизвестными до проверения.",
+      "categoryTitle": "{{category}} материалов"
+    }
+  },
+  "materialRequirements": {
+    "text": {
+      "material": "Материал",
+      "required": "Требуется",
+      "owned": "Владелец",
+      "missing": "Отсутствие",
+      "noEngineeringMaterial": "Никаких инженерных требований к материалам не отобраны."
+    }
+  }
+}

@@ -88,6 +88,10 @@ export function ArrivalAlerts({
         category: 'hge',
         severity: 'high',
         title: 'High Grade Emissions confirmed',
+        localizedCopy: {
+          title: 'events.hgeConfirmed',
+          detail: { key: 'events.hgeActive', values: { value: o.hge } },
+        },
         description: `${o.hge} active journal-confirmed ${o.hge === 1 ? 'signal' : 'signals'}. Signals may expire.`,
         verification: 'journal',
         dedupKey: JSON.stringify(o.eventIds ?? [o.visit, o.hge]),
@@ -114,6 +118,7 @@ export function ArrivalAlerts({
         category: 'hge',
         severity: 'potential',
         title: 'Potential HGE materials',
+        localizedCopy: { title: 'events.hgePotential' },
         description: o.potential.join(' · '),
         verification: 'predicted',
         source: 'Faction conditions',

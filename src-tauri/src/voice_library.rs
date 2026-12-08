@@ -39,6 +39,8 @@ pub struct Asset {
     pub target: String,
     pub size: u64,
     pub sha256: String,
+    #[serde(default, rename = "legacyOptional")]
+    pub legacy_optional: bool,
 }
 #[derive(Deserialize)]
 struct Manifest {
@@ -179,7 +181,9 @@ impl Manager {
     }
     pub fn status(&self) -> Value {
         let l = self.library();
-        json!({"packId":PACK,"installed":l.verified,"present":l.root.join(PACK).exists(),"root":l.root,"settings":l.settings,"busy":l.busy,"progress":l.progress,"error":l.error,"metrics":l.metrics,"downloadBytes":download_bytes(),"installedBytes":if l.verified{assets().iter().map(|f|f.size).sum::<u64>()}else{0},"cacheBytes":cache_files(&l.root.join("cache")).iter().map(|(_,s,_)|s).sum::<u64>(),"voices":library_voices(l.verified)})
+        let pack = l.root.join(PACK);
+        let upgrade = l.verified && runtime_update(&pack).is_some();
+        json!({"packId":PACK,"installed":l.verified,"present":pack.exists(),"runtimeUpgradeAvailable":upgrade,"root":l.root,"settings":l.settings,"busy":l.busy,"progress":l.progress,"error":l.error,"metrics":l.metrics,"downloadBytes":if upgrade {archives()[0].size} else {download_bytes()},"installedBytes":if l.verified{assets().iter().filter(|a| !a.legacy_optional || pack.join(&a.target).is_file()).map(|f|f.size).sum::<u64>()}else{0},"cacheBytes":cache_files(&l.root.join("cache")).iter().map(|(_,s,_)|s).sum::<u64>(),"voices":library_voices(l.verified)})
     }
 }
 /// Reject junctions/symlinks in every existing ancestor, including a user-selected storage path.
@@ -239,11 +243,53 @@ pub fn hash_file(path: &Path) -> Result<String, String> {
     Ok(format!("{:x}", hash.finalize()))
 }
 pub fn verify_pack(pack: &Path, stop: impl Fn() -> bool) -> Result<(), String> {
+    verify_assets(pack, stop, false)
+}
+
+fn runtime_update(pack: &Path) -> Option<Asset> {
+    assets().into_iter().find(|asset| {
+        asset.legacy_optional
+            && fs::symlink_metadata(pack.join(&asset.target))
+                .is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound)
+    })
+}
+
+#[cfg(feature = "desktop")]
+pub fn verify_runtime(pack: &Path, require_utf8: bool) -> Result<(), String> {
+    let update = runtime_update(pack);
+    if require_utf8 && update.is_some() {
+        return Err("Update the Supertonic runtime in Voice Library to use this speech.".into());
+    }
+    for asset in assets()
+        .into_iter()
+        .filter(|asset| asset.target.starts_with("runtime/"))
+    {
+        if update
+            .as_ref()
+            .is_some_and(|missing| missing.target == asset.target)
+        {
+            continue;
+        }
+        if hash_file(&pack.join(&asset.target))? != asset.sha256 {
+            return Err("Supertonic runtime failed integrity verification.".into());
+        }
+    }
+    Ok(())
+}
+
+fn verify_assets(pack: &Path, stop: impl Fn() -> bool, installing: bool) -> Result<(), String> {
     for a in assets() {
         if stop() {
             return Err("Voice verification cancelled".into());
         }
         let p = pack.join(&a.target);
+        if a.legacy_optional
+            && !installing
+            && fs::symlink_metadata(&p)
+                .is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound)
+        {
+            continue;
+        }
         if fs::metadata(&p).map(|m| m.len()).unwrap_or(0) != a.size || hash_file(&p)? != a.sha256 {
             return Err(format!(
                 "Voice pack is missing or corrupt: {}. Reinstall the pack.",
@@ -334,6 +380,7 @@ fn download(
     digest: &str,
     dest: &Path,
     offset: u64,
+    download_total: u64,
 ) -> Result<(), String> {
     let policy = reqwest::redirect::Policy::custom(|a| {
         let host = a.url().host_str().unwrap_or("");
@@ -395,7 +442,7 @@ fn download(
                 return Err("Voice download exceeded its manifest size".into());
             }
             out.write_all(&buffer).map_err(|e| e.to_string())?;
-            manager.progress("Downloading", offset + total, download_bytes());
+            manager.progress("Downloading", offset + total, download_total);
         }
         out.sync_all().map_err(|e| e.to_string())?;
         if total != size || hash_file(dest)? != digest {
@@ -407,13 +454,25 @@ fn download(
 pub fn install(manager: &Manager, imports: Option<Vec<PathBuf>>) -> Result<(), String> {
     let root = manager.library().root.clone();
     owned(&root, true)?;
-    if root.join(PACK).exists() {
+    let pack = root.join(PACK);
+    let update = pack.is_dir().then(|| runtime_update(&pack)).flatten();
+    if pack.exists() && update.is_none() {
         return Err("Remove the existing unused pack before reinstalling".into());
     }
-    let archives = archives();
-    if imports.as_ref().is_some_and(|v| v.len() != archives.len()) {
-        return Err("Select both original runtime and model archives".into());
+    let mut archives = archives();
+    if update.is_some() {
+        verify_pack(&pack, || manager.stopped())?;
+        archives.truncate(1);
     }
+    if imports.as_ref().is_some_and(|v| v.len() != archives.len()) {
+        return Err(if update.is_some() {
+            "Select the original Windows runtime archive"
+        } else {
+            "Select both original runtime and model archives"
+        }
+        .into());
+    }
+    let total = archives.iter().map(|archive| archive.size).sum();
     let stage = root.join(format!(
         ".install-{}",
         chrono::Utc::now().timestamp_nanos_opt().unwrap_or_default()
@@ -478,16 +537,30 @@ pub fn install(manager: &Manager, imports: Option<Vec<PathBuf>>) -> Result<(), S
                 imported
             } else {
                 let p = stage.join(format!("archive-{i}.part"));
-                download(manager, url, *size, digest, &p, offset)?;
+                download(manager, url, *size, digest, &p, offset, total)?;
                 p
             };
-            manager.progress("Verifying and extracting", offset, download_bytes());
+            manager.progress("Verifying and extracting", offset, total);
             unpack(&archive, &stage, || manager.stopped())?;
             offset += size;
             fs::remove_file(&archive).map_err(|e| e.to_string())?;
         }
+        if let Some(asset) = update {
+            if manager.stopped() {
+                return Err("Voice installation cancelled".into());
+            }
+            let source = stage.join(&asset.target);
+            let target = pack.join(&asset.target);
+            if hash_file(&source)? != asset.sha256 {
+                return Err("Extracted voice file failed integrity verification".into());
+            }
+            safe_path(&target)?;
+            // Publish the already verified file atomically on the same filesystem.
+            fs::hard_link(source, target).map_err(|error| error.to_string())?;
+            return Ok(());
+        }
         write_bundled(&stage)?;
-        verify_pack(&stage, || manager.stopped())?;
+        verify_assets(&stage, || manager.stopped(), true)?;
         if manager.stopped() {
             return Err("Voice installation cancelled".into());
         }
@@ -628,7 +701,7 @@ pub fn cache_key(text: &str, voice: &str, language: &str, rate: i32, threads: u3
     format!(
         "{:x}",
         Sha256::digest(
-            serde_json::to_vec(&(PACK, voice, language, text, rate, threads, "pcm16-boost-v2"))
+            serde_json::to_vec(&(PACK, voice, language, text, rate, threads, "pcm16-boost-v3"))
                 .expect("a tuple of strings and numbers serializes")
         )
     )

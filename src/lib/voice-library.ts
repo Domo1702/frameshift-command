@@ -20,6 +20,7 @@ export type LibraryStatus = {
   packId: string;
   installed: boolean;
   present: boolean;
+  runtimeUpgradeAvailable: boolean;
   root: string;
   settings: EngineSettings;
   busy: boolean;

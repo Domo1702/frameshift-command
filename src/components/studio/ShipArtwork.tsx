@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Ship } from 'lucide-react';
 import { shipArtwork } from '../../lib/ship-artwork';
@@ -13,6 +14,7 @@ export function ShipArtwork({ symbol, className = '' }: { symbol: string; classN
   return <Artwork key={symbol} symbol={shipJournalSymbol(symbol)} className={className} />;
 }
 function Artwork({ symbol, className }: { symbol: string; className: string }) {
+  const { t: l10n } = useTranslation('commander');
   const [failed, setFailed] = useState(0);
   const choices = [
     shipArtwork(symbol)?.local,
@@ -24,13 +26,16 @@ function Artwork({ symbol, className }: { symbol: string; className: string }) {
     <img
       className={`studio-ship-art ${className}`}
       src={src}
-      alt={`${shipName(symbol)} artwork`}
+      alt={l10n('artwork.alt.artwork', { symbol: String(shipName(symbol)) })}
       onError={() => setFailed((n) => n + 1)}
     />
   ) : (
-    <div className={`studio-art-missing ${className}`} aria-label="Neutral ship silhouette">
+    <div
+      className={`studio-art-missing ${className}`}
+      aria-label={l10n('artwork.accessible.neutralShipSilhouette')}
+    >
       <Ship size={64} aria-hidden="true" />
-      <small>Ship artwork unavailable</small>
+      <small>{l10n('artwork.text.shipArtworkUnavailable')}</small>
     </div>
   );
 }

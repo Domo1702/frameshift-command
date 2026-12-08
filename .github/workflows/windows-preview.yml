@@ -27,6 +27,7 @@ jobs:
           package-manager-cache: false
       - uses: dtolnay/rust-toolchain@stable
       - run: npm ci
+      - run: npm run i18n:check
       - name: Build the combined Preview
         run: npm run desktop:preview
       - name: Check packaged HUD components
@@ -39,6 +40,8 @@ jobs:
           $inspection = Join-Path $env:RUNNER_TEMP 'frameshift-preview-inspection'
           & 'C:/Program Files/7-Zip/7z.exe' x "-o$inspection" $installer -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Could not extract installer for validation' }
+          node scripts/verify-preview-resources.mjs $inspection
+          if ($LASTEXITCODE -ne 0) { throw 'Localized Preview resources failed validation' }
           $hud = Join-Path $inspection 'tactical-hud'
           & "$hud/frameshift-tactical-hud.exe" --self-test
           if ($LASTEXITCODE -ne 0) { throw 'Packaged HUD helper self-test failed' }
@@ -53,6 +56,22 @@ jobs:
           $digest = (Get-FileHash -LiteralPath (Join-Path $stage.FullName $name)).Hash.ToLowerInvariant()
           "$digest  $name" | Set-Content -LiteralPath (Join-Path $stage.FullName 'windows-sha256.txt') -Encoding ascii
           git rev-parse HEAD | Set-Content -LiteralPath (Join-Path $stage.FullName 'source.txt') -Encoding ascii
+          $artifact = Get-Item -LiteralPath (Join-Path $stage.FullName $name)
+          [ordered]@{
+            filename = $name
+            version = $config.version
+            platform = 'windows'
+            architecture = 'x64'
+            format = 'nsis'
+            size = $artifact.Length
+            sha256 = $digest
+            commit = $env:GITHUB_SHA
+            environment = "$env:RUNNER_OS $env:RUNNER_ARCH $env:ImageOS"
+            timestamp = [DateTimeOffset]::UtcNow.ToString('o')
+            signing = (Get-AuthenticodeSignature -LiteralPath $artifact.FullName).Status.ToString()
+            validation = 'extracted bundled resources and HUD helper'
+            supertonic = 'verified runtime and model provisioning in Voice library'
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage.FullName 'artifact.json') -Encoding utf8
       - uses: actions/upload-artifact@v7
         with:
           name: frameshift-2.0.0-preview-windows-x64

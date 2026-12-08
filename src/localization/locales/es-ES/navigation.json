@@ -1,0 +1,234 @@
+{
+  "settings": "Ajustes",
+  "app": {
+    "accessible": {
+      "expandNavigation": "Expansión de la navegación",
+      "collapseNavigation": "Desacuerdo de la navegación",
+      "commanderProfile": "El perfil del comandante",
+      "mainNavigation": "La principal navegación",
+      "dismissError": "Errores de disminución"
+    },
+    "title": {
+      "expandNavigation": "Expansión de la navegación",
+      "collapseNavigation": "Desacuerdo de la navegación",
+      "estimateReconcilesLoadgame": "Recuerda la reconciliación en LoadGame",
+      "bundledEngineerPortraits": "Portratos y requisitos de ingeniero envueltos; no hay cuenta / conexión API de Inara.",
+      "demandCommunitySearches": "Las búsquedas de la comunidad en demanda, bajo su configuración Spansh."
+    },
+    "text": {
+      "command": "Command",
+      "preview": " VISTA PREVIA ",
+      "locationUnknown": "Ubicación desconocida",
+      "journal": "Periódico · ",
+      "simulated": "Simulado",
+      "starting": "Iniciando",
+      "explore": "Exploración",
+      "discover": "Descubrimiento",
+      "galaxy": "Su galaxia.",
+      "oneCommand": "Un único mando.",
+      "localFirstJournal": "Primero, el periódico dirigido.",
+      "dataSources": "Fuentes de datos:",
+      "inaraReference": "Inara · referencia",
+      "enabled": "activado",
+      "off": "desactivado",
+      "noJournalUploads": "No hay revistas",
+      "notObserved": "No observado",
+      "simulatedReplay": "Replación Simulada",
+      "browserPreview": "Previsión de navegador",
+      "allCommanderRecords": " · Todos los registros de comandantes mostrados aquí son simulados.",
+      "welcomeCommander": "Bienvenido, comandante",
+      "importEliteDangerous": "Importa Elite Dangerous revistas para reconstruir su comandante, luego siga cada nuevo evento a medida que llegue.",
+      "journalFolderDetected": "El archivo de periódico detectado en este ordenador.",
+      "simulatedData": "Datos simulados",
+      "localJournalData": "DATOS DEL DIARIO LOCAL",
+      "insight": " ANÁLISIS ",
+      "preparation": " PREPARACIÓN ",
+      "further": " MÁS ALLÁ",
+      "build": "Edificio",
+      "trade": "Comercio",
+      "fight": "Lucha",
+      "journalSource": "Periódico",
+      "disconnected": "Desconectado",
+      "importing": "Importando",
+      "watching": "Supervisión activa",
+      "connectionError": "Error de conexión",
+      "browserConnectionPreview": "Vista previa en el navegador",
+      "unknownCredits": "Desconocido",
+      "footerData": "DATOS"
+    },
+    "option": {
+      "followingActiveCommander": "El comandante activo",
+      "noCommander": "Sin comandante seleccionado"
+    },
+    "action": {
+      "advanceReplay": "Reproducción avanzada ",
+      "loadReplay": "Carga de reproducción ",
+      "importDetectedJournals": "Importación de revistas detectadas",
+      "connectJournals": "Conexión periódicos",
+      "trySimulatedReplay": "Probar la reproducción simulada"
+    },
+    "heading": {
+      "connectGalaxy": "Conecta tu galaxia."
+    },
+    "message": {
+      "lastSync": "Última sincronización: {{time}}",
+      "eventsProcessed_one": "{{displayCount}} evento procesado",
+      "eventsProcessed_many": "{{displayCount}} eventos procesados",
+      "eventsProcessed_other": "{{displayCount}} eventos procesados"
+    }
+  },
+  "missionRoute": {
+    "title": {
+      "missionStopPlanner": "Planificador de la misión Stop"
+    },
+    "text": {
+      "orderAcceptedDestinations": "Ordenar destinos aceptados a una distancia directa de su sistema registrado.",
+      "planningLimits": "Planificación límites",
+      "reviewJumpRoutes": "Revisa las rutas de salto, el combustible, los permisos, la capacidad de carga y los plazos en el juego. Este planificador estima que se detiene el pedido.",
+      "mission": " Misión",
+      "coordinatesAvailable": "Coordenadas disponibles",
+      "coordinatesUnknown": "Coordinación desconocida",
+      "edsmCoordinateLookups": "EDSM búsquedas de coordenadas requieren su consentimiento separado Settings.",
+      "currentSystemCoordinates": "Las coordenadas actuales del sistema son desconocidas.",
+      "selectAtMost": "Seleccione en más de 20 sistemas de destino.",
+      "lyPreviousStop": " LY desde la parada anterior ·",
+      "missions": " misiones"
+    },
+    "action": {
+      "resolving": "Resolución…",
+      "resolveMissingCoordinates": "Resolver las coordenadas que faltan a través de EDSM"
+    },
+    "message": {
+      "resolvedStops": "{{length}} paradas resueltas · {{value2}} LY total de línea recta. {{value3}} {{length4}} {{value5}} destinos seleccionados permanecen no resueltos."
+    }
+  },
+  "navigationWorkspace": {
+    "accessible": {
+      "navigationWorkspace": "Espacio de Navegación",
+      "routeOverlaySettings": "Ruta de sobrecarga",
+      "navigationRouteFile": "Archivo de ruta",
+      "savedRoutes": "Rutas salvadas",
+      "importedRoutePreview": "Previsiones de ruta de importación",
+      "importedRouteName": "Nombre de ruta importada"
+    },
+    "heading": {
+      "routePlanner": "Planificador de rutas",
+      "savedRoutes": "Rutas salvadas",
+      "importRoute": "Ruta de importación",
+      "importRouteBegin": "Introducir una ruta para comenzar"
+    },
+    "text": {
+      "importSpanshFile": "Importa un archivo Spansh y sigue tu ruta.",
+      "replaySeparateLive": "Replay · separado de sus rutas en vivo.",
+      "selectCommanderImport": "Seleccione un comandante para importar y rastrear las rutas.",
+      "importedRoutesWill": "Sus rutas importadas se salvarán aquí.",
+      "routeName": "Nombre de ruta",
+      "fleetCarrierJumps": "La flota de los transportistas saltará",
+      "shipWaypoints": "El barco waypoints",
+      "currentRouteStays": "Su ruta actual permanece inalterada hasta que usted elija rastrear esta.",
+      "fileDetails": "Detalles de archivo",
+      "destinationReached": "Destinado alcanzado",
+      "nextSystem": "Siguiente Sistema",
+      "waypointsOnlyIntermediate": "Los puntos de ruta solo · saltos intermedios no pueden aparecer en el archivo.",
+      "progressUpdatesArrive": "Utilice marcado alcanzado sólo para corregir una llegada perdida.",
+      "routeLinkedAnother": "Esta ruta está conectada a otro barco. Switch a ese barco para seguir rastreando.",
+      "routeLinkedDifferent": "Esta ruta está vinculada a un transportista diferente.",
+      "waitingForCarrier": "Esperando que su portador sea identificado.",
+      "downloadCompletedSpansh": "Descarga tu ruta Spansh completada como JSON o CSV , luego importarla aquí."
+    },
+    "action": {
+      "readingFile": "Leyendo el archivo…",
+      "importSpanshFile": "Importación de archivos Spansh",
+      "closeOverlaySettings": "Close Overlay Instalaciones",
+      "saveTrack": "SiguienteSave & track",
+      "saveForLater": "Salvar para más tarde",
+      "cancelImport": "Cancelar las importaciones",
+      "copyNextSystem": "Copia el siguiente sistema",
+      "pause": "Pausa",
+      "markReached": "Marca se alcanza",
+      "restartRoute": "Retornar la ruta",
+      "resumeRoute": "Recuerda la ruta",
+      "trackRoute": "Ruta de tracción",
+      "dismiss": "Disminución"
+    },
+    "message": {
+      "stops": "{{value}} paradas · {{r}}",
+      "showTrackingRoute": "Mostrar ruta de seguimiento: {{name}}",
+      "stopsReached": "{{reached}} / {{total}} paradas llegadas",
+      "remaining": "{{value}} restantes"
+    }
+  },
+  "routeRows": {
+    "accessible": {
+      "routeStops": "Rutas Paradas",
+      "copy": "Copia {{system}}"
+    },
+    "heading": {
+      "routeStops": "Rutas Paradas"
+    },
+    "text": {
+      "start": "Inicio",
+      "markedReached": "Marcado alcanzado",
+      "arrived": "Llegado",
+      "next": "Siguiente",
+      "skipped": "Escapado",
+      "upcoming": "En adelante",
+      "neutronStop": " · Neutron de parada",
+      "refuelStop": " · Stop de combustible"
+    },
+    "title": {
+      "copySystem": "Sistema de copia"
+    },
+    "action": {
+      "showMore": "Mostrar 50 más"
+    },
+    "message": {
+      "systems": "{{length}} Sistemas"
+    }
+  },
+  "routeActions": {
+    "text": {
+      "routeActions": "Ruta de acciones",
+      "routeName": "Nombre de ruta",
+      "correctNextStop": "Correcto siguiente parada"
+    },
+    "accessible": {
+      "savedRouteName": "Nombre de ruta salvo",
+      "correctNextStop": "Correcto siguiente parada"
+    },
+    "action": {
+      "rename": "Renombre",
+      "previousStop": "Anteriores paradas",
+      "setNextStop": "Establecer la próxima parada"
+    }
+  },
+  "pages": {
+    "dashboard": "Panel",
+    "systemSearch": "Búsqueda de sistemas",
+    "hgeFinder": "Buscador de señales HGE",
+    "missions": "Misiones",
+    "materials": "Materiales",
+    "commodities": "Mercancías",
+    "engineering": "Ingeniería",
+    "shipsBuilds": "Naves y configuraciones",
+    "mining": "Minería",
+    "combatOperations": "Operaciones de combate",
+    "navigation": "Navegación",
+    "explorer": "Exploración",
+    "powerplay": "Powerplay",
+    "fleetCarrier": "Portaaviones de flota",
+    "aiSearch": "Búsqueda con IA",
+    "marketAlerts": "Alertas del mercado",
+    "galaxyMap": "Mapa galáctico"
+  },
+  "aria": {
+    "liveGalaxy": "Galaxia en directo",
+    "engineers": "Ingenieros",
+    "aiSearchAi": "Búsqueda con IA"
+  },
+  "sections": {
+    "galaxyIntelligence": "Inteligencia galáctica",
+    "operations": "Operaciones",
+    "utilities": "Utilidades"
+  }
+}

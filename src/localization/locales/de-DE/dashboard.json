@@ -1,0 +1,222 @@
+{
+  "commandSystem": {
+    "text": {
+      "stationArtwork": "Station Kunstwerk",
+      "systemOverview": "System Überblick",
+      "allegiance": "Allianz ",
+      "security": "Sicherheit",
+      "awaitingSystemTelemetry": "Systemtelemetrie ausstehend",
+      "connectJournals": "Verbinden Sie die Journaldateien, um Ihre Position zu ermitteln.",
+      "simulatedReplay": " · Simulierte Wiedergabe",
+      "flightUnknown": "Auf dem Flug / Unbekannt",
+      "stationTypeUnknown": "Standort Typ Unbekannt",
+      "noServicesListed": "Keine in diesem Register aufgeführten Dienstleistungen",
+      "servicesNotRecorded": "Dienstleistungen nicht registriert"
+    },
+    "accessible": {
+      "systemDetails": "Systemdetails",
+      "currentStation": "Aktuelle Station"
+    },
+    "title": {
+      "journalObservation": "Zeitschrift Beobachtung: {{value}} {{value2}}",
+      "stationObservation": "Station Beobachtung: {{value}}"
+    },
+    "heading": {
+      "services": "Dienstleistungen"
+    },
+    "label": {
+      "faction": "Kontrollierende Fraktion",
+      "government": "Regierung",
+      "economy": "Wirtschaft",
+      "population": "Bevölkerung",
+      "coordinates": "Koordinaten"
+    },
+    "message": {
+      "lsArrivalStar": "{{value}} Ls von Ankunftstern",
+      "factionInfluence": "Einfluss der Faction ( {{length}} )"
+    }
+  },
+  "commandTraders": {
+    "title": {
+      "retrieved": "{{value}} · Retrieved {{value2}} . {{value3}}",
+      "stationUpdated": "{{name}} · {{system_name}} · Station aktualisiert {{value}}"
+    },
+    "accessible": {
+      "traderCategory": "Kategorie Trader"
+    },
+    "text": {
+      "nearestLocations": "Nächste Standorte",
+      "locationUnknown": "Standort unbekannt",
+      "ly": " · 100 LY",
+      "noMatchingCommunity": "Keine entsprechenden Gemeinschaftsberichte innerhalb von 100 LY .",
+      "communitySearchesDisabled": "Gemeinschaftssuchungen sind in Reproduktion gestoppt.",
+      "enableSpanshSearches": "Aktivieren Sie Spansh Suchanfragen, um nahe gelegenen Händler zu finden.",
+      "searchReportedTraders": "Suchen Sie ⁇  Trader in der Nähe Ihrer Zeitung Position."
+    },
+    "action": {
+      "searching": "Suchen…",
+      "findNearest": "Finden Sie in der Nähe",
+      "viewAllTraders": "Sehen Sie alle Händler "
+    }
+  },
+  "consoleArtworkStatus": {
+    "title": {
+      "thematicIllustrationNot": "Thematische Illustration, nicht eine genaue Beschreibung dieser Lage. Kunstwerk bleibt stabil, bis sich die Lage ändert."
+    },
+    "text": {
+      "oneAiGenerated": "Einer der 10 KI-generierten {{kind}} Kunstwerke {{value}}"
+    },
+    "accessible": {
+      "refreshJournalSnapshot": "Erfrischung {{kind}} Tagebuchs-Snapshot"
+    }
+  },
+  "consoleSystemCounts": {
+    "title": {
+      "totalBodiesJournal": "Gesamtkörper aus einer Zeitschrift Entdeckung scan. Ringed Körper und Stationen zählen aufgeführte Beobachtungen, nicht eine vollständige System-Zensus."
+    },
+    "text": {
+      "bodiesObserved": "{{bodies}} HIMMELSKÖRPER",
+      "bodiesUnknown": "HIMMELSKÖRPER UNBEKANNT",
+      "ringedObserved": "{{ringed}} RINGED Beobachtet",
+      "ringedUnknown": "Unbekannte",
+      "stationsObserved": "{{stations}} Stationen beobachtet",
+      "stationsUnknown": "Stationen Unbekannt"
+    }
+  },
+  "consoleSystem": {
+    "title": {
+      "coordinates": "{{value}} · {{value2}} · Koordinaten {{position}}",
+      "recordedGalacticCoordinates": "Aufzeichnung galaktischer Koordinaten"
+    },
+    "accessible": {
+      "decorativeSystemSchematic": "Decorative System schematisch",
+      "systemDetails": "Systemdetails",
+      "openLiveGalaxy": "Öffnen von Live Galaxy",
+      "starSystem": "System {{name}} zu Favoriten hinzufügen",
+      "unstarSystem": "System {{name}} aus Favoriten entfernen"
+    },
+    "text": {
+      "systemUnknown": "UNBEKANNTES SYSTEM",
+      "schematic": "Schematisch",
+      "simulatedJournal": "Simulierte Zeitung",
+      "journal": "Zeitung"
+    },
+    "heading": {
+      "awaitingSystemTelemetry": "Wartungssysteme Telemetrie"
+    },
+    "action": {
+      "viewSystemDetails": "Sehen Sie System Details "
+    }
+  },
+  "dashboard": {
+    "text": {
+      "dashboard": "Das Dashboard",
+      "shipInformationConsole": "Schiffinformationskonsole",
+      "spacing": "Spazierungen",
+      "showUnlistedStation": "Angezeigt unlisted Station Services",
+      "availableDemand": "Verfügbar auf Nachfrage",
+      "optionalConfigureSettings": "Optional · Konfigurieren in Settings"
+    },
+    "action": {
+      "explorerRoute": "Route der Explorer ",
+      "waypoints": " Sehenswürdigkeiten",
+      "done": "Fertig",
+      "customize": "Anpassen",
+      "saveLayout": "Layout zu speichern",
+      "loadSaved": "Lade gerettet",
+      "resetDefault": "Wiederherstellung von default",
+      "exportPreviousLayout": "Export vorangegangene Layout"
+    },
+    "accessible": {
+      "dashboardPreferences": "Dashboard Präferenzen",
+      "dashboardSpacing": "Das Dashboard Spacing",
+      "aiQuickSearch": "Die schnelle Suche",
+      "openAiSearch": "Öffnen Sie die Suche",
+      "assistantSuggestions": "Hilfsanträge Vorschläge"
+    },
+    "option": {
+      "compact": "Kompakte",
+      "comfortable": "Komfortable"
+    },
+    "title": {
+      "commanderShip": "Kommandant / Schiff",
+      "currentSystem": "Aktuelles System",
+      "aiSearchAssistant": "Ersuchen / Assistenten"
+    },
+    "placeholder": {
+      "askAboutSystems": "Fragen Sie über Systeme, Dienstleistungen, Engineering…"
+    }
+  },
+  "dashboardMissions": {
+    "accessible": {
+      "activeMissions": "Aktive Missionen"
+    },
+    "text": {
+      "mission": "Mission",
+      "destinationUnknown": "Destination Unbekannt",
+      "cr": "{{value}} Cr",
+      "rewardUnknown": "Belohnung unbekannt"
+    },
+    "action": {
+      "openMissions": "Offene Missionen "
+    }
+  },
+  "stationServiceTile": {
+    "title": {
+      "open": "Eröffnung {{page}}",
+      "notListedAvailable": "Nicht in der verfügbaren Beobachtung aufgeführt; Verfügbarkeit ist unbekannt"
+    },
+    "text": {
+      "notListed": "Nicht aufgeführt"
+    }
+  },
+  "dockedLocation": {
+    "title": {
+      "currentLocationNot": "Aktuelle Lage - nicht bestätigt",
+      "currentLocationFoot": "Aktuelle Lage - auf Fuß",
+      "stationDockedAt": "Stationen, die in",
+      "stationTypeEdsm": "Stationstyp von EDSM Gemeinschaftsbericht",
+      "stationTypeJournal": "Stationstyp aus der Zeitung"
+    },
+    "text": {
+      "noCurrentDocked": "{{StarSystem}} · No Current Docked Station Beobachtung",
+      "awaitingLocationTelemetry": "Standort-Telemetrie zu warten",
+      "starport": "{{value}}-Raumhafen",
+      "arrivalStar": "Von der Ankunft des Sterns",
+      "ls": "{{arrivalDistance}} Ls",
+      "stationState": "Stationen Staat",
+      "landingPads": "Landung pads",
+      "transport": "Verkehr",
+      "taxiArrival": "Taxi Ankunft",
+      "simulatedRecord": "Simulierte Rekorde",
+      "journalConfirmed": "Journal bestätigt",
+      "communityReported": "Gemeinschaft berichtet",
+      "servicesUnknown": "Unbekannte Dienstleistungen",
+      "noTraderService": "Kein Trader-Service registriert",
+      "noVerifiedService": "Keine verifizierte Service-Liste verfügbar. Die Einrichtungen werden nicht von der Stationtype abgeleitet.",
+      "noServicesListed": "Keine in dieser Beobachtung aufgeführten Dienstleistungen.",
+      "checkingOptedStation": "Überprüfen von Opt-in Station Berichten…",
+      "communityDataUnavailable": "Gemeinschaftsdaten nicht verfügbar · Zeitschrift gespeichert",
+      "thematic": "Thematik",
+      "surface": "Oberfläche",
+      "orbital": "im Orbit",
+      "location": "Standort",
+      "illustration": "Abbildung"
+    },
+    "accessible": {
+      "stationServices": "Stationsdienstleistungen",
+      "availableTradersServices": "Verfügbare Händler und Dienstleistungen",
+      "starStation": "Station {{StationName}} zu Favoriten hinzufügen",
+      "unstarStation": "Station {{StationName}} aus Favoriten entfernen"
+    },
+    "heading": {
+      "stationServices": "Stationsdienstleistungen",
+      "availableTradersServices": "Verfügbare Händler & Dienstleistungen"
+    },
+    "message": {
+      "journal": "Zeitung · {{value}}",
+      "servicesRecorded": "Dienstleistungen registriert {{value}}",
+      "edsmCommunityReported": "EDSM Gemeinschaft gemeldet · {{value}} {{value2}}"
+    }
+  }
+}

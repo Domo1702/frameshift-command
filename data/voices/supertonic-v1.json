@@ -30,6 +30,14 @@
     },
     {
       "platform": "windows",
+      "source": "sherpa-onnx-v1.13.8-win-x64-shared-MT-Release/lib/sherpa-onnx-c-api.dll",
+      "target": "runtime/sherpa-onnx-c-api.dll",
+      "size": 4605952,
+      "sha256": "300e0c88400903fc4cfc88be88a8ae587a24cc658653e0e1fd1c2b8dbbc68557",
+      "legacyOptional": true
+    },
+    {
+      "platform": "windows",
       "source": "sherpa-onnx-v1.13.8-win-x64-shared-MT-Release/bin/onnxruntime.dll",
       "target": "runtime/onnxruntime.dll",
       "size": 17799168,

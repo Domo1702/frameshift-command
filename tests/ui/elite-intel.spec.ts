@@ -156,6 +156,7 @@ test('opens Tactical HUD, refuses unregistered HUD tools and declares the HUD sw
         ok: false,
         error: { code: 'unknown_tool' },
       });
+
     expect(
       server.messages.find((m) => m.type === 'integration.register')?.tools?.map((t) => t.name),
     ).toContain('frameshift_tactical_hud');
@@ -170,14 +171,9 @@ test('opens Tactical HUD, refuses unregistered HUD tools and declares the HUD sw
       .toMatchObject({ ok: false, error: { code: 'not_ready' } });
 
     const panel = await settings(page);
-    await panel.getByRole('checkbox', { name: 'Speak through Elite Intel' }).check();
-    await panel.getByRole('button', { name: 'Test Elite Intel speech' }).click();
-    await expect(panel.getByText('Elite Intel accepted the test line for speech.')).toBeVisible();
-    expect(server.messages.find((m) => m.type === 'announce')).toMatchObject({
-      source: 'frameshift-command',
-      text: 'FrameShift speech test.',
-      lang: 'en',
-    });
+    await expect(panel.getByRole('checkbox', { name: 'Speak through Elite Intel' })).toHaveCount(0);
+    await expect(panel.getByRole('button', { name: 'Test Elite Intel speech' })).toHaveCount(0);
+    expect(server.messages.filter((m) => m.type === 'announce')).toHaveLength(0);
 
     await panel.getByText('Local Tactical HUD action console').click();
     await panel

@@ -1,7 +1,7 @@
 //! SAPI COM objects stay on one owned native worker. No process, service or network.
-use crate::voice_core::{Catalog, Output, SpeechProvider, Voice};
+use crate::voice_core::{Catalog, Output};
 use windows::{
-    core::{w, Interface, PCWSTR, PWSTR},
+    core::{Interface, PCWSTR, PWSTR},
     Win32::{Media::Speech::*, System::Com::*},
 };
 
@@ -100,42 +100,9 @@ impl Drop for Sapi {
         }
     }
 }
-impl SpeechProvider for Sapi {
-    fn catalog(&mut self) -> Result<Catalog, String> {
+impl Sapi {
+    pub fn catalog(&mut self) -> Result<Catalog, String> {
         unsafe {
-            let mut voices = vec![];
-            for t in tokens(SPCAT_VOICES)? {
-                let attrs = t.OpenKey(w!("Attributes")).ok();
-                let token_id = id(&t);
-                let vendor = attrs
-                    .as_ref()
-                    .map(|a| string(a, w!("Vendor")))
-                    .unwrap_or_default();
-                // Phase 12 supports standard local Windows desktop voices only.
-                // Do not silently expose third-party SAPI engines with unknown cloud/licence needs.
-                if !vendor.to_lowercase().contains("microsoft")
-                    && !token_id
-                        .rsplit('\\')
-                        .next()
-                        .unwrap_or("")
-                        .starts_with("TTS_MS_")
-                {
-                    continue;
-                }
-                voices.push(Voice {
-                    id: token_id,
-                    name: string(&t, PCWSTR::null()),
-                    gender: attrs
-                        .as_ref()
-                        .map(|a| string(a, w!("Gender")))
-                        .filter(|s| !s.is_empty())
-                        .unwrap_or("Unknown".into()),
-                    language: attrs
-                        .as_ref()
-                        .map(|a| string(a, w!("Language")))
-                        .unwrap_or_default(),
-                });
-            }
             let outputs = tokens(SPCAT_AUDIOOUT)?
                 .iter()
                 .map(|t| Output {
@@ -143,47 +110,13 @@ impl SpeechProvider for Sapi {
                     name: string(t, PCWSTR::null()),
                 })
                 .collect();
-            Ok(Catalog { voices, outputs })
+            Ok(Catalog {
+                voices: vec![],
+                outputs,
+            })
         }
     }
-    fn start(
-        &mut self,
-        text: &str,
-        voice: &str,
-        output: &str,
-        rate: i32,
-        volume: u16,
-    ) -> Result<(), String> {
-        unsafe {
-            let v = self
-                .voice
-                .as_ref()
-                .ok_or("Windows speech engine is unavailable")?;
-            let token = tokens(SPCAT_VOICES)?
-                .into_iter()
-                .find(|t| id(t) == voice)
-                .ok_or("Selected voice is unavailable")?;
-            v.SetVoice(&token).map_err(|e| e.to_string())?;
-            if output.is_empty() {
-                v.SetOutput(None, true)
-                    .map_err(|e| format!("Default audio output: {e}"))?;
-            } else {
-                let token=tokens(SPCAT_AUDIOOUT)?.into_iter().find(|t|id(t)==output).ok_or("Selected audio output is unavailable. Select an available output in Voice Announcements.")?;
-                v.SetOutput(&token, true)
-                    .map_err(|e| format!("Selected audio output: {e}"))?;
-            }
-            v.SetRate(rate.clamp(-10, 10)).map_err(|e| e.to_string())?;
-            v.SetVolume(volume.min(100)).map_err(|e| e.to_string())?;
-            let text: Vec<u16> = text.encode_utf16().chain([0]).collect();
-            v.Speak(
-                PCWSTR(text.as_ptr()),
-                (SPF_ASYNC.0 | SPF_IS_NOT_XML.0 | SPF_PURGEBEFORESPEAK.0) as u32,
-                None,
-            )
-            .map_err(|e| e.to_string())
-        }
-    }
-    fn speaking(&mut self) -> Result<bool, String> {
+    pub fn speaking(&mut self) -> Result<bool, String> {
         unsafe {
             let mut status = SPVOICESTATUS::default();
             self.voice
@@ -203,7 +136,7 @@ impl SpeechProvider for Sapi {
             Ok(result.0 == 1)
         }
     }
-    fn cancel(&mut self) -> Result<(), String> {
+    pub fn cancel(&mut self) -> Result<(), String> {
         let result = unsafe {
             self.voice
                 .as_ref()

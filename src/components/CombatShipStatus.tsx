@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   Boxes,
   Crosshair,
@@ -33,6 +34,7 @@ export function CombatShipStatus({
   telemetry: ReturnType<typeof statusTelemetry>;
   ops: ReturnType<typeof emptyOperations>;
 }) {
+  const { t: l10n } = useTranslation('combat');
   const info = shipOperational(c),
     rows = combatHardpoints(c);
   const hull =
@@ -64,68 +66,96 @@ export function CombatShipStatus({
           <div className="ops-ship-reading ops-hull-reading">
             <Shield size={23} aria-hidden />
             <div>
-              <span>Hull</span>
+              <span>{l10n('combatShipStatus.text.hull')}</span>
               <div className="ops-reading-line">
-                <b>{hull ? `${number(hull.value * 100)}%` : 'Unavailable'}</b>
+                <b>
+                  {hull
+                    ? `${number(hull.value * 100)}%`
+                    : l10n('combatShipStatus.text.unavailable')}
+                </b>
                 <small className="ops-recorded-badge" title={stamp(hull?.timestamp)}>
-                  Last reported
+                  {l10n('combatShipStatus.text.lastReported')}
                 </small>
               </div>
               {hull && (
-                <progress aria-label="Hull · last reported" max={100} value={hull.value * 100} />
+                <progress
+                  aria-label={l10n('combatShipStatus.accessible.hullLastReported')}
+                  max={100}
+                  value={hull.value * 100}
+                />
               )}
             </div>
           </div>
           <div className="ops-ship-reading">
             <Shield size={23} aria-hidden />
             <div>
-              <span>Shields</span>
+              <span>{l10n('combatShipStatus.text.shields')}</span>
               <div className="ops-reading-line">
                 <b
                   className={
                     shields === true ? 'ops-green' : shields === false ? 'ops-red' : 'ops-muted'
                   }
                 >
-                  {liveShields && <i className="ops-live-dot" aria-label="Live shields" />}
-                  {typeof shields === 'boolean' ? (shields ? 'UP' : 'DOWN') : 'Unavailable'}
+                  {liveShields && (
+                    <i
+                      className="ops-live-dot"
+                      aria-label={l10n('combatShipStatus.accessible.liveShields')}
+                    />
+                  )}
+                  {typeof shields === 'boolean'
+                    ? shields
+                      ? 'UP'
+                      : 'DOWN'
+                    : l10n('combatShipStatus.text.unavailable')}
                 </b>
-                <small>Charge % unavailable</small>
+                <small>{l10n('combatShipStatus.text.chargeUnavailable')}</small>
               </div>
               {eventNewer && (
-                <small title={stamp(report.timestamp)}>Last reported shield state</small>
+                <small title={stamp(report.timestamp)}>
+                  {l10n('combatShipStatus.text.lastReportedShield')}
+                </small>
               )}
             </div>
           </div>
           <div className="ops-ship-reading">
             <Swords size={23} aria-hidden />
             <div>
-              <span>Hardpoints</span>
+              <span>{l10n('combatShipStatus.text.hardpoints')}</span>
               <b className={telemetry.hardpoints === null ? 'ops-muted' : 'ops-green'}>
                 {telemetry.hardpoints !== null && <i className="ops-live-dot" />}
                 {telemetry.hardpoints === null
-                  ? 'Unavailable'
+                  ? l10n('combatShipStatus.text.unavailable')
                   : telemetry.hardpoints
-                    ? 'DEPLOYED'
-                    : 'RETRACTED'}
+                    ? l10n('combatShipStatus.text.deployed')
+                    : l10n('combatShipStatus.text.retracted')}
               </b>
             </div>
           </div>
           <div className="ops-ship-reading">
             <Boxes size={23} aria-hidden />
             <div>
-              <span>Fire group</span>
+              <span>{l10n('combatShipStatus.text.fireGroup')}</span>
               <b className={telemetry.firegroup === null ? 'ops-muted' : 'ops-cyan'}>
                 {telemetry.firegroup !== null && <i className="ops-live-dot" />}
-                {telemetry.firegroup ?? 'Unavailable'}
+                {telemetry.firegroup ?? l10n('combatShipStatus.text.unavailable')}
               </b>
             </div>
           </div>
         </div>
         <div className="ops-combat-power">
-          <h4>Power allocation</h4>
-          <div className="ops-pips ops-pips-vertical" aria-label="Power allocation">
+          <h4>{l10n('combatShipStatus.heading.powerAllocation')}</h4>
+          <div
+            className="ops-pips ops-pips-vertical"
+            aria-label={l10n('combatShipStatus.accessible.powerAllocation')}
+          >
             {['SYS', 'ENG', 'WEP'].map((name, i) => (
-              <div key={name} aria-label={`${name} ${telemetry.pips?.[i] ?? 'unavailable'} pips`}>
+              <div
+                key={name}
+                aria-label={l10n('combatShipStatus.accessible.pips', {
+                  name,
+                  value: telemetry.pips?.[i] ?? 'unavailable',
+                })}
+              >
                 <div className="ops-pip-bars" aria-hidden>
                   {Array.from({ length: 8 }, (_, n) => (
                     <i
@@ -142,19 +172,19 @@ export function CombatShipStatus({
           <div className="ops-ship-stores">
             <p>
               <Fuel size={18} aria-hidden />
-              <span>Fuel</span>
+              <span>{l10n('combatShipStatus.text.fuel')}</span>
               <b>
                 {telemetry.fuel === null
-                  ? 'Unavailable'
+                  ? l10n('combatShipStatus.text.unavailable')
                   : `${number(telemetry.fuel)} / ${info.fuelCapacity === null ? '—' : number(info.fuelCapacity)} t`}
               </b>
             </p>
             <p>
               <Boxes size={18} aria-hidden />
-              <span>Cargo</span>
+              <span>{l10n('combatShipStatus.text.cargo')}</span>
               <b>
                 {telemetry.cargo === null
-                  ? 'Unavailable'
+                  ? l10n('combatShipStatus.text.unavailable')
                   : `${number(telemetry.cargo)} / ${info.capacity === null ? '—' : number(info.capacity)} t`}
               </b>
             </p>
@@ -162,34 +192,59 @@ export function CombatShipStatus({
         </div>
       </div>
       <div className="ops-ship-state-strip">
-        <State icon={Navigation} label="Flight assist" value={telemetry.flightAssist} />
-        <State icon={VolumeX} label="Silent running" value={telemetry.silentRunning} alert />
+        <State
+          icon={Navigation}
+          label={l10n('combatShipStatus.label.flightAssist')}
+          value={telemetry.flightAssist}
+        />
+        <State
+          icon={VolumeX}
+          label={l10n('combatShipStatus.label.silentRunning')}
+          value={telemetry.silentRunning}
+          alert
+        />
         <State
           icon={Lock}
-          label="Mass lock"
+          label={l10n('combatShipStatus.label.massLock')}
           value={telemetry.massLocked}
           yes="LOCKED"
           no="CLEAR"
           alert
         />
-        <State icon={Flame} label="Heat warning" value={telemetry.overheating} alert />
+        <State
+          icon={Flame}
+          label={l10n('combatShipStatus.label.heatWarning')}
+          value={telemetry.overheating}
+          alert
+        />
       </div>
-      {telemetry.lowFuel && <p className="ops-red ops-ship-low-fuel">Low fuel warning</p>}
-      <section className="ops-hardpoint-summary" aria-label="Fitted hardpoints and ammunition">
+      {telemetry.lowFuel && (
+        <p className="ops-red ops-ship-low-fuel">{l10n('combatShipStatus.text.lowFuelWarning')}</p>
+      )}
+      <section
+        className="ops-hardpoint-summary"
+        aria-label={l10n('combatShipStatus.accessible.fittedHardpointsAmmunition')}
+      >
         <header>
-          <h3>Fitted hardpoints &amp; ammunition</h3>
+          <h3>{l10n('combatShipStatus.heading.fittedHardpointsAmmunition')}</h3>
           <small className="ops-recorded-badge" title={stamp(observedTime(info.ship))}>
-            {info.stale ? 'Last recorded · fit changed' : 'Last recorded'}
+            {info.stale
+              ? l10n('combatShipStatus.text.lastRecordedFit')
+              : l10n('combatShipStatus.text.lastRecorded')}
           </small>
         </header>
         {rows.length ? (
-          <div className="ops-ammo-scroll" tabIndex={0} aria-label="Recorded hardpoint rows">
+          <div
+            className="ops-ammo-scroll"
+            tabIndex={0}
+            aria-label={l10n('combatShipStatus.accessible.recordedHardpointRows')}
+          >
             <table>
               <thead>
                 <tr>
-                  <th>Weapon</th>
-                  <th>Base damage</th>
-                  <th>Clip / reserve</th>
+                  <th>{l10n('combatShipStatus.text.weapon')}</th>
+                  <th>{l10n('combatShipStatus.text.baseDamage')}</th>
+                  <th>{l10n('combatShipStatus.text.clipReserve')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -199,17 +254,19 @@ export function CombatShipStatus({
                       <Crosshair size={17} aria-hidden />
                       <span>
                         {r.count}× {r.name}
-                        {!r.enabled && <small>Disabled in recorded fit</small>}
+                        {!r.enabled && (
+                          <small>{l10n('combatShipStatus.text.disabledRecordedFit')}</small>
+                        )}
                       </span>
                     </td>
                     <td>{r.baseDamage}</td>
                     <td className="ops-ammo-value">
                       {r.ammo === 'energy'
-                        ? 'No ammunition'
+                        ? l10n('combatShipStatus.text.noAmmunition')
                         : r.ammo === 'fuel'
                           ? 'Fuel-fed'
                           : r.ammo === 'unknown'
-                            ? 'Unavailable'
+                            ? l10n('combatShipStatus.text.unavailable')
                             : `${r.clip === null ? '—' : number(r.clip)} / ${r.reserve === null ? '—' : number(r.reserve)}${r.count > 1 ? ' each' : ''}`}
                     </td>
                   </tr>
@@ -218,12 +275,9 @@ export function CombatShipStatus({
             </table>
           </div>
         ) : (
-          <p className="ops-empty">No recorded hardpoints for this ship.</p>
+          <p className="ops-empty">{l10n('combatShipStatus.text.noRecordedHardpoints')}</p>
         )}
-        <small className="ops-ammo-note">
-          Ammo is last recorded; firing is not tracked. Base damage excludes engineering
-          conversions.
-        </small>
+        <small className="ops-ammo-note">{l10n('combatShipStatus.text.ammoLastRecorded')}</small>
       </section>
     </>
   );
@@ -243,6 +297,7 @@ function State({
   no?: string;
   alert?: boolean;
 }) {
+  const { t: l10n } = useTranslation('combat');
   return (
     <div>
       <Icon size={18} aria-hidden />
@@ -258,7 +313,7 @@ function State({
                 : ''
         }
       >
-        {value === null ? 'Unavailable' : value ? yes : no}
+        {value === null ? l10n('state.text.unavailable') : value ? yes : no}
       </b>
     </div>
   );

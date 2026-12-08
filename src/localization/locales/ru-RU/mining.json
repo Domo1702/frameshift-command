@@ -1,0 +1,394 @@
+{
+  "miningEstimates": {
+    "text": {
+      "priceEstimatesSources": "Ценовые оценки · источники и ручные цены",
+      "usesRecordedPrices": "Используйте зафиксированные цены или explicit estimates. Исторические квоты и галактические промежутки обозначены; эти не гарантируются доходами от продажи.",
+      "requiresExistingMarket": "Требует существующего согласия поставщика рынка · в пределах 100 LY · до 20 товаров",
+      "crT": " · Cr /т",
+      "recordedMarketAvailable": "Регистрированный рынок, когда доступен",
+      "collectRefineCommodity": "Собирайте или рафинируйте товар для установки его оценки."
+    },
+    "action": {
+      "fetchNearbySell": "Фетч поблизости продают цены",
+      "stopLookup": "Перестаньте смотреть",
+      "saveManualPrices": "Сэкономить ручные цены"
+    }
+  },
+  "miningLocations": {
+    "text": {
+      "ringTypesSuitable": "Проспект астероидов для проверки ресурса; это кандидаты, без подтвержденной горячей точки или прибыли.",
+      "landableBodiesReported": "Посадные тела с определенным поверхностно-материальным процентом. Это состав тела, а не вероятность падения или точное местоположение депозита.",
+      "landableBodiesReportedPlanetaryMining": "Посадные тела с конкретными Планетарными Местами для изучения Рино. объектно-специфические товары и координаты депозита не предоставляются этими отчетами.",
+      "enableSpanshNearby": "В настройках разрешается поиск «Spansh близлежащих поисков» для записей сообщества.",
+      "externalSearchesDisabled": "Внешние поиски отключены во время симулированного воспроизведения.",
+      "referenceSystem": "Референтная система",
+      "radiusLy": "Радиус ( LY )",
+      "rawMaterial": "Сырьевый материал",
+      "commodity": "Продукты",
+      "grade": " · степень ",
+      "recordedStock": " · Зарегистрированные запасы:",
+      "rhinoCommodities": "Продукция Rhino:",
+      "searchTheirSelling": "Поиск их продажных рынков ниже.",
+      "frontierSurfaceMining": "Граничная поверхностная минеральная ссылка",
+      "nearbyRecordsRecent": "Ближайшие записи с последними датами источника предпочитаются на этой странице.",
+      "systemBody": "Система / тело",
+      "distanceArrival": "Расстояние / Прибытие",
+      "materialShareSurface": "Материал / поверхность",
+      "ringComposition": "Кольцо / Композиция",
+      "miningLocationsSurface": "Местоположение / поверхность",
+      "signalObservation": "Сигнальное наблюдение",
+      "bodyRecordUpdated": "Корпус рекордов обновлен",
+      "reportedLocations": "{{sites}} Показано местоположение",
+      "prospectConfirm": "{{composition}} · Проспект подтверждения",
+      "volcanismUnknown": "Вулканизм неизвестный",
+      "siteCommoditiesUnknown": "Стоимость сайта неизвестная"
+    },
+    "accessible": {
+      "referenceSystem": "{{title}} Референтная система",
+      "target": "{{title}} Цель"
+    },
+    "placeholder": {
+      "systemName": "Системное название"
+    },
+    "option": {
+      "noPlanetaryIndex": " Не существует планетного индекса"
+    },
+    "action": {
+      "searching": "Поиск…",
+      "searchNearby": "Поиск вблизи",
+      "refreshResults": "Обновление результатов",
+      "previous": "Предыдущий"
+    },
+    "message": {
+      "reference": "Реферат: {{system}} · {{value2}} LY {{value3}} · {{value4}} {{value5}} индексированные матчи · Страница {{value6}}",
+      "ls": "{{value}} лс"
+    },
+    "label": {
+      "radius": "{{title}} радиус"
+    }
+  },
+  "modeTabs": {
+    "accessible": {
+      "method": "Моды минералов",
+      "source": "Тип поисковых шахт"
+    },
+    "text": {
+      "ringsHotspotsMineable": "Кольца и горячие точки · Минеральные товары",
+      "planetaryMiningLocations": "Планетарные месторождения добычи · Места наблюдения",
+      "recordedScansCommunity": "Сканирование записей и наблюдения сообщества",
+      "candidateLocationsSurvey": "Места для проведения опроса"
+    }
+  },
+  "miningOperations": {
+    "accessible": {
+      "miningOperations": "Минные операции",
+      "miningLocationSearch": "Поиск местоположения мин",
+      "miningResource": "Минный ресурс",
+      "miningReferenceSystem": "Минеральная референтная система",
+      "useCurrentMining": "Используйте текущую систему добычи",
+      "miningReserveFilter": "Минеральный резервный фильтр",
+      "miningRingFilter": "Минеральный кольцо фильтр",
+      "refreshMiningLocations": "Обновление минных мест",
+      "miningSourceFilter": "Миновый источник фильтр",
+      "miningReportFreshness": "Доклад о минеральной свежести",
+      "minimumMiningSites": "Минимальные шахтные площадки",
+      "miningLocations": "Местные шахты",
+      "sortMiningLocations": "Местоположение минного",
+      "scrollableMiningResults": "Результаты скалируемых шахт",
+      "openLocation": "Открытое место {{system}} {{value}}",
+      "viewDetails": "Посмотреть подробности {{system}} {{value}}",
+      "previousMiningRows": "Предыдущая статьяПодорожные руды",
+      "nextMiningRows": "Следующая статьяСледующие рудники",
+      "previousCommunityMining": "Предыдущая публикация Объединенные шахты",
+      "nextCommunityMining": "Следующая публикация Объединенные шахты",
+      "rhinoSellCommodity": "Роналду продает товары"
+    },
+    "heading": {
+      "miningOperations": "Минные операции",
+      "miningLocations": "Местные шахты",
+      "noVerifiedProspect": "Нет проверенных прогнозов доступных кандидатов",
+      "searchingCommunityObservations": "В поисках общественных наблюдений…",
+      "noMatchingMining": "Никаких местоположений для шахт"
+    },
+    "text": {
+      "findAsteroidHotspots": "Найдите астероидные горячие точки и планетарные месторождения, используя сканирование журналов и общественную разведку.",
+      "commodity": "Продукты",
+      "resourceCoverage": "Покрытие ресурсов",
+      "referenceSystem": "Референтная система",
+      "searchRadius": "Поиск радиуса",
+      "reserve": "Резервы",
+      "ringType": "Тип кольца",
+      "source": "Источник",
+      "observationAge": "Возраст наблюдения",
+      "minimum": "Минимальный ",
+      "hotspots": "богатые зоны добычи",
+      "sites": "Сайты",
+      "referenceSystemOnly": "Референтная система только",
+      "favoritesOnly": "Только фавориты",
+      "followingJournal": "Следующий журнал: {{value}} . ",
+      "manualReference": "Ручная ссылка: {{reference}} . ",
+      "noSeparateVerified": "Никакой отдельной, проверенной набор данных Rhino prospect не доступен.",
+      "ringCompositionIdentifies": "Коллекция кольца идентифицирует перспективы; опросы требуются. горячие точки и прибыль не подтверждены.",
+      "siteCommoditiesUnknown": "Стоимость сайта неизвестна. счеты не идентифицируют счеты или координаты депозита.",
+      "hotspotCountsNot": "Hotspot-счеты не устанавливают перегрузки или прибыль.",
+      "spanshOffLocal": " Spansh закрыт; местные наблюдения остаются доступными.",
+      "externalSearchesDisabled": " Внутренние поисковые системы не включены в репродукцию.",
+      "noCommunityHotspot": " Нет индекса сообщества hotspot для этого товара; используйте Prospect Locations.",
+      "matching": " Сравнитель ",
+      "prospects": "Перспективы",
+      "observations": "наблюдения",
+      "noReference": "Нет ссылок",
+      "sortBy": "Сорт по",
+      "systemRing": "Система / Кольцо",
+      "systemBody": "Система / Тело",
+      "resource": "Ресурсы",
+      "locationType": "Тип местоположения",
+      "miningLocations": "Местные шахты",
+      "bodyType": "Тип тела",
+      "gravity": "Гравитация",
+      "distance": "Расстояние",
+      "evidenceDate": "Доказательства / Дата",
+      "evidenceObserved": "Доказательства / Обсерваторы",
+      "actions": "Действия",
+      "saved": "★ Спасение",
+      "ringTypeUnknown": "Тип кольца неизвестный",
+      "prospectSurveyRequired": "Проспект · Исследование необходимо",
+      "observedHotspot": "Заметный Hotspot",
+      "landable": "Земледелие",
+      "landabilityUnknown": "Землетрясение неизвестно",
+      "arrivalUnknown": "Прибытие неизвестно",
+      "ls": "{{value}} ЛС",
+      "unconfirmed": "Неутвержденный",
+      "observationDateUnknown": "Дата наблюдения неизвестна",
+      "currentProviderReports": "Современный поставщик сообщает о расчетах картографированных месторождений добычи, без независимого планетарного прогноза или индекса состава урожая.",
+      "searchSuitableRing": "Поиск подходящих композиций кольца, или сканирование кольца локально. Кандидат не является подтвержденным горячим пунктом.",
+      "searchCommunityReports": "Поиск сообщества отчетов или записи совпадающих сканирования в игре. покрытие является неполным; отсутствующие отчеты не доказывают отсутствия.",
+      "rows": "Руки {{value}} – {{value2}} из {{length}}",
+      "noRows": "Никаких рядов",
+      "sortingAppliesLoaded": "· Сортирование относится к загруженным наблюдениям.",
+      "sellMiningResources": "Продажа минных ресурсов",
+      "sharedCommoditiesSearch": "Поиск совместных товаров · система живых ·",
+      "tRecorded": "{{value}} т записан",
+      "cargoUnknownSearch": "Загрузка неизвестна; количество поиска остается редактируемым",
+      "sellCommodity": "Продам товар",
+      "journalConfirmedRecorded": "Журнал подтвержден = записанный сканирование · сообщество докладов = внешнее наблюдение · Сталь = более 30 дней · Проспект = необходимое исследование · Даты являются датами исходного наблюдения, не времени загрузки.",
+      "spanshRetrieved": "Spansh восстановлено ",
+      "cacheExpires": "cache истекает",
+      "hotspotsColumn": "богатые зоны добычи",
+      "unreportedSiteCommodities": "Стоимость сайта неизвестная"
+    },
+    "action": {
+      "engineeringMaterials": "Инженерные материалы ",
+      "searching": "Поиск…",
+      "searchLocations": "Поиск мест",
+      "resetFilters": "Реставрация фильтров",
+      "viewDetails": "Смотреть детали",
+      "openCommoditiesSell": "Открытые товары → продать "
+    },
+    "option": {
+      "allReportedMining": "Все специальные месторождения для рудников",
+      "journalCommunity": "Журнал + Общество",
+      "simulatedOnly": "Симуляция только",
+      "journalConfirmedOnly": "Журнал подтверждает только",
+      "anyUnknown": "Любое / неизвестное",
+      "withinDays": "В течение {{days}} дней",
+      "distance": "Расстояние",
+      "freshness": "Свежесть",
+      "reserveLevel": "Резервный уровень",
+      "reportedCount": "Объявленное число"
+    },
+    "placeholder": {
+      "currentJournalSystem": "Современная система журнала"
+    },
+    "title": {
+      "followCurrentJournal": "Следите за текущей системой журнала",
+      "refreshSourceReports": "Обновление источника отчетов"
+    },
+    "message": {
+      "requestedBody": "Запрошенный орган: {{body}} · {{system}} . поиск использует данные или состав кандидатов; это не подтверждает горячую точку.",
+      "localObservationsRemain": "{{text}} Местные наблюдения остаются в наличии.",
+      "communityPage": "Страница сообщества {{value}} · {{value2}} индексированные органы",
+      "reportedSites": "{{quantity}} сайтов"
+    },
+    "label": {
+      "miningSearchRadius": "Минерийный радиус поиска"
+    }
+  },
+  "miningDetails": {
+    "heading": {
+      "locationDetails": "Подробности о местоположении"
+    },
+    "accessible": {
+      "closeMiningLocation": "Подробнее о местоположении шахты"
+    },
+    "title": {
+      "copyOnlySystem": "Копируйте только название системы"
+    },
+    "text": {
+      "compositionSuitableFor": "Композиция подходит для проспекта; она не доказывает этот товар, горячую точку или доход.",
+      "countsNotEstablish": "Счеты не устанавливают переплаты или прибыль. Нет проверенных координат горячих точек.",
+      "siteCommoditiesUnknown": "Сообщеные счеты не идентифицируют счета или координаты депозита.",
+      "communityCoverageCan": "Объединенное покрытие может быть неполным или неполным."
+    },
+    "action": {
+      "copySystem": "Система копирования",
+      "removeFavorites": "Удаление из фаворитов",
+      "addFavorites": "Добавить к фаворитам",
+      "openCommoditiesSell": "Открытые товары → продать"
+    }
+  },
+  "nearbyMiningSpots": {
+    "accessible": {
+      "miningSearchControls": "Использование Mining Search Control",
+      "dashboardMiningCommodity": "Дашборд минные товары",
+      "refreshMiningHotspots": "Резервные горнодобывающие точки",
+      "nearbyMiningHotspots": "Отель Hotspots Mining",
+      "miningOpportunities": "Менинговые возможности"
+    },
+    "title": {
+      "nearbyMiningWithin": "Ближайшие шахты от {{value}} в пределах {{radius}} LY . предпочтительны картографированные точные точки текущей системы и недавние доклады вблизи.",
+      "hotspotObserved": "{{source}} горячая точка · Просмотрено {{value}} {{value3}} {{value4}}"
+    },
+    "text": {
+      "searchRange": "Поиск Range",
+      "commodity": "Продукты",
+      "ringSystem": "Кольцо / Система",
+      "reserves": "Резервы",
+      "source": "Источник",
+      "distance": "Расстояние",
+      "action": "Действие",
+      "hotspot": "Hotspot →",
+      "hotspots": "богатые зоны добычи",
+      "replay": "Реплей",
+      "replaySearchesOff": "Переиздание · Поиск",
+      "enableSpanshSearches": "Запустить Spansh поисков",
+      "awaitingJournalLocation": "Местоположение журнала",
+      "searching": "Поиск…",
+      "searchUnavailable": "Поиск недоступен",
+      "noIndexedHotspot": "Нет индексированных точек в пределах {{radius}} LY",
+      "noMappedHotspot": "Нет картографированных точек в возвращенных отчетах",
+      "waitingSearch": "В ожидании поиска",
+      "mappedJournalObservation": "Картировано: наблюдение журнала · Объявлены: данные сообщества · Резервы остаются неизвестными до записи.",
+      "updatingNearbyHotspots": "Обновление поблизости Hotspots…"
+    },
+    "option": {
+      "allCommodities": "Все товары"
+    },
+    "label": {
+      "dashboardMiningSearch": "Дашборд рудниковый поисковой радиус"
+    }
+  },
+  "profileEditor": {
+    "label": {
+      "profileName": "Профильное имя",
+      "method": "Метод",
+      "preferredMotherlodesComma": "Предпочтительные материнские лоды (отдельные от коммы)",
+      "ignoredMineralsComma": "Игнорированные минералы (отделены от кома)",
+      "mineral": "Минералы",
+      "minimumRemaining": "Минимальный оставшийся процент"
+    },
+    "heading": {
+      "concentrationRules": "Правила концентрации"
+    },
+    "action": {
+      "removeRule": "Отменить правило",
+      "addMineralRule": "Добавить минеральное правило",
+      "saveProfile": "Сохраните профиль",
+      "newProfile": "Новый профиль",
+      "duplicateProfile": "Дублированный профиль",
+      "exportProfile": "Профиль экспорта"
+    },
+    "message": {
+      "mineralRule": "Минеральное правило {{value}}"
+    }
+  },
+  "miningIntelligence": {
+    "heading": {
+      "miningIntelligence": "Минеральная интеллект",
+      "lastProspectorScan": "Последний проспектор сканирования",
+      "scanHistory": "История сканирования",
+      "estimatedPrices": "Предполагаемые цены",
+      "production": "Производство",
+      "concentrationStatistics": "Статистика концентрации",
+      "limpetActivity": "Чистая деятельность",
+      "recordedSales": "Зарегистрированные продажи",
+      "miningJournalReplay": "Дневник минной репродукции"
+    },
+    "accessible": {
+      "miningIntelligenceViews": "Виды минеральной интеллигенции"
+    },
+    "text": {
+      "openDesktopApp": "Откройте приложение на рабочем столе и выберите Live Commander для просмотра наблюдений по шахтам.",
+      "miningActivityObserved": "Начинаем путешествие, чтобы следить за производством и продажами.",
+      "waitingForNew": "В ожидании нового сканирования на текущем месте.",
+      "noScansMatch": "Никакие сканировки не соответствуют этим фильтрам.",
+      "noRecordedScans": "Сканирования пока не записано.",
+      "materialContent": "Материальный контент",
+      "recoveredJournal": " · восстановлен из журнала",
+      "waitingForComplete": "В ожидании полного сноуборда груза после последнего изменения запаса.",
+      "snapshotRecoveredJournal": "Snapshot вышел из журнала.",
+      "missionCargo": " · Миссия груза",
+      "cargoValue": "Стоимость груза",
+      "tripProductionValue": "Трейп-производственная ценность",
+      "partial": " · Частный",
+      "missing": " · отсутствие ",
+      "stale": " · Сталь ",
+      "limitedDemandFor": " · ограниченный спрос на ",
+      "recordedProductionOver": "Рекордная продукция со временем",
+      "scans": " Сканирование · ",
+      "average": "Средний процент · ",
+      "highest": "Самый высокий процент",
+      "bought": " Купить · ",
+      "sold": " Продается ·",
+      "synthesisEvents": " События синтеза",
+      "recordedLaunches": " Записанные запуски",
+      "attributed": "Атрибуты",
+      "uncertainAttribution": "Неопределенное присвоение",
+      "noMiningTrips": "Никаких минных поездок не было."
+    },
+    "action": {
+      "startTrip": "Начало путешествия",
+      "rearmAutoStart": "Автозагрузка - Старт",
+      "pauseTrip": "Пауза путешествия",
+      "resumeTrip": "Резюме путешествия",
+      "awaitSale": "Ждать продажи",
+      "completeTrip": "Полная поездка",
+      "openHudLayout": "Открыть HUD редактор расположения",
+      "clearLastScan": "Чистый последний сканирование",
+      "export": "Экспорт ",
+      "deleteCustomProfile": "Удаление персонального профиля",
+      "restoreBuiltDefaults": "Восстановление встроенных дефектов",
+      "loadReplay": "Загрузка репродукции",
+      "previousEvent": "Предыдущее событие",
+      "nextEvent": "Следующее событие"
+    },
+    "label": {
+      "searchScanHistory": "История сканирования поиска",
+      "mineralFilter": "Минеральные фильтры",
+      "recommendationFilter": "Рекомендационный фильтр",
+      "tripFilter": "Путешествие фильтр",
+      "sortScans": "Скенируем",
+      "miningTrip": "Минное путешествие",
+      "activeMiningProfile": "Активный профиль шахты",
+      "importMiningProfile": "Профиль минерального импорта",
+      "simulatedMiningScenario": "Симулированный шахматный сценарий"
+    },
+    "option": {
+      "allMinerals": "Все минералы",
+      "allRecommendations": "Все рекомендации",
+      "excellent": "Отличный",
+      "recommended": "Рекомендуем",
+      "optional": "Опциональный",
+      "skip": "Скачать",
+      "insufficientData": "Недостаточные данные",
+      "allTrips": "Все путешествия",
+      "mostRecent": "Наиболее недавно",
+      "highestReportedConcentration": "Самая высокая концентрация",
+      "laserMiningSale": "Лазерное рудничество и продажа",
+      "motherlodeCoreCracking": "Матерлода и ядро кракинг",
+      "scanQualityChanging": "Сканирование качества и изменяющийся инвентарь",
+      "mixedCargoPartial": "Смешанный груз, частичная продажа и цены на сталь",
+      "pauseDuplicateRecords": "Пауза, дублированные записи и потери судна"
+    }
+  }
+}

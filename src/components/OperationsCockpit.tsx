@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { operationsControl } from '../lib/operations-control';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { readPreference, savePreference } from '../lib/preferences';
@@ -107,11 +108,14 @@ function Meter({
   unit?: string;
   tone?: string;
 }) {
+  const { t: l10n } = useTranslation('combat');
   return (
     <div className={`ops-meter ${tone}`}>
       <div>
         <span>{label}</span>
-        <strong>{value === null ? 'Unavailable' : `${number(value)}${unit}`}</strong>
+        <strong>
+          {value === null ? l10n('meter.text.unavailable') : `${number(value)}${unit}`}
+        </strong>
       </div>
       {value !== null && max > 0 && (
         <progress aria-label={label} value={Math.min(value, max)} max={max} />
@@ -120,7 +124,8 @@ function Meter({
   );
 }
 function Duration({ session, now }: { session: OperationSession; now: number }) {
-  if (!session.started) return <>Inactive</>;
+  const { t: l10n } = useTranslation('combat');
+  if (!session.started) return <>{l10n('duration.text.inactive')}</>;
   const sec = Math.max(
     0,
     Math.floor(
@@ -146,17 +151,22 @@ function OwnShip({
   ops: ReturnType<typeof emptyOperations>;
   combat?: boolean;
 }) {
+  const { t: l10n } = useTranslation(['combat', 'common']);
   const info = shipOperational(c),
     cargo = operationCargo(c);
   const used = telemetry.cargo ?? (cargo ? cargo.reduce((n, r) => n + r.count, 0) : null);
   if (combat)
     return (
-      <Card title="My Ship — Combat Status" icon={Ship} className="ops-own ops-own-combat">
+      <Card
+        title={l10n('ownShip.title.myShipCombat')}
+        icon={Ship}
+        className="ops-own ops-own-combat"
+      >
         <CombatShipStatus c={c} telemetry={telemetry} ops={ops} />
       </Card>
     );
   return (
-    <Card title="Ship Status" icon={Ship} className="ops-own">
+    <Card title={l10n('ownShip.title.shipStatus')} icon={Ship} className="ops-own">
       <div className="ops-own-heading">
         <div>
           <h3>{info.type}</h3>
@@ -165,21 +175,34 @@ function OwnShip({
       </div>
       <>
         <Meter
-          label={`Cargo hold${telemetry.cargo === null ? ' · last reported' : ''}`}
+          label={l10n(
+            telemetry.cargo === null
+              ? 'ownShip.meter.cargoLastReported'
+              : 'ownShip.meter.cargoHold',
+          )}
           value={used}
           max={info.capacity ?? 0}
           unit=" t"
           tone="green"
         />
         <small>
-          Recorded capacity {info.capacity === null ? 'Unknown' : `${number(info.capacity)} t`}
+          {l10n('ownShip.text.recordedCapacity')}
+          {info.capacity === null ? l10n('common:status.unknown') : `${number(info.capacity)} t`}
         </small>
-        <Meter label="Main fuel" value={telemetry.fuel} max={info.fuelCapacity ?? 0} unit=" t" />
+        <Meter
+          label={l10n('ownShip.label.mainFuel')}
+          value={telemetry.fuel}
+          max={info.fuelCapacity ?? 0}
+          unit=" t"
+        />
         <small>
-          Known tank {info.fuelCapacity === null ? 'Unknown' : `${number(info.fuelCapacity)} t`}
+          {l10n('ownShip.text.knownTank')}
+          {info.fuelCapacity === null
+            ? l10n('common:status.unknown')
+            : `${number(info.fuelCapacity)} t`}
         </small>
       </>
-      <div className="ops-pips" aria-label="Power distribution">
+      <div className="ops-pips" aria-label={l10n('ownShip.accessible.powerDistribution')}>
         {['SYS', 'ENG', 'WEP'].map((name, i) => (
           <div key={name}>
             <div className="ops-pip-bars">
@@ -195,46 +218,52 @@ function OwnShip({
       </div>
       <div className="ops-key-values">
         <span>
-          Firegroup <b>{telemetry.firegroup ?? 'Unavailable'}</b>
+          {l10n('ownShip.text.firegroup')}
+          <b>{telemetry.firegroup ?? l10n('ownShip.text.unavailable')}</b>
         </span>
         <span>
-          Hardpoints{' '}
+          {l10n('ownShip.text.hardpoints')}{' '}
           <b>
             {telemetry.hardpoints === null
-              ? 'Unavailable'
+              ? l10n('ownShip.text.unavailable')
               : telemetry.hardpoints
-                ? 'DEPLOYED'
-                : 'RETRACTED'}
+                ? l10n('ownShip.text.deployed')
+                : l10n('ownShip.text.retracted')}
           </b>
         </span>
       </div>
       <p className={telemetry.overheating ? 'ops-red' : 'ops-muted'}>
         <Flame size={15} />
         {telemetry.overheating === null
-          ? 'Heat warning state unavailable'
+          ? l10n('ownShip.text.heatWarningState')
           : telemetry.overheating
-            ? 'Overheating detected'
-            : 'No active overheat warning'}
+            ? l10n('ownShip.text.overheatingDetected')
+            : l10n('ownShip.text.noActiveOverheat')}
       </p>
-      {telemetry.lowFuel && <p className="ops-red">Low fuel warning</p>}
+      {telemetry.lowFuel && <p className="ops-red">{l10n('ownShip.text.lowFuelWarning')}</p>}
     </Card>
   );
 }
 function Loadout({ c, mining = false }: { c?: Commander; mining?: boolean }) {
+  const { t: l10n } = useTranslation('combat');
   const info = shipOperational(c),
     rows = info.modules.filter((m) => (mining ? m.mining : m.combat));
   return (
     <Card
-      title={mining ? 'Mining Loadout · Configured' : 'Weapon & Utility Loadout'}
+      title={
+        mining
+          ? l10n('loadout.title.miningLoadoutConfigured')
+          : l10n('loadout.title.weaponUtilityLoadout')
+      }
       icon={Wrench}
       className={`ops-loadout ${mining ? '' : 'ops-loadout-combat'}`}
-      detail={!mining ? <small>Configured loadout</small> : undefined}
+      detail={!mining ? <small>{l10n('loadout.text.configuredLoadout')}</small> : undefined}
     >
       <div className={mining ? undefined : 'ops-loadout-layout'}>
         {!mining && (
           <figure className="ops-loadout-hull">
             <CombatShipArt symbol={info.ship?.Ship ?? ''} schematic />
-            <figcaption>Illustrative hull schematic</figcaption>
+            <figcaption>{l10n('loadout.text.illustrativeHullSchematic')}</figcaption>
           </figure>
         )}
         <div className="ops-scroll">
@@ -254,17 +283,27 @@ function Loadout({ c, mining = false }: { c?: Commander; mining?: boolean }) {
                   {m.engineering && ` · ${words(m.engineering)}`}
                 </small>
               </div>
-              <span>{m.enabled ? 'Enabled' : 'Disabled'}</span>
+              <span>
+                {m.enabled ? l10n('loadout.text.enabled') : l10n('loadout.text.disabled')}
+              </span>
             </div>
           ))}
           {!rows.length && (
-            <p>No recorded {mining ? 'mining tools or controllers' : 'weapons or utilities'}.</p>
+            <p>
+              {l10n('loadout.text.noRecorded')}
+              {mining
+                ? l10n('loadout.text.miningToolsControllers')
+                : l10n('loadout.text.weaponsUtilities')}
+              .
+            </p>
           )}
         </div>
       </div>
       <small className="ops-muted">
-        {info.stale ? 'Loadout changed · cached configuration' : 'Last recorded configuration'} ·
-        not firing/ammunition telemetry
+        {info.stale
+          ? l10n('loadout.text.loadoutChangedCached')
+          : l10n('loadout.text.lastRecordedConfiguration')}
+        {l10n('loadout.text.notFiringAmmunition')}
       </small>
     </Card>
   );
@@ -290,6 +329,7 @@ const eventName: Record<string, string> = {
   Interdiction: 'Interdiction',
 };
 function ActivityList({ rows }: { rows: OperationRecord[] }) {
+  const { t: l10n } = useTranslation('combat');
   return (
     <div className="ops-event-list ops-scroll">
       {rows.length ? (
@@ -304,13 +344,13 @@ function ActivityList({ rows }: { rows: OperationRecord[] }) {
                   : r.data.Ship
                     ? shipName(r.data.Ship)
                     : r.event === 'ShipTargeted' && r.data.TargetLocked === false
-                      ? 'Target lock lost'
+                      ? l10n('activityList.text.targetLockLost')
                       : r.system}
               </small>
             </div>
             <strong>
               {r.event === 'MiningRefined'
-                ? '1 unit'
+                ? l10n('activityList.text.unit')
                 : numeric(r.data.Count)
                   ? r.data.Count
                   : numeric(r.data.TotalReward)
@@ -320,14 +360,14 @@ function ActivityList({ rows }: { rows: OperationRecord[] }) {
                       : numeric(r.data.Amount)
                         ? credits(r.data.Amount)
                         : r.event === 'CollectCargo'
-                          ? 'Quantity unreported'
+                          ? l10n('activityList.text.quantityUnreported')
                           : '—'}
             </strong>
             <time>{observed(r.timestamp)}</time>
           </div>
         ))
       ) : (
-        <p>No recorded activity in this context.</p>
+        <p>{l10n('activityList.text.noRecordedActivity')}</p>
       )}
     </div>
   );
@@ -341,9 +381,10 @@ function Preferences({
   save: (p: CockpitPreferences) => void;
   mining?: boolean;
 }) {
+  const { t: l10n } = useTranslation('combat');
   return (
     <fieldset className="ops-preferences">
-      <legend>Cockpit preferences</legend>
+      <legend>{l10n('preferences.text.cockpitPreferences')}</legend>
       {(
         [
           ['auto_start', 'Auto-start sessions'],
@@ -364,7 +405,7 @@ function Preferences({
         </label>
       ))}
       <label>
-        Recent history{' '}
+        {l10n('preferences.text.recentHistory')}{' '}
         <select
           value={prefs.retention}
           onChange={(e) => save({ ...prefs, retention: Number(e.target.value) })}
@@ -377,7 +418,7 @@ function Preferences({
       {mining && (
         <>
           <label>
-            Total collector capacity override
+            {l10n('preferences.text.totalCollectorCapacity')}
             <input
               type="number"
               min="1"
@@ -392,7 +433,7 @@ function Preferences({
             />
           </label>
           <label>
-            Collector lifetime override (seconds)
+            {l10n('preferences.text.collectorLifetimeOverride')}
             <input
               type="number"
               min="1"
@@ -422,13 +463,11 @@ function Preferences({
               })
             }
           />
-          Show {key}
+          {l10n('preferences.text.show')}
+          {key}
         </label>
       ))}
-      <p>
-        Speech also requires Voice Announcements to be enabled and the matching Mining/Other event
-        options. Existing voice/output assignments are retained.
-      </p>
+      <p>{l10n('preferences.text.speechAlsoRequires')}</p>
     </fieldset>
   );
 }
@@ -447,11 +486,16 @@ function SessionSummary({
   prefs: CockpitPreferences;
   children?: ReactNode;
 }) {
+  const { t: l10n } = useTranslation('combat');
   const counts = session.counts,
     estimate = valuation(c, session, now);
   return (
     <Card
-      title={kind === 'mining' ? 'Mining Session' : 'Combat Session'}
+      title={
+        kind === 'mining'
+          ? l10n('sessionSummary.title.miningSession')
+          : l10n('sessionSummary.title.combatSession')
+      }
       icon={Clock}
       detail={
         <time>
@@ -463,22 +507,31 @@ function SessionSummary({
       <div className="ops-metrics">
         {kind === 'mining' ? (
           <>
-            <Metric label="Prospected reports" value={counts.prospected ?? 0} />
-            <Metric label="Reported motherlodes" value={counts.motherlodes ?? 0} />
-            <Metric label="Asteroids cracked" value={counts.cracked ?? 0} />
-            <Metric label="Refined units" value={counts.refined ?? 0} />
             <Metric
-              label="Cargo pickups"
+              label={l10n('sessionSummary.label.prospectedReports')}
+              value={counts.prospected ?? 0}
+            />
+            <Metric
+              label={l10n('sessionSummary.label.reportedMotherlodes')}
+              value={counts.motherlodes ?? 0}
+            />
+            <Metric
+              label={l10n('sessionSummary.label.asteroidsCracked')}
+              value={counts.cracked ?? 0}
+            />
+            <Metric label={l10n('sessionSummary.label.refinedUnits')} value={counts.refined ?? 0} />
+            <Metric
+              label={l10n('sessionSummary.label.cargoPickups')}
               value={counts.pickups ?? 0}
               detail={counts.unknown_pickup_quantity ? 'Some quantities unreported' : undefined}
             />
             <Metric
-              label="Estimated refined value"
+              label={l10n('sessionSummary.label.estimatedRefinedValue')}
               value={prefs.estimates ? credits(estimate.refined) : 'Estimates off'}
               detail={estimate.refinedPartial ? 'Partial · some prices missing' : undefined}
             />
             <Metric
-              label="Estimated refined value / h"
+              label={l10n('sessionSummary.label.estimatedRefinedValueH')}
               value={
                 prefs.estimates
                   ? estimate.perHour == null && estimate.refined != null
@@ -490,37 +543,52 @@ function SessionSummary({
           </>
         ) : (
           <>
-            <Metric label="Bounties awarded" value={credits(counts.bounty_credits ?? 0)} />
-            <Metric label="Bonds awarded" value={credits(counts.bond_credits ?? 0)} />
-            <Metric label="Bounties redeemed" value={credits(counts.bounty_redeemed ?? 0)} />
-            <Metric label="Bonds redeemed" value={credits(counts.bonds_redeemed ?? 0)} />
-            <Metric label="Confirmed PvP kills" value={counts.pvp_kills ?? 0} />
-            <Metric label="Own losses" value={counts.own_losses ?? 0} />
+            <Metric
+              label={l10n('sessionSummary.label.bountiesAwarded')}
+              value={credits(counts.bounty_credits ?? 0)}
+            />
+            <Metric
+              label={l10n('sessionSummary.label.bondsAwarded')}
+              value={credits(counts.bond_credits ?? 0)}
+            />
+            <Metric
+              label={l10n('sessionSummary.label.bountiesRedeemed')}
+              value={credits(counts.bounty_redeemed ?? 0)}
+            />
+            <Metric
+              label={l10n('sessionSummary.label.bondsRedeemed')}
+              value={credits(counts.bonds_redeemed ?? 0)}
+            />
+            <Metric
+              label={l10n('sessionSummary.label.confirmedPvpKills')}
+              value={counts.pvp_kills ?? 0}
+            />
+            <Metric label={l10n('sessionSummary.label.ownLosses')} value={counts.own_losses ?? 0} />
           </>
         )}
       </div>
       {!session.started && (
-        <p className="ops-muted">
-          Session inactive. Start manually or enable auto-start for the next activity.
-        </p>
+        <p className="ops-muted">{l10n('sessionSummary.text.sessionInactiveStart')}</p>
       )}
       {children}
       {kind === 'combat' && (
-        <small className="ops-muted">
-          Award events are not a total kill counter. Unredeemed wallet totals are not inferred.
-        </small>
+        <small className="ops-muted">{l10n('sessionSummary.text.awardEventsNot')}</small>
       )}
       {prefs.estimates && kind === 'mining' && (
         <small className="ops-muted">
           {estimate.source
-            ? `${estimate.source} · estimate, not earned credits${estimate.partial ? ` · Missing: ${estimate.missing.join(', ')}` : ''}`
-            : 'No matching recorded market prices. Value unavailable.'}
+            ? l10n('sessionSummary.text.estimateNotEarned', {
+                source: estimate.source,
+                value: estimate.partial ? ` · Missing: ${estimate.missing.join(', ')}` : '',
+              })
+            : l10n('sessionSummary.text.noMatchingRecorded')}
         </small>
       )}
     </Card>
   );
 }
 function CombatChart({ rows, now }: { rows: OperationRecord[]; now: number }) {
+  const { t: l10n } = useTranslation('combat');
   const buckets = Array.from({ length: 10 }, (_, i) => {
     const end = now - (9 - i) * 120000;
     const events = rows.filter(
@@ -538,7 +606,7 @@ function CombatChart({ rows, now }: { rows: OperationRecord[]; now: number }) {
       <svg
         viewBox="0 0 400 95"
         role="img"
-        aria-label="Retained combat activity in the last twenty minutes"
+        aria-label={l10n('combatChart.accessible.retainedCombatActivity')}
       >
         {buckets.flatMap((b, i) =>
           Object.entries(b).map(([k, v], j) => (
@@ -553,13 +621,13 @@ function CombatChart({ rows, now }: { rows: OperationRecord[]; now: number }) {
           )),
         )}
         <text x="0" y="94">
-          −20 min
+          {l10n('combatChart.text.min')}
         </text>
         <text x="365" y="94">
-          Now
+          {l10n('combatChart.text.now')}
         </text>
       </svg>
-      <small>Bounty awards · Bond awards · PvP events (retained records)</small>
+      <small>{l10n('combatChart.text.bountyAwardsBond')}</small>
     </div>
   );
 }
@@ -572,6 +640,7 @@ export function OperationsCockpit({
   demo: boolean;
   kind: OperationKind;
 }) {
+  const { t: l10n } = useTranslation(['combat', 'common']);
   const watching = useApp(
       (s) => s.snapshot?.connection.status === 'Watching' && s.snapshot.state.active === c?.id,
     ),
@@ -630,22 +699,26 @@ export function OperationsCockpit({
   const controls = (
     <>
       <button disabled={!c || combatRunning} onClick={() => void action('start')}>
-        {combatRunning ? 'Session running' : 'Start session'}
+        {combatRunning
+          ? l10n('operationsCockpit.action.sessionRunning')
+          : l10n('operationsCockpit.action.startSession')}
       </button>
       <button disabled={!c} onClick={() => void action('reset')}>
         <RefreshCw size={14} />
-        Reset session
+        {l10n('operationsCockpit.action.resetSession')}
       </button>
       <button disabled={!c} onClick={() => void action('stop')}>
-        Stop
+        {l10n('operationsCockpit.action.stop')}
       </button>
       <button onClick={() => setSettings(!settings)} aria-expanded={settings}>
         <Settings2 size={15} />
-        Cockpit settings
+        {l10n('operationsCockpit.action.cockpitSettings')}
       </button>
       <small>
-        {c?.system?.StarSystem ?? 'System unavailable'} ·{' '}
-        {telemetry.stamp ? `Status ${observed(telemetry.stamp)}` : 'No status timestamp'}
+        {c?.system?.StarSystem ?? l10n('operationsCockpit.text.systemUnavailable')} ·{' '}
+        {telemetry.stamp
+          ? l10n('operationsCockpit.text.status', { value: observed(telemetry.stamp) })
+          : l10n('operationsCockpit.text.noStatusTimestamp')}
       </small>
     </>
   );
@@ -657,16 +730,22 @@ export function OperationsCockpit({
       <header className="ops-heading">
         <div>
           {kind === 'mining' ? <Pickaxe size={30} /> : <Swords size={30} />}
-          <h1>{kind === 'mining' ? 'Live Mining' : 'Combat Operations'}</h1>
+          <h1>
+            {kind === 'mining'
+              ? l10n('operationsCockpit.heading.liveMining')
+              : l10n('operationsCockpit.heading.combatOperations')}
+          </h1>
         </div>
         <span className={`ops-connection ${telemetry.available ? 'ops-live' : 'ops-muted'}`}>
           <Radio size={14} />
           {telemetry.label}
         </span>
       </header>
-      {demo && <p className="ops-simulation">SIMULATED REPLAY · not live game telemetry</p>}
+      {demo && (
+        <p className="ops-simulation">{l10n('operationsCockpit.text.simulatedReplayNot')}</p>
+      )}
       {kind === 'combat' && (
-        <nav className="ops-tabs" aria-label="Combat views">
+        <nav className="ops-tabs" aria-label={l10n('operationsCockpit.accessible.combatViews')}>
           {['Live Combat', 'Targets', 'Bounties', 'History'].map((name) => (
             <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
               {name}
@@ -686,28 +765,31 @@ export function OperationsCockpit({
       )}
       {error && <p role="alert">{error}</p>}
       {!c ? (
-        <Card title="No Commander selected">
-          <p>Select a Commander or connect the journal folder.</p>
+        <Card title={l10n('operationsCockpit.title.noCommanderSelected')}>
+          <p>{l10n('operationsCockpit.text.selectCommanderConnect')}</p>
         </Card>
       ) : kind === 'mining' ? (
         <>
           <div className="ops-mining-top">
             <Card
-              title="Current Prospected Asteroid"
+              title={l10n('operationsCockpit.title.currentProspectedAsteroid')}
               icon={Crosshair}
               className="ops-asteroid"
-              detail={<small>LAST REPORTED</small>}
+              detail={<small>{l10n('operationsCockpit.text.lastReported')}</small>}
             >
               <div className="ops-asteroid-art">
                 <div className="ops-scan-reticle" aria-hidden="true" />
-                <small>Illustrative artwork · not a scanned model</small>
+                <small>{l10n('operationsCockpit.text.illustrativeArtworkNot')}</small>
               </div>
               {report ? (
                 <>
                   <div className="ops-metrics">
-                    <Metric label="Content classification" value={contentClass(report)} />
                     <Metric
-                      label="Remaining · snapshot"
+                      label={l10n('operationsCockpit.label.contentClassification')}
+                      value={contentClass(report)}
+                    />
+                    <Metric
+                      label={l10n('operationsCockpit.label.remainingSnapshot')}
                       value={
                         pct(report.Remaining) === null
                           ? 'Not reported'
@@ -715,7 +797,7 @@ export function OperationsCockpit({
                       }
                     />
                     <Metric
-                      label="Core report"
+                      label={l10n('operationsCockpit.label.coreReport')}
                       value={
                         report.MotherlodeMaterial
                           ? commodityName(
@@ -727,27 +809,35 @@ export function OperationsCockpit({
                     />
                   </div>
                   <p className="ops-muted">
-                    Prospected {observed(report.timestamp)}
-                    {ageMs(report.timestamp, now) > 120000 ? ' · older snapshot' : ''}
+                    {l10n('operationsCockpit.text.prospected')}
+                    {observed(report.timestamp)}
+                    {ageMs(report.timestamp, now) > 120000
+                      ? l10n('operationsCockpit.text.olderSnapshot')
+                      : ''}
                   </p>
                 </>
               ) : (
-                <p className="ops-empty">Awaiting a prospector report in this system and ship.</p>
+                <p className="ops-empty">
+                  {l10n('operationsCockpit.text.awaitingProspectorReport')}
+                </p>
               )}
               <div className="ops-key-values">
                 <span>
-                  System <b>{c.system?.StarSystem ?? 'Unknown'}</b>
+                  {l10n('operationsCockpit.text.system')}
+                  <b>{c.system?.StarSystem ?? l10n('common:status.unknown')}</b>
                 </span>
                 <span>
-                  Body / ring <b>{miningLocation(c).body}</b>
+                  {l10n('operationsCockpit.text.bodyRing')}
+                  <b>{miningLocation(c).body}</b>
                 </span>
                 <span>
-                  Reserve level <b>{miningLocation(c).reserve}</b>
+                  {l10n('operationsCockpit.text.reserveLevel')}
+                  <b>{miningLocation(c).reserve}</b>
                 </span>
               </div>
             </Card>
             <div className="ops-mining-readout">
-              <Card title="Prospector Readout" icon={Pickaxe}>
+              <Card title={l10n('operationsCockpit.title.prospectorReadout')} icon={Pickaxe}>
                 <div className="ops-scroll">
                   {materials.length ? (
                     materials.map((r, i) => (
@@ -757,18 +847,19 @@ export function OperationsCockpit({
                       </div>
                     ))
                   ) : (
-                    <p>No reported composition.</p>
+                    <p>{l10n('operationsCockpit.text.noReportedComposition')}</p>
                   )}
                 </div>
-                <p className="ops-muted">
-                  Material proportions as reported; no synthetic remainder.
-                </p>
+                <p className="ops-muted">{l10n('operationsCockpit.text.materialProportionsAs')}</p>
               </Card>
-              <Card title="Limpets" icon={Boxes}>
+              <Card title={l10n('operationsCockpit.title.limpets')} icon={Boxes}>
                 <div className="ops-metrics">
-                  <Metric label="Recorded cargo" value={limpet ?? 'Unavailable'} />
                   <Metric
-                    label="Estimated active collectors"
+                    label={l10n('operationsCockpit.label.recordedCargo')}
+                    value={limpet ?? 'Unavailable'}
+                  />
+                  <Metric
+                    label={l10n('operationsCockpit.label.estimatedActiveCollectors')}
                     value={
                       collectors.count == null
                         ? 'Unknown'
@@ -783,8 +874,8 @@ export function OperationsCockpit({
                     }
                   />
                 </div>
-                <small title="Based on observed launches and the shortest known lifetime. Early destruction and targeted one-shot collection are not reported.">
-                  Timed estimate; early losses unreported. Multi-controller capacity is shared.
+                <small title={l10n('operationsCockpit.title.basedObservedLaunches')}>
+                  {l10n('operationsCockpit.text.timedEstimateEarly')}
                 </small>
               </Card>
             </div>
@@ -799,26 +890,29 @@ export function OperationsCockpit({
           )}
           <div className="ops-bottom">
             {show('activity') && (
-              <Card title="Recent Mining Activity" icon={Activity}>
+              <Card title={l10n('operationsCockpit.title.recentMiningActivity')} icon={Activity}>
                 <ActivityList rows={rows} />
               </Card>
             )}
             {show('cargo') && (
-              <Card title="Refined Units & Cargo" icon={Boxes}>
-                <h3>Session refined units</h3>
+              <Card title={l10n('operationsCockpit.title.refinedUnitsCargo')} icon={Boxes}>
+                <h3>{l10n('operationsCockpit.heading.sessionRefinedUnits')}</h3>
                 {Object.entries(session.refined).length ? (
                   Object.entries(session.refined).map(([symbol, count]) => (
                     <p className="ops-cargo-row" key={symbol}>
                       <span>{commodityName(symbol)}</span>
                       <b>
-                        {count} {count === 1 ? 'unit' : 'units'}
+                        {count}{' '}
+                        {count === 1
+                          ? l10n('operationsCockpit.text.unit')
+                          : l10n('operationsCockpit.text.units')}
                       </b>
                     </p>
                   ))
                 ) : (
-                  <p>No recorded refinery completions.</p>
+                  <p>{l10n('operationsCockpit.text.noRecordedRefinery')}</p>
                 )}
-                <h3>Last reported cargo</h3>
+                <h3>{l10n('operationsCockpit.heading.lastReportedCargo')}</h3>
                 <div className="ops-scroll ops-cargo-list">
                   {cargo ? (
                     cargo.map((r, i) => (
@@ -831,14 +925,15 @@ export function OperationsCockpit({
                       </p>
                     ))
                   ) : (
-                    <p>Cargo inventory unavailable for this ship.</p>
+                    <p>{l10n('operationsCockpit.text.cargoInventoryUnavailable')}</p>
                   )}
                 </div>
-                <p className="ops-muted">Refinery bin fill / fragment count: unavailable</p>
+                <p className="ops-muted">{l10n('operationsCockpit.text.refineryBinFill')}</p>
                 {prefs.estimates && (
                   <p>
-                    Estimated cargo value <b>{credits(est.cargo)}</b>
-                    {est.cargoPartial ? ' · partial estimate' : ''}
+                    {l10n('operationsCockpit.text.estimatedCargoValue')}
+                    <b>{credits(est.cargo)}</b>
+                    {est.cargoPartial ? l10n('operationsCockpit.text.partialEstimate') : ''}
                   </p>
                 )}
               </Card>
@@ -869,69 +964,77 @@ export function OperationsCockpit({
                 title: 'Current Scanned Target',
                 content: (
                   <Card
-                    title="Current Scanned Target"
+                    title={l10n('operationsCockpit.title.currentScannedTarget')}
                     icon={Crosshair}
                     className="ops-target"
-                    detail={<small>LAST REPORTED</small>}
+                    detail={<small>{l10n('operationsCockpit.text.lastReported')}</small>}
                   >
                     {target ? (
                       <>
                         <div className="ops-target-art">
                           <ShipArtwork symbol={String(target.Ship ?? '')} />
-                          <small>Illustrative hull artwork · not a live camera</small>
+                          <small>{l10n('operationsCockpit.text.illustrativeHullArtwork')}</small>
                         </div>
                         <h3>{shipName(target.Ship)}</h3>
                         <div className="ops-target-grid">
                           <div>
                             <p>
-                              Pilot{' '}
-                              <b>{target.PilotName_Localised ?? target.PilotName ?? 'Unscanned'}</b>
+                              {l10n('operationsCockpit.text.pilot')}{' '}
+                              <b>
+                                {target.PilotName_Localised ??
+                                  target.PilotName ??
+                                  l10n('operationsCockpit.text.unscanned')}
+                              </b>
                             </p>
                             <p>
-                              Combat rank <b>{target.PilotRank ?? 'Unscanned'}</b>
+                              {l10n('operationsCockpit.text.combatRank')}
+                              <b>{target.PilotRank ?? l10n('operationsCockpit.text.unscanned')}</b>
                             </p>
                             <p>
-                              Legal status <b>{target.LegalStatus ?? 'Unscanned'}</b>
+                              {l10n('operationsCockpit.text.legalStatus')}
+                              <b>
+                                {target.LegalStatus ?? l10n('operationsCockpit.text.unscanned')}
+                              </b>
                             </p>
                             <p>
-                              Faction <b>{target.Faction ?? 'Unscanned'}</b>
+                              {l10n('operationsCockpit.text.faction')}
+                              <b>{target.Faction ?? l10n('operationsCockpit.text.unscanned')}</b>
                             </p>
                             <p>
-                              Bounty{' '}
+                              {l10n('operationsCockpit.text.bounty')}{' '}
                               <b>
                                 {numeric(target.Bounty)
                                   ? credits(target.Bounty)
-                                  : 'Unscanned / unavailable'}
+                                  : l10n('operationsCockpit.text.unscannedUnavailable')}
                               </b>
                             </p>
                             <small>
-                              Scan stage {target.ScanStage ?? 0}/3 · {observed(target.timestamp)}
-                              {target.stale ? ' · stale snapshot' : ''}
+                              {l10n('operationsCockpit.text.scanStage')}
+                              {target.ScanStage ?? 0}/3 · {observed(target.timestamp)}
+                              {target.stale ? l10n('operationsCockpit.text.staleSnapshot') : ''}
                             </small>
                           </div>
                           <div>
                             <Meter
-                              label="Target shields · last reported"
+                              label={l10n('operationsCockpit.label.targetShieldsLast')}
                               value={pct(target.ShieldHealth)}
                             />
                             <Meter
-                              label="Target hull · last reported"
+                              label={l10n('operationsCockpit.label.targetHullLast')}
                               value={pct(target.HullHealth)}
                               tone="amber"
                             />
                             {target.SubSystem && (
                               <p>
                                 {target.SubSystem_Localised ?? target.SubSystem} ·{' '}
-                                {pct(target.SubSystemHealth) ?? 'Unknown'}%
+                                {pct(target.SubSystemHealth) ?? l10n('common:status.unknown')}%
                               </p>
                             )}
                           </div>
                         </div>
                       </>
                     ) : (
-                      <p className="ops-empty">
-                        No current target lock. Select and scan a ship in Elite.
-                      </p>
+                      <p className="ops-empty">{l10n('operationsCockpit.text.noCurrentTarget')}</p>
                     )}
                   </Card>
                 ),
@@ -961,7 +1064,7 @@ export function OperationsCockpit({
                 id: 'activity' as const,
                 title: 'Recent Combat Events',
                 content: (
-                  <Card title="Recent Combat Events">
+                  <Card title={l10n('operationsCockpit.title.recentCombatEvents')}>
                     <ActivityList rows={rows} />
                   </Card>
                 ),
@@ -970,7 +1073,7 @@ export function OperationsCockpit({
                 id: 'history' as const,
                 title: 'Recent Scans · Not Live Contacts',
                 content: (
-                  <Card title="Recent Scans · Not Live Contacts" icon={Ship}>
+                  <Card title={l10n('operationsCockpit.title.recentScansNot')} icon={Ship}>
                     <TargetList targets={ops.targets} />
                   </Card>
                 ),
@@ -993,13 +1096,13 @@ export function OperationsCockpit({
           />
         </>
       ) : tab === 'Targets' ? (
-        <Card title="Recent Scans · Not Live Contacts" icon={Ship}>
+        <Card title={l10n('operationsCockpit.title.recentScansNot')} icon={Ship}>
           <TargetList targets={ops.targets} />
         </Card>
       ) : tab === 'Bounties' ? (
         <>
           <SessionSummary kind={kind} session={session} c={c} now={sessionNow} prefs={prefs} />
-          <Card title="Awards & Redemptions">
+          <Card title={l10n('operationsCockpit.title.awardsRedemptions')}>
             <ActivityList
               rows={rows.filter((r) =>
                 ['Bounty', 'FactionKillBond', 'CapShipBond', 'RedeemVoucher'].includes(r.event),
@@ -1009,7 +1112,7 @@ export function OperationsCockpit({
         </>
       ) : (
         <>
-          <Card title="Completed Combat Sessions" icon={Clock}>
+          <Card title={l10n('operationsCockpit.title.completedCombatSessions')} icon={Clock}>
             <div className="ops-scroll ops-session-history">
               {ops.sessions
                 .filter((r) => r.kind === 'combat')
@@ -1022,50 +1125,61 @@ export function OperationsCockpit({
                         {new Date(r.session.ended ?? '').toLocaleString()}
                       </b>
                       <small>
-                        Bounties awarded {credits(r.session.counts.bounty_credits ?? 0)} · Bonds
-                        awarded {credits(r.session.counts.bond_credits ?? 0)}
+                        {l10n('operationsCockpit.message.bountiesAwarded', {
+                          value: credits(r.session.counts.bounty_credits ?? 0),
+                          value2: credits(r.session.counts.bond_credits ?? 0),
+                        })}
                       </small>
                       <small>
-                        Bounties redeemed {credits(r.session.counts.bounty_redeemed ?? 0)} · Bonds
-                        redeemed {credits(r.session.counts.bonds_redeemed ?? 0)}
+                        {l10n('operationsCockpit.message.bountiesRedeemed', {
+                          value: credits(r.session.counts.bounty_redeemed ?? 0),
+                          value2: credits(r.session.counts.bonds_redeemed ?? 0),
+                        })}
                       </small>
                     </div>
                   </div>
                 ))}
               {!ops.sessions.some((r) => r.kind === 'combat') && (
-                <p className="ops-empty">No completed combat sessions recorded.</p>
+                <p className="ops-empty">{l10n('operationsCockpit.text.noCompletedCombat')}</p>
               )}
             </div>
           </Card>
-          <Card title="Recorded Operations History">
+          <Card title={l10n('operationsCockpit.title.recordedOperationsHistory')}>
             <ActivityList rows={ops.recent.filter((r) => r.kind === kind)} />
           </Card>
         </>
       )}
       {kind === 'mining' && show('history') && (
         <details className="ops-history">
-          <summary>Session history ({ops.sessions.filter((s) => s.kind === kind).length})</summary>
+          <summary>
+            {l10n('operationsCockpit.message.sessionHistory', {
+              length: ops.sessions.filter((s) => s.kind === kind).length,
+            })}
+          </summary>
           {ops.sessions
             .filter((s) => s.kind === kind)
             .map((r, i) => (
               <p key={i}>
-                {r.system} · {observed(r.session.started ?? undefined)} —{' '}
-                {observed(r.session.ended ?? undefined)} · {r.session.counts.refined ?? 0} refined
-                units
+                {l10n('operationsCockpit.message.refinedUnits', {
+                  system: r.system,
+                  value2: observed(r.session.started ?? undefined),
+                  value3: ' ',
+                  value4: observed(r.session.ended ?? undefined),
+                  value5: r.session.counts.refined ?? 0,
+                })}
               </p>
             ))}
         </details>
       )}
       <p className="ops-footnote">
         <Info size={14} />
-        LIVE means a recent matching status report. Asteroid, target, hull, loadout and inventory
-        values are last reported. Collector counts are timed estimates. No live heat %, refinery
-        bins or complete nearby contacts are supplied.
+        {l10n('operationsCockpit.text.liveMeansRecent')}
       </p>
     </div>
   );
 }
 function TargetList({ targets }: { targets: OperationFields[] }) {
+  const { t: l10n } = useTranslation('combat');
   return (
     <div className="ops-target-list ops-scroll">
       {targets.length ? (
@@ -1075,19 +1189,19 @@ function TargetList({ targets }: { targets: OperationFields[] }) {
             <div>
               <b>{shipName(r.Ship)}</b>
               <small>
-                {r.PilotName_Localised ?? r.PilotName ?? 'Pilot unscanned'} · stage{' '}
-                {r.ScanStage ?? 0}/3
+                {r.PilotName_Localised ?? r.PilotName ?? l10n('targetList.text.pilotUnscanned')}
+                {l10n('targetList.text.stage')} {r.ScanStage ?? 0}/3
               </small>
             </div>
             <span className={r.LegalStatus === 'Wanted' ? 'ops-red' : ''}>
-              {r.LegalStatus ?? 'Unscanned'}
+              {r.LegalStatus ?? l10n('targetList.text.unscanned')}
             </span>
             <span>{numeric(r.Bounty) ? credits(r.Bounty) : '—'}</span>
             <time>{observed(r.timestamp)}</time>
           </div>
         ))
       ) : (
-        <p>No target scan reports recorded.</p>
+        <p>{l10n('targetList.text.noTargetScan')}</p>
       )}
     </div>
   );
@@ -1101,6 +1215,7 @@ export function MiningWorkspace({
   demo: boolean;
   enabled: boolean;
 }) {
+  const { t: l10n } = useTranslation('combat');
   const scope = `${demo ? 'replay' : 'live'}:${c?.id ?? 'none'}`;
   const [error, setError] = useState('');
   const [view, setView] = useState<'Locations' | 'Live Mining'>(() =>
@@ -1122,7 +1237,10 @@ export function MiningWorkspace({
   }, [scope]);
   return (
     <>
-      <nav className="ops-tabs ops-workspace-tabs" aria-label="Mining workspace">
+      <nav
+        className="ops-tabs ops-workspace-tabs"
+        aria-label={l10n('miningWorkspace.accessible.miningWorkspace')}
+      >
         <button
           aria-pressed={view === 'Live Mining'}
           onClick={() => {
@@ -1132,7 +1250,7 @@ export function MiningWorkspace({
             );
           }}
         >
-          Live Mining
+          {l10n('miningWorkspace.action.liveMining')}
         </button>
         <button
           aria-pressed={view === 'Locations'}
@@ -1143,7 +1261,7 @@ export function MiningWorkspace({
             );
           }}
         >
-          Locations & Searches
+          {l10n('miningWorkspace.action.locationsSearches')}
         </button>
       </nav>
       {error && <p role="alert">{error}</p>}

@@ -1,0 +1,591 @@
+{
+  "engineerDistance": {
+    "title": {
+      "straightLineSystem": "Straight-line system distance from your current journal position; not a jump route or station arrival distance."
+    },
+    "text": {
+      "distanceUnavailable": "Distance unavailable",
+      "ly": "{{distance}} LY"
+    }
+  },
+  "engineerPlans": {
+    "title": {
+      "engineerLocationsBlueprints": "Engineer Locations & Blueprints"
+    },
+    "placeholder": {
+      "searchEngineerSystem": "Search engineer, system or requirement…"
+    },
+    "text": {
+      "reference": "Reference ",
+      "inaraEngineerRequirements": "Inara engineer requirements",
+      "referralGradesGenerally": ". Referral grades are generally G3–G4; check the actual invitation. Only EngineerProgress establishes actual access.",
+      "accessUnknown": "Access unknown",
+      "meetingDiscovery": "MEETING / DISCOVERY",
+      "unlockRequirement": "UNLOCK REQUIREMENT",
+      "referralAnotherEngineer": "REFERRAL TO ANOTHER ENGINEER",
+      "rankRequirement": "Rank requirement:",
+      "notRecorded": "Not recorded",
+      "recordedRankMeets": "Recorded rank meets this condition",
+      "recordedRankBelow": "Recorded rank below requirement"
+    },
+    "accessible": {
+      "locations": "Locations {{label}}",
+      "referenceFor": "Reference for {{name}}"
+    }
+  },
+  "engineerPortrait": {
+    "accessible": {
+      "portraitUnavailableFor": "Portrait unavailable for {{name}}"
+    },
+    "alt": {
+      "portrait": "{{name}} portrait"
+    }
+  },
+  "engineerRequirements": {
+    "accessible": {
+      "unlockRequirementsFor": "Unlock requirements for {{name}}"
+    },
+    "heading": {
+      "unlock": "To unlock"
+    },
+    "text": {
+      "provide": "Provide ",
+      "visit": "Visit ",
+      "invitationConditions": "Invitation conditions",
+      "referral": " and referral",
+      "partialDeliveriesTask": "Partial deliveries and task completion are not confirmed by these records.",
+      "viewRequirementsInara": "View requirements on Inara",
+      "invitationRecordedPartial": "Invitation recorded. Partial deliveries and task completion are not confirmed by these records; access updates when the journal reports Unlocked.",
+      "unlockRequirementsNot": "Unlock requirements are not in the bundled reference. Check this engineer in game or on Inara."
+    },
+    "message": {
+      "referralAnotherEngineer": "Referral to another engineer: {{referral}}"
+    }
+  },
+  "engineerServices": {
+    "accessible": {
+      "engineeringTypesFor": "Engineering types for {{name}}"
+    },
+    "heading": {
+      "suitWeaponUpgrades": "Suit & weapon upgrades",
+      "engineeringTypes": "Engineering types"
+    },
+    "text": {
+      "engineeringTypesNot": "Engineering types not in the bundled reference."
+    }
+  },
+  "engineerPinnedBlueprint": {
+    "accessible": {
+      "for": "{{value}}{{value2}} for {{name}}",
+      "manualBlueprintFor": "{{value}}Manual blueprint for {{name}}"
+    },
+    "option": {
+      "noneRecorded": "None recorded",
+      "otherEnterManually": "Other / enter manually…"
+    },
+    "placeholder": {
+      "moduleBlueprintName": "Module and blueprint name"
+    },
+    "text": {
+      "savedUpgrade": "Saved upgrade",
+      "pinned": "Pinned"
+    }
+  },
+  "status": {
+    "text": {
+      "accessG": " · Access G{{c}}"
+    }
+  },
+  "engineeringWorkbench": {
+    "accessible": {
+      "engineersSections": "Engineers sections",
+      "engineeringSystem": "Engineering system"
+    },
+    "heading": {
+      "pinnedBlueprints": "Pinned Blueprints",
+      "suggestedProgression": "Suggested progression"
+    },
+    "text": {
+      "localPlansPer": "Local plans per Commander. Match these to your in-game pins.",
+      "planNextUpgrade": "Plan your next upgrade ·",
+      "cmdr": "CMDR {{name}} · {{mode}}",
+      "selectCommander": "Select a Commander",
+      "simulated": " · SIMULATED",
+      "engineeringFocus": "Engineering focus",
+      "inaraReference": "Inara reference",
+      "verified": "· verified ",
+      "solidLinesReal": ". Solid lines = real referrals. Suggested order is advisory. Missing journal history = unknown.",
+      "blueprintPins": "Blueprint pins: ",
+      "loadingSavedEngineering": "Loading saved engineering plans…",
+      "savingLocalPlan": "Saving local plan…",
+      "unlocked": "Unlocked",
+      "invited": "Invited",
+      "independentRootsAlternatives": "Independent roots are alternatives, not referrals. Select a node for its requirements and maximum services.",
+      "unlockRequirementsEvidence": "Unlock Requirements · evidence checklist",
+      "invitedNotUnlocked": "Invited is not Unlocked. Local checks never change game access. Journal counters may be historical snapshots.",
+      "guidanceNextSteps": "Guidance & Next Steps",
+      "nextBestAction": "NEXT BEST ACTION",
+      "prerequisitesFirstThen": "Prerequisites first, then recorded access, outstanding checks and straight-line distance. No route or drop guarantee.",
+      "providesSelectedUpgrades": "Provides selected upgrades",
+      "requiredReferralAncestor": "Required referral ancestor",
+      "outstandingUnknownChecks": "outstanding / unknown checks"
+    },
+    "action": {
+      "shipEngineers": "Ship engineers",
+      "odysseyEngineers": "Odyssey engineers",
+      "saveFocusGoal": "Save focus goal",
+      "reloadPins": "Reload pins",
+      "reloadSavedPlans": "Reload saved plans",
+      "addUnlockGoal": "Add unlock goal",
+      "materialsTradePlanner": "Materials & trade planner",
+      "findTraders": "Find traders",
+      "galaxyInformation": "Galaxy information"
+    },
+    "title": {
+      "engineerUnlockTree": "Engineer Unlock Tree",
+      "selectedEngineer": "Selected Engineer"
+    }
+  },
+  "unlockGraph": {
+    "accessible": {
+      "scrollableEngineerReferral": "Scrollable engineer referral graph",
+      "selectEngineer": "Select engineer {{name}}"
+    },
+    "text": {
+      "services": " · +{{value}} services",
+      "from": "From {{value}}",
+      "independentDiscovery": "Independent discovery",
+      "referralAncestor": " · Referral ancestor"
+    }
+  },
+  "requirementCard": {
+    "accessible": {
+      "requirement": "Requirement {{text}}",
+      "manualAmountFor": "Manual amount for {{text}}"
+    },
+    "text": {
+      "conditionEstablished": "✓ Condition established",
+      "requirementPending": "Requirement pending",
+      "completionUnknown": "Completion unknown",
+      "required": " · Required {{value}}",
+      "recorded": " · Recorded {{value}}",
+      "progressUnknown": " · Progress unknown",
+      "missing": " · Missing {{value}}",
+      "manualNoteConflicts": "Manual note conflicts with journal or derived evidence. Both are preserved; review the manual entry.",
+      "manualTracking": "Manual tracking ",
+      "saved": "· saved",
+      "localCompletion": "Local completion",
+      "recordedAmount": "Recorded amount",
+      "evidenceNote": "Evidence note"
+    },
+    "action": {
+      "saveManualRecord": "Save manual record",
+      "clearManualRecord": "Clear manual record"
+    },
+    "option": {
+      "manuallyCompleted": "Manually completed",
+      "manuallyIncomplete": "Manually incomplete"
+    },
+    "message": {
+      "select": "Select {{parent}}"
+    }
+  },
+  "upgradePlanner": {
+    "title": {
+      "editEngineeringGoal": "Edit Engineering Goal",
+      "engineeringBlueprintPlanner": "Engineering Blueprint Planner",
+      "fixedModificationMaterials": "Fixed modification materials",
+      "estimatedRollMaterials": "Estimated roll materials",
+      "fixedExperimentalCost": "Fixed experimental cost — one application",
+      "combinedMaterialBudget": "Combined material budget"
+    },
+    "text": {
+      "equipmentModification": "Equipment & modification",
+      "engineeringCategory": "Engineering category",
+      "compatibleModule": "Compatible module",
+      "blueprint": "Blueprint",
+      "desiredGrade": "Desired grade",
+      "experimentalEffect": "Experimental effect",
+      "goalName": "Goal name",
+      "fixedOneTime": "Fixed one-time engineer modification · ",
+      "crTargetOwnership": " Cr. Target ownership and available modification slots must be verified in game. Only reference-verified compatible equipment is offered; no experimental grades apply.",
+      "recipeSource": "Recipe source",
+      "catalogPlanningTarget": "Catalog planning target; ownership is not recorded.",
+      "lastLoadoutEngineering": " · Last loadout engineering: {{value}} G{{value2}}. This snapshot may be stale; remaining rolls are entered below.",
+      "estimatedRemainingRolls": "Estimated remaining rolls — editable, not guaranteed",
+      "defaultBudgetUses": "Default budget uses 1 / 2 / 3 / 4 / 5 rolls. Set completed grades to 0 and adjust partial progress in game. No assumption of full completion from an engineering level.",
+      "recordedWorkshopAccess": "Recorded workshop access is below the planned grade. Improve access before applying this goal.",
+      "combinedStockShortages": "Combined stock and shortages",
+      "noCompatibleVerified": "No compatible verified recipe or module is available for this selection."
+    },
+    "option": {
+      "none": "None"
+    },
+    "placeholder": {
+      "useUpgradeName": "Use upgrade name"
+    },
+    "action": {
+      "useRecordedModule": "Use recorded module progress for budget",
+      "saveGoalChanges": "Save goal changes",
+      "saveEngineeringGoal": "Save engineering goal",
+      "cancelEdit": "Cancel edit",
+      "saveManualBlueprint": "Save manual blueprint pin",
+      "saveManualUpgrade": "Save manual upgrade note",
+      "openPlannedBuild": "Open planned build",
+      "openMaterialsTrade": "Open Materials / Trade Planner"
+    },
+    "message": {
+      "catalogTarget": "{{value}} · catalog target",
+      "maximumG": "{{name}} · maximum G{{grade}}",
+      "grade": "Grade {{value}}"
+    },
+    "label": {
+      "recordedModulesLocal": "Recorded modules and local builds",
+      "catalogTargetsOwnership": "Catalog targets — ownership unverified"
+    }
+  },
+  "materialBudget": {
+    "text": {
+      "grade": "Grade {{grade}}",
+      "personalEquipmentMaterial": "Personal equipment material · no ship grade",
+      "required": "Required",
+      "recorded": "Recorded",
+      "missing": "Missing",
+      "noMaterialRequirements": "No material requirements for the selected remaining budget.",
+      "unknownStockRemains": "Unknown stock remains unknown. Snapshots can be stale; check inventory before travel. Trader conversions use recorded stock and the existing trade calculator."
+    },
+    "message": {
+      "possibleTrade": "Possible trade: {{trade}}"
+    }
+  },
+  "goalList": {
+    "title": {
+      "personalEngineeringGoals": "Personal Engineering Goals"
+    },
+    "text": {
+      "savedPerCommander": "Saved per Commander and Live/Legacy profile. Replay goals are separate. Completion here is local planning progress; actual access remains journal-derived.",
+      "planSavedShip": "Plan a saved ship build",
+      "buildHasNo": "This build has no supported graded engineering assignments to plan.",
+      "noSavedGoals": "No saved goals. Save an upgrade, an engineer or the current focus to start a plan."
+    },
+    "option": {
+      "selectLocalBuild": "Select a local build"
+    },
+    "action": {
+      "saveBuildEngineering": "Save build engineering goal"
+    }
+  },
+  "goalCard": {
+    "accessible": {
+      "engineeringGoal": "Engineering goal {{name}}"
+    },
+    "text": {
+      "locallyComplete": "Locally complete",
+      "accessRequirementsEstablished": "Access requirements established",
+      "linkedBuildUnavailable": "Linked build is unavailable; its material budget is unknown. The goal has been preserved.",
+      "editGoalName": "Edit goal name and notes",
+      "goalName": "Goal name",
+      "planningNotes": "Planning notes"
+    },
+    "title": {
+      "goalMaterials": "Goal materials"
+    },
+    "action": {
+      "saveNameNotes": "Save name & notes",
+      "editUpgradePlan": "Edit upgrade plan",
+      "selectGoalEngineers": "Select goal engineers",
+      "resume": "Resume",
+      "pause": "Pause",
+      "reopen": "Reopen",
+      "markLocallyComplete": "Mark locally complete",
+      "openPlannedBuild": "Open planned build",
+      "removeGoal": "Remove goal"
+    },
+    "message": {
+      "next": "Next: {{c}}",
+      "remainingMaterialBudget": "Remaining material budget ({{length}} types)"
+    }
+  },
+  "engineersSummary": {
+    "accessible": {
+      "nearbyEngineers": "Nearby engineers"
+    }
+  },
+  "engineerSummaryEntry": {
+    "accessible": {
+      "dashboardEngineer": "Dashboard engineer {{Engineer}}"
+    },
+    "title": {
+      "accessGrade": "Access grade {{value}}"
+    },
+    "text": {
+      "accessGrade": "Access grade {{value}}",
+      "unlockRequirements": "Unlock requirements"
+    }
+  },
+  "engineersOverview": {
+    "title": {
+      "engineers": "Engineers",
+      "commanderProgress": "Commander Progress",
+      "progressionChecklist": "Progression Checklist"
+    },
+    "placeholder": {
+      "searchEngineers": "Search engineers…"
+    },
+    "text": {
+      "engineeringTypesShow": "Engineering types show each engineer's maximum supported grade; your access may be lower.",
+      "inaraReference": "Inara reference",
+      "pinnedBlueprintsEntered": ". Pinned blueprints are entered manually and saved per commander. Set them to match your in-game pins. Personal-equipment entries are saved upgrade notes.",
+      "savingBlueprint": "Saving blueprint…",
+      "accessGrade": "Access grade",
+      "progress": "Progress",
+      "chooseModuleBlueprint": "Choose a module and blueprint in Ships & Builds to see material requirements and cataloged capable engineers. The reference above covers known locations and requirements. Completion of unrecorded travel, trading, mining, permit and referral conditions must be checked in game."
+    },
+    "action": {
+      "retryLoadingPins": "Retry loading pins"
+    },
+    "accessible": {
+      "progress": "Progress {{label}}",
+      "progressFor": "Progress for {{Engineer}}"
+    },
+    "message": {
+      "catalogedBlueprints": "Cataloged blueprints ({{length}})"
+    }
+  },
+  "missions": {
+    "heading": {
+      "missions": "Missions"
+    },
+    "text": {
+      "acceptedMissionsProgress": "Accepted missions, progress and destination planning.",
+      "simulatedReplayMission": "SIMULATED REPLAY · mission records are isolated from live play.",
+      "includeHistory": "Include history",
+      "mission": "Mission",
+      "faction": "Faction",
+      "destination": "Destination",
+      "reward": "Reward",
+      "expiry": "Expiry",
+      "status": "Status",
+      "journalRecord": "Journal record",
+      "cr": "{{value}} Cr",
+      "pastExpiryAwaiting": "Past expiry; awaiting game status",
+      "destinationPlanner": " Destination planner ",
+      "orderAcceptedMission": "Order accepted mission stops",
+      "missionBoardOffers": "Mission board offers are not included in standard journals. Status and progress update from accepted mission events."
+    },
+    "title": {
+      "missionLog": "Mission Log",
+      "missionTracker": "Mission Tracker"
+    },
+    "placeholder": {
+      "searchMissions": "Search missions…"
+    },
+    "message": {
+      "shown": "{{length}} shown ·{{value2}}{{length3}} active",
+      "missionId": "Mission {{id}}"
+    }
+  },
+  "materialCollectionNotice": {
+    "accessible": {
+      "materialCollectionStorage": "Material collection storage",
+      "dismissMaterialCollection": "Dismiss material collection notice",
+      "storageUsed": "{{name}} storage used"
+    },
+    "text": {
+      "materialsCollected": " MATERIALS COLLECTED",
+      "stored": "{{owned}}{{value}} stored",
+      "inventoryTotalUnknown": "Inventory total unknown",
+      "limitUnverified": "limit unverified",
+      "spaceLeft": "space left",
+      "storageLimitsApply": "Storage limits apply to each material · Latest pickups · Clears after 30 seconds"
+    }
+  },
+  "materialDetails": {
+    "text": {
+      "material": " Material ",
+      "grade": "· Grade ",
+      "unknown": "unknown",
+      "ownedLimitUnverified": "Owned · limit unverified",
+      "ownedCapacity": "Owned / capacity",
+      "neededForBuilds": "Needed for builds / active goals",
+      "selectSourceClick": "Select a source. Click system names or coordinates to copy; planet names are plain text.",
+      "useCurrentHge": "Use current HGE candidates",
+      "surfaceCoordinates": "SURFACE COORDINATES",
+      "noFixedCoordinates": "No fixed coordinates",
+      "distanceUnavailable": "Distance unavailable",
+      "ly": "{{dist}} LY",
+      "reported": "Reported {{observedAt}}",
+      "reportDateUnknown": "Report date unknown",
+      "referenceReviewed": " · Reference reviewed 2026-10-14",
+      "sourceReference": "Source reference ↗",
+      "system": "System",
+      "planetBody": "Planet / body",
+      "siteName": "Site name",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "observedDate": "Observed date",
+      "gameVersion": "Game version",
+      "notes": "Notes",
+      "iPersonallyVerified": " I personally verified this material at these coordinates.",
+      "collectRawMaterials": "Collect raw materials through surface prospecting, appropriate biological/geological deposits, asteroid mining or eligible mission rewards. A planet or site must actually support the requested element.",
+      "obtainEncodedData": "Obtain encoded data by scanning ships, wakes, data beacons and appropriate surface data points, or select eligible mission rewards. Fixed sites provide specific data families, not every encoded material.",
+      "collectManufacturedMaterials": "Collect manufactured materials from suitable ship salvage, signal sources, surface salvage and eligible mission rewards. Consult the material-specific source list; HGE conditions are predictions.",
+      "perMaterialCapacity": " · Per-material capacity:",
+      "noQuantityRecorded": "No quantity is recorded for this material in the selected profile.",
+      "ownedSelectedCommander": "{{owned}} owned in the selected Commander inventory.",
+      "required": "Required ",
+      "stockUnknown": "stock unknown",
+      "missingForSaved": "{{missing}} missing for saved-build plans",
+      "quantitiesNotReserved": ". Quantities are not reserved.",
+      "noSupportedShip": "No supported ship blueprint in the bundled catalogue lists this material.",
+      "tradeWithinMaterial": "Trade within this material type. Different families cost more; quantities are estimates until you use an actual trader.",
+      "referenceVersion": "Reference version ",
+      "reportsPreserveTheir": ". Reports preserve their original dates. Old reports and Live/Legacy terrain differences are marked explicitly. Distances use known stellar coordinates only.",
+      "sourceSitesReference": "Source sites are reference areas; reaching coordinates does not confirm a deposit. Check the game map and actual collected material. Personal sites stay separate for this Commander and mode.",
+      "reference": "Reference ↗"
+    },
+    "accessible": {
+      "closeMaterialDetails": "Close material details",
+      "materialDetailSections": "Material detail sections",
+      "locationType": "Location type",
+      "copySystem": "Copy system {{systemName}}",
+      "copyCoordinates": "Copy coordinates {{value}}, {{value2}}"
+    },
+    "action": {
+      "personalLocation": " Personal location",
+      "removePersonalSite": "Remove personal site",
+      "saving": "Saving…",
+      "savePersonalLocation": "Save personal location",
+      "findNearbyMaterial": "Find nearby material traders",
+      "backLocations": "Back to locations",
+      "copySystem": " Copy System",
+      "findHgeCandidates": " Find HGE Candidates",
+      "trackLocation": " Track Location",
+      "addWatchlist": " Add to Watchlist",
+      "close": " Close"
+    },
+    "heading": {
+      "personallyVerifiedSurface": "Personally verified surface location",
+      "acquisition": "Acquisition",
+      "savedBuilds": "Saved builds",
+      "sourceFarmingNotes": "Source and farming notes"
+    },
+    "option": {
+      "live": "Live",
+      "legacy": "Legacy"
+    },
+    "message": {
+      "noReliable": "No reliable {{value}}site is currently available in the bundled reference for this material. See Details for acquisition methods or add a personally verified location.",
+      "blueprintsUsing": "Blueprints using {{name}}",
+      "materialTrading": "{{category}} material trading",
+      "receive": "Give {{pay}} {{name}} → receive {{receive}} {{name4}} ·{{value5}}{{owned}} recorded in stock",
+      "familyGrade": "Family: {{family}} · Grade {{grade}}",
+      "sourceRequired": "{{source}} · {{required}} required"
+    }
+  },
+  "materialTraderLocations": {
+    "action": {
+      "searching": "Searching…",
+      "searchTradersWithin": "Search traders within 100 LY"
+    },
+    "text": {
+      "specialMaterialOutside": "This is a special material, outside the standard Material Trader families.",
+      "simulatedReplayDoes": "Simulated replay does not query external providers.",
+      "enableSpanshSystem": "Enable Spansh system-name sharing in Settings to search real community station reports.",
+      "currentSystemUnknown": "Current system unknown.",
+      "cachedCommunityReports": "Cached community reports",
+      "communityReports": "Community reports",
+      "retrieved": "· Retrieved ",
+      "noMatchingTrader": "No matching trader reports returned.",
+      "ly": "{{value}} LY",
+      "distanceUnavailable": "Distance unavailable",
+      "updated": "· Updated ",
+      "unknown": "unknown"
+    },
+    "message": {
+      "nearby": "Nearby {{value}} traders"
+    }
+  },
+  "materialTile": {
+    "accessible": {
+      "detailsFor": "Details for {{name}}",
+      "gradeUnknown": "Grade unknown",
+      "grade": "Grade {{grade}}",
+      "favorite": "Favorite {{symbol}}"
+    },
+    "text": {
+      "quantityUnknown": "Quantity unknown",
+      "owned": "{{owned}} owned",
+      "limitUnverified": "Limit unverified",
+      "needStockUnknown": "Need {{required}} · stock unknown",
+      "short": "Short {{missing}}",
+      "readyPlanned": "Ready · {{required}} planned"
+    }
+  },
+  "materials": {
+    "text": {
+      "commanderInventory": "COMMANDER INVENTORY",
+      "inventoryEngineeringRequirements": "Your inventory, engineering requirements and resource locations",
+      "simulatedReplayQuantities": "SIMULATED REPLAY · quantities and navigation are isolated from live Commander records",
+      "grade": "Grade",
+      "ownedOnly": "Owned only",
+      "missingForBuilds": "Missing for builds",
+      "watchlistOnly": "Watchlist only",
+      "family": "Family",
+      "sort": "Sort",
+      "noMatchingMaterials": "No matching materials. Adjust or reset the filters.",
+      "nonTradableMaterials": "Non-tradable materials",
+      "alphabeticalOrder": "Alphabetical order",
+      "engineeringMaterials": "Engineering materials",
+      "surfaceTrackerBrowser": "Surface Tracker browser preview (simulated)"
+    },
+    "heading": {
+      "materials": "Materials"
+    },
+    "action": {
+      "inventory": "Inventory",
+      "tradePlanner": "Trade planner",
+      "tracker": " Tracker",
+      "all": "All",
+      "resetFilters": " Reset filters"
+    },
+    "accessible": {
+      "materialType": "Material type",
+      "materialFilters": "Material filters",
+      "searchMaterials": "Search materials",
+      "materialGrade": "Material grade",
+      "grade": "Grade {{g}}",
+      "materialFamily": "Material family",
+      "materialSort": "Material sort",
+      "family": "{{category}} family"
+    },
+    "placeholder": {
+      "searchMaterials": "Search materials…"
+    },
+    "option": {
+      "allFamilies": "All families",
+      "allSpecialMaterials": "All special materials"
+    },
+    "title": {
+      "cargoOdysseyInventory": "Cargo & Odyssey inventory",
+      "cargoSnapshot": "Cargo snapshot",
+      "backpackSnapshot": "Backpack snapshot",
+      "shipLockerSnapshot": "Ship locker snapshot"
+    },
+    "message": {
+      "engineeringGoalsCould": "Engineering goals could not be loaded: {{error}}",
+      "materialsCapacitiesApply": "{{length}} materials · capacities apply per material",
+      "edcdFdevidsCatalogue": "EDCD / FDevIDs · catalogue {{value}} · G1–G5 capacities are per material. Owned counts include recorded materials outside the catalogue. Plans include saved builds and additional active goals; linked builds count once. Special material limits stay unknown until verified.",
+      "categoryTitle": "{{category}} materials"
+    }
+  },
+  "materialRequirements": {
+    "text": {
+      "material": "Material",
+      "required": "Required",
+      "owned": "Owned",
+      "missing": "Missing",
+      "noEngineeringMaterial": "No engineering material requirements selected."
+    }
+  }
+}

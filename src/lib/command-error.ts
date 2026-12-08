@@ -1,6 +1,8 @@
 import { isOneOf } from './closed-sets';
 import { record } from './source-row';
 import type { ErrorCode } from './generated/ErrorCode';
+import type { LocalizedMessage } from './generated/LocalizedMessage';
+import { readLocalizedMessage } from '../localization/messages';
 
 const errorCodes = [
   'invalid_input',
@@ -24,6 +26,7 @@ export class CommandError extends Error {
   constructor(
     readonly code: ErrorCode,
     message: string,
+    readonly presentation?: LocalizedMessage,
   ) {
     super(message);
     this.name = 'CommandError';
@@ -36,7 +39,11 @@ export class CommandError extends Error {
 
 /** Turns the backend's `{ code, message }` rejection into a `CommandError`; anything else passes through. */
 export function commandError(e: unknown): unknown {
-  const { code, message } = record(e) ?? {};
+  const { code, message, presentation } = record(e) ?? {};
   if (typeof code !== 'string' || typeof message !== 'string') return e;
-  return new CommandError(isOneOf(errorCodes, code) ? code : 'internal', message);
+  return new CommandError(
+    isOneOf(errorCodes, code) ? code : 'internal',
+    message,
+    readLocalizedMessage(presentation),
+  );
 }

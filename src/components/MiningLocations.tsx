@@ -1,3 +1,9 @@
+import { useTranslation } from 'react-i18next';
+import {
+  gameLabel,
+  miningGameLabel,
+  useGameTermLocale,
+} from '../localization/terminology/presentation';
 import { useState } from 'react';
 import { Globe2, Mountain, Orbit } from 'lucide-react';
 import type { Commander, ProviderResult } from '../lib/types';
@@ -25,6 +31,8 @@ export function MiningLocations({
   demo: boolean;
   enabled: boolean;
 }) {
+  const termLocale = useGameTermLocale();
+  const { t: l10n } = useTranslation(['mining', 'common']);
   const [system, setSystem] = useState(''),
     [target, setTarget] = useState(kind === 'raw' ? 'Selenium' : 'Osmium'),
     [result, setResult] = useState<ProviderResult | null>(null),
@@ -68,17 +76,15 @@ export function MiningLocations({
     <Panel title={title} icon={kind === 'rings' ? Orbit : kind === 'raw' ? Mountain : Globe2}>
       <p className="subtle">
         {kind === 'rings'
-          ? 'Ring types suitable for the selected commodity. Prospect asteroids to verify the resource; these are candidates, without a confirmed hotspot or yield.'
+          ? l10n('miningLocations.text.ringTypesSuitable')
           : kind === 'raw'
-            ? 'Landable bodies with a reported surface-material percentage. This is body composition, not a drop probability or an exact deposit location.'
-            : 'Landable bodies with reported Planetary Mining Locations for Rhino exploration. Site-specific commodities and deposit coordinates are not supplied by these reports.'}
+            ? l10n('miningLocations.text.landableBodiesReported')
+            : l10n('miningLocations.text.landableBodiesReportedPlanetaryMining')}
       </p>
       {!enabled && (
-        <div className="info-banner">
-          Enable “Spansh nearby searches” in Settings to search community records.
-        </div>
+        <div className="info-banner">{l10n('miningLocations.text.enableSpanshNearby')}</div>
       )}
-      {demo && <p className="muted">External searches are disabled during simulated replay.</p>}
+      {demo && <p className="muted">{l10n('miningLocations.text.externalSearchesDisabled')}</p>}
       <form
         className="nearby-controls"
         onSubmit={(e) => {
@@ -87,43 +93,54 @@ export function MiningLocations({
         }}
       >
         <label className="field">
-          Reference system
+          {l10n('miningLocations.text.referenceSystem')}
           <input
-            aria-label={`${title} reference system`}
+            aria-label={l10n('miningLocations.accessible.referenceSystem', { title })}
             value={system}
             onChange={(e) => setSystem(e.target.value)}
             maxLength={200}
-            placeholder={c?.system?.StarSystem || 'System name'}
+            placeholder={c?.system?.StarSystem || l10n('miningLocations.placeholder.systemName')}
           />
         </label>
         <label className="field">
-          Radius (LY)
-          <SearchRadiusSelect kind="mining" label={`${title} radius`} />
+          {l10n('miningLocations.text.radiusLy')}
+          <SearchRadiusSelect
+            kind="mining"
+            label={l10n('miningLocations.label.radius', { title: String(title) })}
+          />
         </label>
         {kind !== 'planetary' && (
           <label className="field">
-            {kind === 'raw' ? 'Raw material' : 'Commodity'}
+            {kind === 'raw'
+              ? l10n('miningLocations.text.rawMaterial')
+              : l10n('miningLocations.text.commodity')}
             <select
-              aria-label={`${title} target`}
+              aria-label={l10n('miningLocations.accessible.target', { title })}
               value={target}
               onChange={(e) => setTarget(e.target.value)}
             >
               {kind === 'raw'
                 ? miningCatalogue.raw.map((m) => (
                     <option key={m.name} value={m.name}>
-                      {m.name} · G{m.grade}
-                      {m.indexed ? '' : ' · No planetary index'}
+                      {gameLabel(termLocale, 'material', m.symbol, m.name)} · G{m.grade}
+                      {m.indexed ? '' : l10n('miningLocations.option.noPlanetaryIndex')}
                     </option>
                   ))
                 : miningCatalogue.commodities
                     .filter((m) => m.rings.length)
-                    .map((m) => <option key={m.name}>{m.name}</option>)}
+                    .map((m) => (
+                      <option key={m.name} value={m.name}>
+                        {miningGameLabel(termLocale, m.name)}
+                      </option>
+                    ))}
             </select>
           </label>
         )}
         <div className="button-row">
           <Button type="submit" disabled={disabled}>
-            {busy ? 'Searching…' : 'Search nearby'}
+            {busy
+              ? l10n('miningLocations.action.searching')
+              : l10n('miningLocations.action.searchNearby')}
           </Button>
           <Button
             type="button"
@@ -131,32 +148,35 @@ export function MiningLocations({
             disabled={busy || !enabled || demo || !lastSearch}
             onClick={() => void search(page, true, true)}
           >
-            Refresh results
+            {l10n('miningLocations.action.refreshResults')}
           </Button>
         </div>
       </form>
       {kind === 'raw' && raw && (
         <p className="subtle">
-          {raw.name} · Grade {raw.grade} · Recorded stock:{' '}
-          {c?.materials[raw.symbol]?.count ?? 'Unknown'}
+          {gameLabel(termLocale, 'material', raw.symbol, raw.name)}
+          {l10n('miningLocations.text.grade')}
+          {raw.grade}
+          {l10n('miningLocations.text.recordedStock')}{' '}
+          {c?.materials[raw.symbol]?.count ?? l10n('common:status.unknown')}
           {!raw.indexed &&
             ' · This source has no planetary composition index for this material. Its availability remains unknown here.'}
         </p>
       )}
       {kind === 'planetary' && (
         <p className="subtle">
-          Rhino commodities:{' '}
+          {l10n('miningLocations.text.rhinoCommodities')}{' '}
           {miningCatalogue.commodities
             .filter((m) => m.planetary)
             .map((m) => m.name)
             .join(', ')}
-          . Search their selling markets below.{' '}
+          {l10n('miningLocations.text.searchTheirSelling')}{' '}
           <a
             href="https://www.elitedangerous.com/news/updates/4-4-1-0"
             target="_blank"
             rel="noreferrer"
           >
-            Frontier surface-mining reference
+            {l10n('miningLocations.text.frontierSurfaceMining')}
           </a>
           .
         </p>
@@ -169,28 +189,35 @@ export function MiningLocations({
       {result && (
         <>
           <p className="muted">
-            Reference: {lastSearch?.system} · {formatNumber(lastSearch?.radius)} LY
-            {lastSearch?.mineral ? ` · ${lastSearch.mineral}` : ''} · {formatNumber(data?.count)}{' '}
-            indexed matches · Page {page + 1}
+            {l10n('miningLocations.message.reference', {
+              system: lastSearch?.system,
+              value2: formatNumber(lastSearch?.radius),
+              value3: lastSearch?.mineral ? ` · ${lastSearch.mineral}` : '',
+              value4: formatNumber(data?.count),
+              value5: ' ',
+              value6: page + 1,
+            })}
           </p>
-          <p className="subtle">
-            Nearby records with recent source dates are preferred within this page.
-          </p>
+          <p className="subtle">{l10n('miningLocations.text.nearbyRecordsRecent')}</p>
           {rows.length ? (
             <div className="table-scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>System / body</th>
-                    <th>Distance / arrival</th>
+                    <th>{l10n('miningLocations.text.systemBody')}</th>
+                    <th>{l10n('miningLocations.text.distanceArrival')}</th>
                     <th>
                       {kind === 'raw'
-                        ? 'Material share / surface'
+                        ? l10n('miningLocations.text.materialShareSurface')
                         : kind === 'rings'
-                          ? 'Ring / composition'
-                          : 'Mining locations / surface'}
+                          ? l10n('miningLocations.text.ringComposition')
+                          : l10n('miningLocations.text.miningLocationsSurface')}
                     </th>
-                    <th>{kind === 'planetary' ? 'Signal observation' : 'Body record updated'}</th>
+                    <th>
+                      {kind === 'planetary'
+                        ? l10n('miningLocations.text.signalObservation')
+                        : l10n('miningLocations.text.bodyRecordUpdated')}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -202,21 +229,33 @@ export function MiningLocations({
                       </td>
                       <td>
                         {formatNumber(r.distance)} LY
-                        <small>{formatNumber(r.distance_to_arrival)} ls</small>
+                        <small>
+                          {l10n('miningLocations.message.ls', {
+                            value: formatNumber(r.distance_to_arrival),
+                          })}
+                        </small>
                       </td>
                       <td>
                         {kind === 'raw'
                           ? `${formatNumber(r.share)}% ${lastSearch?.mineral}`
                           : kind === 'rings'
                             ? r.ring
-                            : `${r.sites} reported locations`}
+                            : l10n('miningLocations.text.reportedLocations', { sites: r.sites })}
                         <small>
                           {kind === 'rings'
-                            ? `${r.composition} · Prospect to confirm`
+                            ? l10n('miningLocations.text.prospectConfirm', {
+                                composition: gameLabel(termLocale, 'ring', r.composition),
+                              })
                             : `${r.subtype || 'Body type unknown'} · ${typeof r.gravity !== 'number' || !Number.isFinite(r.gravity) ? 'Gravity unknown' : r.gravity.toLocaleString(undefined, { maximumSignificantDigits: 3 }) + ' G'}`}
                         </small>
-                        {kind === 'raw' && <small>{r.volcanism_type || 'Volcanism unknown'}</small>}
-                        {kind === 'planetary' && <small>Site commodities unknown</small>}
+                        {kind === 'raw' && (
+                          <small>
+                            {r.volcanism_type || l10n('miningLocations.text.volcanismUnknown')}
+                          </small>
+                        )}
+                        {kind === 'planetary' && (
+                          <small>{l10n('miningLocations.text.siteCommoditiesUnknown')}</small>
+                        )}
                       </td>
                       <td>{formatTime(r.observed)}</td>
                     </tr>
@@ -236,7 +275,7 @@ export function MiningLocations({
               disabled={busy || !enabled || demo || page === 0}
               onClick={() => void search(page - 1, false, true)}
             >
-              Previous
+              {l10n('miningLocations.action.previous')}
             </Button>
             <Button
               variant="outline"
@@ -245,7 +284,7 @@ export function MiningLocations({
               }
               onClick={() => void search(page + 1, false, true)}
             >
-              Next
+              {l10n('common:actions.next')}
             </Button>
           </div>
           <Source result={result} />

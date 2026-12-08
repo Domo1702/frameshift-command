@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { Commander, Engineer } from '../lib/types';
 import { EngineerPortrait } from './EngineerPortrait';
 import { EngineerDistance } from './EngineerDistance';
@@ -6,6 +7,7 @@ import { EngineerRequirements } from './EngineerRequirements';
 import { engineerSpecialties } from '../lib/engineers';
 import { Empty } from './records';
 export function EngineersSummary({ c, compact = false }: { c?: Commander; compact?: boolean }) {
+  const { t: l10n } = useTranslation('engineering');
   const engineers = Object.values(c?.engineers ?? {});
   if (!engineers.length) return <Empty text="No engineer progress recorded" />;
   const groups = groupEngineers(c, engineers, (e) => e.Engineer);
@@ -14,7 +16,7 @@ export function EngineersSummary({ c, compact = false }: { c?: Commander; compac
       <div
         className="engineer-summary engineer-summary-compact"
         role="region"
-        aria-label="Nearby engineers"
+        aria-label={l10n('engineersSummary.accessible.nearbyEngineers')}
         tabIndex={0}
       >
         {groups.flatMap((group) =>
@@ -60,14 +62,23 @@ function EngineerSummaryEntry({
   system: string | undefined;
   band?: string;
 }) {
+  const { t: l10n } = useTranslation('engineering');
   return (
-    <article className="engineer-summary-entry" aria-label={`Dashboard engineer ${e.Engineer}`}>
+    <article
+      className="engineer-summary-entry"
+      aria-label={l10n('engineerSummaryEntry.accessible.dashboardEngineer', {
+        Engineer: e.Engineer,
+      })}
+    >
       <div className="engineer-summary-heading">
         <EngineerPortrait name={e.Engineer} />
         <div className="engineer-summary-name">
           <strong>{e.Engineer}</strong>
-          <small title={`Access grade ${e.Rank ?? 'unknown'}`}>
-            {engineerSpecialties(e.Engineer) || `Access grade ${e.Rank ?? 'unknown'}`}
+          <small
+            title={l10n('engineerSummaryEntry.title.accessGrade', { value: e.Rank ?? 'unknown' })}
+          >
+            {engineerSpecialties(e.Engineer) ||
+              l10n('engineerSummaryEntry.text.accessGrade', { value: e.Rank ?? 'unknown' })}
           </small>
           <EngineerDistance distance={distance} system={system} />
           {band && <small className="engineer-summary-band">{band}</small>}
@@ -78,7 +89,7 @@ function EngineerSummaryEntry({
       </div>
       {e.Progress === 'Invited' && (
         <details className="dashboard-engineer-unlock">
-          <summary>Unlock requirements</summary>
+          <summary>{l10n('engineerSummaryEntry.text.unlockRequirements')}</summary>
           <EngineerRequirements name={e.Engineer} compact />
         </details>
       )}

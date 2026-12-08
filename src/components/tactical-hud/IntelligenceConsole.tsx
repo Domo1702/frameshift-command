@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useId, useState } from 'react';
 import { isOneOf } from '../../lib/closed-sets';
 import {
@@ -10,6 +11,7 @@ import {
 import { Button } from '../ui/button';
 
 export function IntelligenceConsole() {
+  const { t: l10n } = useTranslation('overlay');
   const id = useId();
   const [action, setAction] = useState<IntelligenceAction>('overlay.status');
   const [args, setArgs] = useState('{}');
@@ -34,13 +36,10 @@ export function IntelligenceConsole() {
   }
   return (
     <details>
-      <summary>Local Tactical HUD action console</summary>
-      <p className="subtle">
-        Test how FrameShift answers a structured request. HUD actions in this console run inside
-        FrameShift. Voice control for these actions requires a compatible Elite Intel adapter.
-      </p>
+      <summary>{l10n('intelligenceConsole.text.localTacticalHud')}</summary>
+      <p className="subtle">{l10n('intelligenceConsole.text.testHowFrameshift')}</p>
       <div className="field">
-        <label htmlFor={`${id}-action`}>Action</label>
+        <label htmlFor={`${id}-action`}>{l10n('intelligenceConsole.text.action')}</label>
         <select
           id={`${id}-action`}
           value={action}
@@ -62,7 +61,7 @@ export function IntelligenceConsole() {
         </select>
       </div>
       <div className="field">
-        <label htmlFor={`${id}-arguments`}>Arguments</label>
+        <label htmlFor={`${id}-arguments`}>{l10n('intelligenceConsole.text.arguments')}</label>
         <textarea
           id={`${id}-arguments`}
           value={args}
@@ -85,7 +84,7 @@ export function IntelligenceConsole() {
             disabled={busy}
             onChange={(event) => setConfirmed(event.target.checked)}
           />
-          Apply this change to my current FrameShift settings or session
+          {l10n('intelligenceConsole.text.applyChangeMy')}
         </label>
       )}
       <Button
@@ -93,7 +92,7 @@ export function IntelligenceConsole() {
         disabled={busy || (intelligenceActions[action].writes && !confirmed)}
         onClick={() => void run()}
       >
-        Run local action
+        {l10n('intelligenceConsole.action.runLocalAction')}
       </Button>
       {result && (
         <div role="status">

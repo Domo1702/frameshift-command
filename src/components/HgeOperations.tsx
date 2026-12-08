@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { isOneOf, keysOf } from '../lib/closed-sets';
 import {
   useEffect,
@@ -76,6 +77,7 @@ export function HgeOperations({
   demo: boolean;
   enabled: boolean;
 }) {
+  const { t: l10n } = useTranslation(['exploration', 'common']);
   const scope = systemScope(c, demo);
   const saved = useHgeWorkspace((s) => s.entries[scope]);
   const filters = saved?.filters ?? defaultHgeFilters();
@@ -260,37 +262,40 @@ export function HgeOperations({
       <header className="hge-hero">
         <Radar size={37} />
         <div>
-          <h1>HGE Finder</h1>
-          <p>Discover local emissions. Find promising systems nearby.</p>
+          <h1>{l10n('hgeOperations.heading.hgeFinder')}</h1>
+          <p>{l10n('hgeOperations.text.discoverLocalEmissions')}</p>
         </div>
         <div className="hge-location">
           <MapPin size={17} />
           <div>
-            <strong>{c?.system?.StarSystem || 'Location unknown'}</strong>
+            <strong>{c?.system?.StarSystem || l10n('hgeOperations.text.locationUnknown')}</strong>
             <small>
               {demo
-                ? 'Simulated replay'
+                ? l10n('hgeOperations.text.simulatedReplay')
                 : c?.system
-                  ? 'Current journal system'
-                  : 'Connect local journals'}
+                  ? l10n('hgeOperations.text.currentJournalSystem')
+                  : l10n('hgeOperations.text.connectLocalJournals')}
             </small>
           </div>
         </div>
       </header>
       <section
         className="hge-section hge-confirmed"
-        aria-label="Confirmed in current system"
+        aria-label={l10n('hgeOperations.accessible.confirmedCurrentSystem')}
         ref={confirmedRef}
         tabIndex={-1}
       >
         <header>
           <h2>
             <Hexagon size={21} />
-            Confirmed in current system
+            {l10n('hgeOperations.heading.confirmedCurrentSystem')}
           </h2>
           <span className={signals.some(signalIsLive) ? 'hge-badge hge-count' : 'hge-badge'}>
-            {signals.length} {signals.length === 1 ? 'signal' : 'signals'}
-            {demo ? ' · Replay' : ''}
+            {signals.length}{' '}
+            {signals.length === 1
+              ? l10n('hgeOperations.text.signal')
+              : l10n('hgeOperations.text.signals')}
+            {demo ? l10n('hgeOperations.text.replay') : ''}
           </span>
           <label className="hge-check">
             <input
@@ -298,7 +303,7 @@ export function HgeOperations({
               checked={includeExpired}
               onChange={(e) => update({ includeExpired: e.target.checked })}
             />
-            Include expired observations
+            {l10n('hgeOperations.text.includeExpiredObservations')}
           </label>
         </header>
         <div className="hge-signal-grid">
@@ -308,38 +313,43 @@ export function HgeOperations({
                 key={`${s.SignalName}:${s.timestamp}:${i}`}
                 className={`hge-signal ${signalIsLive(s) ? 'is-confirmed' : ''}`}
                 onClick={() => setDetail({ kind: 'signal', signal: s })}
-                aria-label={`Details for HGE signal ${i + 1}`}
+                aria-label={l10n('hgeOperations.accessible.detailsForHge', { value: i + 1 })}
               >
                 <div className="hge-signal-art">
                   <Radar size={30} />
                 </div>
                 <div className="hge-signal-content">
                   <div className="hge-card-title">
-                    <h3>High Grade Emissions</h3>
+                    <h3>{l10n('hgeOperations.heading.highGradeEmissions')}</h3>
                     <span className="hge-badge">
                       {demo
-                        ? 'Replay observation'
+                        ? l10n('hgeOperations.text.replayObservation')
                         : signalIsLive(s)
-                          ? 'Journal confirmed'
-                          : 'Source unknown'}
+                          ? l10n('hgeOperations.text.journalConfirmed')
+                          : l10n('hgeOperations.text.sourceUnknown')}
                     </span>
                   </div>
                   <div className="hge-signal-facts">
-                    <span>Threat {s.ThreatLevel ?? 'unknown'}</span>
+                    <span>
+                      {l10n('hgeOperations.text.threat')}
+                      {s.ThreatLevel ?? l10n('hgeOperations.text.unknown')}
+                    </span>
                     <span>
                       <Clock3 size={14} />
                       {signalRemaining(s, now) === 'No expiry reported'
-                        ? 'Lifetime unknown'
+                        ? l10n('hgeOperations.text.lifetimeUnknown')
                         : signalRemaining(s, now)}
                     </span>
                   </div>
                   <small>
-                    {s.SpawningFaction_Localised || s.SpawningFaction || 'Faction unknown'} ·{' '}
-                    {formatTime(s.evidence?.observed_at)}
+                    {s.SpawningFaction_Localised ||
+                      s.SpawningFaction ||
+                      l10n('hgeOperations.text.factionUnknown')}{' '}
+                    · {formatTime(s.evidence?.observed_at)}
                   </small>
                   <p>
                     <Info size={13} />
-                    Materials unknown until visited
+                    {l10n('hgeOperations.text.materialsUnknownUntil')}
                   </p>
                 </div>
                 <ChevronRight size={16} />
@@ -349,31 +359,27 @@ export function HgeOperations({
             <div className="hge-empty">
               <Radar size={24} />
               <div>
-                <strong>No confirmed HGE recorded in this system.</strong>
-                <p>
-                  Discover signals in-game to populate this section. Unrecorded signals may still
-                  exist.
-                </p>
+                <strong>{l10n('hgeOperations.text.noConfirmedHge')}</strong>
+                <p>{l10n('hgeOperations.text.discoverSignalsGame')}</p>
               </div>
             </div>
           )}
         </div>
         <p className="hge-note">
           <Info size={14} />
-          Local observations shown here belong to the current system. A jump clears the active view,
-          not historical records.
+          {l10n('hgeOperations.text.localObservationsShown')}
         </p>
       </section>
       <section
         className="hge-section hge-search"
-        aria-label="Find candidate systems"
+        aria-label={l10n('hgeOperations.accessible.findCandidateSystems')}
         ref={searchRef}
         tabIndex={-1}
       >
         <header>
           <h2>
             <Hexagon size={21} />
-            Find candidate systems
+            {l10n('hgeOperations.heading.findCandidateSystems')}
           </h2>
         </header>
         <form
@@ -383,9 +389,9 @@ export function HgeOperations({
           }}
         >
           <label>
-            Desired material
+            {l10n('hgeOperations.text.desiredMaterial')}
             <select
-              aria-label="HGE desired material"
+              aria-label={l10n('hgeOperations.accessible.hgeDesiredMaterial')}
               value={filters.material}
               onChange={(e) => {
                 const r = hgeRules.find((r) => r.material === e.target.value);
@@ -398,19 +404,19 @@ export function HgeOperations({
             </select>
           </label>
           <label>
-            Reference system
+            {l10n('hgeOperations.text.referenceSystem')}
             <div className="hge-reference">
               <input
-                aria-label="Predicted HGE Candidates reference system"
-                placeholder={c?.system?.StarSystem || 'System name'}
+                aria-label={l10n('hgeOperations.accessible.predictedHgeCandidates')}
+                placeholder={c?.system?.StarSystem || l10n('hgeOperations.placeholder.systemName')}
                 value={filters.reference}
                 maxLength={200}
                 onChange={(e) => filter({ reference: e.target.value })}
               />
               <button
                 type="button"
-                aria-label="Use current HGE system"
-                title="Follow current journal system"
+                aria-label={l10n('hgeOperations.accessible.useCurrentHge')}
+                title={l10n('hgeOperations.title.followCurrentJournal')}
                 onClick={() => filter({ reference: '' })}
               >
                 <Crosshair size={17} />
@@ -418,13 +424,16 @@ export function HgeOperations({
             </div>
           </label>
           <label>
-            Radius
-            <SearchRadiusSelect kind="hge" label="Predicted HGE Candidates radius" />
+            {l10n('hgeOperations.text.radius')}
+            <SearchRadiusSelect
+              kind="hge"
+              label={l10n('hgeOperations.label.predictedHgeCandidates')}
+            />
           </label>
           <label>
-            Suggested state
+            {l10n('hgeOperations.text.suggestedState')}
             <select
-              aria-label="HGE suggested state"
+              aria-label={l10n('hgeOperations.accessible.hgeSuggestedState')}
               value={filters.state}
               onChange={(e) => filter({ state: e.target.value })}
             >
@@ -435,7 +444,7 @@ export function HgeOperations({
           </label>
           <button type="submit" className="hge-primary" disabled={!eligible || busy}>
             <Search size={17} />
-            {busy ? 'Searching…' : 'Search'}
+            {busy ? l10n('hgeOperations.action.searching') : l10n('common:actions.search')}
           </button>
           <button
             type="button"
@@ -443,14 +452,14 @@ export function HgeOperations({
             onClick={() => void search(last?.query.page, true, true)}
           >
             <RefreshCw size={16} />
-            Refresh
+            {l10n('common:actions.refresh')}
           </button>
         </form>
         <div className="hge-search-options">
           <details className="hge-additional">
             <summary>
               <ChevronDown size={15} />
-              Additional filters
+              {l10n('hgeOperations.text.additionalFilters')}
             </summary>
             <label className="hge-check">
               <input
@@ -458,34 +467,36 @@ export function HgeOperations({
                 checked={filters.excludePermit}
                 onChange={(e) => filter({ excludePermit: e.target.checked })}
               />
-              Exclude permit systems
+              {l10n('hgeOperations.text.excludePermitSystems')}
             </label>
           </details>
           <p className="hge-note">
             {demo
-              ? 'Simulated replay: external searches are disabled.'
+              ? l10n('hgeOperations.text.simulatedReplayExternal')
               : !enabled
-                ? 'Spansh searches are off. Enable them in Settings; saved reports remain available.'
+                ? l10n('hgeOperations.text.spanshSearchesOff')
                 : filters.reference.trim()
-                  ? `Manual reference: ${reference}`
-                  : `Following journal: ${reference || 'location unknown'}`}
+                  ? l10n('hgeOperations.text.manualReference', { reference })
+                  : l10n('hgeOperations.text.followingJournal', {
+                      value: reference || 'location unknown',
+                    })}
           </p>
         </div>
       </section>
       <section
         className="hge-section hge-results"
-        aria-label="Predicted HGE Candidates"
+        aria-label={l10n('hgeOperations.accessible.predictedCandidates')}
         aria-busy={busy}
       >
         <header>
           <h2>
             <Radar size={21} />
-            Predicted candidate systems
+            {l10n('hgeOperations.heading.predictedCandidateSystems')}
           </h2>
           <label>
-            Sort by
+            {l10n('hgeOperations.text.sortBy')}
             <select
-              aria-label="Sort HGE candidates"
+              aria-label={l10n('hgeOperations.accessible.sortHgeCandidates')}
               value={sort}
               onChange={(e) => {
                 if (!isOneOf(keysOf(sortLabels), e.target.value)) return;
@@ -504,24 +515,30 @@ export function HgeOperations({
         {error && (
           <p className="hge-error" role="alert">
             {error}
-            {last ? ' Previous saved results remain below.' : ''}
+            {last ? l10n('hgeOperations.text.previousSavedResults') : ''}
           </p>
         )}
         {changed && !busy && (
           <p className="hge-note">
-            Filters or reference changed. Search to apply them; displayed distances still use{' '}
-            {last.query.system}.
+            {l10n('hgeOperations.message.filtersReferenceChanged', {
+              value: ' ',
+              system: last.query.system,
+            })}
           </p>
         )}
         {busy ? (
           <p className="hge-empty" role="status">
-            Searching supported community records…
+            {l10n('hgeOperations.text.searchingSupportedCommunity')}
           </p>
         ) : last ? (
           <>
             <p className="hge-result-context">
-              Reference: <strong>{last.query.system}</strong> · {formatNumber(last.query.radius)} LY
-              · {last.query.material} · {last.query.state} · Provider page {last.query.page + 1}
+              {l10n('hgeOperations.text.reference')}
+              <strong>{last.query.system}</strong> · {formatNumber(last.query.radius)}
+              {l10n('hgeOperations.text.ly')}
+              {last.query.material} · {last.query.state}
+              {l10n('hgeOperations.text.providerPage')}
+              {last.query.page + 1}
             </p>
             <div className="hge-candidate-grid">
               {visible.map((r) => {
@@ -537,15 +554,15 @@ export function HgeOperations({
                       <Radar size={28} />
                       <h3>{r.name}</h3>
                       <strong>{formatNumber(r.distance)} LY</strong>
-                      <span className="hge-badge">Predicted</span>
+                      <span className="hge-badge">{l10n('hgeOperations.text.predicted')}</span>
                     </div>
                     <div className="hge-candidate-body">
                       <span>
-                        {f?.name || 'Faction name not reported'}
+                        {f?.name || l10n('hgeOperations.text.factionNameNot')}
                         {matching.length > 1 ? ` + ${matching.length - 1}` : ''}
                       </span>
                       <p>
-                        {f?.allegiance || 'Allegiance unknown'} ·{' '}
+                        {f?.allegiance || l10n('hgeOperations.text.allegianceUnknown')} ·{' '}
                         {(f?.active_states?.length
                           ? f.active_states
                           : [f?.state || 'State unknown']
@@ -555,20 +572,24 @@ export function HgeOperations({
                         {last.report.provider} · {observationAge(r.updated_at, now)} ·{' '}
                         {reportStatus(last.report, now)}
                       </small>
-                      <p className="hge-material">{last.query.material} candidate</p>
+                      <p className="hge-material">
+                        {l10n('hgeOperations.message.candidate', { material: last.query.material })}
+                      </p>
                     </div>
                     <footer>
                       <CandidateSystemName
                         name={r.name}
                         showName={false}
                         compact
-                        label="Copy System"
+                        label={l10n('hgeOperations.label.copySystem')}
                       />
                       <button
                         onClick={() => setDetail({ kind: 'candidate', row: r, search: last })}
-                        aria-label={`View details for ${r.name}`}
+                        aria-label={l10n('hgeOperations.accessible.viewDetailsFor', {
+                          name: r.name,
+                        })}
                       >
-                        View Details
+                        {l10n('hgeOperations.action.viewDetails')}
                         <ChevronRight size={16} />
                       </button>
                     </footer>
@@ -577,28 +598,29 @@ export function HgeOperations({
               })}
             </div>
             {!rows.length && (
-              <div className="hge-empty">
-                No matching reported candidates on this provider page. Community coverage is
-                incomplete; try another page or filter.
-              </div>
+              <div className="hge-empty">{l10n('hgeOperations.text.noMatchingReported')}</div>
             )}
             <footer className="hge-pagination">
               <span>
                 {rows.length
-                  ? `Rows ${localPage * PAGE_SIZE + 1}–${Math.min((localPage + 1) * PAGE_SIZE, rows.length)} of ${rows.length}`
-                  : 'No rows'}{' '}
-                · Sorting applies to this loaded page (up to 50 reports).
+                  ? l10n('hgeOperations.text.rows', {
+                      value: localPage * PAGE_SIZE + 1,
+                      value2: Math.min((localPage + 1) * PAGE_SIZE, rows.length),
+                      length: rows.length,
+                    })
+                  : l10n('hgeOperations.text.noRows')}{' '}
+                {l10n('hgeOperations.text.sortingAppliesLoaded')}
               </span>
               <div>
                 <button
-                  aria-label="Previous HGE cards"
+                  aria-label={l10n('hgeOperations.accessible.previousHgeCards')}
                   disabled={localPage === 0}
                   onClick={() => setPage(localPage - 1)}
                 >
                   <ArrowLeft size={16} />
                 </button>
                 <button
-                  aria-label="Next HGE cards"
+                  aria-label={l10n('hgeOperations.accessible.nextHgeCards')}
                   disabled={(localPage + 1) * PAGE_SIZE >= rows.length}
                   onClick={() => setPage(localPage + 1)}
                 >
@@ -608,14 +630,15 @@ export function HgeOperations({
             </footer>
             <div className="hge-provider-pagination">
               <span>
-                {formatNumber(spanshResults(last.report)?.count)} indexed candidate records; not a
-                verified matching-destination count.
+                {l10n('hgeOperations.message.indexedCandidateRecords', {
+                  value: formatNumber(spanshResults(last.report)?.count),
+                })}
               </span>
               <button
                 disabled={!eligible || !!changed || last.query.page === 0}
                 onClick={() => void search(last.query.page - 1, false, true)}
               >
-                Previous provider page
+                {l10n('hgeOperations.action.previousProviderPage')}
               </button>
               <button
                 disabled={
@@ -626,41 +649,42 @@ export function HgeOperations({
                 }
                 onClick={() => void search(last.query.page + 1, false, true)}
               >
-                Next provider page
+                {l10n('hgeOperations.action.nextProviderPage')}
               </button>
             </div>
             <p className="hge-source">
               <Database size={13} />
-              {last.report.provider} · {reportStatus(last.report, now)} · Retrieved{' '}
-              {formatTime(last.report.retrieved_at)}
+              {last.report.provider} · {reportStatus(last.report, now)}
+              {l10n('hgeOperations.text.retrieved')} {formatTime(last.report.retrieved_at)}
               {last.report.warning && ` · ${last.report.warning}`}
             </p>
           </>
         ) : (
-          <p className="hge-empty">
-            Choose a material and search for reported faction-condition candidates. Predictions are
-            not a discovered signal.
-          </p>
+          <p className="hge-empty">{l10n('hgeOperations.text.chooseMaterialSearch')}</p>
         )}
         <p className="hge-note">
           <Info size={14} />
-          Faction conditions suggest candidates; no HGE or drop guarantee.
+          {l10n('hgeOperations.text.factionConditionsSuggest')}
         </p>
       </section>
       <details className="hge-rules">
-        <summary>Prediction rules & sources</summary>
+        <summary>{l10n('hgeOperations.text.predictionRulesSources')}</summary>
         <p>
-          Rules {hgeRuleVersion} ·{' '}
+          {l10n('hgeOperations.text.rules')}
+          {hgeRuleVersion} ·{' '}
           <a href={hgeRuleSource} target="_blank" rel="noreferrer">
-            NEWP engineering guide
+            {l10n('hgeOperations.text.newpEngineeringGuide')}
           </a>
-          . None/Election is a conservative subset for allegiance drops; other conditions can also
-          produce them. Source observation and retrieval times remain separate.
+          {l10n('hgeOperations.text.noneElectionConservative')}
         </p>
       </details>
       {detail && (
         <StudioModal
-          title={detail.kind === 'candidate' ? 'HGE Candidate Details' : 'HGE Signal Details'}
+          title={
+            detail.kind === 'candidate'
+              ? l10n('hgeOperations.title.hgeCandidateDetails')
+              : l10n('hgeOperations.title.hgeSignalDetails')
+          }
           onClose={() => setDetail(undefined)}
           actions={
             <>
@@ -670,7 +694,7 @@ export function HgeOperations({
                     name={detail.row.name}
                     compact
                     showName={false}
-                    label="Copy System"
+                    label={l10n('hgeOperations.label.copySystem')}
                   />
                   <button
                     className="hge-primary"
@@ -678,12 +702,12 @@ export function HgeOperations({
                       openSystemSearch({ system: detail.row.name, returnTo: 'HGE Finder' })
                     }
                   >
-                    Open System Search
+                    {l10n('hgeOperations.action.openSystemSearch')}
                     <ArrowRight size={16} />
                   </button>
                 </>
               )}
-              <button onClick={() => setDetail(undefined)}>Close</button>
+              <button onClick={() => setDetail(undefined)}>{l10n('common:actions.close')}</button>
             </>
           }
         >
@@ -691,7 +715,7 @@ export function HgeOperations({
             <>
               <h3>
                 {detail.row.name}
-                <span className="hge-badge">Predicted</span>
+                <span className="hge-badge">{l10n('hgeOperations.text.predicted')}</span>
               </h3>
               <Facts
                 items={[
@@ -722,36 +746,35 @@ export function HgeOperations({
                   ['Cache expires', formatTime(detail.search.report.expires_at)],
                 ]}
               />
-              <h4>Matching faction conditions</h4>
+              <h4>{l10n('hgeOperations.heading.matchingFactionConditions')}</h4>
               {matchingFactions(
                 detail.row,
                 detail.search.query.state,
                 hgeRules.find((r) => r.material === detail.search.query.material)?.allegiances,
               ).map((f, i) => (
                 <div className="hge-faction-detail" key={i}>
-                  <strong>{f.name || 'Faction name not reported'}</strong>
+                  <strong>{f.name || l10n('hgeOperations.text.factionNameNot')}</strong>
                   <p>
-                    {f.allegiance || 'Unknown'} ·{' '}
+                    {f.allegiance || l10n('common:status.unknown')} ·{' '}
                     {(f.active_states?.length ? f.active_states : [f.state || 'Unknown']).join(
                       ', ',
                     )}
                   </p>
                   {f.influence != null && (
                     <small>
-                      Reported influence:{' '}
-                      {formatNumber(f.influence <= 1 ? f.influence * 100 : f.influence)}%
+                      {l10n('hgeOperations.message.reportedInfluence', {
+                        value: ' ',
+                        value2: formatNumber(f.influence <= 1 ? f.influence * 100 : f.influence),
+                      })}
                     </small>
                   )}
                 </div>
               ))}
-              <p className="hge-note">
-                Faction match only — no signal discovered. A prediction does not guarantee a
-                material drop.
-              </p>
+              <p className="hge-note">{l10n('hgeOperations.text.factionMatchOnly')}</p>
             </>
           ) : (
             <>
-              <h3>High Grade Emissions</h3>
+              <h3>{l10n('hgeOperations.heading.highGradeEmissions')}</h3>
               <Facts
                 items={[
                   ['System', detail.signal.system],
@@ -778,8 +801,7 @@ export function HgeOperations({
                 ]}
               />
               <p className="hge-note">
-                Materials unknown until visited. Expiry is calculated from the original journal
-                observation.
+                {l10n('hgeOperations.text.materialsUnknownUntilVisitedExpiry')}
               </p>
             </>
           )}
@@ -789,12 +811,13 @@ export function HgeOperations({
   );
 }
 function Facts({ items }: { items: [string, ReactNode][] }) {
+  const { t: l10n } = useTranslation(['exploration', 'common']);
   return (
     <dl className="hge-detail-facts">
       {items.map(([label, value]) => (
         <div key={label}>
           <dt>{label}</dt>
-          <dd>{value ?? 'Unknown'}</dd>
+          <dd>{value ?? l10n('common:status.unknown')}</dd>
         </div>
       ))}
     </dl>

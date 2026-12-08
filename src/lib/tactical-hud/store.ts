@@ -17,6 +17,7 @@ import { productionScene } from './live-scene';
 import type { Production } from './production';
 import { serialQueue } from '../serial-queue';
 import { vrSlots, type VrStatus } from './vr';
+import { localization } from '../../localization/session';
 
 export type NativeStatus = {
   process: string;
@@ -301,15 +302,20 @@ export function useTacticalHudRuntime() {
         .then(async () => {
           while (mounted && dirty) {
             dirty = false;
+            const locale = localization.get().applicationLocale;
             const next = payload(useHud.getState());
             // History, diagnostics and status timestamps do not change a native scene.
-            const key = JSON.stringify({ ...next, productionRevision: undefined });
+            const key = JSON.stringify({ ...next, locale, productionRevision: undefined });
             if (key === accepted) continue;
             const { cards, fixtureCards, ...settings } = next;
             const textures = next.enabled
               ? await (await import('./paint')).rendererArtwork(cards, fixtureCards)
               : { cards: [], fixtureCards: [] };
             if (!mounted) return;
+            if (locale !== localization.get().applicationLocale) {
+              dirty = true;
+              continue;
+            }
             const response = await command<NativeStatus>('tactical_hud_sync', {
               frame: { ...settings, ...textures },
             });
@@ -323,6 +329,13 @@ export function useTacticalHudRuntime() {
       return queued;
     }
     sceneSync = sync;
+    let locale = localization.get().applicationLocale;
+    const stopLocale = localization.subscribe(() => {
+      const current = localization.get().applicationLocale;
+      if (current === locale) return;
+      locale = current;
+      void sync().catch(() => undefined);
+    });
     const forget = useHud.subscribe((next, prev) => {
       if (
         next.config !== prev.config ||
@@ -359,6 +372,7 @@ export function useTacticalHudRuntime() {
       mounted = false;
       sceneSync = undefined;
       forget();
+      stopLocale();
       unlisten?.();
       window.clearInterval(clock);
       window.clearInterval(poll);

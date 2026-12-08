@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useLayoutEffect, useRef, useState, useEffectEvent } from 'react';
 import { Compass, History, MapPin, Settings2, Ship, User, Wallet } from 'lucide-react';
 import type { Commander } from '../lib/types';
@@ -45,6 +46,7 @@ export function ExplorerOperations({
   demo: boolean;
   external?: boolean;
 }) {
+  const { t: l10n } = useTranslation(['exploration', 'common']);
   const scope = systemScope(c, demo),
     saved = useExplorerWorkspace((s) => s.entries[scope]);
   const session = saved ?? newExplorerSession(),
@@ -157,7 +159,7 @@ export function ExplorerOperations({
     <div
       className={`explorer-operations ${simpleOverview ? 'ex-simple-workspace' : ''}`}
       ref={container}
-      aria-label="Explorer Operations"
+      aria-label={l10n('explorerOperations.accessible.explorerOperations')}
     >
       <header className="ex-page-header">
         <Compass size={35} />
@@ -165,44 +167,57 @@ export function ExplorerOperations({
           <h1>
             {simpleOverview ? (
               <>
-                Explorer<span className="sr-only"> &amp; Exobiology</span>
+                {l10n('explorerOperations.text.explorer')}
+                <span className="sr-only">{l10n('explorerOperations.text.exobiology')}</span>
               </>
             ) : (
-              'Explorer & Exobiology'
+              l10n('explorerOperations.heading.explorerExobiology')
             )}
           </h1>
-          <p>Live journal intelligence, route tracking and biological survey operations.</p>
+          <p>{l10n('explorerOperations.text.liveJournalIntelligence')}</p>
         </div>
         <button onClick={() => setHistory(true)}>
           <History size={16} />
-          History & Discoveries
+          {l10n('explorerOperations.action.historyDiscoveries')}
         </button>
-        <button aria-label="Explorer notification settings" onClick={() => setSettings(true)}>
+        <button
+          aria-label={l10n('explorerOperations.accessible.explorerNotificationSettings')}
+          onClick={() => setSettings(true)}
+        >
           <Settings2 size={17} />
         </button>
       </header>
       <div className={`ex-commander-strip ${view === 'Overview' ? 'ex-overview-strip' : ''}`}>
         <span>
           <User size={20} />
-          <strong>CMDR {c?.name || 'Unknown'}</strong>
+          <strong>CMDR {c?.name || l10n('common:status.unknown')}</strong>
         </span>
         <span>
           <Ship size={20} />
-          <strong>{currentShip ? shipName(currentShip.Ship) : 'Unknown ship'}</strong>
+          <strong>
+            {currentShip ? shipName(currentShip.Ship) : l10n('explorerOperations.text.unknownShip')}
+          </strong>
         </span>
         <span>
           <MapPin size={19} />
-          <strong>{c?.system?.StarSystem || 'Unknown system'}</strong>
+          <strong>{c?.system?.StarSystem || l10n('explorerOperations.text.unknownSystem')}</strong>
         </span>
         <Status kind={connected ? 'good' : 'info'}>
-          {demo ? 'Simulated replay' : connected ? 'Journal · Live' : 'Journal · Offline / cached'}
+          {demo
+            ? l10n('explorerOperations.text.simulatedReplay')
+            : connected
+              ? l10n('explorerOperations.text.journalLive')
+              : l10n('explorerOperations.text.journalOfflineCached')}
         </Status>
         <span>
           <Wallet size={18} />
           {known(c?.credits, ' Cr')}
         </span>
       </div>
-      <nav className="ex-tabs" aria-label="Explorer workspace views">
+      <nav
+        className="ex-tabs"
+        aria-label={l10n('explorerOperations.accessible.explorerWorkspaceViews')}
+      >
         {explorerViews.map((v) => (
           <button key={v} aria-pressed={view === v} onClick={() => changeView(v)}>
             {v}
@@ -215,7 +230,7 @@ export function ExplorerOperations({
       {error && (
         <div className="ex-error" role="alert">
           {error}
-          <button onClick={() => setError('')}>Dismiss</button>
+          <button onClick={() => setError('')}>{l10n('explorerOperations.action.dismiss')}</button>
         </div>
       )}
       {view === 'Overview' && (
@@ -256,9 +271,9 @@ export function ExplorerOperations({
         <>
           <div className="ex-context-bar">
             <label>
-              Recorded system
+              {l10n('explorerOperations.text.recordedSystem')}
               <select
-                aria-label="Explorer selected system"
+                aria-label={l10n('explorerOperations.accessible.explorerSelectedSystem')}
                 value={selectedSystem}
                 onChange={(e) =>
                   update({
@@ -269,7 +284,8 @@ export function ExplorerOperations({
                 }
               >
                 <option value={current}>
-                  {c?.system?.StarSystem || 'Current system'} · Live location
+                  {c?.system?.StarSystem || l10n('explorerOperations.option.currentSystem')}
+                  {l10n('explorerOperations.option.liveLocation')}
                 </option>
                 {[...index.systems.entries()]
                   .filter(([id]) => id !== current)
@@ -280,7 +296,10 @@ export function ExplorerOperations({
                   ))}
               </select>
             </label>
-            <CopyText value={system?.name || c?.system?.StarSystem || ''} label="Copy system" />
+            <CopyText
+              value={system?.name || c?.system?.StarSystem || ''}
+              label={l10n('explorerOperations.label.copySystem')}
+            />
             <button
               onClick={() =>
                 openSystemSearch({
@@ -289,10 +308,12 @@ export function ExplorerOperations({
                 })
               }
             >
-              Open System Search
+              {l10n('explorerOperations.action.openSystemSearch')}
             </button>
             <Status>
-              {system?.fss_complete ? 'FSS completion recorded' : 'Partial / unknown survey'}
+              {system?.fss_complete
+                ? l10n('explorerOperations.text.fssCompletionRecorded')
+                : l10n('explorerOperations.text.partialUnknownSurvey')}
             </Status>
           </div>
           {view === 'System & Bodies' ? (
@@ -323,12 +344,16 @@ export function ExplorerOperations({
               openSystemSearch({ system: c?.system?.StarSystem, returnTo: 'Explorer' })
             }
           >
-            Open Current System Search
+            {l10n('explorerOperations.action.openCurrentSystem')}
           </button>
-          <button onClick={() => useApp.getState().setPage('Galaxy Map')}>Open Galaxy Map</button>
-          <button onClick={() => changeView('Active Route')}>Manage Local Destinations</button>
+          <button onClick={() => useApp.getState().setPage('Galaxy Map')}>
+            {l10n('explorerOperations.action.openGalaxyMap')}
+          </button>
+          <button onClick={() => changeView('Active Route')}>
+            {l10n('explorerOperations.action.manageLocalDestinations')}
+          </button>
           <button onClick={() => useApp.getState().setPage('Materials')}>
-            Engineering Materials
+            {l10n('explorerOperations.action.engineeringMaterials')}
           </button>
         </div>
       )}
@@ -342,13 +367,13 @@ export function ExplorerOperations({
       )}
       {history && <ExplorerHistory commander={c} index={index} onClose={() => setHistory(false)} />}
       {settings && (
-        <StudioModal title="Explorer Notifications" onClose={() => setSettings(false)}>
+        <StudioModal
+          title={l10n('explorerOperations.title.explorerNotifications')}
+          onClose={() => setSettings(false)}
+        >
           <div className="explorer-operations">
             <ExobiologySettings commander={c} replay={demo} />
-            <Note>
-              Discovery alerts use new live evidence only. Route updates and arrival messages stay
-              silent; historical imports and replay do not produce notifications.
-            </Note>
+            <Note>{l10n('explorerOperations.text.discoveryAlertsUse')}</Note>
             {Object.entries({
               biology: 'Confirmed biological signals',
               analysis: 'Genetic analysis completed',
@@ -373,10 +398,7 @@ export function ExplorerOperations({
           </div>
         </StudioModal>
       )}
-      <Note>
-        Journal confirmed observations and estimates remain separate. Missing surveys are Unknown.
-        No game input, journal uploads or automatic route plotting.
-      </Note>
+      <Note>{l10n('explorerOperations.text.journalConfirmedObservations')}</Note>
     </div>
   );
 }

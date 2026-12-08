@@ -2,6 +2,34 @@ import { test, expect } from '@playwright/test';
 import { installBridge } from '../fixture-bridge';
 import { fixtureSnapshot } from '../dashboard-fixture.mjs';
 
+test('repaints a compact notification in place as the locale changes', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 220 });
+  await page.goto('/');
+  await page.evaluate(async () => {
+    const { renderCard } = await import('/tests/notification-card-fixture.tsx');
+    renderCard('compact', true, true);
+  });
+  const card = page.locator('#compact-overlay-test .unified-notice');
+  await expect(card).toContainText('Pristine mining hotspots confirmed');
+  await card.evaluate((element) => element.setAttribute('data-observed-card', 'same'));
+  for (const [locale, title] of [
+    ['fr-FR', 'Zone de minage détectée'],
+    ['ru-RU', 'Обнаружена зона добычи'],
+  ] as const) {
+    await page.evaluate(async (locale) => {
+      const { localization } = await import('/src/localization/session.ts');
+      await localization.save({ applicationMode: 'manual', applicationLocale: locale });
+    }, locale);
+    await expect(card.getByRole('heading', { name: title })).toBeVisible();
+    await expect(card).toHaveAttribute('data-notification-id', 'compact');
+    await expect(card).toHaveAttribute('data-observed-card', 'same');
+    await card.evaluate((element) => Promise.all(element.getAnimations().map((a) => a.finished)));
+    const bounds = await card.boundingBox();
+    expect(bounds?.y ?? -1).toBeGreaterThanOrEqual(0);
+    expect(bounds ? bounds.y + bounds.height : Infinity).toBeLessThanOrEqual(220);
+  }
+});
+
 test('smaller game cards fit discovery information at every overlay size', async ({ page }) => {
   await installBridge(page, fixtureSnapshot());
   await page.goto('/');

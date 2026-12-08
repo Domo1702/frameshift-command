@@ -1,0 +1,376 @@
+{
+  "combatPanelLayout": {
+    "action": {
+      "doneArranging": "Zu arrangieren",
+      "arrangePanels": "Panels arrangieren",
+      "resetPanelOrder": "Wiederherstellen von Panel Ordnung",
+      "retrySavingArrangement": "Retriebsparende Vereinbarung"
+    },
+    "text": {
+      "dragPanelHandle": "Drücken Sie eine Panelhandschrift, oder verwenden Sie die Schildknoten. Mein Schiff bleibt oben."
+    },
+    "accessible": {
+      "combatPanels": "Kampfpanel",
+      "move": "Verwandelt {{title}}",
+      "moveEarlier": "Move {{title}} früher",
+      "moveLater": "Move {{title}} später"
+    },
+    "title": {
+      "dragUseArrow": "Drachen oder verwenden Sie die Schildschlüssel, um sich zu bewegen"
+    }
+  },
+  "hullImage": {
+    "text": {
+      "hullIllustrationUnavailable": "Hull Illustration nicht verfügbar"
+    }
+  },
+  "combatShipStatus": {
+    "text": {
+      "hull": "Schiffshülle",
+      "unavailable": "Nicht zugänglich",
+      "lastReported": "Letzte ⁇",
+      "shields": "Schild",
+      "chargeUnavailable": "% nicht verfügbar",
+      "lastReportedShield": "Letzter berichtet Schildstaat",
+      "hardpoints": "Hardpunkte",
+      "deployed": "Eingesetzt",
+      "retracted": "Rückzug",
+      "fireGroup": "Feuergruppe",
+      "fuel": "Brennstoff",
+      "cargo": "Laden",
+      "lowFuelWarning": "Niedrige Kraftstoffwarnung",
+      "lastRecordedFit": "Letzte Aufzeichnung · Fit geändert",
+      "lastRecorded": "Letzte Aufzeichnung",
+      "weapon": "Waffen",
+      "baseDamage": "Grundschäden",
+      "clipReserve": "Clip / Reservierung",
+      "disabledRecordedFit": "Behinderte in registriertem Fit",
+      "noAmmunition": "Keine Munition",
+      "noRecordedHardpoints": "Keine Schwerpunkte für dieses Schiff registriert.",
+      "ammoLastRecorded": "Ammo ist zuletzt aufgeführt; Schuss wird nicht verfolgt. Grundschäden ausschließen Ingenieurkonvertierungen."
+    },
+    "accessible": {
+      "hullLastReported": "Hull · letzte ⁇",
+      "liveShields": "Live Schild",
+      "powerAllocation": "Leistungsverteilung",
+      "pips": "{{name}} {{value}} Energiepunkte",
+      "fittedHardpointsAmmunition": "Schwerpunkte und Munition",
+      "recordedHardpointRows": "Aufzeichnung von Hardpoint-Rennen"
+    },
+    "heading": {
+      "powerAllocation": "Leistungsverteilung",
+      "fittedHardpointsAmmunition": "Hardpunkte und Munition"
+    },
+    "label": {
+      "flightAssist": "Flughilfe",
+      "silentRunning": "Schweigen laufen",
+      "massLock": "Masse Lock",
+      "heatWarning": "Wärmewarnung"
+    }
+  },
+  "state": {
+    "text": {
+      "unavailable": "Nicht zugänglich"
+    }
+  },
+  "meter": {
+    "text": {
+      "unavailable": "Nicht zugänglich"
+    }
+  },
+  "duration": {
+    "text": {
+      "inactive": "Inaktiv"
+    }
+  },
+  "ownShip": {
+    "title": {
+      "myShipCombat": "Mein Schiff - Kampfstatus",
+      "shipStatus": "Schiff Status"
+    },
+    "text": {
+      "recordedCapacity": "Rekordfähigkeit ",
+      "knownTank": "Bekannter Tank ",
+      "firegroup": "Feuerwehr ",
+      "unavailable": "Nicht zugänglich",
+      "hardpoints": "Hardpunkte",
+      "deployed": "Eingesetzt",
+      "retracted": "Rückzug",
+      "heatWarningState": "Wärmewarnung Zustand nicht verfügbar",
+      "overheatingDetected": "Überwärmung erkannt",
+      "noActiveOverheat": "Keine aktive Überwärmung Warnung",
+      "lowFuelWarning": "Niedrige Kraftstoffwarnung"
+    },
+    "accessible": {
+      "powerDistribution": "Stromverteilung"
+    },
+    "label": {
+      "mainFuel": "Hauptbrennstoff"
+    },
+    "meter": {
+      "cargoHold": "Cargo hält",
+      "cargoLastReported": "Last ⁇  Last ⁇  Last ⁇  Last ⁇"
+    }
+  },
+  "loadout": {
+    "title": {
+      "miningLoadoutConfigured": "Mining Loadout · Konfiguriert",
+      "weaponUtilityLoadout": "Waffen & Utility Loadout"
+    },
+    "text": {
+      "configuredLoadout": "Konfiguriert Loadout",
+      "illustrativeHullSchematic": "Illustrative Loch schematisch",
+      "enabled": "Aktiviert",
+      "disabled": "Deaktiviert",
+      "noRecorded": "Keine Aufzeichnung ",
+      "miningToolsControllers": "Mining-Tools oder Steuerer",
+      "weaponsUtilities": "Waffen oder Hilfsmittel",
+      "loadoutChangedCached": "Loadout verändert · cached Konfiguration",
+      "lastRecordedConfiguration": "Letzte aufgezeigte Konfiguration",
+      "notFiringAmmunition": " · Nicht schießende / ammunitionelle Telemetrie"
+    }
+  },
+  "activityList": {
+    "text": {
+      "targetLockLost": "Zielblock verloren",
+      "unit": "1 Einheit",
+      "quantityUnreported": "Menge nicht gemeldet",
+      "noRecordedActivity": "Keine aufgeführte Aktivitäten in diesem Zusammenhang."
+    }
+  },
+  "preferences": {
+    "text": {
+      "cockpitPreferences": "Cockpit Präferenzen",
+      "recentHistory": "Jüngste Geschichte",
+      "totalCollectorCapacity": "Gesamtvermögen der Sammler überschreitet",
+      "collectorLifetimeOverride": "Kollektor Lebensdauer überride (Seconds)",
+      "show": "Show zeigen ",
+      "speechAlsoRequires": "Sprach erfordert auch, dass Voice Announcements aktiviert werden und die matching Mining/Other Event Optionen."
+    }
+  },
+  "sessionSummary": {
+    "title": {
+      "miningSession": "Mining Sitzung",
+      "combatSession": "Kampfsitzung"
+    },
+    "label": {
+      "prospectedReports": "Erwartete Berichte",
+      "reportedMotherlodes": "Berichte von Motherlodes",
+      "asteroidsCracked": "Asteroiden zerbrochen",
+      "refinedUnits": "Refinierte Einheiten",
+      "cargoPickups": "Aufgesammelte Fracht",
+      "estimatedRefinedValue": "Geschätzte raffinierte Werte",
+      "estimatedRefinedValueH": "Geschätzte raffinierte Werte / h",
+      "bountiesAwarded": "Zinsen vergeben",
+      "bondsAwarded": "Bonds ausgezeichnet",
+      "bountiesRedeemed": "Einschränkungen gerettet",
+      "bondsRedeemed": "Bonds gerettet",
+      "confirmedPvpKills": "Bestätigte PvP tötet",
+      "ownLosses": "Eigene Verluste"
+    },
+    "text": {
+      "sessionInactiveStart": "Session inactive. manuell starten oder Auto-Start für die nächste Aktivität aktivieren.",
+      "awardEventsNot": "Preisveranstaltungen sind nicht eine Gesamtmordante. Unredeemed Wallet-Total werden nicht eingeführt.",
+      "estimateNotEarned": "{{source}} · geschätzte, nicht verdiente Kredite {{value}}",
+      "noMatchingRecorded": "Keine matching registrierte Marktpreise. Wert nicht verfügbar."
+    }
+  },
+  "combatChart": {
+    "accessible": {
+      "retainedCombatActivity": "Kampfaktivität in den letzten 20 Minuten"
+    },
+    "text": {
+      "min": "- 20 Minuten",
+      "now": "Jetzt",
+      "bountyAwardsBond": "Bonuspreise · Bondpreise · PvP-Eventen (Rezervierte Rekorde)"
+    }
+  },
+  "operationsCockpit": {
+    "action": {
+      "sessionRunning": "Sitzung laufen",
+      "startSession": "Beginn der Sitzung",
+      "resetSession": "Wiederherstellung der Sitzung",
+      "stop": "Stoppen",
+      "cockpitSettings": "Cockpit Einrichtungen"
+    },
+    "text": {
+      "systemUnavailable": "System nicht verfügbar",
+      "status": "Status {{value}}",
+      "noStatusTimestamp": "Kein Status Timestamp",
+      "simulatedReplayNot": "Simulierte Replay · keine Live-Spiel-Telemetrie",
+      "selectCommanderConnect": "Wählen Sie einen Commander aus oder verbinden Sie die Zeitschriftmappe.",
+      "lastReported": "Letzter berichtet",
+      "illustrativeArtworkNot": "Illustrative Kunstwerke · kein scanned model",
+      "prospected": "Prospekte ",
+      "olderSnapshot": " • ältere Snapshot",
+      "awaitingProspectorReport": "Warten Sie auf einen Prospektar-Bericht in diesem System und Schiff.",
+      "system": "Das System ",
+      "bodyRing": "Körper / Ring ",
+      "reserveLevel": "Reserve-Ebene ",
+      "noReportedComposition": "Keine Zusammensetzung.",
+      "materialProportionsAs": "Materielle Proportionen wie angegeben; keine synthetischen Überreste.",
+      "timedEstimateEarly": "Timed estimate; frühe Verluste nicht gemeldet. Multi-Controller-Kapazität wird geteilt.",
+      "unit": "Einheit",
+      "units": "Einheiten",
+      "noRecordedRefinery": "Keine aufgezeichneten Raffinerie-Abschluss.",
+      "cargoInventoryUnavailable": "Lade-Inventoren nicht für dieses Schiff verfügbar.",
+      "refineryBinFill": "Refinery bin fill / Fragment count: nicht verfügbar",
+      "estimatedCargoValue": "Schätzungswert der Fracht ",
+      "partialEstimate": " • teilweise geschätzt",
+      "illustrativeHullArtwork": "Illustrative Hull Kunstwerk · kein Live-Kamera",
+      "pilot": "Pilot",
+      "unscanned": "Unscanniert",
+      "combatRank": "Kampf Rank ",
+      "legalStatus": "Rechtsstatus ",
+      "faction": "Fraktion ",
+      "bounty": "Kopfgeld",
+      "unscannedUnavailable": "Unscanned / nicht verfügbar",
+      "scanStage": "Scannen Stufe ",
+      "staleSnapshot": " • Stell-Snapshot",
+      "noCurrentTarget": "Keine aktuelle Zielblock. Wählen und scannen Sie ein Schiff in Elite.",
+      "noCompletedCombat": "Keine abgeschlossenen Kampf-Sitzungen wurden registriert.",
+      "liveMeansRecent": "LIVE bedeutet einen kürzlich matchenden Statusbericht. Asteroiden, Ziel, Hole, Loadout und Inventory Werte sind letzte Berichte. Sammlerrechnungen sind zeitliche Schätzungen. Keine Live Heat %, Refinery Bins oder vollständige nahe gelegenen Kontakte werden versorgt."
+    },
+    "heading": {
+      "liveMining": "Rohstoffabbau live",
+      "combatOperations": "Kampfoperationen",
+      "sessionRefinedUnits": "Session Refined Einheiten",
+      "lastReportedCargo": "Letzte Angeboten"
+    },
+    "accessible": {
+      "combatViews": "Kämpfe Aussichten"
+    },
+    "title": {
+      "noCommanderSelected": "Kein Kommandant ausgewählt",
+      "currentProspectedAsteroid": "Aktuell erwartete Asteroide",
+      "prospectorReadout": "Prospektüre Readout",
+      "limpets": "Leuchten",
+      "basedObservedLaunches": "Basierend auf beobachteten Starts und die kürzeste bekannte Lebensdauer. Frühvernichtung und gezielte Ein-Shot-Kollektion werden nicht berichtet.",
+      "recentMiningActivity": "Neuere Mining-Aktivitäten",
+      "refinedUnitsCargo": "Refinierte Einheiten & Cargo",
+      "currentScannedTarget": "Aktuelle Scannen Ziel",
+      "recentCombatEvents": "Neueste Kampfveranstaltungen",
+      "recentScansNot": "Neueste Scans · Nicht Live Kontakte",
+      "awardsRedemptions": "Auszeichnungen & Erlösungen",
+      "completedCombatSessions": "Beendete Kampfsitzungen",
+      "recordedOperationsHistory": "Rekordgeschichte von Operationen"
+    },
+    "label": {
+      "contentClassification": "Inhaltsklassifizierung",
+      "remainingSnapshot": "Aufenthalt · Snapshot",
+      "coreReport": "Kernbericht",
+      "recordedCargo": "Aufzeichnung Lasten",
+      "estimatedActiveCollectors": "Bewertung von aktiven Sammlern",
+      "targetShieldsLast": "Zielschild · letzte ⁇",
+      "targetHullLast": "Ziel Hull · letzte ⁇"
+    },
+    "message": {
+      "bountiesAwarded": "Zuschüsse erteilt {{value}} · Zuschüsse erteilt {{value2}}",
+      "bountiesRedeemed": "Zinsen gerettet {{value}} · Zinsen gerettet {{value2}}",
+      "sessionHistory": "Sitzungsgeschichte ( {{length}} )",
+      "refinedUnits": "{{system}} · {{value2}} — {{value3}} {{value4}} · {{value5}} raffinierte Einheiten"
+    }
+  },
+  "targetList": {
+    "text": {
+      "pilotUnscanned": "Pilot unerschaltet",
+      "stage": " · Etappe",
+      "unscanned": "Unscanniert",
+      "noTargetScan": "Keine Zielscannungsberichte wurden aufgenommen."
+    }
+  },
+  "miningWorkspace": {
+    "accessible": {
+      "miningWorkspace": "Mining Arbeitsplätze"
+    },
+    "action": {
+      "liveMining": "Rohstoffabbau live",
+      "locationsSearches": "Standorte & Suche"
+    }
+  },
+  "combatReplay": {
+    "accessible": {
+      "combatJournalReplay": "Tagebuch Replay"
+    },
+    "heading": {
+      "combatJournalReplay": "Tagebuch Replay"
+    },
+    "action": {
+      "loadDemoData": "Demo Daten hochladen",
+      "restartReplay": "Wiederherstellen des Repliers",
+      "nextJournalEvent": "Nächster Tagebuch Event"
+    },
+    "text": {
+      "combatReplayCould": "Kampfreplay kann nicht geladen werden."
+    }
+  },
+  "missionDetails": {
+    "text": {
+      "deadlinePassed": "Frist verlaufen",
+      "countCheckedGame": "Kontes überprüft in-game"
+    },
+    "action": {
+      "recordCheckedCount": "Rekordkontrollierte Zahlen"
+    }
+  },
+  "profiles": {
+    "text": {
+      "combatProfile": "Kampfprofil",
+      "freshScanWindow": "Fresh Scan Fenster (Sekunden)",
+      "showOlderScans": "Zeigen Sie ältere Scans mit einem Stahlzeichen",
+      "showMissionSession": "Zeigen Sie die Mission und Session Strip",
+      "showPilotNames": "Anzeigen von Pilotnamen in Zielgeschichte",
+      "savedProfileName": "Profilnamen gespeichert"
+    },
+    "action": {
+      "saveCombatProfile": "Speichern Sie Kampfprofil",
+      "saveUnderName": "Speichern unter diesem Namen",
+      "restoreDefaultSettings": "Wiederherstellen von default-Einstellungen",
+      "load": "Laden"
+    }
+  },
+  "combatIntelligence": {
+    "action": {
+      "adjustCombatHud": "Anpassung Combat HUD Layout",
+      "exportLedgerSessions": "Export-Ledger und Sitzungen",
+      "startCombatSession": "Beginn der Kampfsitzung",
+      "endCombatSession": "Ende der Kampfsitzung"
+    },
+    "accessible": {
+      "combatIntelligenceViews": "Combat Intelligence Aussichten"
+    },
+    "text": {
+      "simulatedReplaySeparate": "Simulierte Replay · Separate Commander Daten",
+      "combatJournalObservations": "Combat Journal Beobachtungen konnten nicht aufgeladen werden.",
+      "loadingCombatObservations": "Laden Kampfbeobachtungen…",
+      "combatHistoryAppears": "Kampfgeschichte erscheint nach der Verbindung eines Commander-Journal.",
+      "noTargetScans": "Keine Zielscans aufgeführt.",
+      "unreportedShip": "Unberichtete Schiffe",
+      "checkEstimatedProgress": "Überprüfen Sie den geschätzten Fortschritt gegen das In-Game Mission Panel.",
+      "noMassacreAssassination": "Keine Massakre oder Mordmissionen aufgezeichnet.",
+      "manualCountAudit": "Manuelle Rechnungsprüfung",
+      "filterTransactions": "Filter Transaktionen",
+      "systemUnreported": "System nicht gemeldet",
+      "recentCombatEvents": "Letzte Kampfveranstaltungen",
+      "currentShipLoadout": "Eine aktuelle Schifflast wurde nicht berichtet."
+    },
+    "heading": {
+      "defensiveStatus": "Verteidigungsstatus",
+      "recordedTargetScans": "Aufzeichnung von Zielscans",
+      "combatMissions": "Kampfmissionen",
+      "combatRewardLedger": "Bekämpfung Belohnung Ledger",
+      "combatSessions": "Kampfsitzungen",
+      "shipIntelligence": "Schiff Intelligenz",
+      "combatEvidence": "Kampfbeweise"
+    },
+    "option": {
+      "allTransactions": "Alle Transaktionen",
+      "bounties": "Bünfte",
+      "combatBonds": "Kampfbindungen",
+      "unmatchedRedemptions": "Unvereinbarer Erlösung"
+    },
+    "message": {
+      "mission": "Mission {{missionId}} · {{reportedProgress}} berichtet"
+    }
+  }
+}

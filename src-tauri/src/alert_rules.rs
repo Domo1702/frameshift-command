@@ -36,6 +36,9 @@ pub struct Alert {
     pub severity: Severity,
     pub title: String,
     pub detail: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub localized_detail: Option<crate::localization::LocalizedMessage>,
     /// A material or commodity the alert is about, for voice.
     #[ts(optional = nullable)]
     pub name: Option<String>,
@@ -57,6 +60,7 @@ fn alert(
         severity,
         title: title.into(),
         detail,
+        localized_detail: None,
         name: None,
         value: None,
     }
@@ -100,13 +104,16 @@ pub fn journal_with_hull_threshold(v: &Value, mining: bool, hull_warning: u8) ->
                 return None;
             };
             let percent = (health * 100.).round();
-            Some(alert(
+            let mut found = alert(
                 "hull",
                 AlertCategory::Combat,
                 severity,
                 "Hull damage",
                 format!("Hull at {percent}%"),
-            ))
+            );
+            found.localized_detail =
+                Some(crate::localization::LocalizedMessage::OperationHullAt { percent });
+            Some(found)
         }
         "HeatWarning" | "HeatDamage" => {
             let (kind, category) = if mining {

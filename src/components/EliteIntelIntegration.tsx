@@ -1,5 +1,5 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
-import { listen } from '@tauri-apps/api/event';
 import { readPreference, savePreference } from '../lib/preferences';
 import { Plug, RefreshCw, Wifi } from 'lucide-react';
 import { useApp } from '../lib/store';
@@ -9,15 +9,12 @@ import { shipBuildVoice } from '../lib/ship-build-voice';
 import { routeVoice } from '../lib/route-voice';
 import { hudVoice } from '../lib/hud-voice';
 import type { Page } from '../lib/types';
-import { command, desktop } from '../lib/bridge';
 import { applicationVersion } from '../lib/build-info';
 import {
   EliteIntelClient,
   eliteIntelDefaultAddress,
   eliteIntelPages,
   eliteIntelPreference,
-  eliteIntelSpeechReady,
-  isEliteIntelSpeechRequest,
   type EliteIntelConfig,
 } from '../lib/elite-intel';
 import { Button } from './ui/button';
@@ -35,15 +32,8 @@ export const eliteIntel = new EliteIntelClient({
   findHge: requestHgeSearch,
   shipBuilds: shipBuildVoice,
   routes: routeVoice,
-  speechFinished: (id, outcome) => {
-    if (desktop)
-      void command('voice_elite_intel_finished', { id, outcome }).catch(speechUnavailable);
-  },
   hud: hudVoice,
 });
-function speechUnavailable() {
-  useApp.getState().setError('Elite Intel speech is unavailable.');
-}
 
 // Mount only in App, never in overlay windows or just while Settings is open.
 export function EliteIntelRuntime({ page }: { page: Page }) {
@@ -53,31 +43,6 @@ export function EliteIntelRuntime({ page }: { page: Page }) {
     void eliteIntel.start();
     return () => eliteIntel.stop();
   }, []);
-  useEffect(() => {
-    if (!desktop) return;
-    let active = true;
-    // The speech worker hands its lines here, because only this window holds the Elite Intel socket.
-    const unsubscribe = listen<unknown>('elite-intel-speech', ({ payload }) => {
-      if (!active || !isEliteIntelSpeechRequest(payload)) return;
-      if (payload.kind === 'announce') eliteIntel.announce(payload);
-      else eliteIntel.cancelAnnouncement(payload.id);
-    });
-    void unsubscribe.catch(speechUnavailable);
-    return () => {
-      active = false;
-      void unsubscribe.then(
-        (stop) => stop(),
-        () => undefined,
-      );
-    };
-  }, []);
-  const speechReady = eliteIntelSpeechReady(
-    useSyncExternalStore(eliteIntel.subscribe, eliteIntel.getSnapshot),
-  );
-  useEffect(() => {
-    if (desktop)
-      void command('voice_elite_intel_ready', { ready: speechReady }).catch(speechUnavailable);
-  }, [speechReady]);
   return null;
 }
 
@@ -91,14 +56,8 @@ const phaseLabels = {
   reconnecting: 'Reconnecting',
   error: 'Connection needs attention',
 };
-const speechTestLabels = {
-  untested: 'Elite Intel speaks FrameShift announcements in the ship’s voice.',
-  waiting: 'Waiting for Elite Intel to accept the test line.',
-  accepted: 'Elite Intel accepted the test line for speech.',
-  refused: 'Elite Intel refused the test line.',
-  unavailable: 'This connection did not acknowledge the test line.',
-};
 export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteIntelClient }) {
+  const { t: l10n } = useTranslation('settings');
   const state = useSyncExternalStore(client.subscribe, client.getSnapshot);
   const [address, setAddress] = useState(state.config.address);
   const [busy, setBusy] = useState(false);
@@ -123,10 +82,7 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
   const disabled = busy || !state.loaded;
   return (
     <Panel title="Elite Intel" icon={Plug} className="elite-intel-settings">
-      <p>
-        Let Elite Intel open FrameShift pages, including Tactical HUD settings, through your local
-        connection.
-      </p>
+      <p>{l10n('eliteIntelSettings.text.letEliteIntel')}</p>
       <label className="elite-intel-enable">
         <input
           type="checkbox"
@@ -134,7 +90,7 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
           disabled={disabled}
           onChange={(e) => void save({ ...state.config, enabled: e.target.checked })}
         />
-        Enable Elite Intel connection
+        {l10n('eliteIntelSettings.text.enableEliteIntel')}
       </label>
       <div className="elite-intel-status" data-phase={state.phase} role="status" aria-live="polite">
         <strong>
@@ -151,7 +107,8 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
           }
           onClick={() => client.connect()}
         >
-          <Plug size={15} /> Connect
+          <Plug size={15} />
+          {l10n('eliteIntelSettings.action.connect')}
         </Button>
         <Button
           variant="outline"
@@ -160,7 +117,7 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
           }
           onClick={() => client.disconnect()}
         >
-          Disconnect
+          {l10n('eliteIntelSettings.action.disconnect')}
         </Button>
       </div>
       <label className="elite-intel-reconnect">
@@ -170,60 +127,20 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
           disabled={disabled}
           onChange={(e) => void save({ ...state.config, autoReconnect: e.target.checked })}
         />
-        Reconnect automatically while enabled
+        {l10n('eliteIntelSettings.text.reconnectAutomaticallyWhile')}
       </label>
-      <p className="subtle">
-        Page commands keep your selected Commander and live/replay mode. With speech on,
-        FrameShift’s announcements and spoken Tactical HUD alerts are voiced by Elite Intel while it
-        is connected, and by FrameShift’s own voice otherwise.
-      </p>
-      <label className="elite-intel-enable">
-        <input
-          type="checkbox"
-          checked={state.config.hudSpeech === true}
-          disabled={disabled || !state.config.enabled}
-          onChange={(event) =>
-            void save({ ...state.config, hudSpeech: event.target.checked ? true : undefined })
-          }
-        />
-        Speak through Elite Intel
-      </label>
-      {state.config.hudSpeech && (
-        <div>
-          <p className="subtle" role="status">
-            {state.phase !== 'connected'
-              ? 'FrameShift speaks with its own voice until Elite Intel connects.'
-              : state.speechLifecycle
-                ? speechTestLabels[state.speechTestStatus]
-                : 'This Elite Intel does not offer FrameShift speech. FrameShift speaks with its own voice. Update Elite Intel to use its voice.'}
-          </p>
-          <Button
-            variant="outline"
-            disabled={
-              disabled || !eliteIntelSpeechReady(state) || state.speechTestStatus === 'waiting'
-            }
-            onClick={() => {
-              if (!client.testSpeech()) setError('Speech test is unavailable. Try again shortly.');
-              else setError('');
-            }}
-          >
-            Test Elite Intel speech
-          </Button>
-          <p className="subtle">
-            Enable HUD notification history to review alerts when speech is unavailable.
-          </p>
-        </div>
-      )}
+      <p className="subtle">{l10n('eliteIntelSettings.text.pageCommandsKeep')}</p>
       {state.lastOpened && (
         <p className="subtle">
-          Last page opened: <b>{state.lastOpened}</b>
+          {l10n('eliteIntelSettings.text.lastPageOpened')}
+          <b>{state.lastOpened}</b>
         </p>
       )}
       <details>
-        <summary>Advanced connection settings</summary>
+        <summary>{l10n('eliteIntelSettings.text.advancedConnectionSettings')}</summary>
         <p className="subtle">
-          FrameShift {applicationVersion} · Integration protocol 1. This protocol does not report
-          the Elite Intel version.
+          FrameShift {applicationVersion}
+          {l10n('eliteIntelSettings.text.integrationProtocolProtocol')}
         </p>
         <form
           onSubmit={(e) => {
@@ -232,9 +149,9 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
           }}
         >
           <label className="field">
-            Elite Intel socket address
+            {l10n('eliteIntelSettings.text.eliteIntelSocket')}
             <input
-              aria-label="Elite Intel socket address"
+              aria-label={l10n('eliteIntelSettings.accessible.eliteIntelSocket')}
               value={address}
               onChange={(e) => {
                 setAddress(e.target.value);
@@ -247,8 +164,7 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
             />
           </label>
           <p className="subtle">
-            Elite Intel must run on this computer. The default address is {eliteIntelDefaultAddress}
-            .
+            {l10n('eliteIntelSettings.message.eliteIntelMust', { eliteIntelDefaultAddress })}
           </p>
           <div className="button-row">
             <Button
@@ -256,7 +172,7 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
               variant="outline"
               disabled={disabled || address === state.config.address}
             >
-              Apply address
+              {l10n('eliteIntelSettings.action.applyAddress')}
             </Button>
             <Button
               type="button"
@@ -264,13 +180,16 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
               disabled={disabled}
               onClick={() => setAddress(eliteIntelDefaultAddress)}
             >
-              <RefreshCw size={14} /> Use default
+              <RefreshCw size={14} />
+              {l10n('eliteIntelSettings.action.useDefault')}
             </Button>
           </div>
         </form>
       </details>
       <details>
-        <summary>Available pages ({eliteIntelPages.length})</summary>
+        <summary>
+          {l10n('eliteIntelSettings.message.availablePages', { length: eliteIntelPages.length })}
+        </summary>
         <div className="elite-intel-pages">
           {eliteIntelPages.map((p) => (
             <span key={p.id}>{p.label}</span>
@@ -283,10 +202,7 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
           {error}
         </p>
       )}
-      <p className="subtle">
-        Requires Elite Intel’s page-control socket extension. The existing chatter monitor alone
-        cannot acknowledge this connection.
-      </p>
+      <p className="subtle">{l10n('eliteIntelSettings.text.requiresEliteIntel')}</p>
     </Panel>
   );
 }

@@ -18,6 +18,8 @@ Phase 8 `2.0.0-rc.1` is an internal candidate for owner review. The private draf
 
 A local-first Windows and Linux desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
 
+The **FrameShift 2.0.0 Preview** adds runtime language selection, localized game terminology and search, translated desktop overlays and notifications, and multilingual Supertonic 3 announcements. Mining, exploration, exobiology, combat, engineering, trade, navigation and Powerplay continue to use canonical game records. The optional Elite Intel connection supports its existing page, route, build, HGE and HUD tools. [Preview setup](docs/PREVIEW.md) · [Elite Intel integration](docs/ELITE-INTEL.md)
+
 **Current release: v1.0.1** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v1.0.1)
 
 The installed application needs no Node.js, Python or separate server. Existing updater-enabled installations show an **Update available** banner. On Windows, manual checks are under **Settings → Data & Updates → Application Updates**.
@@ -46,6 +48,21 @@ Spansh requests share a pacing and backoff gate across system, market and naviga
 ## Linux
 
 Linux x86_64 packages include Debian, RPM and AppImage builds. The Linux integration supports Steam and Proton journal discovery. Windows-specific voice and overlay capabilities vary by platform. Linux updater artifacts are disabled, so install subsequent Linux releases using the package for your distribution. Consult the release assets for available packages.
+
+## Languages in the 2.0.0 Preview
+
+| Language | Native name | Interface | Overlays | Notifications | Supertonic |
+| --- | --- | --- | --- | --- | --- |
+| English | English | Master pack | Windows tested | Windows and browser tested | English, Windows playback tested |
+| German | Deutsch | Preview pack | Windows tested | Browser fixtures | German, Windows playback tested |
+| French | Français | Preview pack | Windows tested | Browser fixtures | French, Windows playback tested |
+| Spanish | Español | Preview pack | Windows tested | Browser fixtures | Spanish, Windows playback tested |
+| Russian | Русский | Preview pack | Windows tested | Browser fixtures | Russian, Windows playback tested |
+| Brazilian Portuguese | Português (Brasil) | Preview pack | Windows tested | Browser fixtures | Portuguese, Windows playback tested |
+
+Open **Settings → Language & Voice** to select a language or resolve the application language from the game journal or operating system. Speech can use a separate language or follow the application. Catalogue switching works offline. Provision the verified Supertonic runtime, model and voice styles once to use local speech offline. The model uses shared English and Portuguese language codes. UK and Brazilian accent review and native-speaker review of the additional packs are pending. [Language settings](docs/localization/LOCALIZATION_LANGUAGE_SETTINGS.md) · [Platform evidence](docs/localization/LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md)
+
+For the x64 Preview, use the NSIS setup on Windows with WebView2, or the DEB, RPM or AppImage package supplied for your Linux environment with WebKitGTK 4.1. Linux release acceptance, physical in-game overlays, and some installer lifecycle scenarios are still open. [Windows installation](docs/INSTALL-WINDOWS.md) · [Linux installation](docs/INSTALL-LINUX.md) · [Troubleshooting](docs/localization/LOCALIZATION_TROUBLESHOOTING.md)
 
 ## Included in v0.12.4
 
@@ -98,10 +115,11 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 | Channel | Purpose |
 | --- | --- |
 | `master` | Approved stable private source, currently v1.0.1. |
-| `preview` | One shared development/test branch. Explorer, Exobiology and Powerplay coexist here. |
+| `2.0.0` | Private development source branch. |
+| `preview` | Shared Preview channel with an isolated application and profile. |
 | [Public releases repository](https://github.com/Domo1702/frameshift-command-releases) | Stable installers, detached updater signatures and `latest.json`; no application source. |
 
-Future feature work stays on `preview`. Production promotion requires explicit user release approval. Build the combined test application with `npm run desktop:preview`; its `com.frameshift.command.preview` identity, data and WebView storage remain separate from production, with production update installation disabled. Preview data is not automatically copied into stable. See the [shared Preview guide](docs/PREVIEW.md).
+New development goes to `2.0.0`. Production promotion requires explicit user release approval. Build the combined test application on Windows with `npm run desktop:preview`. Preview uses the `com.frameshift.command.preview` identity, separate data and WebView storage, and disables production update installation. [Shared Preview guide](docs/PREVIEW.md)
 
 **Live Mining and Combat Operations are included in stable v0.12.2.** The shared Preview keeps the same features in its isolated test identity. [Cockpit guide, evidence limits and screenshots](docs/operations-preview.md). Production uses its own existing data; Preview data is not migrated into it.
 
@@ -109,12 +127,14 @@ Future feature work stays on `preview`. Production promotion requires explicit u
 
 **Preview 0.12.2-preview.1** validated the compact Materials update in its isolated test identity. The stable build retains production data and update settings; Preview data is not migrated.
 
-**Current Preview: 0.12.4-preview.1.** Includes full shutdown on main-window close and Elite Intel tab navigation. [Preview guide](docs/PREVIEW.md) · [Elite Intel developer protocol](docs/ELITE-INTEL.md).
+**Earlier Preview 0.12.4-preview.1** introduced full shutdown on main-window close and Elite Intel tab navigation. [Preview guide](docs/PREVIEW.md) · [Elite Intel developer protocol](docs/ELITE-INTEL.md)
 
 ## Voice announcements
 
 
-The app includes opt-in offline voice announcements and a searchable Local AI Voice Library with **45 multilingual Supertonic 3 voices shared with Elite Intel** on Windows and Linux, editable samples and independent HGE, Mining, Exobiology and Other assignments. With Elite Intel connected, announcements can be spoken in the ship's voice instead. The optional verified runtime/model pack (about 150 MiB) downloads only on request and works locally without Python. Existing Windows voices and SAPI/GoXLR routing remain available, with explicit fallback, cancellable CPU generation and bounded cached audio. No voice or paid/cloud service is enabled automatically. Piper, Qwen, local-server and GPU speech engines are not integrated. See [setup and limits](docs/local-ai-voices.md).
+Supertonic 3 provides FrameShift’s opt-in offline voice announcements on Windows and Linux. The voice library preserves per-category settings, editable samples, CPU generation, bounded audio caching and Windows output routing. The verified model and runtime can be installed on request or imported offline. The Preview includes six Supertonic speech locales. See the [localization platform matrix](docs/localization/LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md) for tested environments. [Setup and limits](docs/local-ai-voices.md)
+
+Translators can work from a catalogue-only packet and provide screenshots or recordings made with synthetic data. [Translator guide](docs/localization/LOCALIZATION_TRANSLATOR_GUIDE.md) · [Localization documentation and attribution](docs/localization/LOCALIZATION_DOCUMENTATION_INDEX.md) · [Changelog](CHANGELOG.md)
 
 Current System Discoveries has [saved vertical resizing](docs/discovery-resize.md). The [Fleet Carrier companion](docs/carrier-companion.md) adds an owned-carrier overview, last-recorded services and a separate movable desktop jump countdown. Its clock continues while FrameShift runs without new journal updates, but expiry awaits actual confirmation.
 

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useLayoutEffect, useRef, useImperativeHandle, type Ref } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -33,6 +34,7 @@ export default function ShipModelCanvas({
   onError: (message: string) => void;
   ref?: Ref<ModelControls>;
 }) {
+  const { t: l10n } = useTranslation('commander');
   const host = useRef<HTMLDivElement>(null);
   const actions = useRef<ModelControls>({ reset: () => {}, zoom: () => {} });
   const spin = useRef(spinning);
@@ -236,7 +238,7 @@ export default function ShipModelCanvas({
       className="ship-model-canvas"
       ref={host}
       tabIndex={0}
-      aria-label="Ship viewer. Drag to rotate, scroll to zoom. Arrow keys rotate, plus and minus zoom, Home resets."
+      aria-label={l10n('shipModelCanvas.accessible.shipViewerDrag')}
     />
   );
 }

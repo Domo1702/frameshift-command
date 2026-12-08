@@ -1,6 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { I18nextProvider } from 'react-i18next';
+import { localization } from './localization/session';
+import { translator } from './localization/i18n';
 import { App } from './App';
 import { loadSettings, useSettingsStorage } from './lib/settings-storage';
 import { useApp } from './lib/store';
@@ -44,7 +47,9 @@ document.documentElement.classList.toggle(
   view === 'notification-overlay',
 );
 // Settings come from the database before the first render, so screens never draw with defaults and then jump.
-void loadSettings()
+const pseudo =
+  import.meta.env.DEV && new URLSearchParams(location.search).get('pseudoLocale') === '1';
+const settings = loadSettings()
   .then(() =>
     Promise.all(
       [
@@ -59,12 +64,21 @@ void loadSettings()
   )
   .catch((e) =>
     useSettingsStorage.setState({ error: `Settings could not be loaded: ${String(e)}` }),
-  )
-  .finally(() => {
-    const root = document.getElementById('root');
-    if (!root) throw new Error('index.html has no #root element');
-    ReactDOM.createRoot(root).render(
-      <React.StrictMode>
+  );
+void Promise.all([
+  settings,
+  localization.start(pseudo).catch(() => {
+    console.warn('Could not initialize localization');
+  }),
+]).then(() => {
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) localization.stop();
+  });
+  const root = document.getElementById('root');
+  if (!root) throw new Error('index.html has no #root element');
+  ReactDOM.createRoot(root).render(
+    <React.StrictMode>
+      <I18nextProvider i18n={translator.engine}>
         <QueryClientProvider client={queryClient}>
           {view === 'navigation-overlay' ? (
             <NavigationOverlay />
@@ -80,6 +94,7 @@ void loadSettings()
             <App />
           )}
         </QueryClientProvider>
-      </React.StrictMode>,
-    );
-  });
+      </I18nextProvider>
+    </React.StrictMode>,
+  );
+});

@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
+import { compareGameLabels } from '../localization/terminology/resolve';
 import { useState } from 'react';
 import { ArrowRightLeft } from 'lucide-react';
 import { tradableMaterials, planTrade } from '../lib/intelligence';
@@ -5,11 +8,19 @@ import type { Commander } from '../lib/types';
 import { formatNumber } from '../lib/utils';
 import { Panel } from './ui/panel';
 export function TradePlanner({ c }: { c?: Commander }) {
+  const { t: l10n } = useTranslation(['trade', 'common']);
+  const termLocale = useGameTermLocale();
   const [category, setCategory] = useState('Raw'),
     [fromId, setFrom] = useState('polonium'),
     [toId, setTo] = useState('iron'),
     [wanted, setWanted] = useState(27);
   const materials = tradableMaterials.filter((m) => m.category === category);
+  const options = materials
+    .map((m) => ({
+      ...m,
+      label: gameLabel(termLocale, 'material', m.symbol, m.name),
+    }))
+    .sort((a, b) => compareGameLabels(a.label, b.label, a.symbol, b.symbol, termLocale));
   const from = materials.find((m) => m.symbol === fromId),
     to = materials.find((m) => m.symbol === toId);
   let plan: ReturnType<typeof planTrade> | null = null,
@@ -27,10 +38,10 @@ export function TradePlanner({ c }: { c?: Commander }) {
     error = e instanceof Error ? e.message : String(e);
   }
   return (
-    <Panel title="Material Trade Planner" icon={ArrowRightLeft}>
+    <Panel title={l10n('tradePlanner.title.materialTradePlanner')} icon={ArrowRightLeft}>
       <div className="nearby-controls">
         <label className="field">
-          Category
+          {l10n('tradePlanner.text.category')}
           <select
             value={category}
             onChange={(e) => {
@@ -46,27 +57,27 @@ export function TradePlanner({ c }: { c?: Commander }) {
           </select>
         </label>
         <label className="field">
-          Give
+          {l10n('tradePlanner.text.give')}
           <select value={fromId} onChange={(e) => setFrom(e.target.value)}>
-            {materials.map((m) => (
+            {options.map((m) => (
               <option key={m.symbol} value={m.symbol}>
-                {m.name} · G{m.grade}
+                {m.label} · G{m.grade}
               </option>
             ))}
           </select>
         </label>
         <label className="field">
-          Receive
+          {l10n('tradePlanner.text.receive')}
           <select value={toId} onChange={(e) => setTo(e.target.value)}>
-            {materials.map((m) => (
+            {options.map((m) => (
               <option key={m.symbol} value={m.symbol}>
-                {m.name} · G{m.grade}
+                {m.label} · G{m.grade}
               </option>
             ))}
           </select>
         </label>
         <label className="field">
-          Quantity wanted
+          {l10n('tradePlanner.text.quantityWanted')}
           <input
             type="number"
             min={1}
@@ -81,48 +92,52 @@ export function TradePlanner({ c }: { c?: Commander }) {
         <>
           <div className="data-lines">
             <div>
-              <span>Bundle rate</span>
+              <span>{l10n('tradePlanner.text.bundleRate')}</span>
               <strong>
-                {plan.pay} given → {plan.receive} received
+                {l10n('tradePlanner.message.given', { pay: plan.pay, receive: plan.receive })}
               </strong>
             </div>
             <div>
-              <span>Trade for at least {wanted}</span>
+              <span>{l10n('tradePlanner.message.tradeForAt', { wanted })}</span>
               <strong>
-                Give {formatNumber(plan.cost)} · Receive {formatNumber(plan.gained)}
+                {l10n('tradePlanner.message.exchangeAmounts', {
+                  given: formatNumber(plan.cost),
+                  received: formatNumber(plan.gained),
+                })}
               </strong>
             </div>
             <div>
-              <span>Projected stock after trade</span>
+              <span>{l10n('tradePlanner.text.projectedStockAfter')}</span>
               <strong>
-                {plan.afterFrom ?? 'Unknown'} given material · {plan.afterTo ?? 'Unknown'} target
+                {plan.afterFrom ?? l10n('common:status.unknown')}
+                {l10n('tradePlanner.text.givenMaterial')}
+                {plan.afterTo ?? l10n('common:status.unknown')}
+                {l10n('tradePlanner.text.target')}
               </strong>
             </div>
           </div>
           <p className={plan.affordable === false || plan.fits === false ? 'error-line' : 'muted'}>
             {plan.affordable == null
-              ? 'Source stock unknown.'
+              ? l10n('tradePlanner.text.sourceStockUnknown')
               : plan.affordable
-                ? 'Source stock is sufficient.'
-                : 'Insufficient source stock.'}{' '}
+                ? l10n('tradePlanner.text.sourceStockSufficient')
+                : l10n('tradePlanner.text.insufficientSourceStock')}{' '}
             {plan.fits == null
-              ? 'Target capacity cannot be checked without its stock.'
+              ? l10n('tradePlanner.text.targetCapacityCannot')
               : plan.fits
-                ? 'Target fits its material capacity.'
-                : 'Target would exceed its material capacity.'}
+                ? l10n('tradePlanner.text.targetFitsIts')
+                : l10n('tradePlanner.text.targetWouldExceed')}
           </p>
         </>
       )}
       <p className="subtle">
-        Planning only; recorded inventory changes when the game reports the trade. Same family: 6:1
-        per grade up, 1:3 per grade down. Cross-family trades add a 6:1 penalty. Odyssey and
-        Guardian materials are excluded.{' '}
+        {l10n('tradePlanner.text.planningOnlyRecorded')}{' '}
         <a
           href="https://github.com/EDDiscovery/EDDiscovery/wiki/4.-Material-Trader-Panel"
           target="_blank"
           rel="noreferrer"
         >
-          Trade reference
+          {l10n('tradePlanner.text.tradeReference')}
         </a>
       </p>
     </Panel>

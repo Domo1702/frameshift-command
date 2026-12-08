@@ -1,7 +1,7 @@
 import { WebSocketServer, WebSocket } from 'ws';
 
 // A synthetic implementation of the agreed server extension. Never opens Elite Intel.
-// `speech` offers the speech lifecycle (docs/ELITE-INTEL.md, "Speech"): every accepted line is reported finished.
+// By default this peer advertises its legacy speech capability to verify new FrameShift builds keep speech local.
 export async function eliteIntelServer({
   acknowledge = true,
   announce = true,

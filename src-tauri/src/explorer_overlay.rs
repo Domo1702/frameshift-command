@@ -554,7 +554,10 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
         LABEL,
         WebviewUrl::App("index.html?view=notification-overlay".into()),
     )
-    .title("FrameShift Command — Discovery Notification")
+    .title(crate::localization_desktop::overlay_caption(
+        app,
+        "discovery",
+    ))
     .inner_size(440., 260.)
     .decorations(false)
     .transparent(true)

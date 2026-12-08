@@ -674,16 +674,7 @@ pub(super) fn number(value: &Value, lo: f64, hi: f64) -> Option<f64> {
 fn timely(now: i64, at: i64) -> bool {
     (now - 120_000..=now + 10_000).contains(&at)
 }
-/// The half-open SQL range `[lo, hi)` of journal sources in `directory`, for `source >= lo AND source < hi`.
-// WHY: `hi` swaps the final '.' of ".../Journal." for '/', the next byte after '.', so every
-// ".../Journal.<anything>" sorts inside the range and nothing else does. Cheaper than LIKE with escaping.
-fn source_range(directory: &Path) -> (String, String) {
-    let lo = directory.join("Journal.").to_string_lossy().into_owned();
-    let mut hi = lo.clone();
-    hi.pop();
-    hi.push('/');
-    (lo, hi)
-}
+use crate::journal::source_range;
 impl Production {
     #[cfg(feature = "desktop")]
     pub fn revision(&self) -> u64 {
@@ -2381,9 +2372,9 @@ fn notification_rule(
             Some(credits) => format!("{credits} Cr"),
             None => alert.detail,
         };
-        return Some(Candidate::new(
-            category, priority, title, message, icon, title,
-        ));
+        let mut candidate = Candidate::new(category, priority, title, message, icon, title);
+        candidate.localized_detail = alert.localized_detail;
+        return Some(candidate);
     }
     let (category, priority, title, icon, message) = match kind {
         "FSDJump" | "CarrierJump" => (

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { isOneOf, keysOf } from '../../lib/closed-sets';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
@@ -52,6 +53,7 @@ import {
   type Production,
 } from '../../lib/tactical-hud/production';
 import { buildScene } from '../../lib/tactical-hud/skin';
+import { hudNoticeCopy } from '../../lib/tactical-hud/copy';
 import { Button } from '../ui/button';
 import { HudPreview } from './HudPreview';
 import { MiningIntelligence } from './MiningIntelligence';
@@ -187,6 +189,7 @@ function Readout({ values }: { values: ReadonlyArray<readonly [string, ReactNode
 }
 // WHY: default export because it is loaded with React.lazy, which needs one.
 export default function TacticalHudSettings() {
+  const { t: l10n, i18n } = useTranslation('overlay');
   const {
     config,
     ready,
@@ -245,9 +248,10 @@ export default function TacticalHudSettings() {
     }
   }
   const decision = decide(config, simulation.game, status.emergency, true);
+  const locale = i18n.language;
   const scene = useMemo(
-    () => buildScene(previewMode, config, simulation, now, true),
-    [previewMode, config, simulation, now],
+    () => buildScene(previewMode, config, simulation, now, true, locale),
+    [previewMode, config, simulation, now, locale],
   );
   const panels = layoutPanels(previewMode);
   const panel = panels.includes(selectedPanel) ? selectedPanel : 'left';
@@ -283,17 +287,20 @@ export default function TacticalHudSettings() {
         <div className="tactical-hud-heading">
           <Crosshair size={23} aria-hidden="true" />
           <div>
-            <h2>Tactical HUD</h2>
-            <p>Experimental · Internal preview</p>
+            <h2>{l10n('tacticalHudSettings.heading.tacticalHud')}</h2>
+            <p>{l10n('tacticalHudSettings.text.experimentalInternalPreview')}</p>
           </div>
         </div>
         <Toggle
-          label="Enable Tactical HUD"
+          label={l10n('tacticalHudSettings.label.enableTacticalHud')}
           checked={config.enabled}
           change={(enabled) => set('enabled', enabled)}
         />
       </header>
-      <nav className="tactical-hud-tabs" aria-label="Tactical HUD settings">
+      <nav
+        className="tactical-hud-tabs"
+        aria-label={l10n('tacticalHudSettings.accessible.tacticalHudSettings')}
+      >
         {tabs.map((item) => (
           <button type="button" key={item} aria-pressed={item === tab} onClick={() => setTab(item)}>
             {item}
@@ -316,9 +323,11 @@ export default function TacticalHudSettings() {
       >
         <section className="tactical-hud-preview" aria-labelledby="tactical-hud-preview-heading">
           <div className="tactical-hud-preview-bar">
-            <h3 id="tactical-hud-preview-heading">Cockpit preview</h3>
+            <h3 id="tactical-hud-preview-heading">
+              {l10n('tacticalHudSettings.heading.cockpitPreview')}
+            </h3>
             <label className="tactical-hud-resolution">
-              <span className="sr-only">Preview resolution</span>
+              <span className="sr-only">{l10n('tacticalHudSettings.text.previewResolution')}</span>
               <select
                 value={resolution}
                 onChange={(e) => {
@@ -331,7 +340,11 @@ export default function TacticalHudSettings() {
               </select>
             </label>
           </div>
-          <div className="tactical-hud-mode-row" role="group" aria-label="Preview activity">
+          <div
+            className="tactical-hud-mode-row"
+            role="group"
+            aria-label={l10n('tacticalHudSettings.accessible.previewActivity')}
+          >
             {activities.map((mode) => (
               <button
                 key={mode}
@@ -362,33 +375,34 @@ export default function TacticalHudSettings() {
                 setExpanded(true);
               }}
             >
-              Expand preview
+              {l10n('tacticalHudSettings.action.expandPreview')}
             </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={() => scenario((s, c, at) => runScenario(s, previewMode, at, c))}
             >
-              <Play size={14} /> Run scenario
+              <Play size={14} />
+              {l10n('tacticalHudSettings.action.runScenario')}
             </Button>
-            <Field label="Simulated game menu">
+            <Field label={l10n('tacticalHudSettings.label.simulatedGameMenu')}>
               <select
                 value={simulation.game.guiFocus ?? 99}
                 onChange={(e) => trigger('menu', Number(e.target.value))}
               >
                 {menuNames.map((name, index) => (
                   <option value={index} key={name}>
-                    {index === 0 ? 'Gameplay' : name}
+                    {index === 0 ? l10n('tacticalHudSettings.option.gameplay') : name}
                   </option>
                 ))}
-                <option value={99}>Unknown interface</option>
+                <option value={99}>{l10n('tacticalHudSettings.option.unknownInterface')}</option>
               </select>
             </Field>
           </div>
           <dialog
             ref={fullscreen}
             className="tactical-hud-enlarged"
-            aria-label="Expanded cockpit preview"
+            aria-label={l10n('tacticalHudSettings.accessible.expandedCockpitPreview')}
             onClose={() => setExpanded(false)}
           >
             <button
@@ -396,7 +410,7 @@ export default function TacticalHudSettings() {
               className="tactical-hud-close-preview"
               onClick={() => fullscreen.current?.close()}
             >
-              Close preview
+              {l10n('tacticalHudSettings.action.closePreview')}
             </button>
             {expanded && (
               <HudPreview
@@ -416,28 +430,19 @@ export default function TacticalHudSettings() {
           {tab === 'Overview' && (
             <>
               <details className="tactical-hud-setup">
-                <summary>Set up the Tactical HUD</summary>
+                <summary>{l10n('tacticalHudSettings.text.setUpTactical')}</summary>
                 <ol>
-                  <li>Connect your game journal under Settings → Journal Connection.</li>
-                  <li>
-                    Use borderless or windowed mode for desktop. Open Virtual reality to choose
-                    SteamVR or Automatic.
-                  </li>
-                  <li>
-                    Enable the HUD and select Launch prototype test mode. Adjust placement in Layout
-                    editor, activity selection in Adaptive HUD, and alerts in Notifications.
-                  </li>
-                  <li>
-                    Check the emergency shortcut under Visibility, then select Start for live data.
-                  </li>
+                  <li>{l10n('tacticalHudSettings.text.connectGameJournal')}</li>
+                  <li>{l10n('tacticalHudSettings.text.useBorderlessWindowed')}</li>
+                  <li>{l10n('tacticalHudSettings.text.enableHudSelect')}</li>
+                  <li>{l10n('tacticalHudSettings.text.checkEmergencyShortcut')}</li>
                 </ol>
                 <p className="tactical-hud-note">
-                  Voice integration is optional under Settings → Integrations. Open Diagnostics to
-                  check a connection or renderer problem.
+                  {l10n('tacticalHudSettings.text.voiceIntegrationOptional')}
                 </p>
               </details>
-              <h3>Runtime</h3>
-              <Field label="Requested overlay mode">
+              <h3>{l10n('tacticalHudSettings.heading.runtime')}</h3>
+              <Field label={l10n('tacticalHudSettings.label.requestedOverlayMode')}>
                 <select
                   value={config.mode}
                   onChange={(e) => {
@@ -468,7 +473,7 @@ export default function TacticalHudSettings() {
                   ['Visibility', status.reason],
                 ]}
               />
-              <Field label="Desktop test monitor">
+              <Field label={l10n('tacticalHudSettings.label.desktopTestMonitor')}>
                 <input
                   type="number"
                   min="-1"
@@ -478,7 +483,7 @@ export default function TacticalHudSettings() {
                 />
               </Field>
               <small className="tactical-hud-note">
-                Use −1 for the primary screen. Game mode follows the Elite Dangerous window.
+                {l10n('tacticalHudSettings.text.useForPrimary')}
               </small>
               <div className="tactical-hud-actions">
                 <Button
@@ -487,7 +492,8 @@ export default function TacticalHudSettings() {
                   disabled={!desktop || !ready || busy || !config.enabled}
                   onClick={() => void action('start')}
                 >
-                  <Play size={14} /> Start
+                  <Play size={14} />
+                  {l10n('tacticalHudSettings.action.start')}
                 </Button>
                 <Button
                   variant="outline"
@@ -495,7 +501,8 @@ export default function TacticalHudSettings() {
                   disabled={!desktop || busy || !config.enabled}
                   onClick={() => void action('stop')}
                 >
-                  <Square size={14} /> Stop
+                  <Square size={14} />
+                  {l10n('tacticalHudSettings.action.stop')}
                 </Button>
                 <Button
                   variant="outline"
@@ -503,7 +510,8 @@ export default function TacticalHudSettings() {
                   disabled={!desktop || busy || !config.enabled}
                   onClick={() => void action('restart')}
                 >
-                  <RefreshCw size={14} /> Restart
+                  <RefreshCw size={14} />
+                  {l10n('tacticalHudSettings.action.restart')}
                 </Button>
                 <Button
                   variant="outline"
@@ -511,20 +519,22 @@ export default function TacticalHudSettings() {
                   disabled={!desktop || !ready || busy || !config.enabled}
                   onClick={() => void action('test')}
                 >
-                  Launch prototype test mode
+                  {l10n('tacticalHudSettings.action.launchPrototypeTest')}
                 </Button>
               </div>
               <p className="tactical-hud-note">
                 {desktop
-                  ? 'Start uses the connected Elite Dangerous journal. Prototype test mode uses demonstration data.'
-                  : 'The interactive preview is available here. Launch the FrameShift desktop app to start the native renderer.'}
+                  ? l10n('tacticalHudSettings.text.startUsesConnected')
+                  : l10n('tacticalHudSettings.text.interactivePreviewAvailable')}
               </p>
             </>
           )}
           {tab === 'Layout editor' && (
             <>
-              <h3>{modeNames[previewMode]} layout</h3>
-              <Field label="Panel to edit">
+              <h3>
+                {l10n('tacticalHudSettings.message.layout', { value: modeNames[previewMode] })}
+              </h3>
+              <Field label={l10n('tacticalHudSettings.label.panelEdit')}>
                 <select
                   value={panel}
                   onChange={(e) => {
@@ -544,7 +554,7 @@ export default function TacticalHudSettings() {
                 change={(enabled) => changePanel(panel, { enabled })}
               />
               <Range
-                label="Panel scale"
+                label={l10n('tacticalHudSettings.label.panelScale')}
                 value={Math.round(position.scale * 100)}
                 min={65}
                 max={130}
@@ -553,7 +563,7 @@ export default function TacticalHudSettings() {
                 change={(v) => changePanel(panel, { scale: v / 100 })}
               />
               <Range
-                label="Panel opacity"
+                label={l10n('tacticalHudSettings.label.panelOpacity')}
                 value={Math.round(position.opacity * 100)}
                 min={20}
                 max={100}
@@ -564,7 +574,7 @@ export default function TacticalHudSettings() {
               {hasPanelAngles(panel) && (
                 <>
                   <Range
-                    label="Twist (Y axis)"
+                    label={l10n('tacticalHudSettings.label.twistYAxis')}
                     value={position.twist}
                     min={-twistLimit}
                     max={twistLimit}
@@ -573,7 +583,7 @@ export default function TacticalHudSettings() {
                     change={(twist) => changePanel(panel, { twist })}
                   />
                   <Range
-                    label="Tilt"
+                    label={l10n('tacticalHudSettings.label.tilt')}
                     value={position.tilt}
                     min={-tiltLimit}
                     max={tiltLimit}
@@ -584,9 +594,9 @@ export default function TacticalHudSettings() {
                 </>
               )}
               <div className="tactical-hud-inline">
-                <Field label="Horizontal %">
+                <Field label={l10n('tacticalHudSettings.label.horizontal')}>
                   <input
-                    aria-label="Horizontal position"
+                    aria-label={l10n('tacticalHudSettings.accessible.horizontalPosition')}
                     type="number"
                     min="0"
                     max="100"
@@ -595,9 +605,9 @@ export default function TacticalHudSettings() {
                     onChange={(e) => changePanel(panel, { x: e.target.valueAsNumber / 100 })}
                   />
                 </Field>
-                <Field label="Vertical %">
+                <Field label={l10n('tacticalHudSettings.label.vertical')}>
                   <input
-                    aria-label="Vertical position"
+                    aria-label={l10n('tacticalHudSettings.accessible.verticalPosition')}
                     type="number"
                     min="0"
                     max="100"
@@ -608,10 +618,10 @@ export default function TacticalHudSettings() {
                 </Field>
               </div>
               <small className="tactical-hud-note">
-                Drag a panel or use its arrow keys. Positions snap within cockpit-safe bounds.
+                {l10n('tacticalHudSettings.text.dragPanelUse')}
               </small>
-              <h3>Theme</h3>
-              <Field label="HUD accent">
+              <h3>{l10n('tacticalHudSettings.heading.theme')}</h3>
+              <Field label={l10n('tacticalHudSettings.label.hudAccent')}>
                 <input
                   type="color"
                   value={config.accent}
@@ -619,7 +629,7 @@ export default function TacticalHudSettings() {
                 />
               </Field>
               <Range
-                label="HUD opacity"
+                label={l10n('tacticalHudSettings.label.hudOpacity')}
                 value={Math.round(config.opacity * 100)}
                 min={20}
                 max={100}
@@ -628,7 +638,7 @@ export default function TacticalHudSettings() {
                 change={(v) => set('opacity', v / 100)}
               />
               <Range
-                label="Background opacity"
+                label={l10n('tacticalHudSettings.label.backgroundOpacity')}
                 value={Math.round(config.background * 100)}
                 min={0}
                 max={100}
@@ -637,7 +647,7 @@ export default function TacticalHudSettings() {
                 change={(v) => set('background', v / 100)}
               />
               <Range
-                label="Font size at 1080p"
+                label={l10n('tacticalHudSettings.label.fontSizeAt')}
                 value={config.fontSize}
                 min={10}
                 max={23}
@@ -646,7 +656,7 @@ export default function TacticalHudSettings() {
                 change={(v) => set('fontSize', v)}
               />
               <Range
-                label="Border thickness"
+                label={l10n('tacticalHudSettings.label.borderThickness')}
                 value={config.border}
                 min={0.5}
                 max={3}
@@ -655,7 +665,7 @@ export default function TacticalHudSettings() {
                 change={(v) => set('border', v)}
               />
               <Range
-                label="Glow intensity"
+                label={l10n('tacticalHudSettings.label.glowIntensity')}
                 value={Math.round(config.glow * 100)}
                 min={0}
                 max={100}
@@ -665,7 +675,7 @@ export default function TacticalHudSettings() {
               />
               {previewMode === 'mining' && (
                 <Range
-                  label="Preview platinum threshold"
+                  label={l10n('tacticalHudSettings.label.previewPlatinumThreshold')}
                   value={config.mineThreshold}
                   min={0}
                   max={100}
@@ -674,8 +684,8 @@ export default function TacticalHudSettings() {
                   change={(v) => set('mineThreshold', v)}
                 />
               )}
-              <h3>Notifications</h3>
-              <Field label="Notification position">
+              <h3>{l10n('tacticalHudSettings.heading.notifications')}</h3>
+              <Field label={l10n('tacticalHudSettings.label.notificationPosition')}>
                 <select
                   value={config.notificationAnchor}
                   onChange={(e) => {
@@ -690,7 +700,7 @@ export default function TacticalHudSettings() {
                 </select>
               </Field>
               <Range
-                label="Notification duration"
+                label={l10n('tacticalHudSettings.label.notificationDuration')}
                 value={config.notificationSeconds}
                 min={1}
                 max={15}
@@ -699,7 +709,7 @@ export default function TacticalHudSettings() {
                 change={(v) => set('notificationSeconds', v)}
               />
               <Range
-                label="Maximum simultaneous"
+                label={l10n('tacticalHudSettings.label.maximumSimultaneous')}
                 value={config.notificationLimit}
                 min={1}
                 max={3}
@@ -731,14 +741,14 @@ export default function TacticalHudSettings() {
                   }))
                 }
               >
-                Restore this layout
+                {l10n('tacticalHudSettings.action.restoreLayout')}
               </Button>
-              <h3>Layout profiles</h3>
-              <Field label="Profile name">
+              <h3>{l10n('tacticalHudSettings.heading.layoutProfiles')}</h3>
+              <Field label={l10n('tacticalHudSettings.label.profileName')}>
                 <input
                   value={profileName}
                   maxLength={24}
-                  placeholder="e.g. Ultrawide"
+                  placeholder={l10n('tacticalHudSettings.placeholder.eGUltrawide')}
                   onChange={(e) => setProfileName(e.target.value)}
                 />
               </Field>
@@ -751,13 +761,13 @@ export default function TacticalHudSettings() {
                   setProfile(name);
                 }}
               >
-                Save current layouts
+                {l10n('tacticalHudSettings.action.saveCurrentLayouts')}
               </Button>
               {Object.keys(config.profiles).length > 0 && (
                 <>
-                  <Field label="Saved profile">
+                  <Field label={l10n('tacticalHudSettings.label.savedProfile')}>
                     <select value={profile} onChange={(e) => setProfile(e.target.value)}>
-                      <option value="">Choose a profile</option>
+                      <option value="">{l10n('tacticalHudSettings.option.chooseProfile')}</option>
                       {Object.keys(config.profiles).map((item) => (
                         <option key={item}>{item}</option>
                       ))}
@@ -771,11 +781,11 @@ export default function TacticalHudSettings() {
                       update((c) => ({ ...c, layouts: c.profiles[profile] ?? c.layouts }))
                     }
                   >
-                    Load layouts
+                    {l10n('tacticalHudSettings.action.loadLayouts')}
                   </Button>
                 </>
               )}
-              <Field label="Import HUD settings">
+              <Field label={l10n('tacticalHudSettings.label.importHudSettings')}>
                 <input
                   type="file"
                   accept=".json,application/json"
@@ -798,7 +808,7 @@ export default function TacticalHudSettings() {
           )}
           {tab === 'Visibility' && (
             <>
-              <h3>Automatic suppression</h3>
+              <h3>{l10n('tacticalHudSettings.heading.automaticSuppression')}</h3>
               {contexts.map((context) => (
                 <Toggle
                   key={context}
@@ -810,24 +820,26 @@ export default function TacticalHudSettings() {
                 />
               ))}
               <p className="tactical-hud-note">
-                Minimised windows and unknown game states always hide. Escape menus and external
-                cameras may have no distinct game signal.
+                {l10n('tacticalHudSettings.text.minimisedWindowsUnknown')}
               </p>
-              <Field label="Emergency hide shortcut">
+              <Field label={l10n('tacticalHudSettings.label.emergencyHideShortcut')}>
                 <select value={config.hotkey} onChange={(e) => set('hotkey', e.target.value)}>
                   {hotkeys.map((binding) => (
                     <option key={binding} value={binding}>
-                      {binding || 'Unassigned'}
+                      {binding || l10n('tacticalHudSettings.option.unassigned')}
                     </option>
                   ))}
                 </select>
               </Field>
               {config.hotkey && status.connection === 'Connected' && !status.hotkeyReady && (
-                <small role="status">Shortcut unavailable or already registered.</small>
+                <small role="status">
+                  {l10n('tacticalHudSettings.text.shortcutUnavailableAlready')}
+                </small>
               )}
               <div className="tactical-hud-actions">
                 <Button variant="outline" size="sm" onClick={() => void action('hide')}>
-                  <EyeOff size={14} /> Emergency hide
+                  <EyeOff size={14} />
+                  {l10n('tacticalHudSettings.action.emergencyHide')}
                 </Button>
                 <Button
                   variant="outline"
@@ -835,7 +847,7 @@ export default function TacticalHudSettings() {
                   disabled={!status.emergency}
                   onClick={() => void action('resume')}
                 >
-                  Resume when eligible
+                  {l10n('tacticalHudSettings.action.resumeEligible')}
                 </Button>
               </div>
             </>
@@ -850,27 +862,16 @@ export default function TacticalHudSettings() {
           {tab === 'Diagnostics' && (
             <>
               <details className="tactical-hud-setup">
-                <summary>Compatibility and troubleshooting</summary>
+                <summary>{l10n('tacticalHudSettings.text.compatibilityTroubleshooting')}</summary>
                 <ul>
-                  <li>
-                    For a missing or inactive game window, try borderless mode and focus Elite
-                    Dangerous.
-                  </li>
-                  <li>
-                    For disconnected telemetry, check the selected journal folder and the in-game
-                    session.
-                  </li>
-                  <li>
-                    On Linux, use X11 or an XWayland session with matching game-window detection.
-                  </li>
-                  <li>
-                    For SteamVR status, open Virtual reality. For voice registration, open Settings
-                    → Integrations → Elite Intel.
-                  </li>
-                  <li>If emergency hide is active, use Visibility → Resume when eligible.</li>
+                  <li>{l10n('tacticalHudSettings.text.forMissingInactive')}</li>
+                  <li>{l10n('tacticalHudSettings.text.forDisconnectedTelemetry')}</li>
+                  <li>{l10n('tacticalHudSettings.text.linuxUseX11')}</li>
+                  <li>{l10n('tacticalHudSettings.text.forSteamvrStatus')}</li>
+                  <li>{l10n('tacticalHudSettings.text.emergencyHideActive')}</li>
                 </ul>
               </details>
-              <h3>Production telemetry</h3>
+              <h3>{l10n('tacticalHudSettings.heading.productionTelemetry')}</h3>
               {production && (
                 <Readout
                   values={[
@@ -928,7 +929,9 @@ export default function TacticalHudSettings() {
                     else void reviewDiagnostics();
                   }}
                 >
-                  {diagnostics ? 'Close support report' : 'Review support report'}
+                  {diagnostics
+                    ? l10n('tacticalHudSettings.action.closeSupportReport')
+                    : l10n('tacticalHudSettings.action.reviewSupportReport')}
                 </Button>
                 <Button
                   size="sm"
@@ -944,12 +947,16 @@ export default function TacticalHudSettings() {
                     );
                   }}
                 >
-                  {capabilities.length ? 'Hide capabilities' : 'Show capabilities'}
+                  {capabilities.length
+                    ? l10n('tacticalHudSettings.action.hideCapabilities')
+                    : l10n('tacticalHudSettings.action.showCapabilities')}
                 </Button>
               </div>
               {diagnostics && (
                 <div className="tactical-hud-support">
-                  <label htmlFor="tactical-hud-support-json">Redacted diagnostic JSON</label>
+                  <label htmlFor="tactical-hud-support-json">
+                    {l10n('tacticalHudSettings.text.redactedDiagnosticJson')}
+                  </label>
                   <textarea
                     id="tactical-hud-support-json"
                     rows={9}
@@ -961,7 +968,7 @@ export default function TacticalHudSettings() {
                     variant="outline"
                     onClick={() => download('tactical-hud-diagnostics.json', diagnostics.data)}
                   >
-                    Download support report
+                    {l10n('tacticalHudSettings.action.downloadSupportReport')}
                   </Button>
                 </div>
               )}
@@ -983,7 +990,7 @@ export default function TacticalHudSettings() {
                 </ul>
               )}
               {desktop && <JournalReplay />}
-              <h3>Renderer diagnostics</h3>
+              <h3>{l10n('tacticalHudSettings.heading.rendererDiagnostics')}</h3>
               <Readout
                 values={[
                   ['Process', status.process],
@@ -1015,7 +1022,7 @@ export default function TacticalHudSettings() {
                   ['Last demo event', simulation.last],
                 ]}
               />
-              <h3>Simulation controls</h3>
+              <h3>{l10n('tacticalHudSettings.heading.simulationControls')}</h3>
               <div className="tactical-hud-actions">
                 {keysOf(fixtureActions).map((key) => (
                   <Button key={key} size="sm" variant="outline" onClick={() => trigger(key)}>
@@ -1027,31 +1034,33 @@ export default function TacticalHudSettings() {
                   variant="outline"
                   onClick={() => trigger(simulation.game.running ? 'disconnect' : 'connect')}
                 >
-                  {simulation.game.running ? 'Disconnect game' : 'Reconnect game'}
+                  {simulation.game.running
+                    ? l10n('tacticalHudSettings.action.disconnectGame')
+                    : l10n('tacticalHudSettings.action.reconnectGame')}
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => trigger('missing')}>
-                  Missing telemetry
+                  {l10n('tacticalHudSettings.action.missingTelemetry')}
                 </Button>
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => trigger('visibility', 'focused')}
                 >
-                  Toggle game focus
+                  {l10n('tacticalHudSettings.action.toggleGameFocus')}
                 </Button>
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => trigger('visibility', 'minimized')}
                 >
-                  Toggle minimised
+                  {l10n('tacticalHudSettings.action.toggleMinimised')}
                 </Button>
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => trigger('visibility', 'hyperspace')}
                 >
-                  Toggle hyperspace
+                  {l10n('tacticalHudSettings.action.toggleHyperspace')}
                 </Button>
                 <Button
                   size="sm"
@@ -1060,7 +1069,7 @@ export default function TacticalHudSettings() {
                     simulate({ ...event(simulation, 'menu', Date.now()), value: 'invalid' })
                   }
                 >
-                  Malformed event
+                  {l10n('tacticalHudSettings.action.malformedEvent')}
                 </Button>
                 <Button
                   size="sm"
@@ -1072,13 +1081,13 @@ export default function TacticalHudSettings() {
                     })
                   }
                 >
-                  Delayed / duplicate event
+                  {l10n('tacticalHudSettings.action.delayedDuplicateEvent')}
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => scenario(newSimulation)}>
-                  Reset simulation
+                  {l10n('tacticalHudSettings.action.resetSimulation')}
                 </Button>
               </div>
-              <Field label="Simulated notification">
+              <Field label={l10n('tacticalHudSettings.label.simulatedNotification')}>
                 <select
                   value={alert}
                   onChange={(e) => {
@@ -1093,9 +1102,9 @@ export default function TacticalHudSettings() {
                 </select>
               </Field>
               <Button size="sm" variant="outline" onClick={() => trigger('alert', alert)}>
-                Send notification
+                {l10n('tacticalHudSettings.action.sendNotification')}
               </Button>
-              <h3>Notification history</h3>
+              <h3>{l10n('tacticalHudSettings.heading.notificationHistory')}</h3>
               {simulation.history.length > 0 ? (
                 <ol className="tactical-hud-history">
                   {simulation.history.map((item) => (
@@ -1105,16 +1114,18 @@ export default function TacticalHudSettings() {
                   ))}
                 </ol>
               ) : (
-                <p className="tactical-hud-note">No demo notifications received.</p>
+                <p className="tactical-hud-note">
+                  {l10n('tacticalHudSettings.text.noDemoNotifications')}
+                </p>
               )}
             </>
           )}
         </section>
       </div>
       <footer className="tactical-hud-footer">
-        <span>Demo telemetry stays separate from the live journal.</span>
+        <span>{l10n('tacticalHudSettings.text.demoTelemetryStays')}</span>
         <Button variant="outline" size="sm" disabled={!ready} onClick={() => update(defaults)}>
-          Restore HUD defaults
+          {l10n('tacticalHudSettings.action.restoreHudDefaults')}
         </Button>
       </footer>
     </section>
@@ -1132,6 +1143,7 @@ function NotificationControls({
   setAnchor: (value: Config['notificationAnchor']) => void;
   production: Production | null;
 }) {
+  const { t: l10n } = useTranslation('overlay');
   const [category, choose] = useState<Category>('safety');
   const [search, setSearch] = useState('');
   const [historyCategory, setHistoryCategory] = useState('');
@@ -1181,8 +1193,8 @@ function NotificationControls({
   }
   return (
     <>
-      <h3>Live notifications</h3>
-      <Field label="Notification preset">
+      <h3>{l10n('notificationControls.heading.liveNotifications')}</h3>
+      <Field label={l10n('notificationControls.label.notificationPreset')}>
         <select
           value={settings.preset}
           onChange={(e) => {
@@ -1196,36 +1208,36 @@ function NotificationControls({
         </select>
       </Field>
       <Toggle
-        label="Show live notifications"
+        label={l10n('notificationControls.label.showLiveNotifications')}
         checked={settings.visual}
         change={(visual) => patch({ visual })}
       />
       <Toggle
-        label="Speak eligible notifications"
+        label={l10n('notificationControls.label.speakEligibleNotifications')}
         checked={settings.voice}
         change={(voice) => patch({ voice })}
       />
       {settings.voice && (
         <small className="tactical-hud-note">
-          Enable Other in Voice Announcements and choose a supported local voice.
+          {l10n('notificationControls.text.enableOtherVoice')}
         </small>
       )}
       <Toggle
-        label="Compact notifications"
+        label={l10n('notificationControls.label.compactNotifications')}
         checked={settings.compact}
         change={(compact) => patch({ compact })}
       />
       <Toggle
-        label="Summarize missed warnings"
+        label={l10n('notificationControls.label.summarizeMissedWarnings')}
         checked={settings.missedSummary}
         change={(missedSummary) => patch({ missedSummary })}
       />
       <Toggle
-        label="Streamer privacy"
+        label={l10n('notificationControls.label.streamerPrivacy')}
         checked={settings.streamer}
         change={(streamer) => patch({ streamer })}
       />
-      <Field label="Live notification position">
+      <Field label={l10n('notificationControls.label.liveNotificationPosition')}>
         <select
           value={config.notificationAnchor}
           onChange={(e) => {
@@ -1240,7 +1252,7 @@ function NotificationControls({
         </select>
       </Field>
       <Range
-        label="Notification scale"
+        label={l10n('notificationControls.label.notificationScale')}
         value={Math.round(settings.scale * 100)}
         min={65}
         max={120}
@@ -1249,7 +1261,7 @@ function NotificationControls({
         change={(v) => patch({ scale: v / 100 })}
       />
       <Range
-        label="Notification opacity"
+        label={l10n('notificationControls.label.notificationOpacity')}
         value={Math.round(settings.opacity * 100)}
         min={20}
         max={100}
@@ -1258,14 +1270,14 @@ function NotificationControls({
         change={(v) => patch({ opacity: v / 100 })}
       />
       <Range
-        label="Maximum live notifications"
+        label={l10n('notificationControls.label.maximumLiveNotifications')}
         value={settings.maxVisible}
         min={1}
         max={3}
         step={1}
         change={(maxVisible) => patch({ maxVisible })}
       />
-      <h3>Display durations</h3>
+      <h3>{l10n('notificationControls.heading.displayDurations')}</h3>
       {priorities.map((priority) => (
         <Range
           key={priority}
@@ -1283,8 +1295,8 @@ function NotificationControls({
           }
         />
       ))}
-      <h3>Category rules</h3>
-      <Field label="Notification category">
+      <h3>{l10n('notificationControls.heading.categoryRules')}</h3>
+      <Field label={l10n('notificationControls.label.notificationCategory')}>
         <select
           value={category}
           onChange={(e) => {
@@ -1299,12 +1311,12 @@ function NotificationControls({
         </select>
       </Field>
       <Toggle
-        label="Category enabled"
+        label={l10n('notificationControls.label.categoryEnabled')}
         checked={rule.enabled}
         change={(enabled) => editRule({ enabled })}
       />
       <Toggle
-        label="Show category in overlay"
+        label={l10n('notificationControls.label.showCategoryOverlay')}
         checked={rule.visual}
         change={(visual) => editRule({ visual })}
       />
@@ -1319,12 +1331,12 @@ function NotificationControls({
         'system',
       ].includes(category) && (
         <Toggle
-          label="Speak this category"
+          label={l10n('notificationControls.label.speakCategory')}
           checked={rule.voice}
           change={(voice) => editRule({ voice })}
         />
       )}
-      <Field label="Minimum priority">
+      <Field label={l10n('notificationControls.label.minimumPriority')}>
         <select
           value={rule.minimum}
           onChange={(e) => {
@@ -1337,7 +1349,7 @@ function NotificationControls({
         </select>
       </Field>
       <Range
-        label="Category cooldown"
+        label={l10n('notificationControls.label.categoryCooldown')}
         value={rule.cooldownSeconds}
         min={0}
         max={60}
@@ -1345,34 +1357,34 @@ function NotificationControls({
         suffix=" s"
         change={(cooldownSeconds) => editRule({ cooldownSeconds })}
       />
-      <Field label="Category duration">
+      <Field label={l10n('notificationControls.label.categoryDuration')}>
         <select
           value={rule.durationSeconds ?? ''}
           onChange={(e) =>
             editRule({ durationSeconds: e.target.value ? Number(e.target.value) : null })
           }
         >
-          <option value="">Use priority duration</option>
+          <option value="">{l10n('notificationControls.option.usePriorityDuration')}</option>
           {Array.from({ length: 15 }, (_, i) => (
             <option key={i} value={i + 1}>
-              {i + 1} seconds
+              {l10n('notificationControls.message.seconds', { value: i + 1 })}
             </option>
           ))}
         </select>
       </Field>
-      <h3>Live notification history</h3>
+      <h3>{l10n('notificationControls.heading.liveNotificationHistory')}</h3>
       <Toggle
-        label="Keep notification history"
+        label={l10n('notificationControls.label.keepNotificationHistory')}
         checked={settings.history}
         change={(history) => patch({ history })}
       />
       <Toggle
-        label="Keep history across restarts"
+        label={l10n('notificationControls.label.keepHistoryAcross')}
         checked={settings.persist}
         change={(persist) => patch({ persist })}
       />
       <Range
-        label="History retention"
+        label={l10n('notificationControls.label.historyRetention')}
         value={settings.days}
         min={1}
         max={30}
@@ -1380,7 +1392,7 @@ function NotificationControls({
         suffix=" days"
         change={(days) => patch({ days })}
       />
-      <Field label="Search notification history">
+      <Field label={l10n('notificationControls.label.searchNotificationHistory')}>
         <input
           type="search"
           value={search}
@@ -1389,9 +1401,9 @@ function NotificationControls({
         />
       </Field>
       <div className="tactical-hud-inline">
-        <Field label="History category">
+        <Field label={l10n('notificationControls.label.historyCategory')}>
           <select value={historyCategory} onChange={(e) => setHistoryCategory(e.target.value)}>
-            <option value="">All categories</option>
+            <option value="">{l10n('notificationControls.option.allCategories')}</option>
             {categoryKeys.map((key) => (
               <option key={key} value={key}>
                 {categories[key]}
@@ -1399,22 +1411,22 @@ function NotificationControls({
             ))}
           </select>
         </Field>
-        <Field label="History priority">
+        <Field label={l10n('notificationControls.label.historyPriority')}>
           <select value={historyPriority} onChange={(e) => setHistoryPriority(e.target.value)}>
-            <option value="">All priorities</option>
+            <option value="">{l10n('notificationControls.option.allPriorities')}</option>
             {priorities.map((key) => (
               <option key={key}>{key}</option>
             ))}
           </select>
         </Field>
       </div>
-      <Field label="History session">
+      <Field label={l10n('notificationControls.label.historySession')}>
         <select value={historySession} onChange={(e) => setHistorySession(e.target.value)}>
-          <option value="">All sessions</option>
+          <option value="">{l10n('notificationControls.option.allSessions')}</option>
           {sessions.map((session, index) => (
             <option key={session} value={session}>
               {session === production?.session
-                ? 'Current session'
+                ? l10n('notificationControls.option.currentSession')
                 : 'Previous session ' + (index + 1)}
             </option>
           ))}
@@ -1427,7 +1439,7 @@ function NotificationControls({
           disabled={!production?.active.length}
           onClick={() => void noticeAction('clear-active')}
         >
-          Clear visible
+          {l10n('notificationControls.action.clearVisible')}
         </Button>
         <Button
           size="sm"
@@ -1435,7 +1447,7 @@ function NotificationControls({
           disabled={!history.length}
           onClick={() => void noticeAction('clear-history')}
         >
-          Clear history
+          {l10n('notificationControls.action.clearHistory')}
         </Button>
       </div>
       {message && (
@@ -1472,12 +1484,12 @@ function NotificationControls({
               <div className="tactical-hud-actions">
                 {!item.acknowledged && (
                   <button type="button" onClick={() => void noticeAction('read', item.id)}>
-                    Mark read
+                    {l10n('notificationControls.action.markRead')}
                   </button>
                 )}
                 {production?.active.some((entry) => entry.id === item.id) && (
                   <button type="button" onClick={() => void noticeAction('dismiss', item.id)}>
-                    Dismiss
+                    {l10n('notificationControls.action.dismiss')}
                   </button>
                 )}
               </div>
@@ -1485,7 +1497,7 @@ function NotificationControls({
           ))}
         </ol>
       ) : (
-        <p className="tactical-hud-note">No matching live notifications.</p>
+        <p className="tactical-hud-note">{l10n('notificationControls.text.noMatchingLive')}</p>
       )}
     </>
   );
@@ -1501,6 +1513,7 @@ const replayScenarios = [
 ];
 
 function JournalReplay() {
+  const { t: l10n } = useTranslation('overlay');
   const [scenario, select] = useState(replayScenarios[0]);
   const [cursor, step] = useState(0);
   const [speed, setSpeed] = useState(1);
@@ -1536,8 +1549,8 @@ function JournalReplay() {
   }, [playing, frame, cursor, speed]);
   return (
     <>
-      <h3>Journal replay · Demo data</h3>
-      <Field label="Replay scenario">
+      <h3>{l10n('journalReplay.heading.journalReplayDemo')}</h3>
+      <Field label={l10n('journalReplay.label.replayScenario')}>
         <select
           value={scenario}
           onChange={(e) => {
@@ -1552,11 +1565,11 @@ function JournalReplay() {
           ))}
         </select>
       </Field>
-      <Field label="Replay speed">
+      <Field label={l10n('journalReplay.label.replaySpeed')}>
         <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
-          <option value={1}>Recorded speed</option>
-          <option value={4}>4× faster</option>
-          <option value={10}>10× faster</option>
+          <option value={1}>{l10n('journalReplay.option.recordedSpeed')}</option>
+          <option value={4}>{l10n('journalReplay.option.faster', { rate: 4 })}</option>
+          <option value={10}>{l10n('journalReplay.option.faster', { rate: 10 })}</option>
         </select>
       </Field>
       <div className="tactical-hud-actions">
@@ -1566,7 +1579,9 @@ function JournalReplay() {
           disabled={!frame || frame.cursor === frame.total}
           onClick={() => play(!playing)}
         >
-          {playing ? 'Pause replay' : 'Play replay'}
+          {playing
+            ? l10n('journalReplay.action.pauseReplay')
+            : l10n('journalReplay.action.playReplay')}
         </Button>
         <Button
           size="sm"
@@ -1577,7 +1592,7 @@ function JournalReplay() {
             step(cursor + 1);
           }}
         >
-          Step one event
+          {l10n('journalReplay.action.stepOneEvent')}
         </Button>
         <Button
           size="sm"
@@ -1587,10 +1602,10 @@ function JournalReplay() {
             step(0);
           }}
         >
-          Reset replay
+          {l10n('journalReplay.action.resetReplay')}
         </Button>
       </div>
-      {error && <small role="alert">Could not load the journal replay.</small>}
+      {error && <small role="alert">{l10n('journalReplay.text.couldNotLoad')}</small>}
       {frame && (
         <>
           <Readout
@@ -1602,11 +1617,18 @@ function JournalReplay() {
             ]}
           />
           {frame.view.history.length > 0 && (
-            <ol className="tactical-hud-history" aria-label="Replay notification history">
+            <ol
+              className="tactical-hud-history"
+              aria-label={l10n('journalReplay.accessible.replayNotificationHistory')}
+            >
               {frame.view.history.map((notice) => (
                 <li key={notice.id}>
-                  {notice.title}
-                  <span>{notice.suppressed ? 'Visual delivery suppressed' : notice.message}</span>
+                  {hudNoticeCopy(notice).title}
+                  <span>
+                    {notice.suppressed
+                      ? l10n('journalReplay.text.visualDeliverySuppressed')
+                      : hudNoticeCopy(notice).detail}
+                  </span>
                 </li>
               ))}
             </ol>

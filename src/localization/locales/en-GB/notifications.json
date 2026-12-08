@@ -1,0 +1,257 @@
+{
+  "hull": {
+    "title": "Hull damage",
+    "message": "Hull integrity: {{percent}}"
+  },
+  "evidence": {
+    "test": "Test notification",
+    "complete": "Analysis complete",
+    "logged": "Logged",
+    "identified": "Identified",
+    "predicted": "Predicted",
+    "mixed": "Mixed reports",
+    "reported": "Reported",
+    "signal": "Confirmed signal",
+    "confirmed": "Confirmed",
+    "recorded": "Recorded",
+    "unverified": "Unverified"
+  },
+  "counts": {
+    "mining_one": "{{count}} body",
+    "mining_other": "{{count}} bodies",
+    "hge_one": "{{count}} notice",
+    "hge_other": "{{count}} notices"
+  },
+  "operations": {
+    "hullAt": "Hull at {{percent}}",
+    "shieldUp": "Shields restored",
+    "shieldDown": "Shields offline",
+    "shieldsLost": "Ship shields lost",
+    "heatDamage": "Heat damage",
+    "overheating": "Overheating warning",
+    "checkShip": "Check your ship",
+    "attack": "Under attack",
+    "attackFighter": "Attack reported against fighter",
+    "attackMothership": "Attack reported against mothership",
+    "attackVehicle": "Attack reported against your vehicle",
+    "incomingAttack": "Incoming attack reported",
+    "interdicted": "Interdicted",
+    "submission": "Submission reported",
+    "forcedDrop": "Forced drop reported",
+    "interdictionOutcome": "Interdiction outcome reported",
+    "escaped": "Escaped interdiction",
+    "escapeReported": "Escape reported",
+    "fighterDestroyed": "Fighter destroyed",
+    "fighterLoss": "Fighter loss reported",
+    "bounty": "Bounty awarded",
+    "bond": "Combat bond awarded",
+    "reward": "{{credits}} Cr · awarded, not redeemed",
+    "core": "Asteroid core detected",
+    "compositionExcellent": "Excellent prospector composition",
+    "compositionRecommended": "Recommended prospector composition",
+    "compositionReported": "{{name}} · {{percent}}% reported",
+    "cargoFilling": "Cargo hold filling",
+    "cargoFull": "Cargo hold full",
+    "cargoWeight": "{{used}} / {{capacity}} t"
+  },
+  "hgeTime": {
+    "message": {
+      "timeRemaining": "Time remaining: {{expiry}}"
+    }
+  },
+  "miningFindings": {
+    "text": {
+      "pristineReserves": "Pristine reserves",
+      "reserveGradeUnknown": "Reserve grade unknown"
+    },
+    "message": {
+      "moreResourcesDashboard_one": "+{{count}} more resource in the dashboard card",
+      "moreResourcesDashboard_other": "+{{count}} more resources in the dashboard card"
+    }
+  },
+  "sampleCollectionCard": {
+    "accessible": {
+      "testSampleCollection": "Test sample collection",
+      "dismissPopup": "Dismiss popup"
+    },
+    "text": {
+      "testSampleCollection": "TEST · SAMPLE COLLECTION",
+      "analysisComplete": "ANALYSIS COMPLETE",
+      "sampleCollected": "SAMPLE COLLECTED",
+      "bodyNotRecorded": "Body not recorded",
+      "estimatedBase": "Estimated base",
+      "firstLoggedBonus": "With first-logged bonus*",
+      "conditionalTotalEligibility": "* Conditional 5× total · eligibility unverified · paid after analysis and sale."
+    },
+    "action": {
+      "openDetails": "Open details "
+    },
+    "message": {
+      "sampleSeparation": "Sample separation: {{separationMetres}} m"
+    }
+  },
+  "notificationCard": {
+    "accessible": {
+      "body": "Body {{body}}",
+      "testNotification": "Test notification",
+      "dismissPopup": "Dismiss popup"
+    },
+    "heading": {
+      "speciesIdentified": "Species identified",
+      "possibleExobiology": "Possible Exobiology"
+    },
+    "text": {
+      "signalsOnly": "Signals only",
+      "terraformable": "Terraformable",
+      "landable": " · Landable",
+      "estimatedBaseValue": "Estimated base value ",
+      "bonusesExcluded": "Bonuses excluded"
+    },
+    "action": {
+      "openDetails": "Open details "
+    },
+    "message": {
+      "body": "Body {{body}}"
+    }
+  },
+  "notificationsHost": {
+    "accessible": {
+      "discoveryNotifications": "Discovery notifications"
+    }
+  },
+  "notificationDetails": {
+    "title": {
+      "discoveryDetails": "Discovery details"
+    },
+    "text": {
+      "sourceRecordNot": "The source record is not available for direct navigation."
+    },
+    "message": {
+      "baseEstimate": "Base estimate: {{value}} Cr. Bonuses excluded."
+    }
+  },
+  "discoveryEntry": {
+    "accessible": {
+      "markAsRead": "Mark {{title}} as read",
+      "dismiss": "Dismiss {{title}}"
+    },
+    "message": {
+      "estimatedBase": "Estimated base: {{value}} Cr · Bonuses excluded"
+    }
+  },
+  "recentDiscoveries": {
+    "heading": {
+      "currentSystemDiscoveries": " Current System Discoveries"
+    },
+    "text": {
+      "currentSystem": "Current system",
+      "currentVisit": " · Current visit",
+      "potentialCurrentSystem": "Potential in current system",
+      "possibleExobiologySystem": "Possible exobiology in this system",
+      "viewFindingsExplorer": "View findings in Explorer.",
+      "liveDiscoveriesAppear": "Live discoveries appear when connected to your journals.",
+      "noExobiologyPossibilities": "No exobiology possibilities reported for this visit yet.",
+      "noFindingsRecorded": "No {{name}} findings recorded in this visit yet.",
+      "emptyCurrentVisit": "Current visit"
+    },
+    "accessible": {
+      "discoveries": "{{name}} discoveries",
+      "clearDiscoveries": "Clear {{name}} discoveries",
+      "discoveryList": "{{name}} discovery list"
+    },
+    "title": {
+      "clearDiscoveriesFor": "Clear {{name}} discoveries for this visit"
+    }
+  },
+  "notificationSettingsPanel": {
+    "accessible": {
+      "notifications": "Notifications",
+      "notificationDestination": "Notification destination",
+      "popupDuration": "Popup duration",
+      "overlayMonitor": "Overlay monitor",
+      "overlayPosition": "Overlay position",
+      "overlaySize": "Overlay size",
+      "overlayOpacity": "Overlay opacity"
+    },
+    "heading": {
+      "displayLocation": "Display Location"
+    },
+    "text": {
+      "notificationDestination": "Notification destination",
+      "gameOverlayRequires": "Game overlay requires the Windows desktop application.",
+      "popupDuration": "Popup duration",
+      "playOneNotification": "Play one notification sound",
+      "popupsOffContinues": "Popups off continues history collection. Disabling a category stops new events from that category. History belongs to the selected Commander; replay never produces live alerts.",
+      "notificationCategories": "Notification categories",
+      "sampleCollection": "Sample collection",
+      "showSampleCollection": "Show sample collection cards",
+      "showsOrganismSample": "Shows the organism, sample progress, estimated base and conditional first-logged total. Uses the destination, duration and game-overlay position below. Exobiology and Explorer sample/analysis filters also apply.",
+      "gameOverlay": "Game overlay",
+      "overlayEnabled": "Overlay enabled",
+      "monitor": "Monitor",
+      "position": "Position",
+      "popupSize": "Popup size",
+      "opacity": "Opacity ",
+      "eliteDangerousWindow": "Elite Dangerous window detected.",
+      "waitingForElite": "Waiting for Elite Dangerous.",
+      "gameForeground": "Game is in the foreground.",
+      "overlayRemainsHidden": "Overlay remains hidden until the game has focus.",
+      "manualMonitorPlacement": "Manual monitor placement stays within the game client. Windowed and borderless modes require game acceptance. Exclusive fullscreen is unverified and may hide desktop overlays.",
+      "chooseDestinationIncludes": "Choose a destination that includes the game overlay under Popup Delivery to configure it."
+    },
+    "option": {
+      "frameshiftCommandOnly": "FrameShift Command only",
+      "eliteDangerousGame": "Elite Dangerous game overlay only",
+      "bothApplicationGame": "Both application and game overlay",
+      "popupNotificationsDisabled": "Popup notifications disabled",
+      "automaticGameClient": "Automatic — game client"
+    },
+    "action": {
+      "testOverlay": "Test overlay",
+      "testSampleCollection": "Test sample collection"
+    },
+    "message": {
+      "seconds": "{{v}} seconds"
+    }
+  },
+  "events": {
+    "hgeConfirmed": "High Grade Emissions confirmed",
+    "hgeActive": "Active confirmed signals: {{value}}. Signals may expire.",
+    "hgePotential": "Potential HGE materials",
+    "miningPristine": "Pristine mining hotspot identified",
+    "miningDetected": "Mining hotspot detected",
+    "miningSummary": "Hotspots: {{hotspots}} · Rings: {{rings}}",
+    "analysis": "Genetic analysis complete",
+    "firstSample": "First genetic sample recorded",
+    "sample": "Genetic sample recorded",
+    "biology": "Biological signals confirmed",
+    "codex": "Codex entry recorded",
+    "valuableBody": "High-value body observed",
+    "explorationUpdated": "Exploration journal updated",
+    "exoConfirmed": "EXOBIOLOGY · High-value species confirmed",
+    "exoPotential": "EXOBIOLOGY · Valuable candidate",
+    "exoIdentified": "{{place}} · Species identified",
+    "exoPredicted": "{{place}} · Predicted · verify on surface",
+    "community": "Community-known organism",
+    "communityDetail": "{{name}} · Previously reported; observation date unknown. Your Commander has not confirmed it.",
+    "powerChange": "Powerplay system change observed",
+    "powerRank": "Powerplay rank updated",
+    "powerRankDetail": "{{power}} · Rank {{rank}}",
+    "departure": "Carrier departure approaching",
+    "tritium": "Insufficient recorded Tritium",
+    "tritiumDeficit": "Estimated deficit: {{amount}} t including reserve",
+    "testTitle": "Game overlay test",
+    "testDetail": "This is a test of the game notification overlay.",
+    "testSample": "Synthetic sample test",
+    "testQueued": "Test queued. Return to the game within 30 seconds.",
+    "sampleQueued": "Sample test queued. Return to the game within 30 seconds.",
+    "categoryExobiology": "Exobiology",
+    "categoryMining": "Mining",
+    "categoryCombat": "Combat",
+    "categoryNavigation": "Navigation",
+    "fuelLow": "LOW FUEL",
+    "limpetsLow": "LOW LIMPETS",
+    "reportedHull": "HULL DAMAGE REPORTED",
+    "bountyHigh": "HIGH-VALUE BOUNTY AWARDED"
+  }
+}

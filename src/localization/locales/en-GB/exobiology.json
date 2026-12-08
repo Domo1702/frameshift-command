@@ -1,0 +1,134 @@
+{
+  "explorerBiology": {
+    "title": {
+      "currentBody": "Current Body",
+      "trackedSpecies": "Tracked Species",
+      "surfaceTrackerSampling": "Surface Tracker & Sampling",
+      "exobiologyAssistant": "Exobiology Assistant",
+      "openCompactNative": "Open compact native tracker",
+      "nativeWindowsApp": "Native Windows app required",
+      "biologicalSurvey": "Biological Survey ({{length}})",
+      "biologicalEvidence": "Biological Evidence"
+    },
+    "text": {
+      "selectedBody": "Selected body",
+      "unknownClass": "Unknown class",
+      "possibilitiesNarrowAfter": "Possibilities narrow after DSS and species identification. * Incomplete subtotal or genus reference range. Base values exclude discovery bonuses and are not collected credits.",
+      "genusSignalsAlone": "Genus signals alone do not identify a species. Only ScanOrganic can advance sampling.",
+      "thematicIllustrationSurface": "Thematic illustration · surface map unavailable",
+      "selectBodyInspect": "Select a body to inspect recorded biological evidence.",
+      "partialUnknown": "Partial / unknown",
+      "analysed": "Analysed",
+      "progress": "In progress",
+      "noScanorganicObservation": "No ScanOrganic observation for this body. Discover a species with the in-game sampler."
+    },
+    "accessible": {
+      "exobiologyBody": "Exobiology body"
+    },
+    "option": {
+      "selectRecordedBody": "Select a recorded body",
+      "body": "Body {{BodyID}}"
+    },
+    "heading": {
+      "noBodySelected": "No body selected",
+      "noJournalRecorded": "No journal-recorded species"
+    },
+    "label": {
+      "atmosphere": "Atmosphere",
+      "gravity": "Gravity",
+      "surfaceTemperature": "Surface temperature",
+      "biologicalSignals": "Biological signals",
+      "surveyEvidence": "Survey evidence",
+      "possibleBodyBase": "Possible body base",
+      "sampleProgress": "Sample progress",
+      "baseEstimate": "Base estimate"
+    },
+    "action": {
+      "openBodyDetails": "Open Body Details",
+      "showPredictions": "Show predictions",
+      "surfaceTracker": "Surface Tracker",
+      "evidence": "Evidence",
+      "inspectSampling": "Inspect sampling",
+      "trackSpecies": "Track species",
+      "openSurfaceTracker": "Open Surface Tracker",
+      "popOutTracker": "Pop-out tracker",
+      "track": "Track"
+    },
+    "message": {
+      "model": "Model {{model}} · base {{value2}}",
+      "journal": "Journal · {{value}}",
+      "modelWithModel": "Model {{model}}. No probability, variant or first-discovery bonus is inferred. Regional Codex completeness is unavailable without a licensed boundaries dataset."
+    }
+  },
+  "compass": {
+    "text": {
+      "waitingForFresh": "Waiting for a fresh surface position on the sampling body.",
+      "distancesFollowSpherical": "Distances follow the spherical surface model. Confirm terrain and sample eligibility in the game."
+    }
+  },
+  "exobiologyIntelligence": {
+    "heading": {
+      "exobiologyIntelligence": "Exobiology Intelligence",
+      "biologicalCompass": "Biological compass",
+      "surfaceWaypoints": "Surface waypoints",
+      "organicRecords": "Organic records",
+      "vistaGenomicsSales": "Vista Genomics sales",
+      "isolatedReplay": "Isolated replay"
+    },
+    "accessible": {
+      "exobiologyIntelligenceViews": "Exobiology Intelligence views",
+      "exobiologyPresets": "Exobiology presets"
+    },
+    "text": {
+      "connectLiveCommander": "Connect a live Commander to view recorded surveys or start an expedition.",
+      "waitingForJournal": "Waiting for journal reports on bodies in the current system.",
+      "signalsUnreported": "Signals unreported",
+      "unknownSpecies": "Unknown species",
+      "analysisObserved": " · Analysis observed",
+      "referenceValuesSpacing": "Reference values and spacing from the bundled EDDI facts catalogue. Dataset EDDI-facts-2026-10-23.",
+      "sample": "Sample ",
+      "coordinateUnavailable": "Coordinate unavailable",
+      "at": " at",
+      "firstLoggedEligibility": "First-logged eligibility remains unverified until Vista Genomics records a payment.",
+      "stationUnreported": "Station unreported",
+      "speciesUnreported": "Species unreported",
+      "base": " base ·",
+      "bonus": " bonus ·",
+      "uniqueRecordedMatch": "Unique recorded match",
+      "attributionUnresolved": "Attribution unresolved",
+      "footSrvEligibility": "On-foot and SRV eligibility are in Visibility. Panel position and visibility are in the Layout editor.",
+      "reconciliationHistory": "Reconciliation history"
+    },
+    "action": {
+      "openHudLayout": "Open HUD layout editor",
+      "useCurrentPosition": "Use current position",
+      "saveWaypoint": "Save waypoint",
+      "mark": "Mark ",
+      "startExpedition": "Start expedition",
+      "renameExpedition": "Rename expedition",
+      "pauseExpedition": "Pause expedition",
+      "resumeExpedition": "Resume expedition",
+      "awaitVistaSale": "Await Vista sale",
+      "completeExpedition": "Complete expedition",
+      "export": "Export ",
+      "exportRedactedDiagnostics": "Export redacted diagnostics",
+      "loadReplay": "Load replay",
+      "previousEvent": "Previous event",
+      "nextEvent": "Next event"
+    },
+    "label": {
+      "searchBiologicalReference": "Search biological reference",
+      "genus": "Genus",
+      "waypointName": "Waypoint name",
+      "waypointLatitude": "Waypoint latitude",
+      "waypointLongitude": "Waypoint longitude",
+      "expeditionName": "Expedition name",
+      "viewExpedition": "View expedition",
+      "distanceUnits": "Distance units",
+      "exobiologyReplayScenario": "Exobiology replay scenario"
+    },
+    "option": {
+      "allGenera": "All genera"
+    }
+  }
+}

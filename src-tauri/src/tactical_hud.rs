@@ -453,7 +453,13 @@ impl Presentation {
             }
             parts.extend([
                 card.expires_at.to_string(),
-                card.title.clone(),
+                // Transient cards are rendered from artwork. The helper uses this field and
+                // expiry to retain the animation when the same notice is repainted.
+                if card.expires_at > 0 {
+                    card.id.clone()
+                } else {
+                    card.title.clone()
+                },
                 card.lines.len().to_string(),
             ]);
             parts.extend(card.lines.iter().cloned());

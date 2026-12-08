@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { queryEdsm } from '../lib/edsm';
 import { Route } from 'lucide-react';
@@ -16,6 +17,7 @@ export function MissionRoute({
   demo: boolean;
   enabled: boolean;
 }) {
+  const { t: l10n } = useTranslation('navigation');
   const [lookups, setLookups] = useState<Record<string, Stop>>({}),
     [excluded, setExcluded] = useState<string[]>([]),
     [busy, setBusy] = useState(false),
@@ -78,16 +80,11 @@ export function MissionRoute({
     }
   }
   return (
-    <Panel title="Mission Stop Planner" icon={Route}>
-      <p className="muted">
-        Order accepted destinations by straight-line distance from your recorded system.
-      </p>
+    <Panel title={l10n('missionRoute.title.missionStopPlanner')} icon={Route}>
+      <p className="muted">{l10n('missionRoute.text.orderAcceptedDestinations')}</p>
       <details className="mission-route-limits">
-        <summary>Planning limits</summary>
-        <p>
-          Review jump routes, fuel, permits, cargo capacity and deadlines in game. This planner
-          estimates stop order.
-        </p>
+        <summary>{l10n('missionRoute.text.planningLimits')}</summary>
+        <p>{l10n('missionRoute.text.reviewJumpRoutes')}</p>
       </details>
       <div className="simple-list">
         {[...destinations].map(([system, count], i) => (
@@ -101,8 +98,12 @@ export function MissionRoute({
                 )
               }
             />
-            {system} · {count} mission{count > 1 ? 's' : ''} ·{' '}
-            {candidates[i] ? 'Coordinates available' : 'Coordinates unknown'}
+            {system} · {count}
+            {l10n('missionRoute.text.mission')}
+            {count > 1 ? 's' : ''} ·{' '}
+            {candidates[i]
+              ? l10n('missionRoute.text.coordinatesAvailable')
+              : l10n('missionRoute.text.coordinatesUnknown')}
           </label>
         ))}
       </div>
@@ -111,33 +112,36 @@ export function MissionRoute({
         disabled={!enabled || demo || busy || !candidates.some((r) => !r)}
         onClick={() => void resolve()}
       >
-        {busy ? 'Resolving…' : 'Resolve missing coordinates via EDSM'}
+        {busy
+          ? l10n('missionRoute.action.resolving')
+          : l10n('missionRoute.action.resolveMissingCoordinates')}
       </Button>
-      {!enabled && (
-        <p className="subtle">
-          EDSM coordinate lookups require its separate Settings consent. Local coordinates work
-          offline.
-        </p>
-      )}
+      {!enabled && <p className="subtle">{l10n('missionRoute.text.edsmCoordinateLookups')}</p>}
       {error && <p className="error-line">{error}</p>}
-      {!start && <p className="orange">Current system coordinates are unknown.</p>}
-      {selected.length > 20 && <p className="error-line">Select at most 20 destination systems.</p>}
+      {!start && <p className="orange">{l10n('missionRoute.text.currentSystemCoordinates')}</p>}
+      {selected.length > 20 && (
+        <p className="error-line">{l10n('missionRoute.text.selectAtMost')}</p>
+      )}
       {route && (
         <>
           <p className="muted">
-            {route.stops.length} resolved stops · {formatNumber(route.distance)} LY straight-line
-            total.{' '}
-            {
-              candidates.filter((r, i) => !r && !excluded.includes([...destinations.keys()][i]))
-                .length
-            }{' '}
-            selected destinations remain unresolved.
+            {l10n('missionRoute.message.resolvedStops', {
+              length: route.stops.length,
+              value2: formatNumber(route.distance),
+              value3: ' ',
+              length4: candidates.filter(
+                (r, i) => !r && !excluded.includes([...destinations.keys()][i]),
+              ).length,
+              value5: ' ',
+            })}
           </p>
           <ol className="simple-list">
             {route.stops.map((s) => (
               <li key={s.system}>
-                <strong>{s.system}</strong> · {formatNumber(s.leg)} LY from previous stop ·{' '}
-                {s.missionCount} missions<small>{s.source}</small>
+                <strong>{s.system}</strong> · {formatNumber(s.leg)}
+                {l10n('missionRoute.text.lyPreviousStop')} {s.missionCount}
+                {l10n('missionRoute.text.missions')}
+                <small>{s.source}</small>
               </li>
             ))}
           </ol>

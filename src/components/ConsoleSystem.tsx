@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
   Building2,
@@ -19,19 +20,35 @@ import { LocationArtwork } from './LocationArtwork';
 import { CandidateSystemName } from './Nearby';
 
 export function ConsoleSystemCounts({ c }: { c?: Commander }) {
+  const { t: l10n } = useTranslation('dashboard');
   const counts = systemCounts(c);
   return (
     <span
       className="reference-system-counts"
-      title="Total bodies from a journal discovery scan. Ringed bodies and stations count recorded observations, not a complete system census."
+      title={l10n('consoleSystemCounts.title.totalBodiesJournal')}
     >
-      <span>{counts.bodies}</span>
-      <span>{counts.ringed ? `${counts.ringed} RINGED OBSERVED` : 'RINGED UNKNOWN'}</span>
-      <span>{counts.stations ? `${counts.stations} STATIONS OBSERVED` : 'STATIONS UNKNOWN'}</span>
+      <span>
+        {counts.bodies == null
+          ? l10n('consoleSystemCounts.text.bodiesUnknown')
+          : l10n('consoleSystemCounts.text.bodiesObserved', {
+              bodies: formatNumber(counts.bodies),
+            })}
+      </span>
+      <span>
+        {counts.ringed
+          ? l10n('consoleSystemCounts.text.ringedObserved', { ringed: counts.ringed })
+          : l10n('consoleSystemCounts.text.ringedUnknown')}
+      </span>
+      <span>
+        {counts.stations
+          ? l10n('consoleSystemCounts.text.stationsObserved', { stations: counts.stations })
+          : l10n('consoleSystemCounts.text.stationsUnknown')}
+      </span>
     </span>
   );
 }
 export function ConsoleSystem({ c, demo }: { c?: Commander; demo: boolean }) {
+  const { t: l10n } = useTranslation('dashboard');
   const system = c?.system;
   const favorites = useApp((s) => s.favoriteSystems);
   const toggle = useApp((s) => s.toggleFavoriteSystem);
@@ -76,10 +93,17 @@ export function ConsoleSystem({ c, demo }: { c?: Commander; demo: boolean }) {
   return (
     <div
       className="reference-system"
-      title={`${demo ? 'Simulated replay' : 'Journal observation'} · ${formatTime(system?.evidence?.observed_at)} · Coordinates ${position}`}
+      title={l10n('consoleSystem.title.coordinates', {
+        value: demo ? 'Simulated replay' : 'Journal observation',
+        value2: formatTime(system?.evidence?.observed_at),
+        position,
+      })}
     >
       <LocationArtwork src={systemBackground(c)} className="reference-system-art" />
-      <div className="reference-system-radar" aria-label="Decorative system schematic">
+      <div
+        className="reference-system-radar"
+        aria-label={l10n('consoleSystem.accessible.decorativeSystemSchematic')}
+      >
         <svg viewBox="0 0 180 180" aria-hidden="true">
           <defs>
             <radialGradient id="console-star">
@@ -120,16 +144,24 @@ export function ConsoleSystem({ c, demo }: { c?: Commander; demo: boolean }) {
             />
           ))}
         </svg>
-        <strong>{name || 'SYSTEM UNKNOWN'}</strong>
-        <small>Schematic</small>
+        <strong>{name || l10n('consoleSystem.text.systemUnknown')}</strong>
+        <small>{l10n('consoleSystem.text.schematic')}</small>
       </div>
-      <section className="reference-system-information" aria-label="System details">
+      <section
+        className="reference-system-information"
+        aria-label={l10n('consoleSystem.accessible.systemDetails')}
+      >
         <div className="reference-system-title">
-          <h3>{name || 'Awaiting system telemetry'}</h3>
+          <h3>{name || l10n('consoleSystem.heading.awaitingSystemTelemetry')}</h3>
           {name && (
             <button
               className="system-favorite"
-              aria-label={`${favorites.includes(name) ? 'Unstar' : 'Star'} system ${name}`}
+              aria-label={l10n(
+                favorites.includes(name)
+                  ? 'consoleSystem.accessible.unstarSystem'
+                  : 'consoleSystem.accessible.starSystem',
+                { name },
+              )}
               aria-pressed={favorites.includes(name)}
               onClick={() => toggle(name)}
             >
@@ -152,15 +184,20 @@ export function ConsoleSystem({ c, demo }: { c?: Commander; demo: boolean }) {
       </section>
       <button
         className="reference-system-details"
-        aria-label="Open Live Galaxy"
+        aria-label={l10n('consoleSystem.accessible.openLiveGalaxy')}
         onClick={() => openSystemSearch({ system: system?.StarSystem })}
       >
-        View System Details <ArrowRight size={19} aria-hidden="true" />
+        {l10n('consoleSystem.action.viewSystemDetails')}
+        <ArrowRight size={19} aria-hidden="true" />
       </button>
       <span className="reference-system-source">
-        {demo ? 'Simulated journal' : 'Journal'} · {formatTime(system?.evidence?.observed_at)}
+        {demo ? l10n('consoleSystem.text.simulatedJournal') : l10n('consoleSystem.text.journal')} ·{' '}
+        {formatTime(system?.evidence?.observed_at)}
       </span>
-      <span className="reference-system-coordinates" title="Recorded galactic coordinates">
+      <span
+        className="reference-system-coordinates"
+        title={l10n('consoleSystem.title.recordedGalacticCoordinates')}
+      >
         <Crosshair size={12} aria-hidden="true" /> {position}
       </span>
     </div>

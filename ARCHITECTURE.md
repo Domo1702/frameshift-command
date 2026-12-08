@@ -105,10 +105,7 @@ can never touch real data. Commands that must not act on replay data return the 
   session and window state, and supervises the native helper in `native/tactical-hud` (D3D11/DirectComposition on
   Windows, OpenGL/GLX/XShape on Linux, XWayland on Wayland). Details: `docs/tactical-hud/ARCHITECTURE.md` and
   `docs/tactical-hud/OVERLAY-IPC-PROTOCOL.md`.
-- **Voice** (`voice_core.rs` scripts and scheduling, `voice.rs` delivery and the choice of engine per line,
-  `speech_elite_intel.rs` lines spoken by Elite Intel, `speech_local.rs` the Supertonic engine on both platforms,
-  `speech_windows.rs` SAPI voices and playback on Windows, `speech_player.rs` playback on Linux, `voice_library*.rs`
-  the managed Supertonic pack and its Elite Intel voice cast).
+- **Voice** (`voice_core.rs` scripts and scheduling, `voice.rs` delivery, `speech_local.rs` Supertonic inference, `speech_windows.rs` Windows WAV playback, `speech_player.rs` Linux playback, `voice_library*.rs` the managed voice pack). One local worker handles FrameShift speech.
 
 ### Outside services
 
@@ -156,6 +153,15 @@ covers all of `src`, `tests` and `scripts`; non-null assertions are forbidden in
   several: `explorer/`, `powerplay/`, `studio/`, `system-search/`, `tactical-hud/`) render. Bundled reference data is
   `data/*.json`, read by both Rust (`reference_data.rs`) and the front end.
 
+## Localization
+
+`src/localization/terminology/` resolves game entity labels by canonical category
+and identifier. `journal_terminology.rs` reads same-file language evidence for
+accepted observations through the desktop bridge. The terminology registry
+keeps its own version and provenance. [Game terminology](docs/localization/LOCALIZATION_TERMINOLOGY_ARCHITECTURE.md)
+
+`localization.rs` and `localization_desktop.rs` resolve the display and speech locale from SQLite preferences, OS language, and accepted journal header metadata. Every webview opens against the current revision via `src/localization/session.ts`. React uses bundled, typed i18next resources and standard Intl formatters. See the [localization architecture](docs/localization/LOCALIZATION_ARCHITECTURE.md).
+
 ## Elite Intel integration
 
 The experimental SteamVR adapter consumes the same revisioned HUD scene. The native helper handles compositor discovery, tracking and spatial overlays while the Rust supervisor supplies the shared visibility gate. [Tactical HUD VR architecture](docs/tactical-hud/PHASE-7-IMPLEMENTATION.md)
@@ -168,7 +174,7 @@ Tactical HUD on or off). The client is `src/lib/elite-intel.ts`; tools are wired
 protocol, validation limits and error codes are in `docs/ELITE-INTEL.md`, which is the contract: change it together
 with the code.
 
-With "Speak through Elite Intel" on, every spoken line (announcements and Tactical HUD alerts) is still scheduled by `voice.rs`, which hands it to Elite Intel one at a time through the main window while Elite Intel offers the speech lifecycle, and speaks it locally otherwise (`docs/ELITE-INTEL.md`, "Speech"). A separate local action console uses the existing HUD controller and module APIs without requiring a peer. [Phase 6 implementation](docs/tactical-hud/PHASE-6-IMPLEMENTATION.md)
+FrameShift sends page, HGE, ship-build, route and Tactical HUD tool results through Elite Intel. FrameShift announcements use local Supertonic. A separate local action console uses the existing HUD controller and module APIs without requiring a peer. [Phase 6 implementation](docs/tactical-hud/PHASE-6-IMPLEMENTATION.md)
 
 **This integration is in active development.** Deep integration between FrameShift Command 2.0.0 and Elite Intel 2.0
 is an ongoing joint project, and what it should do is still being worked out in play. Expect tools, payloads, the

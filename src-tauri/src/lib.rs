@@ -42,6 +42,11 @@ mod hud_exobiology;
 mod inventory;
 pub mod journal;
 mod journal_fields;
+mod journal_terminology;
+mod localization;
+#[cfg(feature = "desktop")]
+mod localization_desktop;
+pub use localization::LocalizedMessage;
 #[cfg(feature = "desktop")]
 mod logging;
 mod markets;
@@ -82,11 +87,16 @@ mod signals;
 #[cfg(feature = "desktop")]
 mod snapshot_stream;
 mod spansh_gate;
+#[cfg(test)]
 mod speech_elite_intel;
 #[cfg(feature = "desktop")]
 mod speech_local;
+mod speech_messages;
 #[cfg(all(feature = "desktop", not(windows)))]
 mod speech_player;
+#[cfg(all(feature = "desktop", windows))]
+pub mod speech_supertonic_windows;
+mod speech_terms;
 #[cfg(all(feature = "desktop", windows))]
 mod speech_windows;
 mod state;

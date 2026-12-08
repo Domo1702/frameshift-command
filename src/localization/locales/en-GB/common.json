@@ -1,0 +1,264 @@
+{
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "apply": "Apply",
+    "close": "Close",
+    "remove": "Remove",
+    "refresh": "Refresh",
+    "copy": "Copy",
+    "search": "Search",
+    "next": "Next",
+    "export": "Export",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "import": "Import",
+    "reset": "Reset"
+  },
+  "status": {
+    "loading": "Loading…",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "unknown": "Unknown",
+    "unavailable": "Unavailable"
+  },
+  "assistant": {
+    "title": {
+      "aiSearch": "AI Search",
+      "commandAssistant": "Command Assistant"
+    },
+    "text": {
+      "aiRequestsRequire": "AI requests require the Windows desktop app.",
+      "importCommanderBefore": "Import a commander before asking about local records.",
+      "enableDemandCommander": "Enable on-demand commander data sharing in Settings.",
+      "storeOpenaiApi": "Store an OpenAI API key in Settings to enable the assistant.",
+      "commanderContextSimulated": "Commander context is simulated. Any answer concerns simulated records.",
+      "askAboutRecorded": "Ask about your recorded fleet, engineering access, materials, accepted missions, or observed hotspots.",
+      "frameshiftCommand": "FRAMESHIFT COMMAND",
+      "powerDemandExceeds": "Power demand exceeds fitted plant output.",
+      "reviewEquipmentEngineer": "Review equipment, engineer access and stock before purchase. Applying opens an editable draft; inventory and saved builds change only through their own explicit actions.",
+      "consultingRecordedEvidence": "Consulting recorded evidence…"
+    },
+    "heading": {
+      "nextMoveInformed": "Your next move, informed."
+    },
+    "action": {
+      "applyDraftPlanner": "Apply draft to planner"
+    },
+    "placeholder": {
+      "askQuestionAbout": "Ask a question about your commander…"
+    },
+    "accessible": {
+      "aiQuestion": "AI question",
+      "sendAiQuestion": "Send AI question"
+    },
+    "message": {
+      "starterDraft": "Starter draft · {{ship}} · {{value2}} Cr catalog cost ·{{value3}}{{value4}} LY modeled jump ·{{value5}}{{value6}} t cargo",
+      "mwPower": "{{value}} / {{value2}} MW power",
+      "sentOnlySubmit": "Sent only when you submit. {{model}} · OpenAI Responses API · API usage may incur charges. Keys stay in your system credential store. Build changes require your manual review."
+    }
+  },
+  "components": {
+    "accessible": {
+      "outfittingCatalogue": "Outfitting catalogue",
+      "componentCategory": "Component category",
+      "componentModuleSize": "Component module size",
+      "componentRating": "Component rating"
+    },
+    "title": {
+      "components": "Components",
+      "outfittingCatalogue": "Outfitting Catalogue",
+      "componentDatabase": "Component Database"
+    },
+    "placeholder": {
+      "searchModules": "Search modules…",
+      "searchComponentsSymbols": "Search components or symbols…"
+    },
+    "text": {
+      "category": "Category",
+      "size": "Size",
+      "rating": "Rating",
+      "simulatedReference": "Simulated reference",
+      "reference": "Reference",
+      "unknownPosition": "Unknown position",
+      "within": "Within ",
+      "ly": " LY ·",
+      "selectedSearchReference": "Selected search reference",
+      "currentJournalLocation": "Current journal location",
+      "largeLandingPad": "Large landing pad only",
+      "sellerSearchesDisabled": "Seller searches are disabled during simulated replay.",
+      "enableAllowSpansh": "Enable “Allow Spansh nearby searches” in Settings to find sellers.",
+      "recordJournalLocation": "Record a journal location before searching for nearby sellers.",
+      "catalogueReportDetails": "Catalogue and report details",
+      "baseCataloguePrices": "Base catalogue prices · Spansh reports may change; check stock and access in game."
+    },
+    "option": {
+      "allCategories": "All Categories",
+      "allSizes": "All sizes",
+      "allRatings": "All ratings"
+    },
+    "action": {
+      "clearFilters": "Clear filters",
+      "previousModules": "Previous modules",
+      "nextModules": "Next modules",
+      "sellerReportPage": "Search Next {{pageSize}} Reports"
+    },
+    "message": {
+      "matches": "{{length}} matches",
+      "showing": "Showing {{value}}–{{value2}} of {{length}}",
+      "revision": "{{source}} · Revision {{value2}} · Retrieved{{value3}}{{retrieved}}."
+    }
+  },
+  "componentTable": {
+    "text": {
+      "module": "Module",
+      "classRating": "Class / rating",
+      "mass": "Mass",
+      "powerDraw": "Power draw",
+      "baseCost": "Base cost",
+      "nearestReportedSeller": "Nearest reported seller",
+      "crBase": " Cr base",
+      "preEngineeredReward": "Pre-engineered reward",
+      "rewardAvailabilityNot": "Reward availability is not station stock",
+      "noVerifiedOutfitting": "No verified outfitting identity",
+      "pad": "Pad",
+      "ls": " Ls ·",
+      "station": "Station",
+      "noExactVariant": "No exact variant in the first {{value}} station reports.",
+      "searchLimitReached": "Search limit reached; no exact variant in 1,000 reports.",
+      "noExactStock": "No exact stock report found within {{radius}} LY.",
+      "staleReport": "Stale report",
+      "cachedReport": "Cached report",
+      "communityReport": "Community report",
+      "sourceDetails": "· source details",
+      "spansh": "Spansh ·",
+      "staleCache": "Stale cache",
+      "retrieved": "· Retrieved ",
+      "availabilityStationAccess": "Availability and station access require checking in game.",
+      "systemCopied": "System copied"
+    },
+    "action": {
+      "searching": "Searching…",
+      "searchNextReports": "Search next 50 reports",
+      "refreshNearest": "Refresh nearest",
+      "findNearest": "Find nearest",
+      "copied": "Copied",
+      "stationDetails": "Station Details",
+      "viewSellerReports": "View Seller Reports",
+      "copySystem": "Copy System"
+    },
+    "accessible": {
+      "copySystemFor": "Copy system for {{module}}"
+    },
+    "title": {
+      "outfittingSellerReports": "Outfitting Seller Reports"
+    },
+    "message": {
+      "stockReported": "Stock reported {{value}}",
+      "reportedExactVariant": "Reported exact variant · Reference {{origin}} · Within {{radius}} LY. Availability is not guaranteed.",
+      "ly": "{{system_name}} · {{value2}} LY ·{{value3}}{{value4}} Ls",
+      "observation": "Observation {{value}} · {{provider}}{{value3}}retrieved {{value4}}"
+    }
+  },
+  "discoveryWindow": {
+    "accessible": {
+      "currentSystemDiscoveries": "Current system discoveries",
+      "resizeCurrentSystem": "Resize Current System Discoveries",
+      "resetDiscoveriesHeight": "Reset discoveries height"
+    },
+    "title": {
+      "dragUpDown": "Drag up or down. Arrow keys resize; Shift moves faster. Home/End select minimum/maximum.",
+      "resetAutomaticHeight": "Reset to automatic height"
+    },
+    "text": {
+      "dragResize": "Drag to resize"
+    }
+  },
+  "source": {
+    "text": {
+      "cachedCommunityData": "Cached community data",
+      "communityReported": "Community reported"
+    },
+    "message": {
+      "retrieved": "{{provider}} · Retrieved {{value2}}",
+      "cacheExpiry": "Cache expiry {{value}}"
+    }
+  },
+  "empty": {
+    "action": {
+      "open": "Open "
+    }
+  },
+  "provenance": {
+    "title": {
+      "observedRetrieved": "{{provider}} · {{source_id}}\nObserved: {{value}}\nRetrieved: {{value4}}",
+      "noObservationAvailable": "No observation available"
+    }
+  },
+  "currentSystem": {
+    "text": {
+      "currentStarSystem": "CURRENT STAR SYSTEM",
+      "lastKnownStation": "LAST KNOWN STATION",
+      "flightUnknown": "In flight / unknown",
+      "factionInfluenceSystem": "Faction influence & system details",
+      "factionInfluence": "FACTION INFLUENCE",
+      "noFactionSnapshot": "No faction snapshot recorded.",
+      "economy": "Economy",
+      "population": "Population",
+      "coordinates": "Coordinates",
+      "controllingFaction": "Controlling faction"
+    }
+  },
+  "currentShip": {
+    "text": {
+      "journalJumpRange": "Journal jump range",
+      "shipId": "Ship ID",
+      "recordedModules": "Recorded modules",
+      "loadoutNotRecorded": "Loadout not recorded"
+    }
+  },
+  "materialsSummary": {
+    "title": {
+      "replenishCapacityOnly": "Replenish to {{percent}}% of capacity. Only recorded stock is assessed; missing quantities remain unknown.",
+      "capacityTarget": "Capacity: {{value}} · Target: {{value2}}"
+    },
+    "accessible": {
+      "dashboardMaterialType": "Dashboard material type",
+      "replenishmentThresholdPercent": "Replenishment threshold percent",
+      "grade": "Grade {{grade}}",
+      "gradeUnknown": "Grade unknown"
+    },
+    "text": {
+      "replenishBelow": "Replenish below",
+      "capacity": "% capacity",
+      "lowStockOnly": "Low stock only",
+      "material": "Material",
+      "owned": "Owned",
+      "topUp": "Top up",
+      "targetUnknown": "Target unknown",
+      "target": "Target {{target}}",
+      "get": "Get {{value}}",
+      "stocked": "Stocked",
+      "recordHas": "record has",
+      "recordsHave": "records have",
+      "unknownQuantitiesCapacities": " unknown quantities or capacities. Turn off Low stock only to view them."
+    },
+    "message": {
+      "materialsBelowTarget": "{{lowCount}} {{value2}} materials below target"
+    }
+  },
+  "signalRows": {
+    "text": {
+      "factionUnknown": "Faction unknown",
+      "threat": " · Threat",
+      "unknown": "unknown",
+      "expiryUnknown": "Expiry unknown",
+      "expired": "Expired"
+    }
+  },
+  "recordDisclosure": {
+    "text": {
+      "noSnapshotRecorded": "No snapshot recorded."
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import { Check, Wrench } from 'lucide-react';
 import {
@@ -45,6 +46,7 @@ export function ModuleConfiguration({
   apply: () => void;
   cancel: () => void;
 }) {
+  const { t: l10n } = useTranslation(['commander', 'common']);
   const [selectedEngineer, setSelectedEngineer] = useState('');
   const candidates = useMemo(
     () =>
@@ -78,29 +80,35 @@ export function ModuleConfiguration({
   const modeled = module && assignment ? engineered(module, assignment) : undefined;
   return (
     <StudioModal
-      title="Module Configuration"
+      title={l10n('moduleConfiguration.title.moduleConfiguration')}
       onClose={cancel}
       actions={
         <>
-          <span className="studio-caption">Changes apply to this local draft only.</span>
+          <span className="studio-caption">
+            {l10n('moduleConfiguration.text.changesApplyLocal')}
+          </span>
           <Button disabled={!!issue || errors.length > 0} onClick={apply}>
             <Check size={18} />
-            Apply to Draft
+            {l10n('moduleConfiguration.action.applyDraft')}
           </Button>
           <Button variant="outline" onClick={cancel}>
-            Cancel
+            {l10n('common:actions.cancel')}
           </Button>
         </>
       }
     >
       <h3 className="cyan">
-        {slot.name} · class {slot.size}{' '}
-        {module ? `— ${module.class}${module.rating} ${module.name}` : '— Empty slot'}
+        {slot.name}
+        {l10n('moduleConfiguration.heading.class')}
+        {slot.size}{' '}
+        {module
+          ? `— ${module.class}${module.rating} ${module.name}`
+          : l10n('moduleConfiguration.heading.emptySlot')}
       </h3>
       <label>
-        Compatible module
+        {l10n('moduleConfiguration.text.compatibleModule')}
         <select
-          aria-label="Compatible module"
+          aria-label={l10n('moduleConfiguration.accessible.compatibleModule')}
           value={assignment?.moduleId ?? ''}
           onChange={(e) =>
             change(
@@ -108,7 +116,7 @@ export function ModuleConfiguration({
             )
           }
         >
-          <option value="">Empty</option>
+          <option value="">{l10n('moduleConfiguration.option.empty')}</option>
           {candidates.map((m) => (
             <option key={m.id} value={m.id}>
               {m.class}
@@ -119,9 +127,9 @@ export function ModuleConfiguration({
         </select>
       </label>
       <label>
-        Reuse recorded stored module (base fit only)
+        {l10n('moduleConfiguration.text.reuseRecordedStored')}
         <select
-          aria-label="Reuse stored module"
+          aria-label={l10n('moduleConfiguration.accessible.reuseStoredModule')}
           value=""
           onChange={(e) => {
             const record = c?.stored_modules[Number(e.target.value)];
@@ -131,13 +139,14 @@ export function ModuleConfiguration({
             if (match) change({ moduleId: match.id, enabled: true, priority: 1 });
           }}
         >
-          <option value="">Choose a compatible recorded module…</option>
+          <option value="">{l10n('moduleConfiguration.option.chooseCompatibleRecorded')}</option>
           {c?.stored_modules.map((m, i) =>
             candidates.some((v) => v.symbol.toLowerCase() === journalSymbol(m.Name)) ? (
               <option key={i} value={i}>
-                {componentName(m)} · {m.StarSystem || 'Unknown location'}
+                {componentName(m)} ·{' '}
+                {m.StarSystem || l10n('moduleConfiguration.option.unknownLocation')}
                 {m.EngineerModifications
-                  ? ' · observed engineering retained in inventory, not applied'
+                  ? l10n('moduleConfiguration.option.observedEngineeringRetained')
                   : ''}
               </option>
             ) : null,
@@ -148,8 +157,7 @@ export function ModuleConfiguration({
         <>
           {assignment.appliedExperimental && (
             <p className="studio-caption">
-              The recorded experimental effect is already fitted. Its materials are counted only if
-              you select a different effect.
+              {l10n('moduleConfiguration.text.recordedExperimentalEffect')}
             </p>
           )}
           <div className="studio-module-base">
@@ -167,9 +175,9 @@ export function ModuleConfiguration({
           </div>
           <div className="studio-form-grid">
             <label>
-              Power priority
+              {l10n('moduleConfiguration.text.powerPriority')}
               <select
-                aria-label="Power priority"
+                aria-label={l10n('moduleConfiguration.accessible.powerPriority')}
                 value={assignment.priority}
                 onChange={(e) => update({ priority: Number(e.target.value) })}
               >
@@ -180,18 +188,18 @@ export function ModuleConfiguration({
             </label>
             <label className="studio-check">
               <input
-                aria-label="Module enabled"
+                aria-label={l10n('moduleConfiguration.accessible.moduleEnabled')}
                 type="checkbox"
                 checked={assignment.enabled}
                 onChange={(e) => update({ enabled: e.target.checked })}
               />
-              Module enabled
+              {l10n('moduleConfiguration.text.moduleEnabled')}
             </label>
           </div>
           <label>
-            Engineering blueprint
+            {l10n('moduleConfiguration.text.engineeringBlueprint')}
             <select
-              aria-label="Engineering blueprint"
+              aria-label={l10n('moduleConfiguration.accessible.engineeringBlueprint')}
               value={assignment.blueprint ?? ''}
               onChange={(e) => {
                 const key = e.target.value;
@@ -205,7 +213,7 @@ export function ModuleConfiguration({
                 });
               }}
             >
-              <option value="">Unengineered</option>
+              <option value="">{l10n('moduleConfiguration.option.unengineered')}</option>
               {Object.keys(blueprints).map((key) => (
                 <option key={key} value={key}>
                   {engineeringName(key)}
@@ -217,9 +225,9 @@ export function ModuleConfiguration({
             <>
               <div className="studio-form-grid">
                 <label>
-                  Target grade
+                  {l10n('moduleConfiguration.text.targetGrade')}
                   <select
-                    aria-label="Engineering grade"
+                    aria-label={l10n('moduleConfiguration.accessible.engineeringGrade')}
                     value={assignment.grade ?? ''}
                     onChange={(e) =>
                       update({
@@ -237,9 +245,9 @@ export function ModuleConfiguration({
                   </select>
                 </label>
                 <label>
-                  Remaining rolls at target grade
+                  {l10n('moduleConfiguration.text.remainingRollsAt')}
                   <input
-                    aria-label="Rolls at this grade"
+                    aria-label={l10n('moduleConfiguration.accessible.rollsAtGrade')}
                     type="number"
                     min={1}
                     max={100}
@@ -253,15 +261,16 @@ export function ModuleConfiguration({
                 size="sm"
                 onClick={() => update({ rollsByGrade: progressionBudget(assignment.grade ?? 1) })}
               >
-                Plan all grades · G5 engineer reputation
+                {l10n('moduleConfiguration.action.planAllGrades')}
               </Button>
               {assignment.rollsByGrade && (
                 <div className="studio-rolls">
                   {Object.entries(assignment.rollsByGrade).map(([g, n]) => (
                     <label key={g}>
-                      G{g} remaining rolls
+                      G{g}
+                      {l10n('moduleConfiguration.text.remainingRolls')}
                       <input
-                        aria-label={`G${g} remaining rolls`}
+                        aria-label={l10n('moduleConfiguration.accessible.gRemainingRolls', { g })}
                         type="number"
                         min={0}
                         max={100}
@@ -282,24 +291,23 @@ export function ModuleConfiguration({
                     variant="ghost"
                     onClick={() => update({ rollsByGrade: undefined })}
                   >
-                    Use target-grade budget only
+                    {l10n('moduleConfiguration.action.useTargetGrade')}
                   </Button>
                 </div>
               )}
               <p className="studio-caption">
-                Budgets assume remaining rolls, not guaranteed outcomes or engineer access. Zero
-                marks a completed grade.
+                {l10n('moduleConfiguration.text.budgetsAssumeRemaining')}
               </p>
             </>
           )}
           <label>
-            Experimental effect (materials only)
+            {l10n('moduleConfiguration.text.experimentalEffectMaterials')}
             <select
-              aria-label="Experimental effect"
+              aria-label={l10n('moduleConfiguration.accessible.experimentalEffect')}
               value={assignment.experimental ?? ''}
               onChange={(e) => update({ experimental: e.target.value || undefined })}
             >
-              <option value="">None</option>
+              <option value="">{l10n('moduleConfiguration.option.none')}</option>
               {(catalog.engineeringModules[module.group]?.specials ?? []).map((key: string) => (
                 <option key={key} value={key}>
                   {catalog.specials[key]?.name ?? key}
@@ -311,7 +319,7 @@ export function ModuleConfiguration({
             <section className="studio-capable">
               <h4>
                 <Wrench size={16} />
-                Available Engineers For This Blueprint & Grade
+                {l10n('moduleConfiguration.heading.availableEngineersFor')}
               </h4>
               {capable.map((name) => {
                 const max = Math.max(
@@ -332,16 +340,21 @@ export function ModuleConfiguration({
                       onChange={() => setSelectedEngineer(name)}
                     />
                     <strong>{name}</strong>
-                    <span>{engineerReference(name)?.system || 'Home unknown'}</span>
-                    <span>Max G{max}</span>
+                    <span>
+                      {engineerReference(name)?.system ||
+                        l10n('moduleConfiguration.text.homeUnknown')}
+                    </span>
+                    <span>{l10n('moduleConfiguration.message.maxG', { max })}</span>
                     <small>
                       {accessStatus(c, name)}
-                      {observed?.Rank != null ? ` · reputation G${observed.Rank}` : ''}
+                      {observed?.Rank != null
+                        ? l10n('moduleConfiguration.text.reputationG', { Rank: observed.Rank })
+                        : ''}
                     </small>
                   </label>
                 );
               })}
-              {!capable.length && <p>No catalog engineer supports this blueprint and grade.</p>}
+              {!capable.length && <p>{l10n('moduleConfiguration.text.noCatalogEngineer')}</p>}
               <Button
                 variant="outline"
                 size="sm"
@@ -353,20 +366,20 @@ export function ModuleConfiguration({
                   })
                 }
               >
-                Open in Engineering
+                {l10n('moduleConfiguration.action.openEngineering')}
               </Button>
             </section>
           )}
-          <h4>Required Materials</h4>
+          <h4>{l10n('moduleConfiguration.heading.requiredMaterials')}</h4>
           <MaterialRequirements requirements={requirements} c={c} demo={demo} />
           <details>
-            <summary>Engineering Preview · Supported Model</summary>
+            <summary>{l10n('moduleConfiguration.text.engineeringPreviewSupported')}</summary>
             <table>
               <thead>
                 <tr>
-                  <th>Property</th>
-                  <th>Catalog Base</th>
-                  <th>Target Grade Model</th>
+                  <th>{l10n('moduleConfiguration.text.property')}</th>
+                  <th>{l10n('moduleConfiguration.text.catalogBase')}</th>
+                  <th>{l10n('moduleConfiguration.text.targetGradeModel')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -382,9 +395,9 @@ export function ModuleConfiguration({
               </tbody>
             </table>
             <p>
-              Speed, boost, rotation, DPS, resistance, thermals and experimental statistic changes:{' '}
-              <strong>NOT MODELLED</strong>. Full target-grade estimates are not an exact
-              reproduction of a partially engineered module.
+              {l10n('moduleConfiguration.text.speedBoostRotation')}{' '}
+              <strong>{l10n('moduleConfiguration.text.notModelled')}</strong>
+              {l10n('moduleConfiguration.text.fullTargetGrade')}
             </p>
           </details>
           <Button
@@ -394,7 +407,7 @@ export function ModuleConfiguration({
               openStudioFeature('Components', c?.id ?? '', demo, { moduleId: module.id })
             }
           >
-            Find Where To Buy
+            {l10n('moduleConfiguration.action.findWhereBuy')}
           </Button>
         </>
       )}
