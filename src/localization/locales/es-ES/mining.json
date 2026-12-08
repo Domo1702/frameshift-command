@@ -89,6 +89,12 @@
       "planetaryMiningLocations": "Ubicaciones de minería planetaria · Observaciones de sitios",
       "recordedScansCommunity": "Escaneos registrados y observaciones comunitarias",
       "candidateLocationsSurvey": "Ubicaciones candidatas para prospectar"
+    },
+    "label": {
+      "asteroid": "Minería de asteroides",
+      "surface": "Minería de superficie con el Rhino",
+      "reported": "Sitios registrados",
+      "prospect": "Ubicaciones de prospección"
     }
   },
   "miningOperations": {
@@ -561,5 +567,20 @@
       "refined_many": "{{tonnes}} t refinadas en {{count}} de escaneos de prospección",
       "refined_other": "{{tonnes}} t refinadas en {{count}} escaneos de prospección"
     }
+  },
+  "reserveLevel": {
+    "pristine": "Prístina",
+    "major": "Mayor",
+    "common": "Común",
+    "low": "Menor",
+    "depleted": "Agotada"
+  },
+  "miningEvidence": {
+    "prospect": "CANDIDATO — REQUIERE PROSPECCIÓN",
+    "simulated": "SIMULADO",
+    "stale": "INFORME ANTIGUO",
+    "journal": "CONFIRMADO POR EL DIARIO",
+    "community": "NOTIFICADO POR LA COMUNIDAD",
+    "unknown": "DESCONOCIDO"
   }
 }

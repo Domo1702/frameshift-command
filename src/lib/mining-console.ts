@@ -140,9 +140,21 @@ const date = (v: unknown) =>
     ? v
     : undefined;
 export const reserveLevel = (v: unknown) =>
-  ['Pristine', 'Major', 'Common', 'Low', 'Depleted'].find(
+  (['Pristine', 'Major', 'Common', 'Low', 'Depleted'] as const).find(
     (s) => typeof v === 'string' && s.toLowerCase() === v.replace(/Resources$/i, '').toLowerCase(),
   );
+/** The `mining:reserveLevel.*` key that names a reserve level in the display language, or null for one not known. */
+export const reserveLevelKey = (v: unknown) => {
+  const level = reserveLevel(v);
+  return level ? reserveLevelKeys[level] : null;
+};
+const reserveLevelKeys = {
+  Pristine: 'reserveLevel.pristine',
+  Major: 'reserveLevel.major',
+  Common: 'reserveLevel.common',
+  Low: 'reserveLevel.low',
+  Depleted: 'reserveLevel.depleted',
+} as const;
 const ringType = (v: unknown) =>
   ({
     eRingClass_Metalic: 'Metallic',
@@ -157,16 +169,15 @@ export function miningAge(row: MiningRow, now = Date.now()) {
     ? Math.max(0, (now - stamp) / 86400000)
     : null;
 }
-export function miningEvidence(row: MiningRow) {
-  if (row.prospect) return 'PROSPECT — SURVEY REQUIRED';
-  if (row.source === 'Simulated') return 'SIMULATED';
+/** What backs a row: a recorded scan, a community report, a prospect, and so on; `mining:miningEvidence.<kind>` names it. */
+export function miningEvidenceKind(
+  row: MiningRow,
+): 'prospect' | 'simulated' | 'stale' | 'journal' | 'community' | 'unknown' {
+  if (row.prospect) return 'prospect';
+  if (row.source === 'Simulated') return 'simulated';
   const age = miningAge(row);
-  if (age !== null && age > 30) return 'STALE REPORT';
-  return row.source === 'Journal'
-    ? 'JOURNAL CONFIRMED'
-    : row.source === 'Spansh'
-      ? 'COMMUNITY REPORTED'
-      : 'UNKNOWN';
+  if (age !== null && age > 30) return 'stale';
+  return row.source === 'Journal' ? 'journal' : row.source === 'Spansh' ? 'community' : 'unknown';
 }
 function localDistance(c: Commander, origin: string, system: string) {
   const point = (name: string) =>

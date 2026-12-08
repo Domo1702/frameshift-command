@@ -88,6 +88,12 @@
       "planetaryMiningLocations": "Planetare Abbauorte · Fundortbeobachtungen",
       "recordedScansCommunity": "Erfasste Scans und Community-Beobachtungen",
       "candidateLocationsSurvey": "Kandidatenorte zum Untersuchen"
+    },
+    "label": {
+      "asteroid": "Asteroidenbergbau",
+      "surface": "Oberflächenbergbau mit dem Rhino",
+      "reported": "Gemeldete Fundorte",
+      "prospect": "Prospektionsorte"
     }
   },
   "miningOperations": {
@@ -556,5 +562,20 @@
       "refined_one": "{{tonnes}} t raffiniert bei {{count}} Prospektor-Scan",
       "refined_other": "{{tonnes}} t raffiniert bei {{count}} Prospektor-Scans"
     }
+  },
+  "reserveLevel": {
+    "pristine": "Unberührt",
+    "major": "Groß",
+    "common": "Gewöhnlich",
+    "low": "Gering",
+    "depleted": "Erschöpft"
+  },
+  "miningEvidence": {
+    "prospect": "KANDIDAT — UNTERSUCHUNG ERFORDERLICH",
+    "simulated": "SIMULIERT",
+    "stale": "VERALTETE MELDUNG",
+    "journal": "IM JOURNAL BESTÄTIGT",
+    "community": "VON DER COMMUNITY GEMELDET",
+    "unknown": "UNBEKANNT"
   }
 }

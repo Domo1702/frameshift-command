@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { reserveLevelKey } from '../lib/mining-console';
 import { useState } from 'react';
 import { Gem, RefreshCw } from 'lucide-react';
 import {
@@ -16,14 +17,6 @@ import { SearchRadiusSelect } from './SearchRadiusSelect';
 import { Button } from './ui/button';
 import { useNow } from './records';
 
-const reserveLabels: Record<string, string> = {
-  PristineResources: 'Pristine',
-  MajorResources: 'Major',
-  CommonResources: 'Common',
-  LowResources: 'Low',
-  DepletedResources: 'Depleted',
-};
-
 export function NearbyMiningSpots({
   scan,
   c,
@@ -36,6 +29,10 @@ export function NearbyMiningSpots({
   enabled: boolean;
 }) {
   const { t: l10n } = useTranslation(['mining', 'common']);
+  const reserveName = (value: string) => {
+    const key = reserveLevelKey(value);
+    return key ? l10n(key) : value;
+  };
   const now = useNow();
   const [commodity, setCommodity] = useState('All');
   const savedRadius = useApp((s) => normalizeSearchRadius(s.searchRadii.mining));
@@ -157,9 +154,9 @@ export function NearbyMiningSpots({
                         role="cell"
                         className={`mining-reserve ${pristineReserve(row.spot.reserve) ? 'green' : ''}`}
                       >
-                        {(row.spot.reserve &&
-                          (reserveLabels[row.spot.reserve] ?? row.spot.reserve)) ||
-                          l10n('common:status.unknown')}
+                        {row.spot.reserve
+                          ? reserveName(row.spot.reserve)
+                          : l10n('common:status.unknown')}
                       </span>
                       <div role="cell">
                         <span

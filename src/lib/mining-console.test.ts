@@ -6,7 +6,7 @@ import {
   communityMiningRows,
   filterMiningRows,
   miningFilters,
-  miningEvidence,
+  miningEvidenceKind,
 } from './mining-console';
 import type { ProviderResult } from './types';
 const stamp = new Date().toISOString();
@@ -66,7 +66,7 @@ it('requires matching journal ring evidence before claiming pristine and scopes 
     count: 2,
     distance: 0,
   });
-  expect(miningEvidence(rows[0])).toBe('JOURNAL CONFIRMED');
+  expect(miningEvidenceKind(rows[0])).toBe('journal');
   c.surface_bodies!.a.Rings![0].Name = 'Different Ring';
   expect(
     localMiningRows(c, false, 'Asteroid Mining', 'Reported Sites', 'Platinum', 'Sol', 100)[0]
@@ -90,7 +90,7 @@ it('ring composition is only a prospect and Rhino observations never identify or
   );
   expect(rings[0]).toMatchObject({ distance: 5, prospect: true, resource: 'Osmium' });
   expect(rings[0].count).toBeUndefined();
-  expect(miningEvidence(rings[0])).toBe('PROSPECT — SURVEY REQUIRED');
+  expect(miningEvidenceKind(rings[0])).toBe('prospect');
   const rhino = localMiningRows(c, false, 'Rhino Surface Mining', 'Reported Sites', '', 'Sol', 100);
   expect(rhino).toHaveLength(1);
   expect(rhino[0]).toMatchObject({ count: 3, gravity: 1 });
@@ -132,7 +132,7 @@ it('keeps signal observation dates separate from retrieval and rejects unsupport
   };
   const rows = communityMiningRows(report, 'Asteroid Mining', 'Reported Sites', 'Platinum', 100);
   expect(rows[0]).toMatchObject({ source: 'Spansh', observed: old, retrieved: stamp });
-  expect(miningEvidence(rows[0])).toBe('STALE REPORT');
+  expect(miningEvidenceKind(rows[0])).toBe('stale');
   expect(filterMiningRows(rows, miningFilters({ freshness: 7 }), [], 'Sol')).toEqual([]);
   expect(communityMiningRows(report, 'Asteroid Mining', 'Reported Sites', 'Painite', 100)).toEqual(
     [],
@@ -160,7 +160,7 @@ it('local simulation cannot be labelled journal confirmed and filtering does not
     'Sol',
     100,
   );
-  expect(miningEvidence(rows[0])).toBe('SIMULATED');
+  expect(miningEvidenceKind(rows[0])).toBe('simulated');
   expect(rows[0].reserve).toBeUndefined();
   expect(filterMiningRows(rows, miningFilters({ reserve: 'Pristine' }), [], 'Sol')).toEqual([]);
   expect(

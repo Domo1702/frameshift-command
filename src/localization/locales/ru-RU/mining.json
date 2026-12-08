@@ -90,6 +90,12 @@
       "planetaryMiningLocations": "Места планетарной добычи · Наблюдения мест",
       "recordedScansCommunity": "Зафиксированные сканирования и наблюдения сообщества",
       "candidateLocationsSurvey": "Места-кандидаты для разведки"
+    },
+    "label": {
+      "asteroid": "Добыча на астероидах",
+      "surface": "Добыча на поверхности (Rhino)",
+      "reported": "Известные места",
+      "prospect": "Места для разведки"
     }
   },
   "miningOperations": {
@@ -566,5 +572,20 @@
       "refined_many": "{{tonnes}} т переработано за {{count}} сканов разведки",
       "refined_other": "{{tonnes}} т переработано за {{count}} скана разведки"
     }
+  },
+  "reserveLevel": {
+    "pristine": "Нетронутые",
+    "major": "Крупные",
+    "common": "Обычные",
+    "low": "Малые",
+    "depleted": "Истощённые"
+  },
+  "miningEvidence": {
+    "prospect": "КАНДИДАТ — ТРЕБУЕТСЯ РАЗВЕДКА",
+    "simulated": "СИМУЛЯЦИЯ",
+    "stale": "УСТАРЕВШИЙ ОТЧЁТ",
+    "journal": "ПОДТВЕРЖДЕНО ЖУРНАЛОМ",
+    "community": "ОТЧЁТ СООБЩЕСТВА",
+    "unknown": "НЕИЗВЕСТНО"
   }
 }

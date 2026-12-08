@@ -88,6 +88,12 @@
       "planetaryMiningLocations": "Planetary mining locations · Site observations",
       "recordedScansCommunity": "Recorded scans and community observations",
       "candidateLocationsSurvey": "Candidate locations to survey"
+    },
+    "label": {
+      "asteroid": "Asteroid Mining",
+      "surface": "Rhino Surface Mining",
+      "reported": "Reported Sites",
+      "prospect": "Prospect Locations"
     }
   },
   "miningOperations": {
@@ -556,5 +562,20 @@
       "refined_one": "{{tonnes}} t refined across {{count}} prospector scan",
       "refined_other": "{{tonnes}} t refined across {{count}} prospector scans"
     }
+  },
+  "reserveLevel": {
+    "pristine": "Pristine",
+    "major": "Major",
+    "common": "Common",
+    "low": "Low",
+    "depleted": "Depleted"
+  },
+  "miningEvidence": {
+    "prospect": "PROSPECT — SURVEY REQUIRED",
+    "simulated": "SIMULATED",
+    "stale": "STALE REPORT",
+    "journal": "JOURNAL CONFIRMED",
+    "community": "COMMUNITY REPORTED",
+    "unknown": "UNKNOWN"
   }
 }

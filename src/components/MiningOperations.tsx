@@ -35,13 +35,14 @@ import {
   rhinoResources,
   miningModes,
   miningSearches,
+  reserveLevelKey,
   miningScope,
   miningView,
   miningFilters,
   localMiningRows,
   communityMiningRows,
   filterMiningRows,
-  miningEvidence,
+  miningEvidenceKind,
   miningAge,
   useMiningWorkspace,
   type MiningRow,
@@ -101,7 +102,7 @@ function ModeTabs<T extends string>({
         >
           {icons[index]}
           <span>
-            {name}
+            {l10n(modeTabLabels[name as string] ?? 'modeTabs.label.asteroid')}
             <small>
               {variant === 'method'
                 ? index === 0
@@ -117,6 +118,16 @@ function ModeTabs<T extends string>({
     </div>
   );
 }
+/** The tabs' values are saved settings and stay English; these name them. */
+const modeTabLabels: Record<
+  string,
+  `modeTabs.label.${'asteroid' | 'surface' | 'reported' | 'prospect'}`
+> = {
+  'Asteroid Mining': 'modeTabs.label.asteroid',
+  'Rhino Surface Mining': 'modeTabs.label.surface',
+  'Reported Sites': 'modeTabs.label.reported',
+  'Prospect Locations': 'modeTabs.label.prospect',
+};
 const countLabel = (row: MiningRow, unknown: string) =>
   row.count === undefined ? unknown : n(row.count);
 const ly = (row: MiningRow) => `${n(row.distance)} LY`;
@@ -137,6 +148,10 @@ export function MiningOperations({
 }) {
   const { t: l10n } = useTranslation(['mining', 'common']);
   const termLocale = useGameTermLocale();
+  const reserveName = (value: string) => {
+    const key = reserveLevelKey(value);
+    return key ? l10n(key) : value;
+  };
   const scope = miningScope(c, demo);
   const saved = useMiningWorkspace((s) => s.entries[scope]);
   const mode = miningModes.includes(saved?.mode) ? saved.mode : miningModes[0];
@@ -355,7 +370,11 @@ export function MiningOperations({
               onChange={(e) => update({ resource: e.target.value })}
             >
               {asteroid ? (
-                asteroidResources.map((r) => <option key={r.name}>{r.name}</option>)
+                asteroidResources.map((r) => (
+                  <option key={r.name} value={r.name}>
+                    {miningGameLabel(termLocale, r.name, r.name)}
+                  </option>
+                ))
               ) : (
                 <option value={'All reported mining locations'}>
                   {l10n('miningOperations.option.allReportedMining')}
@@ -401,7 +420,7 @@ export function MiningOperations({
                 >
                   {['All', 'Pristine', 'Major', 'Common', 'Low', 'Depleted'].map((v) => (
                     <option key={v} value={v}>
-                      {v === 'All' ? l10n('miningOperations.option.all') : v}
+                      {v === 'All' ? l10n('miningOperations.option.all') : reserveName(v)}
                     </option>
                   ))}
                 </select>
@@ -675,11 +694,13 @@ export function MiningOperations({
                       <td>
                         <span className="mining-resource">
                           <CommodityIcon name={r.resource ?? ''} />
-                          {r.resource}
+                          {r.resource && miningGameLabel(termLocale, r.resource, r.resource)}
                         </span>
                       </td>
                       <td>
-                        {r.composition ?? l10n('miningOperations.text.ringTypeUnknown')}
+                        {r.composition
+                          ? gameLabel(termLocale, 'ring', r.composition, r.composition)
+                          : l10n('miningOperations.text.ringTypeUnknown')}
                         <small>
                           {prospect
                             ? l10n('miningOperations.text.prospectSurveyRequired')
@@ -688,7 +709,7 @@ export function MiningOperations({
                       </td>
                       <td>
                         <span className={r.reserve === 'Pristine' ? 'mining-positive' : ''}>
-                          {r.reserve ?? l10n('common:status.unknown')}
+                          {r.reserve ? reserveName(r.reserve) : l10n('common:status.unknown')}
                         </span>
                       </td>
                     </>
@@ -856,7 +877,9 @@ export function MiningOperations({
               onChange={(e) => setSurfaceSale(e.target.value)}
             >
               {rhinoResources.map((r) => (
-                <option key={r.name}>{r.name}</option>
+                <option key={r.name} value={r.name}>
+                  {miningGameLabel(termLocale, r.name, r.name)}
+                </option>
               ))}
             </select>
           </label>
@@ -892,12 +915,13 @@ export function MiningOperations({
   );
 }
 function MiningEvidence({ row }: { row: MiningRow }) {
-  const text = miningEvidence(row);
+  const { t: l10n } = useTranslation('mining');
+  const kind = miningEvidenceKind(row);
   return (
     <span
-      className={`mining-evidence ${row.source === 'Journal' && !row.prospect && (miningAge(row) ?? 0) <= 30 ? 'journal' : row.prospect ? 'prospect' : text === 'STALE REPORT' ? 'stale' : ''}`}
+      className={`mining-evidence ${row.source === 'Journal' && !row.prospect && (miningAge(row) ?? 0) <= 30 ? 'journal' : row.prospect ? 'prospect' : kind === 'stale' ? 'stale' : ''}`}
     >
-      {text}
+      {l10n(`miningEvidence.${kind}`)}
     </span>
   );
 }
