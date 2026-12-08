@@ -148,15 +148,16 @@ jobs:
             test -f "$(dirname "$helper")/OPENVR-LICENSE.txt"
             "$helper" --vr-probe | grep -Ex 'runtime-not-installed|runtime-inactive'
           )
-          cp "$deb" "$stage/FrameShift-Command-Preview-linux-x86_64.deb"
-          cp "$rpm" "$stage/FrameShift-Command-Preview-linux-x86_64.rpm"
-          cp "$appimage" "$stage/FrameShift-Command-Preview-linux-x86_64.AppImage"
+          prefix=FrameShift-2.0-Preview-linux-x86_64
+          cp "$deb" "$stage/$prefix.deb"
+          cp "$rpm" "$stage/$prefix.rpm"
+          cp "$appimage" "$stage/$prefix.AppImage"
           git rev-parse HEAD > "$stage/source.txt"
-          ( cd "$stage" && sha256sum FrameShift-Command-Preview-* > linux-sha256.txt )
+          ( cd "$stage" && sha256sum "$prefix".* > linux-sha256.txt )
           version="$(node -p 'require("./src-tauri/tauri.preview.conf.json").version')"
           {
             printf 'filename\tversion\tplatform\tarchitecture\tformat\tbytes\tsha256\tcommit\trunner\ttimestamp_utc\tsigning\tvalidation\tprovisioning\n'
-            for archive in "$stage"/FrameShift-Command-Preview-*; do
+            for archive in "$stage"/"$prefix".*; do
               file="${archive##*/}"
               printf '%s\t%s\tlinux\tx86_64\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
                 "$file" "$version" "${file##*.}" "$(stat --printf='%s' "$archive")" \
@@ -166,7 +167,7 @@ jobs:
           } > "$stage/artifacts.tsv"
       - uses: actions/upload-artifact@v7
         with:
-          name: frameshift-2.0.0-preview-linux-x86_64
+          name: frameshift-2.0-preview-linux-x86_64
           path: .tools/hud-linux/*
           if-no-files-found: error
           retention-days: 3

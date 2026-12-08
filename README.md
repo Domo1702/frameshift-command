@@ -1,55 +1,23 @@
 # FrameShift Command
 
-## Tactical HUD internal downloads
+FrameShift Command is a local-first Windows and Linux desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
 
-Phase 8 `2.0.0-rc.1` is an internal candidate for owner review. The private draft contains the installers and verification files. [Phase 8 candidate](https://github.com/Domo1702/frameshift-command/releases/tag/untagged-7c1a3809051ef551ed81) · [Release-readiness report](docs/tactical-hud/PHASE-8-COMPLETION-REPORT.md)
+The **FrameShift 2.0 Preview** adds runtime language selection, localized game terminology and search, translated desktop overlays and notifications, and multilingual Supertonic 3 announcements. Mining, exploration, exobiology, combat, engineering, trade, navigation and Powerplay continue to use canonical game records. The optional Elite Intel connection supports its existing page, route, build, HGE and HUD tools. [Preview setup](docs/PREVIEW.md) · [Elite Intel integration](docs/ELITE-INTEL.md)
 
-| Build | App version | Windows x64 | Debian/Ubuntu x86-64 | RPM x86-64 | Linux x86-64 |
-| --- | --- | --- | --- | --- | --- |
-| [HUD Phase 7 Native VR](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase7) | `1.0.1-preview.7` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase7/FrameShift-Command-Preview-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase7/FrameShift-Command-Preview-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase7/FrameShift-Command-Preview-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase7/FrameShift-Command-Preview-linux-x86_64.AppImage) |
-| [HUD Phase 6 Elite Intel Integration](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase6) | `1.0.1-preview.6` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase6/FrameShift-Command-Preview-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase6/FrameShift-Command-Preview-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase6/FrameShift-Command-Preview-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase6/FrameShift-Command-Preview-linux-x86_64.AppImage) |
-| [HUD Phase 5 Adaptive HUD](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase5) | `1.0.1-preview.5` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase5/FrameShift-Command-Preview-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase5/FrameShift-Command-Preview-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase5/FrameShift-Command-Preview-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase5/FrameShift-Command-Preview-linux-x86_64.AppImage) |
-| [HUD Phase 4 Combat Intelligence](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase4) | `1.0.1-preview.4` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase4/FrameShift-Command-Preview-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase4/FrameShift-Command-Preview-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase4/FrameShift-Command-Preview-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase4/FrameShift-Command-Preview-linux-x86_64.AppImage) |
-| [Latest 2.0.0 Preview](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-preview.3) | `1.0.1-preview.3` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-preview.3/FrameShift-Command-Preview-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-preview.3/FrameShift-Command-Preview-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-preview.3/FrameShift-Command-Preview-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-preview.3/FrameShift-Command-Preview-linux-x86_64.AppImage) |
-| [HUD Phase 3 Exobiology](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase3) | `1.0.1-preview.2` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase3/FrameShift-Command-Preview-Tactical-HUD-Phase-3-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase3/FrameShift-Command-Preview-Tactical-HUD-Phase-3-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase3/FrameShift-Command-Preview-Tactical-HUD-Phase-3-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase3/FrameShift-Command-Preview-Tactical-HUD-Phase-3-linux-x86_64.AppImage) |
-| [Combined 2.0.0 Preview](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-combined-preview) | `1.0.1-preview.1` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-combined-preview/FrameShift-Command-Preview-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-combined-preview/FrameShift-Command-Preview-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-combined-preview/FrameShift-Command-Preview-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-combined-preview/FrameShift-Command-Preview-linux-x86_64.AppImage) |
-| [HUD Phase 1](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase1) | `0.12.4-preview.1` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase1/FrameShift-Command-Preview-Tactical-HUD-Phase-1-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase1/FrameShift-Command-Preview-Tactical-HUD-Phase-1-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase1/FrameShift-Command-Preview-Tactical-HUD-Phase-1-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase1/FrameShift-Command-Preview-Tactical-HUD-Phase-1-linux-x86_64.AppImage) |
-| [HUD Phase 2](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase2) | `0.12.4-preview.2` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase2/FrameShift-Command-Preview-Tactical-HUD-Phase-2-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase2/FrameShift-Command-Preview-Tactical-HUD-Phase-2-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase2/FrameShift-Command-Preview-Tactical-HUD-Phase-2-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase2/FrameShift-Command-Preview-Tactical-HUD-Phase-2-linux-x86_64.AppImage) |
+## FrameShift 2.0 Preview installers
 
-A local-first Windows and Linux desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
+Private builds from branch `2.0.0`. The current installers report version `2.0.0-rc.1`. GitHub retains the workflow downloads for three days.
 
-The **FrameShift 2.0.0 Preview** adds runtime language selection, localized game terminology and search, translated desktop overlays and notifications, and multilingual Supertonic 3 announcements. Mining, exploration, exobiology, combat, engineering, trade, navigation and Powerplay continue to use canonical game records. The optional Elite Intel connection supports its existing page, route, build, HGE and HUD tools. [Preview setup](docs/PREVIEW.md) · [Elite Intel integration](docs/ELITE-INTEL.md)
+| Platform | Package | Download and setup |
+| --- | --- | --- |
+| Windows x64 | NSIS setup | [Private Windows artifact](https://github.com/Domo1702/frameshift-command/actions/runs/48022623754/artifacts/16151613592) · [Windows setup](docs/INSTALL-WINDOWS.md) |
+| Linux x86-64 | DEB, RPM and AppImage | [Private Linux artifacts](https://github.com/Domo1702/frameshift-command/actions/runs/48068148994/artifacts/16173415941) · [Linux setup](docs/INSTALL-LINUX.md) |
 
-**Current release: v1.0.1** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v1.0.1)
+On the build PC, the verified copies are in `.tools/preview/delivery/Localization-L8/` as `FrameShift-2.0-Preview-windows-x64.exe` and `FrameShift-2.0-Preview-linux-x86_64.zip`. [SHA-256 and build receipts](docs/localization/LOCALIZATION_ARTIFACT_MANIFEST.md) · [Private build workflows](docs/PREVIEW.md#build-and-validation) · [Earlier Preview installers](docs/PREVIEW.md#historical-preview-downloads)
 
-The installed application needs no Node.js, Python or separate server. Existing updater-enabled installations show an **Update available** banner. On Windows, manual checks are under **Settings → Data & Updates → Application Updates**.
+**Stable v1.0.1** is available through the public release channel. [Stable Windows download](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v1.0.1)
 
-## New in v1.0.1
-
-Spansh requests share a pacing and backoff gate across system, market and navigation searches, reducing bursts and showing a clear message during longer cooldowns.
-
-## New in v0.12.4
-
-- Closing the main window exits FrameShift, including the Navigation and Fleet Carrier overlays, journal watcher, and Elite Intel connection.
-- Elite Intel can open named tabs in Materials, Commodities, Engineering, Ships & Builds, Explorer and Fleet Carrier. Use a compatible Elite Intel build that accepts the Windows WebView origin. [Integration guide](docs/ELITE-INTEL.md).
-
-## New in v0.12.3
-
-- Settings uses seven categories and opens one section at a time. Notification delivery, discovery alerts and game overlay controls have separate sections.
-- **Settings → Integrations → Elite Intel** offers an optional local connection for opening FrameShift pages. It starts off and requires the companion's page-control extension.
-- **Settings → Data & Updates** groups application updates, backups, diagnostics and build information.
-
-## New in v0.12.2
-
-- Compact 88-pixel material cards across Raw, Manufactured, Encoded, Guardian and Thargoid rows. Grade above the icon, material name and owned/maximum count stay visible; card progress bars are removed. Existing tabs, filters, family headings, favorites and details are retained.
-- Correct material bundle overflow: when 199 of 200 slots are occupied, a three-unit pickup accepts one. Later crafting, trades and rewards use the corrected inventory.
-- One-time retained-journal inventory repair corrects saved over-counts and subsequent consumption. Full journal snapshots remain authoritative; unverified special-material limits remain unknown. Other Commander state, layouts, consent and journal offsets are preserved.
-
-## Linux
-
-Linux x86_64 packages include Debian, RPM and AppImage builds. The Linux integration supports Steam and Proton journal discovery. Windows-specific voice and overlay capabilities vary by platform. Linux updater artifacts are disabled, so install subsequent Linux releases using the package for your distribution. Consult the release assets for available packages.
-
-## Languages in the 2.0.0 Preview
+## Preview languages
 
 | Language | Native name | Interface | Overlays | Notifications | Supertonic |
 | --- | --- | --- | --- | --- | --- |
@@ -64,7 +32,7 @@ Open **Settings → Language & Voice** to select a language or resolve the appli
 
 For the x64 Preview, use the NSIS setup on Windows with WebView2, or the DEB, RPM or AppImage package supplied for your Linux environment with WebKitGTK 4.1. Linux release acceptance, physical in-game overlays, and some installer lifecycle scenarios are still open. [Windows installation](docs/INSTALL-WINDOWS.md) · [Linux installation](docs/INSTALL-LINUX.md) · [Troubleshooting](docs/localization/LOCALIZATION_TROUBLESHOOTING.md)
 
-## Included in v0.12.4
+## Workspaces
 
 | Workspace | Features |
 | --- | --- |
@@ -85,12 +53,7 @@ Commander switching, separate Live/Legacy profiles, historical imports, isolated
 
 ## Install and connect
 
-1. Download **FrameShift.Command_1.0.1_x64-setup.exe** from the [official release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v1.0.1). Close FrameShift before running the installer. Microsoft WebView2 is required; the installer can download it if absent.
-2. Launch **FrameShift Command** and connect the detected journal folder, or use **Settings → Journal Connection → Journal folder → Browse → Import & watch**.
-3. The usual folder is `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. Existing records import first; new journal events update the application live.
-4. Select your Commander in the top bar. Enable external providers individually in Settings only if wanted.
-
-Updater-enabled Windows builds can install v1.0.1 in-app. Builds through 0.1.24 need a manual installation first. The installer has no Windows Authenticode signature; updater artifacts are cryptographically signed with the existing application key. Downloads require no GitHub login.
+Close FrameShift before installing the package for your platform. Launch **FrameShift Command Preview**, select your Commander, and connect your journal under **Settings → Journal Connection**. Use **Settings → Language & Voice** to choose languages and open **Voice library** for offline speech assets. The installed app runs without a separate server or developer tools. [Windows instructions](docs/INSTALL-WINDOWS.md) · [Linux instructions](docs/INSTALL-LINUX.md)
 
 ## Evidence, notifications and privacy
 
@@ -121,16 +84,7 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 
 New development goes to `2.0.0`. Production promotion requires explicit user release approval. Build the combined test application on Windows with `npm run desktop:preview`. Preview uses the `com.frameshift.command.preview` identity, separate data and WebView storage, and disables production update installation. [Shared Preview guide](docs/PREVIEW.md)
 
-**Live Mining and Combat Operations are included in stable v0.12.2.** The shared Preview keeps the same features in its isolated test identity. [Cockpit guide, evidence limits and screenshots](docs/operations-preview.md). Production uses its own existing data; Preview data is not migrated into it.
-
-**Navigation is included in stable v0.12.2.** One clean screen imports completed Spansh routes and tracks progress. [Tracker guide](docs/NAVIGATION-SIMPLE.md) · [File formats](docs/NAVIGATION-IMPORT.md).
-
-**Preview 0.12.2-preview.1** validated the compact Materials update in its isolated test identity. The stable build retains production data and update settings; Preview data is not migrated.
-
-**Earlier Preview 0.12.4-preview.1** introduced full shutdown on main-window close and Elite Intel tab navigation. [Preview guide](docs/PREVIEW.md) · [Elite Intel developer protocol](docs/ELITE-INTEL.md)
-
 ## Voice announcements
-
 
 Supertonic 3 provides FrameShift’s opt-in offline voice announcements on Windows and Linux. The voice library preserves per-category settings, editable samples, CPU generation, bounded audio caching and Windows output routing. The verified model and runtime can be installed on request or imported offline. The Preview includes six Supertonic speech locales. See the [localization platform matrix](docs/localization/LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md) for tested environments. [Setup and limits](docs/local-ai-voices.md)
 
@@ -165,9 +119,9 @@ Build a signed stable installer with `scripts/build-desktop.ps1`. Publishing req
 
 Browser tests use Microsoft Edge on Windows and Playwright's bundled Chromium elsewhere, including CI (`npx playwright install chromium` once). Native smoke scripts use Tauri WebDriver and a matching Edge WebDriver, writing synthetic journals and isolated databases under ignored `.tools/` directories. Set `TAURI_DRIVER` and `EDGE_DRIVER` when needed. The update smoke checks/downloads signed artifacts without executing installation. Which smoke script to run when: [native smoke scripts](docs/SMOKE-TESTS.md).
 
-## Validation
+## Preview validation
 
-The combined Preview passed frontend, parser, browser and packaged Windows checks, including route imports, journal progress, Commander/replay isolation, persistence, mining estimates/collectors and alien inventory. Production build, upgrade, original-key signature and updater receipts are tracked in the [v0.12.2 release report](docs/RELEASE-0.12.2.md). The v0.12.2 release verified its predecessor’s signed updater download. No installer is executed by acceptance tests. Actual gameplay, physical monitor/DPI combinations and audible GoXLR output retain manual acceptance limits.
+The Windows package passed extraction, the 36 language combinations and six-language playback checks. The Ubuntu runner verified package contents for DEB, RPM and AppImage and launched the installed DEB under Xvfb. Interactive installer lifecycle, Linux audio, in-game overlays and native-speaker review remain open. [Phase L8 report](docs/localization/LOCALIZATION_PHASE_L8_REPORT.md) · [Release readiness](docs/localization/LOCALIZATION_RELEASE_READINESS.md)
 
 ## Local data and recovery
 
@@ -177,9 +131,9 @@ Use **Export SQLite backup** before replacing data or downgrading. Backups conta
 
 ## Documentation and attribution
 
-- [Current release](docs/RELEASE-0.12.4.md) · [User guide](docs/USER-GUIDE.md) · [Preview guide](docs/PREVIEW.md)
+- [Changelog](CHANGELOG.md) · [User guide](docs/USER-GUIDE.md) · [Preview guide](docs/PREVIEW.md)
 - [Explorer operations](docs/explorer-operations.md) · [Exobiology Intelligence](docs/exobiology-intelligence.md) · [Powerplay sources](docs/powerplay-sources.md)
 - [Architecture](ARCHITECTURE.md) · [Privacy configuration](docs/API-CONFIGURATION.md) · [Updates](docs/UPDATES.md)
 - [Data provenance](docs/DATA-SOURCES.md) · [Ship catalogue notices](data/SHIP-CATALOG-NOTICES.md) · [Coriolis licence](data/CORIOLIS-LICENSE.md)
 
-Elite Dangerous and associated game assets belong to Frontier Developments. FrameShift Command is an independent companion app. Bundled artwork is illustrative and does not establish a ship's live paint job or fitted weapons. Historical version-specific documents describe their original builds; use the v0.12.2 report for current release acceptance.
+Elite Dangerous and associated game assets belong to Frontier Developments. FrameShift Command is an independent companion app. Bundled artwork is illustrative and does not establish a ship's live paint job or fitted weapons. Use the Preview validation report for the current candidate.

@@ -51,7 +51,7 @@ jobs:
             if ($actual -ne $expected) { throw "Packaged $($item.installed) differs from the pinned SDK" }
           }
           $stage = New-Item -ItemType Directory -Force '.tools/hud-windows'
-          $name = 'FrameShift-Command-Preview-windows-x64.exe'
+          $name = 'FrameShift-2.0-Preview-windows-x64.exe'
           Copy-Item -LiteralPath $installer -Destination (Join-Path $stage.FullName $name)
           $digest = (Get-FileHash -LiteralPath (Join-Path $stage.FullName $name)).Hash.ToLowerInvariant()
           "$digest  $name" | Set-Content -LiteralPath (Join-Path $stage.FullName 'windows-sha256.txt') -Encoding ascii
@@ -74,7 +74,7 @@ jobs:
           } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage.FullName 'artifact.json') -Encoding utf8
       - uses: actions/upload-artifact@v7
         with:
-          name: frameshift-2.0.0-preview-windows-x64
+          name: frameshift-2.0-preview-windows-x64
           path: .tools/hud-windows/*
           if-no-files-found: error
           retention-days: 3
