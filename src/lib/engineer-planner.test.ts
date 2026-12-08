@@ -15,6 +15,10 @@ import {
   validatePlanner,
   goalModuleProgress,
   goalNextAction,
+  conditionCopy,
+  referenceCopy,
+  plannerEnglish,
+  engineeringTypeModule,
 } from './engineer-planner';
 import { engineerReferences } from './engineers';
 import { catalog } from './catalog';
@@ -278,4 +282,29 @@ describe('engineering recipe and storage safety', () => {
     expect(validatePlanner(data)).not.toBe(data);
     expect(() => validatePlanner({ ...data, checks: { a: { amount: -1 } } })).toThrow('preserved');
   });
+});
+
+describe('engineer reference copy', () => {
+  it('reads every reference text exactly as the reference writes it in English', () => {
+    for (const r of engineerReferences) {
+      expect(plannerEnglish(referenceCopy(r.meeting))).toBe(r.meeting);
+      expect(plannerEnglish(conditionCopy(r.unlock))).toBe(r.unlock);
+      if (r.referral) expect(plannerEnglish(conditionCopy(r.referral))).toBe(r.referral);
+    }
+  });
+  it('makes every condition translatable but amounts of goods no source names', () => {
+    const plain = engineerReferences
+      .flatMap((r) => [...r.meeting.split('; '), r.unlock, r.referral ?? ''])
+      .filter(Boolean)
+      .filter((text) => typeof conditionCopy(text) === 'string');
+    // Odyssey goods (Push, Settlement Defence Plans…) have no translation yet.
+    expect(plain.every((text) => /^\d+ /.test(text))).toBe(true);
+    expect(plain).toContain('5 Push');
+  });
+});
+
+it('names engineering types by a module FrameShift knows, not a fighter weapon or Guardian part', () => {
+  for (const type of ['Multi-cannon', 'Pulse Laser', 'Beam Laser', 'Shield Generator'])
+    expect(engineeringTypeModule(type)?.symbol).not.toMatch(/fighter|guardian/i);
+  expect(engineeringTypeModule('Auto Field-Maintenance Unit')).toBeDefined();
 });

@@ -6,6 +6,14 @@
     "text": {
       "distanceUnavailable": "Distance indisponible",
       "ly": "{{distance}} LY"
+    },
+    "band": {
+      "unavailable": "Distance indisponible",
+      "here": "Dans ce système",
+      "near": "À moins de 100 LY",
+      "mid": "100–500 LY",
+      "far": "500–1 000 LY",
+      "veryFar": "1 000+ LY"
     }
   },
   "engineerPlans": {
@@ -377,7 +385,12 @@
       "savingBlueprint": "Enregistrement du plan…",
       "accessGrade": "Grade d’accès",
       "progress": "Progression",
-      "chooseModuleBlueprint": "Choisissez un module et un plan dans Vaisseaux et configurations pour voir les matériaux requis et les ingénieurs capables répertoriés. La référence ci-dessus couvre les emplacements et conditions connus. Les voyages, échanges, minages, permis et recommandations non enregistrés doivent être vérifiés en jeu."
+      "chooseModuleBlueprint": "Choisissez un module et un plan dans Vaisseaux et configurations pour voir les matériaux requis et les ingénieurs capables répertoriés. La référence ci-dessus couvre les emplacements et conditions connus. Les voyages, échanges, minages, permis et recommandations non enregistrés doivent être vérifiés en jeu.",
+      "eyebrow": "PROGRESSION D’INGÉNIERIE",
+      "nearestFrom": "Les plus proches d’abord · depuis {{system}}. Distances en LY, en ligne droite.",
+      "nearestUnknown": "Les plus proches d’abord · position actuelle indisponible. Distances en LY, en ligne droite.",
+      "noMatch": "Aucune progression d’ingénieur correspondante",
+      "noMatchDetail": "Les entrées EngineerProgress établissent l’accès. L’historique manquant est marqué inconnu."
     },
     "action": {
       "retryLoadingPins": "Réessayer de charger les épingles"
@@ -758,6 +771,83 @@
       "quality": " · qualité {{percent}} %",
       "met": "Objectif atteint lors de cet événement ; vérifiez les jets restants avant de marquer l'objectif local comme terminé.",
       "notMet": "La réalisation de l'objectif n'est pas établie. Vérifiez le module enregistré et le budget de jets restant."
+    }
+  },
+  "engineerReference": {
+    "phrase": {
+      "public": "Public",
+      "permit": "permis",
+      "bountyVouchers15": "plus de 15 primes encaissées",
+      "blackMarkets5": "commercer sur 5 marchés noirs",
+      "eurybiaBlueMafia": "Eurybia Blue Mafia cordiale/amicale",
+      "federalBonds50": "plus de 50 obligations de combat fédérales",
+      "federationFriendly": "Fédération amicale",
+      "empireFriendly": "Empire amical",
+      "siriusInvitationPermit": "invitation et permis de Sirius Corporation",
+      "markets50": "commercer sur plus de 50 marchés",
+      "mine500": "extraire 500 t de minerai",
+      "allianceAlioth": "Alliance amicale, Alioth Independents alliés",
+      "coloniaFriendly": "Colonia Council amical",
+      "shuttle100": "100 AL de voyage en navette",
+      "surfaceCz10": "10 zones de conflit au sol",
+      "restoreMissions10": "10 missions de restauration/réactivation",
+      "opinionPolls5": "vendre 5 Opinion Polls",
+      "smearCampaign5": "vendre 5 Smear Campaign Plans",
+      "covertMissions6": "6 missions de vol/casse clandestins",
+      "geneticData20": "vendre 20 au total de Biological Sample/Employee Genetic Data/Genetic Research",
+      "entertainment15": "vendre 15 au total de Multimedia/Classic Entertainment/Cat Media",
+      "siriusUnfriendly": "Sirius Corporation inamicale ou pire",
+      "coloniaSettlements5": "Visiter 5 colonies de Colonia",
+      "recipes10": "Vendre 10 Culinary/Cocktail Recipes à Colonia",
+      "coloniaReferrals": "Obtenir les recommandations de Baltanos/Bresa/Dayette",
+      "bountyVouchersCr": "100,000 Cr en primes",
+      "credits500k": "500,000 Cr",
+      "federalBondsLow": "Obligations de combat fédérales : 100,000 ou 1,000,000 Cr ; conditions des sources non résolues",
+      "federalBondsHigh": "Obligations de combat fédérales : 1,000,000 ou 10,000,000 Cr ; conditions des sources non résolues",
+      "noFurtherReferral": "Aucune autre condition de recommandation indiquée",
+      "referralTasks": "Les tâches de recommandation valent invitation",
+      "shuttleApex": "Parcourir au moins 100 AL en navettes Apex",
+      "surfaceCzComplete": "Terminer 10 zones de conflit au sol",
+      "restoreComplete": "Terminer 10 missions de restauration ou de réactivation",
+      "opinionPollsBar": "Vendre 5 Opinion Polls aux barmans",
+      "smearCampaignBar": "Vendre 5 Smear Campaign Plans aux barmans",
+      "covertComplete": "Terminer 6 missions de vol clandestin ou de casse clandestin",
+      "geneticDataBar": "Vendre aux barmans 20 au total de Biological Samples, Employee Genetic Data ou Genetic Research",
+      "entertainmentBar": "Vendre aux barmans 15 au total de Multimedia Entertainment, Classic Entertainment ou Cat Media",
+      "siriusUnfriendlyReach": "Atteindre une réputation inamicale ou pire auprès de Sirius Corporation",
+      "coloniaVisit": "Visiter 5 colonies dans le système Colonia",
+      "recipesStations": "Vendre 10 au total de Culinary Recipes ou Cocktail Recipes à des stations de Colonia",
+      "coloniaFriendlyReach": "Atteindre une réputation amicale auprès de Colonia Council",
+      "coloniaReferralTasks": "Accomplir les tâches de recommandation de Baltanos, Eleanor Bresa et Rosa Dayette"
+    },
+    "referralFrom": "Recommandation de {{engineer}}",
+    "fromStart": "à {{distance}} AL du système de départ",
+    "systemPermit": "permis de {{system}}",
+    "invitation": "invitation de {{faction}}",
+    "list": "{{first}} ; {{rest}}",
+    "rankExploration": "rang d’exploration {{rank}}",
+    "rankCombat": "rang de combat {{rank}}",
+    "rankTrade": "rang de commerce {{rank}}",
+    "rankFederalNavy": "Marine fédérale : {{rank}}",
+    "rankImperialNavy": "Marine impériale : {{rank}}",
+    "specialty": {
+      "fsd": "FSD",
+      "s": "Capteurs",
+      "sg": "Boucliers",
+      "t": "Propulseurs",
+      "pp": "Générateur",
+      "pd": "Répartiteur",
+      "sb": "Survolteurs de bouclier",
+      "mc": "Multicanon",
+      "rg": "Canons électriques",
+      "c": "Canons",
+      "mr": "Missiles",
+      "bh": "Blindage",
+      "hr": "Renforts de coque",
+      "fs": "Collecteur de carburant",
+      "ss": "Scanner de surface",
+      "ls": "Survie",
+      "personal": "Améliorations de combinaisons et d’armes"
     }
   }
 }

@@ -62,7 +62,9 @@ export function useEngineeringCopy() {
     }
     const type = (name: string) => {
       const module = engineeringTypeModule(name);
-      return module ? names.name(module) : name;
+      if (module) return names.name(module);
+      // Armour is no module kind; the specialty word names it.
+      return name === 'Armour' ? l10n('engineerReference.specialty.bh') : name;
     };
     const progress = (status: string) =>
       Object.hasOwn(progressKeys, status)

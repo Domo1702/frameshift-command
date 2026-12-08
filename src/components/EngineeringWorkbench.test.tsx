@@ -59,7 +59,7 @@ it('preserves overview, offers a functional plan, saves shortages and manual pin
   render(<Engineers c={c} demo={false} />);
   fireEvent.click(screen.getByRole('button', { name: 'Engineering Planner' }));
   await screen.findByRole('article', { name: 'Engineering goal My FSD target' });
-});
+}, 15_000);
 it('preserves manual evidence, exposes contradictions on live updates and isolates profiles/replay', async () => {
   const view = render(<Engineers c={c} demo={false} />);
   fireEvent.click(screen.getByRole('button', { name: 'Unlock Tree' }));

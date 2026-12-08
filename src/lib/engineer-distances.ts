@@ -19,13 +19,27 @@ export function engineerDistance(c: Commander | undefined, name: string) {
   const to = systemCoordinates(c, system);
   return { system, distance: from && to ? distance(from, to) : null };
 }
+const bandEnglish = {
+  unavailable: 'Distance unavailable',
+  here: 'In this system',
+  near: 'Within 100 LY',
+  mid: '100–500 LY',
+  far: '500–1,000 LY',
+  veryFar: '1,000+ LY',
+} as const;
+export type DistanceBand = keyof typeof bandEnglish;
+/** How far an engineer is, as a band; a screen names it with `engineering:engineerDistance.band.<band>`. */
+export function engineerDistanceBandOf(value: number | null): DistanceBand {
+  if (value == null) return 'unavailable';
+  if (value === 0) return 'here';
+  if (value < 100) return 'near';
+  if (value < 500) return 'mid';
+  if (value < 1000) return 'far';
+  return 'veryFar';
+}
+/** {@link engineerDistanceBandOf} in English. */
 export function engineerDistanceBand(value: number | null) {
-  if (value == null) return 'Distance unavailable';
-  if (value === 0) return 'In this system';
-  if (value < 100) return 'Within 100 LY';
-  if (value < 500) return '100–500 LY';
-  if (value < 1000) return '500–1,000 LY';
-  return '1,000+ LY';
+  return bandEnglish[engineerDistanceBandOf(value)];
 }
 export function groupEngineers<T>(
   c: Commander | undefined,
@@ -47,5 +61,9 @@ export function groupEngineers<T>(
     found.push(row);
     groups.set(label, found);
   }
-  return [...groups].map(([label, rows]) => ({ label, rows }));
+  return [...groups].map(([label, rows]) => ({
+    label,
+    band: engineerDistanceBandOf(rows[0].distance),
+    rows,
+  }));
 }

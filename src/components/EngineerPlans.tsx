@@ -14,11 +14,13 @@ import { SearchInput } from './Inventory';
 import { EngineerPortrait } from './EngineerPortrait';
 import { EngineerDistance } from './EngineerDistance';
 import { groupEngineers } from '../lib/engineer-distances';
-import { EngineerServices, EngineerPinnedBlueprint } from './EngineerServices';
+import { EngineerServices, EngineerPinnedBlueprint, useEngineeringCopy } from './EngineerServices';
+import { conditionCopy, referenceCopy } from '../lib/engineer-planner';
 import type { EngineerPins } from '../lib/use-engineer-pins';
 import { engineerServices } from '../lib/engineer-services';
 export function EngineerPlans({ c, records }: { c?: Commander; records: EngineerPins }) {
   const { t: l10n } = useTranslation('engineering');
+  const copy = useEngineeringCopy();
   const [query, setQuery] = useState('');
   return (
     <Panel title={l10n('engineerPlans.title.engineerLocationsBlueprints')} icon={Pin}>
@@ -51,7 +53,9 @@ export function EngineerPlans({ c, records }: { c?: Commander; records: Engineer
             key={group.label}
             aria-label={l10n('engineerPlans.accessible.locations', { label: String(group.label) })}
           >
-            <h3 className="engineer-group-heading">{group.label}</h3>
+            <h3 className="engineer-group-heading">
+              {l10n(`engineerDistance.band.${group.band}`)}
+            </h3>
             <div className="engineer-grid">
               {group.rows.map(({ item: r, distance, system }) => {
                 const observed = Object.values(c?.engineers ?? {}).find(
@@ -72,7 +76,9 @@ export function EngineerPlans({ c, records }: { c?: Commander; records: Engineer
                         <h3>{r.name}</h3>
                         <EngineerDistance distance={distance} system={system} />
                         <span className={observed?.Progress === 'Unlocked' ? 'cyan' : 'orange'}>
-                          {observed?.Progress ?? l10n('engineerPlans.text.accessUnknown')}
+                          {observed?.Progress
+                            ? copy.progress(observed.Progress)
+                            : l10n('engineerPlans.text.accessUnknown')}
                           {observed?.Rank != null ? ` · G${observed.Rank}` : ''}
                         </span>
                       </div>
@@ -83,15 +89,15 @@ export function EngineerPlans({ c, records }: { c?: Commander; records: Engineer
                       <strong>{r.base}</strong> · {r.system}
                     </p>
                     <div className="eyebrow">{l10n('engineerPlans.text.meetingDiscovery')}</div>
-                    <p className="muted">{r.meeting}</p>
+                    <p className="muted">{copy.text(referenceCopy(r.meeting))}</p>
                     <div className="eyebrow">{l10n('engineerPlans.text.unlockRequirement')}</div>
-                    <p className="muted">{r.unlock}</p>
+                    <p className="muted">{copy.text(conditionCopy(r.unlock))}</p>
                     {r.referral && (
                       <>
                         <div className="eyebrow">
                           {l10n('engineerPlans.text.referralAnotherEngineer')}
                         </div>
-                        <p className="muted">{r.referral}</p>
+                        <p className="muted">{copy.text(conditionCopy(r.referral))}</p>
                       </>
                     )}
                     {r.rank && (

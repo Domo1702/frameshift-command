@@ -193,6 +193,13 @@
     "title": {
       "observedRetrieved": "{{provider}} · {{source_id}}\nBeobachtet: {{value}}\nAbgerufen: {{value4}}",
       "noObservationAvailable": "Keine Beobachtung verfügbar"
+    },
+    "classification": {
+      "simulated": "Simuliert",
+      "confirmed": "Zum Ereigniszeitpunkt bestätigt",
+      "cached": "Zwischengespeichertes Journal",
+      "community": "Von der Community gemeldet",
+      "unknown": "Unbekannt"
     }
   },
   "currentSystem": {

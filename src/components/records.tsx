@@ -36,15 +36,17 @@ export function Provenance({
   demo?: boolean;
 }) {
   const { t: l10n } = useTranslation('common');
-  const classification = demo
-    ? 'Simulated'
-    : evidence?.classification === 'LIVE_CONFIRMED'
-      ? 'Confirmed at event time'
-      : evidence?.classification === 'CACHED'
-        ? 'Cached journal'
-        : evidence?.classification === 'COMMUNITY_REPORTED'
-          ? 'Community reported'
-          : 'Unknown';
+  const classification = l10n(
+    demo
+      ? 'provenance.classification.simulated'
+      : evidence?.classification === 'LIVE_CONFIRMED'
+        ? 'provenance.classification.confirmed'
+        : evidence?.classification === 'CACHED'
+          ? 'provenance.classification.cached'
+          : evidence?.classification === 'COMMUNITY_REPORTED'
+            ? 'provenance.classification.community'
+            : 'provenance.classification.unknown',
+  );
   return (
     <span
       className={`evidence ${demo ? 'simulated' : evidence?.classification === 'LIVE_CONFIRMED' ? 'confirmed' : ''}`}

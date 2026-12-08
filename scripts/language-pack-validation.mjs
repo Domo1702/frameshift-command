@@ -133,6 +133,8 @@ const identicalWords = {
   ],
   'fr-FR': [
     'Mission',
+    'Missiles',
+    'Public',
     'Navigation',
     'Signal',
     'Destination',

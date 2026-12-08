@@ -6,6 +6,14 @@
     "text": {
       "distanceUnavailable": "Distancia no disponible",
       "ly": "{{distance}} LY"
+    },
+    "band": {
+      "unavailable": "Distancia no disponible",
+      "here": "En este sistema",
+      "near": "A menos de 100 LY",
+      "mid": "100–500 LY",
+      "far": "500–1.000 LY",
+      "veryFar": "1.000+ LY"
     }
   },
   "engineerPlans": {
@@ -377,7 +385,12 @@
       "savingBlueprint": "Guardando plano…",
       "accessGrade": "Grado de acceso",
       "progress": "Progreso",
-      "chooseModuleBlueprint": "Elija un módulo y un plano en Naves y configuraciones para ver los materiales necesarios y los ingenieros del catálogo que pueden aplicarlo. La referencia de arriba cubre las ubicaciones y los requisitos conocidos. Los viajes, el comercio, la minería, los permisos y las recomendaciones no registrados deben comprobarse en el juego."
+      "chooseModuleBlueprint": "Elija un módulo y un plano en Naves y configuraciones para ver los materiales necesarios y los ingenieros del catálogo que pueden aplicarlo. La referencia de arriba cubre las ubicaciones y los requisitos conocidos. Los viajes, el comercio, la minería, los permisos y las recomendaciones no registrados deben comprobarse en el juego.",
+      "eyebrow": "PROGRESO DE INGENIERÍA",
+      "nearestFrom": "Los más cercanos primero · desde {{system}}. Distancias en LY, en línea recta.",
+      "nearestUnknown": "Los más cercanos primero · posición actual no disponible. Distancias en LY, en línea recta.",
+      "noMatch": "No hay progreso de ingenieros que coincida",
+      "noMatchDetail": "Los registros EngineerProgress establecen el acceso. El historial que falta se marca como desconocido."
     },
     "action": {
       "retryLoadingPins": "Reintentar la carga de fijados"
@@ -758,6 +771,83 @@
       "quality": " · calidad {{percent}} %",
       "met": "Objetivo cumplido en ese evento; revise las tiradas restantes antes de marcar el objetivo local como completado.",
       "notMet": "No se confirma que el objetivo esté cumplido. Revise el módulo registrado y el presupuesto de tiradas restante."
+    }
+  },
+  "engineerReference": {
+    "phrase": {
+      "public": "Público",
+      "permit": "permiso",
+      "bountyVouchers15": "más de 15 recompensas cobradas",
+      "blackMarkets5": "comerciar en 5 mercados negros",
+      "eurybiaBlueMafia": "Eurybia Blue Mafia cordial/amistosa",
+      "federalBonds50": "más de 50 bonos de combate federales",
+      "federationFriendly": "Federación amistosa",
+      "empireFriendly": "Imperio amistoso",
+      "siriusInvitationPermit": "invitación y permiso de Sirius Corporation",
+      "markets50": "comerciar en más de 50 mercados",
+      "mine500": "extraer 500 t de mineral",
+      "allianceAlioth": "Alianza amistosa, Alioth Independents aliados",
+      "coloniaFriendly": "Colonia Council amistoso",
+      "shuttle100": "100 AL de viaje en lanzadera",
+      "surfaceCz10": "10 zonas de conflicto en superficie",
+      "restoreMissions10": "10 misiones de restauración/reactivación",
+      "opinionPolls5": "vender 5 Opinion Polls",
+      "smearCampaign5": "vender 5 Smear Campaign Plans",
+      "covertMissions6": "6 misiones encubiertas de robo/atraco",
+      "geneticData20": "vender 20 en total de Biological Sample/Employee Genetic Data/Genetic Research",
+      "entertainment15": "vender 15 en total de Multimedia/Classic Entertainment/Cat Media",
+      "siriusUnfriendly": "Sirius Corporation hostil o peor",
+      "coloniaSettlements5": "Visitar 5 asentamientos de Colonia",
+      "recipes10": "Vender 10 Culinary/Cocktail Recipes en Colonia",
+      "coloniaReferrals": "Completar las recomendaciones de Baltanos/Bresa/Dayette",
+      "bountyVouchersCr": "100,000 Cr en recompensas",
+      "credits500k": "500,000 Cr",
+      "federalBondsLow": "Bonos de combate federales: 100,000 o 1,000,000 Cr; condiciones de las fuentes sin resolver",
+      "federalBondsHigh": "Bonos de combate federales: 1,000,000 o 10,000,000 Cr; condiciones de las fuentes sin resolver",
+      "noFurtherReferral": "No se indica ningún otro requisito de recomendación",
+      "referralTasks": "Las tareas de recomendación otorgan la invitación",
+      "shuttleApex": "Viajar al menos 100 AL en lanzaderas de Apex",
+      "surfaceCzComplete": "Completar 10 zonas de conflicto en superficie",
+      "restoreComplete": "Completar 10 misiones de restauración o reactivación",
+      "opinionPollsBar": "Vender 5 Opinion Polls a los camareros",
+      "smearCampaignBar": "Vender 5 Smear Campaign Plans a los camareros",
+      "covertComplete": "Completar 6 misiones encubiertas de robo o atraco",
+      "geneticDataBar": "Vender a los camareros 20 en total de Biological Samples, Employee Genetic Data o Genetic Research",
+      "entertainmentBar": "Vender a los camareros 15 en total de Multimedia Entertainment, Classic Entertainment o Cat Media",
+      "siriusUnfriendlyReach": "Alcanzar una reputación hostil o peor con Sirius Corporation",
+      "coloniaVisit": "Visitar 5 asentamientos en el sistema Colonia",
+      "recipesStations": "Vender 10 en total de Culinary Recipes o Cocktail Recipes a estaciones de Colonia",
+      "coloniaFriendlyReach": "Alcanzar una reputación amistosa con Colonia Council",
+      "coloniaReferralTasks": "Completar las tareas de recomendación de Baltanos, Eleanor Bresa y Rosa Dayette"
+    },
+    "referralFrom": "Recomendación de {{engineer}}",
+    "fromStart": "a {{distance}} AL del sistema inicial",
+    "systemPermit": "permiso de {{system}}",
+    "invitation": "invitación de {{faction}}",
+    "list": "{{first}}; {{rest}}",
+    "rankExploration": "rango de exploración {{rank}}",
+    "rankCombat": "rango de combate {{rank}}",
+    "rankTrade": "rango de comercio {{rank}}",
+    "rankFederalNavy": "Armada Federal: {{rank}}",
+    "rankImperialNavy": "Armada Imperial: {{rank}}",
+    "specialty": {
+      "fsd": "FSD",
+      "s": "Sensores",
+      "sg": "Escudos",
+      "t": "Propulsores",
+      "pp": "Planta de energía",
+      "pd": "Distribuidor",
+      "sb": "Amplificadores de escudo",
+      "mc": "Multicañón",
+      "rg": "Cañones de riel",
+      "c": "Cañones",
+      "mr": "Misiles",
+      "bh": "Blindaje",
+      "hr": "Refuerzos de casco",
+      "fs": "Recolector de combustible",
+      "ss": "Escáner de superficie",
+      "ls": "Soporte vital",
+      "personal": "Mejoras de trajes y armas"
     }
   }
 }

@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { engineerPortrait, engineerReference, engineerReferenceSource } from '../lib/engineers';
+import { conditionCopy, referenceCopy } from '../lib/engineer-planner';
+import { useEngineeringCopy } from './EngineerServices';
 
 export function EngineerRequirements({
   name,
@@ -10,6 +12,7 @@ export function EngineerRequirements({
 }) {
   const { t: l10n } = useTranslation('engineering');
   const reference = engineerReference(name);
+  const copy = useEngineeringCopy();
   const source = engineerPortrait(name)?.profile ?? engineerReferenceSource;
   return (
     <section
@@ -21,7 +24,7 @@ export function EngineerRequirements({
         <>
           <p className="engineer-unlock-action">
             {reference.kind === 'ship' ? l10n('engineerRequirements.text.provide') : ''}
-            {reference.unlock}
+            {copy.text(conditionCopy(reference.unlock))}
           </p>
           <p>
             {l10n('engineerRequirements.text.visit')}
@@ -32,11 +35,11 @@ export function EngineerRequirements({
               {l10n('engineerRequirements.text.invitationConditions')}
               {reference.referral ? l10n('engineerRequirements.text.referral') : ''}
             </summary>
-            <p>{reference.meeting}</p>
+            <p>{copy.text(referenceCopy(reference.meeting))}</p>
             {reference.referral && (
               <p>
                 {l10n('engineerRequirements.message.referralAnotherEngineer', {
-                  referral: reference.referral,
+                  referral: copy.text(conditionCopy(reference.referral)),
                 })}
               </p>
             )}

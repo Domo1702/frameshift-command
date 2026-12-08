@@ -193,6 +193,13 @@
     "title": {
       "observedRetrieved": "{{provider}} · {{source_id}}\nObservado: {{value}}\nObtido: {{value4}}",
       "noObservationAvailable": "Nenhuma observação disponível"
+    },
+    "classification": {
+      "simulated": "Simulado",
+      "confirmed": "Confirmado no momento do evento",
+      "cached": "Diário em cache",
+      "community": "Relatado pela comunidade",
+      "unknown": "Desconhecido"
     }
   },
   "currentSystem": {

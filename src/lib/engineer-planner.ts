@@ -24,6 +24,7 @@ import {
   type CatalogueValues,
 } from './localized-text';
 import { findGameTerm } from '../localization/terminology/resolve';
+import { gameTerms } from '../localization/terminology/registry';
 import eddi from '../localization/terminology/eddi.json';
 
 /** A material or commodity in planner copy, by the English name it is shown with; `id` finds its game name. */
@@ -76,6 +77,13 @@ const goodAliases: Readonly<Record<string, string>> = {
  * material or commodity the game names; any other condition is reference prose and stays as it reads.
  */
 export function conditionCopy(text: string): PlannerValue {
+  if (Object.hasOwn(referencePhrases, text)) return copy(referencePhrases[text]);
+  for (const [pattern, key, name] of referencePatterns) {
+    const found = pattern.exec(text)?.[1];
+    if (found) return copy(key, { [name]: found });
+  }
+  const rank = rankCondition(text, true);
+  if (rank !== text) return rank;
   const match = /^([\d,]+) (mined )?(.+)$/.exec(text);
   if (!match) return text;
   const [, amount, mined, good] = match;
@@ -89,6 +97,90 @@ export function conditionCopy(text: string): PlannerValue {
     { amount, good: { good, id, material } },
   );
 }
+/**
+ * A whole reference line (`Qwent referral; 5,000 LY from starting system`) as copy: each condition named by
+ * {@link conditionCopy}. A line the reference writes as one condition (`Federal combat bonds: …; source conditions
+ * unresolved`) stays whole.
+ */
+export function referenceCopy(text: string): PlannerValue {
+  if (Object.hasOwn(referencePhrases, text)) return conditionCopy(text);
+  const [first, ...rest] = text.split('; ');
+  if (!rest.length) return conditionCopy(text);
+  return copy('engineering:engineerReference.list', {
+    first: conditionCopy(first),
+    rest: referenceCopy(rest.join('; ')),
+  });
+}
+/** The engineer reference's conditions (`engineers.ts`), worded the same in every language's catalogue. */
+const referencePhrases: Readonly<Record<string, CatalogueKey>> = {
+  Public: 'engineering:engineerReference.phrase.public',
+  permit: 'engineering:engineerReference.phrase.permit',
+  'more than 15 bounty vouchers': 'engineering:engineerReference.phrase.bountyVouchers15',
+  'trade at 5 black markets': 'engineering:engineerReference.phrase.blackMarkets5',
+  'Eurybia Blue Mafia cordial/friendly': 'engineering:engineerReference.phrase.eurybiaBlueMafia',
+  'more than 50 federal combat bonds': 'engineering:engineerReference.phrase.federalBonds50',
+  'Federation friendly': 'engineering:engineerReference.phrase.federationFriendly',
+  'Empire friendly': 'engineering:engineerReference.phrase.empireFriendly',
+  'Sirius Corporation invitation and permit':
+    'engineering:engineerReference.phrase.siriusInvitationPermit',
+  'trade at more than 50 markets': 'engineering:engineerReference.phrase.markets50',
+  'mine 500 t ore': 'engineering:engineerReference.phrase.mine500',
+  'Alliance friendly, Alioth Independents allied':
+    'engineering:engineerReference.phrase.allianceAlioth',
+  'Colonia Council friendly': 'engineering:engineerReference.phrase.coloniaFriendly',
+  '100 LY shuttle travel': 'engineering:engineerReference.phrase.shuttle100',
+  '10 surface conflict zones': 'engineering:engineerReference.phrase.surfaceCz10',
+  '10 Restore/Reactivation missions': 'engineering:engineerReference.phrase.restoreMissions10',
+  'sell 5 Opinion Polls': 'engineering:engineerReference.phrase.opinionPolls5',
+  'sell 5 Smear Campaign Plans': 'engineering:engineerReference.phrase.smearCampaign5',
+  '6 covert theft/heist missions': 'engineering:engineerReference.phrase.covertMissions6',
+  'sell 20 total Biological Sample/Employee Genetic Data/Genetic Research':
+    'engineering:engineerReference.phrase.geneticData20',
+  'sell 15 total Multimedia/Classic Entertainment/Cat Media':
+    'engineering:engineerReference.phrase.entertainment15',
+  'Sirius Corporation unfriendly or lower': 'engineering:engineerReference.phrase.siriusUnfriendly',
+  'Visit 5 Colonia settlements': 'engineering:engineerReference.phrase.coloniaSettlements5',
+  'Sell 10 Culinary/Cocktail Recipes in Colonia': 'engineering:engineerReference.phrase.recipes10',
+  'Complete Baltanos/Bresa/Dayette referrals':
+    'engineering:engineerReference.phrase.coloniaReferrals',
+  '100,000 Cr bounty vouchers': 'engineering:engineerReference.phrase.bountyVouchersCr',
+  '500,000 Cr': 'engineering:engineerReference.phrase.credits500k',
+  'Federal combat bonds: 100,000 or 1,000,000 Cr; source conditions unresolved':
+    'engineering:engineerReference.phrase.federalBondsLow',
+  'Federal combat bonds: 1,000,000 or 10,000,000 Cr; source conditions unresolved':
+    'engineering:engineerReference.phrase.federalBondsHigh',
+  'No further referral requirement listed':
+    'engineering:engineerReference.phrase.noFurtherReferral',
+  'Referral tasks establish invitation': 'engineering:engineerReference.phrase.referralTasks',
+  'Travel at least 100 LY in Apex shuttles': 'engineering:engineerReference.phrase.shuttleApex',
+  'Complete 10 surface conflict zones': 'engineering:engineerReference.phrase.surfaceCzComplete',
+  'Complete 10 Restore or Reactivation missions':
+    'engineering:engineerReference.phrase.restoreComplete',
+  'Sell 5 Opinion Polls to bartenders': 'engineering:engineerReference.phrase.opinionPollsBar',
+  'Sell 5 Smear Campaign Plans to bartenders':
+    'engineering:engineerReference.phrase.smearCampaignBar',
+  'Complete 6 Covert Theft or Covert Heist missions':
+    'engineering:engineerReference.phrase.covertComplete',
+  'Sell 20 total Biological Samples, Employee Genetic Data or Genetic Research to bartenders':
+    'engineering:engineerReference.phrase.geneticDataBar',
+  'Sell 15 total Multimedia Entertainment, Classic Entertainment or Cat Media to bartenders':
+    'engineering:engineerReference.phrase.entertainmentBar',
+  'Reach Unfriendly reputation or lower with Sirius Corporation':
+    'engineering:engineerReference.phrase.siriusUnfriendlyReach',
+  'Visit 5 settlements in the Colonia system': 'engineering:engineerReference.phrase.coloniaVisit',
+  'Sell 10 total Culinary Recipes or Cocktail Recipes to stations in Colonia':
+    'engineering:engineerReference.phrase.recipesStations',
+  'Reach Friendly reputation with Colonia Council':
+    'engineering:engineerReference.phrase.coloniaFriendlyReach',
+  'Complete the referral tasks for Baltanos, Eleanor Bresa and Rosa Dayette':
+    'engineering:engineerReference.phrase.coloniaReferralTasks',
+};
+const referencePatterns: readonly (readonly [RegExp, CatalogueKey, string])[] = [
+  [/^(.+) referral$/, 'engineering:engineerReference.referralFrom', 'engineer'],
+  [/^([\d,]+) LY from starting system$/, 'engineering:engineerReference.fromStart', 'distance'],
+  [/^(.+) permit$/, 'engineering:engineerReference.systemPermit', 'system'],
+  [/^(.+) invitation$/, 'engineering:engineerReference.invitation', 'faction'],
+];
 /** A material the planner counts, by its catalogue name. */
 const materialTerm = (name: string): PlannerGood => ({ good: name, id: name, material: true });
 
@@ -99,9 +191,11 @@ const moduleKinds = eddi.categories.module;
 const kindByName = new Map(
   Object.entries(moduleKinds.entries).map(([kind, row]) => [flat(row.english), kind]),
 );
+// A symbol FrameShift's module terms know stands for its kind: EDDI also lists fighter weapons and Guardian parts
+// under a kind, and those have no term to name them by.
 const kindSymbol = new Map<string, string>();
 for (const [symbol, kind] of Object.entries(moduleKinds.symbols))
-  if (!kindSymbol.has(kind)) kindSymbol.set(kind, symbol);
+  if (!kindSymbol.has(kind) && findGameTerm('module', symbol)) kindSymbol.set(kind, symbol);
 /**
  * A module of an engineering type the reference names (`Frame Shift Drive`): a journal symbol of that kind and the
  * reference's English name, for a screen to name the type in its language (`useModuleNames().name`). Undefined for a
@@ -109,7 +203,10 @@ for (const [symbol, kind] of Object.entries(moduleKinds.symbols))
  */
 export function engineeringTypeModule(english: string) {
   const kind = typeAliases[english] ?? kindByName.get(flat(english));
-  const symbol = kind && kindSymbol.get(kind);
+  // A kind EDDI lists no symbol for (the AFMU) is found by its English name among FrameShift's module terms.
+  const symbol =
+    (kind && kindSymbol.get(kind)) ??
+    gameTerms('module').find((term) => flat(term.english) === flat(english))?.id;
   return symbol ? { symbol, name: english } : undefined;
 }
 
@@ -344,22 +441,44 @@ const rankCategories: Readonly<Record<string, CatalogueKey>> = {
 /** A reference rank category (`Exploration`) as copy. */
 const rankCategory = (rank: string): PlannerValue =>
   Object.hasOwn(rankCategories, rank) ? copy(rankCategories[rank]) : rank;
-const rankConditions: readonly (readonly [RegExp, CatalogueKey])[] = [
-  [/^exploration (.+)$/, 'engineering:engineeringPlanner.rank.condition.exploration'],
-  [/^combat (.+)$/, 'engineering:engineeringPlanner.rank.condition.combat'],
-  [/^trade (.+)$/, 'engineering:engineeringPlanner.rank.condition.trade'],
-  [/^Federal Navy (.+)$/, 'engineering:engineeringPlanner.rank.condition.federalNavy'],
+/** Each rank condition: its pattern, its key after the rank category, and its key standing alone. */
+const rankConditions: readonly (readonly [RegExp, CatalogueKey, CatalogueKey])[] = [
+  [
+    /^exploration (.+)$/,
+    'engineering:engineeringPlanner.rank.condition.exploration',
+    'engineering:engineerReference.rankExploration',
+  ],
+  [
+    /^combat (.+)$/,
+    'engineering:engineeringPlanner.rank.condition.combat',
+    'engineering:engineerReference.rankCombat',
+  ],
+  [
+    /^trade (.+)$/,
+    'engineering:engineeringPlanner.rank.condition.trade',
+    'engineering:engineerReference.rankTrade',
+  ],
+  [
+    /^Federal Navy (.+)$/,
+    'engineering:engineeringPlanner.rank.condition.federalNavy',
+    'engineering:engineerReference.rankFederalNavy',
+  ],
+  [
+    /^Imperial Navy (.+)$/,
+    'engineering:engineerReference.rankImperialNavy',
+    'engineering:engineerReference.rankImperialNavy',
+  ],
 ];
-/** A reference rank condition (`exploration Scout`) as copy; combat ranks are game terms with translations. */
-function rankCondition(text: string): PlannerValue {
-  for (const [pattern, key] of rankConditions) {
+/**
+ * A reference rank condition (`exploration Scout`) as copy; combat ranks are game terms with translations.
+ * `alone` names the category too, for a condition shown without the planner's rank heading.
+ */
+function rankCondition(text: string, alone = false): PlannerValue {
+  for (const [pattern, key, aloneKey] of rankConditions) {
     const rank = pattern.exec(text)?.[1];
     if (rank)
-      return copy(key, {
-        rank:
-          key === 'engineering:engineeringPlanner.rank.condition.combat'
-            ? { combatRank: rank }
-            : rank,
+      return copy(alone ? aloneKey : key, {
+        rank: /^combat /.test(text) ? { combatRank: rank } : rank,
       });
   }
   return text;
@@ -410,9 +529,11 @@ export function requirements(
       current: value?.current,
       evidence: value?.current != null ? 'Journal confirmed' : 'Unknown',
       ...worded(
-        text,
+        conditionCopy(text),
         value?.detail ?? copy('engineering:engineeringPlanner.requirement.conditionDetail'),
-        copy('engineering:engineeringPlanner.requirement.completeOrVerify', { condition: text }),
+        copy('engineering:engineeringPlanner.requirement.completeOrVerify', {
+          condition: conditionCopy(text),
+        }),
       ),
     });
   });

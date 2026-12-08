@@ -193,6 +193,13 @@
     "title": {
       "observedRetrieved": "{{provider}} · {{source_id}}\nЗафиксировано: {{value}}\nПолучено: {{value4}}",
       "noObservationAvailable": "Нет данных наблюдений"
+    },
+    "classification": {
+      "simulated": "Симуляция",
+      "confirmed": "Подтверждено в момент события",
+      "cached": "Журнал из кэша",
+      "community": "Отчёт сообщества",
+      "unknown": "Неизвестно"
     }
   },
   "currentSystem": {

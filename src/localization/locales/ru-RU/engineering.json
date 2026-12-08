@@ -6,6 +6,14 @@
     "text": {
       "distanceUnavailable": "Расстояние недоступно",
       "ly": "{{distance}} св. лет"
+    },
+    "band": {
+      "unavailable": "Расстояние недоступно",
+      "here": "В этой системе",
+      "near": "В пределах 100 св. лет",
+      "mid": "100–500 св. лет",
+      "far": "500–1 000 св. лет",
+      "veryFar": "1 000+ св. лет"
     }
   },
   "engineerPlans": {
@@ -377,7 +385,12 @@
       "savingBlueprint": "Сохранение чертежа…",
       "accessGrade": "Уровень доступа",
       "progress": "Прогресс",
-      "chooseModuleBlueprint": "Выберите модуль и чертёж в разделе «Корабли и сборки», чтобы увидеть требуемые материалы и инженеров из каталога, которые его выполняют. Справка выше содержит известные местоположения и требования. Выполнение незаписанных условий по полётам, торговле, добыче, пропускам и рекомендациям нужно проверять в игре."
+      "chooseModuleBlueprint": "Выберите модуль и чертёж в разделе «Корабли и сборки», чтобы увидеть требуемые материалы и инженеров из каталога, которые его выполняют. Справка выше содержит известные местоположения и требования. Выполнение незаписанных условий по полётам, торговле, добыче, пропускам и рекомендациям нужно проверять в игре.",
+      "eyebrow": "ПРОГРЕСС ИНЖЕНЕРИИ",
+      "nearestFrom": "Сначала ближайшие · от {{system}}. Расстояния по прямой, в св. годах.",
+      "nearestUnknown": "Сначала ближайшие · текущее положение неизвестно. Расстояния по прямой, в св. годах.",
+      "noMatch": "Нет подходящего прогресса инженеров",
+      "noMatchDetail": "Записи EngineerProgress подтверждают доступ. Отсутствующая история помечается как неизвестная."
     },
     "action": {
       "retryLoadingPins": "Повторить загрузку закреплённых"
@@ -758,6 +771,83 @@
       "quality": " · качество {{percent}}%",
       "met": "Цель достигнута на момент этого события; проверьте оставшиеся применения, прежде чем отмечать локальную цель выполненной.",
       "notMet": "Достижение цели не подтверждено. Проверьте записанный модуль и оставшийся бюджет применений."
+    }
+  },
+  "engineerReference": {
+    "phrase": {
+      "public": "Открыт для всех",
+      "permit": "пропуск",
+      "bountyVouchers15": "более 15 полученных наград за головы",
+      "blackMarkets5": "торговать на 5 чёрных рынках",
+      "eurybiaBlueMafia": "Eurybia Blue Mafia: сердечное/дружеское отношение",
+      "federalBonds50": "более 50 федеральных боевых облигаций",
+      "federationFriendly": "Федерация: дружеское отношение",
+      "empireFriendly": "Империя: дружеское отношение",
+      "siriusInvitationPermit": "приглашение и пропуск Sirius Corporation",
+      "markets50": "торговать более чем на 50 рынках",
+      "mine500": "добыть 500 т руды",
+      "allianceAlioth": "Альянс: дружеское отношение, Alioth Independents: союзники",
+      "coloniaFriendly": "Colonia Council: дружеское отношение",
+      "shuttle100": "100 св. лет на шаттле",
+      "surfaceCz10": "10 наземных зон конфликта",
+      "restoreMissions10": "10 миссий по восстановлению/реактивации",
+      "opinionPolls5": "продать 5 Opinion Polls",
+      "smearCampaign5": "продать 5 Smear Campaign Plans",
+      "covertMissions6": "6 тайных миссий по краже/ограблению",
+      "geneticData20": "продать всего 20 Biological Sample/Employee Genetic Data/Genetic Research",
+      "entertainment15": "продать всего 15 Multimedia/Classic Entertainment/Cat Media",
+      "siriusUnfriendly": "Sirius Corporation: недружелюбное отношение или хуже",
+      "coloniaSettlements5": "Посетить 5 поселений в Colonia",
+      "recipes10": "Продать 10 Culinary/Cocktail Recipes в Colonia",
+      "coloniaReferrals": "Получить рекомендации Baltanos/Bresa/Dayette",
+      "bountyVouchersCr": "награды за головы на 100,000 Cr",
+      "credits500k": "500,000 Cr",
+      "federalBondsLow": "Федеральные боевые облигации: 100,000 или 1,000,000 Cr; условия в источниках расходятся",
+      "federalBondsHigh": "Федеральные боевые облигации: 1,000,000 или 10,000,000 Cr; условия в источниках расходятся",
+      "noFurtherReferral": "Других условий рекомендации не указано",
+      "referralTasks": "Выполнение рекомендаций даёт приглашение",
+      "shuttleApex": "Пролететь не меньше 100 св. лет на шаттлах Apex",
+      "surfaceCzComplete": "Завершить 10 наземных зон конфликта",
+      "restoreComplete": "Выполнить 10 миссий по восстановлению или реактивации",
+      "opinionPollsBar": "Продать бармену 5 Opinion Polls",
+      "smearCampaignBar": "Продать бармену 5 Smear Campaign Plans",
+      "covertComplete": "Выполнить 6 тайных миссий по краже или ограблению",
+      "geneticDataBar": "Продать бармену всего 20 Biological Samples, Employee Genetic Data или Genetic Research",
+      "entertainmentBar": "Продать бармену всего 15 Multimedia Entertainment, Classic Entertainment или Cat Media",
+      "siriusUnfriendlyReach": "Опустить репутацию у Sirius Corporation до недружелюбной или ниже",
+      "coloniaVisit": "Посетить 5 поселений в системе Colonia",
+      "recipesStations": "Продать всего 10 Culinary Recipes или Cocktail Recipes на станциях в Colonia",
+      "coloniaFriendlyReach": "Добиться дружеской репутации у Colonia Council",
+      "coloniaReferralTasks": "Выполнить задания на рекомендацию для Baltanos, Eleanor Bresa и Rosa Dayette"
+    },
+    "referralFrom": "Рекомендация: {{engineer}}",
+    "fromStart": "{{distance}} св. лет от стартовой системы",
+    "systemPermit": "пропуск в {{system}}",
+    "invitation": "приглашение от {{faction}}",
+    "list": "{{first}}; {{rest}}",
+    "rankExploration": "ранг исследователя {{rank}}",
+    "rankCombat": "боевой ранг {{rank}}",
+    "rankTrade": "торговый ранг {{rank}}",
+    "rankFederalNavy": "Флот Федерации: {{rank}}",
+    "rankImperialNavy": "Флот Империи: {{rank}}",
+    "specialty": {
+      "fsd": "FSD",
+      "s": "Сенсоры",
+      "sg": "Щиты",
+      "t": "Двигатели",
+      "pp": "Силовая установка",
+      "pd": "Распределитель",
+      "sb": "Усилители щита",
+      "mc": "Многоствольное орудие",
+      "rg": "Рельсотроны",
+      "c": "Пушки",
+      "mr": "Ракеты",
+      "bh": "Броня",
+      "hr": "Усиление корпуса",
+      "fs": "Топливозаборник",
+      "ss": "Сканер поверхности",
+      "ls": "Жизнеобеспечение",
+      "personal": "Улучшения костюмов и оружия"
     }
   }
 }

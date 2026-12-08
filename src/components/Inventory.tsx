@@ -9,7 +9,7 @@ import { EngineerPortrait } from './EngineerPortrait';
 import { EngineerDistance } from './EngineerDistance';
 import { groupEngineers } from '../lib/engineer-distances';
 import { EngineerRequirements } from './EngineerRequirements';
-import { EngineerServices, EngineerPinnedBlueprint } from './EngineerServices';
+import { EngineerServices, EngineerPinnedBlueprint, useEngineeringCopy } from './EngineerServices';
 import {
   engineerBlueprints,
   engineerServices,
@@ -77,6 +77,7 @@ function EngineersOverview({
   records: ReturnType<typeof useEngineerPins>;
 }) {
   const { t: l10n } = useTranslation(['engineering', 'common']);
+  const copy = useEngineeringCopy();
   const [query, setQuery] = useState('');
   const rows = Object.values(c?.engineers ?? {}).filter((e) =>
     [e.Engineer, ...engineerServices(e.Engineer).map((s) => s.name)]
@@ -87,9 +88,13 @@ function EngineersOverview({
   return (
     <>
       <ViewHeading
-        eyebrow="ENGINEERING PROGRESSION"
+        eyebrow={l10n('engineersOverview.text.eyebrow')}
         title={l10n('engineersOverview.title.engineers')}
-        detail={`Nearest first · ${c?.system?.StarSystem ? `from ${c.system.StarSystem}` : 'current position unavailable'}. Distances are straight-line LY.`}
+        detail={
+          c?.system?.StarSystem
+            ? l10n('engineersOverview.text.nearestFrom', { system: c.system.StarSystem })
+            : l10n('engineersOverview.text.nearestUnknown')
+        }
       />
       <Panel title={l10n('engineersOverview.title.commanderProgress')} icon={Shield}>
         <SearchInput
@@ -131,7 +136,9 @@ function EngineersOverview({
                   label: String(group.label),
                 })}
               >
-                <h3 className="engineer-group-heading">{group.label}</h3>
+                <h3 className="engineer-group-heading">
+                  {l10n(`engineerDistance.band.${group.band}`)}
+                </h3>
                 <div className="engineer-grid">
                   {group.rows.map(({ item: e, distance, system }) => {
                     const blueprints = engineerBlueprints(e.Engineer);
@@ -149,7 +156,7 @@ function EngineersOverview({
                             <h3>{e.Engineer}</h3>
                             <EngineerDistance distance={distance} system={system} />
                             <span className={e.Progress === 'Unlocked' ? 'cyan' : 'orange'}>
-                              {e.Progress}
+                              {e.Progress && copy.progress(e.Progress)}
                             </span>
                           </div>
                         </div>
@@ -179,7 +186,8 @@ function EngineersOverview({
                           <ul className="simple-list">
                             {blueprints.map((b) => (
                               <li key={b.id}>
-                                {b.module} — {b.name} <strong>G{b.grade}</strong>
+                                {copy.type(b.module)} — {copy.blueprint(b.blueprint, b.name)}{' '}
+                                <strong>G{b.grade}</strong>
                               </li>
                             ))}
                           </ul>
@@ -194,8 +202,8 @@ function EngineersOverview({
           </div>
         ) : (
           <Empty
-            text="No matching engineer progress"
-            detail="EngineerProgress records establish access. Missing history is labeled unknown."
+            text={l10n('engineersOverview.text.noMatch')}
+            detail={l10n('engineersOverview.text.noMatchDetail')}
           />
         )}
       </Panel>

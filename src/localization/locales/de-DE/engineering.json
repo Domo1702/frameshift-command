@@ -6,6 +6,14 @@
     "text": {
       "distanceUnavailable": "Entfernung nicht verfügbar",
       "ly": "{{distance}} LY"
+    },
+    "band": {
+      "unavailable": "Entfernung nicht verfügbar",
+      "here": "In diesem System",
+      "near": "Innerhalb von 100 LY",
+      "mid": "100–500 LY",
+      "far": "500–1.000 LY",
+      "veryFar": "1.000+ LY"
     }
   },
   "engineerPlans": {
@@ -377,7 +385,12 @@
       "savingBlueprint": "Bauplan wird gespeichert…",
       "accessGrade": "Zugangsstufe",
       "progress": "Fortschritt",
-      "chooseModuleBlueprint": "Wählen Sie unter Schiffe & Builds ein Modul und einen Bauplan, um Materialanforderungen und geeignete Ingenieure aus dem Katalog zu sehen. Die Referenz oben enthält bekannte Standorte und Anforderungen. Ob nicht erfasste Reise-, Handels-, Abbau-, Genehmigungs- und Empfehlungsbedingungen erfüllt sind, muss im Spiel geprüft werden."
+      "chooseModuleBlueprint": "Wählen Sie unter Schiffe & Builds ein Modul und einen Bauplan, um Materialanforderungen und geeignete Ingenieure aus dem Katalog zu sehen. Die Referenz oben enthält bekannte Standorte und Anforderungen. Ob nicht erfasste Reise-, Handels-, Abbau-, Genehmigungs- und Empfehlungsbedingungen erfüllt sind, muss im Spiel geprüft werden.",
+      "eyebrow": "INGENIEURSFORTSCHRITT",
+      "nearestFrom": "Nächste zuerst · ab {{system}}. Entfernungen sind Luftlinie in LY.",
+      "nearestUnknown": "Nächste zuerst · aktuelle Position nicht verfügbar. Entfernungen sind Luftlinie in LY.",
+      "noMatch": "Kein passender Ingenieursfortschritt",
+      "noMatchDetail": "EngineerProgress-Einträge belegen den Zugang. Fehlender Verlauf wird als unbekannt gekennzeichnet."
     },
     "action": {
       "retryLoadingPins": "Laden der angehefteten Baupläne wiederholen"
@@ -758,6 +771,83 @@
       "quality": " · Qualität {{percent}} %",
       "met": "Ziel zu diesem Ereignis erreicht; prüfen Sie die verbleibenden Durchläufe, bevor Sie das lokale Ziel als abgeschlossen markieren.",
       "notMet": "Das Erreichen des Ziels ist nicht belegt. Prüfen Sie das erfasste Modul und das verbleibende Durchlaufbudget."
+    }
+  },
+  "engineerReference": {
+    "phrase": {
+      "public": "Öffentlich",
+      "permit": "Genehmigung",
+      "bountyVouchers15": "mehr als 15 eingelöste Kopfgelder",
+      "blackMarkets5": "an 5 Schwarzmärkten handeln",
+      "eurybiaBlueMafia": "Eurybia Blue Mafia herzlich/freundlich",
+      "federalBonds50": "mehr als 50 föderale Kampfanleihen",
+      "federationFriendly": "Föderation freundlich",
+      "empireFriendly": "Imperium freundlich",
+      "siriusInvitationPermit": "Einladung und Genehmigung der Sirius Corporation",
+      "markets50": "an mehr als 50 Märkten handeln",
+      "mine500": "500 t Erz abbauen",
+      "allianceAlioth": "Allianz freundlich, Alioth Independents verbündet",
+      "coloniaFriendly": "Colonia Council freundlich",
+      "shuttle100": "100 LJ mit dem Shuttle reisen",
+      "surfaceCz10": "10 Bodenkonfliktzonen",
+      "restoreMissions10": "10 Wiederherstellungs-/Reaktivierungsmissionen",
+      "opinionPolls5": "5 Opinion Polls verkaufen",
+      "smearCampaign5": "5 Smear Campaign Plans verkaufen",
+      "covertMissions6": "6 verdeckte Diebstahl-/Raubmissionen",
+      "geneticData20": "insgesamt 20 Biological Sample/Employee Genetic Data/Genetic Research verkaufen",
+      "entertainment15": "insgesamt 15 Multimedia/Classic Entertainment/Cat Media verkaufen",
+      "siriusUnfriendly": "Sirius Corporation unfreundlich oder schlechter",
+      "coloniaSettlements5": "5 Siedlungen in Colonia besuchen",
+      "recipes10": "10 Culinary/Cocktail Recipes in Colonia verkaufen",
+      "coloniaReferrals": "Empfehlungen von Baltanos/Bresa/Dayette abschließen",
+      "bountyVouchersCr": "Kopfgeldgutscheine über 100,000 Cr",
+      "credits500k": "500,000 Cr",
+      "federalBondsLow": "Föderale Kampfanleihen: 100,000 oder 1,000,000 Cr; Quellenangaben widersprüchlich",
+      "federalBondsHigh": "Föderale Kampfanleihen: 1,000,000 oder 10,000,000 Cr; Quellenangaben widersprüchlich",
+      "noFurtherReferral": "Keine weitere Empfehlungsbedingung angegeben",
+      "referralTasks": "Die Empfehlungsaufgaben bringen die Einladung",
+      "shuttleApex": "Mindestens 100 LJ mit Apex-Shuttles reisen",
+      "surfaceCzComplete": "10 Bodenkonfliktzonen abschließen",
+      "restoreComplete": "10 Wiederherstellungs- oder Reaktivierungsmissionen abschließen",
+      "opinionPollsBar": "5 Opinion Polls an Barkeeper verkaufen",
+      "smearCampaignBar": "5 Smear Campaign Plans an Barkeeper verkaufen",
+      "covertComplete": "6 verdeckte Diebstahl- oder Raubmissionen abschließen",
+      "geneticDataBar": "Insgesamt 20 Biological Samples, Employee Genetic Data oder Genetic Research an Barkeeper verkaufen",
+      "entertainmentBar": "Insgesamt 15 Multimedia Entertainment, Classic Entertainment oder Cat Media an Barkeeper verkaufen",
+      "siriusUnfriendlyReach": "Bei Sirius Corporation einen Ruf von unfreundlich oder schlechter erreichen",
+      "coloniaVisit": "5 Siedlungen im System Colonia besuchen",
+      "recipesStations": "Insgesamt 10 Culinary Recipes oder Cocktail Recipes an Stationen in Colonia verkaufen",
+      "coloniaFriendlyReach": "Bei Colonia Council einen freundlichen Ruf erreichen",
+      "coloniaReferralTasks": "Die Empfehlungsaufgaben für Baltanos, Eleanor Bresa und Rosa Dayette erfüllen"
+    },
+    "referralFrom": "Empfehlung von {{engineer}}",
+    "fromStart": "{{distance}} LJ vom Startsystem entfernt",
+    "systemPermit": "Genehmigung für {{system}}",
+    "invitation": "Einladung von {{faction}}",
+    "list": "{{first}}; {{rest}}",
+    "rankExploration": "Erkundungsrang {{rank}}",
+    "rankCombat": "Kampfrang {{rank}}",
+    "rankTrade": "Handelsrang {{rank}}",
+    "rankFederalNavy": "Föderale Marine: {{rank}}",
+    "rankImperialNavy": "Imperiale Marine: {{rank}}",
+    "specialty": {
+      "fsd": "FSA",
+      "s": "Sensoren",
+      "sg": "Schilde",
+      "t": "Schubdüsen",
+      "pp": "Kraftwerk",
+      "pd": "Energieverteiler",
+      "sb": "Schildverstärker",
+      "mc": "Mehrzweckgeschütz",
+      "rg": "Railguns",
+      "c": "Kanonen",
+      "mr": "Raketen",
+      "bh": "Panzerung",
+      "hr": "Hüllenverstärkungen",
+      "fs": "Treibstoffsammler",
+      "ss": "Oberflächenscanner",
+      "ls": "Lebenserhaltung",
+      "personal": "Anzugs- & Waffen-Upgrades"
     }
   }
 }
