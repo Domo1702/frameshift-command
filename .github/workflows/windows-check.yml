@@ -1,26 +1,28 @@
 name: Windows check
 # Compiles, lints and tests the Rust code on Windows, so `#[cfg(windows)]` code is checked even though most
-# development happens on Linux. Runs only when Rust code changes, to save Windows runner minutes.
+# development happens on Linux. Run for relevant PRs and explicitly requested development pushes.
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'src-tauri/**'
-      - '.github/workflows/windows-check.yml'
+    branches: [2.0.0]
   pull_request:
+    branches: [master, preview, 2.0.0]
     paths:
       - 'src-tauri/**'
+      - 'native/**'
+      - '.cargo/**'
       - '.github/workflows/windows-check.yml'
 
 permissions:
   contents: read
 
 concurrency:
-  group: windows-check-${{ github.ref }}
+  group: windows-check-${{ github.ref }}-${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[ci full]') && github.sha || 'validation' }}
   cancel-in-progress: true
 
 jobs:
   rust:
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[ci full]')
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -30,6 +32,16 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+      - name: Cache Cargo downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: cargo-downloads-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: |
+            cargo-downloads-${{ runner.os }}-${{ runner.arch }}-
       # WHY: the desktop build embeds ../dist at compile time; Clippy and the tests only need the folder to exist.
       - name: Placeholder front-end bundle
         shell: bash

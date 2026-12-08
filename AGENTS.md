@@ -13,6 +13,15 @@ Build the combined Preview through `scripts/build-preview.ps1` / `npm run deskto
 
 Do not merge into `master`, change the production updater feed or publish a public release without the user's release authorisation. Read `docs/PREVIEW.md` for the current channel and acceptance details. Journal files must remain read-only.
 
+## Local-first CI/CD
+
+Before pushing, run the relevant local tooling gates; run the full suite for shared code or release candidates.
+Use `scripts/verify-local.ps1` or the VS Code tasks on Windows. Do not dispatch cloud builds merely to verify routine
+edits, or push repeatedly to use GitHub as a compiler. Use manual independent checks and installers for release
+candidates on the exact revision; when dispatch is unavailable, use the explicit `[ci full]` and `[build preview]`
+commit markers only when independent checks or an installer are needed. Preserve all existing package validation and explicit release authorization.
+See `docs/LOCAL-FIRST-CI.md` for commands and triggers.
+
 ## Architecture and coding standard
 
 Before changing code, read `ARCHITECTURE.md` (where things live, which way data flows, where a change goes) and follow `CODING_STANDARD.md` (how code is written). This file wins where they overlap. A change that makes either document wrong updates it in the same commit.

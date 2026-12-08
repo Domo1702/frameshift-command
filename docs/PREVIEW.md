@@ -4,6 +4,8 @@ The combined private development build uses branch **`2.0.0`** and the **FrameSh
 
 ## Development handoff
 
+- Routine development uses local verification; GitHub Preview installers are manually requested. See [local-first CI/CD](LOCAL-FIRST-CI.md) for VS Code tasks, validation and dispatch instructions.
+
 - Start on private branch `2.0.0`. Run `git status -sb` and `git log -1 --oneline` before making changes.
 - The download label is **FrameShift 2.0 Preview**. Windows and Linux workflow downloads use `FrameShift-2.0-Preview-*` filenames. The installed version is `2.0.0-rc.1` and the Preview identity is `com.frameshift.command.preview`.
 - Use the current verified installers and receipts in `.tools/preview/delivery/Localization-L8/` on the build PC. The artifact manifest records the build revisions and SHA-256 values. [Artifact manifest](localization/LOCALIZATION_ARTIFACT_MANIFEST.md)

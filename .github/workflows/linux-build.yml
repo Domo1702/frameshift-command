@@ -1,18 +1,19 @@
 name: Linux build
 on:
   workflow_dispatch:
-  push:
-    branches: [preview, master]
-  pull_request:
-    branches: [master]
 
 permissions:
   contents: read
+
+concurrency:
+  group: linux-build-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
     if: github.ref != 'refs/heads/2.0.0'
     runs-on: ubuntu-22.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,6 +21,16 @@ jobs:
           node-version: 24
           cache: npm
       - uses: dtolnay/rust-toolchain@stable
+      - name: Cache Cargo downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: cargo-downloads-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: |
+            cargo-downloads-${{ runner.os }}-${{ runner.arch }}-
       - name: Install Linux dependencies
         run: |
           sudo apt-get update
@@ -57,7 +68,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-          package-manager-cache: false
+          cache: npm
       - name: Install Linux build dependencies
         run: |
           sudo apt-get update -qq
@@ -66,6 +77,16 @@ jobs:
             librsvg2-dev libayatana-appindicator3-dev libxdo-dev patchelf libfuse2 \
             libgl1-mesa-dev libx11-dev libxext-dev libxrender-dev libxrandr-dev xfonts-base rpm libarchive-tools xvfb xauth xcompmgr libgl1-mesa-dri
           rustup default stable
+      - name: Cache Cargo downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: cargo-downloads-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: |
+            cargo-downloads-${{ runner.os }}-${{ runner.arch }}-
       - run: npm ci
       - run: npm run i18n:check
       - name: Build and verify the native HUD helper
